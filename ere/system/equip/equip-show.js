@@ -30,6 +30,7 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { equip_database } = require('#/system/equip/equip-lookup');
 const { equip_powerup } = require('#/system/equip/equip-check');
 const { print_equiptype_weapon } = require('#/system/equip/equip-print');
@@ -39,35 +40,30 @@ const { print_equiptype_weapon } = require('#/system/equip/equip-print');
  * 可见的五道 OR。返回值语义：0 = 可见（任一道成立即 RETURNF 0），
  * 1 = 不可见（「見せられないよ」）。
  *
- * 五道判断条件（CFLAG/ABL/TALENT 的下标含义见注释）：
- *   CFLAG:x:0  可出售（> 0 即可看）
- *   CFLAG:x:2  信赖度（≥ 20 即可看）
- *   ABL:x:10   顺从（> 0 即可看）
- *   TALENT:x:28 爱表现（引人注目即可看）
- *   CFLAG:x:151 善恶值（カルマ，≤ 0 即可看）
+ * 五道判断条件的任一条成立即可见，全不成立才藏起来。
  *
  * @param {number} cid 角色 ID
  * @returns {0|1}
  */
 function check_able_to_show_equip(cid) {
   // 売却可なら見れる
-  if ((era.get(`cflag:${cid}:0`) || 0) > 0) {
+  if (EraChara.get(cid).cflag.sale_and_assistant > 0) {
     return 0;
   }
   // 信頼度20以上なら見れる
-  if ((era.get(`cflag:${cid}:2`) || 0) >= 20) {
+  if (EraChara.get(cid).cflag.affection >= 20) {
     return 0;
   }
   // 従順1以上なら見れる
-  if ((era.get(`abl:${cid}:10`) || 0) > 0) {
+  if (EraChara.get(cid).abl.obedience > 0) {
     return 0;
   }
   // 目立ちたがりなら見れる
-  if (era.get(`talent:${cid}:28`) || 0) {
+  if (EraChara.get(cid).talent.attention_seeker) {
     return 0;
   }
   // カルマ0以下なら見れる
-  if ((era.get(`cflag:${cid}:151`) || 0) <= 0) {
+  if (EraChara.get(cid).cflag.karma <= 0) {
     return 0;
   }
   // 見せられないよ
@@ -91,10 +87,9 @@ function show_button_equip(num, cid) {
 }
 
 /**
- * equip_st_show：把角色武装槽（CFLAG:550）里装备的能力
- * 打印成状态行。名称行由 print_equiptype_weapon 拆码打印（未知识别号
- * 就地重置成 40 号剑），随后 equip_database 查表、equip_powerup 按角色
- * 素质强化，再逐条 SIF 输出。
+ * equip_st_show：把角色武装槽里装备的能力打印成状态行。名称行由
+ * print_equiptype_weapon 拆码打印（未知识别号就地重置成 40 号剑），随后
+ * equip_database 查表、equip_powerup 按角色素质强化，再逐条 SIF 输出。
  *
  * W 列的 ere 等价物是按次新建的装备记录（equip-lookup.js 文件头），列名
  * 见 ere/data/equip-database.js：诅咒/特殊/伤害强化/失手率/气力回复/
@@ -105,7 +100,7 @@ function show_button_equip(num, cid) {
  */
 function equip_st_show(cid) {
   // W:0 = CFLAG:ARG:550（武装槽）
-  const w = { 存储编号: era.get(`cflag:${cid}:550`) || 0 };
+  const w = { 存储编号: EraChara.get(cid).cflag.weapon };
 
   // 名称行（PRINT_EQUIPTYPE_WEAPON + PRINTL 收行）
   print_equiptype_weapon(w);

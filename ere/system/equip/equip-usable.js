@@ -5,7 +5,7 @@
 
 'use strict';
 
-const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 
 /**
  * 职业素质（TALENT:200-208）→ 可用武器识别号表（IF 链
@@ -36,9 +36,10 @@ function usable_equipment(cid, id) {
     return 1;
   }
 
-  // 职业判定（首个命中的职业定结果；无命中落到尾部隐式 0）
+  // 职业判定（首个命中的职业定结果；无命中落到尾部隐式 0）。
+  // 素质号来自表的循环变量，取访问器的动态读
   for (const [talent_no, weapons] of JOB_WEAPON_TABLE) {
-    if (era.get(`talent:${cid}:${talent_no}`)) {
+    if (EraChara.get(cid).talent.get(talent_no)) {
       return weapons.includes(id) ? 1 : 0;
     }
   }
