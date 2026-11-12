@@ -143,8 +143,8 @@ export default [
   {
     desc: 'M6579 ITEM_DETOX 不清私处寄生状态',
     file: 'ere/system/equip/item-detox.js',
-    find: '  EraChara.get(cid).talent.vagina_spawn = 0;',
-    replace: '  EraChara.get(cid).talent.vagina_spawn = 1;',
+    find: '  view.dungeon.私处产卵 = 0;',
+    replace: '  view.dungeon.私处产卵 = 1;',
     tests: ['cross-stubs'],
     must_mention: '清除四种寄生素质',
   },

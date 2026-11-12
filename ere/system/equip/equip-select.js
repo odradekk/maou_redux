@@ -13,10 +13,11 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
+const { chara } = require('#/facade/chara');
 const { DispatchFamily } = require('#/system/dispatch/dispatch-family');
+const { remove_curse } = require('#/system/equip/equip-curse');
 const { equip_database } = require('#/system/equip/equip-lookup');
 const { equip_ring_spans } = require('#/system/equip/equip-print');
-const { remove_curse } = require('#/system/equip/equip-curse');
 const { default_rand } = require('#/utils/numeric');
 
 /**
@@ -28,9 +29,6 @@ const campaign_equip_select_family = new DispatchFamily(
   'CAMPAIGN_EQUIP_SELECT',
   [1],
 );
-
-/** 两枚装饰槽（CFLAG:551 装饰 / CFLAG:552 装饰2），换装判定对二者同构 */
-const ACCESSORY_SLOTS = [551, 552];
 
 /**
  * campaign_equip_select：战役迷宫的指轮宝箱道具号。
@@ -63,19 +61,19 @@ async function equip_select(cid, rng = default_rand) {
   // 宝箱チェック：战役中走 CAMPAIGN_EQUIP_SELECT，否则按阶层读
   // FLAG:(阶层+339) 的道具号并消费一件
   let x;
-  if (EraChara.get(cid).cflag.state === 12) {
+  if (EraChara.get(cid).cflag.get(1) === 12) {
     // 战役中（CFLAG:A:1 == 12）——#469 起真身
-    x = await campaign_equip_select(EraChara.get(cid).cflag.invasion_floor);
+    x = await campaign_equip_select(EraChara.get(cid).cflag.get(501));
   } else {
     // Y = CFLAG:A:501 + 339；X = FLAG:Y
-    const y = EraChara.get(cid).cflag.invasion_floor + 339;
+    const y = EraChara.get(cid).cflag.get(501) + 339;
     x = era_flag.get(y);
   }
   // SIF X < 300 RETURN 0（非装备道具号）
   if (x < 300) {
     return 0;
   }
-  if (EraChara.get(cid).cflag.state !== 12) {
+  if (EraChara.get(cid).cflag.get(1) !== 12) {
     // アイテム消費（IF ITEM:X <= 0 RETURN 0 ELSE ITEM:X -= 1）
     if ((era.get(`item:${x}`) || 0) <= 0) {
       return 0;
@@ -92,11 +90,12 @@ async function equip_select(cid, rng = default_rand) {
   // W = 0」起算、并让两个槽共享同一份记录——第二个槽能读到第一个槽留下的值，
   // 跨调用的外部残留不建模。
   const w = { 备注: x, 强度: 0, 诅咒: 0 }; // W:8 = X
-  const floor = EraChara.get(cid).cflag.invasion_floor; // CFLAG:A:501（阶层）
+  const floor = EraChara.get(cid).cflag.get(501); // CFLAG:A:501（阶层）
 
-  // 两枚装饰槽同构（551 → 552）；槽号是循环变量，取下标的动态读写
-  for (const slot of ACCESSORY_SLOTS) {
-    w.存储编号 = EraChara.get(cid).cflag.get(slot); // W:0 = CFLAG:A:55x
+  // 两枚装饰槽同构（551 → 552；装饰 = CFLAG:551、装饰2 = CFLAG:552，
+  // 门面字段按属主域 event 切片——ere/facade/chara-event.js）
+  for (const field of ['装饰', '装饰2']) {
+    w.存储编号 = chara(cid).event[field]; // W:0 = CFLAG:A:55x
     const found = equip_database(w);
 
     // `W:0 == -1 || RESULT && W:2 < CFLAG:A:501 && W:5 == 0` 按
@@ -107,7 +106,7 @@ async function equip_select(cid, rng = default_rand) {
       const equipped = await remove_curse(w, cid, rng);
       // RESULT && W:7 == 1（装饰）才装上
       if (equipped && w.部位 === 1) {
-        EraChara.get(cid).cflag.set(slot, w.存储编号);
+        chara(cid).event[field] = w.存储编号;
         // 「勇者把 + 戒指名 + 装备上了。」整行一次输出，随后读键
         era.print(['勇者把', ...equip_ring_spans(w), '装备上了。']);
         await era.waitAnyKey();

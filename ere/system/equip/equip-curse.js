@@ -80,7 +80,7 @@ async function remove_curse(w, cid, rng = default_rand) {
   get_equip_num(w);
 
   // 入手阶层応じた強度：W:0 += CFLAG:A:501 * 1000
-  w.存储编号 += EraChara.get(cid).cflag.invasion_floor * 1000;
+  w.存储编号 += EraChara.get(cid).cflag.get(501) * 1000;
 
   // 无效装备 → RETURN 0
   if (!equip_database(w)) {
@@ -95,8 +95,8 @@ async function remove_curse(w, cid, rng = default_rand) {
   const name = EraChara.get(cid).name ?? ''; // %SAVESTR:A%
   // 神官（202）/忍者（207）以外高概率失败：RAND:3 == 0 → 呪い品装着
   if (
-    EraChara.get(cid).talent.priest === 0 &&
-    EraChara.get(cid).talent.ninja === 0 &&
+    EraChara.get(cid).talent.get(202) === 0 &&
+    EraChara.get(cid).talent.get(207) === 0 &&
     rng(3) === 0
   ) {
     era.print(`${name}解咒失败了！`); // PRINTFORMW

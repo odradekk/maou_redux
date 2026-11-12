@@ -28,8 +28,7 @@ function equip_check(cid, effect_no) {
   }
 
   let total = 0; // LOCAL = 0
-  // 两枚装饰槽同构（CFLAG:A:551 → CFLAG:A:552）；槽号是循环变量，
-  // 取下标的动态读——同一个循环体作用在两个字面量槽上，拆成两遍只有重复
+  // 两枚装饰槽同构（CFLAG:A:551 → CFLAG:A:552）
   for (const slot of [551, 552]) {
     const w = { 存储编号: EraChara.get(cid).cflag.get(slot) };
     if (equip_database(w) && w.效果 === effect_no) {
@@ -50,67 +49,67 @@ function equip_check(cid, effect_no) {
  */
 function equip_powerup(w, cid) {
   // 初心者（TALENT:291）：伤害减少·失手增加
-  if (EraChara.get(cid).talent.beginner === 1) {
+  if (EraChara.get(cid).talent.get(291) === 1) {
     w.伤害强化 -= 10;
     w.失手率 += 10;
   }
 
   // 恶魔尾巴（246）：伤害强化
-  if (EraChara.get(cid).talent.demon_tail === 1) {
+  if (EraChara.get(cid).talent.get(246) === 1) {
     w.伤害强化 += 10;
   }
 
   // 恶魔眼睛（247）：气力伤害强化
-  if (EraChara.get(cid).talent.demon_eyes === 1) {
+  if (EraChara.get(cid).talent.get(247) === 1) {
     w.气力伤害 += 10;
   }
 
   // 独眼（259）：伤害强化·失手增加
-  if (EraChara.get(cid).talent.one_eyed === 1) {
+  if (EraChara.get(cid).talent.get(259) === 1) {
     w.伤害强化 += 10;
     w.失手率 += 10;
   }
 
   // 额头天眼（260）：气力伤害强化·气力消耗
-  if (EraChara.get(cid).talent.forehead_eye === 1) {
+  if (EraChara.get(cid).talent.get(260) === 1) {
     w.气力伤害 += 10;
     w.气力回复 -= 10;
   }
 
   // 角（264）：伤害强化·气力消耗
-  if (EraChara.get(cid).talent.horns === 1) {
+  if (EraChara.get(cid).talent.get(264) === 1) {
     w.伤害强化 += 10;
     w.气力回复 -= 10;
   }
 
   // 精灵（TALENT:314 == 1）持弓箭（识别号 45）：连续加成
-  if (w.识别号 === 45 && EraChara.get(cid).talent.race === 1) {
+  if (w.识别号 === 45 && EraChara.get(cid).talent.get(314) === 1) {
     w.连击率 += 10;
   }
 
   // 天使（314 == 6）：气力回复
-  if (EraChara.get(cid).talent.race === 6) {
+  if (EraChara.get(cid).talent.get(314) === 6) {
     w.气力回复 += 10;
   }
 
   // 黑暗精灵（314 == 7）：气力伤害强化
-  if (EraChara.get(cid).talent.race === 7) {
+  if (EraChara.get(cid).talent.get(314) === 7) {
     w.气力伤害 += 10;
   }
 
   // 堕天使（314 == 8）：连续攻击
-  if (EraChara.get(cid).talent.race === 8) {
+  if (EraChara.get(cid).talent.get(314) === 8) {
     w.连击率 += 10;
   }
 
   // 魔族（314 == 9）：防御伤害
-  if (EraChara.get(cid).talent.race === 9) {
+  if (EraChara.get(cid).talent.get(314) === 9) {
     w.防御伤害 += 10;
   }
 
   // 火/冰/雷之能力者（275/276/277）：GETBIT W:6, 1/2/3 = & 2/4/8。
   // 已具对应属性 → 强化；无属性 → 无风险获得该属性
-  if (EraChara.get(cid).talent.fire_affinity) {
+  if (EraChara.get(cid).talent.get(275)) {
     // 火之能力者
     if (w.特殊 & 2) {
       w.伤害强化 += 10;
@@ -119,7 +118,7 @@ function equip_powerup(w, cid) {
     }
   }
 
-  if (EraChara.get(cid).talent.ice_affinity) {
+  if (EraChara.get(cid).talent.get(276)) {
     // 冰之能力者
     if (w.特殊 & 4) {
       w.连击率 += 10;
@@ -128,7 +127,7 @@ function equip_powerup(w, cid) {
     }
   }
 
-  if (EraChara.get(cid).talent.thunder_affinity) {
+  if (EraChara.get(cid).talent.get(277)) {
     // 雷之能力者
     if (w.特殊 & 8) {
       w.连击率 += 5;
@@ -139,7 +138,7 @@ function equip_powerup(w, cid) {
   }
 
   // 光之能力者（278）：按气力回复正负分流
-  if (EraChara.get(cid).talent.light_affinity) {
+  if (EraChara.get(cid).talent.get(278)) {
     if (w.气力回复 > 0) {
       w.连击率 += 5;
       w.伤害强化 += 5;
@@ -150,7 +149,7 @@ function equip_powerup(w, cid) {
   }
 
   // 暗之能力者（279）：按气力伤害正负分流
-  if (EraChara.get(cid).talent.dark_affinity) {
+  if (EraChara.get(cid).talent.get(279)) {
     if (w.气力伤害 > 0) {
       w.连击率 += 5;
       w.伤害强化 += 5;

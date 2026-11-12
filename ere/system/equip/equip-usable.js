@@ -36,8 +36,7 @@ function usable_equipment(cid, id) {
     return 1;
   }
 
-  // 职业判定（首个命中的职业定结果；无命中落到尾部隐式 0）。
-  // 素质号来自表的循环变量，取访问器的动态读
+  // 职业判定（首个命中的职业定结果；无命中落到尾部隐式 0）
   for (const [talent_no, weapons] of JOB_WEAPON_TABLE) {
     if (EraChara.get(cid).talent.get(talent_no)) {
       return weapons.includes(id) ? 1 : 0;
