@@ -25,11 +25,12 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
+const era_tflag = require('#/era-utils/era-tflag');
 const { game } = require('#/facade/game');
-const { clothtype_special_text } = require('#/utils/clothtype-utils');
 const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
+const { clothtype_special_text } = require('#/utils/clothtype-utils');
 const {
   COM_MISSING,
   com_able_family,
@@ -47,26 +48,26 @@ const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { NOITEM } = require('#/data/noitem-const');
 
-const tal = (id, i) => era.get(`talent:${id}:${i}`) || 0;
-const abl = (id, i) => Math.floor(era.get(`abl:${id}:${i}`) || 0);
-const tequip = (id, i) => era.get(`tequip:${id}:${i}`) || 0;
-const palam = (id, i) => era.get(`palam:${id}:${i}`) || 0;
-const add_lose = (cid, i, v) => era.add(`deltabase:${cid}:${i}`, -v);
-const add_src = (cid, i, v) => era.add(`source:${cid}:${i}`, v);
-const set_src = (cid, i, v) => era.set(`source:${cid}:${i}`, v);
-const src = (cid, i) => era.get(`source:${cid}:${i}`) || 0;
+const tal = (id, i) => EraChara.get(id).talent.get(i);
+const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
+const tequip = (id, i) => EraChara.get(id).tequip.get(i);
+const palam = (id, i) => EraChara.get(id).param.get(i);
+const add_lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);
+const add_src = (cid, i, v) => EraChara.get(cid).source.add(i, v);
+const set_src = (cid, i, v) => EraChara.get(cid).source.set(i, v);
+const src = (cid, i) => EraChara.get(cid).source.get(i);
 const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
 const has_item = (i) => (era.get(`item:${i}`) || 0) > 0 || NOITEM.value !== 0;
 const zooko_worn = (cid) =>
-  (era.get(`cflag:${cid}:42`) || 0) === 11 &&
-  ((era.get(`cflag:${cid}:40`) || 0) & 64) !== 0 &&
-  (era.get('flag:37') || 0) !== 0;
+  EraChara.get(cid).cflag.get(42) === 11 &&
+  (EraChara.get(cid).cflag.get(40) & 64) !== 0 &&
+  era_flag.clothing_system !== 0;
 /** B 分支着ぐるみ（无 FLAG:37，条件 CFLAG:42==11 && (CFLAG:40 & 64)） */
 const in_zooko_msg = (cid) =>
-  (era.get(`cflag:${cid}:42`) || 0) === 11 &&
-  ((era.get(`cflag:${cid}:40`) || 0) & 64) !== 0;
+  EraChara.get(cid).cflag.get(42) === 11 &&
+  (EraChara.get(cid).cflag.get(40) & 64) !== 0;
 
-const fetish = (cid) => era.get(`cstr:${cid}:7`) || '';
+const fetish = (cid) => EraChara.get(cid).cstr.get(7) || '';
 
 /** JUMP COM{id}：目标未注册返回 COM_MISSING；目标指令的回合上下文一并透传。 */
 function jump_com(com_context, id, { rewrite_selectcom = false } = {}) {
@@ -77,7 +78,7 @@ function jump_com(com_context, id, { rewrite_selectcom = false } = {}) {
 }
 
 function scale_a_by_half_explv(cid, a) {
-  const e = chara(cid).dungeon.触手经验;
+  const e = EraChara.get(cid).exp.get(55);
   if (e < EXPLV[1]) return times(a, 3.0);
   if (e < idiv(EXPLV[2], 2)) return times(a, 2.5);
   if (e < idiv(EXPLV[3], 2)) return times(a, 2.0);
@@ -87,7 +88,7 @@ function scale_a_by_half_explv(cid, a) {
 }
 
 function scale_a_by_explv(cid, a) {
-  const e = chara(cid).dungeon.触手经验;
+  const e = EraChara.get(cid).exp.get(55);
   if (e < EXPLV[1]) return times(a, 3.0);
   if (e < EXPLV[2]) return times(a, 2.5);
   if (e < EXPLV[3]) return times(a, 2.0);
@@ -162,9 +163,9 @@ function able101() {
   if (tequip(target, 90) === 0) return 0;
   if (tal(target, 122)) return 0;
   if (
-    (era.get(`cflag:${target}:42`) || 0) === 79 &&
-    ((era.get(`cflag:${target}:40`) || 0) & 64) !== 0 &&
-    (era.get('flag:37') || 0)
+    EraChara.get(target).cflag.get(42) === 79 &&
+    (EraChara.get(target).cflag.get(40) & 64) !== 0 &&
+    era_flag.clothing_system
   ) {
     return 0; // 贞操带
   }
@@ -258,17 +259,17 @@ async function com100({ target }) {
 
   if (tequip(target, 90)) {
     // 退出：清触手位
-    era.set(`tequip:${target}:90`, 0);
+    EraChara.get(target).tequip.set(90, 0);
     for (const bit of [11, 13, 14, 15, 16, 17, 44, 46, 98]) {
-      era.set(`tequip:${target}:${bit}`, 0);
+      EraChara.get(target).tequip.set(bit, 0);
     }
   } else {
-    era.set(`tequip:${target}:90`, 1);
+    EraChara.get(target).tequip.set(90, 1);
     let a = scale_a_by_half_explv(target, 100);
     a = apply_timid_apathetic(target, a);
     add_lose(target, 0, a);
     add_lose(target, 1, a * 2);
-    era.add(`delta:${target}:10`, a * 20); // UP:10
+    EraChara.get(target).delta.add(10, a * 20); // UP:10
     add_src(target, 14, a * 5); // SOURCE:14
   }
   era_flag.tentacle_round = 0;
@@ -305,21 +306,24 @@ async function com108({ target }) {
   add_lose(target, 1, 100);
 
   // 初吻：CFLAG:16 直写（门面会吞 -1）
-  if (era.get(`cflag:${target}:16`) === -1) {
-    era.set(`cflag:${target}:16`, 999);
+  if (EraChara.get(target).cflag.get(16) === -1) {
+    EraChara.get(target).cflag.set(16, 999);
     game.train.初吻与自我口上 = 1; // TFLAG:13
   }
 
   apply_serve_and_skill(target);
 
   if (tequip(target, 98)) {
-    era.set(`tequip:${target}:98`, 0);
+    EraChara.get(target).tequip.set(98, 0);
   } else {
-    era.set(`tequip:${target}:98`, 1);
-    era.set(`stain:${target}:0`, (era.get(`stain:${target}:0`) || 0) | 2 | 4);
+    EraChara.get(target).tequip.set(98, 1);
+    EraChara.get(target).stain.set(
+      0,
+      EraChara.get(target).stain.get(0) | 2 | 4,
+    );
   }
   era_flag.tentacle_round = 0;
-  chara(target).dungeon.口交经验 += 1; // EXP:22
+  EraChara.get(target).exp.set(22, EraChara.get(target).exp.get(22) + 1); // EXP:22
   era.print('口交经验＋１');
   return 1;
 }
@@ -349,10 +353,10 @@ async function com150({ target, player }) {
 
   if (tal(target, 122) === 0 && tal(player, 122) === 0) {
     era.print(`${name_of('expname', 40)}+5`); // PRINTS+PRINTL
-    chara(target).train.百合经验 += 5; // EXP:40
+    EraChara.get(target).exp.set(40, EraChara.get(target).exp.get(40) + 5); // EXP:40
   } else if (tal(target, 122) === 1 && tal(player, 122) === 1) {
     era.print(`${name_of('expname', 41)}+5`);
-    chara(target).train.断背经验 += 5; // EXP:41
+    EraChara.get(target).exp.set(41, EraChara.get(target).exp.get(41) + 5); // EXP:41
   }
   return 1;
 }
@@ -373,8 +377,8 @@ async function com208({ target, player, assi }, rand = default_rand) {
   add_lose(target, 1, 100);
 
   const slave_point = arena_slave_point({ target });
-  game.train.死斗场收入 += rand(slave_point); // TFLAG:402 += RAND:RESULT
-  const threshold = 10 * (era.get('cflag:0:9') || 0); // 字面角色 0
+  era_tflag.set(402, era_tflag.get(402) + rand(slave_point)); // TFLAG:402 += RAND:RESULT
+  const threshold = 10 * EraChara.get(0).cflag.get(9); // 字面角色 0
   if (slave_point < threshold) {
     era.print(`${chara_callname(target)}被触手弄的手足无措。`);
     await era.waitAnyKey();
@@ -385,7 +389,7 @@ async function com208({ target, player, assi }, rand = default_rand) {
     await era.waitAnyKey();
   }
 
-  game.train.死斗场敌种 = 208; // TFLAG:400
+  era_tflag.set(400, 208); // TFLAG:400
   const after = await com_after_arena({ target, player, assi });
   if (after === 0) {
     return 1; // 胜利跳过菜单
@@ -437,13 +441,13 @@ async function syokusyu_milk() {
   const target = era_flag.target;
   if (
     abl(target, 1) >= 5 &&
-    !chara(target).chara.母乳体质 &&
+    !EraChara.get(target).talent.get(130) &&
     !tal(target, 109) &&
     !tal(target, 116) &&
     !tal(target, 122)
   ) {
     era.print(`在触手的挤奶动作下，${chara_callname(target)}流出了母乳。`);
-    chara(target).chara.母乳体质 = 1;
+    EraChara.get(target).talent.set(130, 1);
     era.print(`${chara_callname(target)}获得了【母乳体质】！`);
   }
   return 1;
@@ -462,7 +466,7 @@ async function equip_com100() {
   a = apply_timid_apathetic(target, a);
   add_lose(target, 0, a);
   add_lose(target, 1, a * 2);
-  era.add(`delta:${target}:10`, a * 20);
+  EraChara.get(target).delta.add(10, a * 20);
   add_src(target, 8, a * 10);
   add_src(target, 14, a * 5);
   add_src(target, 10, 2000);
@@ -472,7 +476,7 @@ async function equip_com100() {
   set_src(target, 17, times(src(target, 17), 2.0));
   set_src(target, 13, times(src(target, 13), 1.8));
 
-  if ((era.get(`maxbase:${player}:4`) || 0) !== 0) {
+  if (EraChara.get(player).maxbase.get(4) !== 0) {
     let b = [500, 600, 800, 1000, 1400, 2000][Math.min(abl(target, 12), 5)];
     b = times(b, [0.8, 0.9, 1.0, 1.1, 1.2, 1.3][Math.min(abl(target, 10), 5)]);
     let pmul = 1.0;
@@ -497,29 +501,29 @@ async function equip_com100() {
     const e = settle_ejaculation_gauge(player, b, 4);
 
     if (e === 2) {
-      chara(target).dungeon.精液经验 += 3; // EXP:20
+      EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 3); // EXP:20
       era.print('触手大量射精');
       era.print('精液经验＋３');
       era_flag.tentacle_round += 1;
-      if (tequip(target, 11)) game.train.对象膣内射精 = 2; // TFLAG:38
+      if (tequip(target, 11)) era_tflag.set(38, 2); // TFLAG:38
     } else if (e === 1) {
-      chara(target).dungeon.精液经验 += 1;
+      EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 1);
       era.print('触手射精');
       era.print('精液经验＋１');
       era_flag.tentacle_round += 1;
-      if (tequip(target, 11)) game.train.对象膣内射精 = 1;
+      if (tequip(target, 11)) era_tflag.set(38, 1);
     }
-    game.train.怪物射精或购入金 = e; // TFLAG:15
+    era_tflag.set(15, e); // TFLAG:15
   }
 
-  if (chara(target).dungeon.触手经验 === 0) {
-    chara(target).dungeon.异常经验 += 1; // EXP:50
+  if (EraChara.get(target).exp.get(55) === 0) {
+    EraChara.get(target).exp.set(50, EraChara.get(target).exp.get(50) + 1); // EXP:50
     era.print('异常经验＋1');
   }
   era_flag.tentacle_round += 1;
   const t_final = era_flag.tentacle_round;
   era.print(`触手经验＋${t_final}`); // PRINT + PRINTVL
-  chara(target).dungeon.触手经验 += t_final; // EXP:55
+  EraChara.get(target).exp.set(55, EraChara.get(target).exp.get(55) + t_final); // EXP:55
   era_flag.tentacle_round = 0;
   return 1;
 }
@@ -535,7 +539,7 @@ async function equip_com108() {
     add_lose(target, 1, 100);
   }
   apply_serve_and_skill(target);
-  chara(target).dungeon.口交经验 += 1;
+  EraChara.get(target).exp.set(22, EraChara.get(target).exp.get(22) + 1);
   era.print('口交经验＋１');
   era_flag.tentacle_round += 1;
   return 1;

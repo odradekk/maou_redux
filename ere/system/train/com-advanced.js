@@ -17,14 +17,14 @@
  * COM135 经 21 号规则可能跳到 COM64（三人，J15 真身已交付）。
  */
 const era = require('#/era-electron');
-const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
+const era_tflag = require('#/era-utils/era-tflag');
+const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { adv_com_family, get_adv_com } = require('#/system/train/com-adv');
+const { confirm_condom } = require('#/system/train/com-condom');
 const { com_able_family, com_family } = require('#/system/train/com-family');
 const { com_order } = require('#/system/train/com-order');
-const { confirm_condom } = require('#/system/train/com-condom');
 const {
   com_after_vagina_sex,
   com_ejac_player_milk,
@@ -43,19 +43,19 @@ const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { NOITEM } = require('#/data/noitem-const');
 
-const tal = (id, i) => era.get(`talent:${id}:${i}`) || 0;
-const abl = (id, i) => Math.floor(era.get(`abl:${id}:${i}`) || 0);
-const tequip = (id, i) => era.get(`tequip:${id}:${i}`) || 0;
-const palam = (id, i) => era.get(`palam:${id}:${i}`) || 0;
-const exp = (id, i) => era.get(`exp:${id}:${i}`) || 0;
-const stain = (id, i) => era.get(`stain:${id}:${i}`) || 0;
-const src = (id, i) => era.get(`source:${id}:${i}`) || 0;
-const set_src = (id, i, v) => era.set(`source:${id}:${i}`, v);
-const add_src = (id, i, v) => era.add(`source:${id}:${i}`, v);
-const add_lose = (id, i, v) => era.add(`deltabase:${id}:${i}`, -v);
-const worn = (id) => era.get(`cflag:${id}:40`) || 0;
-const special = (id) => era.get(`cflag:${id}:42`) || 0;
-const clothes_on = () => (era.get('flag:37') || 0) !== 0;
+const tal = (id, i) => EraChara.get(id).talent.get(i);
+const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
+const tequip = (id, i) => EraChara.get(id).tequip.get(i);
+const palam = (id, i) => EraChara.get(id).param.get(i);
+const exp = (id, i) => EraChara.get(id).exp.get(i);
+const stain = (id, i) => EraChara.get(id).stain.get(i);
+const src = (id, i) => EraChara.get(id).source.get(i);
+const set_src = (id, i, v) => EraChara.get(id).source.set(i, v);
+const add_src = (id, i, v) => EraChara.get(id).source.add(i, v);
+const add_lose = (id, i, v) => EraChara.get(id).deltabase.add(i, -v);
+const worn = (id) => EraChara.get(id).cflag.get(40);
+const special = (id) => EraChara.get(id).cflag.get(42);
+const clothes_on = () => era_flag.clothing_system !== 0;
 const target_name = () => chara_callname(era_flag.target);
 const player_name = () => chara_callname(era_flag.player);
 const player_nickname = () => chara_nickname(era_flag.player);
@@ -108,9 +108,7 @@ function filthy_player() {
 }
 
 function same_trainer() {
-  return era_flag.assiplay
-    ? game.system.上次调教者是助手 !== 0
-    : game.system.上次调教者是助手 === 0;
+  return era_flag.assiplay ? era_tflag.get(50) !== 0 : era_tflag.get(50) === 0;
 }
 
 /**
@@ -132,7 +130,7 @@ function insert_able(opts = {}) {
   const { skill = false, duel = true, beast = true } = opts;
   const target = era_flag.target;
   const player = era_flag.player;
-  if (game.train.自由调教跳转 === 1) return 0; // 追加指令未许可
+  if (era_flag.free_train_jump === 1) return 0; // 追加指令未许可
   if (skill) return 0;
   if (tequip(target, 11)) return 0; // 震动器
   if (tal(target, 122)) return 0; // 男人
@@ -164,7 +162,7 @@ function able121() {
 function able122() {
   const target = era_flag.target;
   const player = era_flag.player;
-  if (game.train.自由调教跳转 === 1) return 0;
+  if (era_flag.free_train_jump === 1) return 0;
   if (!tal(target, 121) && !tal(target, 122)) return 0; // 对象需男人/扶她
   if (!tal(player, 121) && !tal(player, 122) && !has_pband()) return 0;
   if (tequip(target, 90)) return 0;
@@ -188,8 +186,8 @@ function oral_common(opts = {}) {
   } = opts;
   const target = era_flag.target;
   const player = era_flag.player;
-  if (game.train.自由调教跳转 === 1) return 0;
-  if ((era.get('tflag:899') || 0) > 0) return 0; // 失神
+  if (era_flag.free_train_jump === 1) return 0;
+  if (era_tflag.get(899) > 0) return 0; // 失神
   if (skill_and) return 0;
   if (extra()) return 0;
   if (!tal(player, 121) && !tal(player, 122)) return 0;
@@ -571,7 +569,7 @@ function source120(com_context) {
 async function message_b120() {
   const cid = era_flag.target;
   const prev = era_flag.prevcom;
-  const fainted = (era.get('tflag:899') || 0) !== 0;
+  const fainted = era_tflag.get(899) !== 0;
   const e0 = exp(cid, 0);
   if (prev === 34 && !fainted) {
     era.print(
@@ -643,7 +641,7 @@ async function message_b120() {
 async function com120(com_context) {
   const { target: cid } = com_context;
   const select = era_flag.selectcom;
-  game.train.三人PLAY持续 = 0;
+  era_tflag.set(42, 0);
   if (select === 34 || (select >= 20 && select <= 23)) {
     era.print(`${read_train_name(select)}Ｇ点蹂躏`);
   } else {
@@ -651,9 +649,9 @@ async function com120(com_context) {
   }
   era_flag.selectcom = 120; // 升格抵达时回填号位
   await train_message_b();
-  game.train.伴V经验指令 = 1;
+  era_tflag.set(19, 1);
   if (tal(cid, 85) && !era_flag.assiplay && exp(cid, 0) === 0) {
-    game.train.主人导致处女丧失 = 1;
+    era_tflag.set(20, 1);
   }
   await com_ejac_player_sex();
   source120(com_context);
@@ -878,7 +876,7 @@ function source121(com_context) {
 async function message_b121() {
   const cid = era_flag.target;
   const prev = era_flag.prevcom;
-  const fainted = (era.get('tflag:899') || 0) !== 0;
+  const fainted = era_tflag.get(899) !== 0;
   const e0 = exp(cid, 0);
   if (prev === 34 && !fainted) {
     era.print(
@@ -960,7 +958,7 @@ async function message_b121() {
 async function com121(com_context) {
   const { target: cid } = com_context;
   const select = era_flag.selectcom;
-  game.train.三人PLAY持续 = 0;
+  era_tflag.set(42, 0);
   if (select === 34 || (select >= 20 && select <= 23)) {
     era.print(`${read_train_name(select)}子宫口蹂躏`);
   } else {
@@ -968,9 +966,9 @@ async function com121(com_context) {
   }
   era_flag.selectcom = 121; // 升格抵达时回填号位
   await train_message_b();
-  game.train.伴V经验指令 = 1;
+  era_tflag.set(19, 1);
   if (tal(cid, 85) && !era_flag.assiplay && exp(cid, 0) === 0) {
-    game.train.主人导致处女丧失 = 1;
+    era_tflag.set(20, 1);
   }
   await com_ejac_player_sex();
   source121(com_context);
@@ -1036,7 +1034,7 @@ async function order122(com_context) {
       abl(cid, 32),
     );
   }
-  const mark1 = Math.floor(era.get(`mark:${cid}:1`) || 0);
+  const mark1 = Math.floor(EraChara.get(cid).mark.get(1));
   if (mark1) {
     append_term(parts, state, `${name_of('markname', 1)}LV${mark1}`, mark1 * 2);
   }
@@ -1143,31 +1141,31 @@ function ejac122(com_context) {
   if (e === 2) {
     times_src(cid, 7, 2);
     times_src(cid, 5, 1.5);
-    era.add(`exp:${player}:3`, 2);
-    chara(cid).dungeon.精液经验 += 9;
+    EraChara.get(player).exp.add(3, 2);
+    EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + 9);
     era.print('大量射精');
     era.print('精液经验＋９');
-    era.set(`stain:${player}:2`, stain(player, 2) | 4);
-    game.train.股间射精 = 2;
+    EraChara.get(player).stain.set(2, stain(player, 2) | 4);
+    era_tflag.set(9, 2);
   } else if (e === 1) {
-    era.add(`exp:${player}:3`, 1);
-    chara(cid).dungeon.精液经验 += 3;
+    EraChara.get(player).exp.add(3, 1);
+    EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + 3);
     era.print('射精');
     era.print('精液经验＋３');
-    era.set(`stain:${player}:2`, stain(player, 2) | 4);
-    game.train.股间射精 = 1;
+    EraChara.get(player).stain.set(2, stain(player, 2) | 4);
+    era_tflag.set(9, 1);
   }
   const merged = stain(cid, 2) | stain(player, 2);
-  era.set(`stain:${cid}:2`, merged);
-  era.set(`stain:${player}:2`, merged);
+  EraChara.get(cid).stain.set(2, merged);
+  EraChara.get(player).stain.set(2, merged);
   if (tal(cid, 122) === 1 && tal(player, 122) === 1) {
     era.print(`${name_of('expname', 41)}+8`);
-    era.add(`exp:${cid}:41`, 8);
+    EraChara.get(cid).exp.add(41, 8);
   }
   if (!era_flag.assiplay && abl(cid, 0) >= 3) {
-    game.train.主人经验 += 1;
+    era_tflag.set(30, era_tflag.get(30) + 1);
   }
-  game.train.快乐经验 = 1;
+  era_tflag.set(100, 1);
 }
 
 async function message_b122() {
@@ -1233,7 +1231,7 @@ async function order123(com_context, y) {
       abl(cid, 32) * 3,
     );
   }
-  const mark1 = Math.floor(era.get(`mark:${cid}:1`) || 0);
+  const mark1 = Math.floor(EraChara.get(cid).mark.get(1));
   if (mark1) {
     append_term(parts, state, `${name_of('markname', 1)}LV${mark1}`, mark1);
   }
@@ -1343,24 +1341,24 @@ function ejac123(com_context, e) {
   if (e === 2) {
     times_src(cid, 7, 2);
     times_src(cid, 5, 1.5);
-    era.add(`exp:${player}:3`, 2);
-    chara(cid).dungeon.精液经验 += 9;
+    EraChara.get(player).exp.add(3, 2);
+    EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + 9);
     era.print('大量射精');
     era.print('精液经验＋９');
-    era.set(`stain:${player}:2`, stain(player, 2) | 4);
-    game.train.口中射精 = 2;
+    EraChara.get(player).stain.set(2, stain(player, 2) | 4);
+    era_tflag.set(0, 2);
     if (Math.floor(Math.random() * 5) === 0 && tal(cid, 340)) {
-      era.set(`cflag:${cid}:113`, 4);
+      EraChara.get(cid).cflag.set(113, 4);
     }
   } else if (e === 1) {
-    era.add(`exp:${player}:3`, 1);
-    chara(cid).dungeon.精液经验 += 3;
+    EraChara.get(player).exp.add(3, 1);
+    EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + 3);
     era.print('射精');
     era.print('精液经验＋３');
-    era.set(`stain:${player}:2`, stain(player, 2) | 4);
-    game.train.口中射精 = 1;
+    EraChara.get(player).stain.set(2, stain(player, 2) | 4);
+    era_tflag.set(0, 1);
     if (Math.floor(Math.random() * 10) === 0 && tal(cid, 340)) {
-      era.set(`cflag:${cid}:113`, 4);
+      EraChara.get(cid).cflag.set(113, 4);
     }
   }
   return e;
@@ -1369,35 +1367,35 @@ function ejac123(com_context, e) {
 function after123(com_context, e) {
   const { target: cid, player } = com_context;
   const merged = stain(cid, 0) | stain(player, 2);
-  era.set(`stain:${cid}:0`, merged);
-  era.set(`stain:${player}:2`, merged);
+  EraChara.get(cid).stain.set(0, merged);
+  EraChara.get(player).stain.set(2, merged);
   if (abl(cid, 16) >= 2 && abl(cid, 12) >= 2) {
-    era.set(`stain:${player}:2`, 2);
-    if (e >= 1) game.train.口交射精后 = 1;
+    EraChara.get(player).stain.set(2, 2);
+    if (e >= 1) era_tflag.set(8, 1);
   }
   if (tal(cid, 122) === 0 && tal(player, 122) === 0) {
     era.print(`${name_of('expname', 40)}+7`);
-    era.add(`exp:${cid}:40`, 7);
+    EraChara.get(cid).exp.add(40, 7);
   } else if (tal(cid, 122) === 1 && tal(player, 122) === 1) {
     era.print(`${name_of('expname', 41)}+7`);
-    era.add(`exp:${cid}:41`, 7);
+    EraChara.get(cid).exp.add(41, 7);
   }
   if (!era_flag.assiplay && exp(cid, 0) >= EXPLV[3]) {
-    game.train.主人经验 += 1;
+    era_tflag.set(30, era_tflag.get(30) + 1);
   }
-  if ((era.get(`cflag:${cid}:16`) || 0) === -1) {
-    era.set(`cflag:${cid}:16`, player + 201);
-    era.set(`cstr:${cid}:4`, chara_callname(player));
-    era.set('tflag:13', 1);
+  if (EraChara.get(cid).cflag.get(16) === -1) {
+    EraChara.get(cid).cflag.set(16, player + 201);
+    EraChara.get(cid).cstr.set(4, chara_callname(player));
+    era_tflag.set(13, 1);
   }
   const love = tal(cid, 122) ? 2 : 1;
-  if ((era.get(`cflag:${cid}:2`) || 0) >= 1000 && !era_flag.assiplay) {
+  if (EraChara.get(cid).cflag.get(2) >= 1000 && !era_flag.assiplay) {
     era.print(`${name_of('expname', 23)}+${love}`);
-    era.add(`exp:${cid}:23`, love);
+    EraChara.get(cid).exp.add(23, love);
   }
   if (tal(player, 121)) set_src(cid, 13, Math.floor(src(cid, 13) / 2));
-  game.train.快乐经验 = 1;
-  game.train.屈服刻印结算 = 3;
+  era_tflag.set(100, 1);
+  era_tflag.set(200, 3);
 }
 
 async function message_b123() {
@@ -1428,7 +1426,7 @@ async function com123(com_context) {
   if (!(await order123(com_context, y))) return 0;
   await train_message_b();
   era.print(`${name_of('expname', 22)}＋１`);
-  chara(target).dungeon.口交经验 += 1;
+  EraChara.get(target).exp.set(22, EraChara.get(target).exp.get(22) + 1);
   source123(com_context, y);
   const { b, e } = gauge123(com_context);
   ejac123(com_context, e);
@@ -1476,7 +1474,7 @@ async function order124(com_context, y) {
       abl(cid, 32) * 3,
     );
   }
-  const mark1 = Math.floor(era.get(`mark:${cid}:1`) || 0);
+  const mark1 = Math.floor(EraChara.get(cid).mark.get(1));
   if (mark1) {
     append_term(parts, state, `${name_of('markname', 1)}LV${mark1}`, mark1);
   }
@@ -1580,24 +1578,24 @@ function ejac124(com_context, e) {
   if (e === 2) {
     times_src(cid, 7, 2);
     times_src(cid, 5, 1.5);
-    era.add(`exp:${player}:3`, 2);
-    chara(cid).dungeon.精液经验 += 9;
+    EraChara.get(player).exp.add(3, 2);
+    EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + 9);
     era.print('大量射精');
     era.print('精液经验＋９');
-    era.set(`stain:${player}:2`, stain(player, 2) | 4);
-    game.train.口中射精 = 2;
+    EraChara.get(player).stain.set(2, stain(player, 2) | 4);
+    era_tflag.set(0, 2);
     if (Math.floor(Math.random() * 5) === 0 && tal(cid, 340)) {
-      era.set(`cflag:${cid}:113`, 4);
+      EraChara.get(cid).cflag.set(113, 4);
     }
   } else if (e === 1) {
-    era.add(`exp:${player}:3`, 1);
-    chara(cid).dungeon.精液经验 += 3;
+    EraChara.get(player).exp.add(3, 1);
+    EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + 3);
     era.print('射精');
     era.print('精液经验＋３');
-    era.set(`stain:${player}:2`, stain(player, 2) | 4);
-    game.train.口中射精 = 1;
+    EraChara.get(player).stain.set(2, stain(player, 2) | 4);
+    era_tflag.set(0, 1);
     if (Math.floor(Math.random() * 10) === 0 && tal(cid, 340)) {
-      era.set(`cflag:${cid}:113`, 4);
+      EraChara.get(cid).cflag.set(113, 4);
     }
   }
   return e;
@@ -1606,35 +1604,35 @@ function ejac124(com_context, e) {
 function after124(com_context, e) {
   const { target: cid, player } = com_context;
   const merged = stain(cid, 0) | stain(player, 2);
-  era.set(`stain:${cid}:0`, merged);
-  era.set(`stain:${player}:2`, merged);
+  EraChara.get(cid).stain.set(0, merged);
+  EraChara.get(player).stain.set(2, merged);
   if (abl(cid, 16) >= 2 && abl(cid, 12) >= 2) {
-    era.set(`stain:${player}:2`, 2);
-    if (e >= 1) game.train.口交射精后 = 1;
+    EraChara.get(player).stain.set(2, 2);
+    if (e >= 1) era_tflag.set(8, 1);
   }
   if (tal(cid, 122) === 0 && tal(player, 122) === 0) {
     era.print(`${name_of('expname', 40)}+7`);
-    era.add(`exp:${cid}:40`, 7);
+    EraChara.get(cid).exp.add(40, 7);
   } else if (tal(cid, 122) === 1 && tal(player, 122) === 1) {
     era.print(`${name_of('expname', 41)}+7`);
-    era.add(`exp:${cid}:41`, 7);
+    EraChara.get(cid).exp.add(41, 7);
   }
   if (!era_flag.assiplay && exp(cid, 0) >= EXPLV[3]) {
-    game.train.主人经验 += 1;
+    era_tflag.set(30, era_tflag.get(30) + 1);
   }
-  if ((era.get(`cflag:${cid}:16`) || 0) === -1) {
-    era.set(`cflag:${cid}:16`, 201);
-    era.set(`cstr:${cid}:4`, chara_callname(player));
-    era.set('tflag:13', 1);
+  if (EraChara.get(cid).cflag.get(16) === -1) {
+    EraChara.get(cid).cflag.set(16, 201);
+    EraChara.get(cid).cstr.set(4, chara_callname(player));
+    era_tflag.set(13, 1);
   }
   const love = tal(cid, 122) ? 2 : 1;
-  if ((era.get(`cflag:${cid}:2`) || 0) >= 1000 && !era_flag.assiplay) {
+  if (EraChara.get(cid).cflag.get(2) >= 1000 && !era_flag.assiplay) {
     era.print(`${name_of('expname', 23)}+${love}`);
-    era.add(`exp:${cid}:23`, love);
+    EraChara.get(cid).exp.add(23, love);
   }
   if (tal(player, 121)) set_src(cid, 13, Math.floor(src(cid, 13) / 2));
-  game.train.快乐经验 = 1;
-  game.train.屈服刻印结算 = 2;
+  era_tflag.set(100, 1);
+  era_tflag.set(200, 2);
 }
 
 async function message_b124() {
@@ -1658,7 +1656,7 @@ async function com124(com_context) {
   if (!(await order124(com_context, y))) return 0;
   await train_message_b();
   era.print(`${name_of('expname', 22)}＋１`);
-  chara(target).dungeon.口交经验 += 1;
+  EraChara.get(target).exp.set(22, EraChara.get(target).exp.get(22) + 1);
   source124(com_context, y);
   const { b, e } = gauge124(com_context);
   ejac124(com_context, e);
@@ -1725,7 +1723,7 @@ async function order125(com_context, y) {
       abl(cid, 31) * 3,
     );
   }
-  const mark1 = Math.floor(era.get(`mark:${cid}:1`) || 0);
+  const mark1 = Math.floor(EraChara.get(cid).mark.get(1));
   if (mark1) {
     append_term(parts, state, `${name_of('markname', 1)}LV${mark1}`, mark1);
   }
@@ -2036,48 +2034,48 @@ function source125(com_context, y) {
 function after125(com_context, e) {
   const { target: cid, player } = com_context;
   const mouth = stain(cid, 0) | stain(player, 2);
-  era.set(`stain:${cid}:0`, mouth);
-  era.set(`stain:${player}:2`, mouth);
+  EraChara.get(cid).stain.set(0, mouth);
+  EraChara.get(player).stain.set(2, mouth);
   const finger_b = stain(cid, 1) | stain(cid, 5);
-  era.set(`stain:${cid}:1`, finger_b);
-  era.set(`stain:${cid}:5`, finger_b);
+  EraChara.get(cid).stain.set(1, finger_b);
+  EraChara.get(cid).stain.set(5, finger_b);
   const finger_v = stain(cid, 1) | stain(cid, 3);
-  era.set(`stain:${cid}:1`, finger_v);
-  era.set(`stain:${cid}:3`, finger_v);
+  EraChara.get(cid).stain.set(1, finger_v);
+  EraChara.get(cid).stain.set(3, finger_v);
   if (tequip(cid, 18) === 1) {
-    era.set(`stain:${cid}:1`, 0);
-    era.set(`stain:${cid}:2`, 2);
-    era.set(`stain:${cid}:3`, 1);
-    era.set(`stain:${cid}:4`, 8);
-    era.set(`palam:${cid}:3`, Math.floor(palam(cid, 3) / 2));
+    EraChara.get(cid).stain.set(1, 0);
+    EraChara.get(cid).stain.set(2, 2);
+    EraChara.get(cid).stain.set(3, 1);
+    EraChara.get(cid).stain.set(4, 8);
+    EraChara.get(cid).param.set(3, Math.floor(palam(cid, 3) / 2));
   }
   if (abl(cid, 16) >= 2 && abl(cid, 12) >= 2) {
-    era.set(`stain:${player}:2`, 2);
-    if (e >= 1) game.train.口交射精后 = 1;
+    EraChara.get(player).stain.set(2, 2);
+    if (e >= 1) era_tflag.set(8, 1);
   }
   if (tal(cid, 122) === 0 && tal(player, 122) === 0) {
     era.print(`${name_of('expname', 40)}+7`);
-    era.add(`exp:${cid}:40`, 7);
+    EraChara.get(cid).exp.add(40, 7);
   } else if (tal(cid, 122) === 1 && tal(player, 122) === 1) {
     era.print(`${name_of('expname', 41)}+7`);
-    era.add(`exp:${cid}:41`, 7);
+    EraChara.get(cid).exp.add(41, 7);
   }
   if (!era_flag.assiplay && exp(cid, 0) >= EXPLV[3]) {
-    game.train.主人经验 += 1;
+    era_tflag.set(30, era_tflag.get(30) + 1);
   }
-  if ((era.get(`cflag:${cid}:16`) || 0) === -1) {
-    era.set(`cflag:${cid}:16`, 201);
-    era.set(`cstr:${cid}:4`, chara_callname(player));
-    era.set('tflag:13', 1);
+  if (EraChara.get(cid).cflag.get(16) === -1) {
+    EraChara.get(cid).cflag.set(16, 201);
+    EraChara.get(cid).cstr.set(4, chara_callname(player));
+    era_tflag.set(13, 1);
   }
   const love = tal(cid, 122) ? 2 : 1;
-  if ((era.get(`cflag:${cid}:2`) || 0) >= 1000 && !era_flag.assiplay) {
+  if (EraChara.get(cid).cflag.get(2) >= 1000 && !era_flag.assiplay) {
     era.print(`${name_of('expname', 23)}+${love}`);
-    era.add(`exp:${cid}:23`, love);
+    EraChara.get(cid).exp.add(23, love);
   }
   if (tal(player, 121)) set_src(cid, 13, Math.floor(src(cid, 13) / 2));
-  game.train.快乐经验 = 1;
-  game.train.屈服刻印结算 = 3;
+  era_tflag.set(100, 1);
+  era_tflag.set(200, 3);
 }
 
 async function message_b125() {
@@ -2112,9 +2110,9 @@ async function com125(com_context) {
   if (!(await order125(com_context, y))) return 0;
   await train_message_b();
   era.print(`${name_of('expname', 22)}＋１`);
-  chara(target).dungeon.口交经验 += 1;
+  EraChara.get(target).exp.set(22, EraChara.get(target).exp.get(22) + 1);
   era.print(`${name_of('expname', 10)}＋１`);
-  chara(target).dungeon.自慰经验 += 1;
+  EraChara.get(target).exp.set(10, EraChara.get(target).exp.get(10) + 1);
   source125(com_context, y);
   const { b, e } = gauge124(com_context);
   ejac124(com_context, e);
@@ -2169,38 +2167,38 @@ function gauge126(com_context) {
 function after126(com_context, e) {
   const { target: cid, player } = com_context;
   const finger = stain(cid, 1) | stain(player, 2);
-  era.set(`stain:${cid}:1`, finger);
-  era.set(`stain:${player}:2`, finger);
+  EraChara.get(cid).stain.set(1, finger);
+  EraChara.get(player).stain.set(2, finger);
   const mouth = stain(cid, 0) | stain(player, 2);
-  era.set(`stain:${cid}:0`, mouth);
-  era.set(`stain:${player}:2`, mouth);
+  EraChara.get(cid).stain.set(0, mouth);
+  EraChara.get(player).stain.set(2, mouth);
   if (abl(cid, 16) >= 2 && abl(cid, 12) >= 2) {
-    era.set(`stain:${player}:2`, 2);
-    if (e >= 1) game.train.口交射精后 = 1;
+    EraChara.get(player).stain.set(2, 2);
+    if (e >= 1) era_tflag.set(8, 1);
   }
   if (tal(cid, 122) === 0 && tal(player, 122) === 0) {
     era.print(`${name_of('expname', 40)}+7`);
-    era.add(`exp:${cid}:40`, 7);
+    EraChara.get(cid).exp.add(40, 7);
   } else if (tal(cid, 122) === 1 && tal(player, 122) === 1) {
     era.print(`${name_of('expname', 41)}+7`);
-    era.add(`exp:${cid}:41`, 7);
+    EraChara.get(cid).exp.add(41, 7);
   }
   if (!era_flag.assiplay && exp(cid, 0) >= EXPLV[3]) {
-    game.train.主人经验 += 1;
+    era_tflag.set(30, era_tflag.get(30) + 1);
   }
-  if ((era.get(`cflag:${cid}:16`) || 0) === -1) {
-    era.set(`cflag:${cid}:16`, 201);
-    era.set(`cstr:${cid}:4`, chara_callname(player));
-    era.set('tflag:13', 1);
+  if (EraChara.get(cid).cflag.get(16) === -1) {
+    EraChara.get(cid).cflag.set(16, 201);
+    EraChara.get(cid).cstr.set(4, chara_callname(player));
+    era_tflag.set(13, 1);
   }
   const love = tal(cid, 122) ? 2 : 1;
-  if ((era.get(`cflag:${cid}:2`) || 0) >= 1000 && !era_flag.assiplay) {
+  if (EraChara.get(cid).cflag.get(2) >= 1000 && !era_flag.assiplay) {
     era.print(`${name_of('expname', 23)}+${love}`);
-    era.add(`exp:${cid}:23`, love);
+    EraChara.get(cid).exp.add(23, love);
   }
   if (tal(player, 121)) set_src(cid, 13, Math.floor(src(cid, 13) / 2));
-  game.train.快乐经验 = 1;
-  game.train.屈服刻印结算 = 2;
+  era_tflag.set(100, 1);
+  era_tflag.set(200, 2);
 }
 
 async function message_b126() {
@@ -2225,7 +2223,7 @@ async function com126(com_context) {
   if (!(await order124(com_context, y))) return 0;
   await train_message_b();
   era.print(`${name_of('expname', 22)}＋１`);
-  chara(target).dungeon.口交经验 += 1;
+  EraChara.get(target).exp.set(22, EraChara.get(target).exp.get(22) + 1);
   source126(com_context, y);
   const { b, e } = gauge126(com_context);
   ejac124(com_context, e);
@@ -2255,7 +2253,7 @@ async function com127(com_context) {
   if (!(await order124(com_context, y))) return 0;
   await train_message_b();
   era.print(`${name_of('expname', 22)}＋１`);
-  chara(target).dungeon.口交经验 += 1;
+  EraChara.get(target).exp.set(22, EraChara.get(target).exp.get(22) + 1);
   source124(com_context, y);
   const { b, e } = gauge124(com_context);
   ejac124(com_context, e);
@@ -2381,8 +2379,8 @@ function source128(com_context) {
 function after128(com_context) {
   const { target: cid, player } = com_context;
   const mouth = stain(cid, 0) | stain(player, 0);
-  era.set(`stain:${cid}:0`, mouth);
-  era.set(`stain:${player}:0`, mouth);
+  EraChara.get(cid).stain.set(0, mouth);
+  EraChara.get(player).stain.set(0, mouth);
 }
 
 async function message_b128() {
@@ -2401,9 +2399,9 @@ async function com128(com_context) {
   if (!(await confirm_condom())) return 0;
   era.print('正常位・接吻');
   await train_message_b();
-  game.train.伴V经验指令 = 1;
+  era_tflag.set(19, 1);
   if (tal(cid, 85) && !era_flag.assiplay && exp(cid, 0) === 0) {
-    game.train.主人导致处女丧失 = 1;
+    era_tflag.set(20, 1);
   }
   await com_ejac_player_sex();
   source128(com_context);
@@ -2545,9 +2543,9 @@ async function com129(com_context) {
   if (!(await confirm_condom())) return 0;
   era.print('正常位・胸爱抚');
   await train_message_b();
-  game.train.伴V经验指令 = 1;
+  era_tflag.set(19, 1);
   if (tal(cid, 85) && !era_flag.assiplay && exp(cid, 0) === 0) {
-    game.train.主人导致处女丧失 = 1;
+    era_tflag.set(20, 1);
   }
   await com_ejac_player_sex();
   source129(com_context);
@@ -2687,11 +2685,11 @@ function source130(com_context) {
 function after130(com_context) {
   const { target: cid, player } = com_context;
   const mouth = stain(cid, 0) | stain(player, 0);
-  era.set(`stain:${cid}:0`, mouth);
-  era.set(`stain:${player}:0`, mouth);
+  EraChara.get(cid).stain.set(0, mouth);
+  EraChara.get(player).stain.set(0, mouth);
   const breast_stain = stain(cid, 5) | stain(player, 1);
-  era.set(`stain:${cid}:5`, breast_stain);
-  era.set(`stain:${player}:1`, breast_stain);
+  EraChara.get(cid).stain.set(5, breast_stain);
+  EraChara.get(player).stain.set(1, breast_stain);
 }
 
 async function message_b130() {
@@ -2710,7 +2708,7 @@ async function message_b130() {
   }
   if (tal(cid, 85)) era.print('接着两人双手十指紧扣、');
   era.print('在肉体与灵魂交汇中挺动着腰、不停地捅着子宫…');
-  if ((era.get('tflag:899') || 0) !== 0) return;
+  if (era_tflag.get(899) !== 0) return;
   const e0 = exp(cid, 0);
   if (e0 <= 30 || (e0 >= 31 && e0 <= 50)) {
     era.print(`${target_name()}觉得异物感太强了、很痛苦的样子…`);
@@ -2746,9 +2744,9 @@ async function com130(com_context) {
   if (!(await confirm_condom())) return 0;
   era.print('正常位ＳＰ');
   await train_message_b();
-  game.train.伴V经验指令 = 1;
+  era_tflag.set(19, 1);
   if (tal(cid, 85) && !era_flag.assiplay && exp(cid, 0) === 0) {
-    game.train.主人导致处女丧失 = 1;
+    era_tflag.set(20, 1);
   }
   await com_ejac_player_sex();
   source130(com_context);
@@ -2778,7 +2776,7 @@ function source131(com_context) {
     set_src(cid, 6, 5000);
     if (era_flag.assiplay && tal(player, 122) === 0) {
       era.print(`${name_of('expname', 50)}＋１`);
-      chara(cid).dungeon.异常经验 += 1;
+      EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + 1);
     }
   } else if (e0 < EXPLV[2]) {
     times_src(cid, 1, 0.6);
@@ -2893,14 +2891,14 @@ async function com131(com_context) {
   if (!(await confirm_condom())) return 0;
   era.print('背后位・胸爱抚');
   await train_message_b();
-  game.train.伴V经验指令 = 1;
+  era_tflag.set(19, 1);
   if (
     tal(cid, 85) &&
     !era_flag.assiplay &&
     exp(cid, 0) === 0 &&
     !tequip(cid, 89)
   ) {
-    game.train.主人导致处女丧失 = 1;
+    era_tflag.set(20, 1);
   }
   await com_ejac_player_sex();
   source131(com_context);
@@ -2932,7 +2930,7 @@ function source132(com_context) {
     set_src(cid, 6, 5000);
     if (era_flag.assiplay && tal(player, 122) === 0) {
       era.print(`${name_of('expname', 50)}＋１`);
-      chara(cid).dungeon.异常经验 += 1;
+      EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + 1);
     }
   } else if (e0 < EXPLV[2]) {
     times_src(cid, 1, 0.6);
@@ -3033,7 +3031,7 @@ function source132(com_context) {
 async function message_b132() {
   const cid = era_flag.target;
   era.print(`${target_name()}被从后侵犯着、颤抖着的屁股被打着…`);
-  if ((era.get('tflag:899') || 0) !== 0) return;
+  if (era_tflag.get(899) !== 0) return;
   const masochist = abl(cid, 21);
   if (masochist < 3) {
     era.print(
@@ -3060,14 +3058,14 @@ async function com132(com_context) {
   if (!(await confirm_condom())) return 0;
   era.print('背后位・打屁股');
   await train_message_b();
-  game.train.伴V经验指令 = 1;
+  era_tflag.set(19, 1);
   if (
     tal(cid, 85) &&
     !era_flag.assiplay &&
     exp(cid, 0) === 0 &&
     !tequip(cid, 89)
   ) {
-    game.train.主人导致处女丧失 = 1;
+    era_tflag.set(20, 1);
   }
   await com_ejac_player_sex();
   source132(com_context);
@@ -3109,7 +3107,7 @@ function source133(com_context) {
     set_src(cid, 6, 5000);
     if (era_flag.assiplay && tal(player, 122) === 0) {
       era.print(`${name_of('expname', 50)}＋１`);
-      chara(cid).dungeon.异常经验 += 1;
+      EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + 1);
     }
   } else if (e0 < EXPLV[2]) {
     times_src(cid, 1, 0.6);
@@ -3205,11 +3203,11 @@ function source133(com_context) {
 function after133(com_context) {
   const { target: cid, player } = com_context;
   const mouth = stain(cid, 0) | stain(player, 0);
-  era.set(`stain:${cid}:0`, mouth);
-  era.set(`stain:${player}:0`, mouth);
+  EraChara.get(cid).stain.set(0, mouth);
+  EraChara.get(player).stain.set(0, mouth);
   const breast_stain = stain(cid, 5) | stain(player, 1);
-  era.set(`stain:${cid}:5`, breast_stain);
-  era.set(`stain:${player}:1`, breast_stain);
+  EraChara.get(cid).stain.set(5, breast_stain);
+  EraChara.get(player).stain.set(1, breast_stain);
 }
 
 async function message_b133() {
@@ -3241,14 +3239,14 @@ async function com133(com_context) {
   if (!(await confirm_condom())) return 0;
   era.print('站立背后位');
   await train_message_b();
-  game.train.伴V经验指令 = 1;
+  era_tflag.set(19, 1);
   if (
     tal(cid, 85) &&
     !era_flag.assiplay &&
     exp(cid, 0) === 0 &&
     !tequip(cid, 89)
   ) {
-    game.train.主人导致处女丧失 = 1;
+    era_tflag.set(20, 1);
   }
   await com_ejac_player_sex();
   source133(com_context);
@@ -3290,7 +3288,7 @@ function source134(com_context) {
     set_src(cid, 6, 5000);
     if (era_flag.assiplay && tal(player, 122) === 0) {
       era.print(`${name_of('expname', 50)}＋１`);
-      chara(cid).dungeon.异常经验 += 1;
+      EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + 1);
     }
   } else if (e0 < EXPLV[2]) {
     times_src(cid, 1, 0.6);
@@ -3384,7 +3382,7 @@ function source134(com_context) {
     times_src(cid, 3, 2);
     times_src(cid, 17, 1.5);
   }
-  if ((era.get('tflag:59') || 0) === 132 || era_flag.prevcom === 132) {
+  if (era_tflag.get(59) === 132 || era_flag.prevcom === 132) {
     const masochist = [
       [0.6, 0.8, 0.8],
       [0.8, 1, 1],
@@ -3423,7 +3421,7 @@ async function message_b134() {
   era.print(
     `${target_name()}的手腕被抓住拉到腰的两旁、保持这样的姿态、阴茎不断突进、蹂躏着子宫口…`,
   );
-  if ((era.get('tflag:899') || 0) !== 0) return;
+  if (era_tflag.get(899) !== 0) return;
   const e0 = exp(cid, 0);
   if (e0 <= 30 || (e0 >= 31 && e0 <= 50)) {
     era.print(`${target_name()}觉得异物感太强了、很痛苦的样子…`);
@@ -3461,14 +3459,14 @@ async function com134(com_context) {
   if (!(await confirm_condom())) return 0;
   era.print('背后位ＳＰ');
   await train_message_b();
-  game.train.伴V经验指令 = 1;
+  era_tflag.set(19, 1);
   if (
     tal(cid, 85) &&
     !era_flag.assiplay &&
     exp(cid, 0) === 0 &&
     !tequip(cid, 89)
   ) {
-    game.train.主人导致处女丧失 = 1;
+    era_tflag.set(20, 1);
   }
   await com_ejac_player_sex();
   source134(com_context);
@@ -3505,7 +3503,7 @@ async function order135(com_context) {
       abl(cid, 31) * 3,
     );
   }
-  const mark1 = Math.floor(era.get(`mark:${cid}:1`) || 0);
+  const mark1 = Math.floor(EraChara.get(cid).mark.get(1));
   if (mark1) {
     append_term(parts, state, `${name_of('markname', 1)}LV${mark1}`, mark1 * 3);
   }
@@ -3595,38 +3593,38 @@ function source135(com_context) {
 function after135(com_context) {
   const { target: cid, player } = com_context;
   const finger_b = stain(cid, 1) | stain(cid, 5);
-  era.set(`stain:${cid}:1`, finger_b);
-  era.set(`stain:${cid}:5`, finger_b);
+  EraChara.get(cid).stain.set(1, finger_b);
+  EraChara.get(cid).stain.set(5, finger_b);
   const finger_v = stain(cid, 1) | stain(cid, 3);
-  era.set(`stain:${cid}:1`, finger_v);
-  era.set(`stain:${cid}:3`, finger_v);
+  EraChara.get(cid).stain.set(1, finger_v);
+  EraChara.get(cid).stain.set(3, finger_v);
   if (tequip(cid, 53) || tequip(cid, 54)) {
-    chara(cid).dungeon.自慰经验 += 2;
+    EraChara.get(cid).exp.set(10, EraChara.get(cid).exp.get(10) + 2);
     era.print('自慰经验＋２');
-    chara(cid).dungeon.调教自慰经验 += 2;
+    EraChara.get(cid).exp.set(11, EraChara.get(cid).exp.get(11) + 2);
     era.print('调教自慰经验＋２');
   } else {
-    chara(cid).dungeon.自慰经验 += 1;
+    EraChara.get(cid).exp.set(10, EraChara.get(cid).exp.get(10) + 1);
     era.print('自慰经验＋１');
-    chara(cid).dungeon.调教自慰经验 += 1;
+    EraChara.get(cid).exp.set(11, EraChara.get(cid).exp.get(11) + 1);
     era.print('调教自慰经验＋１');
   }
   if (
     (tequip(cid, 53) || tequip(cid, 54)) &&
-    (era.get(`cflag:${cid}:3`) || 0) === 0
+    EraChara.get(cid).cflag.get(3) === 0
   ) {
-    chara(cid).dungeon.异常经验 += 1;
+    EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + 1);
     era.print('异常经验＋１');
-    era.set(`cflag:${cid}:3`, 1);
+    EraChara.get(cid).cflag.set(3, 1);
   }
   if (tal(cid, 122) === 0 && tal(player, 122) === 0) {
     era.print(`${name_of('expname', 40)}+3`);
-    era.add(`exp:${cid}:40`, 3);
+    EraChara.get(cid).exp.add(40, 3);
   } else if (tal(cid, 122) === 1 && tal(player, 122) === 1) {
     era.print(`${name_of('expname', 41)}+3`);
-    era.add(`exp:${cid}:41`, 3);
+    EraChara.get(cid).exp.add(41, 3);
   }
-  game.train.屈服刻印结算 = 2;
+  era_tflag.set(200, 2);
 }
 
 async function message_b135() {

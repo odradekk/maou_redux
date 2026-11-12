@@ -17,7 +17,8 @@
  * 归设置面。当前全库无写入点时后两条检查恒不命中，仍完整保留。
  */
 
-const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
 
 /**
  * v_able：角色的 V 行为是否可能。
@@ -26,23 +27,23 @@ const era = require('#/era-electron');
  * @returns {number} 1 = 可 / 0 = 不可
  */
 function v_able(cid) {
-  if (era.get(`talent:${cid}:122`)) {
+  if (EraChara.get(cid).talent.get(122)) {
     return 0; // 男人
   }
-  if (era.get(`talent:${cid}:135`)) {
+  if (EraChara.get(cid).talent.get(135)) {
     return 0; // 未成熟（「萨德豁免」不在判定内，见文件头）
   }
-  if (era.get(`talent:${cid}:0`)) {
+  if (EraChara.get(cid).talent.get(0)) {
     return 0; // 处女
   }
   if (
-    (era.get(`cflag:${cid}:42`) || 0) === 79 &&
-    ((era.get(`cflag:${cid}:40`) || 0) & 64) !== 0 &&
-    era.get('flag:37')
+    EraChara.get(cid).cflag.get(42) === 79 &&
+    (EraChara.get(cid).cflag.get(40) & 64) !== 0 &&
+    era_flag.clothing_system
   ) {
     return 0; // 贞操带（CFLAG:42 = 79 且下着位着装，服装系统启用）
   }
-  if (era.get(`talent:${cid}:273`)) {
+  if (EraChara.get(cid).talent.get(273)) {
     return 0; // 贞操封印
   }
   return 1;

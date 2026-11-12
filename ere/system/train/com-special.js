@@ -31,10 +31,12 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_exflag = require('#/era-utils/era-exflag');
 const era_flag = require('#/era-utils/era-flag');
+const era_item = require('#/era-utils/era-item');
+const era_tflag = require('#/era-utils/era-tflag');
 const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const {
   com_able_family,
   com_family,
@@ -56,15 +58,17 @@ const { NOITEM } = require('#/data/noitem-const');
 /** 本文件没有未移植的调用；口上台词分发随轴 B 实现。 */
 
 const target_id = () => era_flag.target;
-const tq = (cid, index) => era.get(`tequip:${cid}:${index}`) || 0;
-const tal = (cid, index) => era.get(`talent:${cid}:${index}`) || 0;
-const abl = (cid, index) => Math.floor(era.get(`abl:${cid}:${index}`) || 0);
-const palam = (cid, index) => era.get(`palam:${cid}:${index}`) || 0;
-const src = (cid, index) => era.get(`source:${cid}:${index}`) || 0;
-const set_src = (cid, index, value) => era.set(`source:${cid}:${index}`, value);
-const add_src = (cid, index, value) => era.add(`source:${cid}:${index}`, value);
+const tq = (cid, index) => EraChara.get(cid).tequip.get(index);
+const tal = (cid, index) => EraChara.get(cid).talent.get(index);
+const abl = (cid, index) => Math.floor(EraChara.get(cid).abl.get(index));
+const palam = (cid, index) => EraChara.get(cid).param.get(index);
+const src = (cid, index) => EraChara.get(cid).source.get(index);
+const set_src = (cid, index, value) =>
+  EraChara.get(cid).source.set(index, value);
+const add_src = (cid, index, value) =>
+  EraChara.get(cid).source.add(index, value);
 const add_lose = (cid, index, value) =>
-  era.add(`deltabase:${cid}:${index}`, -value);
+  EraChara.get(cid).deltabase.add(index, -value);
 const has_item = (index) =>
   (era.get(`item:${index}`) || 0) > 0 || NOITEM.value !== 0;
 const target_name = () => chara_callname(target_id());
@@ -73,10 +77,10 @@ const target_name = () => chara_callname(target_id());
 function same_sex_exp(cid, player, gain) {
   if (!tal(cid, 122) && !tal(player, 122)) {
     era.print(`百合经验+${gain}`);
-    chara(cid).train.百合经验 += gain;
+    EraChara.get(cid).exp.set(40, EraChara.get(cid).exp.get(40) + gain);
   } else if (tal(cid, 122) && tal(player, 122)) {
     era.print(`断背经验+${gain}`);
-    chara(cid).train.断背经验 += gain;
+    EraChara.get(cid).exp.set(41, EraChara.get(cid).exp.get(41) + gain);
   }
 }
 
@@ -267,10 +271,10 @@ function palam_level5(cid) {
 /** COM59 两处共用的主人经验累积段。 */
 function newlywed_master_exp(cid) {
   if (era_flag.assiplay !== 0) return;
-  if (abl(cid, 10) >= 3) game.train.主人经验 += 10;
-  if (tal(cid, 85)) game.train.主人经验 += 20;
-  if (tal(cid, 76)) game.train.主人经验 += 5;
-  if (tal(cid, 88)) game.train.主人经验 += 30;
+  if (abl(cid, 10) >= 3) era_tflag.set(30, era_tflag.get(30) + 10);
+  if (tal(cid, 85)) era_tflag.set(30, era_tflag.get(30) + 20);
+  if (tal(cid, 76)) era_tflag.set(30, era_tflag.get(30) + 5);
+  if (tal(cid, 88)) era_tflag.set(30, era_tflag.get(30) + 30);
 }
 
 /**
@@ -280,7 +284,7 @@ function newlywed_master_exp(cid) {
  */
 function clear_video_records(cid) {
   for (let index = 480; index <= 489; index += 1) {
-    era.set(`cflag:${cid}:${index}`, 0);
+    EraChara.get(cid).cflag.set(index, 0);
   }
 }
 
@@ -290,7 +294,7 @@ function set_video_record(cid, frame, value) {
   if (index < 460 || index > 489) {
     throw new RangeError(`录像帧槽越界：${index}`);
   }
-  era.set(`cflag:${cid}:${index}`, value);
+  EraChara.get(cid).cflag.set(index, value);
 }
 
 /** com50：润滑液。 */
@@ -300,7 +304,7 @@ async function com50({ target, player }) {
   await train_message_b();
   set_src(cid, 10, 10000);
   set_src(cid, 12, 300);
-  game.train.润滑液 -= 1;
+  era_item.lubricant.count -= 1;
   same_sex_exp(cid, player, 1);
   return 1;
 }
@@ -320,7 +324,7 @@ async function com51({ target, player, assi }) {
     lose0 -= 150;
     lose1 -= 150;
   }
-  const drug_exp = chara(cid).dungeon.药物经验;
+  const drug_exp = EraChara.get(cid).exp.get(57);
   lose0 += tier([300, 50, 0, -50, -100], drug_exp_level(drug_exp));
 
   set_src(cid, 14, 2000);
@@ -337,11 +341,11 @@ async function com51({ target, player, assi }) {
 
   same_sex_exp(cid, player, 1);
   era.print('药物经验+1');
-  chara(cid).dungeon.药物经验 += 1;
-  chara(cid).train.媚药效果 = 1;
-  if (!tq(cid, 90)) game.train.媚药 -= 1;
-  chara(cid).event.媚药残留度 += 1;
-  if (tal(cid, 46)) chara(cid).train.媚药禁断症状 = 1;
+  EraChara.get(cid).exp.set(57, EraChara.get(cid).exp.get(57) + 1);
+  EraChara.get(cid).tequip.set(21, 1);
+  if (!tq(cid, 90)) era_item.aphrodisiac.count -= 1;
+  EraChara.get(cid).cflag.set(31, EraChara.get(cid).cflag.get(31) + 1);
+  if (tal(cid, 46)) EraChara.get(cid).cflag.set(32, 1);
   return 1;
 }
 
@@ -362,7 +366,7 @@ async function com52({ target, player, assi }) {
   }
   lose0 += tier(
     [120, 30, 0, -30, -40],
-    drug_exp_level(chara(cid).dungeon.药物经验),
+    drug_exp_level(EraChara.get(cid).exp.get(57)),
   );
   add_lose(cid, 0, lose0);
   add_lose(cid, 1, lose1);
@@ -371,9 +375,9 @@ async function com52({ target, player, assi }) {
 
   same_sex_exp(cid, player, 1);
   era.print('药物经验+1');
-  chara(cid).dungeon.药物经验 += 1;
-  chara(cid).system.利尿剂 = 1;
-  if (!tq(cid, 90)) game.train.利尿剂 -= 1;
+  EraChara.get(cid).exp.set(57, EraChara.get(cid).exp.get(57) + 1);
+  EraChara.get(cid).tequip.set(22, 1);
+  if (!tq(cid, 90)) era_item.diuretic.count -= 1;
   return 1;
 }
 
@@ -390,14 +394,14 @@ function drug_exp_level(value) {
 async function com53({ target }) {
   const cid = target;
   await train_message_b(); // ：切换前消息看旧 TEQUIP
-  if (chara(cid).train.录像摄影) {
-    chara(cid).train.录像摄影 = 0;
-    game.train.水晶球魔力源 -= 1;
+  if (EraChara.get(cid).tequip.get(53)) {
+    EraChara.get(cid).tequip.set(53, 0);
+    era_item.crystal_ball_mana.count -= 1;
     return 1;
   }
 
-  chara(cid).train.录像摄影 = 1;
-  chara(cid).train.录像时间 = 0;
+  EraChara.get(cid).tequip.set(53, 1);
+  EraChara.get(cid).cflag.set(491, 0);
   clear_video_records(cid);
   let snapshot = 0;
   for (const [index, bit] of [
@@ -414,25 +418,25 @@ async function com53({ target }) {
   ]) {
     if (tq(cid, index)) snapshot |= bit;
   }
-  game.train.录像开始状况 = snapshot;
+  era_flag.video_start_state = snapshot;
   return 1;
 }
 
 /** equip_com53。 */
 async function equip_com53() {
   const cid = target_id();
-  let video_max = 10 + 4 * chara(cid).train.水晶球充能次数;
-  const frame = chara(cid).train.录像时间;
+  let video_max = 10 + 4 * EraChara.get(cid).cflag.get(499);
+  const frame = EraChara.get(cid).cflag.get(491);
 
   if (frame === 0) {
-    chara(cid).train.录像时间 += 1; // 首 tick 不记入录像
+    EraChara.get(cid).cflag.set(491, EraChara.get(cid).cflag.get(491) + 1); // 首 tick 不记入录像
   } else if (frame <= video_max) {
     let record = era_flag.selectcom;
     if (era_flag.assiplay && !tal(era_flag.assi, 122)) record += 1000;
     if (era_flag.assiplay && tal(era_flag.assi, 122)) record += 2000;
     set_video_record(cid, frame, record);
     era.print(`＜视频拍摄中${frame}/${video_max}＞`);
-    chara(cid).train.录像时间 += 1;
+    EraChara.get(cid).cflag.set(491, EraChara.get(cid).cflag.get(491) + 1);
     add_lose(cid, 1, 50);
 
     let a = 370;
@@ -456,38 +460,38 @@ async function equip_com53() {
     add_src(cid, 14, c);
   }
 
-  if (abl(cid, 17) >= 2 && chara(cid).train.录像时间 > 1) {
+  if (abl(cid, 17) >= 2 && EraChara.get(cid).cflag.get(491) > 1) {
     era.print('拍摄经验＋１');
-    chara(cid).train.拍摄经验 += 1;
+    EraChara.get(cid).exp.set(70, EraChara.get(cid).exp.get(70) + 1);
   }
 
-  if (chara(cid).train.录像时间 > video_max) {
+  if (EraChara.get(cid).cflag.get(491) > video_max) {
     era.print('＜魔力耗尽了，录像拍摄将要结束＞');
     era.print('要给水晶球充能吗？');
     // PRINTFORM + PRINTL 合成同一行；按钮化是为了与
     // era.input() 的本轮快捷键白名单对接。
-    era.print(`已充能${chara(cid).train.水晶球充能次数}次。充能费用为500G。`);
+    era.print(`已充能${EraChara.get(cid).cflag.get(499)}次。充能费用为500G。`);
     era.printButton('充能', 1);
     // 裸 PRINTL 落在 [1] 行之后 → 真空行（#595）
     era.println();
     era.printButton('不了', 2);
     const result = await era.input();
     if (result === 2) {
-      chara(cid).train.录像摄影 = 0;
-      game.train.水晶球魔力源 -= 1;
-      chara(cid).train.水晶球充能次数 = 0;
+      EraChara.get(cid).tequip.set(53, 0);
+      era_item.crystal_ball_mana.count -= 1;
+      EraChara.get(cid).cflag.set(499, 0);
       era.print('＜魔力耗尽了，录像拍摄结束＞');
     } else if (result === 1) {
-      chara(cid).train.水晶球充能次数 += 1;
-      if (chara(cid).train.水晶球充能次数 <= 5) {
+      EraChara.get(cid).cflag.set(499, EraChara.get(cid).cflag.get(499) + 1);
+      if (EraChara.get(cid).cflag.get(499) <= 5) {
         era_flag.money -= 500;
         era_exflag.legit_money -= 500;
-        video_max = 10 + 4 * chara(cid).train.水晶球充能次数;
+        video_max = 10 + 4 * EraChara.get(cid).cflag.get(499);
         era.print(`水晶球容量扩充为${video_max}次。`);
       } else {
-        chara(cid).train.录像摄影 = 0;
-        game.train.水晶球魔力源 -= 1;
-        chara(cid).train.水晶球充能次数 = 0;
+        EraChara.get(cid).tequip.set(53, 0);
+        era_item.crystal_ball_mana.count -= 1;
+        EraChara.get(cid).cflag.set(499, 0);
         era.print('＜已经无法再充能了＞');
         era.print('＜魔力耗尽了，录像拍摄结束＞');
       }
@@ -495,7 +499,7 @@ async function equip_com53() {
   }
 
   if (era_flag.assiplay === 0 && abl(cid, 7) >= 3) {
-    game.train.主人经验 += 1;
+    era_tflag.set(30, era_tflag.get(30) + 1);
   }
   return 1;
 }
@@ -505,17 +509,17 @@ async function com54({ target }) {
   const cid = target;
   era.print('野外ＰＬＡＹ');
   await train_message_b();
-  if (chara(cid).train.野外PLAY) {
-    chara(cid).train.野外PLAY = 0;
+  if (EraChara.get(cid).tequip.get(54)) {
+    EraChara.get(cid).tequip.set(54, 0);
     return 1;
   }
   add_lose(cid, 1, 150);
   outdoor_sources(cid);
-  chara(cid).train.野外PLAY = 1;
-  if (!chara(cid).train.野外露出经验) {
+  EraChara.get(cid).tequip.set(54, 1);
+  if (!EraChara.get(cid).cflag.get(5)) {
     era.print('异常经验＋１');
-    chara(cid).dungeon.异常经验 += 1;
-    chara(cid).train.野外露出经验 = 1;
+    EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + 1);
+    EraChara.get(cid).cflag.set(5, 1);
   }
   return 1;
 }
@@ -529,7 +533,7 @@ async function equip_com54() {
   outdoor_sources(cid);
   same_sex_exp(cid, era_flag.player, 1);
   if (era_flag.assiplay === 0 && abl(cid, 17) >= 3) {
-    game.train.主人经验 += 1;
+    era_tflag.set(30, era_tflag.get(30) + 1);
   }
   return 1;
 }
@@ -566,7 +570,7 @@ async function com55({ target }) {
   );
   set_src(cid, 10, s10);
   set_src(cid, 11, s11);
-  if (palam(cid, 5) >= PALAMLV[3]) game.train.屈服刻印结算 = 1;
+  if (palam(cid, 5) >= PALAMLV[3]) era_tflag.set(200, 1);
   return 1;
 }
 
@@ -639,7 +643,7 @@ async function com56({ target, player }) {
       abl(cid, 11) >= 4 ||
       exposure >= 2
     ) {
-      game.kojo.录像内容 |= 2;
+      era_tflag.set(32, era_tflag.get(32) | 2);
     }
   }
 
@@ -647,18 +651,24 @@ async function com56({ target, player }) {
   if (tal(cid, 85) && era_flag.assiplay === 0) gain *= 2;
   gain += tier([0, 1, 1, 2, 2, 3], abl(player, 15));
   era.print(`调教会话经验＋${gain}`);
-  chara(cid).dungeon.调教会话经验 += gain;
+  EraChara.get(cid).exp.set(73, EraChara.get(cid).exp.get(73) + gain);
   if (abl(cid, 71) > 1 && gain > 2) {
     era.print(`歌唱经验+${gain + abl(cid, 71) - 2}`);
-    chara(cid).train.歌唱经验 += gain + abl(cid, 71) - 2;
+    EraChara.get(cid).exp.set(
+      71,
+      EraChara.get(cid).exp.get(71) + (gain + abl(cid, 71) - 2),
+    );
   }
   if (abl(cid, 72) > 1 && tq(cid, 54) && gain > 2) {
     era.print(`舞蹈经验+${gain + abl(cid, 72) - 2}`);
-    chara(cid).train.舞蹈经验 += gain + abl(cid, 72) - 2;
+    EraChara.get(cid).exp.set(
+      72,
+      EraChara.get(cid).exp.get(72) + (gain + abl(cid, 72) - 2),
+    );
   }
-  if (chara(cid).chara.好感度 >= 1000 && era_flag.assiplay === 0) {
+  if (EraChara.get(cid).cflag.get(2) >= 1000 && era_flag.assiplay === 0) {
     era.print(`爱情经验+${gain}`);
-    chara(cid).train.爱情经验 += gain;
+    EraChara.get(cid).exp.set(23, EraChara.get(cid).exp.get(23) + gain);
   }
   return 1;
 }
@@ -677,8 +687,8 @@ async function com57({ target }) {
   const cid = target;
   era.print('羞耻ＰＬＡＹ');
   await train_message_b();
-  if (chara(cid).train.羞耻PLAY) {
-    chara(cid).train.羞耻PLAY = 0;
+  if (EraChara.get(cid).tequip.get(57)) {
+    EraChara.get(cid).tequip.set(57, 0);
     return 1;
   }
   add_lose(cid, 1, 200);
@@ -687,14 +697,14 @@ async function com57({ target }) {
     [60, 100, 160, 200, 260, 380],
     [100, 120, 140, 160, 180, 200],
   );
-  chara(cid).train.羞耻PLAY = 1;
+  EraChara.get(cid).tequip.set(57, 1);
   if (
-    chara(cid).chara.好感度 >= 1000 &&
+    EraChara.get(cid).cflag.get(2) >= 1000 &&
     abl(cid, 17) >= 3 &&
     era_flag.assiplay === 0
   ) {
     era.print('爱情经验+1');
-    chara(cid).train.爱情经验 += 1;
+    EraChara.get(cid).exp.set(23, EraChara.get(cid).exp.get(23) + 1);
   }
   return 1;
 }
@@ -711,7 +721,8 @@ async function equip_com57() {
     [110, 120, 130, 140, 160, 180],
   );
   same_sex_exp(cid, era_flag.player, 1);
-  if (era_flag.assiplay === 0 && abl(cid, 17) >= 3) game.train.主人经验 += 1;
+  if (era_flag.assiplay === 0 && abl(cid, 17) >= 3)
+    era_tflag.set(30, era_tflag.get(30) + 1);
   return 1;
 }
 
@@ -720,14 +731,14 @@ async function com58({ target }) {
   const cid = target;
   era.print('浴室ＰＬＡＹ');
   await train_message_b();
-  if (chara(cid).train.浴室PLAY) {
-    if (chara(cid).train.淋浴中) chara(cid).train.淋浴中 = 0; // 必须先清淋浴
-    chara(cid).train.浴室PLAY = 0;
+  if (EraChara.get(cid).tequip.get(58)) {
+    if (EraChara.get(cid).tequip.get(18)) EraChara.get(cid).tequip.set(18, 0); // 必须先清淋浴
+    EraChara.get(cid).tequip.set(58, 0);
     return 1;
   }
   add_lose(cid, 1, 30);
   bath_sources(cid, 100);
-  chara(cid).train.浴室PLAY = 1;
+  EraChara.get(cid).tequip.set(58, 1);
   return 1;
 }
 
@@ -739,8 +750,10 @@ async function equip_com58() {
   add_lose(cid, 1, 50);
   bath_sources(cid, 70);
   same_sex_exp(cid, era_flag.player, 1);
-  if (era_flag.assiplay === 0 && abl(cid, 10) >= 1) game.train.主人经验 += 1;
-  if (era_flag.assiplay === 0 && abl(cid, 16) >= 3) game.train.主人经验 += 1;
+  if (era_flag.assiplay === 0 && abl(cid, 10) >= 1)
+    era_tflag.set(30, era_tflag.get(30) + 1);
+  if (era_flag.assiplay === 0 && abl(cid, 16) >= 3)
+    era_tflag.set(30, era_tflag.get(30) + 1);
   return 1;
 }
 
@@ -749,17 +762,17 @@ async function com59({ target }) {
   const cid = target;
   era.print('新妻ＰＬＡＹ');
   await train_message_b();
-  if (chara(cid).train.新妻PLAY) {
-    chara(cid).train.新妻PLAY = 0;
+  if (EraChara.get(cid).tequip.get(59)) {
+    EraChara.get(cid).tequip.set(59, 0);
     return 1;
   }
   add_lose(cid, 1, 30);
   newlywed_sources(cid);
-  chara(cid).train.新妻PLAY = 1;
+  EraChara.get(cid).tequip.set(59, 1);
   newlywed_master_exp(cid);
-  if (chara(cid).chara.好感度 >= 1000 && era_flag.assiplay === 0) {
+  if (EraChara.get(cid).cflag.get(2) >= 1000 && era_flag.assiplay === 0) {
     era.print('爱情经验+2');
-    chara(cid).train.爱情经验 += 2;
+    EraChara.get(cid).exp.set(23, EraChara.get(cid).exp.get(23) + 2);
   }
   return 1;
 }
@@ -771,9 +784,9 @@ async function equip_com59() {
   newlywed_sources(cid);
   same_sex_exp(cid, era_flag.player, 1);
   newlywed_master_exp(cid);
-  if (chara(cid).chara.好感度 >= 1000 && era_flag.assiplay === 0) {
+  if (EraChara.get(cid).cflag.get(2) >= 1000 && era_flag.assiplay === 0) {
     era.print('爱情经验+1');
-    chara(cid).train.爱情经验 += 1;
+    EraChara.get(cid).exp.set(23, EraChara.get(cid).exp.get(23) + 1);
   }
   return 1;
 }
@@ -783,7 +796,7 @@ async function equip_com59() {
 com_able_family.register(50, async () => {
   const cid = target_id();
   if (
-    game.train.指令过滤 & 2 ||
+    era_flag.order_filter & 2 ||
     !has_item(25) ||
     tq(cid, 90) ||
     tq(cid, 55) ||
@@ -795,7 +808,7 @@ com_able_family.register(50, async () => {
 
 com_able_family.register(51, async () => {
   const cid = target_id();
-  if (game.train.指令过滤 & 2) return 0;
+  if (era_flag.order_filter & 2) return 0;
   if (!has_item(26) && !tq(cid, 90)) return 0;
   if (tal(cid, 56) || tq(cid, 55)) return 0;
   return 1;
@@ -803,23 +816,23 @@ com_able_family.register(51, async () => {
 
 com_able_family.register(52, async () => {
   const cid = target_id();
-  if (game.train.指令过滤 & 2) return 0;
+  if (era_flag.order_filter & 2) return 0;
   if (!has_item(27) && !tq(cid, 90)) return 0;
   if (tal(cid, 56) && !tq(cid, 90)) return 0;
-  if (chara(cid).system.利尿剂 || tq(cid, 59) || tq(cid, 55)) return 0;
+  if (EraChara.get(cid).tequip.get(22) || tq(cid, 59) || tq(cid, 55)) return 0;
   return 1;
 });
 
 com_able_family.register(53, async () => {
   const cid = target_id();
-  if (chara(cid).train.录像摄影) return 1;
-  if (game.train.索求口上抑制 === 555) return 0;
+  if (EraChara.get(cid).tequip.get(53)) return 1;
+  if (era_tflag.get(224) === 555) return 0;
   return has_item(6) && has_item(28) ? 1 : 0;
 });
 
 com_able_family.register(54, async () => {
   const cid = target_id();
-  if (chara(cid).train.野外PLAY) return 1;
+  if (EraChara.get(cid).tequip.get(54)) return 1;
   if (!has_item(18) || (abl(cid, 10) <= 2 && abl(cid, 21) <= 2)) return 0;
   if (tq(cid, 90) || tq(cid, 55) || tq(cid, 58) || tq(cid, 59)) return 0;
   return 1;
@@ -829,14 +842,14 @@ com_able_family.register(55, async () => (tq(target_id(), 55) ? 0 : 1));
 
 com_able_family.register(56, async () => {
   const cid = target_id();
-  return era.get('tflag:899') || tq(cid, 45) || tq(cid, 90) || tq(cid, 88)
+  return era_tflag.get(899) || tq(cid, 45) || tq(cid, 90) || tq(cid, 88)
     ? 0
     : 1;
 });
 
 com_able_family.register(57, async () => {
   const cid = target_id();
-  if (chara(cid).train.羞耻PLAY) return 1;
+  if (EraChara.get(cid).tequip.get(57)) return 1;
   if (!has_item(16) || abl(cid, 10) <= 1) return 0;
   if (
     tq(cid, 54) ||
@@ -853,7 +866,7 @@ com_able_family.register(57, async () => {
 
 com_able_family.register(58, async () => {
   const cid = target_id();
-  if (chara(cid).train.浴室PLAY) return 1;
+  if (EraChara.get(cid).tequip.get(58)) return 1;
   if (abl(cid, 10) <= 1) return 0;
   if (tal(cid, 124) && abl(cid, 10) <= 2) return 0;
   if (
@@ -872,11 +885,11 @@ com_able_family.register(58, async () => {
     tq(cid, 59)
   )
     return 0;
-  const worn = era.get(`cflag:${cid}:40`) || 0;
+  const worn = EraChara.get(cid).cflag.get(40);
   if (
     worn &&
-    era.get('flag:37') &&
-    (worn !== 64 || (era.get(`cflag:${cid}:42`) || 0) <= 70)
+    era_flag.clothing_system &&
+    (worn !== 64 || EraChara.get(cid).cflag.get(42) <= 70)
   )
     return 0;
   return 1;
@@ -884,7 +897,7 @@ com_able_family.register(58, async () => {
 
 com_able_family.register(59, async () => {
   const cid = target_id();
-  if (chara(cid).train.新妻PLAY) return 1;
+  if (EraChara.get(cid).tequip.get(59)) return 1;
   if (!has_item(19) || era_flag.assiplay || abl(cid, 0) <= 2) return 0;
   if (
     tq(cid, 54) ||
@@ -896,7 +909,7 @@ com_able_family.register(59, async () => {
     tq(cid, 55)
   )
     return 0;
-  return (era.get(`cflag:${cid}:40`) || 0) && era.get('flag:37') ? 0 : 1;
+  return EraChara.get(cid).cflag.get(40) && era_flag.clothing_system ? 0 : 1;
 });
 
 // —— TRAIN_MESSAGE_B：50–59 的 B 文 ——
@@ -930,7 +943,7 @@ train_message_b_family.register(52, async () => {
     if (abl(cid, 10) <= 2) line += '强行';
     era.print(`${line}灌入利尿剂。`);
   }
-  if ((era.get('tflag:899') || 0) === 0) {
+  if (era_tflag.get(899) === 0) {
     era.print(
       `${target_name()}呼吸紊乱、${!tal(cid, 45) && !tal(cid, 310) ? '梨花带雨地' : ''}忍耐着尿意…`,
     );
@@ -947,7 +960,7 @@ train_message_b_family.register(53, async () => {
 
 train_message_b_family.register(54, async () => {
   const cid = target_id();
-  if (chara(cid).train.野外PLAY) {
+  if (EraChara.get(cid).tequip.get(54)) {
     era.print('回到了房间……');
     return;
   }
@@ -956,16 +969,16 @@ train_message_b_family.register(54, async () => {
     const assi = era_flag.assi;
     const same_cloth = [40, 41, 42].every(
       (index) =>
-        (era.get(`cflag:${cid}:${index}`) || 0) ===
-        (era.get(`cflag:${assi}:${index}`) || 0),
+        EraChara.get(cid).cflag.get(index) ===
+        EraChara.get(assi).cflag.get(index),
     );
     line += same_cloth
       ? `和${chara_callname(assi)}`
       : `和${clothtype_text(assi)}的${chara_callname(assi)}`;
   }
   line +=
-    (era.get(`cflag:${cid}:40`) || 0) & 64 &&
-    (era.get(`cflag:${cid}:42`) || 0) === 71
+    EraChara.get(cid).cflag.get(40) & 64 &&
+    EraChara.get(cid).cflag.get(42) === 71
       ? `被绳子拴着、跟${chara_nickname(MASTER)}出去了…`
       : `戴着颈圈、跟着${chara_nickname(MASTER)}出去了…`;
   era.print(line);
@@ -978,7 +991,7 @@ train_message_b_family.register(56, async () => {
 train_message_b_family.register(57, async () => {
   const cid = target_id();
   era.print(
-    chara(cid).train.羞耻PLAY
+    EraChara.get(cid).tequip.get(57)
       ? `${target_name()}离开了镜子…`
       : `${clothtype_text(cid)}的${target_name()}被推到镜子前…`,
   );
@@ -994,7 +1007,7 @@ train_message_b_family.register(58, async () => {
 
 train_message_b_family.register(59, async () => {
   const cid = target_id();
-  if (chara(cid).train.新妻PLAY) {
+  if (EraChara.get(cid).tequip.get(59)) {
     era.print(`${target_name()}的围裙脱了下来…`);
     return;
   }

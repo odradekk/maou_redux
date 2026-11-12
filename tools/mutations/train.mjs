@@ -21,7 +21,7 @@ export default [
     desc: 'M15101 死亡目标待结算珠未清零（引擎收尾仍加珠）',
     file: 'ere/system/train/train-end.js',
     find: `  for (const key of era.get('palamkeys')) {
-    era.set(\`gotjuel:\${cid}:\${key}\`, 0);
+    EraChara.get(cid).gotjewel.set(key, 0);
   }`,
     replace: '  // 变异：保留死亡目标的待结算珠',
     tests: ['train-end-engine'],
@@ -119,7 +119,9 @@ export default [
   {
     desc: 'M11617 com-caress 的 紧缚/失神检查删除（仍出爱抚反应）',
     file: 'ere/system/train/com-caress.js',
-    find: `  if (era.get(\`tequip:\${target}:44\`) || (era.get('tflag:899') || 0) > 1) {\n    return;\n  }`,
+    find: `  if (EraChara.get(target).tequip.get(44) || era_tflag.get(899) > 1) {
+    return;
+  }`,
     replace: '  // 变异：紧缚/失神检查删除（条件不满足时零输出）',
     tests: ['train-message'],
     must_mention: 'TEQUIP:44（紧缚）时不得输出爱抚反应',
@@ -199,9 +201,9 @@ export default [
   {
     desc: 'M22 绝顶加成：EX:0 的 ×1000 改 ×100',
     file: 'ere/system/train/juel-check.js',
-    find: '      era.set(`gotjuel:${cid}:0`, gain + (era.get(`ex:${cid}:0`) || 0) * 1000);',
+    find: 'EraChara.get(cid).gotjewel.set(\n        0,\n        gain + EraChara.get(cid).ex.get(0) * 1000,\n      );',
     replace:
-      '      era.set(`gotjuel:${cid}:0`, gain + (era.get(`ex:${cid}:0`) || 0) * 100);',
+      '      EraChara.get(cid).gotjewel.set(0, gain + EraChara.get(cid).ex.get(0) * 100);',
     tests: ['juel-check'],
     must_mention: '结算表第 0 行',
   },
@@ -209,9 +211,9 @@ export default [
     desc: 'M23 死存储落笔：GOTJUEL:3（润滑）也写（引擎 endTrain 会把它加进 juel:3）',
     file: 'ere/system/train/juel-check.js',
     find: `      if (count !== 3) {
-        era.set(\`gotjuel:\${cid}:\${count}\`, gain);
+        EraChara.get(cid).gotjewel.set(count, gain);
       }`,
-    replace: `      era.set(\`gotjuel:\${cid}:\${count}\`, gain); // 变异：润滑也落笔`,
+    replace: `      EraChara.get(cid).gotjewel.set(count, gain); // 变异：润滑也落笔`,
     tests: ['juel-check'],
     must_mention: 'GOTJUEL:3（润滑）是死存储，ere 侧不得写',
   },
@@ -261,17 +263,16 @@ export default [
   {
     desc: 'M28 TFLAG 快照：槽位错一格（+51 改 +52）',
     file: 'ere/system/train/juel-check.js',
-    find: '    era.set(`tflag:${count + 51}`, juel_settled(cid, count + 4));',
-    replace:
-      '    era.set(`tflag:${count + 52}`, juel_settled(cid, count + 4));',
+    find: '    era_tflag.set(count + 51, juel_settled(cid, count + 4));',
+    replace: '    era_tflag.set(count + 52, juel_settled(cid, count + 4));',
     tests: ['juel-check'],
     must_mention: 'TFLAG 快照',
   },
   {
     desc: 'M29 TFLAG:58：否定快照读错槽（juel:100 改 juel:99）',
     file: 'ere/system/train/juel-check.js',
-    find: "  era.set('tflag:58', juel_settled(cid, 100));",
-    replace: "  era.set('tflag:58', juel_settled(cid, 99));",
+    find: '  era_tflag.set(58, juel_settled(cid, 100));',
+    replace: '  era_tflag.set(58, juel_settled(cid, 99));',
     tests: ['juel-check'],
     must_mention: 'TFLAG 快照',
   },
@@ -300,8 +301,8 @@ export default [
   {
     desc: 'M32 自动升级开关：按位取位的位 35 改 34',
     file: 'ere/system/train/juel-check.js',
-    find: "    if (getbit(era.get('flag:5'), 35)) {",
-    replace: "    if (getbit(era.get('flag:5'), 34)) {",
+    find: '    if (getbit(era_flag.game_settings, 35)) {',
+    replace: '    if (getbit(era_flag.game_settings, 34)) {',
     tests: ['juel-check'],
     must_mention: '自动升级',
   },
@@ -325,15 +326,15 @@ export default [
   {
     desc: 'M37 否定汇入：GOTJUEL:100 的累加改覆盖（反感/不快/抑郁只剩其一）',
     file: 'ere/system/train/juel-check.js',
-    find: '      era.add(`gotjuel:${cid}:100`, gain);',
-    replace: '      era.set(`gotjuel:${cid}:100`, gain);',
+    find: '      EraChara.get(cid).gotjewel.add(100, gain);',
+    replace: '      EraChara.get(cid).gotjewel.set(100, gain);',
     tests: ['juel-check'],
     must_mention: '结算表第 11 行',
   },
   {
     desc: 'M39 able0 爱抚系过滤：FLAG:25 & 1 条件删掉',
     file: 'ere/system/train/com-caress.js',
-    find: "com_able_family.register(0, async () => {\n  if ((era.get('flag:25') || 0) & 1) {\n    return 0;\n  }",
+    find: 'com_able_family.register(0, async () => {\n  if (era_flag.order_filter & 1) {\n    return 0;\n  }',
     replace: `com_able_family.register(0, async () => {
   // 变异：过滤条件删除`,
     tests: ['com-caress'],
@@ -342,7 +343,7 @@ export default [
   {
     desc: 'M40 able0 决斗中条件删掉（TEQUIP:55）',
     file: 'ere/system/train/com-caress.js',
-    find: '  if (era.get(`tequip:${era_flag.target}:55`)) {\n    return 0;\n  }\n  return 1;\n});',
+    find: '  if (EraChara.get(era_flag.target).tequip.get(55)) {\n    return 0;\n  }\n  return 1;\n});',
     replace: `  return 1; // 变异：决斗条件删除
 });`,
     tests: ['com-caress'],
@@ -351,9 +352,9 @@ export default [
   {
     desc: 'M43 初吻回避条件取反（CFLAG:16 === -1 改 !== -1）',
     file: 'ere/system/train/com-caress.js',
-    find: '  if ((era.get(`cflag:${target}:16`) || 0) === -1) {\n    // 初吻未体验 → 回避接吻，效果减',
+    find: '  if (EraChara.get(target).cflag.get(16) === -1) {\n    // 初吻未体验 → 回避接吻，效果减',
     replace:
-      '  if ((era.get(`cflag:${target}:16`) || 0) !== -1) {\n    // 初吻未体验 → 回避接吻，效果减',
+      '  if (EraChara.get(target).cflag.get(16) !== -1) {\n    // 初吻未体验 → 回避接吻，效果减',
     tests: ['com-caress'],
     must_mention: '初吻未体验',
   },
@@ -424,7 +425,7 @@ export default [
     find: `  // TSTR:90（前回指令名）清空：ere 的 tstr 是持久普通表（yml/TStr.yml，
   // #212 探针定论——beginTrain/endTrain 的调教期表清单里没有 tstr），
   // 引擎不替调用方清它，此处手动清
-  era.set('tstr:90', '');`,
+  era_tstr.set(90, '');`,
     replace: `  // 变异：TSTR:90 不清（残留上一局的前回指令名）`,
     tests: ['train-loop'],
     must_mention: 'BEGIN TRAIN 必须清 TSTR:90',
@@ -440,7 +441,7 @@ export default [
   {
     desc: 'M703 150 号槽的字符串内插删（癖好名不进别名）',
     file: 'ere/system/train/train-name.js',
-    find: "    return `${era.get(`cstr:${era_flag.target}:7`) ?? ''}调教`;",
+    find: "    return `${EraChara.get(era_flag.target).cstr.get(7) ?? ''}调教`;",
     replace: "    return '调教';",
     tests: ['train-name'],
     must_mention: '尾巴调教',
@@ -547,7 +548,7 @@ export default [
   {
     desc: 'M749 V_ABLE 的未成熟判定删（源注释与代码的出入处——照注释不照代码）',
     file: 'ere/system/train/v-able.js',
-    find: `  if (era.get(\`talent:\${cid}:135\`)) {
+    find: `  if (EraChara.get(cid).talent.get(135)) {
     return 0; // 未成熟（「萨德豁免」不在判定内，见文件头）
   }`,
     replace: `  // 变异：未成熟判定删`,
@@ -745,7 +746,7 @@ export default [
     file: 'ere/system/train/com-register.js',
     find: `    let times = 1;
     while (count < length - 1) {
-      const next_id = era.get(\`flag:\${SLOT_BASE + count + 1}\`) || 0;
+      const next_id = era_flag.get(SLOT_BASE + count + 1);
       if (next_id !== id) {
         break;
       }
@@ -774,8 +775,8 @@ export default [
   {
     desc: 'M776 comseq_register 的重复指令周期模板换成常数 0（填充段全复制首条）',
     file: 'ere/system/train/com-register.js',
-    find: `        const template = era.get(\`flag:\${SLOT_BASE + (local0 % period)}\`) || 0;`,
-    replace: `        const template = era.get(\`flag:\${SLOT_BASE}\`) || 0; // 变异：恒取首槽`,
+    find: `        const template = era_flag.get(SLOT_BASE + (local0 % period));`,
+    replace: `        const template = era_flag.get(SLOT_BASE); // 变异：恒取首槽`,
     tests: ['com-register'],
     must_mention: '0, 6, 0, 6',
   },
@@ -799,9 +800,9 @@ export default [
     desc: 'M778 重置菜单只清长度不清槽位（551-560 残留旧值）',
     file: 'ere/system/train/com-register.js',
     find: `      for (let slot = 550; slot <= 560; slot += 1) {
-        era.set(\`flag:\${slot}\`, 0);
+        era_flag.set(slot, 0);
       }`,
-    replace: `      era.set('flag:550', 0); // 变异：只清长度`,
+    replace: `      era_flag.order_menu_length = 0; // 变异：只清长度`,
     tests: ['com-register'],
     must_mention: '未清',
   },
@@ -923,10 +924,10 @@ export default [
   {
     desc: 'M794 WEARING_CLOTH_ABLE 下装双剥改单剥（46 的位 16 剥除删）',
     file: 'ere/system/train/cloth.js',
-    find: `  if ((era.get(\`cflag:\${cid}:46\`) || 0) !== 0) {
+    find: `  if (EraChara.get(cid).cflag.get(46) !== 0) {
     bits -= bits & 16;
   }`,
-    replace: `  if ((era.get(\`cflag:\${cid}:46\`) || 0) !== 0) {
+    replace: `  if (EraChara.get(cid).cflag.get(46) !== 0) {
     // 变异：位 16 不剥
   }`,
     tests: ['cloth-func'],
@@ -935,8 +936,8 @@ export default [
   {
     desc: 'M795 AFTERTRAIN_CLOTH 特别服装丢弃不清类型（42 = 0 改 1）',
     file: 'ere/system/train/cloth.js',
-    find: 'chara(cid).chara.特别服装类型 = 0; // CFLAG:42 = 0',
-    replace: 'chara(cid).chara.特别服装类型 = 1; // CFLAG:42 = 0（变异）',
+    find: 'EraChara.get(cid).cflag.set(42, 0); // CFLAG:42 = 0',
+    replace: 'EraChara.get(cid).cflag.set(42,  1); // CFLAG:42 = 0（变异）',
     tests: ['cloth-func'],
     must_mention: '特别服装类型清零',
   },
@@ -951,8 +952,8 @@ export default [
   {
     desc: 'M797 AFTERTRAIN_CLOTH 下装废弃状态错（46 = -2 改 -1）',
     file: 'ere/system/train/cloth.js',
-    find: 'era.set(`cflag:${cid}:46`, -2); // ツーピースは下のみ廃棄',
-    replace: 'era.set(`cflag:${cid}:46`, -1); // （变异）',
+    find: 'EraChara.get(cid).cflag.set(46, -2); // ツーピースは下のみ廃棄',
+    replace: 'EraChara.get(cid).cflag.set(46, -1); // （变异）',
     tests: ['cloth-func'],
     must_mention: '两截型下装废弃',
   },
@@ -960,13 +961,13 @@ export default [
     desc: 'M799 AFTERTRAIN_CLOTH 上下俱废的类型消除删（45<0&&46<0 判恒假）',
     file: 'ere/system/train/cloth.js',
     find: `    if (
-      (era.get(\`cflag:\${cid}:45\`) || 0) < 0 &&
-      (era.get(\`cflag:\${cid}:46\`) || 0) < 0
+      EraChara.get(cid).cflag.get(45) < 0 &&
+      EraChara.get(cid).cflag.get(46) < 0
     ) {
-      era.set(\`cflag:\${cid}:41\`, 0);
+      EraChara.get(cid).cflag.set(41, 0);
     }`,
     replace: `    if (false) {
-      era.set(\`cflag:\${cid}:41\`, 0);
+      EraChara.get(cid).cflag.set(41, 0);
     }`,
     tests: ['cloth-func'],
     must_mention: '上下俱废 → 类型 0',
@@ -1119,7 +1120,7 @@ export default [
   {
     desc: 'M832 BENKI 体力门槛删（BASE:0 < 300 也结算）',
     file: 'ere/system/train/benki.js',
-    find: `  if ((era.get(\`base:\${arg}:0\`) || 0) < 300) {
+    find: `  if (EraChara.get(arg).base.get(0) < 300) {
     return false; // BASE:0 < 300
   }`,
     replace: `  if (false) {
@@ -1131,7 +1132,7 @@ export default [
   {
     desc: 'M833 BENKI 占用状态门槛删（CFLAG:1 != 0 也结算）',
     file: 'ere/system/train/benki.js',
-    find: `  if ((era.get(\`cflag:\${arg}:1\`) || 0) !== 0) {
+    find: `  if (EraChara.get(arg).cflag.get(1) !== 0) {
     return false; // CFLAG:1 != 0（占用状态：待机 0/1 之外不结算）
   }`,
     replace: `  if (false) {
@@ -1143,20 +1144,20 @@ export default [
   {
     desc: 'M834 BENKI 配信分派的行动号写坏（兽奸配信 7 改 8）',
     file: 'ere/system/train/benki.js',
-    find: `      era.set('flag:62', 7); // 兽奸配信`,
-    replace: `      era.set('flag:62', 8); // 变异：兽奸配信行动号改坏`,
+    find: `      era_flag.benki_behavior = 7; // 兽奸配信`,
+    replace: `      era_flag.benki_behavior = 8; // 变异：兽奸配信行动号改坏`,
     tests: ['benki'],
     must_mention: '兽奸配信说明',
   },
   {
     desc: 'M835 run_benki 奉仕分派的对方写坏（FLAG:64 最下層民 0 改 3）',
     file: 'ere/system/train/benki.js',
-    find: `  era.set('flag:62', 0); //
-  era.set('flag:64', 0); //
+    find: `  era_flag.benki_behavior = 0; //
+  era_flag.benki_service_target = 0; //
 
   let s = benki_pregnant_head(arg); //`,
-    replace: `  era.set('flag:62', 0); //
-  era.set('flag:64', 3); // 变异：相手写坏
+    replace: `  era_flag.benki_behavior = 0; //
+  era_flag.benki_service_target = 3; // 变异：相手写坏
 
   let s = benki_pregnant_head(arg); //`,
     tests: ['benki'],
@@ -1165,10 +1166,10 @@ export default [
   {
     desc: 'M836 BENKI 一般分派的行动号写坏（フェラ便器 6 改 5）',
     file: 'ere/system/train/benki.js',
-    find: `    era.set('flag:62', 6); // その他。フェラ便器
+    find: `    era_flag.benki_behavior = 6; // その他。フェラ便器
   }
 }`,
-    replace: `    era.set('flag:62', 5); // 变异：フェラ便器行动号改坏
+    replace: `    era_flag.benki_behavior = 5; // 变异：フェラ便器行动号改坏
   }
 }`,
     tests: ['benki'],
@@ -1177,17 +1178,17 @@ export default [
   {
     desc: 'M837 BENKI 同性爱分派的对方写坏（淫魔 9 改 7）',
     file: 'ere/system/train/benki.js',
-    find: `  era.set('flag:62', 1); //
+    find: `  era_flag.benki_behavior = 1; //
   if (t(arg, 142)) {
-    era.set('flag:64', 7); // 萝莉控 → 幼い奴隷少女
+    era_flag.benki_service_target = 7; // 萝莉控 → 幼い奴隷少女
   } else {
-    era.set('flag:64', 9); // 淫魔
+    era_flag.benki_service_target = 9; // 淫魔
   }`,
-    replace: `  era.set('flag:62', 1); //
+    replace: `  era_flag.benki_behavior = 1; //
   if (t(arg, 142)) {
-    era.set('flag:64', 7); // 萝莉控 → 幼い奴隷少女
+    era_flag.benki_service_target = 7; // 萝莉控 → 幼い奴隷少女
   } else {
-    era.set('flag:64', 7); // 变异：淫魔写坏
+    era_flag.benki_service_target = 7; // 变异：淫魔写坏
   }`,
     tests: ['benki'],
     must_mention: '淫魔相拥',
@@ -1195,23 +1196,9 @@ export default [
   {
     desc: 'M838 BENKI 珠结算的欲情加算删（JUEL:5 不写）',
     file: 'ere/system/train/benki.js',
-    find:
-      `  era.set(` +
-      '`juel:${cid}:0`' +
-      `, (era.get(` +
-      '`juel:${cid}:0`' +
-      `) || 0) + play * 10); //
-  era.set(` +
-      '`juel:${cid}:5`' +
-      `, (era.get(` +
-      '`juel:${cid}:5`' +
-      `) || 0) + play * 10); //`,
-    replace:
-      `  era.set(` +
-      '`juel:${cid}:0`' +
-      `, (era.get(` +
-      '`juel:${cid}:0`' +
-      `) || 0) + play * 10); //
+    find: `  EraChara.get(cid).jewel.set(0, EraChara.get(cid).jewel.get(0) + play * 10); //
+  EraChara.get(cid).jewel.set(5, EraChara.get(cid).jewel.get(5) + play * 10); //`,
+    replace: `  EraChara.get(cid).jewel.set(0, EraChara.get(cid).jewel.get(0) + play * 10); //
   // 变异：欲情珠加算删`,
     tests: ['benki'],
     must_mention: '欲情珠加算',
@@ -1259,11 +1246,14 @@ export default [
   {
     desc: 'M843 GET_EXP_BENKI_MENU 的正常位私处经验删（EXP:0 不写）',
     file: 'ere/system/train/benki.js',
-    find: `      get_palam[7] += Math.floor(play / 3); // 正常位/後背位/対面座位/背面座位
+    find: `get_palam[7] += Math.floor(play / 3); // 正常位/後背位/対面座位/背面座位
       get_palam[1] += play;
       era.print(\`私处经验+\${Math.floor(play / 10)}\`);
       await era.waitAnyKey(); // 输出后等键
-      chara(arg0).dungeon.私处经验 += Math.floor(play / 10);
+      EraChara.get(arg0).exp.set(
+        0,
+        EraChara.get(arg0).exp.get(0) + Math.floor(play / 10),
+      );
       break;`,
     replace: `      get_palam[7] += Math.floor(play / 3); // 正常位/後背位/対面座位/背面座位
       get_palam[1] += play;
@@ -1277,14 +1267,9 @@ export default [
   {
     desc: 'M844 GET_EXP_BENKI_MENU 的 JUEL 加算删（juel 不写）',
     file: 'ere/system/train/benki.js',
-    find:
-      `    era.set(
-      ` +
-      '`juel:${arg0}:${i}`' +
-      `,
-      (era.get(` +
-      '`juel:${arg0}:${i}`' +
-      `) || 0) + get_palam[i],
+    find: `EraChara.get(arg0).jewel.set(
+      i,
+      EraChara.get(arg0).jewel.get(i) + get_palam[i],
     );`,
     replace: `    // 变异：JUEL 加算删`,
     tests: ['benki'],
@@ -1293,9 +1278,9 @@ export default [
   {
     desc: 'M845 run_benki 的 FLAG:63 门面写删（game.dungeon.肉便器常识改写不写）',
     file: 'ere/system/train/benki.js',
-    find: `  game.dungeon.肉便器常识改写 = 0; // FLAG:63 = 0
+    find: `  era_flag.benki_common_sense = 0; // FLAG:63 = 0
   if (t(arg, 283) > 0) {
-    game.dungeon.肉便器常识改写 = 1; // 常識改変【日常】
+    era_flag.benki_common_sense = 1; // 常識改変【日常】
   }`,
     replace: `  // 变异：FLAG:63 常識改変写删（两处门面写都不落）`,
     tests: ['benki'],
@@ -1314,8 +1299,8 @@ export default [
   {
     desc: 'M871 confirm_condom 已戴检查删（重复消耗安全套）',
     file: 'ere/system/train/com-condom.js',
-    find: `    const wearing_master = chara(cid).event.主人避孕套;
-    const wearing_assi = era.get(\`tequip:\${cid}:36\`) || 0;
+    find: `    const wearing_master = EraChara.get(cid).tequip.get(35);
+    const wearing_assi = EraChara.get(cid).tequip.get(36);
     if (
       (!era_flag.assiplay && wearing_master) ||
       (era_flag.assiplay && wearing_assi)
@@ -1329,7 +1314,7 @@ export default [
   {
     desc: 'M872 confirm_condom 每次问的 [0] 不消耗 ITEM:24',
     file: 'ere/system/train/com-condom.js',
-    find: '      if (result === 0) {\n        game.train.安全套 -= 1;',
+    find: '      if (result === 0) {\n        era_item.condom.count -= 1;',
     replace: `      if (result === 0) {
         // 变异：不消耗`,
     tests: ['com-condom'],
@@ -1338,35 +1323,35 @@ export default [
   {
     desc: 'M873 tequip:35 写错位（35 → 36，event 门面位错）',
     file: 'ere/system/train/com-condom.js',
-    find: '          era.print(`${player_name}戴着套。`);\n          chara(cid).event.主人避孕套 = 1; // （属主 event，走门面）',
+    find: 'era.print(`${player_name}戴着套。`);\n          EraChara.get(cid).tequip.set(35, 1); // （属主 event，走门面）',
     replace:
-      '          era.print(`${player_name}戴着套。`);\n          era.set(`tequip:${cid}:36`, 1); // 变异：位错',
+      '          era.print(`${player_name}戴着套。`);\n          EraChara.get(cid).tequip.set(36, 1); // 变异：位错',
     tests: ['com-condom'],
     must_mention: '消耗一枚、主人位 35',
   },
   {
     desc: 'M874 confirm_condom 的 RESTART 删（改设定后直接放行，不走自动用段）',
     file: 'ere/system/train/com-condom.js',
-    find: "      if (result === 3) {\n        era.print('今后有套就用。');\n        era.set(`cflag:${cid}:61`, 1);\n        continue; // RESTART\n      }",
+    find: "      if (result === 3) {\n        era.print('今后有套就用。');\n        EraChara.get(cid).cflag.set(61, 1);\n        continue; // RESTART\n      }",
     replace:
-      "      if (result === 3) {\n        era.print('今后有套就用。');\n        era.set(`cflag:${cid}:61`, 1);\n        return 1; // 变异：RESTART 删\n      }",
+      "      if (result === 3) {\n        era.print('今后有套就用。');\n        EraChara.get(cid).cflag.set(61, 1);\n        return 1; // 变异：RESTART 删\n      }",
     tests: ['com-condom'],
     must_mention: '改设后重走自动用',
   },
   {
     desc: 'M875 笨魔王条款翻转（无套时技巧 < 5 也问）',
     file: 'ere/system/train/com-condom.js',
-    find: `      if (Math.floor(era.get(\`abl:\${MASTER}:12\`) || 0) > 4) {`,
-    replace: `      if (Math.floor(era.get(\`abl:\${MASTER}:12\`) || 0) < 5) {`,
+    find: `      if (Math.floor(EraChara.get(MASTER).abl.get(12)) > 4) {`,
+    replace: `      if (Math.floor(EraChara.get(MASTER).abl.get(12)) < 5) {`,
     tests: ['com-condom'],
     must_mention: '直接插入（笨魔王条款',
   },
   {
     desc: 'M876 confirm_condom2 的主人设定写到 TARGET 行',
     file: 'ere/system/train/com-condom.js',
-    find: '      } else if (result === 1) {\n        era.set(`cflag:${MASTER}:61`, 2);',
+    find: '      } else if (result === 1) {\n        EraChara.get(MASTER).cflag.set(61, 2);',
     replace: `      } else if (result === 1) {
-        era.set(\`cflag:\${cid}:61\`, 2); // 变异：行错`,
+        EraChara.get(cid).cflag.set(61, 2); // 变异：行错`,
     tests: ['com-condom'],
     must_mention: 'MASTER 的 CFLAG:61 = 2',
   },
@@ -1414,10 +1399,13 @@ export default [
   {
     desc: 'M880 V 版安全套减率 0.6 改 0.5（A 版值错入）',
     file: 'ere/system/train/com-vaginasex.js',
-    find: `  if (chara(cid).event.主人避孕套 || (era_flag.assiplay && tequip(cid, 36))) {
+    find: `if (
+    EraChara.get(cid).tequip.get(35) ||
+    (era_flag.assiplay && tequip(cid, 36))
+  ) {
     b = times(b, 0.6);
   }`,
-    replace: `  if (chara(cid).event.主人避孕套 || (era_flag.assiplay && tequip(cid, 36))) {
+    replace: `  if (EraChara.get(cid).tequip.get(35) || (era_flag.assiplay && tequip(cid, 36))) {
     b = times(b, 0.5);
   }`,
     tests: ['com-vaginasex'],
@@ -1443,8 +1431,8 @@ export default [
     desc: 'M15031 射精结算 helper 在分档前先把 total 封顶',
     file: 'ere/system/train/calc-ejaculation.js',
     find: `  const total = (era.get(address) || 0) + amount;
-  const max = era.get(\`maxbase:\${cid}:\${index}\`) || 0;`,
-    replace: `  const max = era.get(\`maxbase:\${cid}:\${index}\`) || 0;
+  const max = EraChara.get(cid).maxbase.get(index);`,
+    replace: `  const max = EraChara.get(cid).maxbase.get(index);
   const total = Math.min((era.get(address) || 0) + amount, max); // 变异：分档前封顶`,
     tests: ['train-ejaculation'],
     must_mention: '满条后大量射精',
@@ -1478,21 +1466,21 @@ export default [
   {
     desc: 'M882 膣内射精旗的置位条件反转（无套才漏标）',
     file: 'ere/system/train/com-vaginasex.js',
-    find: "    if (!era_flag.assiplay && chara(cid).event.主人避孕套 === 0) {\n      era.set('tflag:38', 2); // 阴道内射精（主人・无套）",
-    replace: `    if (!era_flag.assiplay && chara(cid).event.主人避孕套 !== 0) {
-      era.set('tflag:38', 2); // 变异：条件反转`,
+    find: '    if (!era_flag.assiplay && EraChara.get(cid).tequip.get(35) === 0) {\n      era_tflag.set(38, 2); // 阴道内射精（主人・无套）',
+    replace: `    if (!era_flag.assiplay && EraChara.get(cid).tequip.get(35) !== 0) {
+      era_tflag.set(38, 2); // 变异：条件反转`,
     tests: ['com-vaginasex'],
     must_mention: '膣内射精旗',
   },
   {
     desc: 'M883 膣内受精判定的 rand 命中改恒不写',
     file: 'ere/system/train/com-vaginasex.js',
-    find: `      if (era.get(\`cflag:\${cid}:109\`)) {
+    find: `      if (EraChara.get(cid).cflag.get(109)) {
         if (rand_n(heavy ? 2 : 3) === 0) {
-          era.set(\`cflag:\${cid}:113\`, -1);
+          EraChara.get(cid).cflag.set(113, -1);
         }
       } else if (rand_n(heavy ? 3 : 5) === 0) {
-        era.set(\`cflag:\${cid}:113\`, -1);
+        EraChara.get(cid).cflag.set(113, -1);
       }`,
     replace: `      // 变异：受精判定恒不写`,
     tests: ['com-vaginasex'],
@@ -1501,9 +1489,9 @@ export default [
   {
     desc: 'M885 童贞丧失的初体验记录删（CFLAG:PLAYER:15 / CSTR:3）',
     file: 'ere/system/train/com-vaginasex.js',
-    find: '  if (tal(player, 1)) {\n    era.set(`talent:${player}:1`, 0); // （属主 train）',
+    find: '  if (tal(player, 1)) {\n    EraChara.get(player).talent.set(1, 0); // （属主 train）',
     replace: `  if (tal(player, 1) && false) {
-    era.set(\`talent:\${player}:1\`, 0); // 变异：童贞丧失段死`,
+    EraChara.get(player).talent.set(1, 0); // 变异：童贞丧失段死`,
     tests: ['com-vaginasex'],
     must_mention: '童贞丧失',
   },
@@ -1540,17 +1528,17 @@ export default [
     desc: 'M889 肛内异常妊娠的 TALENT:340 条件删（恒置 3）',
     file: 'ere/system/train/com-analsex.js',
     find: `  const anal_pregnancy = (heavy) => {
-    if (era.get(\`cflag:\${cid}:109\`)) {
+    if (EraChara.get(cid).cflag.get(109)) {
       if (rand_n(heavy ? 3 : 5) === 0 && tal(cid, 340)) {
-        era.set(\`cflag:\${cid}:113\`, 3);
+        EraChara.get(cid).cflag.set(113, 3);
       }
     } else if (rand_n(heavy ? 5 : 10) === 0 && tal(cid, 340)) {
-      era.set(\`cflag:\${cid}:113\`, 3);
+      EraChara.get(cid).cflag.set(113, 3);
     }
   };`,
     replace: `  const anal_pregnancy = (heavy) => {
     if (rand_n(heavy ? 3 : 5) === 0) {
-      era.set(\`cflag:\${cid}:113\`, 3);
+      EraChara.get(cid).cflag.set(113, 3);
     }
   };`,
     tests: ['com-analsex'],
@@ -1559,8 +1547,8 @@ export default [
   {
     desc: 'M890 妊娠相手门面寻址错（102 → 103）',
     file: 'ere/system/train/com-analsex.js',
-    find: '      chara(cid).event.妊娠相手 = 1; // 主人',
-    replace: `      era.set(\`cflag:\${cid}:103\`, 1); // 变异：寻址错`,
+    find: 'EraChara.get(cid).cflag.set(102, 1); // 主人',
+    replace: `      EraChara.get(cid).cflag.set(103, 1); // 变异：寻址错`,
     tests: ['com-analsex'],
     must_mention: '妊娠相手判定',
   },
@@ -1685,7 +1673,7 @@ export default [
   {
     desc: 'M902 FLAG:72 系统开关检查删',
     file: 'ere/system/train/seiin.js',
-    find: "  if ((era.get('flag:72') || 0) === 1) {\n    return; // 系统关闭（头注：全库零写点，恒开）\n  }",
+    find: '  if (era_flag.semen_drink_disabled === 1) {\n    return; // 系统关闭（头注：全库零写点，恒开）\n  }',
     replace: `  // 变异：系统开关检查删`,
     tests: ['seiin'],
     must_mention: 'FLAG:72',
@@ -1714,7 +1702,7 @@ export default [
     find: `  if (count >= p) {
     if (abl32() < 3) {
       era.print(\`\${name_of(cid)}的精液中毒达到LV3了\`);
-      era.set(\`abl:\${cid}:32\`, 3); // 属主 train
+      EraChara.get(cid).abl.set(32, 3); // 属主 train
     }
   }`,
     replace: `  // 变异：LV3 直抬删`,
@@ -1735,7 +1723,7 @@ export default [
   {
     desc: 'M907 TALENT:0 的清除删（经 chara 门面）',
     file: 'ere/system/train/source-check.js',
-    find: "  era.print('【处女丧失】');\n  chara(cid).chara.处女 = 0; // （talent:0 属主 chara 走门面）",
+    find: "era.print('【处女丧失】');\n  EraChara.get(cid).talent.set(0, 0); // （talent:0 属主 chara 走门面）",
     replace: "  era.print('【处女丧失】');\n  // 变异：TALENT:0 清除删",
     tests: ['source-check'],
     must_mention: '丧失宣言、三面旗、初体验记录',
@@ -1743,8 +1731,8 @@ export default [
   {
     desc: 'M908 摄影旗（tflag:32 |= 1 经 kojo 门面）删',
     file: 'ere/system/train/source-check.js',
-    find: `  if (era.get(\`tequip:\${cid}:53\`)) {
-    game.kojo.录像内容 |= 1;
+    find: `if (EraChara.get(cid).tequip.get(53)) {
+    era_tflag.set(32, era_tflag.get(32) | 1);
   }`,
     replace: `  // 变异：摄影旗删`,
     tests: ['source-check'],
@@ -1753,11 +1741,11 @@ export default [
   {
     desc: 'M909 振动棒初体验覆盖码错（101 → 103）',
     file: 'ere/system/train/source-check.js',
-    find: `    if (era_flag.selectcom === 11) {
-      chara(cid).train.初体验对象 = 101; // 振动棒
+    find: `if (era_flag.selectcom === 11) {
+      EraChara.get(cid).cflag.set(15, 101); // 振动棒
     }`,
     replace: `    if (era_flag.selectcom === 11) {
-      chara(cid).train.初体验对象 = 103; // 变异：覆盖码错
+      EraChara.get(cid).cflag.set(15,  103); // 变异：覆盖码错
     }`,
     tests: ['source-check'],
     must_mention: '101',
@@ -1900,7 +1888,7 @@ export default [
   {
     desc: 'M1000 able110 的着衣设定条件删（FLAG:37）',
     file: 'ere/system/train/com-cloth.js',
-    find: "  // 着衣設定を使ってない\n  if ((era.get('flag:37') || 0) === 0) {\n    return 0;\n  }",
+    find: '  // 着衣設定を使ってない\n  if (era_flag.clothing_system === 0) {\n    return 0;\n  }',
     replace: `  // 变异：着衣設定条件删`,
     tests: ['com-cloth'],
     must_mention: '八条判断条件各挡一条',
@@ -2134,17 +2122,7 @@ export default [
   {
     desc: `M961 com46 重贞操的 S13/3 删`,
     file: 'ere/system/train/com-sm.js',
-    find:
-      '  // 肛门钝感/敏感（S6/S13/S14 三格共乘）\n' +
-      '  set_src(target, 6, anal_sense_factor(target, src(target, 6)));\n' +
-      '  set_src(target, 13, anal_sense_factor(target, src(target, 13)));\n' +
-      '  set_src(target, 14, anal_sense_factor(target, src(target, 14)));\n\n' +
-      '  // 看重贞操的处女（EXP:0 == 0 && TALENT:30）→ S13 /= 3\n' +
-      '  if ((era.get(' +
-      '`' +
-      'exp:${target}:0' +
-      '`' +
-      ') || 0) === 0 && tal(target, 30)) {\n    set_src(target, 13, Math.floor(src(target, 13) / 3));\n  }\n\n  // —— 经验上升 ——',
+    find: '  // 肛门钝感/敏感（S6/S13/S14 三格共乘）\n  set_src(target, 6, anal_sense_factor(target, src(target, 6)));\n  set_src(target, 13, anal_sense_factor(target, src(target, 13)));\n  set_src(target, 14, anal_sense_factor(target, src(target, 14)));\n\n  // 看重贞操的处女（EXP:0 == 0 && TALENT:30）→ S13 /= 3\n  if (EraChara.get(target).exp.get(0) === 0 && tal(target, 30)) {\n    set_src(target, 13, Math.floor(src(target, 13) / 3));\n  }\n\n  // —— 经验上升 ——',
     replace: `  // 肛门钝感/敏感（S6/S13/S14 三格共乘）
   set_src(target, 6, anal_sense_factor(target, src(target, 6)));
   set_src(target, 13, anal_sense_factor(target, src(target, 13)));
@@ -2159,34 +2137,16 @@ export default [
   {
     desc: `M962 com46 初次排泄条件错（CFLAG:4 == 0 改 == 9）`,
     file: 'ere/system/train/com-sm.js',
-    find:
-      '  if (tq(target, 46) && (era.get(' +
-      '`' +
-      'cflag:${target}:4' +
-      '`' +
-      ') || 0) === 0) {',
+    find: '  if (tq(target, 46) && EraChara.get(target).cflag.get(4) === 0) {',
     replace:
-      '  if (tq(target, 46) && (era.get(' +
-      '`' +
-      'cflag:${target}:4' +
-      '`' +
-      ') || 0) === 9) {',
+      '  if (tq(target, 46) && EraChara.get(target).cflag.get(4) === 9) {',
     tests: [`com-sm`],
     must_mention: `初次 +1`,
   },
   {
     desc: `M963 com46 触手插入的 A 口污垢置位删`,
     file: 'ere/system/train/com-sm.js',
-    find:
-      '  if (tq(target, 46) === 0 && tq(target, 90)) {\n    era.set(' +
-      '`' +
-      'stain:${target}:4' +
-      '`' +
-      ', (era.get(' +
-      '`' +
-      'stain:${target}:4' +
-      '`' +
-      ') || 0) | 2 | 4);\n  }',
+    find: 'if (tq(target, 46) === 0 && tq(target, 90)) {\n    EraChara.get(target).stain.set(\n      4,\n      EraChara.get(target).stain.get(4) | 2 | 4,\n    );\n  }',
     replace: `  // 变异：污垢置位删`,
     tests: [`com-sm`],
     must_mention: `插入回合 + 触手`,
@@ -2194,7 +2154,7 @@ export default [
   {
     desc: `M964 com46 着衣弄脏调用删（soiling_cloth_no2 不再发生）`,
     file: 'ere/system/train/com-sm.js',
-    find: `  if (tq(target, 46) && era.get('flag:37')) {
+    find: `  if (tq(target, 46) && era_flag.clothing_system) {
     await soiling_cloth_no2(target);
   }`,
     replace: `  // 变异：弄脏调用删`,
@@ -2229,10 +2189,10 @@ export default [
   {
     desc: `M967 com48 被虐快乐首档错（+3 落到 +1）`,
     file: 'ere/system/train/com-sm.js',
-    find: "  if (tal(target, 88) === 1 || (abl(target, 11) >= 3 && abl(target, 21) >= 3)) {\n    era.print('被虐快乐经验+3'); // PRINTFORML %EXPNAME:30%+3\n    chara(target).dungeon.被虐快乐经验 += 3;\n  } else if",
+    find: "if (tal(target, 88) === 1 || (abl(target, 11) >= 3 && abl(target, 21) >= 3)) {\n    era.print('被虐快乐经验+3'); // PRINTFORML %EXPNAME:30%+3\n    EraChara.get(target).exp.set(30, EraChara.get(target).exp.get(30) + 3);\n  } else if",
     replace: `  if (false) {
     era.print('被虐快乐经验+3');
-    chara(target).dungeon.被虐快乐经验 += 3;
+    EraChara.get(target).exp.set(30, EraChara.get(target).exp.get(30) +  3);
   } else if`,
     tests: [`com-sm`],
     must_mention: `com48：ABL:0 档与抖M配对链`,
@@ -2240,25 +2200,15 @@ export default [
   {
     desc: `M968 精通的关系门槛错（150 改 1500）`,
     file: 'ere/system/train/com-sm.js',
-    find:
-      '  if ((era.get(' +
-      '`' +
-      'relation:${target}:${player}' +
-      '`' +
-      ') || 0) < 150) {',
-    replace:
-      '  if ((era.get(' +
-      '`' +
-      'relation:${target}:${player}' +
-      '`' +
-      ') || 0) < 1500) {',
+    find: '  if ((EraChara.get(target).relation_to(player) || 0) < 150) {',
+    replace: '  if ((EraChara.get(target).relation_to(player) || 0) < 1500) {',
     tests: [`com-sm`],
     must_mention: `未熟解除`,
   },
   {
     desc: `M969 com49 本体的经验档整阈值化（EXPLV[3]/2 改 EXPLV[3]——半阈值是原写法）`,
     file: 'ere/system/train/com-sm.js',
-    find: `  const e = era.get(\`exp:\${target}:1\`) || 0;
+    find: `  const e = EraChara.get(target).exp.get(1);
   const exp_idx =
     e < EXPLV[1]
       ? 0
@@ -2273,7 +2223,7 @@ export default [
               : 5;
   set_src(target, 2, times(src(target, 2), ANAL_EXP_LADDER[exp_idx][0]));
   set_src(target, 6, ANAL_EXP_LADDER[exp_idx][1]);`,
-    replace: `  const e = era.get(\`exp:\${target}:1\`) || 0;
+    replace: `  const e = EraChara.get(target).exp.get(1);
   const exp_idx =
     e < EXPLV[1]
       ? 0
@@ -2294,8 +2244,8 @@ export default [
   {
     desc: `M970 SM 系过滤位错（FLAG:25 & 16 改 & 1）`,
     file: 'ere/system/train/com-sm.js',
-    find: `const sm_filtered = () => ((era.get('flag:25') || 0) & 16) !== 0;`,
-    replace: `const sm_filtered = () => ((era.get('flag:25') || 0) & 1) !== 0;`,
+    find: `const sm_filtered = () => (era_flag.order_filter & 16) !== 0;`,
+    replace: `const sm_filtered = () => (era_flag.order_filter & 1) !== 0;`,
     tests: [`com-sm`],
     must_mention: `SM 过滤`,
   },
@@ -2334,13 +2284,8 @@ export default [
   {
     desc: `M975 灌肠的肛门经验门槛错（<= 25 改 <= 0）`,
     file: 'ere/system/train/com-sm.js',
-    find: '  if ((era.get(`exp:${cid}:1`) || 0) <= 25) {\n    return 0; // 肛门经验 > 25\n  }',
-    replace:
-      '  if ((era.get(' +
-      '`' +
-      'exp:${cid}:1' +
-      '`' +
-      ') || 0) <= 0) {\n    return 0;\n  }',
+    find: '  if (EraChara.get(cid).exp.get(1) <= 25) {\n    return 0; // 肛门经验 > 25\n  }',
+    replace: '  if (EraChara.get(cid).exp.get(1) <= 0) {\n    return 0;\n  }',
     tests: [`com-sm`],
     must_mention: `EXP:1 = 25 不可（要 > 25）`,
   },
@@ -2393,12 +2338,7 @@ export default [
   {
     desc: `M981 B46 失神中仍打抖M档（TFLAG:899 检查删）`,
     file: 'ere/system/train/com-sm.js',
-    find:
-      '    era.print(' +
-      '`' +
-      '${tname}的肛塞被拔掉了、里面的污物随之喷出肛门、飞散一地。' +
-      '`' +
-      ");\n    if ((era.get('tflag:899') || 0) === 0) {",
+    find: '    era.print(`${tname}的肛塞被拔掉了、里面的污物随之喷出肛门、飞散一地。`);\n    if (era_tflag.get(899) === 0) {',
     replace:
       '    era.print(' +
       '`' +
@@ -2411,7 +2351,7 @@ export default [
   {
     desc: `M982 A40-42 的失神检查删（&&/|| 同优先级的三指令共钳被破坏）`,
     file: 'ere/system/train/com-sm.js',
-    find: "  // TFLAG:899 > 1 时跳过整个反应分支，\n  // 40/41/42 三条指令共用这一失神检查。\n  if ((era.get('tflag:899') || 0) > 1) {\n    return;\n  }",
+    find: '  // TFLAG:899 > 1 时跳过整个反应分支，\n  // 40/41/42 三条指令共用这一失神检查。\n  if (era_tflag.get(899) > 1) {\n    return;\n  }',
     replace: `  // 变异：失神检查删`,
     tests: [`com-sm`],
     must_mention: `selectcom = 40 失神中无反应文本`,
@@ -2419,14 +2359,9 @@ export default [
   {
     desc: `M983 A40-42 的灌肠塞排泄段删`,
     file: 'ere/system/train/com-sm.js',
-    find:
-      `  if (tq(target, 46) && (era.get('tflag:899') || 0) <= 1) {
+    find: `  if (tq(target, 46) && era_tflag.get(899) <= 1) {
     era.print(
-      ` +
-      '`' +
-      `\${tname}的菊花被灌入大量的灌肠液后还用肛门塞封起来了、侵犯还在继续。` +
-      '`' +
-      `,
+      \`\${tname}的菊花被灌入大量的灌肠液后还用肛门塞封起来了、侵犯还在继续。\`,
     );
     const m = abl(target, 21);`,
     replace:
@@ -2446,8 +2381,8 @@ export default [
     desc: `M984 CASE 40 同调教者检查删（换人也升格）`,
     file: 'ere/system/train/com-sm.js',
     find: `  const same_trainer =
-    (era_flag.assiplay && (era.get('tflag:50') || 0)) ||
-    (!era_flag.assiplay && (era.get('tflag:50') || 0) === 0);
+    (era_flag.assiplay && era_tflag.get(50)) ||
+    (!era_flag.assiplay && era_tflag.get(50) === 0);
   if (!same_trainer) {
     return 40; // 未命中 → RETURN ARG
   }`,
@@ -2546,16 +2481,16 @@ export default [
   {
     desc: 'M1013 able 等级门槛的 < 改 <=（恰在门槛也拒绝）',
     file: 'ere/system/train/com-colosseum.js',
-    find: '    if ((era.get(`cflag:${era_flag.player}:9`) || 0) < min_level) {',
+    find: '    if (EraChara.get(era_flag.player).cflag.get(9) < min_level) {',
     replace:
-      '    if ((era.get(`cflag:${era_flag.player}:9`) || 0) <= min_level) {',
+      '    if (EraChara.get(era_flag.player).cflag.get(9) <= min_level) {',
     tests: ['com-colosseum'],
     must_mention: '等级恰在门槛',
   },
   {
     desc: 'M1014 com200 进入支的胆怯/感情淡薄缩放删',
     file: 'ere/system/train/com-colosseum.js',
-    find: '    let a = 100; // A = 100\n    if (era.get(`talent:${target}:10`)) {\n      a = times(a, 2.0); // 胆怯\n    }\n    if (era.get(`talent:${target}:22`)) {\n      a = times(a, 0.6); // 感情淡薄\n    }',
+    find: '    let a = 100; // A = 100\n    if (EraChara.get(target).talent.get(10)) {\n      a = times(a, 2.0); // 胆怯\n    }\n    if (EraChara.get(target).talent.get(22)) {\n      a = times(a, 0.6); // 感情淡薄\n    }',
     replace: '    let a = 100; // 变异：素质缩放删',
     tests: ['com-colosseum'],
     must_mention: '×2 / 感情淡薄 ×0.6',
@@ -2563,7 +2498,7 @@ export default [
   {
     desc: 'M1015 com200 的 UP:10（恐怖）写删',
     file: 'ere/system/train/com-colosseum.js',
-    find: '  era.add(`delta:${target}:10`, a * 20); // UP:10（恐怖）',
+    find: '  EraChara.get(target).delta.add(10, a * 20); // UP:10（恐怖）',
     replace: '  // 变异：UP:10 写删',
     tests: ['com-colosseum'],
     must_mention: 'UP:10（恐怖）',
@@ -2621,7 +2556,7 @@ export default [
   {
     desc: 'M1022 com201 反击支的助手气力扣减删（门面写不落）',
     file: 'ere/system/train/com-colosseum.js',
-    find: '    chara(assi).dungeon.体力 -= slave_point;\n    chara(assi).dungeon.气力 -= slave_point * 10;',
+    find: '    EraChara.get(assi).base.set(\n      0,\n      EraChara.get(assi).base.get(0) - slave_point,\n    );\n    EraChara.get(assi).base.set(\n      1,\n      EraChara.get(assi).base.get(1) - slave_point * 10,\n    );',
     replace: '    // 变异：助手体力气力不扣',
     tests: ['com-colosseum'],
     must_mention: '直接扣助手体力气力',
@@ -2629,17 +2564,17 @@ export default [
   {
     desc: 'M1023 com201 的助手退却气力线（1/5）改 1/6',
     file: 'ere/system/train/com-colosseum.js',
-    find: '      idiv(era.get(`maxbase:${assi}:1`) || 0, 5)',
-    replace: '      idiv(era.get(`maxbase:${assi}:1`) || 0, 6)',
+    find: '      idiv(EraChara.get(assi).maxbase.get(1), 5)',
+    replace: '      idiv(EraChara.get(assi).maxbase.get(1), 6)',
     tests: ['com-colosseum'],
     must_mention: '助手退却后暂时放过（RETURN 1），不再进入凌辱菜单',
   },
   {
     desc: 'M1024 com201 凌辱收入算式的 ×5 改 ×4',
     file: 'ere/system/train/com-colosseum.js',
-    find: "      era.add('tflag:402', lose(target, 0) * 5 + rand(com_result));\n    } else if (result === 2 && can_vagina) {",
+    find: '      era_tflag.add(402, lose(target, 0) * 5 + rand(com_result));\n    } else if (result === 2 && can_vagina) {',
     replace:
-      "      era.add('tflag:402', lose(target, 0) * 4 + rand(com_result));\n    } else if (result === 2 && can_vagina) {",
+      '      era_tflag.add(402, lose(target, 0) * 4 + rand(com_result));\n    } else if (result === 2 && can_vagina) {',
     tests: ['com-colosseum'],
     must_mention: '收入 = LOSEBASE:0 × 5',
   },
@@ -2680,7 +2615,7 @@ export default [
   {
     desc: 'M1029 怪物失神判定删（899 不再强制败北）',
     file: 'ere/system/train/com-colosseum.js',
-    find: "  const fainted = (era.get('tflag:899') || 0) > 0; // 失神中",
+    find: '  const fainted = era_tflag.get(899) > 0; // 失神中',
     replace: '  const fainted = false; // 变异：失神判定删',
     tests: ['com-colosseum'],
     must_mention: 'TFLAG:899',
@@ -2696,7 +2631,7 @@ export default [
   {
     desc: 'M1032 com206 扩张经验的初回异常经验条件删',
     file: 'ere/system/train/com-colosseum.js',
-    find: '    if ((era.get(`exp:${target}:52`) || 0) === 0 && era_flag.selectcom === 21) {',
+    find: '    if (EraChara.get(target).exp.get(52) === 0 && era_flag.selectcom === 21) {',
     replace: '    if (false && era_flag.selectcom === 21) {',
     tests: ['com-colosseum'],
     must_mention: '首次异常经验各 +1',
@@ -2723,7 +2658,7 @@ export default [
   {
     desc: 'M1035 大量射精的 EXP:20 加算删（门面写不落）',
     file: 'ere/system/train/com-colosseum.js',
-    find: '    chara(target).dungeon.精液经验 += 3; // EXP:20（属主 dungeon，门面）',
+    find: 'EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 3); // EXP:20（属主 dungeon，门面）',
     replace: '    // 变异：EXP:20 +3 删',
     tests: ['com-colosseum'],
     must_mention: '大量射精',
@@ -2731,16 +2666,16 @@ export default [
   {
     desc: 'M1036 汚れ位的按位或改赋值（口位 |= 2|4 改 = 2）',
     file: 'ere/system/train/com-colosseum.js',
-    find: '  const stain_or = (idx, bit) =>\n    era.set(\n      `stain:${target}:${idx}`,\n      (era.get(`stain:${target}:${idx}`) || 0) | bit,\n    );',
+    find: 'const stain_or = (idx, bit) =>\n    EraChara.get(target).stain.set(\n      idx,\n      EraChara.get(target).stain.get(idx) | bit,\n    );',
     replace:
-      '  const stain_or = (idx, bit) => era.set(`stain:${target}:${idx}`, bit);',
+      '  const stain_or = (idx, bit) => EraChara.get(target).stain.set(idx, bit);',
     tests: ['com-colosseum'],
     must_mention: '口位 STAIN:0 |= 2 | 4',
   },
   {
     desc: 'M1037 TFLAG:15（怪物射精旗标）写删',
     file: 'ere/system/train/com-colosseum.js',
-    find: "  era.set('tflag:15', e); // 死斗场怪物が射精フラグ（source-check/A 头消费）",
+    find: '  era_tflag.set(15, e); // 死斗场怪物が射精フラグ（source-check/A 头消费）',
     replace: '  // 变异：TFLAG:15 写删',
     tests: ['com-colosseum'],
     must_mention: 'E = 0 也要把 TFLAG:15 写下来（写 0 ≠ 不写）',
@@ -2757,15 +2692,15 @@ export default [
   {
     desc: 'M1040 COM_AFTER_ARENA 的胜利线改（> 0 改 > 1：気力 1 也判陷落）',
     file: 'ere/system/train/com-colosseum.js',
-    find: '  if ((era.get(`base:${target}:1`) || 0) > 0) {',
-    replace: '  if ((era.get(`base:${target}:1`) || 0) > 1) {',
+    find: '  if (EraChara.get(target).base.get(1) > 0) {',
+    replace: '  if (EraChara.get(target).base.get(1) > 1) {',
     tests: ['com-colosseum'],
     must_mention: '气力有余（1 > 0）→ 胜利 0',
   },
   {
     desc: 'M1041 arena_slave_point 的気力折减删（点数不随気力降）',
     file: 'ere/system/train/com-colosseum.js',
-    find: '  b *= era.get(`base:${a}:1`) || 0;\n  b = idiv(b, era.get(`maxbase:${a}:1`) || 0);',
+    find: '  b *= EraChara.get(a).base.get(1);\n  b = idiv(b, EraChara.get(a).maxbase.get(1));',
     replace: '  // 变异：気力折减删',
     tests: ['com-colosseum'],
     must_mention: '按气力比例折减',
@@ -2789,7 +2724,7 @@ export default [
   {
     desc: 'M1044 202-207 共用的死斗场检查删（不在死斗场也可用）',
     file: 'ere/system/train/com-colosseum.js',
-    find: '    if ((era.get(`tequip:${era_flag.target}:55`) || 0) === 0) {\n      return 0; // 死斗场判定\n    }',
+    find: '    if (EraChara.get(era_flag.target).tequip.get(55) === 0) {\n      return 0; // 死斗场判定\n    }',
     replace: '    // 变异：死斗场检查删',
     tests: ['com-colosseum'],
     must_mention: '不在死斗场',
@@ -2806,7 +2741,7 @@ export default [
   {
     desc: 'M911 able2 助手双高放行删（顺从 ≥4 且百合 ≥4 → 直接 RETURN 1）',
     file: 'ere/system/train/com-caress.js',
-    find: '    if (\n      (era.get(`abl:${assi}:10`) || 0) >= 4 &&\n      (era.get(`abl:${assi}:22`) || 0) >= 4\n    ) {\n      return 1;\n    }',
+    find: '    if (\n      EraChara.get(assi).abl.get(10) >= 4 &&\n      EraChara.get(assi).abl.get(22) >= 4\n    ) {\n      return 1;\n    }',
     replace: '    // 变异：双高放行删除',
     tests: ['com-caress'],
     must_mention: '双 4 放行',
@@ -2822,7 +2757,7 @@ export default [
   {
     desc: 'M913 com4 调教者经验写删（CFLAG:22 += 1）',
     file: 'ere/system/train/com-caress.js',
-    find: '  era.add(`cflag:${player}:22`, 1); // 调教者的经验',
+    find: '  EraChara.get(player).cflag.add(22, 1); // 调教者的经验',
     replace: '  // 变异：经验写删除',
     tests: ['com-caress'],
     must_mention: 'ABL:0 分档',
@@ -2864,7 +2799,7 @@ export default [
   {
     desc: 'M918 升格 CASE 8 直跳删（PREVCOM == 8 且技巧 3+ 仍回原号）',
     file: 'ere/system/train/com-caress.js',
-    find: '  if (\n    era_flag.prevcom === 8 &&\n    (era.get(`abl:${era_flag.player}:12`) || 0) >= 3\n  ) {\n    return 84;\n  }',
+    find: '  if (\n    era_flag.prevcom === 8 &&\n    EraChara.get(era_flag.player).abl.get(12) >= 3\n  ) {\n    return 84;\n  }',
     replace: '  // 变异：直跳删除',
     tests: ['com-caress'],
     must_mention: 'PREVCOM == 8 且技巧 3+ 直跳',
@@ -2930,13 +2865,13 @@ export default [
   {
     desc: 'M1053 AUTOTRAIN: 常时发情（talent:271）欲情润滑初值赋错（3000 改 0）',
     file: 'ere/system/train/autotrain.js',
-    find: `  if (era.get(\`talent:\${target}:271\`)) {
-    chara(target).train.润滑 = 3000;
-    chara(target).train.欲情 = 3000;
+    find: `if (EraChara.get(target).talent.get(271)) {
+    EraChara.get(target).param.set(3, 3000);
+    EraChara.get(target).param.set(5, 3000);
   }`,
-    replace: `  if (era.get(\`talent:\${target}:271\`)) {
-    chara(target).train.润滑 = 0;
-    chara(target).train.欲情 = 0;
+    replace: `  if (EraChara.get(target).talent.get(271)) {
+    EraChara.get(target).param.set(3,  0);
+    EraChara.get(target).param.set(5,  0);
   }`,
     tests: ['autotrain'],
     must_mention: 'format_autotrain & before_autotrain',
@@ -2944,7 +2879,7 @@ export default [
   {
     desc: 'M1054 AUTOTRAIN: COM3_AUTO 自慰经验不递增',
     file: 'ere/system/train/autotrain.js',
-    find: `  chara(target).dungeon.自慰经验 += 1;
+    find: `EraChara.get(target).exp.set(10, EraChara.get(target).exp.get(10) + 1);
   era.print('自慰经验＋１');`,
     replace: `  // 变异：自慰经验不加
   era.print('自慰经验＋１');`,
@@ -2963,7 +2898,7 @@ export default [
   {
     desc: 'M1056 E2E: 回路第 2 环破环——刻印变化切断（快感达标不授予快乐刻印）',
     file: 'ere/system/train/source-check.js',
-    find: '    chara(cid).system.快乐刻印 = 1;',
+    find: 'EraChara.get(cid).mark.set(1, 1);',
     replace: '    // 变异：快乐刻印不赋值',
     tests: ['event-corrupt-e2e', 'source-check'],
     must_mention: '角色堕落长跑',
@@ -3224,20 +3159,20 @@ export default [
     desc: 'M1282 AUTOTRAIN: com13 体力门槛失效（BASE:0<500 放行）（#218）',
     file: 'ere/system/train/autotrain.js',
     find: `  const target = era_flag.target;
-  if ((era.get(\`base:\${target}:0\`) || 0) < 500) return 0;
-  if ((era.get(\`base:\${target}:1\`) || 0) < 300) return 0;`,
+  if (EraChara.get(target).base.get(0) < 500) return 0;
+  if (EraChara.get(target).base.get(1) < 300) return 0;`,
     replace: `  const target = era_flag.target;
   // 变异：体力门槛删除
-  if ((era.get(\`base:\${target}:1\`) || 0) < 300) return 0;`,
+  if (EraChara.get(target).base.get(1) < 300) return 0;`,
     tests: ['autotrain'],
     must_mention: '体力<500 必须拦下',
   },
   {
     desc: 'M1283 AUTOTRAIN: com13 气力门槛失效（BASE:1<300 放行）（#218）',
     file: 'ere/system/train/autotrain.js',
-    find: `  if ((era.get(\`base:\${target}:0\`) || 0) < 500) return 0;
-  if ((era.get(\`base:\${target}:1\`) || 0) < 300) return 0;`,
-    replace: `  if ((era.get(\`base:\${target}:0\`) || 0) < 500) return 0;
+    find: `  if (EraChara.get(target).base.get(0) < 500) return 0;
+  if (EraChara.get(target).base.get(1) < 300) return 0;`,
+    replace: `  if (EraChara.get(target).base.get(0) < 500) return 0;
   // 变异：气力门槛删除`,
     tests: ['autotrain'],
     must_mention: '气力<300 必须拦下',
@@ -3245,10 +3180,13 @@ export default [
   {
     desc: 'M1284 AUTOTRAIN: after_autotrain 常时发情蓄积闸失效（flag:75==0 恒蓄积）（#218）',
     file: 'ere/system/train/autotrain.js',
-    find: `  // 常时发情
-  if ((era.get('flag:75') || 0) === 0 && !era.get(\`talent:\${target}:271\`)) {`,
+    find: `// 常时发情
+  if (
+    era_flag.always_aroused_disabled === 0 &&
+    !EraChara.get(target).talent.get(271)
+  ) {`,
     replace: `  // 变异：常时发情闸删除
-  if (true && !era.get(\`talent:\${target}:271\`)) {`,
+  if (true && !EraChara.get(target).talent.get(271)) {`,
     tests: ['autotrain'],
     must_mention:
       'after_autotrain 常时发情蓄积（flag:75 与 TALENT:271 两道闸）',
@@ -3256,7 +3194,7 @@ export default [
   {
     desc: 'M1285 AUTOTRAIN: autotrain 遍历跳过 cflag:666==0 失效（#218）',
     file: 'ere/system/train/autotrain.js',
-    find: `    if ((era.get(\`cflag:\${target}:666\`) || 0) === 0) {
+    find: `    if (EraChara.get(target).cflag.get(666) === 0) {
       continue;
     }`,
     replace: `    // 变异：跳过逻辑删除
@@ -3313,16 +3251,16 @@ export default [
   {
     desc: 'M1235 com81 私处经验增量 25 误抄为 10（#226）',
     file: 'ere/system/train/com-hardcore.js',
-    find: "  if (tal(target, 99)) set(6, src(6) * 0.8); // 魁梧\n  if (tal(target, 100)) set(6, src(6) * 2.0); // 小柄体形\n  if (tal(target, 135)) set(6, src(6) * 4.0); // 未熟\n\n  if (!tal(target, 122) && !tal(player, 122)) {\n    era.print(`${name_of('expname', 40)}+1`);\n    era.add(`exp:${target}:40`, 1);\n  } else if (tal(target, 122) && tal(player, 122)) {\n    era.print(`${name_of('expname', 41)}+1`);\n    era.add(`exp:${target}:41`, 1);\n  }\n\n  chara(target).dungeon.私处经验 += 25;",
+    find: "if (tal(target, 99)) set(6, src(6) * 0.8); // 魁梧\n  if (tal(target, 100)) set(6, src(6) * 2.0); // 小柄体形\n  if (tal(target, 135)) set(6, src(6) * 4.0); // 未熟\n\n  if (!tal(target, 122) && !tal(player, 122)) {\n    era.print(`${name_of('expname', 40)}+1`);\n    EraChara.get(target).exp.add(40, 1);\n  } else if (tal(target, 122) && tal(player, 122)) {\n    era.print(`${name_of('expname', 41)}+1`);\n    EraChara.get(target).exp.add(41, 1);\n  }\n\n  EraChara.get(target).exp.set(0, EraChara.get(target).exp.get(0) + 25);",
     replace:
-      "  if (tal(target, 99)) set(6, src(6) * 0.8); // 魁梧\n  if (tal(target, 100)) set(6, src(6) * 2.0); // 小柄体形\n  if (tal(target, 135)) set(6, src(6) * 4.0); // 未熟\n\n  if (!tal(target, 122) && !tal(player, 122)) {\n    era.print(`${name_of('expname', 40)}+1`);\n    era.add(`exp:${target}:40`, 1);\n  } else if (tal(target, 122) && tal(player, 122)) {\n    era.print(`${name_of('expname', 41)}+1`);\n    era.add(`exp:${target}:41`, 1);\n  }\n\n  chara(target).dungeon.私处经验 += 10; // 变异：增量误抄为 10",
+      "  if (tal(target, 99)) set(6, src(6) * 0.8); // 魁梧\n  if (tal(target, 100)) set(6, src(6) * 2.0); // 小柄体形\n  if (tal(target, 135)) set(6, src(6) * 4.0); // 未熟\n\n  if (!tal(target, 122) && !tal(player, 122)) {\n    era.print(`${name_of('expname', 40)}+1`);\n    EraChara.get(target).exp.add(40, 1);\n  } else if (tal(target, 122) && tal(player, 122)) {\n    era.print(`${name_of('expname', 41)}+1`);\n    EraChara.get(target).exp.add(41, 1);\n  }\n\n  EraChara.get(target).exp.set(0, EraChara.get(target).exp.get(0) +  10); // 变异：增量误抄为 10",
     tests: ['com-hardcore'],
     must_mention: '拳交，私处经验',
   },
   {
     desc: 'M1236 com83 肛门扩张经验（EXP:53）累加行删除（#226）',
     file: 'ere/system/train/com-hardcore.js',
-    find: "  chara(target).dungeon.肛门扩张经验 += 3;\n  era.print('肛门扩张经验＋3');",
+    find: "EraChara.get(target).exp.set(53, EraChara.get(target).exp.get(53) + 3);\n  era.print('肛门扩张经验＋3');",
     replace: "  era.print('肛门扩张经验＋3'); // 变异：EXP:53 累加行删除",
     tests: ['com-hardcore'],
     must_mention: '肛门扩张经验',
@@ -3347,34 +3285,34 @@ export default [
   {
     desc: 'M1239 com85 放尿经验增量 2 误抄为 1（#226）',
     file: 'ere/system/train/com-hardcore.js',
-    find: "  era.print(`${name_of('expname', 31)}＋２`);\n  chara(target).system.放尿经验 += 2;",
+    find: "era.print(`${name_of('expname', 31)}＋２`);\n  EraChara.get(target).exp.set(31, EraChara.get(target).exp.get(31) + 2);",
     replace:
-      "  era.print(`${name_of('expname', 31)}＋２`);\n  chara(target).system.放尿经验 += 1; // 变异：增量误抄为 1",
+      "  era.print(`${name_of('expname', 31)}＋２`);\n  EraChara.get(target).exp.set(31, EraChara.get(target).exp.get(31) +  1); // 变异：增量误抄为 1",
     tests: ['com-hardcore'],
     must_mention: '放尿经验经',
   },
   {
     desc: 'M1240 com87 取环位运算 cflag7 - p 误写为 cflag7 | p（#226）',
     file: 'ere/system/train/com-hardcore.js',
-    find: '  if (cflag7 & p) {\n    era.set(`cflag:${target}:7`, cflag7 - p);',
+    find: '  if (cflag7 & p) {\n    EraChara.get(target).cflag.set(7, cflag7 - p);',
     replace:
-      '  if (cflag7 & p) {\n    era.set(`cflag:${target}:7`, cflag7 | p); // 变异：应减位却或位',
+      '  if (cflag7 & p) {\n    EraChara.get(target).cflag.set(7, cflag7 | p); // 变异：应减位却或位',
     tests: ['com-hardcore'],
     must_mention: '乳头位已清',
   },
   {
     desc: 'M1241 com88 使役 PLAY 开关切换判定反转（#226）',
     file: 'ere/system/train/com-hardcore.js',
-    find: '  if (tequip(target, 88)) {\n    era.set(`tequip:${target}:88`, 0);\n  } else {\n    era.set(`tequip:${target}:88`, 1);\n  }',
+    find: '  if (tequip(target, 88)) {\n    EraChara.get(target).tequip.set(88, 0);\n  } else {\n    EraChara.get(target).tequip.set(88, 1);\n  }',
     replace:
-      '  if (!tequip(target, 88)) {\n    // 变异：判定反转\n    era.set(`tequip:${target}:88`, 0);\n  } else {\n    era.set(`tequip:${target}:88`, 1);\n  }',
+      '  if (!tequip(target, 88)) {\n    // 变异：判定反转\n    EraChara.get(target).tequip.set(88, 0);\n  } else {\n    EraChara.get(target).tequip.set(88, 1);\n  }',
     tests: ['com-hardcore'],
     must_mention: '开关切换',
   },
   {
     desc: 'M1242 com90 乳内插入旗标（CFLAG:113）赋值删除（#226）',
     file: 'ere/system/train/com-hardcore.js',
-    find: '  era.set(`cflag:${target}:113`, 1); // 乳房挿入フラグ\n  await com_ejac_player_sex();',
+    find: '  EraChara.get(target).cflag.set(113, 1); // 乳房挿入フラグ\n  await com_ejac_player_sex();',
     replace: '  await com_ejac_player_sex(); // 变异：乳房插入旗标赋值删除',
     tests: ['com-hardcore'],
     must_mention: '乳房插入旗标',
@@ -3382,27 +3320,27 @@ export default [
   {
     desc: 'M1243 equip_com89 尾段 T 收尾清零删除，跨回合残留（#226）',
     file: 'ere/system/train/com-hardcore.js',
-    find: '  chara(target).dungeon.兽奸经验 += t_final;\n  era_flag.tentacle_round = 0;',
+    find: 'EraChara.get(target).exp.set(56, EraChara.get(target).exp.get(56) + t_final);\n  era_flag.tentacle_round = 0;',
     replace:
-      '  chara(target).dungeon.兽奸经验 += t_final; // 变异：T 收尾清零删除',
+      '  EraChara.get(target).exp.set(56, EraChara.get(target).exp.get(56) +  t_final); // 变异：T 收尾清零删除',
     tests: ['com-hardcore'],
     must_mention: '尾段清零共享变量',
   },
   {
     desc: 'M1244 equip_com89 共同尾段默认 E 误设为 1（#226）',
     file: 'ere/system/train/com-hardcore.js',
-    find: '  let e = 0;\n  if ((era.get(`maxbase:${player_master}:4`) || 0) !== 0) {',
+    find: '  let e = 0;\n  if (EraChara.get(player_master).maxbase.get(4) !== 0) {',
     replace:
-      '  let e = 1; // 变异：GOTO 命中默认值误设为 1\n  if ((era.get(`maxbase:${player_master}:4`) || 0) !== 0) {',
+      '  let e = 1; // 变异：GOTO 命中默认值误设为 1\n  if (EraChara.get(player_master).maxbase.get(4) !== 0) {',
     tests: ['com-hardcore'],
     must_mention: 'E 停在缺省 0',
   },
   {
     desc: 'M1245 equip_com89 射精路径误跳过 TFLAG:16 尾段写入（#226）',
     file: 'ere/system/train/com-hardcore.js',
-    find: '  game.event.犬射精或处刑口上 = e;\n  const t_final = era_flag.tentacle_round;',
+    find: 'era_tflag.set(16, e);\n  const t_final = era_flag.tentacle_round;',
     replace:
-      '  if ((era.get(`maxbase:${player_master}:4`) || 0) !== 0)\n    game.event.犬射精或处刑口上 = e; // 变异：GOTO 命中时误跳过\n  const t_final = era_flag.tentacle_round;',
+      '  if (EraChara.get(player_master).maxbase.get(4) !== 0)\n    era_tflag.set(16,  e); // 变异：GOTO 命中时误跳过\n  const t_final = era_flag.tentacle_round;',
     tests: ['com-hardcore'],
     must_mention:
       '尾段无条件写下 TFLAG:16（E = 0 也要写，跳过射精检查不等于跳过它）',
@@ -3446,9 +3384,9 @@ export default [
   {
     desc: 'M1191 equip_com53 首 tick 改为直接录帧',
     file: 'ere/system/train/com-special.js',
-    find: '  if (frame === 0) {\n    chara(cid).train.录像时间 += 1; // 首 tick 不记入录像\n  } else if (frame <= video_max) {',
+    find: 'if (frame === 0) {\n    EraChara.get(cid).cflag.set(491, EraChara.get(cid).cflag.get(491) + 1); // 首 tick 不记入录像\n  } else if (frame <= video_max) {',
     replace: `  if (frame === 0) {
-    chara(cid).train.录像时间 += 1;
+    EraChara.get(cid).cflag.set(491, EraChara.get(cid).cflag.get(491) +  1);
     set_video_record(cid, frame, era_flag.selectcom); // 变异：首 tick 录帧
   } else if (frame <= video_max) {`,
     tests: ['com-special'],
@@ -3457,15 +3395,15 @@ export default [
   {
     desc: 'M1192 equip_com53 充能上限 5 改 6（第六次不关机）',
     file: 'ere/system/train/com-special.js',
-    find: '      if (chara(cid).train.水晶球充能次数 <= 5) {',
-    replace: '      if (chara(cid).train.水晶球充能次数 <= 6) {',
+    find: '      if (EraChara.get(cid).cflag.get(499) <= 5) {',
+    replace: '      if (EraChara.get(cid).cflag.get(499) <= 6) {',
     tests: ['com-special'],
     must_mention: '充能先注册按钮，成功时双扣资金，选择停止时清充能',
   },
   {
     desc: 'M1193 com54 野外露出经验标志检查删（重复取得异常经验）',
     file: 'ere/system/train/com-special.js',
-    find: `  if (!chara(cid).train.野外露出经验) {
+    find: `  if (!EraChara.get(cid).cflag.get(5)) {
     era.print('异常经验＋１');`,
     replace: `  if (true) {
     era.print('异常经验＋１');`,
@@ -3493,25 +3431,27 @@ export default [
   {
     desc: 'M14100 com56 歌唱经验实加值改回比显示少 1（-2 → -3）',
     file: 'ere/system/train/com-special.js',
-    find: '    chara(cid).train.歌唱经验 += gain + abl(cid, 71) - 2;',
-    replace: '    chara(cid).train.歌唱经验 += gain + abl(cid, 71) - 3;',
+    find: 'EraChara.get(cid).exp.set(\n      71,\n      EraChara.get(cid).exp.get(71) + (gain + abl(cid, 71) - 2),\n    );',
+    replace:
+      '    EraChara.get(cid).exp.set(71, EraChara.get(cid).exp.get(71) + ( gain + abl(cid, 71) - 3));',
     tests: ['com-special'],
     must_mention: '显示 +6，实际加 E+ABL-2 = 6',
   },
   {
     desc: 'M14101 com56 舞蹈经验实加值改回比显示少 1（-2 → -3）',
     file: 'ere/system/train/com-special.js',
-    find: '    chara(cid).train.舞蹈经验 += gain + abl(cid, 72) - 2;',
-    replace: '    chara(cid).train.舞蹈经验 += gain + abl(cid, 72) - 3;',
+    find: 'EraChara.get(cid).exp.set(\n      72,\n      EraChara.get(cid).exp.get(72) + (gain + abl(cid, 72) - 2),\n    );',
+    replace:
+      '    EraChara.get(cid).exp.set(72, EraChara.get(cid).exp.get(72) + ( gain + abl(cid, 72) - 3));',
     tests: ['com-special'],
     must_mention: '舞蹈与歌唱同式，E+ABL-2 = 6',
   },
   {
     desc: 'M14102 com66 助手通常射精旗改回 2（同族写法是大量 2、通常 1）',
     file: 'ere/system/train/com-assistant.js',
-    find: "    era.print('射精（助手）');\n    chara(assi).train.射精经验 += 1;\n    chara(target).dungeon.精液经验 += 1;\n    era.print('精液经验＋１');\n    mark_penis_stain(assi);\n    era.set('tflag:6', 1);",
+    find: "era.print('射精（助手）');\n    EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) + 1);\n    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 1);\n    era.print('精液经验＋１');\n    mark_penis_stain(assi);\n    era_tflag.set(6, 1);",
     replace:
-      "    era.print('射精（助手）');\n    chara(assi).train.射精经验 += 1;\n    chara(target).dungeon.精液经验 += 1;\n    era.print('精液经验＋１');\n    mark_penis_stain(assi);\n    era.set('tflag:6', 2);",
+      "    era.print('射精（助手）');\n    EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) +  1);\n    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) +  1);\n    era.print('精液经验＋１');\n    mark_penis_stain(assi);\n    era_tflag.set(6, 2);",
     tests: ['com-assistant'],
     must_mention: '助手通常射精旗为 1',
   },
@@ -3527,9 +3467,9 @@ export default [
   {
     desc: 'M14104 equip_com49 看重贞操的 S13/=3 再叠一次（同条件重复执行）',
     file: 'ere/system/train/com-sm.js',
-    find: "  // 看重贞操的处女 → S13 /= 3\n  if ((era.get(`exp:${target}:0`) || 0) === 0 && tal(target, 30)) {\n    set_src(target, 13, Math.floor(src(target, 13) / 3));\n  }\n\n  // —— 经验上升 ——\n  chara(target).dungeon.肛门经验 += 5;\n  era.print('肛门经验＋５');\n  same_sex_exp(target, player, 1);",
+    find: "// 看重贞操的处女 → S13 /= 3\n  if (EraChara.get(target).exp.get(0) === 0 && tal(target, 30)) {\n    set_src(target, 13, Math.floor(src(target, 13) / 3));\n  }\n\n  // —— 经验上升 ——\n  EraChara.get(target).exp.set(1, EraChara.get(target).exp.get(1) + 5);\n  era.print('肛门经验＋５');\n  same_sex_exp(target, player, 1);",
     replace:
-      "  // 看重贞操的处女 → S13 /= 3\n  if ((era.get(`exp:${target}:0`) || 0) === 0 && tal(target, 30)) {\n    set_src(target, 13, Math.floor(src(target, 13) / 3));\n  }\n\n  // 看重贞操的处女 → S13 /= 3\n  if ((era.get(`exp:${target}:0`) || 0) === 0 && tal(target, 30)) {\n    set_src(target, 13, Math.floor(src(target, 13) / 3));\n  }\n\n  // —— 经验上升 ——\n  chara(target).dungeon.肛门经验 += 5;\n  era.print('肛门经验＋５');\n  same_sex_exp(target, player, 1);",
+      "  // 看重贞操的处女 → S13 /= 3\n  if (EraChara.get(target).exp.get(0) === 0 && tal(target, 30)) {\n    set_src(target, 13, Math.floor(src(target, 13) / 3));\n  }\n\n  // 看重贞操的处女 → S13 /= 3\n  if (EraChara.get(target).exp.get(0) === 0 && tal(target, 30)) {\n    set_src(target, 13, Math.floor(src(target, 13) / 3));\n  }\n\n  // —— 经验上升 ——\n  EraChara.get(target).exp.set(1, EraChara.get(target).exp.get(1) +  5);\n  era.print('肛门经验＋５');\n  same_sex_exp(target, player, 1);",
     tests: ['com-sm'],
     must_mention: 'floor(2000/3) 一次；重复执行会是 222',
   },
@@ -3545,35 +3485,35 @@ export default [
   {
     desc: 'M14106 able2 助手双高放行改回双低放行（≥4 → ≤3）',
     file: 'ere/system/train/com-caress.js',
-    find: '    if (\n      (era.get(`abl:${assi}:10`) || 0) >= 4 &&\n      (era.get(`abl:${assi}:22`) || 0) >= 4\n    ) {\n      return 1;\n    }',
+    find: '    if (\n      EraChara.get(assi).abl.get(10) >= 4 &&\n      EraChara.get(assi).abl.get(22) >= 4\n    ) {\n      return 1;\n    }',
     replace:
-      '    if (\n      (era.get(`abl:${assi}:10`) || 0) <= 3 &&\n      (era.get(`abl:${assi}:22`) || 0) <= 3\n    ) {\n      return 1;\n    }',
+      '    if (\n      EraChara.get(assi).abl.get(10) <= 3 &&\n      EraChara.get(assi).abl.get(22) <= 3\n    ) {\n      return 1;\n    }',
     tests: ['com-caress'],
     must_mention: '双 3 仍挡',
   },
   {
     desc: 'M14110 able2 助手双高放行从且改成或（单项达标即放行）',
     file: 'ere/system/train/com-caress.js',
-    find: '    if (\n      (era.get(`abl:${assi}:10`) || 0) >= 4 &&\n      (era.get(`abl:${assi}:22`) || 0) >= 4\n    ) {\n      return 1;\n    }',
+    find: '    if (\n      EraChara.get(assi).abl.get(10) >= 4 &&\n      EraChara.get(assi).abl.get(22) >= 4\n    ) {\n      return 1;\n    }',
     replace:
-      '    if (\n      (era.get(`abl:${assi}:10`) || 0) >= 4 ||\n      (era.get(`abl:${assi}:22`) || 0) >= 4\n    ) {\n      return 1;\n    }',
+      '    if (\n      EraChara.get(assi).abl.get(10) >= 4 ||\n      EraChara.get(assi).abl.get(22) >= 4\n    ) {\n      return 1;\n    }',
     tests: ['com-caress'],
     must_mention: '顺从 4、百合 3 不满足双 ≥4',
   },
   {
     desc: 'M1197 com58 关闭时先清浴室再清淋浴',
     file: 'ere/system/train/com-special.js',
-    find: '  if (chara(cid).train.浴室PLAY) {\n    if (chara(cid).train.淋浴中) chara(cid).train.淋浴中 = 0; // 必须先清淋浴\n    chara(cid).train.浴室PLAY = 0;',
-    replace: `  if (chara(cid).train.浴室PLAY) {
-    chara(cid).train.浴室PLAY = 0;
-    if (chara(cid).train.淋浴中) chara(cid).train.淋浴中 = 0;`,
+    find: 'if (EraChara.get(cid).tequip.get(58)) {\n    if (EraChara.get(cid).tequip.get(18)) EraChara.get(cid).tequip.set(18, 0); // 必须先清淋浴\n    EraChara.get(cid).tequip.set(58, 0);',
+    replace: `  if (EraChara.get(cid).tequip.get(58)) {
+    EraChara.get(cid).tequip.set(58,  0);
+    if (EraChara.get(cid).tequip.get(18)) EraChara.get(cid).tequip.set(18,  0);`,
     tests: ['com-special'],
     must_mention: '关闭时必须先清淋浴，再清浴室位',
   },
   {
     desc: 'M1198 com59 新妻主人经验的爱慕条件删',
     file: 'ere/system/train/com-special.js',
-    find: '  if (tal(cid, 85)) game.train.主人经验 += 20;',
+    find: 'if (tal(cid, 85)) era_tflag.set(30, era_tflag.get(30) + 20);',
     replace: '  // 变异：爱慕条件删',
     tests: ['com-special'],
     must_mention: '主人经验四条件',
@@ -3581,7 +3521,7 @@ export default [
   {
     desc: 'M1199 able50 器具过滤检查删',
     file: 'ere/system/train/com-special.js',
-    find: '    game.train.指令过滤 & 2 ||',
+    find: '    era_flag.order_filter & 2 ||',
     replace: '    false ||',
     tests: ['com-special'],
     must_mention: '器具过滤、药物抗性、连续利尿各自拦截',
@@ -3597,7 +3537,7 @@ export default [
   {
     desc: 'M1201 able52 连续利尿剂检查删',
     file: 'ere/system/train/com-special.js',
-    find: '  if (chara(cid).system.利尿剂 || tq(cid, 59) || tq(cid, 55)) return 0;',
+    find: '  if (EraChara.get(cid).tequip.get(22) || tq(cid, 59) || tq(cid, 55)) return 0;',
     replace: '  if (tq(cid, 59) || tq(cid, 55)) return 0;',
     tests: ['com-special'],
     must_mention: '器具过滤、药物抗性、连续利尿各自拦截',
@@ -3605,7 +3545,7 @@ export default [
   {
     desc: 'M1202 able53 索求口上抑制检查删',
     file: 'ere/system/train/com-special.js',
-    find: '  if (game.train.索求口上抑制 === 555) return 0;',
+    find: '  if (era_tflag.get(224) === 555) return 0;',
     replace: '  // 变异：索求口上抑制检查删',
     tests: ['com-special'],
     must_mention: '53–56 号可用性检查',
@@ -3631,8 +3571,8 @@ export default [
     file: 'ere/system/train/com-special.js',
     find: `  if (
     worn &&
-    era.get('flag:37') &&
-    (worn !== 64 || (era.get(\`cflag:\${cid}:42\`) || 0) <= 70)
+    era_flag.clothing_system &&
+    (worn !== 64 || EraChara.get(cid).cflag.get(42) <= 70)
   )
     return 0;`,
     replace: '  // 变异：着衣检查删',
@@ -3650,7 +3590,7 @@ export default [
   {
     desc: 'M1207 able59 着衣检查删',
     file: 'ere/system/train/com-special.js',
-    find: "  return (era.get(`cflag:${cid}:40`) || 0) && era.get('flag:37') ? 0 : 1;",
+    find: '  return EraChara.get(cid).cflag.get(40) && era_flag.clothing_system ? 0 : 1;',
     replace: '  return 1; // 变异：着衣检查删',
     tests: ['com-special'],
     must_mention: '镜子、浴室及新妻的关键门槛',
@@ -3683,11 +3623,11 @@ export default [
   {
     desc: 'M1210 train_message_b54 返回房间文案删',
     file: 'ere/system/train/com-special.js',
-    find: `  if (chara(cid).train.野外PLAY) {
+    find: `  if (EraChara.get(cid).tequip.get(54)) {
     era.print('回到了房间……');
     return;
   }`,
-    replace: `  if (chara(cid).train.野外PLAY) {
+    replace: `  if (EraChara.get(cid).tequip.get(54)) {
     return;
   }`,
     tests: ['com-special'],
@@ -3795,7 +3735,7 @@ export default [
   {
     desc: 'M1111 com34/36 骑乘反应去掉「未射精才追加」的阻断性检查（#222；#402 起目标位置挪到 riding 尾段）',
     file: 'ere/system/train/com-service.js',
-    find: "  if ((era.get('tflag:2') || 0) === 0) train_message_a_riding_reaction();",
+    find: '  if (era_tflag.get(2) === 0) train_message_a_riding_reaction();',
     replace:
       '  train_message_a_riding_reaction(); // 变异：射精时也追加 UP:2 反应',
     tests: ['com-service'],
@@ -3806,8 +3746,8 @@ export default [
   {
     desc: 'M1113 B 文公共尾部不把 TFLAG:31 的连续态归一（#222）',
     file: 'ere/system/train/train-message.js',
-    find: '  game.event.本次调教处女丧失 = virgin_blood === 2 ? 1 : 0;',
-    replace: '  game.event.本次调教处女丧失 = 0; // 变异：连续插入也清零',
+    find: 'era_tflag.set(31, virgin_blood === 2 ? 1 : 0);',
+    replace: '  era_tflag.set(31,  0); // 变异：连续插入也清零',
     tests: ['com-service'],
     must_mention: '正常末尾归一 TFLAG:31',
   },
@@ -3905,7 +3845,7 @@ export default [
   {
     desc: 'M1408 able73 自动调教旗不挡（#225）',
     file: 'ere/system/train/com-assistant.js',
-    find: "  if ((era.get('tflag:224') || 0) === 555) return 0;",
+    find: '  if (era_tflag.get(224) === 555) return 0;',
     replace: '  // 变异：自动调教旗不挡',
     tests: ['com-assistant'],
     must_mention: '自动调教不可',
@@ -3934,10 +3874,10 @@ export default [
   {
     desc: 'M1412 com64 升格路径把本次部位写给助手（#225）',
     file: 'ere/system/train/com-assistant.js',
-    find: `      era.set('tflag:40', now);
-      era.set('tflag:41', prev);`,
-    replace: `      era.set('tflag:40', prev); // 变异：主助部位对调
-      era.set('tflag:41', now);`,
+    find: `      era_tflag.set(40, now);
+      era_tflag.set(41, prev);`,
+    replace: `      era_tflag.set(40, prev); // 变异：主助部位对调
+      era_tflag.set(41, now);`,
     tests: ['com-assistant'],
     must_mention: 'COM64：升格路径按本次/上次指令分配部位并回填 SELECTCOM',
   },
@@ -3952,7 +3892,7 @@ export default [
   {
     desc: 'M1414 com72 刮后阴毛状态不置 1（#225）',
     file: 'ere/system/train/com-assistant.js',
-    find: '  chara(target).chara.阴毛状态 = 1;',
+    find: 'EraChara.get(target).talent.set(310, 1);',
     replace: '  // 变异：刮完不改阴毛状态',
     tests: ['com-assistant'],
     must_mention: 'COM72：刮后阴毛状态置 1',
@@ -3986,7 +3926,7 @@ export default [
   {
     desc: 'M1450 able120 的 FLAG:71==1 检查删（#229）',
     file: 'ere/system/train/com-advanced.js',
-    find: '  if (game.train.自由调教跳转 === 1) return 0; // 追加指令未许可\n  if (skill) return 0;',
+    find: '  if (era_flag.free_train_jump === 1) return 0; // 追加指令未许可\n  if (skill) return 0;',
     replace: '  if (skill) return 0; // 变异：FLAG:71 检查删除',
     tests: ['com-advanced'],
     must_mention: 'FLAG:71==1 追加未许可',
@@ -4343,9 +4283,9 @@ export default [
   {
     desc: 'M1334 able101 贞操带判定删（#227）',
     file: 'ere/system/train/com-tentacle.js',
-    find: '    (era.get(`cflag:${target}:42`) || 0) === 79 &&',
+    find: '    EraChara.get(target).cflag.get(42) === 79 &&',
     replace:
-      '    (era.get(`cflag:${target}:42`) || 0) === 0 && // 变异：贞操带编号改坏',
+      '    EraChara.get(target).cflag.get(42) === 0 && // 变异：贞操带编号改坏',
     tests: ['com-tentacle'],
     must_mention: '101 贞操带',
   },
@@ -4468,34 +4408,36 @@ export default [
   {
     desc: 'M1349 com108 初吻判定改走会吞 -1 的门面（#227）',
     file: 'ere/system/train/com-tentacle.js',
-    find: '  if (era.get(`cflag:${target}:16`) === -1) {',
+    find: '  if (EraChara.get(target).cflag.get(16) === -1) {',
     replace:
-      '  if (chara(target).train.初吻对象 === -1) { // 变异：读走会吞 -1 的门面',
+      '  if (EraChara.get(target).cflag.get(16) === -1) { // 变异：读走会吞 -1 的门面',
     tests: ['com-tentacle'],
     must_mention: '初吻直写',
   },
   {
     desc: 'M1350 com108 STAIN:0 |= 2|4 删（#227）',
     file: 'ere/system/train/com-tentacle.js',
-    find: '    era.set(`stain:${target}:0`, (era.get(`stain:${target}:0`) || 0) | 2 | 4);',
+    find: 'EraChara.get(target).stain.set(\n      0,\n      EraChara.get(target).stain.get(0) | 2 | 4,\n    );',
     replace:
-      '    era.set(`stain:${target}:0`, era.get(`stain:${target}:0`) || 0, /*变异：污垢位运算删 */);',
+      '    EraChara.get(target).stain.set(0, EraChara.get(target).stain.get(0), /*变异：污垢位运算删 */);',
     tests: ['com-tentacle'],
     must_mention: 'STAIN:0 |= 2|4',
   },
   {
     desc: 'M1351 com150 百合经验增量 5 改 1（#227）',
     file: 'ere/system/train/com-tentacle.js',
-    find: '    chara(target).train.百合经验 += 5; // EXP:40',
-    replace: '    chara(target).train.百合经验 += 1; // 变异：增量改 1',
+    find: 'EraChara.get(target).exp.set(40, EraChara.get(target).exp.get(40) + 5); // EXP:40',
+    replace:
+      '    EraChara.get(target).exp.set(40, EraChara.get(target).exp.get(40) +  1); // 变异：增量改 1',
     tests: ['com-tentacle'],
     must_mention: '百合经验+5',
   },
   {
     desc: 'M1352 com150 断背经验增量 5 改 1（#227）',
     file: 'ere/system/train/com-tentacle.js',
-    find: '    chara(target).train.断背经验 += 5; // EXP:41',
-    replace: '    chara(target).train.断背经验 += 1; // 变异：增量改 1',
+    find: 'EraChara.get(target).exp.set(41, EraChara.get(target).exp.get(41) + 5); // EXP:41',
+    replace:
+      '    EraChara.get(target).exp.set(41, EraChara.get(target).exp.get(41) +  1); // 变异：增量改 1',
     tests: ['com-tentacle'],
     must_mention: '断背经验+5',
   },
@@ -4529,7 +4471,7 @@ export default [
   {
     desc: 'M1356 equip_com100 TFLAG:15 写入删（#227）',
     file: 'ere/system/train/com-tentacle.js',
-    find: '    game.train.怪物射精或购入金 = e; // TFLAG:15',
+    find: 'era_tflag.set(15, e); // TFLAG:15',
     replace: '    // 变异：TFLAG:15 写入删',
     tests: ['com-tentacle'],
     must_mention: 'tflag:15',
@@ -4537,8 +4479,9 @@ export default [
   {
     desc: 'M1357 equip_com100 触手经验收尾改只 +1（#227）',
     file: 'ere/system/train/com-tentacle.js',
-    find: '  chara(target).dungeon.触手经验 += t_final; // EXP:55',
-    replace: '  chara(target).dungeon.触手经验 += 1; // 变异：不按 T 累加',
+    find: 'EraChara.get(target).exp.set(55, EraChara.get(target).exp.get(55) + t_final); // EXP:55',
+    replace:
+      '  EraChara.get(target).exp.set(55, EraChara.get(target).exp.get(55) +  1); // 变异：不按 T 累加',
     tests: ['com-tentacle'],
     must_mention: 'T+=1 后 EXP:55 += T',
   },
@@ -4604,7 +4547,7 @@ export default [
   {
     desc: 'M1363 syokusyu_milk 母乳体质获得删（#227）',
     file: 'ere/system/train/com-tentacle.js',
-    find: '    chara(target).chara.母乳体质 = 1;',
+    find: 'EraChara.get(target).talent.set(130, 1);',
     replace: '    // 变异：母乳体质获得删',
     tests: ['com-tentacle'],
     must_mention: 'talent:31:130',
@@ -5010,8 +4953,8 @@ export default [
   {
     desc: 'M8159 A 性交射精链：抽出分支的 TFLAG:31 归零删',
     file: 'ere/system/train/train-message.js',
-    find: '    game.event.本次调教处女丧失 = 0;\n    game.event.插着不拔 = 0;',
-    replace: '    game.event.插着不拔 = 0; // 变异：TFLAG:31 不归零',
+    find: 'era_tflag.set(31, 0);\n    era_tflag.set(60, 0);',
+    replace: '    era_tflag.set(60,  0); // 变异：TFLAG:31 不归零',
     tests: ['train-message'],
     must_mention: '抽出分支的落红改写',
   },
@@ -5249,7 +5192,7 @@ export default [
   {
     desc: 'M9591 TARGET_EJAC_CHECK 克制系数 idiv(local,2) 删',
     file: 'ere/system/train/source-check.js',
-    find: `  const mijyuku_kenkai = chara(cid).train.射精槽; // BASE:2 早期快照，用于未熟钳制判定
+    find: `  const mijyuku_kenkai = EraChara.get(cid).base.get(2); // BASE:2 早期快照，用于未熟钳制判定
 
   let local = up(0) + up(1) + up(2) + up(14);
   if (tal(20)) {
@@ -5268,7 +5211,7 @@ export default [
     // 否定快感
     local = times(local, 0.8);
   }`,
-    replace: `  const mijyuku_kenkai = chara(cid).train.射精槽; // BASE:2 早期快照，用于未熟钳制判定
+    replace: `  const mijyuku_kenkai = EraChara.get(cid).base.get(2); // BASE:2 早期快照，用于未熟钳制判定
 
   let local = up(0) + up(1) + up(2) + up(14);
   if (tal(20)) {
@@ -5292,7 +5235,7 @@ export default [
   {
     desc: 'M9592 TARGET_EJAC_CHECK 接受快感系数 1.2 错改 1.0',
     file: 'ere/system/train/source-check.js',
-    find: `  const mijyuku_kenkai = chara(cid).train.射精槽; // BASE:2 早期快照，用于未熟钳制判定
+    find: `  const mijyuku_kenkai = EraChara.get(cid).base.get(2); // BASE:2 早期快照，用于未熟钳制判定
 
   let local = up(0) + up(1) + up(2) + up(14);
   if (tal(20)) {
@@ -5303,7 +5246,7 @@ export default [
     // 接受快感
     local = times(local, 1.2);
   }`,
-    replace: `  const mijyuku_kenkai = chara(cid).train.射精槽; // BASE:2 早期快照，用于未熟钳制判定
+    replace: `  const mijyuku_kenkai = EraChara.get(cid).base.get(2); // BASE:2 早期快照，用于未熟钳制判定
 
   let local = up(0) + up(1) + up(2) + up(14);
   if (tal(20)) {
@@ -5320,7 +5263,7 @@ export default [
   {
     desc: 'M9593 TARGET_EJAC_CHECK 淫乱化系数 1.1 错改 1.0',
     file: 'ere/system/train/source-check.js',
-    find: `  const mijyuku_kenkai = chara(cid).train.射精槽; // BASE:2 早期快照，用于未熟钳制判定
+    find: `  const mijyuku_kenkai = EraChara.get(cid).base.get(2); // BASE:2 早期快照，用于未熟钳制判定
 
   let local = up(0) + up(1) + up(2) + up(14);
   if (tal(20)) {
@@ -5335,7 +5278,7 @@ export default [
     // 淫乱化
     local = times(local, 1.1);
   }`,
-    replace: `  const mijyuku_kenkai = chara(cid).train.射精槽; // BASE:2 早期快照，用于未熟钳制判定
+    replace: `  const mijyuku_kenkai = EraChara.get(cid).base.get(2); // BASE:2 早期快照，用于未熟钳制判定
 
   let local = up(0) + up(1) + up(2) + up(14);
   if (tal(20)) {
@@ -5356,7 +5299,7 @@ export default [
   {
     desc: 'M9594 TARGET_EJAC_CHECK 否定快感系数 0.8 错改 1.0',
     file: 'ere/system/train/source-check.js',
-    find: `  const mijyuku_kenkai = chara(cid).train.射精槽; // BASE:2 早期快照，用于未熟钳制判定
+    find: `  const mijyuku_kenkai = EraChara.get(cid).base.get(2); // BASE:2 早期快照，用于未熟钳制判定
 
   let local = up(0) + up(1) + up(2) + up(14);
   if (tal(20)) {
@@ -5375,7 +5318,7 @@ export default [
     // 否定快感
     local = times(local, 0.8);
   }`,
-    replace: `  const mijyuku_kenkai = chara(cid).train.射精槽; // BASE:2 早期快照，用于未熟钳制判定
+    replace: `  const mijyuku_kenkai = EraChara.get(cid).base.get(2); // BASE:2 早期快照，用于未熟钳制判定
 
   let local = up(0) + up(1) + up(2) + up(14);
   if (tal(20)) {
@@ -5400,42 +5343,42 @@ export default [
   {
     desc: 'M9595 TARGET_EJAC_CHECK 媚药系数 *2 错改 *1',
     file: 'ere/system/train/source-check.js',
-    find: `  if (era.get(\`tequip:\${cid}:21\`)) {
+    find: `  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     local *= 2;
   }
-  if (era.get(\`tequip:\${cid}:22\`)) {
+  if (EraChara.get(cid).tequip.get(22)) {
     // 利尿剂
     local = idiv(local, 2);
   }
-  if (era.get(\`tequip:\${cid}:37\`)) {`,
-    replace: `  if (era.get(\`tequip:\${cid}:21\`)) {
+  if (EraChara.get(cid).tequip.get(37)) {`,
+    replace: `  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药（变异：系数错改 *1）
     local *= 1;
   }
-  if (era.get(\`tequip:\${cid}:22\`)) {
+  if (EraChara.get(cid).tequip.get(22)) {
     // 利尿剂
     local = idiv(local, 2);
   }
-  if (era.get(\`tequip:\${cid}:37\`)) {`,
+  if (EraChara.get(cid).tequip.get(37)) {`,
     tests: ['source-check'],
     must_mention: '克制/接受快感/淫乱化/否定快感/媚药/利尿剂/安全套',
   },
   {
     desc: 'M9596 TARGET_EJAC_CHECK 利尿剂折减删',
     file: 'ere/system/train/source-check.js',
-    find: `  if (era.get(\`tequip:\${cid}:22\`)) {
+    find: `  if (EraChara.get(cid).tequip.get(22)) {
     // 利尿剂
     local = idiv(local, 2);
   }
-  if (era.get(\`tequip:\${cid}:37\`)) {
+  if (EraChara.get(cid).tequip.get(37)) {
     // 调教对象安全套装着
     local = idiv(local, 2);
   }`,
-    replace: `  if (era.get(\`tequip:\${cid}:22\`)) {
+    replace: `  if (EraChara.get(cid).tequip.get(22)) {
     // 变异：利尿剂折减删
   }
-  if (era.get(\`tequip:\${cid}:37\`)) {
+  if (EraChara.get(cid).tequip.get(37)) {
     // 调教对象安全套装着
     local = idiv(local, 2);
   }`,
@@ -5445,14 +5388,14 @@ export default [
   {
     desc: 'M9597 TARGET_EJAC_CHECK 安全套折减删',
     file: 'ere/system/train/source-check.js',
-    find: `  if (era.get(\`tequip:\${cid}:37\`)) {
+    find: `  if (EraChara.get(cid).tequip.get(37)) {
     // 调教对象安全套装着
     local = idiv(local, 2);
   }
   if (is_mijyuku) {
     local -= mijyuku;
   }`,
-    replace: `  if (era.get(\`tequip:\${cid}:37\`)) {
+    replace: `  if (EraChara.get(cid).tequip.get(37)) {
     // 变异：安全套折减删
   }
   if (is_mijyuku) {
@@ -5469,8 +5412,8 @@ export default [
     return;
   }
 
-  const callname = era.get(\`callname:\${cid}:-1\`) ?? '';
-  const exp3 = chara(cid).train.射精经验;
+  const callname = EraChara.get(cid).name ?? '';
+  const exp3 = EraChara.get(cid).exp.get(3);
   if (grade === 2) {
     add_lose(0, 20);
     add_lose(1, 100);
@@ -5480,8 +5423,8 @@ export default [
     return;
   }
 
-  const callname = era.get(\`callname:\${cid}:-1\`) ?? '';
-  const exp3 = chara(cid).train.射精经验;
+  const callname = EraChara.get(cid).name ?? '';
+  const exp3 = EraChara.get(cid).exp.get(3);
   if (grade === 2) {
     add_lose(0, 20);
     add_lose(1, 100);
@@ -5493,11 +5436,11 @@ export default [
   {
     desc: 'M9600 TARGET_EJAC_CHECK 异常经验条件的 TALENT:122 条件删',
     file: 'ere/system/train/source-check.js',
-    find: `    era.print(\`\${callname}大量射精\`);
+    find: `era.print(\`\${callname}大量射精\`);
     era.print('精液经验+1');
     era.print('射精经验+2');
     if (exp3 === 0 && !tal(122)) {
-      chara(cid).dungeon.异常经验 += 1;
+      EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + 1);
       era.print('异常经验+1');
     }`,
     replace: `    era.print(\`\${callname}大量射精\`);
@@ -5505,7 +5448,7 @@ export default [
     era.print('射精经验+2');
     if (exp3 === 0) {
       // 变异：!tal(122) 条件删
-      chara(cid).dungeon.异常经验 += 1;
+      EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) +  1);
       era.print('异常经验+1');
     }`,
     tests: ['source-check'],
@@ -5514,15 +5457,15 @@ export default [
   {
     desc: 'M9601 TARGET_EJAC_CHECK 未熟体力上限下限 600 钳制删',
     file: 'ere/system/train/source-check.js',
-    find: `      if (chara(cid).dungeon.体力上限 < 600) {
-        chara(cid).dungeon.体力上限 = 600;
+    find: `if (EraChara.get(cid).maxbase.get(0) < 600) {
+        EraChara.get(cid).maxbase.set(0, 600);
       }
-      if (chara(cid).dungeon.气力上限 < 100) {
-        chara(cid).dungeon.气力上限 = 100;
+      if (EraChara.get(cid).maxbase.get(1) < 100) {
+        EraChara.get(cid).maxbase.set(1, 100);
       }`,
     replace: `      // 变异：体力上限下限 600 钳制删
-      if (chara(cid).dungeon.气力上限 < 100) {
-        chara(cid).dungeon.气力上限 = 100;
+      if (EraChara.get(cid).maxbase.get(1) < 100) {
+        EraChara.get(cid).maxbase.set(1,  100);
       }`,
     tests: ['source-check'],
     must_mention: '钳制下限 600/100',
@@ -5530,12 +5473,12 @@ export default [
   {
     desc: 'M9602 TARGET_EJAC_CHECK 大量射精档阴茎污渍位 4 错改 8',
     file: 'ere/system/train/source-check.js',
-    find: `    chara(cid).train.阴茎污渍 |= 4;
+    find: `EraChara.get(cid).stain.set(2, EraChara.get(cid).stain.get(2) | 4);
 
-    game.system.对象射精 = 2;`,
-    replace: `    chara(cid).train.阴茎污渍 |= 8; // 变异：位 4 错改 8
+    era_tflag.set(10, 2);`,
+    replace: `    EraChara.get(cid).stain.set(2, EraChara.get(cid).stain.get(2) |  8); // 变异：位 4 错改 8
 
-    game.system.对象射精 = 2;`,
+    era_tflag.set(10,  2);`,
     tests: ['source-check'],
     must_mention: '扶她非男人 → 异常经验+1',
   },
@@ -5609,7 +5552,7 @@ export default [
     // 否定快感
     local = times(local, 0.8);
   }
-  if (era.get(\`tequip:\${cid}:21\`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     local *= 2;
   }
@@ -5632,7 +5575,7 @@ export default [
     // 否定快感
     local = times(local, 0.8);
   }
-  if (era.get(\`tequip:\${cid}:21\`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     local *= 2;
   }
@@ -5657,7 +5600,7 @@ export default [
     // 否定快感
     local = times(local, 0.8);
   }
-  if (era.get(\`tequip:\${cid}:21\`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     local *= 2;
   }
@@ -5676,7 +5619,7 @@ export default [
     // 否定快感
     local = times(local, 0.8);
   }
-  if (era.get(\`tequip:\${cid}:21\`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     local *= 2;
   }
@@ -5697,7 +5640,7 @@ export default [
     // 否定快感
     local = times(local, 0.8);
   }
-  if (era.get(\`tequip:\${cid}:21\`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     local *= 2;
   }
@@ -5712,7 +5655,7 @@ export default [
     // 否定快感
     local = times(local, 0.8);
   }
-  if (era.get(\`tequip:\${cid}:21\`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     local *= 2;
   }
@@ -5729,7 +5672,7 @@ export default [
     // 否定快感
     local = times(local, 0.8);
   }
-  if (era.get(\`tequip:\${cid}:21\`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     local *= 2;
   }
@@ -5740,7 +5683,7 @@ export default [
     // 否定快感（变异：系数错改 1.0）
     local = times(local, 1.0);
   }
-  if (era.get(\`tequip:\${cid}:21\`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     local *= 2;
   }
@@ -5753,14 +5696,14 @@ export default [
   {
     desc: 'M9610 TARGET_WORMBABY_CHECK 媚药系数 *2 错改 *1',
     file: 'ere/system/train/source-check.js',
-    find: `  if (era.get(\`tequip:\${cid}:21\`)) {
+    find: `  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     local *= 2;
   }
 
   let grade;
   if (local > 25000) {`,
-    replace: `  if (era.get(\`tequip:\${cid}:21\`)) {
+    replace: `  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药（变异：系数错改 *1）
     local *= 1;
   }
@@ -5838,33 +5781,33 @@ export default [
   {
     desc: 'M9613 TARGET_WORMBABY_CHECK 大量出产档生育经验 +=2 错改 +=1',
     file: 'ere/system/train/source-check.js',
-    find: `    era.print(\`\${callname}的\`);
+    find: `era.print(\`\${callname}的\`);
     await era.printAndWait(\`\${site}排出了大量的蠕虫幼虫\`);
     era.print('生育经验+2');
-    chara(cid).chara.生育经验 += 2;`,
+    EraChara.get(cid).exp.set(60, EraChara.get(cid).exp.get(60) + 2);`,
     replace: `    era.print(\`\${callname}的\`);
     await era.printAndWait(\`\${site}排出了大量的蠕虫幼虫\`);
     era.print('生育经验+2');
-    chara(cid).chara.生育经验 += 1; // 变异：+=2 错改 +=1`,
+    EraChara.get(cid).exp.set(60, EraChara.get(cid).exp.get(60) +  1); // 变异：+=2 错改 +=1`,
     tests: ['source-check'],
     must_mention: '大量出产档（LOCAL > 25000）',
   },
   {
     desc: 'M9614 TARGET_WORMBABY_CHECK TFLAG:120/121 双写的 both 分支条件删',
     file: 'ere/system/train/source-check.js',
-    find: `  if (tal(190) && tal(191)) {
-    game.system.V虫产卵 = grade;
-    game.system.A虫产卵 = grade;
+    find: `if (tal(190) && tal(191)) {
+    era_tflag.set(120, grade);
+    era_tflag.set(121, grade);
   } else if (tal(190)) {
-    game.system.V虫产卵 = grade;
+    era_tflag.set(120, grade);
   } else {
-    game.system.A虫产卵 = grade;
+    era_tflag.set(121, grade);
   }`,
     replace: `  if (tal(190)) {
     // 变异：both 分支条件删，TALENT:191 单独分支不再写 A 虫产卵
-    game.system.V虫产卵 = grade;
+    era_tflag.set(120,  grade);
   } else {
-    game.system.A虫产卵 = grade;
+    era_tflag.set(121,  grade);
   }`,
     tests: ['source-check'],
     must_mention: '私处+直肠同时产卵',
@@ -5976,22 +5919,22 @@ export default [
   {
     desc: 'M9621 PISSING_ECST_CHECK 放尿经验累加 +=grade 错改固定 +=1',
     file: 'ere/system/train/source-check.js',
-    find: `  era.print(\`放尿经验+\${grade}\`);
-  chara(cid).system.放尿经验 += grade;`,
+    find: `era.print(\`放尿经验+\${grade}\`);
+  EraChara.get(cid).exp.set(31, EraChara.get(cid).exp.get(31) + grade);`,
     replace: `  era.print(\`放尿经验+\${grade}\`);
-  chara(cid).system.放尿经验 += 1; // 变异：+=grade 错改固定 +=1`,
+  EraChara.get(cid).exp.set(31, EraChara.get(cid).exp.get(31) +  1); // 变异：+=grade 错改固定 +=1`,
     tests: ['source-check'],
     must_mention: '五档级联按条件优先级依次命中',
   },
   {
     desc: 'M9622 PISSING_ECST_CHECK TEQUIP:22 清零规则 grade≥3 门槛错改 ≥4',
     file: 'ere/system/train/source-check.js',
-    find: `  if (grade >= 3 || (grade === 2 && !tal57)) {
-    chara(cid).system.利尿剂 = 0;
+    find: `if (grade >= 3 || (grade === 2 && !tal57)) {
+    EraChara.get(cid).tequip.set(22, 0);
   }`,
     replace: `  if (grade >= 4 || (grade === 2 && !tal57)) {
     // 变异：grade≥3 门槛错改 ≥4
-    chara(cid).system.利尿剂 = 0;
+    EraChara.get(cid).tequip.set(22,  0);
   }`,
     tests: ['source-check'],
     must_mention: 'TEQUIP:22 清零规则',
@@ -5999,28 +5942,28 @@ export default [
   {
     desc: 'M9623 PISSING_ECST_CHECK TEQUIP:22 清零规则 grade===2 分支的 !TALENT:57 条件删',
     file: 'ere/system/train/source-check.js',
-    find: `  if (grade >= 3 || (grade === 2 && !tal57)) {
-    chara(cid).system.利尿剂 = 0;
+    find: `if (grade >= 3 || (grade === 2 && !tal57)) {
+    EraChara.get(cid).tequip.set(22, 0);
   }
-  chara(cid).train.阴茎污渍 |= 32;`,
+  EraChara.get(cid).stain.set(2, EraChara.get(cid).stain.get(2) | 32);`,
     replace: `  if (grade >= 3 || grade === 2) {
     // 变异：!TALENT:57 条件删
-    chara(cid).system.利尿剂 = 0;
+    EraChara.get(cid).tequip.set(22,  0);
   }
-  chara(cid).train.阴茎污渍 |= 32;`,
+  EraChara.get(cid).stain.set(2, EraChara.get(cid).stain.get(2) |  32);`,
     tests: ['source-check'],
     must_mention: 'TEQUIP:22 清零规则',
   },
   {
     desc: 'M9624 PISSING_ECST_CHECK 阴茎污渍位 32 错改 16',
     file: 'ere/system/train/source-check.js',
-    find: `  chara(cid).train.阴茎污渍 |= 32;
-  chara(cid).train.阴道污渍 |= 32;
+    find: `EraChara.get(cid).stain.set(2, EraChara.get(cid).stain.get(2) | 32);
+  EraChara.get(cid).stain.set(3, EraChara.get(cid).stain.get(3) | 32);
   if (grade >= 2) {
     await soiling_cloth_no1(cid);
   }`,
-    replace: `  chara(cid).train.阴茎污渍 |= 16; // 变异：位 32 错改 16
-  chara(cid).train.阴道污渍 |= 32;
+    replace: `  EraChara.get(cid).stain.set(2, EraChara.get(cid).stain.get(2) |  16); // 变异：位 32 错改 16
+  EraChara.get(cid).stain.set(3, EraChara.get(cid).stain.get(3) |  32);
   if (grade >= 2) {
     await soiling_cloth_no1(cid);
   }`,
@@ -6030,16 +5973,16 @@ export default [
   {
     desc: 'M9625 PISSING_ECST_CHECK 阴道污渍位 32 错改 16',
     file: 'ere/system/train/source-check.js',
-    find: `  chara(cid).train.阴茎污渍 |= 32;
-  chara(cid).train.阴道污渍 |= 32;
+    find: `EraChara.get(cid).stain.set(2, EraChara.get(cid).stain.get(2) | 32);
+  EraChara.get(cid).stain.set(3, EraChara.get(cid).stain.get(3) | 32);
   if (grade >= 2) {
     await soiling_cloth_no1(cid);
   }
 }
 
 // exp_got_check`,
-    replace: `  chara(cid).train.阴茎污渍 |= 32;
-  chara(cid).train.阴道污渍 |= 16; // 变异：位 32 错改 16
+    replace: `  EraChara.get(cid).stain.set(2, EraChara.get(cid).stain.get(2) |  32);
+  EraChara.get(cid).stain.set(3, EraChara.get(cid).stain.get(3) |  16); // 变异：位 32 错改 16
   if (grade >= 2) {
     await soiling_cloth_no1(cid);
   }
@@ -6052,16 +5995,16 @@ export default [
   {
     desc: 'M9626 PISSING_ECST_CHECK STAIN 弄脏两行被误套上 grade≥2 条件（1 档不该受限）',
     file: 'ere/system/train/source-check.js',
-    find: `  chara(cid).train.阴茎污渍 |= 32;
-  chara(cid).train.阴道污渍 |= 32;
+    find: `EraChara.get(cid).stain.set(2, EraChara.get(cid).stain.get(2) | 32);
+  EraChara.get(cid).stain.set(3, EraChara.get(cid).stain.get(3) | 32);
   if (grade >= 2) {
     await soiling_cloth_no1(cid);
   }
 }`,
     replace: `  if (grade >= 2) {
     // 变异：STAIN 弄脏两行误套上 grade≥2 条件，1 档不再弄脏
-    chara(cid).train.阴茎污渍 |= 32;
-    chara(cid).train.阴道污渍 |= 32;
+    EraChara.get(cid).stain.set(2, EraChara.get(cid).stain.get(2) |  32);
+    EraChara.get(cid).stain.set(3, EraChara.get(cid).stain.get(3) |  32);
     await soiling_cloth_no1(cid);
   }
 }`,
@@ -6116,7 +6059,7 @@ export default [
         set_up(11, times(up(11), 0.9));
         set_up(12, times(up(12), 0.8));
       }
-      if (era.get(\`tequip:\${cid}:88\`) && grade) {`,
+      if (EraChara.get(cid).tequip.get(88) && grade) {`,
     replace: `      } else if (local >= 2000) {
         grade = 2;
         set_up(11, times(up(11), 0.85));
@@ -6127,7 +6070,7 @@ export default [
         set_up(11, times(up(11), 0.9));
         set_up(12, times(up(12), 0.8));
       }
-      if (era.get(\`tequip:\${cid}:88\`) && grade) {`,
+      if (EraChara.get(cid).tequip.get(88) && grade) {`,
     tests: ['source-check'],
     must_mention: '最低/最高档级联，UP:11/UP:12 各自折减',
   },
@@ -6150,16 +6093,16 @@ export default [
   {
     desc: 'M9631 EXP_GOT_CHECK 段 1 主从爱情经验的 TEQUIP:88 条件删',
     file: 'ere/system/train/source-check.js',
-    find: `      if (era.get(\`tequip:\${cid}:88\`) && grade) {
+    find: `if (EraChara.get(cid).tequip.get(88) && grade) {
         era.print(\`主从爱情经验+\${grade}\`);
-        chara(cid).stronghold.主从爱情经验 += grade;
+        EraChara.get(cid).exp.set(64, EraChara.get(cid).exp.get(64) + grade);
       }
       if (grade) {
         era.print(\`侍奉快乐经验+\${grade}\`);`,
     replace: `      if (grade) {
         // 变异：TEQUIP:88 条件删，主从爱情经验恒随 grade 触发
         era.print(\`主从爱情经验+\${grade}\`);
-        chara(cid).stronghold.主从爱情经验 += grade;
+        EraChara.get(cid).exp.set(64, EraChara.get(cid).exp.get(64) +  grade);
       }
       if (grade) {
         era.print(\`侍奉快乐经验+\${grade}\`);`,
@@ -6246,15 +6189,15 @@ export default [
   {
     desc: 'M9635 EXP_GOT_CHECK 段 2 肛门快乐经验累加 +=grade 错改固定 +=1',
     file: 'ere/system/train/source-check.js',
-    find: `    if (grade) {
+    find: `if (grade) {
       era.print(\`肛门快乐经验+\${grade}\`);
-      chara(cid).stronghold.肛门快乐经验 += grade;
-      game.train.A快乐经验 = grade;
+      EraChara.get(cid).exp.set(32, EraChara.get(cid).exp.get(32) + grade);
+      era_tflag.set(28, grade);
     }`,
     replace: `    if (grade) {
       era.print(\`肛门快乐经验+\${grade}\`);
-      chara(cid).stronghold.肛门快乐经验 += 1; // 变异：+=grade 错改固定 +=1
-      game.train.A快乐经验 = grade;
+      EraChara.get(cid).exp.set(32, EraChara.get(cid).exp.get(32) +  1); // 变异：+=grade 错改固定 +=1
+      era_tflag.set(28,  grade);
     }`,
     tests: ['source-check'],
     must_mention: 'UP:2<300 强制 LOCAL=0；UP:11/12/6 三项折减',
@@ -6297,16 +6240,16 @@ export default [
   {
     desc: 'M9638 EXP_GOT_CHECK 段 3 从属快乐经验的 TEQUIP:88 条件删',
     file: 'ere/system/train/source-check.js',
-    find: `    if (grade) {
-      if (era.get(\`tequip:\${cid}:88\`)) {
+    find: `if (grade) {
+      if (EraChara.get(cid).tequip.get(88)) {
         era.print(\`从属快乐经验+\${grade}\`);
-        chara(cid).stronghold.从属快乐经验 += grade;
+        EraChara.get(cid).exp.set(63, EraChara.get(cid).exp.get(63) + grade);
       }
       era.print(\`被虐快乐经验+\${grade}\`);`,
     replace: `    if (grade) {
       // 变异：TEQUIP:88 条件删，从属快乐经验恒随 grade 触发
       era.print(\`从属快乐经验+\${grade}\`);
-      chara(cid).stronghold.从属快乐经验 += grade;
+      EraChara.get(cid).exp.set(63, EraChara.get(cid).exp.get(63) +  grade);
       era.print(\`被虐快乐经验+\${grade}\`);`,
     tests: ['source-check'],
     must_mention: 'TEQUIP:88（驯兽陪玩）联动从属快乐经验',
@@ -6397,25 +6340,27 @@ export default [
     if (i >= 11 && i !== 14) {
       continue;
     }
-    era.set(`,
+    EraChara.get(target).delta.set(
+      i,`,
     replace: `  for (let i = 0; i <= 16; i += 1) {
     if (i >= 11) {
       // 变异：i!==14 例外条件删
       continue;
     }
-    era.set(`,
+    EraChara.get(target).delta.set(
+      i,`,
     tests: ['source-check'],
     must_mention: '跳过边界 LOCAL≥11 && LOCAL!=14',
   },
   {
     desc: 'M9645 AUTO_NUM_CHECK CFLAG:667 阈值 5 档条件改错为 6',
     file: 'ere/system/train/source-check.js',
-    find: `  const rate = chara(target).event.自动调教回数;
+    find: `  const rate = EraChara.get(target).cflag.get(667);
   let m;
   if (rate < 5) {
     m = 1.25;
   } else if (rate < 10) {`,
-    replace: `  const rate = chara(target).event.自动调教回数;
+    replace: `  const rate = EraChara.get(target).cflag.get(667);
   let m;
   if (rate < 6) {
     // 变异：阈值 5 错改 6
@@ -6455,19 +6400,18 @@ export default [
   {
     desc: 'M9648 AUTO_NUM_CHECK 循环上界 i<=16 错改 i<=10（下标 14 不再处理）',
     file: 'ere/system/train/source-check.js',
-    find: `  for (let i = 0; i <= 16; i += 1) {
+    find: `for (let i = 0; i <= 16; i += 1) {
     if (i >= 11 && i !== 14) {
       continue;
     }
-    era.set(
-      \`delta:\${target}:\${i}\`,`,
+    EraChara.get(target).delta.set(
+      i,`,
     replace: `  for (let i = 0; i <= 10; i += 1) {
     // 变异：循环上界 i<=16 错改 i<=10，下标 14 不再处理
     if (i >= 11 && i !== 14) {
       continue;
     }
-    era.set(
-      \`delta:\${target}:\${i}\`,`,
+    EraChara.get(target).delta.set(i, `,
     tests: ['source-check'],
     must_mention: '跳过边界 LOCAL≥11 && LOCAL!=14',
   },
@@ -7015,7 +6959,7 @@ export default [
     desc: 'M9840 SOKUOCHI_CHECK 阴蒂钝感封印位 &2 错改 &1',
     file: 'ere/system/train/source-check.js',
     find: `  if (!((tal(101) || 0) & 2)) {
-    const lv = bump(sys, '阴蒂感觉', up(0), TIERS);`,
+    const lv = bump(EraChara.get(cid).abl, 0, up(0), TIERS);`,
     replace: `  if (!((tal(101) || 0) & 1)) {
     // 变异：钝感封印位 &2 错改 &1
     const lv = bump(sys, '阴蒂感觉', up(0), TIERS);`,
@@ -7026,10 +6970,8 @@ export default [
   {
     desc: 'M9841 SOKUOCHI_CHECK 前置门槛 >=lv 错改 >lv',
     file: 'ere/system/train/source-check.js',
-    find: `        domain[prop] < lv &&
-        (!gate || gate() >= lv)`,
-    replace: `        domain[prop] < lv &&
-        (!gate || gate() > lv) // 变异：门槛 >=lv 错改 >lv`,
+    find: `        (!gate || gate() >= lv)`,
+    replace: `        (!gate || gate() > lv) // 变异：前置门槛 >=lv 错改 >lv`,
     tests: ['source-check'],
     must_mention: 'SOKUOCHI_CHECK：12 组各自驱动升到 LV1',
   },
@@ -7038,7 +6980,7 @@ export default [
     file: 'ere/system/train/source-check.js',
     find: `      if (
         value > tiers[lv - 1] &&
-        domain[prop] < lv &&`,
+        view.get(id) < lv &&`,
     replace: `      if (
         value > tiers[lv - 1] &&
         domain[prop] <= lv && // 变异：< 错改 <=`,
@@ -7066,7 +7008,7 @@ export default [
   {
     desc: 'M9845 SOKUOCHI_CHECK ABL:2 驱动下标读错（up(1) 错改 up(0)）',
     file: 'ere/system/train/source-check.js',
-    find: `    const lv = bump(sys, '私处感觉', up(1), TIERS);`,
+    find: `    const lv = bump(EraChara.get(cid).abl, 2, up(1), TIERS);`,
     replace: `    const lv = bump(sys, '私处感觉', up(0), TIERS); // 变异：驱动下标 1 错改 0`,
     tests: ['source-check'],
     must_mention: 'SOKUOCHI_CHECK：驱动下标不与相邻组混淆',
@@ -7074,7 +7016,9 @@ export default [
   {
     desc: 'M9846 SOKUOCHI_CHECK ABL:21 驱动下标读错（up(9) 错改 up(8)）',
     file: 'ere/system/train/source-check.js',
-    find: `    const lv = bump(sys, '抖Ｍ气质', up(9), TIERS, () => sys.欲望);`,
+    find: `    const lv = bump(EraChara.get(cid).abl, 21, up(9), TIERS, () =>
+      EraChara.get(cid).abl.get(11),
+    );`,
     replace: `    const lv = bump(sys, '抖Ｍ气质', up(8), TIERS, () => sys.欲望); // 变异：驱动下标 9 错改 8`,
     tests: ['source-check'],
     must_mention: 'SOKUOCHI_CHECK：驱动下标不与相邻组混淆',
@@ -7082,7 +7026,7 @@ export default [
   {
     desc: 'M9847 SOKUOCHI_CHECK ABL:12 误用 EXP_TIERS（应为 TIERS）',
     file: 'ere/system/train/source-check.js',
-    find: `    const lv = bump(sys, '技巧', up(7), TIERS);`,
+    find: `    const lv = bump(EraChara.get(cid).abl, 12, up(7), TIERS);`,
     replace: `    const lv = bump(sys, '技巧', up(7), EXP_TIERS); // 变异：误用 EXP_TIERS`,
     tests: ['source-check'],
     must_mention: 'SOKUOCHI_CHECK：ABL:12（技巧）用 UP 阈值表',
@@ -7090,8 +7034,12 @@ export default [
   {
     desc: 'M9848 SOKUOCHI_CHECK ABL:17 门槛来源读错（乳房感觉错改欲望）',
     file: 'ere/system/train/source-check.js',
-    find: `    const lv = bump(sys, '露出癖', up(8), TIERS, () => sys.乳房感觉);`,
-    replace: `    const lv = bump(sys, '露出癖', up(8), TIERS, () => sys.欲望); // 变异：门槛来源读错`,
+    find: `    const lv = bump(EraChara.get(cid).abl, 17, up(8), TIERS, () =>
+      EraChara.get(cid).abl.get(1),
+    );`,
+    replace: `    const lv = bump(EraChara.get(cid).abl, 17, up(8), TIERS, () =>
+      EraChara.get(cid).abl.get(11),
+    ); // 变异：门槛来源读错`,
     tests: ['source-check'],
     must_mention: 'SOKUOCHI_CHECK：ABL:17（露出癖）门槛来源',
   },
@@ -7101,7 +7049,7 @@ export default [
     desc: 'M9849 TARGET_MILK_CHECK 早退检查删除（TALENT:130=0 时也会执行喷乳结算）',
     file: 'ere/system/train/source-check.js',
     find: `function target_milk_check() {
-  if (!chara(cid).chara.母乳体质) {
+  if (!EraChara.get(cid).talent.get(130)) {
     return;
   }`,
     replace: `function target_milk_check() {
@@ -7222,7 +7170,7 @@ export default [
     // 乳房敏感
     local = times(local, 1.5);
   }
-  if (era.get(\`tequip:\${cid}:21\`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     local *= 2;
   }`,
@@ -7230,7 +7178,7 @@ export default [
     // 乳房敏感
     local = times(local, 1.5);
   }
-  if (era.get(\`tequip:\${cid}:21\`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药（变异：系数错改 *1）
     local *= 1;
   }`,
@@ -7240,16 +7188,16 @@ export default [
   {
     desc: 'M9856 TARGET_MILK_CHECK 利尿剂折减删',
     file: 'ere/system/train/source-check.js',
-    find: `  if (era.get(\`tequip:\${cid}:22\`)) {
+    find: `  if (EraChara.get(cid).tequip.get(22)) {
     // 利尿剂
     local = idiv(local, 2);
   }
-  if (era.get(\`talent:\${era_flag.player}:131\`)) {
+  if (EraChara.get(era_flag.player).talent.get(131)) {
     // 调教者幼儿退行`,
-    replace: `  if (era.get(\`tequip:\${cid}:22\`)) {
+    replace: `  if (EraChara.get(cid).tequip.get(22)) {
     // 变异：利尿剂折减删
   }
-  if (era.get(\`talent:\${era_flag.player}:131\`)) {
+  if (EraChara.get(era_flag.player).talent.get(131)) {
     // 调教者幼儿退行`,
     tests: ['source-check'],
     must_mention: '十一项乘算系数各自方向正确',
@@ -7257,11 +7205,11 @@ export default [
   {
     desc: 'M9857 TARGET_MILK_CHECK 调教者幼儿退行系数 *2 错改 *1',
     file: 'ere/system/train/source-check.js',
-    find: `  if (era.get(\`talent:\${era_flag.player}:131\`)) {
+    find: `  if (EraChara.get(era_flag.player).talent.get(131)) {
     // 调教者幼儿退行
     local *= 2;
   }`,
-    replace: `  if (era.get(\`talent:\${era_flag.player}:131\`)) {
+    replace: `  if (EraChara.get(era_flag.player).talent.get(131)) {
     // 调教者幼儿退行（变异：系数错改 *1）
     local *= 1;
   }`,
@@ -7271,11 +7219,11 @@ export default [
   {
     desc: 'M9858 TARGET_MILK_CHECK 调教者幼稚系数 *2 错改 *1',
     file: 'ere/system/train/source-check.js',
-    find: `  if (era.get(\`talent:\${era_flag.player}:132\`)) {
+    find: `  if (EraChara.get(era_flag.player).talent.get(132)) {
     // 调教者幼稚
     local *= 2;
   }`,
-    replace: `  if (era.get(\`talent:\${era_flag.player}:132\`)) {
+    replace: `  if (EraChara.get(era_flag.player).talent.get(132)) {
     // 调教者幼稚（变异：系数错改 *1）
     local *= 1;
   }`,
@@ -7347,33 +7295,33 @@ export default [
   {
     desc: 'M9864 TARGET_MILK_CHECK 普通档胸部污渍位 16 错改 32',
     file: 'ere/system/train/source-check.js',
-    find: `    chara(cid).train.喷奶经验 += 1;
-    chara(cid).train.胸部污渍 |= 16;`,
-    replace: `    chara(cid).train.喷奶经验 += 1;
-    chara(cid).train.胸部污渍 |= 32;`,
+    find: `EraChara.get(cid).exp.set(54, EraChara.get(cid).exp.get(54) + 1);
+    EraChara.get(cid).stain.set(5, EraChara.get(cid).stain.get(5) | 16);`,
+    replace: `    EraChara.get(cid).exp.set(54, EraChara.get(cid).exp.get(54) +  1);
+    EraChara.get(cid).stain.set(5, EraChara.get(cid).stain.get(5) |  32);`,
     tests: ['source-check'],
     must_mention: 'TARGET_MILK_CHECK：普通档',
   },
   {
     desc: 'M9865 TARGET_MILK_CHECK 大量档喷奶经验 += 2 错改 += 1',
     file: 'ere/system/train/source-check.js',
-    find: `    chara(cid).train.喷奶经验 += 2;
-    chara(cid).train.胸部污渍 |= 16;`,
-    replace: `    chara(cid).train.喷奶经验 += 1;
-    chara(cid).train.胸部污渍 |= 16;`,
+    find: `EraChara.get(cid).exp.set(54, EraChara.get(cid).exp.get(54) + 2);
+    EraChara.get(cid).stain.set(5, EraChara.get(cid).stain.get(5) | 16);`,
+    replace: `    EraChara.get(cid).exp.set(54, EraChara.get(cid).exp.get(54) +  1);
+    EraChara.get(cid).stain.set(5, EraChara.get(cid).stain.get(5) |  16);`,
     tests: ['source-check'],
     must_mention: 'TARGET_MILK_CHECK：大量档（BASE:3 > EJAC*2）',
   },
   {
     desc: 'M9866 TARGET_MILK_CHECK 搾乳器检查 TEQUIP:90 条件删（覆盖时仍会累加）',
     file: 'ere/system/train/source-check.js',
-    find: `    game.system.对象喷乳 += 1;
-    if (era.get(\`tequip:\${cid}:16\`) && !era.get(\`tequip:\${cid}:90\`)) {
-      game.system.榨乳中 += 1;
+    find: `era_tflag.set(11, era_tflag.get(11) + 1);
+    if (EraChara.get(cid).tequip.get(16) && !EraChara.get(cid).tequip.get(90)) {
+      era_tflag.set(35, era_tflag.get(35) + 1);
     }`,
-    replace: `    game.system.对象喷乳 += 1;
-    if (era.get(\`tequip:\${cid}:16\`)) {
-      game.system.榨乳中 += 1;
+    replace: `    era_tflag.set(11, era_tflag.get(11) +  1);
+    if (EraChara.get(cid).tequip.get(16)) {
+      era_tflag.set(35, era_tflag.get(35) +  1);
     }`,
     tests: ['source-check'],
     must_mention: '搾乳器检查',
@@ -7381,8 +7329,8 @@ export default [
   {
     desc: 'M9867 TARGET_MILK_CHECK 大量档对象喷乳 TFLAG:11 += 2 错改 += 1',
     file: 'ere/system/train/source-check.js',
-    find: '    game.system.对象喷乳 += 2;',
-    replace: '    game.system.对象喷乳 += 1;',
+    find: 'era_tflag.set(11, era_tflag.get(11) + 2);',
+    replace: '    era_tflag.set(11, era_tflag.get(11) +  1);',
     tests: ['source-check'],
     must_mention: 'TARGET_MILK_CHECK：大量档（BASE:3 > EJAC*2）',
   },
@@ -7412,16 +7360,16 @@ export default [
   {
     desc: 'M9770 AUTO ANTI/LIKE 门槛：PLAYER==MASTER 条件删（助手调教也能结算 ANTI/LIKE）',
     file: 'ere/system/train/source-check.js',
-    find: `  if ((era.get(\`cflag:\${cid}:1\`) || 0) === 0 && player === MASTER) {`,
-    replace: `  if ((era.get(\`cflag:\${cid}:1\`) || 0) === 0) {`,
+    find: `  if (EraChara.get(cid).cflag.get(1) === 0 && player === MASTER) {`,
+    replace: `  if (EraChara.get(cid).cflag.get(1) === 0) {`,
     tests: ['source-check'],
     must_mention: 'AUTO 专属门槛',
   },
   {
     desc: 'M9771 AUTO ANTI/LIKE 门槛：CFLAG:1==0 条件取反（反抗刻印生效时反而结算）',
     file: 'ere/system/train/source-check.js',
-    find: `  if ((era.get(\`cflag:\${cid}:1\`) || 0) === 0 && player === MASTER) {`,
-    replace: `  if ((era.get(\`cflag:\${cid}:1\`) || 0) !== 0 && player === MASTER) {`,
+    find: `  if (EraChara.get(cid).cflag.get(1) === 0 && player === MASTER) {`,
+    replace: `  if (EraChara.get(cid).cflag.get(1) !== 0 && player === MASTER) {`,
     tests: ['source-check'],
     must_mention: 'AUTO 专属门槛',
   },
@@ -7484,36 +7432,36 @@ export default [
   {
     desc: 'M9779 AUTO handler Block A：UP:0 减半行删（气力 0 时快乐不再减半）',
     file: 'ere/system/train/source-check.js',
-    find: '  // 气力 0 的快乐减半（TFLAG:201 豁免）\n  if ((era.get(`base:${cid}:1`) || 0) <= 0 && tflag(201) !== 1) {\n    set_up(0, idiv(up(0), 2));\n    set_up(1, idiv(up(1), 2));\n    set_up(2, idiv(up(2), 2));\n    set_up(14, idiv(up(14), 2));\n  }',
+    find: '  // 气力 0 的快乐减半（TFLAG:201 豁免）\n  if (EraChara.get(cid).base.get(1) <= 0 && tflag(201) !== 1) {\n    set_up(0, idiv(up(0), 2));\n    set_up(1, idiv(up(1), 2));\n    set_up(2, idiv(up(2), 2));\n    set_up(14, idiv(up(14), 2));\n  }',
     replace:
-      '  // 气力 0 的快乐减半（TFLAG:201 豁免）\n  if ((era.get(`base:${cid}:1`) || 0) <= 0 && tflag(201) !== 1) {\n    set_up(1, idiv(up(1), 2));\n    set_up(2, idiv(up(2), 2));\n    set_up(14, idiv(up(14), 2));\n  }',
+      '  // 气力 0 的快乐减半（TFLAG:201 豁免）\n  if (EraChara.get(cid).base.get(1) <= 0 && tflag(201) !== 1) {\n    set_up(1, idiv(up(1), 2));\n    set_up(2, idiv(up(2), 2));\n    set_up(14, idiv(up(14), 2));\n  }',
     tests: ['source-check'],
     must_mention: '两处气力 0 减半块',
   },
   {
     desc: 'M9780 AUTO handler Block A：BASE:1 <= 0 边界收窄成 < 0（气力恰为 0 时不再减半）',
     file: 'ere/system/train/source-check.js',
-    find: '  // 气力 0 的快乐减半（TFLAG:201 豁免）\n  if ((era.get(`base:${cid}:1`) || 0) <= 0 && tflag(201) !== 1) {',
+    find: '  // 气力 0 的快乐减半（TFLAG:201 豁免）\n  if (EraChara.get(cid).base.get(1) <= 0 && tflag(201) !== 1) {',
     replace:
-      '  // 气力 0 的快乐减半（TFLAG:201 豁免）\n  if ((era.get(`base:${cid}:1`) || 0) < 0 && tflag(201) !== 1) {',
+      '  // 气力 0 的快乐减半（TFLAG:201 豁免）\n  if (EraChara.get(cid).base.get(1) < 0 && tflag(201) !== 1) {',
     tests: ['source-check'],
     must_mention: '两处气力 0 减半块',
   },
   {
     desc: 'M9781 AUTO handler Block B：减半数组漏 UP:9（AUTO_NUM_CHECK 放大后不再减半）',
     file: 'ere/system/train/source-check.js',
-    find: '  // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有\n  // TFLAG:201 豁免）\n  if ((era.get(`base:${cid}:1`) || 0) <= 0) {\n    for (const k of [3, 4, 5, 7, 9, 13]) {',
+    find: '  // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有\n  // TFLAG:201 豁免）\n  if (EraChara.get(cid).base.get(1) <= 0) {\n    for (const k of [3, 4, 5, 7, 9, 13]) {',
     replace:
-      '  // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有\n  // TFLAG:201 豁免）\n  if ((era.get(`base:${cid}:1`) || 0) <= 0) {\n    for (const k of [3, 4, 5, 7, 13]) {',
+      '  // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有\n  // TFLAG:201 豁免）\n  if (EraChara.get(cid).base.get(1) <= 0) {\n    for (const k of [3, 4, 5, 7, 13]) {',
     tests: ['source-check'],
     must_mention: '两处气力 0 减半块',
   },
   {
     desc: 'M9782 AUTO handler Block B：BASE:1 <= 0 边界收窄成 < 0（气力恰为 0 时不再减半加倍）',
     file: 'ere/system/train/source-check.js',
-    find: '  // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有\n  // TFLAG:201 豁免）\n  if ((era.get(`base:${cid}:1`) || 0) <= 0) {\n    for (const k of [3, 4, 5, 7, 9, 13]) {',
+    find: '  // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有\n  // TFLAG:201 豁免）\n  if (EraChara.get(cid).base.get(1) <= 0) {\n    for (const k of [3, 4, 5, 7, 9, 13]) {',
     replace:
-      '  // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有\n  // TFLAG:201 豁免）\n  if ((era.get(`base:${cid}:1`) || 0) < 0) {\n    for (const k of [3, 4, 5, 7, 9, 13]) {',
+      '  // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有\n  // TFLAG:201 豁免）\n  if (EraChara.get(cid).base.get(1) < 0) {\n    for (const k of [3, 4, 5, 7, 9, 13]) {',
     tests: ['source-check'],
     must_mention: '两处气力 0 减半块',
   },
@@ -8241,8 +8189,9 @@ export default [
   {
     desc: 'M10519 auto_ablup：位 36 读错位号（36 → 35，与自动化总开关同位）',
     file: 'ere/system/train/ablup.js',
-    find: "    if (count > 15 && auto_getbit(era.get('flag:5'), 36)) break;",
-    replace: "    if (count > 15 && auto_getbit(era.get('flag:5'), 35)) break;",
+    find: '    if (count > 15 && auto_getbit(era_flag.game_settings, 36)) break;',
+    replace:
+      '    if (count > 15 && auto_getbit(era_flag.game_settings, 35)) break;',
     tests: ['ablup'],
     must_mention: '循环计数 37 > 15 → 中断，不提升',
   },
@@ -9579,7 +9528,7 @@ export default [
     desc: 'M11004 BEFORE_AUTOTRAIN 的 SOURCE 重置退回二段寻址（角色桶表二段写被引擎静默忽略）',
     file: 'ere/system/train/autotrain.js',
     find: `    for (let local = 0; local < 17; local += 1) {
-      era.set(\`source:\${target}:\${local}\`, 0);
+      EraChara.get(target).source.set(local, 0);
     }`,
     replace: `    for (let local = 0; local < 17; local += 1) {
       era.set(\`source:\${local}\`, 0); // 变异：退回二段（写不落）
@@ -9590,17 +9539,17 @@ export default [
   {
     desc: 'M11005 lose 助手的负值通道写反（deltabase 存正值——损耗反成回复）',
     file: 'ere/system/train/autotrain.js',
-    find: 'const lose = (cid, i, v) => era.add(`deltabase:${cid}:${i}`, -v);',
+    find: 'const lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);',
     replace:
-      'const lose = (cid, i, v) => era.add(`deltabase:${cid}:${i}`, v); // 变异：符号写反',
+      'const lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, v); // 变异：符号写反',
     tests: ['autotrain'],
     must_mention: 'LOSEBASE:0 = 1 → deltabase 负值',
   },
   {
     desc: 'M11006 FORMAT_AUTOTRAIN 的 LOSEBASE 归零删除（损耗槽跨场残留）',
     file: 'ere/system/train/autotrain.js',
-    find: `  era.set(\`deltabase:\${target}:0\`, 0);
-  era.set(\`deltabase:\${target}:1\`, 0);`,
+    find: `  EraChara.get(target).deltabase.set(0, 0);
+  EraChara.get(target).deltabase.set(1, 0);`,
     replace: '  // 变异：LOSEBASE 归零删除',
     tests: ['autotrain'],
     must_mention: 'LOSEBASE 归零（deltabase 是负值通道',
@@ -9776,9 +9725,9 @@ export default [
   {
     desc: 'M11143 com4 服装检查按 C 式「&& 优先」读错（位 1 不再吃 FLAG:37，脚本侧左结合，#517）',
     file: 'ere/system/train/com-caress.js',
-    find: "  if (((worn & 1) !== 0 || (worn & 16) !== 0) && era.get('flag:37')) {",
+    find: '  if (((worn & 1) !== 0 || (worn & 16) !== 0) && era_flag.clothing_system) {',
     replace:
-      "  if ((worn & 1) !== 0 || ((worn & 16) !== 0 && era.get('flag:37'))) {",
+      '  if ((worn & 1) !== 0 || ((worn & 16) !== 0 && era_flag.clothing_system)) {',
     tests: ['com-caress'],
     must_mention: 'FLAG:37 关 → 位 1 不挡',
   },
@@ -10785,8 +10734,8 @@ export default [
   {
     desc: 'M14365 after_autotrain 的 FLAG:5 第 35 位退回 32 位位运算（实读第 3 位）',
     file: 'ere/system/train/autotrain.js',
-    find: `  if (Math.floor((era.get('flag:5') || 0) / 2 ** 35) % 2 === 1) {`,
-    replace: `  if ((era.get('flag:5') || 0) & (1 << 35)) { // 变异：退回 32 位位运算`,
+    find: `  if (Math.floor(era_flag.game_settings / 2 ** 35) % 2 === 1) {`,
+    replace: `  if (era_flag.game_settings & (1 << 35)) { // 变异：退回 32 位位运算`,
     tests: ['autotrain'],
     must_mention: '第 35 位为 1 时自动调教后必须执行自动提升',
   },
@@ -10856,15 +10805,15 @@ export default [
   {
     desc: 'M15038 调教者大量喷乳余量封顶保护删除',
     file: 'ere/system/train/com-vaginasex.js',
-    find: '  era.set(`base:${player}:3`, e && next >= ejac ? ejac - 1 : next);',
-    replace: '  era.set(`base:${player}:3`, next);',
+    find: '  EraChara.get(player).base.set(3, e && next >= ejac ? ejac - 1 : next);',
+    replace: '  EraChara.get(player).base.set(3, next);',
     tests: ['com-vaginasex'],
     must_mention: '#770 调教者喷乳分档',
   },
   {
     desc: 'M15039 调教对象喷乳分档漏掉本轮之前的槽值',
     file: 'ere/system/train/source-check.js',
-    find: '  const total = chara(cid).train.母乳槽 + local;',
+    find: '  const total = EraChara.get(cid).base.get(3) + local;',
     replace: '  const total = local;',
     tests: ['source-check'],
     must_mention: '#770 调教对象喷乳分档',
@@ -10880,8 +10829,8 @@ export default [
   {
     desc: 'M15041 调教对象未喷乳时漏存本轮蓄积量',
     file: 'ere/system/train/source-check.js',
-    find: `  if (grade === 0) {
-    chara(cid).train.母乳槽 = total;
+    find: `if (grade === 0) {
+    EraChara.get(cid).base.set(3, total);
     return;
   }`,
     replace: `  if (grade === 0) {
@@ -10893,8 +10842,8 @@ export default [
   {
     desc: 'M15042 调教对象喷乳余量封顶保护删除',
     file: 'ere/system/train/source-check.js',
-    find: '  chara(cid).train.母乳槽 = Math.min(total - ejac * grade, ejac - 1);',
-    replace: '  chara(cid).train.母乳槽 = total - ejac * grade;',
+    find: 'EraChara.get(cid).base.set(3, Math.min(total - ejac * grade, ejac - 1));',
+    replace: '  EraChara.get(cid).base.set(3,  total - ejac * grade);',
     tests: ['source-check'],
     must_mention: '#770 调教对象喷乳分档',
   },
@@ -10919,22 +10868,22 @@ export default [
   {
     desc: 'M15045 三人调教主人普通射精经验误写给当前调教者',
     file: 'ere/system/train/com-assistant.js',
-    find: `  } else if (master_e === 1) {
+    find: `} else if (master_e === 1) {
     era.print('射精');
-    chara(MASTER).train.射精经验 += 1;`,
+    EraChara.get(MASTER).exp.set(3, EraChara.get(MASTER).exp.get(3) + 1);`,
     replace: `  } else if (master_e === 1) {
     era.print('射精');
-    chara(era_flag.player).train.射精经验 += 1;`,
+    EraChara.get(era_flag.player).exp.set(3, EraChara.get(era_flag.player).exp.get(3) +  1);`,
     tests: ['com-assistant'],
     must_mention: '主人射精经验归主人',
   },
   {
     desc: 'M15046 三人调教主人大量射精经验误写给当前调教者',
     file: 'ere/system/train/com-assistant.js',
-    find: `  if (master_e === 2) {
-    chara(MASTER).train.射精经验 += 2;`,
+    find: `if (master_e === 2) {
+    EraChara.get(MASTER).exp.set(3, EraChara.get(MASTER).exp.get(3) + 2);`,
     replace: `  if (master_e === 2) {
-    chara(era_flag.player).train.射精经验 += 2;`,
+    EraChara.get(era_flag.player).exp.set(3, EraChara.get(era_flag.player).exp.get(3) +  2);`,
     tests: ['com-assistant'],
     must_mention: '主人射精经验归主人',
   },
@@ -10942,9 +10891,9 @@ export default [
   {
     desc: 'M15047 三人调教助手普通射精漏记经验',
     file: 'ere/system/train/com-assistant.js',
-    find: `  } else if (assi_e === 1) {
+    find: `} else if (assi_e === 1) {
     era.print('射精（助手）');
-    chara(assi).train.射精经验 += 1;
+    EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) + 1);
     mark_penis_stain(assi);`,
     replace: `  } else if (assi_e === 1) {
     era.print('射精（助手）');
@@ -10955,9 +10904,9 @@ export default [
   {
     desc: 'M15048 三人调教助手普通射精经验误加两点',
     file: 'ere/system/train/com-assistant.js',
-    find: `    chara(assi).train.射精经验 += 1;
+    find: `EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) + 1);
     mark_penis_stain(assi);`,
-    replace: `    chara(assi).train.射精经验 += 2;
+    replace: `    EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) +  2);
     mark_penis_stain(assi);`,
     tests: ['com-assistant'],
     must_mention: '助手射精经验归助手',
@@ -10965,9 +10914,9 @@ export default [
   {
     desc: 'M15049 三人调教助手普通射精经验误记给主人',
     file: 'ere/system/train/com-assistant.js',
-    find: `    chara(assi).train.射精经验 += 1;
+    find: `EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) + 1);
     mark_penis_stain(assi);`,
-    replace: `    chara(MASTER).train.射精经验 += 1;
+    replace: `    EraChara.get(MASTER).exp.set(3, EraChara.get(MASTER).exp.get(3) +  1);
     mark_penis_stain(assi);`,
     tests: ['com-assistant'],
     must_mention: '助手射精经验归助手',
@@ -10975,9 +10924,9 @@ export default [
   {
     desc: 'M15050 三人调教助手普通射精经验误记给对象',
     file: 'ere/system/train/com-assistant.js',
-    find: `    chara(assi).train.射精经验 += 1;
+    find: `EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) + 1);
     mark_penis_stain(assi);`,
-    replace: `    chara(target).train.射精经验 += 1;
+    replace: `    EraChara.get(target).exp.set(3, EraChara.get(target).exp.get(3) +  1);
     mark_penis_stain(assi);`,
     tests: ['com-assistant'],
     must_mention: '助手射精经验归助手',
@@ -10985,82 +10934,82 @@ export default [
   {
     desc: 'M15051 三人调教助手大量射精漏记经验',
     file: 'ere/system/train/com-assistant.js',
-    find: `  if (assi_e === 2) {
-    chara(assi).train.射精经验 += 2;
-    chara(target).dungeon.精液经验 += 1;`,
+    find: `if (assi_e === 2) {
+    EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) + 2);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 1);`,
     replace: `  if (assi_e === 2) {
-    chara(target).dungeon.精液经验 += 1;`,
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) +  1);`,
     tests: ['com-assistant'],
     must_mention: '助手射精经验归助手',
   },
   {
     desc: 'M15052 三人调教助手大量射精经验误加一点',
     file: 'ere/system/train/com-assistant.js',
-    find: `    chara(assi).train.射精经验 += 2;
-    chara(target).dungeon.精液经验 += 1;`,
-    replace: `    chara(assi).train.射精经验 += 1;
-    chara(target).dungeon.精液经验 += 1;`,
+    find: `EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) + 2);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 1);`,
+    replace: `    EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) +  1);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) +  1);`,
     tests: ['com-assistant'],
     must_mention: '助手射精经验归助手',
   },
   {
     desc: 'M15053 三人调教助手大量射精经验误记给主人',
     file: 'ere/system/train/com-assistant.js',
-    find: `    chara(assi).train.射精经验 += 2;
-    chara(target).dungeon.精液经验 += 1;`,
-    replace: `    chara(MASTER).train.射精经验 += 2;
-    chara(target).dungeon.精液经验 += 1;`,
+    find: `EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) + 2);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 1);`,
+    replace: `    EraChara.get(MASTER).exp.set(3, EraChara.get(MASTER).exp.get(3) +  2);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) +  1);`,
     tests: ['com-assistant'],
     must_mention: '助手射精经验归助手',
   },
   {
     desc: 'M15054 三人调教助手大量射精经验误记给对象',
     file: 'ere/system/train/com-assistant.js',
-    find: `    chara(assi).train.射精经验 += 2;
-    chara(target).dungeon.精液经验 += 1;`,
-    replace: `    chara(target).train.射精经验 += 2;
-    chara(target).dungeon.精液经验 += 1;`,
+    find: `EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) + 2);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 1);`,
+    replace: `    EraChara.get(target).exp.set(3, EraChara.get(target).exp.get(3) +  2);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) +  1);`,
     tests: ['com-assistant'],
     must_mention: '助手射精经验归助手',
   },
   {
     desc: 'M15055 双枪口交助手大量射精漏记经验',
     file: 'ere/system/train/com-assistant.js',
-    find: `  if (assi_e === 2) {
-    chara(assi).train.射精经验 += 2;
-    chara(target).dungeon.精液经验 += 3;`,
+    find: `if (assi_e === 2) {
+    EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) + 2);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 3);`,
     replace: `  if (assi_e === 2) {
-    chara(target).dungeon.精液经验 += 3;`,
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) +  3);`,
     tests: ['com-assistant'],
     must_mention: '助手射精经验归助手',
   },
   {
     desc: 'M15056 双枪口交助手大量射精经验误加一点',
     file: 'ere/system/train/com-assistant.js',
-    find: `    chara(assi).train.射精经验 += 2;
-    chara(target).dungeon.精液经验 += 3;`,
-    replace: `    chara(assi).train.射精经验 += 1;
-    chara(target).dungeon.精液经验 += 3;`,
+    find: `EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) + 2);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 3);`,
+    replace: `    EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) +  1);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) +  3);`,
     tests: ['com-assistant'],
     must_mention: '助手射精经验归助手',
   },
   {
     desc: 'M15057 双枪口交助手大量射精经验误记给主人',
     file: 'ere/system/train/com-assistant.js',
-    find: `    chara(assi).train.射精经验 += 2;
-    chara(target).dungeon.精液经验 += 3;`,
-    replace: `    chara(MASTER).train.射精经验 += 2;
-    chara(target).dungeon.精液经验 += 3;`,
+    find: `EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) + 2);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 3);`,
+    replace: `    EraChara.get(MASTER).exp.set(3, EraChara.get(MASTER).exp.get(3) +  2);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) +  3);`,
     tests: ['com-assistant'],
     must_mention: '助手射精经验归助手',
   },
   {
     desc: 'M15058 双枪口交助手大量射精经验误记给对象',
     file: 'ere/system/train/com-assistant.js',
-    find: `    chara(assi).train.射精经验 += 2;
-    chara(target).dungeon.精液经验 += 3;`,
-    replace: `    chara(target).train.射精经验 += 2;
-    chara(target).dungeon.精液经验 += 3;`,
+    find: `EraChara.get(assi).exp.set(3, EraChara.get(assi).exp.get(3) + 2);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 3);`,
+    replace: `    EraChara.get(target).exp.set(3, EraChara.get(target).exp.get(3) +  2);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) +  3);`,
     tests: ['com-assistant'],
     must_mention: '助手射精经验归助手',
   },
@@ -11437,27 +11386,27 @@ export default [
   {
     desc: 'M15418 初体验对象退回读 no:${other}（record_first_exp）',
     file: 'ere/system/train/com-assistant.js',
-    find: '  chara(cid).train.初体验对象 = other + 1;',
+    find: 'EraChara.get(cid).cflag.set(15, other + 1);',
     replace:
-      '  chara(cid).train.初体验对象 = (era.get(`no:${other}`) || other) + 1;',
+      '  EraChara.get(cid).cflag.set(15,  (era.get(`no:${other}`) || other) + 1);',
     tests: ['com-assistant'],
     must_mention: '助手的对象是目标',
   },
   {
     desc: 'M15419 COM62 魔王的初体验对象退回读 no:${assi}',
     file: 'ere/system/train/com-assistant.js',
-    find: '      chara(MASTER).train.初体验对象 = assi + 1;',
+    find: 'EraChara.get(MASTER).cflag.set(15, assi + 1);',
     replace:
-      '      chara(MASTER).train.初体验对象 = (era.get(`no:${assi}`) || assi) + 1;',
+      '      EraChara.get(MASTER).cflag.set(15,  (era.get(`no:${assi}`) || assi) + 1);',
     tests: ['com-assistant'],
     must_mention: '魔王的对象是助手',
   },
   {
     desc: 'M15420 COM62 助手的初体验对象退回读 no:${MASTER}',
     file: 'ere/system/train/com-assistant.js',
-    find: '      chara(assi).train.初体验对象 = MASTER + 1;',
+    find: 'EraChara.get(assi).cflag.set(15, MASTER + 1);',
     replace:
-      '      chara(assi).train.初体验对象 = (era.get(`no:${MASTER}`) || MASTER) + 1;',
+      '      EraChara.get(assi).cflag.set(15,  (era.get(`no:${MASTER}`) || MASTER) + 1);',
     tests: ['com-assistant'],
     must_mention: '助手的对象是魔王',
   },
@@ -11503,9 +11452,9 @@ export default [
   {
     desc: 'M16204 快照名单只看当前目标（同场参与调教的其他角色不存欲情）',
     file: 'ere/system/train/train-end.js',
-    find: '  for (const cid of era.getCharactersInTrain()) {\n    chara(cid).train.调教后欲情 = palam_settled(cid, 5);',
+    find: 'for (const cid of era.getCharactersInTrain()) {\n    EraChara.get(cid).cflag.set(668, palam_settled(cid, 5));',
     replace:
-      '  for (const cid of [era_flag.target]) {\n    chara(cid).train.调教后欲情 = palam_settled(cid, 5);',
+      '  for (const cid of [era_flag.target]) {\n    EraChara.get(cid).cflag.set(668,  palam_settled(cid, 5));',
     tests: ['train-end'],
     must_mention: '同一场里的其他参与者',
   },
@@ -11587,9 +11536,9 @@ export default [
   {
     desc: 'M17403 欲情快照读裸 palam（少掉本轮还没结算的增量）',
     file: 'ere/system/train/train-end.js',
-    find: '    chara(cid).train.调教后欲情 = palam_settled(cid, 5);',
+    find: 'EraChara.get(cid).cflag.set(668, palam_settled(cid, 5));',
     replace:
-      '    chara(cid).train.调教后欲情 = era.get(`palam:${cid}:5`) || 0; // 变异：漏掉 delta',
+      '    EraChara.get(cid).cflag.set(668,  EraChara.get(cid).param.get(5)); // 变异：漏掉 delta',
     tests: ['palam-engine-settle'],
     must_mention: '未结算时快照把本轮的增量算进去',
   },
@@ -11670,8 +11619,9 @@ export default [
   {
     desc: 'M17554 抵消写 juel 而非 gotjuel（抵消量被引擎再算一次）',
     file: 'ere/system/train/juel-check.js',
-    find: '    era.add(`gotjuel:${cid}:${pick}`, -take);',
-    replace: '    era.add(`juel:${cid}:${pick}`, -take); // 变异：当场写 juel',
+    find: '    EraChara.get(cid).gotjewel.add(pick, -take);',
+    replace:
+      '    EraChara.get(cid).jewel.add(pick, -take); // 变异：当场写 juel',
     tests: ['train-engine-settle'],
     must_mention: '结算表 15 行（含抵消列与表头）与改动前逐字一致',
   },
@@ -11713,10 +11663,10 @@ export default [
   {
     desc: 'M17559 结算表的基础行读裸 juel（结果列与「上一次值」错位）',
     file: 'ere/system/train/juel-check.js',
-    find: `    const got = era.get(\`gotjuel:\${cid}:\${idx}\`) || 0;
+    find: `    const got = EraChara.get(cid).gotjewel.get(idx);
     const now = juel_settled(cid, idx);`,
-    replace: `    const got = era.get(\`gotjuel:\${cid}:\${idx}\`) || 0;
-    const now = era.get(\`juel:\${cid}:\${idx}\`) || 0; // 变异：只读 juel`,
+    replace: `    const got = EraChara.get(cid).gotjewel.get(idx);
+    const now = EraChara.get(cid).jewel.get(idx); // 变异：只读 juel`,
     tests: ['train-engine-settle'],
     must_mention: '结算表 15 行（含抵消列与表头）与改动前逐字一致',
   },
@@ -11734,27 +11684,29 @@ export default [
   {
     desc: 'M18102 com0_auto 情爱（SOURCE:3）漏加 B 感觉档的增量',
     file: 'ere/system/train/autotrain.js',
-    find: `  chara(target).train.情爱 =
-    ABL_C_TIERS_COM0[abl_c][1] + ABL_B_TIERS_COM0[abl_b][1];`,
-    replace: `  chara(target).train.情爱 = ABL_C_TIERS_COM0[abl_c][1]; // 变异：漏加 B 档增量`,
+    find: `EraChara.get(target).source.set(
+    3,
+    ABL_C_TIERS_COM0[abl_c][1] + ABL_B_TIERS_COM0[abl_b][1],
+  );`,
+    replace: `  EraChara.get(target).source.set(3,  ABL_C_TIERS_COM0[abl_c][1]); // 变异：漏加 B 档增量`,
     tests: ['autotrain'],
     must_mention: 'com0_auto 的 C/B 阶梯逐档',
   },
   {
     desc: 'M18103 com0_auto 阴核快感取到档内的情爱列（[0] 改 [1]）',
     file: 'ere/system/train/autotrain.js',
-    find: '  chara(target).train.阴核快感 = ABL_C_TIERS_COM0[abl_c][0];',
+    find: 'EraChara.get(target).source.set(0, ABL_C_TIERS_COM0[abl_c][0]);',
     replace:
-      '  chara(target).train.阴核快感 = ABL_C_TIERS_COM0[abl_c][1]; // 变异：取错列',
+      '  EraChara.get(target).source.set(0,  ABL_C_TIERS_COM0[abl_c][1]); // 变异：取错列',
     tests: ['autotrain'],
     must_mention: 'com0_auto 的 C/B 阶梯逐档',
   },
   {
     desc: 'M18104 com0_auto 乳房快感取错表（C 感觉档表当 B 感觉档表读）',
     file: 'ere/system/train/autotrain.js',
-    find: '  chara(target).train.乳房快感 = ABL_B_TIERS_COM0[abl_b][0];',
+    find: 'EraChara.get(target).source.set(17, ABL_B_TIERS_COM0[abl_b][0]);',
     replace:
-      '  chara(target).train.乳房快感 = ABL_C_TIERS_COM0[abl_b][0]; // 变异：取错表',
+      '  EraChara.get(target).source.set(17,  ABL_C_TIERS_COM0[abl_b][0]); // 变异：取错表',
     tests: ['autotrain'],
     must_mention: 'com0_auto 的 C/B 阶梯逐档',
   },
@@ -11888,9 +11840,9 @@ export default [
   {
     desc: 'M18208 自慰文案的 C 段读错序号（UP:2 读成 UP:3）（#923）',
     file: 'ere/system/train/com-caress.js',
-    find: 'const c = era.get(`delta:${target}:2`) || 0;',
+    find: 'const c = EraChara.get(target).delta.get(2);',
     replace:
-      'const c = era.get(`delta:${target}:3`) || 0; // 变异：UP:2 读成 UP:3',
+      'const c = EraChara.get(target).delta.get(3); // 变异：UP:2 读成 UP:3',
     tests: ['com-caress'],
     must_mention: 'A 分支 3 的 E 档 1000：第三档下边界',
   },
@@ -11924,11 +11876,11 @@ export default [
   {
     desc: 'M18304 通常の射精又把 6 号 NOWEX 写回去（Ex.yml 未登记该序号，结算在 undefined 上加出 NaN）（#973）',
     file: 'ere/system/train/source-check.js',
-    find: `    game.system.对象射精 = 1;
+    find: `era_tflag.set(10, 1);
     // 通常の射精不另记绝顶计数：调教状态画面的绝顶行只到 EX:5，6 号既没有
     // 登记也没有读取方，写下去只会在结算时多算一次`,
-    replace: `    game.system.对象射精 = 1;
-    era.set(\`nowex:\${cid}:6\`, (era.get(\`nowex:\${cid}:6\`) || 0) + 1);`,
+    replace: `    era_tflag.set(10,  1);
+    EraChara.get(cid).nowex.set(6, EraChara.get(cid).nowex.get(6) + 1);`,
     tests: ['source-check'],
     must_mention: '通常の射精不得写 6 号 NOWEX',
   },
@@ -11937,32 +11889,32 @@ export default [
   {
     desc: 'M18306 TARGET_EJAC_CHECK 大量射精档又把 EX:5 直写一次（回合内直写 + 结算折入，画面次数翻倍）（#980）',
     file: 'ere/system/train/source-check.js',
-    find: `    game.system.对象射精 = 2;
+    find: `era_tflag.set(10, 2);
     // 5 号与 0-4 号走同一条路：只写 NOWEX，EX:5 由回合结算折入一次。回合内
     // 同时直写 EX 会让结算再加一遍，「射精·喷乳绝顶」的次数就成了事件数的两倍
-    era.set(\`nowex:\${cid}:5\`, (era.get(\`nowex:\${cid}:5\`) || 0) + 1);`,
-    replace: `    game.system.对象射精 = 2;
-    era.set(\`nowex:\${cid}:5\`, (era.get(\`nowex:\${cid}:5\`) || 0) + 1);
-    era.set(\`ex:\${cid}:5\`, (era.get(\`ex:\${cid}:5\`) || 0) + 1); // 变异：回合内直写 EX`,
+    EraChara.get(cid).nowex.set(5, EraChara.get(cid).nowex.get(5) + 1);`,
+    replace: `    era_tflag.set(10,  2);
+    EraChara.get(cid).nowex.set(5, EraChara.get(cid).nowex.get(5) + 1);
+    EraChara.get(cid).ex.set(5, EraChara.get(cid).ex.get(5) + 1); // 变异：回合内直写 EX`,
     tests: ['source-check'],
     must_mention: 'EX:5 交给结算折入一次，回合内不得直写',
   },
   {
     desc: 'M18307 TARGET_MILK_CHECK 大量档又把 EX:5 直写一次（直写 + 折入，画面次数翻倍）（#980）',
     file: 'ere/system/train/source-check.js',
-    find: `    game.system.对象喷乳 += 2;
-    if (era.get(\`tequip:\${cid}:16\`) && !era.get(\`tequip:\${cid}:90\`)) {
-      game.system.榨乳中 += 2;
+    find: `era_tflag.set(11, era_tflag.get(11) + 2);
+    if (EraChara.get(cid).tequip.get(16) && !EraChara.get(cid).tequip.get(90)) {
+      era_tflag.set(35, era_tflag.get(35) + 2);
     }
 
-    era.set(\`nowex:\${cid}:5\`, (era.get(\`nowex:\${cid}:5\`) || 0) + 1);`,
-    replace: `    game.system.对象喷乳 += 2;
-    if (era.get(\`tequip:\${cid}:16\`) && !era.get(\`tequip:\${cid}:90\`)) {
-      game.system.榨乳中 += 2;
+    EraChara.get(cid).nowex.set(5, EraChara.get(cid).nowex.get(5) + 1);`,
+    replace: `    era_tflag.set(11, era_tflag.get(11) +  2);
+    if (EraChara.get(cid).tequip.get(16) && !EraChara.get(cid).tequip.get(90)) {
+      era_tflag.set(35, era_tflag.get(35) +  2);
     }
 
-    era.set(\`nowex:\${cid}:5\`, (era.get(\`nowex:\${cid}:5\`) || 0) + 1);
-    era.set(\`ex:\${cid}:5\`, (era.get(\`ex:\${cid}:5\`) || 0) + 1); // 变异：回合内直写 EX`,
+    EraChara.get(cid).nowex.set(5, EraChara.get(cid).nowex.get(5) + 1);
+    EraChara.get(cid).ex.set(5, EraChara.get(cid).ex.get(5) + 1); // 变异：回合内直写 EX`,
     tests: ['source-check'],
     must_mention: 'EX:5 交给结算折入一次，回合内不得直写',
   },
@@ -11971,24 +11923,24 @@ export default [
     file: 'ere/system/train/com-vaginasex.js',
     find: `    // 5 号与 0-4 号同一条路：只写 NOWEX，EX:5 由回合结算折入一次（直写会让
     // 状态画面的次数翻倍）
-    era.add(\`nowex:\${player}:5\`, 1);`,
-    replace: `    era.add(\`nowex:\${player}:5\`, 1);
-    era.set(\`ex:\${player}:5\`, (era.get(\`ex:\${player}:5\`) || 0) + 1); // 变异：回合内直写 EX`,
+    EraChara.get(player).nowex.add(5, 1);`,
+    replace: `    EraChara.get(player).nowex.add(5, 1);
+    EraChara.get(player).ex.set(5, EraChara.get(player).ex.get(5) + 1); // 变异：回合内直写 EX`,
     tests: ['com-vaginasex'],
     must_mention: 'EX:5 由回合结算折入一次，回合内不得直写',
   },
   {
     desc: 'M18309 5 号 NOWEX 直写改成覆盖（同回合两次事件只记 1 次）（#980）',
     file: 'ere/system/train/source-check.js',
-    find: `      game.system.榨乳中 += 2;
+    find: `era_tflag.set(35, era_tflag.get(35) + 2);
     }
 
-    era.set(\`nowex:\${cid}:5\`, (era.get(\`nowex:\${cid}:5\`) || 0) + 1);
+    EraChara.get(cid).nowex.set(5, EraChara.get(cid).nowex.get(5) + 1);
   } else {`,
-    replace: `      game.system.榨乳中 += 2;
+    replace: `      era_tflag.set(35, era_tflag.get(35) +  2);
     }
 
-    era.set(\`nowex:\${cid}:5\`, 1); // 变异：覆盖而不是累加
+    EraChara.get(cid).nowex.set(5, 1); // 变异：覆盖而不是累加
   } else {`,
     tests: ['source-check'],
     must_mention: '同回合两次事件各记 1 次',
@@ -11996,12 +11948,12 @@ export default [
   {
     desc: 'M18422 精饮绝顶又把未登记的 EX:13 写回去（Ex.yml 只登记 0-5，add 在 undefined 上加出 NaN，调教期存档里落成 null）（#990）',
     file: 'ere/system/train/seiin.js',
-    find: `  // 精饮绝顶只记 EXP:8 这一个计数：ex 表登记的是状态画面绝顶行那六个
+    find: `// 精饮绝顶只记 EXP:8 这一个计数：ex 表登记的是状态画面绝顶行那六个
   // （0-5），13 号从未登记、全库也没有读点，add 打在未声明的槽上是
   // undefined + 1 = NaN，调教期存下的存档里会落成 null
-  chara(cid).dungeon.精饮绝顶经验 = chara(cid).dungeon.精饮绝顶经验 + 1;`,
-    replace: `  era.add(\`ex:\${cid}:13\`, 1);
-  chara(cid).dungeon.精饮绝顶经验 = chara(cid).dungeon.精饮绝顶经验 + 1;`,
+  EraChara.get(cid).exp.set(8, EraChara.get(cid).exp.get(8) + 1);`,
+    replace: `  EraChara.get(cid).ex.add(13, 1);
+  EraChara.get(cid).exp.set(8,  EraChara.get(cid).exp.get(8) + 1);`,
     tests: ['seiin'],
     must_mention: '精饮绝顶只在 EXP:8 上计数，不写未登记的 EX:13',
   },
@@ -12057,16 +12009,16 @@ export default [
   {
     desc: 'M18515 com3_auto 的私处快感写回阴核快感的源值（不再是 0）',
     file: 'ere/system/train/autotrain.js',
-    find: `  chara(target).train.私处快感 = 0;`,
-    replace: `  chara(target).train.私处快感 = source0; // 变异：私处快感非 0`,
+    find: `EraChara.get(target).source.set(1, 0);`,
+    replace: `  EraChara.get(target).source.set(1,  source0); // 变异：私处快感非 0`,
     tests: ['autotrain'],
     must_mention: '私处/肛门快感恒为 0',
   },
   {
     desc: 'M18516 com3_auto 的肛门快感写回阴核快感的源值（不再是 0）',
     file: 'ere/system/train/autotrain.js',
-    find: `  chara(target).train.肛门快感 = 0;`,
-    replace: `  chara(target).train.肛门快感 = source0; // 变异：肛门快感非 0`,
+    find: `EraChara.get(target).source.set(2, 0);`,
+    replace: `  EraChara.get(target).source.set(2,  source0); // 变异：肛门快感非 0`,
     tests: ['autotrain'],
     must_mention: '私处/肛门快感恒为 0',
   },

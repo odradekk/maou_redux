@@ -15,7 +15,7 @@
  * ere/page/page-usercom.js 的 command_button_label 与 show_commenu。
  */
 
-const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const {
   ADVANCED_TRAIN_COMMAND,
@@ -49,7 +49,7 @@ for (const [id, name] of Object.entries({
 function read_train_name(id) {
   if (id === TRAIN_ALIAS_DYNAMIC_SLOT) {
     // 150 号槽的别名：目标的癖好名 + 调教（癖好名当前恒空 → 「调教」）
-    return `${era.get(`cstr:${era_flag.target}:7`) ?? ''}调教`;
+    return `${EraChara.get(era_flag.target).cstr.get(7) ?? ''}调教`;
   }
   return TRAIN_NAME_TABLE[id] ?? '';
 }

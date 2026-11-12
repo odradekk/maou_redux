@@ -54,13 +54,15 @@
  */
 
 const era = require('#/era-electron');
-const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
+const era_tflag = require('#/era-utils/era-tflag');
+const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
+const { train_message_a } = require('#/system/train/train-message');
 const { NBSP } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { MASTER } = require('#/utils/master');
 const { idiv, times } = require('#/utils/numeric');
 const { base_settled } = require('#/utils/train-settle');
-const { train_message_a } = require('#/system/train/train-message');
 const {
   passout_check,
   passout_text,
@@ -79,8 +81,6 @@ const {
   kojo_message_palamcng,
   kojo_message_markcng,
 } = require('#/kojo/kojo-system');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const { incest } = require('#/system/train/incest');
 const {
   yokubo_up_check,
@@ -93,17 +93,17 @@ const { EXPLV } = require('#/data/exp-level-const');
 let cid; // TARGET
 let player; // PLAYER
 
-const src = (i) => era.get(`source:${cid}:${i}`) || 0;
-const set_src = (i, v) => era.set(`source:${cid}:${i}`, v);
-const abl = (i) => Math.floor(era.get(`abl:${cid}:${i}`) || 0);
-const pabl = (i) => Math.floor(era.get(`abl:${player}:${i}`) || 0);
-const tal = (i) => era.get(`talent:${cid}:${i}`);
-const ptal = (i) => era.get(`talent:${player}:${i}`);
-const palam = (i) => era.get(`palam:${cid}:${i}`) || 0;
-const up = (i) => era.get(`delta:${cid}:${i}`) || 0;
-const add_up = (i, v) => era.add(`delta:${cid}:${i}`, v);
-const set_up = (i, v) => era.set(`delta:${cid}:${i}`, v);
-const tflag = (i) => era.get(`tflag:${i}`) || 0;
+const src = (i) => EraChara.get(cid).source.get(i);
+const set_src = (i, v) => EraChara.get(cid).source.set(i, v);
+const abl = (i) => Math.floor(EraChara.get(cid).abl.get(i));
+const pabl = (i) => Math.floor(EraChara.get(player).abl.get(i));
+const tal = (i) => EraChara.get(cid).talent.get(i);
+const ptal = (i) => EraChara.get(player).talent.get(i);
+const palam = (i) => EraChara.get(cid).param.get(i);
+const up = (i) => EraChara.get(cid).delta.get(i);
+const add_up = (i, v) => EraChara.get(cid).delta.add(i, v);
+const set_up = (i, v) => EraChara.get(cid).delta.set(i, v);
+const tflag = (i) => era_tflag.get(i);
 
 // —— 上面这组本地闭包（mini-facade）的留存说明（#90），别当漏网 ——
 
@@ -121,9 +121,9 @@ const tflag = (i) => era.get(`tflag:${i}`) || 0;
 // （工单的统计：小尾巴，不是主命题）。
 
 /** LOSEBASE 的正数域读写（deltabase 存负值，见文件头） */
-const lose = (k) => -1 * (era.get(`deltabase:${cid}:${k}`) || 0);
-const add_lose = (k, v) => era.add(`deltabase:${cid}:${k}`, -v);
-const set_lose = (k, v) => era.set(`deltabase:${cid}:${k}`, -v);
+const lose = (k) => -1 * EraChara.get(cid).deltabase.get(k);
+const add_lose = (k, v) => EraChara.get(cid).deltabase.add(k, -v);
+const set_lose = (k, v) => EraChara.get(cid).deltabase.set(k, -v);
 
 // clitoris_name（文本校正的字符串函数）：男人叫阴茎
 const clitoris_name = () => (tal(122) ? '阴茎' : '阴核');
@@ -494,7 +494,7 @@ function master_skill_check() {
   if (era_flag.assiplay !== 0) {
     return;
   }
-  const affection = era.get(`cflag:${cid}:2`) || 0;
+  const affection = EraChara.get(cid).cflag.get(2);
   if (affection >= 500) {
     set_src(8, times(src(8), 0.7));
     set_src(14, times(src(14), 0.7));
@@ -571,13 +571,13 @@ function lost_virgin_check() {
     return;
   }
   era.print('【处女丧失】');
-  chara(cid).chara.处女 = 0; // （talent:0 属主 chara 走门面）
+  EraChara.get(cid).talent.set(0, 0); // （talent:0 属主 chara 走门面）
 
   // 本次指令/调教/摄影的三面旗（31 属 event、32 属 kojo 走门面）
-  game.train.处女丧失 = 1;
-  game.event.本次调教处女丧失 = 1;
-  if (era.get(`tequip:${cid}:53`)) {
-    game.kojo.录像内容 |= 1;
+  era_tflag.set(3, 1);
+  era_tflag.set(31, 1);
+  if (EraChara.get(cid).tequip.get(53)) {
+    era_tflag.set(32, era_tflag.get(32) | 1);
   }
 
   const r = era_flag.player; // R = NO:PLAYER
@@ -585,61 +585,60 @@ function lost_virgin_check() {
 
   // 初体验相手记录（CFLAG:15 属主 train 直写；+1 存 character no，
   // 300+ 近亲代码——与 COM_AFTER_*_SEX 的表不同组，两处各表同构）
-  if ((era.get(`cflag:${cid}:15`) || 0) === 0) {
-    chara(cid).train.初体验对象 = era_flag.player + 1;
-    chara(cid).train.初体验对象名 =
-      era.get(`callname:${era_flag.player}:-1`) ?? '';
-    const rel = era.get('tflag:14') || 0;
+  if (EraChara.get(cid).cflag.get(15) === 0) {
+    EraChara.get(cid).cflag.set(15, era_flag.player + 1);
+    EraChara.get(cid).cstr.set(3, EraChara.get(era_flag.player).name ?? '');
+    const rel = era_tflag.get(14);
     const male = ptal(122) ? 1 : 0;
     if (rel === 1 && male) {
-      chara(cid).train.初体验对象 = 300;
+      EraChara.get(cid).cflag.set(15, 300);
     } else if (rel === 1 && !male) {
-      chara(cid).train.初体验对象 = 301;
+      EraChara.get(cid).cflag.set(15, 301);
     } else if (rel === 3 && male) {
-      chara(cid).train.初体验对象 = 304;
+      EraChara.get(cid).cflag.set(15, 304);
     } else if (rel === 3 && !male) {
-      chara(cid).train.初体验对象 = 305;
+      EraChara.get(cid).cflag.set(15, 305);
     } else if (rel === 4 && male) {
-      chara(cid).train.初体验对象 = 306;
+      EraChara.get(cid).cflag.set(15, 306);
     } else if (rel === 4 && !male) {
-      chara(cid).train.初体验对象 = 307;
+      EraChara.get(cid).cflag.set(15, 307);
     } else if (rel === 5 && !male) {
-      chara(cid).train.初体验对象 = 308;
+      EraChara.get(cid).cflag.set(15, 308);
     } else if (rel === 6 && male) {
-      chara(cid).train.初体验对象 = 309;
+      EraChara.get(cid).cflag.set(15, 309);
     }
     // 特殊初体验的覆盖代码
     if (era_flag.selectcom === 11) {
-      chara(cid).train.初体验对象 = 101; // 振动棒
+      EraChara.get(cid).cflag.set(15, 101); // 振动棒
     }
-    if (era.get(`tequip:${cid}:90`) && era_flag.selectcom === 101) {
-      chara(cid).train.初体验对象 = 102; // 触手生物
+    if (EraChara.get(cid).tequip.get(90) && era_flag.selectcom === 101) {
+      EraChara.get(cid).cflag.set(15, 102); // 触手生物
     }
-    if (era.get(`tequip:${cid}:89`)) {
-      chara(cid).train.初体验对象 = 103; // 犬
+    if (EraChara.get(cid).tequip.get(89)) {
+      EraChara.get(cid).cflag.set(15, 103); // 犬
     }
-    if (era.get(`tequip:${cid}:55`) && !era_flag.assiplay) {
-      chara(cid).train.初体验对象 = 104; // 死斗场怪物
+    if (EraChara.get(cid).tequip.get(55) && !era_flag.assiplay) {
+      EraChara.get(cid).cflag.set(15, 104); // 死斗场怪物
     }
   }
 
   // 反抗刻印回避与爱情源乘算（TALENT:85 爱慕 / 76 淫乱 /
   // 助手相性 200+；150 属 system 走门面）
   if (era_flag.player === MASTER && tal(85)) {
-    game.system.反抗刻印回避 = 1;
+    era_tflag.set(150, 1);
     set_src(3, times(src(3), 2.0));
     set_src(15, times(src(15), 0.3));
   } else if (tal(76)) {
-    game.system.反抗刻印回避 = 1;
+    era_tflag.set(150, 1);
     set_src(3, times(src(3), 2.0));
     set_src(6, times(src(6), 0.5));
     set_src(15, times(src(15), 0.3));
   } else if (
     era_flag.assiplay &&
-    (era.get(`relation:${cid}:${r}`) || 0) >= 200 &&
+    (EraChara.get(cid).relation_to(r) || 0) >= 200 &&
     tflag(14) === 0
   ) {
-    game.system.反抗刻印回避 = 1;
+    era_tflag.set(150, 1);
   }
 }
 
@@ -1291,14 +1290,14 @@ function source_check_up_deviate() {
 
 // up_talent_cva_check：快乐系（UP 0/1/2/14）
 function up_talent_cva_check() {
-  if (era.get(`tequip:${cid}:21`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     set_up(0, times(up(0), 2.0));
     set_up(1, times(up(1), 2.0));
     set_up(2, times(up(2), 2.0));
     set_up(14, times(up(14), 2.0));
   }
-  if (era.get(`tequip:${cid}:22`)) {
+  if (EraChara.get(cid).tequip.get(22)) {
     // 利尿剂
     set_up(0, times(up(0), 0.7));
     set_up(1, times(up(1), 0.7));
@@ -1335,14 +1334,14 @@ function up_talent_cva_check() {
 // up_talent_check（尾接妊娠恐怖与反抗刻印段）：全量逐字（TEQUIP/TFLAG/target 读取，
 // 未落表的键读 0 自然跳过）
 function up_talent_check() {
-  if (era.get(`tequip:${cid}:21`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     set_up(4, times(up(4), 1.2));
     set_up(5, times(up(5), 2.0));
     set_up(6, times(up(6), 1.2));
     set_up(11, times(up(11), 0.75));
     set_up(12, times(up(12), 0.5));
   }
-  if (era.get(`tequip:${cid}:22`)) {
+  if (EraChara.get(cid).tequip.get(22)) {
     set_up(4, times(up(4), 0.8));
     set_up(5, times(up(5), 1.5));
     set_up(6, times(up(6), 0.8));
@@ -1481,7 +1480,7 @@ function up_talent_check() {
   if (tflag(2) && [20, 21, 22, 23, 34].includes(era_flag.selectcom || 0)) {
     if (
       era_flag.assiplay === 0 &&
-      !era.get(`tequip:${cid}:35`) &&
+      !EraChara.get(cid).tequip.get(35) &&
       tflag(2) &&
       !tal(85)
     ) {
@@ -1489,16 +1488,16 @@ function up_talent_check() {
     } else if (
       era_flag.assi > 0 &&
       era_flag.assiplay &&
-      !era.get(`tequip:${era_flag.assi}:36`)
+      !EraChara.get(era_flag.assi).tequip.get(36)
     ) {
-      const relation = era.get(`relation:${cid}:${era_flag.assi}`) || 0;
+      const relation = EraChara.get(cid).relation_to(era_flag.assi) || 0;
       if (relation < 200) {
         set_up(10, times(up(10), 2.0));
       }
     }
   }
   // 反抗刻印（MARK:3）
-  const mark3 = era.get(`mark:${cid}:3`) || 0;
+  const mark3 = EraChara.get(cid).mark.get(3);
   if (mark3 === 3) {
     set_up(4, times(up(4), 0.1));
   } else if (mark3 === 2) {
@@ -1530,7 +1529,7 @@ function fold_down(upid) {
 
 // ecst_check：绝顶强度的快照
 function ecst_check(arg) {
-  game.system.绝顶强度 = arg;
+  era_tflag.set(29, arg);
 }
 
 async function ex_check_up() {
@@ -1593,7 +1592,7 @@ async function ex_check_up() {
     9: '最强乳房绝顶',
   });
   // 绝顶Ｆ（局部）：名称是 CSTR:7 的癖好名
-  const fetish = era.get(`cstr:${cid}:7`) ?? '';
+  const fetish = EraChara.get(cid).cstr.get(7) ?? '';
   ex_f = check_part(15, 15, {
     1: `${fetish}绝顶`,
     2: `强${fetish}绝顶`,
@@ -1669,7 +1668,7 @@ async function ex_check_up() {
       add_lose(1, 10);
     }
     if (ex_c === 2 && tflag(200) < 1) {
-      game.train.屈服刻印结算 = 1; // 屈服刻印１相当
+      era_tflag.set(200, 1); // 屈服刻印１相当
     }
   }
   if (ex_v) {
@@ -1685,9 +1684,9 @@ async function ex_check_up() {
       add_lose(1, 20);
     }
     if (ex_v === 1 && tflag(200) < 1) {
-      game.train.屈服刻印结算 = 1;
+      era_tflag.set(200, 1);
     } else if (ex_v === 2 && tflag(200) < 2) {
-      game.train.屈服刻印结算 = 2;
+      era_tflag.set(200, 2);
     }
   }
   if (ex_a) {
@@ -1703,7 +1702,7 @@ async function ex_check_up() {
       add_lose(1, 30);
     }
     if (tflag(200) < 3) {
-      game.train.屈服刻印结算 = 3;
+      era_tflag.set(200, 3);
     }
   }
   if (ex_b) {
@@ -1717,7 +1716,7 @@ async function ex_check_up() {
       add_lose(1, 10);
     }
     if (ex_b === 2 && tflag(200) < 1) {
-      game.train.屈服刻印结算 = 1;
+      era_tflag.set(200, 1);
     }
   }
   if (ex_f) {
@@ -1728,7 +1727,7 @@ async function ex_check_up() {
     add_lose(0, 60);
     add_lose(1, 30);
     if (tflag(200) < 3) {
-      game.train.屈服刻印结算 = 3;
+      era_tflag.set(200, 3);
     }
   }
 
@@ -1756,7 +1755,7 @@ async function ex_check_up() {
     ex_l -= 1; // 自制心 / 一線越えない
   }
   if (abl(11) < ex_l) {
-    chara(cid).system.欲望 = ex_l;
+    EraChara.get(cid).abl.set(11, ex_l);
     era.print(`获得${era.get(`ablname:11`) ?? ''}LV${ex_l}`);
     if (ex_l >= 3) {
       yokubo_up_check(cid);
@@ -1764,13 +1763,16 @@ async function ex_check_up() {
   }
 
   // NOWEX 只写不并（ex 合并留给引擎的 nextTurnInTrain，见文件头）
-  era.set(`nowex:${cid}:0`, ex_c);
-  era.set(`nowex:${cid}:1`, ex_v);
-  era.set(`nowex:${cid}:2`, ex_a);
-  era.set(`nowex:${cid}:3`, ex_b);
-  era.set(`nowex:${cid}:4`, ex_f);
+  EraChara.get(cid).nowex.set(0, ex_c);
+  EraChara.get(cid).nowex.set(1, ex_v);
+  EraChara.get(cid).nowex.set(2, ex_a);
+  EraChara.get(cid).nowex.set(3, ex_b);
+  EraChara.get(cid).nowex.set(4, ex_f);
   // 绝顶经验（EXP:2）
-  chara(cid).dungeon.绝顶经验 += ex_c + ex_v + ex_a + ex_b + ex_f;
+  EraChara.get(cid).exp.set(
+    2,
+    EraChara.get(cid).exp.get(2) + (ex_c + ex_v + ex_a + ex_b + ex_f),
+  );
 }
 
 // target_ejac_check：调教对象射精检查。检查 TALENT:121/122
@@ -1787,7 +1789,7 @@ function target_ejac_check() {
   const mijyuku = is_mijyuku
     ? Math.floor(Math.random() * 700) - Math.floor(Math.random() * 800) + 400
     : 0;
-  const mijyuku_kenkai = chara(cid).train.射精槽; // BASE:2 早期快照，用于未熟钳制判定
+  const mijyuku_kenkai = EraChara.get(cid).base.get(2); // BASE:2 早期快照，用于未熟钳制判定
 
   let local = up(0) + up(1) + up(2) + up(14);
   if (tal(20)) {
@@ -1806,15 +1808,15 @@ function target_ejac_check() {
     // 否定快感
     local = times(local, 0.8);
   }
-  if (era.get(`tequip:${cid}:21`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     local *= 2;
   }
-  if (era.get(`tequip:${cid}:22`)) {
+  if (EraChara.get(cid).tequip.get(22)) {
     // 利尿剂
     local = idiv(local, 2);
   }
-  if (era.get(`tequip:${cid}:37`)) {
+  if (EraChara.get(cid).tequip.get(37)) {
     // 调教对象安全套装着
     local = idiv(local, 2);
   }
@@ -1826,7 +1828,7 @@ function target_ejac_check() {
   let total = mijyuku_kenkai + local;
   if (is_mijyuku && mijyuku_kenkai < 2000 && total >= 2000) {
     era.print(
-      `${era.get(`callname:${cid}:-1`) ?? ''}尚未成熟的${clitoris_name()}似乎渐渐有了感觉。`,
+      `${EraChara.get(cid).name ?? ''}尚未成熟的${clitoris_name()}似乎渐渐有了感觉。`,
     );
   }
   if (is_mijyuku && mijyuku_kenkai >= 2000 && total <= 2000) {
@@ -1838,8 +1840,8 @@ function target_ejac_check() {
     return;
   }
 
-  const callname = era.get(`callname:${cid}:-1`) ?? '';
-  const exp3 = chara(cid).train.射精经验;
+  const callname = EraChara.get(cid).name ?? '';
+  const exp3 = EraChara.get(cid).exp.get(3);
   if (grade === 2) {
     add_lose(0, 20);
     add_lose(1, 100);
@@ -1867,34 +1869,34 @@ function target_ejac_check() {
     era.print('精液经验+1');
     era.print('射精经验+2');
     if (exp3 === 0 && !tal(122)) {
-      chara(cid).dungeon.异常经验 += 1;
+      EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + 1);
       era.print('异常经验+1');
     }
-    chara(cid).dungeon.精液经验 += 1;
-    chara(cid).train.射精经验 += 2;
+    EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + 1);
+    EraChara.get(cid).exp.set(3, EraChara.get(cid).exp.get(3) + 2);
 
     if (is_mijyuku) {
-      chara(cid).dungeon.体力上限 -= 10;
-      chara(cid).dungeon.气力上限 -= 30;
+      EraChara.get(cid).maxbase.set(0, EraChara.get(cid).maxbase.get(0) - 10);
+      EraChara.get(cid).maxbase.set(1, EraChara.get(cid).maxbase.get(1) - 30);
       add_lose(0, 50);
       add_lose(1, 100);
       era.print(`${callname}感到身体被掏空。`);
       era.print('体力上限下降了10。');
       era.print('气力上限下降了30。');
-      if (chara(cid).dungeon.体力上限 < 600) {
-        chara(cid).dungeon.体力上限 = 600;
+      if (EraChara.get(cid).maxbase.get(0) < 600) {
+        EraChara.get(cid).maxbase.set(0, 600);
       }
-      if (chara(cid).dungeon.气力上限 < 100) {
-        chara(cid).dungeon.气力上限 = 100;
+      if (EraChara.get(cid).maxbase.get(1) < 100) {
+        EraChara.get(cid).maxbase.set(1, 100);
       }
     }
 
-    chara(cid).train.阴茎污渍 |= 4;
+    EraChara.get(cid).stain.set(2, EraChara.get(cid).stain.get(2) | 4);
 
-    game.system.对象射精 = 2;
+    era_tflag.set(10, 2);
     // 5 号与 0-4 号走同一条路：只写 NOWEX，EX:5 由回合结算折入一次。回合内
     // 同时直写 EX 会让结算再加一遍，「射精·喷乳绝顶」的次数就成了事件数的两倍
-    era.set(`nowex:${cid}:5`, (era.get(`nowex:${cid}:5`) || 0) + 1);
+    EraChara.get(cid).nowex.set(5, EraChara.get(cid).nowex.get(5) + 1);
   } else {
     add_lose(1, 40);
     if (exp3 < EXPLV[1]) {
@@ -1920,23 +1922,23 @@ function target_ejac_check() {
     era.print(`${callname}射精`);
     era.print('射精经验+1');
     if (exp3 === 0 && !tal(122)) {
-      chara(cid).dungeon.异常经验 += 1;
+      EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + 1);
       era.print('异常经验+1');
     }
-    chara(cid).train.射精经验 += 1;
+    EraChara.get(cid).exp.set(3, EraChara.get(cid).exp.get(3) + 1);
 
     if (is_mijyuku) {
-      chara(cid).dungeon.体力上限 -= 10;
-      chara(cid).dungeon.气力上限 -= 10;
+      EraChara.get(cid).maxbase.set(0, EraChara.get(cid).maxbase.get(0) - 10);
+      EraChara.get(cid).maxbase.set(1, EraChara.get(cid).maxbase.get(1) - 10);
       add_lose(0, 10);
       add_lose(1, 40);
       era.print(`${callname}感到身体一阵空虚。`);
       era.print('体力和气力上限下降了10。');
     }
 
-    chara(cid).train.阴茎污渍 |= 4;
+    EraChara.get(cid).stain.set(2, EraChara.get(cid).stain.get(2) | 4);
 
-    game.system.对象射精 = 1;
+    era_tflag.set(10, 1);
     // 通常の射精不另记绝顶计数：调教状态画面的绝顶行只到 EX:5，6 号既没有
     // 登记也没有读取方，写下去只会在结算时多算一次
   }
@@ -1952,7 +1954,7 @@ function target_ejac_check() {
 // EXP:54、STAIN:5、TFLAG:11/35、NOWEX:5（两档共用同一计数器，与
 // target_ejac_check 大量射精档同一格；EX:5 由回合结算折入一次）。
 function target_milk_check() {
-  if (!chara(cid).chara.母乳体质) {
+  if (!EraChara.get(cid).talent.get(130)) {
     return;
   }
 
@@ -1977,19 +1979,19 @@ function target_milk_check() {
     // 乳房敏感
     local = times(local, 1.5);
   }
-  if (era.get(`tequip:${cid}:21`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     local *= 2;
   }
-  if (era.get(`tequip:${cid}:22`)) {
+  if (EraChara.get(cid).tequip.get(22)) {
     // 利尿剂
     local = idiv(local, 2);
   }
-  if (era.get(`talent:${era_flag.player}:131`)) {
+  if (EraChara.get(era_flag.player).talent.get(131)) {
     // 调教者幼儿退行
     local *= 2;
   }
-  if (era.get(`talent:${era_flag.player}:132`)) {
+  if (EraChara.get(era_flag.player).talent.get(132)) {
     // 调教者幼稚
     local *= 2;
   }
@@ -2004,9 +2006,9 @@ function target_milk_check() {
 
   local = 1000 + idiv(local - 1000, 2);
   // BASE 写入会立即封顶，先用写入前的总量分档并扣除喷乳量。
-  const total = chara(cid).train.母乳槽 + local;
+  const total = EraChara.get(cid).base.get(3) + local;
 
-  const ejac = era.get(`maxbase:${cid}:3`) || 0;
+  const ejac = EraChara.get(cid).maxbase.get(3);
   let grade;
   if (total > ejac * 2) {
     grade = 2;
@@ -2016,13 +2018,13 @@ function target_milk_check() {
     grade = 0;
   }
   if (grade === 0) {
-    chara(cid).train.母乳槽 = total;
+    EraChara.get(cid).base.set(3, total);
     return;
   }
-  chara(cid).train.母乳槽 = Math.min(total - ejac * grade, ejac - 1);
+  EraChara.get(cid).base.set(3, Math.min(total - ejac * grade, ejac - 1));
 
-  const callname = era.get(`callname:${cid}:-1`) ?? '';
-  const exp54 = chara(cid).train.喷奶经验;
+  const callname = EraChara.get(cid).name ?? '';
+  const exp54 = EraChara.get(cid).exp.get(54);
   if (grade === 2) {
     add_lose(0, 20);
     add_lose(1, 100);
@@ -2049,18 +2051,18 @@ function target_milk_check() {
     era.print(`${callname}的乳头喷出了大量的母乳。`);
     era.print('喷奶经验+2');
     if (exp54 === 0) {
-      chara(cid).dungeon.异常经验 += 1;
+      EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + 1);
       era.print('异常经验+1');
     }
-    chara(cid).train.喷奶经验 += 2;
-    chara(cid).train.胸部污渍 |= 16;
+    EraChara.get(cid).exp.set(54, EraChara.get(cid).exp.get(54) + 2);
+    EraChara.get(cid).stain.set(5, EraChara.get(cid).stain.get(5) | 16);
 
-    game.system.对象喷乳 += 2;
-    if (era.get(`tequip:${cid}:16`) && !era.get(`tequip:${cid}:90`)) {
-      game.system.榨乳中 += 2;
+    era_tflag.set(11, era_tflag.get(11) + 2);
+    if (EraChara.get(cid).tequip.get(16) && !EraChara.get(cid).tequip.get(90)) {
+      era_tflag.set(35, era_tflag.get(35) + 2);
     }
 
-    era.set(`nowex:${cid}:5`, (era.get(`nowex:${cid}:5`) || 0) + 1);
+    EraChara.get(cid).nowex.set(5, EraChara.get(cid).nowex.get(5) + 1);
   } else {
     add_lose(1, 40);
     if (exp54 < EXPLV[1]) {
@@ -2086,18 +2088,18 @@ function target_milk_check() {
     era.print(`${callname}的乳头流出了母乳。`);
     era.print('喷奶经验+1');
     if (exp54 === 0) {
-      chara(cid).dungeon.异常经验 += 1;
+      EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + 1);
       era.print('异常经验+1');
     }
-    chara(cid).train.喷奶经验 += 1;
-    chara(cid).train.胸部污渍 |= 16;
+    EraChara.get(cid).exp.set(54, EraChara.get(cid).exp.get(54) + 1);
+    EraChara.get(cid).stain.set(5, EraChara.get(cid).stain.get(5) | 16);
 
-    game.system.对象喷乳 += 1;
-    if (era.get(`tequip:${cid}:16`) && !era.get(`tequip:${cid}:90`)) {
-      game.system.榨乳中 += 1;
+    era_tflag.set(11, era_tflag.get(11) + 1);
+    if (EraChara.get(cid).tequip.get(16) && !EraChara.get(cid).tequip.get(90)) {
+      era_tflag.set(35, era_tflag.get(35) + 1);
     }
 
-    era.set(`nowex:${cid}:5`, (era.get(`nowex:${cid}:5`) || 0) + 1);
+    EraChara.get(cid).nowex.set(5, EraChara.get(cid).nowex.get(5) + 1);
   }
 }
 
@@ -2128,7 +2130,7 @@ async function target_wormbaby_check() {
     // 否定快感
     local = times(local, 0.8);
   }
-  if (era.get(`tequip:${cid}:21`)) {
+  if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     local *= 2;
   }
@@ -2146,8 +2148,8 @@ async function target_wormbaby_check() {
   }
 
   const site = tal(190) && tal(191) ? '膣内和直肠' : tal(190) ? '膣内' : '直肠';
-  const callname = era.get(`callname:${cid}:-1`) ?? '';
-  const exp3 = chara(cid).train.射精经验;
+  const callname = EraChara.get(cid).name ?? '';
+  const exp3 = EraChara.get(cid).exp.get(3);
   if (grade === 2) {
     add_lose(0, 20);
     add_lose(1, 100);
@@ -2174,7 +2176,7 @@ async function target_wormbaby_check() {
     era.print(`${callname}的`);
     await era.printAndWait(`${site}排出了大量的蠕虫幼虫`);
     era.print('生育经验+2');
-    chara(cid).chara.生育经验 += 2;
+    EraChara.get(cid).exp.set(60, EraChara.get(cid).exp.get(60) + 2);
   } else {
     add_lose(1, 40);
     if (exp3 < EXPLV[1]) {
@@ -2200,16 +2202,16 @@ async function target_wormbaby_check() {
     era.print(`${callname}的`);
     await era.printAndWait(`${site}排出了的蠕虫幼虫`);
     era.print('生育经验+1');
-    chara(cid).chara.生育经验 += 1;
+    EraChara.get(cid).exp.set(60, EraChara.get(cid).exp.get(60) + 1);
   }
 
   if (tal(190) && tal(191)) {
-    game.system.V虫产卵 = grade;
-    game.system.A虫产卵 = grade;
+    era_tflag.set(120, grade);
+    era_tflag.set(121, grade);
   } else if (tal(190)) {
-    game.system.V虫产卵 = grade;
+    era_tflag.set(120, grade);
   } else {
-    game.system.A虫产卵 = grade;
+    era_tflag.set(121, grade);
   }
 }
 
@@ -2219,7 +2221,7 @@ async function target_wormbaby_check() {
 // SOILING_CLOTH_NO1，微量失禁档（1 档）只弄脏不调用。
 async function pissing_ecst_check() {
   const t29 = tflag(29);
-  const tequip22 = !!chara(cid).system.利尿剂;
+  const tequip22 = !!EraChara.get(cid).tequip.get(22);
   const tal57 = !!tal(57);
 
   let grade = 0;
@@ -2247,12 +2249,12 @@ async function pissing_ecst_check() {
   }
 
   era.print(`放尿经验+${grade}`);
-  chara(cid).system.放尿经验 += grade;
+  EraChara.get(cid).exp.set(31, EraChara.get(cid).exp.get(31) + grade);
   if (grade >= 3 || (grade === 2 && !tal57)) {
-    chara(cid).system.利尿剂 = 0;
+    EraChara.get(cid).tequip.set(22, 0);
   }
-  chara(cid).train.阴茎污渍 |= 32;
-  chara(cid).train.阴道污渍 |= 32;
+  EraChara.get(cid).stain.set(2, EraChara.get(cid).stain.get(2) | 32);
+  EraChara.get(cid).stain.set(3, EraChara.get(cid).stain.get(3) | 32);
   if (grade >= 2) {
     await soiling_cloth_no1(cid);
   }
@@ -2309,14 +2311,14 @@ function exp_got_check() {
         set_up(11, times(up(11), 0.9));
         set_up(12, times(up(12), 0.8));
       }
-      if (era.get(`tequip:${cid}:88`) && grade) {
+      if (EraChara.get(cid).tequip.get(88) && grade) {
         era.print(`主从爱情经验+${grade}`);
-        chara(cid).stronghold.主从爱情经验 += grade;
+        EraChara.get(cid).exp.set(64, EraChara.get(cid).exp.get(64) + grade);
       }
       if (grade) {
         era.print(`侍奉快乐经验+${grade}`);
-        chara(cid).dungeon.侍奉快乐经验 += grade;
-        game.train.侍奉快乐经验 = grade;
+        EraChara.get(cid).exp.set(21, EraChara.get(cid).exp.get(21) + grade);
+        era_tflag.set(26, grade);
       }
     }
   }
@@ -2370,8 +2372,8 @@ function exp_got_check() {
     }
     if (grade) {
       era.print(`肛门快乐经验+${grade}`);
-      chara(cid).stronghold.肛门快乐经验 += grade;
-      game.train.A快乐经验 = grade;
+      EraChara.get(cid).exp.set(32, EraChara.get(cid).exp.get(32) + grade);
+      era_tflag.set(28, grade);
     }
   }
 
@@ -2405,18 +2407,18 @@ function exp_got_check() {
     }
 
     if (grade) {
-      if (era.get(`tequip:${cid}:88`)) {
+      if (EraChara.get(cid).tequip.get(88)) {
         era.print(`从属快乐经验+${grade}`);
-        chara(cid).stronghold.从属快乐经验 += grade;
+        EraChara.get(cid).exp.set(63, EraChara.get(cid).exp.get(63) + grade);
       }
       era.print(`被虐快乐经验+${grade}`);
-      chara(cid).dungeon.被虐快乐经验 += grade;
-      game.train.被虐快乐经验 = grade;
+      EraChara.get(cid).exp.set(30, EraChara.get(cid).exp.get(30) + grade);
+      era_tflag.set(27, grade);
 
       if (era_flag.assiplay && era_flag.assi > 0) {
         const assi_grade =
-          (era.get(`abl:${era_flag.assi}:20`) || 0) +
-          (era.get(`tequip:${era_flag.assi}:47`) || 0);
+          EraChara.get(era_flag.assi).abl.get(20) +
+          EraChara.get(era_flag.assi).tequip.get(47);
         let local1 = grade;
         let local2 = 0;
         if (assi_grade === 0) {
@@ -2433,18 +2435,21 @@ function exp_got_check() {
         } else if (assi_grade >= 5) {
           local2 = local1 * 50;
         }
-        const assi_name = era.get(`callname:${era_flag.assi}:-1`) ?? '';
+        const assi_name = EraChara.get(era_flag.assi).name ?? '';
         if (local1) {
           era.print(`施虐快乐经验+${local1}(${assi_name})`);
-          chara(era_flag.assi).dungeon.施虐快乐经验 += local1;
+          EraChara.get(era_flag.assi).exp.set(
+            33,
+            EraChara.get(era_flag.assi).exp.get(33) + local1,
+          );
         }
         if (local2) {
           era.print(
             `${era.get('palamname:5') ?? ''}点数+${local2}(${assi_name})`,
           );
-          era.set(
-            `juel:${era_flag.assi}:5`,
-            (era.get(`juel:${era_flag.assi}:5`) || 0) + local2,
+          EraChara.get(era_flag.assi).jewel.set(
+            5,
+            EraChara.get(era_flag.assi).jewel.get(5) + local2,
           );
         }
       }
@@ -2466,16 +2471,16 @@ function sokuochi_check() {
   const TIERS = [1, 30, 60, 200, 1000];
   const EXP_TIERS = [1, 5, 20, 40, 100];
 
-  // domain[prop] 是 facade 的具名 getter/setter（如 chara(cid).system.顺从），
-  // 用属性名字符串驱动只是省掉 12 组几乎相同的 get/set 闭包，不绕过门面。
-  const bump = (domain, prop, value, tiers, gate) => {
+  // 12 档台阶同构，用「访问器 + 序号」驱动只是省掉 12 组几乎相同的
+  // get/set 闭包（序号见各调用点注释）。
+  const bump = (view, id, value, tiers, gate) => {
     for (let lv = 1; lv <= tiers.length; lv += 1) {
       if (
         value > tiers[lv - 1] &&
-        domain[prop] < lv &&
+        view.get(id) < lv &&
         (!gate || gate() >= lv)
       ) {
-        domain[prop] = lv;
+        view.set(id, lv);
         return lv;
       }
     }
@@ -2483,12 +2488,9 @@ function sokuochi_check() {
   };
   const ablname = (id) => era.get(`ablname:${id}`) ?? '';
 
-  const sys = chara(cid).system;
-  const cha = chara(cid).chara;
-
   // ABL:0（阴蒂/阴茎感觉，检查 TALENT:101&2 阴蒂钝感，性别专属文案）
   if (!((tal(101) || 0) & 2)) {
-    const lv = bump(sys, '阴蒂感觉', up(0), TIERS);
+    const lv = bump(EraChara.get(cid).abl, 0, up(0), TIERS);
     if (lv) {
       const label = tal(122) || tal(121) ? '阴茎感觉' : ablname(0);
       era.print(`${label}LV${lv}了`);
@@ -2496,63 +2498,69 @@ function sokuochi_check() {
   }
   // ABL:2（检查 TALENT:103&2 私处钝感）
   if (!((tal(103) || 0) & 2)) {
-    const lv = bump(sys, '私处感觉', up(1), TIERS);
+    const lv = bump(EraChara.get(cid).abl, 2, up(1), TIERS);
     if (lv) {
       era.print(`${ablname(2)}LV${lv}了`);
     }
   }
   // ABL:3（检查 TALENT:105&2 肛门钝感）
   if (!((tal(105) || 0) & 2)) {
-    const lv = bump(sys, '肛门感觉', up(2), TIERS);
+    const lv = bump(EraChara.get(cid).abl, 3, up(2), TIERS);
     if (lv) {
       era.print(`${ablname(3)}LV${lv}了`);
     }
   }
   // ABL:1（检查 TALENT:107&2 乳房钝感）
   if (!((tal(107) || 0) & 2)) {
-    const lv = bump(sys, '乳房感觉', up(14), TIERS);
+    const lv = bump(EraChara.get(cid).abl, 1, up(14), TIERS);
     if (lv) {
       era.print(`${ablname(1)}LV${lv}了`);
     }
   }
   // ABL:10（顺从，无检查）
   {
-    const lv = bump(sys, '顺从', up(4), TIERS);
+    const lv = bump(EraChara.get(cid).abl, 10, up(4), TIERS);
     if (lv) {
       era.print(`${ablname(10)}LV${lv}了`);
     }
   }
   // ABL:11（欲望，无检查）
   {
-    const lv = bump(sys, '欲望', up(5), TIERS);
+    const lv = bump(EraChara.get(cid).abl, 11, up(5), TIERS);
     if (lv) {
       era.print(`${ablname(11)}LV${lv}了`);
     }
   }
   // ABL:12（技巧，无检查）
   {
-    const lv = bump(sys, '技巧', up(7), TIERS);
+    const lv = bump(EraChara.get(cid).abl, 12, up(7), TIERS);
     if (lv) {
       era.print(`${ablname(12)}LV${lv}了`);
     }
   }
   // ABL:16（侍奉精神，门槛 ABL:0≥lv）
   {
-    const lv = bump(sys, '侍奉精神', up(6), TIERS, () => sys.阴蒂感觉);
+    const lv = bump(EraChara.get(cid).abl, 16, up(6), TIERS, () =>
+      EraChara.get(cid).abl.get(0),
+    );
     if (lv) {
       era.print(`${ablname(16)}LV${lv}了`);
     }
   }
   // ABL:17（露出癖，门槛 ABL:1≥lv）
   {
-    const lv = bump(sys, '露出癖', up(8), TIERS, () => sys.乳房感觉);
+    const lv = bump(EraChara.get(cid).abl, 17, up(8), TIERS, () =>
+      EraChara.get(cid).abl.get(1),
+    );
     if (lv) {
       era.print(`${ablname(17)}LV${lv}了`);
     }
   }
   // ABL:21（抖M气质，门槛 ABL:11≥lv）
   {
-    const lv = bump(sys, '抖Ｍ气质', up(9), TIERS, () => sys.欲望);
+    const lv = bump(EraChara.get(cid).abl, 21, up(9), TIERS, () =>
+      EraChara.get(cid).abl.get(11),
+    );
     if (lv) {
       era.print(`${ablname(21)}LV${lv}了`);
     }
@@ -2560,11 +2568,11 @@ function sokuochi_check() {
   // ABL:22（百合气质，EXP:40 百合经验驱动，门槛 ABL:11≥lv）
   {
     const lv = bump(
-      cha,
-      '百合气质',
-      era.get(`exp:${cid}:40`) || 0,
+      EraChara.get(cid).abl,
+      22,
+      EraChara.get(cid).exp.get(40),
       EXP_TIERS,
-      () => sys.欲望,
+      () => EraChara.get(cid).abl.get(11),
     );
     if (lv) {
       era.print(`${ablname(22)}LV${lv}了`);
@@ -2573,11 +2581,11 @@ function sokuochi_check() {
   // ABL:23（断背气质，EXP:41 断背经验驱动，门槛 ABL:11≥lv）
   {
     const lv = bump(
-      sys,
-      '断背气质',
-      era.get(`exp:${cid}:41`) || 0,
+      EraChara.get(cid).abl,
+      23,
+      EraChara.get(cid).exp.get(41),
       EXP_TIERS,
-      () => sys.欲望,
+      () => EraChara.get(cid).abl.get(11),
     );
     if (lv) {
       era.print(`${ablname(23)}LV${lv}了`);
@@ -2591,7 +2599,7 @@ function sokuochi_check() {
 // 调用点 dungeon-battle.js）；不复用模块级 cid 闭包，显式接收 target
 // （test/source-check.test.js 以参数直接驱动）。
 function auto_num_check(target) {
-  const rate = chara(target).event.自动调教回数;
+  const rate = EraChara.get(target).cflag.get(667);
   let m;
   if (rate < 5) {
     m = 1.25;
@@ -2614,9 +2622,9 @@ function auto_num_check(target) {
     if (i >= 11 && i !== 14) {
       continue;
     }
-    era.set(
-      `delta:${target}:${i}`,
-      times(era.get(`delta:${target}:${i}`) || 0, m),
+    EraChara.get(target).delta.set(
+      i,
+      times(EraChara.get(target).delta.get(i), m),
     );
   }
 }
@@ -2625,10 +2633,10 @@ function auto_num_check(target) {
 
 function master_flag_check() {
   // 绝顶强度的累计（TFLAG:29/30）
-  game.system.绝顶强度 = tflag(29) + tflag(10) + tflag(11);
+  era_tflag.set(29, tflag(29) + tflag(10) + tflag(11));
   let q = 0;
   for (let i = 0; i <= 3; i += 1) {
-    if ((era.get(`nowex:${cid}:${i}`) || 0) > 0) {
+    if (EraChara.get(cid).nowex.get(i) > 0) {
       q += 1;
     }
   }
@@ -2638,20 +2646,20 @@ function master_flag_check() {
   if (tflag(11) > 0) {
     q += 1;
   }
-  game.train.主人经验 = tflag(30) + tflag(29) * q;
+  era_tflag.set(30, tflag(30) + tflag(29) * q);
 
   // 射精系 TFLAG 的经验加算（TFLAG:0-4/9 恒 0，循环照写）
   for (let count = 0; count < 5; count += 1) {
-    if (tflag(count) > 0 && (era.get(`exp:${cid}:20`) || 0) >= PALAMLV[2]) {
-      game.train.主人经验 = tflag(30) + tflag(count);
+    if (tflag(count) > 0 && EraChara.get(cid).exp.get(20) >= PALAMLV[2]) {
+      era_tflag.set(30, tflag(30) + tflag(count));
     }
   }
-  if (tflag(9) > 0 && (era.get(`exp:${cid}:20`) || 0) >= PALAMLV[2]) {
-    game.train.主人经验 = tflag(30) + tflag(9);
+  if (tflag(9) > 0 && EraChara.get(cid).exp.get(20) >= PALAMLV[2]) {
+    era_tflag.set(30, tflag(30) + tflag(9));
   }
 
   // 主人亲自调教时的好感度（CFLAG:2）累积
-  if (era_flag.assiplay === 0 && !era.get(`tequip:${cid}:90`)) {
+  if (era_flag.assiplay === 0 && !EraChara.get(cid).tequip.get(90)) {
     let r = abl(10);
     // 素质增减（按序逐项判定）
     if (tal(11)) {
@@ -2681,10 +2689,10 @@ function master_flag_check() {
     if (tal(71)) {
       r -= 1;
     }
-    if (tal(79) && !era.get('talent:0:122')) {
+    if (tal(79) && !EraChara.get(0).talent.get(122)) {
       r -= 1;
     }
-    if (tal(82) && era.get('talent:0:122')) {
+    if (tal(82) && EraChara.get(0).talent.get(122)) {
       r -= 1;
     }
     if (tal(85)) {
@@ -2693,16 +2701,16 @@ function master_flag_check() {
     if (tal(86)) {
       r += 2;
     }
-    if (era.get('talent:0:91')) {
+    if (EraChara.get(0).talent.get(91)) {
       r += 1;
     }
-    if (era.get('talent:0:92')) {
+    if (EraChara.get(0).talent.get(92)) {
       r += 1;
     }
-    if (era.get('talent:0:113')) {
+    if (EraChara.get(0).talent.get(113)) {
       r += 1;
     }
-    if (era.get('talent:0:126')) {
+    if (EraChara.get(0).talent.get(126)) {
       r += 1;
     }
     if (r <= 0) {
@@ -2710,31 +2718,31 @@ function master_flag_check() {
     }
     r += tflag(30);
     // 相性修正（relation 表无数据 → 0 → 跳过）
-    const relation = era.get(`relation:${cid}:0`) || 0;
+    const relation = EraChara.get(cid).relation_to(0) || 0;
     if (relation !== 0) {
       r = idiv(r * relation, 100);
     }
-    chara(cid).chara.好感度 += r;
+    EraChara.get(cid).cflag.set(2, EraChara.get(cid).cflag.get(2) + r);
     // 好感测定仪（ITEM:37）持有时的显示
     if (era.get('item:37')) {
       era.print(`好感度上升:${idiv(r, 10)}.${r % 10}％`);
-      era.print(`好感度合计:${idiv(era.get(`cflag:${cid}:2`) || 0, 10)}％`);
+      era.print(`好感度合计:${idiv(EraChara.get(cid).cflag.get(2), 10)}％`);
     }
   }
-  game.train.主人经验 = 0;
+  era_tflag.set(30, 0);
 }
 
 // —— mark_got_check：刻印取得 ——
 
 function mark_got_check() {
   // 反抗刻印（CFLAG:1 != 0 或调教者非主人时不取得）
-  if ((era.get(`cflag:${cid}:1`) || 0) === 0 && era_flag.player === 0) {
+  if (EraChara.get(cid).cflag.get(1) === 0 && era_flag.player === 0) {
     const local = up(11) + up(12);
-    const mark4 = era.get(`mark:${cid}:4`) || 0;
+    const mark4 = EraChara.get(cid).mark.get(4);
     if (local >= 500 && local < 1200 && mark4 <= 0 && tflag(150) === 0) {
-      chara(cid).system.反抗刻印 = 1;
-      chara(cid).system.反抗刻印履历 = 1;
-      game.system.反抗刻印变动 = 1;
+      EraChara.get(cid).mark.set(3, 1);
+      EraChara.get(cid).mark.set(4, 1);
+      era_tflag.set(21, 1);
       era.print('获得反抗刻印LV1');
     } else if (
       local >= 1200 &&
@@ -2742,108 +2750,108 @@ function mark_got_check() {
       mark4 <= 1 &&
       tflag(150) === 0
     ) {
-      chara(cid).system.反抗刻印 = 2;
-      chara(cid).system.反抗刻印履历 = 2;
-      game.system.反抗刻印变动 = 2;
+      EraChara.get(cid).mark.set(3, 2);
+      EraChara.get(cid).mark.set(4, 2);
+      era_tflag.set(21, 2);
       era.print('获得反抗刻印LV2');
       if (abl(10) === 1 && !tal(22)) {
         era.print('顺从下降到LV0');
-        chara(cid).system.顺从 = 0;
+        EraChara.get(cid).abl.set(10, 0);
       } else if (abl(10) === 2 && !tal(22)) {
         era.print('顺从下降到LV1');
-        chara(cid).system.顺从 = 1;
+        EraChara.get(cid).abl.set(10, 1);
       }
     } else if (local >= 3000 && mark4 <= 2 && tflag(150) === 0) {
-      chara(cid).system.反抗刻印 = 3;
-      chara(cid).system.反抗刻印履历 = 3;
-      game.system.反抗刻印变动 = 3;
+      EraChara.get(cid).mark.set(3, 3);
+      EraChara.get(cid).mark.set(4, 3);
+      era_tflag.set(21, 3);
       era.print('获得反抗刻印LV3');
       if (abl(10) > 0 && abl(10) <= 2 && !tal(22)) {
         era.print('顺从下降到LV0');
-        chara(cid).system.顺从 = 0;
+        EraChara.get(cid).abl.set(10, 0);
       } else if (abl(10) === 3 && !tal(22)) {
         era.print('顺从下降到LV1');
-        chara(cid).system.顺从 = 2;
+        EraChara.get(cid).abl.set(10, 2);
       }
     }
   }
-  game.system.反抗刻印回避 = 0;
+  era_tflag.set(150, 0);
 
   // 苦痛刻印（UP:9 阈值）
-  const mark0 = era.get(`mark:${cid}:0`) || 0;
+  const mark0 = EraChara.get(cid).mark.get(0);
   if (up(9) >= 500 && up(9) < 1500 && mark0 <= 0) {
-    chara(cid).system.苦痛刻印 = 1;
-    game.system.苦痛刻印变动 = 1;
+    EraChara.get(cid).mark.set(0, 1);
+    era_tflag.set(22, 1);
     era.print('获得苦痛刻印LV1');
   } else if (up(9) >= 1500 && up(9) < 3000 && mark0 <= 1) {
-    chara(cid).system.苦痛刻印 = 2;
-    game.system.苦痛刻印变动 = 2;
+    EraChara.get(cid).mark.set(0, 2);
+    era_tflag.set(22, 2);
     era.print('获得苦痛刻印LV2');
     if (abl(10) === 0 && !tal(12) && !tal(22)) {
       era.print('然后，顺从提升到LV1');
-      chara(cid).system.顺从 = 1;
+      EraChara.get(cid).abl.set(10, 1);
       jujun_up_check(cid);
     }
   } else if (up(9) >= 3000 && mark0 <= 2) {
-    chara(cid).system.苦痛刻印 = 3;
-    game.system.苦痛刻印变动 = 3;
+    EraChara.get(cid).mark.set(0, 3);
+    era_tflag.set(22, 3);
     era.print('获得苦痛刻印LV3');
     if (abl(10) === 0 && !tal(12) && !tal(22)) {
       era.print('然后，顺从提升到LV1');
-      chara(cid).system.顺从 = 1;
+      EraChara.get(cid).abl.set(10, 1);
       jujun_up_check(cid);
     }
     if (ptal(83)) {
       era.print('施虐快乐经验＋1');
-      chara(cid).dungeon.施虐快乐经验 += 1;
+      EraChara.get(cid).exp.set(33, EraChara.get(cid).exp.get(33) + 1);
     }
   }
 
   // 快乐刻印（UP:0+1+2+14 阈值）
   const pleasure = up(0) + up(1) + up(2) + up(14);
-  const mark1 = era.get(`mark:${cid}:1`) || 0;
+  const mark1 = EraChara.get(cid).mark.get(1);
   if (pleasure >= 500 && pleasure < 1500 && mark1 <= 0) {
-    chara(cid).system.快乐刻印 = 1;
-    game.system.快乐刻印变动 = 1;
+    EraChara.get(cid).mark.set(1, 1);
+    era_tflag.set(23, 1);
     era.print('获得快乐刻印LV1');
   } else if (pleasure >= 1500 && pleasure < 3000 && mark1 <= 1) {
-    chara(cid).system.快乐刻印 = 2;
-    game.system.快乐刻印变动 = 2;
+    EraChara.get(cid).mark.set(1, 2);
+    era_tflag.set(23, 2);
     era.print('获得快乐刻印LV2');
   } else if (pleasure >= 3000 && mark1 <= 2) {
-    chara(cid).system.快乐刻印 = 3;
-    game.system.快乐刻印变动 = 3;
+    EraChara.get(cid).mark.set(1, 3);
+    era_tflag.set(23, 3);
     era.print('获得快乐刻印LV3');
     if (abl(10) === 0 && !tal(20) && !tal(22)) {
       era.print('顺从提升到LV1');
-      chara(cid).system.顺从 = 1;
+      EraChara.get(cid).abl.set(10, 1);
       jujun_up_check(cid);
     }
   }
 
   // 屈服刻印（TFLAG:200 快照）
   const tflag200 = tflag(200);
-  const mark2 = era.get(`mark:${cid}:2`) || 0;
+  const mark2 = EraChara.get(cid).mark.get(2);
   if (tflag200 === 1 && mark2 <= 0) {
-    chara(cid).system.屈服刻印 = 1;
-    game.system.屈服刻印变动 = 1;
+    EraChara.get(cid).mark.set(2, 1);
+    era_tflag.set(24, 1);
     era.print('获得屈服刻印LV1');
   } else if (tflag200 === 2 && mark2 <= 1) {
-    chara(cid).system.屈服刻印 = 2;
-    game.system.屈服刻印变动 = 2;
+    EraChara.get(cid).mark.set(2, 2);
+    era_tflag.set(24, 2);
     era.print('获得屈服刻印LV2');
     if (abl(10) === 0 && !tal(22)) {
       era.print('然后，顺从提升到LV1');
-      chara(cid).system.顺从 = 1;
+      EraChara.get(cid).abl.set(10, 1);
       jujun_up_check(cid);
     }
   } else if (tflag200 === 3 && mark2 <= 2) {
-    chara(cid).system.屈服刻印 = 3;
-    game.system.屈服刻印变动 = 3;
+    EraChara.get(cid).mark.set(2, 3);
+    era_tflag.set(24, 3);
     era.print('获得屈服刻印LV3');
     if (abl(10) <= 1 && !tal(22)) {
       era.print('然后，顺从提升到LV2');
-      chara(cid).system.顺从 = 2;
+      EraChara.get(cid).abl.set(10, 2);
       jujun_up_check(cid);
     }
   }
@@ -2905,7 +2913,7 @@ function show_source() {
     parts.push(`乳房(${src(17)})`);
   }
   if (src(18) > 0) {
-    parts.push(`${era.get(`cstr:${cid}:7`) ?? ''}(${src(18)})`);
+    parts.push(`${EraChara.get(cid).cstr.get(7) ?? ''}(${src(18)})`);
   }
   if (src(3) > 0) {
     parts.push(`情爱(${src(3)})`);
@@ -2953,7 +2961,7 @@ function show_source() {
 // TRANSFER_SOUL 施加，见 chara-soul-transfer.js）每级令 SOURCE:0-18 缩水
 // 15%，无任何检查、恒定执行。
 function soul_dislocation_debuff() {
-  const scale = 100 - 15 * (era.get(`ex_talent:${cid}:0`) || 0);
+  const scale = 100 - 15 * EraChara.get(cid).ex_talent.get(0);
   for (let i = 0; i <= 18; i++) {
     set_src(i, idiv(src(i) * scale, 100));
   }
@@ -3075,7 +3083,7 @@ function palam_up_check() {
       // 名列（UPID 15 是 CSTR:7 的癖好名；UPID 0 且男人叫陰莖——沿用该字）
       const name =
         upid === 15
-          ? `${era.get(`cstr:${cid}:7`) ?? ''}`
+          ? `${EraChara.get(cid).cstr.get(7) ?? ''}`
           : upid === 0 && tal(122)
             ? '阴茎'
             : `${era.get(`palamname:${upid}`) ?? ''}`;
@@ -3174,7 +3182,7 @@ async function handle_source_check(auto = false) {
   if (!auto) {
     // 指令口上（SIF FLAG:7 > 0 / CALL KOJO_MESSAGE_COM——真身在
     // kojo/kojo-system.js，#46：总开关 + 存在判定 + 性格分发，K3/K5 已实现）
-    if ((era.get('flag:7') || 0) > 0) {
+    if (era_flag.kojo_switch > 0) {
       await kojo_message_com();
     }
 
@@ -3184,41 +3192,41 @@ async function handle_source_check(auto = false) {
     // 属 train 域、TFLAG:18 属 dungeon 域，读写均走各自门面
     // （game.train.*/game.dungeon.*）。
     const condom_ejac_hit = () =>
-      game.train.口中射精 ||
-      game.train.手中射精 ||
-      game.train.性交射精 ||
-      game.train.接吻射精 ||
-      game.train.舔阴射精 ||
-      game.train.主人犯助手射精 ||
-      game.train.口交射精后 ||
-      game.train.股间射精 ||
-      game.dungeon.足交射精或处遇口上;
+      era_tflag.get(0) ||
+      era_tflag.get(1) ||
+      era_tflag.get(2) ||
+      era_tflag.get(4) ||
+      era_tflag.get(5) ||
+      era_tflag.get(7) ||
+      era_tflag.get(8) ||
+      era_tflag.get(9) ||
+      era_tflag.get(18);
     const clear_condom_ejac = () => {
-      game.train.口中射精 = 0;
-      game.train.手中射精 = 0;
-      game.train.性交射精 = 0;
-      game.train.接吻射精 = 0;
-      game.train.舔阴射精 = 0;
-      game.train.主人犯助手射精 = 0;
-      game.train.口交射精后 = 0;
-      game.train.股间射精 = 0;
-      game.dungeon.足交射精或处遇口上 = 0;
+      era_tflag.set(0, 0);
+      era_tflag.set(1, 0);
+      era_tflag.set(2, 0);
+      era_tflag.set(4, 0);
+      era_tflag.set(5, 0);
+      era_tflag.set(7, 0);
+      era_tflag.set(8, 0);
+      era_tflag.set(9, 0);
+      era_tflag.set(18, 0);
     };
     if (
       era_flag.assiplay === 0 &&
-      chara(cid).event.主人避孕套 &&
+      EraChara.get(cid).tequip.get(35) &&
       condom_ejac_hit()
     ) {
       era.print('射在避孕套里');
-      chara(cid).event.主人避孕套 = 0;
+      EraChara.get(cid).tequip.set(35, 0);
       clear_condom_ejac();
     } else if (
       era_flag.assiplay &&
-      chara(cid).train.助手避孕套 &&
+      EraChara.get(cid).tequip.get(36) &&
       condom_ejac_hit()
     ) {
       era.print('射在避孕套里');
-      chara(cid).train.助手避孕套 = 0;
+      EraChara.get(cid).tequip.set(36, 0);
       clear_condom_ejac();
     }
 
@@ -3226,15 +3234,15 @@ async function handle_source_check(auto = false) {
     // 的条件无关，TEQUIP:36 若已被上一段清零则本段条件自然不成立（段内
     // 顺序执行，照写）
     if (
-      chara(cid).train.助手避孕套 &&
-      game.train.助手射精 &&
+      EraChara.get(cid).tequip.get(36) &&
+      era_tflag.get(6) &&
       era_flag.assi > 0
     ) {
       era.print(
-        `射在避孕套里（${era.get(`callname:${era_flag.assi}:-2`) ?? ''}）`,
+        `射在避孕套里（${EraChara.get(era_flag.assi).callname ?? ''}）`,
       );
-      chara(cid).train.助手避孕套 = 0;
-      game.train.助手射精 = 0;
+      EraChara.get(cid).tequip.set(36, 0);
+      era_tflag.set(6, 0);
     }
 
     // CUSTOMDRAWLINE ‥ —— ere 的 drawLine 是实线（实机参数只按类型取值，不按名匹配；
@@ -3246,7 +3254,7 @@ async function handle_source_check(auto = false) {
     // equip_com_family（道具/SM/特殊/重度/触手各族的 EQUIP_COM 注册），链上
     // 不再有缺失位——缺位回落分支随占位机制一并删除（#638）
     for (const [bit, com] of EQUIP_COM_CHAIN) {
-      if (!era.get(`tequip:${cid}:${bit}`)) {
+      if (!EraChara.get(cid).tequip.get(bit)) {
         continue;
       }
       await equip_com_family.call(com);
@@ -3265,11 +3273,11 @@ async function handle_source_check(auto = false) {
     // 服装（CFLAG:42 == 11 && CFLAG:40 & 64 的茲古着ぐるみ减益）：
     // 着衣位无写入路径，照写条件
     if (
-      (era.get(`cflag:${cid}:42`) || 0) === 11 &&
-      (era.get(`cflag:${cid}:40`) || 0) & 64
+      EraChara.get(cid).cflag.get(42) === 11 &&
+      EraChara.get(cid).cflag.get(40) & 64
     ) {
       set_src(6, times(src(6), 0.1));
-      if (!era.get(`tequip:${cid}:90`)) {
+      if (!EraChara.get(cid).tequip.get(90)) {
         set_src(0, times(src(0), 0.1));
         set_src(1, times(src(1), 0.1));
         set_src(2, times(src(2), 0.1));
@@ -3303,7 +3311,7 @@ async function handle_source_check(auto = false) {
     }
   }
   // 气力 0 的快乐减半（TFLAG:201 豁免）
-  if ((era.get(`base:${cid}:1`) || 0) <= 0 && tflag(201) !== 1) {
+  if (EraChara.get(cid).base.get(1) <= 0 && tflag(201) !== 1) {
     set_up(0, idiv(up(0), 2));
     set_up(1, idiv(up(1), 2));
     set_up(2, idiv(up(2), 2));
@@ -3313,7 +3321,7 @@ async function handle_source_check(auto = false) {
   // 相性（快乐系，RELATION:PLAYER）——AUTO 路径没有这两段梯度，也不读关系值
   let relation_p = 0;
   if (!auto) {
-    relation_p = era.get(`relation:${cid}:${player}`) || 0;
+    relation_p = EraChara.get(cid).relation_to(player) || 0;
     if (relation_p !== 0 && tflag(201) !== 1) {
       set_up(0, idiv(up(0) * relation_p, 100));
       set_up(1, idiv(up(1) * relation_p, 100));
@@ -3353,7 +3361,7 @@ async function handle_source_check(auto = false) {
   // 反感／恭顺：手动路径只算 LIKE（ANTI 调用被注释掉）；AUTO 两者同受一道
   // 门槛限制——CFLAG:1==0 且调教者是主人
   if (auto) {
-    if ((era.get(`cflag:${cid}:1`) || 0) === 0 && player === MASTER) {
+    if (EraChara.get(cid).cflag.get(1) === 0 && player === MASTER) {
       source_check_up_anti();
       source_check_up_like();
     }
@@ -3388,12 +3396,12 @@ async function handle_source_check(auto = false) {
 
     // TFLAG:59 = PREVCOM（读的是**旧值**——PREVCOM 的更新在其后，
     // ere 侧由回合循环承载，见 train-loop.js 步骤 13）
-    era.set('tflag:59', era_flag.prevcom);
+    era_tflag.set(59, era_flag.prevcom);
   }
 
   // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有
   // TFLAG:201 豁免）
-  if ((era.get(`base:${cid}:1`) || 0) <= 0) {
+  if (EraChara.get(cid).base.get(1) <= 0) {
     for (const k of [3, 4, 5, 7, 9, 13]) {
       set_up(k, idiv(up(k), 2));
     }
@@ -3407,10 +3415,7 @@ async function handle_source_check(auto = false) {
     // 路径，#213 七道检查第四道的置位者）
     await passout_check();
     // 野外 PLAY 中失神 → 解除并带回
-    if (
-      (era.get(`tequip:${cid}:54`) || 0) > 0 &&
-      (era.get('tflag:899') || 0) > 0
-    ) {
+    if (EraChara.get(cid).tequip.get(54) > 0 && era_tflag.get(899) > 0) {
       await passout_outdoor();
     }
   }
@@ -3431,7 +3436,7 @@ async function handle_source_check(auto = false) {
     lose1 = Math.max(lose(1), 0);
 
     // 挿しっぱ无判定（TFLAG:60：体位组指令才置 1，爱抚恒 0——条件照写）
-    era.set('tflag:60', 0);
+    era_tflag.set(60, 0);
     if (
       [
         20, 21, 22, 23, 26, 27, 28, 29, 34, 36, 56, 120, 121, 128, 129, 130,
@@ -3439,49 +3444,82 @@ async function handle_source_check(auto = false) {
       ].includes(era_flag.selectcom || 0)
     ) {
       if (tflag(2) === 0 || palam(5) >= PALAMLV[4]) {
-        era.set('tflag:60', 1);
+        era_tflag.set(60, 1);
       }
     }
 
     // 对象侧避孕套：目标射精先消耗避孕套，并清掉 TFLAG:10；后续
     // 内射链看的是清零后的值（这段顺序不可调整）。TEQUIP:37 属 train，
     // source-check 是 system 域，故跨域写走生成门面。
-    if (chara(cid).train.对象避孕套 && tflag(10)) {
-      era.print(`射在避孕套里（${era.get(`callname:${cid}:-2`) ?? ''}）`);
-      chara(cid).train.对象避孕套 = 0;
-      game.system.对象射精 = 0;
+    if (EraChara.get(cid).tequip.get(37) && tflag(10)) {
+      era.print(`射在避孕套里（${EraChara.get(cid).callname ?? ''}）`);
+      EraChara.get(cid).tequip.set(37, 0);
+      era_tflag.set(10, 0);
     }
 
     // 该段后续为膣内射精计数。首段是一个严格的 if / else-if 优先级链；其后
     // 的 COM24/62/65 三条是同一顶层链的后续独立分支。不能按「对称」重排。
     if (tflag(19)) {
       if (tflag(6) && tflag(41) === 1) {
-        chara(cid).system.助手膣内射精 += tflag(38);
+        EraChara.get(cid).cflag.set(
+          103,
+          EraChara.get(cid).cflag.get(103) + tflag(38),
+        );
       } else if (tflag(2) && tflag(40) === 1) {
-        chara(cid).system.主人膣内射精 += tflag(38);
-      } else if (era.get(`tequip:${cid}:89`) && tflag(16)) {
-        chara(cid).dungeon.犬膣内射精 += tflag(16);
+        EraChara.get(cid).cflag.set(
+          101,
+          EraChara.get(cid).cflag.get(101) + tflag(38),
+        );
+      } else if (EraChara.get(cid).tequip.get(89) && tflag(16)) {
+        EraChara.get(cid).cflag.set(
+          106,
+          EraChara.get(cid).cflag.get(106) + tflag(16),
+        );
       } else if (era_flag.assiplay && tflag(2)) {
-        chara(cid).system.助手膣内射精 += tflag(38);
-      } else if (tflag(15) && era.get(`tequip:${cid}:55`)) {
-        chara(cid).dungeon.怪物膣内射精 += tflag(15);
+        EraChara.get(cid).cflag.set(
+          103,
+          EraChara.get(cid).cflag.get(103) + tflag(38),
+        );
+      } else if (tflag(15) && EraChara.get(cid).tequip.get(55)) {
+        EraChara.get(cid).cflag.set(
+          107,
+          EraChara.get(cid).cflag.get(107) + tflag(15),
+        );
       } else if (tflag(2)) {
-        chara(cid).system.主人膣内射精 += tflag(38);
+        EraChara.get(cid).cflag.set(
+          101,
+          EraChara.get(cid).cflag.get(101) + tflag(38),
+        );
       } else if (
-        era.get(`tequip:${cid}:90`) &&
-        era.get(`tequip:${cid}:11`) &&
+        EraChara.get(cid).tequip.get(90) &&
+        EraChara.get(cid).tequip.get(11) &&
         tflag(15)
       ) {
-        chara(cid).dungeon.怪物膣内射精 += tflag(15);
+        EraChara.get(cid).cflag.set(
+          107,
+          EraChara.get(cid).cflag.get(107) + tflag(15),
+        );
       }
     } else if (era_flag.selectcom === 24 && tflag(10) && era_flag.assiplay) {
-      chara(era_flag.assi).system.对象膣内射精 += tflag(10);
+      EraChara.get(era_flag.assi).cflag.set(
+        104,
+        EraChara.get(era_flag.assi).cflag.get(104) + tflag(10),
+      );
     } else if (era_flag.selectcom === 24 && tflag(10)) {
-      chara(MASTER).system.对象膣内射精 += tflag(10);
+      EraChara.get(MASTER).cflag.set(
+        104,
+        EraChara.get(MASTER).cflag.get(104) + tflag(10),
+      );
     } else if (era_flag.selectcom === 62 && tflag(7)) {
-      chara(era_flag.assi).system.主人膣内射精 += tflag(7);
+      EraChara.get(era_flag.assi).cflag.set(
+        101,
+        EraChara.get(era_flag.assi).cflag.get(101) + tflag(7),
+      );
     } else if (era_flag.selectcom === 65 && era_flag.assi >= 1 && tflag(10)) {
-      chara(era_flag.assi).system.对象膣内射精 += tflag(10);
+      EraChara.get(era_flag.assi).cflag.set(
+        104,
+        EraChara.get(era_flag.assi).cflag.get(104) + tflag(10),
+      );
     }
 
     // 调教文本的后半
@@ -3492,16 +3530,16 @@ async function handle_source_check(auto = false) {
     // 中另按相位调参数暂存（== 2）/ 回流（== 3，含刻印复查与口上）
     await passout_text();
     if (
-      (era.get('tflag:896') || 0) === 2 ||
-      (era.get('tflag:897') || 0) === 2 ||
-      (era.get('tflag:898') || 0) === 2
+      era_tflag.get(896) === 2 ||
+      era_tflag.get(897) === 2 ||
+      era_tflag.get(898) === 2
     ) {
       passout_palam_check();
     }
     if (
-      (era.get('tflag:896') || 0) === 3 ||
-      (era.get('tflag:897') || 0) === 3 ||
-      (era.get('tflag:898') || 0) === 3
+      era_tflag.get(896) === 3 ||
+      era_tflag.get(897) === 3 ||
+      era_tflag.get(898) === 3
     ) {
       passout_palam_up();
       mark_got_check();
@@ -3514,7 +3552,7 @@ async function handle_source_check(auto = false) {
 
   if (!auto) {
     // 参数变动口上（FLAG:7，#46/#232）
-    if ((era.get('flag:7') || 0) > 0) {
+    if (era_flag.kojo_switch > 0) {
       await kojo_message_palamcng();
     }
   }
@@ -3523,7 +3561,7 @@ async function handle_source_check(auto = false) {
   mark_got_check();
   if (!auto) {
     // 刻印取得口上
-    if ((era.get('flag:7') || 0) > 0) {
+    if (era_flag.kojo_switch > 0) {
       await kojo_message_markcng();
     }
   }
@@ -3557,7 +3595,7 @@ async function handle_source_check(auto = false) {
 
   // PREVCOM = SELECTCOM —— 由回合循环承载（train-loop 步骤 13），
   // 此处不重复写；:547-549 TFLAG:50（上次调教者是主人还是助手）
-  game.system.上次调教者是助手 = era_flag.assiplay ? 1 : 0;
+  era_tflag.set(50, era_flag.assiplay ? 1 : 0);
 
   // 体力气力损耗条（含濒死/死亡星标；死亡档显示 BAR 0）——条与
   // 「 -N 」拼为一行（PRINT/PRINTFORM 同行累积 + PRINTL 收行）。
@@ -3565,8 +3603,8 @@ async function handle_source_check(auto = false) {
   // 在此之前不会写 base）
   const base0 = base_settled(cid, 0);
   const base1 = base_settled(cid, 1);
-  const max0 = era.get(`maxbase:${cid}:0`) || 0;
-  const max1 = era.get(`maxbase:${cid}:1`) || 0;
+  const max0 = EraChara.get(cid).maxbase.get(0);
+  const max1 = EraChara.get(cid).maxbase.get(1);
   if (base0 > 0 && lose0 > 0) {
     era.print(
       `${loss_bar('体力', base0, max0, lose0, false)} -${lose0} ${base0 < 500 ? '★濒死★' : ''}`,

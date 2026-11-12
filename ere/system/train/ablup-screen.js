@@ -17,9 +17,10 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { decide_ablup } = require('#/system/train/ablup');
-const { juel_settled } = require('#/utils/train-settle');
 const { print_button_grid } = require('#/utils/button-grid');
+const { juel_settled } = require('#/utils/train-settle');
 const {
   CELLS_PER_ITEM,
   name_value_cells,
@@ -71,7 +72,7 @@ function show_juel(cid) {
     }
     // 男人（TALENT:122）的第 0 项显示「阴茎」而非「阴核」
     const name =
-      count === 0 && era.get(`talent:${cid}:122`)
+      count === 0 && EraChara.get(cid).talent.get(122)
         ? '阴茎'
         : era.get(`palamname:${idx}`);
     cells.push(...name_value_cells(`${name}点数：`, juel_settled(cid, idx)));
@@ -101,16 +102,16 @@ async function show_ablup_select(cid) {
     if (count === 38) continue;
     // 性别过滤：男无 私处感觉/百合气质/百合中毒，女无 断背气质/
     // ＢＬ中毒（34 已被上行区间跳过，条件保留原样）
-    const male = era.get(`talent:${cid}:122`);
+    const male = EraChara.get(cid).talent.get(122);
     if (male && (count === 2 || count === 22 || count === 33)) continue;
     if (!male && (count === 23 || count === 34)) continue;
     // 感觉缺失 → 灰色按钮近似灰字 [―]（编号仍显示）
     const lost =
       count <= 3 &&
-      ((era.get(`talent:${cid}:${DULL_TALENT[count]}`) || 0) & 2) !== 0;
+      (EraChara.get(cid).talent.get(DULL_TALENT[count]) & 2) !== 0;
     // 能力名（男人的第 0 项显示「阴茎感觉」）
     const name = count === 0 && male ? '阴茎感觉' : era.get(`ablname:${count}`);
-    const level = era.get(`abl:${cid}:${count}`) || 0;
+    const level = EraChara.get(cid).abl.get(count);
     // 可提升标记 `*`（#467）：decide_ablup 判定可提升时在按钮正文尾追
     // 同一格式
     const mark = (await decide_ablup(cid, count)) === 1 ? ' *' : '';
@@ -127,20 +128,20 @@ async function show_ablup_select(cid) {
   // [99] 反抗刻印 + 癖好两枚（[4] 癖好感觉与 [40] 癖好中毒，CSTR:7 定制
   // 了才有）：原版三枚同打一行，这里并入同一行网格（同样打 `*` 标记）
   const tail = [];
-  const mark3 = era.get(`mark:${cid}:3`) || 0;
+  const mark3 = EraChara.get(cid).mark.get(3);
   const mark99 = (await decide_ablup(cid, 99)) === 1 ? ' *' : '';
   tail.push([99, `${era.get('markname:3')} - LV ${mark3}${mark99}`]);
-  const fetish = era.get(`cstr:${cid}:7`);
+  const fetish = EraChara.get(cid).cstr.get(7);
   if (fetish) {
     const mark_f = (await decide_ablup(cid, 4)) === 1 ? ' *' : '';
     tail.push([
       4,
-      `${fetish}感觉 - LV ${era.get(`abl:${cid}:4`) || 0}${mark_f}`,
+      `${fetish}感觉 - LV ${EraChara.get(cid).abl.get(4)}${mark_f}`,
     ]);
     const mark_p = (await decide_ablup(cid, 40)) === 1 ? ' *' : '';
     tail.push([
       40,
-      `${fetish}中毒 - LV ${era.get(`abl:${cid}:40`) || 0}${mark_p}`,
+      `${fetish}中毒 - LV ${EraChara.get(cid).abl.get(40)}${mark_p}`,
     ]);
   }
   print_button_grid(tail, 4);

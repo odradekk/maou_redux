@@ -2705,22 +2705,17 @@ test('写经门面 条目表寻址串的字面量 era.set/add 清零', () => {
   for (const pattern of gone) {
     assert.ok(!text.includes(pattern), `写必须经门面，仍见 ${pattern}`);
   }
-  // 正面样本：属主域路径可检索（mark/abl 归 system、exp 归 dungeon、
-  // cflag:2 归 chara、tflag 按属主分属 train/system）
+  // 正面样本：属主域的写法仍可检索（#823 起改成开发套件的动态读写，
+  // 「写经门面」这条契约换成「写经访问器」——判据一样：调用点看得见表名）
   for (const sample of [
-    'chara(cid).system.反抗刻印 = 1;',
-    'chara(cid).system.顺从 = 0;',
-    'chara(cid).system.欲望 = ex_l;',
-    'chara(cid).dungeon.绝顶经验 +=',
-    'chara(cid).dungeon.施虐快乐经验 += 1;',
-    'chara(cid).chara.好感度 += r;',
-    'game.train.屈服刻印结算 = 1;',
-    'game.train.主人经验 = 0;',
+    'EraChara.get(cid).mark.set(3, 1);',
+    'EraChara.get(cid).cflag.set(15, era_flag.player + 1);',
+    'EraChara.get(cid).talent.set(0, 0);',
+    'era_tflag.set(150, 1);',
+    'era_tflag.set(32, era_tflag.get(32) | 1);',
     'incest(cid, player); // CALL INCEST',
-    'game.system.反抗刻印回避 = 0;',
-    'game.system.上次调教者是助手 =',
   ]) {
-    assert.ok(text.includes(sample), `应包含门面写 ${sample}`);
+    assert.ok(text.includes(sample), `应包含访问器写 ${sample}`);
   }
 });
 

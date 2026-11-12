@@ -15,8 +15,8 @@
  */
 
 const era = require('#/era-electron');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
+const EraChara = require('#/era-utils/era-chara');
+const era_tflag = require('#/era-utils/era-tflag');
 const { in_train_window, juel_settled } = require('#/utils/train-settle');
 
 /**
@@ -29,17 +29,17 @@ const { in_train_window, juel_settled } = require('#/utils/train-settle');
  */
 function yokubo_up_check(target, { in_train = true } = {}) {
   if (
-    Math.floor(era.get(`abl:${target}:11`) || 0) >= 3 &&
-    (era.get(`talent:${target}:32`) || era.get(`talent:${target}:34`))
+    Math.floor(EraChara.get(target).abl.get(11)) >= 3 &&
+    (EraChara.get(target).talent.get(32) || EraChara.get(target).talent.get(34))
   ) {
-    era.print(`${era.get(`callname:${target}:-1`) ?? ''}的`);
-    if (era.get(`talent:${target}:32`)) {
+    era.print(`${EraChara.get(target).name ?? ''}的`);
+    if (EraChara.get(target).talent.get(32)) {
       era.print('【压抑】');
-      chara(target).event.压抑 = 0;
+      EraChara.get(target).talent.set(32, 0);
     }
-    if (era.get(`talent:${target}:34`)) {
+    if (EraChara.get(target).talent.get(34)) {
       era.print('【抵抗】');
-      chara(target).event.抵抗 = 0;
+      EraChara.get(target).talent.set(34, 0);
     }
     era.print('失去了');
     era.print('否定点数减半');
@@ -50,15 +50,15 @@ function yokubo_up_check(target, { in_train = true } = {}) {
     // TFLAG:25 写不写，表的选择以引擎的调教名单为准。
     const halved = Math.floor(juel_settled(target, 100) / 2);
     if (in_train && in_train_window(target)) {
-      era.set(
-        `gotjuel:${target}:100`,
-        halved - (era.get(`juel:${target}:100`) || 0),
+      EraChara.get(target).gotjewel.set(
+        100,
+        halved - EraChara.get(target).jewel.get(100),
       );
     } else {
-      era.set(`juel:${target}:100`, halved);
+      EraChara.get(target).jewel.set(100, halved);
     }
     if (in_train) {
-      game.train.压抑抵抗消灭 = 1;
+      era_tflag.set(25, 1);
     }
   }
 }
@@ -70,14 +70,14 @@ function yokubo_up_check(target, { in_train = true } = {}) {
  */
 function jujun_up_check(target) {
   if (
-    Math.floor(era.get(`abl:${target}:10`) || 0) >= 4 &&
-    era.get(`talent:${target}:11`) && // 反抗心
-    era.get(`talent:${target}:18`) // 傲娇
+    Math.floor(EraChara.get(target).abl.get(10)) >= 4 &&
+    EraChara.get(target).talent.get(11) && // 反抗心
+    EraChara.get(target).talent.get(18) // 傲娇
   ) {
-    era.print(`${era.get(`callname:${target}:-1`) ?? ''}的【反抗心】失去了，`);
+    era.print(`${EraChara.get(target).name ?? ''}的【反抗心】失去了，`);
     era.print('【坦率】获得。');
-    chara(target).event.反抗心 = 0;
-    chara(target).chara.坦率 = 1;
+    EraChara.get(target).talent.set(11, 0);
+    EraChara.get(target).talent.set(13, 1);
   }
 }
 

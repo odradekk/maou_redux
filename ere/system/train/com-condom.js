@@ -19,9 +19,9 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
+const era_item = require('#/era-utils/era-item');
 const { MASTER } = require('#/utils/master');
 
 /**
@@ -34,11 +34,11 @@ async function condom_settings() {
   if (cid < 1) {
     return 1;
   }
-  const name = era.get(`callname:${cid}:-1`) ?? '';
+  const name = EraChara.get(cid).name ?? '';
   era.print(`和${name}做爱要戴套吗？`);
   // 当前档位标签（与下方三键措辞一一对应；CFLAG:61 未设时按 0 档显示，
   // 档位越界时回退空串——不打印 undefined）
-  const setting61 = era.get(`cflag:${cid}:61`) || 0;
+  const setting61 = EraChara.get(cid).cflag.get(61);
   const setting_label =
     ['每次都问', '有套就用', '每次都直接来，来个痛快'][setting61] ?? '';
   era.print(`现在：${setting_label}`);
@@ -55,19 +55,19 @@ async function condom_settings() {
     if (result === 0) {
       era.print('每次确认。');
       await era.waitAnyKey(); // PRINTW
-      era.set(`cflag:${cid}:61`, 0);
+      EraChara.get(cid).cflag.set(61, 0);
       return 0;
     }
     if (result === 1) {
       era.print('使用安全套。');
       await era.waitAnyKey();
-      era.set(`cflag:${cid}:61`, 1);
+      EraChara.get(cid).cflag.set(61, 1);
       return 0;
     }
     if (result === 2) {
       era.print(`和${name}直接做。`);
       await era.waitAnyKey();
-      era.set(`cflag:${cid}:61`, 2);
+      EraChara.get(cid).cflag.set(61, 2);
       return 0;
     }
     // CASEELSE：白名单外输入到不了游戏（头注）
@@ -85,34 +85,34 @@ async function confirm_condom() {
   const player = era_flag.player;
   // RESTART = 外层循环：CASE 2/3 改 CFLAG:61 后按新值重跑（头注）
   for (;;) {
-    if ((era.get(`cflag:${cid}:61`) || 0) === 2) {
+    if (EraChara.get(cid).cflag.get(61) === 2) {
       return 1; // 设定为不用
     }
-    if (era.get(`tequip:${cid}:89`)) {
+    if (EraChara.get(cid).tequip.get(89)) {
       return 1; // 兽奸
     }
-    if (era.get(`tequip:${cid}:55`)) {
+    if (EraChara.get(cid).tequip.get(55)) {
       return 1; // 死斗场
     }
     // 调教者既非扶她（121）也非男人（122）→ 无男性器，继续
     if (
-      !(era.get(`talent:${player}:121`) || 0) &&
-      !(era.get(`talent:${player}:122`) || 0)
+      !EraChara.get(player).talent.get(121) &&
+      !EraChara.get(player).talent.get(122)
     ) {
       return 1;
     }
     // 调教者已戴着（主人位 35 / 助手位 36）
-    const wearing_master = chara(cid).event.主人避孕套;
-    const wearing_assi = era.get(`tequip:${cid}:36`) || 0;
+    const wearing_master = EraChara.get(cid).tequip.get(35);
+    const wearing_assi = EraChara.get(cid).tequip.get(36);
     if (
       (!era_flag.assiplay && wearing_master) ||
       (era_flag.assiplay && wearing_assi)
     ) {
       return 1;
     }
-    const player_name = era.get(`callname:${player}:-1`) ?? '';
+    const player_name = EraChara.get(player).name ?? '';
     // 每次确认且有套 → 问一次（0 戴 / 1 不戴 / 2 今后都直接 / 3 今后都戴）
-    if ((era.get(`cflag:${cid}:61`) || 0) === 0 && game.train.安全套) {
+    if (EraChara.get(cid).cflag.get(61) === 0 && era_item.condom.count) {
       if (!era_flag.assiplay) {
         era.print('要戴套吗？');
         era.printButton('- 戴', 0);
@@ -126,13 +126,13 @@ async function confirm_condom() {
       era.printButton('- 今后都戴套', 3);
       const result = await era.input();
       if (result === 0) {
-        game.train.安全套 -= 1;
+        era_item.condom.count -= 1;
         if (!era_flag.assiplay) {
           era.print(`${player_name}戴着套。`);
-          chara(cid).event.主人避孕套 = 1; // （属主 event，走门面）
+          EraChara.get(cid).tequip.set(35, 1); // （属主 event，走门面）
         } else {
           era.print(`让${player_name}戴着套。`);
-          era.set(`tequip:${cid}:36`, 1);
+          EraChara.get(cid).tequip.set(36, 1);
         }
         return 1;
       }
@@ -141,31 +141,31 @@ async function confirm_condom() {
       }
       if (result === 2) {
         era.print(`今后和${name_of(cid)}做都是直接来。`);
-        era.set(`cflag:${cid}:61`, 2);
+        EraChara.get(cid).cflag.set(61, 2);
         continue; // RESTART
       }
       if (result === 3) {
         era.print('今后有套就用。');
-        era.set(`cflag:${cid}:61`, 1);
+        EraChara.get(cid).cflag.set(61, 1);
         continue; // RESTART
       }
       // CASEELSE：白名单外输入到不了游戏（头注）
     }
     // 设定为有就用
-    if ((era.get(`cflag:${cid}:61`) || 0) === 1) {
-      if (game.train.安全套 > 0) {
-        game.train.安全套 -= 1; // 有 → 用
+    if (EraChara.get(cid).cflag.get(61) === 1) {
+      if (era_item.condom.count > 0) {
+        era_item.condom.count -= 1; // 有 → 用
         if (!era_flag.assiplay) {
           era.print(`${player_name}戴着套。`);
-          chara(cid).event.主人避孕套 = 1;
+          EraChara.get(cid).tequip.set(35, 1);
         } else {
           era.print(`让${player_name}戴着套。`);
-          era.set(`tequip:${cid}:36`, 1);
+          EraChara.get(cid).tequip.set(36, 1);
         }
         return 1;
       }
       // 没套：主人技巧 Lv5 以上才问（魔王笨一点就直接来）
-      if (Math.floor(era.get(`abl:${MASTER}:12`) || 0) > 4) {
+      if (Math.floor(EraChara.get(MASTER).abl.get(12)) > 4) {
         // PRINTFORM 尾接 PRINTFORML 拼一行（头注）
         era.print(
           `没有安全套，直接来。${era_flag.assiplay ? '让吗？' : '来吗？'}`,
@@ -179,7 +179,7 @@ async function confirm_condom() {
         }
         if (result === 1) {
           era.print(`今后对${name_of(cid)}不再确认。`);
-          era.set(`cflag:${cid}:61`, 2);
+          EraChara.get(cid).cflag.set(61, 2);
           return 1;
         }
         if (result === 2) {
@@ -205,13 +205,11 @@ async function confirm_condom2() {
   const cid = era_flag.target;
   for (;;) {
     if (
-      (era.get(`tequip:${cid}:37`) || 0) === 0 &&
-      game.train.安全套 &&
-      (era.get(`talent:${cid}:121`) ||
-        0 ||
-        era.get(`talent:${cid}:122`) ||
-        0) &&
-      (era.get(`cflag:${MASTER}:61`) || 0) !== 2
+      EraChara.get(cid).tequip.get(37) === 0 &&
+      era_item.condom.count &&
+      (EraChara.get(cid).talent.get(121) ||
+        EraChara.get(cid).talent.get(122)) &&
+      EraChara.get(MASTER).cflag.get(61) !== 2
     ) {
       // （主人的 CFLAG:61——注意是 MASTER 行不是 TARGET 行）
       era.print(`${name_of(cid)}使用安全套吗？`);
@@ -220,10 +218,10 @@ async function confirm_condom2() {
       const result = await era.input();
       if (result === 0) {
         era.print(`${name_of(cid)}戴着套`);
-        game.train.安全套 -= 1;
-        era.set(`tequip:${cid}:37`, 1);
+        era_item.condom.count -= 1;
+        EraChara.get(cid).tequip.set(37, 1);
       } else if (result === 1) {
-        era.set(`cflag:${MASTER}:61`, 2);
+        EraChara.get(MASTER).cflag.set(61, 2);
       }
       // 白名单外输入到不了游戏（头注）
     }
@@ -233,7 +231,7 @@ async function confirm_condom2() {
 
 /** %SAVESTR:x% 的名字承载（#5 决议：无 savestr 通道，读 callname） */
 function name_of(cid) {
-  return era.get(`callname:${cid}:-1`) ?? '';
+  return EraChara.get(cid).name ?? '';
 }
 
 module.exports = { condom_settings, confirm_condom, confirm_condom2 };

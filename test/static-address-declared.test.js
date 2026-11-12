@@ -246,40 +246,59 @@ function scan_source(source, file_name) {
   const line_of = line_cursor(source);
   let dynamic = 0;
   let addresses = 0;
-  for (const { text: address, offset } of extractDataPaths(
-    blankComments(source),
-  )) {
+  const body = blankComments(source);
+  /** 一处带字面量序号的地址：核对它就完事 */
+  const check = (table, index, offset) => {
+    addresses += 1;
+    const where = `${file_name}:${line_of(offset)}`;
+    const key = declaration_table_of(table);
+    const declared = declaration_sets().get(key);
+    if (!declared) {
+      no_declaration.set(table, (no_declaration.get(table) ?? 0) + 1);
+      return;
+    }
+    checked.set(key, (checked.get(key) ?? 0) + 1);
+    if (!declared.ids.has(Number(index))) {
+      violations.push({ where, table, index: Number(index), declared });
+    }
+  };
+  for (const { text: address, offset } of extractDataPaths(body)) {
     const parts = address.split(':');
     // 一段地址没有序号可核对
     if (parts.length < 2) {
       continue;
     }
-    addresses += 1;
     const table = parts[0].toLowerCase();
-    const where = `${file_name}:${line_of(offset)}`;
     if (/[${}]/.test(table)) {
+      addresses += 1;
       dynamic += 1;
       continue;
     }
     const index = parts[parts.length - 1];
     if (!/^-?\d+$/.test(index)) {
+      addresses += 1;
       dynamic += 1;
       continue;
     }
-    const key = declaration_table_of(table);
-    const declared = declaration_sets().get(key);
-    if (!declared) {
-      no_declaration.set(table, (no_declaration.get(table) ?? 0) + 1);
-      continue;
-    }
-    checked.set(key, (checked.get(key) ?? 0) + 1);
-    if (!declared.ids.has(Number(index))) {
-      violations.push({
-        where,
-        table,
-        index: Number(index),
-        declared,
-      });
+    check(table, index, offset);
+  }
+  // 开发套件的动态读写（#823 起）：`EraChara.get(cid).tequip.get(45)`、
+  // `era_tflag.set(150, 1)`。序号照样是字面量，核对的还是同一份声明集；
+  // 访问器属性名与数据表名不同的三处（param→palam、jewel→juel、
+  // gotjewel→gotjuel）在表名上对回来。
+  const ACCESSOR_TABLE = {
+    param: 'palam',
+    jewel: 'juel',
+    gotjewel: 'gotjuel',
+  };
+  const accessor_sources = [
+    /EraChara\.get\([^()]*\)\.([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)/g,
+    /era_([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)/g,
+  ];
+  for (const re of accessor_sources) {
+    for (const match of body.matchAll(re)) {
+      const table = match[1].toLowerCase();
+      check(ACCESSOR_TABLE[table] ?? table, match[2], match.index);
     }
   }
   return { violations, dynamic, addresses, no_declaration, checked };

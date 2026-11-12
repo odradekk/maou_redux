@@ -100,8 +100,8 @@ export default [
   {
     desc: 'M7273 苗床：状态检查取反',
     file: 'ere/system/train/seedbed.js',
-    find: '  if (chara(cid).invasion.状态 !== 7) return 0;',
-    replace: '  if (chara(cid).invasion.状态 === 7) return 0;',
+    find: '  if (EraChara.get(cid).cflag.get(1) !== 7) return 0;',
+    replace: '  if (EraChara.get(cid).cflag.get(1) === 7) return 0;',
     tests: ['event-execution'],
     must_mention: '女性苗床结算经验',
   },
@@ -116,16 +116,16 @@ export default [
   {
     desc: 'M7275 苗床：经验错误取目标等级而非魔王等级',
     file: 'ere/system/train/seedbed.js',
-    find: `  if (get(\`talent:\${cid}:1\`) === 1) {
-    chara(cid).train.童贞 = 0;
+    find: `if (get(\`talent:\${cid}:1\`) === 1) {
+    EraChara.get(cid).talent.set(1, 0);
     era.print('【童贞丧失】');
   }
-  const level = chara(0).chara.等级;`,
+  const level = EraChara.get(0).cflag.get(9);`,
     replace: `  if (get(\`talent:\${cid}:1\`) === 1) {
-    chara(cid).train.童贞 = 0;
+    EraChara.get(cid).talent.set(1,  0);
     era.print('【童贞丧失】');
   }
-  const level = chara(cid).chara.等级;`,
+  const level = EraChara.get(cid).cflag.get(9);`,
     tests: ['event-execution'],
     must_mention: '男性分支使用确定性随机源',
   },
