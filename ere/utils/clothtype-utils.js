@@ -23,28 +23,29 @@
 
 'use strict';
 
-const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
 
 const { MAIN2_TABLE, SPECIAL_TABLE } = require('#/system/cloth-lookup');
 
 /** CFLAG:40（着衣状态位域）的读数缺省处理（未声明下标 undefined → 0，#13） */
 function worn_bits(cid) {
-  return era.get(`cflag:${cid}:40`) || 0;
+  return EraChara.get(cid).cflag.get(40) || 0;
 }
 
 /** CFLAG:41（上衣类型）的读数缺省处理 */
 function main_type(cid) {
-  return era.get(`cflag:${cid}:41`) || 0;
+  return EraChara.get(cid).cflag.get(41) || 0;
 }
 
 /** CFLAG:42（特别服装类型）的读数缺省处理 */
 function special_type(cid) {
-  return era.get(`cflag:${cid}:42`) || 0;
+  return EraChara.get(cid).cflag.get(42) || 0;
 }
 
 /** TALENT 读数缺省处理 */
 function talent(cid, idx) {
-  return era.get(`talent:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).talent.get(idx) || 0;
 }
 
 /**
@@ -167,7 +168,7 @@ function clothtype_main_text(cid) {
  */
 function clothtype_text(cid) {
   // 着衣設定を使ってない場合（FLAG:37 = 0）或无基本服装 → 全裸
-  if ((era.get('flag:37') || 0) === 0 || main_type(cid) === 0) {
+  if ((era_flag.clothing_system || 0) === 0 || main_type(cid) === 0) {
     return '全裸';
   }
   // 史莱姆特装（CFLAG:42 == 11 且着装位 64）

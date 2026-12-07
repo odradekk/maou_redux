@@ -15,6 +15,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 
 /**
  * 体力/气力的「结算后的值」＝ base + 本次尚未结算的 deltabase。
@@ -28,13 +29,13 @@ const era = require('#/era-electron');
  * @returns {number}
  */
 function base_settled(cid, index) {
-  const base = era.get(`base:${cid}:${index}`) || 0;
-  const delta = era.get(`deltabase:${cid}:${index}`) || 0;
+  const base = EraChara.get(cid).base.get(index) || 0;
+  const delta = EraChara.get(cid).deltabase.get(index) || 0;
   if (delta === 0) {
     return base;
   }
   const next = base + delta;
-  const max = era.get(`maxbase:${cid}:${index}`) || 0;
+  const max = EraChara.get(cid).maxbase.get(index) || 0;
   return max > 0 ? Math.max(Math.min(next, max), 0) : next;
 }
 
@@ -51,8 +52,8 @@ function base_settled(cid, index) {
  */
 function juel_settled(cid, index) {
   return (
-    (era.get(`juel:${cid}:${index}`) || 0) +
-    (era.get(`gotjuel:${cid}:${index}`) || 0)
+    (EraChara.get(cid).jewel.get(index) || 0) +
+    (EraChara.get(cid).gotjewel.get(index) || 0)
   );
 }
 

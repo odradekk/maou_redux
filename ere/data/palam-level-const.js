@@ -14,7 +14,7 @@
  * 读值（base / juel）在 utils/train-settle.js，那组没有阈值阶梯。
  */
 
-const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 
 /** 参数等级阈值（含下界）：值达到 PALAMLV[n] 即为 LV n */
 const PALAMLV = [
@@ -49,8 +49,8 @@ function palam_level(value) {
  */
 function palam_settled(cid, index) {
   return (
-    (era.get(`palam:${cid}:${index}`) || 0) +
-    (era.get(`delta:${cid}:${index}`) || 0)
+    (EraChara.get(cid).param.get(index) || 0) +
+    (EraChara.get(cid).delta.get(index) || 0)
   );
 }
 
