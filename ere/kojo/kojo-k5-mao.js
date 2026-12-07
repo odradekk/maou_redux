@@ -32,7 +32,7 @@
  * （#891/#892 迁 .kojo 时整体替换），本票只把「K5 在哪个时机说话」收成一张清单。
  * K5 没有 dog_kojo 真身（兽奸在头部检查里静默跳过），该钩子留给基类默认实现。
  *
- * == 指令口上（#861） ==
+ * == 指令口上（#862） ==
  *
  * 指令口上不再是一个按 SELECTCOM 逐段 if 的巨型函数：每个指令一个
  * `com_<编号>` 方法，由工厂的 `run_select_com` 按训练指令枚举
@@ -3705,14 +3705,14 @@ function gobi_koujo_k5(arg_0, rand) {
  * 一字未动。本类因此成了「K5 在哪些时机说话」的唯一清单——没覆盖的钩子落到
  * 基类的默认实现（不输出）；`dog_kojo` 就是其中之一（K5 兽奸静默跳过）。
  *
- * == 头部检查为什么在 header_checks() 里（#861） ==
+ * == 头部检查为什么在 header_checks() 里（#862） ==
  *
  * 七道检查（顺序见文件头）原来是 kojo_message_com_5 的前段，现在住在
  * `header_checks()`：基类模板方法先跑它、通过后再进 select_com，顺序与
  * 结果与迁移前一致。模块导出的 `kojo_message_com_5` 是薄壳，存量用例直调它
  * 时仍走同一条路径（头部检查 → 指令方法）。
  *
- * == 指令口上为什么拆成方法（#861） ==
+ * == 指令口上为什么拆成方法（#862） ==
  *
  * 原巨型函数的指令分支按 SELECTCOM 拆成 `com_<编号>` 方法：方法里只留原来
  * `if (era_flag.selectcom === N) { ... }` 的内部语句，分派由 `select_com()`
@@ -3761,7 +3761,7 @@ class KojoK5 extends KojoBase {
   }
 
   /**
-   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法（#861）。
+   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法（#862）。
    * 没有对应方法的指令静默返回 0，与拆分前没有命中分支一致。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
@@ -3867,7 +3867,7 @@ class KojoK5 extends KojoBase {
     return eventend_k5(rand);
   }
 
-  // ===== 指令口上：一个 COM 一个方法（#861，由工厂按枚举反查）=====
+  // ===== 指令口上：一个 COM 一个方法（#862，由工厂按枚举反查）=====
 
   /** COM 0：爱抚 */
   async com_0(rand) {
@@ -12386,7 +12386,7 @@ class KojoK5 extends KojoBase {
 }
 
 /**
- * 兼容导出（#861）：口上测试直调本函数驱动头部检查与指令分支。
+ * 兼容导出（#862）：口上测试直调本函数驱动头部检查与指令分支。
  * 与工厂入口同一条路径：基类模板方法 → header_checks → select_com。
  * 适配器不是口上本体——指令口上的接线由工厂的 run_select_com 完成。
  * @param {(n: number) => number} [rand] RAND:N 的随机源

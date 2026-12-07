@@ -25,7 +25,7 @@
  * 本文件的口上本体，注册进工厂后由 `run_kojo` 取实例执行。台词本体没有搬家
  * （#891/#892 迁 .kojo 时整体替换），本票只把「K7 在哪个时机说话」收成一张清单。
  *
- * == 指令口上（#861） ==
+ * == 指令口上（#862） ==
  *
  * 指令口上不再是一个按 SELECTCOM 逐段 if 的巨型函数：每个指令一个
  * `com_<编号>` 方法，由工厂的 `run_select_com` 按训练指令枚举
@@ -1605,7 +1605,7 @@ async function handle_end() {
 }
 
 /**
- * 指令口上共用的读取面（#861）：各 com_<编号> 方法按需取用。
+ * 指令口上共用的读取面（#862）：各 com_<编号> 方法按需取用。
  *
  * 与原巨型函数开头的局部变量同义，只是每次调用取一次当前状态。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -5118,7 +5118,7 @@ function gobi_koujo_k7(arg0, rand) {
  * 头部检查现在住在 `header_checks()`：K7 的检查由基类模板方法先跑，顺序与
  * 结果与迁移前一致。
  *
- * == 指令口上为什么拆成方法（#861） ==
+ * == 指令口上为什么拆成方法（#862） ==
  *
  * 原巨型函数的指令分支按 SELECTCOM 拆成 `com_<编号>` 方法：方法里只留原来
  * `if (era_flag.selectcom === N) { ... }` 的内部语句，分派由 `select_com()`
@@ -5168,7 +5168,7 @@ class KojoK7 extends KojoBase {
   }
 
   /**
-   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法（#861）。
+   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法（#862）。
    * 没有对应方法的指令静默返回 0，与拆分前没有命中分支一致。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
@@ -5279,7 +5279,7 @@ class KojoK7 extends KojoBase {
     return handle_end(rand);
   }
 
-  // ===== 指令口上：一个 COM 一个方法（#861，由工厂按枚举反查）=====
+  // ===== 指令口上：一个 COM 一个方法（#862，由工厂按枚举反查）=====
 
   /** COM 0：爱抚 */
   async com_0(rand) {
@@ -15110,7 +15110,7 @@ class KojoK7 extends KojoBase {
 }
 
 /**
- * 兼容导出（#861）：口上测试直调本函数驱动头部检查与指令分支。
+ * 兼容导出（#862）：口上测试直调本函数驱动头部检查与指令分支。
  * 与工厂入口同一条路径：基类模板方法 → header_checks → select_com。
  * 适配器不是口上本体——指令口上的接线由工厂的 run_select_com 完成。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
