@@ -24,6 +24,14 @@
  * 文件末尾的 KojoK7 是口上基类（`ere/kojo/kojo-base.js`）的子类：钩子各自转交
  * 本文件的口上本体，注册进工厂后由 `run_kojo` 取实例执行。台词本体没有搬家
  * （#891/#892 迁 .kojo 时整体替换），本票只把「K7 在哪个时机说话」收成一张清单。
+ *
+ * == 指令口上（#862） ==
+ *
+ * 指令口上不再是一个按 SELECTCOM 逐段 if 的巨型函数：每个指令一个
+ * `com_<编号>` 方法，由工厂的 `run_select_com` 按训练指令枚举
+ * （`TRAIN_COMMAND` / `ADVANCED_TRAIN_COMMAND`）反查；共用读取面由
+ * `bind_ctx(rand)` 提供。模块导出的 `kojo_message_com_7` 是薄壳，走基类
+ * 模板方法（头部检查 → 指令方法）。
  */
 
 'use strict';
@@ -35,7 +43,7 @@ const era_item = require('#/era-utils/era-item');
 const { sell_maturo_k0 } = require('#/system/stronghold/sell-maturo-k0');
 const era_flag = require('#/era-utils/era-flag');
 const { KojoBase } = require('#/kojo/kojo-base');
-const { register_kojo } = require('#/kojo/kojo-factory');
+const { register_kojo, run_select_com } = require('#/kojo/kojo-factory');
 const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
@@ -1597,9724 +1605,20 @@ async function handle_end() {
 }
 
 /**
- * kojo_message_com_7：指令口上族。
+ * 指令口上共用的读取面（#862）：各 com_<编号> 方法按需取用。
  *
- * 头部七道检查（实测，K7 顺序逐文件不同）：
- *   1. ASSI > 0 && ASSIPLAY（助手调教）→ 跳过；
- *   2. TEQUIP:45 && SELECTCOM != 45（口塞）→ 跳过；
- *   3. TFLAG:899（失神）→ 跳过；
- *   4. TEQUIP:89（兽奸）→ **岔去本文件真身 DOG_KOJO_7**；
- *   5. TEQUIP:55（死斗场）→ **岔去本文件真身 COLOSSEUM_KOJO_7**；
- *   6. TALENT:9 == 1（崩坏）→ 跳过；
- *   7. TEQUIP:90（触手）→ 跳过。
- *
- * SELECTCOM 分支覆盖（按本文件顺序）：0/1/2/3/5/6/7/8/9/10/11/12/13/14/15/16/
- * 19/20/21/22/23/26/27/28/29/30/31/32/33/34/35/36/37/40/41/42/43/44/45/46/
- * 55/56/123/125/126/127/69/124/80/87，各支未省略角色位的 TALENT/CFLAG 一律
- * 展开 TARGET。CFLAG:301-400 是各指令的计数器状态机（初回写入、二回目以降
- * 按素质/刻印分档取首个命中）。
- *
+ * 与原巨型函数开头的局部变量同义，只是每次调用取一次当前状态。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
- * @returns {Promise<number>} 0（TRYCALLFORM 不读返回值）
+ * @returns {object} 各 com 方法解构使用
  */
-async function kojo_message_com_7(rand) {
+function bind_ctx(rand) {
   const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const master_name = chara_name(MASTER); // %NAME:MASTER%
   const master = MASTER; // ABL:MASTER:12 等省略前缀写法的展开
-
-  // 助手调教时跳过
-  if (era_flag.assi > 0 && era_flag.assiplay) {
-    return 0;
-  }
-  // 口塞着用时跳过（SELECTCOM == 45 自己说话不算）
-  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom !== 45) {
-    return 0;
-  }
-  // 失神时跳过
-  if (era_tflag.get(899)) {
-    return 0;
-  }
-  // 兽奸PLAY中是专用口上——岔去本文件真身
-  if (EraChara.get(target).tequip.get(89)) {
-    await dog_kojo_7(rand_n);
-    return 0;
-  }
-  // 死斗场中是专用口上——岔去本文件真身
-  if (EraChara.get(target).tequip.get(55)) {
-    await colosseum_kojo_7(rand_n);
-    return 0;
-  }
-  // 崩坏时跳过
-  if (EraChara.get(target).talent.get(9) == 1) {
-    return 0;
-  }
-  // 触手调教中跳过
-  if (EraChara.get(target).tequip.get(90)) {
-    return 0;
-  }
-  if (era_flag.selectcom == 0) {
-    if (EraChara.get(target).cflag.get(301) == 0) {
-      if (EraChara.get(target).mark.get(2) >= 2) {
-        await era.printAndWait(
-          `「嗯…呼、唔…嗯…不能再温柔一点吗？…啊…嗯…啊嗯」`,
-        );
-        await era.printAndWait(
-          `${target_name}的身体因为被爱抚扭动着、吐出叹息般的呻吟………`,
-        );
-      } else {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(`「嗯啊…只是感觉有些痒而已…快点把手拿开」`);
-          await era.printAndWait(
-            `${target_name}的身体扭动着，想从${player_name}的爱抚中逃走………`,
-          );
-        } else {
-          await era.printAndWait(`「要做什么...？呵呵、你这种人也想爱抚我？」`);
-          await era.printAndWait(
-            `${target_name}因为${player_name}笨拙的爱抚技巧而嘲笑着………`,
-          );
-        }
-      }
-      // CFLAG:301  = 1（变量语义：CFLAG 族，301）
-      EraChara.get(target).cflag.set(301, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「再激烈一些…我的身体啊…啊嗯…想要更多的…啊哈…嗯啊啊啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}的身体因为爱抚不住的扭动着，就像是在跳淫荡的舞蹈一样。`,
-        );
-        await era.printAndWait(`她已经敏感到了令人吃惊的地步。`);
-        if (
-          rand_n(2) == 0 &&
-          (EraChara.get(target).stain.get(0) < 2 ||
-            EraChara.get(target).stain.get(0) == 16 ||
-            EraChara.get(target).stain.get(0) == 17 ||
-            EraChara.get(master).talent.get(64) ||
-            era_flag.assiplay) &&
-          EraChara.get(target).tequip.get(45) == 0 &&
-          EraChara.get(target).cflag.get(16) != -1
-        ) {
-          await era.printAndWait(
-            `「啊咿…嗯啊…嗯呼…嗯…啊呼…更…更进一步也不要紧哦？」`,
-          );
-          await era.printAndWait(
-            `${target_name}和${player_name}激烈的接吻着摩擦着身体、进一步要求你的爱抚、`,
-          );
-          await era.printAndWait(
-            `「嗯啊…呼啊呼啊…进入…进入我身体也没有关系哦，不管是胸部还是小穴都已经饥渴难耐了${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊…我的奶子好难受…更多的揉弄它吧…啊…嗯呼呜呜…啊…啊咿～${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}每次被爱抚身体都疯狂的扭动着，毫不顾忌的大声淫叫………`,
-          );
-        }
-        // CFLAG:301  = 6（变量语义：CFLAG 族，301）
-        EraChara.get(target).cflag.set(301, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「呼…再更多的给我、身体…啊嗯…抚摸我的身体把…啊嗯…啊…啊呼${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}被${player_name}抚摸着，因为过于刺激连表情都出神了，只盼望着${player_name}进一步行动。`,
-        );
-        if (
-          rand_n(2) == 0 &&
-          (EraChara.get(target).stain.get(0) < 2 ||
-            EraChara.get(target).stain.get(0) == 16 ||
-            EraChara.get(target).stain.get(0) == 17 ||
-            EraChara.get(master).talent.get(64) ||
-            era_flag.assiplay) &&
-          EraChara.get(target).tequip.get(45) == 0 &&
-          EraChara.get(target).cflag.get(16) != -1
-        ) {
-          await era.printAndWait(
-            `「呼嗯…嗯…吸…呼…更激烈的和我接吻吧…嗯吸…嗯呼呼${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}和${target_name}的舌头互相纠缠着，挑逗着敏感地带。`,
-          );
-          await era.printAndWait(`「嗯呼…啊…那、那里、更加的…我…啊啊♪」`);
-        } else {
-          await era.printAndWait(
-            `「亲爱的魔王大人啊…啊啊…更多的爱我吧………${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}紧抱着${target_name}的身体、抚摸着敏感地带、手在蜜裂处挑逗着………`,
-          );
-        }
-        // CFLAG:301  = 5（变量语义：CFLAG 族，301）
-        EraChara.get(target).cflag.set(301, 5);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「啊啊…那里…那里是…咕…呜…啊…啊嗯！」`);
-        await era.printAndWait(
-          `${target_name}因为${player_name}的爱抚身体激烈的抖动着。`,
-        );
-        await era.printAndWait(
-          `已经屈服了的${target_name}无论被${player_name}抚摸任何地方也无法拒绝。`,
-        );
-        if (
-          rand_n(2) == 0 &&
-          (EraChara.get(target).stain.get(0) < 2 ||
-            EraChara.get(target).stain.get(0) == 16 ||
-            EraChara.get(target).stain.get(0) == 17 ||
-            EraChara.get(master).talent.get(64) ||
-            era_flag.assiplay) &&
-          EraChara.get(target).tequip.get(45) == 0 &&
-          EraChara.get(target).cflag.get(16) != -1
-        ) {
-          await era.printAndWait(
-            `「呼啊…啊…我、我…这样…嗯…嗯呼…嗯呜呜………呼啊」`,
-          );
-          await era.printAndWait(
-            `压住了${target_name}的嘴唇、也只留下了呻吟和喘息的空间………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊…啊嗯…啊…我…不行了…啊、呵、呵、呜咿！」`,
-          );
-          await era.printAndWait(
-            `${target_name}在${player_name}的手臂中挣扎着，很可爱的样子………`,
-          );
-        }
-        // CFLAG:301  = 4（变量语义：CFLAG 族，301）
-        EraChara.get(target).cflag.set(301, 4);
-      } else if (
-        EraChara.get(target).mark.get(2) == 2 &&
-        (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「嗯…呼、呼唔…嗯…不能再温柔一点吗？…啊…嗯…啊嗯」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊…呼嗯…竟然对我做这种事…啊嗯…我可是很介意的…嗯！我不会原谅你了…啊！」`,
-          );
-        }
-        await era.printAndWait(
-          `${target_name}的身体因为被爱抚扭动着、吐出叹息般的呻吟………`,
-        );
-        // CFLAG:301  = 3（变量语义：CFLAG 族，301）
-        EraChara.get(target).cflag.set(301, 3);
-      } else if (
-        EraChara.get(target).mark.get(2) <= 1 &&
-        (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch == 2)
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(`「嗯啊…只是感觉有些痒而已…快点把手拿开」`);
-          await era.printAndWait(
-            `${target_name}的身体扭动着，想从${player_name}的爱抚中逃走………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「你在做什么呢？简直就像一只小蚯蚓在蠕动一样」`,
-          );
-          await era.printAndWait(
-            `${target_name}嘲笑着${player_name}笨拙的爱抚技巧………`,
-          );
-        }
-        // CFLAG:301  = 2（变量语义：CFLAG 族，301）
-        EraChara.get(target).cflag.set(301, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 1) {
-    if (EraChara.get(target).cflag.get(302) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        await era.printAndWait(
-          `「啊啊！翻开什么的！…哎哎、感觉好奇怪…你，你居然把我的…处女膜再生了吗…咕呜………」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为被${player_name}扒开蜜裂而满脸通红的害羞着………`,
-        );
-      } else {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(`「啊呜…咕…嗯嗯…舌头…在我的里面…啊啊啊！」`);
-          await era.printAndWait(
-            `${target_name}因为${player_name}的舔阴扭动着腰身呻吟着………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「嗯…嗯呼呼…好难为情啊、喏、好好舔啊要是舒服了我就原谅你♪」`,
-          );
-          await era.printAndWait(
-            `${target_name}边笑，边接受了${player_name}的舔阴………`,
-          );
-        }
-      }
-      // CFLAG:302  = 1（变量语义：CFLAG 族，302）
-      EraChara.get(target).cflag.set(302, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「再激烈一点…狠狠的吮吸玩弄我的小穴吧~${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为蜜裂被人舔咬咀嚼着，整个人都因为快感呆滞了，口水垂下。`,
-        );
-        await era.printAndWait(
-          `「啊啊…啊…好棒…好棒…舌头在最深处${heart(1)} 真、真是太棒了…更多的舔、玩弄我的小穴吧${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}的每次喘息呻吟都伴随着爱液四溅………`,
-        );
-        // CFLAG:302  = 5（变量语义：CFLAG 族，302）
-        EraChara.get(target).cflag.set(302, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊嗯…嗯…不要舔啊…那样…啊啊…会弄脏魔王大人的嘴…嗯…啊、啊呜啊啊啊啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}的蜜裂被尽情的舔舐着。爱液一股一股的冒出来滋润了${player_name}的嘴。`,
-        );
-        await era.printAndWait(
-          `「不行了…已、又要去了…啊…啊啊啊…嗯…啊咿～${heart(1)}」`,
-        );
-        // CFLAG:302  = 4（变量语义：CFLAG 族，302）
-        EraChara.get(target).cflag.set(302, 4);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「哈…啊…啊…咕…嗯呼啊！」`);
-        await era.printAndWait(
-          `${target_name}的蜜裂被激烈的舔舐着、阴唇都翻了出来。`,
-        );
-        await era.printAndWait(`「我、我这…这样下去…啊啊…啊…嗯…咕呜呜！」`);
-        // CFLAG:302  = 3（变量语义：CFLAG 族，302）
-        EraChara.get(target).cflag.set(302, 3);
-      } else if (
-        EraChara.get(target).cflag.get(302) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(`「啊啊…这样的！小穴最里面…舌头…啊啊啊！」`);
-          await era.printAndWait(
-            `${target_name}因为${player_name}的舔阴扭动着腰身呻吟着………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「嗯…嗯呼呼…好难为情啊、喏、好好舔啊要是舒服了我就原谅你♪」`,
-          );
-          await era.printAndWait(
-            `${target_name}边笑，边接受了${player_name}的舔阴………`,
-          );
-        }
-        // CFLAG:302  = 2（变量语义：CFLAG 族，302）
-        EraChara.get(target).cflag.set(302, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 2) {
-    if (EraChara.get(target).cflag.get(303) == 0) {
-      if (EraChara.get(target).abl.get(3) >= 3) {
-        await era.printAndWait(
-          `「啊啊…啊…不、不行啊…不能再被这样玩弄了…啊…呜咿！」`,
-        );
-        await era.printAndWait(
-          `${target_name}被开发了的肛门，接受着${player_name}的爱抚、感受到了极大的快感………`,
-        );
-      } else if (EraChara.get(master).abl.get(12) > 5) {
-        await era.printAndWait(
-          `「咕呜…呜呜呜呜…真、真让人感觉恶心…啊啊…再、再也不想这样了………」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为肛门被爱抚邹着眉头、似乎在忍耐着那个奇妙的感觉………`,
-        );
-      } else {
-        await era.printAndWait(
-          `「啊啊！好痛啊！痛死人了！快点给我停下来停下来啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为肛门被爱抚痛苦的发出悲鸣，从${player_name}的手中逃走………`,
-        );
-      }
-      // CFLAG:TARGET:303  = 1（变量语义：CFLAG 族，TARGET:303）
-      EraChara.get(target).cflag.set(303, 1);
-      return 0;
-    } else {
-      const P =
-        (EraChara.get(target).param.get(3) || 0) +
-        (EraChara.get(target).delta.get(3) || 0); // P = PALAM:3 + UP:3
-
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        P >= PALAMLV[2] &&
-        (EraChara.get(target).cflag.get(303) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「呼唔啊啊…肛门好有感觉啊…啊嗯啊啊啊啊！这个！这个真是不错啊！…啊啊${heart(1)}」`,
-        );
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「呼啊啊…啊…啊…嗯…咕嗞咕嗞的！我的肛门变得乱七八糟了啊啊啊${heart(1)}」`,
-          );
-        }
-        await era.printAndWait(
-          `${target_name}的肛门因为充分的润滑了，${player_name}的手指咕嗞咕嗞的轻易插了进去………`,
-        );
-        // CFLAG:303  = 7（变量语义：CFLAG 族，303）
-        EraChara.get(target).cflag.set(303, 7);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        P < PALAMLV[2] &&
-        (EraChara.get(target).cflag.get(303) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊嗯…不行啊魔王大人…请稍微慢一点…啊？　啊…嗯咕…啊呜！」`,
-        );
-        await era.printAndWait(
-          `是因为润滑还不够吗？${target_name}发出了痛苦的呻吟声………`,
-        );
-        // CFLAG:303  = 6（变量语义：CFLAG 族，303）
-        EraChara.get(target).cflag.set(303, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        P >= PALAMLV[2] &&
-        (EraChara.get(target).cflag.get(303) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊啊啊！我的屁股…嗯…啊嗯…发出奇怪的声音了…呜、真是太令人羞耻了！」`,
-        );
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「哈啊啊…啊…啊…嗯…好舒服…但是…啊啊…嗯好羞耻啊${heart(1)}」`,
-          );
-        }
-        await era.printAndWait(
-          `${target_name}的肛门因为充分的润滑了，${player_name}的手指咕嗞咕嗞的轻易插了进去………`,
-        );
-        // CFLAG:303  = 5（变量语义：CFLAG 族，303）
-        EraChara.get(target).cflag.set(303, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        P < PALAMLV[2] &&
-        (EraChara.get(target).cflag.get(303) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊、我的屁股…啊啊…能、再稍微再弄湿一点吗…嗯…啊嗯…！」`,
-        );
-        await era.printAndWait(
-          `是因为润滑还不够吗？${target_name}发出了痛苦的呻吟声………`,
-        );
-        // CFLAG:303  = 4（变量语义：CFLAG 族，303）
-        EraChara.get(target).cflag.set(303, 4);
-      } else if (
-        P >= PALAMLV[2] &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(303) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「啊啊…啊…不、不行…再这样玩弄的话…啊…嗯咕！」`);
-        await era.printAndWait(
-          `${target_name}被充分开发的肛门很轻松的就用手指插了进去，因为${player_name}的爱抚、产生了相当的快感。`,
-        );
-        await era.printAndWait(
-          `「连这么肮脏的地方都要玩弄吗…啊…啊啊…啊啊啊啊啊啊！」`,
-        );
-        await era.printAndWait(
-          `故意激烈的玩弄起来，${target_name}的脸色随着涌出的快感变红了………`,
-        );
-        // CFLAG:303  = 3（变量语义：CFLAG 族，303）
-        EraChara.get(target).cflag.set(303, 3);
-      } else if (
-        EraChara.get(target).cflag.get(223) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(
-            `「反正、做这种事情也只会让人感到厌恶而言…啊啊、停、停下来………」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为肛门被爱抚邹着眉头、似乎在忍耐着那个奇妙的感觉………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「变态！真是脏死了太肮脏了！不要再玩弄那样的地方了！」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为肛门被爱抚痛苦的发出悲鸣，从${player_name}的手中逃走了………`,
-          );
-        }
-        // CFLAG:303  = 2（变量语义：CFLAG 族，303）
-        EraChara.get(target).cflag.set(303, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 3) {
-    if (EraChara.get(target).cflag.get(304) == 0) {
-      await era.printAndWait(`「咕…嗯…啊、看到我自慰而感到兴奋了吗…？」`);
-      if (
-        EraChara.get(target).talent.get(76) == 1 ||
-        EraChara.get(target).talent.get(85) == 1
-      ) {
-        await era.printAndWait(
-          `「啊啊…没关系…变成这样的小穴…全部都看见吧………${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边在你面前自慰着，一边吐出热烈的呻吟声………`,
-        );
-      } else {
-        await era.printAndWait(`「咔、真是最差劲了！咕…呜呜…咕～………！」`);
-        await era.printAndWait(
-          `${target_name}一边露出快要哭出来的表情一边被迫自慰着………`,
-        );
-      }
-      // CFLAG:TARGET:304  = 1（变量语义：CFLAG 族，TARGET:304）
-      EraChara.get(target).cflag.set(304, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).talent.get(0) == 1 &&
-        (EraChara.get(target).cflag.get(304) <= 8 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「呵呵…我的处女膜很好的再生了啊、魔王大人~${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}扒开自己的小穴，叽咕叽咕的自慰着。`,
-        );
-        await era.printAndWait(
-          `「随魔王大人高兴，不管多少次处女也可以被魔王大人夺走哦…呵呵呵${heart(1)}」`,
-        );
-        // CFLAG:304  = 9（变量语义：CFLAG 族，304）
-        EraChara.get(target).cflag.set(304, 9);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(31) >= 3 &&
-        (EraChara.get(target).cflag.get(304) <= 7 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊啊嗯…自慰最棒了${heart(1)} 啊啊手完全停不下来${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的手疯狂的自慰着，像潮吹一样爱液到处飞溅。`,
-          );
-          await era.printAndWait(
-            `「啊嗯…在魔王大人的调教下，我已经变成这么淫乱的女人了啊…啊啊啊${heart(1)}」`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「哈啊哈啊…我每天晚上都会这样自慰${heart(1)} 啊啊…啊嗯…这…太棒了${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}轻车熟路的用各种手势自慰着、一边说着猥琐的话，一边呻吟一边疯狂自慰。`,
-          );
-          await era.printAndWait(
-            `「啊啊…啊嗯…啊啊…哈啊哈啊…魔王大人魔王大人啊…我的小穴好想被侵犯，好想要大肉棒插进来，想要的不得了！${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「哈唔…自慰最高…啊啊${heart(1)} …整个人都要飞起来了…呵啊…哈啊啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的情欲已经完全显露在眼神中，被${player_name}看着、完全沉浸在了自慰的快感中。`,
-          );
-          await era.printAndWait(
-            `「咿啊…咿嗯嗯…唔啊啊…啊啊～${heart(1)} 咿啊哈啊…自慰实在太棒了…啊啊…唔啊啊…啊呼啊…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `谁能想到那个自慰狂的姿态会是从前那个心高气傲的亲卫队队长呢………`,
-          );
-        }
-        // CFLAG:304  = 8（变量语义：CFLAG 族，304）
-        EraChara.get(target).cflag.set(304, 8);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(31) < 3 &&
-        (EraChara.get(target).cflag.get(304) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「嗯…啊啊嗯…啊呼…啊啊…比起自慰更想用魔王大人的手来…嗯呼呼…嗯…啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}虽然嘴上抱怨着，但是自慰的手并没有停下来。`,
-          );
-          await era.printAndWait(
-            `「啊啊嗯…嗯、哈啊嗯…啊啊～…啊…不、已经要不行了…啊啊嗯${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「哈啊…手淫好舒服啊…嗯…啊嗯…啊、呜咿、魔王大人快看我♪」`,
-          );
-          await era.printAndWait(
-            `${target_name}像是炫耀一样分开双腿，手在蜜裂处抽动着。已经湿透了的蜜裂发出淫靡猥琐的声音。`,
-          );
-          await era.printAndWait(
-            `「啊啊嗯…嗯…啊…啊呼…在我的手淫下兴奋起来了吧…需要的时候可以随时使用我的身体哦${heart(1)} 嗯啊啊哈哼啊${heart(1)}」`,
-          );
-        }
-        // CFLAG:304  = 7（变量语义：CFLAG 族，304）
-        EraChara.get(target).cflag.set(304, 7);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(0) == 1 &&
-        (EraChara.get(target).cflag.get(304) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊哈…我知道了、不过好不容易再生的、处女膜要是弄破了怎么办啊…嗯…啊啊嗯${heart(1)}」`,
-        );
-        await era.printAndWait(`${target_name}一边疑虑着摆弄起了自己的私处。`);
-        await era.printAndWait(
-          `「啊…嗯…嗯呼…啊啊…这、也真是让人着急难受…嗯啊嗯！」`,
-        );
-        // CFLAG:304  = 6（变量语义：CFLAG 族，304）
-        EraChara.get(target).cflag.set(304, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(31) >= 3 &&
-        (EraChara.get(target).cflag.get(304) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊嗯${heart(1)} 啊…啊啊嗯${heart(1)} 自慰真是太舒服了…啊嗯啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}分开双腿一边向${player_name}展示着，一边激烈的自慰。`,
-          );
-          await era.printAndWait(
-            `「请、请看着…我想着魔王大人自慰已经快要高潮了…啊呜啊哈${heart(1)}」`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「是、魔王大人命令的话不管多少次我都能自慰给您看${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}微微一笑张开双腿，手在蜜裂处玩弄着、自慰的快感充斥全身。`,
-          );
-          await era.printAndWait(
-            `「哈啊…啊嗯啊啊…怎么样？感觉兴奋了吗？　啊嗯…啊真是抱歉嗯嗯${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「我、我居然这么的喜欢上了手淫…嗯…呼…啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边发出魅惑的声音。手激烈的动了起来。`,
-          );
-          await era.printAndWait(
-            `「啊啊…更多…想获得更多的快感…啊啊…啊嗯…啊哈嗯${heart(1)}」`,
-          );
-        }
-        // CFLAG:304  = 5（变量语义：CFLAG 族，304）
-        EraChara.get(target).cflag.set(304, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(31) < 3 &&
-        (EraChara.get(target).cflag.get(304) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「虽、虽然很羞耻…但如果魔王大人想看的话…啊嗯…啊啊…啊哈…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}两腿分的大开激烈的自慰着。淫靡的气味飘了过来，勾起了${player_name}的欲望。`,
-          );
-          await era.printAndWait(
-            `「嗯…呼呼…魔王大人也差不多想要了吧…啊嗯…嗯…啊啊嗯${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「相比我自己手淫…还是魔王大人的拥抱更好…但如果是命令…还是会去做了………♪」`,
-          );
-          await era.printAndWait(
-            `${target_name}红着脸继续自慰着。噗叽噗叽的淫猥声音回响着。`,
-          );
-          await era.printAndWait(
-            `「呼啊呼啊…啊啊嗯…我会一直做下去的${heart(1)}」`,
-          );
-        }
-        // CFLAG:304  = 4（变量语义：CFLAG 族，304）
-        EraChara.get(target).cflag.set(304, 4);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        EraChara.get(target).abl.get(31) >= 1 &&
-        (EraChara.get(target).cflag.get(304) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊嗯…嗯…我、让我做这种事…居然也会感觉到舒服什么的…啊啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}的眼中因为快乐湿润了、手指的动作也越来越激烈。`,
-          );
-          await era.printAndWait(
-            `「哈啊哈啊…啊嗯…不、不要看…不要看！啊…啊嗯…啊啊！」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「呼啊…啊…嗯…啊啊嗯…请、请原谅我吧…不能再做下去了…嗯…啊嗯！」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边掉着眼泪一边自慰。手已经不能停下来了。`,
-          );
-          await era.printAndWait(
-            `「啊…为什么…这种快感无法停止…啊啊…呼…嗯嗯～！」`,
-          );
-        }
-        // CFLAG:304  = 3（变量语义：CFLAG 族，304）
-        EraChara.get(target).cflag.set(304, 3);
-      } else if (
-        EraChara.get(target).cflag.get(304) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊嗯…嗯…变、变态…你、你不要看啊…啊…咕呜！」`,
-          );
-          await era.printAndWait(`${target_name}的手为难的动着………`);
-        } else {
-          await era.printAndWait(
-            `「啊…为什么我非得做这样的事…不、不要看我！」`,
-          );
-          await era.printAndWait(
-            `${target_name}在${player_name}的命令下不得已自慰着………`,
-          );
-        }
-        // CFLAG:304  = 2（变量语义：CFLAG 族，304）
-        EraChara.get(target).cflag.set(304, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 5) {
-    if (EraChara.get(target).cflag.get(306) == 0) {
-      if (
-        EraChara.get(target).talent.get(130) == 1 &&
-        EraChara.get(target).param.get(5) > PALAMLV[3] &&
-        EraChara.get(target).tequip.get(16) == 0 &&
-        EraChara.get(target).tequip.get(15) == 0
-      ) {
-        if (
-          EraChara.get(target).talent.get(76) == 1 ||
-          EraChara.get(target).talent.get(85) == 1
-        ) {
-          await era.printAndWait(`「啊…我的母乳…请…请喝吧…${heart(1)}」`);
-          await era.printAndWait(
-            `${target_name}的乳头被吮吸着，出神的抚摸着${player_name}的头………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「呜啊啊…这这是！是母乳…好难受…呜…再这样揉动就要流出来了！」`,
-          );
-        }
-      } else {
-        if (
-          EraChara.get(target).talent.get(76) == 1 ||
-          EraChara.get(target).talent.get(85) == 1
-        ) {
-          await era.printAndWait(
-            `「啊…怎么样我引以为傲的巨乳…嗯…啊哈嗯${heart(1)}」`,
-          );
-          await era.printAndWait(`「再更多的揉动也不要紧哦…${heart(1)}」`);
-        } else if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(
-            `「啊呜…这讨厌的感觉是什么？　你就是用这样的手段让其他人沦陷了吗…可恶！」`,
-          );
-          await era.printAndWait(
-            `${target_name}吐出炙热的气息，就这样被${player_name}改变着………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「呀…好、好痛啊…！捏的太用力的…咕…停、快停下来！啊啊！」`,
-          );
-          await era.printAndWait(
-            `${player_name}很用力的揉动着${target_name}的巨乳，让她痛苦不已………`,
-          );
-        }
-      }
-      // CFLAG:TARGET:306  = 1（变量语义：CFLAG 族，TARGET:306）
-      EraChara.get(target).cflag.set(306, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(130) == 1 &&
-        EraChara.get(target).param.get(5) > PALAMLV[3] &&
-        EraChara.get(target).tequip.get(16) == 0 &&
-        EraChara.get(target).tequip.get(15) == 0
-      ) {
-        if (
-          EraChara.get(target).talent.get(76) == 1 &&
-          (EraChara.get(target).cflag.get(306) <= 4 ||
-            era_flag.kojo_switch == 2)
-        ) {
-          await era.printAndWait(
-            `「我的母乳全部喝下去吧！请喝下去哦${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的表情因为母乳被吮吸而陶醉在愉悦中了………`,
-          );
-          // CFLAG:306  = 5（变量语义：CFLAG 族，306）
-          EraChara.get(target).cflag.set(306, 5);
-        } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
-          (EraChara.get(target).cflag.get(306) <= 3 ||
-            era_flag.kojo_switch == 2)
-        ) {
-          await era.printAndWait(`「啊…我的母乳…请…再多喝一点吧…${heart(1)}」`);
-          await era.printAndWait(
-            `${target_name}的乳头被吮吸着，出神的抚摸着${player_name}的头………`,
-          );
-          // CFLAG:306  = 4（变量语义：CFLAG 族，306）
-          EraChara.get(target).cflag.set(306, 4);
-        } else if (
-          EraChara.get(target).abl.get(1) >= 3 &&
-          (EraChara.get(target).cflag.get(306) <= 2 ||
-            era_flag.kojo_switch == 2)
-        ) {
-          await era.printAndWait(
-            `「啊…啊啊…母乳被吸着…感到了…呼、呜、啊啊啊………」`,
-          );
-          await era.printAndWait(`${target_name}因为母乳被吮吸的快感呆滞了………`);
-          // CFLAG:306  = 3（变量语义：CFLAG 族，306）
-          EraChara.get(target).cflag.set(306, 3);
-        } else if (
-          EraChara.get(target).cflag.get(306) <= 1 ||
-          era_flag.kojo_switch == 2
-        ) {
-          await era.printAndWait(
-            `「呜啊啊…这这是！是母乳…好难受…呜…再这样刺激就要流出来了！」`,
-          );
-          await era.printAndWait(
-            `${player_name}把乳头吸入口中，${target_name}的母乳流了出来………`,
-          );
-          // CFLAG:306  = 2（变量语义：CFLAG 族，306）
-          EraChara.get(target).cflag.set(306, 2);
-        }
-      } else {
-        if (
-          EraChara.get(target).talent.get(76) == 1 &&
-          (EraChara.get(target).cflag.get(306) <= 4 ||
-            era_flag.kojo_switch == 2)
-        ) {
-          await era.printAndWait(
-            `「啊啊嗯！更加激烈的…揉我的胸部吧${heart(1)} 啊啊啊！这样晃动着${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的巨乳被抓住肆意的玩弄着。${target_name}只剩下了快感`,
-          );
-          await era.printAndWait(
-            `「呼唔啊啊啊啊…我…巨乳真是太好了…哼这么舒服…啊、啊哈啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的乳头只是被轻轻一提整个人都痉挛了………`,
-          );
-          // CFLAG:306  = 5（变量语义：CFLAG 族，306）
-          EraChara.get(target).cflag.set(306, 5);
-        } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
-          (EraChara.get(target).cflag.get(306) <= 3 ||
-            era_flag.kojo_switch == 2)
-        ) {
-          await era.printAndWait(
-            `「是…我的胸部也是魔王大人的东西…请随您喜好玩弄吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}微微一笑把身体倾了过去让${player_name}随意玩弄那对巨乳。`,
-          );
-          await era.printAndWait(
-            `「啊啊…啊嗯…呼啊啊…好舒服…这…这真是太…啊嗯…嗯嗯呼啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}表情荡漾的在${player_name}的双臂中………`,
-          );
-          // CFLAG:306  = 4（变量语义：CFLAG 族，306）
-          EraChara.get(target).cflag.set(306, 4);
-        } else if (
-          EraChara.get(target).abl.get(1) >= 3 &&
-          (EraChara.get(target).cflag.get(306) <= 2 ||
-            era_flag.kojo_switch == 2)
-        ) {
-          await era.printAndWait(
-            `${player_name}狠狠的揉捏着${target_name}的巨乳、按理说平常只会引起痛苦，但对现在的${target_name}而言只能感受到无上的快感。`,
-          );
-          await era.printAndWait(
-            `「哈…哈…我的胸部会这么有感觉…嗯…呜呜啊…呜、不能拉长啊…咿啊～！」`,
-          );
-          await era.printAndWait(
-            `乳头被提拉伸长、${target_name}发出沉重的呻吟………`,
-          );
-          // CFLAG:306  = 3（变量语义：CFLAG 族，306）
-          EraChara.get(target).cflag.set(306, 3);
-        } else if (
-          EraChara.get(target).cflag.get(306) <= 1 ||
-          era_flag.kojo_switch == 2
-        ) {
-          if (EraChara.get(master).abl.get(12) > 5) {
-            await era.printAndWait(
-              `「啊啊啊…！真是…真是讨厌的手…啊啊…呼啊…嗯…呜咿！」`,
-            );
-            await era.printAndWait(
-              `${target_name}大口的喘着炙热的气息，巨乳在${player_name}的手中改变着形状………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「呀…好、好痛啊…！捏的太用力的…咕…停、快停下来！啊啊！」`,
-            );
-            await era.printAndWait(
-              `${player_name}很用力的揉动着${target_name}的巨乳，让她痛苦不已………`,
-            );
-          }
-          // CFLAG:306  = 2（变量语义：CFLAG 族，306）
-          EraChara.get(target).cflag.set(306, 2);
-        }
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 6) {
-    if (
-      EraChara.get(target).cflag.get(307) == 0 &&
-      kojo_event.first_kiss_event
-    ) {
-      await era.printAndWait('');
-      // CFLAG:307  = 1（变量语义：CFLAG 族，307）
-      EraChara.get(target).cflag.set(307, 1);
-      return 0;
-    } else if (EraChara.get(target).cflag.get(307) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `${target_name}和${player_name}抱在一起，互相亲吻。`,
-        );
-        await era.printAndWait(
-          `「哈呜…嗯…嗯啾…啾…嗯…呼…咿唔…啊嗯、哈…嗯啾…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `舌头纠缠着互相交换着唾液、整整十分钟后才缓缓离开。`,
-        );
-        await era.printAndWait(`「哈哈…呵呵、感觉还不够呢………」`);
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「是…我喜欢和魔王大人接吻哦♪　啾啾…嗯…啾呜…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}抱着${player_name}的头亲吻着嘴唇、舌头互相纠缠着。`,
-        );
-        await era.printAndWait(
-          `「是…咕呜…啾…嗯…啾…呜嗯…嗯咕…嗯…啾～${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `舌头互相纠缠到麻木、唾液也交换太多次喝光了、像是媚药一样流进${player_name}的胃中。`,
-        );
-        await era.printAndWait(
-          `「嗯…嗯唔…呼啊………我的嘴唇除了魔王大人以外谁也不能接受了…♪」`,
-        );
-      } else {
-        await era.printAndWait(`「嗯…居然………啊、竟然和你的嘴唇…呜呜」`);
-        await era.printAndWait(`${target_name}哭着擦了很多次嘴角………`);
-      }
-      // CFLAG:307  = 1（变量语义：CFLAG 族，307）
-      EraChara.get(target).cflag.set(307, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…嗯…接下来是…品尝唾液…${heart(1)} 啊嗯…啊～${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}主动张开嘴伸出不规矩的舌头期待的接着从${player_name}舌头顺着滴下来的唾液。`,
-        );
-        await era.printAndWait(
-          `「嗯咕…嗯唔嗯呵呵…啊…魔王大人的唾液真是美味呢，连头脑要不清醒了…嗯…啾啾${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}就那样咬住了${player_name}的舌头吮吸起来………`,
-        );
-        // CFLAG:307  = 5（变量语义：CFLAG 族，307）
-        EraChara.get(target).cflag.set(307, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「想要接吻吗、没有问题哦…我已经是魔王大人的东西了…」`,
-        );
-        await era.printAndWait(
-          `陶醉的笑着，捏着${target_name}的下巴，${player_name}夺去了她的唇。`,
-        );
-        await era.printAndWait(
-          `「嗯！咕…啾…啾…嗯呜…嗯呼${heart(1)} 呜…今天真是激烈啊…啊嗯${heart(1)}」`,
-        );
-        await era.printAndWait(`然后整整五分钟都在品尝${target_name}的嘴唇………`);
-        // CFLAG:307  = 4（变量语义：CFLAG 族，307）
-        EraChara.get(target).cflag.set(307, 4);
-      } else if (
-        EraChara.get(target).abl.get(10) >= 2 &&
-        (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `${target_name}稍微显得顺从了一些，接吻也不怎么抵抗了。`,
-        );
-        await era.printAndWait(
-          `「嗯…啊呜…嗯嗯啾…啾…嗯…哈…已、已经足够了吧…？」`,
-        );
-        await era.printAndWait(
-          `${target_name}的眼睛湿润了，是因为屈辱的缘故吧………`,
-        );
-        // CFLAG:307  = 3（变量语义：CFLAG 族，307）
-        EraChara.get(target).cflag.set(307, 3);
-      } else if (
-        EraChara.get(target).cflag.get(307) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「嗯！咕…不、不行…果然接吻还是…啊…嗯…唔唔唔～！」`,
-        );
-        await era.printAndWait(
-          `抓着${target_name}的下巴强行的接吻了。这种屈辱让${target_name}禁不住流下了眼泪………`,
-        );
-        // CFLAG:307  = 2（变量语义：CFLAG 族，307）
-        EraChara.get(target).cflag.set(307, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 7) {
-    if (EraChara.get(target).cflag.get(308) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(`「呵呵、我淫乱的小穴，想要看的话尽管看吧…♪」`);
-        await era.printAndWait(
-          `${target_name}不知羞耻的敞开双腿，炫耀一般的用舌头舔着嘴唇。`,
-        );
-        await era.printAndWait(
-          `随着${player_name}的视线，有了强烈的反应，爱液从小穴中满溢而出。`,
-        );
-        await era.printAndWait(
-          `「我淫乱的小穴…如果魔王大人喜欢的话，品尝一下也未尝不可哦${heart(1)}」`,
-        );
-        if (EraChara.get(target).talent.get(0) == 1) {
-          await era.printAndWait(
-            `「为了这种事特意把我变回处女…魔王大人还真是个浪漫主义者呢………」`,
-          );
-        }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(`「好的、请。请看我那里面的…${heart(1)}」`);
-        await era.printAndWait(
-          `${target_name}高兴的笑着掰开外阴。爱液慢慢从小穴里流了出来。`,
-        );
-        await era.printAndWait(`「想怎么使用玩弄…就随魔王大人喜欢了………」`);
-        if (EraChara.get(target).talent.get(0) == 1) {
-          await era.printAndWait(
-            `「啊啊、经由魔王大人的手修复的处女膜…看见了吗…？」`,
-          );
-        }
-      } else {
-        await era.printAndWait(
-          `「为、为什么我要做这样的事…真是…太屈辱了………！」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边悔恨的咬着牙，一边慢慢张开大腿。`,
-        );
-        await era.printAndWait(
-          `「被使用摩擦过的阴唇变得肥大了？才，才没有这样的事情呢！好 好过分！」`,
-        );
-        if (EraChara.get(target).talent.get(0) == 1) {
-          await era.printAndWait(
-            `${target_name}的处女膜被很好的再生了、这让金红桃感到很不舒服………`,
-          );
-        }
-      }
-      // CFLAG:TARGET:308  = 1（变量语义：CFLAG 族，TARGET:308）
-      EraChara.get(target).cflag.set(308, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(308) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「怎么样？　我的淫乱小穴…♪」`);
-        await era.printAndWait(
-          `${target_name}不知羞耻的敞开双腿，炫耀一般的用舌头舔着嘴唇。`,
-        );
-        await era.printAndWait(
-          `随着${player_name}的视线，有了强烈的反应，爱液从小穴中满溢而出。`,
-        );
-        await era.printAndWait(
-          `「我淫乱的小穴…如果魔王大人喜欢的话，品尝一下也未尝不可哦${heart(1)}」`,
-        );
-        if (EraChara.get(target).talent.get(0) == 1) {
-          await era.printAndWait(
-            `「为了这种事特意把我变回处女…魔王大人还真是个浪漫主义者呢………」`,
-          );
-        }
-        // CFLAG:306  = 5（变量语义：CFLAG 族，306）
-        EraChara.get(target).cflag.set(306, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(308) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「是、我的那里请看个一清二楚吧…反正我是魔王大人的东西…啊啊啊${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}开心的笑着掰开外阴。爱液慢慢从小穴里流了出来。`,
-        );
-        await era.printAndWait(
-          `「习惯了这种淫乱行为的我…随魔王大人怎么样都行了………」`,
-        );
-        await era.printAndWait(
-          `${target_name}神情恍惚的扒开小穴向${player_name}展示着………`,
-        );
-        if (EraChara.get(target).talent.get(0) == 1) {
-          await era.printAndWait(
-            `「还有我的处女…请魔王大人再次夺走吧………${heart(1)}」`,
-          );
-        }
-        // CFLAG:306  = 4（变量语义：CFLAG 族，306）
-        EraChara.get(target).cflag.set(306, 4);
-      } else if (
-        EraChara.get(target).abl.get(17) >= 3 &&
-        (EraChara.get(target).cflag.get(308) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊啊…被您这样看着真是心情舒畅呢…啊啊我的脑袋好像变得奇怪了………？」`,
-        );
-        await era.printAndWait(
-          `${target_name}扒开小穴，对着${player_name}像是展示一样挺着身体，把腰部抬起来玩弄着自己的小穴。`,
-        );
-        await era.printAndWait(
-          `「啊啊…下面被全部看光了…我、我的小穴…是、是…淫乱不堪的小穴，请观赏！」`,
-        );
-        await era.printAndWait(`${target_name}完全陶醉在了露出的快感中`);
-        if (EraChara.get(target).talent.get(0) == 1) {
-          await era.printAndWait(
-            `${target_name}的处女膜被很好的再生了、这让金红桃感到很不舒服………`,
-          );
-        }
-        // CFLAG:306  = 3（变量语义：CFLAG 族，306）
-        EraChara.get(target).cflag.set(306, 3);
-      } else if (
-        EraChara.get(target).cflag.get(306) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「只要做一次以后都是一样的…谎言…啊啊、不、不要看我啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}用手扒开小穴，还不习惯的脸转向一旁，勉勉强强的对${player_name}看着。`,
-        );
-        await era.printAndWait(
-          `「已、已经、可以了吗？…咦、诶，照着说这些话就可以停下来…吗」`,
-        );
-        await era.printAndWait(
-          `${target_name}听着${player_name}在耳边说着猥琐下流的话语。`,
-        );
-        await era.printAndWait(
-          `「我、这是我的小穴…是、是个糟糕的小穴、总是想要肉棒的淫乱小穴，因为经常的自慰，所以变成了这个样子！」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为太过于屈辱，终于无法忍耐流出的眼泪………`,
-        );
-        if (EraChara.get(target).talent.get(0) == 1) {
-          await era.printAndWait(
-            `${target_name}的处女膜被很好的再生了、这让金红桃感到很不舒服………`,
-          );
-        }
-        // CFLAG:306  = 2（变量语义：CFLAG 族，306）
-        EraChara.get(target).cflag.set(306, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 8) {
-    if (EraChara.get(target).cflag.get(309) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「啊哈嗯…在我的小穴里搅拌吧，弄得乱七八糟吧…哼嗯啊哈啊啊${heart(1)}」`,
-        );
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        EraChara.get(target).talent.get(85) == 1
-      ) {
-        await era.printAndWait(
-          `「请…进入到更深的地方…无需顾虑我…嗯啊嗯…啊啊${heart(1)}」`,
-        );
-      } else if (EraChara.get(master).abl.get(12) > 5) {
-        await era.printAndWait(
-          `「啊啊…手指进到里面啊…嗯啊…要高潮了！…啊啊…要变得奇怪了呀…啊啊！」`,
-        );
-      } else {
-        await era.printAndWait(`「啊咕！痛！说了痛啊！啊、早点拔出去！」`);
-      }
-      // CFLAG:TARGET:309  = 1（变量语义：CFLAG 族，TARGET:309）
-      EraChara.get(target).cflag.set(309, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(309) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊嗯…小穴已经非常想要了呢…啊啊唔嗯${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}在${player_name}手指的搅拌下，小穴不住的收缩着。`,
-        );
-        await era.printAndWait(
-          `「已、已经…我的小穴已经受不了了…想要魔王大人的肉棒…嗯啊嗯好难受………${heart(1)}」`,
-        );
-        // CFLAG:309  = 5（变量语义：CFLAG 族，309）
-        EraChara.get(target).cflag.set(309, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(309) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哼啊嗯呼啊嗯！我的小穴是魔王大人专用的东西，魔王大人可以随时使用…啊嗯哼啊啊${heart(1)}」`,
-        );
-        await era.printAndWait(`${target_name}的阴道里黏黏糊糊、一缩一缩的。`);
-        await era.printAndWait(`「啊啊…啊嗯…啊哈暗…请随心所欲吧…${heart(1)}」`);
-        // CFLAG:309  = 4（变量语义：CFLAG 族，309）
-        EraChara.get(target).cflag.set(309, 4);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(309) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「嗯嗯！请、请再温柔一点…啊、轻一点…啊…啊啊～呜！」`,
-        );
-        await era.printAndWait(`${target_name}因为阴道壁被扣动着而发出悲鸣。`);
-        await era.printAndWait(`「呜、太过分了！…嗯啊嗯啊啊…咕好痛苦！」`);
-        // CFLAG:309  = 3（变量语义：CFLAG 族，309）
-        EraChara.get(target).cflag.set(309, 3);
-      } else if (
-        EraChara.get(target).cflag.get(309) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(
-            `「啊嗯…咕！这…这样的…你这家伙真的是太色情了…嗯唔…啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}的阴道壁被手指侵犯着，腰开始慢慢动了起来………`,
-          );
-        } else {
-          await era.printAndWait(`「停！很痛啊！快给我住手！」`);
-          await era.printAndWait(
-            `${target_name}因为被${player_name}玩弄着阴道而发出了悲鸣………`,
-          );
-        }
-        // CFLAG:309  = 2（变量语义：CFLAG 族，309）
-        EraChara.get(target).cflag.set(309, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 9) {
-    if (EraChara.get(target).cflag.get(310) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「啊啊啊～…我的肛门感觉好荡漾啊…更多…更多的～♪」`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「啊啊…好难为情啊、啊、请、请不要舔…嗯…啊啊嗯！」`,
-        );
-      } else {
-        await era.printAndWait(
-          `「啊啊！为、为什么要舔那样的地方呢！讨、讨厌啊！」`,
-        );
-      }
-      // CFLAG:TARGET:310  = 1（变量语义：CFLAG 族，TARGET:310）
-      EraChara.get(target).cflag.set(310, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「呜嗯啊呼好开心啊哈哈${heart(1)} 舔肛真是太棒了…啊啊啊…太舒服了…我…啊嗯${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}肛门被舔着，发出了快要融化般的声音。`,
-        );
-        await era.printAndWait(
-          `「啊嘿…舔肛什么的最棒了…啊啊…更…要更多…啊嗯啊哈…哈啊啊${heart(1)}」`,
-        );
-        // CFLAG:310  = 5（变量语义：CFLAG 族，310）
-        EraChara.get(target).cflag.set(310, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊哈…我的屁股也是…魔王大人的东西了…啊啊…嗯唔…啊哈…啊啊啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}的肛门被舔着，声音渐渐的从高亢尖锐变得柔和下来，像融化了一般。`,
-        );
-        await era.printAndWait(
-          `「啊呜…里面全部…都请品尝吧${heart(1)} 啊嗯啊哈呜啊啊～呜${heart(1)}」`,
-        );
-        // CFLAG:310  = 4（变量语义：CFLAG 族，310）
-        EraChara.get(target).cflag.set(310, 4);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「那、那种像狗一样…舔我的屁股什么的…嗯…啊啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}被${player_name}压住肛门，狠狠的舔着。`,
-        );
-        await era.printAndWait(
-          `「啊啊！对、对不起请原谅我！嗯！啊啊！啊！啊呜呜呜呜～！」`,
-        );
-        // CFLAG:310  = 3（变量语义：CFLAG 族，310）
-        EraChara.get(target).cflag.set(310, 3);
-      } else if (
-        EraChara.get(target).cflag.get(310) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「住、住手不要再舔了…还…咿、还在做…不要继续了…啊啊～呜！啊呜…天啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}肛门的每一根经脉都被舔舐着，${target_name}痛苦的哀鸣着………`,
-        );
-        // CFLAG:310  = 2（变量语义：CFLAG 族，310）
-        EraChara.get(target).cflag.set(310, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 10) {
-    if (EraChara.get(target).cflag.get(311) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「还要…我的小穴还想要更多的！啊呜啊啊～${heart(1)}」`,
-        );
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        EraChara.get(target).talent.get(85) == 1
-      ) {
-        await era.printAndWait(
-          `「啊啊…这样的振动、好难受…啊…啊呼…嗯呜～唔${heart(1)}」`,
-        );
-      } else {
-        await era.printAndWait(
-          `「什、什么啊、我居然因此有感觉了…啊！咕、呜咿！」`,
-        );
-      }
-      // CFLAG:TARGET:311  = 1（变量语义：CFLAG 族，TARGET:311）
-      EraChara.get(target).cflag.set(311, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(311) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「还要…我的小穴还想要更多的！啊呜啊啊～${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}主动的把振动宝石放在自己身上。每当振动宝石碰到阴蒂的时候都会提起一阵高声的娇叫。`,
-        );
-        await era.printAndWait(
-          `「这种振动不行啊…啊啊啊${heart(1)} 这样的玩具我还要${heart(1)}」`,
-        );
-        // CFLAG:311  = 5（变量语义：CFLAG 族，311）
-        EraChara.get(target).cflag.set(311, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(311) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…这种振动好有感觉…啊…啊呼…嗯～呜${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `振动宝石集中压在${target_name}的阴蒂上，发出了及其淫荡的呻吟。`,
-        );
-        await era.printAndWait(
-          `「哈、哈…啊啊…这个感觉是什么啊…忍不住了…要去了啊啊…${heart(1)}」`,
-        );
-        // CFLAG:311  = 4（变量语义：CFLAG 族，311）
-        EraChara.get(target).cflag.set(311, 4);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(311) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「已经…喜欢上这种感觉了…啊啊…啊呜！呜呜…咕…啊咿呀呀！」`,
-        );
-        await era.printAndWait(
-          `${target_name}很老实的接受着振动宝石的“爱抚”，发出阵阵淫叫。`,
-        );
-        await era.printAndWait(
-          `「啊啊…我这么…有…有感觉什…什么的…啊啊呜…咕～咿咿！」`,
-        );
-        // CFLAG:311  = 3（变量语义：CFLAG 族，311）
-        EraChara.get(target).cflag.set(311, 3);
-      } else if (
-        EraChara.get(target).cflag.get(311) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「哈哈…这没什么大不了的嘛…真是…啊呼…只是稍微有点难受而已…啊咕呜呜！」`,
-        );
-        await era.printAndWait(
-          `虽然说着这样的话，但是${target_name}的反应非常敏感吗………`,
-        );
-        // CFLAG:311  = 2（变量语义：CFLAG 族，311）
-        EraChara.get(target).cflag.set(311, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 11 && EraChara.get(target).tequip.get(11)) {
-    if (EraChara.get(target).cflag.get(312) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「难得再生的处女膜…嘛算了，蠕虫也算是合口味啊…咕咿～呜！」`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「………魔王大人想这么做的话、我是没有拒绝的权利的…嗯呜咕呜呜！」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「破瓜的痛楚居然会以这样的形式再次感受到…啊啊啊这样的蠕虫啊！」`,
-          );
-        }
-      } else {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「唔呼呼…用蠕虫玩还是第一次呢…会是什么感觉呢？…啊啊啊…嗯呜…哈嗯呜！」`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「啊嗯呜…蠕虫什么的也没关系、只要魔王大人喜欢的话…嗯咕呜！」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「咕呜！蠕虫在…我的那里…呜咿！不要…太恶心了！快点把这个拿走诶诶诶诶！」`,
-          );
-        }
-      }
-      // CFLAG:312  = 1（变量语义：CFLAG 族，312）
-      EraChara.get(target).cflag.set(312, 1);
-      return 0;
-    } else {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「难得再生的处女膜…嘛算了，蠕虫也算是合口味啊…咕咿～呜！」`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「………魔王大人想这么做的话、我是没有拒绝的权利的…嗯呜咕呜呜！」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「破瓜的痛楚居然会以这样的形式再次感受到…啊啊啊这样的蠕虫啊！」`,
-          );
-        }
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(312) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哇啊${heart(1)} 又是蠕虫吗${heart(1)} 小穴要被搞得乱七八糟了${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `蠕虫像阴茎一样深入到${target_name}蜜壶的深处、${target_name}发出了无比高昂的呻吟声。`,
-        );
-        if (EraChara.get(target).abl.get(2) >= 3) {
-          await era.printAndWait(
-            `「啊啊…下贱的蠕虫…在重要的地方！啊咿${heart(1)} 被这么搅动着${heart(1)} 啊啊再这样下去要疯了${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊呜…啊…蠕虫在…在小穴里面动了${heart(1)} 啊咕呼…啊嗯啊啊啊${heart(1)}」`,
-          );
-        }
-        // CFLAG:312  = 5（变量语义：CFLAG 族，312）
-        EraChara.get(target).cflag.set(312, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(312) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…我的那里变得…嗯…请不要责备我…啊啊啊啊呜咿咦咦咿呀${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `蠕虫插到了${target_name}蜜壶的最里面为止。然后蠕虫像是发疯了一样在蜜壶里动着。`,
-        );
-        if (EraChara.get(target).abl.get(2) >= 3) {
-          await era.printAndWait(
-            `「嗯啊嗯…啊啊呜我、我已经要去了…啊、啊啊${heart(1)} 啊啊～${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「咕、这样下去…呜…咕呜、坏掉了…我的小穴要坏掉了！」`,
-          );
-        }
-        // CFLAG:312  = 4（变量语义：CFLAG 族，312）
-        EraChara.get(target).cflag.set(312, 4);
-      } else if (
-        EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(312) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊…我、我居然被这种卑劣的蠕虫…咕呜、咿！这种感觉是什么…啊啊！咕咿咦咦呜！」`,
-        );
-        await era.printAndWait(
-          `蠕虫轻易的进入了${target_name}被开发完全的小穴。然后蠕虫在里面快乐的动了起来。`,
-        );
-        await era.printAndWait(
-          `「啊啊啊！不、不要…要、要去了…咕…呜咿咿咿咿咿！」`,
-        );
-        // CFLAG:312  = 3（变量语义：CFLAG 族，312）
-        EraChara.get(target).cflag.set(312, 3);
-      } else if (
-        EraChara.get(target).cflag.get(312) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「又、又是蠕虫…讨、讨厌…小穴里满满的感觉奇怪…啊…啊啊～呜！」`,
-        );
-        await era.printAndWait(
-          `蠕虫被硬生生的塞进了${target_name}蜜壶的最深处………`,
-        );
-        // CFLAG:312  = 2（变量语义：CFLAG 族，312）
-        EraChara.get(target).cflag.set(312, 2);
-      }
-      return 0;
-    }
-  } else if (
-    era_flag.selectcom == 11 &&
-    EraChara.get(target).tequip.get(11) == 0
-  ) {
-    if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(372) < 3 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「啊啊嗯…其实一直放在里面也可以嘛…${heart(1)}」`);
-      await era.printAndWait(
-        `突然从${target_name}的蜜裂中抽出蠕虫，发出了稀咕稀咕的声音………`,
-      );
-      // CFLAG:372  = 3（变量语义：CFLAG 族，372）
-      EraChara.get(target).cflag.set(372, 3);
-    } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(372) < 2 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「结束了…哈…哈…啊啊…${heart(1)}」`);
-      await era.printAndWait(
-        `突然从${target_name}的蜜裂中抽出蠕虫，发出了稀咕稀咕的声音………`,
-      );
-      // CFLAG:372  = 2（变量语义：CFLAG 族，372）
-      EraChara.get(target).cflag.set(372, 2);
-    } else if (
-      EraChara.get(target).cflag.get(372) < 1 ||
-      era_flag.kojo_switch == 2
-    ) {
-      await era.printAndWait(`「啊～…啊唔…啊～………」`);
-      await era.printAndWait(
-        `突然从${target_name}的蜜裂中抽出蠕虫，发出了稀咕稀咕的声音………`,
-      );
-      // CFLAG:372  = 1（变量语义：CFLAG 族，372）
-      EraChara.get(target).cflag.set(372, 1);
-    }
-    return 0;
-  }
-
-  if (era_flag.selectcom == 12) {
-    if (EraChara.get(target).cflag.get(313) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「哈、哈…啊呜…好激烈的振动啊…我要上瘾了${heart(1)}」`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「嗯呜…好激烈的振动…啊…啊呜…我要变成魔王大人的玩具了${heart(1)}」`,
-        );
-      } else {
-        await era.printAndWait(`「什么啊、这个像玩具一样的手杖…呜咿咿！？」`);
-        await era.printAndWait(`${target_name}因为意想不到的刺激发出了悲鸣………`);
-      }
-      // CFLAG:313  = 1（变量语义：CFLAG 族，313）
-      EraChara.get(target).cflag.set(313, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(313) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊魔王大人…快把那个振动杖给我想要舒服起来${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}好像迷上了振动杖的味道了、仅仅看到振动杖眼睛就湿润了起来。`,
-        );
-        await era.printAndWait(
-          `「呼啊啊啊${heart(1)} …哼振动起来了…在我的小穴激烈的振动起来了呜啊啊呜啊哈啊啊啊啊${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `猛烈的把振动杖紧紧贴在阴部，${target_name}的口水都流了下来。${player_name}在一旁看着那个丢人的姿态………`,
-        );
-        // CFLAG:313  = 5（变量语义：CFLAG 族，313）
-        EraChara.get(target).cflag.set(313, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(313) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「请…请用那个手杖让我舒服起来…♪」`);
-        await era.printAndWait(
-          `${target_name}坦率的分开双腿，被振动杖刺激着发出阵阵呻吟。`,
-        );
-        await era.printAndWait(
-          `「啊啊…啊～呜！太舒服了${heart(1)} 嗯嗯啊啊啊…还要更多…狠狠的玩弄我${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `情绪高涨，${target_name}像是要获得更多快乐一样主动的扭动着腰………`,
-        );
-        // CFLAG:313  = 4（变量语义：CFLAG 族，313）
-        EraChara.get(target).cflag.set(313, 4);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(313) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「请用那个玩具随意的玩弄我…啊啊呜…嗯…啊唉！啊…咿啊啊！」`,
-        );
-        await era.printAndWait(
-          `${player_name}慢慢的用振动杖在${target_name}的股间刺激着。很快${target_name}无法忍受这种快感发出了呻吟。`,
-        );
-        await era.printAndWait(
-          `「啊啊…咕…嗯…哈啊嗯！我、我要去了…啊啊啊啊啊！哈、咕呜！」`,
-        );
-        // CFLAG:313  = 3（变量语义：CFLAG 族，313）
-        EraChara.get(target).cflag.set(313, 3);
-      } else if (
-        EraChara.get(target).cflag.get(313) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「呼…咕…这、这算什么啊…根本一点也不舒服…嗯…啊嗯…一点也不…呜！」`,
-        );
-        await era.printAndWait(
-          `${target_name}在振动杖的持续刺激下做出可爱的反应………`,
-        );
-        // CFLAG:313  = 2（变量语义：CFLAG 族，313）
-        EraChara.get(target).cflag.set(313, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 13 && EraChara.get(target).tequip.get(13)) {
-    if (EraChara.get(target).cflag.get(314) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「啊啊…肛门虫进入什么的…还是第一次这样${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}第一次感受这样的快感身体不住的颤抖着………`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「是…我的屁股！请把这个蠕虫放进去！…啊啊啊啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边露出陶醉的表情，一边老老实实地把屁股献给给蠕虫………`,
-        );
-      } else {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「嗯咕！？怎么这样、这样…我的屁股里…居然被这种肮脏的蠕虫…被、被侵犯着…呜、咿呀呜呀呀呀呀！」`,
-          );
-          await era.printAndWait(
-            `${target_name}被开发的肛门轻易的把蠕虫整个吞了进去………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊啊！屁股！？虫子深入到屁股里面了啊…要发疯了！停、快停下来！」`,
-          );
-          await era.printAndWait(
-            `${target_name}还未被开发的肛门被强硬的插进了蠕虫，发出了悲鸣………`,
-          );
-        }
-      }
-      // CFLAG:TARGET:314  = 1（变量语义：CFLAG 族，TARGET:314）
-      EraChara.get(target).cflag.set(314, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(314) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「呼哇啊啊啊啊…我可爱的肛门虫酱…啊嗯…在里面随意折腾吧…啊啊呼嗯${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}的肛门时松时紧的夹着肛门虫像是在品尝蠕虫一样。`,
-        );
-        await era.printAndWait(
-          `「啊啊嗯…我的肛门、肛门…变成蠕虫酱的巢穴了呢${heart(1)}」`,
-        );
-        // CFLAG:314  = 6（变量语义：CFLAG 族，314）
-        EraChara.get(target).cflag.set(314, 6);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(314) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「啊啊啊被蠕虫侵犯好难受啊…${heart(1)}」`);
-        await era.printAndWait(
-          `${target_name}的肛门因为蠕虫动来动去而缩了一下………`,
-        );
-        // CFLAG:314  = 6（变量语义：CFLAG 族，314）
-        EraChara.get(target).cflag.set(314, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(314) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊…蠕虫进到我的屁穴里面来了…是感觉到周围有淫乱的屁穴啊…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边流着口水一边感受着被肛门虫蹂躏的快感。`,
-        );
-        await era.printAndWait(`「咕呜…啊啊…这、这…要受不了了…呜${heart(1)}」`);
-        // CFLAG:314  = 5（变量语义：CFLAG 族，314）
-        EraChara.get(target).cflag.set(314, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(314) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…蠕虫进来了…魔王大人的蠕虫啊…啊啊啊啊啊${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边露出陶醉的表情，一边老老实实地把屁股献给给蠕虫………`,
-        );
-        // CFLAG:314  = 4（变量语义：CFLAG 族，314）
-        EraChara.get(target).cflag.set(314, 4);
-      } else if (
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(314) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…屁穴被蠕虫侵犯什么的…为什么我…我会遇到这种事情…啊…啊咕…呼啊嗯」`,
-        );
-        await era.printAndWait(
-          `蠕虫轻易的进入${target_name}的肛门、快感源源不断的产生………`,
-        );
-        // CFLAG:314  = 3（变量语义：CFLAG 族，314）
-        EraChara.get(target).cflag.set(314, 3);
-      } else if (
-        EraChara.get(target).cflag.get(314) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(`「又、又来了！蠕虫很恶心啊！」`);
-        await era.printAndWait(
-          `${target_name}还未被开发的肛门被强硬的插进了蠕虫，发出了悲鸣………`,
-        );
-        // CFLAG:314  = 2（变量语义：CFLAG 族，314）
-        EraChara.get(target).cflag.set(314, 2);
-      }
-      return 0;
-    }
-  } else if (
-    era_flag.selectcom == 13 &&
-    EraChara.get(target).tequip.get(13) == 0
-  ) {
-    if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(374) < 4 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(
-        `「咕哈…接下来、是我的肛门，想要肉棒…啊${heart(1)}」`,
-      );
-      await era.printAndWait(
-        `慢慢的把蠕虫从${target_name}的肛门里拔出来、黏黏糊糊的肠液滴落下来………`,
-      );
-      // CFLAG:374  = 4（变量语义：CFLAG 族，374）
-      EraChara.get(target).cflag.set(374, 4);
-    } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(374) < 3 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「哈、哈…明明屁穴还想要更多………♪」`);
-      await era.printAndWait(
-        `慢慢的把蠕虫从${target_name}的肛门里拔出来、黏黏糊糊的肠液滴落下来………`,
-      );
-      // CFLAG:374  = 3（变量语义：CFLAG 族，374）
-      EraChara.get(target).cflag.set(374, 3);
-    } else if (
-      EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(374) < 2 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「啊…屁穴…还…啊啊………」`);
-      await era.printAndWait(
-        `慢慢的把蠕虫从${target_name}的肛门里拔出来、黏黏糊糊的肠液滴落下来………`,
-      );
-      // CFLAG:374  = 2（变量语义：CFLAG 族，374）
-      EraChara.get(target).cflag.set(374, 2);
-    } else if (
-      EraChara.get(target).cflag.get(374) < 1 ||
-      era_flag.kojo_switch == 2
-    ) {
-      await era.printAndWait(`「咕啊…咕啊～…呼啊～啊啊…要、要坏掉了………」`);
-      await era.printAndWait(`慢慢的把蠕虫从${target_name}的肛门里拔出来………`);
-      // CFLAG:374  = 1（变量语义：CFLAG 族，374）
-      EraChara.get(target).cflag.set(374, 1);
-    }
-    return 0;
-  }
-
-  if (era_flag.selectcom == 14 && EraChara.get(target).tequip.get(14)) {
-    if (EraChara.get(target).cflag.get(315) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「要、要是把这个夹上的话…敏感的阴蒂一定会因为太舒服了发了疯吧？」`,
-        );
-        await era.printAndWait(
-          `「啊…啊啊…嗯…啊哈…啊啊啊啊啊啊啊啊${heart(1)}」`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「啊…嗯啊被这么色情的东西夹住的话…我…我会…呼啊…啊啊${heart(1)}」`,
-        );
-      } else {
-        await era.printAndWait(
-          `「哈啊！嗯…这、就算这样…咕呜…我、我也不会认输的…呜…啊啊！」`,
-        );
-      }
-      // CFLAG:315  = 1（变量语义：CFLAG 族，315）
-      EraChara.get(target).cflag.set(315, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(315) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊咿${heart(1)} 阴蒂…啊啊咿咿呀咿咿啊哇啊${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `紧紧的夹住了阴蒂，${target_name}感受着疼痛与快感的双重刺激。`,
-        );
-        await era.printAndWait(
-          `「啊啊呜咿咿！要、马上要去了…啊啊呜啊啊啊啊啊～${heart(1)}」`,
-        );
-        // CFLAG:315  = 5（变量语义：CFLAG 族，315）
-        EraChara.get(target).cflag.set(315, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(315) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊嗯啊…阴蒂感觉好舒服…啊啊嗯啊啊啊${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `紧紧的夹住了阴蒂，${target_name}感受着疼痛与快感的双重刺激。`,
-        );
-        await era.printAndWait(`「啊啊嗯…好、好舒服……啊啊嗯…嗯…哈咕！」`);
-        // CFLAG:315  = 4（变量语义：CFLAG 族，315）
-        EraChara.get(target).cflag.set(315, 4);
-      } else if (
-        EraChara.get(target).abl.get(0) >= 3 &&
-        (EraChara.get(target).cflag.get(315) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈啊…我、我…居然只是这样就有感觉了…啊…啊呜…咿、咿呀………！」`,
-        );
-        await era.printAndWait(`${target_name}被阴蒂夹毫不留情地欺负着…………`);
-        // CFLAG:315  = 3（变量语义：CFLAG 族，315）
-        EraChara.get(target).cflag.set(315, 3);
-      } else if (
-        EraChara.get(target).cflag.get(315) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「啊咕呜…太、太紧了…求你取…取掉、好难受…刺激太强了…呜！求你关掉…啊啊啊！！」`,
-        );
-        await era.printAndWait(`强烈的刺激让${target_name}的膝盖不住的抖动………`);
-        // CFLAG:315  = 2（变量语义：CFLAG 族，315）
-        EraChara.get(target).cflag.set(315, 2);
-      }
-      return 0;
-    }
-  } else if (
-    era_flag.selectcom == 14 &&
-    EraChara.get(target).tequip.get(14) == 0
-  ) {
-    if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(375) < 3 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「啊啊嗯…其实一直夹着也不错呢${heart(1)}」`);
-      // CFLAG:375  = 3（变量语义：CFLAG 族，375）
-      EraChara.get(target).cflag.set(375, 3);
-    } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(375) < 2 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「啊…啊啊啊…已、已经可以取掉了吗…？」`);
-      // CFLAG:375  = 2（变量语义：CFLAG 族，375）
-      EraChara.get(target).cflag.set(375, 2);
-    } else if (
-      EraChara.get(target).cflag.get(375) < 1 ||
-      era_flag.kojo_switch == 2
-    ) {
-      await era.printAndWait(`「哈啊呜嗯啊啊…呜咕呜咕…都已经变肿了………」`);
-      await era.printAndWait(`${target_name}`);
-      // CFLAG:375  = 1（变量语义：CFLAG 族，375）
-      EraChara.get(target).cflag.set(375, 1);
-    }
-    return 0;
-  }
-
-  if (era_flag.selectcom == 15 && EraChara.get(target).tequip.get(15)) {
-    if (EraChara.get(target).cflag.get(316) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「咿呀啊！这、这么…好厉害…的感觉…啊啊啊…啊啊嗯啊啊${heart(1)}」`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「唔呼…呼哇啊啊啊啊…我的乳头…这个玩具…唔唔啊啊！啊唔啊啊啊${heart(1)}」`,
-        );
-      } else {
-        await era.printAndWait(
-          `「什么咿呀啊！这种东西…在我美丽的胸上…唔唔啊啊啊啊～！」`,
-        );
-      }
-      // CFLAG:316  = 1（变量语义：CFLAG 族，316）
-      EraChara.get(target).cflag.set(316, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(316) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊咿${heart(1)} 啊啊${heart(1)} 一直这样就好了…唔嗯…乳头…快感涌上来了…啊啊唔${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}完全勃起的乳头被夹子夹着、持续不断的受着刺激………`,
-        );
-        // CFLAG:316  = 4（变量语义：CFLAG 族，316）
-        EraChara.get(target).cflag.set(316, 4);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(316) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「居然对这种玩具这么有感觉…对不起、魔王大人啊啊…啊啊唔唔啊…我的身体变成了这样………唔！」`,
-        );
-        await era.printAndWait(
-          `${target_name}完全勃起的乳头被夹子夹着、持续不断的受着刺激………`,
-        );
-        // CFLAG:316  = 3（变量语义：CFLAG 族，316）
-        EraChara.get(target).cflag.set(316, 3);
-      } else if (
-        EraChara.get(target).cflag.get(316) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「咕唔…太、太过分了啦…太过分了…啊嗯唔唔！…快、快感什么的…完全没有感觉到………！」`,
-        );
-        await era.printAndWait(
-          `${target_name}完全勃起的乳头被夹子夹着、持续不断的受着刺激………`,
-        );
-        // CFLAG:316  = 2（变量语义：CFLAG 族，316）
-        EraChara.get(target).cflag.set(316, 2);
-      }
-      return 0;
-    }
-  } else if (
-    era_flag.selectcom == 15 &&
-    EraChara.get(target).tequip.get(15) == 0
-  ) {
-    if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(376) < 3 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「呼、呼…已经要取下来了…？」`);
-      await era.printAndWait(`${target_name}的乳头通红好像肿胀的要破开一样………`);
-      // CFLAG:376  = 3（变量语义：CFLAG 族，376）
-      EraChara.get(target).cflag.set(376, 3);
-    } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(376) < 2 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(
-        `「咕呜…啊啊…只有魔王大人的嘴能治愈我的乳头哦………」`,
-      );
-      await era.printAndWait(`${target_name}的乳头通红好像肿胀的要破开一样………`);
-      // CFLAG:376  = 2（变量语义：CFLAG 族，376）
-      EraChara.get(target).cflag.set(376, 2);
-    } else if (
-      EraChara.get(target).cflag.get(376) < 1 ||
-      era_flag.kojo_switch == 2
-    ) {
-      await era.printAndWait(`「呼～呼～………这样的…手段太令人厌恶了………」`);
-      await era.printAndWait(`${target_name}的乳头通红好像肿胀的要破开一样………`);
-      // CFLAG:376  = 1（变量语义：CFLAG 族，376）
-      EraChara.get(target).cflag.set(376, 1);
-    }
-    return 0;
-  }
-
-  if (era_flag.selectcom == 16 && EraChara.get(target).tequip.get(16)) {
-    if (EraChara.get(target).cflag.get(317) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「啊啊好厉害啊…原来母乳榨取是这么…这么有感觉的事吗呜咿咿咿${heart(1)}」`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「哈咿…把我的母乳卖了…能贴补一些钱把………啊啊被挤出来了啊啊${heart(1)}」`,
-        );
-      } else {
-        await era.printAndWait(
-          `「什、什么…母乳…是母乳…被挤出来了…啊啊…唔咿咿咿咿咿咿！」`,
-        );
-      }
-      // CFLAG:317  = 1（变量语义：CFLAG 族，317）
-      EraChara.get(target).cflag.set(317, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(317) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「呼哇…啊啊…被挤得好舒服啊…这种感觉！想要一直戴着这个东西…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}像是奶牛一样母乳从巨乳中呼呼的流出、很快装满了一瓶………`,
-        );
-        // CFLAG:317  = 4（变量语义：CFLAG 族，317）
-        EraChara.get(target).cflag.set(317, 4);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(317) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…再更多的榨取我的母乳吧！啊啊…把容器装满吧呜咿咿…啊啊啊…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}从被榨取母乳的行为中得到了快感………`,
-        );
-        // CFLAG:317  = 3（变量语义：CFLAG 族，317）
-        EraChara.get(target).cflag.set(317, 3);
-      } else if (
-        EraChara.get(target).cflag.get(317) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「唔…呜…我的母乳…已经被挤出这么多了…可以…可以停下来了吧………」`,
-        );
-        await era.printAndWait(`${target_name}的巨乳被咕嘟咕嘟的榨取着母乳………`);
-        // CFLAG:317  = 2（变量语义：CFLAG 族，317）
-        EraChara.get(target).cflag.set(317, 2);
-      }
-      return 0;
-    }
-  } else if (
-    era_flag.selectcom == 16 &&
-    EraChara.get(target).tequip.get(16) == 0
-  ) {
-    if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(377) < 3 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(
-        `「咕嗯嗯…反正我的母乳也会自己流出来…一天到晚戴着也没关系吧.${heart(1)}」`,
-      );
-      await era.printAndWait(
-        `${target_name}带着淫乱的表情说着，好像是真心这样想的………`,
-      );
-      // CFLAG:377  = 3（变量语义：CFLAG 族，377）
-      EraChara.get(target).cflag.set(377, 3);
-    } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(377) < 2 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「啊嗯…已经好了吗………？」`);
-      await era.printAndWait(`${target_name}似乎还想要再稍微多榨取一些………`);
-      // CFLAG:377  = 2（变量语义：CFLAG 族，377）
-      EraChara.get(target).cflag.set(377, 2);
-    } else if (
-      EraChara.get(target).cflag.get(377) < 1 ||
-      era_flag.kojo_switch == 2
-    ) {
-      await era.printAndWait(`「这、这种…像对待家畜一样………」`);
-      await era.printAndWait(`${target_name}因为过于屈辱流下了眼泪………`);
-      // CFLAG:377  = 1（变量语义：CFLAG 族，377）
-      EraChara.get(target).cflag.set(377, 1);
-    }
-    return 0;
-  }
-
-  if (era_flag.selectcom == 19 && EraChara.get(target).tequip.get(19)) {
-    if (EraChara.get(target).cflag.get(320) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「啊哈哈…咿咿唔唔啊…原来我的肛门会因为放进那样的玩具变得这么舒服啊~${heart(1)}」`,
-        );
-        await era.printAndWait(`${target_name}一边呻吟着一边放松了菊花………`);
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(`「哈啊…我的屁穴…请全部放进来吧${heart(1)}」`);
-        await era.printAndWait(`${target_name}因为未知的快感呻吟着………`);
-      } else {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「啊咕呜…把这种像是玩具一样的东西插进…我…啊唔…啊啊啊～！」`,
-          );
-          await era.printAndWait(
-            `${target_name}被开发的肛门轻松的吞入了整串肛珠………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊！我的屁股绝对放不进去这种东西！呜！不要快把它拿走快拿走！」`,
-          );
-          await era.printAndWait(
-            `${target_name}尚未完全开发的肛门被强行插进肛珠，发出了悲鸣………`,
-          );
-        }
-      }
-      // CFLAG:TARGET:320  = 1（变量语义：CFLAG 族，TARGET:320）
-      EraChara.get(target).cflag.set(320, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(320) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈啊…快点让我的肛门舒服起来…快点放进去嘛…啊啊${heart(1)} …啊嗯${heart(1)} …啊哈啊啊${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}的肛门每插入一个珠子就发出一阵激烈的淫叫声………`,
-        );
-        // CFLAG:320  = 7（变量语义：CFLAG 族，320）
-        EraChara.get(target).cflag.set(320, 7);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(320) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「嗯…嗯呼…哈嗯…快一点…全部塞进去嘛！」`);
-        await era.printAndWait(
-          `${target_name}发出了满足的呻吟、两腿大大的分开………`,
-        );
-        // CFLAG:320  = 6（变量语义：CFLAG 族，320）
-        EraChara.get(target).cflag.set(320, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(320) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「呼哇…哈、啊啊啊…好棒啊…哈啊哈啊…再多放进去一些嘛…${heart(1)}」`,
-        );
-        await era.printAndWait(`${target_name}撒着娇求你再多塞进去一些珠子………`);
-        // CFLAG:320  = 5（变量语义：CFLAG 族，320）
-        EraChara.get(target).cflag.set(320, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(320) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「呜、啊…啊啊…满满…全部都塞进来了吗…啊啊…哈啊哈啊…嗯…啊啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}的肛门每塞进一个珠子都发出呻吟………`,
-        );
-        // CFLAG:320  = 4（变量语义：CFLAG 族，320）
-        EraChara.get(target).cflag.set(320, 4);
-      } else if (
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(320) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「咕呜…唔唔唔…请稍微慢一点放进去…啊…啊啊！」`);
-        await era.printAndWait(
-          `${target_name}被开发的肛门轻松的吞入了整串肛珠………`,
-        );
-        // CFLAG:320  = 3（变量语义：CFLAG 族，320）
-        EraChara.get(target).cflag.set(320, 3);
-      } else if (
-        EraChara.get(target).cflag.get(320) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「啊呜咿咿啊啊！不要…不要这样啊!不能再继续放了啊…啊啊啊啊啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}尚未完全开发的肛门被强行插进肛珠，发出了悲鸣………`,
-        );
-        // CFLAG:320  = 2（变量语义：CFLAG 族，320）
-        EraChara.get(target).cflag.set(320, 2);
-      }
-      return 0;
-    }
-  } else if (
-    era_flag.selectcom == 19 &&
-    EraChara.get(target).tequip.get(19) == 0
-  ) {
-    if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(379) <= 6 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(
-        `「啊哈哇哇哇…肛门唔咕唔咕啊啊…好强烈唔啊啊啊…啊唔咿咿咿咿…哇哇哇哇哇…这、这太…激烈了唔唔唔…${heart(1)}」`,
-      );
-      await era.printAndWait(
-        `一口气抽出屁股里的所有肛珠，${target_name}因为过于强烈的快感快乐的翻了白眼，口水流个不停………`,
-      );
-      // CFLAG:379  = 6（变量语义：CFLAG 族，379）
-      EraChara.get(target).cflag.set(379, 6);
-    } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(379) < 4 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「啊啊！肛门要坏掉了坏掉了…啊呜咿咿咿咿咿呜！」`);
-      await era.printAndWait(
-        `一口气抽出全部肛珠，强烈的刺激让${target_name}不由发出了悲鸣………`,
-      );
-      // CFLAG:379  = 5（变量语义：CFLAG 族，379）
-      EraChara.get(target).cflag.set(379, 5);
-    } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(379) <= 4 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(
-        `「啊啊啊…啊呜啊咿咿咿咿咿呜…太刺激了太刺激了啊啊啊啊啊${heart(1)}」`,
-      );
-      await era.printAndWait(
-        `一口气抽出了屁股里的所有肛珠，${target_name}因为多度的快感，肛门蠕动颤抖着，肠液不住的流淌………`,
-      );
-      // CFLAG:379  = 4（变量语义：CFLAG 族，379）
-      EraChara.get(target).cflag.set(379, 4);
-    } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(379) < 3 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(
-        `「啊啊…啊…呜咿咿咿呜呜…屁、屁股要坏掉了…已经不行了………」`,
-      );
-      await era.printAndWait(
-        `肛珠一口气被拔出，${target_name}的眼泪不受控制流了下来………`,
-      );
-      // CFLAG:379  = 3（变量语义：CFLAG 族，379）
-      EraChara.get(target).cflag.set(379, 3);
-    } else if (
-      EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(379) < 2 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「呜啊、停、停下！呜…呜啊啊啊啊啊啊啊！」`);
-      await era.printAndWait(
-        `一口气抽出全部肛珠，强烈的刺激让${target_name}发出了阵阵娇喘………`,
-      );
-      // CFLAG:379  = 2（变量语义：CFLAG 族，379）
-      EraChara.get(target).cflag.set(379, 2);
-    } else if (
-      EraChara.get(target).cflag.get(379) < 1 ||
-      era_flag.kojo_switch == 2
-    ) {
-      await era.printAndWait(`「唔！停下！快停下！啊！咿！啊啊啊啊～！」`);
-      await era.printAndWait(
-        `一口气抽出全部肛珠，强烈的刺激让${target_name}尖叫着………`,
-      );
-      // CFLAG:379  = 1（变量语义：CFLAG 族，379）
-      EraChara.get(target).cflag.set(379, 1);
-    }
-    return 0;
-  }
-
-  if (era_flag.selectcom == 20) {
-    if (EraChara.get(target).cflag.get(321) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「啊啊嗯～…还真是不客气啊…咕、啊…呼呼…这疼痛…真是受不了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}压住了${target_name}那具丰满的肉体、品尝了处女的肉体。`,
-          );
-          await era.printAndWait(
-            `${target_name}的秘裂流出鲜血，这种痛苦反而让${target_name}感到了更强烈的快感。`,
-          );
-          await era.printAndWait(
-            `「啊…啊呼啊嗯嗯${heart(1)} 我…如果一直都这么舒服的话，不管多少次处女都可以交出去呢${heart(1)}」`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「啊…嗯…呼、插进来了…啊啊啊…呼…啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被${player_name}紧紧的按在地上、在阴茎插进去的时候不住的颤抖着。`,
-          );
-          await era.printAndWait(
-            `阴茎在蜜壶里一路突破，再次夺走了处女膜、${target_name}吐露的感动的呻吟。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊～！…魔王大人…魔王大人…我永远都是你的东西了${heart(1)} 啊啊！不要离开我！」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「不会吧！…我的处女膜居然再生了…处女要再次被夺走…可恶！」`,
-          );
-          await era.printAndWait(
-            `${player_name}的阴茎一路突破了处女膜，插进${target_name}的最深处。`,
-          );
-          await era.printAndWait(
-            `「咕啊嗯！…又再次尝到了这种痛苦…真是…到底…可恶！」`,
-          );
-          await era.printAndWait(
-            `${target_name}被夺走了处女，因为痛苦咬紧的嘴唇………`,
-          );
-        }
-      } else {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「呼呼…嗯…啊啊${heart(1)} 我果然…爱死魔王大人的肉棒了${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的蜜壶最深处被${player_name}的肉棒贯穿了、难以言喻的快感让${target_name}发出了呻吟。`,
-          );
-          await era.printAndWait(
-            `「来吧…我的身体请随意品尝…啊啊…魔王大人啊…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}因为那句撒娇的话而鼓起干劲、交合声和${target_name}的喘息声刺激着${player_name}的耳朵………`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「哈…哈…嗯…呼哈…哇、居然这么有感觉…啊啊…啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}那丰满的身体在${player_name}的怀里感到安心、无力的瘫软着。`,
-          );
-          await era.printAndWait(
-            `${player_name}的阴茎每次抽送都会在秘崩中溅起爱液、${target_name}甘美的呻吟在耳边回响。`,
-          );
-          await era.printAndWait(
-            `「啊啊嗯…呼呼…啊啊嗯${heart(1)} 啊啊…不错啊啊…请抱紧我${heart(1)}」`,
-          );
-        } else {
-          if (EraChara.get(target).cflag.get(10) == 1) {
-            await era.printAndWait(
-              `「啊咕！…突、突然要侵犯我什么的…啊啊啊！…真是太过分了…啊啊！」`,
-            );
-            await era.printAndWait(
-              `为了让${target_name}搞清自己已经不是亲卫队长、而是魔王的女奴、${player_name}在第一次调教时就毫不留情的侵犯了她。`,
-            );
-            await era.printAndWait(`「哈…哈…唔…咕呜！」`);
-            if (EraChara.get(master).abl.get(12) > 5) {
-              await era.printAndWait(
-                `「就、就算这样…也没什么大不了的…啊…啊啊！啊嗯！」`,
-              );
-              await era.printAndWait(
-                `这副被狂王疼爱的${target_name}的丰满身体，${player_name}每动一次都表现出敏感的反应。`,
-              );
-              await era.printAndWait(
-                `「哈、早点弄完走开吧…这种事情…啊啊咕呜呜…啊嗯！」`,
-              );
-              await era.printAndWait(
-                `${target_name}这副迷人的身体已经是${player_name}的东西了、日后慢慢的侵犯她吧………`,
-              );
-            } else {
-              await era.printAndWait(`「呼、也没什么大不了的…嗯…嗯…嗯唔唔」`);
-              await era.printAndWait(
-                `这副被狂王疼爱的${target_name}的丰满身体被${player_name}侵犯了。${target_name}每动一次都发出闷哼的声音。`,
-              );
-              await era.printAndWait(`「以为用这种姿势…嗯…呼…唔…嗯…咕！」`);
-              await era.printAndWait(
-                `${target_name}被侵犯着，脸上的富余的表情逐渐瓦解了………`,
-              );
-            }
-          } else {
-            if (EraChara.get(master).abl.get(12) > 5) {
-              await era.printAndWait(`「唔…咕…在深处…啊…啊啊…嗯咕呜！」`);
-              await era.printAndWait(
-                `${target_name}的阴道深处被${player_name}的阴茎侵犯着。${target_name}在发出悲鸣的一瞬间咬紧嘴唇，忍耐着。`,
-              );
-              await era.printAndWait(
-                `「哈啊哈啊…就、就这种程度也想让我屈服吗…嗯…服…嗯嗯嗯！」`,
-              );
-              await era.printAndWait(
-                `在${target_name}身上慢慢的摇晃着、看来比预想的要能忍耐啊，不过这就是调教的乐趣嘛………`,
-              );
-            } else {
-              await era.printAndWait(
-                `「呜咕…哈啊哈啊…呼、真的有放进来吗？也没什么大不了的吗…啊…呜、不要动！」`,
-              );
-              await era.printAndWait(
-                `按住${target_name}阴茎激烈的抽送着、${target_name}露出厌恶的表情，不时的骂着。`,
-              );
-              await era.printAndWait(
-                `「嗯…咕呜…只、只有这种程度吗我一点感觉都没有…啊啊！你真的在侵犯我吗？…嗯咕唔唔！」`,
-              );
-              await era.printAndWait(
-                `因为很痛${target_name}发出了悲鸣。不过这种事情不必介意、${target_name}只是一个奴隶而已………`,
-              );
-            }
-          }
-        }
-      }
-      // CFLAG:321  = 1（变量语义：CFLAG 族，321）
-      EraChara.get(target).cflag.set(321, 1);
-      return 0;
-    } else {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「啊嗯…不用客气…哈、啊…唔呼…这种痛感…真是不好忍受啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}按住${target_name}丰满的身体、‘品尝’着处女的滋味。`,
-          );
-          await era.printAndWait(
-            `${target_name}秘裂流出血来，但这种痛感对现在的${target_name}只是煽动快感的来源罢了。`,
-          );
-          await era.printAndWait(
-            `「啊…啊哈啊嗯${heart(1)} 突然觉得…如果是这种心情，多被夺走几次处女也不错呢${heart(1)}」`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「啊…嗯…插、插入进来了…啊啊…唔…啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被${player_name}紧紧的按着、感受到阴茎进入的快感而颤抖了起来。`,
-          );
-          await era.printAndWait(
-            `在阴茎缓缓进入蜜壶夺走处女的瞬间、${target_name}吐露了动人的呻吟。`,
-          );
-          await era.printAndWait(
-            `「啊～啊啊～！…魔王大人…魔王大人…我变成你的东西了${heart(1)} 啊～！永远不会分开了！」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「咕啊！…居然把我的处女膜再生…又夺走了…咕～唔！」`,
-          );
-          await era.printAndWait(
-            `${player_name}的阴茎撕破处女膜进到了${target_name}深处。`,
-          );
-          await era.printAndWait(`「咕呜！…居然又一次感到这种痛楚…呜…咕…！」`);
-          await era.printAndWait(
-            `${target_name}被按住，感到被夺走处女的痛楚而咬紧的嘴唇………`,
-          );
-        }
-        return 0;
-      }
-
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(321) <= 8 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊嗯！嗯…再激烈一点想要再激烈一点啊啊～！${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的蜜壶深处被${player_name}的阴茎贯穿、${target_name}吐露出诱人的呻吟。${player_name}更激烈的抽插了起来。`,
-          );
-          await era.printAndWait(
-            `「呼啊呼啊${heart(1)} 咕啾咕啾的${heart(1)} 咕啾咕啾的侵犯我的小穴吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的蜜壶随着被侵犯而越来越有感觉、湿乎乎的皱褶包裹着${player_name}的阴茎、互相寻求着快乐。`,
-          );
-          await era.printAndWait(
-            `「咕嗯嗯啊…啊啊～啊嗯啊嗯…啊啊啊啊啊啊${heart(1)}」`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊…嗯、好急人…我明明想要更激烈一点…啊嗯啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}慢慢的动着腰，搅动着${target_name}的蜜壶。`,
-          );
-          await era.printAndWait(
-            `${target_name}急不可待的上下动着腰，催促着${player_name}。`,
-          );
-          await era.printAndWait(
-            `「求你了…激烈的侵犯我的小穴吧…啊啊啊——停不下来啊！」`,
-          );
-          await era.printAndWait(
-            `因为${target_name}那像痴女一样的祈求，${player_name}苦笑着鼓起了干劲。`,
-          );
-          await era.printAndWait(
-            `「嗯呀…十分感谢…小穴小穴好舒服${heart(1)} 最喜欢魔王大人的肉棒了${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊${heart(1)} 这个姿势是…认真的侵犯我呢${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被不停的插着、漏出了陶醉的声音。丰满的身体开始散发出了淫靡的香味。`,
-          );
-          await era.printAndWait(
-            `「快点快点…咕噜咕噜的侵犯我的小学${heart(1)} 让我发狂吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `苦笑道”你已经是小穴狂了”的${player_name}更激烈的抽送起了阴茎。`,
-          );
-          await era.printAndWait(
-            `「咕咦…这样就好${heart(1)} 小穴最棒了${heart(1)}」`,
-          );
-        }
-        // CFLAG:321  = 9（变量语义：CFLAG 族，321）
-        EraChara.get(target).cflag.set(321, 9);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(321) <= 7 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「如果知道是这么舒服的话…能更早…成为魔王大人的东西就好了${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}就像是什么被解放了一样一边叫着一边抱着${player_name}。`,
-          );
-          await era.printAndWait(
-            `${player_name}的被抱着的后背、就像想想的那样指甲插了进来。连那个痛处都感觉很舒服的${player_name}激烈的不停抽送着。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊嗯啊啊…啊嗯继续…继续抱我…啊嗯啊啊啊——${heart(1)}」`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊咕！最喜欢连深处都被疼爱了${heart(1)} 啊啊啊——${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被不停的插着、因为从上面被激烈插入的蜜壶而发出野兽般的声音。`,
-          );
-          await era.printAndWait(
-            `「哦哦哦哦${heart(1)} 插进来了，插进来了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}为了更好的品味着蜜壶、抓住${target_name}的脚腕压向地面，更快的动了起来。`,
-          );
-          await era.printAndWait(
-            `「呀啊啊${heart(1)} 啊啊啊啊…要、要坏掉了…要坏掉了啊…哦哦啊嗯哦${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「嗯哈哈嗯啊…嗯咕——${heart(1)} 里面好舒服…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边被侵犯着蜜壶，一边被${player_name}紧紧地抱着。汗液在身体上散发出煽情的气味。`,
-          );
-          await era.printAndWait(
-            `「啊嗯啊啊…魔王大人的肉棒和我的子宫啾啾的接吻了…啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被${player_name}插入到了深处，前后动着腰、发出着悲鸣似的娇喘………`,
-          );
-        }
-        // CFLAG:321  = 8（变量语义：CFLAG 族，321）
-        EraChara.get(target).cflag.set(321, 8);
-      } else if (
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(321) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「呼——…呼——…快、快动起来！请动起来…哦、哦！求你了！」`,
-          );
-          await era.printAndWait(
-            `${player_name}插入着${target_name}的蜜壶就那样不动，享受着阴茎被包裹的感觉时，${target_name}发出了祈求的声音。`,
-          );
-          await era.printAndWait(
-            `「不要，不要这样！你要负起把、把我变得奇怪的责任…啊啊啊啊啊～！」`,
-          );
-          await era.printAndWait(
-            `对于性爱狂的${target_name}来说，继续保持这样就像是拷问一样吧、${player_name}默默地笑着，慢慢的动起了腰………`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊恩…哈哈…啊啊啊…肉棒好舒服啊呀啊呀呀呀呀呀！」`,
-          );
-          await era.printAndWait(
-            `随着${player_name}抽送阴茎，${target_name}发出了野兽般的悲鸣。`,
-          );
-          await era.printAndWait(
-            `蜜壶包裹着${player_name}的阴茎、交换着无上的快乐。`,
-          );
-          await era.printAndWait(`「我…这样…这样！嗯啊啊啊啊…嗯啊啊啊啊啊啊」`);
-        } else {
-          await era.printAndWait(
-            `「啊嗯啊啊啊…我才不是输给了肉棒啊啊嗯啊啊呀！」`,
-          );
-          await era.printAndWait(
-            `蜜壶的深处被阴茎插入、${target_name}颤抖的伸出来、发出微弱的悲鸣。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊——！啊…啊哈！不行…输给肉棒…啊咦咦咦咦咦咦！」`,
-          );
-          await era.printAndWait(
-            `“已经是性爱狂了，事到如今还这样”${player_name}一边苦笑着、一边愉快的侵犯者${target_name}的蜜壶………`,
-          );
-        }
-        // CFLAG:321  = 7（变量语义：CFLAG 族，321）
-        EraChara.get(target).cflag.set(321, 7);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(321) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊啊嗯！嗯…好、好深…啊啊…嗯…忍不了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的蜜壶的深处被${player_name}的阴茎贯穿、${target_name}发出了感动的声音。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「啊嗯…啊…啊哈${heart(1)} 可以哦…继续把我的小穴侵犯的乱七八糟的吧${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${player_name}因为这句话而鼓起了干劲、水声和${target_name}的喘息声舒服的刺激着${player_name}的耳朵………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「哈哈…嗯啊！好舒服${heart(1)} 更多的调教我的小穴吧${heart(1)}」`,
-            );
-          }
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊…这么温柔的动作是不行的啊！我明明更喜欢激烈的方式…嗯啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}慢慢的动着腰，搅拌着${target_name}的蜜壶。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `让${target_name}焦急不已的动作、让淫乱的蜜壶敏感的反应着。`,
-            );
-            await era.printAndWait(
-              `「嗯啊嗯…啊…啊啊…嗯！哈哈…啊嗯啊…啊嗯…${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `「啊啊啊${heart(1)} 啊嗯…慢也可以，就这样继续动吧${heart(1)}」`,
-            );
-          } else {
-            await era.printAndWait(
-              `「嗯…咕…啊啊…更激烈的动起来！我讨厌这样…着急…啊啊嗯${heart(1)}」`,
-            );
-          }
-        } else {
-          await era.printAndWait(
-            `「啊啊恩…这个姿势的话全都被看见了${heart(1)}啊啊嗯啊啊啊啊啊～${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被不停的插着、因为从上面被激烈插入的蜜壶而发出喘息。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「啊啊！好深啊！啊嗯啊啊${heart(1)} 小穴全部被侵犯了…嗯啊…啊呀啊啊啊啊啊啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}因为蜜壶深处被挖掘而发出了悲鸣一样的喘息………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊嗯！好激烈啊${heart(1)} 这个好棒，要变成喜欢肉棒的奴隶了啊${heart(1)}」`,
-            );
-          }
-        }
-        // CFLAG:321  = 6（变量语义：CFLAG 族，321）
-        EraChara.get(target).cflag.set(321, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(321) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「哈啊…哈啊…嗯…嗯啊…感觉到了…感觉到了魔王大人的爱了${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}把丰满的身体安心的托付给${player_name}、就那样保持着这个姿势。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `随着${player_name}的阴茎抽送，秘裂都会飞出爱液、${target_name}甜美的声音在旁边回响着。`,
-            );
-            await era.printAndWait(
-              `「啊啊嗯…哈哈…啊啊嗯${heart(1)} 啊啊…好棒…请继续抱我吧${heart(1)}」`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊啊…嗯…我没关系的…更加…激烈的…爱我吧${heart(1)}」`,
-            );
-          }
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「嗯哈哈…啊嗯…啊啊${heart(1)} 好棒…啊嗯更多…更多${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为有感觉而紧紧地抱住${player_name}。汗液在身体上散发出煽情的气味。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「啊啊…继续…继续爱我吧${heart(1)} 激烈的…好棒啊啊啊啊啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `输给${target_name}祈求的${player_name}开始了激烈的抽送。${target_name}发出了愉快的声音………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「嗯咕…好激烈…好激烈啊…啊啊啊…但是…这样就好…啊啊！」`,
-            );
-          }
-        } else {
-          await era.printAndWait(`「嗯啊这么舒服的话…嗯啊嗯…啊啊${heart(1)}」`);
-          await era.printAndWait(
-            `${target_name}被不停的插着、因为从上面被激烈插入的蜜壶而发出喘息。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「啊嗯${heart(1)} 啊啊啊${heart(1)} 插到深处来了${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `有感觉的${target_name}的腿一下伸了出来、${player_name}抓住脚腕压在了地上，更快的动了起来。`,
-            );
-            await era.printAndWait(
-              `「啊啊啊啊${heart(1)} 嗯啊…这样停不下来啊…啊啊啊——啊啊啊啊——${heart(1)}」`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊啊！啊！我的哪里…啊嗯…已经变成魔王大人的形状了${heart(1)}」`,
-            );
-          }
-        }
-        // CFLAG:321  = 5（变量语义：CFLAG 族，321）
-        EraChara.get(target).cflag.set(321, 5);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(321) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(`「啊…啊啊恩！…咕…哈哈…嗯啊啊嗯！」`);
-          await era.printAndWait(
-            `${target_name}随着${player_name}插进蜜壶而发出了喘息声、享受着因快感而苦闷这的${target_name}的${player_name}更激烈的抽送了起来。`,
-          );
-          if (rand_n(2) == 0) {
-            await era.printAndWait(
-              `「啊啊！太、太激烈了！饶、饶了我吧…呀啊啊啊啊——！」`,
-            );
-          } else {
-            await era.printAndWait(
-              `「这样的话我嗯啊呀…啊啊啊嗯！咦…已、已经忍耐…啊啊啊——！」`,
-            );
-          }
-          await era.printAndWait(
-            `${target_name}的蜜壶每次被插入都会飞溅出爱液、${player_name}的腰一定到绝顶为止都不会停下来吧………`,
-          );
-        } else {
-          await era.printAndWait(`「不可能…我…这么有感觉什么的、啊啊啊啊！」`);
-          await era.printAndWait(
-            `${target_name}终于对${player_name}的腰的动作有感觉了、蜜壶每次被插进来都会啾啾的包裹回去。`,
-          );
-          if (rand_n(2) == 0) {
-            await era.printAndWait(
-              `「啊啊啊！啊嗯…不行…不行了…啊咦…呀啊啊啊啊！我、我要…不、不行了啊啊！」`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊咕！不行不行…这么插进来的话要不行了…啊嗯嗯…啊啊啊——！」`,
-            );
-          }
-          await era.printAndWait(
-            `${player_name}一边笑着，一边品味着包裹过来的${target_name}蜜壶的感触………`,
-          );
-        }
-        // CFLAG:321  = 4（变量语义：CFLAG 族，321）
-        EraChara.get(target).cflag.set(321, 4);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(321) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(
-            `「哈啊哈啊…嗯咕…！我能老师的被抱着…啊嗯…并不是因为感觉…嗯！很舒服…嗯啊…」`,
-          );
-          await era.printAndWait(
-            `虽然${target_name}随着${player_name}轻轻的突刺而发出了喘息、但一点都没有承认自己有感觉。`,
-          );
-          await era.printAndWait(
-            `「来、来吧…快点…嗯啊嗯…快点…射…出来…啊啊啊啊啊…也可以啊」`,
-          );
-        } else {
-          await era.printAndWait(`「哈哈…嗯！咕…你不可能让我去的…啊…嗯咕！」`);
-          await era.printAndWait(
-            `${target_name}被${player_name}压着，不停的侵犯者。已经不可能逃走了。`,
-          );
-          await era.printAndWait(
-            `「嗯！呵呵呵、现在这样就可以了…啊啊！那、哪里！」`,
-          );
-        }
-        // CFLAG:321  = 3（变量语义：CFLAG 族，321）
-        EraChara.get(target).cflag.set(321, 3);
-      } else if (
-        EraChara.get(target).cflag.get(321) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(`「啊啊…又是这样…咕咕啊啊！」`);
-          await era.printAndWait(
-            `${player_name}压住${target_name}、把阴茎差劲了小穴深处。${target_name}不自觉的发出的悲鸣，慢慢的变成了闷哼的喘息声。`,
-          );
-          await era.printAndWait(`「嗯啊嗯啊…嗯咕…嗯…嗯啊咕…啊…嗯咕——！」`);
-        } else {
-          await era.printAndWait(`「嗯啊嗯啊…所以就打算侵犯我么？」`);
-          await era.printAndWait(
-            `${player_name}压住${target_name}激烈的抽送着阴茎、${target_name}一脸讨厌的表情骂了回来。`,
-          );
-          await era.printAndWait(
-            `「这么没自信的腰想让我有感觉什么的…嗯…还早100年呢…嗯咕」`,
-          );
-        }
-        // CFLAG:321  = 2（变量语义：CFLAG 族，321）
-        EraChara.get(target).cflag.set(321, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 21) {
-    if (EraChara.get(target).cflag.get(322) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「啊啊嗯…从后面被侵犯…处女被夺走什么的…啊嗯…啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被${player_name}从后面把阴茎插进来的感觉从后背传了上来。`,
-          );
-          await era.printAndWait(
-            `插进蜜壶、处女再次失去的瞬间、蜜壶好像要融化一样引导着${player_name}的阴茎开始动了起来。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊嗯…我的小穴在说它想要肉棒${heart(1)} 快点${heart(1)} 快插进来${heart(1)} 把我侵犯的乱七八糟的吧！」`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「啊啊…啊啊嗯…慢、慢慢的插入…品味我处女膜的感觉吧…啊啊啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为被${player_name}从后面插入阴茎的感觉而颤抖着。`,
-          );
-          await era.printAndWait(
-            `阴茎挖掘着${target_name}的蜜壶、处女再次被夺走的瞬间、${target_name}漏出了感动的声音。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊——！…魔王大人…我…我${target_name}成为你的东西了${heart(1)}`,
-          );
-        } else {
-          await era.printAndWait(
-            `「这样…咕…咕…和先给狂王大人时一样的姿势…啊…啊啊啊啊！」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}丰满的屁股、阴茎一口气插破了处女摸，直到${target_name}的深处。`,
-          );
-          await era.printAndWait(`「啊啊！不要…不要啊…不要玷污我的回忆！」`);
-          await era.printAndWait(
-            `${target_name}因为处女被夺走而大声的哭泣着………`,
-          );
-        }
-      } else {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「啊啊嗯…！激烈的激烈的好棒${heart(1)} 啊嗯啊啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的腰、一次次的用腰撞击着她丰满的屁股。`,
-          );
-          await era.printAndWait(
-            `每次插入蜜汁都会飞溅出来、${target_name}的嘴里发出了下流的娇喘。`,
-          );
-          await era.printAndWait(
-            `「啊嗯啊啊嗯哈…肉棒${heart(1)} 肉棒好舒服啊${heart(1)} 继续侵犯我的小穴吧${heart(1)}」`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「呵呵呵…想要征服我的屁股呢…啊啊…好啊…好啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被抓住屁股，撒娇似的说道。满是蜜汁的屁股被分开，阴茎一口气插了进去。`,
-          );
-          await era.printAndWait(
-            `「嗯啊啊${heart(1)} 啊啊啊啊——！嗯…比平时更深…啊啊啊！」`,
-          );
-          await era.printAndWait(
-            `被插到深处的${target_name}的秘裂紧紧地舒服的包裹了上来………`,
-          );
-        } else {
-          if (EraChara.get(target).cflag.get(10) == 1) {
-            await era.printAndWait(`「我从后面、啊！被侵犯什么的…咕啊啊啊！」`);
-            await era.printAndWait(
-              `为了让${target_name}明白自己已经不是亲卫队长而是牝奴隶、${player_name}最初的调教就是侵犯她。`,
-            );
-            await era.printAndWait(`「哈…哈…唔…咕！」`);
-            if (EraChara.get(master).abl.get(12) > 5) {
-              await era.printAndWait(`「啊啊…好深…好深…啊咕啊啊啊！」`);
-              await era.printAndWait(
-                `抓住被狂王不知道插过多少次的${target_name}的丰满的屁股、${player_name}毫不留情的抽送着。`,
-              );
-              await era.printAndWait(
-                `「快、快离开…快离开！我…啊啊！呀…啊啊——！」`,
-              );
-              await era.printAndWait(
-                `${player_name}因为这敏感的反应而笑着、${player_name}继续从后面侵犯者她………`,
-              );
-            } else {
-              await era.printAndWait(`「嗯…咕…没、没什么大不了的呢…嗯！」`);
-              await era.printAndWait(
-                `抓住被狂王不知道插过多少次的${target_name}的丰满的屁股、${player_name}毫不留情的抽送着。`,
-              );
-              await era.printAndWait(
-                `「哈咕！只是单纯的激烈的插进来的话…啊咕！…我是不可能有感觉的…啊啊！」`,
-              );
-              await era.printAndWait(
-                `${target_name}虽然被侵犯着，对${player_name}强硬的态度却还没有崩溃………`,
-              );
-            }
-          } else {
-            if (EraChara.get(master).abl.get(12) > 5) {
-              await era.printAndWait(`「啊啊…好深…好深…啊咕啊啊啊！」`);
-              await era.printAndWait(
-                `抓住被狂王不知道插过多少次的${target_name}的丰满的屁股、${player_name}毫不留情的插了进去。`,
-              );
-              await era.printAndWait(
-                `「快、快离开…快离开！我…啊啊！呀…啊啊——！」`,
-              );
-              await era.printAndWait(
-                `${player_name}因为这敏感的反应而笑着、${player_name}继续从后面侵犯者她………`,
-              );
-            } else {
-              await era.printAndWait(`「嗯…咕…没、没什么大不了的呢…嗯！」`);
-              await era.printAndWait(
-                `抓住被狂王不知道插过多少次的${target_name}的丰满的屁股、${player_name}毫不留情的插了进去。`,
-              );
-              await era.printAndWait(
-                `「哈咕！只是单纯的激烈的插进来的话…啊咕！…我是不可能有感觉的…啊啊！」`,
-              );
-              await era.printAndWait(
-                `${target_name}虽然被侵犯着，对${player_name}强硬的态度却还没有崩溃………`,
-              );
-            }
-          }
-        }
-      }
-      // CFLAG:322  = 1（变量语义：CFLAG 族，322）
-      EraChara.get(target).cflag.set(322, 1);
-      return 0;
-    } else {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「啊啊嗯…从后面被侵犯…处女被夺走什么的…啊嗯…啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被${player_name}从后面把阴茎插进来的感觉从后背传了上来。`,
-          );
-          await era.printAndWait(
-            `插进蜜壶、处女再次失去的瞬间、蜜壶好像要融化一样引导着${player_name}的阴茎开始动了起来。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊嗯…我的小穴在说它想要肉棒${heart(1)} 快点${heart(1)} 快插进来${heart(1)} 把我侵犯的乱七八糟的吧！」`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「啊啊…啊啊嗯…慢、慢慢的插入…品味我处女膜的感觉吧…啊啊啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为被${player_name}从后面插入阴茎的感觉而颤抖着。`,
-          );
-          await era.printAndWait(
-            `阴茎挖掘着${target_name}的蜜壶、处女再次被夺走的瞬间、${target_name}漏出了感动的声音。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊——！…魔王大人…我…我${target_name}成为你的东西了${heart(1)}`,
-          );
-        } else {
-          await era.printAndWait(
-            `「这样…咕…咕…和先给狂王大人时一样的姿势…啊…啊啊啊啊！」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}丰满的屁股、阴茎一口气插破了处女摸，直到${target_name}的深处。`,
-          );
-          await era.printAndWait(`「啊啊！不要…不要啊…不要玷污我的回忆！」`);
-          await era.printAndWait(
-            `${target_name}因为处女被夺走而大声的哭泣着………`,
-          );
-        }
-        return 0;
-      }
-
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(322) <= 8 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「激烈的好舒服${heart(1)} 啊哦哦嗯哦啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的腰、一次次的用腰撞击着她丰满的屁股。`,
-          );
-          await era.printAndWait(
-            `每次插入蜜汁都会飞溅出来、${target_name}的嘴固定在“哦”的形状，发出了娇喘。`,
-          );
-          await era.printAndWait(
-            `「哦哦啊啊${heart(1)} 哦哦哦…哪里哦哦哦哦哦${heart(1)} 啊哦哦哦哦哦${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `看着完全变成野兽一样的性爱狂${target_name}，${player_name}苦笑的继续侵犯着………`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「小穴${heart(1)} 小穴好舒服${heart(1)} 继续用肉棒侵犯小穴吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边被侵犯着丰满的屁股，一边喊着下流的语言。就算是亲卫队长这样也已经废了吧，这么想着的${player_name}继续动着腰。`,
-          );
-          await era.printAndWait(
-            `「嗯啊啊啊啊${heart(1)} 啊呀啊啊${heart(1)} 肉棒好棒${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `发出格外高亢的声音的${target_name}流出了唾液。带着那样恍惚的样子的${target_name}继续被${player_name}侵犯着。`,
-          );
-          await era.printAndWait(
-            `「哈啊啊啊${heart(1)} 啊啊啊…好…好棒肉棒好棒…我已经只要肉棒就能活下去了${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「嗯啊！啊嗯…激烈的肉棒好棒${heart(1)} 好喜欢肉棒${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}随着后面的抽查而晃动着巨乳。看着那淫乱的姿态，${player_name}越来越快的动起了腰。`,
-          );
-          await era.printAndWait(
-            `「嗯啊…变得更激烈了！肉棒肉棒肉棒最喜欢了${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}像弄错了什么一样喊着下流的话，就那样继续被${player_name}侵犯着………`,
-          );
-        }
-        // CFLAG:322  = 9（变量语义：CFLAG 族，322）
-        EraChara.get(target).cflag.set(322, 9);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(322) <= 7 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `${player_name}分开${target_name}满是蜜汁的屁股，一口气把阴茎插了进去。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊、嗯！肉棒好深${heart(1)} 啊啊啊…接下来想要更激烈点啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}如${target_name}希望的那样开始激烈的抽送。不停地被插到深处的${target_name}的蜜壶包裹着，提高着双方的快感。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊${heart(1)} 我、啊嗯…好幸福啊…被魔王大人抱好幸福啊！啊啊啊啊——${heart(1)}」`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊呢啊${heart(1)} 啊啊啊…啊嗯…咕啊${heart(1)} 从后面被抱…最棒了${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}随着后面的抽查而晃动着巨乳，发出着尖锐的叫声。`,
-          );
-          await era.printAndWait(
-            `「啊啊——${heart(1)} 哈哈…唔啊啊啊${heart(1)} 继续继续${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的蜜壶随着阴茎的插入而包裹上来、像是要吸住阴茎不让离开一样。`,
-          );
-          await era.printAndWait(
-            `「继续疼爱我…爱我、不可以拔出去哦！啊啊啊啊嗯啊啊嗯${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊嗯啊嗯${heart(1)} 这么激烈的话刚刚好！啊嗯啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的腰、为了双方的快感而专心的反复抽送着。`,
-          );
-          await era.printAndWait(
-            `「啊嗯啊啊啊哈——${heart(1)} 要坏掉了我要坏掉了${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的秘裂飞溅出汁液弄湿了两人的腿。`,
-          );
-          await era.printAndWait(
-            `感慨着自己调教出了一匹野兽的${player_name}继续侵犯着${target_name}………`,
-          );
-        }
-        // CFLAG:322  = 8（变量语义：CFLAG 族，322）
-        EraChara.get(target).cflag.set(322, 8);
-      } else if (
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(322) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「哈哈…求、求你了…不、不要、停、下了…唔…咕！」`,
-          );
-          await era.printAndWait(
-            `${target_name}被插到了子宫口附近就那样向${player_name}恳求着。`,
-          );
-          await era.printAndWait(
-            `「哦哦、哦想要把我玩坏那样侵犯我！输给肉棒了啊啊啊啊！」`,
-          );
-          await era.printAndWait(
-            `微笑着看着${target_name}凌乱的样子，${player_name}慢慢的开始动起了腰………`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `被侵犯的这么爽不感觉对不起狂王么？”被轻轻这么说道的${target_name}将错就错的就那样高声叫了出来。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊啊嗯！啊啊啊没错！我已经没有肉棒就活不下去了！这样是不好的！啊啊！」`,
-          );
-          await era.printAndWait(
-            `「全部全部都是你的错！是把我调教成这样的你的错…啊啊啊哈哈啊！」`,
-          );
-          await era.printAndWait(
-            `每次被插蜜壶都会流出蜜汁、${target_name}漏出了被${player_name}无情的征服的样子………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「咕嗯…啊啊啊…更多更多的侵犯我吧…肉帮肉棒好像要啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}从后面被激烈的抽送着、一边抖动着巨乳一边发出着娇喘。`,
-          );
-          await era.printAndWait(
-            `「啊嗯啊啊——！停不下来啊…太舒服都快要变成笨蛋了…啊啊——！」`,
-          );
-          await era.printAndWait(
-            `蜜壶随着被插而流出的蜜汁顺着大腿在床上慢慢的扩大………`,
-          );
-        }
-        // CFLAG:322  = 7（变量语义：CFLAG 族，322）
-        EraChara.get(target).cflag.set(322, 7);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊啊啊嗯…！激烈的来了${heart(1)} 啊嗯啊啊呀${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的腰、一次次的用腰撞击着她丰满的屁股。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `一次次被插入的秘裂溢出蜜汁、${target_name}的嘴里发出了下流的娇喘。`,
-            );
-            await era.printAndWait(
-              `「啊嗯啊嗯哈…小穴好舒服！魔王大人的肉棒好舒服！啊啊——啊嗯啊啊…我快要变成小穴了${heart(1)}」`,
-            );
-          } else {
-            await era.printAndWait(
-              `「呀啊${heart(1)} 好激烈啊啊啊！让人停不下来啊${heart(1)}」`,
-            );
-          }
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「魔王大人…继续侵犯我的小穴吧${heart(1)} 让小穴变得更舒服吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}左右摇晃着丰满的屁股祈求着${player_name}。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「你也在享受吞下肉棒榨取清液的我的小穴的触感吧？」`,
-            );
-            await era.printAndWait(
-              `边舔着嘴唇边说出的下流的话诱惑着${player_name}、被诱惑的${player_name}开始从后面激烈的侵犯着${target_name}。`,
-            );
-            await era.printAndWait(
-              `「啊啊嗯！这样！这样好舒服！啊啊…好棒啊${heart(1)} 啊啊嗯！」`,
-            );
-          } else {
-            await era.printAndWait(
-              `${player_name}抓着她的腰，插进了${target_name}的蜜壶的深处。`,
-            );
-            await era.printAndWait(
-              `「嗯啊！深深的进来了${heart(1)} 啊嗯啊啊嗯最棒了${heart(1)}」`,
-            );
-          }
-        } else {
-          await era.printAndWait(
-            `「哈嗯！啊嗯…肉棒好激烈${heart(1)} 继续…啊、啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}随着从后面被插而晃动着巨乳、如果抓住那对巨乳掐住乳沟的话，会发出什么样的叫声呢？`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「啊嗯啊啊嗯啊啊${heart(1)} 肉棒插到了子宫口啊啊啊小穴黏糊糊的要融化了了啊…${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}一边发出下流的呻吟一边继续被${player_name}侵犯着………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「激烈好棒！我的小穴的形状要变成阴茎的形状了啊${heart(1)}」`,
-            );
-          }
-        }
-        // CFLAG:322  = 6（变量语义：CFLAG 族，322）
-        EraChara.get(target).cflag.set(322, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊啊啊、嗯！插到里面来了${heart(1)} 啊啊啊…好满啊…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}分开了${target_name}被蜜汁沾满的屁股、一口气把阴茎插了进去。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「哇啊啊啊啊${heart(1)} 啊啊…嗯…忍不了啊…啊嗯啊啊嗯${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `被插到深处的${target_name}的秘裂啾啾的包裹上来、蜜壶像是洗着阴茎一样蠢动着………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「嗯…啊…啊啊…嗯啊…嗯！就算是把我弄坏…那样激烈也没关系…啊啊…${heart(1)}」`,
-            );
-          }
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(`「嗯啊嗯…啊嗯…啊…啊啊嗯${heart(1)}」`);
-          await era.printAndWait(
-            `${target_name}从后面被插入而摇晃着巨乳、漏出了喘息声。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「嗯哈${heart(1)} 我的哪里记住了魔王大人的形状了…啊嗯啊啊嗯…完美的嵌合起来了${heart(1)} 哇啊啊啊啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}被插到深处的蜜壶咬住了阴茎，给予着让人无法忍耐的快乐。`,
-            );
-            await era.printAndWait(
-              `沉迷在调教出如此淫乱的身体的感慨里的${player_name}继续激烈的抽送着………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊…啊啊啊${heart(1)} 请把我的那里变成魔王大人的形状吧${heart(1)} 嗯啊啊啊啊${heart(1)}」`,
-            );
-          }
-        } else {
-          await era.printAndWait(
-            `「啊嗯啊哦${heart(1)} 好、激烈、啊啊…我要坏掉了啊！」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的腰、为了变得更舒服而专心的反复抽插着。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「哈嗯…啊啊…被这么做的话害羞的声音嗯啊哇咕！」`,
-            );
-            await era.printAndWait(
-              `从后边被激烈的侵犯的${target_name}的蜜壶好像混入空气似的发出了”扑哧扑哧”的声音。`,
-            );
-            await era.printAndWait(
-              `「啊啊…慢、慢一点…请慢一点…呀啊！啊啊！不、不要这么激烈啊！」`,
-            );
-            await era.printAndWait(
-              `看到了${target_name}羞耻的姿态的${player_name}继续故意发出声音动着腰………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊啊…我的腰好像不是我的一样…啊嗯${heart(1)} 啊啊嗯${heart(1)}」`,
-            );
-          }
-        }
-        // CFLAG:322  = 5（变量语义：CFLAG 族，322）
-        EraChara.get(target).cflag.set(322, 5);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(`「啊啊啊！哪里哪里被插的话…嗯啊啊啊！」`);
-          await era.printAndWait(
-            `${player_name}每插一次${target_name}都会有敏感的反应。包裹过来的${target_name}的肉壶粘的不得了。`,
-          );
-          await era.printAndWait(
-            `${player_name}动着腰，细致的摩擦着${target_name}的腔壁。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊…忍不了了啊…嗯啊啊…这么…有感觉…啊啊嗯…啊啊啊——！」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊！嗯！咕啊唔…还、还早得很…这么单调的动作…啊啊嗯！」`,
-          );
-          await era.printAndWait(
-            `${player_name}把阴茎插进了黏糊糊的包裹过来的${target_name}的蜜壶。`,
-          );
-          await era.printAndWait(
-            `享受着只是那样就用敏感的反应来回应的${target_name}的混乱的身姿、${player_name}继续反复的抽送着。`,
-          );
-          await era.printAndWait(
-            `「啊！啊！啊啊！…这样…我我…啊呀啊啊啊啊啊！」`,
-          );
-        }
-        // CFLAG:322  = 4（变量语义：CFLAG 族，322）
-        EraChara.get(target).cflag.set(322, 4);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(`「嗯咕…快、快点动吧…看、看什么看…嗯！」`);
-          await era.printAndWait(
-            `${player_name}把手插到${target_name}丰满的屁股间掰了开来、${player_name}的阴茎插进了${target_name}的秘裂。`,
-          );
-          await era.printAndWait(
-            `因此而可爱的颤抖的屁股。一想到这是自己的东西${player_name}就兴奋了起来、然后感到兴奋的${player_name}开始了激烈的抽送。`,
-          );
-          await era.printAndWait(
-            `「啊嗯！啊！啊啊啊！还在想终于开始动了…好、好激烈…呀啊啊啊啊！」`,
-          );
-        } else {
-          await era.printAndWait(`「嗯咕咕…嗯唔…咕…啊咕咕咕！」`);
-          await era.printAndWait(
-            `${target_name}被${player_name}抓住腰从后面激烈的插了进来、是因为不想因为激烈的运动而忍耐不了发出悲鸣吧，她咬住自己的手腕忍耐着。`,
-          );
-          await era.printAndWait(`「嗯咕…嗯唔唔…唔！咕…呜呜呜呜呜呜！」`);
-        }
-        // CFLAG:322  = 3（变量语义：CFLAG 族，322）
-        EraChara.get(target).cflag.set(322, 3);
-      } else if (
-        EraChara.get(target).cflag.get(322) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(`「哈…哈…嗯咕…嗯…咕——！」`);
-          await era.printAndWait(
-            `抓住不知道被狂王插过多少次的${target_name}的丰满的屁股、${player_name}毫不留情的插了进去。`,
-          );
-          await era.printAndWait(`随着从后面被插${target_name}的巨乳摇动着。`);
-          await era.printAndWait(`「啊咕…唔…咕…还挺能干的吗…啊啊啊嗯！」`);
-        } else {
-          await era.printAndWait(
-            `抓住不知道被狂王插过多少次的${target_name}的丰满的屁股、${player_name}毫不留情的插了进去。`,
-          );
-          await era.printAndWait(
-            `「哈呢啊嗯！不要插得那么深！很痛啊！啊啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为那粗暴的动作而悲鸣着。为了更多的听到这个声音的${player_name}开始了更激烈的抽送。`,
-          );
-          await era.printAndWait(
-            `「嗯啊唔！明、明明说了…不、不要这样…啊啊噶！」`,
-          );
-        }
-        // CFLAG:322  = 2（变量语义：CFLAG 族，322）
-        EraChara.get(target).cflag.set(322, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 22) {
-    if (EraChara.get(target).cflag.get(323) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「啊啊…啊嗯…哈啊…插进来了…魔王大人的肉棒…啊啊啊啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为被${player_name}的阴茎插入的感觉而挺直了背。`,
-          );
-          await era.printAndWait(
-            `蜜壶把阴茎全部吞下，再次失去处女的瞬间、蜜壶好像要融化了一样包裹着${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `「啊哈啊啊啊…肉棒肉棒动起来了${heart(1)} 我已经不是处女了${heart(1)}」`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「哈…哈啊…魔王大人…魔王大人…啊…啊啊…全部…全部插进来了…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为被${player_name}抱着、处女被再次夺走的感觉而一脸陶醉。`,
-          );
-          await era.printAndWait(
-            `利用自身的重量把阴茎迎入蜜壶深处、感觉着沾着破瓜之血的阴茎的${target_name}与${player_name}接着吻。`,
-          );
-          await era.printAndWait(
-            `「嗯啾啾…啾…哈…好幸福…好幸福啊…魔王大人…${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「我的…啊…咕哈嗯！啊啊啊啊！处女又被夺走了…啊啊啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}无法${player_name}的手腕中逃开。`,
-          );
-          await era.printAndWait(`「啊啊！不、不要这么摇晃！啊啊啊啊啊——！」`);
-          await era.printAndWait(
-            `${target_name}因为处女被夺走而大声的哭泣着…………`,
-          );
-        }
-      } else {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「啊哈啊…深深的进来了…啊…啊嗯…啊哈${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的蜜壶被阴茎深深的插入，${target_name}发出了甜美的声音。`,
-          );
-          await era.printAndWait(
-            `「啊啊嗯啊啊啊哈${heart(1)} 魔王大人…嗯啾啾…嗯啊啊嗯唔——${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为感动而对${player_name}不停地落下接吻之雨………`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「哈哈…魔王大人…啊啊…嗯…啊嗯插到伸出来了…啊啊…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为蜜壶的深处被阴茎插入而高兴地笑着、开始${player_name}接吻。`,
-          );
-          await era.printAndWait(
-            `「嗯啾…啾…嗯啊${heart(1)} 还想要继续接吻…啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}一边和${target_name}的舌头交缠在一起、一边开始动起了腰………`,
-          );
-        } else {
-          if (EraChara.get(target).cflag.get(10) == 1) {
-            await era.printAndWait(`「快、快离开…咕咕！」`);
-            await era.printAndWait(
-              `为了让${target_name}明白自己已经不是亲卫队长而是牝奴隶、${player_name}最初的调教就是侵犯她。`,
-            );
-            if (EraChara.get(master).abl.get(12) > 5) {
-              await era.printAndWait(`「全部插入…啊啊啊啊——！」`);
-              await era.printAndWait(
-                `就这样抱着不知道被狂王抱过多少次的${target_name}的腰、${player_name}毫不留情的激烈抽送着。`,
-              );
-              await era.printAndWait(
-                `「咕唔哈…啊啊——！快、快离开…！我对你呀…啊啊——！」`,
-              );
-              await era.printAndWait(
-                `${player_name}因为从下往上的突刺而敏感的反应着、享受着那个身姿的${player_name}继续不停地反复抽送着………`,
-              );
-            } else {
-              await era.printAndWait(
-                `「哈啊…全、全都插进来…啊啊…不、不要动了、很懂啊…啊啊」`,
-              );
-              await era.printAndWait(
-                `就这样抱着不知道被狂王抱过多少次的${target_name}的腰、${player_name}强行抽送着。`,
-              );
-              await era.printAndWait(
-                `「啊嗯！咕…这么顶上来的话我…啊啊啊…哈啊哈啊…啊咕！」`,
-              );
-              await era.printAndWait(
-                `${target_name}咬着嘴唇忍耐着${player_name}的动作………`,
-              );
-            }
-          } else {
-            if (EraChara.get(master).abl.get(12) > 5) {
-              await era.printAndWait(`「全部插入…啊啊啊啊——！」`);
-              await era.printAndWait(
-                `就这样抱着不知道被狂王抱过多少次的${target_name}的腰、${player_name}毫不留情的激烈抽送着。`,
-              );
-              await era.printAndWait(
-                `「咕唔哈…啊啊——！快、快离开…！我对你呀…啊啊——！」`,
-              );
-              await era.printAndWait(
-                `${player_name}因为从下往上的突刺而敏感的反应着、享受着那个身姿的${player_name}继续不停地反复抽送着………`,
-              );
-            } else {
-              await era.printAndWait(
-                `「哈啊…全、全都插进来…啊啊…不、不要动了、很懂啊…啊啊」`,
-              );
-              await era.printAndWait(
-                `就这样抱着不知道被狂王抱过多少次的${target_name}的腰、${player_name}强行抽送着。`,
-              );
-              await era.printAndWait(
-                `「啊嗯！咕…这么顶上来的话我…啊啊啊…哈啊哈啊…啊咕！」`,
-              );
-              await era.printAndWait(
-                `${target_name}咬着嘴唇忍耐着${player_name}的动作………`,
-              );
-            }
-          }
-        }
-      }
-      // CFLAG:323  = 1（变量语义：CFLAG 族，323）
-      EraChara.get(target).cflag.set(323, 1);
-      return 0;
-    } else {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「啊啊…啊嗯…啊啊…插进来了…魔王大人的肉棒…啊啊啊啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为被${player_name}的阴茎插入的感觉而挺直了背。`,
-          );
-          await era.printAndWait(
-            `蜜壶把阴茎全部吞下，再次失去处女的瞬间、蜜壶好像要融化了一样包裹着${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `「啊哈啊啊啊…肉棒肉棒动起来了${heart(1)} 我已经不是处女了${heart(1)}」`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「哈…哈啊…魔王大人…魔王大人…啊…啊啊…全部…全部插进来了…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为被${player_name}抱着、处女被再次夺走的感觉而一脸陶醉。`,
-          );
-          await era.printAndWait(
-            `利用自身的重量把阴茎迎入蜜壶深处、感觉着沾着破瓜之血的阴茎的${target_name}与${player_name}接着吻。`,
-          );
-          await era.printAndWait(
-            `「嗯啾啾…啾…哈…好幸福…好幸福啊…魔王大人…${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「我的…啊…咕哈嗯！啊啊啊啊！处女被你夺走了什么的…啊啊啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}无法${player_name}的手腕中逃开。`,
-          );
-          await era.printAndWait(`「啊啊！不、不要这么摇晃！啊啊啊啊啊——！」`);
-          await era.printAndWait(
-            `${target_name}因为处女被夺走而大声的哭泣着…………`,
-          );
-        }
-        return 0;
-      }
-
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(323) <= 8 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊哇啊啊啊${heart(1)} 肉棒…肉棒全部在我里面……${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `因为${target_name}的蜜壶被阴茎插入到了深处，${target_name}发出了甜美的声音。。`,
-          );
-          await era.printAndWait(
-            `「我一个人独占什么的…啊啊这是最棒的幸福了…啊嗯啊啊啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边像少女那样微笑着，一边淫靡的动着腰品味着快乐………`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊啊…魔王大人…肉棒继续插进来啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}抱着${player_name}，腰前后左右的旋转扭动着。`,
-          );
-          await era.printAndWait(
-            `「啊啊嗯…想要更激烈的动作想的不得了………啊！啊啊嗯、哈嗯${heart(1)} 啊啊好啊继续向上顶进来吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}配合${target_name}的动作动着腰、聆听着${target_name}野兽一样的喘息声………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「魔王大人…啊啊啊…继续侵犯我啊…啊嗯停不下来啊………」`,
-          );
-          await era.printAndWait(
-            `${target_name}张开双手抱了过来、然后丰满的胸部带给了${player_name}柔软的触感。`,
-          );
-          await era.printAndWait(
-            `${player_name}一边享受着那个触感，一边用手抱住${target_name}的腰、用力向上顶着。`,
-          );
-          await era.printAndWait(
-            `「啊嗯！啊…啊啊！就是就是想要这个啊${heart(1)} 啊嗯啊啊啊…啊啊——${heart(1)}」`,
-          );
-        }
-        // CFLAG:323  = 9（变量语义：CFLAG 族，323）
-        EraChara.get(target).cflag.set(323, 9);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(323) <= 7 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊哈…啊嗯${heart(1)} 肉棒在和我的子宫口接吻啊${heart(1)} 嗯唔呼…嗯啾啾…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的蜜壶深处被阴茎插入，一边左右动着腰一边和${player_name}接吻。`,
-          );
-          await era.printAndWait(
-            `「啾啾…嗯啾${heart(1)} 呼啊…啊哈嗯！${heart(1)} 明、明明还想接吻、腰这样动是犯规的啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为蜜壶被向上突刺而身体后仰、就那样和${player_name}抱在一起开始享受了起来………`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊啊！我已经离不开魔王大人了…啊啊啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的两脚紧紧地缠住${player_name}的腰、丰满的胸部的柔软触感让${player_name}感觉很舒服。`,
-          );
-          await era.printAndWait(
-            `「哈嗯…干脆把我的手脚切掉、当成获得飞机杯来用吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}就那样紧贴着，一边扭着腰一边说出下流的请求。在那个身姿中${player_name}感觉到了爱………`,
-          );
-        } else {
-          await era.printAndWait(`「啊啊…爱你…爱你啊${heart(1)}」`);
-          await era.printAndWait(
-            `身体紧贴过来的${target_name}的淫靡的气味更浓了。那气味让${player_name}更加兴奋，阴茎更硬了。`,
-          );
-          await era.printAndWait(
-            `「哈嗯！我感觉到魔王大人的肉棒更硬了、啊啊…继续顶上来！把我弄得乱七八糟的吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}和${target_name}互相紧紧地抱在一起动着腰、舌头缠绕在一起、品味着快乐………`,
-          );
-        }
-        // CFLAG:323  = 8（变量语义：CFLAG 族，323）
-        EraChara.get(target).cflag.set(323, 8);
-      } else if (
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(323) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「哈啊哈啊嗯啊！肉棒肉棒把肚子里填满了…啊啊啊嗯啊咕！」`,
-          );
-          await era.printAndWait(
-            `${target_name}用手臂抱着${player_name}，扭动着腰贪求着快乐。`,
-          );
-          await era.printAndWait(`「哦哦啊哦…让人忍不了啊…啊啊嗯啊啊哈」`);
-          await era.printAndWait(
-            `${target_name}过于兴奋而${player_name}的耳边漏出了喘息声………`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `${player_name}用手抚摸着${target_name}的屁股，前后扭动着腰。`,
-          );
-          await era.printAndWait(
-            `「咕啊哈哈哈…啊啊！我也、也唔…啊嗯嗯啊…嗯啾…啾…嗯呼…♪」`,
-          );
-          await era.printAndWait(
-            `${target_name}忍不住和${player_name}的嘴唇贴在一起，舌头缠绕了起来。`,
-          );
-          await era.printAndWait(
-            `「嗯呼…嗯…啾啾…嗯啾啾…啾…嗯哈…继续抱我吧…♪」`,
-          );
-        } else {
-          await era.printAndWait(
-            `就那样抱着${target_name}抱起来很舒服的腰、${player_name}上下动着腰侵犯着蜜壶。`,
-          );
-          await era.printAndWait(
-            `「咕哈哈嗯啊哈！我竟然这么有感觉什么的…啊啊啊啊…嗯咕…嗯啾啾…咕啊…啊啊啊啊…」`,
-          );
-          await era.printAndWait(
-            `${player_name}和${target_name}接吻时漏出了甜美的声音，就那样舌头纠缠在一起、那双眼睛已经完全被情欲支配了。`,
-          );
-          await era.printAndWait(`「啾啾…我…我…啊啊啊啊嗯！啊、哇、更多！」`);
-        }
-        // CFLAG:323  = 7（变量语义：CFLAG 族，323）
-        EraChara.get(target).cflag.set(323, 7);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(323) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊哈…嗯插得好深啊…啊…啊嗯…啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的蜜壶深处被阴茎插入，${target_name}发出了甜美的喘息声。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「魔王大人…魔王大人…嗯啾啾…啾…嗯啾啾…呼啊…${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}因为感动而对${player_name}不停地落下接吻之雨………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「哈啊哈啊、啊、啊啊啊…我的小穴要被重构成魔王大人的形状了啊…${heart(1)}」`,
-            );
-          }
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊嗯${heart(1)} 魔王大人魔王大人…啊嗯啊嗯啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}抱着${player_name}前后左右的扭动着腰。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「嗯啾啾嗯啾啾啾…嗯呼…呼、嗯啾…嗯呼…啊啊嗯…肉棒插到深处来了${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `一边接吻一边用腰向上顶着、黏膜和黏膜缠在一起、上面下面都吸在一起。这份快乐是${player_name}与${target_name}所共有的………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「哈嗯啊啊${heart(1)} 继续调教我的小穴吧${heart(1)}」`,
-            );
-          }
-        } else {
-          await era.printAndWait(
-            `「嗯咕…嗯…啊啊啊嗯${heart(1)} 不、不要离开啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}环绕双臂抱了过来、那丰满的胸部压在${player_name}身上、勃起的乳头在胸口上摩擦着。。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            if (rand_n(2) == 0) {
-              await era.printAndWait(
-                `「呵呵呵、当然是故意这么用力的过来的…啊啊、让我的胸部更有感觉吧…${heart(1)}」`,
-              );
-            } else {
-              await era.printAndWait(
-                `「啊啊嗯…哈啊哈啊…好棒啊${heart(1)} 好棒啊${heart(1)} 就这样彻底的侵犯我的小穴吧${heart(1)}」`,
-              );
-            }
-            await era.printAndWait(
-              `${player_name}用手臂抱着${target_name}的腰、开始激烈的向上顶着………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊啊！这么被抱着的话…我的胸部也好舒服…啊啊啊${heart(1)}」`,
-            );
-          }
-        }
-        // CFLAG:323  = 6（变量语义：CFLAG 族，323）
-        EraChara.get(target).cflag.set(323, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(323) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「嗯哈啊嗯…魔王大人的全都在我里面…啊…啊嗯哈${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为蜜壶的深处被阴茎插入而一边高兴地笑着、一边开始和${player_name}接吻。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「嗯啾…啾…嗯啊${heart(1)} 还想继续接吻啊…啊啊啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${player_name}和${target_name}舌头缠绕在一起、开始动起了腰………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「嗯啾啾啾…啊嗯…继续…继续接吻吧…嗯啾${heart(1)}」`,
-            );
-          }
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊啊…请按照喜好侵犯我吧…魔王大人…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的双腿紧紧地抱住${player_name}的腰、丰满的胸部压在${player_name}身上、勃起的乳头在胸口上摩擦着感觉很舒服。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「啊…嗯呼啊…我的腰擅自…啊嗯动起来了、啊啊好害羞啊啊啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}就那样紧贴着，腰下流的扭动着、品味着${player_name}的阴茎………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊嗯…哈啊…咕！好激烈…好激烈啊…啊啊啊——${heart(1)}」`,
-            );
-          }
-        } else {
-          await era.printAndWait(`「啊啊…爱你啊…嗯啊嗯嗯哈${heart(1)}」`);
-          await era.printAndWait(
-            `被${target_name}身体紧贴的抱着的${player_name}，因为淫靡的香味，好像快要射精了一样。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「呵呵呵、这样的表情…魔王大人…啊啊…把我弄得更加乱七八糟的吧…啊嗯啊啊啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `和${target_name}互相抱在一起的${player_name}向上顶着腰、舌头缠绕在一起、品尝着快乐………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊哈啊…请在我肚子里满满的射精吧…啊啊嗯${heart(1)}」`,
-            );
-          }
-        }
-        // CFLAG:323  = 5（变量语义：CFLAG 族，323）
-        EraChara.get(target).cflag.set(323, 5);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(323) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(
-            `抱着${target_name}抱起来很舒服的腰、${player_name}一边前后扭动着腰一边接着吻。`,
-          );
-          await era.printAndWait(
-            `「嗯啾…啾…呼啊…哈啊…嗯…继续…嗯啾啾…啊…哈…哈啊啊…♪」`,
-          );
-          await era.printAndWait(
-            `不知什么时候${target_name}不再抵抗和${player_name}接吻，舌头缠在一起，被着侵犯蜜壶漏出了喘息声………`,
-          );
-        } else {
-          await era.printAndWait(
-            `抱着${target_name}抱起来很舒服的腰、${player_name}上下动着腰侵犯着蜜壶。`,
-          );
-          await era.printAndWait(
-            `「哈啊哈！不要…再继续的话我…要变的奇怪了…啊啊啊啊——！」`,
-          );
-          await era.printAndWait(
-            `${target_name}虽然嘴上不停的抵抗着、却沉溺在了${player_name}给予的快乐里………`,
-          );
-        }
-        // CFLAG:323  = 4（变量语义：CFLAG 族，323）
-        EraChara.get(target).cflag.set(323, 4);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(323) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(
-            `就那样抱着${target_name}抱起来很舒服的腰、${player_name}上下动着腰侵犯着蜜壶。`,
-          );
-          await era.printAndWait(
-            `「哈啊哈啊！嗯…咕…啊！哈啊哈啊…啊…不、不行啊…再继续的话…啊嗯！」`,
-          );
-          await era.printAndWait(
-            `习惯了被侵犯的${target_name}动着腰配合着${player_name}………`,
-          );
-        } else {
-          await era.printAndWait(
-            `就那样抱着${target_name}抱起来很舒服的腰、${player_name}上下动着腰侵犯着蜜壶。`,
-          );
-          await era.printAndWait(`「啊咕…咕…还、还差得远呢…啊…啊嗯咕唔！」`);
-          await era.printAndWait(
-            `${target_name}被${player_name}抱着，忍耐着被侵犯………`,
-          );
-        }
-        // CFLAG:323  = 3（变量语义：CFLAG 族，323）
-        EraChara.get(target).cflag.set(323, 3);
-      } else if (
-        EraChara.get(target).cflag.get(323) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(
-            `抓着不知道被狂王抱过多少次的${target_name}的腰、${player_name}毫不留情的激烈抽送着。`,
-          );
-          await era.printAndWait(`「啊啊！太、太激烈了啊…啊咕…咕…啊…啊咕！」`);
-          await era.printAndWait(
-            `因为${player_name}从下往上的突刺而敏感的反映着、享受着那个身姿的${player_name}继续反复抽送着………`,
-          );
-        } else {
-          await era.printAndWait(
-            `抓着不知道被狂王抱过多少次的${target_name}的腰、${player_name}毫不留情的激烈抽送着。`,
-          );
-          await era.printAndWait(`「啊嗯！咕…唔…没什么了不起的…啊咕！」`);
-          await era.printAndWait(
-            `${target_name}咬着嘴唇忍耐着${player_name}的动作………`,
-          );
-        }
-        // CFLAG:323  = 2（变量语义：CFLAG 族，323）
-        EraChara.get(target).cflag.set(323, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 23) {
-    if (EraChara.get(target).cflag.get(324) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「哈啊哈啊…魔王大人的肉棒插到深处来了…啊啊啊最喜欢的肉棒全都插进来了${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}陶醉在从背后被${player_name}抱着的感觉里、因为把处女奉献给${player_name}的感动而颤抖着。`,
-          );
-          await era.printAndWait(
-            `「咕啊…哈啊哈啊…啊嗯${heart(1)} 就是这样…我是魔王大人的东西所以请按照您的喜好随意侵犯吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}慢慢的向上顶着腰、开始侵犯${target_name}的蜜壶………`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `${target_name}自己分开双腿、用手把${player_name}的阴茎引导向了秘裂插了进去、因为失去处女的感觉而颤抖着。`,
-          );
-          await era.printAndWait(
-            `「啊啊嗯…魔王大人${heart(1)} 魔王大人的进来了啊${heart(1)} 啊啊…啊…好深${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `看着因为处女膜被贯穿，蜜壶深处被侵犯而发出欢喜的声音的${target_name}、${player_name}开始向上抽送了起来。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊…哈…啊啊嗯…我是魔王大人的东西啊${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊！不要这么分开我的脚啊！咕唔…哈、啊、插进来了啊…啊呀！」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的大腿向上挺着腰、一口气夺走了处女。`,
-          );
-          await era.printAndWait(`「哈咕！唔啊…啊啊！不、不要啊！」`);
-          await era.printAndWait(
-            `${target_name}因为处女被再次夺走的疼痛而大声哭泣着………`,
-          );
-        }
-
-        if (EraChara.get(target).tequip.get(57)) {
-          await era.print('');
-
-          if (EraChara.get(target).abl.get(17) >= 1) {
-            if (EraChara.get(target).talent.get(76) == 1) {
-              await era.printAndWait(
-                `「哈啊啊${heart(1)} 魔王大人粗大的肉棒插进来了…啊啊${heart(1)} 」`,
-              );
-              await era.printAndWait(
-                `${target_name}看到镜子中流着血的自己的秘裂和${player_name}的阴茎而兴奋了起来………`,
-              );
-            } else if (EraChara.get(target).talent.get(85) == 1) {
-              await era.printAndWait(
-                `「啊啊啊${heart(1)} 好高兴啊…这样流血…奉上我的纯洁…啊啊${heart(1)}」`,
-              );
-              await era.printAndWait(
-                `${target_name}因为大镜中映出的破瓜之血而兴奋着………`,
-              );
-            } else {
-              await era.printAndWait(
-                `「哈啊哈啊…我的哪里…啊啊！又被血染红了…啊啊……」`,
-              );
-              await era.printAndWait(
-                `${target_name}满脸通红的颤抖、并不仅仅是因为大镜中映出的痴态而害羞吧………`,
-              );
-            }
-          } else {
-            if (EraChara.get(target).talent.get(76) == 1) {
-              await era.printAndWait(
-                `「哈唔…我的血把魔王大人的肉棒弄脏了…如果可以的话打扫的工作也请交给我吧${heart(1)}」`,
-              );
-              await era.printAndWait(
-                `看着大镜中映出的自己的痴态、${target_name}对镜子中的${player_name}眨了眨眼………`,
-              );
-            } else if (EraChara.get(target).talent.get(85) == 1) {
-              await era.printAndWait(`「好、好害羞啊…啊啊、破瓜之血这么………」`);
-              await era.printAndWait(
-                `看着大镜中再次失去处女的身姿，${target_name}的脸染上了因为害羞的红色………`,
-              );
-            } else {
-              await era.printAndWait(`「啊…啊啊…流了这么多血…咕…呜呜！」`);
-              await era.printAndWait(
-                `看着大镜中映出的可怜的样子，${target_name}流出了悔恨的泪水………`,
-              );
-            }
-          }
-        }
-      } else {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「啊啊啊…虽然看不见魔王大人的脸…这样也不错啊${heart(1)} 啊啊啊嗯哈啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边因为蜜壶深处被插入而发出了喘息，一边前后左右的扭动着腰。`,
-          );
-          await era.printAndWait(
-            `「来吧…也玩弄我的胸部和阴蒂吧${heart(1)} 请玩弄它们吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}引导着${player_name}的手、追求着更高的快感………`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「啊啊…被魔王大人用这么害羞的姿势侵犯${heart(1)} 啊啊啊${heart(1)} 好有感觉啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}就那样抓住${target_name}的双腿，随着身后的摇动${target_name}的口中漏出了甜美的声音。`,
-          );
-          await era.printAndWait(
-            `「啊啊…哈啊哈啊…啊嗯…继续侵犯我吧…啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}一开始刺激${target_name}的巨乳和秘裂，就又传来了好听的声音………`,
-          );
-        } else {
-          if (EraChara.get(target).cflag.get(10) == 1) {
-            await era.printAndWait(
-              `为了让${target_name}明白自己已经不是亲卫队长而是牝奴隶、${player_name}最初的调教就是侵犯她。`,
-            );
-            await era.printAndWait(
-              `「啊啊！快、快离开！我这个样子…被狂王大人以外…啊啊！」`,
-            );
-            if (EraChara.get(master).abl.get(12) > 5) {
-              await era.printAndWait(
-                `「不要这样分开我的腿啊！啊…咕唔——！全、全部插进来了啊！」`,
-              );
-              await era.printAndWait(
-                `${player_name}大大的分开${target_name}的双腿、从后面一口气插了进去。`,
-              );
-              await era.printAndWait(
-                `「哇！啊啊啊——！不要不要！救救我狂王大人！」`,
-              );
-              await era.printAndWait(
-                `${target_name}因为从后面被揉着胸部，向上插着而敏感的反应着、发出了悲鸣………`,
-              );
-            } else {
-              await era.printAndWait(`「呜咕…！还、还差得远呢…啊…哇啊啊！」`);
-              await era.printAndWait(
-                `${player_name}大大的分开${target_name}的双腿、从后面慢慢的插了进去。`,
-              );
-              await era.printAndWait(
-                `「哈啊哈啊…这样完全没什么大不了的…啊咕…咕………」`,
-              );
-              await era.printAndWait(
-                `${target_name}因为从后面被揉着胸部，蜜壶被向上顶着而发出了模糊不清的悲鸣………`,
-              );
-            }
-          } else {
-            if (EraChara.get(master).abl.get(12) > 5) {
-              await era.printAndWait(
-                `「不要这样分开我的腿啊！啊…咕唔——！全、全部插进来了啊！」`,
-              );
-              await era.printAndWait(
-                `${player_name}大大的分开${target_name}的双腿、从后面一口气插了进去。`,
-              );
-              await era.printAndWait(
-                `「哇啊！啊啊啊——！好、好深啊…咕呜呜…啊啊——！」`,
-              );
-              await era.printAndWait(
-                `${target_name}因为从后面被揉着胸部，向上插着而敏感的反应着、发出了悲鸣………`,
-              );
-            } else {
-              await era.printAndWait(`「呜咕…！还、还差得远呢…啊…哇啊啊！」`);
-              await era.printAndWait(
-                `${player_name}大大的分开${target_name}的双腿、从后面慢慢的插了进去。`,
-              );
-              await era.printAndWait(
-                `「哈啊哈啊…不再稍微认真一点的话…嗯！咕！…我是不会陷落的…啊啊！」`,
-              );
-              await era.printAndWait(
-                `${target_name}因为从后面被揉着胸部，蜜壶被向上顶着而发出了模糊不清的悲鸣………`,
-              );
-            }
-          }
-          if (EraChara.get(target).tequip.get(57)) {
-            await era.print('');
-
-            if (EraChara.get(target).abl.get(17) >= 1) {
-              if (EraChara.get(target).talent.get(76) == 1) {
-                await era.printAndWait(
-                  `「哈嗯…快看快看…我的小穴被肉棒插进来了，魔王大人的肉棒${heart(1)}」`,
-                );
-                await era.printAndWait(
-                  `${target_name}因为大镜中自己的痴态而喘息着………`,
-                );
-              } else if (EraChara.get(target).talent.get(85) == 1) {
-                await era.printAndWait(
-                  `「啊啊啊…我是如此的被魔王大人疼爱啊…啊啊好高兴…好高兴啊${heart(1)}」`,
-                );
-                await era.printAndWait(
-                  `${target_name}因为大镜中映出的自己的痴态而娇喘着………`,
-                );
-              } else {
-                await era.printAndWait(
-                  `「啊、啊啊…不要…我的哪里全部被看到了…呀啊咦…呀啊啊啊！」`,
-                );
-                await era.printAndWait(
-                  `${target_name}一想到大镜中映出的自己的痴态，秘裂就不禁更紧了………`,
-                );
-              }
-            } else {
-              if (EraChara.get(target).talent.get(76) == 1) {
-                await era.printAndWait(
-                  `「啊啊${heart(1)} 魔王大人的手下流的玩弄着我的身体…啊啊啊…」`,
-                );
-                await era.printAndWait(
-                  `${target_name}因为大镜中映出的自己的痴态，耳朵都变红了………`,
-                );
-              } else if (EraChara.get(target).talent.get(85) == 1) {
-                await era.printAndWait(
-                  `「好、好害羞啊…啊…啊啊！啊唔！不、不要这么插啊！」`,
-                );
-                await era.printAndWait(
-                  `${target_name}因为大镜中映出的自己的痴态而满脸通红的高声娇喘着………`,
-                );
-              } else {
-                await era.printAndWait(
-                  `「咕…不要…不要啊…我不想看啊…啊啊啊………」`,
-                );
-                await era.printAndWait(
-                  `${target_name}把视线从大镜中映出的自己的痴态哪里移开了………`,
-                );
-              }
-            }
-          }
-        }
-      }
-      // CFLAG:324  = 1（变量语义：CFLAG 族，324）
-      EraChara.get(target).cflag.set(324, 1);
-      return 0;
-    } else {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「哈啊哈啊…魔王大人的肉棒插到深处来了…啊啊啊最喜欢的肉棒全部插到我里面来了${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边陶醉在被${player_name}从后面抱住的感觉里、一边因把处女奉献给${player_name}的感动而颤抖着。`,
-          );
-          await era.printAndWait(
-            `「咕哈…哈哈…啊嗯${heart(1)} 就是这样…我是魔王大人的东西所以请按照您的喜好随意侵犯吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}慢慢的向上顶着腰、开始侵犯${target_name}的蜜壶………`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `${target_name}自己分开双腿、用手把${player_name}的阴茎引导向了秘裂插了进去、因为失去处女的感觉而颤抖着。`,
-          );
-          await era.printAndWait(
-            `「啊啊嗯…魔王大人${heart(1)} 魔王大人的进来了啊${heart(1)} 啊啊…啊…好深${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `看着因为处女膜被贯穿，蜜壶深处被侵犯而发出欢喜的声音的${target_name}、${player_name}开始向上抽送了起来。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊…哈…啊啊嗯…我是魔王大人的东西啊${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊！不要这么分开我的脚啊！咕唔…哈、啊、插进来了啊…啊呀！」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的大腿向上挺着腰、一口气夺走了处女。`,
-          );
-          await era.printAndWait(`「哈咕！唔啊…啊啊！不、不要啊！」`);
-          await era.printAndWait(
-            `${target_name}因为处女被再次夺走的疼痛而大声哭泣着………`,
-          );
-        }
-
-        if (EraChara.get(target).tequip.get(57)) {
-          await era.print('');
-
-          if (EraChara.get(target).abl.get(17) >= 1) {
-            if (EraChara.get(target).talent.get(76) == 1) {
-              await era.printAndWait(
-                `「哈啊啊${heart(1)} 魔王大人粗大的肉棒插进来了…啊啊${heart(1)} 」`,
-              );
-              await era.printAndWait(
-                `${target_name}看到镜子中流着血的自己的秘裂和${player_name}的阴茎而兴奋了起来………`,
-              );
-            } else if (EraChara.get(target).talent.get(85) == 1) {
-              await era.printAndWait(
-                `「啊啊啊${heart(1)} 好高兴啊…这样流血…奉上我的纯洁…啊啊${heart(1)}」`,
-              );
-              await era.printAndWait(
-                `${target_name}因为大镜中映出的破瓜之血而兴奋着………`,
-              );
-            } else {
-              await era.printAndWait(
-                `「哈啊哈啊…我的哪里…啊啊！又被血染红了…啊啊……」`,
-              );
-              await era.printAndWait(
-                `${target_name}满脸通红的颤抖、并不仅仅是因为大镜中映出的痴态而害羞吧………`,
-              );
-            }
-          } else {
-            if (EraChara.get(target).talent.get(76) == 1) {
-              await era.printAndWait(
-                `「哈唔…我的血把魔王大人的肉棒弄脏了…如果可以的话打扫的工作也请交给我吧${heart(1)}」`,
-              );
-              await era.printAndWait(
-                `看着大镜中映出的自己的痴态、${target_name}对镜子中的${player_name}眨了眨眼………`,
-              );
-            } else if (EraChara.get(target).talent.get(85) == 1) {
-              await era.printAndWait(`「好、好害羞啊…啊啊、破瓜之血这么………」`);
-              await era.printAndWait(
-                `看着大镜中再次失去处女的身姿，${target_name}的脸染上了因为害羞的红色………`,
-              );
-            } else {
-              await era.printAndWait(`「啊…啊啊…流了这么多血…咕…呜呜！」`);
-              await era.printAndWait(
-                `看着大镜中映出的可怜的样子，${target_name}流出了悔恨的泪水………`,
-              );
-            }
-          }
-        }
-        return 0;
-      }
-
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(324) <= 8 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「肉棒插到深处来了…啊啊啊肉棒最喜欢了${heart(1)} 啊啊啊——${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为蜜壶的深处被插入而发出高兴的声音，前后左右的扭动着腰。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊最喜欢的肉棒插到深处${heart(1)} 啊哈嗯${heart(1)} 就、就是这样、继续插进来吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}因为${target_name}不成体统的声音苦笑着，两人都互相贪求着快乐而动起了腰………`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「魔王大人…我好舒服${heart(1)} 舒服的脑袋里面都快要变的奇怪了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}自己大大的分开双腿，让阴茎侵犯着蜜壶。${player_name}随意的蹂躏着蜜壶。`,
-          );
-          await era.printAndWait(
-            `「肉棒肉棒好舒服${heart(1)} 把我侵犯到坏掉吧${heart(1)} 啊哈哈啊哈啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `脑袋已经完全融化了的${target_name}随着阴茎的抽送而发出了下流的词语和喘息。`,
-          );
-          await era.printAndWait(
-            `「啊哈子宫要坏掉了…我的子宫要被肉棒击溃了啊${heart(1)} 啊啊啊啊——${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊啊啊啊啊${heart(1)} 把我的小穴也好阴蒂也好胸部也好…都弄得乱七八糟的吧…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被${player_name}进攻着三点而不停地发出野兽一样的呻吟。`,
-          );
-          await era.printAndWait(
-            `「哈啊嗯啊啊啊哈嗯${heart(1)} 我太有感觉了啊嗯啊啊…要不行了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}用手指按下乳头撵动阴蒂、随着阴蒂转动而飞溅出了爱液。然后随着忽然向上用阴茎攻击着子宫，从${target_name}的嘴中溢出了娇喘。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊啊嗯啊啊哈啊…啊咦咦咦咦咦咦咦咦咦咦${heart(1)} 啊哦哦…哦…哦哦哦哦哦哦哦…${heart(1)}」`,
-          );
-        }
-        // CFLAG:324  = 9（变量语义：CFLAG 族，324）
-        EraChara.get(target).cflag.set(324, 9);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(324) <= 7 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊哈啊${heart(1)} 肉棒满满的插进我的小穴里来了啊${heart(1)} 啊啊啊啊哦啊啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `随着${player_name}抱着${target_name}的双腿激烈的向上插着，从${target_name}的口中漏出了野兽般的喘息声。`,
-          );
-          await era.printAndWait(
-            `然后一边被玩弄着肥大的乳头一边扭动着腰、${target_name}发出了更高亢的声音。`,
-          );
-          await era.printAndWait(
-            `「啊哈啊啊啊啊啊！啊啊${heart(1)} 啊哈啊啊啊啊啊${heart(1)} 胸部…胸部也好舒服啊啊啊啊啊啊${heart(1)}」`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「哈啊…继续抱我吧…我太有感觉真的好像要飞起来了一样…啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `为了回报${target_name}的愿望的${player_name}从后面抱住她、向上挺着腰。`,
-          );
-          await era.printAndWait(
-            `「咦呀啊${heart(1)} 好厉害的要来了要来了${heart(1)} 啊啊啊啊啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `每次被向上顶着${target_name}被开发了的蜜壶都好像要融化了一样、缠绕着${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `「啊啊嗯${heart(1)} 这样这样好舒服啊！啊哈啊啊咦啊啊啊${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊${heart(1)} 我的身体已经不行了、只是被魔王大人抱着就好像快要坏掉了那样有感觉${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为被${player_name}爱抚着身体，从后面插着而发出甜美的喘息。`,
-          );
-          await era.printAndWait(
-            `然后为了更高的快感而自己动着腰，贪求着${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `「哈嗯…继续继续${heart(1)} 啊啊子宫口要坏掉了要坏掉了${heart(1)} 哈！啊嗯嗯嗯啊啊啊啊啊${heart(1)}」`,
-          );
-        }
-        // CFLAG:324  = 8（变量语义：CFLAG 族，324）
-        EraChara.get(target).cflag.set(324, 8);
-      } else if (
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(324) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「哈啊哈啊…啊哈嗯${heart(1)} 肉棒插到深处来了…哈、哈…哈咕——！」`,
-          );
-          await era.printAndWait(
-            `${target_name}被从下面插着蜜壶侵犯着，发出了野兽一样的声音。`,
-          );
-          await era.printAndWait(
-            `「啊嗯…请抓住胸部啊${heart(1)} 啊咦咦咦咦咦！把我弄得乱七八糟的吧！」`,
-          );
-          await era.printAndWait(
-            `体内被${player_name}蹂躏着的${target_name}发出了欢喜的绝叫………`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「哦啊啊…继续插我的小穴…哈嗯啊啊！啊啊嗯啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}就那样被${player_name}从后面抱着，爱抚着乳房和阴蒂，发出着娇喘。`,
-          );
-          await era.printAndWait(
-            `「唔呀咦咦…这样最棒了啊呀啊啊呀啊啊啊啊！啊啊啊啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为被给予的快感脑袋都要融化掉了，就那样发出了不清醒的呻吟………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊嗯啊嗯啊嗯继续插进来${heart(1)} 把我弄坏吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}大大的张开双腿扭着腰、接受着${player_name}的突刺。`,
-          );
-          await era.printAndWait(
-            `「哈嗯嗯…呀啊${heart(1)} 好棒肉棒好棒${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `已经是性爱狂的${target_name}发出着野兽一样的叫声继续被${player_name}侵犯着………`,
-          );
-        }
-        // CFLAG:324  = 7（变量语义：CFLAG 族，324）
-        EraChara.get(target).cflag.set(324, 7);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(324) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「虽然看不见魔王大人的脸果然好寂寞…但是肉棒插到深处的感觉好棒${heart(1)} 啊啊啊——${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的蜜壶被插到深处而发出着喘息，腰前后左右扭动着。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「快来吧…玩弄我的胸部和阴蒂吧${heart(1)} 请玩弄它们吧${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}引导着${player_name}的手、追求者进一步的快感………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊啊嗯啊嗯啊啊嗯${heart(1)} 我的小穴里好满…啊嗯好舒服啊${heart(1)}」`,
-            );
-          }
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊嗯啊嗯啊啊嗯${heart(1)} 魔王大人…让我更加舒服吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}自己大大的分开双腿，把阴茎引导进了小穴。那触感让${player_name}禁不住漏出了喘息。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「哈啊哈啊…哇啊啊啊嗯${heart(1)} 小穴里…被肉棒填满了啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${player_name}无意识的抓住${target_name}的巨乳，从后面挺着腰。`,
-            );
-            await era.printAndWait(
-              `「呀啊嗯${heart(1)} 要、要来了啊…啊啊继续…继续侵犯我${heart(1)}」`,
-            );
-          } else {
-            await era.printAndWait(
-              `「呼啊啊啊啊啊啊${heart(1)} 魔王大人也很舒服吧？啊嗯！那就变得更舒服吧${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}的腰前后扭动着，开始奉仕${player_name}………`,
-            );
-          }
-        } else {
-          await era.printAndWait(
-            `「啊啊啊啊啊啊${heart(1)} 把我的小穴也好阴蒂也好胸部也好…都弄得乱七八糟的吧…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被${player_name}进攻着三点而不停地发出野兽一样的呻吟。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「啊啊嗯…就、就这样侵犯我的小穴吧…${heart(1)} 求、求你了啊…啊啊啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `大概是在回应${target_name}的愿望、${player_name}开始向上挺着腰侵犯着蜜壶………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「咕哈哈哈哈啊…啊嗯啊啊啊嗯${heart(1)} 这样拉乳头的话…要裂开了啊！啊啊但是好舒服${heart(1)} 呼啊啊啊啊啊啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}的巨乳就像玩具那样被${player_name}不停玩弄着。然后随着被玩弄，秘裂紧紧包裹着${player_name}的阴茎………`,
-            );
-          }
-        }
-        // CFLAG:324  = 6（变量语义：CFLAG 族，324）
-        EraChara.get(target).cflag.set(324, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(324) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊啊…这个姿势被侵犯${heart(1)} 啊啊啊${heart(1)} 太有感觉了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `随着${player_name}抱着${target_name}的双腿从后面晃着腰，${target_name}的嘴中漏出了甜美的声音。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `然后随着巨乳和阴蒂被玩弄，扭动着腰部的${target_name}发出了更甜美的声音。`,
-            );
-            await era.printAndWait(
-              `「哈嗯${heart(1)} 呼啊、啊、呼啊啊啊啊啊…最棒了啊…${heart(1)}」`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊啊…哈啊哈啊…啊啊嗯…继续自由的使用我吧…啊啊啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${player_name}开始刺激${target_name}的巨乳和秘裂之后，传来了更动听的声音………`,
-            );
-          }
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊嗯…这个姿势的话看不见魔王大人的脸所以我不太喜欢…啊啊所以至少请好好的抱我吧…♪」`,
-          );
-          await era.printAndWait(
-            `为了回应${target_name}的那个愿望，${player_name}从后面抱着她、挺起了腰。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「啊啊嗯！嗯啊啊啊嗯${heart(1)} 好、好厉害的要来了…啊啊啊啊啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}从后面被插着，被开发了的蜜壶好像要融化了一样、缠绕着${player_name}的阴茎。`,
-            );
-            await era.printAndWait(
-              `「啊啊嗯${heart(1)} 好、好深啊…要、要来了啊…啊啊啊${heart(1)}」`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊哈嗯…嗯啊啊啊啊…好棒啊${heart(1)} 就这样用我舒服起来吧${heart(1)}」`,
-            );
-          }
-        } else {
-          await era.printAndWait(
-            `「啊啊嗯啊嗯啊哈${heart(1)} 哈啊哈啊…我的身体…请继续随意使用吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}把身体托付给${player_name}、陶醉在被从下往上突刺的快感里。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `然后还想要更多快感的${target_name}开始自己动起了腰。`,
-            );
-            await era.printAndWait(
-              `「啊啊啊啊啊啊${heart(1)} 好、好棒啊…${heart(1)} 好…好舒服${heart(1)} 啊嗯啊啊啊啊嗯${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `那动作虽然开始只是配合${player_name}的动作、但是为了追求更高的快感而渐渐变快了………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊啊…啊${heart(1)} 呼、啊、呼啊啊啊啊…我的里面变得咕啾咕啾的了啊…${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}身体发着抖、继续被${player_name}侵犯着………`,
-            );
-          }
-        }
-        // CFLAG:324  = 5（变量语义：CFLAG 族，324）
-        EraChara.get(target).cflag.set(324, 5);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(324) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(
-            `「哈啊哈啊…我被玩弄到这种地步什么的…啊啊…啊嗯…呼啊啊啊啊啊」`,
-          );
-          await era.printAndWait(
-            `${target_name}从下面被插入侵犯着蜜壶、不自觉地发出了甜美的喘息。`,
-          );
-          await era.printAndWait(
-            `「哈啊哈啊…啊咦…不要抓我的胸部啊…啊啊那、那里也不行————…呼哇啊啊啊啊啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}像${player_name}手弹奏的乐器一样发出这声响………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊！这样…啊嗯哈啊哈啊…啊嗯咕！我…我…啊啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为${player_name}粗暴的突刺而发出了痛苦的呻吟、然而偶尔那声音中也会混入甘甜的音色。`,
-          );
-          await era.printAndWait(
-            `「哈啊哈啊！这种程度的话我…嗯啊不行啊不要碰胸部和哪里啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为巨乳、阴蒂、蜜壶三点被玩弄而不自觉的发出绝叫………`,
-          );
-        }
-        // CFLAG:324  = 4（变量语义：CFLAG 族，324）
-        EraChara.get(target).cflag.set(324, 4);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(324) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(`「啊哦咕唔…啊！哈啊哈啊…嗯…咕！」`);
-          await era.printAndWait(
-            `${target_name}被${player_name}的手大大的分开双腿、从后面激烈的侵犯着。`,
-          );
-          await era.printAndWait(
-            `「啊啊…再、再继续这样的话我！嗯啊嗯咕…啊啊啊！」`,
-          );
-          await era.printAndWait(
-            `继续被${player_name}从后面摘取乳头和阴蒂而继续娇喘着………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊嗯咕…更加注意一下我的身体状况来动行吗？」`,
-          );
-          await era.printAndWait(
-            `${player_name}抱着${target_name}激烈的向上挺着腰。`,
-          );
-          await era.printAndWait(
-            `「啊嗯！咕啊！你真是毫不留情啊…啊嗯啊！胸部被这么抓的话…咕！」`,
-          );
-          await era.printAndWait(
-            `${target_name}的腰被抓住，想要逃走也只是让${player_name}更享受而已………`,
-          );
-        }
-        // CFLAG:324  = 3（变量语义：CFLAG 族，324）
-        EraChara.get(target).cflag.set(324, 3);
-      } else if (
-        EraChara.get(target).cflag.get(324) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(
-            `「不要把两腿分的这么开啊！啊…咕呜呜——！全、全都插进来了啊！」`,
-          );
-          await era.printAndWait(
-            `${player_name}大大的分开${target_name}的双腿、从后面一口气插了进去。`,
-          );
-          await era.printAndWait(
-            `「哇啊！啊啊啊——！好、好深啊…咕呜呜…啊啊——！」`,
-          );
-          await era.printAndWait(
-            `${target_name}从后面被揉则胸向上插着而敏感的反映着、发出着悲鸣………`,
-          );
-        } else {
-          await era.printAndWait(`「呜咕…！还、还差得远呢…啊…哇啊啊！」`);
-          await era.printAndWait(
-            `${player_name}大大的分开${target_name}的双腿、从后面慢慢的插了进去。。`,
-          );
-          await era.printAndWait(
-            `「哈啊哈啊…不再稍微认真一点的话…嗯！咕！…我是不会陷落的…啊啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为从后面被揉着胸部，蜜壶被向上顶着而发出了模糊不清的悲鸣………`,
-          );
-        }
-        // CFLAG:324  = 2（变量语义：CFLAG 族，324）
-        EraChara.get(target).cflag.set(324, 2);
-      }
-
-      if (EraChara.get(target).tequip.get(57)) {
-        await era.print('');
-
-        if (EraChara.get(target).abl.get(17) >= 1) {
-          if (EraChara.get(target).talent.get(76) == 1) {
-            await era.printAndWait(
-              `「哈嗯…快看快看…我的小穴被肉棒插进来了，魔王大人的肉棒${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}因为大镜中自己的痴态而喘息着………`,
-            );
-          } else if (EraChara.get(target).talent.get(85) == 1) {
-            await era.printAndWait(
-              `「啊啊啊…我是如此的被魔王大人疼爱啊…啊啊好高兴…好高兴啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}因为大镜中映出的自己的痴态而娇喘着………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊、啊啊…不要…我的哪里全部被看到了…呀啊咦…呀啊啊啊！」`,
-            );
-            await era.printAndWait(
-              `${target_name}一想到大镜中映出的自己的痴态，秘裂就不禁更紧了………`,
-            );
-          }
-        } else {
-          if (EraChara.get(target).talent.get(76) == 1) {
-            await era.printAndWait(
-              `「啊啊${heart(1)} 魔王大人的手下流的玩弄着我的身体…啊啊啊…」`,
-            );
-            await era.printAndWait(
-              `${target_name}因为大镜中映出的自己的痴态，耳朵都变红了………`,
-            );
-          } else if (EraChara.get(target).talent.get(85) == 1) {
-            await era.printAndWait(
-              `「好、好害羞啊…啊…啊啊！啊唔！不、不要这么插啊！」`,
-            );
-            await era.printAndWait(
-              `${target_name}因为大镜中映出的自己的痴态而满脸通红的高声娇喘着………`,
-            );
-          } else {
-            await era.printAndWait(`「咕…不要…不要啊…我不想看啊…啊啊啊………」`);
-            await era.printAndWait(
-              `${target_name}把视线从大镜中映出的自己的痴态哪里移开了………`,
-            );
-          }
-        }
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 26) {
-    if (EraChara.get(target).cflag.get(327) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「哈啊哈啊…请给我肉棒…从肛门插进来！侵犯我吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}叫喊着下流的话诱惑着${player_name}。${player_name}苦笑着，一口气贯穿了肛门。`,
-          );
-          await era.printAndWait(
-            `「噶哈…哈哈${heart(1)} 现在我要飞起来了…啊啊啊嗯啊哈啊啊嗯${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊嗯…我也会继续开放肛门的、所以毫不留情的用肉棒侵犯我吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `听到${target_name}的话，${player_name}一口气插进了未开发的肛门。`,
-          );
-          await era.printAndWait(
-            `「呀啊啊啊啊！真、真的毫不留情…啊啊最喜欢魔王大人了…${heart(1)}」`,
-          );
-        }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「是、是的…我的屁股是魔王大人的东西，请按照您的喜好的好好侵犯吧${heart(1)}…啊嗯啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被充分开发的肛门轻易吞下了${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `「唔啊啊啊…我连屁股都被魔王大人征服了…啊啊啊啊啊${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「是、是的…我的屁股是魔王大人的东西，请按照您的喜好的好好侵犯吧${heart(1)}…嗯啊啊嗯！好、好紧…咕！」`,
-          );
-          await era.printAndWait(
-            `${target_name}未开发的肛门慢慢地吞下了${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `${target_name}痛苦的咬着嘴唇忍耐着、看到那样的脸的${player_name}开始了激烈的抽送………`,
-          );
-        }
-      } else {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「唔、啊…啊啊…我的屁股这么简单的就被插进来了什么的…嗯…啊嗯咕唔！」`,
-          );
-          await era.printAndWait(
-            `${target_name}被充分开发的肛门轻易吞下了${player_name}的阴茎。`,
-          );
-          await era.printAndWait(`${player_name}微微一笑，开始动起了腰………`);
-        } else {
-          await era.printAndWait(
-            `「呜咕…不要啊！屁股不要啊…额…呀…插进我里面来了…啊啊咕咕——！」`,
-          );
-          await era.printAndWait(
-            `${target_name}未开发的肛门被${player_name}的阴茎插了进去。`,
-          );
-          await era.printAndWait(`${target_name}的悲鸣在耳边响起………`);
-        }
-      }
-      // CFLAG:TARGET:327  = 1（变量语义：CFLAG 族，TARGET:327）
-      EraChara.get(target).cflag.set(327, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(327) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「哈啊哈啊…请给我肉棒…从肛门插进来！侵犯我吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}叫喊着下流的话诱惑着${player_name}。${player_name}苦笑着，一口气贯穿了肛门。`,
-          );
-          await era.printAndWait(
-            `「噶哈…哈哈${heart(1)} 现在我要飞起来了…啊啊啊嗯啊哈啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait('');
-        } else {
-          await era.printAndWait(
-            `${player_name}把${target_name}的双腿大大的分开、一口气贯穿了完成开发的肛门。`,
-          );
-          await era.printAndWait(
-            `「咕哈嗯${heart(1)} 好棒好棒${heart(1)} 侵犯侵犯我的肛门吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `被侵犯肛门、${target_name}的脸想要融化一样。看到这个样子的${player_name}开始了更激烈的抽送。`,
-          );
-          await era.printAndWait(
-            `「哈嗯！好、激烈好激烈啊${heart(1)}啊啊继续…继续${heart(1)}」`,
-          );
-        }
-        // CFLAG:327  = 7（变量语义：CFLAG 族，327）
-        EraChara.get(target).cflag.set(327, 7);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(327) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…请用那粗大的阳具侵犯我的肛门，彻底的开发它吧${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `被那样的${target_name}诱惑着，${player_name}把阴茎差劲了未开发的肛门。被包裹的稍微有点疼。`,
-        );
-        await era.printAndWait(
-          `「啊哈嗯${heart(1)} 被这样彻底的侵犯的话…肛门就能开发出来了呢…${heart(1)}」`,
-        );
-        // CFLAG:327  = 6（变量语义：CFLAG 族，327）
-        EraChara.get(target).cflag.set(327, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(327) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「是、是的…我的屁股是魔王大人的东西，请按照您的喜好的好好侵犯吧${heart(1)}…啊嗯啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被充分开发的肛门轻易吞下了${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `「唔啊啊啊…我连屁股都被魔王大人征服了…啊啊啊啊啊${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「嗯嗯啊…啊啊肛门被侵犯${heart(1)} 让我有我的身体是魔王大人的东西啊啊嗯${heart(1)} 的实感${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为被${player_name}侵犯肛门而发出了娇喘、那个声音里混入了对${player_name}的爱。`,
-          );
-          await era.printAndWait(
-            `「啊哈啊嗯…啊啊${heart(1)} 啊啊——${heart(1)} 继续征服我吧${heart(1)} 啊啊——${heart(1)}」`,
-          );
-        }
-        // CFLAG:327  = 5（变量语义：CFLAG 族，327）
-        EraChara.get(target).cflag.set(327, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(327) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「我的屁股是魔王大人的动…啊啊！请您彻底的侵犯吧${heart(1)}…咕啊！好、好紧…咕！」`,
-        );
-        await era.printAndWait(
-          `${target_name}未开发的肛门慢慢地吞下了${player_name}的阴茎。`,
-        );
-        await era.printAndWait(
-          `${target_name}痛苦的咬着嘴唇忍耐着、看到那样的脸的${player_name}开始了激烈的抽送………`,
-        );
-        // CFLAG:327  = 4（变量语义：CFLAG 族，327）
-        EraChara.get(target).cflag.set(327, 4);
-      } else if (
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(327) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「唔、啊…啊啊…我的肛门不是你的…嗯啊…啊咕！」」`,
-        );
-        await era.printAndWait(
-          `${target_name}被充分开发的肛门轻易吞下了${player_name}的阴茎。`,
-        );
-        await era.printAndWait(`「不、不行啊！不要…不要动啊啊啊啊啊！」`);
-        // CFLAG:327  = 3（变量语义：CFLAG 族，327）
-        EraChara.get(target).cflag.set(327, 3);
-      } else if (
-        EraChara.get(target).cflag.get(327) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「呜咕…不要啊！屁股不要啊…额…呀…插进我里面来了…啊啊咕咕——！」`,
-        );
-        await era.printAndWait(
-          `${target_name}未开发的肛门被${player_name}的阴茎插了进去。`,
-        );
-        await era.printAndWait(
-          `「啊啊！快、快拔出去拔出去啊…好、好痛啊…啊啊啊！」`,
-        );
-        // CFLAG:327  = 2（变量语义：CFLAG 族，327）
-        EraChara.get(target).cflag.set(327, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 27) {
-    if (EraChara.get(target).cflag.get(328) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「啊啊…被魔王大人…侵犯肛门让人停不下来啊…啊啊啊…啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被开发了的肛门从后面被侵犯而发出了喘息声。`,
-          );
-          await era.printAndWait(
-            `「从后面…被侵犯感觉好强烈好舒服${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊…魔王大人的肉棒进来了…咕呜呜…唔咕呜呜呜！」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的腰，一口气插进了未开发的肛门，开始动起了腰。`,
-          );
-          await era.printAndWait(
-            `「哈、哈…啊啊啊…好、好紧啊…啊嗯…啊…啊啊啊！」`,
-          );
-        }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「怎么样…我的屁股是为了让魔王大人侵犯而开发的哦${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}用妩媚的声音诱惑着${player_name}。然后${player_name}抓住${target_name}的腰一口气贯穿了被开发了的肛门。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊啊嗯啊啊啊嗯${heart(1)} 屁股太舒服了…啊嗯啊啊啊嗯${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊…请好好地…侵犯我的肛门吧${heart(1)}…啊啊啊啊啊…好、好紧…嗯！」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的腰，把阴茎慢慢差劲了未开发的肛门。`,
-          );
-          await era.printAndWait(
-            `开心着看着从后面被插入的肛门的样子。${player_name}为了延长那份快乐而开始了缓慢的抽送………`,
-          );
-        }
-      } else {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「从、从后面…哈嗯！啊、屁、屁股被侵犯什么的…啊啊啊啊…进、进来了…全都进来了啊…啊啊——！」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的腰，一口气把阴茎插进了开发完成的肛门。`,
-          );
-          await era.printAndWait(`${target_name}后仰着发出了娇喘………`);
-        } else {
-          await era.printAndWait(
-            `「这样从后面…咦咦咦咦咦！不要不要！肛、肛门不行啊！啊啊咕呜呜！？」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的腰把阴茎插进了未开发的肛门。`,
-          );
-          await era.printAndWait(`${target_name}后仰着发出了悲鸣………`);
-        }
-      }
-      // CFLAG:TARGET:328  = 1（变量语义：CFLAG 族，TARGET:328）
-      EraChara.get(target).cflag.set(328, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊啊！肛门被侵犯让人受不了啊…啊啊啊…啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被开发了的肛门从后面被侵犯而发出了喘息声。`,
-          );
-          await era.printAndWait(
-            `听着那声音的${player_name}开始了激烈的抽送。`,
-          );
-          await era.printAndWait(
-            `「啊嗯啊嗯啊啊啊嗯…${heart(1)} 肛门被强奸最棒了…啊啊——${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「哈啊哈啊…啊嗯啊啊…啊啊嗯！肛门好棒肛门好棒啊…啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的腰、继续激烈的侵犯着肛门。`,
-          );
-          await era.printAndWait(
-            `从后面被侵犯的${target_name}的淫乱的肛门的黏膜伸展着咬住了${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `「啊哈！你在看哪里啊！啊继续认真的动起腰来侵犯我啊${heart(1)}」`,
-          );
-        }
-        // CFLAG:328  = 7（变量语义：CFLAG 族，328）
-        EraChara.get(target).cflag.set(328, 7);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…魔王大人的肉棒进来了…咕唔唔…咕呜呜呜呜！」`,
-        );
-        await era.printAndWait(
-          `${player_name}抓住${target_name}的腰，一口气插进了未开发的肛门，开始动起了腰。`,
-        );
-        await era.printAndWait(
-          `${target_name}这样的女人被压住侵犯肛门让人感到征服欲被满足了。`,
-        );
-        await era.printAndWait(`「哈哈…啊呀…好、好近啊…啊啊啊啊啊啊啊啊啊！」`);
-        // CFLAG:328  = 6（变量语义：CFLAG 族，328）
-        EraChara.get(target).cflag.set(328, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊…我的魔王大人专用肛门…请继续…侵、侵犯吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}就那样呗${target_name}诱惑着抓住了她的腰、一口气贯穿了被开发了的肛门。`,
-          );
-          await era.printAndWait(
-            `「啊嗯咦咦咦！这、这样…一口气…啊啊…啊啊啊啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `在${target_name}的肛门的舒服的包裹下、${player_name}开始了抽送………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊啊！啊！啊啊！太、太激烈了啊…我、我要…坏掉了…啊嗯啊啊咦${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的腰、继续激烈的侵犯着肛门。`,
-          );
-          await era.printAndWait(
-            `从后面被侵犯的${target_name}的淫乱的肛门的黏膜伸展着咬住了${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `「啊啊哇、哇、啊嗯！我、我的…屁、屁股要不行了啊${heart(1)}」`,
-          );
-        }
-        // CFLAG:328  = 5（变量语义：CFLAG 族，328）
-        EraChara.get(target).cflag.set(328, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊、请继续侵犯我的肛门吧${heart(1)}…啊啊啊啊啊…好、好紧…嗯！」`,
-        );
-        await era.printAndWait(
-          `${player_name}抓住${target_name}的腰，把阴茎慢慢插进了未开发的肛门。`,
-        );
-        await era.printAndWait(
-          `开心着看着从后面被插入的肛门的样子。${player_name}为了延长那份快乐而开始了缓慢的抽送。`,
-        );
-        await era.printAndWait(
-          `「哈啊哈啊${heart(1)} 啊啊啊…这么慢的话…我、我…咦咦咦啊嗯${heart(1)}」`,
-        );
-        // CFLAG:328  = 4（变量语义：CFLAG 族，328）
-        EraChara.get(target).cflag.set(328, 4);
-      } else if (
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊又要、侵、侵犯肛门…啊啊啊啊…进、进来了…全部都进来了…啊啊——！」`,
-        );
-        await era.printAndWait(
-          `${player_name}抓住${target_name}的腰，一口气把阴茎插进了了开发完成的肛门。`,
-        );
-        await era.printAndWait(
-          `「呼啊、啊、啊啊啊啊…肛门…我的肛门好奇怪啊…嗯啊啊啊啊啊啊——」`,
-        );
-        // CFLAG:328  = 3（变量语义：CFLAG 族，328）
-        EraChara.get(target).cflag.set(328, 3);
-      } else if (
-        EraChara.get(target).cflag.get(328) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「啊嗯咦啊啊！不要不要！肛、肛门不行的啊！啊啊呜呜！？」`,
-        );
-        await era.printAndWait(
-          `${player_name}抓住${target_name}的腰，把阴茎插进了未开发的肛门。`,
-        );
-        await era.printAndWait(`「不要啊！还很紧的啊！好痛啊…啊啊啊嗯啊呀！」`);
-        // CFLAG:328  = 2（变量语义：CFLAG 族，328）
-        EraChara.get(target).cflag.set(328, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 28) {
-    if (EraChara.get(target).cflag.get(329) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「啊哈嗯${heart(1)} 肛门被侵犯好难受啊…啊啊啊…啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为开发完全的肛门被刺穿，发出了呻吟。`,
-          );
-          await era.printAndWait(
-            `双手抱着${player_name}的脖子激烈的亲吻着、沉浸在被${player_name}侵犯的喜悦中………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊肉棒在我的肛门小穴里…啊啊到最深处了${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}抱着${target_name}的腰、一口气捅进金红桃还未被开发完全的肛门里，猛烈的冲击把金红桃顶了起来。`,
-          );
-          await era.printAndWait(
-            `${target_name}露出因为疼痛而有些为难的表情、勉强的接受了${player_name}的动作………`,
-          );
-        }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「啊啊嗯…屁股，在屁股里面、进去了！啊啊啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被${player_name}抱住，从肛门顶了上去，沉浸在疯狂的快感之中。`,
-          );
-          await era.printAndWait(
-            `随着腰部动作越来越快${target_name}的屁股大幅度的晃动了起来………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「哈啊啊…啊啊啊…进到屁股里面了啊啊…啊啊…啊嗯啊啊………」`,
-          );
-          await era.printAndWait(
-            `${player_name}温柔的抱着${target_name}的腰、阴茎从未开发的肛门里缓缓的插了进去。`,
-          );
-          await era.printAndWait(
-            `${target_name}露出非常痛苦的表情，拼命的抱紧了${player_name}………`,
-          );
-        }
-      } else {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「啊、快放开我！我、咿呀啊啊！那里是屁股啊嗯！啊、啊哈！」`,
-          );
-          await era.printAndWait(
-            `${player_name}抱住${target_name}的腰，阴茎一鼓作气插进了金红桃已经开放完全的肛门。`,
-          );
-          await era.printAndWait(
-            `抱着${target_name}，从趴在肩上的地方传来了娇声呻吟………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊、快放开我！放开我！…啊啊啊！全部插进屁股了…咕啊呜！」`,
-          );
-          await era.printAndWait(
-            `${player_name}抱着${target_name}的腰，阴茎从还未完全开发的肛门插了进去。`,
-          );
-          await era.printAndWait(
-            `${target_name}的身体发着抖，传出了异常痛苦的呻吟………`,
-          );
-        }
-      }
-      // CFLAG:TARGET:329  = 1（变量语义：CFLAG 族，TARGET:329）
-      EraChara.get(target).cflag.set(329, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(329) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊嗯…啊…啊…啊哈${heart(1)} 肛门被侵犯着、忍不住了${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为被开发完全的肛门被刺穿，发出了呻吟。`,
-          );
-          await era.printAndWait(
-            `双手抱着${player_name}的脖子激烈的亲吻着、沉浸在被${player_name}侵犯的喜悦中。`,
-          );
-          await era.printAndWait(
-            `「啾啾…啊哈${heart(1)} 哈啊哈啊…${heart(1)} 嗯啊啊…${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊嗯${heart(1)} 再深一些、再激烈一些${heart(1)} 啊啊肛门奸最棒了${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}用力抱住${player_name}因为肛门被侵犯的快感发出了满足的喘息声。`,
-          );
-          await era.printAndWait(
-            `随着腰部动作越来越快${target_name}的屁股大幅度的晃动了起来………`,
-          );
-          await era.printAndWait(
-            `「啊啊…肛门感觉好烫${heart(1)} 啊啊我要去了！${heart(1)}」`,
-          );
-        }
-        // CFLAG:329  = 7（变量语义：CFLAG 族，329）
-        EraChara.get(target).cflag.set(329, 7);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(329) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「啊嗯，大肉棒全部进去了………${heart(1)}」`);
-        await era.printAndWait(
-          `${player_name}抱着${target_name}的腰、一口气捅进金红桃还未被开发完全的肛门里，猛烈的冲击把金红桃顶了起来。`,
-        );
-        await era.printAndWait(
-          `${target_name}虽然还没有习惯肛交，但是为了追求快感主动的摇晃着身体。`,
-        );
-        await era.printAndWait(`「哈啊哈啊…嗯啊啊嗯啊…啊恩嗯！」`);
-        // CFLAG:329  = 6（变量语义：CFLAG 族，329）
-        EraChara.get(target).cflag.set(329, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(329) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「屁股屁股全部进去了…啊啊啊啊哈～${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}抱着${player_name}一边主动摇晃着屁股，一边沉浸在快乐里满足的呻吟着。`,
-          );
-          await era.printAndWait(
-            `随着腰部动作越来越快${target_name}的屁股大幅度的晃动了起来………`,
-          );
-          await era.printAndWait(
-            `「哈啊哈啊…啊嗯啊嗯、啊哈～${heart(1)} 屁股被干着快要融化了${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊嗯…啊…啊啊嗯${heart(1)} 嗯啾啾…啾…呼啊…呼啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}在肛门被侵犯的同时，与${player_name}亲吻着。`,
-          );
-          await era.printAndWait(
-            `随着腰部被激烈的抽插着，亲吻也逐渐热烈起来。`,
-          );
-          await era.printAndWait(
-            `「嗯啾…啾好爽${heart(1)}…哈啊哈啊…啊啊嗯${heart(1)} 屁股想要更多…${heart(1)}」`,
-          );
-        }
-        // CFLAG:329  = 5（变量语义：CFLAG 族，329）
-        EraChara.get(target).cflag.set(329, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(329) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「啊嗯啊啊插进屁股里了…咕、咿、咿呀啊………」`);
-        await era.printAndWait(
-          `${player_name}温柔的抱着${target_name}的腰、阴茎从未开发的肛门里缓缓的插了进去。`,
-        );
-        await era.printAndWait(
-          `${target_name}露出非常痛苦的表情，拼命的抱紧了${player_name}。`,
-        );
-        await era.printAndWait(
-          `「嗯啊…啊啊…啊嗯…好、好艰辛啊…嗯啊、啊啊嗯！」`,
-        );
-        // CFLAG:329  = 4（变量语义：CFLAG 族，329）
-        EraChara.get(target).cflag.set(329, 4);
-      } else if (
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(329) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「啊咕…肉棒插入到最里面了…啊啊啊嗯！」`);
-        await era.printAndWait(
-          `${player_name}抱着${target_name}的腰，阴茎一鼓作气插进了金红桃已经开放完全的肛门。`,
-        );
-        await era.printAndWait(
-          `${target_name}的肛门被快感俘虏，紧紧的夹着阴茎、${target_name}快乐的娇声呻吟着。`,
-        );
-        await era.printAndWait(
-          `「啊啊啊…哈哈…啊，不行…不行啊…这，这样的…哼啊啊啊！！」`,
-        );
-        // CFLAG:329  = 3（变量语义：CFLAG 族，329）
-        EraChara.get(target).cflag.set(329, 3);
-      } else if (
-        EraChara.get(target).cflag.get(329) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「啊不行不行！快放开我…哈、放开…啊啊啊！哈、哈啊！」`,
-        );
-        await era.printAndWait(
-          `${player_name}抱着${target_name}的腰，阴茎从还未完全开发的肛门插了进去。`,
-        );
-        await era.printAndWait(
-          `「啊啊、至、至少…好痛苦…再、再温柔一点啊…呜呜啊啊啊！」`,
-        );
-        // CFLAG:329  = 2（变量语义：CFLAG 族，329）
-        EraChara.get(target).cflag.set(329, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 29) {
-    if (EraChara.get(target).cflag.get(330) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「啊啊嗯…好深、好棒、肉棒在里面…啊嗯啊嗯啊咿呀${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}自己把双腿分开、露出开发完毕的肛门主动吞入${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `${player_name}猛烈的抽插着${target_name}发出欢愉的声音。`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊啊哈嗯…肛门扩张了…肛门被魔王大人的大肉棒扩张了${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}自己把双腿分开、露出还没有被完全开发的肛门，艰难的吞入${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `${player_name}一边激烈的抽动着，一边愉悦的看着她那张苦闷的脸喘息着………`,
-          );
-        }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「啊啊嗯…分开双腿被侵犯着屁股什么的…啊嗯竟然是这么舒服的事情么${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的两腿分开、被侵犯着肛门，享受着快感呻吟着。`,
-          );
-          await era.printAndWait(
-            `${player_name}伸出双手爱抚着${target_name}丰满的胸部和湿润的小穴………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊嗯…啊嗯…啊啊…进来了…啊嗯…啊哈啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}分开${target_name}的双腿、阴茎从未开发的肛门中缓缓挺入。`,
-          );
-          await era.printAndWait(
-            `${target_name}混杂着痛苦的表情，爱抚着丰满的胸部和湿润的小穴………`,
-          );
-        }
-      } else {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「呜啊！啊、你那样插进屁股的话…啊！啊啊啊！不行不要啊！」`,
-          );
-          await era.printAndWait(
-            `${player_name}强行分开${target_name}的双腿从开发好的肛门中用力的插了进去。`,
-          );
-          await era.printAndWait(
-            `${target_name}被从下面来的冲击弄得娇声连连………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊…屁股那里放不进去你的东西啊…啊啊啊～！」`,
-          );
-          await era.printAndWait(
-            `${player_name}强行分开${target_name}的双腿从还没有开发的肛门中用力的插了进去。`,
-          );
-          await era.printAndWait(
-            `${target_name}疯狂的扭动着腰，发出高亢的悲鸣声………`,
-          );
-        }
-      }
-      // CFLAG:TARGET:330  = 1（变量语义：CFLAG 族，TARGET:330）
-      EraChara.get(target).cflag.set(330, 1);
-
-      if (EraChara.get(target).tequip.get(57)) {
-        await era.print('');
-
-        if (EraChara.get(target).abl.get(17) >= 1) {
-          if (EraChara.get(target).talent.get(76) == 1) {
-            await era.printAndWait(
-              `「啊啊！看到了${heart(1)} 魔王大人的肉棒，肉棒在我的菊花里${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}喘着粗气，看着自己的痴态在大镜子上反映出来………`,
-            );
-          } else if (EraChara.get(target).talent.get(85) == 1) {
-            await era.printAndWait(
-              `「啊啊看到了那样的…魔王大人的东西在屁股里！啊啊啊嗯啊～${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}看着自己的痴态在大镜子上反映出来，害羞的发出娇叫声………`,
-            );
-          } else {
-            await era.printAndWait(`「啊啊…屁股被这样侵犯了…啊、我…啊啊啊！」`);
-            await era.printAndWait(
-              `${target_name}看到大镜子上反映出自己的痴态，不禁夹紧了肛门小穴………`,
-            );
-          }
-        } else {
-          if (EraChara.get(target).talent.get(76) == 1) {
-            await era.printAndWait(`「我的肛门…肉棒从肛门里刺进来啦…」`);
-            await era.printAndWait(
-              `${target_name}看到大镜子里自己的痴态，脸红到耳根………`,
-            );
-          } else if (EraChara.get(target).talent.get(85) == 1) {
-            await era.printAndWait(`「啊真是…我的屁股，进去了…啊啊咦啊！」`);
-            await era.printAndWait(
-              `${target_name}看着自己的痴态映在镜子里，呻吟声渐渐变高昂了………`,
-            );
-          } else {
-            await era.printAndWait(`「啊啊！不、不想看到这个样子………」`);
-            await era.printAndWait(
-              `${target_name}从镜子中看到自己的痴态，闭上眼睛把头转了过去………`,
-            );
-          }
-        }
-      }
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(330) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊嗯…好深、好棒、肉棒在里面…啊嗯啊嗯啊咿呀${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}自己把双腿分开、露出开发完毕的肛门主动吞入${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `${player_name}猛烈的抽插着${target_name}发出欢愉的声音。`,
-          );
-          await era.printAndWait(
-            `「啊啊${heart(1)} 啊${heart(1)} 啊～嗯！好棒啊！更激烈的用肉棒侵犯我的肛门小穴吧${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊～！肛门奸最棒了${heart(1)} 啊啊嗯…啊啊啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}把${target_name}被开发完全的肛门狠狠的干着，肉棒和肛门像是紧紧粘合在一起、从后面剧烈的向上顶着。`,
-          );
-          await era.printAndWait(
-            `${target_name}一边淫荡的呻吟着一边被侵犯着肛门。`,
-          );
-          await era.printAndWait(
-            `「啊嗯呵呵…好…好舒服啊${heart(1)} 太棒了${heart(1)} 更加激烈的侵犯我的肛门吧${heart(1)}」`,
-          );
-        }
-        // CFLAG:330  = 7（变量语义：CFLAG 族，330）
-        EraChara.get(target).cflag.set(330, 7);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(330) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「嗯嗯${heart(1)} 狠狠的侵犯我吧…我的肛门小穴是魔王大人专用的泄欲工具${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}自己把双腿分开、露出还没有被完全开发的肛门，艰难的吞入${player_name}的阴茎。`,
-        );
-        await era.printAndWait(
-          `${player_name}一边激烈的抽动着，一边愉悦的看着她那张苦闷的脸喘息着。`,
-        );
-        await era.printAndWait(
-          `「啊啊…就是、就是这样、肛门、啊！搅动着……刺痛着，狠狠的开发我的肛门小穴吧${heart(1)}」`,
-        );
-        // CFLAG:330  = 6（变量语义：CFLAG 族，330）
-        EraChara.get(target).cflag.set(330, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(330) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `啊哈哈啊${heart(1)} 好！好棒啊${heart(1)} 再激烈一点${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}把${target_name}被开发完全的肛门狠狠的干着，肉棒和肛门像是紧紧粘合在一起、从后面剧烈的向上顶着。`,
-          );
-          await era.printAndWait(
-            `${target_name}一边淫荡的呻吟着一边被侵犯着肛门。`,
-          );
-          await era.printAndWait(
-            `「呼呼…呼啊…啊、呼啊啊啊啊${heart(1)} 屁股…好舒服…啊～啊啊～${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊！好舒服啊啊…屁股被侵犯着、侵犯着${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}张大了双腿、在被侵犯的快感中喘息着。`,
-          );
-          await era.printAndWait(
-            `${player_name}伸出手爱抚着${target_name}丰满的胸部和湿润的小穴`,
-          );
-          await era.printAndWait(
-            `「哈嗯…啊啊啊${heart(1)} 咕、感觉好棒…啊嗯啊啊、魔王大人啊${heart(1)}」`,
-          );
-        }
-        // CFLAG:330  = 5（变量语义：CFLAG 族，330）
-        EraChara.get(target).cflag.set(330, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(330) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊嗯…啊嗯…啊啊…进来了…啊嗯…啊哈啊啊${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${player_name}分开了${target_name}的双腿、阴茎从未开发的肛门中缓缓挺入。`,
-        );
-        await era.printAndWait(
-          `${target_name}混杂着痛苦的表情，爱抚着丰满的胸部和湿润的小穴`,
-        );
-        await era.printAndWait('');
-        // CFLAG:330  = 4（变量语义：CFLAG 族，330）
-        EraChara.get(target).cflag.set(330, 4);
-      } else if (
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(330) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「呜啊！啊、你那样插进屁股的话…啊！啊啊啊！不行不要啊！」`,
-        );
-        await era.printAndWait(
-          `${player_name}强行分开${target_name}的双腿从开发好的肛门中用力的插了进去。`,
-        );
-        await era.printAndWait(`${target_name}被从下面来的冲击弄得娇声连连………`);
-        // CFLAG:330  = 3（变量语义：CFLAG 族，330）
-        EraChara.get(target).cflag.set(330, 3);
-      } else if (
-        EraChara.get(target).cflag.get(330) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「啊啊…屁股那里放不进去你的东西啊…啊啊啊～！」`,
-        );
-        await era.printAndWait(
-          `${player_name}强行分开${target_name}的双腿从还没有开发的肛门中用力的插了进去。`,
-        );
-        await era.printAndWait(
-          `${target_name}疯狂的扭动着腰，发出尖锐的悲鸣声………`,
-        );
-        // CFLAG:330  = 2（变量语义：CFLAG 族，330）
-        EraChara.get(target).cflag.set(330, 2);
-      }
-
-      if (EraChara.get(target).tequip.get(57)) {
-        await era.print('');
-
-        if (EraChara.get(target).abl.get(17) >= 1) {
-          if (EraChara.get(target).talent.get(76) == 1) {
-            await era.printAndWait(
-              `「啊啊！看到了${heart(1)} 魔王大人的肉棒，肉棒在我的菊花里${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}喘着粗气，看着自己的痴态在大镜子上反映出来………`,
-            );
-          } else if (EraChara.get(target).talent.get(85) == 1) {
-            await era.printAndWait(
-              `「啊啊看到了、魔王大人的东西在屁股里！啊啊啊嗯啊～～${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}看着自己的痴态在大镜子上反映出来，害羞的发出娇叫声………`,
-            );
-          } else {
-            await era.printAndWait(`「啊啊…屁股被这样侵犯了…啊、我…啊啊啊！」`);
-            await era.printAndWait(
-              `${target_name}看到大镜子上反映出自己的痴态，不禁夹紧了肛门小穴………`,
-            );
-          }
-        } else {
-          if (EraChara.get(target).talent.get(76) == 1) {
-            await era.printAndWait(`「我的肛门…肉棒从肛门里刺进来啦…」`);
-            await era.printAndWait(
-              `${target_name}看着自己的痴态映在镜子里，呻吟声渐渐变高昂了………`,
-            );
-          } else if (EraChara.get(target).talent.get(85) == 1) {
-            await era.printAndWait(`「啊真是…我的屁股，进去了…啊啊咦啊！」`);
-            await era.printAndWait(
-              `${target_name}看到大镜子里自己的痴态，脸红到耳根………`,
-            );
-          } else {
-            await era.printAndWait(`「啊啊！不、不想看到这个样子………」`);
-            await era.printAndWait(
-              `${target_name}从镜子中看到自己的痴态，闭上眼睛把头转了过去………`,
-            );
-          }
-        }
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 30) {
-    if (EraChara.get(target).cflag.get(331) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「呵呵、这么硬的勃起了什么的…嗯啊${heart(1)} 就让你这样子射出来吧${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}用妖魅的眼神看着，舔了舔嘴唇，把${player_name}的阴茎撸动着………`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「遵命…这就把魔王大人的肉棒伺候的舒舒服服的…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}坦率的遵从你的命令，用纤细而白嫩的手把${player_name}的肉棒撸动着………`,
-        );
-      } else if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(`「这样做就好了吗…？啊啊…真是让人心情舒畅………」`);
-        await era.printAndWait(
-          `${target_name}脸上一片绯红，为${player_name}处理着性欲………`,
-        );
-      } else {
-        await era.printAndWait(`「我到底在做什么啊…啊啊…为什么这么硬呢！？」`);
-        await era.printAndWait(
-          `${target_name}露出厌恶的表情把脸扭向一边，用拙劣的手法，套弄着${player_name}的阴茎………`,
-        );
-      }
-      // CFLAG:TARGET:331  = 1（变量语义：CFLAG 族，TARGET:331）
-      EraChara.get(target).cflag.set(331, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊…果然用手欺负阴茎让人停不下来啊…啊嗯啊${heart(1)} 啊啊啊…我的手好像变成小穴了一样啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}感受着手里乱闹的${player_name}的阴茎的触感。`,
-          );
-          await era.printAndWait(
-            `「本来就想着这根健壮的肉棒一直让我很舒服…让我更多的奉仕一下吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}就那样带着陶醉的表情，手上的动作越来越激烈………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「肉棒咕噜咕噜咕噜…${heart(1)} 啊啊…看起来好舒服的样子${heart(1)} 连我好像也变得奇怪了一样${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的瞳孔完全染上了淫乱的颜色、把${player_name}的阴茎握在手中玩弄着漏出喘息。`,
-          );
-          await era.printAndWait(
-            `「来吧…我的手很舒服的话就从肉棒里多多的把精液射出来吧${heart(1)}」`,
-          );
-          await era.printAndWait(`${target_name}的手的动作越来越开了………`);
-        }
-        // CFLAG:331  = 7（变量语义：CFLAG 族，331）
-        EraChara.get(target).cflag.set(331, 7);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊啊…停不下来啊、停不下来啊${heart(1)} 让肉棒更硬吧…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}闪着下流的光的舌头舔了一下嘴唇，继续撸着${player_name}的阴茎………`,
-        );
-        // CFLAG:331  = 6（变量语义：CFLAG 族，331）
-        EraChara.get(target).cflag.set(331, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「魔王大人、求你了啊…请给我您的感情吧…啊啊…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}像白痴一样张着嘴流着口水，专心的不停的撸着。`,
-          );
-          await era.printAndWait(
-            `「一句…明明只要一句命令…我就会用嘴来服侍您了…啊啊${heart(1)} 啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `想要继续看那张可怜的脸的${player_name}让她继续着手淫………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「嗯…啊嗯…一直都把我弄得这么舒服…谢谢你${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边说着”道谢”的话，一边用手指摩擦着${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `「我最喜欢的魔王大人的…啊啊…好棒啊…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `现在也是想要把${target_name}的阴茎吞下去一样的继续撸着………`,
-          );
-        }
-        // CFLAG:331  = 5（变量语义：CFLAG 族，331）
-        EraChara.get(target).cflag.set(331, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「怎么样魔王大人、有舒服的地方的话我会更照顾哪里的…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}的瞳孔湿润着带着出神的表情继续撸着${player_name}的阴茎………`,
-        );
-        // CFLAG:331  = 4（变量语义：CFLAG 族，331）
-        EraChara.get(target).cflag.set(331, 4);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(`「快、快一点射精吧………」`);
-          await era.printAndWait(
-            `${target_name}满脸通红的撸着${player_name}的阴茎………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「竟然这么精神吗………呀！我明白的、我会好好撸的所以不要变得这这么大啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为羞耻心而满脸通红的撸着${player_name}的阴茎………`,
-          );
-        }
-        // CFLAG:331  = 3（变量语义：CFLAG 族，331）
-        EraChara.get(target).cflag.set(331, 3);
-      } else if (
-        EraChara.get(target).cflag.get(331) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(`「快、快一点射精就好了啊………」`);
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `${target_name}一边因为讨厌而带着扭曲的表情一边笨拙的用手撸着${player_name}的阴茎………`,
-          );
-        } else {
-          await era.printAndWait(
-            `${target_name}背过脸，撸着${player_name}的阴茎………`,
-          );
-        }
-        // CFLAG:331  = 2（变量语义：CFLAG 族，331）
-        EraChara.get(target).cflag.set(331, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 31) {
-    if (EraChara.get(target).cflag.get(332) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「啊啊…我可以这样吮吸最喜欢的魔王大人的肉棒什么的…咕唔噗…啾——${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `「这多幸福啊${heart(1)} 啊嗯继续勃起吧…嗯啾啾…啾…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}从心底高兴地笑着，吮吸着${player_name}的阴茎………`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「是的…我的嘴是为了把魔王大人舔干净而存在的${heart(1)} 请不用客气随意使用${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `「啊呜…嗯啾…啾啾啾…啊啊…好吃…真好吃啊${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为对${player_name}的阴茎进行口腔奉仕而从心底里觉得幸福………`,
-        );
-      } else if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(
-          `「唔…啊呜…呜咕…唔啾…并、并不是变得坦率了什么的…哈啊哈啊…嗯…嗯咕…啾…而是不得不干吧？」`,
-        );
-        await era.printAndWait(
-          `${target_name}虽然留着屈辱的而泪水，但还是继续口腔奉仕${player_name}的阴茎………`,
-        );
-      } else {
-        await era.printAndWait(
-          `「我、我…做这种事什么的…唔…唔…唔…啾…啾…嗯…我明白了、不能继续坚持绝不奉仕了吧？」`,
-        );
-        await era.printAndWait(
-          `${target_name}带着因为屈辱而扭曲的表情，口腔奉仕着${player_name}的阴茎………`,
-        );
-      }
-      // CFLAG:TARGET:332  = 1（变量语义：CFLAG 族，TARGET:332）
-      EraChara.get(target).cflag.set(332, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊啊…我可以这样吮吸最喜欢的肉棒什么的…咕唔噗…啾——${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `「这多幸福啊${heart(1)} 啊嗯继续勃起吧…嗯啾啾…啾…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}从心底高兴地笑着，吮吸着${player_name}的阴茎………`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊呜唔咕${heart(1)} 嗯啾…肉棒${heart(1)} 肉棒${heart(1)} …啊啊啊…最棒的美味啊…啾${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的鼻子发出着粗俗的声音，吮吸着${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊啊…嗯啾…嗯啾嗯啾${heart(1)} 多多的把精液射出来吧…亲给我美味的精液啊${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊…果然在肉棒面前…嗯啾啾…是不可能不听从魔王大人的命令的…啾啪啾啪…的啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}跪着继续着对${player_name}的阴茎的口腔奉仕、那身姿就像乡下的妓女一样低级。`,
-          );
-          await era.printAndWait(
-            `「为了这根肉棒的话我…嗯啾啾…啾噗…什么…什么都愿意干啊${heart(1)}」`,
-          );
-        }
-        // CFLAG:332  = 5（变量语义：CFLAG 族，332）
-        EraChara.get(target).cflag.set(332, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(16) == 3 &&
-        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「是的…我的嘴是为了把魔王大人的，清理干净而尊在的………」`,
-          );
-          await era.printAndWait(
-            `「啊呜…嗯啾…啾啾啾…啊啊…好吃…真好吃啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为对${player_name}的阴茎进行口腔奉仕而从心底里觉得幸福………`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「魔王大人…请用我的嘴来消解欲求不满吧${heart(1)} 嗯啾…啾…啾…啾${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}精心的使用着舌头和嘴唇，温柔的刺激着${player_name}的阴茎、就像插进了又黏又热的黏胶里一样。`,
-          );
-          await era.printAndWait(
-            `「嗯啾啾…嗯啾…啾…嗯啾…来吧…在我的嘴里多多射精出来吧${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「嗯啾…啾…啾…咕啾${heart(1)} 啊啊…真美味啊…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}带着快要融化一样的表情热心的吮吸着${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `「请继续命令我吧…这样的话…啊咕…啾…嗯啾…呼啊${heart(1)} 不管哪里我都会舔的啊${heart(1)}」`,
-          );
-        }
-        // CFLAG:332  = 4（变量语义：CFLAG 族，332）
-        EraChara.get(target).cflag.set(332, 4);
-      } else if (
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「好过分啊、让我口腔奉仕来确定自己的优越性什么的…不觉得很浅薄么？」`,
-          );
-          await era.printAndWait(
-            `「啊嗯…嗯啾嗯嗯…啾啾…啊咕…嗯咕…哈啊哈啊…真是胆小啊…啊啊」`,
-          );
-          await era.printAndWait(`${target_name}的口腔奉仕越来越激烈了………`);
-        } else {
-          await era.printAndWait(
-            `「我、我并不是喜欢做这种事…嗯啾啾…嗯咕嗯咕」`,
-          );
-          await era.printAndWait(
-            `${target_name}大概是已经习惯口腔奉仕了，相当深的含下了${player_name}的阴茎………`,
-          );
-        }
-        // CFLAG:332  = 3（变量语义：CFLAG 族，332）
-        EraChara.get(target).cflag.set(332, 3);
-      } else if (
-        EraChara.get(target).cflag.get(332) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊…为什么我要做这种事…好、好吧…我会好到的舔的…嗯嗯咕…嗯…啾…嗯」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为屈辱而带着扭曲的表情，口腔奉仕着${player_name}的阴茎………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「就算让我做这种事我也不会变成你的东西的…嗯啾…啾」`,
-          );
-          await era.printAndWait(
-            `${target_name}虽然因为屈辱而留下了眼泪但还是继续着口腔奉仕………`,
-          );
-        }
-        // CFLAG:332  = 2（变量语义：CFLAG 族，332）
-        EraChara.get(target).cflag.set(332, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 32) {
-    if (EraChara.get(target).cflag.get(333) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「啊啊魔王大人的肉棒太精神了…好像要把我的胸部烫伤了一样${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边高兴地笑着一边继续着乳交奉仕………`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「是的…我的这对巨乳…是为了奉仕魔王大人而存在的啊${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边陶醉的笑着一边继续着乳交奉仕………`,
-        );
-      } else if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(`「这、这样就可以了吧？ 啊啊…胸部被玷污了…！」`);
-        await era.printAndWait(
-          `${target_name}虽然皱着眉但还是继续着乳交奉仕………`,
-        );
-      } else {
-        await era.printAndWait(
-          `「我、我的胸部才不是为了做这种事而存在的…咕…唔」`,
-        );
-        await era.printAndWait(`${target_name}一边哭着一边进行着乳交奉仕………`);
-      }
-      // CFLAG:TARGET:333  = 1（变量语义：CFLAG 族，TARGET:333）
-      EraChara.get(target).cflag.set(333, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(332) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊嗯呼${heart(1)} …魔王大人的肉棒…在我的胸部里面变得这么舒服了啊…啊啊…真可爱啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}用嘴里垂下的唾液来代替润滑液，继续着乳交奉仕、完全勃起的乳头摩擦着，发出了淫乱的声音。`,
-          );
-          await era.printAndWait(
-            `「啊哈嗯…果然侍奉肉棒让人停不下来啊…啊啊…啊嗯…恩…啊啊啊${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「来吧…因为我自豪的胸部而变得舒服的话，就这样满满的射出来也没关系呦${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}舔着嘴唇，垂下唾液，大大的乳房噗噜噗噜的变着形，奉仕着阴茎。`,
-          );
-          await era.printAndWait(
-            `时而用完全勃起的乳头摩擦着阴茎的${target_name}品味着快感。`,
-          );
-          await era.printAndWait(
-            `「啊哈啊…我的胸部变成性器了…${heart(1)} 夹着肉棒就有感觉了啊${heart(1)}」`,
-          );
-        }
-        // CFLAG:333  = 6（变量语义：CFLAG 族，333）
-        EraChara.get(target).cflag.set(333, 6);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(332) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊魔王大人的肉棒太精神了…好像要把我的胸部烫伤了一样${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边高兴地笑着一边继续着乳交奉仕。`,
-        );
-        await era.printAndWait(
-          `「在我自豪的胸部里…射出像要烫伤我一样热的精液吧${heart(1)}」`,
-        );
-        // CFLAG:333  = 5（变量语义：CFLAG 族，333）
-        EraChara.get(target).cflag.set(333, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(333) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊啊…如果您用我自豪的胸部…变得舒服起来的话…我会很高兴的啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的巨乳夹着${player_name}的阴茎蠢动着。乳头像要爆炸一样勃起着，只是稍微一碰${target_name}就漏出了喘息声。`,
-          );
-          await era.printAndWait(
-            `「嗯啊${heart(1)}…哈啊哈啊…忍耐不了啊…被魔王大人侵犯胸部的感觉${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「嗯…啊嗯${heart(1)} 啊啊…我…喜欢奉仕…请坦率的说出您的感想吧」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边陶醉着一边用巨乳夹住${player_name}的阴茎摩擦着。用勃起的不能再勃起的乳头摩擦着阴茎的${target_name}下流的喘息着。`,
-          );
-          await era.printAndWait(
-            `「哈嗯…啊嗯…啊啊…我…我是淫乱的女人………只是这样触摸着…就快要去了${heart(1)}」`,
-          );
-        }
-        // CFLAG:333  = 4（变量语义：CFLAG 族，333）
-        EraChara.get(target).cflag.set(333, 4);
-      } else if (
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(333) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「啊啊…我、我的胸部这么…嗯…嗯…啊啊！」`);
-        await era.printAndWait(
-          `${target_name}感觉自己的巨乳中间滚烫的${player_name}的肉棒一抖一抖的………`,
-        );
-        // CFLAG:333  = 3（变量语义：CFLAG 族，333）
-        EraChara.get(target).cflag.set(333, 3);
-      } else if (
-        EraChara.get(target).cflag.get(333) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「这、这样就满足了吧…把我的胸部弄脏就可以了吧………！」`,
-        );
-        await era.printAndWait(`${target_name}虽然哭着但还是继续着乳交奉仕………`);
-        // CFLAG:333  = 2（变量语义：CFLAG 族，333）
-        EraChara.get(target).cflag.set(333, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 33) {
-    if (EraChara.get(target).cflag.get(334) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「啊啊啊${heart(1)} 这样夹着肉棒好幸福啊${heart(1)} 啊啊啊嗯啊哈${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边发出着高兴的声音一边继续对${player_name}的阴茎进行股间性交奉仕………`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「啊啊…魔王大人的话明明什么时候都可以侵犯我下流的哪里…嗯…啊…啊嗯${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}的嘴里垂下唾液，高兴地进行着股间性交奉仕………`,
-        );
-      } else {
-        await era.printAndWait(
-          `「啊啊！不要这样勃起啊！咦…啊啊…就、就那么舒服么…？」`,
-        );
-        await era.printAndWait(
-          `${target_name}厌恶的皱着眉，用股间夹着${player_name}阴茎、上下动着腰………`,
-        );
-      }
-      // CFLAG:TARGET:334  = 1（变量语义：CFLAG 族，TARGET:334）
-      EraChara.get(target).cflag.set(334, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).talent.get(0) == 1 &&
-        (EraChara.get(target).cflag.get(334) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊嗯…恩…啊、啊啊嗯…呐…我不小心就这样把肉棒插进去的话你会生气吗？」`,
-        );
-        await era.printAndWait(
-          `${target_name}恶作剧一样的笑着，不停的用丰满的大腿加紧${player_name}的阴茎。`,
-        );
-        await era.printAndWait(
-          `「我、我明白…是为了让魔王大人高兴才让我的处女膜再生的…哈啊哈啊…${heart(1)}」`,
-        );
-        await era.printAndWait(`「但是我能忍到什么地步…我也不知道………」`);
-        // CFLAG:334  = 6（变量语义：CFLAG 族，334）
-        EraChara.get(target).cflag.set(334, 6);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(334) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊啊…这根肉棒要把握弄疯了啊…啊啊${heart(1)} 让我更有感觉吧${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}丰满的大腿夹着${player_name}的阴茎、用自己的爱液当做润滑液持续着股间性交奉仕。`,
-        );
-        await era.printAndWait(
-          `「啊啊…好热…好热啊…这肉棒真让人…受不了啊…${heart(1)}」`,
-        );
-        // CFLAG:334  = 5（变量语义：CFLAG 族，334）
-        EraChara.get(target).cflag.set(334, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(0) == 1 &&
-        (EraChara.get(target).cflag.get(334) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈啊哈啊…特意把我变回处女吊我的胃口…好可恶啊…啊…嗯啊啊嗯${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `虽然嘴上这么说着，${target_name}的秘裂溢出着蜜汁、粘糊糊的包裹着${player_name}的阴茎。`,
-        );
-        await era.printAndWait(
-          `「因为我现在想要…魔王大人的…魔王大人的想要的不得了啊${heart(1)}」`,
-        );
-        // CFLAG:334  = 4（变量语义：CFLAG 族，334）
-        EraChara.get(target).cflag.set(334, 4);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(334) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「我是…啊啊…想要得到魔王大人的怜悯的淫乱女人…啊啊…所以这个奉仕如果做得好的话…亲给我奖励…啊啊嗯${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}悲惨的祈求着${player_name}。那份努力让人不自觉的想要给予她“饵料”。`,
-        );
-        await era.printAndWait(`但是、直到极限为止的”缓刑”也是一种快乐………`);
-        // CFLAG:334  = 3（变量语义：CFLAG 族，334）
-        EraChara.get(target).cflag.set(334, 3);
-      } else if (
-        EraChara.get(target).cflag.get(334) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「不、不要用这种下流的眼神来看我啊…嗯啊嗯！赶、赶紧射精就好了啊………嗯！」`,
-        );
-        await era.printAndWait(
-          `${target_name}厌恶的皱着眉，用大腿夹着${player_name}的阴茎、上下动着腰………`,
-        );
-        // CFLAG:334  = 2（变量语义：CFLAG 族，334）
-        EraChara.get(target).cflag.set(334, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 34) {
-    if (EraChara.get(target).cflag.get(335) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「呵呵呵、我的处女不管多少次都会献给魔王大人的…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}用秘裂摩擦着${player_name}的阴茎、粘糊糊的爱液被做润滑液发出了咕啾咕啾的声音。`,
-          );
-          await era.printAndWait(
-            `「哈啊哈啊…讨厌、明明打算挑逗一下的、但是我这边先忍不下去了啊…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}微微一笑，就那样一口气沉下了腰、阴茎被插进了蜜壶的深处。`,
-          );
-          await era.printAndWait(
-            `「啊哈啊——！啊啊啊啊——！忍、忍不了啊…破瓜之痛和小穴的快感混合在一起…我要上瘾了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `失去处女的${target_name}的表情已经是一只雌性的野兽了、${player_name}苦笑着，为了调教这只野兽而开始向上挺起了腰………`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「是的…我遵从魔王大人的命令将处女奉献给您…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}陶醉的笑着用手指撑开秘裂对准${player_name}的阴茎、慢慢的沉下了腰。`,
-          );
-          await era.printAndWait(
-            `「啊啊…现在…处女膜在和魔王大人接吻啊${heart(1)} 呵呵呵、就这样直到深处…一口气${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `”噗”地一声${target_name}的蜜壶深处接受了阴茎。`,
-          );
-          await era.printAndWait(
-            `「咕啊…啊…啊啊啊啊…好、好有效啊…${heart(1)}」`,
-          );
-          await era.printAndWait(`接下来，秘裂流出了破瓜之血………`);
-        } else {
-          await era.printAndWait(
-            `「”自己献上处女”什么的、这命令是开玩笑吧………咕！」`,
-          );
-          await era.printAndWait(
-            `${target_name}皱着眉慢慢沉下了腰。被多次使用过的蜜壶的处女膜破裂有一种奇怪的触感。`,
-          );
-          await era.printAndWait(
-            `再次失去处女的${target_name}、因为感觉很复杂所以动作很笨拙。`,
-          );
-          await era.printAndWait(`「嗯咕…动、动就可以了吧？啊啊啊啊！」`);
-        }
-      } else {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「呵呵呵、我在上面什么的…会好好榨取魔王大人的${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边舔着嘴唇一边前后扭动着腰。`,
-          );
-          await era.printAndWait(
-            `「你看${heart(1)} 你看${heart(1)} 这样随便我懂…啊嗯…会怎么样…我可不知道哦${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `就那样带着陶醉的表情为了榨取${player_name}的精液、${target_name}开始认真的动起了腰………`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「啊啊…跨在魔王大人身上明明很害羞的…但是、没有办法呢」`,
-          );
-          await era.printAndWait(
-            `${target_name}害羞的跨坐在${player_name}身上，自己沉下了腰。`,
-          );
-          await era.printAndWait(
-            `一口气把阴茎吞入肉壶的深处、腰开始慢慢动了起来。`,
-          );
-          await era.printAndWait(
-            `「嗯…嗯${heart(1)} 啊啊…我好舒服啊…啊啊啊${heart(1)}」`,
-          );
-        } else {
-          if (EraChara.get(master).abl.get(12) > 5) {
-            await era.printAndWait(
-              `「如果你觉得我是为了你而动的话就大错特错了…啊！啊啊！这、这么插的话是不行的啊！」`,
-            );
-            await era.printAndWait(
-              `${player_name}抓住${target_name}的腰，突然开始了向上突刺。`,
-            );
-            await era.printAndWait(`「咦！啊啊！不、不要…啊啊啊…咕唔！」`);
-            await era.printAndWait(
-              `看到${target_name}的“舞蹈”，${player_name}一边笑着一边开始品味着蜜壶………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「如果你觉得我是为了你而动的话就大错特错了…嗯嗯…呵呵呵…来吧来吧好好地动起来吧♪」`,
-            );
-            await era.printAndWait(
-              `${target_name}在${player_name}上面坐着，一边轻松的舔着嘴唇一边俯视着。`,
-            );
-            await era.printAndWait(
-              `${player_name}抓住${target_name}的腰开始咕噜咕噜的向上插着。`,
-            );
-            await era.printAndWait(`「啊啊嗯…还差得远呢…来吧继续插吧…♪」`);
-          }
-        }
-      }
-      // CFLAG:TARGET:335  = 1（变量语义：CFLAG 族，TARGET:335）
-      EraChara.get(target).cflag.set(335, 1);
-      return 0;
-    } else {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          await era.printAndWait(
-            `「呵呵呵、我的处女不管多少次都会献给魔王大人的…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}用秘裂摩擦着${player_name}的阴茎、粘糊糊的爱液被做润滑液发出了咕啾咕啾的声音。`,
-          );
-          await era.printAndWait(
-            `「哈啊哈啊…讨厌、明明打算挑逗一下的、但是我这边先忍不下去了啊…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}微微一笑，就那样一口气沉下了腰、阴茎被插进了蜜壶的深处。`,
-          );
-          await era.printAndWait(
-            `「啊哈啊——！啊啊啊啊——！忍、忍不了啊…破瓜之痛和小穴的快感混合在一起…我要上瘾了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `失去处女的${target_name}的表情已经是一只雌性的野兽了、${player_name}苦笑着，为了调教这只野兽而开始向上挺起了腰………`,
-          );
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          await era.printAndWait(
-            `「是的…我遵从魔王大人的命令将处女奉献给您…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}陶醉的笑着用手指撑开秘裂对准${player_name}的阴茎、慢慢的沉下了腰。`,
-          );
-          await era.printAndWait(
-            `「啊啊…现在…处女膜在和魔王大人接吻啊${heart(1)} 呵呵呵、就这样直到深处…一口气${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `”噗”地一声${target_name}的蜜壶深处接受了阴茎。`,
-          );
-          await era.printAndWait(
-            `「咕啊…啊…啊啊啊啊…好、好有效啊…${heart(1)}」`,
-          );
-          await era.printAndWait(`接下来，秘裂流出了破瓜之血………`);
-        } else {
-          await era.printAndWait(
-            `「”自己献上处女”什么的、这命令是开玩笑吧………咕！」`,
-          );
-          await era.printAndWait(
-            `${target_name}皱着眉慢慢沉下了腰。被多次使用过的蜜壶的处女膜破裂有一种奇怪的触感。`,
-          );
-          await era.printAndWait(
-            `再次失去处女的${target_name}、因为感觉很复杂所以动作很笨拙。`,
-          );
-          await era.printAndWait(`「嗯咕…动、动就可以了吧？啊啊啊啊！」`);
-        }
-        return 0;
-      }
-
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(335) <= 8 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊哈嗯…魔王大人的肉棒${heart(1)} 全部、全部、是我的东西啊${heart(1)}」`,
-          );
-          await era.printAndWait(`${target_name}一边舔着嘴唇一边前后扭着腰。`);
-          await era.printAndWait(
-            `「魔王大人的肉棒${heart(1)} 最喜欢的肉棒${heart(1)} 我谁都不给啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `一边发出欢喜的声音一边要把${player_name}的精液全部榨出来的、${target_name}开始认真的动起了腰………`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊嗯我正在品味魔王大人的肉棒的味道魔王大人不要动啊${heart(1)} 啊啊嗯啊！啊哈嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的腰前后左右的扭动着、品味着龟头和子宫口一次次的接吻的快乐。`,
-          );
-          await era.printAndWait(
-            `秘裂不停地流出爱液、彻底开发的蜜壶包裹着${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `「哈啊——${heart(1)} 哈啊——${heart(1)} 肉棒好棒${heart(1)} 呀啊啊啊啊${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊啊${heart(1)} 肉棒好棒${heart(1)} 肉棒插得好舒服${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}和${target_name}的手抓在一起、蜜壶和阴茎也更加深深的联系在一起。`,
-          );
-          await era.printAndWait(
-            `随着抽送而发出咕啾咕啾的声音、秘裂里废除的爱液打湿了两人的身体。`,
-          );
-          await era.printAndWait(
-            `「啊哈嗯${heart(1)} 好棒！好棒啊${heart(1)} 继续插小穴啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}下流的声音回应着${player_name}的腰的激烈突刺。`,
-          );
-          await era.printAndWait(
-            `「咦啊啊啊啊${heart(1)} 哦哦${heart(1)} 小穴小穴好舒服${heart(1)} 啊啊肉棒最棒啊${heart(1)}」`,
-          );
-        }
-        // CFLAG:335  = 9（变量语义：CFLAG 族，335）
-        EraChara.get(target).cflag.set(335, 9);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(335) <= 7 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「跨在魔王大人上面…啊嗯…收下肉棒什么的${heart(1)} 我是多么幸福的人啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}高兴地跨在${player_name}身上，自己落下腰动了起来。`,
-          );
-          await era.printAndWait(
-            `让阴茎插进蜜壶深处动着的${target_name}不断地发出淫乱的声音`,
-          );
-          await era.printAndWait(
-            `「啊啊好幸福啊${heart(1)} 肉棒全部插进来好幸福啊${heart(1)} 啊啊好舒服啊${heart(1)}」`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(`「啊啊哈嗯…肉棒好舒服…好舒服啊${heart(1)}」`);
-          await era.printAndWait(
-            `${player_name}和${target_name}像是为了共享快乐一样牵着手，挺着腰。`,
-          );
-          await era.printAndWait(
-            `「呀嗯${heart(1)} 肉棒插到我的子宫…啊嗯！来了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `被强烈的快乐炙烤着的${target_name}的手紧紧地握了回来。因为那有些疼痛的感觉而感到很舒心的${player_name}为了更快乐的感觉而加快了动作………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊嗯啊啊嗯啊哈啊${heart(1)} 用肉棒贯穿子宫吧！啊啊啊啊啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被不停的向上插着、身体就像在暴风雨的大海中被玩弄的小船一样弹跳着，发出这淫乱的声音。`,
-          );
-          await era.printAndWait(
-            `「啊嗯${heart(1)} 啊啊嗯${heart(1)} 啊啊啊啊——${heart(1)} 继续插进来把我插死吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}像是要用最后一击将子宫击溃而扭动着腰。`,
-          );
-          await era.printAndWait(
-            `「啊啊哦咦…死了要死了我要死了啊啊啊啊啊啊${heart(1)}」`,
-          );
-        }
-        // CFLAG:335  = 8（变量语义：CFLAG 族，335）
-        EraChara.get(target).cflag.set(335, 8);
-      } else if (
-        EraChara.get(target).talent.get(75) == 1 &&
-        (EraChara.get(target).cflag.get(335) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊啊嗯啊啊…啊嗯！继续插进来！把我的小穴弄得乱七八糟的吧！」`,
-          );
-          await era.printAndWait(
-            `${player_name}像抓缰绳一样握住${target_name}的手开始向上插着。`,
-          );
-          await era.printAndWait(
-            `${target_name}的蜜壶笨拙的缠绕着阴茎、腰的动作越来越快了。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊…小穴好舒服！插到子宫了好舒服啊！啊啊啊哦啊啊啊啊！」`,
-          );
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊啊嗯啊嗯啊哦嗯…子宫口咕噜咕噜的子宫被穿透了啊…啊啊啊哈嗯」`,
-          );
-          await era.printAndWait(
-            `${target_name}在${player_name}上面跳着淫乱的舞蹈。`,
-          );
-          await era.printAndWait(
-            `「啊哈好棒好舒服！小穴好舒服啊！我已经离不开这里了啊！」`,
-          );
-          await era.printAndWait(
-            `已经完全变成性爱狂的${target_name}一边突出卑琐的台词，一边在${player_name}上面贪求着快乐………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊哈嗯啊啊啊啊啊嗯！小穴更想要肉棒了啊！呼哇啊啊啊啊啊…」`,
-          );
-          await era.printAndWait(
-            `${target_name}的眼神已经因情欲而彻底放松，沉溺在快乐的肉体关系里了。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊嗯啊哦…咕嗯…我不退治这个让我变得不行的肉棒可不行啊…啊啊啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}舔了一下嘴唇，为了追求更高的快感而动起了腰………`,
-          );
-        }
-        // CFLAG:335  = 7（变量语义：CFLAG 族，335）
-        EraChara.get(target).cflag.set(335, 7);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「哈啊哈啊…我在上面的话…就真的全部都收下了呦${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边舔着嘴唇一边开始前后扭动着腰。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「魔王大人的精液全部都是我的东西${heart(1)} 一滴都不会给别人的啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `就那样带着陶醉的表情为了把${player_name}的精液全榨出来、${target_name}开始认真的动起了腰………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊嗯嗯…啊哦嗯${heart(1)} 魔王大人的肉棒看起来很兴奋啊${heart(1)} 啊啊…就这样插进来吧${heart(1)}」`,
-            );
-          }
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊嗯我正在品味魔王大人的肉棒的味道魔王大人不要动啊${heart(1)} 啊啊嗯啊！啊哈嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的腰前后左右的扭动着、品味着龟头和子宫口一次次的接吻的快乐。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `秘裂不停地流出爱液、彻底开发的蜜壶包裹着${player_name}的阴茎。`,
-            );
-            await era.printAndWait(
-              `「哈啊${heart(1)} 哈啊${heart(1)} 魔王大人觉得舒服的话什么时候射都可以哦${heart(1)} 啊啊啊啊嗯！」`,
-            );
-            await era.printAndWait(
-              `${target_name}挑衅的笑着，${player_name}向上挺着腰、挖掘着子宫口。`,
-            );
-            await era.printAndWait(
-              `「呀咦——！？对、对不起啊真、真的要去了的是我啊${heart(1)} 所以啊——！」`,
-            );
-          } else {
-            await era.printAndWait(
-              `「哈嗯${heart(1)} 果然…魔王大人的肉棒最棒了…呼啊啊啊啊${heart(1)}」`,
-            );
-          }
-        } else {
-          await era.printAndWait(
-            `「哈嗯啊啊…啊啊啊嗯…小穴好舒服${heart(1)} 最喜欢被肉棒插了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}和${target_name}的手抓在一起、蜜壶和阴茎也更加深深的联系在一起。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `随着抽送而发出咕啾咕啾的声音、秘裂里废除的爱液打湿了两人的身体。`,
-            );
-            await era.printAndWait(
-              `「啊哈嗯${heart(1)} 好棒！好棒啊${heart(1)} 继续插小穴啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}的娇喘，${player_name}用腰的突刺回应着。`,
-            );
-            await era.printAndWait(
-              `「啊啊啊哦嗯${heart(1)} 好棒好棒啊${heart(1)} 子宫被顶着…要变的奇怪了啊${heart(1)}」`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊啊…想要就这样一直…以后也一直…和魔王大人做爱啊…啊啊${heart(1)} 啊啊啊嗯${heart(1)}」`,
-            );
-          }
-        }
-        // CFLAG:335  = 6（变量语义：CFLAG 族，335）
-        EraChara.get(target).cflag.set(335, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「跨在魔王大人上面明明很害羞…但是这样…啊啊啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}虽然很害羞但还是跨在${player_name}上面自己落下了腰动了起来。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `让阴茎插进蜜壶深处动着的${target_name}不断娇喘着`,
-            );
-            await era.printAndWait(
-              `「但是但是…明明很害羞却这么舒服啊${heart(1)} 让人停不下来啊${heart(1)}」`,
-            );
-          } else {
-            await era.printAndWait(
-              `「嗯啊…啊啊嗯！哈啊哈啊…这、这样插的话、话、是犯规的啊！啊啊啊啊！」`,
-            );
-          }
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「哈、呼…啊啊嗯…恩…好、好棒…啊…啊啊啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}和${target_name}像是为了共享快乐一样牵着手，挺着腰。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「啊啊…啊嗯${heart(1)} 太舒服了…好像要飞起来一样${heart(1)} 呼哇啊啊啊啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `大概是因为相性很好${target_name}的手握了回去。感觉那个触感很舒服的${player_name}为了品味快乐而更快的动了起来………`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊嗯啊${heart(1)} 继续…继续…让我的哪里…更舒服…吧${heart(1)}」`,
-            );
-          }
-        } else {
-          await era.printAndWait(
-            `「啊啊啊啊…明、明明应该让我来动…哈嗯…魔王大人的动作太激烈了…咦啊呀——${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}被不停的向上插着、身体就像在暴风雨的大海中被玩弄的小船一样弹跳着，发出着娇喘。`,
-          );
-
-          if (EraChara.get(target).abl.get(2) >= 3) {
-            await era.printAndWait(
-              `「啊嗯${heart(1)} 啊啊嗯${heart(1)} 啊啊啊啊——${heart(1)} 我、我一直都像这样啊${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${player_name}像是要用最后一击将子宫击溃而扭动着腰。`,
-            );
-            await era.printAndWait(
-              `「啊啊啊咦——…不、不行了！已经不行了啊${heart(1)}」`,
-            );
-          } else {
-            await era.printAndWait(
-              `「啊哈啊…已、已经不行了…这、这么激烈…啊啊…受不了了…啊啊啊嗯！`,
-            );
-          }
-        }
-        // CFLAG:335  = 5（变量语义：CFLAG 族，335）
-        EraChara.get(target).cflag.set(335, 5);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(
-            `「啊啊嗯啊啊…啊嗯♪ 这么插进来不、不行…不行啊啊嗯啊啊啊啊——！」`,
-          );
-          await era.printAndWait(
-            `${player_name}像抓缰绳一样握住${target_name}的手开始向上插着。`,
-          );
-          await era.printAndWait(
-            `${target_name}被开发了的蜜壶黏糊糊的缠绕着阴茎、${target_name}的腰的速度也越来越快。`,
-          );
-          await era.printAndWait(
-            `「啊啊感觉到了啊…我…我…这么有感觉什么的…啊啊啊…啊啊哈——！」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「呼哇啊啊啊啊♪…啊…才、才不是的、现在才不是有感觉…哈哦！这、这么插进来的话是不行的啊啊啊啊！」`,
-          );
-          await era.printAndWait(
-            `${player_name}像抓缰绳一样握住${target_name}的手开始向上插着。`,
-          );
-          await era.printAndWait(
-            `${target_name}被开发了的蜜壶黏糊糊的缠绕着阴茎。`,
-          );
-          await era.printAndWait(
-            `「啊啊嗯…嗯…啊…啊啊嗯！哈啊哈啊、完、完全没感觉啊…啊！啊啊啊！开玩笑！开玩笑的啦！所以温柔一点啊！啊啊啊啊——！」`,
-          );
-        }
-        // CFLAG:335  = 4（变量语义：CFLAG 族，335）
-        EraChara.get(target).cflag.set(335, 4);
-      } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(
-            `「啊啊…不、不要动啊！我、我会懂的…嗯嗯、啊哈！」`,
-          );
-          await era.printAndWait(
-            `${player_name}一抓住${target_name}的腰、${target_name}就慌忙自己动起了腰。`,
-          );
-          await era.printAndWait(
-            `大大的屁股上下摇动着、能清楚地看到秘裂被阴茎抽送着。`,
-          );
-          await era.printAndWait(
-            `「哈啊哈啊…啊啊不要这么盯着看啊…嗯！也不要向上顶啊！啊啊啊啊——！」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「哈啊哈啊…一点点的话动一动也没关系…嗯嗯！」`,
-          );
-          await era.printAndWait(
-            `${target_name}的腰上下动着，品味着${player_name}的阴茎。`,
-          );
-          await era.printAndWait(`「嗯嗯…这样会更舒服一点…啊嗯…啊哈♪」`);
-          await era.printAndWait(
-            `配合着腰的动作，${target_name}的嘴中稍微漏出了甜美的声音………`,
-          );
-        }
-        // CFLAG:335  = 3（变量语义：CFLAG 族，335）
-        EraChara.get(target).cflag.set(335, 3);
-      } else if (
-        EraChara.get(target).cflag.get(335) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的腰，鼓起干劲插了进去。`,
-          );
-          await era.printAndWait(
-            `「咦——！还、还不行…我的哪里…啊啊不行啊…嗯啊啊嗯啊咦——！」`,
-          );
-          await era.printAndWait(
-            `${target_name}因为蜜壶深处被插入而颤抖着腰。`,
-          );
-          await era.printAndWait(
-            `「啊啊嗯！不、不要动…只、只是插进来的话…咦…咦——！」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「呼…呼…来吧、好好动起来吧…你是想让我陷落对吧？」`,
-          );
-          await era.printAndWait(
-            `${target_name}坐在${player_name}上面带着余裕一边舔着嘴唇一边俯视着。`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的腰开始向上插着。`,
-          );
-          await era.printAndWait(
-            `「啊嗯啊啊嗯…来吧来吧、加油吧…啊嗯…啊啊嗯！」`,
-          );
-        }
-        // CFLAG:335  = 2（变量语义：CFLAG 族，335）
-        EraChara.get(target).cflag.set(335, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 35) {
-    if (EraChara.get(target).cflag.get(336) == 0) {
-      if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(
-          `「哈啊哈啊…我会把你的身体洗干净的…请稍微老实一点吧」`,
-        );
-        await era.printAndWait(`「啊啊、连一条毛巾都不让我用…好下流啊…」`);
-      } else {
-        await era.printAndWait(`「明明难得洗一次澡，还要把你洗干净什么的…」`);
-        await era.printAndWait(`「啊嗯…不、不要碰我的身体啊！」`);
-      }
-      // CFLAG:TARGET:336  = 1（变量语义：CFLAG 族，TARGET:336）
-      EraChara.get(target).cflag.set(336, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(336) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「嗯…啊嗯…啊呼…魔王大人…想要射的话就这样满满的射出来也没关系哦…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}的丰满的大腿沾满泡沫，夹着${player_name}的阴茎。`,
-        );
-        await era.printAndWait(
-          `「这里的话不管变得多脏我都会立刻洗干净的…所以…呐…${heart(1)}」`,
-        );
-        // CFLAG:336  = 5（变量语义：CFLAG 族，336）
-        EraChara.get(target).cflag.set(336, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(336) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…我会把魔王大人的身体全部洗干净的…您不动手也可以哦？」`,
-        );
-        await era.printAndWait(
-          `${target_name}那丰满的身体擦洗着${player_name}、确实是包括边边角角把身体全部都洗干净了。`,
-        );
-        await era.printAndWait(
-          `「让人停不下来啊…我最幸福的时刻就是奉仕魔王大人的时候啊${heart(1)}」`,
-        );
-        // CFLAG:336  = 4（变量语义：CFLAG 族，336）
-        EraChara.get(target).cflag.set(336, 4);
-      } else if (
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(336) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「这里也是不洗干净不行吧…也不要用那种下流的表情笑啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边抱怨着，一边用满是肥皂泡的手爱抚着${player_name}………`,
-        );
-        // CFLAG:336  = 3（变量语义：CFLAG 族，336）
-        EraChara.get(target).cflag.set(336, 3);
-      } else if (
-        EraChara.get(target).cflag.get(336) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(`「来、好好的把手伸出来…哈啊哈啊…嗯…呼…唔…」`);
-        await era.printAndWait(
-          `${target_name}大概是因为洗澡的热气而身体发烫，漏出了灼热的吐息………`,
-        );
-        // CFLAG:336  = 2（变量语义：CFLAG 族，336）
-        EraChara.get(target).cflag.set(336, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 36) {
-    if (EraChara.get(target).cflag.get(337) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「哈啊哈啊…魔王大人的肉棒…让我的肛门好舒服啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}下流的扭动着腰，贪求着肛门被侵犯的快感。`,
-          );
-          await era.printAndWait(
-            `「啊哈嗯…啊啊啊…咦——…果然肛门里还是要插肉棒啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边喘息着一边继续上下动着腰………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「哈啊哈啊…魔王大人的肉棒…让我的肛门好舒服啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}微微一笑沉下了腰、未开发的肛门将${player_name}的阴茎埋了进去。`,
-          );
-          await era.printAndWait(`「啊啊…好厉害…好、好紧…好紧啊…啊啊啊啊！」`);
-          await era.printAndWait(`${target_name}的肛门被扩张到了极限………`);
-        }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「啊啊…请好好感受我的肛门吧${heart(1)}…啊啊啊嗯啊哈${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}开发完成了的肛门轻易的接受了${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `满是陶醉的表情的${target_name}的腰一被抓住，就变成了满是期待的表情。`,
-          );
-          await era.printAndWait(
-            `「嗯…插、插进来了…魔王大人请把我的屁股弄得乱七八糟的吧…${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊…请好好感受我的肛门吧${heart(1)}…啊啊啊嗯啊哈${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}未开发的肛门接受着${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `温柔的抚摸着一脸痛苦的样子的${target_name}的腰、${target_name}突然笑了起来。`,
-          );
-          await era.printAndWait(`「啊啊…没必要这样关心我…啊啊啊啊哈嗯！」`);
-        }
-      } else {
-        if (EraChara.get(target).abl.get(3) >= 3) {
-          await era.printAndWait(
-            `「啊啊…屁股被这么简单就插进来了什么的…啊啊啊…嗯嗯唔——！」`,
-          );
-          await era.printAndWait(
-            `${target_name}的开发完成的肛门轻易接受并紧紧包裹着${player_name}的阴茎。`,
-          );
-          await era.printAndWait(`「哈啊哈啊…要动起来了…啊啊…啊咕」`);
-        } else {
-          await era.printAndWait(
-            `「咕呼…让我自己插进屁股里什么的…咕唔！不、不要开玩笑啊！」`,
-          );
-          await era.printAndWait(
-            `${target_name}的未开发的肛门紧紧包裹着${player_name}的阴茎。`,
-          );
-          await era.printAndWait(`「啊…啊啊…这样的话、动、动不了了………」`);
-        }
-      }
-      // CFLAG:TARGET:337  = 1（变量语义：CFLAG 族，TARGET:337）
-      EraChara.get(target).cflag.set(337, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(337) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊啊嗯${heart(1)} 肉棒好舒服啊${heart(1)} 肛门要融化了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}下流的扭动着腰，贪求着肛门被侵犯的快感。`,
-          );
-          await era.printAndWait(
-            `「啊嗯啊啊嗯${heart(1)} 我也要动起来了啊…啊啊啊啊～！」`,
-          );
-          await era.printAndWait(`${target_name}一边喘息着一边上下动着腰………`);
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的腰开始向上顶着。`,
-          );
-          await era.printAndWait(
-            `「嗯呼…肛门太舒服了…啊嗯${heart(1)} 这么插的话会从肛门里面敲到子宫啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的腰不停的上下动着、扭动着身体发出着娇喘。`,
-          );
-          await era.printAndWait(
-            `「啊啊${heart(1)} 啊啊嗯${heart(1)} 肛门好棒${heart(1)} 最喜欢肛交了啊${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「呼哇啊啊啊…肛门要融化了…嗯啊嗯啊哈嗯${heart(1)} 啊啊啊停不下来了最棒了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边浮现出淫乱的笑容一边在${player_name}的腰的上面跳着淫乱的舞蹈。`,
-          );
-          await era.printAndWait(
-            `「啊哈嗯${heart(1)} 继续…继续侵犯吧…把肛门弄得乱七八糟的吧${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}因为那诱惑性的姿态而舔了舔嘴唇，更激烈的挺着腰侵犯着肛门………`,
-          );
-        }
-        // CFLAG:337  = 7（变量语义：CFLAG 族，337）
-        EraChara.get(target).cflag.set(337, 7);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(337) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「啊啊…还、还是…很紧呢…嗯啊嗯${heart(1)}」`);
-        await era.printAndWait(
-          `${target_name}虽然一脸痛苦、但未开发的肛门还是埋下了${player_name}的阴茎。`,
-        );
-        await era.printAndWait(`「嗯！…过、果然…魔王大人的肉棒…啊啊哈！」`);
-        await era.printAndWait(`${target_name}的肛门被扩张到了极限………`);
-        // CFLAG:337  = 6（变量语义：CFLAG 族，337）
-        EraChara.get(target).cflag.set(337, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(337) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(3) == 0) {
-          await era.printAndWait(
-            `「啊啊…请好好感受我的肛门吧${heart(1)}…啊啊啊嗯啊哈${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}开发完成了的肛门轻易的接受了${player_name}的阴茎。`,
-          );
-          await era.printAndWait(
-            `满是陶醉的表情的${target_name}的腰一被抓住，就变成了满是期待的表情。`,
-          );
-          await era.printAndWait(
-            `「嗯…插、插进来了…魔王大人请把我的屁股弄得乱七八糟的吧…${heart(1)}」`,
-          );
-          await era.printAndWait('');
-        } else if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊哈${heart(1)} 好舒服啊…好舒服啊啊嗯啊哈嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的肛门把${player_name}的阴茎直到根部都吞了进去。`,
-          );
-          await era.printAndWait(
-            `一边享受着秘裂因为快感而漏出爱液的淫靡的光景、${player_name}一边挺着腰。`,
-          );
-          await era.printAndWait(
-            `「啊啊啊啊嗯${heart(1)} 明、明明应该让我来动…嗯啊嗯咦${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「肛门这么有感觉什么的${heart(1)} 我、我…啊啊嗯${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${player_name}像抓缰绳一样握住${target_name}的手、腰反复的激烈向上抽送着。`,
-          );
-          await era.printAndWait(
-            `「啊哈啊啊嗯啊啊…咦、再、再继续的话…啊啊啊啊嗯…要、要融化了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的完成开发的肛门随着被插而不停地包裹着${player_name}的阴茎………`,
-          );
-        }
-        // CFLAG:337  = 5（变量语义：CFLAG 族，337）
-        EraChara.get(target).cflag.set(337, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(337) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「肛门里…被魔王大人填满了…${heart(1)} 啊嗯好紧！」`,
-        );
-        await era.printAndWait(
-          `${target_name}未开发的肛门接受着${player_name}的阴茎。`,
-        );
-        await era.printAndWait(
-          `温柔的抚摸着一脸痛苦的样子的${target_name}的腰、${target_name}突然笑了起来。`,
-        );
-        await era.printAndWait(`「啊啊…没必要这样关心我…啊啊啊啊哈嗯！」`);
-        // CFLAG:337  = 4（变量语义：CFLAG 族，337）
-        EraChara.get(target).cflag.set(337, 4);
-      } else if (
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(337) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「嗯啊嗯啊啊！我、我的肛门…这么呀啊…啊啊啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}的开发完成的肛门轻易接受并紧紧包裹着${player_name}的阴茎。`,
-        );
-        await era.printAndWait(
-          `${player_name}抓住${target_name}的腰开始不停的向上插着。`,
-        );
-        await era.printAndWait(
-          `「啊啊啊啊！不行…不行…这么做的话我…我…啊啊哈啊！」`,
-        );
-        // CFLAG:337  = 3（变量语义：CFLAG 族，337）
-        EraChara.get(target).cflag.set(337, 3);
-      } else if (
-        EraChara.get(target).cflag.get(337) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「啊咕…好、好紧啊…不、不要太激烈的动啊…啊啊啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}的未开发的肛门紧紧包裹着${player_name}的阴茎。`,
-        );
-        await era.printAndWait(`「哈咕！不、不要这么插啊！啊啊啊啊——！」`);
-        // CFLAG:337  = 2（变量语义：CFLAG 族，337）
-        EraChara.get(target).cflag.set(337, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 37) {
-    if (EraChara.get(target).cflag.get(338) == 0) {
-      if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(
-          `「啊啊…屈辱啊这样…但是…不能抗命…嗯啾…啾…啾………」`,
-        );
-        await era.printAndWait(
-          `${target_name}虽然屈辱的留下了眼泪，还是用舌头舔在${player_name}的肛门上………`,
-        );
-      } else {
-        await era.printAndWait(
-          `「啊啊…好恶心…好恶心啊…嗯…嗯啊…啾…嗯…嗯咕………」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边流着屈辱的泪水一边舔着${player_name}的肛门………`,
-        );
-      }
-      // CFLAG:TARGET:338  = 1（变量语义：CFLAG 族，TARGET:338）
-      EraChara.get(target).cflag.set(338, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊哈啊…可以舔魔王大人的屁股什么的${heart(1)} 嗯啾啾啪啾啾嗯唔啾${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}故意发出着下流的声音，舔着${player_name}的肛门。`,
-        );
-        await era.printAndWait(
-          `「啊哈啊啊…这样肛门奉仕…我的身体也发热变得奇怪起来了${heart(1)} 嗯啾啾嗯啾嗯啾♪」`,
-        );
-        // CFLAG:338  = 5（变量语义：CFLAG 族，338）
-        EraChara.get(target).cflag.set(338, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈啊哈啊…魔王大人的屁股…真美味啊…嗯啾啾嗯啾啾啾${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边流下着唾液一边用舌头像钻头一样钻进${player_name}的肛门。`,
-        );
-        await era.printAndWait(`「嗯咕…嗯啾啾啾啪…啾咕啾啾——${heart(1)}」`);
-        // CFLAG:338  = 4（变量语义：CFLAG 族，338）
-        EraChara.get(target).cflag.set(338, 4);
-      } else if (
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈啊哈啊…嗯啾…啾…啾…不继续…是不行的吧…嗯啾…啾」`,
-        );
-        await era.printAndWait(
-          `${target_name}虽然感觉很屈辱但还是继续奉仕着${player_name}的肛门………`,
-        );
-        // CFLAG:338  = 3（变量语义：CFLAG 族，338）
-        EraChara.get(target).cflag.set(338, 3);
-      } else if (
-        EraChara.get(target).cflag.get(338) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(`「已…已经受不了了…嗯啾…啾…啾…」`);
-        await era.printAndWait(
-          `${target_name}一边流着屈辱的泪水一边舔着${player_name}的肛门………`,
-        );
-        // CFLAG:338  = 2（变量语义：CFLAG 族，338）
-        EraChara.get(target).cflag.set(338, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 40) {
-    if (EraChara.get(target).cflag.get(341) == 0) {
-      await era.printAndWait(
-        `「啊呀！？快、快停下！这种用来对付小孩子的恶作剧的教育方式！啊呀！咦！」`,
-      );
-      // CFLAG:TARGET:341  = 1（变量语义：CFLAG 族，TARGET:341）
-      EraChara.get(target).cflag.set(341, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(341) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊咦…啊嗯！啊啊啊！继续…继续打我的屁股吧${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}每次被打屁股都左右摇动着腰、爱液咕噜咕噜的往外冒着。`,
-        );
-        await era.printAndWait(
-          `「被魔王大人欺负的受不了了…啊啊继续虐待我吧…${heart(1)}」`,
-        );
-        // CFLAG:TARGET:341  = 5（变量语义：CFLAG 族，TARGET:341）
-        EraChara.get(target).cflag.set(341, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(341) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…我是魔王大人的东西…所以请疼爱我的…嗯！啊嗯！屁股吧${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}每次被打屁股都会左右摇动诱惑着${player_name}。`,
-        );
-        await era.printAndWait(
-          `「啊嗯！咦！啊哈！啊啊啊啊啊啊…让人停不下来啊${heart(1)}」`,
-        );
-        // CFLAG:TARGET:341  = 4（变量语义：CFLAG 族，TARGET:341）
-        EraChara.get(target).cflag.set(341, 4);
-      } else if (
-        EraChara.get(target).mark.get(0) == 3 &&
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(341) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊！啊嗯！咦咦——————！求你了！求你原谅我吧！啊咦咦咦咦咦咦！」`,
-        );
-        await era.printAndWait(
-          `${target_name}就那样双手被按住，一次次的打着屁股，发出着悲鸣。`,
-        );
-        await era.printAndWait(`想要逃走但还是无法从${player_name}哪里逃开………`);
-        // CFLAG:TARGET:341  = 3（变量语义：CFLAG 族，TARGET:341）
-        EraChara.get(target).cflag.set(341, 3);
-      } else if (
-        EraChara.get(target).cflag.get(341) <= 1 &&
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「不！不要！快停下啊！咦！阿姨！我又不是小孩子啊！」`,
-        );
-        await era.printAndWait(`${target_name}的屁股被打得通红通红的………`);
-        // CFLAG:TARGET:341  = 2（变量语义：CFLAG 族，TARGET:341）
-        EraChara.get(target).cflag.set(341, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 41) {
-    if (EraChara.get(target).cflag.get(342) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「啊嗯…啊啊啊！我、我…不要这么痛啊！咦嗯！啊啊啊啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}随着被鞭打而抱着身子拼死躲避着………`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「啊啊…如果魔王大人想这么做的话…我会老实的接受鞭打的………」`,
-        );
-        await era.printAndWait(
-          `${target_name}带着好像放弃了什么的感觉接受着鞭打………`,
-        );
-      } else {
-        await era.printAndWait(
-          `「啊啊啊！咦！不、不要啊！这样的话会留下伤痕…啊呀啊啊啊啊啊！」`,
-        );
-        await era.printAndWait(`${target_name}随着被鞭打而发出了悲鸣………`);
-      }
-      // CFLAG:TARGET:342  = 1（变量语义：CFLAG 族，TARGET:342）
-      EraChara.get(target).cflag.set(342, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(342) <= 8 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「呼哇啊啊…让人停不下来啊…魔王大人的鞭子…啊嗯…这么有感觉什么的…啊啊…咦${heart(1)}」`,
-        );
-        await era.printAndWait(`${target_name}因为被鞭打，股间垂下了爱液………`);
-        // CFLAG:TARGET:342  = 9（变量语义：CFLAG 族，TARGET:342）
-        EraChara.get(target).cflag.set(342, 9);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(342) <= 7 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…总感觉被鞭子欺负…的感觉变得舒服起来了…啊嗯啊咦…咦——！」`,
-        );
-        await era.printAndWait(`${target_name}被鞭打而发出了像是娇喘的悲鸣………`);
-        // CFLAG:TARGET:342  = 8（变量语义：CFLAG 族，TARGET:342）
-        EraChara.get(target).cflag.set(342, 8);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(342) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊嗯…啊啊啊！我、我…不要这么痛啊！咦嗯！啊啊啊啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}随着被鞭打而抱着身子拼死躲避着………`,
-        );
-        // CFLAG:TARGET:342  = 7（变量语义：CFLAG 族，TARGET:342）
-        EraChara.get(target).cflag.set(342, 7);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(342) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「继续…继续鞭打我吧…啊啊…这就是魔王大人的爱呢…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}就那样带着恍惚的表情继续接受着${player_name}的鞭子………`,
-        );
-        // CFLAG:TARGET:342  = 6（变量语义：CFLAG 族，TARGET:342）
-        EraChara.get(target).cflag.set(342, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(342) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊哈…啊嗯…咕…我慢慢理解了被魔王大人鞭打的快感了………${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}微微一笑，继续接受着${player_name}的鞭子………`,
-        );
-        // CFLAG:TARGET:342  = 5（变量语义：CFLAG 族，TARGET:342）
-        EraChara.get(target).cflag.set(342, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(342) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…如果魔王大人想这么做的话…我会老实的接受鞭打的………」`,
-        );
-        await era.printAndWait(
-          `${target_name}带着好像放弃了什么的感觉接受着鞭打………`,
-        );
-        // CFLAG:TARGET:342  = 4（变量语义：CFLAG 族，TARGET:342）
-        EraChara.get(target).cflag.set(342, 4);
-      } else if (
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(342) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「被…鞭打的地方一阵一阵的发痛…嗯…我…要变的奇怪了…啊啊啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}好像理解了被鞭打的快感、${player_name}的手也开始发烫………`,
-        );
-        // CFLAG:TARGET:342  = 3（变量语义：CFLAG 族，TARGET:342）
-        EraChara.get(target).cflag.set(342, 3);
-      } else if (
-        EraChara.get(target).cflag.get(335) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「求你了…停下…快停下…被鞭子打了的话就没法躺着睡觉了…啊咕咦咦——！」`,
-        );
-        await era.printAndWait(
-          `${player_name}无视${target_name}的祈求，毫不留情的又追加了一击………`,
-        );
-        // CFLAG:TARGET:342  = 2（变量语义：CFLAG 族，TARGET:342）
-        EraChara.get(target).cflag.set(342, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 42) {
-    if (EraChara.get(target).cflag.get(343) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「啊啊！不、不行啊！虽说用我让你来变舒服的做什么都可以…这、这么痛的…咦——！」`,
-        );
-        await era.printAndWait(`${target_name}随着被针刺着而发出着悲鸣………`);
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「嗯咕…魔王大人想要的话…不管怎么伤害我的身体都没关系………」`,
-        );
-        await era.printAndWait(`${target_name}带着放弃了的表情低语着………`);
-      } else {
-        await era.printAndWait(`「这、这样犯规了啊！不、不不啊啊啊啊！」`);
-        await era.printAndWait(
-          `${target_name}只是被针轻轻的扎了一下就发出了悲鸣………`,
-        );
-      }
-      // CFLAG:TARGET:343  = 1（变量语义：CFLAG 族，TARGET:343）
-      EraChara.get(target).cflag.set(343, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(343) <= 8 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈啊哈啊…魔王大人…继续用针刺我吧…啊啊…啊啊啊………${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}好像觉醒了被${player_name}用针刺的快感………`,
-        );
-        // CFLAG:TARGET:343  = 9（变量语义：CFLAG 族，TARGET:343）
-        EraChara.get(target).cflag.set(343, 9);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(343) <= 7 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊咕！我的肌肤上这种伤…啊啊啊啊！啊咕嗯…啊呜——！」`,
-        );
-        await era.printAndWait(`${target_name}随着针刺而扭动着身体发出悲鸣………`);
-        // CFLAG:TARGET:343  = 8（变量语义：CFLAG 族，TARGET:343）
-        EraChara.get(target).cflag.set(343, 8);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(343) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊！啊啊啊！这、这么…疼的不要啊！咦咕啊啊啊啊啊！」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为针刺而发出着悲鸣。好像就快要失禁了………`,
-        );
-        // CFLAG:TARGET:343  = 7（变量语义：CFLAG 族，TARGET:343）
-        EraChara.get(target).cflag.set(343, 7);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(343) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哦哦哦哦…继续…继续扎我…感觉到了魔王大人深深的爱了…啊啊啊啊${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}的身体被数根针插着，流着血、但是那个姿态的${target_name}也很美………`,
-        );
-        // CFLAG:TARGET:343  = 6（变量语义：CFLAG 族，TARGET:343）
-        EraChara.get(target).cflag.set(343, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(343) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…哈啊哈啊…继续…继续刺伤我吧…啊…咦咦——！」`,
-        );
-        await era.printAndWait(`${target_name}随着被针刺而发出着娇喘………`);
-        // CFLAG:TARGET:343  = 5（变量语义：CFLAG 族，TARGET:343）
-        EraChara.get(target).cflag.set(343, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(343) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…在我的身体上…咦！留下魔王大人的伤痕…印记吧…啊咦——！」`,
-        );
-        await era.printAndWait(`${target_name}随着被针刺而发出着悲鸣………`);
-        // CFLAG:TARGET:343  = 4（变量语义：CFLAG 族，TARGET:343）
-        EraChara.get(target).cflag.set(343, 4);
-      } else if (
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(343) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「嗯啊啊！…不…不要…疼！啊啊…哈…嗯啊…啊啊……嗯啊啊啊嗯！」`,
-        );
-        await era.printAndWait(
-          `${target_name}虽然因为针刺而发出着悲鸣，但有时也会听见妖艳的声音………`,
-        );
-        // CFLAG:TARGET:343  = 3（变量语义：CFLAG 族，TARGET:343）
-        EraChara.get(target).cflag.set(343, 3);
-      } else if (
-        EraChara.get(target).cflag.get(343) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(`「啊啊！咦！饶、饶…饶了我吧…啊啊啊啊啊！」`);
-        await era.printAndWait(`${target_name}随着被针刺着而发出着悲鸣………`);
-        // CFLAG:TARGET:343  = 2（变量语义：CFLAG 族，TARGET:343）
-        EraChara.get(target).cflag.set(343, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 43 && EraChara.get(target).tequip.get(43)) {
-    if (EraChara.get(target).cflag.get(344) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「呵呵呵…是想把眼睛看不见的我弄得乱七八糟的呢…♪」`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「啊啊…这样让我觉得很不安…请不要放开我的手啊………」`,
-        );
-      } else {
-        await era.printAndWait(
-          `「眼罩…呢、不喜欢这样啊、不会就这样把我吊起来吧？」`,
-        );
-      }
-      // CFLAG:TARGET:344  = 1（变量语义：CFLAG 族，TARGET:344）
-      EraChara.get(target).cflag.set(344, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(344) <= 8 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…我…只是戴上眼罩而已…就这么…兴奋…啊啊啊啊${heart(1)}」`,
-        );
-        // CFLAG:TARGET:344  = 9（变量语义：CFLAG 族，TARGET:344）
-        EraChara.get(target).cflag.set(344, 9);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(344) <= 7 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「哈啊哈啊…让人心跳不已停不下来啊…♪」`);
-        // CFLAG:TARGET:344  = 8（变量语义：CFLAG 族，TARGET:344）
-        EraChara.get(target).cflag.set(344, 8);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(344) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「呵呵呵、要怎样让我高兴呢………？」`);
-        // CFLAG:TARGET:344  = 7（变量语义：CFLAG 族，TARGET:344）
-        EraChara.get(target).cflag.set(344, 7);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(344) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「把眼睛看不见的我…弄得乱七八糟的吧…♪」`);
-        // CFLAG:TARGET:344  = 6（变量语义：CFLAG 族，TARGET:344）
-        EraChara.get(target).cflag.set(344, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(344) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…什么都看不见就这样被你随意玩弄…让人停不下来啊………」`,
-        );
-        // CFLAG:TARGET:344  = 5（变量语义：CFLAG 族，TARGET:344）
-        EraChara.get(target).cflag.set(344, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(344) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「是的…我不管被魔王大人都可以………」`);
-        // CFLAG:TARGET:344  = 4（变量语义：CFLAG 族，TARGET:344）
-        EraChara.get(target).cflag.set(344, 4);
-      } else if (
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(344) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「到底要对眼睛看不见的我…做什么事呢………」`);
-        // CFLAG:TARGET:344  = 3（变量语义：CFLAG 族，TARGET:344）
-        EraChara.get(target).cflag.set(344, 3);
-      } else if (
-        EraChara.get(target).cflag.get(344) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(`「有点害怕………」`);
-        // CFLAG:TARGET:344  = 2（变量语义：CFLAG 族，TARGET:344）
-        EraChara.get(target).cflag.set(344, 2);
-      }
-      return 0;
-    }
-  } else if (
-    era_flag.selectcom == 43 &&
-    EraChara.get(target).tequip.get(43) == 0
-  ) {
-    if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(380) < 3 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「呵呵呵、已经非常兴奋了…♪」`);
-      // CFLAG:380  = 3（变量语义：CFLAG 族，380）
-      EraChara.get(target).cflag.set(380, 3);
-    } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(380) < 2 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(
-        `「啊啊…明明继续就那样眼睛被遮住着被魔王大人抱就好了………」`,
-      );
-      // CFLAG:380  = 2（变量语义：CFLAG 族，380）
-      EraChara.get(target).cflag.set(380, 2);
-    } else if (
-      EraChara.get(target).cflag.get(380) < 1 ||
-      era_flag.kojo_switch == 2
-    ) {
-      await era.printAndWait(`「呼………什、什么事都没有」`);
-      // CFLAG:380  = 1（变量语义：CFLAG 族，380）
-      EraChara.get(target).cflag.set(380, 1);
-    }
-    return 0;
-  }
-
-  if (era_flag.selectcom == 44 && EraChara.get(target).tequip.get(44)) {
-    if (EraChara.get(target).cflag.get(345) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「呵呵呵、就这样自由被夺取着侵犯…这么常见的固定的模式让人停不下来啊…♪」`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「啊啊…这样让我感觉我变成壳魔王大人的东西…让人停不下来啊………」`,
-        );
-      } else {
-        await era.printAndWait(`「啊啊！因为会留下痕迹所以不要绑的太近啊！」`);
-      }
-      // CFLAG:TARGET:345  = 1（变量语义：CFLAG 族，TARGET:345）
-      EraChara.get(target).cflag.set(345, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(345) <= 8 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…啊啊啊…我的绳化妆…请继续看吧…哈啊哈啊…这是为了被侵犯而化的妆…${heart(1)}」`,
-        );
-        await era.printAndWait(`${target_name}已经完全陷入发情状态了………`);
-        // CFLAG:TARGET:345  = 9（变量语义：CFLAG 族，TARGET:345）
-        EraChara.get(target).cflag.set(345, 9);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(345) <= 7 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…被绑着…感觉子宫在抽动…啊啊………${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为被绳子紧紧地束缚着而发出着娇喘………`,
-        );
-        // CFLAG:TARGET:345  = 8（变量语义：CFLAG 族，TARGET:345）
-        EraChara.get(target).cflag.set(345, 8);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(345) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…请激烈的侵犯被绑住的我吧…嗯…啊啊${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为被绳子绑住而发出灼热的吐息………`,
-        );
-        // CFLAG:TARGET:345  = 7（变量语义：CFLAG 族，TARGET:345）
-        EraChara.get(target).cflag.set(345, 7);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(345) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…只是这样被绑着而已我…就这么舒服了…啊啊…啊啊啊啊………」`,
-        );
-        await era.printAndWait(`${target_name}已经完全陷入发情状态了………`);
-        // CFLAG:TARGET:345  = 6（变量语义：CFLAG 族，TARGET:345）
-        EraChara.get(target).cflag.set(345, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(345) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「是的…再紧点…绑的再紧点吧…啊…啊啊啊…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为被绳子紧紧地束缚着而发出着娇喘………`,
-        );
-        // CFLAG:TARGET:345  = 5（变量语义：CFLAG 族，TARGET:345）
-        EraChara.get(target).cflag.set(345, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(345) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊啊…不止我的心，连身体也困住什么的…啊啊…啊啊啊啊………」`,
-        );
-        await era.printAndWait(`${target_name}因为被绳子绑住而陶醉着………`);
-        // CFLAG:TARGET:345  = 4（变量语义：CFLAG 族，TARGET:345）
-        EraChara.get(target).cflag.set(345, 4);
-      } else if (
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(345) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「啊啊…嗯…哈啊哈啊…这么紧…啊…啊啊！」`);
-        await era.printAndWait(`${target_name}因为被绳子穿过，束缚而喘息着………`);
-        // CFLAG:TARGET:345  = 3（变量语义：CFLAG 族，TARGET:345）
-        EraChara.get(target).cflag.set(345, 3);
-      } else if (
-        EraChara.get(target).cflag.get(345) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(`「啊咕…已、已经够紧了…所以不要再紧…咦！」`);
-        await era.printAndWait(
-          `${target_name}被紧紧地束缚着、漏出了痛苦的喘息………`,
-        );
-        // CFLAG:TARGET:345  = 2（变量语义：CFLAG 族，TARGET:345）
-        EraChara.get(target).cflag.set(345, 2);
-      }
-      return 0;
-    }
-  } else if (
-    era_flag.selectcom == 44 &&
-    EraChara.get(target).tequip.get(44) == 0
-  ) {
-    if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「明明就那样被绑住被放置也很不错呢…呵呵呵」`);
-      await era.printAndWait(`${target_name}眯着眼睛陶醉的笑着………`);
-      // CFLAG:385  = 2（变量语义：CFLAG 族，385）
-      EraChara.get(target).cflag.set(385, 2);
-    } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「对我的束缚已经够了吗………？」`);
-      await era.printAndWait(`${target_name}好像还没玩够………`);
-      // CFLAG:385  = 2（变量语义：CFLAG 族，385）
-      EraChara.get(target).cflag.set(385, 2);
-    } else if (
-      EraChara.get(target).cflag.get(385) < 1 ||
-      era_flag.kojo_switch == 2
-    ) {
-      await era.printAndWait(`「啊啊…果然留下痕迹了啊………」`);
-      await era.printAndWait(`${target_name}拼命的抚摸着被束缚的痕迹………`);
-      // CFLAG:385  = 1（变量语义：CFLAG 族，385）
-      EraChara.get(target).cflag.set(385, 1);
-    }
-    return 0;
-  }
-
-  if (era_flag.selectcom == 45 && EraChara.get(target).tequip.get(45)) {
-    if (EraChara.get(target).cflag.get(346) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(`「不想听见我的喘息声吗…？ 啊…嗯…嗯咕………」`);
-        // 同一行输出：无后缀 PRINTFORM 不换行，末行 PRINTW
-        // 才收行；ELSE 支是同一行的另一支，前缀提到语句外共用（#621）
-        const mouth_front_5105 = `${target_name}因为嘴被塞住而稍稍不满的`;
-        if (EraChara.get(target).tequip.get(43)) {
-          await era.printAndWait(
-            `${target_name}因为嘴被塞住而稍稍不满的动了起来………`,
-          );
-        } else {
-          await era.printAndWait(
-            mouth_front_5105 + `用眼睛凝视着${player_name}………`,
-          );
-        }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(`「啊啊…请更多的拘束我吧…嗯…嗯咕…嗯呼呼…♪」`);
-        // 同型（ELSE 支）
-        const mouth_front_5114 = `${target_name}好像期待着什么就那样`;
-        if (EraChara.get(target).tequip.get(43)) {
-          await era.printAndWait(
-            `${target_name}好像期待着什么就那样动了起来………`,
-          );
-        } else {
-          await era.printAndWait(
-            mouth_front_5114 + `用眼睛凝视着${player_name}………`,
-          );
-        }
-      } else {
-        await era.printAndWait(
-          `「不、不要啊…这个好像其他人也用过…嗯！嗯咕………！」`,
-        );
-        // 同型（ELSE 支）
-        const mouth_front_5123 = `${target_name}的嘴被口枷塞住，`;
-        if (EraChara.get(target).tequip.get(43)) {
-          await era.printAndWait(`${target_name}的嘴被口枷塞住，左右摇着头………`);
-        } else {
-          await era.printAndWait(mouth_front_5123 + `瞪着${player_name}………`);
-        }
-      }
-      // CFLAG:TARGET:346  = 1（变量语义：CFLAG 族，TARGET:346）
-      EraChara.get(target).cflag.set(346, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(346) <= 8 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈啊哈啊…戴上口枷变的呼吸苦难…非常舒服啊…${heart(1)} 嗯…嗯咕………」`,
-        );
-        await era.printAndWait(
-          `${target_name}一被带上口枷就露出了陶醉的表情………`,
-        );
-        // CFLAG:TARGET:346  = 9（变量语义：CFLAG 族，TARGET:346）
-        EraChara.get(target).cflag.set(346, 9);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(346) <= 7 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「嗯啊…我说不定…喜欢上被戴上口枷了♪ 嗯…嗯咕………」`,
-        );
-        await era.printAndWait(
-          `${target_name}一被带上口枷就露出了陶醉的表情………`,
-        );
-        // CFLAG:TARGET:346  = 8（变量语义：CFLAG 族，TARGET:346）
-        EraChara.get(target).cflag.set(346, 8);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(346) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「虽然我的喘息声音可能确实有点大…嗯咕………」`);
-        // 同型（ELSE 支）
-        const mouth_front_5147 = `${target_name}因为嘴被塞住而稍稍不满的`;
-        if (EraChara.get(target).tequip.get(43)) {
-          await era.printAndWait(
-            `${target_name}因为嘴被塞住而稍稍不满的动了起来………`,
-          );
-        } else {
-          await era.printAndWait(
-            mouth_front_5147 + `用眼睛凝视着${player_name}………`,
-          );
-        }
-        // CFLAG:TARGET:346  = 7（变量语义：CFLAG 族，TARGET:346）
-        EraChara.get(target).cflag.set(346, 7);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(346) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「连我说话…都需要魔王大人的许可呢…好棒…嗯…嗯咕………${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}一被带上口枷就露出了陶醉的表情………`,
-        );
-        // CFLAG:TARGET:346  = 6（变量语义：CFLAG 族，TARGET:346）
-        EraChara.get(target).cflag.set(346, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(346) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈啊哈啊…喘不过气让人停不下来啊…嗯咕…嗯～♪」`,
-        );
-        await era.printAndWait(
-          `${target_name}一被带上口枷就露出了陶醉的表情………`,
-        );
-        // CFLAG:TARGET:346  = 5（变量语义：CFLAG 族，TARGET:346）
-        EraChara.get(target).cflag.set(346, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(346) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「啊啊…我的嘴被塞住了♪………嗯…嗯咕…♪」`);
-        // 同型（ELSE 支）
-        const mouth_front_5167 = `${target_name}好像期待着什么就那样`;
-        if (EraChara.get(target).tequip.get(43)) {
-          await era.printAndWait(
-            `${target_name}好像期待着什么就那样动了起来………`,
-          );
-        } else {
-          await era.printAndWait(
-            mouth_front_5167 + `用眼睛凝视着${player_name}………`,
-          );
-        }
-        // CFLAG:TARGET:346  = 4（变量语义：CFLAG 族，TARGET:346）
-        EraChara.get(target).cflag.set(346, 4);
-      } else if (
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(346) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「啊咕…嗯…嗯咕…嗯…额呼………」`);
-        await era.printAndWait(
-          `${target_name}一被带上口枷就露出了陶醉的表情………`,
-        );
-        // CFLAG:TARGET:346  = 3（变量语义：CFLAG 族，TARGET:346）
-        EraChara.get(target).cflag.set(346, 3);
-      } else if (
-        EraChara.get(target).cflag.get(346) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(`「啊咕…嗯…嗯咕…嗯…嗯嗯！」`);
-        // 同型（ELSE 支）
-        const mouth_front_5182 = `${target_name}的嘴被口枷塞住`;
-        if (EraChara.get(target).tequip.get(43)) {
-          await era.printAndWait(`${target_name}的嘴被口枷塞住左右摇着头………`);
-        } else {
-          await era.printAndWait(mouth_front_5182 + `瞪着${player_name}………`);
-        }
-        // CFLAG:TARGET:346  = 2（变量语义：CFLAG 族，TARGET:346）
-        EraChara.get(target).cflag.set(346, 2);
-      }
-      return 0;
-    }
-  } else if (
-    era_flag.selectcom == 45 &&
-    EraChara.get(target).tequip.get(45) == 0
-  ) {
-    if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(386) < 3 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「哈呼…啊、这么多口水…好害羞啊………」`);
-      // CFLAG:386  = 3（变量语义：CFLAG 族，386）
-      EraChara.get(target).cflag.set(386, 3);
-    } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(386) < 2 || era_flag.kojo_switch == 2)
-    ) {
-      await era.printAndWait(`「嗯啊啊…咳咳咳…对、对不起、我没关系的………」`);
-      // CFLAG:386  = 2（变量语义：CFLAG 族，386）
-      EraChara.get(target).cflag.set(386, 2);
-    } else if (
-      EraChara.get(target).cflag.get(386) < 1 ||
-      era_flag.kojo_switch == 2
-    ) {
-      await era.printAndWait(`「咕哈…哈啊哈啊…再、再也不要这样了………」`);
-      // CFLAG:386  = 1（变量语义：CFLAG 族，386）
-      EraChara.get(target).cflag.set(386, 1);
-    }
-    return 0;
-  }
-
-  if (era_flag.selectcom == 46 && EraChara.get(target).tequip.get(46)) {
-    if (EraChara.get(target).cflag.get(347) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「是、是的呢…肛门sex的话不做这种准备是不行的呢…啊咕…啊啊啊…肚子里…这样…啊啊啊啊啊～！」`,
-        );
-        await era.printAndWait(
-          `${player_name}在${target_name}的肛门里注入了接近一公升的灌肠液………`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「啊啊啊啊啊…如果是魔王大人希望的话…我、不管多害羞的事…咦——…肚子…肚子里好烫啊！」`,
-        );
-        await era.printAndWait(
-          `${player_name}就那样在${target_name}的肛门里注入了接近一公升的灌肠液………`,
-        );
-      } else {
-        await era.printAndWait(
-          `「咦咦咦————！？不要！不要啊啊啊啊肚子里…肚子里好烫啊…快、快停下…不要啊啊啊啊！」`,
-        );
-        await era.printAndWait(
-          `${player_name}一边压着嚎啕大哭着${target_name}，一边将将近一公升的灌肠液注入了肛门………`,
-        );
-      }
-      // CFLAG:TARGET:347  = 1（变量语义：CFLAG 族，TARGET:347）
-      EraChara.get(target).cflag.set(347, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(347) <= 6 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…嗯…啊啊啊啊…继续…继续注入进来也没关系呦…想要肚子继续咕噜咕噜的叫呢${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${player_name}如${target_name}所愿的那样把比平时更多的灌肠液注入了进去………`,
-        );
-        // CFLAG:347  = 7（变量语义：CFLAG 族，347）
-        EraChara.get(target).cflag.set(347, 7);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(347) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈啊哈啊…好的…侵犯我的肛门之前不好好的弄干净是不行的呢…唔噗…啊唔～！」`,
-        );
-        await era.printAndWait(
-          `${player_name}在${target_name}的肛门里注入了接近一公升的灌肠液………`,
-        );
-        // CFLAG:347  = 6（变量语义：CFLAG 族，347）
-        EraChara.get(target).cflag.set(347, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(347) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊哈…哈啊哈啊…我的肚子非常的舒服啊…啊啊啊啊…就这样拔掉塞子的话会变成什么样呢${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}的肛门一边开心的抖动着一边把接近一公升的灌肠液全部吞了下去………`,
-        );
-        // CFLAG:347  = 5（变量语义：CFLAG 族，347）
-        EraChara.get(target).cflag.set(347, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(347) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈咕…肚子…肚子好烫啊…啊咕…啊啊啊啊…灌进去这么多………」`,
-        );
-        await era.printAndWait(
-          `${player_name}就那样把接近一公升的灌肠液注入了${target_name}的肛门………`,
-        );
-        // CFLAG:347  = 4（变量语义：CFLAG 族，347）
-        EraChara.get(target).cflag.set(347, 4);
-      } else if (
-        EraChara.get(target).abl.get(3) >= 3 &&
-        EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(347) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊…哈！哈啊…肚子里…满满的…啊啊啊…明明很痛苦…我为什么…这样…哈啊啊啊啊～！」`,
-        );
-        await era.printAndWait(
-          `${target_name}好像觉醒了灌肠的快感，就那样老实的被注入着灌肠液………`,
-        );
-        // CFLAG:347  = 3（变量语义：CFLAG 族，347）
-        EraChara.get(target).cflag.set(347, 3);
-      } else if (
-        EraChara.get(target).cflag.get(347) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「不、不要啊！强行…拉出来什么的…屈辱啊…咦咦咦咦咦咦咦！」`,
-        );
-        await era.printAndWait(
-          `${player_name}一边压着嚎啕大哭着${target_name}，一边将将近一公升的灌肠液注入了肛门………`,
-        );
-        // CFLAG:347  = 2（变量语义：CFLAG 族，347）
-        EraChara.get(target).cflag.set(347, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 55) {
-    if (EraChara.get(target).cflag.get(356) == 0) {
-      if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(`「呵呵呵、是休息吗魔王大人…？」`);
-      } else if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(`「很少见呢…只是看什么的………」`);
-      } else {
-        await era.printAndWait(`「你、你看什么呢………？」`);
-      }
-      // CFLAG:356  = 1（变量语义：CFLAG 族，356）
-      EraChara.get(target).cflag.set(356, 1);
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).param.get(5) >= PALAMLV[3] &&
-        (EraChara.get(target).cflag.get(356) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊！不要这样让我着急啊…明明我现在就想被魔王大人侵犯！」`,
-        );
-        await era.printAndWait(
-          `${target_name}好像忍耐不住了，像狗一样四肢着地在${player_name}的脚边撒着娇………`,
-        );
-        // CFLAG:356  = 6（变量语义：CFLAG 族，356）
-        EraChara.get(target).cflag.set(356, 6);
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(356) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(`「只是看的话很无聊吧…？」`);
-        await era.printAndWait(
-          `${target_name}用手臂托起自己的巨乳诱惑着${player_name}………`,
-        );
-        // CFLAG:356  = 5（变量语义：CFLAG 族，356）
-        EraChara.get(target).cflag.set(356, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).param.get(5) >= PALAMLV[3] &&
-        (EraChara.get(target).cflag.get(356) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…明明知道我现在正在祈求什么…好过分啊魔王大人………」`,
-        );
-        await era.printAndWait(`${target_name}那湿润的瞳孔已经充满了欲请………`);
-        // CFLAG:356  = 4（变量语义：CFLAG 族，356）
-        EraChara.get(target).cflag.set(356, 4);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(356) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「呼…是休息吗魔王大人？　但是这里连一杯茶都端不出来呢………」`,
-        );
-        await era.printAndWait(`${target_name}微笑着………`);
-        // CFLAG:356  = 3（变量语义：CFLAG 族，356）
-        EraChara.get(target).cflag.set(356, 3);
-      } else if (
-        EraChara.get(target).cflag.get(356) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(`「你、你看什么呢………？」`);
-        await era.printAndWait(`${target_name}惊讶的看着这边………`);
-        // CFLAG:356  = 2（变量语义：CFLAG 族，356）
-        EraChara.get(target).cflag.set(356, 2);
-      }
-    }
-    await era.print('');
-
-    if (EraChara.get(target).tequip.get(11)) {
-      await era.printAndWait(
-        `${target_name}的秘裂里蠕虫笨拙的、毫不留情的在腔内搅动着。`,
-      );
-    }
-
-    if (EraChara.get(target).tequip.get(13)) {
-      await era.printAndWait(
-        `${target_name}的肛门里蠕虫笨拙的、毫不留情的蹂躏着肛门。`,
-      );
-    }
-
-    if (EraChara.get(target).tequip.get(19)) {
-      await era.printAndWait(`${target_name}的肛门里插入着肛珠、肛门紧锁着。`);
-    }
-
-    if (EraChara.get(target).tequip.get(14)) {
-      await era.printAndWait(
-        `${target_name}的阴蒂被按上的阴蒂夹不停地刺激着。`,
-      );
-    }
-
-    if (EraChara.get(target).tequip.get(15)) {
-      await era.printAndWait(
-        `${target_name}的乳头被按上的乳头夹不停地刺激着。`,
-      );
-    }
-
-    if (EraChara.get(target).tequip.get(16)) {
-      await era.print(`${target_name}的胸被装上的榨乳器榨取着母乳。`);
-    }
-
-    if (EraChara.get(target).tequip.get(17)) {
-      await era.printAndWait(
-        `${target_name}的阴茎被装上了飞机杯，现在也好像快要射精了似的抖动着。`,
-      );
-    }
-
-    if (EraChara.get(target).tequip.get(43)) {
-      await era.printAndWait(`${target_name}被戴上了眼罩。`);
-    }
-
-    if (EraChara.get(target).tequip.get(44)) {
-      await era.printAndWait(`${target_name}的身体被绳子绑住，拘束着。`);
-    }
-
-    if (EraChara.get(target).tequip.get(46)) {
-      await era.printAndWait(
-        `${target_name}的肚子因为灌肠而发出咕噜咕噜的声音、如果把塞子拔出来的话，好像马上就会排出来似的。`,
-      );
-    }
-
-    if (EraChara.get(target).tequip.get(49)) {
-      await era.printAndWait(
-        `${target_name}的肛门里插入着电极、括约肌随着轻微的电流流过而抖动着。`,
-      );
-    }
-
-    if (EraChara.get(target).tequip.get(53)) {
-      await era.printAndWait(
-        `然后、这样的${target_name}的身姿被完全录了下来………`,
-      );
-    }
-    return 0;
-  }
-
-  if (era_flag.selectcom == 56) {
-    if (EraChara.get(target).cflag.get(357) == 0) {
-      if (
-        EraChara.get(target).tequip.get(53) == 1 &&
-        EraChara.get(target).talent.get(153)
-      ) {
-        await era.printAndWait(
-          `${master_name}催促着${target_name}要给狂王发送的消息。`,
-        );
-
-        if (EraChara.get(target).talent.get(85) && era_tflag.get(60)) {
-          await era.printAndWait(
-            `「我的肚子里有魔王大人的小孩了～请狂王大人祝福我～♪啊啊嗯魔王大人太激烈了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `这么说着的${target_name}一边被${player_name}侵犯着一边发出着给狂王的信息………`,
-          );
-        } else if (EraChara.get(target).talent.get(85)) {
-          await era.printAndWait(
-            `「我的肚子里有魔王大人的小孩了～请狂王大人祝福我～♪」`,
-          );
-          await era.printAndWait(
-            `这么说着的${target_name}一边高兴地抚摸着腹部一边报告着妊娠………`,
-          );
-        } else if (EraChara.get(target).talent.get(76) && era_tflag.get(60)) {
-          await era.printAndWait(
-            `「啊啊嗯…妊娠sex最棒了啊啊啊啊啊嗯啊…马上就要生出来了${heart(1)} 啊啊出产的影响也会送过去的啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}双手比划着V字被${player_name}侵犯着………`,
-          );
-        } else if (EraChara.get(target).talent.get(76)) {
-          await era.printAndWait(
-            `「啊哈…我妊娠了呢…你看、已经长这么大了呢…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边高兴地抚摸着鼓起的肚子一边报告着妊娠………`,
-          );
-        } else if (era_tflag.get(60)) {
-          await era.printAndWait(
-            `${target_name}就那样挺着肚子被${player_name}侵犯的期间、一句话都没说………`,
-          );
-        } else {
-          await era.printAndWait(
-            `被什么都不说的${target_name}惹恼了的${player_name}举起了留言板。`,
-          );
-          await era.printAndWait(
-            `”我的肚子里有怪物的孩子${heart(1)} 改日去狂王大人哪里玩吧${heart(1)}”`,
-          );
-        }
-      } else if (EraChara.get(target).tequip.get(53) == 1) {
-        await era.print(`${player_name}催促${target_name}进行自我介绍、`);
-        if (
-          EraChara.get(target).talent.get(89) ||
-          EraChara.get(target).abl.get(17) >= 5
-        ) {
-          // 同一行输出：无后缀 PRINTFORM 连续不换行，末行
-          // PRINTFORML 才收行；SIF ABL:31 >= 3 的条件提到语句外取值（#621）
-          const recall_dirty = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
-            `${target_name}把自己的本名和至今为止的性体验` +
-              (recall_dirty ? `、甚至连自慰时妄想的内容都` : '') +
-              `高兴地讲了出来……`,
-          );
-          await era.print(
-            `一想到这个水晶球很快就会送往狂王大人的身边股间就湿了……`,
-          );
-          era_tflag.set(32, era_tflag.get(32) | 2);
-        } else if (
-          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
-          (EraChara.get(target).talent.get(76) ||
-            EraChara.get(target).abl.get(11) >= 5)
-        ) {
-          await era.print(`${target_name}向着水晶球开始说出了下流的话`);
-          era_tflag.set(32, era_tflag.get(32) | 2);
-        } else if (
-          EraChara.get(target).talent.get(85) ||
-          EraChara.get(target).abl.get(10) >= 3 ||
-          EraChara.get(target).abl.get(11) >= 4 ||
-          EraChara.get(target).abl.get(17) >= 2
-        ) {
-          await era.print(`${target_name}向着水晶球做了自我介绍`);
-          era_tflag.set(32, era_tflag.get(32) | 2);
-        } else {
-          await era.print(`${target_name}头扭向一边什么都不说`);
-        }
-      } else {
-        // 同一行输出：无后缀 PRINTFORM 不换行，各支的
-        // PRINTFORML 才收行；第三支也同属这一行。前缀提到
-        // 语句外共用——各支自己的语句只列本支，前缀留在里面会多出一段
-        // 不属于本支的插值记号（#621）
-        const talk_front_5408 = `被${player_name}`;
-        if (
-          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
-          (EraChara.get(target).talent.get(85) ||
-            EraChara.get(target).abl.get(10) >= 5) &&
-          era_tflag.get(60)
-        ) {
-          await era.print(
-            `被${player_name}搭着话、${target_name}摇着腰说出了爱的话语`,
-          );
-        } else if (
-          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
-          (EraChara.get(target).talent.get(76) ||
-            EraChara.get(target).abl.get(11) >= 5) &&
-          era_tflag.get(60)
-        ) {
-          await era.print(
-            talk_front_5408 + `搭着话、${target_name}摇着腰说出了下流的话语`,
-          );
-        } else if (
-          (EraChara.get(target).param.get(4) >= PALAMLV[4] ||
-            EraChara.get(target).abl.get(10) >= 5 ||
-            EraChara.get(target).talent.get(85)) &&
-          EraChara.get(target).param.get(5) >= PALAMLV[4]
-        ) {
-          // 也同属一行：两档语调的条件提到语句外取值（#621）
-          const excited_5415 =
-            EraChara.get(target).tequip.get(11) ||
-            EraChara.get(target).tequip.get(13) ||
-            EraChara.get(target).tequip.get(14) ||
-            EraChara.get(target).tequip.get(15) ||
-            EraChara.get(target).tequip.get(16) ||
-            EraChara.get(target).tequip.get(17);
-          const painful_5417 =
-            EraChara.get(target).tequip.get(44) ||
-            EraChara.get(target).tequip.get(49);
-          await era.print(
-            talk_front_5408 +
-              `搭着话、${target_name}一边发出` +
-              (excited_5415 ? `快乐的` : painful_5417 ? `痛苦的` : '') +
-              `的声音、一边拼死的回着话`,
-          );
-        } else if (
-          EraChara.get(target).param.get(4) >= PALAMLV[4] ||
-          EraChara.get(target).talent.get(85) ||
-          EraChara.get(target).abl.get(10) >= 5
-        ) {
-          await era.print(
-            talk_front_5408 + `搭着话、${target_name}融洽的回着话`,
-          );
-        } else if (
-          EraChara.get(target).param.get(4) >= PALAMLV[2] ||
-          EraChara.get(target).abl.get(10) >= 3
-        ) {
-          await era.print(
-            talk_front_5408 + `搭着话、${target_name}断断续续的回着话`,
-          );
-        } else {
-          await era.print(
-            talk_front_5408 + `搭着话、但是${target_name}好像没有认真听…`,
-          );
-        }
-      }
-      // CFLAG:357  = 1（变量语义：CFLAG 族，357）
-      EraChara.get(target).cflag.set(357, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).tequip.get(53) == 1 &&
-        EraChara.get(target).talent.get(153)
-      ) {
-        await era.printAndWait(
-          `${master_name}催促着${target_name}发出给狂王的信息。`,
-        );
-
-        if (EraChara.get(target).talent.get(85) && era_tflag.get(60)) {
-          await era.printAndWait(
-            `「我的肚子里有魔王大人的小孩了～请狂王大人祝福我～♪啊啊嗯魔王大人太激烈了啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `这么说着的${target_name}一边被${player_name}侵犯着一边发出着给狂王的信息………`,
-          );
-        } else if (EraChara.get(target).talent.get(85)) {
-          await era.printAndWait(
-            `「我的肚子里有魔王大人的小孩了～请狂王大人祝福我～♪」`,
-          );
-          await era.printAndWait(
-            `这么说着的${target_name}一边高兴地抚摸着腹部一边报告着妊娠………`,
-          );
-        } else if (EraChara.get(target).talent.get(76) && era_tflag.get(60)) {
-          await era.printAndWait(
-            `「啊啊嗯…妊娠sex最棒了啊啊啊啊啊嗯啊…马上就要生出来了${heart(1)} 啊啊出产的影响也会送过去的啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}双手比划着V字被${player_name}侵犯着………`,
-          );
-        } else if (EraChara.get(target).talent.get(76)) {
-          await era.printAndWait(
-            `「啊哈…我妊娠了呢…你看、已经长这么大了呢…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边高兴地抚摸着鼓起的肚子一边报告着妊娠………`,
-          );
-        } else if (era_tflag.get(60)) {
-          await era.printAndWait(
-            `${target_name}就那样挺着肚子被${player_name}侵犯的期间、一句话都没说………`,
-          );
-        } else {
-          await era.printAndWait(
-            `被什么都不说的${target_name}惹恼了的${player_name}举起了留言板。`,
-          );
-          await era.printAndWait(
-            `“我的肚子里有怪物的孩子${heart(1)} 改日去狂王大人哪里玩吧${heart(1)}”`,
-          );
-        }
-      } else if (EraChara.get(target).tequip.get(53) == 1) {
-        await era.print(`${player_name}催促${target_name}进行自我介绍、`);
-        if (
-          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
-          (EraChara.get(target).talent.get(85) ||
-            EraChara.get(target).abl.get(10) >= 5) &&
-          era_tflag.get(60)
-        ) {
-          await era.print(`${target_name}一边扭着腰一边向水晶球说着爱的话语`);
-          era_tflag.set(32, era_tflag.get(32) | 2);
-        } else if (
-          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
-          (EraChara.get(target).talent.get(76) ||
-            EraChara.get(target).abl.get(11) >= 5) &&
-          era_tflag.get(60)
-        ) {
-          await era.print(
-            `${target_name}一边扭着腰一边向水晶球喊出了下流的词语`,
-          );
-          era_tflag.set(32, era_tflag.get(32) | 2);
-        } else if (
-          rand_n(3) == 0 &&
-          (EraChara.get(target).talent.get(89) ||
-            EraChara.get(target).abl.get(17) >= 5)
-        ) {
-          // 同型（SIF ABL:31 >= 3 的条件提到语句外取值；#621）
-          const recall_dirty_5470 = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
-            `${target_name}把自己的本名和至今为止的性体验` +
-              (recall_dirty_5470 ? `、甚至连自慰时妄想的内容都` : '') +
-              `高兴地讲了出来……`,
-          );
-          await era.print(
-            `一想到这个水晶球很快就会送往狂王大人的身边股间就湿了……`,
-          );
-          era_tflag.set(32, era_tflag.get(32) | 2);
-        } else if (
-          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
-          (EraChara.get(target).talent.get(76) ||
-            EraChara.get(target).abl.get(11) >= 5)
-        ) {
-          await era.print(`${target_name}向着水晶球开始说出了下流的话`);
-          era_tflag.set(32, era_tflag.get(32) | 2);
-        } else if (
-          EraChara.get(target).talent.get(85) ||
-          EraChara.get(target).abl.get(10) >= 3 ||
-          EraChara.get(target).abl.get(11) >= 4 ||
-          EraChara.get(target).abl.get(17) >= 2
-        ) {
-          await era.print(`${target_name}向着水晶球做了自我介绍`);
-          era_tflag.set(32, era_tflag.get(32) | 2);
-        } else {
-          await era.print(`${target_name}头扭向一边什么都不说`);
-        }
-      } else {
-        // 同一行：前缀提到语句外共用，
-        // 第三支的片段下面合成一条（#621）
-        const talk_front_5485 = `被${player_name}`;
-        if (
-          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
-          (EraChara.get(target).talent.get(85) ||
-            EraChara.get(target).abl.get(10) >= 5) &&
-          era_tflag.get(60)
-        ) {
-          await era.print(
-            `被${player_name}搭着话、${target_name}摇着腰说出了爱的话语`,
-          );
-        } else if (
-          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
-          (EraChara.get(target).talent.get(76) ||
-            EraChara.get(target).abl.get(11) >= 5) &&
-          era_tflag.get(60)
-        ) {
-          await era.print(
-            talk_front_5485 + `搭着话、${target_name}摇着腰说出了下流的话语`,
-          );
-        } else if (
-          (EraChara.get(target).param.get(4) >= PALAMLV[4] ||
-            EraChara.get(target).abl.get(10) >= 5 ||
-            EraChara.get(target).talent.get(85)) &&
-          EraChara.get(target).param.get(5) >= PALAMLV[4]
-        ) {
-          // 也同属一行：两档语调的条件提到语句外取值（#621）
-          const excited_5492 =
-            EraChara.get(target).tequip.get(11) ||
-            EraChara.get(target).tequip.get(13) ||
-            EraChara.get(target).tequip.get(14) ||
-            EraChara.get(target).tequip.get(15) ||
-            EraChara.get(target).tequip.get(16) ||
-            EraChara.get(target).tequip.get(17);
-          const painful_5494 =
-            EraChara.get(target).tequip.get(44) ||
-            EraChara.get(target).tequip.get(49);
-          await era.print(
-            talk_front_5485 +
-              `搭着话、${target_name}一边发出` +
-              (excited_5492 ? `快乐的` : painful_5494 ? `痛苦的` : '') +
-              `声音、一边拼死的回着话`,
-          );
-        } else if (
-          EraChara.get(target).param.get(4) >= PALAMLV[4] ||
-          EraChara.get(target).talent.get(85) ||
-          EraChara.get(target).abl.get(10) >= 5
-        ) {
-          await era.print(
-            talk_front_5485 + `搭着话、${target_name}融洽的回着话`,
-          );
-        } else if (
-          EraChara.get(target).param.get(4) >= PALAMLV[2] ||
-          EraChara.get(target).abl.get(10) >= 3
-        ) {
-          await era.print(
-            talk_front_5485 + `搭着话、${target_name}断断续续的回着话`,
-          );
-        } else {
-          await era.print(
-            talk_front_5485 + `搭着话、但是${target_name}好像没有认真听…`,
-          );
-        }
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 123) {
-    if (EraChara.get(target).cflag.get(360) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「魔王大人的肉棒太有精神了…我不用胸部和嘴一起奉仕可不行啊${heart(1)}」`,
-        );
-        await era.printAndWait(`「嗯呼…好吃…真好吃啊…嗯啾…啾啾…${heart(1)}」`);
-        await era.printAndWait(
-          `${target_name}的温暖的舌头包裹着${player_name}的阴茎………`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「是的…请享受我的巨乳和嘴的共同奉仕吧${heart(1)} 啾…嗯啾啾啾${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `「哈呼…嗯…舒服吗？ 呵呵呵…什么时候射精都没关系哦…${heart(1)}」`,
-        );
-      } else if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(
-          `「啊啊…啊唔…讨厌…感觉变得比平时更大了呢…嗯…啾…啊啊…好热…啾…嗯咕……」`,
-        );
-
-        if (era_flag.crazylord_gender == 1) {
-          await era.printAndWait(`（变得…比狂王大人那时更兴奋什么的…我…）`);
-        }
-      } else {
-        if (era_flag.crazylord_gender == 1) {
-          await era.printAndWait(
-            `「这样…奉仕狂王大人以外的人什么的…嗯啾啾…嗯…啾………」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「呼啊…啊啊…我、我明白了、好好地奉仕就可以了吧？嗯…啾…啾啾………」`,
-          );
-        }
-        await era.printAndWait(
-          `${target_name}就那样被命令着用胸部夹着${player_name}的阴茎继续着口腔奉仕………`,
-        );
-      }
-      // CFLAG:TARGET:360  = 1（变量语义：CFLAG 族，TARGET:360）
-      EraChara.get(target).cflag.set(360, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(360) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「嗯咕…嗯呼…嗯啾${heart(1)} 能用嘴和胸部品尝这么美味的肉棒什么的${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}用那对巨乳夹着${player_name}的阴茎，不停地发出粗重的喘息。`,
-        );
-        await era.printAndWait(
-          `「啊啊…好幸福啊…我已经…只要有肉棒就就能活下去了…${heart(1)} 嗯啾咕啾啾嗯啾${heart(1)}」`,
-        );
-        // CFLAG:360  = 5（变量语义：CFLAG 族，360）
-        EraChara.get(target).cflag.set(360, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(360) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「嗯啾…啾…啊哈…魔王大人…我自满的巨乳和嘴的同时奉仕怎么样…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边笑着一边不停地吻着${player_name}的阴茎的尖端，再次开始了奉仕。`,
-        );
-        await era.printAndWait(
-          `「啾啾…嗯啾…啊啊…在我的脸和胸部上慢慢的射出来吧…${heart(1)}」`,
-        );
-        // CFLAG:360  = 4（变量语义：CFLAG 族，360）
-        EraChara.get(target).cflag.set(360, 4);
-      } else if (
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(360) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈啊哈啊…嗯啾…啾…呵呵呵、一边被我的巨乳夹住一边被舔非常非常舒服吧？」`,
-        );
-
-        if (era_flag.crazylord_gender == 1) {
-          await era.printAndWait(
-            `「呵呵呵、不用忍耐也没关系哦、这个奉仕连狂王大人也忍耐不了呢♪ 嗯啾啾…啾♪」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「呵呵呵、不忍用耐也没关系哦…快点射精出来露出可怜的表情吧♪啾…啾…啾咕♪」`,
-          );
-        }
-        // CFLAG:360  = 3（变量语义：CFLAG 族，360）
-        EraChara.get(target).cflag.set(360, 3);
-      } else if (
-        EraChara.get(target).cflag.get(360) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「哈啊哈啊…我、我知道了…一直奉仕到射精位置就可以了吧？」`,
-        );
-        await era.printAndWait(
-          `「嗯…啊呜…啾…哈啊哈啊…在我的胸部里…这么热的…嗯啾…啾啾………」`,
-        );
-        // CFLAG:360  = 2（变量语义：CFLAG 族，360）
-        EraChara.get(target).cflag.set(360, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 125) {
-    if (EraChara.get(target).cflag.get(361) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「呵呵呵、能一边舔魔王大人的肉棒一边自慰什么的…真是幸福啊～${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `「啊呜…嗯啾啾…啾…啊啊…太兴奋了…哈啊哈啊…嗯啾…啾——${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `随着${target_name}的自慰变得激烈，缠绕着${player_name}的阴茎的舌头的动作也激烈了起来………`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「啊啊…能一边奉仕魔王大人一边让自己变得舒服什么的…很抱歉收下了这么棒的奖励…嗯啾${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `「哈咕…嗯…嗯呼${heart(1)} 啾…啾…啊啊…真的好美味啊我…嗯啾啾咕${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边自慰，一边因为奉仕${player_name}而兴奋的不得了………`,
-        );
-      } else if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(
-          `「我、我明白了…我…${target_name}要一边自慰一边…舔、舔魔王大人的肉棒…呼啊…」`,
-        );
-        await era.printAndWait(`「嗯咕…啾…啾…嗯嗯啾啾………」`);
-        await era.printAndWait(
-          `${target_name}虽然害羞得脸上发红，但还是继续一边口交一边自慰着………`,
-        );
-      } else {
-        await era.printAndWait(
-          `「呼嗯…一边口交一边舔什么的…咕、为什么这样…唔…啊啊…嗯…嗯…啾…呼呼…嗯！」`,
-        );
-        await era.printAndWait(
-          `${target_name}就那样听从${player_name}的命令开始一边口交一边自慰………`,
-        );
-      }
-      // CFLAG:TARGET:361  = 1（变量语义：CFLAG 族，TARGET:361）
-      EraChara.get(target).cflag.set(361, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(361) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「嗯啊…用魔王大人的肉棒做配菜自慰什么的…嗯啾啾咕啾…${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `「啾啾${heart(1)} 啊啊…变得更精神吧…嗯啾咕…啾啾啾${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `随着${target_name}的自慰变得激烈，缠绕着${player_name}的阴茎的舌头的动作也激烈了起来………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「呵呵呵、能一边舔魔王大人的肉棒一边自慰什么的…真是幸福啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `「啊呜…嗯啾啾…啾…啊啊…太兴奋了…哈啊哈啊…嗯啾…啾——${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}随着${target_name}的自慰变得激烈，缠绕着${player_name}的阴茎的舌头的动作也激烈了起来………`,
-          );
-        }
-        // CFLAG:361  = 5（变量语义：CFLAG 族，361）
-        EraChara.get(target).cflag.set(361, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(361) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「哈啊…能一边舔魔王大人的一边变舒服什么的…啊啊嗯啾啾嗯…啾啾——${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `「我就算一直这么舔下去也没关系啊…啾…嗯咕嗯呼…啾${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边自慰，一边因为奉仕${player_name}而兴奋的不得了………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「啊啊…能一边奉仕魔王大人一边让自己变得舒服什么的…很抱歉收下了这么棒的奖励…嗯啾${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `「哈咕…嗯…嗯呼${heart(1)} 啾…啾…啊啊…真的好美味啊我…嗯啾啾咕${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边自慰，一边因为奉仕${player_name}而兴奋的不得了………`,
-          );
-        }
-        // CFLAG:361  = 4（变量语义：CFLAG 族，361）
-        EraChara.get(target).cflag.set(361, 4);
-      } else if (
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(361) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈啊哈啊…嗯咕…啾…啾…是、是的…我会好好的自慰的…啊啊…啊呜呜呜咕…啾」`,
-        );
-        await era.printAndWait(`「嗯咕…啾…啾…嗯嗯唔啾啾………」`);
-        await era.printAndWait(
-          `${target_name}虽然害羞得脸上发红，但还是继续一边口交一边自慰着………`,
-        );
-        // CFLAG:361  = 3（变量语义：CFLAG 族，361）
-        EraChara.get(target).cflag.set(361, 3);
-      } else if (
-        EraChara.get(target).cflag.get(361) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「啊呜…嗯…嗯…哈啊哈啊…为什么这样我…嗯啾…就………」`,
-        );
-        await era.printAndWait(
-          `${target_name}就那样听从${player_name}的命令开始一边口交一边自慰………`,
-        );
-        // CFLAG:361  = 2（变量语义：CFLAG 族，361）
-        EraChara.get(target).cflag.set(361, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 126) {
-    if (EraChara.get(target).cflag.get(362) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「啊呜…嗯咕…嗯呼${heart(1)} 肉棒…肉棒…啊呜…嗯啾${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `在${player_name}的命令下，${target_name}等了一下，然后就把阴茎含了下去。`,
-        );
-        await era.printAndWait(
-          `「嗯咕…嗯呼…一边吮吸一边撸…魔王大人的肉棒会是什么感觉呢…啊啊啊…嗯啾咕啾啾啾——${heart(1)}」`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「啊啊啊…我可以用嘴奉仕这么精神的东西呢…谢谢您魔王大人${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `「啊呜…嗯啾啾咕${heart(1)} 啾啾…啾啾…呼啊…好吃…真好吃啊${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}激烈的撸着${player_name}的阴茎的根部，吮吸着尖端………`,
-        );
-      } else if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(
-          `「你、你说只是我的手不够？……真、真没办法呢…嗯啊…啊呜…啾啾啾…啊唔…」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为羞耻心而连耳朵都发红，就那样继续着手搓口交………`,
-        );
-      } else {
-        await era.printAndWait(
-          `「一、一边撸一边舔…我、我明白了…这样就可以了吧？………嗯啊唔…啾…啾」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边厌恶的皱着眉毛一边手搓口交………`,
-        );
-      }
-      // CFLAG:TARGET:362  = 1（变量语义：CFLAG 族，TARGET:362）
-      EraChara.get(target).cflag.set(362, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(362) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊呜…嗯咕…嗯呼${heart(1)} 肉棒…肉棒…啊呜…嗯啾${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `在${player_name}的命令下，${target_name}等了一下，然后就把阴茎含了下去。`,
-          );
-          await era.printAndWait(
-            `「嗯咕…嗯呼…一边吮吸一边撸…魔王大人的肉棒会是什么感觉呢…啊啊啊…嗯啾咕啾啾啾——${heart(1)}」`,
-          );
-        } else {
-          await era.printAndWait(
-            `「嗯嗯咕呼…呵呵呵、我最喜欢奉仕魔王大人的肉棒了呦…啾啾唔啾啾${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的双眼完全发情着湿润着、像${player_name}谄媚着。`,
-          );
-          await era.printAndWait(
-            `「嗯啊啊嗯…啾啾…请从这根肉帮里…嗯啾啾${heart(1)} 射出奖励的精液吧…嗯啾${heart(1)}」`,
-          );
-        }
-        // CFLAG:362  = 5（变量语义：CFLAG 族，362）
-        EraChara.get(target).cflag.set(362, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(362) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「啊啊啊…我可以用嘴奉仕这么精神的东西呢…谢谢您魔王大人${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `「啊呜…嗯啾啾咕${heart(1)} 啾啾…啾啾…呼啊…好吃…真好吃啊${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}激烈的撸着${player_name}的阴茎的根部，吮吸着尖端………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「让我用嘴和手随意的奉仕什么的…啊啊啊啊${heart(1)} 嗯啾咕啾啾啾咕${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}完全热衷与奉仕、就像是以恋人甚至恋人之上的人为对手一样。好像催促着着惊一样熟练的使用着嘴。`,
-          );
-          await era.printAndWait(
-            `「嗯啾咕…啾啾…哈咕…啾啾啾${heart(1)} 啊啊…请给我的嘴奖励吧${heart(1)}」`,
-          );
-        }
-        // CFLAG:362  = 4（变量语义：CFLAG 族，362）
-        EraChara.get(target).cflag.set(362, 4);
-      } else if (
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(362) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「嗯啊…一边用手撸着一边…比平时更精神的…嗯啾…啾…啾…哈啊哈啊…啊呜…嗯啾」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为羞耻心而连耳朵都发红，就那样继续着手搓口交………`,
-        );
-        // CFLAG:362  = 3（变量语义：CFLAG 族，362）
-        EraChara.get(target).cflag.set(362, 3);
-      } else if (
-        EraChara.get(target).cflag.get(362) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「哈啊哈啊…为什么会这么精神啊…嗯啾…啾…嗯唔…想射精的话就快点射出来吧…啾」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边厌恶的皱着眉毛一边手搓口交………`,
-        );
-        // CFLAG:362  = 2（变量语义：CFLAG 族，362）
-        EraChara.get(target).cflag.set(362, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 127) {
-    if (EraChara.get(target).cflag.get(363) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「哈咕嗯咕唔…肉棒真好吃啊…阿噗咕啾嗯啾啾噗啾噗${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `过于兴奋的${target_name}更激烈的吮吸着${player_name}的阴茎，继续着口腔奉仕………`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「啊啊…嗯啾啾嗯啾咕啾啾…啊啊啊魔王大人的太好吃了…弄得我都发出这么下流的声音了…」`,
-        );
-        await era.printAndWait(
-          `「但是含起来根本停不下来啊…请原谅我吧…嗯啾啾啾…啾咕啾唔啾啾${heart(1)}」`,
-        );
-      } else if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(
-          `「哈咕…啾咕啾啾…啾…哈啊哈啊…啊咕…为什么这么认真的含着…啊啊…嗯啾咕啾咕呼」`,
-        );
-        await era.printAndWait(
-          `${target_name}带着好像放弃了似的什么的表情含着${player_name}的阴茎………`,
-        );
-      } else {
-        await era.printAndWait(
-          `「嗯唔…啾咕啾啪啾咕…嗯咕…为什么我会这么认真的含着呢…嗯啾！」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为注意到自己比想象中的更热心舔着而连耳朵都变红了………`,
-        );
-      }
-      // CFLAG:TARGET:363  = 1（变量语义：CFLAG 族，TARGET:363）
-      EraChara.get(target).cflag.set(363, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(363) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈咕嗯咕唔…肉棒真好吃啊…阿噗咕啾嗯啾啾噗啾噗${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `过于兴奋的${target_name}更激烈的吮吸着${player_name}的阴茎，继续着口腔奉仕。`,
-        );
-        await era.printAndWait(
-          `「嗯啾咕…嗯啾…嗯啾${heart(1)} 哈啊…请让我继续舔吧${heart(1)}」`,
-        );
-        // CFLAG:363  = 5（变量语义：CFLAG 族，363）
-        EraChara.get(target).cflag.set(363, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(363) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…嗯啾咕啾啾啾嗯…我舔的时候会发出这么下流的声音呢${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}暂时松开了嘴，舌头舔着嘴唇，湿润的嘴唇泛着妖艳的光。`,
-        );
-        await era.printAndWait(
-          `「但是我…口交停不下来…请原谅我吧…嗯啾啾啾…啾啾啾咕啾啾${heart(1)}」`,
-        );
-        // CFLAG:363  = 4（变量语义：CFLAG 族，363）
-        EraChara.get(target).cflag.set(363, 4);
-      } else if (
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(363) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈啊哈啊…嗯啾咕…啾咕啾啾啾咕…呼啊…我这样奉仕什么的…咕啾咕啾咕啾」`,
-        );
-        await era.printAndWait(
-          `${target_name}带着好像放弃了似的什么的表情含着${player_name}的阴茎………`,
-        );
-        // CFLAG:363  = 3（变量语义：CFLAG 族，363）
-        EraChara.get(target).cflag.set(363, 3);
-      } else if (
-        EraChara.get(target).cflag.get(363) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「嗯啾啾咕啾咕…嗯…还、还要继续舔啊…嗯啾啾啾咕…啾咕！」`,
-        );
-        await era.printAndWait(
-          `${target_name}虽然羞耻的连耳朵都变红了，但还是发出着下流的声音继续着口腔奉仕………`,
-        );
-        // CFLAG:363  = 2（变量语义：CFLAG 族，363）
-        EraChara.get(target).cflag.set(363, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 69) {
-    if (EraChara.get(target).cflag.get(364) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「嗯呼呼…我的口交和魔王大人的爱抚…来比比那边更好吧${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}跨在${player_name}的头上，摇着屁股，股间降了下来。`,
-        );
-        await era.printAndWait(
-          `「啊嗯…当然，我不会输的…嗯啾…啾啾咕…啾啾${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}看起来很高兴的舔着${player_name}的阴茎………`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「啊啊…！是、是的…请一边玩弄我一边变得舒服吧…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}看起来很害羞的跨坐在${player_name}的头上，股间降了下来。`,
-        );
-        await era.printAndWait(
-          `${player_name}为了让${target_name}高潮而舔着秘裂。`,
-        );
-        await era.printAndWait(
-          `「嗯啾…啾…啊啊…啊啊嗯…欺、欺负得太过分的话我这边就没法专心舔您了…嗯嗯啾…啾${heart(1)}」`,
-        );
-      } else if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(
-          `「哈啊哈啊…嗯！我会好好做的！所以…啊啊…不要这样恶作剧啊！…咦！」`,
-        );
-        await era.printAndWait(
-          `「嗯咕…嗯啾…啾…呼啊…嗯呼…啊啊…要变的奇怪了…啊嗯…咕！」`,
-        );
-      } else {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(`「咕…不、不要太激烈啊…啊啊…嗯嗯咕…嗯…！」`);
-          await era.printAndWait(
-            `${target_name}的秘裂被玩弄而装退颤抖着，继续着口腔奉仕………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「嗯呼哈…呵呵呵、这种程度我是不会有感觉的呦…嗯…啾…啾…嗯啾♪」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边被玩弄着秘裂一边漏出余裕的表情用舌头舔着${player_name}的阴茎………`,
-          );
-        }
-      }
-      // CFLAG:TARGET:364  = 1（变量语义：CFLAG 族，TARGET:364）
-      EraChara.get(target).cflag.set(364, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(364) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「嗯呵呵…来吧来吧…来比比是我先高潮还是魔王大人先射精吧${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}跨在${player_name}的头上，摇着屁股，股间降了下来。`,
-        );
-        await era.printAndWait(
-          `「来吧…在我脸上慢慢的吐出精液来吧…嗯啾…啾咕…啾…啾…嗯呼${heart(1)}`,
-        );
-        await era.printAndWait(
-          `${target_name}看起来很高兴的把${player_name}的肉棒含到喉咙深处奉仕着………`,
-        );
-        // CFLAG:364  = 5（变量语义：CFLAG 族，364）
-        EraChara.get(target).cflag.set(364, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(364) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊嗯…请随您喜好的玩弄我吧、在这期间…啊嗯${heart(1)}我来奉仕魔王大人${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}看起来很害羞的跨坐在${player_name}的头上，股间降了下来。`,
-        );
-        await era.printAndWait(
-          `${player_name}为了让${target_name}高潮而舔着秘裂。`,
-        );
-        await era.printAndWait(
-          `「嗯啾…就…啊啊…啊啊…好、好厉害啊…我也要加油了…嗯啾…啾…嗯啾…啊哈…啊${heart(1)}`,
-        );
-        // CFLAG:364  = 4（变量语义：CFLAG 族，364）
-        EraChara.get(target).cflag.set(364, 4);
-      } else if (
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(364) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈啊哈啊…嗯！我会好好做的！所以…啊啊…不要这样恶作剧啊！…咦！」`,
-        );
-        await era.printAndWait(
-          `「嗯咕…嗯啾…啾…呼哇…嗯呼…啊啊…啊嗯！咕！啊啊！…嗯咕啾啾啊…啾啾…」`,
-        );
-        await era.printAndWait(
-          `${target_name}一边被顽固的玩弄着秘裂一边拼命的口腔奉仕着${player_name}的阴茎………`,
-        );
-        // CFLAG:364  = 3（变量语义：CFLAG 族，364）
-        EraChara.get(target).cflag.set(364, 3);
-      } else if (
-        EraChara.get(target).cflag.get(364) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        if (EraChara.get(master).abl.get(12) > 5) {
-          await era.printAndWait(`「嗯咕！嗯呼…啾咕啾啾…哈啊哈啊…啊嗯…咦！」`);
-          await era.printAndWait(
-            `${target_name}因为无法忍耐${player_name}对秘裂的刺激而松开了嘴、然后又因为催促似的玩弄而继续着口腔奉仕………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「嗯呼哈…呵呵呵、这种程度我是不会有感觉的呦…嗯…啾…啾…嗯啾♪」`,
-          );
-          await era.printAndWait(
-            `${target_name}一边被玩弄着秘裂一边漏出余裕的表情用舌头舔着${player_name}的阴茎………`,
-          );
-        }
-        // CFLAG:364  = 2（变量语义：CFLAG 族，364）
-        EraChara.get(target).cflag.set(364, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 124) {
-    if (EraChara.get(target).cflag.get(365) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「啊啊…肉棒肉棒…我最喜欢的肉棒${heart(1)} …嗯啾咕啾啾…嗯咕啊呼…嗯嗯${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}好像因为口腔奉仕很兴奋似的${player_name}的阴茎吞到了喉咙深处………`,
-        );
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(
-          `「啊啊…魔王大人…魔王大人…嗯啾咕啾啾嗯啾…嗯咕嗯咕嗯…嗯呼呼${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}好像因为口腔奉仕很兴奋似的${player_name}的阴茎吞到了喉咙深处………`,
-        );
-      } else if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(
-          `「哈啊哈啊…啊啊…说不定全都能插进来呢…嗯咕…嗯…嗯呼…嗯…嗯嗯～！」`,
-        );
-        await era.printAndWait(
-          `${target_name}好像因为口腔奉仕很兴奋似的${player_name}的阴茎吞到了喉咙深处………`,
-        );
-      } else {
-        await era.printAndWait(
-          `「嗯咕呼…嗯咕…嗯啾…嗯呼…哈啊哈啊…没、没想到用喉咙深处…这、这么害羞………」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为热心的口交连喉咙深处都用上了而害羞了起来………`,
-        );
-      }
-      // CFLAG:TARGET:365  = 1（变量语义：CFLAG 族，TARGET:365）
-      EraChara.get(target).cflag.set(365, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(363) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…肉棒肉棒…我最喜欢的肉棒${heart(1)} …嗯啾咕啾啾…嗯咕啊呼…嗯嗯${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}好像因为口腔奉仕很兴奋似的${player_name}的阴茎吞到了喉咙深处。`,
-        );
-        await era.printAndWait(
-          `「嗯咕…嗯呼…就这样在喉咙深处射出来的话我一定会幸福得高潮的啊${heart(1)} 嗯嗯啾啾啾咕！」`,
-        );
-        await era.printAndWait(
-          `${target_name}发出下流的声音用喉咙深处奉仕着${player_name}的阴茎………`,
-        );
-        // CFLAG:365  = 5（变量语义：CFLAG 族，365）
-        EraChara.get(target).cflag.set(365, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(363) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「啊啊…魔王大人…魔王大人…嗯啾咕啾啾嗯啾…嗯咕嗯咕嗯…嗯呼呼${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}好像因为口腔奉仕很兴奋似的${player_name}的阴茎吞到了喉咙深处。`,
-        );
-        await era.printAndWait(
-          `「我的喉咙全部…啊啊…用来奉仕什么的最棒了啊…啊啊…嗯啾…嗯咕嗯呼…${heart(1)}」`,
-        );
-        await era.printAndWait(
-          `${target_name}的嘴张开到极限，好像很幸福似的眯着眼继续着口腔奉仕………`,
-        );
-        // CFLAG:365  = 4（变量语义：CFLAG 族，365）
-        EraChara.get(target).cflag.set(365, 4);
-      } else if (
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(363) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「哈啊哈啊…啊啊…全部…全部收下了哦…嗯咕啊咕…嗯呜呜！`,
-        );
-        await era.printAndWait(
-          `${target_name}好像因为口腔奉仕很兴奋似的${player_name}的阴茎吞到了喉咙深处。`,
-        );
-        await era.printAndWait(
-          `「嗯咕…嗯呼…嗯呼…嗯啾…这么精神，把我的喉咙全部…嗯咕…嗯咕嗯啾」`,
-        );
-        // CFLAG:365  = 3（变量语义：CFLAG 族，365）
-        EraChara.get(target).cflag.set(365, 3);
-      } else if (
-        EraChara.get(target).cflag.get(363) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「哈呼…嗯咕…嗯啾…嗯咕呜呜！啊啊…连喉咙深处都能感觉到什么的………」`,
-        );
-        await era.printAndWait(
-          `${target_name}因为热心的口交连喉咙深处都用上了而害羞了起来………`,
-        );
-        // CFLAG:365  = 2（变量语义：CFLAG 族，365）
-        EraChara.get(target).cflag.set(365, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 80) {
-    if (EraChara.get(target).cflag.get(381) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(
-          `「唉、要侵犯嘴所以老实一点？…哦呵呵、好的、请♪」`,
-        );
-        await era.printAndWait(
-          `${player_name}抓住大大的张开嘴${target_name}的头，一口气把阴茎插进了喉咙深处。`,
-        );
-        await era.printAndWait(`「嗯咕呼！？嗯呼…嗯…嗯咕嗯咕呼…嗯嗯嗯咕唔！」`);
-        await era.printAndWait(
-          `听着${target_name}那痛苦的声音，${player_name}为了追求快乐而开始侵犯喉咙深处………`,
-        );
-      } else if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(`「嗯咕！？嗯嗯嗯呼…嗯嗯嗯唔唔唔！！！」`);
-        await era.printAndWait(
-          `侵犯着${target_name}直到喉咙深处的${player_name}的大腿不停的撞过去，而${player_name}无视那样继续把阴茎插进喉咙深处抽送着。`,
-        );
-        await era.printAndWait(
-          `${target_name}翻着白眼，只是让牙齿不碰到阴茎就已经竭尽全力了………`,
-        );
-      } else {
-        await era.printAndWait(
-          `「嗯咕唔！？嗯咕嗯唔…嗯咕…咕哈…咳咳…这样不行啊…不要爱…嗯咕唔！？」`,
-        );
-        await era.printAndWait(
-          `${player_name}压住抗议着的${target_name}的头、开始彻底的侵犯着她的喉咙深处………`,
-        );
-      }
-      // CFLAG:TARGET:381  = 1（变量语义：CFLAG 族，TARGET:381）
-      EraChara.get(target).cflag.set(381, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(381) <= 4 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「哦呵呵、又要侵犯嘴里…喉咙深处了呢………好的、请♪」`,
-          );
-          await era.printAndWait(
-            `${player_name}抓住大大的张开嘴${target_name}的头，一口气把阴茎插进了喉咙深处。`,
-          );
-          await era.printAndWait(
-            `「嗯咕呼！？嗯呼…嗯…嗯咕嗯咕呼…嗯嗯嗯咕唔！」`,
-          );
-          await era.printAndWait(
-            `听着${target_name}那痛苦的声音，${player_name}为了追求快乐而开始侵犯喉咙深处………`,
-          );
-        } else {
-          await era.printAndWait(
-            `「嗯咕呼…嗯…嗯…嗯呼${heart(1)} 嗯呼嗯嗯嗯唔${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `${target_name}的喉咙深处被侵犯这发出了灼热的吐息，漏出了甜美的声音。看来是相当喜欢阴茎吧。`,
-          );
-          await era.printAndWait(
-            `「嗯咕…继续侵犯我的喉咙…只用喉咙好像就快要去了…嗯咕${heart(1)}」`,
-          );
-          await era.printAndWait(
-            `不自觉的抚摸着说出这种可爱的话的${target_name}的头、${player_name}继续动着腰………`,
-          );
-        }
-        // CFLAG:381  = 5（变量语义：CFLAG 族，381）
-        EraChara.get(target).cflag.set(381, 5);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(381) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(
-          `「好、好的…请彻底的侵犯我的喉咙深处吧…嗯啊啊…嗯咕…嗯…嗯…嗯呼${heart(1)}」`,
-        );
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `${player_name}把阴茎插进${target_name}的喉咙深处，把喉咙塞到快要窒息的程度、然后再慢慢的拔出来。`,
-          );
-          await era.printAndWait(
-            `「咳咳…咳咳…我、我的喉咙…继续侵犯吧…嗯唔！？嗯咕…嗯呼！」`,
-          );
-          await era.printAndWait(
-            `${player_name}享受着喉咙被侵犯而翻着白眼的${target_name}的表情继续动着腰………`,
-          );
-        } else {
-          await era.printAndWait(
-            `${player_name}抓住${target_name}的头，像是再用耻骨殴打鼻子那样插入着喉咙深处。`,
-          );
-          await era.printAndWait(`「嗯咕嗯呼！嗯咕…嗯呜呜…嗯呼${heart(1)}」`);
-          await era.printAndWait(
-            `看着因为这样粗暴的行为而发出甜美的声音的${target_name}，${player_name}苦笑着为了迎接绝顶而继续动着腰………`,
-          );
-        }
-        // CFLAG:381  = 4（变量语义：CFLAG 族，381）
-        EraChara.get(target).cflag.set(381, 4);
-      } else if (
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(381) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        if (rand_n(2) == 0) {
-          await era.printAndWait(
-            `「嗯咕呼！嗯！嗯咕…呼呼…嗯咕！嗯咕啊咕～！」`,
-          );
-          await era.printAndWait(
-            `${player_name}时快时慢的侵犯着${target_name}的喉咙深处。`,
-          );
-          await era.printAndWait(
-            `${target_name}翻着白眼，只是让牙齿不碰到阴茎就已经竭尽全力了………`,
-          );
-        } else {
-          await era.printAndWait(`「嗯咕！？嗯嗯呼…嗯嗯嗯咕唔！！！」`);
-          await era.printAndWait(
-            `被侵犯者喉咙深处的${target_name}的大腿不停地抖动着，但${player_name}无视那个像要把喉咙深处擦掉一层一样抽送着阴茎。`,
-          );
-          await era.printAndWait(
-            `${target_name}翻着白眼，只是让牙齿不碰到阴茎就已经竭尽全力了………`,
-          );
-        }
-        // CFLAG:381  = 3（变量语义：CFLAG 族，381）
-        EraChara.get(target).cflag.set(381, 3);
-      } else if (
-        EraChara.get(target).cflag.get(381) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(
-          `「嗯咕嗯啊…嗯咕…噗哈…咳咳…不、不要再这样了…嗯咕唔！？」`,
-        );
-        await era.printAndWait(
-          `${player_name}压住抗议的${target_name}的头、开始彻底侵犯她的喉咙深处。`,
-        );
-        await era.printAndWait(
-          `有时牙齿会碰到阴茎，原因大概是因为强行插进喉咙深处引起的呕吐吧。`,
-        );
-        await era.printAndWait(
-          `「呕…咳咳…咕呜呜咳…求、求你了…我可以普通的舔那之上就…嗯咕————！」`,
-        );
-        await era.printAndWait(
-          `${player_name}直到${target_name}变得更听话为止一直侵犯着她的喉咙深处………`,
-        );
-        // CFLAG:381  = 2（变量语义：CFLAG 族，381）
-        EraChara.get(target).cflag.set(381, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 87) {
-    const p = piercing_state.p; // 跨 CALL TRAIN_MESSAGE_B 存活的全局单字母变量 p（com87() 写入，见 piercing-state.js）
-
-    if (EraChara.get(target).cflag.get(348) == 0) {
-      if (era_flag.assi > 0 && era_flag.assiplay) {
-        await era.printAndWait('');
-      } else if (EraChara.get(target).talent.get(76) == 1) {
-        if (EraChara.get(target).cflag.get(7) & p) {
-          await era.printAndWait(
-            `${target_name}因为皮肤第一次被打孔而痛的不禁皱着眉。`,
-          );
-
-          if (p == 1) {
-            await era.printAndWait(
-              `「啊啊…敏感度上升了啊…来吧拉一下试试吧…${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}的完全勃起的两个乳头上的环闪闪发着光………`,
-            );
-          } else if (p == 2) {
-            await era.printAndWait(
-              `「哦呵呵、在这里装上漂亮的宝石的话就能摄影了呢…♪」`,
-            );
-            await era.printAndWait(
-              `${target_name}的肚脐上附有宝石的环闪闪发着光………`,
-            );
-          } else if (p == 4) {
-            await era.printAndWait(
-              `「看见这个的话马上就能明白我是有多么淫乱了呢」`,
-            );
-            await era.printAndWait(
-              `${target_name}一边左右拉开阴唇上的环一边笑着………`,
-            );
-          } else if (p == 8) {
-            if (
-              EraChara.get(target).talent.get(121) ||
-              EraChara.get(target).talent.get(122)
-            ) {
-              await era.printAndWait(`「哦呵呵…肉棒变得这么棒了呢…♪」`);
-              await era.printAndWait(
-                `${target_name}舔了舔嘴唇，撸着阴茎炫耀着上面的环………`,
-              );
-            } else {
-              await era.printAndWait(
-                `「啊啊…这个阴蒂上的环是魔王大人的隶属之印呢…${heart(1)}」`,
-              );
-              await era.printAndWait(`${target_name}的阴蒂勃起着笑着………`);
-            }
-          } else if (p == 16) {
-            await era.printAndWait(`「这么样魔王大人…适合我吗？」`);
-            await era.printAndWait(
-              `${target_name}下流的射出舌头、炫耀着舌尖上的环………`,
-            );
-          } else if (p == 32) {
-            await era.printAndWait(
-              `「呐，不来和我接吻，确认一下环的情况吗？」`,
-            );
-            await era.printAndWait(
-              `${target_name}舔了舔嘴唇，唇上的环闪闪发着光………`,
-            );
-          } else if (p == 64) {
-            await era.printAndWait(
-              `「如果知道我在这种地方穿上环，狂王大人会是什么表情呢？」`,
-            );
-            await era.printAndWait(`${target_name}的鼻子上的环闪闪发着光………`);
-          }
-        } else {
-          await era.printAndWait(
-            `${target_name}露出了好像被夺走了什么重要的东西一样的表情………`,
-          );
-        }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        if (EraChara.get(target).cflag.get(7) & p) {
-          await era.printAndWait(
-            `${target_name}因为皮肤第一次被打孔而痛的不禁皱着眉。`,
-          );
-
-          if (p == 1) {
-            await era.printAndWait(
-              `「啊啊…用乳头收下环什么的…谢谢您魔王大人${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}的勃起的乳头上特大号的环闪闪发着光………`,
-            );
-          } else if (p == 2) {
-            await era.printAndWait(
-              `「哦呵呵、这是时尚呢。这样王都好像也会流行起来呢♪」`,
-            );
-            await era.printAndWait(`${target_name}抚摸着肚脐周围确认这情况………`);
-          } else if (p == 4) {
-            await era.printAndWait(
-              `「啊啊…已经只能让魔王大人看了啊………${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `虽然${target_name}害羞的挡住了股间，${player_name}还是让她把手让开，欣赏着阴唇上的闪闪发光的环………`,
-            );
-          } else if (p == 8) {
-            if (
-              EraChara.get(target).talent.get(121) ||
-              EraChara.get(target).talent.get(122)
-            ) {
-              await era.printAndWait(
-                `「啊啊…啊——…我的…我快要变成肉棒笨蛋了啊♪」`,
-              );
-              await era.printAndWait(
-                `${target_name}兴奋的勃起着，摇动的肉棒上的环卡啦卡啦的响着………`,
-              );
-            } else {
-              await era.printAndWait(
-                `「呵呵呵…这个环是我从属于魔王大人的证明啊…啊啊啊${heart(1)}」`,
-              );
-              await era.printAndWait(
-                `${target_name}虽然满脸通红，但还是为了让环能清楚地被看见而分开了双腿………`,
-              );
-            }
-          } else if (p == 16) {
-            await era.printAndWait(
-              `「呐、真的在舌头上穿上环接吻就会更舒服吗…？」`,
-            );
-            await era.printAndWait(
-              `${target_name}不安的看了看舌尖，祈求着接吻………`,
-            );
-          } else if (p == 32) {
-            await era.printAndWait(
-              `「呵呵呵、合适吗？…嗯？很合适？你说很可爱？啊啊、好开心啊…」`,
-            );
-            await era.printAndWait(`${target_name}因为唇环被夸奖而陶醉着………`);
-          } else if (p == 64) {
-            await era.printAndWait(
-              `「呐、真的合适吗？如果很可笑的话就太过分了…」`,
-            );
-            await era.printAndWait(`${target_name}不安的问着关于鼻环的感想………`);
-          }
-        } else {
-          await era.printAndWait(
-            `${target_name}露出了好像被夺走了什么重要的东西一样的表情………`,
-          );
-        }
-      } else {
-        if (EraChara.get(target).cflag.get(7) & p) {
-          await era.printAndWait(
-            `${target_name}因为皮肤第一次被打孔而痛的不禁皱着眉。`,
-          );
-
-          if (p == 1) {
-            await era.printAndWait(
-              `「啊啊！在我美丽的肌肤上装这么下流的东西！…绝、绝饶不了你………！」`,
-            );
-            await era.printAndWait(
-              `${target_name}的敏感的乳头因为被环穿过而完全勃起着………`,
-            );
-          } else if (p == 2) {
-            await era.printAndWait(`「这个环是你选的？真是没品位啊………」`);
-            await era.printAndWait(`${target_name}对环的设计好像不满意………`);
-          } else if (p == 4) {
-            await era.printAndWait(
-              `「快、快点去下来！带着这种东西的话…我没法回到狂王大人哪里去啊…！」`,
-            );
-            await era.printAndWait(
-              `${target_name}两边的阴唇都挂上了设计很下流的环。`,
-            );
-            await era.printAndWait(
-              `理所当然的进行了${target_name}的手无法取下来的加工………`,
-            );
-          } else if (p == 8) {
-            if (
-              EraChara.get(target).talent.get(121) ||
-              EraChara.get(target).talent.get(122)
-            ) {
-              await era.printAndWait(`「不要…不…不…不要这样啊…！」`);
-              await era.printAndWait(
-                `被在强行长出来的阴茎上穿上环的${target_name}好像快要疯了…`,
-              );
-            } else {
-              await era.printAndWait(
-                `「呜咕…呜…咦…这种东西…这种东西一点都都不可能会舒服吧…唔唔」`,
-              );
-              await era.printAndWait(
-                `安装在${target_name}的阴蒂上的环给予着${target_name}强烈的刺激。`,
-              );
-              await era.printAndWait(
-                `因为屈辱和疼痛而流出着大颗的眼泪的${target_name}瞪着${player_name}………`,
-              );
-            }
-          } else if (p == 16) {
-            await era.printAndWait(`「不、不要…别碰我！呜咕…呜呜………！」`);
-            await era.printAndWait(
-              `${player_name}为了检查环的位置的愈合情况而拉出了${target_name}的舌头。`,
-            );
-            await era.printAndWait(`「呜咕…咕…」`);
-            await era.printAndWait(
-              `看到因疼痛而哭泣着的${target_name}的舌头上的环好好的愈合着、${player_name}放开了${target_name}………`,
-            );
-          } else if (p == 32) {
-            await era.printAndWait(
-              `「嗯、被装上这种东西的话吃什么东西都会变得很辛苦…能不能快点取下来？」`,
-            );
-            await era.printAndWait(
-              `听到${player_name}的、“这样的话就给你混入精液的流食吧？”的提案的${target_name}生气的连耳朵都红了………`,
-            );
-          } else if (p == 64) {
-            await era.printAndWait(
-              `「我见过异国之人戴过类似的装饰…如果不是被你装上就好了！」`,
-            );
-            await era.printAndWait(
-              `${target_name}看来因为鼻环而稍微有点不高兴………`,
-            );
-          }
-        } else {
-          await era.printAndWait(
-            `${target_name}露出了“可恶的东西终于取下来了”的安心的表情………`,
-          );
-        }
-      }
-      // CFLAG:TARGET:348  = 1（变量语义：CFLAG 族，TARGET:348）
-      EraChara.get(target).cflag.set(348, 1);
-      return 0;
-    } else {
-      if (era_flag.assi > 0 && era_flag.assiplay) {
-        await era.print('');
-      } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(348) <= 3 || era_flag.kojo_switch == 2)
-      ) {
-        if (EraChara.get(target).cflag.get(7) & p) {
-          await era.printAndWait(
-            `${target_name}因为肌肤被开洞的疼痛而不禁皱起了眉。`,
-          );
-
-          if (p == 1) {
-            await era.printAndWait(
-              `「啊啊…敏感度上升了啊…来吧拉一下试试吧…${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}的完全勃起的两个乳头上的环闪闪发着光………`,
-            );
-          } else if (p == 2) {
-            await era.printAndWait(
-              `「哦呵呵、在这里装上漂亮的宝石的话就能摄影了呢…♪」`,
-            );
-            await era.printAndWait(
-              `${target_name}的肚脐上附有宝石的环闪闪发着光………`,
-            );
-          } else if (p == 4) {
-            await era.printAndWait(
-              `「看见这个的话马上就能明白我是有多么淫乱了呢」`,
-            );
-            await era.printAndWait(
-              `${target_name}一边左右拉开阴唇上的环一边笑着………`,
-            );
-          } else if (p == 8) {
-            if (
-              EraChara.get(target).talent.get(121) ||
-              EraChara.get(target).talent.get(122)
-            ) {
-              await era.printAndWait(`「哦呵呵…肉棒变得这么棒了呢…♪」`);
-              await era.printAndWait(
-                `${target_name}舔了舔嘴唇，撸着阴茎炫耀着上面的环………`,
-              );
-            } else {
-              await era.printAndWait(
-                `「啊啊…这个阴蒂上的环是魔王大人的隶属之印呢…${heart(1)}」`,
-              );
-              await era.printAndWait(`${target_name}的阴蒂勃起着笑着………`);
-            }
-          } else if (p == 16) {
-            await era.printAndWait(`「这么样魔王大人…适合我吗？」`);
-            await era.printAndWait(
-              `${target_name}下流的射出舌头、炫耀着舌尖上的环………`,
-            );
-          } else if (p == 32) {
-            await era.printAndWait(
-              `「呐，不来和我接吻，确认一下环的情况吗？」`,
-            );
-            await era.printAndWait(
-              `${target_name}舔了舔嘴唇，唇上的环闪闪发着光………`,
-            );
-          } else if (p == 64) {
-            await era.printAndWait(
-              `「如果知道我在这种地方穿上环，狂王大人会是什么表情呢？」`,
-            );
-            await era.printAndWait(`${target_name}的鼻子上的环闪闪发着光………`);
-          }
-        } else {
-          await era.printAndWait(
-            `${target_name}露出了好像被夺走了什么重要的东西一样的表情………`,
-          );
-        }
-        // CFLAG:348  = 4（变量语义：CFLAG 族，348）
-        EraChara.get(target).cflag.set(348, 4);
-      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(348) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        if (EraChara.get(target).cflag.get(7) & p) {
-          await era.printAndWait(
-            `${target_name}咬着嘴唇忍耐着肌肤被开洞的疼痛。`,
-          );
-
-          if (p == 1) {
-            await era.printAndWait(
-              `「啊啊…用乳头收下环什么的…谢谢您魔王大人${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `${target_name}的勃起的乳头上特大号的环闪闪发着光………`,
-            );
-          } else if (p == 2) {
-            await era.printAndWait(
-              `「哦呵呵、这是时尚呢。这样王都好像也会流行起来呢♪」`,
-            );
-            await era.printAndWait(`${target_name}抚摸着肚脐周围确认这情况………`);
-          } else if (p == 4) {
-            await era.printAndWait(
-              `「啊啊…已经只能让魔王大人看了啊………${heart(1)}」`,
-            );
-            await era.printAndWait(
-              `虽然${target_name}害羞的挡住了股间，${player_name}还是让她把手让开，欣赏着阴唇上的闪闪发光的环………`,
-            );
-          } else if (p == 8) {
-            if (
-              EraChara.get(target).talent.get(121) ||
-              EraChara.get(target).talent.get(122)
-            ) {
-              await era.printAndWait(
-                `「啊啊…啊——…我的…我快要变成肉棒笨蛋了啊♪」`,
-              );
-              await era.printAndWait(
-                `${target_name}兴奋的勃起着，摇动的肉棒上的环卡啦卡啦的响着………`,
-              );
-            } else {
-              await era.printAndWait(
-                `「呵呵呵…这个环是我从属于魔王大人的证明啊…啊啊啊${heart(1)}」`,
-              );
-              await era.printAndWait(
-                `${target_name}虽然满脸通红，但还是为了让环能清楚地被看见而分开了双腿………`,
-              );
-            }
-          } else if (p == 16) {
-            await era.printAndWait(
-              `「呐、真的在舌头上穿上环接吻就会更舒服吗…？」`,
-            );
-            await era.printAndWait(
-              `${target_name}不安的看了看舌尖，祈求着接吻………`,
-            );
-          } else if (p == 32) {
-            await era.printAndWait(
-              `「呵呵呵、合适吗？…嗯？很合适？你说很可爱？啊啊、好开心啊…」`,
-            );
-            await era.printAndWait(`${target_name}因为唇环被夸奖而陶醉着………`);
-          } else if (p == 64) {
-            await era.printAndWait(
-              `「呐、真的合适吗？如果很可笑的话就太过分了…」`,
-            );
-            await era.printAndWait(`${target_name}不安的问着关于鼻环的感想………`);
-          }
-        } else {
-          await era.printAndWait(
-            `${target_name}露出了好像被夺走了什么重要的东西一样的表情………`,
-          );
-        }
-        // CFLAG:348  = 3（变量语义：CFLAG 族，348）
-        EraChara.get(target).cflag.set(348, 3);
-      } else if (
-        EraChara.get(target).cflag.get(348) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        if (EraChara.get(target).cflag.get(7) & p) {
-          await era.printAndWait(
-            `${target_name}因为肌肤被开洞的疼痛而不禁悲鸣了起来。`,
-          );
-
-          if (p == 1) {
-            await era.printAndWait(
-              `「啊啊！在我美丽的肌肤上装这么下流的东西！…绝、绝饶不了你………！」`,
-            );
-            await era.printAndWait(
-              `${target_name}的敏感的乳头因为被环穿过而完全勃起着………`,
-            );
-          } else if (p == 2) {
-            await era.printAndWait(`「这个环是你选的？真是没品位啊………」`);
-            await era.printAndWait(`${target_name}对环的设计好像不满意………`);
-          } else if (p == 4) {
-            await era.printAndWait(
-              `「快、快点去下来！带着这种东西的话…我没法回到狂王大人哪里去啊…！」`,
-            );
-            await era.printAndWait(
-              `${target_name}两边的阴唇都挂上了设计很下流的环。`,
-            );
-            await era.printAndWait(
-              `理所当然的进行了${target_name}的手无法取下来的加工………`,
-            );
-          } else if (p == 8) {
-            if (
-              EraChara.get(target).talent.get(121) ||
-              EraChara.get(target).talent.get(122)
-            ) {
-              await era.printAndWait(`「不要…不…不…不要这样啊…！」`);
-              await era.printAndWait(
-                `被在强行长出来的阴茎上穿上环的${target_name}好像快要疯了…`,
-              );
-            } else {
-              await era.printAndWait(
-                `「呜咕…呜…咦…这种东西…这种东西一点都都不可能会舒服吧…唔唔」`,
-              );
-              await era.printAndWait(
-                `安装在${target_name}的阴蒂上的环给予着${target_name}强烈的刺激。`,
-              );
-              await era.printAndWait(
-                `因为屈辱和疼痛而流出着大颗的眼泪的${target_name}瞪着${player_name}………`,
-              );
-            }
-          } else if (p == 16) {
-            await era.printAndWait(`「不、不要…别碰我！呜咕…呜呜………！」`);
-            await era.printAndWait(
-              `${player_name}为了检查环的位置的愈合情况而拉出了${target_name}的舌头。`,
-            );
-            await era.printAndWait(`「呜咕…咕…」`);
-            await era.printAndWait(
-              `看到因疼痛而哭泣着的${target_name}的舌头上的环好好的愈合着、${player_name}放开了${target_name}………`,
-            );
-          } else if (p == 32) {
-            await era.printAndWait(
-              `「嗯、被装上这种东西的话吃什么东西都会变得很辛苦…能不能快点取下来？」`,
-            );
-            await era.printAndWait(
-              `听到${player_name}的、“这样的话就给你混入精液的流食吧？”的提案的${target_name}生气的连耳朵都红了………`,
-            );
-          } else if (p == 64) {
-            await era.printAndWait(
-              `「我见过异国之人戴过类似的装饰…如果不是被你装上就好了！」`,
-            );
-            await era.printAndWait(
-              `${target_name}看来因为鼻环而稍微有点不高兴………`,
-            );
-          }
-        } else {
-          await era.printAndWait(
-            `${target_name}${target_name}露出了“可恶的东西终于取下来了”的安心的表情………`,
-          );
-        }
-        // CFLAG:348  = 2（变量语义：CFLAG 族，348）
-        EraChara.get(target).cflag.set(348, 2);
-      }
-    }
-    return 0;
-  }
+  return { rand_n, target, target_name, player_name, master_name, master };
 }
 
 /**
@@ -14809,15 +5113,68 @@ function gobi_koujo_k7(arg0, rand) {
  * （`self_kojo_family.register(7, self_kojo_k7)` 之类），所以调用形状与台词本体
  * 一字未动。本类因此成了「K7 在哪些时机说话」的唯一清单——没有覆盖的钩子落到
  * 基类的默认实现（不输出）。兽奸与死斗场两个钩子没有分发入口（由
- * kojo_message_com_7 的头部检查岔入本文件的真身），这里只作声明。
+ * `header_checks()` 的头部检查岔入本文件的真身），这里只作声明。
  *
- * 头部检查不挪进 header_checks()：K7 的检查留在 kojo_message_com_7 体内，钩子
- * 只做外壳，检查顺序与结果与迁移前一致。
+ * 头部检查现在住在 `header_checks()`：K7 的检查由基类模板方法先跑，顺序与
+ * 结果与迁移前一致。
+ *
+ * == 指令口上为什么拆成方法（#862） ==
+ *
+ * 原巨型函数的指令分支按 SELECTCOM 拆成 `com_<编号>` 方法：方法里只留原来
+ * `if (era_flag.selectcom === N) { ... }` 的内部语句，分派由 `select_com()`
+ * 一行转交工厂的 `run_select_com`。同一编号的 TEQUIP 有/无两条链按原顺序
+ * 合进同一个方法。
  */
 class KojoK7 extends KojoBase {
-  /** 指令分支体（头部检查在本体内，见上） */
-  async select_com(...args) {
-    return kojo_message_com_7(...args);
+  /**
+   * 头部检查（迁移前巨型函数的前段，顺序与集合照旧）。
+   * @param {(n: number) => number} [rand] RAND:N 的随机源
+   * @returns {Promise<boolean>} true = 继续说，false = 本回合不响
+   */
+  async header_checks(rand) {
+    const rand_n = rand ?? default_rand;
+    const target = era_flag.target;
+    // 助手调教时跳过
+    if (era_flag.assi > 0 && era_flag.assiplay) {
+      return false;
+    }
+    // 口塞着用时跳过（SELECTCOM == 45 自己说话不算）
+    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom !== 45) {
+      return false;
+    }
+    // 失神时跳过
+    if (era_tflag.get(899)) {
+      return false;
+    }
+    // 兽奸PLAY中是专用口上——岔去本文件真身
+    if (EraChara.get(target).tequip.get(89)) {
+      await dog_kojo_7(rand_n);
+      return false;
+    }
+    // 死斗场中是专用口上——岔去本文件真身
+    if (EraChara.get(target).tequip.get(55)) {
+      await colosseum_kojo_7(rand_n);
+      return false;
+    }
+    // 崩坏时跳过
+    if (EraChara.get(target).talent.get(9) == 1) {
+      return false;
+    }
+    // 触手调教中跳过
+    if (EraChara.get(target).tequip.get(90)) {
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法（#862）。
+   * 没有对应方法的指令静默返回 0，与拆分前没有命中分支一致。
+   * @param {(n: number) => number} [rand] RAND:N 的随机源
+   * @returns {Promise<number>} 0（调用方不读）
+   */
+  async select_com(rand) {
+    return run_select_com(this, rand);
   }
 
   async kojo_message_palamcng(...args) {
@@ -14921,7 +5278,9845 @@ class KojoK7 extends KojoBase {
   async event_end(rand) {
     return handle_end(rand);
   }
+
+  // ===== 指令口上：一个 COM 一个方法（#862，由工厂按枚举反查）=====
+
+  /** COM 0：爱抚 */
+  async com_0(rand) {
+    const { rand_n, target, target_name, player_name, master } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(301) == 0) {
+      if (EraChara.get(target).mark.get(2) >= 2) {
+        await era.printAndWait(
+          `「嗯…呼、唔…嗯…不能再温柔一点吗？…啊…嗯…啊嗯」`,
+        );
+        await era.printAndWait(
+          `${target_name}的身体因为被爱抚扭动着、吐出叹息般的呻吟………`,
+        );
+      } else {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(`「嗯啊…只是感觉有些痒而已…快点把手拿开」`);
+          await era.printAndWait(
+            `${target_name}的身体扭动着，想从${player_name}的爱抚中逃走………`,
+          );
+        } else {
+          await era.printAndWait(`「要做什么...？呵呵、你这种人也想爱抚我？」`);
+          await era.printAndWait(
+            `${target_name}因为${player_name}笨拙的爱抚技巧而嘲笑着………`,
+          );
+        }
+      }
+      // CFLAG:301  = 1（变量语义：CFLAG 族，301）
+      EraChara.get(target).cflag.set(301, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「再激烈一些…我的身体啊…啊嗯…想要更多的…啊哈…嗯啊啊啊！」`,
+        );
+        await era.printAndWait(
+          `${target_name}的身体因为爱抚不住的扭动着，就像是在跳淫荡的舞蹈一样。`,
+        );
+        await era.printAndWait(`她已经敏感到了令人吃惊的地步。`);
+        if (
+          rand_n(2) == 0 &&
+          (EraChara.get(target).stain.get(0) < 2 ||
+            EraChara.get(target).stain.get(0) == 16 ||
+            EraChara.get(target).stain.get(0) == 17 ||
+            EraChara.get(master).talent.get(64) ||
+            era_flag.assiplay) &&
+          EraChara.get(target).tequip.get(45) == 0 &&
+          EraChara.get(target).cflag.get(16) != -1
+        ) {
+          await era.printAndWait(
+            `「啊咿…嗯啊…嗯呼…嗯…啊呼…更…更进一步也不要紧哦？」`,
+          );
+          await era.printAndWait(
+            `${target_name}和${player_name}激烈的接吻着摩擦着身体、进一步要求你的爱抚、`,
+          );
+          await era.printAndWait(
+            `「嗯啊…呼啊呼啊…进入…进入我身体也没有关系哦，不管是胸部还是小穴都已经饥渴难耐了${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊…我的奶子好难受…更多的揉弄它吧…啊…嗯呼呜呜…啊…啊咿～${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}每次被爱抚身体都疯狂的扭动着，毫不顾忌的大声淫叫………`,
+          );
+        }
+        // CFLAG:301  = 6（变量语义：CFLAG 族，301）
+        EraChara.get(target).cflag.set(301, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「呼…再更多的给我、身体…啊嗯…抚摸我的身体把…啊嗯…啊…啊呼${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}被${player_name}抚摸着，因为过于刺激连表情都出神了，只盼望着${player_name}进一步行动。`,
+        );
+        if (
+          rand_n(2) == 0 &&
+          (EraChara.get(target).stain.get(0) < 2 ||
+            EraChara.get(target).stain.get(0) == 16 ||
+            EraChara.get(target).stain.get(0) == 17 ||
+            EraChara.get(master).talent.get(64) ||
+            era_flag.assiplay) &&
+          EraChara.get(target).tequip.get(45) == 0 &&
+          EraChara.get(target).cflag.get(16) != -1
+        ) {
+          await era.printAndWait(
+            `「呼嗯…嗯…吸…呼…更激烈的和我接吻吧…嗯吸…嗯呼呼${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}和${target_name}的舌头互相纠缠着，挑逗着敏感地带。`,
+          );
+          await era.printAndWait(`「嗯呼…啊…那、那里、更加的…我…啊啊♪」`);
+        } else {
+          await era.printAndWait(
+            `「亲爱的魔王大人啊…啊啊…更多的爱我吧………${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}紧抱着${target_name}的身体、抚摸着敏感地带、手在蜜裂处挑逗着………`,
+          );
+        }
+        // CFLAG:301  = 5（变量语义：CFLAG 族，301）
+        EraChara.get(target).cflag.set(301, 5);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「啊啊…那里…那里是…咕…呜…啊…啊嗯！」`);
+        await era.printAndWait(
+          `${target_name}因为${player_name}的爱抚身体激烈的抖动着。`,
+        );
+        await era.printAndWait(
+          `已经屈服了的${target_name}无论被${player_name}抚摸任何地方也无法拒绝。`,
+        );
+        if (
+          rand_n(2) == 0 &&
+          (EraChara.get(target).stain.get(0) < 2 ||
+            EraChara.get(target).stain.get(0) == 16 ||
+            EraChara.get(target).stain.get(0) == 17 ||
+            EraChara.get(master).talent.get(64) ||
+            era_flag.assiplay) &&
+          EraChara.get(target).tequip.get(45) == 0 &&
+          EraChara.get(target).cflag.get(16) != -1
+        ) {
+          await era.printAndWait(
+            `「呼啊…啊…我、我…这样…嗯…嗯呼…嗯呜呜………呼啊」`,
+          );
+          await era.printAndWait(
+            `压住了${target_name}的嘴唇、也只留下了呻吟和喘息的空间………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊…啊嗯…啊…我…不行了…啊、呵、呵、呜咿！」`,
+          );
+          await era.printAndWait(
+            `${target_name}在${player_name}的手臂中挣扎着，很可爱的样子………`,
+          );
+        }
+        // CFLAG:301  = 4（变量语义：CFLAG 族，301）
+        EraChara.get(target).cflag.set(301, 4);
+      } else if (
+        EraChara.get(target).mark.get(2) == 2 &&
+        (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「嗯…呼、呼唔…嗯…不能再温柔一点吗？…啊…嗯…啊嗯」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊…呼嗯…竟然对我做这种事…啊嗯…我可是很介意的…嗯！我不会原谅你了…啊！」`,
+          );
+        }
+        await era.printAndWait(
+          `${target_name}的身体因为被爱抚扭动着、吐出叹息般的呻吟………`,
+        );
+        // CFLAG:301  = 3（变量语义：CFLAG 族，301）
+        EraChara.get(target).cflag.set(301, 3);
+      } else if (
+        EraChara.get(target).mark.get(2) <= 1 &&
+        (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch == 2)
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(`「嗯啊…只是感觉有些痒而已…快点把手拿开」`);
+          await era.printAndWait(
+            `${target_name}的身体扭动着，想从${player_name}的爱抚中逃走………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「你在做什么呢？简直就像一只小蚯蚓在蠕动一样」`,
+          );
+          await era.printAndWait(
+            `${target_name}嘲笑着${player_name}笨拙的爱抚技巧………`,
+          );
+        }
+        // CFLAG:301  = 2（变量语义：CFLAG 族，301）
+        EraChara.get(target).cflag.set(301, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 1：舔阴 */
+  async com_1(rand) {
+    const { target, target_name, player_name, master } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(302) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        await era.printAndWait(
+          `「啊啊！翻开什么的！…哎哎、感觉好奇怪…你，你居然把我的…处女膜再生了吗…咕呜………」`,
+        );
+        await era.printAndWait(
+          `${target_name}因为被${player_name}扒开蜜裂而满脸通红的害羞着………`,
+        );
+      } else {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(`「啊呜…咕…嗯嗯…舌头…在我的里面…啊啊啊！」`);
+          await era.printAndWait(
+            `${target_name}因为${player_name}的舔阴扭动着腰身呻吟着………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「嗯…嗯呼呼…好难为情啊、喏、好好舔啊要是舒服了我就原谅你♪」`,
+          );
+          await era.printAndWait(
+            `${target_name}边笑，边接受了${player_name}的舔阴………`,
+          );
+        }
+      }
+      // CFLAG:302  = 1（变量语义：CFLAG 族，302）
+      EraChara.get(target).cflag.set(302, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「再激烈一点…狠狠的吮吸玩弄我的小穴吧~${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}因为蜜裂被人舔咬咀嚼着，整个人都因为快感呆滞了，口水垂下。`,
+        );
+        await era.printAndWait(
+          `「啊啊…啊…好棒…好棒…舌头在最深处${heart(1)} 真、真是太棒了…更多的舔、玩弄我的小穴吧${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}的每次喘息呻吟都伴随着爱液四溅………`,
+        );
+        // CFLAG:302  = 5（变量语义：CFLAG 族，302）
+        EraChara.get(target).cflag.set(302, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊嗯…嗯…不要舔啊…那样…啊啊…会弄脏魔王大人的嘴…嗯…啊、啊呜啊啊啊啊！」`,
+        );
+        await era.printAndWait(
+          `${target_name}的蜜裂被尽情的舔舐着。爱液一股一股的冒出来滋润了${player_name}的嘴。`,
+        );
+        await era.printAndWait(
+          `「不行了…已、又要去了…啊…啊啊啊…嗯…啊咿～${heart(1)}」`,
+        );
+        // CFLAG:302  = 4（变量语义：CFLAG 族，302）
+        EraChara.get(target).cflag.set(302, 4);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「哈…啊…啊…咕…嗯呼啊！」`);
+        await era.printAndWait(
+          `${target_name}的蜜裂被激烈的舔舐着、阴唇都翻了出来。`,
+        );
+        await era.printAndWait(`「我、我这…这样下去…啊啊…啊…嗯…咕呜呜！」`);
+        // CFLAG:302  = 3（变量语义：CFLAG 族，302）
+        EraChara.get(target).cflag.set(302, 3);
+      } else if (
+        EraChara.get(target).cflag.get(302) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(`「啊啊…这样的！小穴最里面…舌头…啊啊啊！」`);
+          await era.printAndWait(
+            `${target_name}因为${player_name}的舔阴扭动着腰身呻吟着………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「嗯…嗯呼呼…好难为情啊、喏、好好舔啊要是舒服了我就原谅你♪」`,
+          );
+          await era.printAndWait(
+            `${target_name}边笑，边接受了${player_name}的舔阴………`,
+          );
+        }
+        // CFLAG:302  = 2（变量语义：CFLAG 族，302）
+        EraChara.get(target).cflag.set(302, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 2：肛门爱抚 */
+  async com_2(rand) {
+    const { target, target_name, player_name, master } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(303) == 0) {
+      if (EraChara.get(target).abl.get(3) >= 3) {
+        await era.printAndWait(
+          `「啊啊…啊…不、不行啊…不能再被这样玩弄了…啊…呜咿！」`,
+        );
+        await era.printAndWait(
+          `${target_name}被开发了的肛门，接受着${player_name}的爱抚、感受到了极大的快感………`,
+        );
+      } else if (EraChara.get(master).abl.get(12) > 5) {
+        await era.printAndWait(
+          `「咕呜…呜呜呜呜…真、真让人感觉恶心…啊啊…再、再也不想这样了………」`,
+        );
+        await era.printAndWait(
+          `${target_name}因为肛门被爱抚邹着眉头、似乎在忍耐着那个奇妙的感觉………`,
+        );
+      } else {
+        await era.printAndWait(
+          `「啊啊！好痛啊！痛死人了！快点给我停下来停下来啊！」`,
+        );
+        await era.printAndWait(
+          `${target_name}因为肛门被爱抚痛苦的发出悲鸣，从${player_name}的手中逃走………`,
+        );
+      }
+      // CFLAG:TARGET:303  = 1（变量语义：CFLAG 族，TARGET:303）
+      EraChara.get(target).cflag.set(303, 1);
+      return 0;
+    } else {
+      const P =
+        (EraChara.get(target).param.get(3) || 0) +
+        (EraChara.get(target).delta.get(3) || 0); // P = PALAM:3 + UP:3
+
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        P >= PALAMLV[2] &&
+        (EraChara.get(target).cflag.get(303) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「呼唔啊啊…肛门好有感觉啊…啊嗯啊啊啊啊！这个！这个真是不错啊！…啊啊${heart(1)}」`,
+        );
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「呼啊啊…啊…啊…嗯…咕嗞咕嗞的！我的肛门变得乱七八糟了啊啊啊${heart(1)}」`,
+          );
+        }
+        await era.printAndWait(
+          `${target_name}的肛门因为充分的润滑了，${player_name}的手指咕嗞咕嗞的轻易插了进去………`,
+        );
+        // CFLAG:303  = 7（变量语义：CFLAG 族，303）
+        EraChara.get(target).cflag.set(303, 7);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        P < PALAMLV[2] &&
+        (EraChara.get(target).cflag.get(303) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊嗯…不行啊魔王大人…请稍微慢一点…啊？　啊…嗯咕…啊呜！」`,
+        );
+        await era.printAndWait(
+          `是因为润滑还不够吗？${target_name}发出了痛苦的呻吟声………`,
+        );
+        // CFLAG:303  = 6（变量语义：CFLAG 族，303）
+        EraChara.get(target).cflag.set(303, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        P >= PALAMLV[2] &&
+        (EraChara.get(target).cflag.get(303) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊啊啊！我的屁股…嗯…啊嗯…发出奇怪的声音了…呜、真是太令人羞耻了！」`,
+        );
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「哈啊啊…啊…啊…嗯…好舒服…但是…啊啊…嗯好羞耻啊${heart(1)}」`,
+          );
+        }
+        await era.printAndWait(
+          `${target_name}的肛门因为充分的润滑了，${player_name}的手指咕嗞咕嗞的轻易插了进去………`,
+        );
+        // CFLAG:303  = 5（变量语义：CFLAG 族，303）
+        EraChara.get(target).cflag.set(303, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        P < PALAMLV[2] &&
+        (EraChara.get(target).cflag.get(303) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊、我的屁股…啊啊…能、再稍微再弄湿一点吗…嗯…啊嗯…！」`,
+        );
+        await era.printAndWait(
+          `是因为润滑还不够吗？${target_name}发出了痛苦的呻吟声………`,
+        );
+        // CFLAG:303  = 4（变量语义：CFLAG 族，303）
+        EraChara.get(target).cflag.set(303, 4);
+      } else if (
+        P >= PALAMLV[2] &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(303) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「啊啊…啊…不、不行…再这样玩弄的话…啊…嗯咕！」`);
+        await era.printAndWait(
+          `${target_name}被充分开发的肛门很轻松的就用手指插了进去，因为${player_name}的爱抚、产生了相当的快感。`,
+        );
+        await era.printAndWait(
+          `「连这么肮脏的地方都要玩弄吗…啊…啊啊…啊啊啊啊啊啊！」`,
+        );
+        await era.printAndWait(
+          `故意激烈的玩弄起来，${target_name}的脸色随着涌出的快感变红了………`,
+        );
+        // CFLAG:303  = 3（变量语义：CFLAG 族，303）
+        EraChara.get(target).cflag.set(303, 3);
+      } else if (
+        EraChara.get(target).cflag.get(223) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(
+            `「反正、做这种事情也只会让人感到厌恶而言…啊啊、停、停下来………」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为肛门被爱抚邹着眉头、似乎在忍耐着那个奇妙的感觉………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「变态！真是脏死了太肮脏了！不要再玩弄那样的地方了！」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为肛门被爱抚痛苦的发出悲鸣，从${player_name}的手中逃走了………`,
+          );
+        }
+        // CFLAG:303  = 2（变量语义：CFLAG 族，303）
+        EraChara.get(target).cflag.set(303, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 3：自慰 */
+  async com_3(rand) {
+    const { rand_n, target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(304) == 0) {
+      await era.printAndWait(`「咕…嗯…啊、看到我自慰而感到兴奋了吗…？」`);
+      if (
+        EraChara.get(target).talent.get(76) == 1 ||
+        EraChara.get(target).talent.get(85) == 1
+      ) {
+        await era.printAndWait(
+          `「啊啊…没关系…变成这样的小穴…全部都看见吧………${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}一边在你面前自慰着，一边吐出热烈的呻吟声………`,
+        );
+      } else {
+        await era.printAndWait(`「咔、真是最差劲了！咕…呜呜…咕～………！」`);
+        await era.printAndWait(
+          `${target_name}一边露出快要哭出来的表情一边被迫自慰着………`,
+        );
+      }
+      // CFLAG:TARGET:304  = 1（变量语义：CFLAG 族，TARGET:304）
+      EraChara.get(target).cflag.set(304, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(0) == 1 &&
+        (EraChara.get(target).cflag.get(304) <= 8 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「呵呵…我的处女膜很好的再生了啊、魔王大人~${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}扒开自己的小穴，叽咕叽咕的自慰着。`,
+        );
+        await era.printAndWait(
+          `「随魔王大人高兴，不管多少次处女也可以被魔王大人夺走哦…呵呵呵${heart(1)}」`,
+        );
+        // CFLAG:304  = 9（变量语义：CFLAG 族，304）
+        EraChara.get(target).cflag.set(304, 9);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(31) >= 3 &&
+        (EraChara.get(target).cflag.get(304) <= 7 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊啊嗯…自慰最棒了${heart(1)} 啊啊手完全停不下来${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的手疯狂的自慰着，像潮吹一样爱液到处飞溅。`,
+          );
+          await era.printAndWait(
+            `「啊嗯…在魔王大人的调教下，我已经变成这么淫乱的女人了啊…啊啊啊${heart(1)}」`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「哈啊哈啊…我每天晚上都会这样自慰${heart(1)} 啊啊…啊嗯…这…太棒了${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}轻车熟路的用各种手势自慰着、一边说着猥琐的话，一边呻吟一边疯狂自慰。`,
+          );
+          await era.printAndWait(
+            `「啊啊…啊嗯…啊啊…哈啊哈啊…魔王大人魔王大人啊…我的小穴好想被侵犯，好想要大肉棒插进来，想要的不得了！${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「哈唔…自慰最高…啊啊${heart(1)} …整个人都要飞起来了…呵啊…哈啊啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的情欲已经完全显露在眼神中，被${player_name}看着、完全沉浸在了自慰的快感中。`,
+          );
+          await era.printAndWait(
+            `「咿啊…咿嗯嗯…唔啊啊…啊啊～${heart(1)} 咿啊哈啊…自慰实在太棒了…啊啊…唔啊啊…啊呼啊…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `谁能想到那个自慰狂的姿态会是从前那个心高气傲的亲卫队队长呢………`,
+          );
+        }
+        // CFLAG:304  = 8（变量语义：CFLAG 族，304）
+        EraChara.get(target).cflag.set(304, 8);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(31) < 3 &&
+        (EraChara.get(target).cflag.get(304) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「嗯…啊啊嗯…啊呼…啊啊…比起自慰更想用魔王大人的手来…嗯呼呼…嗯…啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}虽然嘴上抱怨着，但是自慰的手并没有停下来。`,
+          );
+          await era.printAndWait(
+            `「啊啊嗯…嗯、哈啊嗯…啊啊～…啊…不、已经要不行了…啊啊嗯${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「哈啊…手淫好舒服啊…嗯…啊嗯…啊、呜咿、魔王大人快看我♪」`,
+          );
+          await era.printAndWait(
+            `${target_name}像是炫耀一样分开双腿，手在蜜裂处抽动着。已经湿透了的蜜裂发出淫靡猥琐的声音。`,
+          );
+          await era.printAndWait(
+            `「啊啊嗯…嗯…啊…啊呼…在我的手淫下兴奋起来了吧…需要的时候可以随时使用我的身体哦${heart(1)} 嗯啊啊哈哼啊${heart(1)}」`,
+          );
+        }
+        // CFLAG:304  = 7（变量语义：CFLAG 族，304）
+        EraChara.get(target).cflag.set(304, 7);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(0) == 1 &&
+        (EraChara.get(target).cflag.get(304) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊哈…我知道了、不过好不容易再生的、处女膜要是弄破了怎么办啊…嗯…啊啊嗯${heart(1)}」`,
+        );
+        await era.printAndWait(`${target_name}一边疑虑着摆弄起了自己的私处。`);
+        await era.printAndWait(
+          `「啊…嗯…嗯呼…啊啊…这、也真是让人着急难受…嗯啊嗯！」`,
+        );
+        // CFLAG:304  = 6（变量语义：CFLAG 族，304）
+        EraChara.get(target).cflag.set(304, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(31) >= 3 &&
+        (EraChara.get(target).cflag.get(304) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊嗯${heart(1)} 啊…啊啊嗯${heart(1)} 自慰真是太舒服了…啊嗯啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}分开双腿一边向${player_name}展示着，一边激烈的自慰。`,
+          );
+          await era.printAndWait(
+            `「请、请看着…我想着魔王大人自慰已经快要高潮了…啊呜啊哈${heart(1)}」`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「是、魔王大人命令的话不管多少次我都能自慰给您看${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}微微一笑张开双腿，手在蜜裂处玩弄着、自慰的快感充斥全身。`,
+          );
+          await era.printAndWait(
+            `「哈啊…啊嗯啊啊…怎么样？感觉兴奋了吗？　啊嗯…啊真是抱歉嗯嗯${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「我、我居然这么的喜欢上了手淫…嗯…呼…啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边发出魅惑的声音。手激烈的动了起来。`,
+          );
+          await era.printAndWait(
+            `「啊啊…更多…想获得更多的快感…啊啊…啊嗯…啊哈嗯${heart(1)}」`,
+          );
+        }
+        // CFLAG:304  = 5（变量语义：CFLAG 族，304）
+        EraChara.get(target).cflag.set(304, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(31) < 3 &&
+        (EraChara.get(target).cflag.get(304) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「虽、虽然很羞耻…但如果魔王大人想看的话…啊嗯…啊啊…啊哈…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}两腿分的大开激烈的自慰着。淫靡的气味飘了过来，勾起了${player_name}的欲望。`,
+          );
+          await era.printAndWait(
+            `「嗯…呼呼…魔王大人也差不多想要了吧…啊嗯…嗯…啊啊嗯${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「相比我自己手淫…还是魔王大人的拥抱更好…但如果是命令…还是会去做了………♪」`,
+          );
+          await era.printAndWait(
+            `${target_name}红着脸继续自慰着。噗叽噗叽的淫猥声音回响着。`,
+          );
+          await era.printAndWait(
+            `「呼啊呼啊…啊啊嗯…我会一直做下去的${heart(1)}」`,
+          );
+        }
+        // CFLAG:304  = 4（变量语义：CFLAG 族，304）
+        EraChara.get(target).cflag.set(304, 4);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(31) >= 1 &&
+        (EraChara.get(target).cflag.get(304) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊嗯…嗯…我、让我做这种事…居然也会感觉到舒服什么的…啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}的眼中因为快乐湿润了、手指的动作也越来越激烈。`,
+          );
+          await era.printAndWait(
+            `「哈啊哈啊…啊嗯…不、不要看…不要看！啊…啊嗯…啊啊！」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「呼啊…啊…嗯…啊啊嗯…请、请原谅我吧…不能再做下去了…嗯…啊嗯！」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边掉着眼泪一边自慰。手已经不能停下来了。`,
+          );
+          await era.printAndWait(
+            `「啊…为什么…这种快感无法停止…啊啊…呼…嗯嗯～！」`,
+          );
+        }
+        // CFLAG:304  = 3（变量语义：CFLAG 族，304）
+        EraChara.get(target).cflag.set(304, 3);
+      } else if (
+        EraChara.get(target).cflag.get(304) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊嗯…嗯…变、变态…你、你不要看啊…啊…咕呜！」`,
+          );
+          await era.printAndWait(`${target_name}的手为难的动着………`);
+        } else {
+          await era.printAndWait(
+            `「啊…为什么我非得做这样的事…不、不要看我！」`,
+          );
+          await era.printAndWait(
+            `${target_name}在${player_name}的命令下不得已自慰着………`,
+          );
+        }
+        // CFLAG:304  = 2（变量语义：CFLAG 族，304）
+        EraChara.get(target).cflag.set(304, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 5：胸爱抚 */
+  async com_5(rand) {
+    const { target, target_name, player_name, master } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(306) == 0) {
+      if (
+        EraChara.get(target).talent.get(130) == 1 &&
+        EraChara.get(target).param.get(5) > PALAMLV[3] &&
+        EraChara.get(target).tequip.get(16) == 0 &&
+        EraChara.get(target).tequip.get(15) == 0
+      ) {
+        if (
+          EraChara.get(target).talent.get(76) == 1 ||
+          EraChara.get(target).talent.get(85) == 1
+        ) {
+          await era.printAndWait(`「啊…我的母乳…请…请喝吧…${heart(1)}」`);
+          await era.printAndWait(
+            `${target_name}的乳头被吮吸着，出神的抚摸着${player_name}的头………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「呜啊啊…这这是！是母乳…好难受…呜…再这样揉动就要流出来了！」`,
+          );
+        }
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 ||
+          EraChara.get(target).talent.get(85) == 1
+        ) {
+          await era.printAndWait(
+            `「啊…怎么样我引以为傲的巨乳…嗯…啊哈嗯${heart(1)}」`,
+          );
+          await era.printAndWait(`「再更多的揉动也不要紧哦…${heart(1)}」`);
+        } else if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(
+            `「啊呜…这讨厌的感觉是什么？　你就是用这样的手段让其他人沦陷了吗…可恶！」`,
+          );
+          await era.printAndWait(
+            `${target_name}吐出炙热的气息，就这样被${player_name}改变着………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「呀…好、好痛啊…！捏的太用力的…咕…停、快停下来！啊啊！」`,
+          );
+          await era.printAndWait(
+            `${player_name}很用力的揉动着${target_name}的巨乳，让她痛苦不已………`,
+          );
+        }
+      }
+      // CFLAG:TARGET:306  = 1（变量语义：CFLAG 族，TARGET:306）
+      EraChara.get(target).cflag.set(306, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(130) == 1 &&
+        EraChara.get(target).param.get(5) > PALAMLV[3] &&
+        EraChara.get(target).tequip.get(16) == 0 &&
+        EraChara.get(target).tequip.get(15) == 0
+      ) {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(306) <= 4 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「我的母乳全部喝下去吧！请喝下去哦${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的表情因为母乳被吮吸而陶醉在愉悦中了………`,
+          );
+          // CFLAG:306  = 5（变量语义：CFLAG 族，306）
+          EraChara.get(target).cflag.set(306, 5);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(306) <= 3 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(`「啊…我的母乳…请…再多喝一点吧…${heart(1)}」`);
+          await era.printAndWait(
+            `${target_name}的乳头被吮吸着，出神的抚摸着${player_name}的头………`,
+          );
+          // CFLAG:306  = 4（变量语义：CFLAG 族，306）
+          EraChara.get(target).cflag.set(306, 4);
+        } else if (
+          EraChara.get(target).abl.get(1) >= 3 &&
+          (EraChara.get(target).cflag.get(306) <= 2 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊…啊啊…母乳被吸着…感到了…呼、呜、啊啊啊………」`,
+          );
+          await era.printAndWait(`${target_name}因为母乳被吮吸的快感呆滞了………`);
+          // CFLAG:306  = 3（变量语义：CFLAG 族，306）
+          EraChara.get(target).cflag.set(306, 3);
+        } else if (
+          EraChara.get(target).cflag.get(306) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
+          await era.printAndWait(
+            `「呜啊啊…这这是！是母乳…好难受…呜…再这样刺激就要流出来了！」`,
+          );
+          await era.printAndWait(
+            `${player_name}把乳头吸入口中，${target_name}的母乳流了出来………`,
+          );
+          // CFLAG:306  = 2（变量语义：CFLAG 族，306）
+          EraChara.get(target).cflag.set(306, 2);
+        }
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(306) <= 4 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊啊嗯！更加激烈的…揉我的胸部吧${heart(1)} 啊啊啊！这样晃动着${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的巨乳被抓住肆意的玩弄着。${target_name}只剩下了快感`,
+          );
+          await era.printAndWait(
+            `「呼唔啊啊啊啊…我…巨乳真是太好了…哼这么舒服…啊、啊哈啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的乳头只是被轻轻一提整个人都痉挛了………`,
+          );
+          // CFLAG:306  = 5（变量语义：CFLAG 族，306）
+          EraChara.get(target).cflag.set(306, 5);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(306) <= 3 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「是…我的胸部也是魔王大人的东西…请随您喜好玩弄吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}微微一笑把身体倾了过去让${player_name}随意玩弄那对巨乳。`,
+          );
+          await era.printAndWait(
+            `「啊啊…啊嗯…呼啊啊…好舒服…这…这真是太…啊嗯…嗯嗯呼啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}表情荡漾的在${player_name}的双臂中………`,
+          );
+          // CFLAG:306  = 4（变量语义：CFLAG 族，306）
+          EraChara.get(target).cflag.set(306, 4);
+        } else if (
+          EraChara.get(target).abl.get(1) >= 3 &&
+          (EraChara.get(target).cflag.get(306) <= 2 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `${player_name}狠狠的揉捏着${target_name}的巨乳、按理说平常只会引起痛苦，但对现在的${target_name}而言只能感受到无上的快感。`,
+          );
+          await era.printAndWait(
+            `「哈…哈…我的胸部会这么有感觉…嗯…呜呜啊…呜、不能拉长啊…咿啊～！」`,
+          );
+          await era.printAndWait(
+            `乳头被提拉伸长、${target_name}发出沉重的呻吟………`,
+          );
+          // CFLAG:306  = 3（变量语义：CFLAG 族，306）
+          EraChara.get(target).cflag.set(306, 3);
+        } else if (
+          EraChara.get(target).cflag.get(306) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
+          if (EraChara.get(master).abl.get(12) > 5) {
+            await era.printAndWait(
+              `「啊啊啊…！真是…真是讨厌的手…啊啊…呼啊…嗯…呜咿！」`,
+            );
+            await era.printAndWait(
+              `${target_name}大口的喘着炙热的气息，巨乳在${player_name}的手中改变着形状………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「呀…好、好痛啊…！捏的太用力的…咕…停、快停下来！啊啊！」`,
+            );
+            await era.printAndWait(
+              `${player_name}很用力的揉动着${target_name}的巨乳，让她痛苦不已………`,
+            );
+          }
+          // CFLAG:306  = 2（变量语义：CFLAG 族，306）
+          EraChara.get(target).cflag.set(306, 2);
+        }
+      }
+      return 0;
+    }
+  }
+
+  /** COM 6：接吻 */
+  async com_6(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (
+      EraChara.get(target).cflag.get(307) == 0 &&
+      kojo_event.first_kiss_event
+    ) {
+      await era.printAndWait('');
+      // CFLAG:307  = 1（变量语义：CFLAG 族，307）
+      EraChara.get(target).cflag.set(307, 1);
+      return 0;
+    } else if (EraChara.get(target).cflag.get(307) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `${target_name}和${player_name}抱在一起，互相亲吻。`,
+        );
+        await era.printAndWait(
+          `「哈呜…嗯…嗯啾…啾…嗯…呼…咿唔…啊嗯、哈…嗯啾…${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `舌头纠缠着互相交换着唾液、整整十分钟后才缓缓离开。`,
+        );
+        await era.printAndWait(`「哈哈…呵呵、感觉还不够呢………」`);
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「是…我喜欢和魔王大人接吻哦♪　啾啾…嗯…啾呜…${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}抱着${player_name}的头亲吻着嘴唇、舌头互相纠缠着。`,
+        );
+        await era.printAndWait(
+          `「是…咕呜…啾…嗯…啾…呜嗯…嗯咕…嗯…啾～${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `舌头互相纠缠到麻木、唾液也交换太多次喝光了、像是媚药一样流进${player_name}的胃中。`,
+        );
+        await era.printAndWait(
+          `「嗯…嗯唔…呼啊………我的嘴唇除了魔王大人以外谁也不能接受了…♪」`,
+        );
+      } else {
+        await era.printAndWait(`「嗯…居然………啊、竟然和你的嘴唇…呜呜」`);
+        await era.printAndWait(`${target_name}哭着擦了很多次嘴角………`);
+      }
+      // CFLAG:307  = 1（变量语义：CFLAG 族，307）
+      EraChara.get(target).cflag.set(307, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…嗯…接下来是…品尝唾液…${heart(1)} 啊嗯…啊～${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}主动张开嘴伸出不规矩的舌头期待的接着从${player_name}舌头顺着滴下来的唾液。`,
+        );
+        await era.printAndWait(
+          `「嗯咕…嗯唔嗯呵呵…啊…魔王大人的唾液真是美味呢，连头脑要不清醒了…嗯…啾啾${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}就那样咬住了${player_name}的舌头吮吸起来………`,
+        );
+        // CFLAG:307  = 5（变量语义：CFLAG 族，307）
+        EraChara.get(target).cflag.set(307, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「想要接吻吗、没有问题哦…我已经是魔王大人的东西了…」`,
+        );
+        await era.printAndWait(
+          `陶醉的笑着，捏着${target_name}的下巴，${player_name}夺去了她的唇。`,
+        );
+        await era.printAndWait(
+          `「嗯！咕…啾…啾…嗯呜…嗯呼${heart(1)} 呜…今天真是激烈啊…啊嗯${heart(1)}」`,
+        );
+        await era.printAndWait(`然后整整五分钟都在品尝${target_name}的嘴唇………`);
+        // CFLAG:307  = 4（变量语义：CFLAG 族，307）
+        EraChara.get(target).cflag.set(307, 4);
+      } else if (
+        EraChara.get(target).abl.get(10) >= 2 &&
+        (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `${target_name}稍微显得顺从了一些，接吻也不怎么抵抗了。`,
+        );
+        await era.printAndWait(
+          `「嗯…啊呜…嗯嗯啾…啾…嗯…哈…已、已经足够了吧…？」`,
+        );
+        await era.printAndWait(
+          `${target_name}的眼睛湿润了，是因为屈辱的缘故吧………`,
+        );
+        // CFLAG:307  = 3（变量语义：CFLAG 族，307）
+        EraChara.get(target).cflag.set(307, 3);
+      } else if (
+        EraChara.get(target).cflag.get(307) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「嗯！咕…不、不行…果然接吻还是…啊…嗯…唔唔唔～！」`,
+        );
+        await era.printAndWait(
+          `抓着${target_name}的下巴强行的接吻了。这种屈辱让${target_name}禁不住流下了眼泪………`,
+        );
+        // CFLAG:307  = 2（变量语义：CFLAG 族，307）
+        EraChara.get(target).cflag.set(307, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 7：自己扒开 */
+  async com_7(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(308) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(`「呵呵、我淫乱的小穴，想要看的话尽管看吧…♪」`);
+        await era.printAndWait(
+          `${target_name}不知羞耻的敞开双腿，炫耀一般的用舌头舔着嘴唇。`,
+        );
+        await era.printAndWait(
+          `随着${player_name}的视线，有了强烈的反应，爱液从小穴中满溢而出。`,
+        );
+        await era.printAndWait(
+          `「我淫乱的小穴…如果魔王大人喜欢的话，品尝一下也未尝不可哦${heart(1)}」`,
+        );
+        if (EraChara.get(target).talent.get(0) == 1) {
+          await era.printAndWait(
+            `「为了这种事特意把我变回处女…魔王大人还真是个浪漫主义者呢………」`,
+          );
+        }
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(`「好的、请。请看我那里面的…${heart(1)}」`);
+        await era.printAndWait(
+          `${target_name}高兴的笑着掰开外阴。爱液慢慢从小穴里流了出来。`,
+        );
+        await era.printAndWait(`「想怎么使用玩弄…就随魔王大人喜欢了………」`);
+        if (EraChara.get(target).talent.get(0) == 1) {
+          await era.printAndWait(
+            `「啊啊、经由魔王大人的手修复的处女膜…看见了吗…？」`,
+          );
+        }
+      } else {
+        await era.printAndWait(
+          `「为、为什么我要做这样的事…真是…太屈辱了………！」`,
+        );
+        await era.printAndWait(
+          `${target_name}一边悔恨的咬着牙，一边慢慢张开大腿。`,
+        );
+        await era.printAndWait(
+          `「被使用摩擦过的阴唇变得肥大了？才，才没有这样的事情呢！好 好过分！」`,
+        );
+        if (EraChara.get(target).talent.get(0) == 1) {
+          await era.printAndWait(
+            `${target_name}的处女膜被很好的再生了、这让金红桃感到很不舒服………`,
+          );
+        }
+      }
+      // CFLAG:TARGET:308  = 1（变量语义：CFLAG 族，TARGET:308）
+      EraChara.get(target).cflag.set(308, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(308) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「怎么样？　我的淫乱小穴…♪」`);
+        await era.printAndWait(
+          `${target_name}不知羞耻的敞开双腿，炫耀一般的用舌头舔着嘴唇。`,
+        );
+        await era.printAndWait(
+          `随着${player_name}的视线，有了强烈的反应，爱液从小穴中满溢而出。`,
+        );
+        await era.printAndWait(
+          `「我淫乱的小穴…如果魔王大人喜欢的话，品尝一下也未尝不可哦${heart(1)}」`,
+        );
+        if (EraChara.get(target).talent.get(0) == 1) {
+          await era.printAndWait(
+            `「为了这种事特意把我变回处女…魔王大人还真是个浪漫主义者呢………」`,
+          );
+        }
+        // CFLAG:306  = 5（变量语义：CFLAG 族，306）
+        EraChara.get(target).cflag.set(306, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(308) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「是、我的那里请看个一清二楚吧…反正我是魔王大人的东西…啊啊啊${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}开心的笑着掰开外阴。爱液慢慢从小穴里流了出来。`,
+        );
+        await era.printAndWait(
+          `「习惯了这种淫乱行为的我…随魔王大人怎么样都行了………」`,
+        );
+        await era.printAndWait(
+          `${target_name}神情恍惚的扒开小穴向${player_name}展示着………`,
+        );
+        if (EraChara.get(target).talent.get(0) == 1) {
+          await era.printAndWait(
+            `「还有我的处女…请魔王大人再次夺走吧………${heart(1)}」`,
+          );
+        }
+        // CFLAG:306  = 4（变量语义：CFLAG 族，306）
+        EraChara.get(target).cflag.set(306, 4);
+      } else if (
+        EraChara.get(target).abl.get(17) >= 3 &&
+        (EraChara.get(target).cflag.get(308) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊啊…被您这样看着真是心情舒畅呢…啊啊我的脑袋好像变得奇怪了………？」`,
+        );
+        await era.printAndWait(
+          `${target_name}扒开小穴，对着${player_name}像是展示一样挺着身体，把腰部抬起来玩弄着自己的小穴。`,
+        );
+        await era.printAndWait(
+          `「啊啊…下面被全部看光了…我、我的小穴…是、是…淫乱不堪的小穴，请观赏！」`,
+        );
+        await era.printAndWait(`${target_name}完全陶醉在了露出的快感中`);
+        if (EraChara.get(target).talent.get(0) == 1) {
+          await era.printAndWait(
+            `${target_name}的处女膜被很好的再生了、这让金红桃感到很不舒服………`,
+          );
+        }
+        // CFLAG:306  = 3（变量语义：CFLAG 族，306）
+        EraChara.get(target).cflag.set(306, 3);
+      } else if (
+        EraChara.get(target).cflag.get(306) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「只要做一次以后都是一样的…谎言…啊啊、不、不要看我啊！」`,
+        );
+        await era.printAndWait(
+          `${target_name}用手扒开小穴，还不习惯的脸转向一旁，勉勉强强的对${player_name}看着。`,
+        );
+        await era.printAndWait(
+          `「已、已经、可以了吗？…咦、诶，照着说这些话就可以停下来…吗」`,
+        );
+        await era.printAndWait(
+          `${target_name}听着${player_name}在耳边说着猥琐下流的话语。`,
+        );
+        await era.printAndWait(
+          `「我、这是我的小穴…是、是个糟糕的小穴、总是想要肉棒的淫乱小穴，因为经常的自慰，所以变成了这个样子！」`,
+        );
+        await era.printAndWait(
+          `${target_name}因为太过于屈辱，终于无法忍耐流出的眼泪………`,
+        );
+        if (EraChara.get(target).talent.get(0) == 1) {
+          await era.printAndWait(
+            `${target_name}的处女膜被很好的再生了、这让金红桃感到很不舒服………`,
+          );
+        }
+        // CFLAG:306  = 2（变量语义：CFLAG 族，306）
+        EraChara.get(target).cflag.set(306, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 8：插入手指 */
+  async com_8(rand) {
+    const { target, target_name, player_name, master } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(309) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「啊哈嗯…在我的小穴里搅拌吧，弄得乱七八糟吧…哼嗯啊哈啊啊${heart(1)}」`,
+        );
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).talent.get(85) == 1
+      ) {
+        await era.printAndWait(
+          `「请…进入到更深的地方…无需顾虑我…嗯啊嗯…啊啊${heart(1)}」`,
+        );
+      } else if (EraChara.get(master).abl.get(12) > 5) {
+        await era.printAndWait(
+          `「啊啊…手指进到里面啊…嗯啊…要高潮了！…啊啊…要变得奇怪了呀…啊啊！」`,
+        );
+      } else {
+        await era.printAndWait(`「啊咕！痛！说了痛啊！啊、早点拔出去！」`);
+      }
+      // CFLAG:TARGET:309  = 1（变量语义：CFLAG 族，TARGET:309）
+      EraChara.get(target).cflag.set(309, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(309) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊嗯…小穴已经非常想要了呢…啊啊唔嗯${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}在${player_name}手指的搅拌下，小穴不住的收缩着。`,
+        );
+        await era.printAndWait(
+          `「已、已经…我的小穴已经受不了了…想要魔王大人的肉棒…嗯啊嗯好难受………${heart(1)}」`,
+        );
+        // CFLAG:309  = 5（变量语义：CFLAG 族，309）
+        EraChara.get(target).cflag.set(309, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(309) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「哼啊嗯呼啊嗯！我的小穴是魔王大人专用的东西，魔王大人可以随时使用…啊嗯哼啊啊${heart(1)}」`,
+        );
+        await era.printAndWait(`${target_name}的阴道里黏黏糊糊、一缩一缩的。`);
+        await era.printAndWait(`「啊啊…啊嗯…啊哈暗…请随心所欲吧…${heart(1)}」`);
+        // CFLAG:309  = 4（变量语义：CFLAG 族，309）
+        EraChara.get(target).cflag.set(309, 4);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(309) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「嗯嗯！请、请再温柔一点…啊、轻一点…啊…啊啊～呜！」`,
+        );
+        await era.printAndWait(`${target_name}因为阴道壁被扣动着而发出悲鸣。`);
+        await era.printAndWait(`「呜、太过分了！…嗯啊嗯啊啊…咕好痛苦！」`);
+        // CFLAG:309  = 3（变量语义：CFLAG 族，309）
+        EraChara.get(target).cflag.set(309, 3);
+      } else if (
+        EraChara.get(target).cflag.get(309) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(
+            `「啊嗯…咕！这…这样的…你这家伙真的是太色情了…嗯唔…啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}的阴道壁被手指侵犯着，腰开始慢慢动了起来………`,
+          );
+        } else {
+          await era.printAndWait(`「停！很痛啊！快给我住手！」`);
+          await era.printAndWait(
+            `${target_name}因为被${player_name}玩弄着阴道而发出了悲鸣………`,
+          );
+        }
+        // CFLAG:309  = 2（变量语义：CFLAG 族，309）
+        EraChara.get(target).cflag.set(309, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 9：舔肛 */
+  async com_9(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(310) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「啊啊啊～…我的肛门感觉好荡漾啊…更多…更多的～♪」`,
+        );
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「啊啊…好难为情啊、啊、请、请不要舔…嗯…啊啊嗯！」`,
+        );
+      } else {
+        await era.printAndWait(
+          `「啊啊！为、为什么要舔那样的地方呢！讨、讨厌啊！」`,
+        );
+      }
+      // CFLAG:TARGET:310  = 1（变量语义：CFLAG 族，TARGET:310）
+      EraChara.get(target).cflag.set(310, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「呜嗯啊呼好开心啊哈哈${heart(1)} 舔肛真是太棒了…啊啊啊…太舒服了…我…啊嗯${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}肛门被舔着，发出了快要融化般的声音。`,
+        );
+        await era.printAndWait(
+          `「啊嘿…舔肛什么的最棒了…啊啊…更…要更多…啊嗯啊哈…哈啊啊${heart(1)}」`,
+        );
+        // CFLAG:310  = 5（变量语义：CFLAG 族，310）
+        EraChara.get(target).cflag.set(310, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊哈…我的屁股也是…魔王大人的东西了…啊啊…嗯唔…啊哈…啊啊啊！」`,
+        );
+        await era.printAndWait(
+          `${target_name}的肛门被舔着，声音渐渐的从高亢尖锐变得柔和下来，像融化了一般。`,
+        );
+        await era.printAndWait(
+          `「啊呜…里面全部…都请品尝吧${heart(1)} 啊嗯啊哈呜啊啊～呜${heart(1)}」`,
+        );
+        // CFLAG:310  = 4（变量语义：CFLAG 族，310）
+        EraChara.get(target).cflag.set(310, 4);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「那、那种像狗一样…舔我的屁股什么的…嗯…啊啊！」`,
+        );
+        await era.printAndWait(
+          `${target_name}被${player_name}压住肛门，狠狠的舔着。`,
+        );
+        await era.printAndWait(
+          `「啊啊！对、对不起请原谅我！嗯！啊啊！啊！啊呜呜呜呜～！」`,
+        );
+        // CFLAG:310  = 3（变量语义：CFLAG 族，310）
+        EraChara.get(target).cflag.set(310, 3);
+      } else if (
+        EraChara.get(target).cflag.get(310) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「住、住手不要再舔了…还…咿、还在做…不要继续了…啊啊～呜！啊呜…天啊！」`,
+        );
+        await era.printAndWait(
+          `${target_name}肛门的每一根经脉都被舔舐着，${target_name}痛苦的哀鸣着………`,
+        );
+        // CFLAG:310  = 2（变量语义：CFLAG 族，310）
+        EraChara.get(target).cflag.set(310, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 10：振动宝石 */
+  async com_10(rand) {
+    const { target, target_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(311) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「还要…我的小穴还想要更多的！啊呜啊啊～${heart(1)}」`,
+        );
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).talent.get(85) == 1
+      ) {
+        await era.printAndWait(
+          `「啊啊…这样的振动、好难受…啊…啊呼…嗯呜～唔${heart(1)}」`,
+        );
+      } else {
+        await era.printAndWait(
+          `「什、什么啊、我居然因此有感觉了…啊！咕、呜咿！」`,
+        );
+      }
+      // CFLAG:TARGET:311  = 1（变量语义：CFLAG 族，TARGET:311）
+      EraChara.get(target).cflag.set(311, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(311) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「还要…我的小穴还想要更多的！啊呜啊啊～${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}主动的把振动宝石放在自己身上。每当振动宝石碰到阴蒂的时候都会提起一阵高声的娇叫。`,
+        );
+        await era.printAndWait(
+          `「这种振动不行啊…啊啊啊${heart(1)} 这样的玩具我还要${heart(1)}」`,
+        );
+        // CFLAG:311  = 5（变量语义：CFLAG 族，311）
+        EraChara.get(target).cflag.set(311, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(311) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…这种振动好有感觉…啊…啊呼…嗯～呜${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `振动宝石集中压在${target_name}的阴蒂上，发出了及其淫荡的呻吟。`,
+        );
+        await era.printAndWait(
+          `「哈、哈…啊啊…这个感觉是什么啊…忍不住了…要去了啊啊…${heart(1)}」`,
+        );
+        // CFLAG:311  = 4（变量语义：CFLAG 族，311）
+        EraChara.get(target).cflag.set(311, 4);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(311) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「已经…喜欢上这种感觉了…啊啊…啊呜！呜呜…咕…啊咿呀呀！」`,
+        );
+        await era.printAndWait(
+          `${target_name}很老实的接受着振动宝石的“爱抚”，发出阵阵淫叫。`,
+        );
+        await era.printAndWait(
+          `「啊啊…我这么…有…有感觉什…什么的…啊啊呜…咕～咿咿！」`,
+        );
+        // CFLAG:311  = 3（变量语义：CFLAG 族，311）
+        EraChara.get(target).cflag.set(311, 3);
+      } else if (
+        EraChara.get(target).cflag.get(311) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「哈哈…这没什么大不了的嘛…真是…啊呼…只是稍微有点难受而已…啊咕呜呜！」`,
+        );
+        await era.printAndWait(
+          `虽然说着这样的话，但是${target_name}的反应非常敏感吗………`,
+        );
+        // CFLAG:311  = 2（变量语义：CFLAG 族，311）
+        EraChara.get(target).cflag.set(311, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 11：壶虫 */
+  async com_11(rand) {
+    const { target, target_name } = bind_ctx(rand);
+    if (EraChara.get(target).tequip.get(11)) {
+      if (EraChara.get(target).cflag.get(312) == 0) {
+        if (EraChara.get(target).talent.get(0) == 1) {
+          if (EraChara.get(target).talent.get(76) == 1) {
+            await era.printAndWait(
+              `「难得再生的处女膜…嘛算了，蠕虫也算是合口味啊…咕咿～呜！」`,
+            );
+          } else if (EraChara.get(target).talent.get(85) == 1) {
+            await era.printAndWait(
+              `「………魔王大人想这么做的话、我是没有拒绝的权利的…嗯呜咕呜呜！」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「破瓜的痛楚居然会以这样的形式再次感受到…啊啊啊这样的蠕虫啊！」`,
+            );
+          }
+        } else {
+          if (EraChara.get(target).talent.get(76) == 1) {
+            await era.printAndWait(
+              `「唔呼呼…用蠕虫玩还是第一次呢…会是什么感觉呢？…啊啊啊…嗯呜…哈嗯呜！」`,
+            );
+          } else if (EraChara.get(target).talent.get(85) == 1) {
+            await era.printAndWait(
+              `「啊嗯呜…蠕虫什么的也没关系、只要魔王大人喜欢的话…嗯咕呜！」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「咕呜！蠕虫在…我的那里…呜咿！不要…太恶心了！快点把这个拿走诶诶诶诶！」`,
+            );
+          }
+        }
+        // CFLAG:312  = 1（变量语义：CFLAG 族，312）
+        EraChara.get(target).cflag.set(312, 1);
+        return 0;
+      } else {
+        if (EraChara.get(target).talent.get(0) == 1) {
+          if (EraChara.get(target).talent.get(76) == 1) {
+            await era.printAndWait(
+              `「难得再生的处女膜…嘛算了，蠕虫也算是合口味啊…咕咿～呜！」`,
+            );
+          } else if (EraChara.get(target).talent.get(85) == 1) {
+            await era.printAndWait(
+              `「………魔王大人想这么做的话、我是没有拒绝的权利的…嗯呜咕呜呜！」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「破瓜的痛楚居然会以这样的形式再次感受到…啊啊啊这样的蠕虫啊！」`,
+            );
+          }
+        } else if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(312) <= 4 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「哇啊${heart(1)} 又是蠕虫吗${heart(1)} 小穴要被搞得乱七八糟了${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `蠕虫像阴茎一样深入到${target_name}蜜壶的深处、${target_name}发出了无比高昂的呻吟声。`,
+          );
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「啊啊…下贱的蠕虫…在重要的地方！啊咿${heart(1)} 被这么搅动着${heart(1)} 啊啊再这样下去要疯了${heart(1)}」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊啊呜…啊…蠕虫在…在小穴里面动了${heart(1)} 啊咕呼…啊嗯啊啊啊${heart(1)}」`,
+            );
+          }
+          // CFLAG:312  = 5（变量语义：CFLAG 族，312）
+          EraChara.get(target).cflag.set(312, 5);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(312) <= 3 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊啊…我的那里变得…嗯…请不要责备我…啊啊啊啊呜咿咦咦咿呀${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `蠕虫插到了${target_name}蜜壶的最里面为止。然后蠕虫像是发疯了一样在蜜壶里动着。`,
+          );
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「嗯啊嗯…啊啊呜我、我已经要去了…啊、啊啊${heart(1)} 啊啊～${heart(1)}」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「咕、这样下去…呜…咕呜、坏掉了…我的小穴要坏掉了！」`,
+            );
+          }
+          // CFLAG:312  = 4（变量语义：CFLAG 族，312）
+          EraChara.get(target).cflag.set(312, 4);
+        } else if (
+          EraChara.get(target).abl.get(2) >= 3 &&
+          (EraChara.get(target).cflag.get(312) <= 2 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊…我、我居然被这种卑劣的蠕虫…咕呜、咿！这种感觉是什么…啊啊！咕咿咦咦呜！」`,
+          );
+          await era.printAndWait(
+            `蠕虫轻易的进入了${target_name}被开发完全的小穴。然后蠕虫在里面快乐的动了起来。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊！不、不要…要、要去了…咕…呜咿咿咿咿咿！」`,
+          );
+          // CFLAG:312  = 3（变量语义：CFLAG 族，312）
+          EraChara.get(target).cflag.set(312, 3);
+        } else if (
+          EraChara.get(target).cflag.get(312) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
+          await era.printAndWait(
+            `「又、又是蠕虫…讨、讨厌…小穴里满满的感觉奇怪…啊…啊啊～呜！」`,
+          );
+          await era.printAndWait(
+            `蠕虫被硬生生的塞进了${target_name}蜜壶的最深处………`,
+          );
+          // CFLAG:312  = 2（变量语义：CFLAG 族，312）
+          EraChara.get(target).cflag.set(312, 2);
+        }
+        return 0;
+      }
+    } else if (EraChara.get(target).tequip.get(11) == 0) {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(372) < 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊嗯…其实一直放在里面也可以嘛…${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `突然从${target_name}的蜜裂中抽出蠕虫，发出了稀咕稀咕的声音………`,
+        );
+        // CFLAG:372  = 3（变量语义：CFLAG 族，372）
+        EraChara.get(target).cflag.set(372, 3);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(372) < 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「结束了…哈…哈…啊啊…${heart(1)}」`);
+        await era.printAndWait(
+          `突然从${target_name}的蜜裂中抽出蠕虫，发出了稀咕稀咕的声音………`,
+        );
+        // CFLAG:372  = 2（变量语义：CFLAG 族，372）
+        EraChara.get(target).cflag.set(372, 2);
+      } else if (
+        EraChara.get(target).cflag.get(372) < 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(`「啊～…啊唔…啊～………」`);
+        await era.printAndWait(
+          `突然从${target_name}的蜜裂中抽出蠕虫，发出了稀咕稀咕的声音………`,
+        );
+        // CFLAG:372  = 1（变量语义：CFLAG 族，372）
+        EraChara.get(target).cflag.set(372, 1);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 12：振动杖 */
+  async com_12(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(313) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「哈、哈…啊呜…好激烈的振动啊…我要上瘾了${heart(1)}」`,
+        );
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「嗯呜…好激烈的振动…啊…啊呜…我要变成魔王大人的玩具了${heart(1)}」`,
+        );
+      } else {
+        await era.printAndWait(`「什么啊、这个像玩具一样的手杖…呜咿咿！？」`);
+        await era.printAndWait(`${target_name}因为意想不到的刺激发出了悲鸣………`);
+      }
+      // CFLAG:313  = 1（变量语义：CFLAG 族，313）
+      EraChara.get(target).cflag.set(313, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(313) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊魔王大人…快把那个振动杖给我想要舒服起来${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}好像迷上了振动杖的味道了、仅仅看到振动杖眼睛就湿润了起来。`,
+        );
+        await era.printAndWait(
+          `「呼啊啊啊${heart(1)} …哼振动起来了…在我的小穴激烈的振动起来了呜啊啊呜啊哈啊啊啊啊${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `猛烈的把振动杖紧紧贴在阴部，${target_name}的口水都流了下来。${player_name}在一旁看着那个丢人的姿态………`,
+        );
+        // CFLAG:313  = 5（变量语义：CFLAG 族，313）
+        EraChara.get(target).cflag.set(313, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(313) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「请…请用那个手杖让我舒服起来…♪」`);
+        await era.printAndWait(
+          `${target_name}坦率的分开双腿，被振动杖刺激着发出阵阵呻吟。`,
+        );
+        await era.printAndWait(
+          `「啊啊…啊～呜！太舒服了${heart(1)} 嗯嗯啊啊啊…还要更多…狠狠的玩弄我${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `情绪高涨，${target_name}像是要获得更多快乐一样主动的扭动着腰………`,
+        );
+        // CFLAG:313  = 4（变量语义：CFLAG 族，313）
+        EraChara.get(target).cflag.set(313, 4);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(313) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「请用那个玩具随意的玩弄我…啊啊呜…嗯…啊唉！啊…咿啊啊！」`,
+        );
+        await era.printAndWait(
+          `${player_name}慢慢的用振动杖在${target_name}的股间刺激着。很快${target_name}无法忍受这种快感发出了呻吟。`,
+        );
+        await era.printAndWait(
+          `「啊啊…咕…嗯…哈啊嗯！我、我要去了…啊啊啊啊啊！哈、咕呜！」`,
+        );
+        // CFLAG:313  = 3（变量语义：CFLAG 族，313）
+        EraChara.get(target).cflag.set(313, 3);
+      } else if (
+        EraChara.get(target).cflag.get(313) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「呼…咕…这、这算什么啊…根本一点也不舒服…嗯…啊嗯…一点也不…呜！」`,
+        );
+        await era.printAndWait(
+          `${target_name}在振动杖的持续刺激下做出可爱的反应………`,
+        );
+        // CFLAG:313  = 2（变量语义：CFLAG 族，313）
+        EraChara.get(target).cflag.set(313, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 13：肛门虫 */
+  async com_13(rand) {
+    const { target, target_name } = bind_ctx(rand);
+    if (EraChara.get(target).tequip.get(13)) {
+      if (EraChara.get(target).cflag.get(314) == 0) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「啊啊…肛门虫进入什么的…还是第一次这样${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}第一次感受这样的快感身体不住的颤抖着………`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「是…我的屁股！请把这个蠕虫放进去！…啊啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边露出陶醉的表情，一边老老实实地把屁股献给给蠕虫………`,
+          );
+        } else {
+          if (EraChara.get(target).abl.get(3) >= 3) {
+            await era.printAndWait(
+              `「嗯咕！？怎么这样、这样…我的屁股里…居然被这种肮脏的蠕虫…被、被侵犯着…呜、咿呀呜呀呀呀呀！」`,
+            );
+            await era.printAndWait(
+              `${target_name}被开发的肛门轻易的把蠕虫整个吞了进去………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊啊啊！屁股！？虫子深入到屁股里面了啊…要发疯了！停、快停下来！」`,
+            );
+            await era.printAndWait(
+              `${target_name}还未被开发的肛门被强硬的插进了蠕虫，发出了悲鸣………`,
+            );
+          }
+        }
+        // CFLAG:TARGET:314  = 1（变量语义：CFLAG 族，TARGET:314）
+        EraChara.get(target).cflag.set(314, 1);
+        return 0;
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).abl.get(3) >= 3 &&
+          (EraChara.get(target).cflag.get(314) <= 6 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「呼哇啊啊啊啊…我可爱的肛门虫酱…啊嗯…在里面随意折腾吧…啊啊呼嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的肛门时松时紧的夹着肛门虫像是在品尝蠕虫一样。`,
+          );
+          await era.printAndWait(
+            `「啊啊嗯…我的肛门、肛门…变成蠕虫酱的巢穴了呢${heart(1)}」`,
+          );
+          // CFLAG:314  = 6（变量语义：CFLAG 族，314）
+          EraChara.get(target).cflag.set(314, 6);
+        } else if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(314) <= 5 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(`「啊啊啊被蠕虫侵犯好难受啊…${heart(1)}」`);
+          await era.printAndWait(
+            `${target_name}的肛门因为蠕虫动来动去而缩了一下………`,
+          );
+          // CFLAG:314  = 6（变量语义：CFLAG 族，314）
+          EraChara.get(target).cflag.set(314, 6);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).abl.get(3) >= 3 &&
+          (EraChara.get(target).cflag.get(314) <= 4 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊…蠕虫进到我的屁穴里面来了…是感觉到周围有淫乱的屁穴啊…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边流着口水一边感受着被肛门虫蹂躏的快感。`,
+          );
+          await era.printAndWait(
+            `「咕呜…啊啊…这、这…要受不了了…呜${heart(1)}」`,
+          );
+          // CFLAG:314  = 5（变量语义：CFLAG 族，314）
+          EraChara.get(target).cflag.set(314, 5);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(314) <= 3 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊啊…蠕虫进来了…魔王大人的蠕虫啊…啊啊啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边露出陶醉的表情，一边老老实实地把屁股献给给蠕虫………`,
+          );
+          // CFLAG:314  = 4（变量语义：CFLAG 族，314）
+          EraChara.get(target).cflag.set(314, 4);
+        } else if (
+          EraChara.get(target).abl.get(3) >= 3 &&
+          (EraChara.get(target).cflag.get(314) <= 2 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊啊…屁穴被蠕虫侵犯什么的…为什么我…我会遇到这种事情…啊…啊咕…呼啊嗯」`,
+          );
+          await era.printAndWait(
+            `蠕虫轻易的进入${target_name}的肛门、快感源源不断的产生………`,
+          );
+          // CFLAG:314  = 3（变量语义：CFLAG 族，314）
+          EraChara.get(target).cflag.set(314, 3);
+        } else if (
+          EraChara.get(target).cflag.get(314) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
+          await era.printAndWait(`「又、又来了！蠕虫很恶心啊！」`);
+          await era.printAndWait(
+            `${target_name}还未被开发的肛门被强硬的插进了蠕虫，发出了悲鸣………`,
+          );
+          // CFLAG:314  = 2（变量语义：CFLAG 族，314）
+          EraChara.get(target).cflag.set(314, 2);
+        }
+        return 0;
+      }
+    } else if (EraChara.get(target).tequip.get(13) == 0) {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(374) < 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「咕哈…接下来、是我的肛门，想要肉棒…啊${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `慢慢的把蠕虫从${target_name}的肛门里拔出来、黏黏糊糊的肠液滴落下来………`,
+        );
+        // CFLAG:374  = 4（变量语义：CFLAG 族，374）
+        EraChara.get(target).cflag.set(374, 4);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(374) < 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「哈、哈…明明屁穴还想要更多………♪」`);
+        await era.printAndWait(
+          `慢慢的把蠕虫从${target_name}的肛门里拔出来、黏黏糊糊的肠液滴落下来………`,
+        );
+        // CFLAG:374  = 3（变量语义：CFLAG 族，374）
+        EraChara.get(target).cflag.set(374, 3);
+      } else if (
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(374) < 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「啊…屁穴…还…啊啊………」`);
+        await era.printAndWait(
+          `慢慢的把蠕虫从${target_name}的肛门里拔出来、黏黏糊糊的肠液滴落下来………`,
+        );
+        // CFLAG:374  = 2（变量语义：CFLAG 族，374）
+        EraChara.get(target).cflag.set(374, 2);
+      } else if (
+        EraChara.get(target).cflag.get(374) < 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(`「咕啊…咕啊～…呼啊～啊啊…要、要坏掉了………」`);
+        await era.printAndWait(`慢慢的把蠕虫从${target_name}的肛门里拔出来………`);
+        // CFLAG:374  = 1（变量语义：CFLAG 族，374）
+        EraChara.get(target).cflag.set(374, 1);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 14：阴蒂夹 */
+  async com_14(rand) {
+    const { target, target_name } = bind_ctx(rand);
+    if (EraChara.get(target).tequip.get(14)) {
+      if (EraChara.get(target).cflag.get(315) == 0) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「要、要是把这个夹上的话…敏感的阴蒂一定会因为太舒服了发了疯吧？」`,
+          );
+          await era.printAndWait(
+            `「啊…啊啊…嗯…啊哈…啊啊啊啊啊啊啊啊${heart(1)}」`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「啊…嗯啊被这么色情的东西夹住的话…我…我会…呼啊…啊啊${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「哈啊！嗯…这、就算这样…咕呜…我、我也不会认输的…呜…啊啊！」`,
+          );
+        }
+        // CFLAG:315  = 1（变量语义：CFLAG 族，315）
+        EraChara.get(target).cflag.set(315, 1);
+        return 0;
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(315) <= 4 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊咿${heart(1)} 阴蒂…啊啊咿咿呀咿咿啊哇啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `紧紧的夹住了阴蒂，${target_name}感受着疼痛与快感的双重刺激。`,
+          );
+          await era.printAndWait(
+            `「啊啊呜咿咿！要、马上要去了…啊啊呜啊啊啊啊啊～${heart(1)}」`,
+          );
+          // CFLAG:315  = 5（变量语义：CFLAG 族，315）
+          EraChara.get(target).cflag.set(315, 5);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(315) <= 3 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊嗯啊…阴蒂感觉好舒服…啊啊嗯啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `紧紧的夹住了阴蒂，${target_name}感受着疼痛与快感的双重刺激。`,
+          );
+          await era.printAndWait(`「啊啊嗯…好、好舒服……啊啊嗯…嗯…哈咕！」`);
+          // CFLAG:315  = 4（变量语义：CFLAG 族，315）
+          EraChara.get(target).cflag.set(315, 4);
+        } else if (
+          EraChara.get(target).abl.get(0) >= 3 &&
+          (EraChara.get(target).cflag.get(315) <= 2 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「哈啊…我、我…居然只是这样就有感觉了…啊…啊呜…咿、咿呀………！」`,
+          );
+          await era.printAndWait(`${target_name}被阴蒂夹毫不留情地欺负着…………`);
+          // CFLAG:315  = 3（变量语义：CFLAG 族，315）
+          EraChara.get(target).cflag.set(315, 3);
+        } else if (
+          EraChara.get(target).cflag.get(315) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
+          await era.printAndWait(
+            `「啊咕呜…太、太紧了…求你取…取掉、好难受…刺激太强了…呜！求你关掉…啊啊啊！！」`,
+          );
+          await era.printAndWait(
+            `强烈的刺激让${target_name}的膝盖不住的抖动………`,
+          );
+          // CFLAG:315  = 2（变量语义：CFLAG 族，315）
+          EraChara.get(target).cflag.set(315, 2);
+        }
+        return 0;
+      }
+    } else if (EraChara.get(target).tequip.get(14) == 0) {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(375) < 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「啊啊嗯…其实一直夹着也不错呢${heart(1)}」`);
+        // CFLAG:375  = 3（变量语义：CFLAG 族，375）
+        EraChara.get(target).cflag.set(375, 3);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(375) < 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「啊…啊啊啊…已、已经可以取掉了吗…？」`);
+        // CFLAG:375  = 2（变量语义：CFLAG 族，375）
+        EraChara.get(target).cflag.set(375, 2);
+      } else if (
+        EraChara.get(target).cflag.get(375) < 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(`「哈啊呜嗯啊啊…呜咕呜咕…都已经变肿了………」`);
+        await era.printAndWait(`${target_name}`);
+        // CFLAG:375  = 1（变量语义：CFLAG 族，375）
+        EraChara.get(target).cflag.set(375, 1);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 15：乳头夹 */
+  async com_15(rand) {
+    const { target, target_name } = bind_ctx(rand);
+    if (EraChara.get(target).tequip.get(15)) {
+      if (EraChara.get(target).cflag.get(316) == 0) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「咿呀啊！这、这么…好厉害…的感觉…啊啊啊…啊啊嗯啊啊${heart(1)}」`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「唔呼…呼哇啊啊啊啊…我的乳头…这个玩具…唔唔啊啊！啊唔啊啊啊${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「什么咿呀啊！这种东西…在我美丽的胸上…唔唔啊啊啊啊～！」`,
+          );
+        }
+        // CFLAG:316  = 1（变量语义：CFLAG 族，316）
+        EraChara.get(target).cflag.set(316, 1);
+        return 0;
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(316) <= 3 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊咿${heart(1)} 啊啊${heart(1)} 一直这样就好了…唔嗯…乳头…快感涌上来了…啊啊唔${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}完全勃起的乳头被夹子夹着、持续不断的受着刺激………`,
+          );
+          // CFLAG:316  = 4（变量语义：CFLAG 族，316）
+          EraChara.get(target).cflag.set(316, 4);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(316) <= 2 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「居然对这种玩具这么有感觉…对不起、魔王大人啊啊…啊啊唔唔啊…我的身体变成了这样………唔！」`,
+          );
+          await era.printAndWait(
+            `${target_name}完全勃起的乳头被夹子夹着、持续不断的受着刺激………`,
+          );
+          // CFLAG:316  = 3（变量语义：CFLAG 族，316）
+          EraChara.get(target).cflag.set(316, 3);
+        } else if (
+          EraChara.get(target).cflag.get(316) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
+          await era.printAndWait(
+            `「咕唔…太、太过分了啦…太过分了…啊嗯唔唔！…快、快感什么的…完全没有感觉到………！」`,
+          );
+          await era.printAndWait(
+            `${target_name}完全勃起的乳头被夹子夹着、持续不断的受着刺激………`,
+          );
+          // CFLAG:316  = 2（变量语义：CFLAG 族，316）
+          EraChara.get(target).cflag.set(316, 2);
+        }
+        return 0;
+      }
+    } else if (EraChara.get(target).tequip.get(15) == 0) {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(376) < 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「呼、呼…已经要取下来了…？」`);
+        await era.printAndWait(
+          `${target_name}的乳头通红好像肿胀的要破开一样………`,
+        );
+        // CFLAG:376  = 3（变量语义：CFLAG 族，376）
+        EraChara.get(target).cflag.set(376, 3);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(376) < 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「咕呜…啊啊…只有魔王大人的嘴能治愈我的乳头哦………」`,
+        );
+        await era.printAndWait(
+          `${target_name}的乳头通红好像肿胀的要破开一样………`,
+        );
+        // CFLAG:376  = 2（变量语义：CFLAG 族，376）
+        EraChara.get(target).cflag.set(376, 2);
+      } else if (
+        EraChara.get(target).cflag.get(376) < 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(`「呼～呼～………这样的…手段太令人厌恶了………」`);
+        await era.printAndWait(
+          `${target_name}的乳头通红好像肿胀的要破开一样………`,
+        );
+        // CFLAG:376  = 1（变量语义：CFLAG 族，376）
+        EraChara.get(target).cflag.set(376, 1);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 16：榨乳器 */
+  async com_16(rand) {
+    const { target, target_name } = bind_ctx(rand);
+    if (EraChara.get(target).tequip.get(16)) {
+      if (EraChara.get(target).cflag.get(317) == 0) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「啊啊好厉害啊…原来母乳榨取是这么…这么有感觉的事吗呜咿咿咿${heart(1)}」`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「哈咿…把我的母乳卖了…能贴补一些钱把………啊啊被挤出来了啊啊${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「什、什么…母乳…是母乳…被挤出来了…啊啊…唔咿咿咿咿咿咿！」`,
+          );
+        }
+        // CFLAG:317  = 1（变量语义：CFLAG 族，317）
+        EraChara.get(target).cflag.set(317, 1);
+        return 0;
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(317) <= 3 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「呼哇…啊啊…被挤得好舒服啊…这种感觉！想要一直戴着这个东西…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}像是奶牛一样母乳从巨乳中呼呼的流出、很快装满了一瓶………`,
+          );
+          // CFLAG:317  = 4（变量语义：CFLAG 族，317）
+          EraChara.get(target).cflag.set(317, 4);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(317) <= 2 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊啊…再更多的榨取我的母乳吧！啊啊…把容器装满吧呜咿咿…啊啊啊…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}从被榨取母乳的行为中得到了快感………`,
+          );
+          // CFLAG:317  = 3（变量语义：CFLAG 族，317）
+          EraChara.get(target).cflag.set(317, 3);
+        } else if (
+          EraChara.get(target).cflag.get(317) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
+          await era.printAndWait(
+            `「唔…呜…我的母乳…已经被挤出这么多了…可以…可以停下来了吧………」`,
+          );
+          await era.printAndWait(
+            `${target_name}的巨乳被咕嘟咕嘟的榨取着母乳………`,
+          );
+          // CFLAG:317  = 2（变量语义：CFLAG 族，317）
+          EraChara.get(target).cflag.set(317, 2);
+        }
+        return 0;
+      }
+    } else if (EraChara.get(target).tequip.get(16) == 0) {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(377) < 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「咕嗯嗯…反正我的母乳也会自己流出来…一天到晚戴着也没关系吧.${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}带着淫乱的表情说着，好像是真心这样想的………`,
+        );
+        // CFLAG:377  = 3（变量语义：CFLAG 族，377）
+        EraChara.get(target).cflag.set(377, 3);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(377) < 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「啊嗯…已经好了吗………？」`);
+        await era.printAndWait(`${target_name}似乎还想要再稍微多榨取一些………`);
+        // CFLAG:377  = 2（变量语义：CFLAG 族，377）
+        EraChara.get(target).cflag.set(377, 2);
+      } else if (
+        EraChara.get(target).cflag.get(377) < 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(`「这、这种…像对待家畜一样………」`);
+        await era.printAndWait(`${target_name}因为过于屈辱流下了眼泪………`);
+        // CFLAG:377  = 1（变量语义：CFLAG 族，377）
+        EraChara.get(target).cflag.set(377, 1);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 19：肛珠 */
+  async com_19(rand) {
+    const { target, target_name } = bind_ctx(rand);
+    if (EraChara.get(target).tequip.get(19)) {
+      if (EraChara.get(target).cflag.get(320) == 0) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「啊哈哈…咿咿唔唔啊…原来我的肛门会因为放进那样的玩具变得这么舒服啊~${heart(1)}」`,
+          );
+          await era.printAndWait(`${target_name}一边呻吟着一边放松了菊花………`);
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(`「哈啊…我的屁穴…请全部放进来吧${heart(1)}」`);
+          await era.printAndWait(`${target_name}因为未知的快感呻吟着………`);
+        } else {
+          if (EraChara.get(target).abl.get(3) >= 3) {
+            await era.printAndWait(
+              `「啊咕呜…把这种像是玩具一样的东西插进…我…啊唔…啊啊啊～！」`,
+            );
+            await era.printAndWait(
+              `${target_name}被开发的肛门轻松的吞入了整串肛珠………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊啊！我的屁股绝对放不进去这种东西！呜！不要快把它拿走快拿走！」`,
+            );
+            await era.printAndWait(
+              `${target_name}尚未完全开发的肛门被强行插进肛珠，发出了悲鸣………`,
+            );
+          }
+        }
+        // CFLAG:TARGET:320  = 1（变量语义：CFLAG 族，TARGET:320）
+        EraChara.get(target).cflag.set(320, 1);
+        return 0;
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).abl.get(3) >= 3 &&
+          (EraChara.get(target).cflag.get(320) <= 6 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「哈啊…快点让我的肛门舒服起来…快点放进去嘛…啊啊${heart(1)} …啊嗯${heart(1)} …啊哈啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的肛门每插入一个珠子就发出一阵激烈的淫叫声………`,
+          );
+          // CFLAG:320  = 7（变量语义：CFLAG 族，320）
+          EraChara.get(target).cflag.set(320, 7);
+        } else if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(320) <= 5 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(`「嗯…嗯呼…哈嗯…快一点…全部塞进去嘛！」`);
+          await era.printAndWait(
+            `${target_name}发出了满足的呻吟、两腿大大的分开………`,
+          );
+          // CFLAG:320  = 6（变量语义：CFLAG 族，320）
+          EraChara.get(target).cflag.set(320, 6);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).abl.get(3) >= 3 &&
+          (EraChara.get(target).cflag.get(320) <= 4 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「呼哇…哈、啊啊啊…好棒啊…哈啊哈啊…再多放进去一些嘛…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}撒着娇求你再多塞进去一些珠子………`,
+          );
+          // CFLAG:320  = 5（变量语义：CFLAG 族，320）
+          EraChara.get(target).cflag.set(320, 5);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(320) <= 3 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「呜、啊…啊啊…满满…全部都塞进来了吗…啊啊…哈啊哈啊…嗯…啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}的肛门每塞进一个珠子都发出呻吟………`,
+          );
+          // CFLAG:320  = 4（变量语义：CFLAG 族，320）
+          EraChara.get(target).cflag.set(320, 4);
+        } else if (
+          EraChara.get(target).abl.get(3) >= 3 &&
+          (EraChara.get(target).cflag.get(320) <= 2 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「咕呜…唔唔唔…请稍微慢一点放进去…啊…啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}被开发的肛门轻松的吞入了整串肛珠………`,
+          );
+          // CFLAG:320  = 3（变量语义：CFLAG 族，320）
+          EraChara.get(target).cflag.set(320, 3);
+        } else if (
+          EraChara.get(target).cflag.get(320) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
+          await era.printAndWait(
+            `「啊呜咿咿啊啊！不要…不要这样啊!不能再继续放了啊…啊啊啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}尚未完全开发的肛门被强行插进肛珠，发出了悲鸣………`,
+          );
+          // CFLAG:320  = 2（变量语义：CFLAG 族，320）
+          EraChara.get(target).cflag.set(320, 2);
+        }
+        return 0;
+      }
+    } else if (EraChara.get(target).tequip.get(19) == 0) {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(379) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊哈哇哇哇…肛门唔咕唔咕啊啊…好强烈唔啊啊啊…啊唔咿咿咿咿…哇哇哇哇哇…这、这太…激烈了唔唔唔…${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `一口气抽出屁股里的所有肛珠，${target_name}因为过于强烈的快感快乐的翻了白眼，口水流个不停………`,
+        );
+        // CFLAG:379  = 6（变量语义：CFLAG 族，379）
+        EraChara.get(target).cflag.set(379, 6);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(379) < 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊！肛门要坏掉了坏掉了…啊呜咿咿咿咿咿呜！」`,
+        );
+        await era.printAndWait(
+          `一口气抽出全部肛珠，强烈的刺激让${target_name}不由发出了悲鸣………`,
+        );
+        // CFLAG:379  = 5（变量语义：CFLAG 族，379）
+        EraChara.get(target).cflag.set(379, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(379) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊啊…啊呜啊咿咿咿咿咿呜…太刺激了太刺激了啊啊啊啊啊${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `一口气抽出了屁股里的所有肛珠，${target_name}因为多度的快感，肛门蠕动颤抖着，肠液不住的流淌………`,
+        );
+        // CFLAG:379  = 4（变量语义：CFLAG 族，379）
+        EraChara.get(target).cflag.set(379, 4);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(379) < 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…啊…呜咿咿咿呜呜…屁、屁股要坏掉了…已经不行了………」`,
+        );
+        await era.printAndWait(
+          `肛珠一口气被拔出，${target_name}的眼泪不受控制流了下来………`,
+        );
+        // CFLAG:379  = 3（变量语义：CFLAG 族，379）
+        EraChara.get(target).cflag.set(379, 3);
+      } else if (
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(379) < 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「呜啊、停、停下！呜…呜啊啊啊啊啊啊啊！」`);
+        await era.printAndWait(
+          `一口气抽出全部肛珠，强烈的刺激让${target_name}发出了阵阵娇喘………`,
+        );
+        // CFLAG:379  = 2（变量语义：CFLAG 族，379）
+        EraChara.get(target).cflag.set(379, 2);
+      } else if (
+        EraChara.get(target).cflag.get(379) < 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(`「唔！停下！快停下！啊！咿！啊啊啊啊～！」`);
+        await era.printAndWait(
+          `一口气抽出全部肛珠，强烈的刺激让${target_name}尖叫着………`,
+        );
+        // CFLAG:379  = 1（变量语义：CFLAG 族，379）
+        EraChara.get(target).cflag.set(379, 1);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 20：正常位 */
+  async com_20(rand) {
+    const { rand_n, target, target_name, player_name, master } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(321) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「啊啊嗯～…还真是不客气啊…咕、啊…呼呼…这疼痛…真是受不了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}压住了${target_name}那具丰满的肉体、品尝了处女的肉体。`,
+          );
+          await era.printAndWait(
+            `${target_name}的秘裂流出鲜血，这种痛苦反而让${target_name}感到了更强烈的快感。`,
+          );
+          await era.printAndWait(
+            `「啊…啊呼啊嗯嗯${heart(1)} 我…如果一直都这么舒服的话，不管多少次处女都可以交出去呢${heart(1)}」`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「啊…嗯…呼、插进来了…啊啊啊…呼…啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被${player_name}紧紧的按在地上、在阴茎插进去的时候不住的颤抖着。`,
+          );
+          await era.printAndWait(
+            `阴茎在蜜壶里一路突破，再次夺走了处女膜、${target_name}吐露的感动的呻吟。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊～！…魔王大人…魔王大人…我永远都是你的东西了${heart(1)} 啊啊！不要离开我！」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「不会吧！…我的处女膜居然再生了…处女要再次被夺走…可恶！」`,
+          );
+          await era.printAndWait(
+            `${player_name}的阴茎一路突破了处女膜，插进${target_name}的最深处。`,
+          );
+          await era.printAndWait(
+            `「咕啊嗯！…又再次尝到了这种痛苦…真是…到底…可恶！」`,
+          );
+          await era.printAndWait(
+            `${target_name}被夺走了处女，因为痛苦咬紧的嘴唇………`,
+          );
+        }
+      } else {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「呼呼…嗯…啊啊${heart(1)} 我果然…爱死魔王大人的肉棒了${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的蜜壶最深处被${player_name}的肉棒贯穿了、难以言喻的快感让${target_name}发出了呻吟。`,
+          );
+          await era.printAndWait(
+            `「来吧…我的身体请随意品尝…啊啊…魔王大人啊…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}因为那句撒娇的话而鼓起干劲、交合声和${target_name}的喘息声刺激着${player_name}的耳朵………`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「哈…哈…嗯…呼哈…哇、居然这么有感觉…啊啊…啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}那丰满的身体在${player_name}的怀里感到安心、无力的瘫软着。`,
+          );
+          await era.printAndWait(
+            `${player_name}的阴茎每次抽送都会在秘崩中溅起爱液、${target_name}甘美的呻吟在耳边回响。`,
+          );
+          await era.printAndWait(
+            `「啊啊嗯…呼呼…啊啊嗯${heart(1)} 啊啊…不错啊啊…请抱紧我${heart(1)}」`,
+          );
+        } else {
+          if (EraChara.get(target).cflag.get(10) == 1) {
+            await era.printAndWait(
+              `「啊咕！…突、突然要侵犯我什么的…啊啊啊！…真是太过分了…啊啊！」`,
+            );
+            await era.printAndWait(
+              `为了让${target_name}搞清自己已经不是亲卫队长、而是魔王的女奴、${player_name}在第一次调教时就毫不留情的侵犯了她。`,
+            );
+            await era.printAndWait(`「哈…哈…唔…咕呜！」`);
+            if (EraChara.get(master).abl.get(12) > 5) {
+              await era.printAndWait(
+                `「就、就算这样…也没什么大不了的…啊…啊啊！啊嗯！」`,
+              );
+              await era.printAndWait(
+                `这副被狂王疼爱的${target_name}的丰满身体，${player_name}每动一次都表现出敏感的反应。`,
+              );
+              await era.printAndWait(
+                `「哈、早点弄完走开吧…这种事情…啊啊咕呜呜…啊嗯！」`,
+              );
+              await era.printAndWait(
+                `${target_name}这副迷人的身体已经是${player_name}的东西了、日后慢慢的侵犯她吧………`,
+              );
+            } else {
+              await era.printAndWait(`「呼、也没什么大不了的…嗯…嗯…嗯唔唔」`);
+              await era.printAndWait(
+                `这副被狂王疼爱的${target_name}的丰满身体被${player_name}侵犯了。${target_name}每动一次都发出闷哼的声音。`,
+              );
+              await era.printAndWait(`「以为用这种姿势…嗯…呼…唔…嗯…咕！」`);
+              await era.printAndWait(
+                `${target_name}被侵犯着，脸上的富余的表情逐渐瓦解了………`,
+              );
+            }
+          } else {
+            if (EraChara.get(master).abl.get(12) > 5) {
+              await era.printAndWait(`「唔…咕…在深处…啊…啊啊…嗯咕呜！」`);
+              await era.printAndWait(
+                `${target_name}的阴道深处被${player_name}的阴茎侵犯着。${target_name}在发出悲鸣的一瞬间咬紧嘴唇，忍耐着。`,
+              );
+              await era.printAndWait(
+                `「哈啊哈啊…就、就这种程度也想让我屈服吗…嗯…服…嗯嗯嗯！」`,
+              );
+              await era.printAndWait(
+                `在${target_name}身上慢慢的摇晃着、看来比预想的要能忍耐啊，不过这就是调教的乐趣嘛………`,
+              );
+            } else {
+              await era.printAndWait(
+                `「呜咕…哈啊哈啊…呼、真的有放进来吗？也没什么大不了的吗…啊…呜、不要动！」`,
+              );
+              await era.printAndWait(
+                `按住${target_name}阴茎激烈的抽送着、${target_name}露出厌恶的表情，不时的骂着。`,
+              );
+              await era.printAndWait(
+                `「嗯…咕呜…只、只有这种程度吗我一点感觉都没有…啊啊！你真的在侵犯我吗？…嗯咕唔唔！」`,
+              );
+              await era.printAndWait(
+                `因为很痛${target_name}发出了悲鸣。不过这种事情不必介意、${target_name}只是一个奴隶而已………`,
+              );
+            }
+          }
+        }
+      }
+      // CFLAG:321  = 1（变量语义：CFLAG 族，321）
+      EraChara.get(target).cflag.set(321, 1);
+      return 0;
+    } else {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「啊嗯…不用客气…哈、啊…唔呼…这种痛感…真是不好忍受啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}按住${target_name}丰满的身体、‘品尝’着处女的滋味。`,
+          );
+          await era.printAndWait(
+            `${target_name}秘裂流出血来，但这种痛感对现在的${target_name}只是煽动快感的来源罢了。`,
+          );
+          await era.printAndWait(
+            `「啊…啊哈啊嗯${heart(1)} 突然觉得…如果是这种心情，多被夺走几次处女也不错呢${heart(1)}」`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「啊…嗯…插、插入进来了…啊啊…唔…啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被${player_name}紧紧的按着、感受到阴茎进入的快感而颤抖了起来。`,
+          );
+          await era.printAndWait(
+            `在阴茎缓缓进入蜜壶夺走处女的瞬间、${target_name}吐露了动人的呻吟。`,
+          );
+          await era.printAndWait(
+            `「啊～啊啊～！…魔王大人…魔王大人…我变成你的东西了${heart(1)} 啊～！永远不会分开了！」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「咕啊！…居然把我的处女膜再生…又夺走了…咕～唔！」`,
+          );
+          await era.printAndWait(
+            `${player_name}的阴茎撕破处女膜进到了${target_name}深处。`,
+          );
+          await era.printAndWait(`「咕呜！…居然又一次感到这种痛楚…呜…咕…！」`);
+          await era.printAndWait(
+            `${target_name}被按住，感到被夺走处女的痛楚而咬紧的嘴唇………`,
+          );
+        }
+        return 0;
+      }
+
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(321) <= 8 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊嗯！嗯…再激烈一点想要再激烈一点啊啊～！${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的蜜壶深处被${player_name}的阴茎贯穿、${target_name}吐露出诱人的呻吟。${player_name}更激烈的抽插了起来。`,
+          );
+          await era.printAndWait(
+            `「呼啊呼啊${heart(1)} 咕啾咕啾的${heart(1)} 咕啾咕啾的侵犯我的小穴吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的蜜壶随着被侵犯而越来越有感觉、湿乎乎的皱褶包裹着${player_name}的阴茎、互相寻求着快乐。`,
+          );
+          await era.printAndWait(
+            `「咕嗯嗯啊…啊啊～啊嗯啊嗯…啊啊啊啊啊啊${heart(1)}」`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊…嗯、好急人…我明明想要更激烈一点…啊嗯啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}慢慢的动着腰，搅动着${target_name}的蜜壶。`,
+          );
+          await era.printAndWait(
+            `${target_name}急不可待的上下动着腰，催促着${player_name}。`,
+          );
+          await era.printAndWait(
+            `「求你了…激烈的侵犯我的小穴吧…啊啊啊——停不下来啊！」`,
+          );
+          await era.printAndWait(
+            `因为${target_name}那像痴女一样的祈求，${player_name}苦笑着鼓起了干劲。`,
+          );
+          await era.printAndWait(
+            `「嗯呀…十分感谢…小穴小穴好舒服${heart(1)} 最喜欢魔王大人的肉棒了${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊${heart(1)} 这个姿势是…认真的侵犯我呢${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被不停的插着、漏出了陶醉的声音。丰满的身体开始散发出了淫靡的香味。`,
+          );
+          await era.printAndWait(
+            `「快点快点…咕噜咕噜的侵犯我的小学${heart(1)} 让我发狂吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `苦笑道”你已经是小穴狂了”的${player_name}更激烈的抽送起了阴茎。`,
+          );
+          await era.printAndWait(
+            `「咕咦…这样就好${heart(1)} 小穴最棒了${heart(1)}」`,
+          );
+        }
+        // CFLAG:321  = 9（变量语义：CFLAG 族，321）
+        EraChara.get(target).cflag.set(321, 9);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(321) <= 7 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「如果知道是这么舒服的话…能更早…成为魔王大人的东西就好了${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}就像是什么被解放了一样一边叫着一边抱着${player_name}。`,
+          );
+          await era.printAndWait(
+            `${player_name}的被抱着的后背、就像想想的那样指甲插了进来。连那个痛处都感觉很舒服的${player_name}激烈的不停抽送着。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊嗯啊啊…啊嗯继续…继续抱我…啊嗯啊啊啊——${heart(1)}」`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊咕！最喜欢连深处都被疼爱了${heart(1)} 啊啊啊——${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被不停的插着、因为从上面被激烈插入的蜜壶而发出野兽般的声音。`,
+          );
+          await era.printAndWait(
+            `「哦哦哦哦${heart(1)} 插进来了，插进来了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}为了更好的品味着蜜壶、抓住${target_name}的脚腕压向地面，更快的动了起来。`,
+          );
+          await era.printAndWait(
+            `「呀啊啊${heart(1)} 啊啊啊啊…要、要坏掉了…要坏掉了啊…哦哦啊嗯哦${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「嗯哈哈嗯啊…嗯咕——${heart(1)} 里面好舒服…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边被侵犯着蜜壶，一边被${player_name}紧紧地抱着。汗液在身体上散发出煽情的气味。`,
+          );
+          await era.printAndWait(
+            `「啊嗯啊啊…魔王大人的肉棒和我的子宫啾啾的接吻了…啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被${player_name}插入到了深处，前后动着腰、发出着悲鸣似的娇喘………`,
+          );
+        }
+        // CFLAG:321  = 8（变量语义：CFLAG 族，321）
+        EraChara.get(target).cflag.set(321, 8);
+      } else if (
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(321) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「呼——…呼——…快、快动起来！请动起来…哦、哦！求你了！」`,
+          );
+          await era.printAndWait(
+            `${player_name}插入着${target_name}的蜜壶就那样不动，享受着阴茎被包裹的感觉时，${target_name}发出了祈求的声音。`,
+          );
+          await era.printAndWait(
+            `「不要，不要这样！你要负起把、把我变得奇怪的责任…啊啊啊啊啊～！」`,
+          );
+          await era.printAndWait(
+            `对于性爱狂的${target_name}来说，继续保持这样就像是拷问一样吧、${player_name}默默地笑着，慢慢的动起了腰………`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊恩…哈哈…啊啊啊…肉棒好舒服啊呀啊呀呀呀呀呀！」`,
+          );
+          await era.printAndWait(
+            `随着${player_name}抽送阴茎，${target_name}发出了野兽般的悲鸣。`,
+          );
+          await era.printAndWait(
+            `蜜壶包裹着${player_name}的阴茎、交换着无上的快乐。`,
+          );
+          await era.printAndWait(`「我…这样…这样！嗯啊啊啊啊…嗯啊啊啊啊啊啊」`);
+        } else {
+          await era.printAndWait(
+            `「啊嗯啊啊啊…我才不是输给了肉棒啊啊嗯啊啊呀！」`,
+          );
+          await era.printAndWait(
+            `蜜壶的深处被阴茎插入、${target_name}颤抖的伸出来、发出微弱的悲鸣。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊——！啊…啊哈！不行…输给肉棒…啊咦咦咦咦咦咦！」`,
+          );
+          await era.printAndWait(
+            `“已经是性爱狂了，事到如今还这样”${player_name}一边苦笑着、一边愉快的侵犯者${target_name}的蜜壶………`,
+          );
+        }
+        // CFLAG:321  = 7（变量语义：CFLAG 族，321）
+        EraChara.get(target).cflag.set(321, 7);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(321) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊啊嗯！嗯…好、好深…啊啊…嗯…忍不了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的蜜壶的深处被${player_name}的阴茎贯穿、${target_name}发出了感动的声音。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「啊嗯…啊…啊哈${heart(1)} 可以哦…继续把我的小穴侵犯的乱七八糟的吧${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${player_name}因为这句话而鼓起了干劲、水声和${target_name}的喘息声舒服的刺激着${player_name}的耳朵………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「哈哈…嗯啊！好舒服${heart(1)} 更多的调教我的小穴吧${heart(1)}」`,
+            );
+          }
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊…这么温柔的动作是不行的啊！我明明更喜欢激烈的方式…嗯啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}慢慢的动着腰，搅拌着${target_name}的蜜壶。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `让${target_name}焦急不已的动作、让淫乱的蜜壶敏感的反应着。`,
+            );
+            await era.printAndWait(
+              `「嗯啊嗯…啊…啊啊…嗯！哈哈…啊嗯啊…啊嗯…${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `「啊啊啊${heart(1)} 啊嗯…慢也可以，就这样继续动吧${heart(1)}」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「嗯…咕…啊啊…更激烈的动起来！我讨厌这样…着急…啊啊嗯${heart(1)}」`,
+            );
+          }
+        } else {
+          await era.printAndWait(
+            `「啊啊恩…这个姿势的话全都被看见了${heart(1)}啊啊嗯啊啊啊啊啊～${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被不停的插着、因为从上面被激烈插入的蜜壶而发出喘息。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「啊啊！好深啊！啊嗯啊啊${heart(1)} 小穴全部被侵犯了…嗯啊…啊呀啊啊啊啊啊啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}因为蜜壶深处被挖掘而发出了悲鸣一样的喘息………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊嗯！好激烈啊${heart(1)} 这个好棒，要变成喜欢肉棒的奴隶了啊${heart(1)}」`,
+            );
+          }
+        }
+        // CFLAG:321  = 6（变量语义：CFLAG 族，321）
+        EraChara.get(target).cflag.set(321, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(321) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「哈啊…哈啊…嗯…嗯啊…感觉到了…感觉到了魔王大人的爱了${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}把丰满的身体安心的托付给${player_name}、就那样保持着这个姿势。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `随着${player_name}的阴茎抽送，秘裂都会飞出爱液、${target_name}甜美的声音在旁边回响着。`,
+            );
+            await era.printAndWait(
+              `「啊啊嗯…哈哈…啊啊嗯${heart(1)} 啊啊…好棒…请继续抱我吧${heart(1)}」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊啊…嗯…我没关系的…更加…激烈的…爱我吧${heart(1)}」`,
+            );
+          }
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「嗯哈哈…啊嗯…啊啊${heart(1)} 好棒…啊嗯更多…更多${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为有感觉而紧紧地抱住${player_name}。汗液在身体上散发出煽情的气味。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「啊啊…继续…继续爱我吧${heart(1)} 激烈的…好棒啊啊啊啊啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `输给${target_name}祈求的${player_name}开始了激烈的抽送。${target_name}发出了愉快的声音………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「嗯咕…好激烈…好激烈啊…啊啊啊…但是…这样就好…啊啊！」`,
+            );
+          }
+        } else {
+          await era.printAndWait(`「嗯啊这么舒服的话…嗯啊嗯…啊啊${heart(1)}」`);
+          await era.printAndWait(
+            `${target_name}被不停的插着、因为从上面被激烈插入的蜜壶而发出喘息。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「啊嗯${heart(1)} 啊啊啊${heart(1)} 插到深处来了${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `有感觉的${target_name}的腿一下伸了出来、${player_name}抓住脚腕压在了地上，更快的动了起来。`,
+            );
+            await era.printAndWait(
+              `「啊啊啊啊${heart(1)} 嗯啊…这样停不下来啊…啊啊啊——啊啊啊啊——${heart(1)}」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊啊！啊！我的哪里…啊嗯…已经变成魔王大人的形状了${heart(1)}」`,
+            );
+          }
+        }
+        // CFLAG:321  = 5（变量语义：CFLAG 族，321）
+        EraChara.get(target).cflag.set(321, 5);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(321) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(`「啊…啊啊恩！…咕…哈哈…嗯啊啊嗯！」`);
+          await era.printAndWait(
+            `${target_name}随着${player_name}插进蜜壶而发出了喘息声、享受着因快感而苦闷这的${target_name}的${player_name}更激烈的抽送了起来。`,
+          );
+          if (rand_n(2) == 0) {
+            await era.printAndWait(
+              `「啊啊！太、太激烈了！饶、饶了我吧…呀啊啊啊啊——！」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「这样的话我嗯啊呀…啊啊啊嗯！咦…已、已经忍耐…啊啊啊——！」`,
+            );
+          }
+          await era.printAndWait(
+            `${target_name}的蜜壶每次被插入都会飞溅出爱液、${player_name}的腰一定到绝顶为止都不会停下来吧………`,
+          );
+        } else {
+          await era.printAndWait(`「不可能…我…这么有感觉什么的、啊啊啊啊！」`);
+          await era.printAndWait(
+            `${target_name}终于对${player_name}的腰的动作有感觉了、蜜壶每次被插进来都会啾啾的包裹回去。`,
+          );
+          if (rand_n(2) == 0) {
+            await era.printAndWait(
+              `「啊啊啊！啊嗯…不行…不行了…啊咦…呀啊啊啊啊！我、我要…不、不行了啊啊！」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊咕！不行不行…这么插进来的话要不行了…啊嗯嗯…啊啊啊——！」`,
+            );
+          }
+          await era.printAndWait(
+            `${player_name}一边笑着，一边品味着包裹过来的${target_name}蜜壶的感触………`,
+          );
+        }
+        // CFLAG:321  = 4（变量语义：CFLAG 族，321）
+        EraChara.get(target).cflag.set(321, 4);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(321) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(
+            `「哈啊哈啊…嗯咕…！我能老师的被抱着…啊嗯…并不是因为感觉…嗯！很舒服…嗯啊…」`,
+          );
+          await era.printAndWait(
+            `虽然${target_name}随着${player_name}轻轻的突刺而发出了喘息、但一点都没有承认自己有感觉。`,
+          );
+          await era.printAndWait(
+            `「来、来吧…快点…嗯啊嗯…快点…射…出来…啊啊啊啊啊…也可以啊」`,
+          );
+        } else {
+          await era.printAndWait(`「哈哈…嗯！咕…你不可能让我去的…啊…嗯咕！」`);
+          await era.printAndWait(
+            `${target_name}被${player_name}压着，不停的侵犯者。已经不可能逃走了。`,
+          );
+          await era.printAndWait(
+            `「嗯！呵呵呵、现在这样就可以了…啊啊！那、哪里！」`,
+          );
+        }
+        // CFLAG:321  = 3（变量语义：CFLAG 族，321）
+        EraChara.get(target).cflag.set(321, 3);
+      } else if (
+        EraChara.get(target).cflag.get(321) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(`「啊啊…又是这样…咕咕啊啊！」`);
+          await era.printAndWait(
+            `${player_name}压住${target_name}、把阴茎差劲了小穴深处。${target_name}不自觉的发出的悲鸣，慢慢的变成了闷哼的喘息声。`,
+          );
+          await era.printAndWait(`「嗯啊嗯啊…嗯咕…嗯…嗯啊咕…啊…嗯咕——！」`);
+        } else {
+          await era.printAndWait(`「嗯啊嗯啊…所以就打算侵犯我么？」`);
+          await era.printAndWait(
+            `${player_name}压住${target_name}激烈的抽送着阴茎、${target_name}一脸讨厌的表情骂了回来。`,
+          );
+          await era.printAndWait(
+            `「这么没自信的腰想让我有感觉什么的…嗯…还早100年呢…嗯咕」`,
+          );
+        }
+        // CFLAG:321  = 2（变量语义：CFLAG 族，321）
+        EraChara.get(target).cflag.set(321, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 21：背后位 */
+  async com_21(rand) {
+    const { rand_n, target, target_name, player_name, master } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(322) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「啊啊嗯…从后面被侵犯…处女被夺走什么的…啊嗯…啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被${player_name}从后面把阴茎插进来的感觉从后背传了上来。`,
+          );
+          await era.printAndWait(
+            `插进蜜壶、处女再次失去的瞬间、蜜壶好像要融化一样引导着${player_name}的阴茎开始动了起来。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊嗯…我的小穴在说它想要肉棒${heart(1)} 快点${heart(1)} 快插进来${heart(1)} 把我侵犯的乱七八糟的吧！」`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「啊啊…啊啊嗯…慢、慢慢的插入…品味我处女膜的感觉吧…啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为被${player_name}从后面插入阴茎的感觉而颤抖着。`,
+          );
+          await era.printAndWait(
+            `阴茎挖掘着${target_name}的蜜壶、处女再次被夺走的瞬间、${target_name}漏出了感动的声音。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊——！…魔王大人…我…我${target_name}成为你的东西了${heart(1)}`,
+          );
+        } else {
+          await era.printAndWait(
+            `「这样…咕…咕…和先给狂王大人时一样的姿势…啊…啊啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}丰满的屁股、阴茎一口气插破了处女摸，直到${target_name}的深处。`,
+          );
+          await era.printAndWait(`「啊啊！不要…不要啊…不要玷污我的回忆！」`);
+          await era.printAndWait(
+            `${target_name}因为处女被夺走而大声的哭泣着………`,
+          );
+        }
+      } else {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「啊啊嗯…！激烈的激烈的好棒${heart(1)} 啊嗯啊啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的腰、一次次的用腰撞击着她丰满的屁股。`,
+          );
+          await era.printAndWait(
+            `每次插入蜜汁都会飞溅出来、${target_name}的嘴里发出了下流的娇喘。`,
+          );
+          await era.printAndWait(
+            `「啊嗯啊啊嗯哈…肉棒${heart(1)} 肉棒好舒服啊${heart(1)} 继续侵犯我的小穴吧${heart(1)}」`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「呵呵呵…想要征服我的屁股呢…啊啊…好啊…好啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被抓住屁股，撒娇似的说道。满是蜜汁的屁股被分开，阴茎一口气插了进去。`,
+          );
+          await era.printAndWait(
+            `「嗯啊啊${heart(1)} 啊啊啊啊——！嗯…比平时更深…啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `被插到深处的${target_name}的秘裂紧紧地舒服的包裹了上来………`,
+          );
+        } else {
+          if (EraChara.get(target).cflag.get(10) == 1) {
+            await era.printAndWait(`「我从后面、啊！被侵犯什么的…咕啊啊啊！」`);
+            await era.printAndWait(
+              `为了让${target_name}明白自己已经不是亲卫队长而是牝奴隶、${player_name}最初的调教就是侵犯她。`,
+            );
+            await era.printAndWait(`「哈…哈…唔…咕！」`);
+            if (EraChara.get(master).abl.get(12) > 5) {
+              await era.printAndWait(`「啊啊…好深…好深…啊咕啊啊啊！」`);
+              await era.printAndWait(
+                `抓住被狂王不知道插过多少次的${target_name}的丰满的屁股、${player_name}毫不留情的抽送着。`,
+              );
+              await era.printAndWait(
+                `「快、快离开…快离开！我…啊啊！呀…啊啊——！」`,
+              );
+              await era.printAndWait(
+                `${player_name}因为这敏感的反应而笑着、${player_name}继续从后面侵犯者她………`,
+              );
+            } else {
+              await era.printAndWait(`「嗯…咕…没、没什么大不了的呢…嗯！」`);
+              await era.printAndWait(
+                `抓住被狂王不知道插过多少次的${target_name}的丰满的屁股、${player_name}毫不留情的抽送着。`,
+              );
+              await era.printAndWait(
+                `「哈咕！只是单纯的激烈的插进来的话…啊咕！…我是不可能有感觉的…啊啊！」`,
+              );
+              await era.printAndWait(
+                `${target_name}虽然被侵犯着，对${player_name}强硬的态度却还没有崩溃………`,
+              );
+            }
+          } else {
+            if (EraChara.get(master).abl.get(12) > 5) {
+              await era.printAndWait(`「啊啊…好深…好深…啊咕啊啊啊！」`);
+              await era.printAndWait(
+                `抓住被狂王不知道插过多少次的${target_name}的丰满的屁股、${player_name}毫不留情的插了进去。`,
+              );
+              await era.printAndWait(
+                `「快、快离开…快离开！我…啊啊！呀…啊啊——！」`,
+              );
+              await era.printAndWait(
+                `${player_name}因为这敏感的反应而笑着、${player_name}继续从后面侵犯者她………`,
+              );
+            } else {
+              await era.printAndWait(`「嗯…咕…没、没什么大不了的呢…嗯！」`);
+              await era.printAndWait(
+                `抓住被狂王不知道插过多少次的${target_name}的丰满的屁股、${player_name}毫不留情的插了进去。`,
+              );
+              await era.printAndWait(
+                `「哈咕！只是单纯的激烈的插进来的话…啊咕！…我是不可能有感觉的…啊啊！」`,
+              );
+              await era.printAndWait(
+                `${target_name}虽然被侵犯着，对${player_name}强硬的态度却还没有崩溃………`,
+              );
+            }
+          }
+        }
+      }
+      // CFLAG:322  = 1（变量语义：CFLAG 族，322）
+      EraChara.get(target).cflag.set(322, 1);
+      return 0;
+    } else {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「啊啊嗯…从后面被侵犯…处女被夺走什么的…啊嗯…啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被${player_name}从后面把阴茎插进来的感觉从后背传了上来。`,
+          );
+          await era.printAndWait(
+            `插进蜜壶、处女再次失去的瞬间、蜜壶好像要融化一样引导着${player_name}的阴茎开始动了起来。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊嗯…我的小穴在说它想要肉棒${heart(1)} 快点${heart(1)} 快插进来${heart(1)} 把我侵犯的乱七八糟的吧！」`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「啊啊…啊啊嗯…慢、慢慢的插入…品味我处女膜的感觉吧…啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为被${player_name}从后面插入阴茎的感觉而颤抖着。`,
+          );
+          await era.printAndWait(
+            `阴茎挖掘着${target_name}的蜜壶、处女再次被夺走的瞬间、${target_name}漏出了感动的声音。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊——！…魔王大人…我…我${target_name}成为你的东西了${heart(1)}`,
+          );
+        } else {
+          await era.printAndWait(
+            `「这样…咕…咕…和先给狂王大人时一样的姿势…啊…啊啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}丰满的屁股、阴茎一口气插破了处女摸，直到${target_name}的深处。`,
+          );
+          await era.printAndWait(`「啊啊！不要…不要啊…不要玷污我的回忆！」`);
+          await era.printAndWait(
+            `${target_name}因为处女被夺走而大声的哭泣着………`,
+          );
+        }
+        return 0;
+      }
+
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 8 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「激烈的好舒服${heart(1)} 啊哦哦嗯哦啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的腰、一次次的用腰撞击着她丰满的屁股。`,
+          );
+          await era.printAndWait(
+            `每次插入蜜汁都会飞溅出来、${target_name}的嘴固定在“哦”的形状，发出了娇喘。`,
+          );
+          await era.printAndWait(
+            `「哦哦啊啊${heart(1)} 哦哦哦…哪里哦哦哦哦哦${heart(1)} 啊哦哦哦哦哦${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `看着完全变成野兽一样的性爱狂${target_name}，${player_name}苦笑的继续侵犯着………`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「小穴${heart(1)} 小穴好舒服${heart(1)} 继续用肉棒侵犯小穴吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边被侵犯着丰满的屁股，一边喊着下流的语言。就算是亲卫队长这样也已经废了吧，这么想着的${player_name}继续动着腰。`,
+          );
+          await era.printAndWait(
+            `「嗯啊啊啊啊${heart(1)} 啊呀啊啊${heart(1)} 肉棒好棒${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `发出格外高亢的声音的${target_name}流出了唾液。带着那样恍惚的样子的${target_name}继续被${player_name}侵犯着。`,
+          );
+          await era.printAndWait(
+            `「哈啊啊啊${heart(1)} 啊啊啊…好…好棒肉棒好棒…我已经只要肉棒就能活下去了${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「嗯啊！啊嗯…激烈的肉棒好棒${heart(1)} 好喜欢肉棒${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}随着后面的抽查而晃动着巨乳。看着那淫乱的姿态，${player_name}越来越快的动起了腰。`,
+          );
+          await era.printAndWait(
+            `「嗯啊…变得更激烈了！肉棒肉棒肉棒最喜欢了${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}像弄错了什么一样喊着下流的话，就那样继续被${player_name}侵犯着………`,
+          );
+        }
+        // CFLAG:322  = 9（变量语义：CFLAG 族，322）
+        EraChara.get(target).cflag.set(322, 9);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 7 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `${player_name}分开${target_name}满是蜜汁的屁股，一口气把阴茎插了进去。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊、嗯！肉棒好深${heart(1)} 啊啊啊…接下来想要更激烈点啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}如${target_name}希望的那样开始激烈的抽送。不停地被插到深处的${target_name}的蜜壶包裹着，提高着双方的快感。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊${heart(1)} 我、啊嗯…好幸福啊…被魔王大人抱好幸福啊！啊啊啊啊——${heart(1)}」`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊呢啊${heart(1)} 啊啊啊…啊嗯…咕啊${heart(1)} 从后面被抱…最棒了${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}随着后面的抽查而晃动着巨乳，发出着尖锐的叫声。`,
+          );
+          await era.printAndWait(
+            `「啊啊——${heart(1)} 哈哈…唔啊啊啊${heart(1)} 继续继续${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的蜜壶随着阴茎的插入而包裹上来、像是要吸住阴茎不让离开一样。`,
+          );
+          await era.printAndWait(
+            `「继续疼爱我…爱我、不可以拔出去哦！啊啊啊啊嗯啊啊嗯${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊嗯啊嗯${heart(1)} 这么激烈的话刚刚好！啊嗯啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的腰、为了双方的快感而专心的反复抽送着。`,
+          );
+          await era.printAndWait(
+            `「啊嗯啊啊啊哈——${heart(1)} 要坏掉了我要坏掉了${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的秘裂飞溅出汁液弄湿了两人的腿。`,
+          );
+          await era.printAndWait(
+            `感慨着自己调教出了一匹野兽的${player_name}继续侵犯着${target_name}………`,
+          );
+        }
+        // CFLAG:322  = 8（变量语义：CFLAG 族，322）
+        EraChara.get(target).cflag.set(322, 8);
+      } else if (
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「哈哈…求、求你了…不、不要、停、下了…唔…咕！」`,
+          );
+          await era.printAndWait(
+            `${target_name}被插到了子宫口附近就那样向${player_name}恳求着。`,
+          );
+          await era.printAndWait(
+            `「哦哦、哦想要把我玩坏那样侵犯我！输给肉棒了啊啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `微笑着看着${target_name}凌乱的样子，${player_name}慢慢的开始动起了腰………`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `被侵犯的这么爽不感觉对不起狂王么？”被轻轻这么说道的${target_name}将错就错的就那样高声叫了出来。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊啊嗯！啊啊啊没错！我已经没有肉棒就活不下去了！这样是不好的！啊啊！」`,
+          );
+          await era.printAndWait(
+            `「全部全部都是你的错！是把我调教成这样的你的错…啊啊啊哈哈啊！」`,
+          );
+          await era.printAndWait(
+            `每次被插蜜壶都会流出蜜汁、${target_name}漏出了被${player_name}无情的征服的样子………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「咕嗯…啊啊啊…更多更多的侵犯我吧…肉帮肉棒好像要啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}从后面被激烈的抽送着、一边抖动着巨乳一边发出着娇喘。`,
+          );
+          await era.printAndWait(
+            `「啊嗯啊啊——！停不下来啊…太舒服都快要变成笨蛋了…啊啊——！」`,
+          );
+          await era.printAndWait(
+            `蜜壶随着被插而流出的蜜汁顺着大腿在床上慢慢的扩大………`,
+          );
+        }
+        // CFLAG:322  = 7（变量语义：CFLAG 族，322）
+        EraChara.get(target).cflag.set(322, 7);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊啊啊嗯…！激烈的来了${heart(1)} 啊嗯啊啊呀${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的腰、一次次的用腰撞击着她丰满的屁股。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `一次次被插入的秘裂溢出蜜汁、${target_name}的嘴里发出了下流的娇喘。`,
+            );
+            await era.printAndWait(
+              `「啊嗯啊嗯哈…小穴好舒服！魔王大人的肉棒好舒服！啊啊——啊嗯啊啊…我快要变成小穴了${heart(1)}」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「呀啊${heart(1)} 好激烈啊啊啊！让人停不下来啊${heart(1)}」`,
+            );
+          }
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「魔王大人…继续侵犯我的小穴吧${heart(1)} 让小穴变得更舒服吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}左右摇晃着丰满的屁股祈求着${player_name}。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「你也在享受吞下肉棒榨取清液的我的小穴的触感吧？」`,
+            );
+            await era.printAndWait(
+              `边舔着嘴唇边说出的下流的话诱惑着${player_name}、被诱惑的${player_name}开始从后面激烈的侵犯着${target_name}。`,
+            );
+            await era.printAndWait(
+              `「啊啊嗯！这样！这样好舒服！啊啊…好棒啊${heart(1)} 啊啊嗯！」`,
+            );
+          } else {
+            await era.printAndWait(
+              `${player_name}抓着她的腰，插进了${target_name}的蜜壶的深处。`,
+            );
+            await era.printAndWait(
+              `「嗯啊！深深的进来了${heart(1)} 啊嗯啊啊嗯最棒了${heart(1)}」`,
+            );
+          }
+        } else {
+          await era.printAndWait(
+            `「哈嗯！啊嗯…肉棒好激烈${heart(1)} 继续…啊、啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}随着从后面被插而晃动着巨乳、如果抓住那对巨乳掐住乳沟的话，会发出什么样的叫声呢？`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「啊嗯啊啊嗯啊啊${heart(1)} 肉棒插到了子宫口啊啊啊小穴黏糊糊的要融化了了啊…${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}一边发出下流的呻吟一边继续被${player_name}侵犯着………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「激烈好棒！我的小穴的形状要变成阴茎的形状了啊${heart(1)}」`,
+            );
+          }
+        }
+        // CFLAG:322  = 6（变量语义：CFLAG 族，322）
+        EraChara.get(target).cflag.set(322, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊啊啊、嗯！插到里面来了${heart(1)} 啊啊啊…好满啊…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}分开了${target_name}被蜜汁沾满的屁股、一口气把阴茎插了进去。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「哇啊啊啊啊${heart(1)} 啊啊…嗯…忍不了啊…啊嗯啊啊嗯${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `被插到深处的${target_name}的秘裂啾啾的包裹上来、蜜壶像是洗着阴茎一样蠢动着………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「嗯…啊…啊啊…嗯啊…嗯！就算是把我弄坏…那样激烈也没关系…啊啊…${heart(1)}」`,
+            );
+          }
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(`「嗯啊嗯…啊嗯…啊…啊啊嗯${heart(1)}」`);
+          await era.printAndWait(
+            `${target_name}从后面被插入而摇晃着巨乳、漏出了喘息声。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「嗯哈${heart(1)} 我的哪里记住了魔王大人的形状了…啊嗯啊啊嗯…完美的嵌合起来了${heart(1)} 哇啊啊啊啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}被插到深处的蜜壶咬住了阴茎，给予着让人无法忍耐的快乐。`,
+            );
+            await era.printAndWait(
+              `沉迷在调教出如此淫乱的身体的感慨里的${player_name}继续激烈的抽送着………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊…啊啊啊${heart(1)} 请把我的那里变成魔王大人的形状吧${heart(1)} 嗯啊啊啊啊${heart(1)}」`,
+            );
+          }
+        } else {
+          await era.printAndWait(
+            `「啊嗯啊哦${heart(1)} 好、激烈、啊啊…我要坏掉了啊！」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的腰、为了变得更舒服而专心的反复抽插着。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「哈嗯…啊啊…被这么做的话害羞的声音嗯啊哇咕！」`,
+            );
+            await era.printAndWait(
+              `从后边被激烈的侵犯的${target_name}的蜜壶好像混入空气似的发出了”扑哧扑哧”的声音。`,
+            );
+            await era.printAndWait(
+              `「啊啊…慢、慢一点…请慢一点…呀啊！啊啊！不、不要这么激烈啊！」`,
+            );
+            await era.printAndWait(
+              `看到了${target_name}羞耻的姿态的${player_name}继续故意发出声音动着腰………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊啊…我的腰好像不是我的一样…啊嗯${heart(1)} 啊啊嗯${heart(1)}」`,
+            );
+          }
+        }
+        // CFLAG:322  = 5（变量语义：CFLAG 族，322）
+        EraChara.get(target).cflag.set(322, 5);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(`「啊啊啊！哪里哪里被插的话…嗯啊啊啊！」`);
+          await era.printAndWait(
+            `${player_name}每插一次${target_name}都会有敏感的反应。包裹过来的${target_name}的肉壶粘的不得了。`,
+          );
+          await era.printAndWait(
+            `${player_name}动着腰，细致的摩擦着${target_name}的腔壁。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊…忍不了了啊…嗯啊啊…这么…有感觉…啊啊嗯…啊啊啊——！」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊！嗯！咕啊唔…还、还早得很…这么单调的动作…啊啊嗯！」`,
+          );
+          await era.printAndWait(
+            `${player_name}把阴茎插进了黏糊糊的包裹过来的${target_name}的蜜壶。`,
+          );
+          await era.printAndWait(
+            `享受着只是那样就用敏感的反应来回应的${target_name}的混乱的身姿、${player_name}继续反复的抽送着。`,
+          );
+          await era.printAndWait(
+            `「啊！啊！啊啊！…这样…我我…啊呀啊啊啊啊啊！」`,
+          );
+        }
+        // CFLAG:322  = 4（变量语义：CFLAG 族，322）
+        EraChara.get(target).cflag.set(322, 4);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(`「嗯咕…快、快点动吧…看、看什么看…嗯！」`);
+          await era.printAndWait(
+            `${player_name}把手插到${target_name}丰满的屁股间掰了开来、${player_name}的阴茎插进了${target_name}的秘裂。`,
+          );
+          await era.printAndWait(
+            `因此而可爱的颤抖的屁股。一想到这是自己的东西${player_name}就兴奋了起来、然后感到兴奋的${player_name}开始了激烈的抽送。`,
+          );
+          await era.printAndWait(
+            `「啊嗯！啊！啊啊啊！还在想终于开始动了…好、好激烈…呀啊啊啊啊！」`,
+          );
+        } else {
+          await era.printAndWait(`「嗯咕咕…嗯唔…咕…啊咕咕咕！」`);
+          await era.printAndWait(
+            `${target_name}被${player_name}抓住腰从后面激烈的插了进来、是因为不想因为激烈的运动而忍耐不了发出悲鸣吧，她咬住自己的手腕忍耐着。`,
+          );
+          await era.printAndWait(`「嗯咕…嗯唔唔…唔！咕…呜呜呜呜呜呜！」`);
+        }
+        // CFLAG:322  = 3（变量语义：CFLAG 族，322）
+        EraChara.get(target).cflag.set(322, 3);
+      } else if (
+        EraChara.get(target).cflag.get(322) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(`「哈…哈…嗯咕…嗯…咕——！」`);
+          await era.printAndWait(
+            `抓住不知道被狂王插过多少次的${target_name}的丰满的屁股、${player_name}毫不留情的插了进去。`,
+          );
+          await era.printAndWait(`随着从后面被插${target_name}的巨乳摇动着。`);
+          await era.printAndWait(`「啊咕…唔…咕…还挺能干的吗…啊啊啊嗯！」`);
+        } else {
+          await era.printAndWait(
+            `抓住不知道被狂王插过多少次的${target_name}的丰满的屁股、${player_name}毫不留情的插了进去。`,
+          );
+          await era.printAndWait(
+            `「哈呢啊嗯！不要插得那么深！很痛啊！啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为那粗暴的动作而悲鸣着。为了更多的听到这个声音的${player_name}开始了更激烈的抽送。`,
+          );
+          await era.printAndWait(
+            `「嗯啊唔！明、明明说了…不、不要这样…啊啊噶！」`,
+          );
+        }
+        // CFLAG:322  = 2（变量语义：CFLAG 族，322）
+        EraChara.get(target).cflag.set(322, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 22：对面座位 */
+  async com_22(rand) {
+    const { rand_n, target, target_name, player_name, master } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(323) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「啊啊…啊嗯…哈啊…插进来了…魔王大人的肉棒…啊啊啊啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为被${player_name}的阴茎插入的感觉而挺直了背。`,
+          );
+          await era.printAndWait(
+            `蜜壶把阴茎全部吞下，再次失去处女的瞬间、蜜壶好像要融化了一样包裹着${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `「啊哈啊啊啊…肉棒肉棒动起来了${heart(1)} 我已经不是处女了${heart(1)}」`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「哈…哈啊…魔王大人…魔王大人…啊…啊啊…全部…全部插进来了…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为被${player_name}抱着、处女被再次夺走的感觉而一脸陶醉。`,
+          );
+          await era.printAndWait(
+            `利用自身的重量把阴茎迎入蜜壶深处、感觉着沾着破瓜之血的阴茎的${target_name}与${player_name}接着吻。`,
+          );
+          await era.printAndWait(
+            `「嗯啾啾…啾…哈…好幸福…好幸福啊…魔王大人…${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「我的…啊…咕哈嗯！啊啊啊啊！处女又被夺走了…啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}无法${player_name}的手腕中逃开。`,
+          );
+          await era.printAndWait(`「啊啊！不、不要这么摇晃！啊啊啊啊啊——！」`);
+          await era.printAndWait(
+            `${target_name}因为处女被夺走而大声的哭泣着…………`,
+          );
+        }
+      } else {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「啊哈啊…深深的进来了…啊…啊嗯…啊哈${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的蜜壶被阴茎深深的插入，${target_name}发出了甜美的声音。`,
+          );
+          await era.printAndWait(
+            `「啊啊嗯啊啊啊哈${heart(1)} 魔王大人…嗯啾啾…嗯啊啊嗯唔——${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为感动而对${player_name}不停地落下接吻之雨………`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「哈哈…魔王大人…啊啊…嗯…啊嗯插到伸出来了…啊啊…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为蜜壶的深处被阴茎插入而高兴地笑着、开始${player_name}接吻。`,
+          );
+          await era.printAndWait(
+            `「嗯啾…啾…嗯啊${heart(1)} 还想要继续接吻…啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}一边和${target_name}的舌头交缠在一起、一边开始动起了腰………`,
+          );
+        } else {
+          if (EraChara.get(target).cflag.get(10) == 1) {
+            await era.printAndWait(`「快、快离开…咕咕！」`);
+            await era.printAndWait(
+              `为了让${target_name}明白自己已经不是亲卫队长而是牝奴隶、${player_name}最初的调教就是侵犯她。`,
+            );
+            if (EraChara.get(master).abl.get(12) > 5) {
+              await era.printAndWait(`「全部插入…啊啊啊啊——！」`);
+              await era.printAndWait(
+                `就这样抱着不知道被狂王抱过多少次的${target_name}的腰、${player_name}毫不留情的激烈抽送着。`,
+              );
+              await era.printAndWait(
+                `「咕唔哈…啊啊——！快、快离开…！我对你呀…啊啊——！」`,
+              );
+              await era.printAndWait(
+                `${player_name}因为从下往上的突刺而敏感的反应着、享受着那个身姿的${player_name}继续不停地反复抽送着………`,
+              );
+            } else {
+              await era.printAndWait(
+                `「哈啊…全、全都插进来…啊啊…不、不要动了、很懂啊…啊啊」`,
+              );
+              await era.printAndWait(
+                `就这样抱着不知道被狂王抱过多少次的${target_name}的腰、${player_name}强行抽送着。`,
+              );
+              await era.printAndWait(
+                `「啊嗯！咕…这么顶上来的话我…啊啊啊…哈啊哈啊…啊咕！」`,
+              );
+              await era.printAndWait(
+                `${target_name}咬着嘴唇忍耐着${player_name}的动作………`,
+              );
+            }
+          } else {
+            if (EraChara.get(master).abl.get(12) > 5) {
+              await era.printAndWait(`「全部插入…啊啊啊啊——！」`);
+              await era.printAndWait(
+                `就这样抱着不知道被狂王抱过多少次的${target_name}的腰、${player_name}毫不留情的激烈抽送着。`,
+              );
+              await era.printAndWait(
+                `「咕唔哈…啊啊——！快、快离开…！我对你呀…啊啊——！」`,
+              );
+              await era.printAndWait(
+                `${player_name}因为从下往上的突刺而敏感的反应着、享受着那个身姿的${player_name}继续不停地反复抽送着………`,
+              );
+            } else {
+              await era.printAndWait(
+                `「哈啊…全、全都插进来…啊啊…不、不要动了、很懂啊…啊啊」`,
+              );
+              await era.printAndWait(
+                `就这样抱着不知道被狂王抱过多少次的${target_name}的腰、${player_name}强行抽送着。`,
+              );
+              await era.printAndWait(
+                `「啊嗯！咕…这么顶上来的话我…啊啊啊…哈啊哈啊…啊咕！」`,
+              );
+              await era.printAndWait(
+                `${target_name}咬着嘴唇忍耐着${player_name}的动作………`,
+              );
+            }
+          }
+        }
+      }
+      // CFLAG:323  = 1（变量语义：CFLAG 族，323）
+      EraChara.get(target).cflag.set(323, 1);
+      return 0;
+    } else {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「啊啊…啊嗯…啊啊…插进来了…魔王大人的肉棒…啊啊啊啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为被${player_name}的阴茎插入的感觉而挺直了背。`,
+          );
+          await era.printAndWait(
+            `蜜壶把阴茎全部吞下，再次失去处女的瞬间、蜜壶好像要融化了一样包裹着${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `「啊哈啊啊啊…肉棒肉棒动起来了${heart(1)} 我已经不是处女了${heart(1)}」`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「哈…哈啊…魔王大人…魔王大人…啊…啊啊…全部…全部插进来了…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为被${player_name}抱着、处女被再次夺走的感觉而一脸陶醉。`,
+          );
+          await era.printAndWait(
+            `利用自身的重量把阴茎迎入蜜壶深处、感觉着沾着破瓜之血的阴茎的${target_name}与${player_name}接着吻。`,
+          );
+          await era.printAndWait(
+            `「嗯啾啾…啾…哈…好幸福…好幸福啊…魔王大人…${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「我的…啊…咕哈嗯！啊啊啊啊！处女被你夺走了什么的…啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}无法${player_name}的手腕中逃开。`,
+          );
+          await era.printAndWait(`「啊啊！不、不要这么摇晃！啊啊啊啊啊——！」`);
+          await era.printAndWait(
+            `${target_name}因为处女被夺走而大声的哭泣着…………`,
+          );
+        }
+        return 0;
+      }
+
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(323) <= 8 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊哇啊啊啊${heart(1)} 肉棒…肉棒全部在我里面……${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `因为${target_name}的蜜壶被阴茎插入到了深处，${target_name}发出了甜美的声音。。`,
+          );
+          await era.printAndWait(
+            `「我一个人独占什么的…啊啊这是最棒的幸福了…啊嗯啊啊啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边像少女那样微笑着，一边淫靡的动着腰品味着快乐………`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊啊…魔王大人…肉棒继续插进来啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}抱着${player_name}，腰前后左右的旋转扭动着。`,
+          );
+          await era.printAndWait(
+            `「啊啊嗯…想要更激烈的动作想的不得了………啊！啊啊嗯、哈嗯${heart(1)} 啊啊好啊继续向上顶进来吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}配合${target_name}的动作动着腰、聆听着${target_name}野兽一样的喘息声………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「魔王大人…啊啊啊…继续侵犯我啊…啊嗯停不下来啊………」`,
+          );
+          await era.printAndWait(
+            `${target_name}张开双手抱了过来、然后丰满的胸部带给了${player_name}柔软的触感。`,
+          );
+          await era.printAndWait(
+            `${player_name}一边享受着那个触感，一边用手抱住${target_name}的腰、用力向上顶着。`,
+          );
+          await era.printAndWait(
+            `「啊嗯！啊…啊啊！就是就是想要这个啊${heart(1)} 啊嗯啊啊啊…啊啊——${heart(1)}」`,
+          );
+        }
+        // CFLAG:323  = 9（变量语义：CFLAG 族，323）
+        EraChara.get(target).cflag.set(323, 9);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(323) <= 7 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊哈…啊嗯${heart(1)} 肉棒在和我的子宫口接吻啊${heart(1)} 嗯唔呼…嗯啾啾…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的蜜壶深处被阴茎插入，一边左右动着腰一边和${player_name}接吻。`,
+          );
+          await era.printAndWait(
+            `「啾啾…嗯啾${heart(1)} 呼啊…啊哈嗯！${heart(1)} 明、明明还想接吻、腰这样动是犯规的啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为蜜壶被向上突刺而身体后仰、就那样和${player_name}抱在一起开始享受了起来………`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊啊！我已经离不开魔王大人了…啊啊啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的两脚紧紧地缠住${player_name}的腰、丰满的胸部的柔软触感让${player_name}感觉很舒服。`,
+          );
+          await era.printAndWait(
+            `「哈嗯…干脆把我的手脚切掉、当成获得飞机杯来用吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}就那样紧贴着，一边扭着腰一边说出下流的请求。在那个身姿中${player_name}感觉到了爱………`,
+          );
+        } else {
+          await era.printAndWait(`「啊啊…爱你…爱你啊${heart(1)}」`);
+          await era.printAndWait(
+            `身体紧贴过来的${target_name}的淫靡的气味更浓了。那气味让${player_name}更加兴奋，阴茎更硬了。`,
+          );
+          await era.printAndWait(
+            `「哈嗯！我感觉到魔王大人的肉棒更硬了、啊啊…继续顶上来！把我弄得乱七八糟的吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}和${target_name}互相紧紧地抱在一起动着腰、舌头缠绕在一起、品味着快乐………`,
+          );
+        }
+        // CFLAG:323  = 8（变量语义：CFLAG 族，323）
+        EraChara.get(target).cflag.set(323, 8);
+      } else if (
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(323) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「哈啊哈啊嗯啊！肉棒肉棒把肚子里填满了…啊啊啊嗯啊咕！」`,
+          );
+          await era.printAndWait(
+            `${target_name}用手臂抱着${player_name}，扭动着腰贪求着快乐。`,
+          );
+          await era.printAndWait(`「哦哦啊哦…让人忍不了啊…啊啊嗯啊啊哈」`);
+          await era.printAndWait(
+            `${target_name}过于兴奋而${player_name}的耳边漏出了喘息声………`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `${player_name}用手抚摸着${target_name}的屁股，前后扭动着腰。`,
+          );
+          await era.printAndWait(
+            `「咕啊哈哈哈…啊啊！我也、也唔…啊嗯嗯啊…嗯啾…啾…嗯呼…♪」`,
+          );
+          await era.printAndWait(
+            `${target_name}忍不住和${player_name}的嘴唇贴在一起，舌头缠绕了起来。`,
+          );
+          await era.printAndWait(
+            `「嗯呼…嗯…啾啾…嗯啾啾…啾…嗯哈…继续抱我吧…♪」`,
+          );
+        } else {
+          await era.printAndWait(
+            `就那样抱着${target_name}抱起来很舒服的腰、${player_name}上下动着腰侵犯着蜜壶。`,
+          );
+          await era.printAndWait(
+            `「咕哈哈嗯啊哈！我竟然这么有感觉什么的…啊啊啊啊…嗯咕…嗯啾啾…咕啊…啊啊啊啊…」`,
+          );
+          await era.printAndWait(
+            `${player_name}和${target_name}接吻时漏出了甜美的声音，就那样舌头纠缠在一起、那双眼睛已经完全被情欲支配了。`,
+          );
+          await era.printAndWait(`「啾啾…我…我…啊啊啊啊嗯！啊、哇、更多！」`);
+        }
+        // CFLAG:323  = 7（变量语义：CFLAG 族，323）
+        EraChara.get(target).cflag.set(323, 7);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(323) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊哈…嗯插得好深啊…啊…啊嗯…啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的蜜壶深处被阴茎插入，${target_name}发出了甜美的喘息声。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「魔王大人…魔王大人…嗯啾啾…啾…嗯啾啾…呼啊…${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}因为感动而对${player_name}不停地落下接吻之雨………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「哈啊哈啊、啊、啊啊啊…我的小穴要被重构成魔王大人的形状了啊…${heart(1)}」`,
+            );
+          }
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊嗯${heart(1)} 魔王大人魔王大人…啊嗯啊嗯啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}抱着${player_name}前后左右的扭动着腰。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「嗯啾啾嗯啾啾啾…嗯呼…呼、嗯啾…嗯呼…啊啊嗯…肉棒插到深处来了${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `一边接吻一边用腰向上顶着、黏膜和黏膜缠在一起、上面下面都吸在一起。这份快乐是${player_name}与${target_name}所共有的………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「哈嗯啊啊${heart(1)} 继续调教我的小穴吧${heart(1)}」`,
+            );
+          }
+        } else {
+          await era.printAndWait(
+            `「嗯咕…嗯…啊啊啊嗯${heart(1)} 不、不要离开啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}环绕双臂抱了过来、那丰满的胸部压在${player_name}身上、勃起的乳头在胸口上摩擦着。。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            if (rand_n(2) == 0) {
+              await era.printAndWait(
+                `「呵呵呵、当然是故意这么用力的过来的…啊啊、让我的胸部更有感觉吧…${heart(1)}」`,
+              );
+            } else {
+              await era.printAndWait(
+                `「啊啊嗯…哈啊哈啊…好棒啊${heart(1)} 好棒啊${heart(1)} 就这样彻底的侵犯我的小穴吧${heart(1)}」`,
+              );
+            }
+            await era.printAndWait(
+              `${player_name}用手臂抱着${target_name}的腰、开始激烈的向上顶着………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊啊！这么被抱着的话…我的胸部也好舒服…啊啊啊${heart(1)}」`,
+            );
+          }
+        }
+        // CFLAG:323  = 6（变量语义：CFLAG 族，323）
+        EraChara.get(target).cflag.set(323, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(323) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「嗯哈啊嗯…魔王大人的全都在我里面…啊…啊嗯哈${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为蜜壶的深处被阴茎插入而一边高兴地笑着、一边开始和${player_name}接吻。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「嗯啾…啾…嗯啊${heart(1)} 还想继续接吻啊…啊啊啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${player_name}和${target_name}舌头缠绕在一起、开始动起了腰………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「嗯啾啾啾…啊嗯…继续…继续接吻吧…嗯啾${heart(1)}」`,
+            );
+          }
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊啊…请按照喜好侵犯我吧…魔王大人…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的双腿紧紧地抱住${player_name}的腰、丰满的胸部压在${player_name}身上、勃起的乳头在胸口上摩擦着感觉很舒服。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「啊…嗯呼啊…我的腰擅自…啊嗯动起来了、啊啊好害羞啊啊啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}就那样紧贴着，腰下流的扭动着、品味着${player_name}的阴茎………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊嗯…哈啊…咕！好激烈…好激烈啊…啊啊啊——${heart(1)}」`,
+            );
+          }
+        } else {
+          await era.printAndWait(`「啊啊…爱你啊…嗯啊嗯嗯哈${heart(1)}」`);
+          await era.printAndWait(
+            `被${target_name}身体紧贴的抱着的${player_name}，因为淫靡的香味，好像快要射精了一样。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「呵呵呵、这样的表情…魔王大人…啊啊…把我弄得更加乱七八糟的吧…啊嗯啊啊啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `和${target_name}互相抱在一起的${player_name}向上顶着腰、舌头缠绕在一起、品尝着快乐………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊哈啊…请在我肚子里满满的射精吧…啊啊嗯${heart(1)}」`,
+            );
+          }
+        }
+        // CFLAG:323  = 5（变量语义：CFLAG 族，323）
+        EraChara.get(target).cflag.set(323, 5);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(323) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(
+            `抱着${target_name}抱起来很舒服的腰、${player_name}一边前后扭动着腰一边接着吻。`,
+          );
+          await era.printAndWait(
+            `「嗯啾…啾…呼啊…哈啊…嗯…继续…嗯啾啾…啊…哈…哈啊啊…♪」`,
+          );
+          await era.printAndWait(
+            `不知什么时候${target_name}不再抵抗和${player_name}接吻，舌头缠在一起，被着侵犯蜜壶漏出了喘息声………`,
+          );
+        } else {
+          await era.printAndWait(
+            `抱着${target_name}抱起来很舒服的腰、${player_name}上下动着腰侵犯着蜜壶。`,
+          );
+          await era.printAndWait(
+            `「哈啊哈！不要…再继续的话我…要变的奇怪了…啊啊啊啊——！」`,
+          );
+          await era.printAndWait(
+            `${target_name}虽然嘴上不停的抵抗着、却沉溺在了${player_name}给予的快乐里………`,
+          );
+        }
+        // CFLAG:323  = 4（变量语义：CFLAG 族，323）
+        EraChara.get(target).cflag.set(323, 4);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(323) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(
+            `就那样抱着${target_name}抱起来很舒服的腰、${player_name}上下动着腰侵犯着蜜壶。`,
+          );
+          await era.printAndWait(
+            `「哈啊哈啊！嗯…咕…啊！哈啊哈啊…啊…不、不行啊…再继续的话…啊嗯！」`,
+          );
+          await era.printAndWait(
+            `习惯了被侵犯的${target_name}动着腰配合着${player_name}………`,
+          );
+        } else {
+          await era.printAndWait(
+            `就那样抱着${target_name}抱起来很舒服的腰、${player_name}上下动着腰侵犯着蜜壶。`,
+          );
+          await era.printAndWait(`「啊咕…咕…还、还差得远呢…啊…啊嗯咕唔！」`);
+          await era.printAndWait(
+            `${target_name}被${player_name}抱着，忍耐着被侵犯………`,
+          );
+        }
+        // CFLAG:323  = 3（变量语义：CFLAG 族，323）
+        EraChara.get(target).cflag.set(323, 3);
+      } else if (
+        EraChara.get(target).cflag.get(323) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(
+            `抓着不知道被狂王抱过多少次的${target_name}的腰、${player_name}毫不留情的激烈抽送着。`,
+          );
+          await era.printAndWait(`「啊啊！太、太激烈了啊…啊咕…咕…啊…啊咕！」`);
+          await era.printAndWait(
+            `因为${player_name}从下往上的突刺而敏感的反映着、享受着那个身姿的${player_name}继续反复抽送着………`,
+          );
+        } else {
+          await era.printAndWait(
+            `抓着不知道被狂王抱过多少次的${target_name}的腰、${player_name}毫不留情的激烈抽送着。`,
+          );
+          await era.printAndWait(`「啊嗯！咕…唔…没什么了不起的…啊咕！」`);
+          await era.printAndWait(
+            `${target_name}咬着嘴唇忍耐着${player_name}的动作………`,
+          );
+        }
+        // CFLAG:323  = 2（变量语义：CFLAG 族，323）
+        EraChara.get(target).cflag.set(323, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 23：背面座位 */
+  async com_23(rand) {
+    const { rand_n, target, target_name, player_name, master } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(324) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「哈啊哈啊…魔王大人的肉棒插到深处来了…啊啊啊最喜欢的肉棒全都插进来了${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}陶醉在从背后被${player_name}抱着的感觉里、因为把处女奉献给${player_name}的感动而颤抖着。`,
+          );
+          await era.printAndWait(
+            `「咕啊…哈啊哈啊…啊嗯${heart(1)} 就是这样…我是魔王大人的东西所以请按照您的喜好随意侵犯吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}慢慢的向上顶着腰、开始侵犯${target_name}的蜜壶………`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `${target_name}自己分开双腿、用手把${player_name}的阴茎引导向了秘裂插了进去、因为失去处女的感觉而颤抖着。`,
+          );
+          await era.printAndWait(
+            `「啊啊嗯…魔王大人${heart(1)} 魔王大人的进来了啊${heart(1)} 啊啊…啊…好深${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `看着因为处女膜被贯穿，蜜壶深处被侵犯而发出欢喜的声音的${target_name}、${player_name}开始向上抽送了起来。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊…哈…啊啊嗯…我是魔王大人的东西啊${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊！不要这么分开我的脚啊！咕唔…哈、啊、插进来了啊…啊呀！」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的大腿向上挺着腰、一口气夺走了处女。`,
+          );
+          await era.printAndWait(`「哈咕！唔啊…啊啊！不、不要啊！」`);
+          await era.printAndWait(
+            `${target_name}因为处女被再次夺走的疼痛而大声哭泣着………`,
+          );
+        }
+
+        if (EraChara.get(target).tequip.get(57)) {
+          await era.print('');
+
+          if (EraChara.get(target).abl.get(17) >= 1) {
+            if (EraChara.get(target).talent.get(76) == 1) {
+              await era.printAndWait(
+                `「哈啊啊${heart(1)} 魔王大人粗大的肉棒插进来了…啊啊${heart(1)} 」`,
+              );
+              await era.printAndWait(
+                `${target_name}看到镜子中流着血的自己的秘裂和${player_name}的阴茎而兴奋了起来………`,
+              );
+            } else if (EraChara.get(target).talent.get(85) == 1) {
+              await era.printAndWait(
+                `「啊啊啊${heart(1)} 好高兴啊…这样流血…奉上我的纯洁…啊啊${heart(1)}」`,
+              );
+              await era.printAndWait(
+                `${target_name}因为大镜中映出的破瓜之血而兴奋着………`,
+              );
+            } else {
+              await era.printAndWait(
+                `「哈啊哈啊…我的哪里…啊啊！又被血染红了…啊啊……」`,
+              );
+              await era.printAndWait(
+                `${target_name}满脸通红的颤抖、并不仅仅是因为大镜中映出的痴态而害羞吧………`,
+              );
+            }
+          } else {
+            if (EraChara.get(target).talent.get(76) == 1) {
+              await era.printAndWait(
+                `「哈唔…我的血把魔王大人的肉棒弄脏了…如果可以的话打扫的工作也请交给我吧${heart(1)}」`,
+              );
+              await era.printAndWait(
+                `看着大镜中映出的自己的痴态、${target_name}对镜子中的${player_name}眨了眨眼………`,
+              );
+            } else if (EraChara.get(target).talent.get(85) == 1) {
+              await era.printAndWait(`「好、好害羞啊…啊啊、破瓜之血这么………」`);
+              await era.printAndWait(
+                `看着大镜中再次失去处女的身姿，${target_name}的脸染上了因为害羞的红色………`,
+              );
+            } else {
+              await era.printAndWait(`「啊…啊啊…流了这么多血…咕…呜呜！」`);
+              await era.printAndWait(
+                `看着大镜中映出的可怜的样子，${target_name}流出了悔恨的泪水………`,
+              );
+            }
+          }
+        }
+      } else {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「啊啊啊…虽然看不见魔王大人的脸…这样也不错啊${heart(1)} 啊啊啊嗯哈啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边因为蜜壶深处被插入而发出了喘息，一边前后左右的扭动着腰。`,
+          );
+          await era.printAndWait(
+            `「来吧…也玩弄我的胸部和阴蒂吧${heart(1)} 请玩弄它们吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}引导着${player_name}的手、追求着更高的快感………`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「啊啊…被魔王大人用这么害羞的姿势侵犯${heart(1)} 啊啊啊${heart(1)} 好有感觉啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}就那样抓住${target_name}的双腿，随着身后的摇动${target_name}的口中漏出了甜美的声音。`,
+          );
+          await era.printAndWait(
+            `「啊啊…哈啊哈啊…啊嗯…继续侵犯我吧…啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}一开始刺激${target_name}的巨乳和秘裂，就又传来了好听的声音………`,
+          );
+        } else {
+          if (EraChara.get(target).cflag.get(10) == 1) {
+            await era.printAndWait(
+              `为了让${target_name}明白自己已经不是亲卫队长而是牝奴隶、${player_name}最初的调教就是侵犯她。`,
+            );
+            await era.printAndWait(
+              `「啊啊！快、快离开！我这个样子…被狂王大人以外…啊啊！」`,
+            );
+            if (EraChara.get(master).abl.get(12) > 5) {
+              await era.printAndWait(
+                `「不要这样分开我的腿啊！啊…咕唔——！全、全部插进来了啊！」`,
+              );
+              await era.printAndWait(
+                `${player_name}大大的分开${target_name}的双腿、从后面一口气插了进去。`,
+              );
+              await era.printAndWait(
+                `「哇！啊啊啊——！不要不要！救救我狂王大人！」`,
+              );
+              await era.printAndWait(
+                `${target_name}因为从后面被揉着胸部，向上插着而敏感的反应着、发出了悲鸣………`,
+              );
+            } else {
+              await era.printAndWait(`「呜咕…！还、还差得远呢…啊…哇啊啊！」`);
+              await era.printAndWait(
+                `${player_name}大大的分开${target_name}的双腿、从后面慢慢的插了进去。`,
+              );
+              await era.printAndWait(
+                `「哈啊哈啊…这样完全没什么大不了的…啊咕…咕………」`,
+              );
+              await era.printAndWait(
+                `${target_name}因为从后面被揉着胸部，蜜壶被向上顶着而发出了模糊不清的悲鸣………`,
+              );
+            }
+          } else {
+            if (EraChara.get(master).abl.get(12) > 5) {
+              await era.printAndWait(
+                `「不要这样分开我的腿啊！啊…咕唔——！全、全部插进来了啊！」`,
+              );
+              await era.printAndWait(
+                `${player_name}大大的分开${target_name}的双腿、从后面一口气插了进去。`,
+              );
+              await era.printAndWait(
+                `「哇啊！啊啊啊——！好、好深啊…咕呜呜…啊啊——！」`,
+              );
+              await era.printAndWait(
+                `${target_name}因为从后面被揉着胸部，向上插着而敏感的反应着、发出了悲鸣………`,
+              );
+            } else {
+              await era.printAndWait(`「呜咕…！还、还差得远呢…啊…哇啊啊！」`);
+              await era.printAndWait(
+                `${player_name}大大的分开${target_name}的双腿、从后面慢慢的插了进去。`,
+              );
+              await era.printAndWait(
+                `「哈啊哈啊…不再稍微认真一点的话…嗯！咕！…我是不会陷落的…啊啊！」`,
+              );
+              await era.printAndWait(
+                `${target_name}因为从后面被揉着胸部，蜜壶被向上顶着而发出了模糊不清的悲鸣………`,
+              );
+            }
+          }
+          if (EraChara.get(target).tequip.get(57)) {
+            await era.print('');
+
+            if (EraChara.get(target).abl.get(17) >= 1) {
+              if (EraChara.get(target).talent.get(76) == 1) {
+                await era.printAndWait(
+                  `「哈嗯…快看快看…我的小穴被肉棒插进来了，魔王大人的肉棒${heart(1)}」`,
+                );
+                await era.printAndWait(
+                  `${target_name}因为大镜中自己的痴态而喘息着………`,
+                );
+              } else if (EraChara.get(target).talent.get(85) == 1) {
+                await era.printAndWait(
+                  `「啊啊啊…我是如此的被魔王大人疼爱啊…啊啊好高兴…好高兴啊${heart(1)}」`,
+                );
+                await era.printAndWait(
+                  `${target_name}因为大镜中映出的自己的痴态而娇喘着………`,
+                );
+              } else {
+                await era.printAndWait(
+                  `「啊、啊啊…不要…我的哪里全部被看到了…呀啊咦…呀啊啊啊！」`,
+                );
+                await era.printAndWait(
+                  `${target_name}一想到大镜中映出的自己的痴态，秘裂就不禁更紧了………`,
+                );
+              }
+            } else {
+              if (EraChara.get(target).talent.get(76) == 1) {
+                await era.printAndWait(
+                  `「啊啊${heart(1)} 魔王大人的手下流的玩弄着我的身体…啊啊啊…」`,
+                );
+                await era.printAndWait(
+                  `${target_name}因为大镜中映出的自己的痴态，耳朵都变红了………`,
+                );
+              } else if (EraChara.get(target).talent.get(85) == 1) {
+                await era.printAndWait(
+                  `「好、好害羞啊…啊…啊啊！啊唔！不、不要这么插啊！」`,
+                );
+                await era.printAndWait(
+                  `${target_name}因为大镜中映出的自己的痴态而满脸通红的高声娇喘着………`,
+                );
+              } else {
+                await era.printAndWait(
+                  `「咕…不要…不要啊…我不想看啊…啊啊啊………」`,
+                );
+                await era.printAndWait(
+                  `${target_name}把视线从大镜中映出的自己的痴态哪里移开了………`,
+                );
+              }
+            }
+          }
+        }
+      }
+      // CFLAG:324  = 1（变量语义：CFLAG 族，324）
+      EraChara.get(target).cflag.set(324, 1);
+      return 0;
+    } else {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「哈啊哈啊…魔王大人的肉棒插到深处来了…啊啊啊最喜欢的肉棒全部插到我里面来了${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边陶醉在被${player_name}从后面抱住的感觉里、一边因把处女奉献给${player_name}的感动而颤抖着。`,
+          );
+          await era.printAndWait(
+            `「咕哈…哈哈…啊嗯${heart(1)} 就是这样…我是魔王大人的东西所以请按照您的喜好随意侵犯吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}慢慢的向上顶着腰、开始侵犯${target_name}的蜜壶………`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `${target_name}自己分开双腿、用手把${player_name}的阴茎引导向了秘裂插了进去、因为失去处女的感觉而颤抖着。`,
+          );
+          await era.printAndWait(
+            `「啊啊嗯…魔王大人${heart(1)} 魔王大人的进来了啊${heart(1)} 啊啊…啊…好深${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `看着因为处女膜被贯穿，蜜壶深处被侵犯而发出欢喜的声音的${target_name}、${player_name}开始向上抽送了起来。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊…哈…啊啊嗯…我是魔王大人的东西啊${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊！不要这么分开我的脚啊！咕唔…哈、啊、插进来了啊…啊呀！」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的大腿向上挺着腰、一口气夺走了处女。`,
+          );
+          await era.printAndWait(`「哈咕！唔啊…啊啊！不、不要啊！」`);
+          await era.printAndWait(
+            `${target_name}因为处女被再次夺走的疼痛而大声哭泣着………`,
+          );
+        }
+
+        if (EraChara.get(target).tequip.get(57)) {
+          await era.print('');
+
+          if (EraChara.get(target).abl.get(17) >= 1) {
+            if (EraChara.get(target).talent.get(76) == 1) {
+              await era.printAndWait(
+                `「哈啊啊${heart(1)} 魔王大人粗大的肉棒插进来了…啊啊${heart(1)} 」`,
+              );
+              await era.printAndWait(
+                `${target_name}看到镜子中流着血的自己的秘裂和${player_name}的阴茎而兴奋了起来………`,
+              );
+            } else if (EraChara.get(target).talent.get(85) == 1) {
+              await era.printAndWait(
+                `「啊啊啊${heart(1)} 好高兴啊…这样流血…奉上我的纯洁…啊啊${heart(1)}」`,
+              );
+              await era.printAndWait(
+                `${target_name}因为大镜中映出的破瓜之血而兴奋着………`,
+              );
+            } else {
+              await era.printAndWait(
+                `「哈啊哈啊…我的哪里…啊啊！又被血染红了…啊啊……」`,
+              );
+              await era.printAndWait(
+                `${target_name}满脸通红的颤抖、并不仅仅是因为大镜中映出的痴态而害羞吧………`,
+              );
+            }
+          } else {
+            if (EraChara.get(target).talent.get(76) == 1) {
+              await era.printAndWait(
+                `「哈唔…我的血把魔王大人的肉棒弄脏了…如果可以的话打扫的工作也请交给我吧${heart(1)}」`,
+              );
+              await era.printAndWait(
+                `看着大镜中映出的自己的痴态、${target_name}对镜子中的${player_name}眨了眨眼………`,
+              );
+            } else if (EraChara.get(target).talent.get(85) == 1) {
+              await era.printAndWait(`「好、好害羞啊…啊啊、破瓜之血这么………」`);
+              await era.printAndWait(
+                `看着大镜中再次失去处女的身姿，${target_name}的脸染上了因为害羞的红色………`,
+              );
+            } else {
+              await era.printAndWait(`「啊…啊啊…流了这么多血…咕…呜呜！」`);
+              await era.printAndWait(
+                `看着大镜中映出的可怜的样子，${target_name}流出了悔恨的泪水………`,
+              );
+            }
+          }
+        }
+        return 0;
+      }
+
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(324) <= 8 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「肉棒插到深处来了…啊啊啊肉棒最喜欢了${heart(1)} 啊啊啊——${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为蜜壶的深处被插入而发出高兴的声音，前后左右的扭动着腰。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊最喜欢的肉棒插到深处${heart(1)} 啊哈嗯${heart(1)} 就、就是这样、继续插进来吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}因为${target_name}不成体统的声音苦笑着，两人都互相贪求着快乐而动起了腰………`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「魔王大人…我好舒服${heart(1)} 舒服的脑袋里面都快要变的奇怪了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}自己大大的分开双腿，让阴茎侵犯着蜜壶。${player_name}随意的蹂躏着蜜壶。`,
+          );
+          await era.printAndWait(
+            `「肉棒肉棒好舒服${heart(1)} 把我侵犯到坏掉吧${heart(1)} 啊哈哈啊哈啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `脑袋已经完全融化了的${target_name}随着阴茎的抽送而发出了下流的词语和喘息。`,
+          );
+          await era.printAndWait(
+            `「啊哈子宫要坏掉了…我的子宫要被肉棒击溃了啊${heart(1)} 啊啊啊啊——${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊啊啊啊啊${heart(1)} 把我的小穴也好阴蒂也好胸部也好…都弄得乱七八糟的吧…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被${player_name}进攻着三点而不停地发出野兽一样的呻吟。`,
+          );
+          await era.printAndWait(
+            `「哈啊嗯啊啊啊哈嗯${heart(1)} 我太有感觉了啊嗯啊啊…要不行了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}用手指按下乳头撵动阴蒂、随着阴蒂转动而飞溅出了爱液。然后随着忽然向上用阴茎攻击着子宫，从${target_name}的嘴中溢出了娇喘。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊啊嗯啊啊哈啊…啊咦咦咦咦咦咦咦咦咦咦${heart(1)} 啊哦哦…哦…哦哦哦哦哦哦哦…${heart(1)}」`,
+          );
+        }
+        // CFLAG:324  = 9（变量语义：CFLAG 族，324）
+        EraChara.get(target).cflag.set(324, 9);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(324) <= 7 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊哈啊${heart(1)} 肉棒满满的插进我的小穴里来了啊${heart(1)} 啊啊啊啊哦啊啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `随着${player_name}抱着${target_name}的双腿激烈的向上插着，从${target_name}的口中漏出了野兽般的喘息声。`,
+          );
+          await era.printAndWait(
+            `然后一边被玩弄着肥大的乳头一边扭动着腰、${target_name}发出了更高亢的声音。`,
+          );
+          await era.printAndWait(
+            `「啊哈啊啊啊啊啊！啊啊${heart(1)} 啊哈啊啊啊啊啊${heart(1)} 胸部…胸部也好舒服啊啊啊啊啊啊${heart(1)}」`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「哈啊…继续抱我吧…我太有感觉真的好像要飞起来了一样…啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `为了回报${target_name}的愿望的${player_name}从后面抱住她、向上挺着腰。`,
+          );
+          await era.printAndWait(
+            `「咦呀啊${heart(1)} 好厉害的要来了要来了${heart(1)} 啊啊啊啊啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `每次被向上顶着${target_name}被开发了的蜜壶都好像要融化了一样、缠绕着${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `「啊啊嗯${heart(1)} 这样这样好舒服啊！啊哈啊啊咦啊啊啊${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊${heart(1)} 我的身体已经不行了、只是被魔王大人抱着就好像快要坏掉了那样有感觉${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为被${player_name}爱抚着身体，从后面插着而发出甜美的喘息。`,
+          );
+          await era.printAndWait(
+            `然后为了更高的快感而自己动着腰，贪求着${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `「哈嗯…继续继续${heart(1)} 啊啊子宫口要坏掉了要坏掉了${heart(1)} 哈！啊嗯嗯嗯啊啊啊啊啊${heart(1)}」`,
+          );
+        }
+        // CFLAG:324  = 8（变量语义：CFLAG 族，324）
+        EraChara.get(target).cflag.set(324, 8);
+      } else if (
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(324) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「哈啊哈啊…啊哈嗯${heart(1)} 肉棒插到深处来了…哈、哈…哈咕——！」`,
+          );
+          await era.printAndWait(
+            `${target_name}被从下面插着蜜壶侵犯着，发出了野兽一样的声音。`,
+          );
+          await era.printAndWait(
+            `「啊嗯…请抓住胸部啊${heart(1)} 啊咦咦咦咦咦！把我弄得乱七八糟的吧！」`,
+          );
+          await era.printAndWait(
+            `体内被${player_name}蹂躏着的${target_name}发出了欢喜的绝叫………`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「哦啊啊…继续插我的小穴…哈嗯啊啊！啊啊嗯啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}就那样被${player_name}从后面抱着，爱抚着乳房和阴蒂，发出着娇喘。`,
+          );
+          await era.printAndWait(
+            `「唔呀咦咦…这样最棒了啊呀啊啊呀啊啊啊啊！啊啊啊啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为被给予的快感脑袋都要融化掉了，就那样发出了不清醒的呻吟………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊嗯啊嗯啊嗯继续插进来${heart(1)} 把我弄坏吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}大大的张开双腿扭着腰、接受着${player_name}的突刺。`,
+          );
+          await era.printAndWait(
+            `「哈嗯嗯…呀啊${heart(1)} 好棒肉棒好棒${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `已经是性爱狂的${target_name}发出着野兽一样的叫声继续被${player_name}侵犯着………`,
+          );
+        }
+        // CFLAG:324  = 7（变量语义：CFLAG 族，324）
+        EraChara.get(target).cflag.set(324, 7);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(324) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「虽然看不见魔王大人的脸果然好寂寞…但是肉棒插到深处的感觉好棒${heart(1)} 啊啊啊——${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的蜜壶被插到深处而发出着喘息，腰前后左右扭动着。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「快来吧…玩弄我的胸部和阴蒂吧${heart(1)} 请玩弄它们吧${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}引导着${player_name}的手、追求者进一步的快感………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊啊嗯啊嗯啊啊嗯${heart(1)} 我的小穴里好满…啊嗯好舒服啊${heart(1)}」`,
+            );
+          }
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊嗯啊嗯啊啊嗯${heart(1)} 魔王大人…让我更加舒服吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}自己大大的分开双腿，把阴茎引导进了小穴。那触感让${player_name}禁不住漏出了喘息。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「哈啊哈啊…哇啊啊啊嗯${heart(1)} 小穴里…被肉棒填满了啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${player_name}无意识的抓住${target_name}的巨乳，从后面挺着腰。`,
+            );
+            await era.printAndWait(
+              `「呀啊嗯${heart(1)} 要、要来了啊…啊啊继续…继续侵犯我${heart(1)}」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「呼啊啊啊啊啊啊${heart(1)} 魔王大人也很舒服吧？啊嗯！那就变得更舒服吧${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}的腰前后扭动着，开始奉仕${player_name}………`,
+            );
+          }
+        } else {
+          await era.printAndWait(
+            `「啊啊啊啊啊啊${heart(1)} 把我的小穴也好阴蒂也好胸部也好…都弄得乱七八糟的吧…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被${player_name}进攻着三点而不停地发出野兽一样的呻吟。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「啊啊嗯…就、就这样侵犯我的小穴吧…${heart(1)} 求、求你了啊…啊啊啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `大概是在回应${target_name}的愿望、${player_name}开始向上挺着腰侵犯着蜜壶………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「咕哈哈哈哈啊…啊嗯啊啊啊嗯${heart(1)} 这样拉乳头的话…要裂开了啊！啊啊但是好舒服${heart(1)} 呼啊啊啊啊啊啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}的巨乳就像玩具那样被${player_name}不停玩弄着。然后随着被玩弄，秘裂紧紧包裹着${player_name}的阴茎………`,
+            );
+          }
+        }
+        // CFLAG:324  = 6（变量语义：CFLAG 族，324）
+        EraChara.get(target).cflag.set(324, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(324) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊啊…这个姿势被侵犯${heart(1)} 啊啊啊${heart(1)} 太有感觉了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `随着${player_name}抱着${target_name}的双腿从后面晃着腰，${target_name}的嘴中漏出了甜美的声音。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `然后随着巨乳和阴蒂被玩弄，扭动着腰部的${target_name}发出了更甜美的声音。`,
+            );
+            await era.printAndWait(
+              `「哈嗯${heart(1)} 呼啊、啊、呼啊啊啊啊啊…最棒了啊…${heart(1)}」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊啊…哈啊哈啊…啊啊嗯…继续自由的使用我吧…啊啊啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${player_name}开始刺激${target_name}的巨乳和秘裂之后，传来了更动听的声音………`,
+            );
+          }
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊嗯…这个姿势的话看不见魔王大人的脸所以我不太喜欢…啊啊所以至少请好好的抱我吧…♪」`,
+          );
+          await era.printAndWait(
+            `为了回应${target_name}的那个愿望，${player_name}从后面抱着她、挺起了腰。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「啊啊嗯！嗯啊啊啊嗯${heart(1)} 好、好厉害的要来了…啊啊啊啊啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}从后面被插着，被开发了的蜜壶好像要融化了一样、缠绕着${player_name}的阴茎。`,
+            );
+            await era.printAndWait(
+              `「啊啊嗯${heart(1)} 好、好深啊…要、要来了啊…啊啊啊${heart(1)}」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊哈嗯…嗯啊啊啊啊…好棒啊${heart(1)} 就这样用我舒服起来吧${heart(1)}」`,
+            );
+          }
+        } else {
+          await era.printAndWait(
+            `「啊啊嗯啊嗯啊哈${heart(1)} 哈啊哈啊…我的身体…请继续随意使用吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}把身体托付给${player_name}、陶醉在被从下往上突刺的快感里。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `然后还想要更多快感的${target_name}开始自己动起了腰。`,
+            );
+            await era.printAndWait(
+              `「啊啊啊啊啊啊${heart(1)} 好、好棒啊…${heart(1)} 好…好舒服${heart(1)} 啊嗯啊啊啊啊嗯${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `那动作虽然开始只是配合${player_name}的动作、但是为了追求更高的快感而渐渐变快了………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊啊…啊${heart(1)} 呼、啊、呼啊啊啊啊…我的里面变得咕啾咕啾的了啊…${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}身体发着抖、继续被${player_name}侵犯着………`,
+            );
+          }
+        }
+        // CFLAG:324  = 5（变量语义：CFLAG 族，324）
+        EraChara.get(target).cflag.set(324, 5);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(324) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(
+            `「哈啊哈啊…我被玩弄到这种地步什么的…啊啊…啊嗯…呼啊啊啊啊啊」`,
+          );
+          await era.printAndWait(
+            `${target_name}从下面被插入侵犯着蜜壶、不自觉地发出了甜美的喘息。`,
+          );
+          await era.printAndWait(
+            `「哈啊哈啊…啊咦…不要抓我的胸部啊…啊啊那、那里也不行————…呼哇啊啊啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}像${player_name}手弹奏的乐器一样发出这声响………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊！这样…啊嗯哈啊哈啊…啊嗯咕！我…我…啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为${player_name}粗暴的突刺而发出了痛苦的呻吟、然而偶尔那声音中也会混入甘甜的音色。`,
+          );
+          await era.printAndWait(
+            `「哈啊哈啊！这种程度的话我…嗯啊不行啊不要碰胸部和哪里啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为巨乳、阴蒂、蜜壶三点被玩弄而不自觉的发出绝叫………`,
+          );
+        }
+        // CFLAG:324  = 4（变量语义：CFLAG 族，324）
+        EraChara.get(target).cflag.set(324, 4);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(324) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(`「啊哦咕唔…啊！哈啊哈啊…嗯…咕！」`);
+          await era.printAndWait(
+            `${target_name}被${player_name}的手大大的分开双腿、从后面激烈的侵犯着。`,
+          );
+          await era.printAndWait(
+            `「啊啊…再、再继续这样的话我！嗯啊嗯咕…啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `继续被${player_name}从后面摘取乳头和阴蒂而继续娇喘着………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊嗯咕…更加注意一下我的身体状况来动行吗？」`,
+          );
+          await era.printAndWait(
+            `${player_name}抱着${target_name}激烈的向上挺着腰。`,
+          );
+          await era.printAndWait(
+            `「啊嗯！咕啊！你真是毫不留情啊…啊嗯啊！胸部被这么抓的话…咕！」`,
+          );
+          await era.printAndWait(
+            `${target_name}的腰被抓住，想要逃走也只是让${player_name}更享受而已………`,
+          );
+        }
+        // CFLAG:324  = 3（变量语义：CFLAG 族，324）
+        EraChara.get(target).cflag.set(324, 3);
+      } else if (
+        EraChara.get(target).cflag.get(324) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(
+            `「不要把两腿分的这么开啊！啊…咕呜呜——！全、全都插进来了啊！」`,
+          );
+          await era.printAndWait(
+            `${player_name}大大的分开${target_name}的双腿、从后面一口气插了进去。`,
+          );
+          await era.printAndWait(
+            `「哇啊！啊啊啊——！好、好深啊…咕呜呜…啊啊——！」`,
+          );
+          await era.printAndWait(
+            `${target_name}从后面被揉则胸向上插着而敏感的反映着、发出着悲鸣………`,
+          );
+        } else {
+          await era.printAndWait(`「呜咕…！还、还差得远呢…啊…哇啊啊！」`);
+          await era.printAndWait(
+            `${player_name}大大的分开${target_name}的双腿、从后面慢慢的插了进去。。`,
+          );
+          await era.printAndWait(
+            `「哈啊哈啊…不再稍微认真一点的话…嗯！咕！…我是不会陷落的…啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为从后面被揉着胸部，蜜壶被向上顶着而发出了模糊不清的悲鸣………`,
+          );
+        }
+        // CFLAG:324  = 2（变量语义：CFLAG 族，324）
+        EraChara.get(target).cflag.set(324, 2);
+      }
+
+      if (EraChara.get(target).tequip.get(57)) {
+        await era.print('');
+
+        if (EraChara.get(target).abl.get(17) >= 1) {
+          if (EraChara.get(target).talent.get(76) == 1) {
+            await era.printAndWait(
+              `「哈嗯…快看快看…我的小穴被肉棒插进来了，魔王大人的肉棒${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}因为大镜中自己的痴态而喘息着………`,
+            );
+          } else if (EraChara.get(target).talent.get(85) == 1) {
+            await era.printAndWait(
+              `「啊啊啊…我是如此的被魔王大人疼爱啊…啊啊好高兴…好高兴啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}因为大镜中映出的自己的痴态而娇喘着………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊、啊啊…不要…我的哪里全部被看到了…呀啊咦…呀啊啊啊！」`,
+            );
+            await era.printAndWait(
+              `${target_name}一想到大镜中映出的自己的痴态，秘裂就不禁更紧了………`,
+            );
+          }
+        } else {
+          if (EraChara.get(target).talent.get(76) == 1) {
+            await era.printAndWait(
+              `「啊啊${heart(1)} 魔王大人的手下流的玩弄着我的身体…啊啊啊…」`,
+            );
+            await era.printAndWait(
+              `${target_name}因为大镜中映出的自己的痴态，耳朵都变红了………`,
+            );
+          } else if (EraChara.get(target).talent.get(85) == 1) {
+            await era.printAndWait(
+              `「好、好害羞啊…啊…啊啊！啊唔！不、不要这么插啊！」`,
+            );
+            await era.printAndWait(
+              `${target_name}因为大镜中映出的自己的痴态而满脸通红的高声娇喘着………`,
+            );
+          } else {
+            await era.printAndWait(`「咕…不要…不要啊…我不想看啊…啊啊啊………」`);
+            await era.printAndWait(
+              `${target_name}把视线从大镜中映出的自己的痴态哪里移开了………`,
+            );
+          }
+        }
+      }
+      return 0;
+    }
+  }
+
+  /** COM 26：正常位肛交 */
+  async com_26(rand) {
+    const { rand_n, target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(327) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「哈啊哈啊…请给我肉棒…从肛门插进来！侵犯我吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}叫喊着下流的话诱惑着${player_name}。${player_name}苦笑着，一口气贯穿了肛门。`,
+          );
+          await era.printAndWait(
+            `「噶哈…哈哈${heart(1)} 现在我要飞起来了…啊啊啊嗯啊哈啊啊嗯${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊嗯…我也会继续开放肛门的、所以毫不留情的用肉棒侵犯我吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `听到${target_name}的话，${player_name}一口气插进了未开发的肛门。`,
+          );
+          await era.printAndWait(
+            `「呀啊啊啊啊！真、真的毫不留情…啊啊最喜欢魔王大人了…${heart(1)}」`,
+          );
+        }
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「是、是的…我的屁股是魔王大人的东西，请按照您的喜好的好好侵犯吧${heart(1)}…啊嗯啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被充分开发的肛门轻易吞下了${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `「唔啊啊啊…我连屁股都被魔王大人征服了…啊啊啊啊啊${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「是、是的…我的屁股是魔王大人的东西，请按照您的喜好的好好侵犯吧${heart(1)}…嗯啊啊嗯！好、好紧…咕！」`,
+          );
+          await era.printAndWait(
+            `${target_name}未开发的肛门慢慢地吞下了${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `${target_name}痛苦的咬着嘴唇忍耐着、看到那样的脸的${player_name}开始了激烈的抽送………`,
+          );
+        }
+      } else {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「唔、啊…啊啊…我的屁股这么简单的就被插进来了什么的…嗯…啊嗯咕唔！」`,
+          );
+          await era.printAndWait(
+            `${target_name}被充分开发的肛门轻易吞下了${player_name}的阴茎。`,
+          );
+          await era.printAndWait(`${player_name}微微一笑，开始动起了腰………`);
+        } else {
+          await era.printAndWait(
+            `「呜咕…不要啊！屁股不要啊…额…呀…插进我里面来了…啊啊咕咕——！」`,
+          );
+          await era.printAndWait(
+            `${target_name}未开发的肛门被${player_name}的阴茎插了进去。`,
+          );
+          await era.printAndWait(`${target_name}的悲鸣在耳边响起………`);
+        }
+      }
+      // CFLAG:TARGET:327  = 1（变量语义：CFLAG 族，TARGET:327）
+      EraChara.get(target).cflag.set(327, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(327) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「哈啊哈啊…请给我肉棒…从肛门插进来！侵犯我吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}叫喊着下流的话诱惑着${player_name}。${player_name}苦笑着，一口气贯穿了肛门。`,
+          );
+          await era.printAndWait(
+            `「噶哈…哈哈${heart(1)} 现在我要飞起来了…啊啊啊嗯啊哈啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait('');
+        } else {
+          await era.printAndWait(
+            `${player_name}把${target_name}的双腿大大的分开、一口气贯穿了完成开发的肛门。`,
+          );
+          await era.printAndWait(
+            `「咕哈嗯${heart(1)} 好棒好棒${heart(1)} 侵犯侵犯我的肛门吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `被侵犯肛门、${target_name}的脸想要融化一样。看到这个样子的${player_name}开始了更激烈的抽送。`,
+          );
+          await era.printAndWait(
+            `「哈嗯！好、激烈好激烈啊${heart(1)}啊啊继续…继续${heart(1)}」`,
+          );
+        }
+        // CFLAG:327  = 7（变量语义：CFLAG 族，327）
+        EraChara.get(target).cflag.set(327, 7);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(327) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…请用那粗大的阳具侵犯我的肛门，彻底的开发它吧${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `被那样的${target_name}诱惑着，${player_name}把阴茎差劲了未开发的肛门。被包裹的稍微有点疼。`,
+        );
+        await era.printAndWait(
+          `「啊哈嗯${heart(1)} 被这样彻底的侵犯的话…肛门就能开发出来了呢…${heart(1)}」`,
+        );
+        // CFLAG:327  = 6（变量语义：CFLAG 族，327）
+        EraChara.get(target).cflag.set(327, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(327) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「是、是的…我的屁股是魔王大人的东西，请按照您的喜好的好好侵犯吧${heart(1)}…啊嗯啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被充分开发的肛门轻易吞下了${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `「唔啊啊啊…我连屁股都被魔王大人征服了…啊啊啊啊啊${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「嗯嗯啊…啊啊肛门被侵犯${heart(1)} 让我有我的身体是魔王大人的东西啊啊嗯${heart(1)} 的实感${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为被${player_name}侵犯肛门而发出了娇喘、那个声音里混入了对${player_name}的爱。`,
+          );
+          await era.printAndWait(
+            `「啊哈啊嗯…啊啊${heart(1)} 啊啊——${heart(1)} 继续征服我吧${heart(1)} 啊啊——${heart(1)}」`,
+          );
+        }
+        // CFLAG:327  = 5（变量语义：CFLAG 族，327）
+        EraChara.get(target).cflag.set(327, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(327) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「我的屁股是魔王大人的动…啊啊！请您彻底的侵犯吧${heart(1)}…咕啊！好、好紧…咕！」`,
+        );
+        await era.printAndWait(
+          `${target_name}未开发的肛门慢慢地吞下了${player_name}的阴茎。`,
+        );
+        await era.printAndWait(
+          `${target_name}痛苦的咬着嘴唇忍耐着、看到那样的脸的${player_name}开始了激烈的抽送………`,
+        );
+        // CFLAG:327  = 4（变量语义：CFLAG 族，327）
+        EraChara.get(target).cflag.set(327, 4);
+      } else if (
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(327) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「唔、啊…啊啊…我的肛门不是你的…嗯啊…啊咕！」」`,
+        );
+        await era.printAndWait(
+          `${target_name}被充分开发的肛门轻易吞下了${player_name}的阴茎。`,
+        );
+        await era.printAndWait(`「不、不行啊！不要…不要动啊啊啊啊啊！」`);
+        // CFLAG:327  = 3（变量语义：CFLAG 族，327）
+        EraChara.get(target).cflag.set(327, 3);
+      } else if (
+        EraChara.get(target).cflag.get(327) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「呜咕…不要啊！屁股不要啊…额…呀…插进我里面来了…啊啊咕咕——！」`,
+        );
+        await era.printAndWait(
+          `${target_name}未开发的肛门被${player_name}的阴茎插了进去。`,
+        );
+        await era.printAndWait(
+          `「啊啊！快、快拔出去拔出去啊…好、好痛啊…啊啊啊！」`,
+        );
+        // CFLAG:327  = 2（变量语义：CFLAG 族，327）
+        EraChara.get(target).cflag.set(327, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 27：背后位肛交 */
+  async com_27(rand) {
+    const { rand_n, target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(328) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「啊啊…被魔王大人…侵犯肛门让人停不下来啊…啊啊啊…啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被开发了的肛门从后面被侵犯而发出了喘息声。`,
+          );
+          await era.printAndWait(
+            `「从后面…被侵犯感觉好强烈好舒服${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊…魔王大人的肉棒进来了…咕呜呜…唔咕呜呜呜！」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的腰，一口气插进了未开发的肛门，开始动起了腰。`,
+          );
+          await era.printAndWait(
+            `「哈、哈…啊啊啊…好、好紧啊…啊嗯…啊…啊啊啊！」`,
+          );
+        }
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「怎么样…我的屁股是为了让魔王大人侵犯而开发的哦${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}用妩媚的声音诱惑着${player_name}。然后${player_name}抓住${target_name}的腰一口气贯穿了被开发了的肛门。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊啊嗯啊啊啊嗯${heart(1)} 屁股太舒服了…啊嗯啊啊啊嗯${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊…请好好地…侵犯我的肛门吧${heart(1)}…啊啊啊啊啊…好、好紧…嗯！」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的腰，把阴茎慢慢差劲了未开发的肛门。`,
+          );
+          await era.printAndWait(
+            `开心着看着从后面被插入的肛门的样子。${player_name}为了延长那份快乐而开始了缓慢的抽送………`,
+          );
+        }
+      } else {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「从、从后面…哈嗯！啊、屁、屁股被侵犯什么的…啊啊啊啊…进、进来了…全都进来了啊…啊啊——！」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的腰，一口气把阴茎插进了开发完成的肛门。`,
+          );
+          await era.printAndWait(`${target_name}后仰着发出了娇喘………`);
+        } else {
+          await era.printAndWait(
+            `「这样从后面…咦咦咦咦咦！不要不要！肛、肛门不行啊！啊啊咕呜呜！？」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的腰把阴茎插进了未开发的肛门。`,
+          );
+          await era.printAndWait(`${target_name}后仰着发出了悲鸣………`);
+        }
+      }
+      // CFLAG:TARGET:328  = 1（变量语义：CFLAG 族，TARGET:328）
+      EraChara.get(target).cflag.set(328, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊啊！肛门被侵犯让人受不了啊…啊啊啊…啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被开发了的肛门从后面被侵犯而发出了喘息声。`,
+          );
+          await era.printAndWait(
+            `听着那声音的${player_name}开始了激烈的抽送。`,
+          );
+          await era.printAndWait(
+            `「啊嗯啊嗯啊啊啊嗯…${heart(1)} 肛门被强奸最棒了…啊啊——${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「哈啊哈啊…啊嗯啊啊…啊啊嗯！肛门好棒肛门好棒啊…啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的腰、继续激烈的侵犯着肛门。`,
+          );
+          await era.printAndWait(
+            `从后面被侵犯的${target_name}的淫乱的肛门的黏膜伸展着咬住了${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `「啊哈！你在看哪里啊！啊继续认真的动起腰来侵犯我啊${heart(1)}」`,
+          );
+        }
+        // CFLAG:328  = 7（变量语义：CFLAG 族，328）
+        EraChara.get(target).cflag.set(328, 7);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…魔王大人的肉棒进来了…咕唔唔…咕呜呜呜呜！」`,
+        );
+        await era.printAndWait(
+          `${player_name}抓住${target_name}的腰，一口气插进了未开发的肛门，开始动起了腰。`,
+        );
+        await era.printAndWait(
+          `${target_name}这样的女人被压住侵犯肛门让人感到征服欲被满足了。`,
+        );
+        await era.printAndWait(`「哈哈…啊呀…好、好近啊…啊啊啊啊啊啊啊啊啊！」`);
+        // CFLAG:328  = 6（变量语义：CFLAG 族，328）
+        EraChara.get(target).cflag.set(328, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊…我的魔王大人专用肛门…请继续…侵、侵犯吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}就那样呗${target_name}诱惑着抓住了她的腰、一口气贯穿了被开发了的肛门。`,
+          );
+          await era.printAndWait(
+            `「啊嗯咦咦咦！这、这样…一口气…啊啊…啊啊啊啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `在${target_name}的肛门的舒服的包裹下、${player_name}开始了抽送………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊啊！啊！啊啊！太、太激烈了啊…我、我要…坏掉了…啊嗯啊啊咦${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的腰、继续激烈的侵犯着肛门。`,
+          );
+          await era.printAndWait(
+            `从后面被侵犯的${target_name}的淫乱的肛门的黏膜伸展着咬住了${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `「啊啊哇、哇、啊嗯！我、我的…屁、屁股要不行了啊${heart(1)}」`,
+          );
+        }
+        // CFLAG:328  = 5（变量语义：CFLAG 族，328）
+        EraChara.get(target).cflag.set(328, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊、请继续侵犯我的肛门吧${heart(1)}…啊啊啊啊啊…好、好紧…嗯！」`,
+        );
+        await era.printAndWait(
+          `${player_name}抓住${target_name}的腰，把阴茎慢慢插进了未开发的肛门。`,
+        );
+        await era.printAndWait(
+          `开心着看着从后面被插入的肛门的样子。${player_name}为了延长那份快乐而开始了缓慢的抽送。`,
+        );
+        await era.printAndWait(
+          `「哈啊哈啊${heart(1)} 啊啊啊…这么慢的话…我、我…咦咦咦啊嗯${heart(1)}」`,
+        );
+        // CFLAG:328  = 4（变量语义：CFLAG 族，328）
+        EraChara.get(target).cflag.set(328, 4);
+      } else if (
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊又要、侵、侵犯肛门…啊啊啊啊…进、进来了…全部都进来了…啊啊——！」`,
+        );
+        await era.printAndWait(
+          `${player_name}抓住${target_name}的腰，一口气把阴茎插进了了开发完成的肛门。`,
+        );
+        await era.printAndWait(
+          `「呼啊、啊、啊啊啊啊…肛门…我的肛门好奇怪啊…嗯啊啊啊啊啊啊——」`,
+        );
+        // CFLAG:328  = 3（变量语义：CFLAG 族，328）
+        EraChara.get(target).cflag.set(328, 3);
+      } else if (
+        EraChara.get(target).cflag.get(328) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「啊嗯咦啊啊！不要不要！肛、肛门不行的啊！啊啊呜呜！？」`,
+        );
+        await era.printAndWait(
+          `${player_name}抓住${target_name}的腰，把阴茎插进了未开发的肛门。`,
+        );
+        await era.printAndWait(`「不要啊！还很紧的啊！好痛啊…啊啊啊嗯啊呀！」`);
+        // CFLAG:328  = 2（变量语义：CFLAG 族，328）
+        EraChara.get(target).cflag.set(328, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 28：对面座位肛交 */
+  async com_28(rand) {
+    const { rand_n, target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(329) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「啊哈嗯${heart(1)} 肛门被侵犯好难受啊…啊啊啊…啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为开发完全的肛门被刺穿，发出了呻吟。`,
+          );
+          await era.printAndWait(
+            `双手抱着${player_name}的脖子激烈的亲吻着、沉浸在被${player_name}侵犯的喜悦中………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊肉棒在我的肛门小穴里…啊啊到最深处了${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}抱着${target_name}的腰、一口气捅进金红桃还未被开发完全的肛门里，猛烈的冲击把金红桃顶了起来。`,
+          );
+          await era.printAndWait(
+            `${target_name}露出因为疼痛而有些为难的表情、勉强的接受了${player_name}的动作………`,
+          );
+        }
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「啊啊嗯…屁股，在屁股里面、进去了！啊啊啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被${player_name}抱住，从肛门顶了上去，沉浸在疯狂的快感之中。`,
+          );
+          await era.printAndWait(
+            `随着腰部动作越来越快${target_name}的屁股大幅度的晃动了起来………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「哈啊啊…啊啊啊…进到屁股里面了啊啊…啊啊…啊嗯啊啊………」`,
+          );
+          await era.printAndWait(
+            `${player_name}温柔的抱着${target_name}的腰、阴茎从未开发的肛门里缓缓的插了进去。`,
+          );
+          await era.printAndWait(
+            `${target_name}露出非常痛苦的表情，拼命的抱紧了${player_name}………`,
+          );
+        }
+      } else {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「啊、快放开我！我、咿呀啊啊！那里是屁股啊嗯！啊、啊哈！」`,
+          );
+          await era.printAndWait(
+            `${player_name}抱住${target_name}的腰，阴茎一鼓作气插进了金红桃已经开放完全的肛门。`,
+          );
+          await era.printAndWait(
+            `抱着${target_name}，从趴在肩上的地方传来了娇声呻吟………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊、快放开我！放开我！…啊啊啊！全部插进屁股了…咕啊呜！」`,
+          );
+          await era.printAndWait(
+            `${player_name}抱着${target_name}的腰，阴茎从还未完全开发的肛门插了进去。`,
+          );
+          await era.printAndWait(
+            `${target_name}的身体发着抖，传出了异常痛苦的呻吟………`,
+          );
+        }
+      }
+      // CFLAG:TARGET:329  = 1（变量语义：CFLAG 族，TARGET:329）
+      EraChara.get(target).cflag.set(329, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(329) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊嗯…啊…啊…啊哈${heart(1)} 肛门被侵犯着、忍不住了${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为被开发完全的肛门被刺穿，发出了呻吟。`,
+          );
+          await era.printAndWait(
+            `双手抱着${player_name}的脖子激烈的亲吻着、沉浸在被${player_name}侵犯的喜悦中。`,
+          );
+          await era.printAndWait(
+            `「啾啾…啊哈${heart(1)} 哈啊哈啊…${heart(1)} 嗯啊啊…${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊嗯${heart(1)} 再深一些、再激烈一些${heart(1)} 啊啊肛门奸最棒了${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}用力抱住${player_name}因为肛门被侵犯的快感发出了满足的喘息声。`,
+          );
+          await era.printAndWait(
+            `随着腰部动作越来越快${target_name}的屁股大幅度的晃动了起来………`,
+          );
+          await era.printAndWait(
+            `「啊啊…肛门感觉好烫${heart(1)} 啊啊我要去了！${heart(1)}」`,
+          );
+        }
+        // CFLAG:329  = 7（变量语义：CFLAG 族，329）
+        EraChara.get(target).cflag.set(329, 7);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(329) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「啊嗯，大肉棒全部进去了………${heart(1)}」`);
+        await era.printAndWait(
+          `${player_name}抱着${target_name}的腰、一口气捅进金红桃还未被开发完全的肛门里，猛烈的冲击把金红桃顶了起来。`,
+        );
+        await era.printAndWait(
+          `${target_name}虽然还没有习惯肛交，但是为了追求快感主动的摇晃着身体。`,
+        );
+        await era.printAndWait(`「哈啊哈啊…嗯啊啊嗯啊…啊恩嗯！」`);
+        // CFLAG:329  = 6（变量语义：CFLAG 族，329）
+        EraChara.get(target).cflag.set(329, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(329) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「屁股屁股全部进去了…啊啊啊啊哈～${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}抱着${player_name}一边主动摇晃着屁股，一边沉浸在快乐里满足的呻吟着。`,
+          );
+          await era.printAndWait(
+            `随着腰部动作越来越快${target_name}的屁股大幅度的晃动了起来………`,
+          );
+          await era.printAndWait(
+            `「哈啊哈啊…啊嗯啊嗯、啊哈～${heart(1)} 屁股被干着快要融化了${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊嗯…啊…啊啊嗯${heart(1)} 嗯啾啾…啾…呼啊…呼啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}在肛门被侵犯的同时，与${player_name}亲吻着。`,
+          );
+          await era.printAndWait(
+            `随着腰部被激烈的抽插着，亲吻也逐渐热烈起来。`,
+          );
+          await era.printAndWait(
+            `「嗯啾…啾好爽${heart(1)}…哈啊哈啊…啊啊嗯${heart(1)} 屁股想要更多…${heart(1)}」`,
+          );
+        }
+        // CFLAG:329  = 5（变量语义：CFLAG 族，329）
+        EraChara.get(target).cflag.set(329, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(329) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「啊嗯啊啊插进屁股里了…咕、咿、咿呀啊………」`);
+        await era.printAndWait(
+          `${player_name}温柔的抱着${target_name}的腰、阴茎从未开发的肛门里缓缓的插了进去。`,
+        );
+        await era.printAndWait(
+          `${target_name}露出非常痛苦的表情，拼命的抱紧了${player_name}。`,
+        );
+        await era.printAndWait(
+          `「嗯啊…啊啊…啊嗯…好、好艰辛啊…嗯啊、啊啊嗯！」`,
+        );
+        // CFLAG:329  = 4（变量语义：CFLAG 族，329）
+        EraChara.get(target).cflag.set(329, 4);
+      } else if (
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(329) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「啊咕…肉棒插入到最里面了…啊啊啊嗯！」`);
+        await era.printAndWait(
+          `${player_name}抱着${target_name}的腰，阴茎一鼓作气插进了金红桃已经开放完全的肛门。`,
+        );
+        await era.printAndWait(
+          `${target_name}的肛门被快感俘虏，紧紧的夹着阴茎、${target_name}快乐的娇声呻吟着。`,
+        );
+        await era.printAndWait(
+          `「啊啊啊…哈哈…啊，不行…不行啊…这，这样的…哼啊啊啊！！」`,
+        );
+        // CFLAG:329  = 3（变量语义：CFLAG 族，329）
+        EraChara.get(target).cflag.set(329, 3);
+      } else if (
+        EraChara.get(target).cflag.get(329) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「啊不行不行！快放开我…哈、放开…啊啊啊！哈、哈啊！」`,
+        );
+        await era.printAndWait(
+          `${player_name}抱着${target_name}的腰，阴茎从还未完全开发的肛门插了进去。`,
+        );
+        await era.printAndWait(
+          `「啊啊、至、至少…好痛苦…再、再温柔一点啊…呜呜啊啊啊！」`,
+        );
+        // CFLAG:329  = 2（变量语义：CFLAG 族，329）
+        EraChara.get(target).cflag.set(329, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 29：背面座位肛交 */
+  async com_29(rand) {
+    const { rand_n, target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(330) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「啊啊嗯…好深、好棒、肉棒在里面…啊嗯啊嗯啊咿呀${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}自己把双腿分开、露出开发完毕的肛门主动吞入${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `${player_name}猛烈的抽插着${target_name}发出欢愉的声音。`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊啊哈嗯…肛门扩张了…肛门被魔王大人的大肉棒扩张了${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}自己把双腿分开、露出还没有被完全开发的肛门，艰难的吞入${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `${player_name}一边激烈的抽动着，一边愉悦的看着她那张苦闷的脸喘息着………`,
+          );
+        }
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「啊啊嗯…分开双腿被侵犯着屁股什么的…啊嗯竟然是这么舒服的事情么${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的两腿分开、被侵犯着肛门，享受着快感呻吟着。`,
+          );
+          await era.printAndWait(
+            `${player_name}伸出双手爱抚着${target_name}丰满的胸部和湿润的小穴………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊嗯…啊嗯…啊啊…进来了…啊嗯…啊哈啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}分开${target_name}的双腿、阴茎从未开发的肛门中缓缓挺入。`,
+          );
+          await era.printAndWait(
+            `${target_name}混杂着痛苦的表情，爱抚着丰满的胸部和湿润的小穴………`,
+          );
+        }
+      } else {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「呜啊！啊、你那样插进屁股的话…啊！啊啊啊！不行不要啊！」`,
+          );
+          await era.printAndWait(
+            `${player_name}强行分开${target_name}的双腿从开发好的肛门中用力的插了进去。`,
+          );
+          await era.printAndWait(
+            `${target_name}被从下面来的冲击弄得娇声连连………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊…屁股那里放不进去你的东西啊…啊啊啊～！」`,
+          );
+          await era.printAndWait(
+            `${player_name}强行分开${target_name}的双腿从还没有开发的肛门中用力的插了进去。`,
+          );
+          await era.printAndWait(
+            `${target_name}疯狂的扭动着腰，发出高亢的悲鸣声………`,
+          );
+        }
+      }
+      // CFLAG:TARGET:330  = 1（变量语义：CFLAG 族，TARGET:330）
+      EraChara.get(target).cflag.set(330, 1);
+
+      if (EraChara.get(target).tequip.get(57)) {
+        await era.print('');
+
+        if (EraChara.get(target).abl.get(17) >= 1) {
+          if (EraChara.get(target).talent.get(76) == 1) {
+            await era.printAndWait(
+              `「啊啊！看到了${heart(1)} 魔王大人的肉棒，肉棒在我的菊花里${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}喘着粗气，看着自己的痴态在大镜子上反映出来………`,
+            );
+          } else if (EraChara.get(target).talent.get(85) == 1) {
+            await era.printAndWait(
+              `「啊啊看到了那样的…魔王大人的东西在屁股里！啊啊啊嗯啊～${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}看着自己的痴态在大镜子上反映出来，害羞的发出娇叫声………`,
+            );
+          } else {
+            await era.printAndWait(`「啊啊…屁股被这样侵犯了…啊、我…啊啊啊！」`);
+            await era.printAndWait(
+              `${target_name}看到大镜子上反映出自己的痴态，不禁夹紧了肛门小穴………`,
+            );
+          }
+        } else {
+          if (EraChara.get(target).talent.get(76) == 1) {
+            await era.printAndWait(`「我的肛门…肉棒从肛门里刺进来啦…」`);
+            await era.printAndWait(
+              `${target_name}看到大镜子里自己的痴态，脸红到耳根………`,
+            );
+          } else if (EraChara.get(target).talent.get(85) == 1) {
+            await era.printAndWait(`「啊真是…我的屁股，进去了…啊啊咦啊！」`);
+            await era.printAndWait(
+              `${target_name}看着自己的痴态映在镜子里，呻吟声渐渐变高昂了………`,
+            );
+          } else {
+            await era.printAndWait(`「啊啊！不、不想看到这个样子………」`);
+            await era.printAndWait(
+              `${target_name}从镜子中看到自己的痴态，闭上眼睛把头转了过去………`,
+            );
+          }
+        }
+      }
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(330) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊嗯…好深、好棒、肉棒在里面…啊嗯啊嗯啊咿呀${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}自己把双腿分开、露出开发完毕的肛门主动吞入${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `${player_name}猛烈的抽插着${target_name}发出欢愉的声音。`,
+          );
+          await era.printAndWait(
+            `「啊啊${heart(1)} 啊${heart(1)} 啊～嗯！好棒啊！更激烈的用肉棒侵犯我的肛门小穴吧${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊～！肛门奸最棒了${heart(1)} 啊啊嗯…啊啊啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}把${target_name}被开发完全的肛门狠狠的干着，肉棒和肛门像是紧紧粘合在一起、从后面剧烈的向上顶着。`,
+          );
+          await era.printAndWait(
+            `${target_name}一边淫荡的呻吟着一边被侵犯着肛门。`,
+          );
+          await era.printAndWait(
+            `「啊嗯呵呵…好…好舒服啊${heart(1)} 太棒了${heart(1)} 更加激烈的侵犯我的肛门吧${heart(1)}」`,
+          );
+        }
+        // CFLAG:330  = 7（变量语义：CFLAG 族，330）
+        EraChara.get(target).cflag.set(330, 7);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(330) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「嗯嗯${heart(1)} 狠狠的侵犯我吧…我的肛门小穴是魔王大人专用的泄欲工具${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}自己把双腿分开、露出还没有被完全开发的肛门，艰难的吞入${player_name}的阴茎。`,
+        );
+        await era.printAndWait(
+          `${player_name}一边激烈的抽动着，一边愉悦的看着她那张苦闷的脸喘息着。`,
+        );
+        await era.printAndWait(
+          `「啊啊…就是、就是这样、肛门、啊！搅动着……刺痛着，狠狠的开发我的肛门小穴吧${heart(1)}」`,
+        );
+        // CFLAG:330  = 6（变量语义：CFLAG 族，330）
+        EraChara.get(target).cflag.set(330, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(330) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `啊哈哈啊${heart(1)} 好！好棒啊${heart(1)} 再激烈一点${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}把${target_name}被开发完全的肛门狠狠的干着，肉棒和肛门像是紧紧粘合在一起、从后面剧烈的向上顶着。`,
+          );
+          await era.printAndWait(
+            `${target_name}一边淫荡的呻吟着一边被侵犯着肛门。`,
+          );
+          await era.printAndWait(
+            `「呼呼…呼啊…啊、呼啊啊啊啊${heart(1)} 屁股…好舒服…啊～啊啊～${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊！好舒服啊啊…屁股被侵犯着、侵犯着${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}张大了双腿、在被侵犯的快感中喘息着。`,
+          );
+          await era.printAndWait(
+            `${player_name}伸出手爱抚着${target_name}丰满的胸部和湿润的小穴`,
+          );
+          await era.printAndWait(
+            `「哈嗯…啊啊啊${heart(1)} 咕、感觉好棒…啊嗯啊啊、魔王大人啊${heart(1)}」`,
+          );
+        }
+        // CFLAG:330  = 5（变量语义：CFLAG 族，330）
+        EraChara.get(target).cflag.set(330, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(330) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊嗯…啊嗯…啊啊…进来了…啊嗯…啊哈啊啊${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${player_name}分开了${target_name}的双腿、阴茎从未开发的肛门中缓缓挺入。`,
+        );
+        await era.printAndWait(
+          `${target_name}混杂着痛苦的表情，爱抚着丰满的胸部和湿润的小穴`,
+        );
+        await era.printAndWait('');
+        // CFLAG:330  = 4（变量语义：CFLAG 族，330）
+        EraChara.get(target).cflag.set(330, 4);
+      } else if (
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(330) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「呜啊！啊、你那样插进屁股的话…啊！啊啊啊！不行不要啊！」`,
+        );
+        await era.printAndWait(
+          `${player_name}强行分开${target_name}的双腿从开发好的肛门中用力的插了进去。`,
+        );
+        await era.printAndWait(`${target_name}被从下面来的冲击弄得娇声连连………`);
+        // CFLAG:330  = 3（变量语义：CFLAG 族，330）
+        EraChara.get(target).cflag.set(330, 3);
+      } else if (
+        EraChara.get(target).cflag.get(330) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「啊啊…屁股那里放不进去你的东西啊…啊啊啊～！」`,
+        );
+        await era.printAndWait(
+          `${player_name}强行分开${target_name}的双腿从还没有开发的肛门中用力的插了进去。`,
+        );
+        await era.printAndWait(
+          `${target_name}疯狂的扭动着腰，发出尖锐的悲鸣声………`,
+        );
+        // CFLAG:330  = 2（变量语义：CFLAG 族，330）
+        EraChara.get(target).cflag.set(330, 2);
+      }
+
+      if (EraChara.get(target).tequip.get(57)) {
+        await era.print('');
+
+        if (EraChara.get(target).abl.get(17) >= 1) {
+          if (EraChara.get(target).talent.get(76) == 1) {
+            await era.printAndWait(
+              `「啊啊！看到了${heart(1)} 魔王大人的肉棒，肉棒在我的菊花里${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}喘着粗气，看着自己的痴态在大镜子上反映出来………`,
+            );
+          } else if (EraChara.get(target).talent.get(85) == 1) {
+            await era.printAndWait(
+              `「啊啊看到了、魔王大人的东西在屁股里！啊啊啊嗯啊～～${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}看着自己的痴态在大镜子上反映出来，害羞的发出娇叫声………`,
+            );
+          } else {
+            await era.printAndWait(`「啊啊…屁股被这样侵犯了…啊、我…啊啊啊！」`);
+            await era.printAndWait(
+              `${target_name}看到大镜子上反映出自己的痴态，不禁夹紧了肛门小穴………`,
+            );
+          }
+        } else {
+          if (EraChara.get(target).talent.get(76) == 1) {
+            await era.printAndWait(`「我的肛门…肉棒从肛门里刺进来啦…」`);
+            await era.printAndWait(
+              `${target_name}看着自己的痴态映在镜子里，呻吟声渐渐变高昂了………`,
+            );
+          } else if (EraChara.get(target).talent.get(85) == 1) {
+            await era.printAndWait(`「啊真是…我的屁股，进去了…啊啊咦啊！」`);
+            await era.printAndWait(
+              `${target_name}看到大镜子里自己的痴态，脸红到耳根………`,
+            );
+          } else {
+            await era.printAndWait(`「啊啊！不、不想看到这个样子………」`);
+            await era.printAndWait(
+              `${target_name}从镜子中看到自己的痴态，闭上眼睛把头转了过去………`,
+            );
+          }
+        }
+      }
+      return 0;
+    }
+  }
+
+  /** COM 30：手淫 */
+  async com_30(rand) {
+    const { rand_n, target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(331) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「呵呵、这么硬的勃起了什么的…嗯啊${heart(1)} 就让你这样子射出来吧${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}用妖魅的眼神看着，舔了舔嘴唇，把${player_name}的阴茎撸动着………`,
+        );
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「遵命…这就把魔王大人的肉棒伺候的舒舒服服的…${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}坦率的遵从你的命令，用纤细而白嫩的手把${player_name}的肉棒撸动着………`,
+        );
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
+        await era.printAndWait(`「这样做就好了吗…？啊啊…真是让人心情舒畅………」`);
+        await era.printAndWait(
+          `${target_name}脸上一片绯红，为${player_name}处理着性欲………`,
+        );
+      } else {
+        await era.printAndWait(`「我到底在做什么啊…啊啊…为什么这么硬呢！？」`);
+        await era.printAndWait(
+          `${target_name}露出厌恶的表情把脸扭向一边，用拙劣的手法，套弄着${player_name}的阴茎………`,
+        );
+      }
+      // CFLAG:TARGET:331  = 1（变量语义：CFLAG 族，TARGET:331）
+      EraChara.get(target).cflag.set(331, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊…果然用手欺负阴茎让人停不下来啊…啊嗯啊${heart(1)} 啊啊啊…我的手好像变成小穴了一样啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}感受着手里乱闹的${player_name}的阴茎的触感。`,
+          );
+          await era.printAndWait(
+            `「本来就想着这根健壮的肉棒一直让我很舒服…让我更多的奉仕一下吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}就那样带着陶醉的表情，手上的动作越来越激烈………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「肉棒咕噜咕噜咕噜…${heart(1)} 啊啊…看起来好舒服的样子${heart(1)} 连我好像也变得奇怪了一样${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的瞳孔完全染上了淫乱的颜色、把${player_name}的阴茎握在手中玩弄着漏出喘息。`,
+          );
+          await era.printAndWait(
+            `「来吧…我的手很舒服的话就从肉棒里多多的把精液射出来吧${heart(1)}」`,
+          );
+          await era.printAndWait(`${target_name}的手的动作越来越开了………`);
+        }
+        // CFLAG:331  = 7（变量语义：CFLAG 族，331）
+        EraChara.get(target).cflag.set(331, 7);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊啊…停不下来啊、停不下来啊${heart(1)} 让肉棒更硬吧…${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}闪着下流的光的舌头舔了一下嘴唇，继续撸着${player_name}的阴茎………`,
+        );
+        // CFLAG:331  = 6（变量语义：CFLAG 族，331）
+        EraChara.get(target).cflag.set(331, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「魔王大人、求你了啊…请给我您的感情吧…啊啊…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}像白痴一样张着嘴流着口水，专心的不停的撸着。`,
+          );
+          await era.printAndWait(
+            `「一句…明明只要一句命令…我就会用嘴来服侍您了…啊啊${heart(1)} 啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `想要继续看那张可怜的脸的${player_name}让她继续着手淫………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「嗯…啊嗯…一直都把我弄得这么舒服…谢谢你${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边说着”道谢”的话，一边用手指摩擦着${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `「我最喜欢的魔王大人的…啊啊…好棒啊…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `现在也是想要把${target_name}的阴茎吞下去一样的继续撸着………`,
+          );
+        }
+        // CFLAG:331  = 5（变量语义：CFLAG 族，331）
+        EraChara.get(target).cflag.set(331, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「怎么样魔王大人、有舒服的地方的话我会更照顾哪里的…${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}的瞳孔湿润着带着出神的表情继续撸着${player_name}的阴茎………`,
+        );
+        // CFLAG:331  = 4（变量语义：CFLAG 族，331）
+        EraChara.get(target).cflag.set(331, 4);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(`「快、快一点射精吧………」`);
+          await era.printAndWait(
+            `${target_name}满脸通红的撸着${player_name}的阴茎………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「竟然这么精神吗………呀！我明白的、我会好好撸的所以不要变得这这么大啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为羞耻心而满脸通红的撸着${player_name}的阴茎………`,
+          );
+        }
+        // CFLAG:331  = 3（变量语义：CFLAG 族，331）
+        EraChara.get(target).cflag.set(331, 3);
+      } else if (
+        EraChara.get(target).cflag.get(331) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(`「快、快一点射精就好了啊………」`);
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `${target_name}一边因为讨厌而带着扭曲的表情一边笨拙的用手撸着${player_name}的阴茎………`,
+          );
+        } else {
+          await era.printAndWait(
+            `${target_name}背过脸，撸着${player_name}的阴茎………`,
+          );
+        }
+        // CFLAG:331  = 2（变量语义：CFLAG 族，331）
+        EraChara.get(target).cflag.set(331, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 31：口交(奴) */
+  async com_31(rand) {
+    const { rand_n, target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(332) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「啊啊…我可以这样吮吸最喜欢的魔王大人的肉棒什么的…咕唔噗…啾——${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `「这多幸福啊${heart(1)} 啊嗯继续勃起吧…嗯啾啾…啾…${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}从心底高兴地笑着，吮吸着${player_name}的阴茎………`,
+        );
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「是的…我的嘴是为了把魔王大人舔干净而存在的${heart(1)} 请不用客气随意使用${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `「啊呜…嗯啾…啾啾啾…啊啊…好吃…真好吃啊${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}因为对${player_name}的阴茎进行口腔奉仕而从心底里觉得幸福………`,
+        );
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
+        await era.printAndWait(
+          `「唔…啊呜…呜咕…唔啾…并、并不是变得坦率了什么的…哈啊哈啊…嗯…嗯咕…啾…而是不得不干吧？」`,
+        );
+        await era.printAndWait(
+          `${target_name}虽然留着屈辱的而泪水，但还是继续口腔奉仕${player_name}的阴茎………`,
+        );
+      } else {
+        await era.printAndWait(
+          `「我、我…做这种事什么的…唔…唔…唔…啾…啾…嗯…我明白了、不能继续坚持绝不奉仕了吧？」`,
+        );
+        await era.printAndWait(
+          `${target_name}带着因为屈辱而扭曲的表情，口腔奉仕着${player_name}的阴茎………`,
+        );
+      }
+      // CFLAG:TARGET:332  = 1（变量语义：CFLAG 族，TARGET:332）
+      EraChara.get(target).cflag.set(332, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊啊…我可以这样吮吸最喜欢的肉棒什么的…咕唔噗…啾——${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `「这多幸福啊${heart(1)} 啊嗯继续勃起吧…嗯啾啾…啾…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}从心底高兴地笑着，吮吸着${player_name}的阴茎………`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊呜唔咕${heart(1)} 嗯啾…肉棒${heart(1)} 肉棒${heart(1)} …啊啊啊…最棒的美味啊…啾${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的鼻子发出着粗俗的声音，吮吸着${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊啊…嗯啾…嗯啾嗯啾${heart(1)} 多多的把精液射出来吧…亲给我美味的精液啊${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊…果然在肉棒面前…嗯啾啾…是不可能不听从魔王大人的命令的…啾啪啾啪…的啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}跪着继续着对${player_name}的阴茎的口腔奉仕、那身姿就像乡下的妓女一样低级。`,
+          );
+          await era.printAndWait(
+            `「为了这根肉棒的话我…嗯啾啾…啾噗…什么…什么都愿意干啊${heart(1)}」`,
+          );
+        }
+        // CFLAG:332  = 5（变量语义：CFLAG 族，332）
+        EraChara.get(target).cflag.set(332, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) == 3 &&
+        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「是的…我的嘴是为了把魔王大人的，清理干净而尊在的………」`,
+          );
+          await era.printAndWait(
+            `「啊呜…嗯啾…啾啾啾…啊啊…好吃…真好吃啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为对${player_name}的阴茎进行口腔奉仕而从心底里觉得幸福………`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「魔王大人…请用我的嘴来消解欲求不满吧${heart(1)} 嗯啾…啾…啾…啾${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}精心的使用着舌头和嘴唇，温柔的刺激着${player_name}的阴茎、就像插进了又黏又热的黏胶里一样。`,
+          );
+          await era.printAndWait(
+            `「嗯啾啾…嗯啾…啾…嗯啾…来吧…在我的嘴里多多射精出来吧${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「嗯啾…啾…啾…咕啾${heart(1)} 啊啊…真美味啊…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}带着快要融化一样的表情热心的吮吸着${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `「请继续命令我吧…这样的话…啊咕…啾…嗯啾…呼啊${heart(1)} 不管哪里我都会舔的啊${heart(1)}」`,
+          );
+        }
+        // CFLAG:332  = 4（变量语义：CFLAG 族，332）
+        EraChara.get(target).cflag.set(332, 4);
+      } else if (
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「好过分啊、让我口腔奉仕来确定自己的优越性什么的…不觉得很浅薄么？」`,
+          );
+          await era.printAndWait(
+            `「啊嗯…嗯啾嗯嗯…啾啾…啊咕…嗯咕…哈啊哈啊…真是胆小啊…啊啊」`,
+          );
+          await era.printAndWait(`${target_name}的口腔奉仕越来越激烈了………`);
+        } else {
+          await era.printAndWait(
+            `「我、我并不是喜欢做这种事…嗯啾啾…嗯咕嗯咕」`,
+          );
+          await era.printAndWait(
+            `${target_name}大概是已经习惯口腔奉仕了，相当深的含下了${player_name}的阴茎………`,
+          );
+        }
+        // CFLAG:332  = 3（变量语义：CFLAG 族，332）
+        EraChara.get(target).cflag.set(332, 3);
+      } else if (
+        EraChara.get(target).cflag.get(332) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊…为什么我要做这种事…好、好吧…我会好到的舔的…嗯嗯咕…嗯…啾…嗯」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为屈辱而带着扭曲的表情，口腔奉仕着${player_name}的阴茎………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「就算让我做这种事我也不会变成你的东西的…嗯啾…啾」`,
+          );
+          await era.printAndWait(
+            `${target_name}虽然因为屈辱而留下了眼泪但还是继续着口腔奉仕………`,
+          );
+        }
+        // CFLAG:332  = 2（变量语义：CFLAG 族，332）
+        EraChara.get(target).cflag.set(332, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 32：乳交 */
+  async com_32(rand) {
+    const { rand_n, target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(333) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「啊啊魔王大人的肉棒太精神了…好像要把我的胸部烫伤了一样${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}一边高兴地笑着一边继续着乳交奉仕………`,
+        );
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「是的…我的这对巨乳…是为了奉仕魔王大人而存在的啊${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}一边陶醉的笑着一边继续着乳交奉仕………`,
+        );
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
+        await era.printAndWait(`「这、这样就可以了吧？ 啊啊…胸部被玷污了…！」`);
+        await era.printAndWait(
+          `${target_name}虽然皱着眉但还是继续着乳交奉仕………`,
+        );
+      } else {
+        await era.printAndWait(
+          `「我、我的胸部才不是为了做这种事而存在的…咕…唔」`,
+        );
+        await era.printAndWait(`${target_name}一边哭着一边进行着乳交奉仕………`);
+      }
+      // CFLAG:TARGET:333  = 1（变量语义：CFLAG 族，TARGET:333）
+      EraChara.get(target).cflag.set(333, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(332) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊嗯呼${heart(1)} …魔王大人的肉棒…在我的胸部里面变得这么舒服了啊…啊啊…真可爱啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}用嘴里垂下的唾液来代替润滑液，继续着乳交奉仕、完全勃起的乳头摩擦着，发出了淫乱的声音。`,
+          );
+          await era.printAndWait(
+            `「啊哈嗯…果然侍奉肉棒让人停不下来啊…啊啊…啊嗯…恩…啊啊啊${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「来吧…因为我自豪的胸部而变得舒服的话，就这样满满的射出来也没关系呦${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}舔着嘴唇，垂下唾液，大大的乳房噗噜噗噜的变着形，奉仕着阴茎。`,
+          );
+          await era.printAndWait(
+            `时而用完全勃起的乳头摩擦着阴茎的${target_name}品味着快感。`,
+          );
+          await era.printAndWait(
+            `「啊哈啊…我的胸部变成性器了…${heart(1)} 夹着肉棒就有感觉了啊${heart(1)}」`,
+          );
+        }
+        // CFLAG:333  = 6（变量语义：CFLAG 族，333）
+        EraChara.get(target).cflag.set(333, 6);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(332) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊魔王大人的肉棒太精神了…好像要把我的胸部烫伤了一样${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}一边高兴地笑着一边继续着乳交奉仕。`,
+        );
+        await era.printAndWait(
+          `「在我自豪的胸部里…射出像要烫伤我一样热的精液吧${heart(1)}」`,
+        );
+        // CFLAG:333  = 5（变量语义：CFLAG 族，333）
+        EraChara.get(target).cflag.set(333, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(333) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊啊…如果您用我自豪的胸部…变得舒服起来的话…我会很高兴的啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的巨乳夹着${player_name}的阴茎蠢动着。乳头像要爆炸一样勃起着，只是稍微一碰${target_name}就漏出了喘息声。`,
+          );
+          await era.printAndWait(
+            `「嗯啊${heart(1)}…哈啊哈啊…忍耐不了啊…被魔王大人侵犯胸部的感觉${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「嗯…啊嗯${heart(1)} 啊啊…我…喜欢奉仕…请坦率的说出您的感想吧」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边陶醉着一边用巨乳夹住${player_name}的阴茎摩擦着。用勃起的不能再勃起的乳头摩擦着阴茎的${target_name}下流的喘息着。`,
+          );
+          await era.printAndWait(
+            `「哈嗯…啊嗯…啊啊…我…我是淫乱的女人………只是这样触摸着…就快要去了${heart(1)}」`,
+          );
+        }
+        // CFLAG:333  = 4（变量语义：CFLAG 族，333）
+        EraChara.get(target).cflag.set(333, 4);
+      } else if (
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(333) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「啊啊…我、我的胸部这么…嗯…嗯…啊啊！」`);
+        await era.printAndWait(
+          `${target_name}感觉自己的巨乳中间滚烫的${player_name}的肉棒一抖一抖的………`,
+        );
+        // CFLAG:333  = 3（变量语义：CFLAG 族，333）
+        EraChara.get(target).cflag.set(333, 3);
+      } else if (
+        EraChara.get(target).cflag.get(333) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「这、这样就满足了吧…把我的胸部弄脏就可以了吧………！」`,
+        );
+        await era.printAndWait(`${target_name}虽然哭着但还是继续着乳交奉仕………`);
+        // CFLAG:333  = 2（变量语义：CFLAG 族，333）
+        EraChara.get(target).cflag.set(333, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 33：股间性交 */
+  async com_33(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(334) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「啊啊啊${heart(1)} 这样夹着肉棒好幸福啊${heart(1)} 啊啊啊嗯啊哈${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}一边发出着高兴的声音一边继续对${player_name}的阴茎进行股间性交奉仕………`,
+        );
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「啊啊…魔王大人的话明明什么时候都可以侵犯我下流的哪里…嗯…啊…啊嗯${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}的嘴里垂下唾液，高兴地进行着股间性交奉仕………`,
+        );
+      } else {
+        await era.printAndWait(
+          `「啊啊！不要这样勃起啊！咦…啊啊…就、就那么舒服么…？」`,
+        );
+        await era.printAndWait(
+          `${target_name}厌恶的皱着眉，用股间夹着${player_name}阴茎、上下动着腰………`,
+        );
+      }
+      // CFLAG:TARGET:334  = 1（变量语义：CFLAG 族，TARGET:334）
+      EraChara.get(target).cflag.set(334, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(0) == 1 &&
+        (EraChara.get(target).cflag.get(334) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊嗯…恩…啊、啊啊嗯…呐…我不小心就这样把肉棒插进去的话你会生气吗？」`,
+        );
+        await era.printAndWait(
+          `${target_name}恶作剧一样的笑着，不停的用丰满的大腿加紧${player_name}的阴茎。`,
+        );
+        await era.printAndWait(
+          `「我、我明白…是为了让魔王大人高兴才让我的处女膜再生的…哈啊哈啊…${heart(1)}」`,
+        );
+        await era.printAndWait(`「但是我能忍到什么地步…我也不知道………」`);
+        // CFLAG:334  = 6（变量语义：CFLAG 族，334）
+        EraChara.get(target).cflag.set(334, 6);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(334) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊啊…这根肉棒要把握弄疯了啊…啊啊${heart(1)} 让我更有感觉吧${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}丰满的大腿夹着${player_name}的阴茎、用自己的爱液当做润滑液持续着股间性交奉仕。`,
+        );
+        await era.printAndWait(
+          `「啊啊…好热…好热啊…这肉棒真让人…受不了啊…${heart(1)}」`,
+        );
+        // CFLAG:334  = 5（变量语义：CFLAG 族，334）
+        EraChara.get(target).cflag.set(334, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(0) == 1 &&
+        (EraChara.get(target).cflag.get(334) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「哈啊哈啊…特意把我变回处女吊我的胃口…好可恶啊…啊…嗯啊啊嗯${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `虽然嘴上这么说着，${target_name}的秘裂溢出着蜜汁、粘糊糊的包裹着${player_name}的阴茎。`,
+        );
+        await era.printAndWait(
+          `「因为我现在想要…魔王大人的…魔王大人的想要的不得了啊${heart(1)}」`,
+        );
+        // CFLAG:334  = 4（变量语义：CFLAG 族，334）
+        EraChara.get(target).cflag.set(334, 4);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(334) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「我是…啊啊…想要得到魔王大人的怜悯的淫乱女人…啊啊…所以这个奉仕如果做得好的话…亲给我奖励…啊啊嗯${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}悲惨的祈求着${player_name}。那份努力让人不自觉的想要给予她“饵料”。`,
+        );
+        await era.printAndWait(`但是、直到极限为止的”缓刑”也是一种快乐………`);
+        // CFLAG:334  = 3（变量语义：CFLAG 族，334）
+        EraChara.get(target).cflag.set(334, 3);
+      } else if (
+        EraChara.get(target).cflag.get(334) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「不、不要用这种下流的眼神来看我啊…嗯啊嗯！赶、赶紧射精就好了啊………嗯！」`,
+        );
+        await era.printAndWait(
+          `${target_name}厌恶的皱着眉，用大腿夹着${player_name}的阴茎、上下动着腰………`,
+        );
+        // CFLAG:334  = 2（变量语义：CFLAG 族，334）
+        EraChara.get(target).cflag.set(334, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 34：骑乘位 */
+  async com_34(rand) {
+    const { rand_n, target, target_name, player_name, master } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(335) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「呵呵呵、我的处女不管多少次都会献给魔王大人的…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}用秘裂摩擦着${player_name}的阴茎、粘糊糊的爱液被做润滑液发出了咕啾咕啾的声音。`,
+          );
+          await era.printAndWait(
+            `「哈啊哈啊…讨厌、明明打算挑逗一下的、但是我这边先忍不下去了啊…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}微微一笑，就那样一口气沉下了腰、阴茎被插进了蜜壶的深处。`,
+          );
+          await era.printAndWait(
+            `「啊哈啊——！啊啊啊啊——！忍、忍不了啊…破瓜之痛和小穴的快感混合在一起…我要上瘾了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `失去处女的${target_name}的表情已经是一只雌性的野兽了、${player_name}苦笑着，为了调教这只野兽而开始向上挺起了腰………`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「是的…我遵从魔王大人的命令将处女奉献给您…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}陶醉的笑着用手指撑开秘裂对准${player_name}的阴茎、慢慢的沉下了腰。`,
+          );
+          await era.printAndWait(
+            `「啊啊…现在…处女膜在和魔王大人接吻啊${heart(1)} 呵呵呵、就这样直到深处…一口气${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `”噗”地一声${target_name}的蜜壶深处接受了阴茎。`,
+          );
+          await era.printAndWait(
+            `「咕啊…啊…啊啊啊啊…好、好有效啊…${heart(1)}」`,
+          );
+          await era.printAndWait(`接下来，秘裂流出了破瓜之血………`);
+        } else {
+          await era.printAndWait(
+            `「”自己献上处女”什么的、这命令是开玩笑吧………咕！」`,
+          );
+          await era.printAndWait(
+            `${target_name}皱着眉慢慢沉下了腰。被多次使用过的蜜壶的处女膜破裂有一种奇怪的触感。`,
+          );
+          await era.printAndWait(
+            `再次失去处女的${target_name}、因为感觉很复杂所以动作很笨拙。`,
+          );
+          await era.printAndWait(`「嗯咕…动、动就可以了吧？啊啊啊啊！」`);
+        }
+      } else {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「呵呵呵、我在上面什么的…会好好榨取魔王大人的${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边舔着嘴唇一边前后扭动着腰。`,
+          );
+          await era.printAndWait(
+            `「你看${heart(1)} 你看${heart(1)} 这样随便我懂…啊嗯…会怎么样…我可不知道哦${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `就那样带着陶醉的表情为了榨取${player_name}的精液、${target_name}开始认真的动起了腰………`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「啊啊…跨在魔王大人身上明明很害羞的…但是、没有办法呢」`,
+          );
+          await era.printAndWait(
+            `${target_name}害羞的跨坐在${player_name}身上，自己沉下了腰。`,
+          );
+          await era.printAndWait(
+            `一口气把阴茎吞入肉壶的深处、腰开始慢慢动了起来。`,
+          );
+          await era.printAndWait(
+            `「嗯…嗯${heart(1)} 啊啊…我好舒服啊…啊啊啊${heart(1)}」`,
+          );
+        } else {
+          if (EraChara.get(master).abl.get(12) > 5) {
+            await era.printAndWait(
+              `「如果你觉得我是为了你而动的话就大错特错了…啊！啊啊！这、这么插的话是不行的啊！」`,
+            );
+            await era.printAndWait(
+              `${player_name}抓住${target_name}的腰，突然开始了向上突刺。`,
+            );
+            await era.printAndWait(`「咦！啊啊！不、不要…啊啊啊…咕唔！」`);
+            await era.printAndWait(
+              `看到${target_name}的“舞蹈”，${player_name}一边笑着一边开始品味着蜜壶………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「如果你觉得我是为了你而动的话就大错特错了…嗯嗯…呵呵呵…来吧来吧好好地动起来吧♪」`,
+            );
+            await era.printAndWait(
+              `${target_name}在${player_name}上面坐着，一边轻松的舔着嘴唇一边俯视着。`,
+            );
+            await era.printAndWait(
+              `${player_name}抓住${target_name}的腰开始咕噜咕噜的向上插着。`,
+            );
+            await era.printAndWait(`「啊啊嗯…还差得远呢…来吧继续插吧…♪」`);
+          }
+        }
+      }
+      // CFLAG:TARGET:335  = 1（变量语义：CFLAG 族，TARGET:335）
+      EraChara.get(target).cflag.set(335, 1);
+      return 0;
+    } else {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「呵呵呵、我的处女不管多少次都会献给魔王大人的…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}用秘裂摩擦着${player_name}的阴茎、粘糊糊的爱液被做润滑液发出了咕啾咕啾的声音。`,
+          );
+          await era.printAndWait(
+            `「哈啊哈啊…讨厌、明明打算挑逗一下的、但是我这边先忍不下去了啊…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}微微一笑，就那样一口气沉下了腰、阴茎被插进了蜜壶的深处。`,
+          );
+          await era.printAndWait(
+            `「啊哈啊——！啊啊啊啊——！忍、忍不了啊…破瓜之痛和小穴的快感混合在一起…我要上瘾了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `失去处女的${target_name}的表情已经是一只雌性的野兽了、${player_name}苦笑着，为了调教这只野兽而开始向上挺起了腰………`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「是的…我遵从魔王大人的命令将处女奉献给您…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}陶醉的笑着用手指撑开秘裂对准${player_name}的阴茎、慢慢的沉下了腰。`,
+          );
+          await era.printAndWait(
+            `「啊啊…现在…处女膜在和魔王大人接吻啊${heart(1)} 呵呵呵、就这样直到深处…一口气${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `”噗”地一声${target_name}的蜜壶深处接受了阴茎。`,
+          );
+          await era.printAndWait(
+            `「咕啊…啊…啊啊啊啊…好、好有效啊…${heart(1)}」`,
+          );
+          await era.printAndWait(`接下来，秘裂流出了破瓜之血………`);
+        } else {
+          await era.printAndWait(
+            `「”自己献上处女”什么的、这命令是开玩笑吧………咕！」`,
+          );
+          await era.printAndWait(
+            `${target_name}皱着眉慢慢沉下了腰。被多次使用过的蜜壶的处女膜破裂有一种奇怪的触感。`,
+          );
+          await era.printAndWait(
+            `再次失去处女的${target_name}、因为感觉很复杂所以动作很笨拙。`,
+          );
+          await era.printAndWait(`「嗯咕…动、动就可以了吧？啊啊啊啊！」`);
+        }
+        return 0;
+      }
+
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 8 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊哈嗯…魔王大人的肉棒${heart(1)} 全部、全部、是我的东西啊${heart(1)}」`,
+          );
+          await era.printAndWait(`${target_name}一边舔着嘴唇一边前后扭着腰。`);
+          await era.printAndWait(
+            `「魔王大人的肉棒${heart(1)} 最喜欢的肉棒${heart(1)} 我谁都不给啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `一边发出欢喜的声音一边要把${player_name}的精液全部榨出来的、${target_name}开始认真的动起了腰………`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊嗯我正在品味魔王大人的肉棒的味道魔王大人不要动啊${heart(1)} 啊啊嗯啊！啊哈嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的腰前后左右的扭动着、品味着龟头和子宫口一次次的接吻的快乐。`,
+          );
+          await era.printAndWait(
+            `秘裂不停地流出爱液、彻底开发的蜜壶包裹着${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `「哈啊——${heart(1)} 哈啊——${heart(1)} 肉棒好棒${heart(1)} 呀啊啊啊啊${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊啊${heart(1)} 肉棒好棒${heart(1)} 肉棒插得好舒服${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}和${target_name}的手抓在一起、蜜壶和阴茎也更加深深的联系在一起。`,
+          );
+          await era.printAndWait(
+            `随着抽送而发出咕啾咕啾的声音、秘裂里废除的爱液打湿了两人的身体。`,
+          );
+          await era.printAndWait(
+            `「啊哈嗯${heart(1)} 好棒！好棒啊${heart(1)} 继续插小穴啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}下流的声音回应着${player_name}的腰的激烈突刺。`,
+          );
+          await era.printAndWait(
+            `「咦啊啊啊啊${heart(1)} 哦哦${heart(1)} 小穴小穴好舒服${heart(1)} 啊啊肉棒最棒啊${heart(1)}」`,
+          );
+        }
+        // CFLAG:335  = 9（变量语义：CFLAG 族，335）
+        EraChara.get(target).cflag.set(335, 9);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 7 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「跨在魔王大人上面…啊嗯…收下肉棒什么的${heart(1)} 我是多么幸福的人啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}高兴地跨在${player_name}身上，自己落下腰动了起来。`,
+          );
+          await era.printAndWait(
+            `让阴茎插进蜜壶深处动着的${target_name}不断地发出淫乱的声音`,
+          );
+          await era.printAndWait(
+            `「啊啊好幸福啊${heart(1)} 肉棒全部插进来好幸福啊${heart(1)} 啊啊好舒服啊${heart(1)}」`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(`「啊啊哈嗯…肉棒好舒服…好舒服啊${heart(1)}」`);
+          await era.printAndWait(
+            `${player_name}和${target_name}像是为了共享快乐一样牵着手，挺着腰。`,
+          );
+          await era.printAndWait(
+            `「呀嗯${heart(1)} 肉棒插到我的子宫…啊嗯！来了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `被强烈的快乐炙烤着的${target_name}的手紧紧地握了回来。因为那有些疼痛的感觉而感到很舒心的${player_name}为了更快乐的感觉而加快了动作………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊嗯啊啊嗯啊哈啊${heart(1)} 用肉棒贯穿子宫吧！啊啊啊啊啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被不停的向上插着、身体就像在暴风雨的大海中被玩弄的小船一样弹跳着，发出这淫乱的声音。`,
+          );
+          await era.printAndWait(
+            `「啊嗯${heart(1)} 啊啊嗯${heart(1)} 啊啊啊啊——${heart(1)} 继续插进来把我插死吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}像是要用最后一击将子宫击溃而扭动着腰。`,
+          );
+          await era.printAndWait(
+            `「啊啊哦咦…死了要死了我要死了啊啊啊啊啊啊${heart(1)}」`,
+          );
+        }
+        // CFLAG:335  = 8（变量语义：CFLAG 族，335）
+        EraChara.get(target).cflag.set(335, 8);
+      } else if (
+        EraChara.get(target).talent.get(75) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊啊嗯啊啊…啊嗯！继续插进来！把我的小穴弄得乱七八糟的吧！」`,
+          );
+          await era.printAndWait(
+            `${player_name}像抓缰绳一样握住${target_name}的手开始向上插着。`,
+          );
+          await era.printAndWait(
+            `${target_name}的蜜壶笨拙的缠绕着阴茎、腰的动作越来越快了。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊…小穴好舒服！插到子宫了好舒服啊！啊啊啊哦啊啊啊啊！」`,
+          );
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊啊嗯啊嗯啊哦嗯…子宫口咕噜咕噜的子宫被穿透了啊…啊啊啊哈嗯」`,
+          );
+          await era.printAndWait(
+            `${target_name}在${player_name}上面跳着淫乱的舞蹈。`,
+          );
+          await era.printAndWait(
+            `「啊哈好棒好舒服！小穴好舒服啊！我已经离不开这里了啊！」`,
+          );
+          await era.printAndWait(
+            `已经完全变成性爱狂的${target_name}一边突出卑琐的台词，一边在${player_name}上面贪求着快乐………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊哈嗯啊啊啊啊啊嗯！小穴更想要肉棒了啊！呼哇啊啊啊啊啊…」`,
+          );
+          await era.printAndWait(
+            `${target_name}的眼神已经因情欲而彻底放松，沉溺在快乐的肉体关系里了。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊嗯啊哦…咕嗯…我不退治这个让我变得不行的肉棒可不行啊…啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}舔了一下嘴唇，为了追求更高的快感而动起了腰………`,
+          );
+        }
+        // CFLAG:335  = 7（变量语义：CFLAG 族，335）
+        EraChara.get(target).cflag.set(335, 7);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「哈啊哈啊…我在上面的话…就真的全部都收下了呦${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边舔着嘴唇一边开始前后扭动着腰。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「魔王大人的精液全部都是我的东西${heart(1)} 一滴都不会给别人的啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `就那样带着陶醉的表情为了把${player_name}的精液全榨出来、${target_name}开始认真的动起了腰………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊嗯嗯…啊哦嗯${heart(1)} 魔王大人的肉棒看起来很兴奋啊${heart(1)} 啊啊…就这样插进来吧${heart(1)}」`,
+            );
+          }
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊嗯我正在品味魔王大人的肉棒的味道魔王大人不要动啊${heart(1)} 啊啊嗯啊！啊哈嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的腰前后左右的扭动着、品味着龟头和子宫口一次次的接吻的快乐。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `秘裂不停地流出爱液、彻底开发的蜜壶包裹着${player_name}的阴茎。`,
+            );
+            await era.printAndWait(
+              `「哈啊${heart(1)} 哈啊${heart(1)} 魔王大人觉得舒服的话什么时候射都可以哦${heart(1)} 啊啊啊啊嗯！」`,
+            );
+            await era.printAndWait(
+              `${target_name}挑衅的笑着，${player_name}向上挺着腰、挖掘着子宫口。`,
+            );
+            await era.printAndWait(
+              `「呀咦——！？对、对不起啊真、真的要去了的是我啊${heart(1)} 所以啊——！」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「哈嗯${heart(1)} 果然…魔王大人的肉棒最棒了…呼啊啊啊啊${heart(1)}」`,
+            );
+          }
+        } else {
+          await era.printAndWait(
+            `「哈嗯啊啊…啊啊啊嗯…小穴好舒服${heart(1)} 最喜欢被肉棒插了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}和${target_name}的手抓在一起、蜜壶和阴茎也更加深深的联系在一起。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `随着抽送而发出咕啾咕啾的声音、秘裂里废除的爱液打湿了两人的身体。`,
+            );
+            await era.printAndWait(
+              `「啊哈嗯${heart(1)} 好棒！好棒啊${heart(1)} 继续插小穴啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}的娇喘，${player_name}用腰的突刺回应着。`,
+            );
+            await era.printAndWait(
+              `「啊啊啊哦嗯${heart(1)} 好棒好棒啊${heart(1)} 子宫被顶着…要变的奇怪了啊${heart(1)}」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊啊…想要就这样一直…以后也一直…和魔王大人做爱啊…啊啊${heart(1)} 啊啊啊嗯${heart(1)}」`,
+            );
+          }
+        }
+        // CFLAG:335  = 6（变量语义：CFLAG 族，335）
+        EraChara.get(target).cflag.set(335, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「跨在魔王大人上面明明很害羞…但是这样…啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}虽然很害羞但还是跨在${player_name}上面自己落下了腰动了起来。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `让阴茎插进蜜壶深处动着的${target_name}不断娇喘着`,
+            );
+            await era.printAndWait(
+              `「但是但是…明明很害羞却这么舒服啊${heart(1)} 让人停不下来啊${heart(1)}」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「嗯啊…啊啊嗯！哈啊哈啊…这、这样插的话、话、是犯规的啊！啊啊啊啊！」`,
+            );
+          }
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「哈、呼…啊啊嗯…恩…好、好棒…啊…啊啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}和${target_name}像是为了共享快乐一样牵着手，挺着腰。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「啊啊…啊嗯${heart(1)} 太舒服了…好像要飞起来一样${heart(1)} 呼哇啊啊啊啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `大概是因为相性很好${target_name}的手握了回去。感觉那个触感很舒服的${player_name}为了品味快乐而更快的动了起来………`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊嗯啊${heart(1)} 继续…继续…让我的哪里…更舒服…吧${heart(1)}」`,
+            );
+          }
+        } else {
+          await era.printAndWait(
+            `「啊啊啊啊…明、明明应该让我来动…哈嗯…魔王大人的动作太激烈了…咦啊呀——${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}被不停的向上插着、身体就像在暴风雨的大海中被玩弄的小船一样弹跳着，发出着娇喘。`,
+          );
+
+          if (EraChara.get(target).abl.get(2) >= 3) {
+            await era.printAndWait(
+              `「啊嗯${heart(1)} 啊啊嗯${heart(1)} 啊啊啊啊——${heart(1)} 我、我一直都像这样啊${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${player_name}像是要用最后一击将子宫击溃而扭动着腰。`,
+            );
+            await era.printAndWait(
+              `「啊啊啊咦——…不、不行了！已经不行了啊${heart(1)}」`,
+            );
+          } else {
+            await era.printAndWait(
+              `「啊哈啊…已、已经不行了…这、这么激烈…啊啊…受不了了…啊啊啊嗯！`,
+            );
+          }
+        }
+        // CFLAG:335  = 5（变量语义：CFLAG 族，335）
+        EraChara.get(target).cflag.set(335, 5);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(
+            `「啊啊嗯啊啊…啊嗯♪ 这么插进来不、不行…不行啊啊嗯啊啊啊啊——！」`,
+          );
+          await era.printAndWait(
+            `${player_name}像抓缰绳一样握住${target_name}的手开始向上插着。`,
+          );
+          await era.printAndWait(
+            `${target_name}被开发了的蜜壶黏糊糊的缠绕着阴茎、${target_name}的腰的速度也越来越快。`,
+          );
+          await era.printAndWait(
+            `「啊啊感觉到了啊…我…我…这么有感觉什么的…啊啊啊…啊啊哈——！」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「呼哇啊啊啊啊♪…啊…才、才不是的、现在才不是有感觉…哈哦！这、这么插进来的话是不行的啊啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `${player_name}像抓缰绳一样握住${target_name}的手开始向上插着。`,
+          );
+          await era.printAndWait(
+            `${target_name}被开发了的蜜壶黏糊糊的缠绕着阴茎。`,
+          );
+          await era.printAndWait(
+            `「啊啊嗯…嗯…啊…啊啊嗯！哈啊哈啊、完、完全没感觉啊…啊！啊啊啊！开玩笑！开玩笑的啦！所以温柔一点啊！啊啊啊啊——！」`,
+          );
+        }
+        // CFLAG:335  = 4（变量语义：CFLAG 族，335）
+        EraChara.get(target).cflag.set(335, 4);
+      } else if (
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(
+            `「啊啊…不、不要动啊！我、我会懂的…嗯嗯、啊哈！」`,
+          );
+          await era.printAndWait(
+            `${player_name}一抓住${target_name}的腰、${target_name}就慌忙自己动起了腰。`,
+          );
+          await era.printAndWait(
+            `大大的屁股上下摇动着、能清楚地看到秘裂被阴茎抽送着。`,
+          );
+          await era.printAndWait(
+            `「哈啊哈啊…啊啊不要这么盯着看啊…嗯！也不要向上顶啊！啊啊啊啊——！」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「哈啊哈啊…一点点的话动一动也没关系…嗯嗯！」`,
+          );
+          await era.printAndWait(
+            `${target_name}的腰上下动着，品味着${player_name}的阴茎。`,
+          );
+          await era.printAndWait(`「嗯嗯…这样会更舒服一点…啊嗯…啊哈♪」`);
+          await era.printAndWait(
+            `配合着腰的动作，${target_name}的嘴中稍微漏出了甜美的声音………`,
+          );
+        }
+        // CFLAG:335  = 3（变量语义：CFLAG 族，335）
+        EraChara.get(target).cflag.set(335, 3);
+      } else if (
+        EraChara.get(target).cflag.get(335) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的腰，鼓起干劲插了进去。`,
+          );
+          await era.printAndWait(
+            `「咦——！还、还不行…我的哪里…啊啊不行啊…嗯啊啊嗯啊咦——！」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为蜜壶深处被插入而颤抖着腰。`,
+          );
+          await era.printAndWait(
+            `「啊啊嗯！不、不要动…只、只是插进来的话…咦…咦——！」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「呼…呼…来吧、好好动起来吧…你是想让我陷落对吧？」`,
+          );
+          await era.printAndWait(
+            `${target_name}坐在${player_name}上面带着余裕一边舔着嘴唇一边俯视着。`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的腰开始向上插着。`,
+          );
+          await era.printAndWait(
+            `「啊嗯啊啊嗯…来吧来吧、加油吧…啊嗯…啊啊嗯！」`,
+          );
+        }
+        // CFLAG:335  = 2（变量语义：CFLAG 族，335）
+        EraChara.get(target).cflag.set(335, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 35：全身擦洗 */
+  async com_35(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(336) == 0) {
+      if (EraChara.get(target).abl.get(16) >= 3) {
+        await era.printAndWait(
+          `「哈啊哈啊…我会把你的身体洗干净的…请稍微老实一点吧」`,
+        );
+        await era.printAndWait(`「啊啊、连一条毛巾都不让我用…好下流啊…」`);
+      } else {
+        await era.printAndWait(`「明明难得洗一次澡，还要把你洗干净什么的…」`);
+        await era.printAndWait(`「啊嗯…不、不要碰我的身体啊！」`);
+      }
+      // CFLAG:TARGET:336  = 1（变量语义：CFLAG 族，TARGET:336）
+      EraChara.get(target).cflag.set(336, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(336) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「嗯…啊嗯…啊呼…魔王大人…想要射的话就这样满满的射出来也没关系哦…${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}的丰满的大腿沾满泡沫，夹着${player_name}的阴茎。`,
+        );
+        await era.printAndWait(
+          `「这里的话不管变得多脏我都会立刻洗干净的…所以…呐…${heart(1)}」`,
+        );
+        // CFLAG:336  = 5（变量语义：CFLAG 族，336）
+        EraChara.get(target).cflag.set(336, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(336) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…我会把魔王大人的身体全部洗干净的…您不动手也可以哦？」`,
+        );
+        await era.printAndWait(
+          `${target_name}那丰满的身体擦洗着${player_name}、确实是包括边边角角把身体全部都洗干净了。`,
+        );
+        await era.printAndWait(
+          `「让人停不下来啊…我最幸福的时刻就是奉仕魔王大人的时候啊${heart(1)}」`,
+        );
+        // CFLAG:336  = 4（变量语义：CFLAG 族，336）
+        EraChara.get(target).cflag.set(336, 4);
+      } else if (
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(336) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「这里也是不洗干净不行吧…也不要用那种下流的表情笑啊！」`,
+        );
+        await era.printAndWait(
+          `${target_name}一边抱怨着，一边用满是肥皂泡的手爱抚着${player_name}………`,
+        );
+        // CFLAG:336  = 3（变量语义：CFLAG 族，336）
+        EraChara.get(target).cflag.set(336, 3);
+      } else if (
+        EraChara.get(target).cflag.get(336) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(`「来、好好的把手伸出来…哈啊哈啊…嗯…呼…唔…」`);
+        await era.printAndWait(
+          `${target_name}大概是因为洗澡的热气而身体发烫，漏出了灼热的吐息………`,
+        );
+        // CFLAG:336  = 2（变量语义：CFLAG 族，336）
+        EraChara.get(target).cflag.set(336, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 36：骑乘位肛交 */
+  async com_36(rand) {
+    const { rand_n, target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(337) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「哈啊哈啊…魔王大人的肉棒…让我的肛门好舒服啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}下流的扭动着腰，贪求着肛门被侵犯的快感。`,
+          );
+          await era.printAndWait(
+            `「啊哈嗯…啊啊啊…咦——…果然肛门里还是要插肉棒啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边喘息着一边继续上下动着腰………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「哈啊哈啊…魔王大人的肉棒…让我的肛门好舒服啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}微微一笑沉下了腰、未开发的肛门将${player_name}的阴茎埋了进去。`,
+          );
+          await era.printAndWait(`「啊啊…好厉害…好、好紧…好紧啊…啊啊啊啊！」`);
+          await era.printAndWait(`${target_name}的肛门被扩张到了极限………`);
+        }
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「啊啊…请好好感受我的肛门吧${heart(1)}…啊啊啊嗯啊哈${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}开发完成了的肛门轻易的接受了${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `满是陶醉的表情的${target_name}的腰一被抓住，就变成了满是期待的表情。`,
+          );
+          await era.printAndWait(
+            `「嗯…插、插进来了…魔王大人请把我的屁股弄得乱七八糟的吧…${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊…请好好感受我的肛门吧${heart(1)}…啊啊啊嗯啊哈${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}未开发的肛门接受着${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `温柔的抚摸着一脸痛苦的样子的${target_name}的腰、${target_name}突然笑了起来。`,
+          );
+          await era.printAndWait(`「啊啊…没必要这样关心我…啊啊啊啊哈嗯！」`);
+        }
+      } else {
+        if (EraChara.get(target).abl.get(3) >= 3) {
+          await era.printAndWait(
+            `「啊啊…屁股被这么简单就插进来了什么的…啊啊啊…嗯嗯唔——！」`,
+          );
+          await era.printAndWait(
+            `${target_name}的开发完成的肛门轻易接受并紧紧包裹着${player_name}的阴茎。`,
+          );
+          await era.printAndWait(`「哈啊哈啊…要动起来了…啊啊…啊咕」`);
+        } else {
+          await era.printAndWait(
+            `「咕呼…让我自己插进屁股里什么的…咕唔！不、不要开玩笑啊！」`,
+          );
+          await era.printAndWait(
+            `${target_name}的未开发的肛门紧紧包裹着${player_name}的阴茎。`,
+          );
+          await era.printAndWait(`「啊…啊啊…这样的话、动、动不了了………」`);
+        }
+      }
+      // CFLAG:TARGET:337  = 1（变量语义：CFLAG 族，TARGET:337）
+      EraChara.get(target).cflag.set(337, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(337) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊啊嗯${heart(1)} 肉棒好舒服啊${heart(1)} 肛门要融化了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}下流的扭动着腰，贪求着肛门被侵犯的快感。`,
+          );
+          await era.printAndWait(
+            `「啊嗯啊啊嗯${heart(1)} 我也要动起来了啊…啊啊啊啊～！」`,
+          );
+          await era.printAndWait(`${target_name}一边喘息着一边上下动着腰………`);
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的腰开始向上顶着。`,
+          );
+          await era.printAndWait(
+            `「嗯呼…肛门太舒服了…啊嗯${heart(1)} 这么插的话会从肛门里面敲到子宫啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的腰不停的上下动着、扭动着身体发出着娇喘。`,
+          );
+          await era.printAndWait(
+            `「啊啊${heart(1)} 啊啊嗯${heart(1)} 肛门好棒${heart(1)} 最喜欢肛交了啊${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「呼哇啊啊啊…肛门要融化了…嗯啊嗯啊哈嗯${heart(1)} 啊啊啊停不下来了最棒了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边浮现出淫乱的笑容一边在${player_name}的腰的上面跳着淫乱的舞蹈。`,
+          );
+          await era.printAndWait(
+            `「啊哈嗯${heart(1)} 继续…继续侵犯吧…把肛门弄得乱七八糟的吧${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}因为那诱惑性的姿态而舔了舔嘴唇，更激烈的挺着腰侵犯着肛门………`,
+          );
+        }
+        // CFLAG:337  = 7（变量语义：CFLAG 族，337）
+        EraChara.get(target).cflag.set(337, 7);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(337) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「啊啊…还、还是…很紧呢…嗯啊嗯${heart(1)}」`);
+        await era.printAndWait(
+          `${target_name}虽然一脸痛苦、但未开发的肛门还是埋下了${player_name}的阴茎。`,
+        );
+        await era.printAndWait(`「嗯！…过、果然…魔王大人的肉棒…啊啊哈！」`);
+        await era.printAndWait(`${target_name}的肛门被扩张到了极限………`);
+        // CFLAG:337  = 6（变量语义：CFLAG 族，337）
+        EraChara.get(target).cflag.set(337, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(337) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(3) == 0) {
+          await era.printAndWait(
+            `「啊啊…请好好感受我的肛门吧${heart(1)}…啊啊啊嗯啊哈${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}开发完成了的肛门轻易的接受了${player_name}的阴茎。`,
+          );
+          await era.printAndWait(
+            `满是陶醉的表情的${target_name}的腰一被抓住，就变成了满是期待的表情。`,
+          );
+          await era.printAndWait(
+            `「嗯…插、插进来了…魔王大人请把我的屁股弄得乱七八糟的吧…${heart(1)}」`,
+          );
+          await era.printAndWait('');
+        } else if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊哈${heart(1)} 好舒服啊…好舒服啊啊嗯啊哈嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的肛门把${player_name}的阴茎直到根部都吞了进去。`,
+          );
+          await era.printAndWait(
+            `一边享受着秘裂因为快感而漏出爱液的淫靡的光景、${player_name}一边挺着腰。`,
+          );
+          await era.printAndWait(
+            `「啊啊啊啊嗯${heart(1)} 明、明明应该让我来动…嗯啊嗯咦${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「肛门这么有感觉什么的${heart(1)} 我、我…啊啊嗯${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}像抓缰绳一样握住${target_name}的手、腰反复的激烈向上抽送着。`,
+          );
+          await era.printAndWait(
+            `「啊哈啊啊嗯啊啊…咦、再、再继续的话…啊啊啊啊嗯…要、要融化了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的完成开发的肛门随着被插而不停地包裹着${player_name}的阴茎………`,
+          );
+        }
+        // CFLAG:337  = 5（变量语义：CFLAG 族，337）
+        EraChara.get(target).cflag.set(337, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(337) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「肛门里…被魔王大人填满了…${heart(1)} 啊嗯好紧！」`,
+        );
+        await era.printAndWait(
+          `${target_name}未开发的肛门接受着${player_name}的阴茎。`,
+        );
+        await era.printAndWait(
+          `温柔的抚摸着一脸痛苦的样子的${target_name}的腰、${target_name}突然笑了起来。`,
+        );
+        await era.printAndWait(`「啊啊…没必要这样关心我…啊啊啊啊哈嗯！」`);
+        // CFLAG:337  = 4（变量语义：CFLAG 族，337）
+        EraChara.get(target).cflag.set(337, 4);
+      } else if (
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(337) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「嗯啊嗯啊啊！我、我的肛门…这么呀啊…啊啊啊！」`,
+        );
+        await era.printAndWait(
+          `${target_name}的开发完成的肛门轻易接受并紧紧包裹着${player_name}的阴茎。`,
+        );
+        await era.printAndWait(
+          `${player_name}抓住${target_name}的腰开始不停的向上插着。`,
+        );
+        await era.printAndWait(
+          `「啊啊啊啊！不行…不行…这么做的话我…我…啊啊哈啊！」`,
+        );
+        // CFLAG:337  = 3（变量语义：CFLAG 族，337）
+        EraChara.get(target).cflag.set(337, 3);
+      } else if (
+        EraChara.get(target).cflag.get(337) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「啊咕…好、好紧啊…不、不要太激烈的动啊…啊啊啊！」`,
+        );
+        await era.printAndWait(
+          `${target_name}的未开发的肛门紧紧包裹着${player_name}的阴茎。`,
+        );
+        await era.printAndWait(`「哈咕！不、不要这么插啊！啊啊啊啊——！」`);
+        // CFLAG:337  = 2（变量语义：CFLAG 族，337）
+        EraChara.get(target).cflag.set(337, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 37：肛门侍奉 */
+  async com_37(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(338) == 0) {
+      if (EraChara.get(target).abl.get(16) >= 3) {
+        await era.printAndWait(
+          `「啊啊…屈辱啊这样…但是…不能抗命…嗯啾…啾…啾………」`,
+        );
+        await era.printAndWait(
+          `${target_name}虽然屈辱的留下了眼泪，还是用舌头舔在${player_name}的肛门上………`,
+        );
+      } else {
+        await era.printAndWait(
+          `「啊啊…好恶心…好恶心啊…嗯…嗯啊…啾…嗯…嗯咕………」`,
+        );
+        await era.printAndWait(
+          `${target_name}一边流着屈辱的泪水一边舔着${player_name}的肛门………`,
+        );
+      }
+      // CFLAG:TARGET:338  = 1（变量语义：CFLAG 族，TARGET:338）
+      EraChara.get(target).cflag.set(338, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊哈啊…可以舔魔王大人的屁股什么的${heart(1)} 嗯啾啾啪啾啾嗯唔啾${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}故意发出着下流的声音，舔着${player_name}的肛门。`,
+        );
+        await era.printAndWait(
+          `「啊哈啊啊…这样肛门奉仕…我的身体也发热变得奇怪起来了${heart(1)} 嗯啾啾嗯啾嗯啾♪」`,
+        );
+        // CFLAG:338  = 5（变量语义：CFLAG 族，338）
+        EraChara.get(target).cflag.set(338, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「哈啊哈啊…魔王大人的屁股…真美味啊…嗯啾啾嗯啾啾啾${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}一边流下着唾液一边用舌头像钻头一样钻进${player_name}的肛门。`,
+        );
+        await era.printAndWait(`「嗯咕…嗯啾啾啾啪…啾咕啾啾——${heart(1)}」`);
+        // CFLAG:338  = 4（变量语义：CFLAG 族，338）
+        EraChara.get(target).cflag.set(338, 4);
+      } else if (
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「哈啊哈啊…嗯啾…啾…啾…不继续…是不行的吧…嗯啾…啾」`,
+        );
+        await era.printAndWait(
+          `${target_name}虽然感觉很屈辱但还是继续奉仕着${player_name}的肛门………`,
+        );
+        // CFLAG:338  = 3（变量语义：CFLAG 族，338）
+        EraChara.get(target).cflag.set(338, 3);
+      } else if (
+        EraChara.get(target).cflag.get(338) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(`「已…已经受不了了…嗯啾…啾…啾…」`);
+        await era.printAndWait(
+          `${target_name}一边流着屈辱的泪水一边舔着${player_name}的肛门………`,
+        );
+        // CFLAG:338  = 2（变量语义：CFLAG 族，338）
+        EraChara.get(target).cflag.set(338, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 40：打屁股 */
+  async com_40(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(341) == 0) {
+      await era.printAndWait(
+        `「啊呀！？快、快停下！这种用来对付小孩子的恶作剧的教育方式！啊呀！咦！」`,
+      );
+      // CFLAG:TARGET:341  = 1（变量语义：CFLAG 族，TARGET:341）
+      EraChara.get(target).cflag.set(341, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(341) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊咦…啊嗯！啊啊啊！继续…继续打我的屁股吧${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}每次被打屁股都左右摇动着腰、爱液咕噜咕噜的往外冒着。`,
+        );
+        await era.printAndWait(
+          `「被魔王大人欺负的受不了了…啊啊继续虐待我吧…${heart(1)}」`,
+        );
+        // CFLAG:TARGET:341  = 5（变量语义：CFLAG 族，TARGET:341）
+        EraChara.get(target).cflag.set(341, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(341) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…我是魔王大人的东西…所以请疼爱我的…嗯！啊嗯！屁股吧${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}每次被打屁股都会左右摇动诱惑着${player_name}。`,
+        );
+        await era.printAndWait(
+          `「啊嗯！咦！啊哈！啊啊啊啊啊啊…让人停不下来啊${heart(1)}」`,
+        );
+        // CFLAG:TARGET:341  = 4（变量语义：CFLAG 族，TARGET:341）
+        EraChara.get(target).cflag.set(341, 4);
+      } else if (
+        EraChara.get(target).mark.get(0) == 3 &&
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(341) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊！啊嗯！咦咦——————！求你了！求你原谅我吧！啊咦咦咦咦咦咦！」`,
+        );
+        await era.printAndWait(
+          `${target_name}就那样双手被按住，一次次的打着屁股，发出着悲鸣。`,
+        );
+        await era.printAndWait(`想要逃走但还是无法从${player_name}哪里逃开………`);
+        // CFLAG:TARGET:341  = 3（变量语义：CFLAG 族，TARGET:341）
+        EraChara.get(target).cflag.set(341, 3);
+      } else if (
+        EraChara.get(target).cflag.get(341) <= 1 &&
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「不！不要！快停下啊！咦！阿姨！我又不是小孩子啊！」`,
+        );
+        await era.printAndWait(`${target_name}的屁股被打得通红通红的………`);
+        // CFLAG:TARGET:341  = 2（变量语义：CFLAG 族，TARGET:341）
+        EraChara.get(target).cflag.set(341, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 41：鞭 */
+  async com_41(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(342) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「啊嗯…啊啊啊！我、我…不要这么痛啊！咦嗯！啊啊啊啊！」`,
+        );
+        await era.printAndWait(
+          `${target_name}随着被鞭打而抱着身子拼死躲避着………`,
+        );
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「啊啊…如果魔王大人想这么做的话…我会老实的接受鞭打的………」`,
+        );
+        await era.printAndWait(
+          `${target_name}带着好像放弃了什么的感觉接受着鞭打………`,
+        );
+      } else {
+        await era.printAndWait(
+          `「啊啊啊！咦！不、不要啊！这样的话会留下伤痕…啊呀啊啊啊啊啊！」`,
+        );
+        await era.printAndWait(`${target_name}随着被鞭打而发出了悲鸣………`);
+      }
+      // CFLAG:TARGET:342  = 1（变量语义：CFLAG 族，TARGET:342）
+      EraChara.get(target).cflag.set(342, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(342) <= 8 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「呼哇啊啊…让人停不下来啊…魔王大人的鞭子…啊嗯…这么有感觉什么的…啊啊…咦${heart(1)}」`,
+        );
+        await era.printAndWait(`${target_name}因为被鞭打，股间垂下了爱液………`);
+        // CFLAG:TARGET:342  = 9（变量语义：CFLAG 族，TARGET:342）
+        EraChara.get(target).cflag.set(342, 9);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(342) <= 7 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…总感觉被鞭子欺负…的感觉变得舒服起来了…啊嗯啊咦…咦——！」`,
+        );
+        await era.printAndWait(`${target_name}被鞭打而发出了像是娇喘的悲鸣………`);
+        // CFLAG:TARGET:342  = 8（变量语义：CFLAG 族，TARGET:342）
+        EraChara.get(target).cflag.set(342, 8);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(342) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊嗯…啊啊啊！我、我…不要这么痛啊！咦嗯！啊啊啊啊！」`,
+        );
+        await era.printAndWait(
+          `${target_name}随着被鞭打而抱着身子拼死躲避着………`,
+        );
+        // CFLAG:TARGET:342  = 7（变量语义：CFLAG 族，TARGET:342）
+        EraChara.get(target).cflag.set(342, 7);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(342) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「继续…继续鞭打我吧…啊啊…这就是魔王大人的爱呢…${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}就那样带着恍惚的表情继续接受着${player_name}的鞭子………`,
+        );
+        // CFLAG:TARGET:342  = 6（变量语义：CFLAG 族，TARGET:342）
+        EraChara.get(target).cflag.set(342, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(342) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊哈…啊嗯…咕…我慢慢理解了被魔王大人鞭打的快感了………${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}微微一笑，继续接受着${player_name}的鞭子………`,
+        );
+        // CFLAG:TARGET:342  = 5（变量语义：CFLAG 族，TARGET:342）
+        EraChara.get(target).cflag.set(342, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(342) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…如果魔王大人想这么做的话…我会老实的接受鞭打的………」`,
+        );
+        await era.printAndWait(
+          `${target_name}带着好像放弃了什么的感觉接受着鞭打………`,
+        );
+        // CFLAG:TARGET:342  = 4（变量语义：CFLAG 族，TARGET:342）
+        EraChara.get(target).cflag.set(342, 4);
+      } else if (
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(342) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「被…鞭打的地方一阵一阵的发痛…嗯…我…要变的奇怪了…啊啊啊！」`,
+        );
+        await era.printAndWait(
+          `${target_name}好像理解了被鞭打的快感、${player_name}的手也开始发烫………`,
+        );
+        // CFLAG:TARGET:342  = 3（变量语义：CFLAG 族，TARGET:342）
+        EraChara.get(target).cflag.set(342, 3);
+      } else if (
+        EraChara.get(target).cflag.get(335) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「求你了…停下…快停下…被鞭子打了的话就没法躺着睡觉了…啊咕咦咦——！」`,
+        );
+        await era.printAndWait(
+          `${player_name}无视${target_name}的祈求，毫不留情的又追加了一击………`,
+        );
+        // CFLAG:TARGET:342  = 2（变量语义：CFLAG 族，TARGET:342）
+        EraChara.get(target).cflag.set(342, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 42：针 */
+  async com_42(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(343) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「啊啊！不、不行啊！虽说用我让你来变舒服的做什么都可以…这、这么痛的…咦——！」`,
+        );
+        await era.printAndWait(`${target_name}随着被针刺着而发出着悲鸣………`);
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「嗯咕…魔王大人想要的话…不管怎么伤害我的身体都没关系………」`,
+        );
+        await era.printAndWait(`${target_name}带着放弃了的表情低语着………`);
+      } else {
+        await era.printAndWait(`「这、这样犯规了啊！不、不不啊啊啊啊！」`);
+        await era.printAndWait(
+          `${target_name}只是被针轻轻的扎了一下就发出了悲鸣………`,
+        );
+      }
+      // CFLAG:TARGET:343  = 1（变量语义：CFLAG 族，TARGET:343）
+      EraChara.get(target).cflag.set(343, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(343) <= 8 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「哈啊哈啊…魔王大人…继续用针刺我吧…啊啊…啊啊啊………${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}好像觉醒了被${player_name}用针刺的快感………`,
+        );
+        // CFLAG:TARGET:343  = 9（变量语义：CFLAG 族，TARGET:343）
+        EraChara.get(target).cflag.set(343, 9);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(343) <= 7 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊咕！我的肌肤上这种伤…啊啊啊啊！啊咕嗯…啊呜——！」`,
+        );
+        await era.printAndWait(`${target_name}随着针刺而扭动着身体发出悲鸣………`);
+        // CFLAG:TARGET:343  = 8（变量语义：CFLAG 族，TARGET:343）
+        EraChara.get(target).cflag.set(343, 8);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(343) <= 6 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊！啊啊啊！这、这么…疼的不要啊！咦咕啊啊啊啊啊！」`,
+        );
+        await era.printAndWait(
+          `${target_name}因为针刺而发出着悲鸣。好像就快要失禁了………`,
+        );
+        // CFLAG:TARGET:343  = 7（变量语义：CFLAG 族，TARGET:343）
+        EraChara.get(target).cflag.set(343, 7);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(343) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「哦哦哦哦…继续…继续扎我…感觉到了魔王大人深深的爱了…啊啊啊啊${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}的身体被数根针插着，流着血、但是那个姿态的${target_name}也很美………`,
+        );
+        // CFLAG:TARGET:343  = 6（变量语义：CFLAG 族，TARGET:343）
+        EraChara.get(target).cflag.set(343, 6);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(343) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…哈啊哈啊…继续…继续刺伤我吧…啊…咦咦——！」`,
+        );
+        await era.printAndWait(`${target_name}随着被针刺而发出着娇喘………`);
+        // CFLAG:TARGET:343  = 5（变量语义：CFLAG 族，TARGET:343）
+        EraChara.get(target).cflag.set(343, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(343) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…在我的身体上…咦！留下魔王大人的伤痕…印记吧…啊咦——！」`,
+        );
+        await era.printAndWait(`${target_name}随着被针刺而发出着悲鸣………`);
+        // CFLAG:TARGET:343  = 4（变量语义：CFLAG 族，TARGET:343）
+        EraChara.get(target).cflag.set(343, 4);
+      } else if (
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(343) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「嗯啊啊！…不…不要…疼！啊啊…哈…嗯啊…啊啊……嗯啊啊啊嗯！」`,
+        );
+        await era.printAndWait(
+          `${target_name}虽然因为针刺而发出着悲鸣，但有时也会听见妖艳的声音………`,
+        );
+        // CFLAG:TARGET:343  = 3（变量语义：CFLAG 族，TARGET:343）
+        EraChara.get(target).cflag.set(343, 3);
+      } else if (
+        EraChara.get(target).cflag.get(343) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(`「啊啊！咦！饶、饶…饶了我吧…啊啊啊啊啊！」`);
+        await era.printAndWait(`${target_name}随着被针刺着而发出着悲鸣………`);
+        // CFLAG:TARGET:343  = 2（变量语义：CFLAG 族，TARGET:343）
+        EraChara.get(target).cflag.set(343, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 43：眼罩 */
+  async com_43(rand) {
+    const { target } = bind_ctx(rand);
+    if (EraChara.get(target).tequip.get(43)) {
+      if (EraChara.get(target).cflag.get(344) == 0) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「呵呵呵…是想把眼睛看不见的我弄得乱七八糟的呢…♪」`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「啊啊…这样让我觉得很不安…请不要放开我的手啊………」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「眼罩…呢、不喜欢这样啊、不会就这样把我吊起来吧？」`,
+          );
+        }
+        // CFLAG:TARGET:344  = 1（变量语义：CFLAG 族，TARGET:344）
+        EraChara.get(target).cflag.set(344, 1);
+        return 0;
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).abl.get(21) >= 5 &&
+          (EraChara.get(target).cflag.get(344) <= 8 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊啊…我…只是戴上眼罩而已…就这么…兴奋…啊啊啊啊${heart(1)}」`,
+          );
+          // CFLAG:TARGET:344  = 9（变量语义：CFLAG 族，TARGET:344）
+          EraChara.get(target).cflag.set(344, 9);
+        } else if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).abl.get(21) >= 3 &&
+          (EraChara.get(target).cflag.get(344) <= 7 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(`「哈啊哈啊…让人心跳不已停不下来啊…♪」`);
+          // CFLAG:TARGET:344  = 8（变量语义：CFLAG 族，TARGET:344）
+          EraChara.get(target).cflag.set(344, 8);
+        } else if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(344) <= 6 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(`「呵呵呵、要怎样让我高兴呢………？」`);
+          // CFLAG:TARGET:344  = 7（变量语义：CFLAG 族，TARGET:344）
+          EraChara.get(target).cflag.set(344, 7);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).abl.get(21) >= 5 &&
+          (EraChara.get(target).cflag.get(344) <= 5 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(`「把眼睛看不见的我…弄得乱七八糟的吧…♪」`);
+          // CFLAG:TARGET:344  = 6（变量语义：CFLAG 族，TARGET:344）
+          EraChara.get(target).cflag.set(344, 6);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).abl.get(21) >= 3 &&
+          (EraChara.get(target).cflag.get(344) <= 4 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊啊…什么都看不见就这样被你随意玩弄…让人停不下来啊………」`,
+          );
+          // CFLAG:TARGET:344  = 5（变量语义：CFLAG 族，TARGET:344）
+          EraChara.get(target).cflag.set(344, 5);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(344) <= 3 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(`「是的…我不管被魔王大人都可以………」`);
+          // CFLAG:TARGET:344  = 4（变量语义：CFLAG 族，TARGET:344）
+          EraChara.get(target).cflag.set(344, 4);
+        } else if (
+          EraChara.get(target).abl.get(21) >= 3 &&
+          (EraChara.get(target).cflag.get(344) <= 2 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(`「到底要对眼睛看不见的我…做什么事呢………」`);
+          // CFLAG:TARGET:344  = 3（变量语义：CFLAG 族，TARGET:344）
+          EraChara.get(target).cflag.set(344, 3);
+        } else if (
+          EraChara.get(target).cflag.get(344) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
+          await era.printAndWait(`「有点害怕………」`);
+          // CFLAG:TARGET:344  = 2（变量语义：CFLAG 族，TARGET:344）
+          EraChara.get(target).cflag.set(344, 2);
+        }
+        return 0;
+      }
+    } else if (EraChara.get(target).tequip.get(43) == 0) {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(380) < 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「呵呵呵、已经非常兴奋了…♪」`);
+        // CFLAG:380  = 3（变量语义：CFLAG 族，380）
+        EraChara.get(target).cflag.set(380, 3);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(380) < 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…明明继续就那样眼睛被遮住着被魔王大人抱就好了………」`,
+        );
+        // CFLAG:380  = 2（变量语义：CFLAG 族，380）
+        EraChara.get(target).cflag.set(380, 2);
+      } else if (
+        EraChara.get(target).cflag.get(380) < 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(`「呼………什、什么事都没有」`);
+        // CFLAG:380  = 1（变量语义：CFLAG 族，380）
+        EraChara.get(target).cflag.set(380, 1);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 44：绳子 */
+  async com_44(rand) {
+    const { target, target_name } = bind_ctx(rand);
+    if (EraChara.get(target).tequip.get(44)) {
+      if (EraChara.get(target).cflag.get(345) == 0) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「呵呵呵、就这样自由被夺取着侵犯…这么常见的固定的模式让人停不下来啊…♪」`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「啊啊…这样让我感觉我变成壳魔王大人的东西…让人停不下来啊………」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊！因为会留下痕迹所以不要绑的太近啊！」`,
+          );
+        }
+        // CFLAG:TARGET:345  = 1（变量语义：CFLAG 族，TARGET:345）
+        EraChara.get(target).cflag.set(345, 1);
+        return 0;
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).abl.get(21) >= 5 &&
+          (EraChara.get(target).cflag.get(345) <= 8 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊啊…啊啊啊…我的绳化妆…请继续看吧…哈啊哈啊…这是为了被侵犯而化的妆…${heart(1)}」`,
+          );
+          await era.printAndWait(`${target_name}已经完全陷入发情状态了………`);
+          // CFLAG:TARGET:345  = 9（变量语义：CFLAG 族，TARGET:345）
+          EraChara.get(target).cflag.set(345, 9);
+        } else if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).abl.get(21) >= 3 &&
+          (EraChara.get(target).cflag.get(345) <= 7 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊啊…被绑着…感觉子宫在抽动…啊啊………${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为被绳子紧紧地束缚着而发出着娇喘………`,
+          );
+          // CFLAG:TARGET:345  = 8（变量语义：CFLAG 族，TARGET:345）
+          EraChara.get(target).cflag.set(345, 8);
+        } else if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(345) <= 6 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊啊…请激烈的侵犯被绑住的我吧…嗯…啊啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为被绳子绑住而发出灼热的吐息………`,
+          );
+          // CFLAG:TARGET:345  = 7（变量语义：CFLAG 族，TARGET:345）
+          EraChara.get(target).cflag.set(345, 7);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).abl.get(21) >= 5 &&
+          (EraChara.get(target).cflag.get(345) <= 5 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊啊…只是这样被绑着而已我…就这么舒服了…啊啊…啊啊啊啊………」`,
+          );
+          await era.printAndWait(`${target_name}已经完全陷入发情状态了………`);
+          // CFLAG:TARGET:345  = 6（变量语义：CFLAG 族，TARGET:345）
+          EraChara.get(target).cflag.set(345, 6);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).abl.get(21) >= 3 &&
+          (EraChara.get(target).cflag.get(345) <= 4 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「是的…再紧点…绑的再紧点吧…啊…啊啊啊…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}因为被绳子紧紧地束缚着而发出着娇喘………`,
+          );
+          // CFLAG:TARGET:345  = 5（变量语义：CFLAG 族，TARGET:345）
+          EraChara.get(target).cflag.set(345, 5);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(345) <= 3 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊啊啊…不止我的心，连身体也困住什么的…啊啊…啊啊啊啊………」`,
+          );
+          await era.printAndWait(`${target_name}因为被绳子绑住而陶醉着………`);
+          // CFLAG:TARGET:345  = 4（变量语义：CFLAG 族，TARGET:345）
+          EraChara.get(target).cflag.set(345, 4);
+        } else if (
+          EraChara.get(target).abl.get(21) >= 3 &&
+          (EraChara.get(target).cflag.get(345) <= 2 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(`「啊啊…嗯…哈啊哈啊…这么紧…啊…啊啊！」`);
+          await era.printAndWait(
+            `${target_name}因为被绳子穿过，束缚而喘息着………`,
+          );
+          // CFLAG:TARGET:345  = 3（变量语义：CFLAG 族，TARGET:345）
+          EraChara.get(target).cflag.set(345, 3);
+        } else if (
+          EraChara.get(target).cflag.get(345) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
+          await era.printAndWait(`「啊咕…已、已经够紧了…所以不要再紧…咦！」`);
+          await era.printAndWait(
+            `${target_name}被紧紧地束缚着、漏出了痛苦的喘息………`,
+          );
+          // CFLAG:TARGET:345  = 2（变量语义：CFLAG 族，TARGET:345）
+          EraChara.get(target).cflag.set(345, 2);
+        }
+        return 0;
+      }
+    } else if (EraChara.get(target).tequip.get(44) == 0) {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「明明就那样被绑住被放置也很不错呢…呵呵呵」`);
+        await era.printAndWait(`${target_name}眯着眼睛陶醉的笑着………`);
+        // CFLAG:385  = 2（变量语义：CFLAG 族，385）
+        EraChara.get(target).cflag.set(385, 2);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「对我的束缚已经够了吗………？」`);
+        await era.printAndWait(`${target_name}好像还没玩够………`);
+        // CFLAG:385  = 2（变量语义：CFLAG 族，385）
+        EraChara.get(target).cflag.set(385, 2);
+      } else if (
+        EraChara.get(target).cflag.get(385) < 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(`「啊啊…果然留下痕迹了啊………」`);
+        await era.printAndWait(`${target_name}拼命的抚摸着被束缚的痕迹………`);
+        // CFLAG:385  = 1（变量语义：CFLAG 族，385）
+        EraChara.get(target).cflag.set(385, 1);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 45：口塞 */
+  async com_45(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).tequip.get(45)) {
+      if (EraChara.get(target).cflag.get(346) == 0) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(`「不想听见我的喘息声吗…？ 啊…嗯…嗯咕………」`);
+          // 同一行输出：无后缀 PRINTFORM 不换行，末行 PRINTW
+          // 才收行；ELSE 支是同一行的另一支，前缀提到语句外共用（#621）
+          const mouth_front_5105 = `${target_name}因为嘴被塞住而稍稍不满的`;
+          if (EraChara.get(target).tequip.get(43)) {
+            await era.printAndWait(
+              `${target_name}因为嘴被塞住而稍稍不满的动了起来………`,
+            );
+          } else {
+            await era.printAndWait(
+              mouth_front_5105 + `用眼睛凝视着${player_name}………`,
+            );
+          }
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(`「啊啊…请更多的拘束我吧…嗯…嗯咕…嗯呼呼…♪」`);
+          // 同型（ELSE 支）
+          const mouth_front_5114 = `${target_name}好像期待着什么就那样`;
+          if (EraChara.get(target).tequip.get(43)) {
+            await era.printAndWait(
+              `${target_name}好像期待着什么就那样动了起来………`,
+            );
+          } else {
+            await era.printAndWait(
+              mouth_front_5114 + `用眼睛凝视着${player_name}………`,
+            );
+          }
+        } else {
+          await era.printAndWait(
+            `「不、不要啊…这个好像其他人也用过…嗯！嗯咕………！」`,
+          );
+          // 同型（ELSE 支）
+          const mouth_front_5123 = `${target_name}的嘴被口枷塞住，`;
+          if (EraChara.get(target).tequip.get(43)) {
+            await era.printAndWait(
+              `${target_name}的嘴被口枷塞住，左右摇着头………`,
+            );
+          } else {
+            await era.printAndWait(mouth_front_5123 + `瞪着${player_name}………`);
+          }
+        }
+        // CFLAG:TARGET:346  = 1（变量语义：CFLAG 族，TARGET:346）
+        EraChara.get(target).cflag.set(346, 1);
+        return 0;
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).abl.get(21) >= 5 &&
+          (EraChara.get(target).cflag.get(346) <= 8 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「哈啊哈啊…戴上口枷变的呼吸苦难…非常舒服啊…${heart(1)} 嗯…嗯咕………」`,
+          );
+          await era.printAndWait(
+            `${target_name}一被带上口枷就露出了陶醉的表情………`,
+          );
+          // CFLAG:TARGET:346  = 9（变量语义：CFLAG 族，TARGET:346）
+          EraChara.get(target).cflag.set(346, 9);
+        } else if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).abl.get(21) >= 3 &&
+          (EraChara.get(target).cflag.get(346) <= 7 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「嗯啊…我说不定…喜欢上被戴上口枷了♪ 嗯…嗯咕………」`,
+          );
+          await era.printAndWait(
+            `${target_name}一被带上口枷就露出了陶醉的表情………`,
+          );
+          // CFLAG:TARGET:346  = 8（变量语义：CFLAG 族，TARGET:346）
+          EraChara.get(target).cflag.set(346, 8);
+        } else if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(346) <= 6 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(`「虽然我的喘息声音可能确实有点大…嗯咕………」`);
+          // 同型（ELSE 支）
+          const mouth_front_5147 = `${target_name}因为嘴被塞住而稍稍不满的`;
+          if (EraChara.get(target).tequip.get(43)) {
+            await era.printAndWait(
+              `${target_name}因为嘴被塞住而稍稍不满的动了起来………`,
+            );
+          } else {
+            await era.printAndWait(
+              mouth_front_5147 + `用眼睛凝视着${player_name}………`,
+            );
+          }
+          // CFLAG:TARGET:346  = 7（变量语义：CFLAG 族，TARGET:346）
+          EraChara.get(target).cflag.set(346, 7);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).abl.get(21) >= 5 &&
+          (EraChara.get(target).cflag.get(346) <= 5 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「连我说话…都需要魔王大人的许可呢…好棒…嗯…嗯咕………${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一被带上口枷就露出了陶醉的表情………`,
+          );
+          // CFLAG:TARGET:346  = 6（变量语义：CFLAG 族，TARGET:346）
+          EraChara.get(target).cflag.set(346, 6);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).abl.get(21) >= 3 &&
+          (EraChara.get(target).cflag.get(346) <= 4 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「哈啊哈啊…喘不过气让人停不下来啊…嗯咕…嗯～♪」`,
+          );
+          await era.printAndWait(
+            `${target_name}一被带上口枷就露出了陶醉的表情………`,
+          );
+          // CFLAG:TARGET:346  = 5（变量语义：CFLAG 族，TARGET:346）
+          EraChara.get(target).cflag.set(346, 5);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(346) <= 3 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(`「啊啊…我的嘴被塞住了♪………嗯…嗯咕…♪」`);
+          // 同型（ELSE 支）
+          const mouth_front_5167 = `${target_name}好像期待着什么就那样`;
+          if (EraChara.get(target).tequip.get(43)) {
+            await era.printAndWait(
+              `${target_name}好像期待着什么就那样动了起来………`,
+            );
+          } else {
+            await era.printAndWait(
+              mouth_front_5167 + `用眼睛凝视着${player_name}………`,
+            );
+          }
+          // CFLAG:TARGET:346  = 4（变量语义：CFLAG 族，TARGET:346）
+          EraChara.get(target).cflag.set(346, 4);
+        } else if (
+          EraChara.get(target).abl.get(21) >= 3 &&
+          (EraChara.get(target).cflag.get(346) <= 2 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(`「啊咕…嗯…嗯咕…嗯…额呼………」`);
+          await era.printAndWait(
+            `${target_name}一被带上口枷就露出了陶醉的表情………`,
+          );
+          // CFLAG:TARGET:346  = 3（变量语义：CFLAG 族，TARGET:346）
+          EraChara.get(target).cflag.set(346, 3);
+        } else if (
+          EraChara.get(target).cflag.get(346) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
+          await era.printAndWait(`「啊咕…嗯…嗯咕…嗯…嗯嗯！」`);
+          // 同型（ELSE 支）
+          const mouth_front_5182 = `${target_name}的嘴被口枷塞住`;
+          if (EraChara.get(target).tequip.get(43)) {
+            await era.printAndWait(`${target_name}的嘴被口枷塞住左右摇着头………`);
+          } else {
+            await era.printAndWait(mouth_front_5182 + `瞪着${player_name}………`);
+          }
+          // CFLAG:TARGET:346  = 2（变量语义：CFLAG 族，TARGET:346）
+          EraChara.get(target).cflag.set(346, 2);
+        }
+        return 0;
+      }
+    } else if (EraChara.get(target).tequip.get(45) == 0) {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(386) < 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「哈呼…啊、这么多口水…好害羞啊………」`);
+        // CFLAG:386  = 3（变量语义：CFLAG 族，386）
+        EraChara.get(target).cflag.set(386, 3);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(386) < 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「嗯啊啊…咳咳咳…对、对不起、我没关系的………」`);
+        // CFLAG:386  = 2（变量语义：CFLAG 族，386）
+        EraChara.get(target).cflag.set(386, 2);
+      } else if (
+        EraChara.get(target).cflag.get(386) < 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(`「咕哈…哈啊哈啊…再、再也不要这样了………」`);
+        // CFLAG:386  = 1（变量语义：CFLAG 族，386）
+        EraChara.get(target).cflag.set(386, 1);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 46：灌肠+肛塞 */
+  async com_46(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).tequip.get(46)) {
+      if (EraChara.get(target).cflag.get(347) == 0) {
+        if (EraChara.get(target).talent.get(76) == 1) {
+          await era.printAndWait(
+            `「是、是的呢…肛门sex的话不做这种准备是不行的呢…啊咕…啊啊啊…肚子里…这样…啊啊啊啊啊～！」`,
+          );
+          await era.printAndWait(
+            `${player_name}在${target_name}的肛门里注入了接近一公升的灌肠液………`,
+          );
+        } else if (EraChara.get(target).talent.get(85) == 1) {
+          await era.printAndWait(
+            `「啊啊啊啊啊…如果是魔王大人希望的话…我、不管多害羞的事…咦——…肚子…肚子里好烫啊！」`,
+          );
+          await era.printAndWait(
+            `${player_name}就那样在${target_name}的肛门里注入了接近一公升的灌肠液………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「咦咦咦————！？不要！不要啊啊啊啊肚子里…肚子里好烫啊…快、快停下…不要啊啊啊啊！」`,
+          );
+          await era.printAndWait(
+            `${player_name}一边压着嚎啕大哭着${target_name}，一边将将近一公升的灌肠液注入了肛门………`,
+          );
+        }
+        // CFLAG:TARGET:347  = 1（变量语义：CFLAG 族，TARGET:347）
+        EraChara.get(target).cflag.set(347, 1);
+        return 0;
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).abl.get(3) >= 3 &&
+          EraChara.get(target).abl.get(21) >= 3 &&
+          (EraChara.get(target).cflag.get(347) <= 6 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊啊…嗯…啊啊啊啊…继续…继续注入进来也没关系呦…想要肚子继续咕噜咕噜的叫呢${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${player_name}如${target_name}所愿的那样把比平时更多的灌肠液注入了进去………`,
+          );
+          // CFLAG:347  = 7（变量语义：CFLAG 族，347）
+          EraChara.get(target).cflag.set(347, 7);
+        } else if (
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(347) <= 5 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「哈啊哈啊…好的…侵犯我的肛门之前不好好的弄干净是不行的呢…唔噗…啊唔～！」`,
+          );
+          await era.printAndWait(
+            `${player_name}在${target_name}的肛门里注入了接近一公升的灌肠液………`,
+          );
+          // CFLAG:347  = 6（变量语义：CFLAG 族，347）
+          EraChara.get(target).cflag.set(347, 6);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).abl.get(3) >= 3 &&
+          EraChara.get(target).abl.get(21) >= 3 &&
+          (EraChara.get(target).cflag.get(347) <= 4 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊哈…哈啊哈啊…我的肚子非常的舒服啊…啊啊啊啊…就这样拔掉塞子的话会变成什么样呢${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的肛门一边开心的抖动着一边把接近一公升的灌肠液全部吞了下去………`,
+          );
+          // CFLAG:347  = 5（变量语义：CFLAG 族，347）
+          EraChara.get(target).cflag.set(347, 5);
+        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(347) <= 3 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「哈咕…肚子…肚子好烫啊…啊咕…啊啊啊啊…灌进去这么多………」`,
+          );
+          await era.printAndWait(
+            `${player_name}就那样把接近一公升的灌肠液注入了${target_name}的肛门………`,
+          );
+          // CFLAG:347  = 4（变量语义：CFLAG 族，347）
+          EraChara.get(target).cflag.set(347, 4);
+        } else if (
+          EraChara.get(target).abl.get(3) >= 3 &&
+          EraChara.get(target).abl.get(21) >= 3 &&
+          (EraChara.get(target).cflag.get(347) <= 2 ||
+            era_flag.kojo_switch == 2)
+        ) {
+          await era.printAndWait(
+            `「啊…哈！哈啊…肚子里…满满的…啊啊啊…明明很痛苦…我为什么…这样…哈啊啊啊啊～！」`,
+          );
+          await era.printAndWait(
+            `${target_name}好像觉醒了灌肠的快感，就那样老实的被注入着灌肠液………`,
+          );
+          // CFLAG:347  = 3（变量语义：CFLAG 族，347）
+          EraChara.get(target).cflag.set(347, 3);
+        } else if (
+          EraChara.get(target).cflag.get(347) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
+          await era.printAndWait(
+            `「不、不要啊！强行…拉出来什么的…屈辱啊…咦咦咦咦咦咦咦！」`,
+          );
+          await era.printAndWait(
+            `${player_name}一边压着嚎啕大哭着${target_name}，一边将将近一公升的灌肠液注入了肛门………`,
+          );
+          // CFLAG:347  = 2（变量语义：CFLAG 族，347）
+          EraChara.get(target).cflag.set(347, 2);
+        }
+        return 0;
+      }
+    }
+  }
+
+  /** COM 55：放置ＰＬＡＹ */
+  async com_55(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(356) == 0) {
+      if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(`「呵呵呵、是休息吗魔王大人…？」`);
+      } else if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(`「很少见呢…只是看什么的………」`);
+      } else {
+        await era.printAndWait(`「你、你看什么呢………？」`);
+      }
+      // CFLAG:356  = 1（变量语义：CFLAG 族，356）
+      EraChara.get(target).cflag.set(356, 1);
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).param.get(5) >= PALAMLV[3] &&
+        (EraChara.get(target).cflag.get(356) <= 5 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊！不要这样让我着急啊…明明我现在就想被魔王大人侵犯！」`,
+        );
+        await era.printAndWait(
+          `${target_name}好像忍耐不住了，像狗一样四肢着地在${player_name}的脚边撒着娇………`,
+        );
+        // CFLAG:356  = 6（变量语义：CFLAG 族，356）
+        EraChara.get(target).cflag.set(356, 6);
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(356) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(`「只是看的话很无聊吧…？」`);
+        await era.printAndWait(
+          `${target_name}用手臂托起自己的巨乳诱惑着${player_name}………`,
+        );
+        // CFLAG:356  = 5（变量语义：CFLAG 族，356）
+        EraChara.get(target).cflag.set(356, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).param.get(5) >= PALAMLV[3] &&
+        (EraChara.get(target).cflag.get(356) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…明明知道我现在正在祈求什么…好过分啊魔王大人………」`,
+        );
+        await era.printAndWait(`${target_name}那湿润的瞳孔已经充满了欲请………`);
+        // CFLAG:356  = 4（变量语义：CFLAG 族，356）
+        EraChara.get(target).cflag.set(356, 4);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(356) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「呼…是休息吗魔王大人？　但是这里连一杯茶都端不出来呢………」`,
+        );
+        await era.printAndWait(`${target_name}微笑着………`);
+        // CFLAG:356  = 3（变量语义：CFLAG 族，356）
+        EraChara.get(target).cflag.set(356, 3);
+      } else if (
+        EraChara.get(target).cflag.get(356) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(`「你、你看什么呢………？」`);
+        await era.printAndWait(`${target_name}惊讶的看着这边………`);
+        // CFLAG:356  = 2（变量语义：CFLAG 族，356）
+        EraChara.get(target).cflag.set(356, 2);
+      }
+    }
+    await era.print('');
+
+    if (EraChara.get(target).tequip.get(11)) {
+      await era.printAndWait(
+        `${target_name}的秘裂里蠕虫笨拙的、毫不留情的在腔内搅动着。`,
+      );
+    }
+
+    if (EraChara.get(target).tequip.get(13)) {
+      await era.printAndWait(
+        `${target_name}的肛门里蠕虫笨拙的、毫不留情的蹂躏着肛门。`,
+      );
+    }
+
+    if (EraChara.get(target).tequip.get(19)) {
+      await era.printAndWait(`${target_name}的肛门里插入着肛珠、肛门紧锁着。`);
+    }
+
+    if (EraChara.get(target).tequip.get(14)) {
+      await era.printAndWait(
+        `${target_name}的阴蒂被按上的阴蒂夹不停地刺激着。`,
+      );
+    }
+
+    if (EraChara.get(target).tequip.get(15)) {
+      await era.printAndWait(
+        `${target_name}的乳头被按上的乳头夹不停地刺激着。`,
+      );
+    }
+
+    if (EraChara.get(target).tequip.get(16)) {
+      await era.print(`${target_name}的胸被装上的榨乳器榨取着母乳。`);
+    }
+
+    if (EraChara.get(target).tequip.get(17)) {
+      await era.printAndWait(
+        `${target_name}的阴茎被装上了飞机杯，现在也好像快要射精了似的抖动着。`,
+      );
+    }
+
+    if (EraChara.get(target).tequip.get(43)) {
+      await era.printAndWait(`${target_name}被戴上了眼罩。`);
+    }
+
+    if (EraChara.get(target).tequip.get(44)) {
+      await era.printAndWait(`${target_name}的身体被绳子绑住，拘束着。`);
+    }
+
+    if (EraChara.get(target).tequip.get(46)) {
+      await era.printAndWait(
+        `${target_name}的肚子因为灌肠而发出咕噜咕噜的声音、如果把塞子拔出来的话，好像马上就会排出来似的。`,
+      );
+    }
+
+    if (EraChara.get(target).tequip.get(49)) {
+      await era.printAndWait(
+        `${target_name}的肛门里插入着电极、括约肌随着轻微的电流流过而抖动着。`,
+      );
+    }
+
+    if (EraChara.get(target).tequip.get(53)) {
+      await era.printAndWait(
+        `然后、这样的${target_name}的身姿被完全录了下来………`,
+      );
+    }
+    return 0;
+  }
+
+  /** COM 56：交谈 */
+  async com_56(rand) {
+    const { rand_n, target, target_name, player_name, master_name } =
+      bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(357) == 0) {
+      if (
+        EraChara.get(target).tequip.get(53) == 1 &&
+        EraChara.get(target).talent.get(153)
+      ) {
+        await era.printAndWait(
+          `${master_name}催促着${target_name}要给狂王发送的消息。`,
+        );
+
+        if (EraChara.get(target).talent.get(85) && era_tflag.get(60)) {
+          await era.printAndWait(
+            `「我的肚子里有魔王大人的小孩了～请狂王大人祝福我～♪啊啊嗯魔王大人太激烈了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `这么说着的${target_name}一边被${player_name}侵犯着一边发出着给狂王的信息………`,
+          );
+        } else if (EraChara.get(target).talent.get(85)) {
+          await era.printAndWait(
+            `「我的肚子里有魔王大人的小孩了～请狂王大人祝福我～♪」`,
+          );
+          await era.printAndWait(
+            `这么说着的${target_name}一边高兴地抚摸着腹部一边报告着妊娠………`,
+          );
+        } else if (EraChara.get(target).talent.get(76) && era_tflag.get(60)) {
+          await era.printAndWait(
+            `「啊啊嗯…妊娠sex最棒了啊啊啊啊啊嗯啊…马上就要生出来了${heart(1)} 啊啊出产的影响也会送过去的啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}双手比划着V字被${player_name}侵犯着………`,
+          );
+        } else if (EraChara.get(target).talent.get(76)) {
+          await era.printAndWait(
+            `「啊哈…我妊娠了呢…你看、已经长这么大了呢…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边高兴地抚摸着鼓起的肚子一边报告着妊娠………`,
+          );
+        } else if (era_tflag.get(60)) {
+          await era.printAndWait(
+            `${target_name}就那样挺着肚子被${player_name}侵犯的期间、一句话都没说………`,
+          );
+        } else {
+          await era.printAndWait(
+            `被什么都不说的${target_name}惹恼了的${player_name}举起了留言板。`,
+          );
+          await era.printAndWait(
+            `”我的肚子里有怪物的孩子${heart(1)} 改日去狂王大人哪里玩吧${heart(1)}”`,
+          );
+        }
+      } else if (EraChara.get(target).tequip.get(53) == 1) {
+        await era.print(`${player_name}催促${target_name}进行自我介绍、`);
+        if (
+          EraChara.get(target).talent.get(89) ||
+          EraChara.get(target).abl.get(17) >= 5
+        ) {
+          // 同一行输出：无后缀 PRINTFORM 连续不换行，末行
+          // PRINTFORML 才收行；SIF ABL:31 >= 3 的条件提到语句外取值（#621）
+          const recall_dirty = EraChara.get(target).abl.get(31) >= 3;
+          await era.print(
+            `${target_name}把自己的本名和至今为止的性体验` +
+              (recall_dirty ? `、甚至连自慰时妄想的内容都` : '') +
+              `高兴地讲了出来……`,
+          );
+          await era.print(
+            `一想到这个水晶球很快就会送往狂王大人的身边股间就湿了……`,
+          );
+          era_tflag.set(32, era_tflag.get(32) | 2);
+        } else if (
+          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
+          (EraChara.get(target).talent.get(76) ||
+            EraChara.get(target).abl.get(11) >= 5)
+        ) {
+          await era.print(`${target_name}向着水晶球开始说出了下流的话`);
+          era_tflag.set(32, era_tflag.get(32) | 2);
+        } else if (
+          EraChara.get(target).talent.get(85) ||
+          EraChara.get(target).abl.get(10) >= 3 ||
+          EraChara.get(target).abl.get(11) >= 4 ||
+          EraChara.get(target).abl.get(17) >= 2
+        ) {
+          await era.print(`${target_name}向着水晶球做了自我介绍`);
+          era_tflag.set(32, era_tflag.get(32) | 2);
+        } else {
+          await era.print(`${target_name}头扭向一边什么都不说`);
+        }
+      } else {
+        // 同一行输出：无后缀 PRINTFORM 不换行，各支的
+        // PRINTFORML 才收行；第三支也同属这一行。前缀提到
+        // 语句外共用——各支自己的语句只列本支，前缀留在里面会多出一段
+        // 不属于本支的插值记号（#621）
+        const talk_front_5408 = `被${player_name}`;
+        if (
+          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
+          (EraChara.get(target).talent.get(85) ||
+            EraChara.get(target).abl.get(10) >= 5) &&
+          era_tflag.get(60)
+        ) {
+          await era.print(
+            `被${player_name}搭着话、${target_name}摇着腰说出了爱的话语`,
+          );
+        } else if (
+          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
+          (EraChara.get(target).talent.get(76) ||
+            EraChara.get(target).abl.get(11) >= 5) &&
+          era_tflag.get(60)
+        ) {
+          await era.print(
+            talk_front_5408 + `搭着话、${target_name}摇着腰说出了下流的话语`,
+          );
+        } else if (
+          (EraChara.get(target).param.get(4) >= PALAMLV[4] ||
+            EraChara.get(target).abl.get(10) >= 5 ||
+            EraChara.get(target).talent.get(85)) &&
+          EraChara.get(target).param.get(5) >= PALAMLV[4]
+        ) {
+          // 也同属一行：两档语调的条件提到语句外取值（#621）
+          const excited_5415 =
+            EraChara.get(target).tequip.get(11) ||
+            EraChara.get(target).tequip.get(13) ||
+            EraChara.get(target).tequip.get(14) ||
+            EraChara.get(target).tequip.get(15) ||
+            EraChara.get(target).tequip.get(16) ||
+            EraChara.get(target).tequip.get(17);
+          const painful_5417 =
+            EraChara.get(target).tequip.get(44) ||
+            EraChara.get(target).tequip.get(49);
+          await era.print(
+            talk_front_5408 +
+              `搭着话、${target_name}一边发出` +
+              (excited_5415 ? `快乐的` : painful_5417 ? `痛苦的` : '') +
+              `的声音、一边拼死的回着话`,
+          );
+        } else if (
+          EraChara.get(target).param.get(4) >= PALAMLV[4] ||
+          EraChara.get(target).talent.get(85) ||
+          EraChara.get(target).abl.get(10) >= 5
+        ) {
+          await era.print(
+            talk_front_5408 + `搭着话、${target_name}融洽的回着话`,
+          );
+        } else if (
+          EraChara.get(target).param.get(4) >= PALAMLV[2] ||
+          EraChara.get(target).abl.get(10) >= 3
+        ) {
+          await era.print(
+            talk_front_5408 + `搭着话、${target_name}断断续续的回着话`,
+          );
+        } else {
+          await era.print(
+            talk_front_5408 + `搭着话、但是${target_name}好像没有认真听…`,
+          );
+        }
+      }
+      // CFLAG:357  = 1（变量语义：CFLAG 族，357）
+      EraChara.get(target).cflag.set(357, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).tequip.get(53) == 1 &&
+        EraChara.get(target).talent.get(153)
+      ) {
+        await era.printAndWait(
+          `${master_name}催促着${target_name}发出给狂王的信息。`,
+        );
+
+        if (EraChara.get(target).talent.get(85) && era_tflag.get(60)) {
+          await era.printAndWait(
+            `「我的肚子里有魔王大人的小孩了～请狂王大人祝福我～♪啊啊嗯魔王大人太激烈了啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `这么说着的${target_name}一边被${player_name}侵犯着一边发出着给狂王的信息………`,
+          );
+        } else if (EraChara.get(target).talent.get(85)) {
+          await era.printAndWait(
+            `「我的肚子里有魔王大人的小孩了～请狂王大人祝福我～♪」`,
+          );
+          await era.printAndWait(
+            `这么说着的${target_name}一边高兴地抚摸着腹部一边报告着妊娠………`,
+          );
+        } else if (EraChara.get(target).talent.get(76) && era_tflag.get(60)) {
+          await era.printAndWait(
+            `「啊啊嗯…妊娠sex最棒了啊啊啊啊啊嗯啊…马上就要生出来了${heart(1)} 啊啊出产的影响也会送过去的啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}双手比划着V字被${player_name}侵犯着………`,
+          );
+        } else if (EraChara.get(target).talent.get(76)) {
+          await era.printAndWait(
+            `「啊哈…我妊娠了呢…你看、已经长这么大了呢…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边高兴地抚摸着鼓起的肚子一边报告着妊娠………`,
+          );
+        } else if (era_tflag.get(60)) {
+          await era.printAndWait(
+            `${target_name}就那样挺着肚子被${player_name}侵犯的期间、一句话都没说………`,
+          );
+        } else {
+          await era.printAndWait(
+            `被什么都不说的${target_name}惹恼了的${player_name}举起了留言板。`,
+          );
+          await era.printAndWait(
+            `“我的肚子里有怪物的孩子${heart(1)} 改日去狂王大人哪里玩吧${heart(1)}”`,
+          );
+        }
+      } else if (EraChara.get(target).tequip.get(53) == 1) {
+        await era.print(`${player_name}催促${target_name}进行自我介绍、`);
+        if (
+          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
+          (EraChara.get(target).talent.get(85) ||
+            EraChara.get(target).abl.get(10) >= 5) &&
+          era_tflag.get(60)
+        ) {
+          await era.print(`${target_name}一边扭着腰一边向水晶球说着爱的话语`);
+          era_tflag.set(32, era_tflag.get(32) | 2);
+        } else if (
+          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
+          (EraChara.get(target).talent.get(76) ||
+            EraChara.get(target).abl.get(11) >= 5) &&
+          era_tflag.get(60)
+        ) {
+          await era.print(
+            `${target_name}一边扭着腰一边向水晶球喊出了下流的词语`,
+          );
+          era_tflag.set(32, era_tflag.get(32) | 2);
+        } else if (
+          rand_n(3) == 0 &&
+          (EraChara.get(target).talent.get(89) ||
+            EraChara.get(target).abl.get(17) >= 5)
+        ) {
+          // 同型（SIF ABL:31 >= 3 的条件提到语句外取值；#621）
+          const recall_dirty_5470 = EraChara.get(target).abl.get(31) >= 3;
+          await era.print(
+            `${target_name}把自己的本名和至今为止的性体验` +
+              (recall_dirty_5470 ? `、甚至连自慰时妄想的内容都` : '') +
+              `高兴地讲了出来……`,
+          );
+          await era.print(
+            `一想到这个水晶球很快就会送往狂王大人的身边股间就湿了……`,
+          );
+          era_tflag.set(32, era_tflag.get(32) | 2);
+        } else if (
+          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
+          (EraChara.get(target).talent.get(76) ||
+            EraChara.get(target).abl.get(11) >= 5)
+        ) {
+          await era.print(`${target_name}向着水晶球开始说出了下流的话`);
+          era_tflag.set(32, era_tflag.get(32) | 2);
+        } else if (
+          EraChara.get(target).talent.get(85) ||
+          EraChara.get(target).abl.get(10) >= 3 ||
+          EraChara.get(target).abl.get(11) >= 4 ||
+          EraChara.get(target).abl.get(17) >= 2
+        ) {
+          await era.print(`${target_name}向着水晶球做了自我介绍`);
+          era_tflag.set(32, era_tflag.get(32) | 2);
+        } else {
+          await era.print(`${target_name}头扭向一边什么都不说`);
+        }
+      } else {
+        // 同一行：前缀提到语句外共用，
+        // 第三支的片段下面合成一条（#621）
+        const talk_front_5485 = `被${player_name}`;
+        if (
+          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
+          (EraChara.get(target).talent.get(85) ||
+            EraChara.get(target).abl.get(10) >= 5) &&
+          era_tflag.get(60)
+        ) {
+          await era.print(
+            `被${player_name}搭着话、${target_name}摇着腰说出了爱的话语`,
+          );
+        } else if (
+          EraChara.get(target).param.get(5) >= PALAMLV[4] &&
+          (EraChara.get(target).talent.get(76) ||
+            EraChara.get(target).abl.get(11) >= 5) &&
+          era_tflag.get(60)
+        ) {
+          await era.print(
+            talk_front_5485 + `搭着话、${target_name}摇着腰说出了下流的话语`,
+          );
+        } else if (
+          (EraChara.get(target).param.get(4) >= PALAMLV[4] ||
+            EraChara.get(target).abl.get(10) >= 5 ||
+            EraChara.get(target).talent.get(85)) &&
+          EraChara.get(target).param.get(5) >= PALAMLV[4]
+        ) {
+          // 也同属一行：两档语调的条件提到语句外取值（#621）
+          const excited_5492 =
+            EraChara.get(target).tequip.get(11) ||
+            EraChara.get(target).tequip.get(13) ||
+            EraChara.get(target).tequip.get(14) ||
+            EraChara.get(target).tequip.get(15) ||
+            EraChara.get(target).tequip.get(16) ||
+            EraChara.get(target).tequip.get(17);
+          const painful_5494 =
+            EraChara.get(target).tequip.get(44) ||
+            EraChara.get(target).tequip.get(49);
+          await era.print(
+            talk_front_5485 +
+              `搭着话、${target_name}一边发出` +
+              (excited_5492 ? `快乐的` : painful_5494 ? `痛苦的` : '') +
+              `声音、一边拼死的回着话`,
+          );
+        } else if (
+          EraChara.get(target).param.get(4) >= PALAMLV[4] ||
+          EraChara.get(target).talent.get(85) ||
+          EraChara.get(target).abl.get(10) >= 5
+        ) {
+          await era.print(
+            talk_front_5485 + `搭着话、${target_name}融洽的回着话`,
+          );
+        } else if (
+          EraChara.get(target).param.get(4) >= PALAMLV[2] ||
+          EraChara.get(target).abl.get(10) >= 3
+        ) {
+          await era.print(
+            talk_front_5485 + `搭着话、${target_name}断断续续的回着话`,
+          );
+        } else {
+          await era.print(
+            talk_front_5485 + `搭着话、但是${target_name}好像没有认真听…`,
+          );
+        }
+      }
+      return 0;
+    }
+  }
+
+  /** COM 69：六九式 */
+  async com_69(rand) {
+    const { target, target_name, player_name, master } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(364) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「嗯呼呼…我的口交和魔王大人的爱抚…来比比那边更好吧${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}跨在${player_name}的头上，摇着屁股，股间降了下来。`,
+        );
+        await era.printAndWait(
+          `「啊嗯…当然，我不会输的…嗯啾…啾啾咕…啾啾${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}看起来很高兴的舔着${player_name}的阴茎………`,
+        );
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「啊啊…！是、是的…请一边玩弄我一边变得舒服吧…${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}看起来很害羞的跨坐在${player_name}的头上，股间降了下来。`,
+        );
+        await era.printAndWait(
+          `${player_name}为了让${target_name}高潮而舔着秘裂。`,
+        );
+        await era.printAndWait(
+          `「嗯啾…啾…啊啊…啊啊嗯…欺、欺负得太过分的话我这边就没法专心舔您了…嗯嗯啾…啾${heart(1)}」`,
+        );
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
+        await era.printAndWait(
+          `「哈啊哈啊…嗯！我会好好做的！所以…啊啊…不要这样恶作剧啊！…咦！」`,
+        );
+        await era.printAndWait(
+          `「嗯咕…嗯啾…啾…呼啊…嗯呼…啊啊…要变的奇怪了…啊嗯…咕！」`,
+        );
+      } else {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(`「咕…不、不要太激烈啊…啊啊…嗯嗯咕…嗯…！」`);
+          await era.printAndWait(
+            `${target_name}的秘裂被玩弄而装退颤抖着，继续着口腔奉仕………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「嗯呼哈…呵呵呵、这种程度我是不会有感觉的呦…嗯…啾…啾…嗯啾♪」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边被玩弄着秘裂一边漏出余裕的表情用舌头舔着${player_name}的阴茎………`,
+          );
+        }
+      }
+      // CFLAG:TARGET:364  = 1（变量语义：CFLAG 族，TARGET:364）
+      EraChara.get(target).cflag.set(364, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(364) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「嗯呵呵…来吧来吧…来比比是我先高潮还是魔王大人先射精吧${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}跨在${player_name}的头上，摇着屁股，股间降了下来。`,
+        );
+        await era.printAndWait(
+          `「来吧…在我脸上慢慢的吐出精液来吧…嗯啾…啾咕…啾…啾…嗯呼${heart(1)}`,
+        );
+        await era.printAndWait(
+          `${target_name}看起来很高兴的把${player_name}的肉棒含到喉咙深处奉仕着………`,
+        );
+        // CFLAG:364  = 5（变量语义：CFLAG 族，364）
+        EraChara.get(target).cflag.set(364, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(364) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊嗯…请随您喜好的玩弄我吧、在这期间…啊嗯${heart(1)}我来奉仕魔王大人${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}看起来很害羞的跨坐在${player_name}的头上，股间降了下来。`,
+        );
+        await era.printAndWait(
+          `${player_name}为了让${target_name}高潮而舔着秘裂。`,
+        );
+        await era.printAndWait(
+          `「嗯啾…就…啊啊…啊啊…好、好厉害啊…我也要加油了…嗯啾…啾…嗯啾…啊哈…啊${heart(1)}`,
+        );
+        // CFLAG:364  = 4（变量语义：CFLAG 族，364）
+        EraChara.get(target).cflag.set(364, 4);
+      } else if (
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(364) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「哈啊哈啊…嗯！我会好好做的！所以…啊啊…不要这样恶作剧啊！…咦！」`,
+        );
+        await era.printAndWait(
+          `「嗯咕…嗯啾…啾…呼哇…嗯呼…啊啊…啊嗯！咕！啊啊！…嗯咕啾啾啊…啾啾…」`,
+        );
+        await era.printAndWait(
+          `${target_name}一边被顽固的玩弄着秘裂一边拼命的口腔奉仕着${player_name}的阴茎………`,
+        );
+        // CFLAG:364  = 3（变量语义：CFLAG 族，364）
+        EraChara.get(target).cflag.set(364, 3);
+      } else if (
+        EraChara.get(target).cflag.get(364) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        if (EraChara.get(master).abl.get(12) > 5) {
+          await era.printAndWait(`「嗯咕！嗯呼…啾咕啾啾…哈啊哈啊…啊嗯…咦！」`);
+          await era.printAndWait(
+            `${target_name}因为无法忍耐${player_name}对秘裂的刺激而松开了嘴、然后又因为催促似的玩弄而继续着口腔奉仕………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「嗯呼哈…呵呵呵、这种程度我是不会有感觉的呦…嗯…啾…啾…嗯啾♪」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边被玩弄着秘裂一边漏出余裕的表情用舌头舔着${player_name}的阴茎………`,
+          );
+        }
+        // CFLAG:364  = 2（变量语义：CFLAG 族，364）
+        EraChara.get(target).cflag.set(364, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 80：强制口交 */
+  async com_80(rand) {
+    const { rand_n, target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(381) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「唉、要侵犯嘴所以老实一点？…哦呵呵、好的、请♪」`,
+        );
+        await era.printAndWait(
+          `${player_name}抓住大大的张开嘴${target_name}的头，一口气把阴茎插进了喉咙深处。`,
+        );
+        await era.printAndWait(`「嗯咕呼！？嗯呼…嗯…嗯咕嗯咕呼…嗯嗯嗯咕唔！」`);
+        await era.printAndWait(
+          `听着${target_name}那痛苦的声音，${player_name}为了追求快乐而开始侵犯喉咙深处………`,
+        );
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
+        await era.printAndWait(`「嗯咕！？嗯嗯嗯呼…嗯嗯嗯唔唔唔！！！」`);
+        await era.printAndWait(
+          `侵犯着${target_name}直到喉咙深处的${player_name}的大腿不停的撞过去，而${player_name}无视那样继续把阴茎插进喉咙深处抽送着。`,
+        );
+        await era.printAndWait(
+          `${target_name}翻着白眼，只是让牙齿不碰到阴茎就已经竭尽全力了………`,
+        );
+      } else {
+        await era.printAndWait(
+          `「嗯咕唔！？嗯咕嗯唔…嗯咕…咕哈…咳咳…这样不行啊…不要爱…嗯咕唔！？」`,
+        );
+        await era.printAndWait(
+          `${player_name}压住抗议着的${target_name}的头、开始彻底的侵犯着她的喉咙深处………`,
+        );
+      }
+      // CFLAG:TARGET:381  = 1（变量语义：CFLAG 族，TARGET:381）
+      EraChara.get(target).cflag.set(381, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(381) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「哦呵呵、又要侵犯嘴里…喉咙深处了呢………好的、请♪」`,
+          );
+          await era.printAndWait(
+            `${player_name}抓住大大的张开嘴${target_name}的头，一口气把阴茎插进了喉咙深处。`,
+          );
+          await era.printAndWait(
+            `「嗯咕呼！？嗯呼…嗯…嗯咕嗯咕呼…嗯嗯嗯咕唔！」`,
+          );
+          await era.printAndWait(
+            `听着${target_name}那痛苦的声音，${player_name}为了追求快乐而开始侵犯喉咙深处………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「嗯咕呼…嗯…嗯…嗯呼${heart(1)} 嗯呼嗯嗯嗯唔${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的喉咙深处被侵犯这发出了灼热的吐息，漏出了甜美的声音。看来是相当喜欢阴茎吧。`,
+          );
+          await era.printAndWait(
+            `「嗯咕…继续侵犯我的喉咙…只用喉咙好像就快要去了…嗯咕${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `不自觉的抚摸着说出这种可爱的话的${target_name}的头、${player_name}继续动着腰………`,
+          );
+        }
+        // CFLAG:381  = 5（变量语义：CFLAG 族，381）
+        EraChara.get(target).cflag.set(381, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(381) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「好、好的…请彻底的侵犯我的喉咙深处吧…嗯啊啊…嗯咕…嗯…嗯…嗯呼${heart(1)}」`,
+        );
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `${player_name}把阴茎插进${target_name}的喉咙深处，把喉咙塞到快要窒息的程度、然后再慢慢的拔出来。`,
+          );
+          await era.printAndWait(
+            `「咳咳…咳咳…我、我的喉咙…继续侵犯吧…嗯唔！？嗯咕…嗯呼！」`,
+          );
+          await era.printAndWait(
+            `${player_name}享受着喉咙被侵犯而翻着白眼的${target_name}的表情继续动着腰………`,
+          );
+        } else {
+          await era.printAndWait(
+            `${player_name}抓住${target_name}的头，像是再用耻骨殴打鼻子那样插入着喉咙深处。`,
+          );
+          await era.printAndWait(`「嗯咕嗯呼！嗯咕…嗯呜呜…嗯呼${heart(1)}」`);
+          await era.printAndWait(
+            `看着因为这样粗暴的行为而发出甜美的声音的${target_name}，${player_name}苦笑着为了迎接绝顶而继续动着腰………`,
+          );
+        }
+        // CFLAG:381  = 4（变量语义：CFLAG 族，381）
+        EraChara.get(target).cflag.set(381, 4);
+      } else if (
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(381) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「嗯咕呼！嗯！嗯咕…呼呼…嗯咕！嗯咕啊咕～！」`,
+          );
+          await era.printAndWait(
+            `${player_name}时快时慢的侵犯着${target_name}的喉咙深处。`,
+          );
+          await era.printAndWait(
+            `${target_name}翻着白眼，只是让牙齿不碰到阴茎就已经竭尽全力了………`,
+          );
+        } else {
+          await era.printAndWait(`「嗯咕！？嗯嗯呼…嗯嗯嗯咕唔！！！」`);
+          await era.printAndWait(
+            `被侵犯者喉咙深处的${target_name}的大腿不停地抖动着，但${player_name}无视那个像要把喉咙深处擦掉一层一样抽送着阴茎。`,
+          );
+          await era.printAndWait(
+            `${target_name}翻着白眼，只是让牙齿不碰到阴茎就已经竭尽全力了………`,
+          );
+        }
+        // CFLAG:381  = 3（变量语义：CFLAG 族，381）
+        EraChara.get(target).cflag.set(381, 3);
+      } else if (
+        EraChara.get(target).cflag.get(381) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「嗯咕嗯啊…嗯咕…噗哈…咳咳…不、不要再这样了…嗯咕唔！？」`,
+        );
+        await era.printAndWait(
+          `${player_name}压住抗议的${target_name}的头、开始彻底侵犯她的喉咙深处。`,
+        );
+        await era.printAndWait(
+          `有时牙齿会碰到阴茎，原因大概是因为强行插进喉咙深处引起的呕吐吧。`,
+        );
+        await era.printAndWait(
+          `「呕…咳咳…咕呜呜咳…求、求你了…我可以普通的舔那之上就…嗯咕————！」`,
+        );
+        await era.printAndWait(
+          `${player_name}直到${target_name}变得更听话为止一直侵犯着她的喉咙深处………`,
+        );
+        // CFLAG:381  = 2（变量语义：CFLAG 族，381）
+        EraChara.get(target).cflag.set(381, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 87：穿环 */
+  async com_87(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    const p = piercing_state.p; // 跨 CALL TRAIN_MESSAGE_B 存活的全局单字母变量 p（com87() 写入，见 piercing-state.js）
+
+    if (EraChara.get(target).cflag.get(348) == 0) {
+      if (era_flag.assi > 0 && era_flag.assiplay) {
+        await era.printAndWait('');
+      } else if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).cflag.get(7) & p) {
+          await era.printAndWait(
+            `${target_name}因为皮肤第一次被打孔而痛的不禁皱着眉。`,
+          );
+
+          if (p == 1) {
+            await era.printAndWait(
+              `「啊啊…敏感度上升了啊…来吧拉一下试试吧…${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}的完全勃起的两个乳头上的环闪闪发着光………`,
+            );
+          } else if (p == 2) {
+            await era.printAndWait(
+              `「哦呵呵、在这里装上漂亮的宝石的话就能摄影了呢…♪」`,
+            );
+            await era.printAndWait(
+              `${target_name}的肚脐上附有宝石的环闪闪发着光………`,
+            );
+          } else if (p == 4) {
+            await era.printAndWait(
+              `「看见这个的话马上就能明白我是有多么淫乱了呢」`,
+            );
+            await era.printAndWait(
+              `${target_name}一边左右拉开阴唇上的环一边笑着………`,
+            );
+          } else if (p == 8) {
+            if (
+              EraChara.get(target).talent.get(121) ||
+              EraChara.get(target).talent.get(122)
+            ) {
+              await era.printAndWait(`「哦呵呵…肉棒变得这么棒了呢…♪」`);
+              await era.printAndWait(
+                `${target_name}舔了舔嘴唇，撸着阴茎炫耀着上面的环………`,
+              );
+            } else {
+              await era.printAndWait(
+                `「啊啊…这个阴蒂上的环是魔王大人的隶属之印呢…${heart(1)}」`,
+              );
+              await era.printAndWait(`${target_name}的阴蒂勃起着笑着………`);
+            }
+          } else if (p == 16) {
+            await era.printAndWait(`「这么样魔王大人…适合我吗？」`);
+            await era.printAndWait(
+              `${target_name}下流的射出舌头、炫耀着舌尖上的环………`,
+            );
+          } else if (p == 32) {
+            await era.printAndWait(
+              `「呐，不来和我接吻，确认一下环的情况吗？」`,
+            );
+            await era.printAndWait(
+              `${target_name}舔了舔嘴唇，唇上的环闪闪发着光………`,
+            );
+          } else if (p == 64) {
+            await era.printAndWait(
+              `「如果知道我在这种地方穿上环，狂王大人会是什么表情呢？」`,
+            );
+            await era.printAndWait(`${target_name}的鼻子上的环闪闪发着光………`);
+          }
+        } else {
+          await era.printAndWait(
+            `${target_name}露出了好像被夺走了什么重要的东西一样的表情………`,
+          );
+        }
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        if (EraChara.get(target).cflag.get(7) & p) {
+          await era.printAndWait(
+            `${target_name}因为皮肤第一次被打孔而痛的不禁皱着眉。`,
+          );
+
+          if (p == 1) {
+            await era.printAndWait(
+              `「啊啊…用乳头收下环什么的…谢谢您魔王大人${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}的勃起的乳头上特大号的环闪闪发着光………`,
+            );
+          } else if (p == 2) {
+            await era.printAndWait(
+              `「哦呵呵、这是时尚呢。这样王都好像也会流行起来呢♪」`,
+            );
+            await era.printAndWait(`${target_name}抚摸着肚脐周围确认这情况………`);
+          } else if (p == 4) {
+            await era.printAndWait(
+              `「啊啊…已经只能让魔王大人看了啊………${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `虽然${target_name}害羞的挡住了股间，${player_name}还是让她把手让开，欣赏着阴唇上的闪闪发光的环………`,
+            );
+          } else if (p == 8) {
+            if (
+              EraChara.get(target).talent.get(121) ||
+              EraChara.get(target).talent.get(122)
+            ) {
+              await era.printAndWait(
+                `「啊啊…啊——…我的…我快要变成肉棒笨蛋了啊♪」`,
+              );
+              await era.printAndWait(
+                `${target_name}兴奋的勃起着，摇动的肉棒上的环卡啦卡啦的响着………`,
+              );
+            } else {
+              await era.printAndWait(
+                `「呵呵呵…这个环是我从属于魔王大人的证明啊…啊啊啊${heart(1)}」`,
+              );
+              await era.printAndWait(
+                `${target_name}虽然满脸通红，但还是为了让环能清楚地被看见而分开了双腿………`,
+              );
+            }
+          } else if (p == 16) {
+            await era.printAndWait(
+              `「呐、真的在舌头上穿上环接吻就会更舒服吗…？」`,
+            );
+            await era.printAndWait(
+              `${target_name}不安的看了看舌尖，祈求着接吻………`,
+            );
+          } else if (p == 32) {
+            await era.printAndWait(
+              `「呵呵呵、合适吗？…嗯？很合适？你说很可爱？啊啊、好开心啊…」`,
+            );
+            await era.printAndWait(`${target_name}因为唇环被夸奖而陶醉着………`);
+          } else if (p == 64) {
+            await era.printAndWait(
+              `「呐、真的合适吗？如果很可笑的话就太过分了…」`,
+            );
+            await era.printAndWait(`${target_name}不安的问着关于鼻环的感想………`);
+          }
+        } else {
+          await era.printAndWait(
+            `${target_name}露出了好像被夺走了什么重要的东西一样的表情………`,
+          );
+        }
+      } else {
+        if (EraChara.get(target).cflag.get(7) & p) {
+          await era.printAndWait(
+            `${target_name}因为皮肤第一次被打孔而痛的不禁皱着眉。`,
+          );
+
+          if (p == 1) {
+            await era.printAndWait(
+              `「啊啊！在我美丽的肌肤上装这么下流的东西！…绝、绝饶不了你………！」`,
+            );
+            await era.printAndWait(
+              `${target_name}的敏感的乳头因为被环穿过而完全勃起着………`,
+            );
+          } else if (p == 2) {
+            await era.printAndWait(`「这个环是你选的？真是没品位啊………」`);
+            await era.printAndWait(`${target_name}对环的设计好像不满意………`);
+          } else if (p == 4) {
+            await era.printAndWait(
+              `「快、快点去下来！带着这种东西的话…我没法回到狂王大人哪里去啊…！」`,
+            );
+            await era.printAndWait(
+              `${target_name}两边的阴唇都挂上了设计很下流的环。`,
+            );
+            await era.printAndWait(
+              `理所当然的进行了${target_name}的手无法取下来的加工………`,
+            );
+          } else if (p == 8) {
+            if (
+              EraChara.get(target).talent.get(121) ||
+              EraChara.get(target).talent.get(122)
+            ) {
+              await era.printAndWait(`「不要…不…不…不要这样啊…！」`);
+              await era.printAndWait(
+                `被在强行长出来的阴茎上穿上环的${target_name}好像快要疯了…`,
+              );
+            } else {
+              await era.printAndWait(
+                `「呜咕…呜…咦…这种东西…这种东西一点都都不可能会舒服吧…唔唔」`,
+              );
+              await era.printAndWait(
+                `安装在${target_name}的阴蒂上的环给予着${target_name}强烈的刺激。`,
+              );
+              await era.printAndWait(
+                `因为屈辱和疼痛而流出着大颗的眼泪的${target_name}瞪着${player_name}………`,
+              );
+            }
+          } else if (p == 16) {
+            await era.printAndWait(`「不、不要…别碰我！呜咕…呜呜………！」`);
+            await era.printAndWait(
+              `${player_name}为了检查环的位置的愈合情况而拉出了${target_name}的舌头。`,
+            );
+            await era.printAndWait(`「呜咕…咕…」`);
+            await era.printAndWait(
+              `看到因疼痛而哭泣着的${target_name}的舌头上的环好好的愈合着、${player_name}放开了${target_name}………`,
+            );
+          } else if (p == 32) {
+            await era.printAndWait(
+              `「嗯、被装上这种东西的话吃什么东西都会变得很辛苦…能不能快点取下来？」`,
+            );
+            await era.printAndWait(
+              `听到${player_name}的、“这样的话就给你混入精液的流食吧？”的提案的${target_name}生气的连耳朵都红了………`,
+            );
+          } else if (p == 64) {
+            await era.printAndWait(
+              `「我见过异国之人戴过类似的装饰…如果不是被你装上就好了！」`,
+            );
+            await era.printAndWait(
+              `${target_name}看来因为鼻环而稍微有点不高兴………`,
+            );
+          }
+        } else {
+          await era.printAndWait(
+            `${target_name}露出了“可恶的东西终于取下来了”的安心的表情………`,
+          );
+        }
+      }
+      // CFLAG:TARGET:348  = 1（变量语义：CFLAG 族，TARGET:348）
+      EraChara.get(target).cflag.set(348, 1);
+      return 0;
+    } else {
+      if (era_flag.assi > 0 && era_flag.assiplay) {
+        await era.print('');
+      } else if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(348) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        if (EraChara.get(target).cflag.get(7) & p) {
+          await era.printAndWait(
+            `${target_name}因为肌肤被开洞的疼痛而不禁皱起了眉。`,
+          );
+
+          if (p == 1) {
+            await era.printAndWait(
+              `「啊啊…敏感度上升了啊…来吧拉一下试试吧…${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}的完全勃起的两个乳头上的环闪闪发着光………`,
+            );
+          } else if (p == 2) {
+            await era.printAndWait(
+              `「哦呵呵、在这里装上漂亮的宝石的话就能摄影了呢…♪」`,
+            );
+            await era.printAndWait(
+              `${target_name}的肚脐上附有宝石的环闪闪发着光………`,
+            );
+          } else if (p == 4) {
+            await era.printAndWait(
+              `「看见这个的话马上就能明白我是有多么淫乱了呢」`,
+            );
+            await era.printAndWait(
+              `${target_name}一边左右拉开阴唇上的环一边笑着………`,
+            );
+          } else if (p == 8) {
+            if (
+              EraChara.get(target).talent.get(121) ||
+              EraChara.get(target).talent.get(122)
+            ) {
+              await era.printAndWait(`「哦呵呵…肉棒变得这么棒了呢…♪」`);
+              await era.printAndWait(
+                `${target_name}舔了舔嘴唇，撸着阴茎炫耀着上面的环………`,
+              );
+            } else {
+              await era.printAndWait(
+                `「啊啊…这个阴蒂上的环是魔王大人的隶属之印呢…${heart(1)}」`,
+              );
+              await era.printAndWait(`${target_name}的阴蒂勃起着笑着………`);
+            }
+          } else if (p == 16) {
+            await era.printAndWait(`「这么样魔王大人…适合我吗？」`);
+            await era.printAndWait(
+              `${target_name}下流的射出舌头、炫耀着舌尖上的环………`,
+            );
+          } else if (p == 32) {
+            await era.printAndWait(
+              `「呐，不来和我接吻，确认一下环的情况吗？」`,
+            );
+            await era.printAndWait(
+              `${target_name}舔了舔嘴唇，唇上的环闪闪发着光………`,
+            );
+          } else if (p == 64) {
+            await era.printAndWait(
+              `「如果知道我在这种地方穿上环，狂王大人会是什么表情呢？」`,
+            );
+            await era.printAndWait(`${target_name}的鼻子上的环闪闪发着光………`);
+          }
+        } else {
+          await era.printAndWait(
+            `${target_name}露出了好像被夺走了什么重要的东西一样的表情………`,
+          );
+        }
+        // CFLAG:348  = 4（变量语义：CFLAG 族，348）
+        EraChara.get(target).cflag.set(348, 4);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(348) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        if (EraChara.get(target).cflag.get(7) & p) {
+          await era.printAndWait(
+            `${target_name}咬着嘴唇忍耐着肌肤被开洞的疼痛。`,
+          );
+
+          if (p == 1) {
+            await era.printAndWait(
+              `「啊啊…用乳头收下环什么的…谢谢您魔王大人${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `${target_name}的勃起的乳头上特大号的环闪闪发着光………`,
+            );
+          } else if (p == 2) {
+            await era.printAndWait(
+              `「哦呵呵、这是时尚呢。这样王都好像也会流行起来呢♪」`,
+            );
+            await era.printAndWait(`${target_name}抚摸着肚脐周围确认这情况………`);
+          } else if (p == 4) {
+            await era.printAndWait(
+              `「啊啊…已经只能让魔王大人看了啊………${heart(1)}」`,
+            );
+            await era.printAndWait(
+              `虽然${target_name}害羞的挡住了股间，${player_name}还是让她把手让开，欣赏着阴唇上的闪闪发光的环………`,
+            );
+          } else if (p == 8) {
+            if (
+              EraChara.get(target).talent.get(121) ||
+              EraChara.get(target).talent.get(122)
+            ) {
+              await era.printAndWait(
+                `「啊啊…啊——…我的…我快要变成肉棒笨蛋了啊♪」`,
+              );
+              await era.printAndWait(
+                `${target_name}兴奋的勃起着，摇动的肉棒上的环卡啦卡啦的响着………`,
+              );
+            } else {
+              await era.printAndWait(
+                `「呵呵呵…这个环是我从属于魔王大人的证明啊…啊啊啊${heart(1)}」`,
+              );
+              await era.printAndWait(
+                `${target_name}虽然满脸通红，但还是为了让环能清楚地被看见而分开了双腿………`,
+              );
+            }
+          } else if (p == 16) {
+            await era.printAndWait(
+              `「呐、真的在舌头上穿上环接吻就会更舒服吗…？」`,
+            );
+            await era.printAndWait(
+              `${target_name}不安的看了看舌尖，祈求着接吻………`,
+            );
+          } else if (p == 32) {
+            await era.printAndWait(
+              `「呵呵呵、合适吗？…嗯？很合适？你说很可爱？啊啊、好开心啊…」`,
+            );
+            await era.printAndWait(`${target_name}因为唇环被夸奖而陶醉着………`);
+          } else if (p == 64) {
+            await era.printAndWait(
+              `「呐、真的合适吗？如果很可笑的话就太过分了…」`,
+            );
+            await era.printAndWait(`${target_name}不安的问着关于鼻环的感想………`);
+          }
+        } else {
+          await era.printAndWait(
+            `${target_name}露出了好像被夺走了什么重要的东西一样的表情………`,
+          );
+        }
+        // CFLAG:348  = 3（变量语义：CFLAG 族，348）
+        EraChara.get(target).cflag.set(348, 3);
+      } else if (
+        EraChara.get(target).cflag.get(348) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        if (EraChara.get(target).cflag.get(7) & p) {
+          await era.printAndWait(
+            `${target_name}因为肌肤被开洞的疼痛而不禁悲鸣了起来。`,
+          );
+
+          if (p == 1) {
+            await era.printAndWait(
+              `「啊啊！在我美丽的肌肤上装这么下流的东西！…绝、绝饶不了你………！」`,
+            );
+            await era.printAndWait(
+              `${target_name}的敏感的乳头因为被环穿过而完全勃起着………`,
+            );
+          } else if (p == 2) {
+            await era.printAndWait(`「这个环是你选的？真是没品位啊………」`);
+            await era.printAndWait(`${target_name}对环的设计好像不满意………`);
+          } else if (p == 4) {
+            await era.printAndWait(
+              `「快、快点去下来！带着这种东西的话…我没法回到狂王大人哪里去啊…！」`,
+            );
+            await era.printAndWait(
+              `${target_name}两边的阴唇都挂上了设计很下流的环。`,
+            );
+            await era.printAndWait(
+              `理所当然的进行了${target_name}的手无法取下来的加工………`,
+            );
+          } else if (p == 8) {
+            if (
+              EraChara.get(target).talent.get(121) ||
+              EraChara.get(target).talent.get(122)
+            ) {
+              await era.printAndWait(`「不要…不…不…不要这样啊…！」`);
+              await era.printAndWait(
+                `被在强行长出来的阴茎上穿上环的${target_name}好像快要疯了…`,
+              );
+            } else {
+              await era.printAndWait(
+                `「呜咕…呜…咦…这种东西…这种东西一点都都不可能会舒服吧…唔唔」`,
+              );
+              await era.printAndWait(
+                `安装在${target_name}的阴蒂上的环给予着${target_name}强烈的刺激。`,
+              );
+              await era.printAndWait(
+                `因为屈辱和疼痛而流出着大颗的眼泪的${target_name}瞪着${player_name}………`,
+              );
+            }
+          } else if (p == 16) {
+            await era.printAndWait(`「不、不要…别碰我！呜咕…呜呜………！」`);
+            await era.printAndWait(
+              `${player_name}为了检查环的位置的愈合情况而拉出了${target_name}的舌头。`,
+            );
+            await era.printAndWait(`「呜咕…咕…」`);
+            await era.printAndWait(
+              `看到因疼痛而哭泣着的${target_name}的舌头上的环好好的愈合着、${player_name}放开了${target_name}………`,
+            );
+          } else if (p == 32) {
+            await era.printAndWait(
+              `「嗯、被装上这种东西的话吃什么东西都会变得很辛苦…能不能快点取下来？」`,
+            );
+            await era.printAndWait(
+              `听到${player_name}的、“这样的话就给你混入精液的流食吧？”的提案的${target_name}生气的连耳朵都红了………`,
+            );
+          } else if (p == 64) {
+            await era.printAndWait(
+              `「我见过异国之人戴过类似的装饰…如果不是被你装上就好了！」`,
+            );
+            await era.printAndWait(
+              `${target_name}看来因为鼻环而稍微有点不高兴………`,
+            );
+          }
+        } else {
+          await era.printAndWait(
+            `${target_name}${target_name}露出了“可恶的东西终于取下来了”的安心的表情………`,
+          );
+        }
+        // CFLAG:348  = 2（变量语义：CFLAG 族，348）
+        EraChara.get(target).cflag.set(348, 2);
+      }
+    }
+    return 0;
+  }
+
+  /** COM 123：乳夹口交 */
+  async com_123(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(360) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「魔王大人的肉棒太有精神了…我不用胸部和嘴一起奉仕可不行啊${heart(1)}」`,
+        );
+        await era.printAndWait(`「嗯呼…好吃…真好吃啊…嗯啾…啾啾…${heart(1)}」`);
+        await era.printAndWait(
+          `${target_name}的温暖的舌头包裹着${player_name}的阴茎………`,
+        );
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「是的…请享受我的巨乳和嘴的共同奉仕吧${heart(1)} 啾…嗯啾啾啾${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `「哈呼…嗯…舒服吗？ 呵呵呵…什么时候射精都没关系哦…${heart(1)}」`,
+        );
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
+        await era.printAndWait(
+          `「啊啊…啊唔…讨厌…感觉变得比平时更大了呢…嗯…啾…啊啊…好热…啾…嗯咕……」`,
+        );
+
+        if (era_flag.crazylord_gender == 1) {
+          await era.printAndWait(`（变得…比狂王大人那时更兴奋什么的…我…）`);
+        }
+      } else {
+        if (era_flag.crazylord_gender == 1) {
+          await era.printAndWait(
+            `「这样…奉仕狂王大人以外的人什么的…嗯啾啾…嗯…啾………」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「呼啊…啊啊…我、我明白了、好好地奉仕就可以了吧？嗯…啾…啾啾………」`,
+          );
+        }
+        await era.printAndWait(
+          `${target_name}就那样被命令着用胸部夹着${player_name}的阴茎继续着口腔奉仕………`,
+        );
+      }
+      // CFLAG:TARGET:360  = 1（变量语义：CFLAG 族，TARGET:360）
+      EraChara.get(target).cflag.set(360, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(360) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「嗯咕…嗯呼…嗯啾${heart(1)} 能用嘴和胸部品尝这么美味的肉棒什么的${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}用那对巨乳夹着${player_name}的阴茎，不停地发出粗重的喘息。`,
+        );
+        await era.printAndWait(
+          `「啊啊…好幸福啊…我已经…只要有肉棒就就能活下去了…${heart(1)} 嗯啾咕啾啾嗯啾${heart(1)}」`,
+        );
+        // CFLAG:360  = 5（变量语义：CFLAG 族，360）
+        EraChara.get(target).cflag.set(360, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(360) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「嗯啾…啾…啊哈…魔王大人…我自满的巨乳和嘴的同时奉仕怎么样…${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}一边笑着一边不停地吻着${player_name}的阴茎的尖端，再次开始了奉仕。`,
+        );
+        await era.printAndWait(
+          `「啾啾…嗯啾…啊啊…在我的脸和胸部上慢慢的射出来吧…${heart(1)}」`,
+        );
+        // CFLAG:360  = 4（变量语义：CFLAG 族，360）
+        EraChara.get(target).cflag.set(360, 4);
+      } else if (
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(360) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「哈啊哈啊…嗯啾…啾…呵呵呵、一边被我的巨乳夹住一边被舔非常非常舒服吧？」`,
+        );
+
+        if (era_flag.crazylord_gender == 1) {
+          await era.printAndWait(
+            `「呵呵呵、不用忍耐也没关系哦、这个奉仕连狂王大人也忍耐不了呢♪ 嗯啾啾…啾♪」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「呵呵呵、不忍用耐也没关系哦…快点射精出来露出可怜的表情吧♪啾…啾…啾咕♪」`,
+          );
+        }
+        // CFLAG:360  = 3（变量语义：CFLAG 族，360）
+        EraChara.get(target).cflag.set(360, 3);
+      } else if (
+        EraChara.get(target).cflag.get(360) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「哈啊哈啊…我、我知道了…一直奉仕到射精位置就可以了吧？」`,
+        );
+        await era.printAndWait(
+          `「嗯…啊呜…啾…哈啊哈啊…在我的胸部里…这么热的…嗯啾…啾啾………」`,
+        );
+        // CFLAG:360  = 2（变量语义：CFLAG 族，360）
+        EraChara.get(target).cflag.set(360, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 124：深喉 */
+  async com_124(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(365) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「啊啊…肉棒肉棒…我最喜欢的肉棒${heart(1)} …嗯啾咕啾啾…嗯咕啊呼…嗯嗯${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}好像因为口腔奉仕很兴奋似的${player_name}的阴茎吞到了喉咙深处………`,
+        );
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「啊啊…魔王大人…魔王大人…嗯啾咕啾啾嗯啾…嗯咕嗯咕嗯…嗯呼呼${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}好像因为口腔奉仕很兴奋似的${player_name}的阴茎吞到了喉咙深处………`,
+        );
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
+        await era.printAndWait(
+          `「哈啊哈啊…啊啊…说不定全都能插进来呢…嗯咕…嗯…嗯呼…嗯…嗯嗯～！」`,
+        );
+        await era.printAndWait(
+          `${target_name}好像因为口腔奉仕很兴奋似的${player_name}的阴茎吞到了喉咙深处………`,
+        );
+      } else {
+        await era.printAndWait(
+          `「嗯咕呼…嗯咕…嗯啾…嗯呼…哈啊哈啊…没、没想到用喉咙深处…这、这么害羞………」`,
+        );
+        await era.printAndWait(
+          `${target_name}因为热心的口交连喉咙深处都用上了而害羞了起来………`,
+        );
+      }
+      // CFLAG:TARGET:365  = 1（变量语义：CFLAG 族，TARGET:365）
+      EraChara.get(target).cflag.set(365, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(363) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…肉棒肉棒…我最喜欢的肉棒${heart(1)} …嗯啾咕啾啾…嗯咕啊呼…嗯嗯${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}好像因为口腔奉仕很兴奋似的${player_name}的阴茎吞到了喉咙深处。`,
+        );
+        await era.printAndWait(
+          `「嗯咕…嗯呼…就这样在喉咙深处射出来的话我一定会幸福得高潮的啊${heart(1)} 嗯嗯啾啾啾咕！」`,
+        );
+        await era.printAndWait(
+          `${target_name}发出下流的声音用喉咙深处奉仕着${player_name}的阴茎………`,
+        );
+        // CFLAG:365  = 5（变量语义：CFLAG 族，365）
+        EraChara.get(target).cflag.set(365, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(363) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…魔王大人…魔王大人…嗯啾咕啾啾嗯啾…嗯咕嗯咕嗯…嗯呼呼${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}好像因为口腔奉仕很兴奋似的${player_name}的阴茎吞到了喉咙深处。`,
+        );
+        await era.printAndWait(
+          `「我的喉咙全部…啊啊…用来奉仕什么的最棒了啊…啊啊…嗯啾…嗯咕嗯呼…${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}的嘴张开到极限，好像很幸福似的眯着眼继续着口腔奉仕………`,
+        );
+        // CFLAG:365  = 4（变量语义：CFLAG 族，365）
+        EraChara.get(target).cflag.set(365, 4);
+      } else if (
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(363) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「哈啊哈啊…啊啊…全部…全部收下了哦…嗯咕啊咕…嗯呜呜！`,
+        );
+        await era.printAndWait(
+          `${target_name}好像因为口腔奉仕很兴奋似的${player_name}的阴茎吞到了喉咙深处。`,
+        );
+        await era.printAndWait(
+          `「嗯咕…嗯呼…嗯呼…嗯啾…这么精神，把我的喉咙全部…嗯咕…嗯咕嗯啾」`,
+        );
+        // CFLAG:365  = 3（变量语义：CFLAG 族，365）
+        EraChara.get(target).cflag.set(365, 3);
+      } else if (
+        EraChara.get(target).cflag.get(363) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「哈呼…嗯咕…嗯啾…嗯咕呜呜！啊啊…连喉咙深处都能感觉到什么的………」`,
+        );
+        await era.printAndWait(
+          `${target_name}因为热心的口交连喉咙深处都用上了而害羞了起来………`,
+        );
+        // CFLAG:365  = 2（变量语义：CFLAG 族，365）
+        EraChara.get(target).cflag.set(365, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 125：口交时自慰 */
+  async com_125(rand) {
+    const { rand_n, target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(361) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「呵呵呵、能一边舔魔王大人的肉棒一边自慰什么的…真是幸福啊～${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `「啊呜…嗯啾啾…啾…啊啊…太兴奋了…哈啊哈啊…嗯啾…啾——${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `随着${target_name}的自慰变得激烈，缠绕着${player_name}的阴茎的舌头的动作也激烈了起来………`,
+        );
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「啊啊…能一边奉仕魔王大人一边让自己变得舒服什么的…很抱歉收下了这么棒的奖励…嗯啾${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `「哈咕…嗯…嗯呼${heart(1)} 啾…啾…啊啊…真的好美味啊我…嗯啾啾咕${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}一边自慰，一边因为奉仕${player_name}而兴奋的不得了………`,
+        );
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
+        await era.printAndWait(
+          `「我、我明白了…我…${target_name}要一边自慰一边…舔、舔魔王大人的肉棒…呼啊…」`,
+        );
+        await era.printAndWait(`「嗯咕…啾…啾…嗯嗯啾啾………」`);
+        await era.printAndWait(
+          `${target_name}虽然害羞得脸上发红，但还是继续一边口交一边自慰着………`,
+        );
+      } else {
+        await era.printAndWait(
+          `「呼嗯…一边口交一边舔什么的…咕、为什么这样…唔…啊啊…嗯…嗯…啾…呼呼…嗯！」`,
+        );
+        await era.printAndWait(
+          `${target_name}就那样听从${player_name}的命令开始一边口交一边自慰………`,
+        );
+      }
+      // CFLAG:TARGET:361  = 1（变量语义：CFLAG 族，TARGET:361）
+      EraChara.get(target).cflag.set(361, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(361) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「嗯啊…用魔王大人的肉棒做配菜自慰什么的…嗯啾啾咕啾…${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `「啾啾${heart(1)} 啊啊…变得更精神吧…嗯啾咕…啾啾啾${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `随着${target_name}的自慰变得激烈，缠绕着${player_name}的阴茎的舌头的动作也激烈了起来………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「呵呵呵、能一边舔魔王大人的肉棒一边自慰什么的…真是幸福啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `「啊呜…嗯啾啾…啾…啊啊…太兴奋了…哈啊哈啊…嗯啾…啾——${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}随着${target_name}的自慰变得激烈，缠绕着${player_name}的阴茎的舌头的动作也激烈了起来………`,
+          );
+        }
+        // CFLAG:361  = 5（变量语义：CFLAG 族，361）
+        EraChara.get(target).cflag.set(361, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(361) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「哈啊…能一边舔魔王大人的一边变舒服什么的…啊啊嗯啾啾嗯…啾啾——${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `「我就算一直这么舔下去也没关系啊…啾…嗯咕嗯呼…啾${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边自慰，一边因为奉仕${player_name}而兴奋的不得了………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「啊啊…能一边奉仕魔王大人一边让自己变得舒服什么的…很抱歉收下了这么棒的奖励…嗯啾${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `「哈咕…嗯…嗯呼${heart(1)} 啾…啾…啊啊…真的好美味啊我…嗯啾啾咕${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}一边自慰，一边因为奉仕${player_name}而兴奋的不得了………`,
+          );
+        }
+        // CFLAG:361  = 4（变量语义：CFLAG 族，361）
+        EraChara.get(target).cflag.set(361, 4);
+      } else if (
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(361) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「哈啊哈啊…嗯咕…啾…啾…是、是的…我会好好的自慰的…啊啊…啊呜呜呜咕…啾」`,
+        );
+        await era.printAndWait(`「嗯咕…啾…啾…嗯嗯唔啾啾………」`);
+        await era.printAndWait(
+          `${target_name}虽然害羞得脸上发红，但还是继续一边口交一边自慰着………`,
+        );
+        // CFLAG:361  = 3（变量语义：CFLAG 族，361）
+        EraChara.get(target).cflag.set(361, 3);
+      } else if (
+        EraChara.get(target).cflag.get(361) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「啊呜…嗯…嗯…哈啊哈啊…为什么这样我…嗯啾…就………」`,
+        );
+        await era.printAndWait(
+          `${target_name}就那样听从${player_name}的命令开始一边口交一边自慰………`,
+        );
+        // CFLAG:361  = 2（变量语义：CFLAG 族，361）
+        EraChara.get(target).cflag.set(361, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 126：手搓口交 */
+  async com_126(rand) {
+    const { rand_n, target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(362) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「啊呜…嗯咕…嗯呼${heart(1)} 肉棒…肉棒…啊呜…嗯啾${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `在${player_name}的命令下，${target_name}等了一下，然后就把阴茎含了下去。`,
+        );
+        await era.printAndWait(
+          `「嗯咕…嗯呼…一边吮吸一边撸…魔王大人的肉棒会是什么感觉呢…啊啊啊…嗯啾咕啾啾啾——${heart(1)}」`,
+        );
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「啊啊啊…我可以用嘴奉仕这么精神的东西呢…谢谢您魔王大人${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `「啊呜…嗯啾啾咕${heart(1)} 啾啾…啾啾…呼啊…好吃…真好吃啊${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}激烈的撸着${player_name}的阴茎的根部，吮吸着尖端………`,
+        );
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
+        await era.printAndWait(
+          `「你、你说只是我的手不够？……真、真没办法呢…嗯啊…啊呜…啾啾啾…啊唔…」`,
+        );
+        await era.printAndWait(
+          `${target_name}因为羞耻心而连耳朵都发红，就那样继续着手搓口交………`,
+        );
+      } else {
+        await era.printAndWait(
+          `「一、一边撸一边舔…我、我明白了…这样就可以了吧？………嗯啊唔…啾…啾」`,
+        );
+        await era.printAndWait(
+          `${target_name}一边厌恶的皱着眉毛一边手搓口交………`,
+        );
+      }
+      // CFLAG:TARGET:362  = 1（变量语义：CFLAG 族，TARGET:362）
+      EraChara.get(target).cflag.set(362, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(362) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊呜…嗯咕…嗯呼${heart(1)} 肉棒…肉棒…啊呜…嗯啾${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `在${player_name}的命令下，${target_name}等了一下，然后就把阴茎含了下去。`,
+          );
+          await era.printAndWait(
+            `「嗯咕…嗯呼…一边吮吸一边撸…魔王大人的肉棒会是什么感觉呢…啊啊啊…嗯啾咕啾啾啾——${heart(1)}」`,
+          );
+        } else {
+          await era.printAndWait(
+            `「嗯嗯咕呼…呵呵呵、我最喜欢奉仕魔王大人的肉棒了呦…啾啾唔啾啾${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}的双眼完全发情着湿润着、像${player_name}谄媚着。`,
+          );
+          await era.printAndWait(
+            `「嗯啊啊嗯…啾啾…请从这根肉帮里…嗯啾啾${heart(1)} 射出奖励的精液吧…嗯啾${heart(1)}」`,
+          );
+        }
+        // CFLAG:362  = 5（变量语义：CFLAG 族，362）
+        EraChara.get(target).cflag.set(362, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(362) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        if (rand_n(2) == 0) {
+          await era.printAndWait(
+            `「啊啊啊…我可以用嘴奉仕这么精神的东西呢…谢谢您魔王大人${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `「啊呜…嗯啾啾咕${heart(1)} 啾啾…啾啾…呼啊…好吃…真好吃啊${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}激烈的撸着${player_name}的阴茎的根部，吮吸着尖端………`,
+          );
+        } else {
+          await era.printAndWait(
+            `「让我用嘴和手随意的奉仕什么的…啊啊啊啊${heart(1)} 嗯啾咕啾啾啾咕${heart(1)}」`,
+          );
+          await era.printAndWait(
+            `${target_name}完全热衷与奉仕、就像是以恋人甚至恋人之上的人为对手一样。好像催促着着惊一样熟练的使用着嘴。`,
+          );
+          await era.printAndWait(
+            `「嗯啾咕…啾啾…哈咕…啾啾啾${heart(1)} 啊啊…请给我的嘴奖励吧${heart(1)}」`,
+          );
+        }
+        // CFLAG:362  = 4（变量语义：CFLAG 族，362）
+        EraChara.get(target).cflag.set(362, 4);
+      } else if (
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(362) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「嗯啊…一边用手撸着一边…比平时更精神的…嗯啾…啾…啾…哈啊哈啊…啊呜…嗯啾」`,
+        );
+        await era.printAndWait(
+          `${target_name}因为羞耻心而连耳朵都发红，就那样继续着手搓口交………`,
+        );
+        // CFLAG:362  = 3（变量语义：CFLAG 族，362）
+        EraChara.get(target).cflag.set(362, 3);
+      } else if (
+        EraChara.get(target).cflag.get(362) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「哈啊哈啊…为什么会这么精神啊…嗯啾…啾…嗯唔…想射精的话就快点射出来吧…啾」`,
+        );
+        await era.printAndWait(
+          `${target_name}一边厌恶的皱着眉毛一边手搓口交………`,
+        );
+        // CFLAG:362  = 2（变量语义：CFLAG 族，362）
+        EraChara.get(target).cflag.set(362, 2);
+      }
+      return 0;
+    }
+  }
+
+  /** COM 127：真空口交 */
+  async com_127(rand) {
+    const { target, target_name, player_name } = bind_ctx(rand);
+    if (EraChara.get(target).cflag.get(363) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
+        await era.printAndWait(
+          `「哈咕嗯咕唔…肉棒真好吃啊…阿噗咕啾嗯啾啾噗啾噗${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `过于兴奋的${target_name}更激烈的吮吸着${player_name}的阴茎，继续着口腔奉仕………`,
+        );
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        await era.printAndWait(
+          `「啊啊…嗯啾啾嗯啾咕啾啾…啊啊啊魔王大人的太好吃了…弄得我都发出这么下流的声音了…」`,
+        );
+        await era.printAndWait(
+          `「但是含起来根本停不下来啊…请原谅我吧…嗯啾啾啾…啾咕啾唔啾啾${heart(1)}」`,
+        );
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
+        await era.printAndWait(
+          `「哈咕…啾咕啾啾…啾…哈啊哈啊…啊咕…为什么这么认真的含着…啊啊…嗯啾咕啾咕呼」`,
+        );
+        await era.printAndWait(
+          `${target_name}带着好像放弃了似的什么的表情含着${player_name}的阴茎………`,
+        );
+      } else {
+        await era.printAndWait(
+          `「嗯唔…啾咕啾啪啾咕…嗯咕…为什么我会这么认真的含着呢…嗯啾！」`,
+        );
+        await era.printAndWait(
+          `${target_name}因为注意到自己比想象中的更热心舔着而连耳朵都变红了………`,
+        );
+      }
+      // CFLAG:TARGET:363  = 1（变量语义：CFLAG 族，TARGET:363）
+      EraChara.get(target).cflag.set(363, 1);
+      return 0;
+    } else {
+      if (
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(363) <= 4 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「哈咕嗯咕唔…肉棒真好吃啊…阿噗咕啾嗯啾啾噗啾噗${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `过于兴奋的${target_name}更激烈的吮吸着${player_name}的阴茎，继续着口腔奉仕。`,
+        );
+        await era.printAndWait(
+          `「嗯啾咕…嗯啾…嗯啾${heart(1)} 哈啊…请让我继续舔吧${heart(1)}」`,
+        );
+        // CFLAG:363  = 5（变量语义：CFLAG 族，363）
+        EraChara.get(target).cflag.set(363, 5);
+      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(363) <= 3 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「啊啊…嗯啾咕啾啾啾嗯…我舔的时候会发出这么下流的声音呢${heart(1)}」`,
+        );
+        await era.printAndWait(
+          `${target_name}暂时松开了嘴，舌头舔着嘴唇，湿润的嘴唇泛着妖艳的光。`,
+        );
+        await era.printAndWait(
+          `「但是我…口交停不下来…请原谅我吧…嗯啾啾啾…啾啾啾咕啾啾${heart(1)}」`,
+        );
+        // CFLAG:363  = 4（变量语义：CFLAG 族，363）
+        EraChara.get(target).cflag.set(363, 4);
+      } else if (
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(363) <= 2 || era_flag.kojo_switch == 2)
+      ) {
+        await era.printAndWait(
+          `「哈啊哈啊…嗯啾咕…啾咕啾啾啾咕…呼啊…我这样奉仕什么的…咕啾咕啾咕啾」`,
+        );
+        await era.printAndWait(
+          `${target_name}带着好像放弃了似的什么的表情含着${player_name}的阴茎………`,
+        );
+        // CFLAG:363  = 3（变量语义：CFLAG 族，363）
+        EraChara.get(target).cflag.set(363, 3);
+      } else if (
+        EraChara.get(target).cflag.get(363) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        await era.printAndWait(
+          `「嗯啾啾咕啾咕…嗯…还、还要继续舔啊…嗯啾啾啾咕…啾咕！」`,
+        );
+        await era.printAndWait(
+          `${target_name}虽然羞耻的连耳朵都变红了，但还是发出着下流的声音继续着口腔奉仕………`,
+        );
+        // CFLAG:363  = 2（变量语义：CFLAG 族，363）
+        EraChara.get(target).cflag.set(363, 2);
+      }
+      return 0;
+    }
+  }
 }
+
+/**
+ * 兼容导出（#862）：口上测试直调本函数驱动头部检查与指令分支。
+ * 与工厂入口同一条路径：基类模板方法 → header_checks → select_com。
+ * 适配器不是口上本体——指令口上的接线由工厂的 run_select_com 完成。
+ * @param {(n: number) => number} [rand] RAND:N 的随机源
+ * @returns {Promise<number>} 0（调用方不读）
+ */
+const kojo_message_com_7 = async (rand) => new KojoK7(7).kojo_message_com(rand);
 
 // 模块装载即登记口上类（#859 起这是本模块唯一的启动副作用：分发按键查工厂，
 // 事件接线在 kojo-system.js 一处完成）。
