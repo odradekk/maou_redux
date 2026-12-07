@@ -614,7 +614,7 @@ test('刻印取得一次性：CFLAG 已置后不再重复输出', async () => {
 test('调教后自慰（TFLAG:13 == 1）：それ以外初回 → CFLAG:261 = 1', async () => {
   const fixture = await setup_k4((f) => f.store.set('tflag:13', 1));
   const mod = fixture.load_module('kojo/kojo-k4-stoic');
-  await mod.self_kojo_k4();
+  await mod.self_kojo_k4({});
   assert.deepEqual(fixture.text_lines(), ['「唔……呃……哦！～………啊啊啊！」']);
   assert.equal(fixture.store.get('cflag:31:261'), 1);
 });
@@ -625,7 +625,7 @@ test('调教后自慰的淫乱档（TALENT:76）：直接到 4', async () => {
     f.store.set('talent:31:76', 1);
   });
   const mod = fixture.load_module('kojo/kojo-k4-stoic');
-  await mod.self_kojo_k4();
+  await mod.self_kojo_k4({});
   assert.deepEqual(fixture.text_lines(), [
     '「啊……我是多么下流的女人啊…这么…这么自慰……根本停不下来……」',
   ]);
@@ -638,7 +638,7 @@ test('卖却分支（TFLAG:13 == 6）：进入 SELL_MATURO_K0 真身', async () 
     f.set_inputs(999);
   });
   const mod = fixture.load_module('kojo/kojo-k4-stoic');
-  await mod.self_kojo_k4();
+  await mod.self_kojo_k4({});
   assert.ok(fixture.text_lines().includes('要卖到哪个市场？'));
 });
 
@@ -677,7 +677,7 @@ test('GOBI_KOUJO ARG:0 == 1-5 各支与 0 随机三选一（返回文字，#570�
 test('GOHOUBI_REQUEST（发情请求）：TFLAG:18 == 1 支出力', async () => {
   const fixture = await setup_k4((f) => f.store.set('tflag:18', 1));
   const mod = fixture.load_module('kojo/kojo-k4-stoic');
-  await mod.gohoubi_request_koujo_k4();
+  await mod.gohoubi_request_koujo_k4(31);
   assert.ok(
     fixture.text_lines().length > 0,
     `GOHOUBI_REQUEST TFLAG:18==1 出力：${JSON.stringify(fixture.text_lines())}`,
@@ -695,7 +695,7 @@ test('#625 GOHOUBI_REQUEST：兽名与前后文同一行（CFLAG:504 1/2/3，仅
   for (const [req, beast] of cases) {
     const fixture = await setup_k4((f) => f.store.set('cflag:31:504', req));
     const mod = fixture.load_module('kojo/kojo-k4-stoic');
-    await mod.gohoubi_request_koujo_k4();
+    await mod.gohoubi_request_koujo_k4(31);
     assert.deepEqual(
       fixture.text_lines(),
       [`「拜托了…让我和${beast}交配吧……！」`],

@@ -44,11 +44,6 @@ const { register_kojo } = require('#/kojo/kojo-factory');
 const { heart, self_call, self_call_first } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
-const {
-  peek_aftertrain_q,
-  peek_aftertrain_s,
-  peek_sale_price,
-} = require('#/event/event-aftertrain');
 const { chara_name } = require('#/utils/callname-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 
@@ -56,9 +51,8 @@ const { PALAMLV } = require('#/data/palam-level-const');
  * 口上函数共用的读取面：随机源、当前角色名、自称、门面。
  * @param {(n: number) => number} [rand]
  */
-function bind_ctx(rand) {
+function bind_ctx(rand, target = era_flag.target) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
   const assi = era_flag.assi;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
@@ -9946,11 +9940,11 @@ async function kojo_message_markcng_5(rand) {
 }
 
 // self_kojo_k5
-async function self_kojo_k5(rand) {
+async function self_kojo_k5(ctx, rand) {
   const { target, target_name, assi_name, master_name } = bind_ctx(rand);
-  const Q = peek_aftertrain_q();
-  const s = peek_aftertrain_s();
-  const S = peek_sale_price();
+  const Q = ctx.q;
+  const s = ctx.s;
+  const S = ctx.sale_price;
 
   if (kojo_event.first_kiss_event === 1) {
     if (Q === 1) {
@@ -11422,8 +11416,8 @@ async function benki_koujo_k5(rand) {
 }
 
 // dungeon_victory_k5
-async function dungeon_victory_k5(rand) {
-  const { target, rand_n, target_name } = bind_ctx(rand);
+async function dungeon_victory_k5(ctx, rand) {
+  const { target, rand_n, target_name } = bind_ctx(rand, ctx.target);
   const a = target;
 
   if (EraChara.get(a).talent.get(76) === 1) {
@@ -11486,8 +11480,8 @@ async function dungeon_victory_k5(rand) {
 }
 
 // dungeon_attack_k5
-async function dungeon_attack_k5(rand) {
-  const { rand_n, target } = bind_ctx(rand);
+async function dungeon_attack_k5(ctx, rand) {
+  const { rand_n, target } = bind_ctx(rand, ctx.target);
 
   if (EraChara.get(target).cflag.get(1) === 2) {
     if (rand_n(3) === 0) {
@@ -11877,8 +11871,8 @@ async function grotesque_koujo_k5(event_no) {
 }
 
 // enterenemy_koujo_k5
-async function enterenemy_koujo_k5(rand) {
-  const { target } = bind_ctx(rand);
+async function enterenemy_koujo_k5(ctx, rand) {
+  const { target } = bind_ctx(rand, ctx.target);
   const a = target;
 
   if (EraChara.get(a).talent.get(76) === 1) {
@@ -11891,9 +11885,8 @@ async function enterenemy_koujo_k5(rand) {
 }
 
 // gohoubi_request_koujo_k5
-async function gohoubi_request_koujo_k5(cid, rand) {
-  const { target } = bind_ctx(rand);
-  const a = cid ?? target;
+async function gohoubi_request_koujo_k5(cid) {
+  const a = cid;
 
   if (EraChara.get(a).cflag.get(504) === 0) {
     await era.printAndWait(`「那个、想要钱作为奖赏、尽可能多的钱」`);
@@ -11930,8 +11923,8 @@ async function gohoubi_request_koujo_k5(cid, rand) {
 }
 
 // gohoubi_after_koujo_k5
-async function gohoubi_after_koujo_k5(cid, choice, rand) {
-  const { target } = bind_ctx(rand);
+async function gohoubi_after_koujo_k5(cid, choice) {
+  const { target } = bind_ctx(undefined, cid);
   const a = target;
 
   if (choice === 0) {
@@ -12002,8 +11995,8 @@ async function gohoubi_after_koujo_k5(cid, choice, rand) {
 }
 
 // osioski_koujo_k5
-async function osioki_koujo_k5(cid, choice, rand) {
-  const { target } = bind_ctx(rand);
+async function osioki_koujo_k5(cid, choice) {
+  const { target } = bind_ctx(undefined, cid);
   const a = target;
 
   if (choice === 0) {

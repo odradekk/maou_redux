@@ -22,6 +22,35 @@ const DECLARED_IDS = Object.freeze([
 ]);
 
 /**
+ * 需要「参数对象」的钩子（#860）：第一个实参是 `{ target, ... }`。
+ *
+ * 真机上由 `run_kojo(..., { with_context: true })` 组装；用例按编号直调时
+ * 夹具补一个与真机同形的默认值（target 取当前 TARGET——与入口「cid 缺省 =
+ * 当前 TARGET」同一条哨兵语义）。要测「参数里的 target 与 TARGET 不同」时
+ * 显式传 `context`。
+ */
+const CONTEXT_HOOKS = new Set([
+  'dungeon_victory',
+  'dungeon_attack',
+  'enterenemy_koujo',
+  'self_kojo',
+]);
+
+/** 按编号直调时的默认参数对象（与 run_kojo 的缺省组装同形） */
+function default_context(hook) {
+  const era_flag = require('#/era-utils/era-flag');
+  const context = { target: era_flag.target };
+  if (hook === 'self_kojo') {
+    // 调教后事件的遗留值（#860 阶段二改为显式参数）
+    context.q = 0;
+    context.s = 0;
+    context.masturbation_count = 0;
+    context.sale_price = 0;
+  }
+  return context;
+}
+
+/**
  * 造一个「编号 → 钩子」对象。
  * @param {string} hook 钩子名（KojoBase 的方法名）
  * @returns {object} 与已删除的分发族同形的对象
@@ -29,6 +58,13 @@ const DECLARED_IDS = Object.freeze([
 function make_family(hook) {
   /** 用例注入的探针（不进生产注册表） */
   const overrides = new Map();
+  const with_context = CONTEXT_HOOKS.has(hook);
+  /** 把「参数对象 + 实参」拼成一次钩子调用的实参表 */
+  const hook_args_of = (options) => {
+    const { args = [], context } = options;
+    if (!with_context) return args;
+    return [{ ...default_context(hook), ...context }, ...args];
+  };
   return {
     declared: DECLARED_IDS,
     /**
@@ -50,7 +86,11 @@ function make_family(hook) {
       const factory = require('#/kojo/kojo-factory');
       const out = new Map();
       for (const id of factory.registered_kojo_ids()) {
-        out.set(id, (...args) => factory.get_kojo(id)[hook](...args));
+        out.set(id, (...args) =>
+          factory
+            .get_kojo(id)
+            [hook](...(with_context ? [default_context(hook)] : []), ...args),
+        );
       }
       for (const [id, fn] of overrides) {
         out.set(id, fn);
@@ -71,13 +111,16 @@ function make_family(hook) {
     /**
      * 调该编号的钩子。
      * @param {number} id 口上编号
-     * @param {object} [options] 实参与缺席语义
+     * @param {object} [options] 实参、参数对象与缺席语义
      * @param {any[]} [options.args=[]] 钩子实参
+     * @param {object} [options.context] 参数对象（只对需要参数的钩子生效；
+     *   缺省按当前 TARGET 组装，与真机入口的 cid 缺省语义一致）
      * @param {any} [options.whenMissing] 未注册时的返回值
      * @returns {Promise<any>} 钩子返回值
      */
     async call(id, options = {}) {
-      const { args = [], whenMissing } = options;
+      const { whenMissing } = options;
+      const args = hook_args_of(options);
       if (overrides.has(id)) {
         return overrides.get(id)(...args);
       }

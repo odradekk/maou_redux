@@ -30,7 +30,6 @@ const EraChara = require('#/era-utils/era-chara');
 /** 出售选人屏的返回键 [999] */
 const SALE_BACK_KEY = 999;
 const { remove_character } = require('#/system/chara-removal');
-const { remember_sale_price } = require('#/event/event-aftertrain');
 const { self_kojo } = require('#/kojo/kojo-system');
 const kojo_event = require('#/utils/self-kojo-event');
 const era_flag = require('#/era-utils/era-flag');
@@ -453,11 +452,10 @@ async function sale_chara(
   for (;;) {
     const result = await era.input();
     if (result === 0) {
-      remember_sale_price(price);
       // 旧引擎在据点也可写 TFLAG；EraElectron 的 tflag 表只存在于
       // 调教期。这里改用口上调用链内的事件码，不伪造调教结算。
       await kojo_event.with_self_kojo_event(6, () =>
-        self_kojo(rand, undefined, true),
+        self_kojo(rand, undefined, true, { sale_price: price }),
       );
       era.print(`${name}以${price}点卖掉了。`);
       await era.waitAnyKey();
@@ -478,7 +476,6 @@ async function sale_chara(
       return price;
     }
     if (result === 1) {
-      remember_sale_price(-1);
       return -1;
     }
   }

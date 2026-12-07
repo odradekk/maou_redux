@@ -638,23 +638,17 @@ test('SELL_MATURO_K0：八种职业编号与爱慕十万档的例外逐项分流
   }
 });
 
-test('SELL_MATURO_K0：售价优先使用 SALE_CHARA 记忆值，否则调用真实估价', async () => {
-  const remembered = seed_world();
-  remembered.fixture.set_inputs(0);
-  remembered.fixture.store.set('talent:31:85', 1);
-  remembered.fixture.store.set('talent:31:314', 9);
-  remembered.fixture
-    .load_module('event/event-aftertrain')
-    .remember_sale_price(99_999);
-  remembered.fixture.store.set('abl:31:3', 25);
+test('SELL_MATURO_K0：售价由调用方显式传入，缺省用真实估价', async () => {
+  const given = seed_world();
+  given.fixture.set_inputs(0);
+  given.fixture.store.set('talent:31:85', 1);
+  given.fixture.store.set('talent:31:314', 9);
+  given.fixture.store.set('abl:31:3', 25);
   for (const id of [10, 11, 12, 13, 14, 15]) {
-    remembered.fixture.store.set(`abl:31:${id}`, 10);
+    given.fixture.store.set(`abl:31:${id}`, 10);
   }
-  await remembered.api.sell_maturo_k0(31, { rand: seq([0]) });
-  assert.equal(
-    remembered.fixture.text_lines().at(1),
-    '街角的公厕买下温妮之后………',
-  );
+  await given.api.sell_maturo_k0(31, { price: 99_999, rand: seq([0]) });
+  assert.equal(given.fixture.text_lines().at(1), '街角的公厕买下温妮之后………');
 
   const estimated = seed_world();
   estimated.fixture.set_inputs(0);

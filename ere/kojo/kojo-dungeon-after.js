@@ -14,9 +14,10 @@
  * （EX 半边未移植，LOCAL > 1000 检查恒不达，窗口保留）。
  *
  * 移植说明（有意偏离，均注明依据）：
- *   - SWAP LOCAL:2, TARGET → 暂存/置/还原 era_flag.target（#5 决议第六条
- *     的等价改写：角色经 TARGET 隐式传给口上实现，ere 侧 target 照置、
- *     cid 另以参数显式传入——口上实现两者都可用）；
+ *   - **奖惩对象经 cid 参数传给口上本体**（#860 起不再临时改写 TARGET）：
+ *     旧写法 SWAP LOCAL:2, TARGET → 置 cid → 调用 → SWAP 还原，中途抛异常会把
+ *     改过的存档变量留在存档里；本文件的三个入口直接把 cid 交给钩子，钩子
+ *     实现读参数、不读 TARGET 全局；
  *   - **奖惩选择序号改经 choice 参数传递**（这张工单的决定，引擎实测依据）：
  *     TFLAG:18 是双语义槽——调教期是足コキ / SYSTEM_SOURCE 的指令 flag
  *     （桶由 beginTrain 建、写读合法），调教外是本链的奖惩选择序号。ere
@@ -39,7 +40,6 @@
 
 'use strict';
 
-const era_flag = require('#/era-utils/era-flag');
 const { run_kojo } = require('#/kojo/kojo-system');
 
 /**
@@ -50,11 +50,8 @@ const { run_kojo } = require('#/kojo/kojo-system');
  * @returns {Promise<number>} TRYCALL 落空时的 RESULT 0（调用方不读）
  */
 async function gohoubi_after_koujo(cid, choice) {
-  const target_pool = era_flag.target; // SWAP LOCAL:2, TARGET
-  era_flag.target = cid; // TARGET = A
-  // 不做存在判定；キャラ別
+  // 不做存在判定；キャラ別（目标经 cid 交给钩子，不改写 TARGET）
   await run_kojo('gohoubi_after_koujo', { cid, args: [cid, choice] });
-  era_flag.target = target_pool; // SWAP 还原
   return 0;
 }
 
@@ -70,13 +67,9 @@ async function gohoubi_after_koujo(cid, choice) {
  *   - 奖赏种类不入参：K 侧实现一律读 `CFLAG:cid:504`（0-9），调用方
  *     （ere/system/stronghold/gohoubi-request.js）写的就是它。
  *
- * #403 实现的函数体：SWAP/TARGET = A → GET_KOJO_NUM → 分发检查
- * → TRYCALLFORM GOHOUBI_REQUEST_KOUJO_K{LOCAL - 100} → SWAP 还原。
- *
- * **族内实参 = `[cid]`**：K 侧签名逐条核过（#403）——K1/K5/K6/K7 的
- * handler 直接取用 cid（K7 的 `chara_name(cid)` 与 `CFLAG:cid:504`
- * 没有回落），其余 `(rand)` 签名的实现一律 `void rand`、改读
- * `era_flag.target`（本入口已置好），所以 cid 恒作首参安全。
+ * #403 实现的函数体：GET_KOJO_NUM → 分发检查 → TRYCALLFORM
+ * GOHOUBI_REQUEST_KOUJO_K{LOCAL - 100}。#860 起目标经 `[cid]` 实参交给钩子
+ * 本体，不再临时改写 TARGET：K 侧实现一律把 cid 当奖惩对象使用。
  *
  * 缺席语义 = 静默（TRYCALLFORM 落空语义）：无性格编号（键 -1）或该性格
  * 没有口上类时返回 0，不打占位行——与 kojo-system.js 的 run_kojo 同一条
@@ -86,10 +79,8 @@ async function gohoubi_after_koujo(cid, choice) {
  * @returns {Promise<number>} 0（调用方不读）
  */
 async function gohoubi_request_koujo(cid) {
-  const target_pool = era_flag.target; // SWAP LOCAL:2, TARGET
-  era_flag.target = cid; // TARGET = A
+  // 目标经 cid 交给钩子，不改写 TARGET（#860）
   await run_kojo('gohoubi_request_koujo', { cid, args: [cid] });
-  era_flag.target = target_pool; // SWAP 还原
   return 0;
 }
 
@@ -101,10 +92,8 @@ async function gohoubi_request_koujo(cid) {
  * @returns {Promise<number>} TRYCALL 落空时的 RESULT 0（调用方不读）
  */
 async function osioski_koujo(cid, choice) {
-  const target_pool = era_flag.target; // SWAP LOCAL:2, TARGET
-  era_flag.target = cid; // TARGET = A
+  // 目标经 cid 交给钩子，不改写 TARGET（#860）
   await run_kojo('osioski_koujo', { cid, args: [cid, choice] });
-  era_flag.target = target_pool; // SWAP 还原
   return 0;
 }
 

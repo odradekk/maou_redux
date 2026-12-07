@@ -58,10 +58,6 @@ const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
 const { piercing_state } = require('#/system/train/piercing-state');
-const {
-  peek_aftertrain_s,
-  peek_sale_price,
-} = require('#/event/event-aftertrain');
 const { PALAMLV } = require('#/data/palam-level-const');
 
 // EVENTTRAIN NORMAL 档：调教开始时的口上。
@@ -10889,17 +10885,17 @@ async function kojo_message_markcng_9() {
  * 亲离 CFLAG:274 + 妊娠发觉 CFLAG:271（含 CSTR:2 生父自定义称呼插值）+
  * 生产 CFLAG:272 + 卖春（sell_maturo_k0，#338 接通）。
  */
-async function self_kojo_k9() {
+async function self_kojo_k9(ctx) {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const master_name = chara_name(0); // %NAME:MASTER%（MASTER 恒角色 0）
   const assi = era_flag.assi;
   const assi_name = chara_name(assi); // %SAVESTR:ASSI%
-  const s = peek_aftertrain_s(); // TFLAG:13==4 支的 SIF s >= 3 需要（跨函数全局 S，K7 先例）
-  const S = peek_sale_price(); // TFLAG:13==6 卖却分支的 IF S >= 500000 需要（同名不同义，K5 先例）
+  const s = ctx.s; // TFLAG:13==4 支的 SIF s >= 3 需要（调教后加做次数）
+  const S = ctx.sale_price; // TFLAG:13==6 卖却分支的 IF S >= 500000 需要
   const cstr2 = EraChara.get(target).cstr.get(2); // %CSTR:2%（孩子生父的自定义称呼，K3 先例）
-  const q = 0; // event-aftertrain 尚未把 Q 传入 SELF_KOJO（K3 kojo-k3-noble.js 先例）
+  const q = ctx.q; // 自慰妄想对象（0 主人 / 1 助手 / 2 野狗）
 
   if (kojo_event.first_kiss_event == 1) {
     if (EraChara.get(target).talent.get(9) == 1) {
@@ -11303,7 +11299,7 @@ async function self_kojo_k9() {
     }
     await era.print('');
     if (EraChara.get(target).talent.get(122) != 1) {
-      await sell_maturo_k0(target, { price: S }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, { price: S || undefined }); // CALL SELL_MATURO_K0
     }
   }
 
@@ -11621,11 +11617,11 @@ async function dungeon_ryouzyoku_after_k9(rand) {
 }
 
 // dungeon_victory_k9：死斗场获胜口上
-async function dungeon_victory_k9(rand) {
+async function dungeon_victory_k9(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
-  const a = era_flag.target;
+  const a = ctx.target;
 
   if (rand_n(3) == 0) {
     await era.printAndWait(`「哼、当然的结果嘛！」`);
@@ -11649,9 +11645,9 @@ async function dungeon_victory_k9(rand) {
 }
 
 // dungeon_attack_k9：死斗场攻击口上，CFLAG:1 = 状态 分侵攻/非侵攻
-async function dungeon_attack_k9(rand) {
+async function dungeon_attack_k9(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
 
   if (EraChara.get(target).cflag.get(1) == 2) {
     if (rand_n(3) == 0) {
@@ -12242,9 +12238,9 @@ async function grotesque_koujo_k9(event_no) {
 }
 
 // enterenemy_koujo_k9：入侵敌方遭遇口上
-async function enterenemy_koujo_k9(rand) {
+async function enterenemy_koujo_k9(ctx, rand) {
   void rand;
-  const a = era_flag.target;
+  const a = ctx.target;
 
   if (EraChara.get(a).talent.get(76) == 1) {
     await era.printAndWait(
@@ -12258,9 +12254,8 @@ async function enterenemy_koujo_k9(rand) {
 }
 
 // gohoubi_request_koujo_k9：迎击胜利后奖赏请求口上
-async function gohoubi_request_koujo_k9(rand) {
-  void rand;
-  const a = era_flag.target;
+async function gohoubi_request_koujo_k9(cid) {
+  const a = cid;
   const cid_name = chara_name(a); // %SAVESTR:A%（A 即 ARG:0，此处恒等于 TARGET）
 
   if (EraChara.get(a).cflag.get(504) == 0) {
@@ -12315,10 +12310,8 @@ async function gohoubi_request_koujo_k9(rand) {
 }
 
 // gohoubi_after_koujo_k9：迎击胜利后奖赏兑现口上
-async function gohoubi_after_koujo_k9(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function gohoubi_after_koujo_k9(cid, choice) {
+  const a = cid;
 
   if (choice == 0) {
     await era.printAndWait(`「为、为什么啦！」`);
@@ -12404,10 +12397,8 @@ async function gohoubi_after_koujo_k9(rand, cid, choice) {
 }
 
 // osioki_koujo_k9：迎击失败惩罚口上，TFLAG:18 分档同 gohoubi_after 复用
-async function osioki_koujo_k9(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function osioki_koujo_k9(cid, choice) {
+  const a = cid;
 
   if (choice == 0) {
     await era.printAndWait(`「真、真是失礼了」`);
@@ -12579,18 +12570,18 @@ class KojoK9 extends KojoBase {
   }
 
   /** 族实参只有角色号；本体的随机源位由调用方留空（迁移前的注册适配器同形） */
-  async gohoubi_request_koujo() {
-    return gohoubi_request_koujo_k9();
+  async gohoubi_request_koujo(...args) {
+    return gohoubi_request_koujo_k9(...args);
   }
 
   /** 族实参是 (cid, choice)，本体还要随机源在前 */
-  async gohoubi_after_koujo(cid, choice) {
-    return gohoubi_after_koujo_k9(undefined, cid, choice);
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k9(...args);
   }
 
   /** 同上；本体沿用史拼 osioki_koujo_k9（钩子名按基类） */
-  async osioski_koujo(cid, choice) {
-    return osioki_koujo_k9(undefined, cid, choice);
+  async osioski_koujo(...args) {
+    return osioki_koujo_k9(...args);
   }
 
   async gobi_koujo(...args) {

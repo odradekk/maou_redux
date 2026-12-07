@@ -356,12 +356,12 @@ test('刻印取得（TFLAG:21/22/23/24 == 3）：一次性台词 + CFLAG:297-300
 test('调教后自慰（TFLAG:13 == 1）：それ以外初回 → CFLAG:261 = 1', async () => {
   const fixture = await setup_k6((f) => f.store.set('tflag:13', 1));
   const mod = fixture.load_module('kojo/kojo-k6-wicked');
-  await mod.self_kojo_k6();
+  await mod.self_kojo_k6({});
   assert.ok(fixture.text_lines().length > 0, 'SELF_KOJO 调教后自慰出声');
   assert.equal(fixture.store.get('cflag:31:261'), 1, 'CFLAG:261 = 1');
 });
 
-test('SELF_KOJO leftover_q 助手支出声', async () => {
+test('SELF_KOJO q=1 助手支出声', async () => {
   const fixture = await setup_k6((f) => {
     join_slave_chara(f, 1, '助手');
     const era_flag = f.load_module('era-utils/era-flag');
@@ -374,14 +374,13 @@ test('SELF_KOJO leftover_q 助手支出声', async () => {
   fixture.store.set('abl:31:22', 4);
   fixture.store.set('base:31:0', 1000);
   await after.aftertrain_masturbation_check(0, 1, () => 2);
-  assert.equal(after.peek_aftertrain_q(), 1);
   assert.ok(
     fixture.text_lines().some((line) => line.includes('百合性交')),
     'SELF_KOJO 助手妄想支出声',
   );
 });
 
-test('SELF_KOJO leftover_s 回数插值', async () => {
+test('SELF_KOJO s 回数插值', async () => {
   const fixture = await setup_k6((f) => {
     f.store.set('talent:31:76', 1);
     f.store.set('exp:31:5', 35);
@@ -391,10 +390,9 @@ test('SELF_KOJO leftover_s 回数插值', async () => {
   });
   const after = fixture.load_module('event/event-aftertrain');
   await after.aftertrain_sex_check();
-  assert.equal(after.peek_aftertrain_s(), 3);
   assert.ok(
     fixture.text_lines().some((line) => line.includes('在3回中出后满足了')),
-    `SELF_KOJO leftover_s 插值：${JSON.stringify(fixture.text_lines())}`,
+    `SELF_KOJO s 插值：${JSON.stringify(fixture.text_lines())}`,
   );
 });
 test('NTR_KOUJO P == 1（处女丧失）：素质分档 + CFLAG:650/651 推进', async () => {
@@ -447,7 +445,7 @@ test('卖却分支（TFLAG:13 == 6）：进入 SELL_MATURO_K0 真身', async () 
     f.set_inputs(999);
   });
   const mod = fixture.load_module('kojo/kojo-k6-wicked');
-  await mod.self_kojo_k6();
+  await mod.self_kojo_k6({});
   assert.ok(fixture.text_lines().includes('要卖到哪个市场？'));
 });
 

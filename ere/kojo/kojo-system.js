@@ -98,11 +98,14 @@ const handle_train_pri = default_kojo_switch_on;
  *
  * 实参名 → 驱动方取值：cid = 目标角色号；event_no = 事件编号（处刑方式/展品号/
  * 处分号，五族都只收它）；choice = 奖赏/惩罚选择序号；arg0 = gobi_koujo 的
- * 情绪编号；q = self_kojo 的自慰妄想对象；rand = 注入的确定性随机源。
+ * 情绪编号；q = self_kojo 的自慰妄想对象；rand = 注入的确定性随机源；
+ * ctx = run_kojo 给的参数对象（`{ target, ... }`，只给声明了 with_context
+ * 的入口）。
  *
  * 表内的行为分支（检查、TARGET 语义、缺席静默）在
  * test/event-k-dispatch.test.js 里逐条钉住——本表只管「谁派发到哪个入口」
- * 这一件事。
+ * 这一件事。`call` 是入口函数的实参名，`handler` 是钩子实收的实参名；
+ * 需要目标角色的钩子以 ctx 开头（#860 起不再临时改写 TARGET）。
  */
 const EVENT_K_DISPATCH_TABLE = [
   {
@@ -139,7 +142,7 @@ const EVENT_K_DISPATCH_TABLE = [
     module: 'kojo/kojo-system',
     flag_guard: true,
     call: ['rand', 'q'],
-    handler: ['rand', 'q'],
+    handler: ['ctx', 'rand'],
   },
   {
     dispatch: 'DUNGEON_RYOUZYOKU_K',
@@ -175,7 +178,7 @@ const EVENT_K_DISPATCH_TABLE = [
     module: 'kojo/kojo-system',
     flag_guard: false,
     call: ['cid', 'rand'],
-    handler: ['rand'],
+    handler: ['ctx', 'rand'],
   },
   {
     dispatch: 'DUNGEON_ATTACK_K',
@@ -184,7 +187,7 @@ const EVENT_K_DISPATCH_TABLE = [
     module: 'kojo/kojo-system',
     flag_guard: false,
     call: ['cid', 'rand'],
-    handler: ['rand'],
+    handler: ['ctx', 'rand'],
   },
   {
     // ATTACK_KOUJO_B：与 ATTACK_KOUJO 同族同目标，
@@ -196,7 +199,7 @@ const EVENT_K_DISPATCH_TABLE = [
     module: 'kojo/kojo-system',
     flag_guard: false,
     call: ['cid', 'rand'],
-    handler: ['rand'],
+    handler: ['ctx', 'rand'],
   },
   {
     dispatch: 'NTR_KOUJO_K',
@@ -259,7 +262,7 @@ const EVENT_K_DISPATCH_TABLE = [
     module: 'kojo/kojo-system',
     flag_guard: false,
     call: ['cid', 'rand'],
-    handler: ['rand'],
+    handler: ['ctx', 'rand'],
   },
   {
     dispatch: 'GOHOUBI_REQUEST_KOUJO_K',
@@ -374,16 +377,26 @@ async function kojo_message_com(rand) {
  * @param {(n: number) => number} [rand] RAND:N 的随机源
  * @param {number} [q] 自慰妄想对象（0 主人 / 1 助手 / 2 野狗）
  * @param {boolean} [outside_train] 调教外事件不写只在调教期存在的 TFLAG:15
+ * @param {object} [leftovers] 调教后事件的遗留值（#860 起显式传参，不再靠
+ *   模块级全局）：s = 调教后加做次数、masturbation_count = 自慰次数、
+ *   sale_price = 出售价。缺省 0，与旧全局的初值一致
  * @returns {Promise<number>} 0
  */
-async function self_kojo(rand, q, outside_train = false) {
+async function self_kojo(rand, q, outside_train = false, leftovers = {}) {
   await run_kojo('self_kojo', {
-    args: [rand, q],
+    args: [rand],
     flag_guard: true,
     when_disabled: () => {
       if (!outside_train) {
         era_tflag.set(15, 0);
       }
+    },
+    with_context: true,
+    context: {
+      q: q ?? 0,
+      s: leftovers.s ?? 0,
+      masturbation_count: leftovers.masturbation_count ?? 0,
+      sale_price: leftovers.sale_price ?? 0,
     },
   });
   return 0;
@@ -403,6 +416,12 @@ async function self_kojo(rand, q, outside_train = false) {
  * 缺席语义 = 静默（TRYCALLFORM 落空的 RESULT 0）：编号在窗口外（无性格素质）
  * 与工厂退回基类实例，两条路都返回 0。
  *
+ * **参数对象**：有的钩子要用调用方的目标角色（旧引擎的 TARGET）。这类钩子由
+ * 入口传 `with_context: true`，`run_kojo` 把 `{ target, ...context }` **作为
+ * 第一个实参**交给钩子——目标经参数显式传下去，不再临时改写 TARGET 再还原
+ * （中途抛异常会把改过的存档变量留在存档里）。其余钩子照旧只收 #213 契约的
+ * 实参，行为不变。
+ *
  * @param {string} hook 钩子名（KojoBase 的方法名）
  * @param {object} [options]
  * @param {number} [options.cid=-1] 角色号（缺省/负数取当前 TARGET；0 是合法角色号）
@@ -410,10 +429,20 @@ async function self_kojo(rand, q, outside_train = false) {
  *   handler 契约，见 kojo-base.js 的钩子名单）；给函数时按分发键算
  * @param {boolean} [options.flag_guard=false] 是否先过 FLAG:7 总开关
  * @param {Function} [options.when_disabled] 总开关关掉时的副作用（SELF_KOJO 要清 TFLAG:15）
+ * @param {boolean} [options.with_context=false] 是否把参数对象作为第一个实参交给钩子
+ * @param {object} [options.context] 参数对象的额外字段（与 target 合并；调用方
+ *   的空值不覆盖 target）
  * @returns {Promise<any>} 钩子的返回值；未命中时 0
  */
 async function run_kojo(hook, options = {}) {
-  const { cid = -1, args = [], flag_guard = false, when_disabled } = options;
+  const {
+    cid = -1,
+    args = [],
+    flag_guard = false,
+    when_disabled,
+    with_context = false,
+    context,
+  } = options;
 
   // 总开关：FLAG:7 <= 0 是玩家关掉了口上（默认 2 = 全量，1 = 每阶段一次）
   if (flag_guard && (era_flag.kojo_switch || 0) <= 0) {
@@ -434,6 +463,14 @@ async function run_kojo(hook, options = {}) {
   if (typeof kojo[hook] !== 'function') {
     throw new Error(`口上钩子 ${hook} 不存在（编号 ${id}）`);
   }
+  if (with_context) {
+    // 目标角色显式传给钩子：cid 缺省/负数时就是当前 TARGET（GET_KOJO_NUM 的同一哨兵）
+    const context_arg = {
+      target: cid >= 0 ? cid : era_flag.target,
+      ...context,
+    };
+    return kojo[hook](context_arg, ...hook_args);
+  }
   return kojo[hook](...hook_args);
 }
 
@@ -449,30 +486,39 @@ async function benki_koujo(rand) {
   return run_kojo('benki_koujo', { args: [rand] });
 }
 
+/**
+ * victory_koujo：迷宫胜利口上入口。
+ *
+ * 目标角色经参数对象交给钩子（`with_context`），不再临时改写 TARGET：旧写法
+ * 在调用期间改 `era_flag.target`、返回后还原，中途抛异常会把改过的存档变量
+ * 留在存档里（#860）。
+ *
+ * @param {number} [cid] 目标角色号；缺省/负数 = 当前 TARGET
+ * @param {(n: number) => number} [rand] RAND:N 的随机源
+ * @returns {Promise<number>} 0（调用方不读）
+ */
 async function victory_koujo(cid, rand) {
-  const target_pool = era_flag.target;
-  if (cid !== undefined && cid >= 0) {
-    era_flag.target = cid;
-  }
-  const result = await run_kojo('dungeon_victory', {
+  return run_kojo('dungeon_victory', {
     cid: cid ?? -1,
     args: [rand],
+    with_context: true,
   });
-  era_flag.target = target_pool;
-  return result;
 }
 
+/**
+ * attack_koujo：迷宫被攻击口上入口（目标经参数对象交给钩子，理由见
+ * victory_koujo）。
+ *
+ * @param {number} [cid] 目标角色号；缺省/负数 = 当前 TARGET
+ * @param {(n: number) => number} [rand] RAND:N 的随机源
+ * @returns {Promise<number>} 0（调用方不读）
+ */
 async function attack_koujo(cid, rand) {
-  const target_pool = era_flag.target;
-  if (cid !== undefined && cid >= 0) {
-    era_flag.target = cid;
-  }
-  const result = await run_kojo('dungeon_attack', {
+  return run_kojo('dungeon_attack', {
     cid: cid ?? -1,
     args: [rand],
+    with_context: true,
   });
-  era_flag.target = target_pool;
-  return result;
 }
 
 /**
@@ -489,23 +535,18 @@ async function attack_koujo(cid, rand) {
  * 接入时调用方传 `B` 的取值即可，不改本签名。
  *
  * 本入口无额外检查；缺席语义取静默——与同一个钩子 attack_koujo
- * 一致。TARGET 暂存/还原按同款约定（脚本不还原，ere 侧不留跨调用指针残留）。
+ * 一致。目标经参数对象交给钩子（B 侧角色号），不改写 TARGET。
  *
  * @param {number} cid B 侧角色号
  * @param {(n: number) => number} [rand] RAND:N 的随机源
  * @returns {Promise<number>} TRYCALL 落空时的 RESULT 0（调用方不读）
  */
 async function attack_koujo_b(cid, rand) {
-  const target_pool = era_flag.target;
-  if (cid !== undefined && cid >= 0) {
-    era_flag.target = cid; // TARGET = B
-  }
-  const result = await run_kojo('dungeon_attack', {
+  return run_kojo('dungeon_attack', {
     cid: cid ?? -1,
     args: [rand],
+    with_context: true,
   });
-  era_flag.target = target_pool;
-  return result;
 }
 
 /**
@@ -566,12 +607,21 @@ async function ntr_koujo(p, rand) {
   return 0;
 }
 
+/**
+ * enterenemy_koujo：遭遇敌人口上入口。
+ *
+ * 目标角色经参数对象交给钩子，不再临时改写 TARGET（理由见 victory_koujo）。
+ *
+ * @param {number} cid 遭遇敌人的角色号
+ * @param {(n: number) => number} [rand] RAND:N 的随机源
+ * @returns {Promise<number>} 0（调用方不读）
+ */
 async function enterenemy_koujo(cid, rand) {
-  const target_pool = era_flag.target;
-  era_flag.target = cid;
-  const result = await run_kojo('enterenemy_koujo', { cid, args: [rand] });
-  era_flag.target = target_pool;
-  return result;
+  return run_kojo('enterenemy_koujo', {
+    cid,
+    args: [rand],
+    with_context: true,
+  });
 }
 
 /**

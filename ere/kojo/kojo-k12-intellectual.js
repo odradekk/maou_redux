@@ -5088,13 +5088,13 @@ class KojoK12 extends KojoBase {
   }
 
   /** 本体沿用迁移时的三参形状（第一个实参是旧引擎的全局随机源，已不用） */
-  async gohoubi_after_koujo(cid, choice) {
-    return gohoubi_after_koujo_k12(undefined, cid, choice);
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k12(...args);
   }
 
   /** 同上，史拼 osioki 沿旧址 */
-  async osioski_koujo(cid, choice) {
-    return osioki_koujo_k12(undefined, cid, choice);
+  async osioski_koujo(...args) {
+    return osioki_koujo_k12(...args);
   }
 
   async gobi_koujo(...args) {
@@ -5126,20 +5126,19 @@ register_kojo(12, KojoK12);
 // 6 成熟出售（SELL_MATURO_K0，#338 接通）/ 9-10 妊娠发觉前段 / 11 妊娠发觉 /
 // 12 生产 / 999-998 育儿室·亲离。q 为自慰妄想对象（kojo-system.self_kojo 传）。
 // 空 PRINTFORMW 台词槽未填写，保持空输出。
-async function self_kojo_k12(rand, q) {
+async function self_kojo_k12(ctx, rand) {
   const target = era_flag.target;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
   void rand;
-  void q;
 
   if (kojo_event.first_kiss_event == 1) {
     if (EraChara.get(target).talent.get(9) == 1) {
       await era.printAndWait(`「啊哈、啊哈哈、啊哈哈哈」`);
-    } else if (q == 1) {
+    } else if (ctx.q == 1) {
       await era.printAndWait(
         `「${sc()}……一想到女孩子的裸体……就自慰起来了呢……」`,
       );
-    } else if (q == 2) {
+    } else if (ctx.q == 2) {
       await era.printAndWait(`「${sc()}……果然对和异种交配……很有兴趣呢」`);
     } else {
       if (
@@ -5273,7 +5272,10 @@ async function self_kojo_k12(rand, q) {
       await era.printAndWait('');
     }
     if (EraChara.get(target).talent.get(122) != 1) {
-      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 
@@ -5516,10 +5518,10 @@ async function dungeon_ryouzyoku_after_k12() {
 }
 
 // dungeon_victory_k12：迷宫胜利口上（victory family）。
-async function dungeon_victory_k12(rand) {
+async function dungeon_victory_k12(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
-  const a = era_flag.target; // A（迷宫胜利时目标角色，K10 dungeon_victory_k10 同款）
+  const target = ctx.target;
+  const a = ctx.target; // A（迷宫胜利时目标角色，K10 dungeon_victory_k10 同款）
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
   await era.printAndWait(`「${sc()}的胜率达到了95％哦」`);
 
@@ -5576,9 +5578,9 @@ async function dungeon_victory_k12(rand) {
 }
 
 // dungeon_attack_k12：迷宫袭击口上（attack family）。
-async function dungeon_attack_k12(rand) {
+async function dungeon_attack_k12(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
   if (EraChara.get(target).cflag.get(1) == 2) {
     // CFLAG:1 角色状态（2 = 侵攻中）
@@ -5757,10 +5759,10 @@ async function grotesque_koujo_k12(event_no) {
 }
 
 // enterenemy_koujo_k12：遭遇敌人口上。
-async function enterenemy_koujo_k12(rand) {
+async function enterenemy_koujo_k12(ctx, rand) {
   void rand;
-  const target = era_flag.target;
-  const a = era_flag.target; // A（目标角色）
+  const target = ctx.target;
+  const a = ctx.target; // A（目标角色）
   const sc = (x = target) => self_call(x); // %SELF_CALL(...)%
   if (
     EraChara.get(a).talent.get(21) == 1 ||
@@ -5788,10 +5790,9 @@ async function enterenemy_koujo_k12(rand) {
 }
 
 // gohoubi_request_koujo_k12：请求褒美口上。
-async function gohoubi_request_koujo_k12(rand) {
-  void rand;
-  const target = era_flag.target;
-  const a = era_flag.target; // A（目标角色）
+async function gohoubi_request_koujo_k12(cid) {
+  const target = cid;
+  const a = cid; // A（目标角色）
   const sc = (x = target) => self_call(x); // %SELF_CALL(...)%
   if (EraChara.get(a).cflag.get(504) == 0) {
     await era.printAndWait(`${chara_name(a)}想要钱的样子`);
@@ -5836,13 +5837,10 @@ async function gohoubi_request_koujo_k12(rand) {
 }
 
 // gohoubi_after_koujo_k12：奖赏结算后口上（choice 参数分档，TFLAG:18 改经 choice 参数传递——kojo-dungeon-after.js 头注结论）。
-async function gohoubi_after_koujo_k12(rand, cid, choice) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  void cid;
-  const target = era_flag.target;
-  const a = era_flag.target; // 源 A（分发方 gohoubi_after_koujo 已把 target 置为 cid）
+async function gohoubi_after_koujo_k12(cid, choice) {
+  const target = cid;
+  const a = cid; // 源 A（目标角色经 cid 传入）
   const sc = (x = target) => self_call(x); // %SELF_CALL(A)%
-  void rand_n;
   if (choice == 0) {
     await era.printAndWait(`「诶诶、怎么能这样」`);
     return 0;
@@ -5903,13 +5901,10 @@ async function gohoubi_after_koujo_k12(rand, cid, choice) {
 }
 
 // osioki_koujo_k12：惩罚结算后口上（choice 参数分档，同 gohoubi_after 结论）。
-async function osioki_koujo_k12(rand, cid, choice) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  void cid;
-  const target = era_flag.target;
-  const a = era_flag.target; // 源 A（分发方 gohoubi_after_koujo 已把 target 置为 cid）
+async function osioki_koujo_k12(cid, choice) {
+  const target = cid;
+  const a = cid; // 源 A（目标角色经 cid 传入）
   const sc = (x = target) => self_call(x); // %SELF_CALL(A)%
-  void rand_n;
   if (choice == 0) {
     await era.printAndWait(`「请你、不要吓我……」`);
   } else if (choice == 1) {

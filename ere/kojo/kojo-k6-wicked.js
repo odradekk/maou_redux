@@ -42,10 +42,6 @@ const { register_kojo } = require('#/kojo/kojo-factory');
 const { heart, self_call, self_call_first } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
-const {
-  peek_aftertrain_q,
-  peek_aftertrain_s,
-} = require('#/event/event-aftertrain');
 const { chara_name } = require('#/utils/callname-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 
@@ -53,9 +49,8 @@ const { PALAMLV } = require('#/data/palam-level-const');
  * 口上函数共用的读取面：随机源、当前角色名、自称、开发套件访问器。
  * @param {(n: number) => number} [rand]
  */
-function bind_ctx(rand) {
+function bind_ctx(rand, target = era_flag.target) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
   const assi = era_flag.assi;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
@@ -10461,7 +10456,7 @@ async function kojo_message_markcng_6(rand) {
 
 // self_kojo_k6
 
-async function self_kojo_k6(rand) {
+async function self_kojo_k6(ctx, rand) {
   const {
     rand_n,
     target,
@@ -10473,8 +10468,8 @@ async function self_kojo_k6(rand) {
     sc,
     scf,
   } = bind_ctx(rand);
-  const Q = peek_aftertrain_q();
-  const S = peek_aftertrain_s();
+  const Q = ctx.q;
+  const S = ctx.s;
   const cstr2 = EraChara.get(target).cstr.get(2);
 
   if (kojo_event.first_kiss_event === 1) {
@@ -10794,7 +10789,10 @@ async function self_kojo_k6(rand) {
     }
     await era.print('');
     if (EraChara.get(target).talent.get(122) !== 1) {
-      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 
@@ -11464,7 +11462,7 @@ async function benki_koujo_k6(rand) {
 
 // dungeon_victory_k6
 
-async function dungeon_victory_k6(rand) {
+async function dungeon_victory_k6(ctx, rand) {
   const {
     rand_n,
     target,
@@ -11475,7 +11473,7 @@ async function dungeon_victory_k6(rand) {
     master_name,
     sc,
     scf,
-  } = bind_ctx(rand);
+  } = bind_ctx(rand, ctx.target);
   const a = target;
 
   await era.printAndWait(`「嘁，明明是个废物却表现的这么嚣张」`);
@@ -11550,7 +11548,7 @@ async function dungeon_victory_k6(rand) {
 
 // dungeon_attack_k6
 
-async function dungeon_attack_k6(rand) {
+async function dungeon_attack_k6(ctx, rand) {
   const {
     rand_n,
     target,
@@ -11561,7 +11559,7 @@ async function dungeon_attack_k6(rand) {
     master_name,
     sc,
     scf,
-  } = bind_ctx(rand);
+  } = bind_ctx(rand, ctx.target);
 
   if (EraChara.get(target).cflag.get(1) === 2) {
     if (
@@ -12133,7 +12131,7 @@ async function grotesque_koujo_k6(event_no) {
 
 // enterenemy_koujo_k6
 
-async function enterenemy_koujo_k6(rand) {
+async function enterenemy_koujo_k6(ctx, rand) {
   const {
     rand_n,
     target,
@@ -12144,7 +12142,7 @@ async function enterenemy_koujo_k6(rand) {
     master_name,
     sc,
     scf,
-  } = bind_ctx(rand);
+  } = bind_ctx(rand, ctx.target);
   const a = target;
 
   if (
@@ -12174,7 +12172,7 @@ async function enterenemy_koujo_k6(rand) {
 
 // gohoubi_request_koujo_k6
 
-async function gohoubi_request_koujo_k6(cid, rand) {
+async function gohoubi_request_koujo_k6(cid) {
   const {
     rand_n,
     target,
@@ -12185,8 +12183,8 @@ async function gohoubi_request_koujo_k6(cid, rand) {
     master_name,
     sc,
     scf,
-  } = bind_ctx(rand);
-  const a = cid ?? target;
+  } = bind_ctx(undefined, cid);
+  const a = cid;
 
   if (EraChara.get(a).cflag.get(504) === 0) {
     await era.printAndWait(`「${self_call(a)}想要很多钱」`);
@@ -12222,7 +12220,7 @@ async function gohoubi_request_koujo_k6(cid, rand) {
 
 // gohoubi_after_koujo_k6
 
-async function gohoubi_after_koujo_k6(cid, choice, rand) {
+async function gohoubi_after_koujo_k6(cid, choice) {
   const {
     rand_n,
     target,
@@ -12233,8 +12231,8 @@ async function gohoubi_after_koujo_k6(cid, choice, rand) {
     master_name,
     sc,
     scf,
-  } = bind_ctx(rand);
-  const a = cid ?? target;
+  } = bind_ctx(undefined, cid);
+  const a = cid;
 
   if (choice === 0) {
     await era.printAndWait(`「这样的事情可不能长久」`);
@@ -12303,7 +12301,7 @@ async function gohoubi_after_koujo_k6(cid, choice, rand) {
 
 // osioski_koujo_k6
 
-async function osioki_koujo_k6(cid, choice, rand) {
+async function osioki_koujo_k6(cid, choice) {
   const {
     rand_n,
     target,
@@ -12314,8 +12312,8 @@ async function osioki_koujo_k6(cid, choice, rand) {
     master_name,
     sc,
     scf,
-  } = bind_ctx(rand);
-  const a = cid ?? target;
+  } = bind_ctx(undefined, cid);
+  const a = cid;
 
   if (choice === 0) {
     await era.printAndWait(

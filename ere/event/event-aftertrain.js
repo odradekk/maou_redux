@@ -30,72 +30,6 @@ const { chara_name } = require('#/utils/callname-utils');
 const { palam_settled } = require('#/data/palam-level-const');
 
 /**
- * leftover_q 是跨函数全局。AFTERTRAIN 自慰检查写，SELF_KOJO（K2 等）读
- * （调教后自慰口上里 Q == 1 助手 / Q == 2 野狗）。
- */
-let leftover_q = 0;
-/**
- * leftover_s 是跨函数全局。AFTERTRAIN 性交检查写次数，SELF_KOJO 的
- * 调教后性交支读 `s`。
- */
-let leftover_s = 0;
-/**
- * leftover_masturbation_count 是跨函数全局。AFTERTRAIN 自慰检查写自慰次数，
- * SELF_KOJO 的调教后自慰支读（口上里的「N 回分量的精液」等）。
- */
-let leftover_masturbation_count = 0;
-/**
- * leftover_sale 在出售链是卖出价。SELL_CHARA 写完再调 SELF_KOJO。
- */
-let leftover_sale = 0;
-
-/**
- * SELF_KOJO 读的妄想对象（AFTERTRAIN 自慰检查的妄想对象：0 主人 / 1 助手 / 2 野狗）。
- * @returns {number}
- */
-function peek_aftertrain_q() {
-  return leftover_q;
-}
-
-/**
- * SELF_KOJO 读的性交次数。
- * @returns {number}
- */
-function peek_aftertrain_s() {
-  return leftover_s;
-}
-
-/**
- * SELF_KOJO 读的自慰次数。
- * @returns {number}
- */
-function peek_masturbation_count() {
-  return leftover_masturbation_count;
-}
-
-/**
- * SELF_KOJO 出售支读的卖出价。
- * @returns {number}
- */
-function peek_sale_price() {
-  return leftover_sale;
-}
-
-/**
- * 写入出售口上要读的卖出价。
- * @param {number} v
- */
-function remember_sale_price(v) {
-  leftover_sale = v;
-}
-
-/**
- * AFTERTRAIN 性交检查未跑时，测试写入性交回数。
- * @param {number} v
- */
-function remember_aftertrain_s(v) {
-  leftover_s = v;
-}
 
 /** GETCHARA(n) 的等价物：在场返回角色号（= cid，#21 扁平化），不在场 -1 */
 function get_chara(no) {
@@ -267,7 +201,6 @@ async function charadead_check() {
  * @returns {Promise<number>} 执行回数或 0
  */
 async function aftertrain_sex_check() {
-  leftover_s = 0;
   const target = era_flag.target;
   if (target < 0) return 0;
   if (EraChara.get(target).talent.get(135)) return 0; // 未成熟
@@ -339,10 +272,10 @@ async function aftertrain_sex_check() {
   // 上一行已结束当前行；空源码行不产生输出，这里不补空行（#597；
   // ere 的 print 自成一行）
 
-  // 口上事件码 TFLAG:13 = 4 后调 SELF_KOJO（在私处经验播报之前）
-  leftover_s = s;
+  // 口上事件码 TFLAG:13 = 4 后调 SELF_KOJO（在私处经验播报之前）；
+  // 加做次数作为显式参数传给口上（#860）
   era_tflag.set(13, 4);
-  await self_kojo();
+  await self_kojo(undefined, undefined, false, { s });
   era.print(`V经验＋${s}`);
   era.print(`性交经验＋${s}`);
   era.print(`快V点数＋${s * 200}`);
@@ -549,9 +482,9 @@ async function aftertrain_lesbiansex_check(sex_result = 0) {
   era.print(`${target_name}和${assi_name}好像又百合PLAY了${n}回。`);
   await era.waitAnyKey();
 
-  // TFLAG:13 = 2; CALL SELF_KOJO
+  // TFLAG:13 = 2; CALL SELF_KOJO（百合回数作为显式参数）
   era_tflag.set(13, 2);
-  await self_kojo();
+  await self_kojo(undefined, undefined, false, { s: n });
 
   const exp2_add = Math.floor((n * 100 * abl10) / 500);
   era.print(`百合经验＋${n * 20}`);
@@ -660,7 +593,6 @@ async function aftertrain_masturbation_check(
   if ((EraChara.get(target).base.get(0) || 0) < 500) return 0;
 
   let a = 0;
-  leftover_q = 0;
   const abl31 = EraChara.get(target).abl.get(31) || 0; // 自慰中毒
   if (abl31 === 1) a += 1;
   else if (abl31 === 2) a += 2;
@@ -740,11 +672,9 @@ async function aftertrain_masturbation_check(
     q = 0;
   }
 
-  leftover_masturbation_count = a;
-  // TFLAG:13 = 1; CALL SELF_KOJO
-  leftover_q = q;
+  // TFLAG:13 = 1; CALL SELF_KOJO（妄想对象与自慰次数作为显式参数，#860）
   era_tflag.set(13, 1);
-  await self_kojo(undefined, q);
+  await self_kojo(undefined, q, false, { masturbation_count: a });
   era.print(`自慰经验＋${a}`);
   EraChara.get(target).exp.set(10, EraChara.get(target).exp.get(10) + a);
 
@@ -943,11 +873,5 @@ module.exports = {
   aftertrain_lesbiansex_check,
   aftertrain_masturbation_check,
   aftertrain_sex_check,
-  peek_aftertrain_q,
-  peek_aftertrain_s,
-  peek_masturbation_count,
-  peek_sale_price,
-  remember_aftertrain_s,
-  remember_sale_price,
   self_check,
 };

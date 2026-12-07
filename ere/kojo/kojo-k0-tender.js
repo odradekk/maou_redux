@@ -867,7 +867,7 @@ async function handle_end() {
  * @param {number} [q] 自慰对象（EVENT_AFTERTRAIN 的 Q：1=助手/2=野狗/0=主人）
  * @returns {Promise<number>} 0
  */
-async function self_kojo_k0(_rand, q = 0) {
+async function self_kojo_k0(ctx, _rand) {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const assi = era_flag.assi;
@@ -877,14 +877,14 @@ async function self_kojo_k0(_rand, q = 0) {
   // %SELF_CALL_FIRST(TARGET)% 在本函数未使用，不定义 scf
 
   if (kojo_event.first_kiss_event === 1) {
-    if (q === 1) {
+    if (ctx.q === 1) {
       era.print(
         `「哈啊啊…那孩子…${assi_name}小姐的触感…还残留在身体上…${heart(1)}」`,
       );
       await era.printAndWait(
         `${target_name}为了寻求${assi_name}的残迹而把手指伸向了私处………`,
       );
-    } else if (q === 2) {
+    } else if (ctx.q === 2) {
       era.print(`「啊啊～…狗狗大人…还是狗狗大人的肉棒最棒～………！」`);
       await era.printAndWait(
         `${target_name}想着心爱的野狗，忍不住用自己的手指开始自慰………`,
@@ -1113,7 +1113,10 @@ async function self_kojo_k0(_rand, q = 0) {
     }
     era.print('');
     if (EraChara.get(target).talent.get(122) !== 1) {
-      await sell_maturo_k0(target, { rand: _rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand: _rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 
@@ -1527,8 +1530,8 @@ async function dungeon_ryouzyoku_after_k0() {
  *
  * @returns {Promise<number>} 0（RETURN 0）
  */
-async function gohoubi_request_koujo_k0() {
-  const target = era_flag.target;
+async function gohoubi_request_koujo_k0(cid) {
+  const target = cid;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if ((EraChara.get(target).cflag.get(504) || 0) === 0) {
@@ -1573,7 +1576,7 @@ async function gohoubi_request_koujo_k0() {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function gohoubi_after_koujo_k0(cid, choice) {
-  const target = era_flag.target;
+  const target = cid;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (choice === 0) {
@@ -1642,7 +1645,7 @@ async function gohoubi_after_koujo_k0(cid, choice) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function osioski_koujo_k0(cid, choice) {
-  const target = era_flag.target;
+  const target = cid;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (choice === 0) {
@@ -1912,9 +1915,9 @@ async function benki_koujo_k0() {
  *
  * @returns {Promise<number>} 0（RETURN 0）
  */
-async function dungeon_victory_k0(_cid, rand) {
+async function dungeon_victory_k0(ctx, rand) {
   /* eslint-disable no-irregular-whitespace -- 台词含全角空格（VICTORY 段，多行模板内无法逐行 disable） */
-  const target = era_flag.target;
+  const target = ctx.target;
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
 
   await era.printAndWait(`「爱能拯救世界！」`);
@@ -1978,9 +1981,9 @@ async function dungeon_victory_k0(_cid, rand) {
  *
  * @returns {Promise<number>} 0（RETURN 0）
  */
-async function dungeon_attack_k0(_cid, rand) {
+async function dungeon_attack_k0(ctx, rand) {
   /* eslint-disable no-irregular-whitespace -- 台词含全角空格（ATTACK 段，多行模板内无法逐行 disable） */
-  const target = era_flag.target;
+  const target = ctx.target;
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
 
   if (EraChara.get(target).cflag.get(1) === 2) {
@@ -2092,8 +2095,8 @@ function gobi_koujo_k0(arg_0, rand) {
  *
  * @returns {Promise<number>} 0（RETURN 0）
  */
-async function enterenemy_koujo_k0() {
-  const target = era_flag.target;
+async function enterenemy_koujo_k0(ctx) {
+  const target = ctx.target;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (

@@ -2130,10 +2130,9 @@ test('SELF_KOJO 调教后自慰：それ以外写 CFLAG:261；Q==1 助手', asyn
   assi.store.set(`abl:${CID}:22`, 4);
   assi.store.set(`base:${CID}:0`, 1000);
   await after.aftertrain_masturbation_check(0, 1, () => 2);
-  assert.equal(after.peek_aftertrain_q(), 1, 'leftover_q == 1');
   assert.ok(
     assi.text_lines().some((l) => l.includes('好想要')),
-    'SELF_KOJO leftover_q 助手',
+    'SELF_KOJO q=1 助手',
   );
 });
 
@@ -2381,7 +2380,7 @@ test('#625 gohoubi_request_koujo_k15：兽名与前后文是同一行（CFLAG:50
     const { gohoubi_request_koujo_k15 } = fixture.load_module(
       'kojo/kojo-k15-clever',
     );
-    await gohoubi_request_koujo_k15(() => 0);
+    await gohoubi_request_koujo_k15(31);
     assert.deepEqual(
       fixture.text_lines(),
       [`「迎击成功的话，请让我跟${beast}进行交配好吗？」`],

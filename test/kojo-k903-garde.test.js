@@ -332,7 +332,7 @@ test('MARKCNG：297-300 四种刻印 Lv3 均各自推进', async () => {
   }
 });
 
-test('SELF_KOJO 通过 peek_aftertrain_q 读取 Q：野狗妄想分支可达', async () => {
+test('SELF_KOJO 通过参数对象读取 Q：野狗妄想分支可达', async () => {
   const fixture = await setup_k903((f) => {
     f.store.set('tflag:13', 1);
     f.store.set(`abl:${CID}:0`, 3);
@@ -344,9 +344,7 @@ test('SELF_KOJO 通过 peek_aftertrain_q 读取 Q：野狗妄想分支可达', a
   });
   const after = fixture.load_module('event/event-aftertrain');
   await after.aftertrain_masturbation_check(0, 0, () => 2);
-  assert.equal(after.peek_aftertrain_q(), 2, 'AFTERTRAIN 先写入 Q=2');
-  const { self_kojo_family } = require('./helpers/kojo-families');
-  await self_kojo_family.call(KEY, { args: [] });
+
   assert.ok(
     fixture.text_lines().some((line) => line.includes('小狗狗')),
     'SELF_KOJO 读取 Q=2 野狗分支',
@@ -541,7 +539,7 @@ test('#625 GOHOUBI_REQUEST 保留 Y=0、兽名与前后文同一行（要求奖�
     const EraChara = fixture.load_module('era-utils/era-chara');
     EraChara.get(CID).cflag.set(504, req);
     const { gohoubi_request_koujo_family } = require('./helpers/kojo-families');
-    await gohoubi_request_koujo_family.call(KEY, { args: [] });
+    await gohoubi_request_koujo_family.call(KEY, { args: [33] });
     assert.deepEqual(
       fixture.text_lines(),
       [`「魔王大人，你懂得的吧…让本宫和${beast}好好地玩・一・玩吧♪」`],

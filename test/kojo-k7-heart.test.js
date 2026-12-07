@@ -466,7 +466,7 @@ test('KOJO_MESSAGE_MARKCNG_7：TFLAG:22==3 且 CFLAG:297==0 触发苦痛刻印Lv
 
 // —— self_kojo_k7 ——
 
-test('SELF_KOJO_K7 TFLAG:13==4（调教后性交）：s 读 peek_aftertrain_s()（跨模块全局 S）', async () => {
+test('SELF_KOJO_K7 TFLAG:13==4（调教后性交）：s 读参数对象的加做次数', async () => {
   const fixture = await setup_k7();
   const era_flag = fixture.load_module('era-utils/era-flag');
   const aftertrain = fixture.load_module('event/event-aftertrain');

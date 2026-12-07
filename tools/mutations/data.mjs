@@ -770,7 +770,7 @@ export default [
     find: '"自由调教内容":\n  id: 7\n  name: "free_train_content"\n  type: "string"\n',
     replace: '',
     tests: ['train-table-names'],
-    must_mention: 'CStr.yml 缺 cstr:7',
+    must_mention: 'addCharacter 给登记的 cstr 序号预置空串',
   },
   // —— #831 cflag 其余序号补名字 ——
   {

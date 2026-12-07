@@ -609,7 +609,10 @@ test('SELF_KOJO_K13 TFLAG:13==6（卖却）：进入 SELL_MATURO_K0 真身', asy
   const kojo_event = fixture.load_module('utils/self-kojo-event');
   kojo_event.first_kiss_event = 6;
   const { self_kojo_family } = require('./helpers/kojo-families');
-  await self_kojo_family.call(13, { args: [] });
+  await self_kojo_family.call(13, {
+    args: [],
+    context: { sale_price: 100000 },
+  });
   assert.ok(fixture.text_lines().includes('要卖到哪个市场？'));
 });
 
@@ -699,7 +702,7 @@ test('DUNGEON_RYOUZYOKU_K13 / AFTER_K13：处女默认档', async () => {
 test('GOHOUBI_REQUEST_KOUJO_K13：CFLAG:504==0 请求金钱', async () => {
   const fixture = await setup_k13();
   const { gohoubi_request_koujo_family } = require('./helpers/kojo-families');
-  await gohoubi_request_koujo_family.call(13, { args: [] });
+  await gohoubi_request_koujo_family.call(13, { args: [31] });
   assert.deepEqual(
     fixture.text_lines(),
     ['庇护者要求奖励金钱', '「等我存够了钱、我们一起出去旅游吧♪　呵呵」'],
@@ -1096,7 +1099,7 @@ test('#625 GOHOUBI_REQUEST_KOUJO_K13：兽名与前后文同一行（CFLAG:504 �
       f.load_module('era-utils/era-chara').get(31).cflag.set(504, req);
     });
     const { gohoubi_request_koujo_family } = require('./helpers/kojo-families');
-    await gohoubi_request_koujo_family.call(13, { args: [] });
+    await gohoubi_request_koujo_family.call(13, { args: [31] });
     assert.ok(
       fixture.text_lines().includes(`庇护者要求奖励与${beast}交尾`),
       `CFLAG:504==${req}：兽名与前后文落在同一行（#625）`,

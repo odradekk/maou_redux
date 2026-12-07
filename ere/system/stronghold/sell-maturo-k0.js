@@ -1,7 +1,7 @@
 /**
  * @file 成熟奴隶出售的入口与黑市调度（issue #338/#797）。
  *
- * 售价优先取出售流程留下的估价（peek_sale_price），缺省用 estimate_chara 重算。
+ * 售价由调用方显式传入（#860 起不再读跨模块全局），缺省用 estimate_chara 重算。
  * 市场菜单的 1000 号输入翻转 EXFLAG:9000 第 2 位（水晶球录像开关）。
  * 黑市正文按末路编号分住在 sell-maturo-k0-{rebel,love,lewd,normal}.js：k0_route
  * 只看状态、种族与售价决定末路编号，末路函数自己输出文案并返回结局名，本模块
@@ -39,7 +39,6 @@ const {
 const {
   ROUTES: NORMAL_ROUTES,
 } = require('#/system/stronghold/sell-maturo-k0-normal');
-const { peek_sale_price } = require('#/event/event-aftertrain');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { search_family } = require('#/system/chara/chara-family');
@@ -174,7 +173,7 @@ function k0_route(cid, price) {
 
 /** sell_maturo_k0：成熟出售入口，市场选择与黑市末路。 */
 async function sell_maturo_k0(cid = era_flag.target, { price, rand } = {}) {
-  price ??= peek_sale_price() || estimate_chara(cid).price;
+  price ??= estimate_chara(cid).price;
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target_name = chara_name(cid);
   const master_name = chara_name(0);

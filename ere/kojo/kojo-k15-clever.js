@@ -28,7 +28,6 @@ const { self_call } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
-const { peek_aftertrain_q } = require('#/event/event-aftertrain');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
@@ -6639,18 +6638,18 @@ async function kojo_message_markcng_15() {
 /**
  * self_kojo_k15：事件口上。TFLAG:13 分派调教后自慰 /
  * 百合 PLAY / 朝口交 / 调教后性交 / 夜袭 / 出售 / 妊娠发觉 / 生产 /
- * 育儿室 / 亲离 / 死亡 / 寿命。Q 走 peek_aftertrain_q()。
+ * 育儿室 / 亲离 / 死亡 / 寿命。Q 走参数对象的 q。
  *
  * @param {(n: number) => number} [rand] RAND:N 随机源
  * @returns {Promise<number>} 0
  */
-async function self_kojo_k15(rand) {
+async function self_kojo_k15(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const assi_name = chara_name(era_flag.assi); // %SAVESTR:ASSI%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
-  const Q = peek_aftertrain_q();
+  const Q = ctx.q;
 
   if (kojo_event.first_kiss_event == 1) {
     if (EraChara.get(target).talent.get(9) == 1) {
@@ -6851,7 +6850,10 @@ async function self_kojo_k15(rand) {
       );
     }
     if (!EraChara.get(target).talent.get(122)) {
-      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 
@@ -7183,9 +7185,9 @@ async function benki_koujo_k15(rand) {
 }
 
 // @dungeon_victory_k15
-async function dungeon_victory_k15(rand) {
+async function dungeon_victory_k15(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
   const a = target;
 
   await era.printAndWait('');
@@ -7241,9 +7243,9 @@ async function dungeon_victory_k15(rand) {
 }
 
 // @dungeon_attack_k15
-async function dungeon_attack_k15(rand) {
+async function dungeon_attack_k15(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
 
   if (EraChara.get(target).cflag.get(1) == 2) {
     if (
@@ -7504,9 +7506,9 @@ async function grotesque_koujo_k15(event_no) {
 }
 
 // @enterenemy_koujo_k15
-async function enterenemy_koujo_k15(rand) {
+async function enterenemy_koujo_k15(ctx, rand) {
   void rand;
-  const a = era_flag.target;
+  const a = ctx.target;
   const sc = () => self_call(a); // %SELF_CALL(A)%：EVENT_K 分发前 TARGET=A（#233）
 
   if (
@@ -7533,9 +7535,8 @@ async function enterenemy_koujo_k15(rand) {
 }
 
 // @gohoubi_request_koujo_k15
-async function gohoubi_request_koujo_k15(rand) {
-  void rand;
-  const a = era_flag.target;
+async function gohoubi_request_koujo_k15(cid) {
+  const a = cid;
   const a_name = chara_name(a); // %SAVESTR:A%
   const sc = () => self_call(a); // %SELF_CALL(TARGET)%：EVENT_K 分发前 TARGET=A（#233）
 
@@ -7582,10 +7583,8 @@ async function gohoubi_request_koujo_k15(rand) {
 }
 
 // @gohoubi_after_koujo_k15
-async function gohoubi_after_koujo_k15(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function gohoubi_after_koujo_k15(cid, choice) {
+  const a = cid;
   const target_name = chara_name(a); // %SAVESTR:TARGET%
   const sc = () => self_call(a); // %SELF_CALL(TARGET)%
 
@@ -7717,10 +7716,8 @@ async function gohoubi_after_koujo_k15(rand, cid, choice) {
 }
 
 // @osioki_koujo_k15
-async function osioki_koujo_k15(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function osioki_koujo_k15(cid, choice) {
+  const a = cid;
   const target_name = chara_name(a); // %SAVESTR:TARGET%
   const sc = () => self_call(a); // %SELF_CALL(TARGET)%
 
@@ -7903,18 +7900,18 @@ class KojoK15 extends KojoBase {
   }
 
   /** 迁移前注册的是零参闭包：族的实参不进本体 */
-  async gohoubi_request_koujo() {
-    return gohoubi_request_koujo_k15();
+  async gohoubi_request_koujo(...args) {
+    return gohoubi_request_koujo_k15(...args);
   }
 
   /** 本体沿用迁移时的三参形状（第一个实参是旧引擎的全局随机源，已不用） */
-  async gohoubi_after_koujo(cid, choice) {
-    return gohoubi_after_koujo_k15(undefined, cid, choice);
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k15(...args);
   }
 
   /** 同上，史拼 osioki 沿旧址 */
-  async osioski_koujo(cid, choice) {
-    return osioki_koujo_k15(undefined, cid, choice);
+  async osioski_koujo(...args) {
+    return osioki_koujo_k15(...args);
   }
 
   async gobi_koujo(...args) {

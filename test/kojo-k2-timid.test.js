@@ -334,7 +334,7 @@ test('MARKCNG：苦痛刻印 LV3 取得', async () => {
   assert.equal(fixture.store.get('cflag:31:297'), 1);
 });
 
-test('SELF_KOJO：leftover_q == 1 助手妄想支', async () => {
+test('SELF_KOJO：q == 1 助手妄想支', async () => {
   const fixture = await setup_k2((f) => {
     join_slave_chara(f, 1, '助手');
     const era_flag = f.load_module('era-utils/era-flag');
@@ -347,7 +347,6 @@ test('SELF_KOJO：leftover_q == 1 助手妄想支', async () => {
   fixture.store.set('abl:31:22', 4);
   fixture.store.set('base:31:0', 1000);
   await after.aftertrain_masturbation_check(0, 1, () => 2);
-  assert.equal(after.peek_aftertrain_q(), 1);
   assert.ok(
     fixture.text_lines().some((line) => line.includes('再来一次')),
     'SELF_KOJO 助手妄想支出声',
@@ -516,7 +515,7 @@ test('#625 GOHOUBI_REQUEST：兽名与前后文是同一行（CFLAG:504 三档�
     const fixture = await setup_k2((f) => f.store.set('cflag:31:504', req));
     const { gohoubi_request_koujo_k2 } =
       fixture.load_module('kojo/kojo-k2-timid');
-    await gohoubi_request_koujo_k2(seq_rand(0));
+    await gohoubi_request_koujo_k2(31);
     assert.deepEqual(
       fixture.text_lines(),
       [`「那个…回来的话…能让${beast}来和我…做…吗」`],

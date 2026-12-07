@@ -64,9 +64,9 @@ async function speak_markcng11() {
   return kojo_message_markcng_family.call(11, { args: [] });
 }
 
-async function speak_self11(fixture, rand = seq_rand()) {
+async function speak_self11(fixture, rand = seq_rand(), context) {
   const { self_kojo_family } = require('./helpers/kojo-families');
-  return self_kojo_family.call(11, { args: [rand] });
+  return self_kojo_family.call(11, { args: [rand], context });
 }
 
 // RAND:N 定值序：draws 依次被消费，越界取模（K3 test 同款先例）
@@ -6821,7 +6821,7 @@ test('GOHOUBI_REQUEST：十种要求按 CFLAG:504 输出角色名与内容', asy
       f.store.set(`cflag:${LILY}:504`, request),
     );
     const { gohoubi_request_koujo_family } = require('./helpers/kojo-families');
-    await gohoubi_request_koujo_family.call(11, { args: [] });
+    await gohoubi_request_koujo_family.call(11, { args: [24] });
     const text = fixture.text_lines().join('');
     assert.ok(text.includes('莉莉'), `要求 ${request} 显示角色名`);
     assert.ok(text.includes(fragments[request]), `要求 ${request} 内容`);
@@ -6840,7 +6840,7 @@ test('GOHOUBI_REQUEST：兽交要求（CFLAG:504 = 1..3）同属一行，输出�
       f.store.set(`cflag:${LILY}:504`, request),
     );
     const { gohoubi_request_koujo_family } = require('./helpers/kojo-families');
-    await gohoubi_request_koujo_family.call(11, { args: [] });
+    await gohoubi_request_koujo_family.call(11, { args: [24] });
     assert.deepEqual(
       fixture.text_lines(),
       [`莉莉提出了和${animal}进行兽交的请求`],
@@ -7950,13 +7950,12 @@ test('SELF_KOJO_K11 九个事件阶段分别推进 CFLAG:261-265、271-274 并�
   }
 });
 
-test('SELF_KOJO_K11 调教后性交读取 aftertrain 的 S，并在三回以上补充次数', async () => {
+test('SELF_KOJO_K11 调教后性交读取参数对象的 S，并在三回以上补充次数', async () => {
   const fixture = setup_lily((f) => {
     f.store.set('tflag:13', 4);
     f.store.set(`abl:${LILY}:2`, 4);
   });
-  fixture.load_module('event/event-aftertrain').remember_aftertrain_s(3);
-  await speak_self11(fixture, seq_rand(0));
+  await speak_self11(fixture, seq_rand(0), { s: 3 });
   assert.match(fixture.text_lines().join('\n'), /被中出了3回之后/);
   assert.equal(fixture.store.get(`cflag:${LILY}:264`), 2);
 });

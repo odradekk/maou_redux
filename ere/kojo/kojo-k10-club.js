@@ -53,10 +53,6 @@ const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
-const {
-  peek_aftertrain_s,
-  peek_masturbation_count,
-} = require('#/event/event-aftertrain');
 
 const { piercing_state } = require('#/system/train/piercing-state');
 
@@ -9890,22 +9886,22 @@ async function kojo_message_markcng_10(rand) {
 /**
  * self_kojo_k10：事件口上入口（EVENT_AFTERTRAIN 等处调用）。调教后自慰
  * CFLAG:261，NTR 调教后自慰 CFLAG:657 每次调用递减一次，归零后停止。
- * A 是 AFTERTRAIN 自慰检查算出的自慰次数，经 peek_masturbation_count 读取；
+ * A 是 AFTERTRAIN 自慰检查算出的自慰次数，经参数对象的 masturbation_count 传入；
  * 自慰描写里「射精多次后/射精后」等措辞与精液水洼的回数都用它。
  *
  * @param {(n: number) => number} [rand] RAND:N 的随机源
  * @param {number} [q] 自慰妄想对象（Q：0 主人 / 1 助手 / 2 野狗）
  */
-async function self_kojo_k10(rand, q) {
+async function self_kojo_k10(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const assi_name = chara_name(era_flag.assi); // %SAVESTR:ASSI%
   const master_name = chara_nickname(0); // %CALLNAME:MASTER%（MASTER 恒角色 0）
-  let Q = q;
-  const s = peek_aftertrain_s(); // SIF s >= 3 需要（跨函数全局 S，K7 kojo-k7-heart.js 先例）
-  const masturbation_count = peek_masturbation_count(); // A：AFTERTRAIN 自慰检查的自慰次数
+  let Q = ctx.q;
+  const s = ctx.s; // SIF s >= 3 需要（调教后加做次数）
+  const masturbation_count = ctx.masturbation_count; // AFTERTRAIN 自慰检查的自慰次数
 
   void rand_n;
 
@@ -10405,7 +10401,10 @@ async function self_kojo_k10(rand, q) {
     }
     await era.print('');
     if (EraChara.get(target).talent.get(122) != 1) {
-      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 
@@ -10697,9 +10696,9 @@ async function dungeon_ryouzyoku_after_k10() {
 /**
  * dungeon_victory_k10：迷宫战斗胜利口上。
  */
-async function dungeon_victory_k10(rand) {
+async function dungeon_victory_k10(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const a = era_flag.target;
+  const a = ctx.target;
 
   if (rand_n(3) == 0) {
     await era.printAndWait(`「唔呼呼、今天的魔力格外顺畅呢♪」`);
@@ -10724,9 +10723,9 @@ async function dungeon_victory_k10(rand) {
 /**
  * dungeon_attack_k10：迷宫战斗攻击口上。
  */
-async function dungeon_attack_k10(rand) {
+async function dungeon_attack_k10(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
 
   if (EraChara.get(target).cflag.get(1) == 2) {
     if (rand_n(3) == 0) {
@@ -11357,9 +11356,9 @@ async function grotesque_koujo_k10(event_no) {
 /**
  * enterenemy_koujo_k10：魔王被俘时敌方入场口上。
  */
-async function enterenemy_koujo_k10(rand) {
+async function enterenemy_koujo_k10(ctx, rand) {
   void rand;
-  const a = era_flag.target;
+  const a = ctx.target;
 
   if (EraChara.get(a).talent.get(76) == 1) {
     await era.printAndWait(
@@ -11377,9 +11376,8 @@ async function enterenemy_koujo_k10(rand) {
  * CFLAG:A:504（要求奖赏）分支，A 恒为当前调教目标（K3 kojo-k3-noble.js
  * 的 gohoubi_request_koujo_k3 先例）。
  */
-async function gohoubi_request_koujo_k10(rand) {
-  void rand;
-  const a = era_flag.target;
+async function gohoubi_request_koujo_k10(cid) {
+  const a = cid;
 
   if (EraChara.get(a).cflag.get(504) == 0) {
     await era.printAndWait(`「好麻烦，唔，那给我一些钱好了」`);
@@ -11427,10 +11425,8 @@ async function gohoubi_request_koujo_k10(rand) {
  * 前置 TARGET = A）。choice 即 TFLAG:18（0=空手而归/1=有勋章未
  * 兑换/2=已兑换奖赏，按 CFLAG:A:504 再分支）。
  */
-async function gohoubi_after_koujo_k10(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function gohoubi_after_koujo_k10(cid, choice) {
+  const a = cid;
 
   if (choice == 0) {
     await era.printAndWait(`「就这样不许动？哈？」`);
@@ -11514,10 +11510,8 @@ async function gohoubi_after_koujo_k10(rand, cid, choice) {
 /**
  * osioki_koujo_k10：惩罚口上。choice 即 TFLAG:18。
  */
-async function osioki_koujo_k10(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function osioki_koujo_k10(cid, choice) {
+  const a = cid;
 
   if (choice == 0) {
     await era.printAndWait(`「得、得救了………」`);
@@ -11690,18 +11684,18 @@ class KojoK10 extends KojoBase {
   }
 
   /** 族实参只有角色号；本体的随机源位由调用方留空（迁移前的注册适配器同形） */
-  async gohoubi_request_koujo() {
-    return gohoubi_request_koujo_k10();
+  async gohoubi_request_koujo(...args) {
+    return gohoubi_request_koujo_k10(...args);
   }
 
   /** 族实参是 (cid, choice)，本体还要随机源在前 */
-  async gohoubi_after_koujo(cid, choice) {
-    return gohoubi_after_koujo_k10(undefined, cid, choice);
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k10(...args);
   }
 
   /** 同上；本体沿用史拼 osioki_koujo_k10（钩子名按基类） */
-  async osioski_koujo(cid, choice) {
-    return osioki_koujo_k10(undefined, cid, choice);
+  async osioski_koujo(...args) {
+    return osioki_koujo_k10(...args);
   }
 
   async gobi_koujo(...args) {

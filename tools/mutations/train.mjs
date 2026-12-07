@@ -2994,9 +2994,9 @@ export default [
   {
     desc: 'M1271 AFTERTRAIN: sex_check 未成熟闸失效（TALENT:135 放行）（#218）',
     file: 'ere/event/event-aftertrain.js',
-    find: 'async function aftertrain_sex_check() {\n  leftover_s = 0;\n  const target = era_flag.target;\n  if (target < 0) return 0;\n  if (EraChara.get(target).talent.get(135)) return 0; // 未成熟',
+    find: 'async function aftertrain_sex_check() {\n  const target = era_flag.target;\n  if (target < 0) return 0;\n  if (EraChara.get(target).talent.get(135)) return 0; // 未成熟',
     replace:
-      'async function aftertrain_sex_check() {\n  leftover_s = 0;\n  const target = era_flag.target;\n  if (target < 0) return 0;',
+      'async function aftertrain_sex_check() {\n  const target = era_flag.target;\n  if (target < 0) return 0;',
     tests: ['event-aftertrain'],
     must_mention: '未成熟',
   },
@@ -3628,27 +3628,27 @@ export default [
   {
     desc: 'M1311 AFTERTRAIN: sex_check 缺 TFLAG:13=4 与 SELF_KOJO（#270）',
     file: 'ere/event/event-aftertrain.js',
-    find: '\n\n  // 口上事件码 TFLAG:13 = 4 后调 SELF_KOJO（在私处经验播报之前）\n  leftover_s = s;\n  era_tflag.set(13, 4);\n  await self_kojo();',
-    replace:
-      '  leftover_s = s;\n  // 变异：性交分支不设 tflag:13、不调 self_kojo',
+    find: `  // 口上事件码 TFLAG:13 = 4 后调 SELF_KOJO（在私处经验播报之前）；
+  // 加做次数作为显式参数传给口上（#860）
+  era_tflag.set(13, 4);
+  await self_kojo(undefined, undefined, false, { s });`,
+    replace: '  // 变异：性交分支不设 tflag:13、不调 self_kojo',
     tests: ['event-aftertrain'],
     must_mention: 'aftertrain_sex_check 通常性交与 ABL 判定',
   },
   {
     desc: 'M1312 AFTERTRAIN: lesbian 分支漏设 tflag:13=2（#270）',
     file: 'ere/event/event-aftertrain.js',
-    find: '\n\n  // TFLAG:13 = 2; CALL SELF_KOJO\n  era_tflag.set(13, 2);',
-    replace:
-      '  // 变异：百合分支不设 tflag:13\n  // game.train.初吻与自我口上 = 2;',
+    find: '\n  // TFLAG:13 = 2; CALL SELF_KOJO（百合回数作为显式参数）\n  era_tflag.set(13, 2);',
+    replace: '\n  // 变异：百合分支不设 tflag:13',
     tests: ['event-aftertrain'],
     must_mention: 'aftertrain_lesbiansex_check 百合性交',
   },
   {
     desc: 'M1313 AFTERTRAIN: masturbation 分支漏设 tflag:13=1（#270）',
     file: 'ere/event/event-aftertrain.js',
-    find: '\n  // TFLAG:13 = 1; CALL SELF_KOJO\n  leftover_q = q;\n  era_tflag.set(13, 1);',
-    replace:
-      '  // 变异：自慰分支不设 tflag:13\n  leftover_q = q;\n  // game.train.初吻与自我口上 = 1;',
+    find: '\n  // TFLAG:13 = 1; CALL SELF_KOJO（妄想对象与自慰次数作为显式参数，#860）\n  era_tflag.set(13, 1);',
+    replace: '\n  // 变异：自慰分支不设 tflag:13',
     tests: ['event-aftertrain'],
     must_mention: 'aftertrain_masturbation_check 自慰检查',
   },
@@ -4547,20 +4547,22 @@ export default [
     must_mention: '工厂里的口上编号与源码声明不一致',
   },
   {
-    desc: 'M1545 AFTERTRAIN leftover_q 不写入（#233）',
+    desc: 'M1545 AFTERTRAIN 自慰妄想对象不传给 SELF_KOJO（#233）',
     file: 'ere/event/event-aftertrain.js',
-    find: '  leftover_q = q;',
-    replace: '  leftover_q = 0; // 变异：不写入妄想对象',
+    find: '  await self_kojo(undefined, q, false, { masturbation_count: a });',
+    replace:
+      '  await self_kojo(undefined, 0, false, { masturbation_count: a }); // 变异：不传妄想对象',
     tests: ['event-aftertrain'],
-    must_mention: 'leftover_q',
+    must_mention: 'q=1 助手分支作为参数对象传入',
   },
   {
-    desc: 'M2135 AFTERTRAIN leftover_s 不写入（#237）',
+    desc: 'M2135 AFTERTRAIN 加做次数不传给 SELF_KOJO（#237）',
     file: 'ere/event/event-aftertrain.js',
-    find: '  leftover_s = s;',
-    replace: '  leftover_s = 0; // 变异：不写入回数',
+    find: '  await self_kojo(undefined, undefined, false, { s });',
+    replace:
+      '  await self_kojo(undefined, undefined, false, { s: 0 }); // 变异：不传回数',
     tests: ['event-aftertrain', 'kojo-k6-wicked'],
-    must_mention: 'leftover_s',
+    must_mention: 'S=3 作为参数对象传入',
   },
   // —— #402（N18 调教消息 A/B）：A 的公共段（train-message.js）——
   {

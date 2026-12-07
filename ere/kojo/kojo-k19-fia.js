@@ -24,11 +24,6 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_tflag = require('#/era-utils/era-tflag');
 const era_item = require('#/era-utils/era-item');
-const {
-  peek_aftertrain_q,
-  peek_aftertrain_s,
-  peek_sale_price,
-} = require('#/event/event-aftertrain');
 const era_flag = require('#/era-utils/era-flag');
 const { heart, self_call } = require('#/kojo/kojo-text');
 const { KojoBase } = require('#/kojo/kojo-base');
@@ -7702,22 +7697,22 @@ async function kojo_message_markcng_19() {
 }
 
 // self_kojo_k19
-async function self_kojo_k19() {
+async function self_kojo_k19(ctx) {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const assi_name = chara_name(era_flag.assi); // %SAVESTR:ASSI%
   const master_name = chara_name(0); // %SAVESTR:MASTER%
   const sc = (cid = target) => self_call(cid);
-  const sale_price = peek_sale_price(); // TFLAG:13 == 6 分支的 S（售价）
+  const sale_price = ctx.sale_price; // TFLAG:13 == 6 分支的 S（售价）
   if (kojo_event.first_kiss_event == 1) {
-    if (peek_aftertrain_q() == 1) {
+    if (ctx.q == 1) {
       await era.print(
         `「${assi_name}大人……那个……拜托……更加的……疼爱${sc()}……❤」`,
       );
       await era.printAndWait(
         `${target_name}拉着${assi_name}的手，轻轻摩擦着大腿，水汪汪的大眼睛里满是情欲的眼光。`,
       );
-    } else if (peek_aftertrain_q() == 2) {
+    } else if (ctx.q == 2) {
       await era.print(`「狗狗先生的那个……想要……这样子光靠手指的话……呜……」`);
       await era.printAndWait(
         `${target_name}有些欲求不满的自慰着，沉迷于异种的肉棒带来的快感中。`,
@@ -7981,9 +7976,9 @@ async function self_kojo_k19() {
           `${target_name}因为快感的刺激而微微的颤抖着，在${master_name}的身下撒着娇。`,
         );
       }
-      if (peek_aftertrain_s() >= 3) {
+      if (ctx.s >= 3) {
         await era.printAndWait(
-          `调教结束以后，忍不住又把${target_name}推倒在床上，在小穴里面射了${peek_aftertrain_s()}次才满足……`,
+          `调教结束以后，忍不住又把${target_name}推倒在床上，在小穴里面射了${ctx.s}次才满足……`,
         );
       }
       EraChara.get(target).cflag.set(264, 2);
@@ -7997,7 +7992,7 @@ async function self_kojo_k19() {
         `「肚子里面……呼啊啊啊……主人的那个……又…………嗯哈啊啊啊～～」`,
       );
       await era.printAndWait(
-        `调教结束后，忍不住又把${target_name}按在床上狠狠欺负了一番，射了${peek_aftertrain_s()}次才满足的起身……`,
+        `调教结束后，忍不住又把${target_name}按在床上狠狠欺负了一番，射了${ctx.s}次才满足的起身……`,
       );
       EraChara.get(target).cflag.set(264, 1);
     }
@@ -8502,8 +8497,8 @@ async function benki_koujo_k19() {
 }
 
 // dungeon_victory_k19
-async function dungeon_victory_k19(rand) {
-  const target = era_flag.target;
+async function dungeon_victory_k19(ctx, rand) {
+  const target = ctx.target;
   const a = target; // A：当前战斗角色
   const sc = (cid = target) => self_call(cid);
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
@@ -8580,8 +8575,8 @@ async function dungeon_victory_k19(rand) {
 }
 
 // dungeon_attack_k19
-async function dungeon_attack_k19(rand) {
-  const target = era_flag.target;
+async function dungeon_attack_k19(ctx, rand) {
+  const target = ctx.target;
   const sc = (cid = target) => self_call(cid);
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   if (EraChara.get(target).cflag.get(1) == 2) {
@@ -8977,8 +8972,8 @@ async function grotesque_koujo_k19(event_no) {
 }
 
 // enterenemy_koujo_k19
-async function enterenemy_koujo_k19() {
-  const a = era_flag.target; // A：进入敌阵的角色
+async function enterenemy_koujo_k19(ctx) {
+  const a = ctx.target; // A：进入敌阵的角色
   if (EraChara.get(a).talent.get(76)) {
     await era.printAndWait(
       `「啊～～被击败以后会被怎样侵犯呢，有点期待呢～～❤」`,
@@ -8991,8 +8986,8 @@ async function enterenemy_koujo_k19() {
 }
 
 // gohoubi_request_koujo_k19
-async function gohoubi_request_koujo_k19() {
-  const target = era_flag.target;
+async function gohoubi_request_koujo_k19(cid) {
+  const target = cid;
   const a = target; // A：请求奖赏的角色
   const sc = (cid = target) => self_call(cid);
   if (EraChara.get(a).cflag.get(504) == 0) {
@@ -9028,11 +9023,9 @@ async function gohoubi_request_koujo_k19() {
 }
 
 // gohoubi_after_koujo_k19
-async function gohoubi_after_koujo_k19(rand, cid, choice) {
-  void rand;
-  void cid;
+async function gohoubi_after_koujo_k19(cid, choice) {
   void choice;
-  const target = era_flag.target;
+  const target = cid;
   const a = target; // A：接受奖赏的角色
   const sc = (cid = target) => self_call(cid);
   if (era_tflag.get(18) == 0) {
@@ -9091,11 +9084,9 @@ async function gohoubi_after_koujo_k19(rand, cid, choice) {
 }
 
 // osioki_koujo_k19
-async function osioki_koujo_k19(rand, cid, choice) {
-  void rand;
-  void cid;
+async function osioki_koujo_k19(cid, choice) {
   void choice;
-  const a = era_flag.target; // A：受处罚的角色
+  const a = cid; // A：受处罚的角色
   if (era_tflag.get(18) == 0) {
     await era.printAndWait('');
   } else if (era_tflag.get(18) == 1) {
@@ -9258,13 +9249,13 @@ class KojoK19 extends KojoBase {
   }
 
   /** 本体沿用迁移时的三参形状（第一个实参是旧引擎的全局随机源，已不用） */
-  async gohoubi_after_koujo(cid, choice) {
-    return gohoubi_after_koujo_k19(undefined, cid, choice);
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k19(...args);
   }
 
   /** 同上，史拼 osioki 沿旧址 */
-  async osioski_koujo(cid, choice) {
-    return osioki_koujo_k19(undefined, cid, choice);
+  async osioski_koujo(...args) {
+    return osioki_koujo_k19(...args);
   }
 
   async gobi_koujo(...args) {
