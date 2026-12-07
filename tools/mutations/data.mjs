@@ -819,7 +819,7 @@ export default [
     find: '"犬膣内射精":\n  id: 106\n  name: "dog_vaginal_ejaculation"\n  type: "number"\n',
     replace: '',
     tests: ['cflag-names'],
-    must_mention: 'cflag:31:106 的 add 必须从 0 起算',
+    must_mention: '这些序号源码在用、CFlag.yml 没有登记',
   },
   {
     desc: 'M18411 CFlag.yml 漏登记「自动调教」666（0.1.0 旧档读档后 666 仍是 undefined）（#831）',
@@ -929,6 +929,9 @@ export default [
     find: '"魔界公主":\n  id: 1254\n  name: "demon_princess"\n  type: "number"\n',
     replace: '',
     tests: ['static-address-declared'],
-    must_mention: '新增越界（要修代码、补登记，或确认后加进 KNOWN_GAPS）',
+    // 1254 的读写全走具名访问器（talent.demon_princess），源码里没有
+    // 三段字面量地址，字面量扫描看不见；拦它的是同名的第二来源检查
+    // 「具名访问器写死的序号都在 yml 的声明集里」
+    must_mention: '具名访问器里的序号在对应 yml 的声明集里查不到',
   },
 ];
