@@ -101,7 +101,7 @@
   type: "number"
 # —— 勇者来袭的特殊登场（issue #171 H2）——
 # 狂王替身（葵希罗替身，角色号 34）登场済标志：k_34_crazylord 的防重复
-# 触发判断条件（SIF FLAG:224 == 1 RETURN），登场即置 1。属主 chara（ownership/flag-ownership.yml "224"），
+# 触发判断条件（SIF FLAG:224 == 1 RETURN），登场即置 1。属主 chara（#832 已删除的 ownership 区段表 "224"），
 # 写经本表生成的包装层（era_flag.crazylord_entered）；同函数族的
 # FLAG:223（莉莉登场済，属主 event）在 #830 的补登段
 "狂王替身登场":
@@ -455,7 +455,7 @@
 # —— CONFIG 残余票（issue #463）——
 # 陷落之后处女主动献身的后续发生方式：菜单 0/1/2 → -1/0/1（从不发生/每人
 # 一次/持续触发，设定菜单写入）。属主 system 的
-# FLAG:37 与本 id 同属合并区间「37-38」（ownership/flag-ownership.yml），
+# FLAG:37 与本 id 同属合并区间「37-38」（#832 已删除的 ownership 区段表），
 # 写经本表生成的包装层（era_flag.virgin_conceded_mode）
 "处女献上后续发生方式":
   id: 38
@@ -473,7 +473,7 @@
 # —— 补登：源码在用但未登记的序号（issue #830）——
 #
 # 本段每一行都是「源码按字面量下标读写、Flag.yml 没有条目」的序号。名字来自
-# tools/facade-names.js；其中 6 / 34 / 40 / 48 / 70 / 72 / 73 / 75 / 77 / 402 /
+# 旧门面命名表（已随 #832 删除）；其中 6 / 34 / 40 / 48 / 70 / 72 / 73 / 75 / 77 / 402 /
 # 614 十一个原本两处都没有名字，随本票补进那份命名表（语义依据写在各自条目
 # 上方的注释里）。中文键与命名表逐条一致，test/train-table-names.test.js 守着
 # 「源码用到的 flag 序号都在这里」。

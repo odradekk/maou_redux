@@ -173,6 +173,7 @@ if (this.config || (this.config = JSON.parse(JSON.stringify(this.defaultConfig))
 - 异步 API 必须 `await`：`printAndWait`、`input`、`clear`、`waitAnyKey`、`delay`、存档系列。漏 `await` 造成的时序错乱极难排查。
 - 变量以字符串寻址：`era.get('base:0:0')`、``era.get(`staticcflag:${cid}:1`)``，也支持列名 ``era.get(`static:${cid}:name`)``。**读取未声明的序号返回 `undefined`，不是 0**（issue #13）；**名字地址 `<表>name:<序号>` 例外：序号未声明时引擎直接抛 TypeError，游戏卡死**（#739），读名字前先确认序号已声明，测试夹具按 yml 声明集模拟这一行为。在名字表和数据容器存在时，写入未声明的下标不会报错，且会进入存档。因此必须检查下标是否正确，包装层的 getter 按项目约定使用 `|| 0` 处理缺值。
 - 文件编码用 UTF-8 或 UTF-8 BOM。
+- **变量读写一律走 `ere/era-utils/`（引擎生成的开发套件，ADR-0010）。** 二维表用 `EraChara.get(cid).<表>.get/set/add(序号)`，一维表用 `era_flag` / `era_tflag` / `era_item` 等按表包装；`era.get/set/add` 只用于动态下标或没有名字表可依的场景，并写明理由。**新增变量或改名字只改 `yml/`，再在引擎里用【帮助】-【生成开发套件】重新生成 `ere/era-utils/`**——生成区与手写区以标记分隔，只替换生成区；不要手改生成区。
 - **写变量前，先确认它所属的静态表已存在于 `yml/`。** `setVar` 的行为由名字表和 `data` 容器是否存在共同决定，与地址是两段还是三段无关（PR #57）：两者都存在时写入成功，未声明下标按数字处理；只有名字表时静默丢弃写入；**只有数据容器时直接崩溃**。已出现过的问题包括 `item*`（PR #34）和 `stain`、`ex`、`cstr`、`tequip`、`tflag`（PR #57）。`test/static-table-coverage.test.js` 会提取源码中的变量类别并检查对应表，但只能识别 `era.get/set/add` 的字面量前缀；动态拼接的地址仍需人工检查。
 - **首次使用输出 API 前，检查引擎渲染层对参数的处理。** 手册未必描述最终显示效果，测试夹具也不完整模拟渲染。例如，`printButton` 的 `showAcc` 默认为真，引擎会添加 `[快捷键] `，并将正文中的连续空白合并为一个空格。**按钮正文不得自行添加 `[编号]` 前缀**，否则会显示为 `[0] [0] 旧的奴隶`（PR #30）。
   在 `~/.era-engine/app.asar` 中按 API 名或配置项名搜索，可找到 bundle 附带的未压缩源码。确认渲染规则后，将需要验证的结果补充到 `test/helpers/era-fixture.js` 的记录字段，并增加断言。
@@ -192,7 +193,7 @@ if (this.config || (this.config = JSON.parse(JSON.stringify(this.defaultConfig))
   - **资源的注册名不跟着改**：`res/*.csv` 是「注册名,文件名」两列，注册名是 `ere/` 里调用点正在使用的名字（如 `era.playMusic('据点2.mp3')`），不跟着磁盘文件名一起改；调用点按注册名取用资源，一行不动。
 - **标识符** snake_case（`get_display_name`、`birth_list`）；引擎 API 自身是 camelCase（`era.printMultiColumns`）。
 - **模块引用** `ere/` 内一律用 `#/` 别名，引擎原生解析、无需构建步骤；别名不覆盖 `tools/`、`test/`，那些目录之间用相对路径。
-- **导入分组排序**：`era` 置顶，其后 `system` / `page` / `event` / `kojo` / `facade` / `utils` / `data` / `i18n`（角色域代码在 `system/chara/` 下，随 `system` 组排序；`kojo` = 口上模块，独立顶层目录，#46 起存在；`facade` = 按域门面，#71 起存在）。
+- **导入分组排序**：`era` 置顶，其后 `system` / `page` / `event` / `kojo` / `utils` / `data` / `i18n`（角色域代码在 `system/chara/` 下，随 `system` 组排序；`kojo` = 口上模块，独立顶层目录，#46 起存在；`era-utils` = 引擎生成的开发套件，变量读写一律经它）。
 - **必须注释变量的含义。** 仅凭 `era.get('global:3')` 无法判断该下标代表什么：
 
   ```js

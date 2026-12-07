@@ -30,7 +30,7 @@ node tools/mutation-check.mjs --verify
 | `tools/mutations/*.mjs`                             | 两边条目全留，**同一分片的 `COUNT` 按「保留双方意图」相加**：master 值 + 本票增量，改完 `--verify` 自校验实际条数。**M 编号撞号时把后合并那批整体顺延**（编号是历史惯性标签，唯一性由 `desc` 全串保证，见工具头注） |
 | `test/engine-skip-baseline.txt`                     | 同样相加；注释里的算式按 rebase 后实测更正                                                                                                                                                                          |
 | 计数型基线（对拍四数）                              | **不能二选一，也不能相加——必须重测**（见下）                                                                                                                                                                        |
-| 生成产物（`ere/facade/*.js`、`ere/era-utils/*.js`） | 先合好源表（`tools/facade-names.js` 等）再 `--force` 重生成；**产物里的手写区不受生成器管，要人工判**（见下）                                                                                                       |
+| 生成产物（`ere/era-utils/*.js`）                    | 先合好手写区与 `yml/` 源表，再用引擎的【帮助】-【生成开发套件】重新生成（仓库里没有生成器，#832 起）；**产物里的手写区不受生成器管，要人工判**（见下）                                                                 |
 
 ## 只能重测的那一类：计数型基线
 
@@ -53,13 +53,13 @@ node tools/mutation-check.mjs --verify
 | 各加一份同样的东西       | #391 两票给同一个 `switch` 各添 `case '种族2'`                                                                     | JS 不报重复 case，第二个是死代码，不红任何测试                                                                 |
 | 接了个已经被填上的洞     | #404 留占位等 `RACE_AGE_GENERATE`，#385 在它交付前就合了                                                           | 对着真身还挂着占位                                                                                             |
 | 一方摘掉导出、一方还在引 | #389 把 `GET_LOOK_INFO` 搬进 `look-info.js` 并从 kojo 模块的导出里摘掉，#397 的 `page-life-list.js` 还从旧位置导入 | 运行时 `is not a function`，master 十条用例全红                                                                |
-| 同一个键两份登记         | #397 与 #400 各给 `CFLAG:49` 写了一条门面名（「已丢弃」/「丢弃」），落在 `facade-names.js` 的不同位置              | 后一个键覆盖前一个，生成的门面里只剩一个名字，另一侧的写入落到不存在的 setter 上——**不报错，那次写入静默丢掉** |
+| 同一个键两份登记         | #397 与 #400 各给 `CFLAG:49` 写了一条门面名（「已丢弃」/「丢弃」），落在旧命名表的不同位置                          | 后一个键覆盖前一个，门面里只剩一个名字，另一侧的写入静默丢掉（门面与命名表已随 #832 删除，这类冲突面随之消失） |
 
 保留哪一份按忠实度判（#391 那次两份映射表逐字相同，差别只在回落的 `$$` 写法，见 AGENTS.md 那条）。合并后主动扫一遍：
 
 ```
-# 名字表里的重复键（eslint 的 no-dupe-keys 会报，但要等跑到；产物先重生成再看）
-npx eslint tools/facade-names.js --max-warnings 0 && node tools/gen-facade.js --force
+# 生成产物的重复键与手写区冲突（先合手写区，再在引擎里重新生成开发套件）
+npx eslint ere/era-utils --max-warnings 0
 ```
 
 **只跑本票对应的测试文件不够**：上面四种里有三种在改动面之外——本轮那条 `is not a function` 是全库测试才炸的。合并 master 之后开 PR 前跑一次完整 `npm test`；改了别人也在改的文件时，把对方那几个测试文件点名跑一遍。
@@ -73,7 +73,7 @@ git diff --name-only origin/master HEAD     # 与 master 的全部差异
 
 第二份里多出来的每一个文件，都是**本票没打算改、却和 master 不一致**的——多半是解冲突时整份重贴、把对侧的改动一起盖掉了。#467 那次多出八个（`chara-make.js` 与四份 chara/campaign 测试、两张变异表），其中 `tools/mutations/chara.mjs` 整批丢了 #487 的 M10600-M10609。逐个取 master 版补回，再跑一次全库。
 
-**产物文件不等于整份都是产物。** `ere/facade/*.js` 有 `// GENERATED END` 之后的手写区，生成器不碰。所以解产物冲突是两步：源表合好后 `node tools/gen-facade.js --force` 重生成，**再看手写区还有没有标记**。手写区的冲突按语义判——阶段 5a 那次是一侧只有 getter、另一侧是 getter＋setter，取超集（调用方要写那个字段）。
+**产物文件不等于整份都是产物。** `ere/era-utils/*.js` 有 `// GENERATED END` 之后的手写区，引擎的重新生成不碰。所以解产物冲突是两步：先合手写区，再用引擎的【帮助】-【生成开发套件】重新生成，**再看手写区还有没有标记**。手写区的冲突按语义判——阶段 5a 那次是一侧只有 getter、另一侧是 getter＋setter，取超集（调用方要写那个字段）。
 
 ## 数组分隔符处的隐形断裂
 
