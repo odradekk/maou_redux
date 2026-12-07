@@ -10,7 +10,7 @@
  * 单文件特有的插值留在各自模块内（决议 #8 的规模化形状）。
  */
 
-const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 
 /**
  * %UNICODE(0x2661) *N%：心形字符重复 N 次。
@@ -46,7 +46,7 @@ function heart_black(n) {
  * @returns {string}
  */
 function self_call(cid) {
-  return era.get(`cstr:${cid}:60`) || '我';
+  return EraChara.get(cid).cstr.get(60) || '我';
 }
 
 /**

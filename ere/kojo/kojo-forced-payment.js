@@ -30,19 +30,18 @@
  *
  * == 变量与依赖 ==
  *
- *   - CFLAG:ARG:582（欠金，负数）→ chara(arg).patch.借款（patch 域门面，
- *     dungeon-trap.js 的诈骗陷阱同款）；
- *   - EXP:70 拍摄经验属 train 域（ere/facade/chara-train.js 的访问器），
- *     跨域写与 ere/system/dungeon/dungeon-lovers.js 同款；EXP:50 异常经验、
- *     EXP:0/1/5/20/22/74 走 dungeon 域访问器；
+ *   - CFLAG:ARG:582（欠金，负数）→ `EraChara.get(arg).cflag.get/set(582)`
+ *     （#829 起跨域写也统一走角色表动态访问器，不再分域）；
+ *   - EXP:70 拍摄经验、EXP:50 异常经验与 EXP:0/1/5/20/22/74 一律走
+ *     `EraChara.get(arg).exp.add/get(n)`（跨域写不再分域）；
  *   - KARMA → ere/system/chara/chara-stats.js 的 karma；EXPNAME / PALAMNAME →
  *     ere/kojo/kojo-dungeon-bitch-log.js 的两个查表口。
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { karma } = require('#/system/chara/chara-stats');
 const { expname, palamname } = require('#/kojo/kojo-dungeon-bitch-log');
-const { chara } = require('#/facade/chara');
 const { chara_callname } = require('#/utils/callname-utils');
 
 /** 默认随机源（[0, n) 整数）；测试注入定值序 */
@@ -52,7 +51,7 @@ const default_rand = (n) => Math.floor(Math.random() * n);
 const name_of = (cid) => chara_callname(cid);
 
 /** CFLAG:ARG:582 欠金（负数）的读取口——结算行与片酬行的显示值 */
-const debt_of = (cid) => chara(cid).patch.借款;
+const debt_of = (cid) => EraChara.get(cid).cflag.get(582);
 
 /**
  * 四档叙事的分档条件（四档共用同一条件，三项析取）：
@@ -63,9 +62,9 @@ const debt_of = (cid) => chara(cid).patch.借款;
  */
 function is_veteran(arg) {
   return (
-    (era.get(`abl:${arg}:11`) || 0) >= 3 ||
-    Boolean(era.get(`abl:${arg}:37`)) ||
-    (era.get(`exp:${arg}:20`) || 0) >= 30
+    EraChara.get(arg).abl.get(11) >= 3 ||
+    Boolean(EraChara.get(arg).abl.get(37)) ||
+    EraChara.get(arg).exp.get(20) >= 30
   );
 }
 
@@ -211,10 +210,10 @@ async function forced_payment(arg, rand = default_rand) {
   }
 
   // 债务结算：抵得完清零，抵不完累加
-  if (chara(arg).patch.借款 + cost >= 0) {
-    chara(arg).patch.借款 = 0;
+  if (EraChara.get(arg).cflag.get(582) + cost >= 0) {
+    EraChara.get(arg).cflag.set(582, 0);
   } else {
-    chara(arg).patch.借款 += cost;
+    EraChara.get(arg).cflag.set(582, EraChara.get(arg).cflag.get(582) + cost);
   }
 
   // 结算行：五条 PRINTFORM/PRINTFORMW 拼成一行（#584；
@@ -232,26 +231,29 @@ async function forced_payment(arg, rand = default_rand) {
     await era.printAndWait(
       `这部淫荡煽情的影像以${shown_price}的金额，被人买下收藏了`,
     );
-    chara(arg).patch.借款 += shown_price;
+    EraChara.get(arg).cflag.set(
+      582,
+      EraChara.get(arg).cflag.get(582) + shown_price,
+    );
     // 两条 PRINTFORM + PRINTFORMW 拼成一行（#584；LightSalmon 染色未建模）
     await era.printAndWait(`当前欠金变为${debt_of(arg)}点……`);
     era.print(`${name_of(arg)}的${expname(50)}，${expname(70)} 经验值上升了 1`);
-    chara(arg).dungeon.异常经验 += 1; // EXP:ARG:50
-    chara(arg).train.拍摄经验 += 1; // EXP:ARG:70（train 域）
+    EraChara.get(arg).exp.set(50, EraChara.get(arg).exp.get(50) + 1); // EXP:ARG:50
+    EraChara.get(arg).exp.set(70, EraChara.get(arg).exp.get(70) + 1); // EXP:ARG:70（train 域）
   }
 
   // 经验/点数结算：按上方文案实际入账（文案声称增加多少就写多少）。
   // 口交/精液/卖淫/性交经验与欲情、习得点数两档共用；第三经验与第一
   // 点数按 TALENT:122 分档（男人肛门、非男人私处）。
-  chara(arg).dungeon.口交经验 += play; // EXP:ARG:22 口交经验
-  chara(arg).dungeon.精液经验 += play; // EXP:ARG:20 精液经验
-  chara(arg).dungeon.卖淫经验 += play; // EXP:ARG:74 卖淫经验
-  chara(arg).dungeon.性交经验 += play; // EXP:ARG:5 性交经验
-  era.add(`juel:${arg}:5`, play * 20); // JUEL:ARG:5 欲情
-  era.add(`juel:${arg}:7`, play); // JUEL:ARG:7 习得
-  if (era.get(`talent:${arg}:122`)) {
-    chara(arg).dungeon.肛门经验 += play; // EXP:ARG:1 肛门经验
-    era.add(`juel:${arg}:2`, play * 10); // JUEL:ARG:2 肛门
+  EraChara.get(arg).exp.set(22, EraChara.get(arg).exp.get(22) + play); // EXP:ARG:22 口交经验
+  EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + play); // EXP:ARG:20 精液经验
+  EraChara.get(arg).exp.set(74, EraChara.get(arg).exp.get(74) + play); // EXP:ARG:74 卖淫经验
+  EraChara.get(arg).exp.set(5, EraChara.get(arg).exp.get(5) + play); // EXP:ARG:5 性交经验
+  EraChara.get(arg).jewel.set(5, EraChara.get(arg).jewel.get(5) + play * 20); // JUEL:ARG:5 欲情
+  EraChara.get(arg).jewel.set(7, EraChara.get(arg).jewel.get(7) + play); // JUEL:ARG:7 习得
+  if (EraChara.get(arg).talent.get(122)) {
+    EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + play); // EXP:ARG:1 肛门经验
+    EraChara.get(arg).jewel.set(2, EraChara.get(arg).jewel.get(2) + play * 10); // JUEL:ARG:2 肛门
     era.print(
       `${name_of(arg)}的${expname(22)}，${expname(20)}，${expname(74)}，${expname(1)}，${expname(5)}经验值上升了${play}`,
     );
@@ -259,8 +261,8 @@ async function forced_payment(arg, rand = default_rand) {
       `${name_of(arg)}的${palamname(2)}点数＋${play * 10}，${palamname(5)}点数＋${play * 20}，${palamname(7)}点数＋${play}`,
     );
   } else {
-    chara(arg).dungeon.私处经验 += play; // EXP:ARG:0 私处经验
-    era.add(`juel:${arg}:1`, play * 10); // JUEL:ARG:1 私处
+    EraChara.get(arg).exp.set(0, EraChara.get(arg).exp.get(0) + play); // EXP:ARG:0 私处经验
+    EraChara.get(arg).jewel.set(1, EraChara.get(arg).jewel.get(1) + play * 10); // JUEL:ARG:1 私处
     era.print(
       `${name_of(arg)}的${expname(22)}，${expname(20)}，${expname(74)}，${expname(0)}，${expname(5)}经验值上升了${play}`,
     );
