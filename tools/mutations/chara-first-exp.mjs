@@ -4,7 +4,7 @@
 // 守护测试：test/chara-first-exp.test.js、test/chara-make-inport.test.js。
 // 字段与运行方式见 tools/mutation-check.mjs 头注释。
 
-export const COUNT = 40; // #394 建表（M8341-M8380）
+export const COUNT = 40; // #394 建表（M8341-M8380）；#832 改锚 3 条（M8342/M8346/M8348：门面访问器写法改为开发套件访问器，语义不变）
 
 export default [
   // —— ere/system/chara/chara-first-exp.js ——
@@ -20,9 +20,9 @@ export default [
   {
     desc: 'M8342 性交经验下界 0 改 -1（无不经验也拉回初吻）',
     file: 'ere/system/chara/chara-first-exp.js',
-    find: 'if ((dungeon.性交经验 > 0 || dungeon.卖淫经验 > 0) && first_kiss === -1) {',
+    find: '  if ((view.exp.get(5) > 0 || view.exp.get(74) > 0) && first_kiss === -1) {',
     replace:
-      'if ((dungeon.性交经验 >= 0 || dungeon.卖淫经验 > 0) && first_kiss === -1) {',
+      '  if ((view.exp.get(5) >= 0 || view.exp.get(74) > 0) && first_kiss === -1) {',
     tests: ['chara-first-exp'],
     must_mention: '性交=0 卖春=0',
   },
@@ -53,9 +53,9 @@ export default [
   {
     desc: 'M8346 兽姦的第一档概率上界 20 改 19（极稀有的取法变了）',
     file: 'ere/system/chara/chara-first-exp.js',
-    find: '    dungeon.兽奸经验 > 0 &&\n    rand(20) === 0\n  ) {\n    first_kiss = 996;',
+    find: '    first_kiss === 0 &&\n    view.exp.get(56) > 0 &&\n    rand(20) === 0\n  ) {\n    first_kiss = 996;',
     replace:
-      '    dungeon.兽奸经验 > 0 &&\n    rand(19) === 0\n  ) {\n    first_kiss = 996;',
+      '    first_kiss === 0 &&\n    view.exp.get(56) > 0 &&\n    rand(19) === 0\n  ) {\n    first_kiss = 996;',
     tests: ['chara-first-exp'],
     must_mention: 'RAND:20',
   },
@@ -71,8 +71,9 @@ export default [
   {
     desc: 'M8348 兽姦经验的下界 0 改 -1（无兽奸经验也吃这一段）',
     file: 'ere/system/chara/chara-first-exp.js',
-    find: '    dungeon.兽奸经验 > 0 &&\n    rand(10) === 0',
-    replace: '    dungeon.兽奸经验 >= 0 &&\n    rand(10) === 0',
+    find: '    first_kiss === 0 &&\n    view.exp.get(56) > 0 &&\n    rand(10) === 0',
+    replace:
+      '    first_kiss === 0 &&\n    view.exp.get(56) >= 0 &&\n    rand(10) === 0',
     tests: ['chara-first-exp'],
     must_mention: '三档都不掷',
   },

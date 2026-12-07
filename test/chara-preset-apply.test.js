@@ -344,7 +344,7 @@ test('CFlag.yml 登记了角色预设用到的全部下标，每条带英文 sna
   const ids = new Set(entries.map((entry) => entry.id));
   // #831 起这张表还登记了源码在用的其余序号（见 yml/CFlag.yml 的补登段），
   // 所以这里只钉「预设在用的必须有」；全集与无名缺口由
-  // test/cflag-names.test.js 对着源码与 facade-names 逐条核对。
+  // test/cflag-names.test.js 对着源码与 yml 逐条核对。
   const missing = [...NEW_CFLAG_IDS, ...CODE_OWNED_CFLAG_IDS].filter(
     (id) => !ids.has(id),
   );

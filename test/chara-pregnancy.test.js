@@ -20,7 +20,7 @@ function add_chara(fixture, cid, name = `角色${cid}`) {
 }
 
 function chara_view(fixture, cid) {
-  return fixture.load_module('facade/chara').chara(cid);
+  return fixture.load_module('era-utils/era-chara').get(cid);
 }
 
 function printed(fixture, text) {
@@ -428,23 +428,23 @@ test('妊娠状态重置区分超乳与普通胸部，并独立清除泌乳和�
       const fixture = create_era_fixture();
       add_chara(fixture, 1, '母亲');
       const view = chara_view(fixture, 1);
-      view.chara.超乳 = super_breast ? 1 : 0;
-      view.chara.巨乳 = super_breast ? 0 : 1;
-      view.chara.母乳体质 = lactation ? 1 : 0;
-      view.chara.妊娠 = 1;
-      view.chara.育儿中 = 1;
-      view.dungeon.体力上限 = 500;
+      view.talent.set(119, super_breast ? 1 : 0);
+      view.talent.set(110, super_breast ? 0 : 1);
+      view.talent.set(130, lactation ? 1 : 0);
+      view.talent.set(153, 1);
+      view.talent.set(154, 1);
+      view.maxbase.set(0, 500);
 
       fixture
         .load_module('system/chara/chara-pregnancy')
         .n_reset_status(1, seq([]));
 
-      assert.equal(view.chara.超乳, super_breast ? 1 : 0);
-      assert.equal(view.chara.巨乳, 0);
-      assert.equal(view.chara.母乳体质, 0);
-      assert.equal(view.chara.妊娠, 0);
-      assert.equal(view.chara.育儿中, 0);
-      assert.equal(view.dungeon.体力上限, 1000);
+      assert.equal(view.talent.get(119), super_breast ? 1 : 0);
+      assert.equal(view.talent.get(110), 0);
+      assert.equal(view.talent.get(130), 0);
+      assert.equal(view.talent.get(153), 0);
+      assert.equal(view.talent.get(154), 0);
+      assert.equal(view.maxbase.get(0), 1000);
       assert.equal(
         printed(fixture, '母亲超乳仍然淫乱地胀大着缩不回去了。'),
         super_breast,
@@ -465,7 +465,16 @@ test('异常生产部位四种文案与无异常默认逐一对应', () => {
   for (const [place, expected] of cases) {
     const fixture = create_era_fixture();
     add_chara(fixture, 1);
-    if (place) chara_view(fixture, 1).chara[place] = 1;
+    if (place) {
+      // 异常生产部位 → TALENT:341-344（原门面按属性名动态取，现按表下标）
+      const place_talent = {
+        乳内妊娠: 341,
+        精巢妊娠: 342,
+        肛内妊娠: 343,
+        口内妊娠: 344,
+      };
+      chara_view(fixture, 1).talent.set(place_talent[place], 1);
+    }
 
     fixture.load_module('system/chara/chara-pregnancy').child_birth_place(1);
 
@@ -482,7 +491,7 @@ test('临月处理覆盖狂王早退、迎击召回随机两侧与设定位两�
     const fixture = create_era_fixture();
     add_chara(fixture, 1, '母亲');
     const view = chara_view(fixture, 1);
-    view.invasion.状态 = 9;
+    view.cflag.set(1, 9);
     fixture.store.set('flag:1', 1);
     fixture.store.set('flag:2', 1);
 
@@ -490,7 +499,7 @@ test('临月处理覆盖狂王早退、迎击召回随机两侧与设定位两�
       .load_module('system/chara/chara-pregnancy')
       .ninsin_reach_term(1, seq([]));
 
-    assert.equal(view.invasion.状态, 9);
+    assert.equal(view.cflag.get(1), 9);
     assert.equal(fixture.store.get('flag:1'), 1);
     assert.equal(fixture.store.get('flag:2'), 1);
     assert.ok(printed(fixture, '为了准备生产，母亲被移动到了狂王的育儿室。'));
@@ -508,8 +517,8 @@ test('临月处理覆盖狂王早退、迎击召回随机两侧与设定位两�
     const fixture = create_era_fixture();
     add_chara(fixture, 1, '母亲');
     const view = chara_view(fixture, 1);
-    view.invasion.状态 = 3;
-    view.invasion.回城标志 = 7;
+    view.cflag.set(1, 3);
+    view.cflag.set(507, 7);
     fixture.store.set('flag:5', setting ? 1 << 10 : 0);
     fixture.store.set('flag:1', 1);
     fixture.store.set('flag:2', 1);
@@ -520,8 +529,8 @@ test('临月处理覆盖狂王早退、迎击召回随机两侧与设定位两�
 
     assert.equal(fixture.store.get('flag:1'), -1);
     assert.equal(fixture.store.get('flag:2'), -1);
-    assert.equal(view.invasion.状态, setting ? 3 : 10);
-    assert.equal(view.invasion.回城标志, callback ? 7 : 0);
+    assert.equal(view.cflag.get(1), setting ? 3 : 10);
+    assert.equal(view.cflag.get(507), callback ? 7 : 0);
     // chara_info_callback 真身已随 #391 接入：本用例两侧都未设等级
     // （CFLAG:9 恒 0），传送召回一进函数就撞上「等级不够」检查
     // 提前返回——只需确认「有没有被调用」，chara_info_callback 自身的
@@ -537,14 +546,11 @@ test('临月处理覆盖狂王早退、迎击召回随机两侧与设定位两�
   for (const state of [0, 7, 8]) {
     const fixture = create_era_fixture();
     add_chara(fixture, 1, '母亲');
-    chara_view(fixture, 1).invasion.状态 = state;
+    chara_view(fixture, 1).cflag.set(1, state);
     await fixture
       .load_module('system/chara/chara-pregnancy')
       .ninsin_reach_term(1, seq([]));
-    assert.equal(
-      chara_view(fixture, 1).invasion.状态,
-      state === 0 ? 10 : state,
-    );
+    assert.equal(chara_view(fixture, 1).cflag.get(1), state === 0 ? 10 : state);
   }
 });
 
@@ -553,27 +559,27 @@ function prepare_awareness(fixture, source = 1) {
   const view = chara_view(fixture, 1);
   fixture.store.set('callname:0:-1', '魔王');
   fixture.store.set('flag:5', 1 << 2);
-  view.chara.年龄 = 20;
-  view.event.妊娠相手 = source;
-  view.event.预产日 = source <= 4 ? 54 : 24;
-  view.event.孩子父亲名字 = '旅人';
-  view.dungeon.体力上限 = 1000;
-  view.dungeon.体力 = 1000;
+  view.cflag.set(451, 20);
+  view.cflag.set(102, source);
+  view.cflag.set(110, source <= 4 ? 54 : 24);
+  view.cstr.set(2, '旅人');
+  view.maxbase.set(0, 1000);
+  view.base.set(0, 1000);
   return view;
 }
 
 test('妊娠发觉的全部前置条件均覆盖允许与拒绝两侧', async () => {
   const blockers = [
-    (v) => (v.chara.妊娠 = 1),
-    (v) => (v.chara.育儿中 = 1),
-    (v) => (v.chara.乳内妊娠 = 1),
-    (v) => (v.chara.精巢妊娠 = 1),
-    (v) => (v.chara.肛内妊娠 = 1),
-    (v) => (v.chara.口内妊娠 = 1),
+    (v) => v.talent.set(153, 1),
+    (v) => v.talent.set(154, 1),
+    (v) => v.talent.set(341, 1),
+    (v) => v.talent.set(342, 1),
+    (v) => v.talent.set(343, 1),
+    (v) => v.talent.set(344, 1),
     (v, f) => f.store.set('flag:5', 0),
-    (v) => (v.chara.处女 = 1),
-    (v) => (v.chara.私处封印 = 1),
-    (v) => (v.chara.男人 = 1),
+    (v) => v.talent.set(0, 1),
+    (v) => v.talent.set(273, 1),
+    (v) => v.talent.set(122, 1),
   ];
   for (const block of blockers) {
     const fixture = create_era_fixture();
@@ -585,13 +591,13 @@ test('妊娠发觉的全部前置条件均覆盖允许与拒绝两侧', async ()
         .ninsin_aware(1, seq([3])),
       0,
     );
-    assert.equal(view.chara.妊娠 || 0, block === blockers[0] ? 1 : 0);
+    assert.equal(view.talent.get(153) || 0, block === blockers[0] ? 1 : 0);
   }
 
   for (const kind of [1, 2, 3, 4]) {
     const fixture = create_era_fixture();
     const view = prepare_awareness(fixture);
-    view.train.异常妊娠部位 = kind;
+    view.cflag.set(113, kind);
     assert.equal(
       await fixture
         .load_module('system/chara/chara-pregnancy')
@@ -602,19 +608,19 @@ test('妊娠发觉的全部前置条件均覆盖允许与拒绝两侧', async ()
 
   const too_young = create_era_fixture();
   const young_view = prepare_awareness(too_young);
-  young_view.chara.年龄 = 9;
+  young_view.cflag.set(451, 9);
   assert.equal(
     await too_young
       .load_module('system/chara/chara-pregnancy')
       .ninsin_aware(1, seq([0, 3])),
     0,
   );
-  assert.equal(young_view.event.妊娠相手, 0);
+  assert.equal(young_view.cflag.get(102), 0);
 
   const testicle = create_era_fixture();
   const testicle_view = prepare_awareness(testicle);
-  testicle_view.stronghold.异常妊娠体质 = 1;
-  testicle_view.train.异常妊娠部位 = 2;
+  testicle_view.talent.set(340, 1);
+  testicle_view.cflag.set(113, 2);
   assert.equal(
     await testicle
       .load_module('system/chara/chara-pregnancy')
@@ -625,10 +631,10 @@ test('妊娠发觉的全部前置条件均覆盖允许与拒绝两侧', async ()
   for (const allow of ['talent', 'male']) {
     const fixture = create_era_fixture();
     const view = prepare_awareness(fixture);
-    view.stronghold.异常妊娠体质 = 1;
-    view.train.异常妊娠部位 = 2;
+    view.talent.set(340, 1);
+    view.cflag.set(113, 2);
     if (allow === 'talent') fixture.store.set('talent:1:121', 1);
-    else view.chara.男人 = 1;
+    else view.talent.set(122, 1);
     assert.equal(
       await fixture
         .load_module('system/chara/chara-pregnancy')
@@ -657,7 +663,7 @@ test('妊娠发觉覆盖七种来源、怪物实名、期限及诱发剂 11／�
       1,
     );
     assert.ok(printed(fixture, source_text.get(source)));
-    assert.equal(view.chara.异种妊娠经验 || 0, source === 5 ? 1 : 0);
+    assert.equal(view.exp.get(62) || 0, source === 5 ? 1 : 0);
   }
 
   for (const [monster_id, known, expected] of [
@@ -667,7 +673,7 @@ test('妊娠发觉覆盖七种来源、怪物实名、期限及诱发剂 11／�
   ]) {
     const fixture = create_era_fixture();
     const view = prepare_awareness(fixture, 6);
-    view.dungeon.胎儿怪物编号 = monster_id;
+    view.cflag.set(112, monster_id);
     fixture.store.set('itemname:100', '史莱姆');
     assert.equal(
       await fixture
@@ -679,11 +685,8 @@ test('妊娠发觉覆盖七种来源、怪物实名、期限及诱发剂 11／�
       printed(fixture, expected),
       `怪物实名 编号${monster_id}／已知${known}：${expected}`,
     );
-    assert.equal(
-      view.dungeon.胎儿怪物编号,
-      monster_id > 0 && known === 0 ? 100 : 0,
-    );
-    assert.equal(view.chara.异种妊娠经验, 1);
+    assert.equal(view.cflag.get(112), monster_id > 0 && known === 0 ? 100 : 0);
+    assert.equal(view.exp.get(62), 1);
   }
 
   for (const [source, due] of [
@@ -694,7 +697,7 @@ test('妊娠发觉覆盖七种来源、怪物实名、期限及诱发剂 11／�
   ]) {
     const fixture = create_era_fixture();
     const view = prepare_awareness(fixture, source);
-    view.event.预产日 = due;
+    view.cflag.set(110, due);
     assert.equal(
       await fixture
         .load_module('system/chara/chara-pregnancy')
@@ -706,8 +709,8 @@ test('妊娠发觉覆盖七种来源、怪物实名、期限及诱发剂 11／�
 
   const induced = create_era_fixture();
   const induced_view = prepare_awareness(induced, 1);
-  induced_view.stronghold.排卵诱发剂 = 1;
-  induced_view.event.预产日 = 55;
+  induced_view.cflag.set(109, 1);
+  induced_view.cflag.set(110, 55);
   assert.equal(
     await induced
       .load_module('system/chara/chara-pregnancy')
@@ -717,7 +720,7 @@ test('妊娠发觉覆盖七种来源、怪物实名、期限及诱发剂 11／�
 
   const natural = create_era_fixture();
   const natural_view = prepare_awareness(natural, 1);
-  natural_view.event.预产日 = 55;
+  natural_view.cflag.set(110, 55);
   assert.equal(
     await natural
       .load_module('system/chara/chara-pregnancy')
@@ -805,16 +808,16 @@ test('妊娠压力覆盖各来源、关系与修正项，并区分崩坏、既�
     add_chara(fixture, 1, '母亲');
     add_chara(fixture, 2, '父亲');
     const view = chara_view(fixture, 1);
-    view.dungeon.体力上限 = 1000;
-    view.dungeon.体力 = 900;
-    view.event.妊娠相手 = spec.source;
-    view.event.孩子父亲 = 3;
+    view.maxbase.set(0, 1000);
+    view.base.set(0, 900);
+    view.cflag.set(102, spec.source);
+    view.cflag.set(111, 3);
     fixture.store.set('cflag:2:6', 2);
-    view.stronghold.爱慕 = spec.love || 0;
-    view.stronghold.淫乱 = spec.lewd || 0;
-    view.stronghold.崩坏 = spec.already_broken || 0;
-    view.chara.母性 = spec.maternal || 0;
-    view.chara.生育经验 = spec.births || 0;
+    view.talent.set(85, spec.love || 0);
+    view.talent.set(76, spec.lewd || 0);
+    view.talent.set(9, spec.already_broken || 0);
+    view.talent.set(155, spec.maternal || 0);
+    view.exp.set(60, spec.births || 0);
     fixture.store.set('relation:1:2', spec.relation || 0);
     fixture.store.set('talent:1:12', spec.strong || 0);
     fixture.store.set('talent:1:134', spec.weak || 0);
@@ -826,21 +829,21 @@ test('妊娠压力覆盖各来源、关系与修正项，并区分崩坏、既�
     assert.equal(pregnancy.n_change_stress(1), spec.stress);
     await pregnancy.n_change_status(1, seq([]));
 
-    assert.equal(view.stronghold.崩坏 || 0, spec.broken);
-    if (spec.loses_love) assert.equal(view.stronghold.爱慕, 0);
-    if (spec.loses_lewd) assert.equal(view.stronghold.淫乱, 0);
+    assert.equal(view.talent.get(9) || 0, spec.broken);
+    if (spec.loses_love) assert.equal(view.talent.get(85), 0);
+    if (spec.loses_lewd) assert.equal(view.talent.get(76), 0);
   }
 
   const master = create_era_fixture();
   add_chara(master, 0, '魔王');
   const master_view = chara_view(master, 0);
-  master_view.dungeon.体力上限 = 1000;
-  master_view.event.妊娠相手 = 5;
-  master_view.stronghold.爱慕 = 1;
+  master_view.maxbase.set(0, 1000);
+  master_view.cflag.set(102, 5);
+  master_view.talent.set(85, 1);
   await master
     .load_module('system/chara/chara-pregnancy')
     .n_change_status(0, seq([]));
-  assert.equal(master_view.stronghold.崩坏 || 0, 0);
+  assert.equal(master_view.talent.get(9) || 0, 0);
 });
 
 test('崩坏母亲尾调用换护士，角色 ID 100 不与弃养选项冲突', async () => {
@@ -1059,7 +1062,7 @@ test('普通后代生成覆盖普通、精英、随机模板及父亲有无的�
       fixture.store.set(`cflag:${spec.mother}:9`, 10);
     }
     if (spec.father > 0) fixture.store.set(`cflag:${spec.father}:9`, 20);
-    chara_view(fixture, spec.mother).invasion.状态 = spec.mother >= 201 ? 9 : 0;
+    chara_view(fixture, spec.mother).cflag.set(1, spec.mother >= 201 ? 9 : 0);
 
     const child = await fixture
       .load_module('system/chara/chara-pregnancy')
@@ -1076,7 +1079,7 @@ test('普通后代生成覆盖普通、精英、随机模板及父亲有无的�
       spec.source >= 201 ? spec.source : spec.mother === 2 ? 0 : 8,
     );
     assert.equal(
-      chara_view(fixture, child).invasion.状态,
+      chara_view(fixture, child).cflag.get(1),
       spec.mother >= 201 ? 2 : 0,
     );
     assert.equal(fixture.store.get(`cflag:${child}:9`), spec.level);
@@ -1165,15 +1168,15 @@ test('换护士覆盖无候选、主动弃养、无效输入重试与男性护�
     const fixture = create_era_fixture();
     add_chara(fixture, 1, '母亲');
     const view = chara_view(fixture, 1);
-    view.chara.妊娠 = 1;
-    view.chara.母乳体质 = 1;
-    view.stronghold.崩坏 = 1;
-    view.dungeon.体力上限 = 500;
+    view.talent.set(153, 1);
+    view.talent.set(130, 1);
+    view.talent.set(9, 1);
+    view.maxbase.set(0, 500);
     await fixture
       .load_module('system/chara/chara-pregnancy')
       .child_care_change_nurse(1, seq([]));
-    assert.equal(view.chara.母乳体质, 0);
-    assert.equal(view.dungeon.体力上限, 1000);
+    assert.equal(view.talent.get(130), 0);
+    assert.equal(view.maxbase.get(0), 1000);
   }
 
   for (const choose_nurse of [false, true]) {
@@ -1182,12 +1185,12 @@ test('换护士覆盖无候选、主动弃养、无效输入重试与男性护�
     add_chara(fixture, 2, '护士');
     const mother = chara_view(fixture, 1);
     const nurse = chara_view(fixture, 2);
-    mother.event.预产日 = 20;
-    mother.dungeon.体力上限 = 500;
-    nurse.chara.母性 = 1;
-    nurse.chara.男人 = 1;
-    nurse.stronghold.出售与助手资格 = 2;
-    nurse.invasion.状态 = 0;
+    mother.cflag.set(110, 20);
+    mother.maxbase.set(0, 500);
+    nurse.talent.set(155, 1);
+    nurse.talent.set(122, 1);
+    nurse.cflag.set(0, 2);
+    nurse.cflag.set(1, 0);
     fixture.store.set('flag:10005', 2);
     fixture.store.set('flag:10006', 2);
     fixture.set_inputs(choose_nurse ? 0 : 1);
@@ -1200,9 +1203,9 @@ test('换护士覆盖无候选、主动弃养、无效输入重试与男性护�
       .load_module('system/chara/chara-pregnancy')
       .child_care_change_nurse(1, seq([]));
 
-    assert.equal(nurse.chara.育儿中 || 0, choose_nurse ? 1 : 0);
-    assert.equal(nurse.chara.母乳体质 || 0, 0);
-    assert.equal(nurse.event.预产日 || 0, choose_nurse ? 20 : 0);
+    assert.equal(nurse.talent.get(154) || 0, choose_nurse ? 1 : 0);
+    assert.equal(nurse.talent.get(130) || 0, 0);
+    assert.equal(nurse.cflag.get(110) || 0, choose_nurse ? 20 : 0);
     if (choose_nurse) {
       assert.equal(fixture.store.get('flag:10005'), -1);
       assert.equal(fixture.store.get('flag:10006'), -1);
@@ -1213,22 +1216,22 @@ test('换护士覆盖无候选、主动弃养、无效输入重试与男性护�
 test('换护士候选筛选逐项排除不合格角色', async () => {
   const fixture = create_era_fixture();
   add_chara(fixture, 1, '母亲');
-  chara_view(fixture, 1).dungeon.体力上限 = 500;
+  chara_view(fixture, 1).maxbase.set(0, 500);
   const reject = [
-    (v) => (v.chara.妊娠 = 1),
-    (v) => (v.chara.育儿中 = 1),
-    (v) => (v.chara.母性 = 0),
-    (v) => (v.stronghold.崩坏 = 1),
-    (v) => (v.stronghold.出售与助手资格 = 1),
-    (v) => (v.invasion.状态 = 1),
+    (v) => v.talent.set(153, 1),
+    (v) => v.talent.set(154, 1),
+    (v) => v.talent.set(155, 0),
+    (v) => v.talent.set(9, 1),
+    (v) => v.cflag.set(0, 1),
+    (v) => v.cflag.set(1, 1),
   ];
   reject.forEach((mutate, index) => {
     const id = index + 2;
     add_chara(fixture, id);
     const view = chara_view(fixture, id);
-    view.chara.母性 = 1;
-    view.stronghold.出售与助手资格 = 2;
-    view.invasion.状态 = 0;
+    view.talent.set(155, 1);
+    view.cflag.set(0, 2);
+    view.cflag.set(1, 0);
     mutate(view);
   });
   await fixture
@@ -1251,16 +1254,16 @@ test('开始育儿覆盖母性觉醒及不满足条件的两侧', async () => {
     const fixture = create_era_fixture();
     add_chara(fixture, 1, '母亲');
     const view = chara_view(fixture, 1);
-    view.stronghold.爱慕 = love;
-    view.event.孩子父亲 = father;
-    view.chara.母性 = maternal;
+    view.talent.set(85, love);
+    view.cflag.set(111, father);
+    view.talent.set(155, maternal);
     fixture.store.set('flag:1', 1);
     fixture.store.set('flag:2', 1);
     await fixture
       .load_module('system/chara/chara-pregnancy')
       .child_care_begin(1, seq([]));
-    assert.equal(view.chara.母性 || 0, awakens || maternal ? 1 : 0);
-    assert.equal(view.chara.育儿中, 1);
+    assert.equal(view.talent.get(155) || 0, awakens || maternal ? 1 : 0);
+    assert.equal(view.talent.get(154), 1);
     assert.equal(fixture.store.get('flag:1'), -1);
     assert.equal(fixture.store.get('flag:2'), -1);
   }
@@ -1277,14 +1280,14 @@ function prepare_birth(fixture, father, state) {
   add_chara(fixture, 0, '魔王');
   add_chara(fixture, 1, '母亲');
   const view = chara_view(fixture, 1);
-  view.event.孩子父亲 = father;
-  view.event.孩子父亲名字 = '旧父名';
-  view.event.妊娠相手 = father === -3 ? 6 : father === -2 ? 5 : 1;
-  view.invasion.状态 = state;
-  view.chara.妊娠 = 1;
-  view.dungeon.体力上限 = 900;
-  view.dungeon.体力 = 600;
-  view.dungeon.气力 = 300;
+  view.cflag.set(111, father);
+  view.cstr.set(2, '旧父名');
+  view.cflag.set(102, father === -3 ? 6 : father === -2 ? 5 : 1);
+  view.cflag.set(1, state);
+  view.talent.set(153, 1);
+  view.maxbase.set(0, 900);
+  view.base.set(0, 600);
+  view.base.set(1, 300);
   fixture.store.set('itemname:100', '史莱姆');
   return view;
 }
@@ -1296,9 +1299,9 @@ test('生产日覆盖人类流产、怪物生产与狂王生产三条提前返�
     await fixture
       .load_module('system/chara/chara-pregnancy')
       .ninsin_reach_day(1, seq([]));
-    assert.equal(view.dungeon.体力上限, 800);
-    assert.equal(view.dungeon.体力, 100);
-    assert.equal(view.dungeon.气力, 50);
+    assert.equal(view.maxbase.get(0), 800);
+    assert.equal(view.base.get(0), 100);
+    assert.equal(view.base.get(1), 50);
     assert.ok(
       fixture.lines_history.some((line) => line.text?.includes('流产了')),
     );
@@ -1310,9 +1313,9 @@ test('生产日覆盖人类流产、怪物生产与狂王生产三条提前返�
     await fixture
       .load_module('system/chara/chara-pregnancy')
       .ninsin_reach_day(1, seq(new Array(40).fill(0)));
-    assert.equal(view.dungeon.体力上限, 1400);
-    assert.equal(view.dungeon.体力, 200);
-    assert.equal(view.dungeon.气力, 100);
+    assert.equal(view.maxbase.get(0), 1400);
+    assert.equal(view.base.get(0), 200);
+    assert.equal(view.base.get(1), 100);
     assert.ok(
       fixture.lines_history.some((line) => line.text?.includes('生下了孩子')),
     );
@@ -1324,8 +1327,8 @@ test('生产日覆盖人类流产、怪物生产与狂王生产三条提前返�
     await fixture
       .load_module('system/chara/chara-pregnancy')
       .ninsin_reach_day(1, seq(new Array(40).fill(0)));
-    assert.equal(view.chara.妊娠, 0);
-    assert.equal(view.invasion.状态, 9);
+    assert.equal(view.talent.get(153), 0);
+    assert.equal(view.cflag.get(1), 9);
     assert.ok(printed(fixture, '从狂王处收到了水晶球。'));
   }
 });
@@ -1336,41 +1339,41 @@ test('正常生产覆盖父亲解析、父性觉醒、处女膜与异常部位�
     const view = prepare_birth(fixture, 3, 10);
     add_chara(fixture, 2, '现父亲');
     fixture.store.set('cflag:2:6', 2);
-    view.stronghold.爱慕 = 1;
-    view.chara.处女 = 1;
-    chara_view(fixture, 0).chara.男人 = 1;
+    view.talent.set(85, 1);
+    view.talent.set(0, 1);
+    chara_view(fixture, 0).talent.set(122, 1);
     fixture.store.set('flag:32', 2);
 
     await fixture
       .load_module('system/chara/chara-pregnancy')
       .ninsin_reach_day(1, seq([]));
 
-    assert.equal(view.event.孩子父亲名字, '现父亲');
-    assert.equal(view.chara.处女, 0);
-    assert.equal(view.chara.育儿中, 1);
-    assert.equal(chara_view(fixture, 0).chara.父性 || 0, 0);
+    assert.equal(view.cstr.get(2), '现父亲');
+    assert.equal(view.talent.get(0), 0);
+    assert.equal(view.talent.get(154), 1);
+    assert.equal(chara_view(fixture, 0).talent.get(156) || 0, 0);
     assert.equal(fixture.store.get('flag:32'), 2);
   }
 
   {
     const fixture = create_era_fixture();
     const view = prepare_birth(fixture, 999, 10);
-    view.chara.处女 = 1;
-    view.chara.乳内妊娠 = 1;
-    view.chara.精巢妊娠 = 1;
-    view.chara.肛内妊娠 = 1;
-    view.chara.口内妊娠 = 1;
+    view.talent.set(0, 1);
+    view.talent.set(341, 1);
+    view.talent.set(342, 1);
+    view.talent.set(343, 1);
+    view.talent.set(344, 1);
 
     await fixture
       .load_module('system/chara/chara-pregnancy')
       .ninsin_reach_day(1, seq([]));
 
-    assert.equal(view.event.孩子父亲名字, '旧父名');
-    assert.equal(view.chara.处女, 1);
-    assert.equal(view.chara.乳内妊娠, 0);
-    assert.equal(view.chara.精巢妊娠, 0);
-    assert.equal(view.chara.肛内妊娠, 0);
-    assert.equal(view.chara.口内妊娠, 0);
+    assert.equal(view.cstr.get(2), '旧父名');
+    assert.equal(view.talent.get(0), 1);
+    assert.equal(view.talent.get(341), 0);
+    assert.equal(view.talent.get(342), 0);
+    assert.equal(view.talent.get(343), 0);
+    assert.equal(view.talent.get(344), 0);
   }
 
   {
@@ -1384,19 +1387,19 @@ test('正常生产覆盖父亲解析、父性觉醒、处女膜与异常部位�
         line.text?.includes('没有父亲的孩子'),
       ),
     );
-    assert.equal(view.chara.育儿中, 1);
+    assert.equal(view.talent.get(154), 1);
   }
 
   {
     const fixture = create_era_fixture();
     const view = prepare_birth(fixture, 0, 10);
-    view.stronghold.爱慕 = 1;
-    chara_view(fixture, 0).chara.男人 = 1;
+    view.talent.set(85, 1);
+    chara_view(fixture, 0).talent.set(122, 1);
     fixture.store.set('flag:32', 2);
     await fixture
       .load_module('system/chara/chara-pregnancy')
       .ninsin_reach_day(1, seq([]));
-    assert.equal(chara_view(fixture, 0).chara.父性, 1);
+    assert.equal(chara_view(fixture, 0).talent.get(156), 1);
     assert.equal(fixture.store.get('flag:32'), 3);
   }
 });
@@ -1405,7 +1408,7 @@ test('生产文案的异常部位按生产角色取值：魔王无异常时照�
   {
     const fixture = create_era_fixture();
     const view = prepare_birth(fixture, 3, 10);
-    view.chara.乳内妊娠 = 1;
+    view.talent.set(341, 1);
     await fixture
       .load_module('system/chara/chara-pregnancy')
       .ninsin_reach_day(1, seq([]));
@@ -1419,7 +1422,7 @@ test('生产文案的异常部位按生产角色取值：魔王无异常时照�
   {
     const fixture = create_era_fixture();
     const view = prepare_birth(fixture, -3, 2);
-    view.chara.口内妊娠 = 1;
+    view.talent.set(344, 1);
     await fixture
       .load_module('system/chara/chara-pregnancy')
       .ninsin_reach_day(1, seq(new Array(40).fill(0)));
@@ -1436,7 +1439,7 @@ test('直接生产分派覆盖角色上限的魔王与普通角色、近卫、�
   for (const mother of [0, 1]) {
     const fixture = create_era_fixture();
     for (let cid = 0; cid < 90; cid += 1) add_chara(fixture, cid);
-    chara_view(fixture, mother).event.孩子父亲 = -3;
+    chara_view(fixture, mother).cflag.set(111, -3);
     fixture.store.set('itemname:100', '史莱姆');
     assert.equal(
       await fixture
@@ -1477,22 +1480,22 @@ test('每日推进覆盖近产期自动移室、设定禁止移室与育儿提�
     add_chara(fixture, 0, '你'); // 生产段的召唤按魔王等级定怪物等级
     add_chara(fixture, 1, '母亲');
     const view = chara_view(fixture, 1);
-    view.chara.妊娠 = 1;
-    view.event.预产日 = 2;
-    view.invasion.状态 = 0;
+    view.talent.set(153, 1);
+    view.cflag.set(110, 2);
+    view.cflag.set(1, 0);
     fixture.store.set('flag:5', setting ? 1 << 10 : 0);
     await fixture
       .load_module('system/chara/chara-pregnancy')
       .ninsin_main(seq([]));
-    assert.equal(view.invasion.状态, setting ? 0 : 10);
+    assert.equal(view.cflag.get(1), setting ? 0 : 10);
   }
 
   const care = create_era_fixture();
   add_chara(care, 0, '你');
   add_chara(care, 1, '母亲');
   const care_view = chara_view(care, 1);
-  care_view.chara.育儿中 = 1;
-  care_view.event.预产日 = 20;
+  care_view.talent.set(154, 1);
+  care_view.cflag.set(110, 20);
   await care.load_module('system/chara/chara-pregnancy').ninsin_main(seq([]));
   assert.ok(printed(care, '母亲在育儿室照顾孩子……'));
 
@@ -1500,15 +1503,15 @@ test('每日推进覆盖近产期自动移室、设定禁止移室与育儿提�
   add_chara(depart, 0, '你'); // 生产段的召唤按魔王等级定怪物等级
   add_chara(depart, 1, '母亲');
   const depart_view = chara_view(depart, 1);
-  depart_view.chara.育儿中 = 1;
-  depart_view.event.预产日 = -5;
-  depart_view.event.孩子父亲 = -3;
-  depart_view.dungeon.体力上限 = 500;
+  depart_view.talent.set(154, 1);
+  depart_view.cflag.set(110, -5);
+  depart_view.cflag.set(111, -3);
+  depart_view.maxbase.set(0, 500);
   depart.store.set('itemname:100', '史莱姆');
   await depart
     .load_module('system/chara/chara-pregnancy')
     .ninsin_main(seq(new Array(40).fill(0)));
-  assert.equal(depart_view.chara.育儿中, 0);
+  assert.equal(depart_view.talent.get(154), 0);
 
   const unaffected = create_era_fixture();
   add_chara(unaffected, 0, '你');

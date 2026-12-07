@@ -35,10 +35,10 @@
  *     `EraChara.get(cid).<表>.get/set/add(序号)`，不再按域挑门面：
  *     exp/base/cflag/delta/cstr 等各表同一写法，cflag:130/131（凌辱
  *     畏怖记忆：130 = 被凌辱怪物 ID、131 = 畏怖计数，属主 dungeon，
- *     ownership/cflag-ownership.yml "130-131"）也一样。cflag:130/131
+ *     #832 已删除的 ownership 区段表 "130-131"）也一样。cflag:130/131
  *     的读写不再有「读放行、写具名」的区分。
  *   - **CSTR:(ARG):3 = %SAVESTR:(ARG:0)%（初体验对象名）**：CSTR:3-4 属主
- *     train（ownership/cstr-ownership.yml），写走
+ *     train（#832 已删除的 ownership 区段表），写走
  *     `EraChara.get(arg1).cstr.set(3, name_of(arg0))`。
  *   - **`SIF CFLAG:16 == -1 → CFLAG:16 = 995`**：初吻对象标记（995 = 怪物
  *     的阴茎，#47 的 page-info-exp.js 值域注释）。CFLAG:16 是 train 域跨域

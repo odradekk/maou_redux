@@ -1,9 +1,9 @@
-// 变异条目表切片：ere/facade、ere/era-utils、ere/chara、ere/utils（门面与包装层）。
+// 变异条目表切片：ere/era-utils、ere/chara、ere/utils（包装层；门面本体已随 #832 删除）。
 // 字段与运行方式见 tools/mutation-check.mjs 头注释。desc 里的 M 编号不人工
 // 分配，只作引用编号，但全表必须唯一（#295；M117 曾被两票撞号，已改正）
 // ——重号由 gate_shape 随 --verify 秒级核对。
 /** 本分片条数（门 1）：增删条目必须同步改它，理由见 tools/mutation-check.mjs 头注 */
-export const COUNT = 19; // #875 +2（M17561/M17562：juel_settled 漏加 gotjuel、base_settled 不按 maxbase 钳制）; // #874 +1（M17404：palam_settled 漏加 delta——调教收尾的欲情快照）; // #643 -1（M185：产物出处路径注释变异无行为面，出处核对用例删除）；#641 起 -4（M145、M11310–M11312 随 ere/utils/stub-line.js 删除）；#542 起 +3（M11310-M11312：stub-line 的 not_ported_line_wait——
+export const COUNT = 16; // #875 +2（M17561/M17562：juel_settled 漏加 gotjuel、base_settled 不按 maxbase 钳制）; // #874 +1（M17404：palam_settled 漏加 delta——调教收尾的欲情快照）; // #643 -1（M185：产物出处路径注释变异无行为面，出处核对用例删除）；#641 起 -4（M145、M11310–M11312 随 ere/utils/stub-line.js 删除）；#542 起 +3（M11310-M11312：stub-line 的 not_ported_line_wait——；#832 -3（M158/M159/M813：删除门面/生成器/命名表/属性检查与随之失效的断言）
 // 话术退回、丢等键、丢 @函数名，均由 test/page-config.test.js 的 dispatch_config(26/28)
 // 用例盯守）
 //；#547 起 +3（M11575-M11577，era-modsave/era-global 的两个开关循环与首分支——由 test/era-modsave.test.js 与 test/era-global.test.js 盯守）
@@ -45,32 +45,6 @@ export default [
     must_mention: '不被覆盖',
   },
   {
-    desc: 'M158 未声明下标读默认值被删（undefined 泄漏给调用方）',
-    file: 'ere/facade/chara-kojo.js',
-    find: '    return era.get(`cflag:${this.cid}:301`) || 0;',
-    replace: '    return era.get(`cflag:${this.cid}:301`);',
-    tests: ['gen-facade'],
-    must_mention: '读写落到正确寻址',
-  },
-  {
-    desc: 'M159 角色视图不再按 ID 缓存（每次 chara(cid) 新对象）',
-    file: 'ere/facade/chara.js',
-    find: `function chara(cid) {
-  const key = Number(cid);
-  let view = cache.get(key);
-  if (!view) {
-    view = new CharaView(key);
-    cache.set(key, view);
-  }
-  return view;
-}`,
-    replace: `function chara(cid) {
-  return new CharaView(Number(cid));
-}`,
-    tests: ['gen-facade'],
-    must_mention: '按 ID 缓存',
-  },
-  {
     desc: 'M203 一人称直设删除（CSTR:60 = 我 / CFLAG:450 = 9，#383 起真身落在 chara-self-call.js）',
     file: 'ere/system/chara/chara-self-call.js',
     find: "    EraChara.get(cid).cstr.set(60, '我')",
@@ -85,18 +59,6 @@ export default [
     replace: '  if (has_element) { // 变异：检查反转',
     tests: ['chara-init'],
     must_mention: '检查挡住五连',
-  },
-  {
-    desc: 'M813 tequip 门面口塞位寻址错（45 写到 46——#215 四检查位的门面目标）',
-    file: 'ere/facade/chara-train.js',
-    find: `  set 口塞(v) {
-    era.set(\`tequip:\${this.cid}:45\`, v);
-  }`,
-    replace: `  set 口塞(v) {
-    era.set(\`tequip:\${this.cid}:46\`, v);
-  }`,
-    tests: ['tequip-model'],
-    must_mention: '四个口上检查位经 train 域门面可写',
   },
   // —— #493：调教域手写区补的两条 palam 访问器（ownership 无 8/10 的测量
   // 事实，生成器发不出来，改从手写区读「当前值」一侧）——

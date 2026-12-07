@@ -795,10 +795,10 @@ test('CHILD_CARE_CHARA：可访问时进入育儿室，TARGET 指向该角色并
 
   // 口上探针：口上族按 GET_KOJO_NUM() - 100 分发，素质 160 档 → 编号 100 → 族内 0
   const { self_kojo_family } = require('./helpers/kojo-families');
-  const { game } = fixture.load_module('facade/game');
+  const kojo_event = fixture.load_module('utils/self-kojo-event');
   let seen_event = null;
   self_kojo_family.register(0, async () => {
-    seen_event = game.train.初吻与自我口上;
+    seen_event = kojo_event.first_kiss_event;
     return 0;
   });
   fixture.store.set('flag:7', 1); // 口上总开关

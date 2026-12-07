@@ -9,7 +9,7 @@
  *
  * 说明（有意偏离，均注明依据）：
  *   - 全局 A（推进中的单位）经显式传参（#5 决议第六条）；D:20（侵攻度）
- *     是 event 属主（cflag-ownership.yml「502」），经 EraChara.get().cflag.invasion_progress
+ *     是 event 属主（#832 已删除的 ownership 区段表「502」），经 EraChara.get().cflag.invasion_progress
  *     门面读写，unit_move 内部的修改经「传入 walk20 + 返回更新值」显式
  *     换手（dungeon.js 的 D:20 同款承载）；CFLAG:506/507（invasion.新人/
  *     回城标志）与 CFLAG:510/511（event.X坐标/Y坐标，这张工单补的门面字段）

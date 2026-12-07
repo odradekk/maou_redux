@@ -586,8 +586,8 @@ test('MUSEUM 口上不按博物馆口上编号分派：固定低头正文，爱�
       const fixture = await setup_fia(kojo, (f) => {
         if (love) f.store.set(`talent:${CID}:85`, 1);
       });
-      const { game } = fixture.load_module('facade/game');
-      game.event.博物馆口上 = stage;
+      const era_tflag = fixture.load_module('era-utils/era-tflag');
+      era_tflag.set(500, stage);
       const { museum_koujo_family } = require('./helpers/kojo-families');
       await museum_koujo_family.call(kojo.key, { args: [] });
       assert.deepEqual(
@@ -616,8 +616,8 @@ test('非调教族：NTR、处刑与语尾均注册并执行关键状态', async
       `${kojo.name} NTR P==1 状态推进`,
     );
 
-    const { game } = fixture.load_module('facade/game');
-    game.event.犬射精或处刑口上 = 4;
+    const era_tflag = fixture.load_module('era-utils/era-tflag');
+    era_tflag.set(16, 4);
     await require('./helpers/kojo-families').exucution_koujo_family.call(
       kojo.key,
       { args: [] },
@@ -660,7 +660,7 @@ test('#625 交谈·自我介绍：名字与后续是同一行（两处 × ABL:31
           f.store.set(`abl:${CID}:17`, 5); // 的 (TALENT:89 || ABL:17 >= 5)
           f.store.set(`abl:${CID}:31`, abl31);
           if (talked) {
-            f.load_module('facade/chara').chara(CID).kojo.交谈 = 1; // 二次以后
+            f.load_module('era-utils/era-chara').get(CID).cflag.set(357, 1); // 二次以后
           }
         },
         56,
@@ -708,7 +708,7 @@ test('#625 交谈·压抑着呼吸声：工具档与前后文同一行（两处 
             f.store.set(`tequip:${CID}:${tequip}`, 1);
           }
           if (talked) {
-            f.load_module('facade/chara').chara(CID).kojo.交谈 = 1;
+            f.load_module('era-utils/era-chara').get(CID).cflag.set(357, 1);
           }
         },
         56,
@@ -734,7 +734,7 @@ test('#625 交谈·PLAYER 前缀行与各互斥尾段同属一行', async () => 
       seed: (f) => {
         f.store.set(`palam:${CID}:5`, 10000);
         f.store.set(`talent:${CID}:85`, 1);
-        f.load_module('facade/game').game.event.插着不拔 = 1;
+        f.load_module('era-utils/era-tflag').set(60, 1);
       },
       line: '你菲娅一边与你说着话，一边对着你露出了重要的地方。',
     },
@@ -743,7 +743,7 @@ test('#625 交谈·PLAYER 前缀行与各互斥尾段同属一行', async () => 
       seed: (f) => {
         f.store.set(`palam:${CID}:5`, 10000);
         f.store.set(`talent:${CID}:76`, 1);
-        f.load_module('facade/game').game.event.插着不拔 = 1;
+        f.load_module('era-utils/era-tflag').set(60, 1);
       },
       line: '你菲娅开心的朝着你撒着娇，对着你说着色色的话语。',
     },
@@ -774,7 +774,7 @@ test('#625 交谈·PLAYER 前缀行与各互斥尾段同属一行', async () => 
         kojo,
         (f) => {
           seed(f);
-          f.load_module('facade/chara').chara(CID).kojo.交谈 = 1;
+          f.load_module('era-utils/era-chara').get(CID).cflag.set(357, 1);
         },
         56,
       );
@@ -861,7 +861,7 @@ test('#625 GOHOUBI_REQUEST：空首尾夹着的兽名单独成行（CFLAG:504 �
   for (const kojo of FIA_KOJOS) {
     for (const [req, beast] of cases) {
       const fixture = await setup_fia(kojo, (f) => {
-        f.load_module('facade/chara').chara(CID).stronghold.要求奖赏 = req;
+        f.load_module('era-utils/era-chara').get(CID).cflag.set(504, req);
       });
       const {
         gohoubi_request_koujo_family,

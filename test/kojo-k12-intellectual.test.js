@@ -451,8 +451,8 @@ test('SELECTCOM==6（接吻）初吻（TFLAG:13）淫乱主人：推进到 1', a
     f.store.set('talent:20:76', 1);
     f.store.set('tequip:20:89', 0);
     f.store.set('tequip:20:90', 0);
-    const { game } = f.load_module('facade/game');
-    game.train.初吻与自我口上 = 13;
+    const kojo_event = f.load_module('utils/self-kojo-event');
+    kojo_event.first_kiss_event = 13;
   }, 6);
   await speak_k12(fixture);
   assert.deepEqual(fixture.text_lines(), [
@@ -877,8 +877,8 @@ test('dog_kojo_12 SELECTCOM 5 二回目牝犬（TALENT:136）：推进到 6', as
 
 test('self_kojo_k12 TFLAG:13==1（调教后自慰）q=1 百合妄想', async () => {
   const fixture = await setup_k12((f) => {
-    const { game } = f.load_module('facade/game');
-    game.train.初吻与自我口上 = 1;
+    const kojo_event = f.load_module('utils/self-kojo-event');
+    kojo_event.first_kiss_event = 1;
   });
   const mod = fixture.load_module('kojo/kojo-k12-intellectual');
   await mod.self_kojo_k12(undefined, 1);
@@ -890,8 +890,8 @@ test('self_kojo_k12 TFLAG:13==1（调教后自慰）q=1 百合妄想', async () 
 
 test('self_kojo_k12 TFLAG:13==11（妊娠发觉）爱慕+主人种', async () => {
   const fixture = await setup_k12((f) => {
-    const { game } = f.load_module('facade/game');
-    game.train.初吻与自我口上 = 11;
+    const kojo_event = f.load_module('utils/self-kojo-event');
+    kojo_event.first_kiss_event = 11;
     f.store.set('talent:20:85', 1);
     f.store.set('cflag:20:102', 1);
   });
@@ -983,8 +983,8 @@ test('ntr_koujo_k12 P=4（授精）无淫乱/爱慕', async () => {
 
 test('benki_koujo_k12 FLAG:62==0（最下层奉仕）淫乱', async () => {
   const fixture = await setup_k12((f) => {
-    const { game } = f.load_module('facade/game');
-    game.train.肉便器行动 = 0;
+    const era_flag = f.load_module('era-utils/era-flag');
+    era_flag.benki_behavior = 0;
     f.store.set('talent:20:76', 1);
   });
   const mod = fixture.load_module('kojo/kojo-k12-intellectual');
@@ -996,9 +996,9 @@ test('benki_koujo_k12 FLAG:62==0（最下层奉仕）淫乱', async () => {
 
 test('benki_koujo_k12 FLAG:62==0 常识改写（FLAG:63）合并 CALL 称呼', async () => {
   const fixture = await setup_k12((f) => {
-    const { game } = f.load_module('facade/game');
-    game.train.肉便器行动 = 0;
-    game.dungeon.肉便器常识改写 = 1;
+    const era_flag = f.load_module('era-utils/era-flag');
+    era_flag.benki_behavior = 0;
+    era_flag.benki_common_sense = 1;
   });
   const mod = fixture.load_module('kojo/kojo-k12-intellectual');
   await mod.benki_koujo_k12();
@@ -1021,9 +1021,9 @@ test('#599 benki_koujo_k12：行动 3/4/5/6 的首句在名字位置插 FLAG:64 
   ];
   for (const [action, tpl] of cases) {
     const fixture = await setup_k12((f) => {
-      const { game } = f.load_module('facade/game');
-      game.train.肉便器行动 = action;
-      game.dungeon.肉便器常识改写 = 1;
+      const era_flag = f.load_module('era-utils/era-flag');
+      era_flag.benki_behavior = action;
+      era_flag.benki_common_sense = 1;
       f.store.set('flag:64', 2); // 大型犬
     });
     const mod = fixture.load_module('kojo/kojo-k12-intellectual');
@@ -1048,9 +1048,9 @@ test('#584 benki_koujo_k12：「勇者/冒险者」段与后续是同一行（�
   ];
   for (const [action, tail, male, word] of cases) {
     const fixture = await setup_k12((f) => {
-      const { game } = f.load_module('facade/game');
-      game.train.肉便器行动 = action;
-      game.dungeon.肉便器常识改写 = 1;
+      const era_flag = f.load_module('era-utils/era-flag');
+      era_flag.benki_behavior = action;
+      era_flag.benki_common_sense = 1;
       f.store.set('talent:20:122', male);
     });
     const mod = fixture.load_module('kojo/kojo-k12-intellectual');
@@ -1091,8 +1091,8 @@ test('#625 gohoubi_request_koujo_k12：兽名与前后文是同一行（CFLAG:50
 
 test('kojo_message_markcng_12 苦痛刻印Lv3 取得（TFLAG:22==3）', async () => {
   const fixture = await setup_k12((f) => {
-    const { game } = f.load_module('facade/game');
-    game.system.苦痛刻印变动 = 3;
+    const era_tflag = f.load_module('era-utils/era-tflag');
+    era_tflag.set(22, 3);
   });
   const mod = fixture.load_module('kojo/kojo-k12-intellectual');
   await mod.kojo_message_markcng_12();
@@ -1102,8 +1102,8 @@ test('kojo_message_markcng_12 苦痛刻印Lv3 取得（TFLAG:22==3）', async ()
 
 test('kojo_message_markcng_12 快乐刻印Lv3 取得（TFLAG:23==3）', async () => {
   const fixture = await setup_k12((f) => {
-    const { game } = f.load_module('facade/game');
-    game.system.快乐刻印变动 = 3;
+    const era_tflag = f.load_module('era-utils/era-tflag');
+    era_tflag.set(23, 3);
   });
   const mod = fixture.load_module('kojo/kojo-k12-intellectual');
   await mod.kojo_message_markcng_12();

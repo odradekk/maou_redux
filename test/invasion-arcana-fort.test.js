@@ -505,14 +505,14 @@ test('败北狂王线（FLAG:5 位 7）：状态 9，上一次调教对象/助�
   const fixture = stage_zero_world({ win: false });
   fixture.reset_inputs(0, 0);
   fixture.store.set('flag:5', 128);
-  const game_facade = fixture.load_module('facade/game');
-  game_facade.game.event.上次调教对象 = 1; // 正是阿尔
-  game_facade.game.event.上次助手 = 0; // 魔王，不应被动
+  const era_flag = fixture.load_module('era-utils/era-flag');
+  era_flag.last_train_target = 1; // 正是阿尔
+  era_flag.last_assistant = 0; // 魔王，不应被动
   const mod = fixture.load_module('system/invasion/invasion-arcana-fort');
   await mod.arcana_fort(knob());
   assert.equal(fixture.store.get('cflag:1:1'), 9, '狂王线败北 → 状态 9');
-  assert.equal(game_facade.game.event.上次调教对象, -1, 'FLAG:1 清槽');
-  assert.equal(game_facade.game.event.上次助手, 0, 'FLAG:2 不是本人则不动');
+  assert.equal(era_flag.last_train_target, -1, 'FLAG:1 清槽');
+  assert.equal(era_flag.last_assistant, 0, 'FLAG:2 不是本人则不动');
 });
 
 test('候选过滤：非妊娠模式（FLAG:5 位 10 关）把妊娠者挡在列表外', async () => {

@@ -5,9 +5,9 @@
  *
  * 开发套件迁移（#828）：变量读写全部改走 ere/era-utils/ 的访问器，角色表
  * 用 EraChara.get(cid).<表>.get/set(序号)，一维表用 era_flag / era_tflag。
- * 例外：调教外事件码 game.train.初吻与自我口上 是门面手写区的闭包承载属性
- * （开发套件没有等价物），单字母全局 f 也没有对应的静态表，这两处保留原读法。
- * 本文件因此并入 test/gen-facade.test.js 的口上严格检查清单（同 K3/K9/K10 先例）。
+ * 例外：调教外事件码 kojo_event.first_kiss_event 是 self-kojo-event 的闭包
+ * 承载属性（开发套件没有等价物），单字母全局 f 也没有对应的静态表，这两处
+ * 保留原读法。
  *
  * == 姉妹判定（TARGET 是姐姐莉莉，NO:ASSI == 17 是妹妹玛奥） ==
  *
@@ -109,7 +109,7 @@ const {
   peek_aftertrain_s,
 } = require('#/event/event-aftertrain');
 const { heart } = require('#/kojo/kojo-text');
-const { game } = require('#/facade/game');
+const kojo_event = require('#/utils/self-kojo-event');
 const { chara_callname } = require('#/utils/callname-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
@@ -2334,7 +2334,7 @@ async function kojo_message_com_11(rand) {
     // ファーストキス（CFLAG:307 == 0 && TFLAG:13）
     if (
       EraChara.get(target).cflag.get(307) === 0 &&
-      game.train.初吻与自我口上
+      kojo_event.first_kiss_event
     ) {
       if (
         EraChara.get(target).talent.get(76) === 1 &&
@@ -20725,7 +20725,7 @@ async function dog_kojo_11(rand) {
   if (era_flag.selectcom === 6) {
     if (
       EraChara.get(target).cflag.get(307) === 0 &&
-      game.train.初吻与自我口上
+      kojo_event.first_kiss_event
     ) {
       if (EraChara.get(target).talent.get(136) === 1) {
         await era.printAndWait('');
@@ -22127,7 +22127,7 @@ async function self_kojo_k11(rand) {
   const f = era.get('f:0') || 0;
   const cstr2 = EraChara.get(target).cstr.get(2);
   const random = rand ?? rand_n;
-  if (game.train.初吻与自我口上 === 1) {
+  if (kojo_event.first_kiss_event === 1) {
     if (EraChara.get(target).talent.get(9) === 1) {
       await era.printAndWait(`「嘻嘻嘻……哈哈……嘿嘿……咕嘿嘿${heart(1)}」`);
       await era.printAndWait(
@@ -22211,7 +22211,7 @@ async function self_kojo_k11(rand) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 2) {
+  if (kojo_event.first_kiss_event === 2) {
     if (EraChara.get(target).talent.get(9) === 1) {
       await era.printAndWait(`「咕嘿……咕嘿嘿嘿……」`);
       await era.printAndWait(
@@ -22287,7 +22287,7 @@ async function self_kojo_k11(rand) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 3) {
+  if (kojo_event.first_kiss_event === 3) {
     if (EraChara.get(target).talent.get(9) === 1) {
       await era.printAndWait(`「咕呣……咕呣…♪」`);
       await era.printAndWait(`${target_name}带着茫然的表情舔着阴茎……`);
@@ -22356,7 +22356,7 @@ async function self_kojo_k11(rand) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 4) {
+  if (kojo_event.first_kiss_event === 4) {
     if (EraChara.get(target).talent.get(9) === 1) {
       await era.printAndWait('');
       // CFLAG:264  = 3（变量语义：CFLAG 族，264）
@@ -22418,7 +22418,7 @@ async function self_kojo_k11(rand) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 5) {
+  if (kojo_event.first_kiss_event === 5) {
     if (
       EraChara.get(target).talent.get(9) === 1 &&
       (EraChara.get(target).cflag.get(265) < 2 || era_flag.kojo_switch === 2)
@@ -22453,7 +22453,7 @@ async function self_kojo_k11(rand) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 6) {
+  if (kojo_event.first_kiss_event === 6) {
     if (
       EraChara.get(target).talent.get(85) &&
       EraChara.get(target).mark.get(3) < 3
@@ -22468,7 +22468,7 @@ async function self_kojo_k11(rand) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 11) {
+  if (kojo_event.first_kiss_event === 11) {
     if (EraChara.get(target).cflag.get(271) === 0) {
       if (EraChara.get(target).talent.get(9) === 1) {
         await era.printAndWait(
@@ -22580,7 +22580,7 @@ async function self_kojo_k11(rand) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 12) {
+  if (kojo_event.first_kiss_event === 12) {
     if (EraChara.get(target).cflag.get(272) === 0) {
       if (EraChara.get(target).talent.get(9) === 1) {
         await era.printAndWait(`「哈……哈啊……啊啊啊！啊啊啊啊！」`);
@@ -22622,7 +22622,7 @@ async function self_kojo_k11(rand) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 13) {
+  if (kojo_event.first_kiss_event === 13) {
     if (
       EraChara.get(target).talent.get(85) ||
       EraChara.get(target).talent.get(76)
@@ -22643,13 +22643,13 @@ async function self_kojo_k11(rand) {
     EraChara.get(target).cflag.set(273, 1);
   }
 
-  if (game.train.初吻与自我口上 === 14) {
+  if (kojo_event.first_kiss_event === 14) {
     await era.printAndWait(`「啊啊、那孩子走了………」`);
     // CFLAG:274  = 1（变量语义：CFLAG 族，274）
     EraChara.get(target).cflag.set(274, 1);
   }
 
-  if (game.train.初吻与自我口上 === 999) {
+  if (kojo_event.first_kiss_event === 999) {
     if (EraChara.get(target).talent.get(85)) {
       await era.printAndWait('');
     } else {
@@ -22658,7 +22658,7 @@ async function self_kojo_k11(rand) {
   }
 
   // TFLAG:13  = 0（变量语义：TFLAG 族，13）
-  game.train.初吻与自我口上 = 0;
+  kojo_event.first_kiss_event = 0;
 
   return 0;
 }

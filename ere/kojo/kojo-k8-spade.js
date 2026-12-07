@@ -43,8 +43,8 @@
  * 处分方式/展品编号由分发体作为实参传入（#817），不再经 tflag。
  * TFLAG:18 不在本文件读：GOHOUBI_AFTER_KOUJO_K8 与 OSIOKI_KOUJO_K8 由族
  * 把它当 choice 实参传进来（同 K3）。
- * 例外：调教外事件码 game.train.初吻与自我口上 是门面手写区的闭包承载属性
- * （见 ere/facade/game-train.js），开发套件没有等价物，保留门面读。
+ * 例外：调教外事件码 kojo_event.first_kiss_event 是 self-kojo-event 的闭包
+ * 承载属性，开发套件没有等价物，保留这条读法。
  *
  * == 实现状态 ==
  *
@@ -70,7 +70,7 @@ const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
 const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
-const { game } = require('#/facade/game');
+const kojo_event = require('#/utils/self-kojo-event');
 const { chara_callname, chara_name } = require('#/utils/callname-utils');
 const { piercing_state } = require('#/system/train/piercing-state');
 const { PALAMLV } = require('#/data/palam-level-const');
@@ -11175,7 +11175,7 @@ async function self_kojo_k8(rand, q) {
   const cstr2 = EraChara.get(target).cstr.get(2);
 
   // 调教后自慰 CFLAG:261
-  if (game.train.初吻与自我口上 === 1) {
+  if (kojo_event.first_kiss_event === 1) {
     if (EraChara.get(target).talent.get(9) === 1) {
       // 崩坏してしまった場合
       await era.printAndWait(`「啊嗯…嗯啊大人嗯大人………」`);
@@ -11282,7 +11282,7 @@ async function self_kojo_k8(rand, q) {
   }
 
   // レズプレイ CFLAG:262
-  if (game.train.初吻与自我口上 === 2) {
+  if (kojo_event.first_kiss_event === 2) {
     if (EraChara.get(target).talent.get(9) === 1) {
       // 崩坏してしまった場合
       await era.printAndWait(
@@ -11365,7 +11365,7 @@ async function self_kojo_k8(rand, q) {
   }
 
   // 朝フェラ CFLAG:263
-  if (game.train.初吻与自我口上 === 3) {
+  if (kojo_event.first_kiss_event === 3) {
     if (EraChara.get(target).talent.get(9) === 1) {
       // 崩坏してしまった場合
       await era.printAndWait(`「啊…嗯…啾啾…嗯啾…啊啊…好大…好大啊………」`);
@@ -11441,7 +11441,7 @@ async function self_kojo_k8(rand, q) {
   }
 
   // 調教後セックス CFLAG:264
-  if (game.train.初吻与自我口上 === 4) {
+  if (kojo_event.first_kiss_event === 4) {
     if (
       EraChara.get(target).abl.get(2) >= 4 &&
       (EraChara.get(target).cflag.get(264) < 2 || era_flag.kojo_switch === 2)
@@ -11488,7 +11488,7 @@ async function self_kojo_k8(rand, q) {
   }
 
   // 夜這い CFLAG:265
-  if (game.train.初吻与自我口上 === 5) {
+  if (kojo_event.first_kiss_event === 5) {
     if (EraChara.get(target).cflag.get(265) < 1 || era_flag.kojo_switch === 2) {
       if (
         EraChara.get(target).talent.get(9) === 1 &&
@@ -11522,7 +11522,7 @@ async function self_kojo_k8(rand, q) {
   }
 
   // 売却
-  if (game.train.初吻与自我口上 === 6) {
+  if (kojo_event.first_kiss_event === 6) {
     if (EraChara.get(target).talent.get(9) === 1) {
       await era.printAndWait(
         `「坐这个哇车（马车）的话、就能见到哇大人吗？嘿嘿、那就坐上去吧」`,
@@ -11585,7 +11585,7 @@ async function self_kojo_k8(rand, q) {
 
   // 妊娠発覚 CFLAG:271
   // CFLAG:102→誰によって妊娠させられたか（マスター=1,助手=2,奴隷=3,客=4,犬=5,モンスター・触手=6,狂王=7）
-  if (game.train.初吻与自我口上 === 11) {
+  if (kojo_event.first_kiss_event === 11) {
     if (EraChara.get(target).cflag.get(271) === 0) {
       // 崩坏してしまった場合
       if (EraChara.get(target).talent.get(9) === 1) {
@@ -11702,7 +11702,7 @@ async function self_kojo_k8(rand, q) {
   }
 
   // 出産 CFLAG:272（CFLAG:102 语义同上）
-  if (game.train.初吻与自我口上 === 12) {
+  if (kojo_event.first_kiss_event === 12) {
     if (EraChara.get(target).cflag.get(272) === 0) {
       // 崩坏している場合
       if (EraChara.get(target).talent.get(9) === 1) {
@@ -11759,7 +11759,7 @@ async function self_kojo_k8(rand, q) {
   }
 
   // 育児室 CFLAG:273
-  if (game.train.初吻与自我口上 === 13) {
+  if (kojo_event.first_kiss_event === 13) {
     if (
       EraChara.get(target).talent.get(85) ||
       EraChara.get(target).talent.get(76)
@@ -11785,7 +11785,7 @@ async function self_kojo_k8(rand, q) {
   }
 
   // 親離れ時 CFLAG:274
-  if (game.train.初吻与自我口上 === 14) {
+  if (kojo_event.first_kiss_event === 14) {
     if (
       EraChara.get(target).talent.get(85) ||
       EraChara.get(target).talent.get(76)
@@ -11799,7 +11799,7 @@ async function self_kojo_k8(rand, q) {
   }
 
   // 死亡（两支台词均为空——模板未填写）
-  if (game.train.初吻与自我口上 === 999) {
+  if (kojo_event.first_kiss_event === 999) {
     if (EraChara.get(target).talent.get(85)) {
       // 爱慕
       await era.printAndWait(``);
@@ -11810,7 +11810,7 @@ async function self_kojo_k8(rand, q) {
   }
 
   // 寿命による消滅（两支台词均为空，同上）
-  if (game.train.初吻与自我口上 === 998) {
+  if (kojo_event.first_kiss_event === 998) {
     if (EraChara.get(target).talent.get(85)) {
       // 爱慕
       await era.printAndWait(``);
@@ -11821,7 +11821,7 @@ async function self_kojo_k8(rand, q) {
   }
 
   // フラグ初期化
-  game.train.初吻与自我口上 = 0; // TFLAG:13 = 0
+  kojo_event.first_kiss_event = 0; // TFLAG:13 = 0
 
   return 0;
 }

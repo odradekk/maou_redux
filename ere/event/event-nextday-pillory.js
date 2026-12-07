@@ -24,7 +24,6 @@
 
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
-const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_callname } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
@@ -138,7 +137,6 @@ async function pillory(rand = default_rand) {
   }
 
   const name = chara_callname(cid); // %SAVESTR:TARGET%
-  const master = chara_callname(0); // %CALLNAME:MASTER%
   const talent = (n) => EraChara.get(cid).talent.get(n) || 0;
   const cflag = (n) => EraChara.get(cid).cflag.get(n) || 0;
 
@@ -735,8 +733,6 @@ async function pillory(rand = default_rand) {
     conception_check_syoku_to_t(rand);
   }
 
-  void game;
-  void master;
   return 0; // （妊娠チェック + RETURN 0）
 }
 

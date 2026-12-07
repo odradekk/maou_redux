@@ -184,7 +184,7 @@ test('que2mk：QUE2MK 恒返回 0（真身，非占位——SYSTEM_MODEINT 的�
 test('ask_maou_sex：四个分支各自的 TALENT/CFLAG 写入', async () => {
   const fixture = create_era_fixture();
   const { ask_maou_sex } = fixture.load_module('page/page-first-setting');
-  const { chara } = fixture.load_module('facade/chara');
+  const EraChara = fixture.load_module('era-utils/era-chara');
 
   const cases = [
     { result: 0, 童贞: 1, 男人: 1, 扶她: 0, 娇小: 0, 未熟: 0 },
@@ -196,11 +196,11 @@ test('ask_maou_sex：四个分支各自的 TALENT/CFLAG 写入', async () => {
     fixture.set_inputs(c.result);
     const picked = await ask_maou_sex();
     assert.equal(picked, c.result);
-    assert.equal(chara(0).train.童贞, c.童贞);
-    assert.equal(chara(0).chara.男人, c.男人);
-    assert.equal(chara(0).chara.扶她, c.扶她);
-    assert.equal(chara(0).chara.娇小, c.娇小);
-    assert.equal(chara(0).train.未熟, c.未熟);
+    assert.equal(EraChara.get(0).talent.get(1), c.童贞);
+    assert.equal(EraChara.get(0).talent.get(122), c.男人);
+    assert.equal(EraChara.get(0).talent.get(121), c.扶她);
+    assert.equal(EraChara.get(0).talent.get(100), c.娇小);
+    assert.equal(EraChara.get(0).talent.get(135), c.未熟);
   }
 });
 
@@ -218,21 +218,21 @@ test('ask_maou_sex：越界输入不落笔、重问直到有效值（旧引擎�
 test('ask_penis_size 写 chara(0).chara.阴茎的状态', async () => {
   const fixture = create_era_fixture();
   const { ask_penis_size } = fixture.load_module('page/page-first-setting');
-  const { chara } = fixture.load_module('facade/chara');
+  const EraChara = fixture.load_module('era-utils/era-chara');
   fixture.set_inputs(3);
   const picked = await ask_penis_size();
   assert.equal(picked, 3);
-  assert.equal(chara(0).chara.阴茎的状态, 3);
+  assert.equal(EraChara.get(0).talent.get(318), 3);
 });
 
 test('ask_kuangwang_sex 写 game.system.狂王性别，走具名门面不裸写 FLAG:500', async () => {
   const fixture = create_era_fixture();
   const { ask_kuangwang_sex } = fixture.load_module('page/page-first-setting');
-  const { game } = fixture.load_module('facade/game');
+  const era_flag = fixture.load_module('era-utils/era-flag');
   fixture.set_inputs(1);
   const picked = await ask_kuangwang_sex();
   assert.equal(picked, 1);
-  assert.equal(game.system.狂王性别, 1);
+  assert.equal(era_flag.crazylord_gender, 1);
   assert(
     fixture.text_lines().some((t) => t.includes('狂王是支配这个地区的领主')),
   );
@@ -283,8 +283,8 @@ test('first_setting：魔王性别选男性会问肉棒尺寸（条件为真）'
   const { first_setting } = fixture.load_module('page/page-first-setting');
   fixture.set_inputs(0, 2, 0, 0, 0); // 男性 + 肉棒尺寸短小包茎 + 狂王男性 + 随机 + 普通
   await first_setting();
-  const { chara } = fixture.load_module('facade/chara');
-  assert.equal(chara(0).chara.阴茎的状态, 2);
+  const EraChara = fixture.load_module('era-utils/era-chara');
+  assert.equal(EraChara.get(0).talent.get(318), 2);
 });
 
 test('端到端：新的猎物 → 初期奴隶选村娘 → 初始化 → 转向 SHOP 渲染主菜单', async () => {

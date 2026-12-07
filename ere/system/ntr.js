@@ -7,7 +7,6 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const { ntr_koujo } = require('#/kojo/kojo-system');
-const { chara } = require('#/facade/chara');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_callname } = require('#/utils/callname-utils');
 const { default_rand, times_trunc } = require('#/utils/numeric');
@@ -270,7 +269,7 @@ async function ntr_play(cid, rand = default_rand) {
       EraChara.get(cid).talent.set(0, 0);
       EraChara.get(cid).talent.set(280, 1);
       EraChara.get(cid).cflag.set(15, 105);
-      chara(cid).system.设置狂王纹章(rand(8) + 10);
+      EraChara.get(cid).cstr.set(rand(8) + 10, '狂王的纹章');
       await era.printAndWait(`${name_of(cid)}的身体已经完全变成了狂王的形状了`);
       return 0;
     }

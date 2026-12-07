@@ -1,9 +1,10 @@
-// 变异条目表切片：tools/ 下的检查器与生成器自身（trace/engine-contract/ownership/gen-facade/facade-names）。
+// 变异条目表切片：tools/ 下的检查器与生成器自身（trace/engine-contract/ownership 等；
+// 门面生成器、命名表与属性检查器已随 #832 删除，对应条目一并删除）。
 // 字段与运行方式见 tools/mutation-check.mjs 头注释。desc 里的 M 编号不人工
 // 分配，只作引用基准，但全表必须唯一（#295；M117 曾被两票撞号，已改正）
 // ——重号由 gate_shape 随 --verify 秒级核对。
 /** 本分片条数（门 1）：增删条目必须同步改它，理由见 tools/mutation-check.mjs 头注 */
-export const COUNT = 92; // #980 M18305 改锚（门面命名表把 5 号「喷乳绝顶」加回来——产物与名字表失同步；条数不变）；#973 +1（M18305：门面命名表把 6 号「普通射精绝顶」加回来）；#961 +4（M17952–M17955：模块级 require 图无环锁的取边、SCC、自环与路径拼装）；#904 -6（M161–M166 随域检查工具与其行为锁一并删除）；#819 +6（M15900–M15905：Palam 文件按 juel 表识别、info 级提示默认不收集）；#822 +1（M15709：门面命名表不再接受全角拉丁字母）；+3（M14220–M14222：子进程超时检查的扫描器跳过注释）；#536 -8 +2（启动自检随串行档改走隔离副本删除，条目一并删；M14210：串行档就地变异；M14211：串行档不看副本对照）；#646 +2（M14200：出处检查的只占位符模板串；M14201：--changed 按 tests: 选条目）；#641 -96（追溯与存根检查条目随相应工具与清单一并删除）；更早的计数沿革见 git 历史
+export const COUNT = 80; // #980 M18305 改锚（门面命名表把 5 号「喷乳绝顶」加回来——产物与名字表失同步；条数不变）；#973 +1（M18305：门面命名表把 6 号「普通射精绝顶」加回来）；#961 +4（M17952–M17955：模块级 require 图无环锁的取边、SCC、自环与路径拼装）；#904 -6（M161–M166 随域检查工具与其行为锁一并删除）；#819 +6（M15900–M15905：Palam 文件按 juel 表识别、info 级提示默认不收集）；#822 +1（M15709：门面命名表不再接受全角拉丁字母）；+3（M14220–M14222：子进程超时检查的扫描器跳过注释）；#536 -8 +2（启动自检随串行档改走隔离副本删除，条目一并删；M14210：串行档就地变异；M14211：串行档不看副本对照）；#646 +2（M14200：出处检查的只占位符模板串；M14201：--changed 按 tests: 选条目）；#641 -96（追溯与存根检查条目随相应工具与清单一并删除）；更早的计数沿革见 git 历史；#832 -12（M157/M160/M179/M180/M181/M182/M10707/M10708/M10710/M10712/M18305：删除门面/生成器/命名表/属性检查与随之失效的断言）
 
 export default [
   {
@@ -13,22 +14,6 @@ export default [
     replace: '    if (false) {',
     tests: ['conflict-marker-check'],
     must_mention: '行中标记必须红',
-  },
-  {
-    desc: 'M157 生成区/手写区：--force 重写整文件而不经标记替换',
-    file: 'tools/gen-facade.js',
-    find: '      replace_generated_section(existing, spec.section()),',
-    replace: '      spec.body,',
-    tests: ['gen-facade'],
-    must_mention: '只替换生成区',
-  },
-  {
-    desc: 'M160 字段同时出现在非属主域（属主过滤被掏空）',
-    file: 'tools/gen-facade.js',
-    find: '.filter(([, owner]) => owner === domain)',
-    replace: '.filter(() => true)',
-    tests: ['gen-facade'],
-    must_mention: '口上域切片缺名',
   },
   {
     desc: 'M172 调用点规则的界值检查被拆（只查下界，barWidth=24 放行）',
@@ -79,46 +64,6 @@ export default [
       'const RENDERER_MAP_RE = /^js\\/app\\.2cccec57\\.js\\.map$/; // 变异：写死哈希',
     tests: ['engine-contract-check'],
     must_mention: '仍能定位',
-  },
-  {
-    desc: 'M179 yml 合流被拆（YML_NAME_FILES 删 mark，mark 名字只剩手写表）',
-    file: 'tools/gen-facade.js',
-    find: "  mark: 'Mark.yml',\n",
-    replace: '',
-    tests: ['gen-facade'],
-    must_mention: '两源合流',
-  },
-  {
-    desc: 'M180 两源冲突检查被拆（名字不一致时静默择手写，不再报错）',
-    file: 'tools/gen-facade.js',
-    find: `    if (from_yml !== manual.name) {
-      throw new Error(
-        \`两源名字不一致 \${table}:\${index}：yml 列名「\${from_yml}」vs facade-names「\${manual.name}」——yml 列名是唯一真相，先对齐再生成\`,
-      );
-    }`,
-    replace: `    if (from_yml !== manual.name) {
-      return manual;
-    }`,
-    tests: ['gen-facade'],
-    must_mention: '名字不一致',
-  },
-  {
-    desc: 'M181 delta 属主结论被改（train → system，切片落错域文件）',
-    file: 'tools/facade-names.js',
-    find: `const PORT_TABLE_OWNERS = {
-  delta: 'train',`,
-    replace: `const PORT_TABLE_OWNERS = {
-  delta: 'system',`,
-    tests: ['gen-facade'],
-    must_mention: '移植自建表门面',
-  },
-  {
-    desc: 'M182 cflag 好感度补名下标错位（2 → 3，写进别的槽）',
-    file: 'tools/facade-names.js',
-    find: "  2: named('好感度', 'CFLAG:2 主人による調教経験(好感度)'),",
-    replace: "  3: named('好感度', 'CFLAG:2 主人による調教経験(好感度)'),",
-    tests: ['gen-facade'],
-    must_mention: '好感度',
   },
   {
     desc: 'M373 三处 asar 候选悄悄不一致一条（引擎定位在三个文件里各写一份，不一致的后果是静默降级而非报错）',
@@ -340,56 +285,6 @@ export default [
     test_name: 'SIGINT 能中断串行档，并把目标文件还原',
   },
   // —— #493：新加的门面属性检查器自己的行为锁 ——
-  {
-    desc: 'M10707 门面属性存在性检查焊死（直链上的 chara() 属性都放行——探针用例必须抓到失明，#493）',
-    file: 'tools/facade-property-check.mjs',
-    find: `    if (members.length >= 2) {
-      checked += 1;
-      if (!ctx.props.get(domain).has(members[1])) {`,
-    replace: `    if (members.length >= 2) {
-      checked += 1;
-      if (false) { // 变异：属性存在性检查焊死`,
-    tests: ['facade-property-check'],
-    must_mention: '探针的属性名未被逐处报出',
-  },
-  {
-    desc: 'M10708 手写区访问器不再解析（Object.defineProperty 的属性集为空，chara().dungeon.体力上限 一类被误判缺失，#493）',
-    file: 'tools/facade-property-check.mjs',
-    find: `  while ((match = defined.exec(text))) {
-    props.add(match[1]);
-  }`,
-    replace: `  while (false && (match = defined.exec(text))) {
-    props.add(match[1]);
-  }`,
-    tests: ['facade-property-check'],
-    must_mention: '门面属性检查应全绿，实际退出',
-  },
-  {
-    desc: 'M10710 域切片别名判定焊死（const kojo = chara(x).kojo 之后的 kojo.<属性> 不再判——第 14 处那类写法失明，#493）',
-    file: 'tools/facade-property-check.mjs',
-    find: `      checked += 1;
-      if (!ctx.props.get(domain).has(members[0])) {`,
-    replace: `      checked += 1;
-      if (false) { // 变异：别名判定焊死`,
-    tests: ['facade-property-check'],
-    must_mention: '别名上的属性未被报出',
-  },
-  {
-    desc: 'M10712 视图别名判定焊死（const view = chara(x) 之后的 view.<域>.<属性> 不再判——第三条判定面失明，#493）',
-    file: 'tools/facade-property-check.mjs',
-    find: `      if (members.length < 2) {
-        continue;
-      }
-      checked += 1;
-      if (!ctx.props.get(domain).has(members[1])) {`,
-    replace: `      if (members.length < 2) {
-        continue;
-      }
-      checked += 1;
-      if (false) { // 变异：视图别名判定焊死`,
-    tests: ['facade-property-check'],
-    must_mention: '视图别名上的属性未被报出',
-  },
 
   // —— #532：--verify 只读（目标同为 tools/mutation-check.mjs）——
   {
@@ -842,14 +737,6 @@ export default [
       '注释不是代码：注释里不成对的引号和提到的 spawnSync(...) 都不影响判定',
     must_mention: '只该报出第 8 行那一处',
   },
-  {
-    desc: 'M15709 门面命名表不再接受全角拉丁字母（yml 名字全角化后访问器被丢弃）',
-    file: 'tools/facade-names.js',
-    find: '\\uff21-\\uff3a\\uff41-\\uff5a][A-Za-z0-9_\\u4e00-\\u9fff\\uff21-\\uff3a\\uff41-\\uff5a]*$/;',
-    replace: '\\uff21-\\uff3a\\uff41-\\uff5a][A-Za-z0-9_\\u4e00-\\u9fff]*$/;',
-    tests: ['display-name-fullwidth'],
-    must_mention: "NAME_RE.test('抖Ｓ气质')",
-  },
   // —— #819：Palam.yml 的识别与调教期表提示的默认口径 ——
   {
     desc: 'M15900 表定义不再登记 Palam 这个文件名（本仓库的 Palam.yml 重新被当成自定义一维表）',
@@ -939,22 +826,5 @@ export default [
     tests: ['require-cycle'],
     test_name: '环检测自证',
     must_mention: '三节点环必须报成',
-  },
-  {
-    desc: 'M18305 门面命名表把 5 号「喷乳绝顶」加回来（产物没跟着重生成，名字表与生成区失同步）（#973/#980）',
-    file: 'tools/facade-names.js',
-    find: `const NAMES = {
-  cflag,
-  flag,`,
-    replace: `const ex = {
-  5: named('喷乳绝顶', 'EX:5 射精·喷乳（变异注入）'),
-};
-
-const NAMES = {
-  cflag,
-  ex,
-  flag,`,
-    tests: ['gen-facade'],
-    must_mention: 'chara-system.js',
   },
 ];

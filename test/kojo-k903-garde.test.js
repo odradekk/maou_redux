@@ -315,20 +315,19 @@ test('PALAMCNG：221-229 的九个首超条件各自只置一次', async () => {
 
 test('MARKCNG：297-300 四种刻印 Lv3 均各自推进', async () => {
   const cases = [
-    ['苦痛刻印变动', 297],
-    ['快乐刻印变动', 298],
-    ['屈服刻印变动', 299],
-    ['反抗刻印变动', 300],
+    [22, 297], // 苦痛刻印变动（TFLAG:22）
+    [23, 298], // 快乐刻印变动
+    [24, 299], // 屈服刻印变动
+    [21, 300], // 反抗刻印变动
   ];
-  for (const [name, cflag] of cases) {
+  for (const [tflag, cflag] of cases) {
     const fixture = await setup_k903();
-    const { game } = fixture.load_module('facade/game');
-    game.system[name] = 3;
+    fixture.load_module('era-utils/era-tflag').set(tflag, 3);
     await mark_change();
     assert.equal(
       fixture.store.get(`cflag:${CID}:${cflag}`),
       1,
-      `${name}推进 CFLAG:${cflag}`,
+      `TFLAG:${tflag} 推进 CFLAG:${cflag}`,
     );
   }
 });
@@ -539,8 +538,8 @@ test('#625 GOHOUBI_REQUEST 保留 Y=0、兽名与前后文同一行（要求奖�
   ];
   for (const [req, beast] of cases) {
     const fixture = await setup_k903();
-    const { chara } = fixture.load_module('facade/chara');
-    chara(CID).stronghold.要求奖赏 = req;
+    const EraChara = fixture.load_module('era-utils/era-chara');
+    EraChara.get(CID).cflag.set(504, req);
     const { gohoubi_request_koujo_family } = require('./helpers/kojo-families');
     await gohoubi_request_koujo_family.call(KEY, { args: [] });
     assert.deepEqual(

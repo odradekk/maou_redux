@@ -478,7 +478,7 @@ test('SELF_KOJO_K7 TFLAG:13==4（调教后性交）：s 读 peek_aftertrain_s()�
   fixture.store.set('base:20:0', 500);
   fixture.store.set('talent:0:122', 1); // 主人男性
   fixture.store.set('abl:20:2', 6); // V感觉 → s += 3（走 CALL SELF_KOJO 前设置的跨函数全局 S）
-  await aftertrain.aftertrain_sex_check(); // 内部 game.train.初吻与自我口上 = 4 后 CALL SELF_KOJO
+  await aftertrain.aftertrain_sex_check(); // 内部 kojo_event.first_kiss_event = 4 后 CALL SELF_KOJO
   const lines = fixture.text_lines();
   assert.ok(
     lines.some((l) => l.includes('起泡沫了')),
@@ -562,8 +562,8 @@ test('BENKI_KOUJO_K7：角色即 A（TARGET=A 后 era_flag.target 承接），�
   const fixture = await setup_k7((f) => {
     f.store.set('talent:20:76', 1);
   });
-  const { game } = fixture.load_module('facade/game');
-  game.train.肉便器行动 = 0;
+  const era_flag = fixture.load_module('era-utils/era-flag');
+  era_flag.benki_behavior = 0;
   const { benki_koujo_family } = require('./helpers/kojo-families');
   await benki_koujo_family.call(7, { args: [] });
   assert.deepEqual(fixture.text_lines(), [
@@ -846,10 +846,10 @@ test('录像自我介绍：开口的各支给录像内容加上「自我介绍�
       f.store.set('cflag:20:357', cflag);
       for (const [key, value] of Object.entries(seed)) f.store.set(key, value);
     }, 56);
-    const { game } = fixture.load_module('facade/game');
-    game.kojo.录像内容 = 1; // 处女丧失位已记下
+    const era_tflag = fixture.load_module('era-utils/era-tflag');
+    era_tflag.set(32, 1); // 处女丧失位已记下
     await speak_k7(fixture, () => 0);
-    assert.equal(game.kojo.录像内容, hit ? 3 : 1, label);
+    assert.equal(era_tflag.get(32), hit ? 3 : 1, label);
   }
 });
 

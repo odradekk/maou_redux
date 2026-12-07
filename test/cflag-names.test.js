@@ -7,8 +7,7 @@
  * 「登记」这件事的几面都钉住：
  *
  *   - **登记面**（不依赖引擎）：源码按字面量下标寻址的 cflag 序号，要么在
- *     CFlag.yml 里有一条，要么在下面那份**无名位清单**里；中文键与
- *     tools/facade-names.js 逐条一致；id 唯一。
+ *     CFlag.yml 里有一条，要么在下面那份**无名位清单**里；id 唯一。
  *   - **add 落点**（不依赖引擎）：「era.add」 打在任何未登记序号上都是
  *     「undefined + n = NaN」（#830 的机制），因此字面量地址的 add 必须全部
  *     登记——这一条是 NaN 那一类缺陷的通用守卫，#982 的 7 个落点由它兜住。
@@ -34,7 +33,6 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 
-const { NAMES } = require('../tools/facade-names');
 const { load_engine_bundle } = require('./helpers/engine-bundle');
 const { load_repo_variable_tables } = require('./helpers/static-tables');
 
@@ -57,8 +55,7 @@ const YML_DIR = path.join(REPO_ROOT, 'yml');
  *     备份到魔王与配偶的 621 上，全库没有任何读点。
  *
  * 清单是显式的：新出现一个无名字的下标当场红，而不是悄悄停在「读 undefined、
- * 写 NaN」。152 / 450 / 800 不在此列——它们有名字、已登记，缺的只是门面
- * 那一侧的条目，#983 补齐后「yml 有名字、facade-names 没有」的清单归零。
+ * 写 NaN」。152 / 450 / 800 不在此列——它们有名字、已登记。
  */
 const UNNAMED_IDS = [77, 621];
 
@@ -186,8 +183,10 @@ test('源码按字面量下标寻址的 cflag 序号：已登记，或在那份�
       '新补名字的请登记进 yml，确实没有名字来源的才加进 UNNAMED_IDS',
   );
   // 扫描本身要有产出——正则失效会让上面的断言退化成空转
+  // 门面删除（#832）后，门面生成区里每个属性一条的 era.get 字面量地址
+  // 一并消失；236 是当前源码的实底，再少就说明扫描失效了。
   assert.ok(
-    addresses.size >= 250,
+    addresses.size >= 220,
     `从 ere/ 扫出的 cflag 序号只有 ${addresses.size} 个，扫描八成失效了`,
   );
 });
@@ -277,34 +276,6 @@ test('CFlag.yml 的条数与两次补登的面对得上（#831 / #982）', () =>
     declared.size,
     '同一个序号不得出现两次（引擎装载时按序号去重，后者会顶掉前者并告警）',
   );
-});
-
-test('中文键与 tools/facade-names.js 逐条一致，双向上都没有缺口（#831 / #983）', () => {
-  const declared = declared_ids();
-  const manual = new Map(
-    Object.entries(NAMES.cflag).map(([index, entry]) => [
-      Number(index),
-      entry.name,
-    ]),
-  );
-  const problems = [];
-  for (const [index, key] of declared) {
-    if (!manual.has(index)) {
-      problems.push(`CFlag.yml 多出 facade-names 没有的 ${index}「${key}」`);
-      continue;
-    }
-    if (manual.get(index) !== key) {
-      problems.push(
-        `CFlag.yml 的 ${index} 中文键「${key}」与 facade-names「${manual.get(index)}」不一致`,
-      );
-    }
-  }
-  for (const [index, key] of manual) {
-    if (!declared.has(index)) {
-      problems.push(`CFlag.yml 缺 ${index}「${key}」（facade-names 有名字）`);
-    }
-  }
-  assert.deepEqual(problems, [], '名字只有一个来源：tools/facade-names.js');
 });
 
 // —— 以下驱动 app.asar 的真方法，无引擎时整组 skip ——

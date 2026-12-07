@@ -13,7 +13,7 @@
  *     beginTrain 建、endTrain 删；
  *   - 写入通道的域归属：40/41/43/45-48 属主 train（本文件 train 域内
  *     直写）；42 属主 chara——AFTERTRAIN_CLOTH 的写经 chara(cid).chara.
- *     特别服装类型 门面（#71，ownership/cflag-ownership.yml "42"）。
+ *     特别服装类型 门面（#71，#832 已删除的 ownership 区段表 "42"）。
  *
  * == TFLAG:45 的调教外通道（#179 TFLAG:18 同样处置） ==
  *

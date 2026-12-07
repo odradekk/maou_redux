@@ -570,8 +570,8 @@ test('KOJO_MESSAGE_PALAMCNG_13：首次 C 绝顶推进 CFLAG:225', async () => {
 
 test('KOJO_MESSAGE_MARKCNG_13：苦痛刻印变动==3 推进 CFLAG:297', async () => {
   const fixture = await setup_k13();
-  const { game } = fixture.load_module('facade/game');
-  game.system.苦痛刻印变动 = 3;
+  const era_tflag = fixture.load_module('era-utils/era-tflag');
+  era_tflag.set(22, 3);
   const { kojo_message_markcng_family } = require('./helpers/kojo-families');
   await kojo_message_markcng_family.call(13, { args: [] });
   assert.deepEqual(
@@ -606,8 +606,8 @@ test('SELECTCOM==20（正常位）初回处女：默认档推进 CFLAG:321', asy
 test('SELF_KOJO_K13 TFLAG:13==6（卖却）：进入 SELL_MATURO_K0 真身', async () => {
   const fixture = await setup_k13();
   fixture.set_inputs(999);
-  const { game } = fixture.load_module('facade/game');
-  game.train.初吻与自我口上 = 6;
+  const kojo_event = fixture.load_module('utils/self-kojo-event');
+  kojo_event.first_kiss_event = 6;
   const { self_kojo_family } = require('./helpers/kojo-families');
   await self_kojo_family.call(13, { args: [] });
   assert.ok(fixture.text_lines().includes('要卖到哪个市场？'));
@@ -657,8 +657,8 @@ test('DUNGEON_VICTORY_K13：体力过半不追加低体力旁白', async () => {
 
 test('DUNGEON_ATTACK_K13：侵略状态==2 默认档 rand 0', async () => {
   const fixture = await setup_k13();
-  const { chara } = fixture.load_module('facade/chara');
-  chara(31).invasion.状态 = 2;
+  const EraChara = fixture.load_module('era-utils/era-chara');
+  EraChara.get(31).cflag.set(1, 2);
   const { dungeon_attack_family } = require('./helpers/kojo-families');
   await dungeon_attack_family.call(13, { args: [seq_rand(0)] });
   assert.deepEqual(
@@ -735,8 +735,8 @@ test('GOBI_KOUJO_K13：ARG:0==1 取语尾（返回文字，#570）', async () =>
 
 test('BENKI_KOUJO_K13：肉便器行动==0 默认档', async () => {
   const fixture = await setup_k13();
-  const { game } = fixture.load_module('facade/game');
-  game.train.肉便器行动 = 0;
+  const era_flag = fixture.load_module('era-utils/era-flag');
+  era_flag.benki_behavior = 0;
   const { benki_koujo_family } = require('./helpers/kojo-families');
   await benki_koujo_family.call(13, { args: [] });
   assert.deepEqual(
@@ -763,8 +763,8 @@ test('NTR_KOUJO_K13：P==1 爱慕分支首次经 CFLAG:650/651 标记', async ()
   const fixture = await setup_k13((f) => {
     f.store.set('talent:31:85', 1);
   });
-  const { game } = fixture.load_module('facade/game');
-  game.system.狂王性别 = 0;
+  const era_flag = fixture.load_module('era-utils/era-flag');
+  era_flag.crazylord_gender = 0;
   const { ntr_koujo_family } = require('./helpers/kojo-families');
   await ntr_koujo_family.call(13, { args: [seq_rand(0), 1] });
   assert.ok(
@@ -795,8 +795,8 @@ test('NTR_KOUJO_K13：连续无后缀 PRINT 是一行，输出一条（#600/#625
         f.store.set('exp:31:60', 1);
       }
     });
-    const { game } = fixture.load_module('facade/game');
-    game.system.狂王性别 = king_sex;
+    const era_flag = fixture.load_module('era-utils/era-flag');
+    era_flag.crazylord_gender = king_sex;
     const { ntr_koujo_family } = require('./helpers/kojo-families');
     await ntr_koujo_family.call(13, { args: [seq_rand(0), 1] });
     const lines = fixture.text_lines();
@@ -870,7 +870,7 @@ test('#625 正常位二回目·恳求三档：尾段与前后文同一行', asyn
       f.store.set('mark:31:2', 3);
       f.store.set('abl:31:2', 3);
       f.store.set('talent:31:157', 1);
-      f.load_module('facade/chara').chara(31).kojo.正常位 = 2;
+      f.load_module('era-utils/era-chara').get(31).cflag.set(321, 2);
     }, 20);
     const { kojo_message_com_family } = require('./helpers/kojo-families');
     await kojo_message_com_family.call(13, {
@@ -896,7 +896,7 @@ test('#625 背后位二回目·恳求三档：尾段与前后文同一行', asyn
       f.store.set('mark:31:2', 3);
       f.store.set('abl:31:2', 3);
       f.store.set('talent:31:157', 1);
-      f.load_module('facade/chara').chara(31).kojo.背后位 = 2;
+      f.load_module('era-utils/era-chara').get(31).cflag.set(322, 2);
     }, 21);
     const { kojo_message_com_family } = require('./helpers/kojo-families');
     await kojo_message_com_family.call(13, {
@@ -919,7 +919,7 @@ test('#625 背后位二回目·把…弄乱：尾段与前后文同一行', asyn
       f.store.set('mark:31:2', 3);
       f.store.set('abl:31:2', 3);
       f.store.set('talent:31:157', 1);
-      f.load_module('facade/chara').chara(31).kojo.背后位 = 2;
+      f.load_module('era-utils/era-chara').get(31).cflag.set(322, 2);
     }, 21);
     const { kojo_message_com_family } = require('./helpers/kojo-families');
     // 抽签序：rand_n(2)=0 → rand_n(2) → rand_n(3)≠0 → rand_n(2)≠0
@@ -952,8 +952,8 @@ test('#625 NTR_KOUJO_K13 それ以外支：三处整行（武器名/处女膜/�
         f.store.set('exp:31:60', 1);
       }
     });
-    const { game } = fixture.load_module('facade/game');
-    game.system.狂王性别 = king_sex;
+    const era_flag = fixture.load_module('era-utils/era-flag');
+    era_flag.crazylord_gender = king_sex;
     const { ntr_koujo_family } = require('./helpers/kojo-families');
     await ntr_koujo_family.call(13, { args: [seq_rand(0), 1] });
     const lines = fixture.text_lines();
@@ -1031,7 +1031,7 @@ test('#625 背后位·哈啊…请您：前缀行并入各支（整段与另两�
       f.store.set('mark:31:2', 3);
       f.store.set('abl:31:2', 3);
       f.store.set('talent:31:157', 1);
-      f.load_module('facade/chara').chara(31).kojo.背后位 = 2;
+      f.load_module('era-utils/era-chara').get(31).cflag.set(322, 2);
     }, 21);
     const { kojo_message_com_family } = require('./helpers/kojo-families');
     await kojo_message_com_family.call(13, { args: [seq_rand(...draws)] });
@@ -1052,7 +1052,7 @@ test('#625 背后位·有感觉了什么的：前缀行并入三条互斥终点'
   for (const { draws, expect } of cases) {
     const fixture = await setup_k13((f) => {
       f.store.set('mark:31:2', 3);
-      f.load_module('facade/chara').chara(31).kojo.背后位 = 2;
+      f.load_module('era-utils/era-chara').get(31).cflag.set(322, 2);
     }, 21);
     const { kojo_message_com_family } = require('./helpers/kojo-families');
     await kojo_message_com_family.call(13, { args: [seq_rand(...draws)] });
@@ -1074,7 +1074,7 @@ test('#625 背后位·这副模样／好羞耻：两处抽签的行拼成一条'
   for (const { draws, expect } of cases) {
     const fixture = await setup_k13((f) => {
       f.store.set('mark:31:2', 3);
-      f.load_module('facade/chara').chara(31).kojo.背后位 = 2;
+      f.load_module('era-utils/era-chara').get(31).cflag.set(322, 2);
     }, 21);
     const { kojo_message_com_family } = require('./helpers/kojo-families');
     await kojo_message_com_family.call(13, { args: [seq_rand(...draws)] });
@@ -1093,7 +1093,7 @@ test('#625 GOHOUBI_REQUEST_KOUJO_K13：兽名与前后文同一行（CFLAG:504 �
   ];
   for (const [req, beast] of cases) {
     const fixture = await setup_k13((f) => {
-      f.load_module('facade/chara').chara(31).stronghold.要求奖赏 = req;
+      f.load_module('era-utils/era-chara').get(31).cflag.set(504, req);
     });
     const { gohoubi_request_koujo_family } = require('./helpers/kojo-families');
     await gohoubi_request_koujo_family.call(13, { args: [] });

@@ -24,8 +24,8 @@
  *     位 5「先制不可」判定。
  *   - death_check4 比 death_check2 少一档：狂王分支没有
  *     `TALENT:280 && 气力 <= 1000` 的提前丧失战意档（death_check2 有）。
- *   - 弹药（CFLAG:571）属 dungeon 域，invasion 侧写走 chara 门面的
- *     dungeon.弹药（tools/facade-names.js 的 571 号存取器，#470）。
+ *   - 弹药（CFLAG:571）属 dungeon 域，invasion 侧写走开发套件的动态
+ *     访问器（#470）。
  */
 
 'use strict';

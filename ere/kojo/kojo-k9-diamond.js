@@ -55,7 +55,7 @@ const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
 const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
-const { game } = require('#/facade/game');
+const kojo_event = require('#/utils/self-kojo-event');
 const { chara_callname, chara_name } = require('#/utils/callname-utils');
 const { piercing_state } = require('#/system/train/piercing-state');
 const {
@@ -2262,7 +2262,10 @@ async function kojo_message_com_9(rand) {
   }
 
   if (era_flag.selectcom == 6) {
-    if (EraChara.get(target).cflag.get(307) == 0 && game.train.初吻与自我口上) {
+    if (
+      EraChara.get(target).cflag.get(307) == 0 &&
+      kojo_event.first_kiss_event
+    ) {
       if (
         EraChara.get(target).talent.get(76) == 1 &&
         era_flag.assiplay == 0 &&
@@ -9587,7 +9590,10 @@ async function dog_kojo_9(rand) {
   }
 
   if (era_flag.selectcom == 6) {
-    if (EraChara.get(target).cflag.get(307) == 0 && game.train.初吻与自我口上) {
+    if (
+      EraChara.get(target).cflag.get(307) == 0 &&
+      kojo_event.first_kiss_event
+    ) {
       if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait('');
       } else if (EraChara.get(target).talent.get(76) == 1) {
@@ -10895,7 +10901,7 @@ async function self_kojo_k9() {
   const cstr2 = EraChara.get(target).cstr.get(2); // %CSTR:2%（孩子生父的自定义称呼，K3 先例）
   const q = 0; // event-aftertrain 尚未把 Q 传入 SELF_KOJO（K3 kojo-k3-noble.js 先例）
 
-  if (game.train.初吻与自我口上 == 1) {
+  if (kojo_event.first_kiss_event == 1) {
     if (EraChara.get(target).talent.get(9) == 1) {
       await era.printAndWait(`${target_name}就像被弄坏的玩具一样不停地自慰………`);
     } else if (q == 1) {
@@ -10974,7 +10980,7 @@ async function self_kojo_k9() {
     }
   }
 
-  if (game.train.初吻与自我口上 == 2) {
+  if (kojo_event.first_kiss_event == 2) {
     if (EraChara.get(target).talent.get(9) == 1) {
       await era.printAndWait(`「大姐姐~…欧派…想要大欧派………」`);
       await era.printAndWait(
@@ -11072,7 +11078,7 @@ async function self_kojo_k9() {
     }
   }
 
-  if (game.train.初吻与自我口上 == 3) {
+  if (kojo_event.first_kiss_event == 3) {
     if (EraChara.get(target).talent.get(9) == 1) {
       await era.printAndWait(
         `「哈噗嗯~…嗯~…嗯嗯~…大鸡巴~～…大鸡巴~～…好好吃哦~～♪」`,
@@ -11144,7 +11150,7 @@ async function self_kojo_k9() {
     }
   }
 
-  if (game.train.初吻与自我口上 == 4) {
+  if (kojo_event.first_kiss_event == 4) {
     if (
       EraChara.get(target).abl.get(2) >= 4 &&
       (EraChara.get(target).cflag.get(264) < 2 || era_flag.kojo_switch == 2)
@@ -11189,7 +11195,7 @@ async function self_kojo_k9() {
     }
   }
 
-  if (game.train.初吻与自我口上 == 5) {
+  if (kojo_event.first_kiss_event == 5) {
     if (EraChara.get(target).cflag.get(265) < 1 || era_flag.kojo_switch == 2) {
       if (
         EraChara.get(target).talent.get(9) == 1 &&
@@ -11218,7 +11224,7 @@ async function self_kojo_k9() {
     }
   }
 
-  if (game.train.初吻与自我口上 == 6) {
+  if (kojo_event.first_kiss_event == 6) {
     if (EraChara.get(target).talent.get(9) == 1) {
       await era.printAndWait(
         `「哎～…啊～…只要坐上这个马车、就很多的大鸡巴了吗？那我要坐～！」`,
@@ -11301,7 +11307,7 @@ async function self_kojo_k9() {
     }
   }
 
-  if (game.train.初吻与自我口上 == 11) {
+  if (kojo_event.first_kiss_event == 11) {
     if (EraChara.get(target).cflag.get(271) == 0) {
       if (EraChara.get(target).talent.get(9) == 1) {
         await era.printAndWait(
@@ -11413,7 +11419,7 @@ async function self_kojo_k9() {
     }
   }
 
-  if (game.train.初吻与自我口上 == 12) {
+  if (kojo_event.first_kiss_event == 12) {
     if (EraChara.get(target).cflag.get(272) == 0) {
       if (EraChara.get(target).talent.get(9) == 1) {
         await era.printAndWait(`「啊哈~…啊哈~…生出来了………」`);
@@ -11465,7 +11471,7 @@ async function self_kojo_k9() {
     }
   }
 
-  if (game.train.初吻与自我口上 == 13) {
+  if (kojo_event.first_kiss_event == 13) {
     if (
       EraChara.get(target).talent.get(85) ||
       EraChara.get(target).talent.get(76)
@@ -11488,7 +11494,7 @@ async function self_kojo_k9() {
     EraChara.get(target).cflag.set(273, 1);
   }
 
-  if (game.train.初吻与自我口上 == 14) {
+  if (kojo_event.first_kiss_event == 14) {
     if (
       EraChara.get(target).talent.get(85) ||
       EraChara.get(target).talent.get(76)
@@ -11501,7 +11507,7 @@ async function self_kojo_k9() {
     EraChara.get(target).cflag.set(274, 1);
   }
 
-  if (game.train.初吻与自我口上 == 999) {
+  if (kojo_event.first_kiss_event == 999) {
     if (EraChara.get(target).talent.get(85)) {
       await era.printAndWait('');
     } else {
@@ -11510,7 +11516,7 @@ async function self_kojo_k9() {
   }
 
   // TFLAG:13  = 0（变量语义：TFLAG 族，13）
-  game.train.初吻与自我口上 = 0;
+  kojo_event.first_kiss_event = 0;
 
   return 0;
 }

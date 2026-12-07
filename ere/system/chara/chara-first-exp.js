@@ -40,7 +40,6 @@
 'use strict';
 
 const EraChara = require('#/era-utils/era-chara');
-const { chara } = require('#/facade/chara');
 const { default_rand } = require('#/utils/numeric');
 
 /**
@@ -306,15 +305,14 @@ function pick_three(options, rand) {
  */
 function chara_first_exp(cid, rand = default_rand) {
   const t = (index) => EraChara.get(cid).talent.get(index) || 0;
-  const train = chara(cid).train;
-  const dungeon = chara(cid).dungeon;
+  const view = EraChara.get(cid);
   const not_virgin = () => t(0) === 0; // TALENT:0 処女 == 0（非処女）
 
   // 四项产物的初值（写回在函数末）
-  let first_kiss = train.初吻对象; // CFLAG:16
-  let kiss_name = train.初吻对象名; // CSTR:4
-  let first_sex = train.初体验对象; // CFLAG:15
-  let sex_name = train.初体验对象名; // CSTR:3
+  let first_kiss = view.cflag.get(16); // CFLAG:16
+  let kiss_name = view.cstr.get(4); // CSTR:4
+  let first_sex = view.cflag.get(15); // CFLAG:15
+  let sex_name = view.cstr.get(3); // CSTR:3
   let kiss_point = 0;
   let matched_gender = 0;
   // 候选对象的性别，1 男 / 2 女 / 3 扶她 / 4 随机
@@ -327,7 +325,7 @@ function chara_first_exp(cid, rand = default_rand) {
     first_sex = 0;
   }
   // 有性交或卖春经验 → 初吻的可能性还在（把 -1 拉回 0）
-  if ((dungeon.性交经验 > 0 || dungeon.卖淫经验 > 0) && first_kiss === -1) {
+  if ((view.exp.get(5) > 0 || view.exp.get(74) > 0) && first_kiss === -1) {
     first_kiss = 0;
   }
 
@@ -335,7 +333,7 @@ function chara_first_exp(cid, rand = default_rand) {
   if (
     kiss_name === '' &&
     first_kiss === 0 &&
-    dungeon.兽奸经验 > 0 &&
+    view.exp.get(56) > 0 &&
     rand(20) === 0
   ) {
     first_kiss = 996;
@@ -347,7 +345,7 @@ function chara_first_exp(cid, rand = default_rand) {
   if (
     kiss_name === '' &&
     first_kiss === 0 &&
-    dungeon.兽奸经验 > 0 &&
+    view.exp.get(56) > 0 &&
     rand(10) === 0
   ) {
     first_kiss = 997;
@@ -359,7 +357,7 @@ function chara_first_exp(cid, rand = default_rand) {
   if (
     kiss_name === '' &&
     first_kiss === 0 &&
-    dungeon.兽奸经验 > 0 &&
+    view.exp.get(56) > 0 &&
     rand(5) === 0
   ) {
     first_kiss = 998;
@@ -606,11 +604,11 @@ function chara_first_exp(cid, rand = default_rand) {
     first_kiss = 301; // 扶她でヴァギナ
   }
 
-  // 写回四项（CFLAG:15/16 与 CSTR:3/4 属 train 域，走门面）
-  train.初吻对象 = first_kiss; // CFLAG:16
-  train.初吻对象名 = kiss_name; // CSTR:4
-  train.初体验对象 = first_sex; // CFLAG:15
-  train.初体验对象名 = sex_name; // CSTR:3
+  // 写回四项（CFLAG:15/16 与 CSTR:3/4 属 train 域，走开发套件）
+  view.cflag.set(16, first_kiss); // CFLAG:16
+  view.cstr.set(4, kiss_name); // CSTR:4
+  view.cflag.set(15, first_sex); // CFLAG:15
+  view.cstr.set(3, sex_name); // CSTR:3
 }
 
 module.exports = { chara_first_exp };

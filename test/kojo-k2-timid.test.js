@@ -323,8 +323,8 @@ test('PALAMCNG：润滑首次超过 LV2', async () => {
 
 test('MARKCNG：苦痛刻印 LV3 取得', async () => {
   const fixture = await setup_k2();
-  const { game } = fixture.load_module('facade/game');
-  game.system.苦痛刻印变动 = 3;
+  const era_tflag = fixture.load_module('era-utils/era-tflag');
+  era_tflag.set(22, 3);
   const { kojo_message_markcng_2 } = fixture.load_module('kojo/kojo-k2-timid');
   await kojo_message_markcng_2(seq_rand(0, 0));
   assert.ok(
@@ -402,7 +402,7 @@ test('#625 交谈·自我介绍：本名与后续是同一行（首次 / 二次�
       f.store.set('tequip:31:53', 1); // 摄影中
       f.store.set('abl:31:17', 5); // 的 (TALENT:89 || ABL:17 >= 5)
       if (talked) {
-        f.load_module('facade/chara').chara(31).kojo.交谈 = 1; // 二次以后
+        f.load_module('era-utils/era-chara').get(31).cflag.set(357, 1); // 二次以后
       }
       if (with_note) {
         f.store.set('abl:31:31', 3); // ABL:31 >= 3 → 拼接「还有一个人手淫…」
@@ -432,7 +432,7 @@ test('#625 交谈·按捺住声音：工具档三档与前后文同一行（首�
         f.store.set('palam:31:5', 10000); // >= PALAMLV[4]
         f.store.set('palam:31:4', 10000);
         if (talked) {
-          f.load_module('facade/chara').chara(31).kojo.交谈 = 1;
+          f.load_module('era-utils/era-chara').get(31).cflag.set(357, 1);
         }
         if (tequip) {
           f.store.set(`tequip:31:${tequip}`, 1);

@@ -10,7 +10,7 @@
  */
 
 const EraChara = require('#/era-utils/era-chara');
-const { game } = require('#/facade/game');
+const kojo_event = require('#/utils/self-kojo-event');
 const { MASTER } = require('#/utils/master');
 
 /**
@@ -20,20 +20,20 @@ const { MASTER } = require('#/utils/master');
  * @returns {number} 亲族关系编码（TFLAG:14）
  */
 function incest(target, player) {
-  game.train.近亲与自我口上 = 0;
+  kojo_event.relation_event = 0;
 
   // 按 21 → 25 顺序覆盖（后号覆盖前号）；数组只是把同构的逐号判断收进循环。
   for (const index of [21, 22, 23, 24]) {
     const relation = EraChara.get(target).cflag.get(index);
     if (relation !== 0 && relation % 100 === player) {
-      game.train.近亲与自我口上 = Math.floor(relation / 100) + 1;
+      kojo_event.relation_event = Math.floor(relation / 100) + 1;
     }
   }
 
   const relation25 = EraChara.get(target).cflag.get(25);
   if (relation25 !== 0 && relation25 % 100 === player) {
     // 此处字面读取 CFLAG:24，不是 CFLAG:25。
-    game.train.近亲与自我口上 =
+    kojo_event.relation_event =
       Math.floor(EraChara.get(target).cflag.get(24) / 100) + 1;
   }
 
@@ -43,10 +43,10 @@ function incest(target, player) {
       (index) => EraChara.get(target).cflag.get(index) === -1,
     )
   ) {
-    game.train.近亲与自我口上 = 1;
+    kojo_event.relation_event = 1;
   }
 
-  return game.train.近亲与自我口上;
+  return kojo_event.relation_event;
 }
 
 module.exports = { incest };

@@ -106,7 +106,6 @@ const {
 } = require('#/system/dungeon/battle-state');
 const { monsterplay_list } = require('#/system/dungeon/monster-play');
 const { life_list } = require('#/page/page-life-list');
-const { chara } = require('#/facade/chara');
 const { default_rand } = require('#/utils/numeric');
 
 /** 判定返回值：不可结婚（状态不对） */
@@ -1056,23 +1055,22 @@ function apply_first_kiss(arg) {
   if ((EraChara.get(arg).cflag.get(16) ?? 0) !== -1) return;
   era.print('【初吻】');
   const spouse = EraChara.get(arg).cflag.get(601) || 0;
-  const view = chara(arg).train;
   if (spouse === SPOUSE_YOU) {
     // 既有写法先后写 1 与「你的 ID + 1」（你的 ID 恒 0，两次同值，
     // 第一行是冗余赋值）；#21 起角色 ID 即编号，故两次同值
-    view.初吻对象 = FIRST_KISS_YOU;
-    view.初吻对象名 = name_of(0); // CSTR:4
+    EraChara.get(arg).cflag.set(16, FIRST_KISS_YOU);
+    EraChara.get(arg).cstr.set(4, name_of(0)); // CSTR:4
     if ((EraChara.get(0).cflag.get(16) ?? 0) === -1) {
       // 調教者の初吻（NO:ARG + 1 编码）
       EraChara.get(0).cflag.set(16, arg + 1);
       EraChara.get(0).cstr.set(4, name_of(arg));
     }
   } else if (spouse === SPOUSE_DOG) {
-    view.初吻对象 = FIRST_KISS_DOG;
+    EraChara.get(arg).cflag.set(16, FIRST_KISS_DOG);
   } else if (spouse === SPOUSE_TENTACLE) {
-    view.初吻对象 = FIRST_KISS_TENTACLE;
+    EraChara.get(arg).cflag.set(16, FIRST_KISS_TENTACLE);
   } else {
-    view.初吻对象 = FIRST_KISS_OTHER;
+    EraChara.get(arg).cflag.set(16, FIRST_KISS_OTHER);
   }
 }
 

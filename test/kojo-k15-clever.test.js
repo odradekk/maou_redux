@@ -2243,8 +2243,8 @@ test('DUNGEON_VICTORY それ以外 RAND；ATTACK 侵攻中それ以外', async (
 
 test('BENKI FLAG:62==0 空 PRINTFORMW；NTR P==1 推进 650/651', async () => {
   const benki = await setup_k15();
-  const { game } = benki.load_module('facade/game');
-  game.train.肉便器行动 = 0;
+  const era_flag = benki.load_module('era-utils/era-flag');
+  era_flag.benki_behavior = 0;
   const { benki_koujo_family } = require('./helpers/kojo-families');
   await benki_koujo_family.call(KEY, { args: [] });
   assert.ok(benki.text_lines().includes(''), 'BENKI 空 PRINTFORMW');

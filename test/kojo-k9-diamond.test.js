@@ -333,8 +333,8 @@ test('KOJO_MESSAGE_MARKCNG_9：苦痛刻印变动==3 且 CFLAG:297==0 触发苦�
 
 test('SELF_KOJO_K9 TFLAG:13==1（自慰）崩坏分支：TALENT:9==1 时走崩坏台词', async () => {
   const fixture = await setup_k9((f) => f.store.set('talent:20:9', 1));
-  const { game } = fixture.load_module('facade/game');
-  game.train.初吻与自我口上 = 1;
+  const kojo_event = fixture.load_module('utils/self-kojo-event');
+  kojo_event.first_kiss_event = 1;
   const { self_kojo_family } = require('./helpers/kojo-families');
   await self_kojo_family.call(9, { args: [] });
   assert.equal(
@@ -355,7 +355,7 @@ test('SELF_KOJO_K9 TFLAG:13==4（调教后性交）：s 读 peek_aftertrain_s()�
   fixture.store.set('base:20:0', 500);
   fixture.store.set('talent:0:122', 1); // 主人男性
   fixture.store.set('abl:20:2', 6); // V感觉 → s += 3
-  await aftertrain.aftertrain_sex_check(); // 内部 game.train.初吻与自我口上 = 4 后 CALL SELF_KOJO
+  await aftertrain.aftertrain_sex_check(); // 内部 kojo_event.first_kiss_event = 4 后 CALL SELF_KOJO
   const lines = fixture.text_lines();
   assert.ok(
     lines.some((l) => l.includes('被中出了4回后露出满足的表情')),
@@ -449,8 +449,8 @@ test('BENKI_KOUJO_K9：门面 game.train.肉便器行动 条件', async () => {
   const fixture = await setup_k9((f) => {
     f.store.set('talent:20:76', 1);
   });
-  const { game } = fixture.load_module('facade/game');
-  game.train.肉便器行动 = 0;
+  const era_flag = fixture.load_module('era-utils/era-flag');
+  era_flag.benki_behavior = 0;
   const { benki_koujo_family } = require('./helpers/kojo-families');
   await benki_koujo_family.call(9, { args: [] });
   assert.deepEqual(fixture.text_lines(), ['「更加地…更加地…弄脏我吧~…♡」']);

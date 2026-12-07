@@ -80,8 +80,8 @@ test('KOJO_MESSAGE_MARKCNG_10 头部检查①ASSI&&ASSIPLAY 静默跳过', async
     era_flag.assi = 21;
     era_flag.assiplay = 1;
   });
-  const { game } = fixture.load_module('facade/game');
-  game.system.苦痛刻印变动 = 3;
+  const era_tflag = fixture.load_module('era-utils/era-tflag');
+  era_tflag.set(22, 3);
   const { kojo_message_markcng_family } = require('./helpers/kojo-families');
   await kojo_message_markcng_family.call(10, { args: [] });
   assert.deepEqual(fixture.text_lines(), []);
@@ -291,8 +291,8 @@ test('KOJO_MESSAGE_PALAMCNG_10：P1 = PALAM:3 + DELTA:3 首次超过 PALAMLV:2 �
 
 test('KOJO_MESSAGE_MARKCNG_10：苦痛刻印变动==3 且 CFLAG:297==0 触发苦痛刻印Lv3首次口上', async () => {
   const fixture = await setup_k10();
-  const { game } = fixture.load_module('facade/game');
-  game.system.苦痛刻印变动 = 3;
+  const era_tflag = fixture.load_module('era-utils/era-tflag');
+  era_tflag.set(22, 3);
   const { kojo_message_markcng_family } = require('./helpers/kojo-families');
   await kojo_message_markcng_family.call(10, { args: [] });
   assert.deepEqual(fixture.text_lines(), [
@@ -318,9 +318,9 @@ test('KOJO_MESSAGE_PALAMCNG_10 处女丧失：反感与不快的本回增量满 
         f.store.set('delta:20:11', 300); // 反感
         f.store.set('delta:20:12', displeasure); // 不快
       });
-      const { game } = fixture.load_module('facade/game');
-      game.train.处女丧失 = 1;
-      game.train.主人导致处女丧失 = 1;
+      const era_tflag = fixture.load_module('era-utils/era-tflag');
+      era_tflag.set(3, 1);
+      era_tflag.set(20, 1);
       const {
         kojo_message_palamcng_family,
       } = require('./helpers/kojo-families');
@@ -364,8 +364,8 @@ test('SELF_KOJO_K10 调教后自慰：按 AFTERTRAIN 自慰检查算出的次数
 
 test('SELF_KOJO_K10 TFLAG:13==13（自我口上·孕育）：CSTR:2 插值', async () => {
   const fixture = await setup_k10();
-  const { game } = fixture.load_module('facade/game');
-  game.train.初吻与自我口上 = 13;
+  const kojo_event = fixture.load_module('utils/self-kojo-event');
+  kojo_event.first_kiss_event = 13;
   fixture.store.set('talent:20:85', 1);
   fixture.store.set('talent:20:153', 1);
   fixture.store.set('cstr:20:2', '主人');
@@ -412,8 +412,8 @@ test('DUNGEON_VICTORY_K10：体力过半（60%）时不追加低体力台词', a
 
 test('DUNGEON_ATTACK_K10：侵略状态==2 与其余分档文案不同', async () => {
   const fixture = await setup_k10();
-  const { chara } = fixture.load_module('facade/chara');
-  chara(20).invasion.状态 = 2;
+  const EraChara = fixture.load_module('era-utils/era-chara');
+  EraChara.get(20).cflag.set(1, 2);
   const { dungeon_attack_family } = require('./helpers/kojo-families');
   await dungeon_attack_family.call(10, { args: [() => 0] });
   assert.deepEqual(fixture.text_lines(), ['「燃烧吧！」']);
@@ -476,8 +476,8 @@ test('BENKI_KOUJO_K10：门面 game.train.肉便器行动 五档', async () => {
   const fixture = await setup_k10((f) => {
     f.store.set('talent:20:76', 1);
   });
-  const { game } = fixture.load_module('facade/game');
-  game.train.肉便器行动 = 0;
+  const era_flag = fixture.load_module('era-utils/era-flag');
+  era_flag.benki_behavior = 0;
   const { benki_koujo_family } = require('./helpers/kojo-families');
   await benki_koujo_family.call(10, { args: [] });
   assert.deepEqual(fixture.text_lines(), ['「哈啊～…更多更多…用力干人家吧♡」']);

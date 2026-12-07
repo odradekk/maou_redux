@@ -26,7 +26,7 @@
  * == 保护集合：不是黑名单，是「主启动图的装载责任」 ==
  *
  * 判断条件**不**写成「禁止 kojo 顶层 require com-*」——那太粗，正当的顶层
- * 依赖（`#/kojo/kojo-text`、`#/facade/*`、`#/utils/*`，乃至底座
+ * 依赖（`#/kojo/kojo-text`、`#/utils/*`，乃至底座
  * `#/kojo/kojo-system` / `#/system/event/registry` / `#/system/flow/game-state`
  * ——它们被几十个文件正当顶层 require）不该被拦。
  *

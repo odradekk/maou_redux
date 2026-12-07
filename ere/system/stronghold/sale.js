@@ -32,7 +32,7 @@ const SALE_BACK_KEY = 999;
 const { remove_character } = require('#/system/chara-removal');
 const { remember_sale_price } = require('#/event/event-aftertrain');
 const { self_kojo } = require('#/kojo/kojo-system');
-const { game } = require('#/facade/game');
+const kojo_event = require('#/utils/self-kojo-event');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const era_modsave = require('#/era-utils/era-modsave');
@@ -456,7 +456,7 @@ async function sale_chara(
       remember_sale_price(price);
       // 旧引擎在据点也可写 TFLAG；EraElectron 的 tflag 表只存在于
       // 调教期。这里改用口上调用链内的事件码，不伪造调教结算。
-      await game.train.with_self_kojo_event(6, () =>
+      await kojo_event.with_self_kojo_event(6, () =>
         self_kojo(rand, undefined, true),
       );
       era.print(`${name}以${price}点卖掉了。`);

@@ -1,13 +1,11 @@
 /**
  * @file 调教期表、flag、cstr 的名字登记（issue #830）。
  *
- * TFlag / TEquip / Stain 的名字此前只写在 tools/facade-names.js 里，yml 侧是
- * 空表；flag 有一批源码在用的序号没有登记；cstr 的八个名字同样只在
- * facade-names。本文件把「登记」这件事的两侧都钉住：
+ * TFlag / TEquip / Stain 的名字曾只登记在已删除的门面名字表里（#832 删除），
+ * 现在唯一来源是 yml/ 侧；本文件把「登记」这件事的两侧都钉住：
  *
  *   - **登记面**（不依赖引擎）：源码里按字面量下标寻址的 flag / tflag /
- *     tequip / stain / cstr 序号，必须在对应 yml 里有一条；四张调教域表的中文
- *     键必须与 facade-names.js 逐条一致（名字只有一个来源）。
+ *     tequip / stain / cstr 序号，必须在对应 yml 里有一条。
  *   - **行为面**（驱动 app.asar）：登记会改变引擎行为，五条都要有用例——
  *     ① beginTrain 把登记的 tflag 序号预置 0；② add 打在登记过的槽上不再出
  *     NaN（未登记的槽仍是 NaN，这就是「登记顺手修掉的那批点」的判据）；
@@ -29,7 +27,6 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 
-const { NAMES } = require('../tools/facade-names');
 const { load_engine_bundle } = require('./helpers/engine-bundle');
 const { load_repo_variable_tables } = require('./helpers/static-tables');
 
@@ -182,13 +179,15 @@ test('源码按字面量下标寻址的 flag / tflag 序号都已登记（#830�
     (sum, sites) => sum + sites.size,
     0,
   );
-  assert.ok(total >= 150, `从 ere/ 扫出的序号只有 ${total} 个，扫描八成失效了`);
+  // 门面删除（#832）后，门面生成区里每个属性一条的 era.get 字面量地址
+  // 一并消失；112 是当前源码的实底，再少就说明扫描失效了。
+  assert.ok(total >= 100, `从 ere/ 扫出的序号只有 ${total} 个，扫描八成失效了`);
 });
 
-// tequip / stain 的建模范围是各自的族票定的（#215 的 15 个装具位、facade-names
-// 的三个污渍位），源码里还有一批照样在写、但没有名字来源的下标。这份缺口钉在
-// 这里：新出现一个无名字的下标会当场红，而不是悄悄停在「读 undefined、写 NaN」
-// 的状态里等人发现。
+// tequip / stain 的建模范围是各自的族票定的（#215 的 15 个装具位、
+// yml/Stain.yml 的三个污渍位），源码里还有一批照样在写、但没有名字来源的
+// 下标。这份缺口钉在这里：新出现一个无名字的下标会当场红，而不是悄悄停在
+// 「读 undefined、写 NaN」的状态里等人发现。
 test('tequip / stain 的无名下标是一份已知清单（本票不补，随族票建模）（#830）', () => {
   const addresses = literal_addresses();
   const gap = (table) =>
@@ -199,7 +198,7 @@ test('tequip / stain 的无名下标是一份已知清单（本票不补，随�
   assert.deepEqual(
     gap('tequip'),
     [11, 13, 14, 15, 16, 17, 19, 43, 44, 46, 47, 49, 88, 98],
-    'TEQUIP 的未建模位：源码在写、facade-names 没有名字（随 ownership 与族票补）',
+    'TEQUIP 的未建模位：源码在写、yml 名字表没有名字（随族票补）',
   );
   assert.deepEqual(
     gap('stain'),
@@ -213,42 +212,6 @@ test('tequip / stain 的无名下标是一份已知清单（本票不补，随�
     [30],
     'CSTR 只差 30（处刑称号，只写不读、没有名字来源）',
   );
-});
-
-test('四张调教域表的中文键与 tools/facade-names.js 逐条一致（#830）', () => {
-  const problems = [];
-  for (const table of ['tflag', 'tequip', 'stain', 'cstr']) {
-    const declared = declared_ids(table);
-    const manual = new Map(
-      Object.entries(NAMES[table]).map(([index, entry]) => [
-        Number(index),
-        entry.name,
-      ]),
-    );
-    for (const [index, key] of declared) {
-      if (!manual.has(index)) {
-        // cstr 的 31 / 60 是 #830 之前就登记的两条（角色预设在用、没有门面
-        // 字段），其余表出现无名条目就是凭空多出来的一格
-        if (table !== 'cstr') {
-          problems.push(
-            `${TABLES[table]} 多出 facade-names 没有的 ${table}:${index}「${key}」`,
-          );
-        }
-      } else if (manual.get(index) !== key) {
-        problems.push(
-          `${TABLES[table]} 的 ${table}:${index} 中文键「${key}」与 facade-names「${manual.get(index)}」不一致`,
-        );
-      }
-    }
-    for (const [index, key] of manual) {
-      if (!declared.has(index)) {
-        problems.push(
-          `${TABLES[table]} 缺 ${table}:${index}「${key}」（facade-names 有名字）`,
-        );
-      }
-    }
-  }
-  assert.deepEqual(problems, [], '名字只有一个来源：facade-names.js');
 });
 
 // —— 以下驱动 app.asar 的真方法，无引擎时整组 skip ——
@@ -333,7 +296,7 @@ engine_test(
       assert.equal(
         declared.size,
         106,
-        'TFlag.yml 应登记 106 条（facade-names 全覆盖）',
+        'TFlag.yml 应登记 106 条（#830 全量登记）',
       );
       for (const index of declared.keys()) {
         assert.equal(
@@ -409,7 +372,7 @@ engine_test(
       }
       assert.equal(api.add('stain:31:2', 1), 1, 'STAIN:2 阴茎污渍');
       assert.equal(api.add('stain:31:2', 4), 5, '位掩码累加：1 | 4');
-      // 对照：facade-names 没有的 tequip 序号仍是 undefined + n = NaN
+      // 对照：yml 名字表没有的 tequip 序号仍是 undefined + n = NaN
       assert.ok(Number.isNaN(api.add('tequip:31:17', 1)));
     });
   },

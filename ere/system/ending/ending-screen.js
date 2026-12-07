@@ -40,6 +40,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { begin, STATE } = require('#/system/flow/game-state');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
@@ -49,7 +50,6 @@ const { char_init } = require('#/system/chara/chara-init');
 const { char_make, name_reset } = require('#/system/chara/char-make');
 const { get_look_info } = require('#/system/chara/look-info');
 const { party_char_del } = require('#/system/dungeon/dungeon-party');
-const { chara } = require('#/facade/chara');
 const { show_chara_info } = require('#/page/page-chara-info-show'); // #390 起真身
 const { default_rand } = require('#/utils/numeric');
 
@@ -90,7 +90,7 @@ async function ending_1() {
   // 用 0 表示可调教/可派遣（可选目标、能力提升、换号、派遣四个页面的判据都是
   // === 0，全库从不写 1）。其余加入点同样显式写状态，村娘那条路径是最早的
   // 先例（event-first.js）
-  chara(35).invasion.状态 = 0;
+  EraChara.get(35).cflag.set(1, 0);
   await char_init(35);
 
   // WAIT
@@ -265,7 +265,7 @@ async function char_gift(arg, rand = default_rand) {
       a = no_chara; // A = CHARANUM - 1（#21：角色号即预设号）
       // 状态归 0（在城里可操作）：贡品是奴隶，不是待机中的勇者——理由同
       // ENDING_1 的菲娅那一处
-      chara(a).invasion.状态 = 0;
+      EraChara.get(a).cflag.set(1, 0);
       await char_init(a);
       // 贡品播报（head/tail 与角色名拼接，见函数头）
       era.drawLine({ isSolid: true });
@@ -301,9 +301,9 @@ async function char_gift(arg, rand = default_rand) {
       await add_chara_ex(rand_chara);
       a = rand_chara;
       // 发色：沿用上一轮的 HAIRCOLOR，0 时落 1（跨域写走门面）
-      chara(a).chara.头发颜色 = haircolor;
-      if (chara(a).chara.头发颜色 === 0) {
-        chara(a).chara.头发颜色 = 1;
+      EraChara.get(a).talent.set(300, haircolor);
+      if (EraChara.get(a).talent.get(300) === 0) {
+        EraChara.get(a).talent.set(300, 1);
       }
       // loop 2 的行数快照 = LINECOUNT
       line_count_2 = era.getLineCount();
@@ -364,7 +364,7 @@ async function char_gift(arg, rand = default_rand) {
       // 写不全它，改由 rule 把 1-11 一并写进受理集，越界值由引擎在输入框里
       // 拒收（见 utils/input-rule.js）。
       const picked = await era.input({ rule: '(?:10|11|[1-9])' });
-      chara(a).chara.头发颜色 = picked;
+      EraChara.get(a).talent.set(300, picked);
       haircolor = picked;
       continue; // GOTO INPUT_LOOP_2
     }
@@ -377,7 +377,7 @@ async function char_gift(arg, rand = default_rand) {
     // CALL CHAR_MAKE, PERSONAL, ARG → CFLAG:RESULT:1 = 0 → A = RESULT
     const made = await char_make(a, personal, arg, rand);
     a = made;
-    chara(a).invasion.状态 = 0;
+    EraChara.get(a).cflag.set(1, 0);
     // 種族年齢再設定（FLAG:5 位 12/13 时；由 #385 落在
     // ere/system/chara/chara-body.js）
     const settings = era.get('flag:5') || 0;
@@ -386,10 +386,13 @@ async function char_gift(arg, rand = default_rand) {
       // → CFLAG:A:452 = RESULT。落进 CFLAG:452 的是**函数返回值**（种族年龄），
       // 不是入参 CFLAG:451（人类换算年龄）；随机源按仓库约定透传（#385 的真身
       // 在 ere/system/chara/chara-body.js）
-      chara(a).chara.种族年龄 = race_age_generate(
-        era.get(`cflag:${a}:451`) || 0,
-        era.get(`talent:${a}:314`) || 0,
-        rand,
+      EraChara.get(a).cflag.set(
+        452,
+        race_age_generate(
+          era.get(`cflag:${a}:451`) || 0,
+          era.get(`talent:${a}:314`) || 0,
+          rand,
+        ),
       );
     }
     // 定人选播报

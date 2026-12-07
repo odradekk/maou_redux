@@ -256,8 +256,8 @@ async function sacrifice_flow(cid, background) {
     era.print(`${dashes()}< 完 全 召 唤 >${dashes()}  `);
     era.setAlign('left'); // 左对齐
     era.setColor(); // 复原颜色
-    // 三处跨域写一律走属主域门面（#71 决定；属主见 ownership/cflag-ownership.yml
-    // "1"（invasion）/"700"（chara）/"820"（chara）与 flag-ownership.yml "80"）
+    // 三处跨域写已随开发套件迁移改走动态访问器（属主见 #832 已删除的
+    // ownership 区段表："1"（invasion）/"700"（chara）/"820"（chara）/"80"（flag））
     EraChara.get(shadow).cflag.set(1, 0);
     EraChara.get(shadow).cflag.set(700, 1);
     EraChara.get(shadow).cflag.set(820, 666666);

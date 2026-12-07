@@ -25,7 +25,7 @@
  *     （[0] 走 era_flag.last_save_no，[1..9] 直写；list_data 的高亮比较
  *     只读 [0]，裸名比较即如此）；
  *   - CSTR:MASTER:99（故事名）→ chara(0).system.故事名（门面访问器，
- *     cstr:0:99——ownership 属主 system）。99 自 #830 起登记在 yml/CStr.yml：
+ *     cstr:0:99——#832 已删除的 ownership 区段表的属主 system）。99 自 #830 起登记在 yml/CStr.yml：
  *     addCharacter 会给每个新角色把这个槽预置成空串（引擎的 cstr 分支用
  *     `?? ""`），读侧 `|| ''` 与写入都不受影响；旧档里已加入的角色仍是
  *     undefined，同样按空串用。登记带来的只是「新角色的槽存在且为空」）；

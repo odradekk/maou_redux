@@ -36,7 +36,6 @@ const era_exflag = require('#/era-utils/era-exflag');
 const era_flag = require('#/era-utils/era-flag');
 const era_item = require('#/era-utils/era-item');
 const era_tflag = require('#/era-utils/era-tflag');
-const { chara } = require('#/facade/chara');
 const {
   com_able_family,
   com_family,
@@ -952,7 +951,7 @@ train_message_b_family.register(52, async () => {
 
 train_message_b_family.register(53, async () => {
   era.print(
-    chara(target_id()).train.录像摄影
+    EraChara.get(target_id()).tequip.get(53)
       ? '★★★录像摄影结束★★★'
       : '★★★录像摄影开始★★★',
   );
@@ -999,7 +998,7 @@ train_message_b_family.register(57, async () => {
 
 train_message_b_family.register(58, async () => {
   era.print(
-    chara(target_id()).train.浴室PLAY
+    EraChara.get(target_id()).tequip.get(58)
       ? `${chara_callname(era_flag.player)}带${target_name()}回了房间…`
       : `${chara_callname(era_flag.player)}带${target_name()}去了浴室…`,
   );
