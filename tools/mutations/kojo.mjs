@@ -2614,11 +2614,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2342 EVENTTRAIN 主体 FLAG:7 <= 0 检查删（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `  const assi_name = chara_callname(assi); // %SAVESTR:ASSI%
+    find: `  const assi_name = chara_name(assi); // %SAVESTR:ASSI%
   if (era_flag.kojo_switch <= 0) {
     return 0;
   }`,
-    replace: `  const assi_name = chara_callname(assi); // %SAVESTR:ASSI%
+    replace: `  const assi_name = chara_name(assi); // %SAVESTR:ASSI%
   if (false) {
     // 变异：FLAG:7 <= 0 检查删
     return 0;
@@ -2906,14 +2906,14 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2364 K11_KOJO2 崩坏条件错格（TALENT:9==1 改 ==0）（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+    find: `  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
 
   if (EraChara.get(target).talent.get(9) == 1 && era_flag.kojo_switch == 2) {
     // 崩坏
     era.drawLine();
     await era.printAndWait(\`「咕嘿……咕嘿嘿嘿………」\`);
 `,
-    replace: `  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+    replace: `  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
 
   
   if (EraChara.get(target).talent.get(9) == 0 && era_flag.kojo_switch == 2) {
@@ -2989,11 +2989,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2369 EVENTEND 主体 FLAG:7 <= 0 检查删（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+    find: `  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   if (era_flag.kojo_switch <= 0) {
     return 0;
   }`,
-    replace: `  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+    replace: `  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   if (false) {
     // 变异：FLAG:7 <= 0 检查删
     return 0;
@@ -16012,14 +16012,14 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2294 K10 KOJO_MESSAGE_PALAMCNG_10 头部检查①ASSI&&ASSIPLAY 条件反转（#241）',
     file: 'ere/kojo/kojo-k10-club.js',
-    find: `  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+    find: `  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   void rand;
 
   if (era_flag.assi > 0 && era_flag.assiplay) {
     return 0;
   }`,
     replace:
-      '  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%\n  void rand;\n\n  if (era_flag.assi > 0 && !era_flag.assiplay) {  // 变异\n    return 0;\n  }',
+      '  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%\n  void rand;\n\n  if (era_flag.assi > 0 && !era_flag.assiplay) {  // 变异\n    return 0;\n  }',
     tests: ['kojo-k10-club'],
     must_mention: '头部检查①ASSI&&ASSIPLAY 静默跳过',
   },
@@ -16036,14 +16036,14 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2296 K10 KOJO_MESSAGE_MARKCNG_10 头部检查①ASSI&&ASSIPLAY 条件反转（#241）',
     file: 'ere/kojo/kojo-k10-club.js',
-    find: `  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+    find: `  const target_name = chara_name(target); // %SAVESTR:TARGET%
   void rand;
 
   if (era_flag.assi > 0 && era_flag.assiplay) {
     return 0;
   }`,
     replace:
-      '  const target_name = chara_callname(target); // %SAVESTR:TARGET%\n  void rand;\n\n  if (era_flag.assi > 0 && !era_flag.assiplay) {  // 变异\n    return 0;\n  }',
+      '  const target_name = chara_name(target); // %SAVESTR:TARGET%\n  void rand;\n\n  if (era_flag.assi > 0 && !era_flag.assiplay) {  // 变异\n    return 0;\n  }',
     tests: ['kojo-k10-club'],
     must_mention: '头部检查①ASSI&&ASSIPLAY 静默跳过',
   },
@@ -17680,16 +17680,16 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     file: 'ere/kojo/kojo-k8-spade.js',
     find: `async function kojo_message_markcng_8() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
 
   if (EraChara.get(target).tequip.get(45)) {
     return 0;
   }`,
     replace: `async function kojo_message_markcng_8() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
 
   if (EraChara.get(target).tequip.get(45) && false) {
     return 0;

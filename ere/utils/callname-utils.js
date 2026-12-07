@@ -41,7 +41,4 @@ function chara_nickname(cid) {
 module.exports = {
   chara_name,
   chara_nickname,
-  // 旧名，仅 K6–K11 六个口上文件仍用（它们与在飞的改造分支重叠，本工单
-  // 不改）；那个分支合并后把这行和六个文件里的调用点一起删掉。
-  chara_callname: chara_name,
 };

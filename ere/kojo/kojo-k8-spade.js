@@ -71,7 +71,7 @@ const { register_kojo } = require('#/kojo/kojo-factory');
 const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const { game } = require('#/facade/game');
-const { chara_callname, chara_name } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { piercing_state } = require('#/system/train/piercing-state');
 const { PALAMLV } = require('#/data/palam-level-const');
 
@@ -86,8 +86,8 @@ const { PALAMLV } = require('#/data/palam-level-const');
  */
 async function handle_train() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   // 「TIME == 0 ? 今日 # 今夜」条件文本三元
   const today_or_night = era_flag.time === 0 ? '今日' : '今夜';
 
@@ -620,7 +620,7 @@ async function handle_train() {
     // 簡易助手口上：金红桃（NO:ASSI == 20）
   } else if (era_flag.assi == 20) {
     const assi = era_flag.assi;
-    const assi_name = chara_callname(assi); // %SAVESTR:ASSI%
+    const assi_name = chara_name(assi); // %SAVESTR:ASSI%
     era.drawLine();
 
     if (EraChara.get(target).cflag.get(202) == 0) {
@@ -803,7 +803,7 @@ async function handle_train() {
     // 簡易助手口上：（NO:ASSI == 22）
   } else if (era_flag.assi == 22) {
     const assi = era_flag.assi;
-    const assi_name = chara_callname(assi); // %SAVESTR:ASSI%
+    const assi_name = chara_name(assi); // %SAVESTR:ASSI%
     era.drawLine();
 
     if (EraChara.get(target).cflag.get(203) == 0) {
@@ -943,7 +943,7 @@ async function handle_train() {
     // 簡易助手口上：扶她（NO:ASSI == 23，TALENT:ASSI:121 检查）
   } else if (era_flag.assi == 23) {
     const assi = era_flag.assi;
-    const assi_name = chara_callname(assi); // %SAVESTR:ASSI%
+    const assi_name = chara_name(assi); // %SAVESTR:ASSI%
     if (EraChara.get(assi).talent.get(121) == 0) {
       return 0;
     }
@@ -1090,8 +1090,8 @@ async function handle_train() {
  */
 async function k8_kojo2() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const rand_n = (n) => Math.floor(Math.random() * n);
   // 「TIME == 0 ? 今日 # 今夜」/「TIME == 0 ? 今日 # 今宵」条件文本三元
   const today_or_night = era_flag.time === 0 ? '今日' : '今夜';
@@ -1475,8 +1475,8 @@ async function k8_kojo2() {
  */
 async function handle_end() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
 
   if (era_flag.kojo_switch <= 0) {
     return 0;
@@ -1599,8 +1599,8 @@ async function handle_end() {
  */
 async function kojo_message_com_8(rand) {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
 
   // 助手が調教した時に口上をスキップする
@@ -10550,8 +10550,8 @@ async function dog_kojo_8(rand) {
  */
 async function kojo_message_palamcng_8(rand) {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   let p = 0;
   let a_up = 0;
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
@@ -11056,8 +11056,8 @@ async function kojo_message_palamcng_8(rand) {
  */
 async function kojo_message_markcng_8() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
 
   if (EraChara.get(target).tequip.get(45)) {
     return 0;
@@ -11167,9 +11167,9 @@ async function self_kojo_k8(rand, q) {
   // 一支要读，走 event-aftertrain 的既有访问器，不进族签名（K7 已有先例）
   const s = peek_aftertrain_s();
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
-  const assi_name = chara_callname(era_flag.assi); // %SAVESTR:ASSI%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
+  const assi_name = chara_name(era_flag.assi); // %SAVESTR:ASSI%
   const master_name = chara_name(0); // %CALLNAME:MASTER%（MASTER 恒角色 0）
   // CSTR:2：妊娠父系名字（妊娠事件侧未实现，读不到）
   const cstr2 = EraChara.get(target).cstr.get(2);
@@ -11832,7 +11832,7 @@ async function self_kojo_k8(rand, q) {
  */
 async function dungeon_ryouzyoku_k8() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
 
   if (EraChara.get(target).talent.get(0) == 1) {
     // 处女
@@ -11858,7 +11858,7 @@ async function dungeon_ryouzyoku_k8() {
  */
 async function dungeon_ryouzyoku_after_k8() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
 
   if (EraChara.get(target).talent.get(0) == 1) {
     // 处女
@@ -11942,7 +11942,7 @@ async function dungeon_ryouzyoku_after_k8() {
 async function dungeon_victory_k8(rand) {
   const target = era_flag.target;
   const a = era_flag.target; // A：dungeon_victory_family 分派前置 TARGET = A
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
 
   // 決め台詞
@@ -12016,7 +12016,7 @@ async function dungeon_attack_k8(rand) {
 async function benki_koujo_k8(rand) {
   void rand;
   const a = era_flag.target;
-  const target_name = chara_callname(a); // %SAVESTR:TARGET%
+  const target_name = chara_name(a); // %SAVESTR:TARGET%
 
   if (era_flag.benki_behavior == 0) {
     // 最下层居民凌辱
@@ -12169,9 +12169,9 @@ async function benki_koujo_k8(rand) {
  */
 async function colosseum_kojo_8() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const assi = era_flag.assi;
-  const assi_name = chara_callname(assi); // %SAVESTR:ASSI%
+  const assi_name = chara_name(assi); // %SAVESTR:ASSI%
 
   if (era_flag.selectcom == 55) {
     // 放置PLAY
@@ -12375,8 +12375,8 @@ async function colosseum_kojo_8() {
 async function ntr_koujo_k8(rand, p_arg = 0) {
   void rand;
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const p = p_arg;
   // FLAG:500 狂王性别：0·2 扶她（巨根）/ 其余（按摩棒）。六处二选一都夹在
   // 「无后缀 PRINTFORM … PRINT 收行」的同一条输出里，写成取值三元并进输出语句，
@@ -12825,7 +12825,7 @@ async function enterenemy_koujo_k8(rand) {
 async function gohoubi_request_koujo_k8(rand) {
   void rand;
   const a = era_flag.target;
-  const a_name = chara_callname(a); // %SAVESTR:A%
+  const a_name = chara_name(a); // %SAVESTR:A%
   const gohoubi = EraChara.get(a).cflag.get(504);
 
   if (gohoubi == 0) {
@@ -12891,7 +12891,7 @@ async function gohoubi_after_koujo_k8(rand, cid, choice) {
   void rand;
   void cid;
   const a = era_flag.target;
-  const a_name = chara_callname(a); // %SAVESTR:A%
+  const a_name = chara_name(a); // %SAVESTR:A%
   const gohoubi = EraChara.get(a).cflag.get(504);
 
   if (choice == 0) {
