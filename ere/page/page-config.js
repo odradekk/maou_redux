@@ -22,6 +22,7 @@ const { get_look_info, KIND } = require('#/system/chara/look-info');
 const { change_screen } = require('#/utils/screen-change');
 const { config_age_setting } = require('#/page/page-config-age');
 const { print_button_grid } = require('#/utils/button-grid');
+const { SETTING_BIT, SETTING_MASK } = require('#/data/setting-const');
 
 /** GETBIT(X, n)：FLAG:5 用到位 32-36，位运算在 JS 里按 32 位截断会溢出，改算术运算 */
 function getbit(v, n) {
@@ -257,33 +258,57 @@ function draw_config_page(page) {
   if (page === 0) {
     config_row(
       '勇者投降后的凌辱',
-      `现在：${getbit(v5, 0) ? '许可' : '禁止'}`,
+      `现在：${getbit(v5, SETTING_BIT.HERO_CONCEDED_LEWD) ? '许可' : '禁止'}`,
       0,
     );
     config_row(
       '勇者强化',
-      `现在：${getbit(v5, 1) ? '新的勇者会随游戏天数按比例增强' : '勇者等级维持'}`,
+      `现在：${getbit(v5, SETTING_BIT.HERO_ENHANCE) ? '新的勇者会随游戏天数按比例增强' : '勇者等级维持'}`,
       1,
     );
-    config_row('怀孕分娩机能', `现在：${getbit(v5, 2) ? 'ON' : 'OFF'}`, 2);
-    config_row('勇者自动处刑机能', `现在：${getbit(v5, 3) ? 'ON' : 'OFF'}`, 3);
+    config_row(
+      '怀孕分娩机能',
+      `现在：${getbit(v5, SETTING_BIT.PREGNANCY) ? 'ON' : 'OFF'}`,
+      2,
+    );
+    config_row(
+      '勇者自动处刑机能',
+      `现在：${getbit(v5, SETTING_BIT.HERO_AUTO_EXECUTION) ? 'ON' : 'OFF'}`,
+      3,
+    );
     config_row(
       '怪物迎击',
-      `现在：${getbit(v5, 4) ? '关闭' : '开启 (+怪物会和迎击的奴隶进行训练)'}`,
+      `现在：${getbit(v5, SETTING_BIT.MONSTER_INTERCEPT_OFF) ? '关闭' : '开启 (+怪物会和迎击的奴隶进行训练)'}`,
       4,
     );
-    config_row('显示战斗记录', `现在：${getbit(v5, 5) ? 'ON' : 'OFF'}`, 5);
-    config_row('自动补充陷阱', `现在：${getbit(v5, 6) ? 'ON' : 'OFF'}`, 6);
-    config_row('NTR机能', `现在：${getbit(v5, 7) ? 'ON' : 'OFF'}`, 7);
-    config_row('素质分类显示', `现在：${getbit(v5, 8) ? 'ON' : 'OFF'}`, 8);
+    config_row(
+      '显示战斗记录',
+      `现在：${getbit(v5, SETTING_BIT.SHOW_BATTLE_LOG) ? 'ON' : 'OFF'}`,
+      5,
+    );
+    config_row(
+      '自动补充陷阱',
+      `现在：${getbit(v5, SETTING_BIT.AUTO_TRAP_REFILL) ? 'ON' : 'OFF'}`,
+      6,
+    );
+    config_row(
+      'NTR机能',
+      `现在：${getbit(v5, SETTING_BIT.NTR) ? 'ON' : 'OFF'}`,
+      7,
+    );
+    config_row(
+      '素质分类显示',
+      `现在：${getbit(v5, SETTING_BIT.TALENT_GROUP) ? 'ON' : 'OFF'}`,
+      8,
+    );
     config_row(
       '战斗记录的SKIP中断',
-      `现在：${getbit(v5, 9) ? 'ON' : 'OFF'}`,
+      `现在：${getbit(v5, SETTING_BIT.BATTLE_LOG_SKIP) ? 'ON' : 'OFF'}`,
       9,
     );
     config_row(
       '怀孕时的迎击・临月调教',
-      `现在：${getbit(v5, 10) ? '许可' : '禁止'}`,
+      `现在：${getbit(v5, SETTING_BIT.PREGNANCY_INTERCEPT) ? '许可' : '禁止'}`,
       10,
     );
     config_row(
@@ -301,23 +326,27 @@ function draw_config_page(page) {
     const af = era_flag.adventurer_flags;
     config_row(
       '自我介绍式的角色信息',
-      `现在：${getbit(v5, 11) ? 'ON' : 'OFF'}`,
+      `现在：${getbit(v5, SETTING_BIT.SELF_INTRO) ? 'ON' : 'OFF'}`,
       14,
     );
     config_row(
       '显示角色的年龄/三围',
-      `现在：${getbit(v5, 12) ? 'ON' : 'OFF'}/${getbit(v5, 15) ? 'ON' : 'OFF'}`,
+      `现在：${getbit(v5, SETTING_BIT.SHOW_AGE) ? 'ON' : 'OFF'}/${getbit(v5, SETTING_BIT.SHOW_SIZE) ? 'ON' : 'OFF'}`,
       15,
     );
     config_row(
       '解除勇者登录限制',
-      `现在：${getbit(v5, 32) ? 'ON' : 'OFF'}`,
+      `现在：${getbit(v5, SETTING_BIT.ALLOW_MALE_ADVENTURER) ? 'ON' : 'OFF'}`,
       16,
     );
-    config_row('新探索模式', `现在：${getbit(v5, 33) ? 'ON' : 'OFF'}`, 17);
+    config_row(
+      '新探索模式',
+      `现在：${getbit(v5, SETTING_BIT.NEW_EXPLORE) ? 'ON' : 'OFF'}`,
+      17,
+    );
     config_row(
       '显示高级调教指令的名称',
-      `现在：${getbit(v5, 34) ? 'ON' : 'OFF'}`,
+      `现在：${getbit(v5, SETTING_BIT.SHOW_ADVANCED_TRAIN) ? 'ON' : 'OFF'}`,
       18,
     );
     config_row(
@@ -327,7 +356,7 @@ function draw_config_page(page) {
     );
     config_row(
       '自动提升角色能力',
-      `现在：${getbit(v5, 35) ? 'ON' : 'OFF'}${getbit(v5, 36) ? ' (仅主要)' : ''}`,
+      `现在：${getbit(v5, SETTING_BIT.AUTO_PROMOTE) ? 'ON' : 'OFF'}${getbit(v5, SETTING_BIT.AUTO_PROMOTE_MAIN_ONLY) ? ' (仅主要)' : ''}`,
       20,
     );
     config_row(
@@ -400,25 +429,37 @@ async function dispatch_config(local, page) {
   } else if (local === 13) {
     await config_filter_setting();
   } else if (local === 14) {
-    era_flag.game_settings = invertbit(era_flag.game_settings, 11);
+    era_flag.game_settings = invertbit(
+      era_flag.game_settings,
+      SETTING_BIT.SELF_INTRO,
+    );
   } else if (local === 15) {
     await config_age_setting();
   } else if (local === 16) {
-    era_flag.game_settings = invertbit(era_flag.game_settings, 32);
+    era_flag.game_settings = invertbit(
+      era_flag.game_settings,
+      SETTING_BIT.ALLOW_MALE_ADVENTURER,
+    );
   } else if (local === 17) {
-    era_flag.game_settings = invertbit(era_flag.game_settings, 33);
+    era_flag.game_settings = invertbit(
+      era_flag.game_settings,
+      SETTING_BIT.NEW_EXPLORE,
+    );
   } else if (local === 18) {
-    era_flag.game_settings = invertbit(era_flag.game_settings, 34);
+    era_flag.game_settings = invertbit(
+      era_flag.game_settings,
+      SETTING_BIT.SHOW_ADVANCED_TRAIN,
+    );
   } else if (local === 19) {
     await config_penis_you_setting();
   } else if (local === 20) {
     let v = era_flag.game_settings;
-    if (!getbit(v, 35)) {
-      v = invertbit(v, 35);
-    } else if (!getbit(v, 36)) {
-      v = invertbit(v, 36);
+    if (!getbit(v, SETTING_BIT.AUTO_PROMOTE)) {
+      v = invertbit(v, SETTING_BIT.AUTO_PROMOTE);
+    } else if (!getbit(v, SETTING_BIT.AUTO_PROMOTE_MAIN_ONLY)) {
+      v = invertbit(v, SETTING_BIT.AUTO_PROMOTE_MAIN_ONLY);
     } else {
-      v = v - 2 ** 35 - 2 ** 36;
+      v = v - SETTING_MASK.AUTO_PROMOTE - SETTING_MASK.AUTO_PROMOTE_MAIN_ONLY;
     }
     era_flag.game_settings = v;
   } else if (local === 21) {

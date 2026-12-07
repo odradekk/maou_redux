@@ -83,6 +83,8 @@ const {
 const { PALAMLV } = require('#/data/palam-level-const');
 const { EXPLV } = require('#/data/exp-level-const');
 const { NOITEM } = require('#/data/noitem-const');
+const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
+const { PBAND } = require('#/data/train-const');
 
 // —— 共享读取助手（#13：未声明下标读值得 undefined，一律 || 0 取默认值） ——
 const tal = (id, i) => EraChara.get(id).talent.get(i);
@@ -126,11 +128,8 @@ const has_item = (i) => (era.get(`item:${i}`) || 0) > 0 || NOITEM.value !== 0;
 /** ズーコの着ぐるみ判定（CFLAG:42==11 && (CFLAG:40&64) && FLAG:37，多处共形） */
 const zooko_worn = (cid) =>
   EraChara.get(cid).cflag.get(42) === 11 &&
-  (EraChara.get(cid).cflag.get(40) & 64) !== 0 &&
+  (EraChara.get(cid).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
   era_flag.clothing_system !== 0;
-
-/** PBAND（ITEM:4 的内建常量赋值） */
-const PBAND = 4;
 
 /**
  * 升格直跳：升格目标已全部注册进 com_family（升格表能返回的每个号都有
@@ -184,19 +183,19 @@ function able81() {
   if (tequip(target, 58) && !has_item(13)) return 0; // 浴室PLAY无地垫
   if (tequip(target, 59)) return 0;
   if (
-    (EraChara.get(target).cflag.get(40) & 17) !== 0 &&
+    (EraChara.get(target).cflag.get(40) & CLOTH_MASK.PANTY_OR_TROUSERS) !== 0 &&
     era_flag.clothing_system
   )
     return 0; // 穿内裤/裤子类
   if (
     EraChara.get(target).cflag.get(42) === 69 &&
-    (EraChara.get(target).cflag.get(40) & 64) !== 0 &&
+    (EraChara.get(target).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
     era_flag.clothing_system
   )
     return 0; // 尿布
   if (
     EraChara.get(target).cflag.get(42) === 79 &&
-    (EraChara.get(target).cflag.get(40) & 64) !== 0 &&
+    (EraChara.get(target).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
     era_flag.clothing_system
   )
     return 0; // 贞操带
@@ -228,13 +227,13 @@ function able82() {
   if (tequip(target, 58) && !has_item(13)) return 0;
   if (tequip(target, 59)) return 0;
   if (
-    (EraChara.get(target).cflag.get(40) & 17) !== 0 &&
+    (EraChara.get(target).cflag.get(40) & CLOTH_MASK.PANTY_OR_TROUSERS) !== 0 &&
     era_flag.clothing_system
   )
     return 0;
   if (
     EraChara.get(target).cflag.get(42) === 69 &&
-    (EraChara.get(target).cflag.get(40) & 64) !== 0 &&
+    (EraChara.get(target).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
     era_flag.clothing_system
   )
     return 0;
@@ -268,19 +267,19 @@ function able83() {
   if (tequip(target, 58) && !has_item(13)) return 0;
   if (tequip(target, 59)) return 0;
   if (
-    (EraChara.get(target).cflag.get(40) & 17) !== 0 &&
+    (EraChara.get(target).cflag.get(40) & CLOTH_MASK.PANTY_OR_TROUSERS) !== 0 &&
     era_flag.clothing_system
   )
     return 0;
   if (
     EraChara.get(target).cflag.get(42) === 69 &&
-    (EraChara.get(target).cflag.get(40) & 64) !== 0 &&
+    (EraChara.get(target).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
     era_flag.clothing_system
   )
     return 0;
   if (
     EraChara.get(target).cflag.get(42) === 79 &&
-    (EraChara.get(target).cflag.get(40) & 64) !== 0 &&
+    (EraChara.get(target).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
     era_flag.clothing_system
   )
     return 0;
@@ -390,7 +389,7 @@ function able90() {
   )
     return 0; // 需男人/扶她/PBAND
   if (
-    (EraChara.get(target).cflag.get(40) & 6) !== 0 &&
+    (EraChara.get(target).cflag.get(40) & CLOTH_MASK.BRA_OR_UPPER) !== 0 &&
     era_flag.clothing_system
   )
     return 0; // 穿胸罩或上装
@@ -2185,7 +2184,10 @@ train_message_b_family.register(84, async () => {
   const target = era_flag.target;
   const player = era_flag.player;
   let line = `${chara_name(player)}把${chara_name(target)}的`;
-  if (EraChara.get(target).cflag.get(40) & 8 && abl(target, 17) !== 0) {
+  if (
+    EraChara.get(target).cflag.get(40) & CLOTH_BIT.SKIRT &&
+    abl(target, 17) !== 0
+  ) {
     line += `穿着${clothtype_main2_text(target)}的裙摆翻起、`;
   }
   if (exp(target, 0) === 0) line += '未经人事的';
@@ -2226,24 +2228,24 @@ train_message_b_family.register(85, async () => {
     era.print(`被触手缠绕着的${name}在空中飞射着尿液…`);
   } else if (tequip(target, 44)) {
     era.print(`被五花大绑的${name}无法活动身体、就这样把尿漏出来了。`);
-    if (special !== 69 || (flag40 & 64) === 0) {
+    if (special !== 69 || (flag40 & CLOTH_BIT.SPECIAL) === 0) {
       era.print('热气腾腾的尿液倒流上来、把' + name + '的身体搞脏了…');
     }
   } else if (
     special === 69 &&
-    flag40 & 64 &&
+    flag40 & CLOTH_BIT.SPECIAL &&
     abl(target, 10) >= 3 &&
     abl(target, 17) >= 3
   ) {
     era.print(`在${chara_name(player)}的命令下、${name}当场在尿布里撒尿了、`);
     era.print(`${name}表情呆滞、身体颤抖着…`);
-  } else if (special === 69 && flag40 & 64) {
+  } else if (special === 69 && flag40 & CLOTH_BIT.SPECIAL) {
     era.print(
       `在${chara_name(player)}的命令下、${name}瞬间面红耳赤、当场在尿布里撒尿了…`,
     );
   } else if (
     special === 11 &&
-    flag40 & 64 &&
+    flag40 & CLOTH_BIT.SPECIAL &&
     abl(target, 10) >= 3 &&
     abl(target, 17) >= 3
   ) {
@@ -2251,11 +2253,11 @@ train_message_b_family.register(85, async () => {
       `在${chara_name(player)}的命令下、${name}微笑着、在${clothtype_special_text(target)}里面撒尿了…`,
     );
     era.print('似乎因为被一种全新的方式欺负而愉悦着');
-  } else if (special === 11 && flag40 & 64) {
+  } else if (special === 11 && flag40 & CLOTH_BIT.SPECIAL) {
     era.print(`${name}${clothtype_special_text(target)}里面撒尿了…`);
     era.print('从外边其实看不出来、但依然委屈地哭了…');
   } else if (
-    flag40 & 8 &&
+    flag40 & CLOTH_BIT.SKIRT &&
     abl(target, 10) >= 3 &&
     abl(target, 17) >= 3 &&
     tal(target, 28) &&
@@ -2267,26 +2269,30 @@ train_message_b_family.register(85, async () => {
     era.print(
       `视线相交时、突然间、把${clothtype_main2_text(target)}的前面翻起来了。`,
     );
-    if (flag40 & 1) era.print('内裤从里到外都尿湿了、');
+    if (flag40 & CLOTH_BIT.PANTY) era.print('内裤从里到外都尿湿了、');
     else era.print('继续滴着尿液的性器、');
     era.print('一边展示人前、一边摆着剪刀手微笑着、');
     era.print('到底在想什么啊…');
   } else if (
-    (flag40 & 8 || flag40 & 16) &&
+    (flag40 & CLOTH_BIT.SKIRT || flag40 & CLOTH_BIT.TROUSERS) &&
     abl(target, 10) >= 3 &&
     abl(target, 17) >= 3
   ) {
     era.print(
       `${name}毫不犹豫、一鼓作气地在${clothtype_main2_text(target)}里面撒尿了…`,
     );
-  } else if (flag40 & 8 || flag40 & 16) {
+  } else if (flag40 & CLOTH_BIT.SKIRT || flag40 & CLOTH_BIT.TROUSERS) {
     era.print(
       `${name}低下了头、默默地在${clothtype_main2_text(target)}里面撒尿了…`,
     );
-  } else if (flag40 & 1 && abl(target, 10) >= 3 && abl(target, 17) >= 3) {
+  } else if (
+    flag40 & CLOTH_BIT.PANTY &&
+    abl(target, 10) >= 3 &&
+    abl(target, 17) >= 3
+  ) {
     era.print(`${name}表情恍惚地在内裤里撒尿了…`);
     era.print('似乎养成了一个穿着湿裤子的习惯…');
-  } else if (flag40 & 1) {
+  } else if (flag40 & CLOTH_BIT.PANTY) {
     era.print(`${name}脸红耳赤地在内裤里撒尿了…`);
   } else if (
     tal(target, 57) &&
@@ -2382,7 +2388,7 @@ train_message_b_family.register(88, async () => {
   const target = era_flag.target;
   if (
     EraChara.get(target).cflag.get(42) === 11 &&
-    EraChara.get(target).cflag.get(40) & 64
+    EraChara.get(target).cflag.get(40) & CLOTH_BIT.SPECIAL
   ) {
     era.print(clothtype_special_text(target));
   } else {
@@ -2402,7 +2408,7 @@ train_message_b_family.register(89, async () => {
   let prefix;
   if (
     EraChara.get(target).cflag.get(42) === 11 &&
-    EraChara.get(target).cflag.get(40) & 64
+    EraChara.get(target).cflag.get(40) & CLOTH_BIT.SPECIAL
   ) {
     prefix = clothtype_special_text(target);
   } else {

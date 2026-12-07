@@ -71,6 +71,7 @@ const { MASTER } = require('#/utils/master');
 const ABLUP_STOP_KEY = 100;
 const { percent_trunc, times } = require('#/utils/numeric');
 const { EXPLV } = require('#/data/exp-level-const');
+const { SETTING_BIT } = require('#/data/setting-const');
 
 /**
  * ablup0～3 共用的可否状态文案。
@@ -4054,7 +4055,11 @@ async function auto_ablup(
     // 卖淫为负面评价时，等级不会自动提昇
     if (count === 37 && prostitution_effect === 0) continue;
     // 只自动提升部分能力（FLAG:5 位 36）
-    if (count > 15 && auto_getbit(era_flag.game_settings, 36)) break;
+    if (
+      count > 15 &&
+      auto_getbit(era_flag.game_settings, SETTING_BIT.AUTO_PROMOTE_MAIN_ONLY)
+    )
+      break;
 
     await auto_ablup_core(count, 1);
   }

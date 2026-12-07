@@ -27,6 +27,7 @@ const {
   BATTLE_COLUMN,
   battle_column,
 } = require('#/system/dungeon/battle-state');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 const name_of = (cid) => chara_name(cid);
 const marriage_name = (cid) => item_name(EraChara.get(cid).cflag.spouse || 0);
@@ -3524,7 +3525,7 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
       if (
         marriage_partner_status(cid) == 0 &&
         rand(10) == 0 &&
-        era_flag.game_settings & 128
+        era_flag.game_settings & SETTING_MASK.NTR
       ) {
         // CFLAG[603]  = 1（变量语义：CFLAG 族，(cid)[603]）
         EraChara.get(cid).cflag.spouse_status = 1;

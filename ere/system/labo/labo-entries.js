@@ -31,6 +31,7 @@ const {
   talentname,
 } = require('#/system/labo/labo-calc');
 const { MASTER } = require('#/utils/master');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /** modify_bonyu：母乳体质化。 */
 const MODIFY_BONYU_ITEM = {
@@ -564,7 +565,7 @@ const ANTI_AGING_ITEM = {
     // 按旧引擎「&& 与 || 同优先级、左结合」的语义读作
     // `(年龄 < 18 || 长命种) && 种族年龄 < 18`——种族年龄不低时整支不命中，
     // 年龄 < 18 也照样放行（#517）。
-    const long_lived = ((settings_bitmap() >> 13) & 1) !== 0;
+    const long_lived = (settings_bitmap() & SETTING_MASK.RACE_AGE) !== 0;
     if ((cflag(cid, 451) < 18 || long_lived) && cflag(cid, 452) < 18) {
       return `${savestr(cid)}无法再变得更年轻了`;
     }

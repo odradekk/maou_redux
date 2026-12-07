@@ -54,14 +54,12 @@ const era_exflag = require('#/era-utils/era-exflag');
 const { NBSP, pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { print_button_grid } = require('#/utils/button-grid');
 const { item_of } = require('#/utils/item-of');
-
-/** 已加入角色数上限（[120] 召唤的满员门槛） */
-const MAX_CHARANUM = 90;
-
-// 原文排版里的全角空格（UNICODE 0x3000）。以转义书写并集中定义：ESLint
-// 的 no-irregular-whitespace 拦裸写，prettier 会把字符串里的裸全角空格当
-// 可删空白吃掉。
-const FULL_WIDTH_SPACE = '\u3000';
+const { FULL_WIDTH_SPACE } = require('#/data/page-const');
+const { MAX_CHARANUM } = require('#/data/chara-const');
+const {
+  FACILITY_NAME,
+  FACILITY_NAME_FALLBACK,
+} = require('#/data/facility-const');
 
 /** FLAG:36 → 子面板绘制函数（其余值回落物品/技能；#395 四支全部真身） */
 function draw_panel(active_panel) {
@@ -843,20 +841,10 @@ function draw_dungeon_overview() {
           ...(interceptor_count >= 1 ? { color: '#64a0ff' } : {}),
         },
       ];
-      // 设施名（FLAG:(层+349)，500-507 的映射表）
+      // 设施名（FLAG:(层+349)，映射表在 data/facility-const.js）
       const facility = era_flag.get(floor + 349) || 0;
-      const facility_names = {
-        500: '商店街\u3000',
-        501: '沼泽\u3000\u3000',
-        502: '人类牧场',
-        503: '冰室\u3000\u3000',
-        504: '热砂\u3000\u3000',
-        505: '迷宫\u3000\u3000',
-        506: '博物馆\u3000',
-        507: '娼馆街\u3000',
-      };
       fragments.push({
-        content: `设施：${facility_names[facility] ?? '无\u3000\u3000\u3000'}`,
+        content: `设施：${FACILITY_NAME[facility] ?? FACILITY_NAME_FALLBACK}`,
       });
       era.print(fragments);
     } else {

@@ -13,7 +13,7 @@
  * 攻击数值的期望按 duel_attack → attack_chara_extra_dmg_battle2 →
  * attack_chara_extra_dmg → defence_chara_extra_dmg 四层逐步核算（武器
  * 40 号剑：伤害强化/气力伤害/防御伤害 100，弹药消耗/失手率/连击率/特殊
- * 0——ere/data/equip-database.js；等级 9 < 100，技能段不掷 rand）。
+ * 0——ere/data/equip-database-const.js；等级 9 < 100，技能段不掷 rand）。
  */
 
 const assert = require('node:assert/strict');

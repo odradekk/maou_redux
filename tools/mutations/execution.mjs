@@ -1049,8 +1049,8 @@ export default [
   {
     desc: 'M11384 回合结算：自动处刑开关位取错',
     file: 'ere/system/turnend-settle.js',
-    find: '  if ((era_flag.game_settings || 0) & 8) {',
-    replace: '  if ((era_flag.game_settings || 0) & 4) {',
+    find: '  if ((era_flag.game_settings || 0) & SETTING_MASK.HERO_AUTO_EXECUTION) {',
+    replace: '  if ((era_flag.game_settings || 0) & SETTING_MASK.PREGNANCY) {',
     tests: ['event-execution-batch'],
     must_mention:
       'EVENTTURNEND 接入：FLAG:5 位 3 开启时洗脑陷落的勇者被自动处刑',

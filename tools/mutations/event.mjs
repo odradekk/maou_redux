@@ -1299,7 +1299,7 @@ export default [
   },
   {
     desc: 'M8235 数据表 END7_1 首行文本：改写一个字（文本逐字对照）',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: "          '菲娅在床上迷糊的看着四周……似乎还没有对自己身上发生的事情有所认知……',",
     replace:
       "          '菲娅在床上迷糊的看着周围……似乎还没有对自己身上发生的事情有所认知……',",
@@ -1308,7 +1308,7 @@ export default [
   },
   {
     desc: 'M8236 数据表 END10_12 的 after 条件：CFLAG 下界 3000 误写成 3001',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: "                    ['cflag_between', 33, 2, 3000, 5000],",
     replace: "                    ['cflag_between', 33, 2, 3001, 5000],",
     tests: ['page-ending'],
@@ -1316,7 +1316,7 @@ export default [
   },
   {
     desc: 'M8237 数据表 END10_54 的对齐步：CENTER 误写成 LEFT',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: "        ['align', 'center'],",
     replace: "        ['align', 'left'],",
     tests: ['page-ending'],
@@ -1324,7 +1324,7 @@ export default [
   },
   {
     desc: 'M8238 数据表 END14_1 的收尾：EX_FLAG:2814 += 1 误写成 += 2',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `        ['w', '看来真正信任她的日子并不像%SAVESTR:MASTER%想象的那么遥远'],
         ['exflag', 2814, 1],`,
     replace: `        ['w', '看来真正信任她的日子并不像%SAVESTR:MASTER%想象的那么遥远'],
@@ -1646,8 +1646,14 @@ export default [
   {
     desc: 'M8271 char_gift 种族年龄：FLAG:5 的检查位 12 误写成位 14（位 12 不再触发）',
     file: 'ere/system/ending/ending-screen.js',
-    find: `    if (((settings >> 12) & 1) !== 0 || ((settings >> 13) & 1) !== 0) {`,
-    replace: `    if (((settings >> 14) & 1) !== 0 || ((settings >> 13) & 1) !== 0) {`,
+    find: `    if (
+      (settings & SETTING_MASK.SHOW_AGE) !== 0 ||
+      (settings & SETTING_MASK.RACE_AGE) !== 0
+    ) {`,
+    replace: `    if (
+      (settings & SETTING_MASK.SHOW_HUMAN_AGE) !== 0 ||
+      (settings & SETTING_MASK.RACE_AGE) !== 0
+    ) {`,
     tests: ['page-ending'],
     must_mention: '种族年龄支',
   },
@@ -2122,7 +2128,7 @@ export default [
   {
     desc: 'M8497 ONESHO 导管判定：CFLAG:40 的位 64 改成位 32',
     file: 'ere/event/event-nextday.js',
-    find: '      (special === 99 || special === 98) &&\n      ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&',
+    find: '      (special === 99 || special === 98) &&\n      ((EraChara.get(cid).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0 &&',
     replace:
       '      (special === 99 || special === 98) &&\n      ((EraChara.get(cid).cflag.get(40) || 0) & 32) !== 0 &&',
     tests: ['event-nextday'],
@@ -2360,9 +2366,9 @@ export default [
   {
     desc: 'M8625 DOG_WALK：貞操帯的服装编号 79 改成 78',
     file: 'ere/event/event-nextday.js',
-    find: '    (EraChara.get(cid).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&\n    era_flag.clothing_system',
+    find: '    (EraChara.get(cid).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(cid).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0 &&\n    era_flag.clothing_system',
     replace:
-      '    (EraChara.get(cid).cflag.get(42) || 0) === 78 &&\n    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&\n    era_flag.clothing_system',
+      '    (EraChara.get(cid).cflag.get(42) || 0) === 78 &&\n    ((EraChara.get(cid).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0 &&\n    era_flag.clothing_system',
     tests: ['event-nextday'],
     must_mention: '贞操带（42 == 79 且位 64 且着衣开）',
   },
@@ -2625,9 +2631,9 @@ export default [
   {
     desc: 'M8655 夜这い准入：贞操带支的门槛 14 抬成 15',
     file: 'ere/event/event-nextday.js',
-    find: '    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&\n    sum(3) <= 14',
+    find: '    ((EraChara.get(cid).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0 &&\n    sum(3) <= 14',
     replace:
-      '    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&\n    sum(3) <= 15',
+      '    ((EraChara.get(cid).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0 &&\n    sum(3) <= 15',
     tests: ['event-nextday'],
     must_mention: '15 过线',
   },
@@ -2667,9 +2673,9 @@ export default [
   {
     desc: 'M8660 夜这い：V 使用标志的贞操带支漏判',
     file: 'ere/event/event-nextday.js',
-    find: '    (EraChara.get(target).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(target).cflag.get(40) || 0) & 64) !== 0\n  ) {\n    use_v = 0;\n  }',
+    find: '    (EraChara.get(target).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(target).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0\n  ) {\n    use_v = 0;\n  }',
     replace:
-      '    (EraChara.get(target).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(target).cflag.get(40) || 0) & 64) !== 0\n  ) {\n    use_v = 1;\n  }',
+      '    (EraChara.get(target).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(target).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0\n  ) {\n    use_v = 1;\n  }',
     tests: ['event-nextday'],
     must_mention: '贞操带：肛门经验 += PLAY',
   },
@@ -3424,7 +3430,7 @@ export default [
   },
   {
     desc: "M13052 数据表 END713 的节号键回挪 '713'（#649 挪正的回退）",
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `    13: {
       steps: [],
     },`,
@@ -3472,7 +3478,7 @@ export default [
   },
   {
     desc: 'M13056 菲娅线 Bad Ending 占位段的收尾 += 1 被拆（-10 重播检查消失）',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `    '-1': {
       steps: [
         ['d'],
@@ -3533,7 +3539,7 @@ export default [
   },
   {
     desc: 'M13062 数据表 END7_-1 的占位标题被改写',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: "        ['w', '菲娅线 Bad Ending'],",
     replace: "        ['w', '菲娅线 坏结局'],",
     tests: ['endcheck'],
@@ -3541,7 +3547,7 @@ export default [
   },
   {
     desc: "M13063 数据表 END7_-1 的节号键被挪走（'-1' → '-2'，分派查不到）",
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: "    '-1': {",
     replace: "    '-2': {",
     tests: ['endcheck'],
@@ -3699,7 +3705,7 @@ export default [
   },
   {
     desc: 'M14302 END7_2 的点头/摇头选项退回纯文本（按钮变回手写编号行）',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `        [
           'btn',
           [
@@ -3713,7 +3719,7 @@ export default [
   },
   {
     desc: 'M14303 END7_2 的按钮之后夹一次 FORCEWAIT（白名单被清空）',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `        [
           'btn',
           [
@@ -3736,7 +3742,7 @@ export default [
   },
   {
     desc: 'M14304 END7_12 的进入结局询问退回纯文本（按钮变回手写编号行）',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `              ['l', '可以达成菲娅的魔界公主end，想要进入这个结局吗？'],
               [
                 'btn',
@@ -3753,7 +3759,7 @@ export default [
   },
   {
     desc: 'M14305 END7_12 的询问按钮之后夹一次 FORCEWAIT（白名单被清空）',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `              ['l', '可以达成菲娅的魔界公主end，想要进入这个结局吗？'],
               [
                 'btn',
@@ -3780,7 +3786,7 @@ export default [
   },
   {
     desc: 'M14306 END7_5 的按钮正文补上手写 [3] 前缀（显示成 [3] [3] 好吃！）',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `            [3, '好吃！'],
             [4, '不怎么好吃'],`,
     replace: `            [3, '[3] 好吃！'],

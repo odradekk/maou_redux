@@ -9,9 +9,7 @@
 'use strict';
 
 const era = require('#/era-electron');
-
-/** 栅格满行宽度（引擎 24 列） */
-const GRID_COLUMNS = 24;
+const { GRID_COLUMNS } = require('#/data/page-const');
 
 /**
  * 把网格项列表排成按钮网格，每行 per_line 格。每格宽度按 per_line

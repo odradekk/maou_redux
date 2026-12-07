@@ -85,7 +85,7 @@ async function equip_select(cid, rng = default_rand) {
 
   // W:2（强度）/ W:5（诅咒）是全局 W 数组的残留列：equip_database
   // 命中才写、空槽短路时不写，于是检查读到的可能是上一次调用的旧值。ere 侧的
-  // 装备记录按次新建（ere/data/equip-database.js 文件头），这里按「会话起点的
+  // 装备记录按次新建（ere/data/equip-database-const.js 文件头），这里按「会话起点的
   // W = 0」起算、并让两个槽共享同一份记录——第二个槽能读到第一个槽留下的值，
   // 跨调用的外部残留不建模。
   const w = { 备注: x, 强度: 0, 诅咒: 0 }; // W:8 = X

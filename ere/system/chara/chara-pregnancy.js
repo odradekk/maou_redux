@@ -43,8 +43,9 @@ const { st_up } = require('#/system/dungeon/dungeon-lvup');
 const { item_name } = require('#/system/dungeon/monster-data');
 const summon_mod = require('#/system/dungeon/monster-summon');
 const { default_rand } = require('#/utils/numeric');
+const { MAX_CHARANUM } = require('#/data/chara-const');
+const { SETTING_BIT } = require('#/data/setting-const');
 
-const MAX_CHARANUM = 90;
 /**
  * 后代 ID 区间的起点：必须在**全部页面固定按钮编号之上**（issue #560）。
  *
@@ -245,7 +246,10 @@ function n_breast_grow(cid, rand = default_rand) {
     );
     view.talent.set(110, 1);
   }
-  if (cid !== 0 && (setting_bit(12) || setting_bit(15))) {
+  if (
+    cid !== 0 &&
+    (setting_bit(SETTING_BIT.SHOW_AGE) || setting_bit(SETTING_BIT.SHOW_SIZE))
+  ) {
     const result = char_size_generate(
       cid,
       EraChara.get(cid).cflag.get(451) || 0,
@@ -274,7 +278,10 @@ function n_breast_reverse(cid, rand = default_rand) {
   } else {
     return 0;
   }
-  if (cid !== 0 && (setting_bit(12) || setting_bit(15))) {
+  if (
+    cid !== 0 &&
+    (setting_bit(SETTING_BIT.SHOW_AGE) || setting_bit(SETTING_BIT.SHOW_SIZE))
+  ) {
     const result = char_size_generate(
       cid,
       EraChara.get(cid).cflag.get(451) || 0,
@@ -425,7 +432,7 @@ async function ninsin_aware(cid, rand = default_rand) {
     cv.talent.get(344)
   )
     return 0;
-  if (!setting_bit(2)) return 0;
+  if (!setting_bit(SETTING_BIT.PREGNANCY)) return 0;
   const abnormal = EraChara.get(cid).talent.get(340) || 0;
   if (
     (cv.talent.get(0) || cv.talent.get(273) || cv.talent.get(122)) &&
@@ -503,7 +510,7 @@ async function ninsin_reach_term(cid, rand = default_rand) {
     await era.printAndWait(`为了准备生产，${name_of(cid)}被移动到了育儿室。`);
     EraChara.get(cid).cflag.set(1, 10);
   }
-  if (setting_bit(10)) {
+  if (setting_bit(SETTING_BIT.PREGNANCY_INTERCEPT)) {
     if (era_flag.last_train_target === cid) era_flag.last_train_target = -1;
     if (era_flag.last_assistant === cid) era_flag.last_assistant = -1;
   } else {
@@ -901,7 +908,10 @@ async function ninsin_main(rand = default_rand) {
       era.drawLine();
       await ninsin_reach_day(cid, rand);
     } else if (due - era_flag.day_count >= 0 && due - era_flag.day_count <= 3) {
-      if (!setting_bit(10) && (EraChara.get(cid).cflag.get(1) || 0) === 0) {
+      if (
+        !setting_bit(SETTING_BIT.PREGNANCY_INTERCEPT) &&
+        (EraChara.get(cid).cflag.get(1) || 0) === 0
+      ) {
         EraChara.get(cid).cflag.set(1, 10);
         era.drawLine();
         era.print(`${name_of(cid)}被移动到了育儿室中……`);

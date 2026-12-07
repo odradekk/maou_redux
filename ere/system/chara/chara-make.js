@@ -80,6 +80,7 @@ const { char_body_generate_wapped } = require('#/system/chara/chara-body'); // #
 const { look_set } = require('#/system/chara/look'); // #389 起真身
 const { chara_first_exp } = require('#/system/chara/chara-first-exp'); // #394 起真身
 const { party_char_del } = require('#/system/dungeon/dungeon-party');
+const { SETTING_MASK } = require('#/data/setting-const');
 const { st_up } = require('#/system/dungeon/dungeon-lvup'); // #565 起接入
 
 /**
@@ -189,7 +190,10 @@ async function chara_make(cid, arg1 = 0, arg2 = 0, rand, template_id = cid) {
   // #385 起在 ere/system/chara/chara-body.js；此处只判 FLAG:5，不判身体数据
   // 是否已有——函数内部的检查条件与此处同源）
   const settings = era_flag.game_settings || 0; // FLAG:5 开局设置位图
-  if (((settings >> 12) & 1) !== 0 || ((settings >> 15) & 1) !== 0) {
+  if (
+    (settings & SETTING_MASK.SHOW_AGE) !== 0 ||
+    (settings & SETTING_MASK.SHOW_SIZE) !== 0
+  ) {
     char_body_generate_wapped(cid, rand_n); // 生成身体数据
   }
 

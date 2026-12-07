@@ -47,6 +47,7 @@ const { default_rand, idiv, times } = require('#/utils/numeric');
 const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { NOITEM } = require('#/data/noitem-const');
+const { CLOTH_BIT } = require('#/data/chara-const');
 
 const tal = (id, i) => EraChara.get(id).talent.get(i);
 const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
@@ -60,12 +61,12 @@ const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
 const has_item = (i) => (era.get(`item:${i}`) || 0) > 0 || NOITEM.value !== 0;
 const zooko_worn = (cid) =>
   EraChara.get(cid).cflag.get(42) === 11 &&
-  (EraChara.get(cid).cflag.get(40) & 64) !== 0 &&
+  (EraChara.get(cid).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
   era_flag.clothing_system !== 0;
 /** B 分支着ぐるみ（无 FLAG:37，条件 CFLAG:42==11 && (CFLAG:40 & 64)） */
 const in_zooko_msg = (cid) =>
   EraChara.get(cid).cflag.get(42) === 11 &&
-  (EraChara.get(cid).cflag.get(40) & 64) !== 0;
+  (EraChara.get(cid).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0;
 
 const fetish = (cid) => EraChara.get(cid).cstr.get(7) || '';
 
@@ -164,7 +165,7 @@ function able101() {
   if (tal(target, 122)) return 0;
   if (
     EraChara.get(target).cflag.get(42) === 79 &&
-    (EraChara.get(target).cflag.get(40) & 64) !== 0 &&
+    (EraChara.get(target).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
     era_flag.clothing_system
   ) {
     return 0; // 贞操带

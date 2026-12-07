@@ -42,6 +42,7 @@ const { times } = require('#/utils/numeric');
 const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { NOITEM } = require('#/data/noitem-const');
+const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
 
 const tal = (id, i) => EraChara.get(id).talent.get(i);
 const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
@@ -63,7 +64,8 @@ const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
 const has_pband = () => (era.get('item:4') || 0) !== 0;
 const has_mat = () => (era.get('item:13') || 0) !== 0 || NOITEM.value !== 0;
 
-const clothing_guard = (cid) => (worn(cid) & 17) !== 0 && clothes_on();
+const clothing_guard = (cid) =>
+  (worn(cid) & CLOTH_MASK.PANTY_OR_TROUSERS) !== 0 && clothes_on();
 // A 120-135 的射精文本都属 train_message_a 的公共段（#402 合并到
 // train-message.js：绝顶行/性交射精两个分支/绝顶余韵/股间与口交支），本族不再
 // 另留一份拷贝——两份同时跑会把同一行打两遍。A 文也没有 120-135 的
@@ -71,13 +73,14 @@ const clothing_guard = (cid) => (worn(cid) & 17) !== 0 && clothes_on();
 async function no_message_a() {
   return 0;
 }
-const bra_guard = (cid) => (worn(cid) & 6) !== 0 && clothes_on();
+const bra_guard = (cid) =>
+  (worn(cid) & CLOTH_MASK.BRA_OR_UPPER) !== 0 && clothes_on();
 const diaper_guard = (cid) =>
-  special(cid) === 69 && (worn(cid) & 64) !== 0 && clothes_on();
+  special(cid) === 69 && (worn(cid) & CLOTH_BIT.SPECIAL) !== 0 && clothes_on();
 const belt_guard = (cid) =>
-  special(cid) === 79 && (worn(cid) & 64) !== 0 && clothes_on();
+  special(cid) === 79 && (worn(cid) & CLOTH_BIT.SPECIAL) !== 0 && clothes_on();
 const zuko_guard = (cid) =>
-  special(cid) === 11 && (worn(cid) & 64) !== 0 && clothes_on();
+  special(cid) === 11 && (worn(cid) & CLOTH_BIT.SPECIAL) !== 0 && clothes_on();
 
 function assi_virgin_guard(cid) {
   return (

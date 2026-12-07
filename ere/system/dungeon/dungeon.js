@@ -97,6 +97,8 @@ const {
 const { ending_2 } = require('#/system/ending/ending-screen');
 const dungeon_bitch_mod = require('#/kojo/kojo-dungeon-bitch');
 const { default_rand } = require('#/utils/numeric');
+const { EQUIP_EFFECT } = require('#/data/equip-const');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 const {
   campaign_room,
@@ -267,7 +269,7 @@ async function run_dungeon(arg0, rand) {
  */
 async function print_dungeon_opening(ctx) {
   const { arg0, leader_name, mapc, settings } = ctx;
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.println(); // PRINTL（空行）
     era.drawLine();
     if (
@@ -306,7 +308,7 @@ async function print_dungeon_opening(ctx) {
     era.drawLine();
     era.println();
     // コンフィグ「戦闘ログでのSKIP中断」（FLAG:5 位 9）
-    if (((settings >> 9) & 1) !== 0) {
+    if ((settings & SETTING_MASK.BATTLE_LOG_SKIP) !== 0) {
       await era.waitAnyKey(true); // FORCEWAIT
     } else {
       await era.waitAnyKey(); // WAIT
@@ -395,11 +397,11 @@ async function advance_dungeon_walk(ctx) {
   }
 
   // 装備効果(侵攻)（W:8 = 17，#174 真身）
-  if (equip_check(arg0, 17) > 0) {
+  if (equip_check(arg0, EQUIP_EFFECT.INVASION_UP) > 0) {
     walk *= 2;
   }
   // 装備効果(試練)（W:8 = 19）
-  if (equip_check(arg0, 19) > 0) {
+  if (equip_check(arg0, EQUIP_EFFECT.INVASION_DOWN) > 0) {
     walk = Math.floor(walk / 2);
   }
 
@@ -425,7 +427,7 @@ async function advance_dungeon_walk(ctx) {
   }
 
   // FLAG:5 & 32 时的推进演出（与开场演出拼接为同一显示行）
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     if (room === 507 && EraChara.get(arg0).talent.prostitute) {
       // 娼館街かつ娼婦（TALENT:180 妓女）
       era.print(`${leader_name}${mapc}挑选着客人……`);
@@ -506,12 +508,12 @@ async function dungeon_hero_breakthrough(ctx) {
   }
 
   // 搜刮战利品中…
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print('搜刮战利品中…');
   }
   // CALL ADD_EX_ITEM, -1, ARG:0, 0（战利品；RESULT == 0 没找到）
   const loot = await ex_item_mod.add_ex_item(-1, arg0, 0, rand_n);
-  if ((settings & 32) !== 0 && loot === 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0 && loot === 0) {
     era.print('没找到什么有用的。');
   }
   return await advance_dungeon_floor(ctx);
@@ -818,16 +820,16 @@ async function dungeon_facility_phase(ctx) {
   // 此处复用同一槽）
   const trap_ctx = ctx.move_ctx;
   // 装備効果(陷阱誘発)（W:8 = 20）
-  if (equip_check(trap_target, 20) > 0) {
+  if (equip_check(trap_target, EQUIP_EFFECT.TRAP_INDUCE) > 0) {
     await trap_mod.dungeon_trap(
       trap_target,
-      equip_check(trap_target, 20),
+      equip_check(trap_target, EQUIP_EFFECT.TRAP_INDUCE),
       rand_n,
       trap_ctx,
     );
   } else {
     // 装備効果(陷阱避け)（W:8 = 16）：RESULT < RAND:10 时触发
-    if (equip_check(trap_target, 16) < rand_n(10)) {
+    if (equip_check(trap_target, EQUIP_EFFECT.TRAP_AVOID) < rand_n(10)) {
       await trap_mod.dungeon_trap(trap_target, 0, rand_n, trap_ctx);
     }
   }
@@ -875,10 +877,13 @@ async function dungeon_battle_phase(ctx) {
 /** 侵攻勇者的战斗（无敌人开关或战斗未发生时改为训练经验）。 */
 async function dungeon_battle_hero(ctx) {
   const { arg0, settings } = ctx;
-  if ((settings & 16) !== 0 || ctx.no_battle > 0) {
+  if (
+    (settings & SETTING_MASK.MONSTER_INTERCEPT_OFF) !== 0 ||
+    ctx.no_battle > 0
+  ) {
     // 无敌人开关（FLAG:5 & 16）或战斗未发生：
     // 経験値増加（CFLAG:MASTER:9 魔王等级，MASTER 恒角色 0）
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print('因为没有敌人所以进行了训练。（经验值增加）');
       await era.waitAnyKey();
     }
@@ -1035,7 +1040,7 @@ async function dungeon_battle_campaign(ctx) {
   const { arg0, rand_n, leader_name, settings } = ctx;
   if (ctx.no_battle > 0) {
     // 戦闘未発生フラグ
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print('因没有敌人而自己进行了训练（经验值增加）');
       await era.waitAnyKey();
     }
@@ -1136,10 +1141,10 @@ async function dungeon_training(ctx) {
   // === 迎击训练 ===
   if (
     EraChara.get(arg0).cflag.state === 3 &&
-    (settings & 16) !== 0 &&
+    (settings & SETTING_MASK.MONSTER_INTERCEPT_OFF) !== 0 &&
     EraChara.get(0).cflag.level > 0
   ) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print(`${leader_name}和怪物们进行了训练（经验值增加）`);
       await era.waitAnyKey();
     }
@@ -1156,7 +1161,7 @@ async function dungeon_training(ctx) {
     EraChara.get(0).cflag.level > 0
   ) {
     // 迎撃時の訓練行動
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print(`${leader_name}和怪物们进行了训练（经验值增加）`);
       await era.waitAnyKey();
     }
@@ -1438,7 +1443,7 @@ async function dungeon_rest_phase(ctx) {
     if (camper <= 0) {
       continue;
     }
-    if (equip_check(camper, 18) > 0) {
+    if (equip_check(camper, EQUIP_EFFECT.BARRIER) > 0) {
       if (!(EraChara.get(camper).cflag.rest_flag & 1)) {
         EraChara.get(camper).cflag.rest_flag += 1;
       }
@@ -1452,7 +1457,7 @@ async function dungeon_rest_phase(ctx) {
     }
     if (
       EraChara.get(camper).cflag.rest_flag & 1 &&
-      equip_check(camper, 19) > 0
+      equip_check(camper, EQUIP_EFFECT.INVASION_DOWN) > 0
     ) {
       EraChara.get(camper).cflag.rest_flag -= 1;
     }
@@ -1464,7 +1469,7 @@ async function dungeon_rest_phase(ctx) {
     EraChara.get(arg0).cflag.rest_flag & 1 &&
     ctx.floor > 1
   ) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.println();
       era.drawLine();
       era.print(`${leader_name}躲起来休息。`); // PRINTFORMW
@@ -1473,7 +1478,7 @@ async function dungeon_rest_phase(ctx) {
       era.println();
     }
   }
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.println();
   }
 }

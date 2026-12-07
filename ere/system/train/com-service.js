@@ -43,6 +43,7 @@ const {
 const { PALAMLV } = require('#/data/palam-level-const');
 const { EXPLV } = require('#/data/exp-level-const');
 const { NOITEM } = require('#/data/noitem-const');
+const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
 
 /** 本文件没有未实现的移植调用；口上由 source-check 的既有分发承载。 */
 
@@ -1355,9 +1356,19 @@ function clothes_on() {
 }
 function costume_blocked(target, bits = 0, diaper = true, zuko = true) {
   if (worn(target) & bits && clothes_on()) return true;
-  if (diaper && special(target) === 69 && worn(target) & 64 && clothes_on())
+  if (
+    diaper &&
+    special(target) === 69 &&
+    worn(target) & CLOTH_BIT.SPECIAL &&
+    clothes_on()
+  )
     return true;
-  return zuko && special(target) === 11 && worn(target) & 64 && clothes_on();
+  return (
+    zuko &&
+    special(target) === 11 &&
+    worn(target) & CLOTH_BIT.SPECIAL &&
+    clothes_on()
+  );
 }
 function filthy_player() {
   const stain = EraChara.get(era_flag.player).stain.get(2);
@@ -1431,7 +1442,7 @@ com_able_family.register(32, async () => {
     tequip_of(target, 55)
   )
     return 0;
-  if (worn(target) & 6) return 0;
+  if (worn(target) & CLOTH_MASK.BRA_OR_UPPER) return 0;
   return costume_blocked(target, 0, false, true) ? 0 : 1;
 });
 
@@ -1478,7 +1489,12 @@ com_able_family.register(34, async () => {
   if (tequip_of(target, 58) && !(era.get('item:13') || 0) && NOITEM.value === 0)
     return 0;
   if (costume_blocked(target, 17)) return 0;
-  if (special(target) === 79 && worn(target) & 64 && clothes_on()) return 0;
+  if (
+    special(target) === 79 &&
+    worn(target) & CLOTH_BIT.SPECIAL &&
+    clothes_on()
+  )
+    return 0;
   return talent_of(target, 273) ? 0 : 1;
 });
 

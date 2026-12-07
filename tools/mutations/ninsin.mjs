@@ -176,9 +176,9 @@ export default [
   {
     desc: 'M7204 体型重算的两个独立设定位误改为同时成立',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '    view.talent.set(110, 1);\n  }\n  if (cid !== 0 && (setting_bit(12) || setting_bit(15))) {',
+    find: '    view.talent.set(110, 1);\n  }\n  if (\n    cid !== 0 &&\n    (setting_bit(SETTING_BIT.SHOW_AGE) || setting_bit(SETTING_BIT.SHOW_SIZE))\n  ) {',
     replace:
-      '    view.talent.set(110, 1);\n  }\n  if (cid !== 0 && (setting_bit(12) && setting_bit(15))) {',
+      '    view.talent.set(110, 1);\n  }\n  if (\n    cid !== 0 &&\n    (setting_bit(SETTING_BIT.SHOW_AGE) && setting_bit(SETTING_BIT.SHOW_SIZE))\n  ) {',
     tests: ['chara-pregnancy'],
     must_mention: '第 12 位或第 15 位单独开启',
   },
@@ -301,9 +301,9 @@ export default [
   {
     desc: 'M7219 胸部降档体型重算的两个独立设定位误改为同时成立',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '  } else {\n    return 0;\n  }\n  if (cid !== 0 && (setting_bit(12) || setting_bit(15))) {',
+    find: '  } else {\n    return 0;\n  }\n  if (\n    cid !== 0 &&\n    (setting_bit(SETTING_BIT.SHOW_AGE) || setting_bit(SETTING_BIT.SHOW_SIZE))\n  ) {',
     replace:
-      '  } else {\n    return 0;\n  }\n  if (cid !== 0 && (setting_bit(12) && setting_bit(15))) {',
+      '  } else {\n    return 0;\n  }\n  if (\n    cid !== 0 &&\n    (setting_bit(SETTING_BIT.SHOW_AGE) && setting_bit(SETTING_BIT.SHOW_SIZE))\n  ) {',
     tests: ['chara-pregnancy'],
     must_mention: '升降档在体型设定第 12 位或第 15 位单独开启',
   },
@@ -360,7 +360,7 @@ export default [
   {
     desc: 'M7386 关闭妊娠设定时仍允许发觉',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '  if (!setting_bit(2)) return 0;',
+    find: '  if (!setting_bit(SETTING_BIT.PREGNANCY)) return 0;',
     replace: '  if (false) return 0;',
     tests: ['chara-pregnancy'],
     must_mention: '全部前置条件',
@@ -473,9 +473,9 @@ export default [
   {
     desc: 'M7400 近产期在允许自动移动时也不移室',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '      if (!setting_bit(10) && (EraChara.get(cid).cflag.get(1) || 0) === 0) {',
+    find: '      if (\n        !setting_bit(SETTING_BIT.PREGNANCY_INTERCEPT) &&\n        (EraChara.get(cid).cflag.get(1) || 0) === 0\n      ) {',
     replace:
-      '      if (setting_bit(10) && (EraChara.get(cid).cflag.get(1) || 0) === 0) {',
+      '      if (\n        setting_bit(SETTING_BIT.PREGNANCY_INTERCEPT) &&\n        (EraChara.get(cid).cflag.get(1) || 0) === 0\n      ) {',
     tests: ['chara-pregnancy'],
     must_mention: '设定禁止移室',
   },

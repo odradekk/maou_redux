@@ -52,6 +52,7 @@ const { get_look_info } = require('#/system/chara/look-info');
 const { party_char_del } = require('#/system/dungeon/dungeon-party');
 const { show_chara_info } = require('#/page/page-chara-info-show'); // #390 起真身
 const { default_rand } = require('#/utils/numeric');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /**
  * ending_1：人间界征服的中场结局（GOOD END）。
@@ -381,7 +382,10 @@ async function char_gift(arg, rand = default_rand) {
     // 種族年齢再設定（FLAG:5 位 12/13 时；由 #385 落在
     // ere/system/chara/chara-body.js）
     const settings = era_flag.game_settings;
-    if (((settings >> 12) & 1) !== 0 || ((settings >> 13) & 1) !== 0) {
+    if (
+      (settings & SETTING_MASK.SHOW_AGE) !== 0 ||
+      (settings & SETTING_MASK.RACE_AGE) !== 0
+    ) {
       // 種族年齢再設定：race_age_generate(CFLAG:A:451, TALENT:A:314)
       // → CFLAG:A:452 = RESULT。落进 CFLAG:452 的是**函数返回值**（种族年龄），
       // 不是入参 CFLAG:451（人类换算年龄）；随机源按仓库约定透传（#385 的真身
@@ -647,7 +651,7 @@ async function ending_input(arg) {
  * （点头/摇头、好吃/不好吃、喝不喝魔药）的后果文本。只有 arg == 7 一档有
  * 内容，其余静默。
  *
- * 调用点：菲娅线数据段 2 / 5 / 22（ere/data/ending-scripts.js）。
+ * 调用点：菲娅线数据段 2 / 5 / 22（ere/data/ending-scripts-const.js）。
  * @param {number} arg 后果档（只认 7）
  * @returns {Promise<void>}
  */

@@ -36,9 +36,7 @@ const { print_shopitem } = require('#/page/page-item-shop');
 const { change_screen } = require('#/utils/screen-change');
 const { item_of } = require('#/utils/item-of');
 const { pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
-
-/** SETCOLORBYNAME LightSalmon 的 ere 等价物 */
-const LIGHT_SALMON = 'LightSalmon';
+const { LIGHT_SALMON } = require('#/data/page-const');
 
 /** 陷阱商品段（`FOR ICOUNT_A,60,92`——上界开区间，即 60..91） */
 const TRAP_IDS = { start: 60, end: 92 };

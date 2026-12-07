@@ -60,6 +60,7 @@ const { campaign_room } = require('#/system/dungeon/dungeon-campaign');
 const ex_item_mod = require('#/system/dungeon/ex-item');
 const summon_mod = require('#/system/dungeon/monster-summon');
 const { default_rand } = require('#/utils/numeric');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /**
  * CAMPAIGN_ROOM_EXTRA_{FLAG:400} 族：战役迷宫房间的扩张位域（#469，
@@ -196,7 +197,7 @@ async function dungeon_room(arg0, rand, ctx) {
  * @returns {Promise<number>} 恒 return 0
  */
 async function dungeon_room_build(a, rand_n) {
-  const show = (era_flag.game_settings & 32) !== 0;
+  const show = (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 
   // 命令チェック
   if (EraChara.get(a).cflag.dungeon_action !== 3) {
@@ -291,7 +292,7 @@ async function dungeon_room_day(rand) {
  * @returns {Promise<number>} 恒 return 0
  */
 async function dungeon_shop(a, extra, rand_n) {
-  const show = (era_flag.game_settings & 32) !== 0;
+  const show = (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 
   // 设施头部
   if (show) {
@@ -406,7 +407,7 @@ async function dungeon_shop(a, extra, rand_n) {
  * @returns {Promise<number>} 恒 return 0
  */
 async function dungeon_shop_itemsell(a, rand_n = default_rand) {
-  const show = (era_flag.game_settings & 32) !== 0;
+  const show = (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 
   // COST = 値段（最大 1000）
   let cost = EraChara.get(a).cflag.level * 6 + 50;
@@ -537,7 +538,7 @@ async function dungeon_shop_day(extra, rand_n) {
  * @returns {Promise<number>} 恒 return 0
  */
 async function dungeon_swamp(a, extra) {
-  const show = (era_flag.game_settings & 32) !== 0;
+  const show = (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 
   // 设施头部
   if (show) {
@@ -830,7 +831,7 @@ async function dungeon_farm(extra, rand_n) {
  * @returns {Promise<number>} 恒 return 0
  */
 async function dungeon_farm_rescue(arg0) {
-  const show = (era_flag.game_settings & 32) !== 0;
+  const show = (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 
   // 设施头部
   if (show) {
@@ -869,7 +870,7 @@ async function dungeon_farm_rescue(arg0) {
  * @returns {Promise<number>} 恒 return 0
  */
 async function dungeon_ice(a, extra, rand_n) {
-  const show = (era_flag.game_settings & 32) !== 0;
+  const show = (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 
   // 设施头部
   if (show) {
@@ -925,7 +926,7 @@ async function dungeon_ice(a, extra, rand_n) {
  * @returns {Promise<number>} 恒 return 0
  */
 async function dungeon_heat(a, extra, rand_n) {
-  const show = (era_flag.game_settings & 32) !== 0;
+  const show = (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 
   // 设施头部
   if (show) {
@@ -999,7 +1000,7 @@ async function dungeon_heat(a, extra, rand_n) {
  * @returns {Promise<number>} 恒 return 0
  */
 async function dungeon_mase(a, extra, rand_n, ctx) {
-  const show = (era_flag.game_settings & 32) !== 0;
+  const show = (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 
   // 设施头部
   if (show) {
@@ -1053,7 +1054,7 @@ async function dungeon_mase(a, extra, rand_n, ctx) {
  * @returns {Promise<number>} 恒 return 0
  */
 async function dungeon_museum(a, extra, rand_n) {
-  const show = (era_flag.game_settings & 32) !== 0;
+  const show = (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 
   // 设施头部
   if (show) {
@@ -1136,7 +1137,7 @@ async function dungeon_museum(a, extra, rand_n) {
  * @returns {Promise<number>} 恒 return 0
  */
 async function dungeon_hotel(a, extra) {
-  const show = (era_flag.game_settings & 32) !== 0;
+  const show = (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 
   // 设施头部
   if (show) {

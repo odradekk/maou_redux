@@ -82,6 +82,9 @@ const EraChara = require('#/era-utils/era-chara');
 const era_tflag = require('#/era-utils/era-tflag');
 const { juel_settled } = require('#/utils/train-settle');
 const { NBSP, pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
+const { LIGHT_SALMON } = require('#/data/page-const');
+const { PALAMLV } = require('#/data/palam-level-const');
+const { SETTING_BIT } = require('#/data/setting-const');
 
 /**
  * ABLUPxx 是 run_juel_check 输入分发的全部目标。ABLUP_IDS 是
@@ -130,11 +133,6 @@ const ABLUP_HANDLERS = {
   100: ablup100,
 };
 
-// PALAMLV 各级阈值，与 data/palam-level-const.js 的 PALAMLV 取值相同
-const PALAMLV = [
-  0, 100, 500, 3000, 10000, 30000, 60000, 100000, 150000, 250000,
-];
-
 // 獲得珠の梯子：PALAM 低于上界时得对应珠。乘数（×3 / ×2）是固定
 // 规则（PALAMLV:1*3 = 300 等）；梯子外（≥ PALAMLV:9）保底 12000
 const GAIN_LADDER = [
@@ -156,7 +154,6 @@ const GAIN_MAX = 12000;
 // 色名 → CSS hex（颜色片段直通渲染层，page-train 的
 // #ff1493/#87cefa 先例）：SkyBlue → 三个读数列，LightSalmon → 抵消列
 const SKY_BLUE = '#87cefa';
-const LIGHT_SALMON = '#ffa07a';
 
 /**
  * figure_indent：数字的 8 位右对齐缩进——按数量级逐档补空格
@@ -417,7 +414,7 @@ async function run_juel_check() {
     // 自动升级点数（FLAG:5 位 35 置位时）：不进交互，直接收尾；
     // 三次 auto_ablup（目标 / 助手 assi>0 / 魔王）自 #467 起调真身
     // （ere/system/train/ablup.js 的 auto_ablup）
-    if (getbit(era_flag.game_settings, 35)) {
+    if (getbit(era_flag.game_settings, SETTING_BIT.AUTO_PROMOTE)) {
       // auto_ablup 三连：目标 → 助手（仅 assi > 0）→ 魔王
       await auto_ablup();
       if ((era_flag.assi || 0) > 0) {

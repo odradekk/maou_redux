@@ -44,6 +44,7 @@ const { default_rand } = require('#/utils/numeric');
 const kojo_system = require('#/kojo/kojo-system');
 const { heart, self_call } = require('#/kojo/kojo-text');
 const { LOVER_NAMES } = require('#/system/dungeon/dungeon-lovers');
+const { LIGHT_SALMON } = require('#/data/page-const');
 
 /** 素质下标（yml/Talent.yml；与 ere/system/chara/look-info.js 的同名常量各写一份，两边都只服务本文件） */
 const T_处女 = 0;
@@ -908,8 +909,6 @@ function love_like_base(cid) {
   return { printed: '', matched: false };
 }
 
-/** 全篇高亮文字的颜色（LightSalmon） */
-const LIGHT_SALMON = 'LightSalmon';
 /** 借金行的颜色（LightGreen） */
 const LIGHT_GREEN = 'LightGreen';
 

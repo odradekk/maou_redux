@@ -78,6 +78,7 @@ const { benki_koujo } = require('#/kojo/kojo-system');
 const { v_able } = require('#/system/train/v-able');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
+const { CLOTH_BIT } = require('#/data/chara-const');
 
 /** 名字读取（#5 决议：本作里 = 名前） */
 function name_of(cid) {
@@ -320,7 +321,7 @@ function benki_menu_scores(arg, menu) {
   // —— 服装による趣向（貞操帯，V減少） ——
   if (
     EraChara.get(arg).cflag.get(42) === 79 &&
-    (EraChara.get(arg).cflag.get(40) & 64) !== 0 &&
+    (EraChara.get(arg).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
     era_flag.clothing_system !== 0
   ) {
     menu[1] -= 20; //

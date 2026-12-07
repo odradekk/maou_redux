@@ -75,6 +75,7 @@ const { change_screen } = require('#/utils/screen-change');
 const { wearing_cloth_able } = require('#/system/train/cloth');
 const { print_button_grid } = require('#/utils/button-grid');
 const { item_of } = require('#/utils/item-of');
+const { DISABLED_GRAY } = require('#/data/page-const');
 
 /** 服装种类的编号（A = 购入品种） */
 const KIND_CLOTHES = 1; // 1-9：通常衣類（A <= 9 走应用支）
@@ -128,9 +129,6 @@ const EQUIP_ENHANCE_KEY = 997;
 const EQUIP_REMOVE_KEY = 998;
 /** 选择强化档位屏的「不装备」键（同一屏的返回语义，正文不同） */
 const EQUIP_NONE_KEY = 999;
-/** 等级不足的灰显文本用的染色（RGB 80,80,80） */
-const GRAY = '#505050';
-
 /** CFLAG 读数缺省处理（#13） */
 function cflag(cid, idx) {
   return EraChara.get(cid).cflag.get(idx) || 0;
@@ -956,7 +954,7 @@ async function pick_ring(cid, slot) {
       era.printButton(
         `- 装备强化（${ENHANCE_LEVEL}级后才能装备强化）`,
         EQUIP_ENHANCE_KEY,
-        { disabled: true, color: GRAY },
+        { disabled: true, color: DISABLED_GRAY },
       );
     } else if (cflag(cid, slot) >= 0) {
       era.printButton('- 装备强化', EQUIP_ENHANCE_KEY);
@@ -1052,7 +1050,7 @@ async function equip_magic_weapon(cid) {
       era.printButton(
         `- 装备强化（${ENHANCE_LEVEL}级后才能装备强化）`,
         EQUIP_ENHANCE_KEY,
-        { disabled: true, color: GRAY },
+        { disabled: true, color: DISABLED_GRAY },
       );
     } else if (current.存储编号 >= 0) {
       era.printButton('- 装备强化', EQUIP_ENHANCE_KEY);

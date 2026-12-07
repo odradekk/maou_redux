@@ -64,8 +64,9 @@ export default [
   {
     desc: 'M10306 DEATH_CHECK4 狂王线位 7（128）改位 6（64）',
     file: 'ere/system/invasion/invasion-arcana-battle.js',
-    find: 'const crazy = era_flag.game_settings & 128;',
-    replace: 'const crazy = era_flag.game_settings & 64;',
+    find: 'const crazy = era_flag.game_settings & SETTING_MASK.NTR;',
+    replace:
+      'const crazy = era_flag.game_settings & SETTING_MASK.AUTO_TRAP_REFILL;',
     tests: ['invasion-arcana-battle'],
     must_mention: '狂王线状态 9',
   },
@@ -88,7 +89,7 @@ export default [
   {
     desc: 'M10309 999 的 BREAK 挪出显示检查（BATTLE2 写法，显示关也中断）',
     file: 'ere/system/invasion/invasion-arcana-battle.js',
-    find: '// RESULT == 999：BREAK 嵌在 IF FLAG:5 & 32 内（文件头）\n      if (result === 999 && (settings & 32) !== 0) {',
+    find: '// RESULT == 999：BREAK 嵌在 IF FLAG:5 & 32 内（文件头）\n      if (result === 999 && (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {',
     replace:
       '// RESULT == 999：BREAK 嵌在 IF FLAG:5 & 32 内（文件头）\n      if (result === 999) {',
     tests: ['invasion-arcana-battle'],
@@ -97,9 +98,9 @@ export default [
   {
     desc: 'M10310 奴隶先攻段的中断行改坏（战斗中断了→中断）',
     file: 'ere/system/invasion/invasion-arcana-battle.js',
-    find: "if (result === 999 && (settings & 32) !== 0) {\n        era.print('战斗中断了');\n        break;\n      }\n    } else {",
+    find: "if (result === 999 && (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {\n        era.print('战斗中断了');\n        break;\n      }\n    } else {",
     replace:
-      "if (result === 999 && (settings & 32) !== 0) {\n        era.print('中断');\n        break;\n      }\n    } else {",
+      "if (result === 999 && (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {\n        era.print('中断');\n        break;\n      }\n    } else {",
     tests: ['invasion-arcana-battle'],
     must_mention: '战斗中断了',
   },
@@ -179,17 +180,18 @@ export default [
   {
     desc: 'M10320 妊娠出撃可的位号 10 改 9',
     file: 'ere/system/invasion/invasion-arcana-fort.js',
-    find: 'let pregnant_ok = ((settings >> 10) & 1) === 1;',
-    replace: 'let pregnant_ok = ((settings >> 9) & 1) === 1;',
+    find: 'let pregnant_ok = (settings & SETTING_MASK.PREGNANCY_INTERCEPT) !== 0;',
+    replace:
+      'let pregnant_ok = (settings & SETTING_MASK.BATTLE_LOG_SKIP) !== 0;',
     tests: ['invasion-arcana-fort'],
     must_mention: '输入不合法',
   },
   {
     desc: 'M10321 体型回写闸门位 12 改 13',
     file: 'ere/system/invasion/invasion-arcana-fort.js',
-    find: 'if (((settings >> 12) & 1) === 1 || ((settings >> 15) & 1) === 1) {',
+    find: '    if (\n      (settings & SETTING_MASK.SHOW_AGE) !== 0 ||\n      (settings & SETTING_MASK.SHOW_SIZE) !== 0\n    ) {',
     replace:
-      'if (((settings >> 13) & 1) === 1 || ((settings >> 15) & 1) === 1) {',
+      '    if (\n      (settings & SETTING_MASK.RACE_AGE) !== 0 ||\n      (settings & SETTING_MASK.SHOW_SIZE) !== 0\n    ) {',
     tests: ['invasion-arcana-fort'],
     must_mention: '年龄',
   },

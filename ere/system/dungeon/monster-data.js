@@ -8,7 +8,7 @@
  * 三列全空 → death_check 的怪物侧 ALIVE == 0 → RETURN 1 → 勇者每战
  * 必胜且 monster_attack 因 MEMBER == 0 直接返回，**勇者不掉血**，这张工单
  * 「让勇者会被打退」的核心交付落空。与 #169 把 chara-make.js 拉进阶段 3 成
- * 为 H1 是同一形式。怪物属性数据在 ere/data/monster-database.js（#168
+ * 为 H1 是同一形式。怪物属性数据在 ere/data/monster-database-const.js（#168
  * 结论 6 先例）。
  *
  * 说明（有意偏离，均注明依据）：
@@ -41,7 +41,7 @@ const era_exflag = require('#/era-utils/era-exflag');
 const { battle_column } = require('#/system/dungeon/battle-state');
 const { select_yes_no } = require('#/utils/input-yes-no');
 const { default_rand } = require('#/utils/numeric');
-const { MONSTER_DATABASE } = require('#/data/monster-database');
+const { MONSTER_DATABASE } = require('#/data/monster-database-const');
 
 function campaign_dungeon_lv() {
   const campaign = era_flag.hero_campaign_active; // FLAG:400 当前战役编号

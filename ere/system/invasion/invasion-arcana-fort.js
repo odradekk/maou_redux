@@ -63,6 +63,7 @@ const { st_up } = require('#/system/dungeon/dungeon-lvup');
 const { party_char_del } = require('#/system/dungeon/dungeon-party');
 const { arcana_battle } = require('#/system/invasion/invasion-arcana-battle');
 const { default_rand } = require('#/utils/numeric');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /** 名字承载（#5 决议：SAVESTR:x ↔ callname:x:-1） */
 function name_of(cid) {
@@ -255,7 +256,7 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
 
   // === 勇者選択 ===
   // GETBIT(FLAG:5,10) 妊娠出撃可 → 允许妊娠（TALENT:153）者出击
-  let pregnant_ok = ((settings >> 10) & 1) === 1;
+  let pregnant_ok = (settings & SETTING_MASK.PREGNANCY_INTERCEPT) !== 0;
   let candidates = era
     .getAddedCharacters()
     .filter((cid) => is_candidate(cid, pregnant_ok));
@@ -538,7 +539,10 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
     const size = char_size_generate(a_arcana, gate_age, 0, rand);
 
     // GETBIT(FLAG:5,12)||GETBIT(FLAG:5,15)：体型回写 451-457
-    if (((settings >> 12) & 1) === 1 || ((settings >> 15) & 1) === 1) {
+    if (
+      (settings & SETTING_MASK.SHOW_AGE) !== 0 ||
+      (settings & SETTING_MASK.SHOW_SIZE) !== 0
+    ) {
       EraChara.get(a_arcana).cflag.age = size[0];
       EraChara.get(a_arcana).cflag.race_age = size[1];
       EraChara.get(a_arcana).cflag.height = size[2];
@@ -549,7 +553,7 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
     }
   } else if (battle_result === 0) {
     // === 負け ===
-    if ((settings & 128) !== 0) {
+    if ((settings & SETTING_MASK.NTR) !== 0) {
       // 狂王线：前回の助手・調教対象だった場合はフラグを空に
       if (era_flag.last_train_target === y_arcana) {
         era_flag.last_train_target = -1;

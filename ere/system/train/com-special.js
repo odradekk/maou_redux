@@ -53,6 +53,7 @@ const { idiv, percent_floor } = require('#/utils/numeric');
 const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { NOITEM } = require('#/data/noitem-const');
+const { CLOTH_BIT } = require('#/data/chara-const');
 
 /** 本文件没有未移植的调用；口上台词分发随轴 B 实现。 */
 
@@ -888,7 +889,7 @@ com_able_family.register(58, async () => {
   if (
     worn &&
     era_flag.clothing_system &&
-    (worn !== 64 || EraChara.get(cid).cflag.get(42) <= 70)
+    (worn !== CLOTH_BIT.SPECIAL || EraChara.get(cid).cflag.get(42) <= 70)
   )
     return 0;
   return 1;
@@ -976,7 +977,7 @@ train_message_b_family.register(54, async () => {
       : `和${clothtype_text(assi)}的${chara_name(assi)}`;
   }
   line +=
-    EraChara.get(cid).cflag.get(40) & 64 &&
+    EraChara.get(cid).cflag.get(40) & CLOTH_BIT.SPECIAL &&
     EraChara.get(cid).cflag.get(42) === 71
       ? `被绳子拴着、跟${chara_nickname(MASTER)}出去了…`
       : `戴着颈圈、跟着${chara_nickname(MASTER)}出去了…`;

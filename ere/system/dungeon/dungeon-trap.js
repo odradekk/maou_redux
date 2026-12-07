@@ -66,6 +66,7 @@ const { DispatchFamily } = require('#/system/dispatch/dispatch-family');
 const party_mod = require('#/system/dungeon/dungeon-party');
 const summon_mod = require('#/system/dungeon/monster-summon');
 const { default_rand } = require('#/utils/numeric');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /**
  * CAMPAIGN_TRAP_{FLAG:400} 族：战役迷宫的陷阱槽读值（#469，决议 #7）。
@@ -173,7 +174,7 @@ function trap_price(p) {
 async function dungeon_trap(a, tries, rand, ctx) {
   const rand_n = rand ?? default_rand;
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 
   // SIF D:4 <= 0 → D:4 = 1
   const d4 = tries > 0 ? tries : 1;
@@ -343,7 +344,11 @@ async function dungeon_trap(a, tries, rand, ctx) {
       }
 
       // 陷阱自動補充（FLAG:5 位 6）
-      if ((settings & 64) !== 0 && trap_nouse === 0 && place === 2) {
+      if (
+        (settings & SETTING_MASK.AUTO_TRAP_REFILL) !== 0 &&
+        trap_nouse === 0 &&
+        place === 2
+      ) {
         const price = trap_price(trap_id);
         if (
           era_flag.money >= price &&
@@ -385,7 +390,7 @@ async function dungeon_trap(a, tries, rand, ctx) {
  */
 async function pit_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -472,7 +477,7 @@ async function pit_trap(a, rand_n) {
  */
 async function arrow_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -538,7 +543,7 @@ async function arrow_trap(a, rand_n) {
  */
 async function teleport_trap(a, rand_n, ctx) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -602,7 +607,7 @@ async function teleport_trap(a, rand_n, ctx) {
  */
 async function one_way_trap(a, rand_n, ctx) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -666,7 +671,7 @@ async function one_way_trap(a, rand_n, ctx) {
  */
 async function love_gas_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -738,7 +743,7 @@ async function love_gas_trap(a, rand_n) {
  */
 async function syokusyu_floor_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -812,7 +817,7 @@ async function syokusyu_floor_trap(a, rand_n) {
  */
 async function love_bath_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -887,7 +892,7 @@ async function love_bath_trap(a, rand_n) {
  */
 async function self_saimin_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
 
   if (show) {
@@ -957,7 +962,7 @@ async function self_saimin_trap(a, rand_n) {
  */
 async function imitater_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1044,7 +1049,7 @@ async function imitater_trap(a, rand_n) {
  */
 async function summon_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1083,7 +1088,7 @@ async function summon_trap(a, rand_n) {
  */
 async function succubus_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1192,7 +1197,7 @@ async function succubus_trap(a, rand_n) {
  */
 async function slime_room_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1281,7 +1286,7 @@ async function slime_room_trap(a, rand_n) {
  */
 async function net_trap(a) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1326,7 +1331,7 @@ async function net_trap(a) {
  */
 async function shop_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1388,7 +1393,7 @@ async function shop_trap(a, rand_n) {
  */
 async function blackout_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1443,7 +1448,7 @@ async function blackout_trap(a, rand_n) {
  */
 async function shoot_trap(a, rand_n, ctx) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1538,7 +1543,7 @@ async function shoot_trap(a, rand_n, ctx) {
  */
 async function dispell_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1589,7 +1594,7 @@ async function dispell_trap(a, rand_n) {
  */
 async function oil_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1628,7 +1633,7 @@ async function oil_trap(a, rand_n) {
  */
 async function fire_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1668,7 +1673,7 @@ async function fire_trap(a, rand_n) {
  */
 async function a_worm_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1738,7 +1743,7 @@ async function a_worm_trap(a, rand_n) {
  */
 async function love_bug_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1822,7 +1827,7 @@ async function love_bug_trap(a, rand_n) {
  */
 async function dark_juel_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1891,7 +1896,7 @@ async function dark_juel_trap(a, rand_n) {
  */
 async function def_down_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1917,7 +1922,7 @@ async function def_down_trap(a, rand_n) {
  */
 async function atk_down_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1943,7 +1948,7 @@ async function atk_down_trap(a, rand_n) {
  */
 async function mag_down_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -1969,7 +1974,7 @@ async function mag_down_trap(a, rand_n) {
  */
 async function all_down_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   const name = name_of(a);
   const diff = era_flag.trap_level;
 
@@ -2230,7 +2235,7 @@ async function fraud_story3(a, rand_n) {
  */
 async function fraud_trap(a, rand_n) {
   const settings = era_flag.game_settings;
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     // SELECTCASE RAND:3
     const roll = rand_n(3);
     if (roll === 0) {
@@ -2253,7 +2258,7 @@ async function fraud_trap(a, rand_n) {
  */
 async function slave_trap_set(a) {
   const settings = era_flag.game_settings;
-  const show = (settings & 32) !== 0;
+  const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 
   // 補充行動か
   if (EraChara.get(a).cflag.dungeon_action !== 2) {

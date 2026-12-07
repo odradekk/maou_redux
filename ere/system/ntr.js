@@ -10,6 +10,8 @@ const { ntr_koujo } = require('#/kojo/kojo-system');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand, times_trunc } = require('#/utils/numeric');
+const { CLOTH_BIT } = require('#/data/chara-const');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 // decide_ablup2/3（ere/system/train/ablup.js）在同一算法中以这组序号切换
 // 私处/肛门语义；此处保持为单张语义表，
@@ -228,7 +230,7 @@ async function ntr_play(cid, rand = default_rand) {
     if (
       (EraChara.get(cid).talent.get(0) === 1 && rand(2) === 0) ||
       (EraChara.get(cid).cflag.get(42) === 79 &&
-        (EraChara.get(cid).cflag.get(40) & 64) !== 0 &&
+        (EraChara.get(cid).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
         era_flag.clothing_system) ||
       EraChara.get(cid).talent.get(273)
     ) {
@@ -295,7 +297,7 @@ async function ntr_play(cid, rand = default_rand) {
       }
       await era.printAndWait(`${era.get('palamname:5') ?? ''}点数＋5000`);
       EraChara.get(cid).jewel.add(5, 5000); // JUEL:5 = 欲情珠
-      if ((era_flag.game_settings & 4) !== 0)
+      if ((era_flag.game_settings & SETTING_MASK.PREGNANCY) !== 0)
         EraChara.get(cid).cflag.set(106, 10);
       return 0;
     }
@@ -337,7 +339,7 @@ async function ntr_play(cid, rand = default_rand) {
           era.print(`${era.get('palamname:1') ?? ''}点数＋1000`);
           EraChara.get(cid).jewel.add(1, 1000); // JUEL:1 = 快感珠
         }
-        if ((era_flag.game_settings & 4) !== 0)
+        if ((era_flag.game_settings & SETTING_MASK.PREGNANCY) !== 0)
           EraChara.get(cid).cflag.set(108, 10);
       }
       await era.printAndWait(`${era.get('palamname:5') ?? ''}点数＋1250`);
@@ -370,7 +372,7 @@ async function ntr_play(cid, rand = default_rand) {
       } else {
         era.print('精液经验+10');
         EraChara.get(cid).exp.add(20, 10);
-        if ((era_flag.game_settings & 4) !== 0)
+        if ((era_flag.game_settings & SETTING_MASK.PREGNANCY) !== 0)
           EraChara.get(cid).cflag.set(105, 10);
       }
       if (
@@ -406,7 +408,7 @@ async function ntr_play(cid, rand = default_rand) {
       await era.printAndWait(`${era.get('palamname:5') ?? ''}点数＋5000`);
       EraChara.get(cid).jewel.add(2, 4000); // JUEL:2 = 屈服珠
       EraChara.get(cid).jewel.add(5, 5000); // JUEL:5 = 欲情珠
-      if ((era_flag.game_settings & 4) !== 0)
+      if ((era_flag.game_settings & SETTING_MASK.PREGNANCY) !== 0)
         EraChara.get(cid).cflag.set(105, 10);
     } else if (p === 7) {
       era.print(`侍奉狂王${era_flag.crazylord_gender === 1 ? '小穴' : '肉棒'}`);

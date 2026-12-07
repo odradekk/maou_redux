@@ -26,7 +26,7 @@
  *
  * 面外已知项（同一病灶、选项文本不落在首实参字面量上；清单与判定见
  * docs/research/plaintext-options.md 第四节末尾）：#710 起只剩
- * `ere/data/ending-scripts.js` 的结局数据表 11 行（由第二批工单处理）——
+ * `ere/data/ending-scripts-const.js` 的结局数据表 11 行（由第二批工单处理）——
  * `chara-and-hair.js` 的两处与 `chara-custom.js` 的三段列表已按钮化，
  * `event-ending.js` 的循环打印与 `event-execution.js:116` 的数组写法
  * （#572 起已是 printButton）也不在面内。把数据表纳入棘轮会把「数据」与

@@ -75,9 +75,8 @@ const {
   clothtype_special_text,
 } = require('#/utils/clothtype-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
-
-/** PBAND:0（EVENTFIRST 置 4）——ITEM:PBAND 即 ITEM:4 假阳具（持有判定） */
-const PBAND = 4;
+const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
+const { PBAND } = require('#/data/train-const');
 
 // 凌辱标题的主体・动作分隔（＜助手・口交＞ 一族的间隔号）：全角「・」是
 // 标题排版的组成部分——lang-table.js 的 EXEMPT_STRINGS 有本字面量的整串
@@ -535,7 +534,7 @@ async function monster_insult_menu({ target, player, assi }, cfg, rand) {
         EraChara.get(target).talent.get(122) ||
         EraChara.get(target).talent.get(273) ||
         (EraChara.get(target).cflag.get(42) === 79 &&
-          (EraChara.get(target).cflag.get(40) & 64) !== 0 &&
+          (EraChara.get(target).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
           era_flag.clothing_system)
       ) {
         return 0; // （按钮已滤显示条件，执行侧双保险）
@@ -1025,9 +1024,9 @@ async function train_message_b_200() {
   const cloth_bits = EraChara.get(target).cflag.get(40);
   const special_type = EraChara.get(target).cflag.get(42);
   let prefix;
-  if ((cloth_bits & 64) !== 0 && special_type <= 50) {
+  if ((cloth_bits & CLOTH_BIT.SPECIAL) !== 0 && special_type <= 50) {
     prefix = `${clothtype_special_text(target)}的模样、`;
-  } else if ((cloth_bits & 28) !== 0) {
+  } else if ((cloth_bits & CLOTH_MASK.UPPER_OR_LOWER) !== 0) {
     prefix = `${clothtype_main2_text(target)}的模样、`;
   } else if (cloth_bits !== 0) {
     prefix = '下着的模样、';

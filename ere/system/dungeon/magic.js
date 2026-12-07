@@ -22,9 +22,10 @@ const era_flag = require('#/era-utils/era-flag');
 const { chara_lv_check } = require('#/system/chara/chara-stats');
 const { battle_column } = require('#/system/dungeon/battle-state');
 const { default_rand, idiv_trunc } = require('#/utils/numeric');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 function show_log() {
-  return (era_flag.game_settings & 32) !== 0;
+  return (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 }
 
 function name_of(cid) {

@@ -64,6 +64,8 @@ const { lvup } = require('#/system/dungeon/dungeon-lvup');
 const { dungeon_after } = require('#/system/dungeon/dungeon-after');
 const { marriage_day } = require('#/system/dungeon/marriage-day');
 const { auto_execution } = require('#/event/event-execution-batch');
+const { EQUIP_EFFECT } = require('#/data/equip-const');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /** RAND:N（0..N-1）的等价物 */
 function rand(n) {
@@ -259,8 +261,10 @@ async function settle_in_train_window(target_pool) {
 
     // 装备效果（W:8 = 4 HP回复加成乘、W:8 = 13 回复减衰除；两处
     // RESULT += 1 已并入调用）
-    heal *= equip_check(cid, 4) + 1;
-    heal = Math.floor(heal / (equip_check(cid, 13) + 1));
+    heal *= equip_check(cid, EQUIP_EFFECT.HP_HEAL) + 1;
+    heal = Math.floor(
+      heal / (equip_check(cid, EQUIP_EFFECT.HP_SPIRIT_DOWN) + 1),
+    );
 
     // 吸血鬼（TALENT:314 == 3）回复三倍
     if ((EraChara.get(cid).talent.get(314) || 0) === 3) {
@@ -299,8 +303,10 @@ async function settle_in_train_window(target_pool) {
     if (place === 2) {
       const max_wp = EraChara.get(cid).maxbase.get(1) || 0;
       let mheal = Math.floor(max_wp / 40);
-      mheal *= equip_check(cid, 5) + 1;
-      mheal = Math.floor(mheal / (equip_check(cid, 13) + 1));
+      mheal *= equip_check(cid, EQUIP_EFFECT.SPIRIT_HEAL) + 1;
+      mheal = Math.floor(
+        mheal / (equip_check(cid, EQUIP_EFFECT.HP_SPIRIT_DOWN) + 1),
+      );
       if (EraChara.get(cid).talent.get(12)) {
         mheal *= 2; // 刚强
       } else if (EraChara.get(cid).talent.get(10)) {
@@ -320,7 +326,7 @@ async function settle_in_train_window(target_pool) {
     }
 
     // 容易陷落戒指（W:8 = 6）。RESULT 按佩戴效果取值（#174 起真身）
-    const fall_ring = equip_check(cid, 6);
+    const fall_ring = equip_check(cid, EQUIP_EFFECT.EASY_FALL);
     era.println(); // PRINTFORML
     if (
       fall_ring > 0 &&
@@ -363,7 +369,7 @@ async function settle_in_train_window(target_pool) {
     // 攻击/防御增加的装备效果（W:8 = 7/8）已并入 weapon_restore，本档不重复结算
     // 经验增加（W:8 = 10）
     {
-      const exp_up = equip_check(cid, 10);
+      const exp_up = equip_check(cid, EQUIP_EFFECT.EXP_UP);
       if (exp_up > 0) {
         EraChara.get(cid).exp.set(
           80,
@@ -374,7 +380,7 @@ async function settle_in_train_window(target_pool) {
 
     // 攻击防御减少（W:8 = 14），下限 15
     {
-      const down = equip_check(cid, 14);
+      const down = equip_check(cid, EQUIP_EFFECT.ATTACK_DEFENSE_DOWN);
       if (down > 0) {
         EraChara.get(cid).cflag.set(
           13,
@@ -389,7 +395,7 @@ async function settle_in_train_window(target_pool) {
 
     // 支配（W:8 = 9）与异种婚姻/使役的伙伴决定
     {
-      const dominate = equip_check(cid, 9);
+      const dominate = equip_check(cid, EQUIP_EFFECT.DOMINATE);
       if (EraChara.get(cid).talent.get(159)) {
         // 异种婚姻：结婚对象必定使役（CFLAG:601 是对象 NO，100-199 段之外无效）
         let partner = EraChara.get(cid).cflag.get(601) || 0;
@@ -440,7 +446,7 @@ async function settle_in_train_window(target_pool) {
 
     // 洗脑戒指（W:8 = 15）。RESULT 按佩戴效果取值（#174 起真身）
     {
-      const brainwash = equip_check(cid, 15);
+      const brainwash = equip_check(cid, EQUIP_EFFECT.BRAINWASH);
       era.println(); // PRINTFORML
       if (brainwash > 0 && EraChara.get(cid).talent.get(152)) {
         const name = era.get(`callname:${cid}:-1`) ?? '';
@@ -569,12 +575,12 @@ async function settle_in_train_window(target_pool) {
   // 的调教窗口内，口上/装备通道的调教域表都在）。EXECUTION_MINI 只出现在
   // 注释里、不是调用点，不进批处理清单。FLAG:5 的位 3 开局为 0
   //（EVENTFIRST 开局置 17179934119）
-  if ((era_flag.game_settings || 0) & 8) {
+  if ((era_flag.game_settings || 0) & SETTING_MASK.HERO_AUTO_EXECUTION) {
     await auto_execution();
   }
 
   // 「战斗日志 SKIP 中断」开关（FLAG:5 位 9）开着则强制等键
-  if (((era_flag.game_settings || 0) >> 9) & 1) {
+  if (((era_flag.game_settings || 0) & SETTING_MASK.BATTLE_LOG_SKIP) !== 0) {
     await era.waitAnyKey(true); // FORCEWAIT
   } else {
     await era.waitAnyKey(); // WAIT

@@ -58,6 +58,7 @@ const {
   clothtype_special_text,
 } = require('#/utils/clothtype-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
+const { CLOTH_BIT } = require('#/data/chara-const');
 
 /**
  * train_message_b 的分支族（指令号 → 情景描写）。族工单在 com-<族>.js
@@ -710,7 +711,8 @@ function emit_sex_orgasm_afterglow() {
   const target = era_flag.target;
   const orgasms = tflag(29);
   const cflag40 = EraChara.get(target).cflag.get(40);
-  const uncovered = (cflag40 & 16) === 0 && (cflag40 & 1) === 0;
+  const uncovered =
+    (cflag40 & CLOTH_BIT.TROUSERS) === 0 && (cflag40 & CLOTH_BIT.PANTY) === 0;
   const dripping = tflag(19) && (tq(target, 11) || tflag(60)) && uncovered;
   const name = chara_name(target);
   if (orgasms >= 9 && dripping) {
@@ -765,7 +767,7 @@ function emit_incontinence() {
   const burst =
     (orgasms >= 5 && diuretic) || (orgasms >= 3 && diuretic && incontinent);
   const leak = (orgasms >= 3 && incontinent) || (orgasms >= 1 && diuretic);
-  const doll_bit = (cflag40 & 64) !== 0; // 着ぐるみ位
+  const doll_bit = (cflag40 & CLOTH_BIT.SPECIAL) !== 0; // 着ぐるみ位
 
   if (cflag42 === 69 && doll_bit && burst) {
     era.print(`${name}的尿布里升起了热气、`);
@@ -791,23 +793,23 @@ function emit_incontinence() {
     era.print('看来、里面是尿湿了…');
     return;
   }
-  if (cflag40 & 16 && burst) {
+  if (cflag40 & CLOTH_BIT.TROUSERS && burst) {
     era.print(
       `不堪快感冲击的${name}、把${clothtype_main2_text(target)}弄湿也不在乎了、情不自禁地尿了起来…`,
     );
     return;
   }
-  if (cflag40 & 16 && leak) {
+  if (cflag40 & CLOTH_BIT.TROUSERS && leak) {
     era.print(
       `${clothtype_main2_text(target)}的股间冒起了热气、有黄色水迹在扩散…`,
     );
     return;
   }
-  if (cflag40 & 1 && burst) {
+  if (cflag40 & CLOTH_BIT.PANTY && burst) {
     era.print(`${name}不堪快感的冲击、在内裤里大大方方地尿了…`);
     return;
   }
-  if (cflag40 & 1 && leak) {
+  if (cflag40 & CLOTH_BIT.PANTY && leak) {
     era.print(`${name}的内裤冒起了热气、有黄色水迹在扩散………`);
     return;
   }

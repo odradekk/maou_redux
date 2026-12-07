@@ -24,6 +24,7 @@ const { wearing_cloth_able } = require('#/system/train/cloth');
 const { random_self_call } = require('#/system/chara/chara-self-call'); // #383 起真身
 const { char_body_generate_wapped } = require('#/system/chara/chara-body'); // #385 起真身
 const { st_up } = require('#/system/dungeon/dungeon-lvup');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /**
  * char_init：初始化从预设加入的角色。
@@ -72,7 +73,10 @@ async function char_init(cid, rand) {
   // == 0 || CFLAG:453 == 0）时生成。FLAG:5 是开局设置位图，窄路径恒 0；真身
   // 自 #385 起在 ere/system/chara/chara-body.js
   const settings = era_flag.game_settings || 0; // FLAG:5 开局设置位图
-  if (((settings >> 12) & 1) !== 0 || ((settings >> 15) & 1) !== 0) {
+  if (
+    (settings & SETTING_MASK.SHOW_AGE) !== 0 ||
+    (settings & SETTING_MASK.SHOW_SIZE) !== 0
+  ) {
     if (
       (EraChara.get(cid).cflag.get(451) || 0) === 0 ||
       (EraChara.get(cid).cflag.get(453) || 0) === 0

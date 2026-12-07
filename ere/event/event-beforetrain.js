@@ -9,6 +9,7 @@ const era_flag = require('#/era-utils/era-flag');
 const { chara_name } = require('#/utils/callname-utils');
 const { clothtype_text } = require('#/utils/clothtype-utils');
 const { wearing_cloth_all } = require('#/system/train/cloth');
+const { CLOTH_BIT } = require('#/data/chara-const');
 
 /**
  * 第三人称代词（she(TARGET)）
@@ -280,8 +281,11 @@ async function pritrain_message() {
 
   // ズーコ着ぐるみ (CFLAG:42 == 11 && CFLAG:40 & 64)
   const cflag40 = EraChara.get(target).cflag.get(40) || 0;
-  if ((EraChara.get(target).cflag.get(42) || 0) === 11 && cflag40 & 64) {
-    if (cflag40 === 64) {
+  if (
+    (EraChara.get(target).cflag.get(42) || 0) === 11 &&
+    cflag40 & CLOTH_BIT.SPECIAL
+  ) {
+    if (cflag40 === CLOTH_BIT.SPECIAL) {
       era.print('貌似，里面是真空的……');
     }
     await era.waitAnyKey();
@@ -315,10 +319,10 @@ async function pritrain_message() {
   const b_worn = EraChara.get(target).cflag.get(40) || 0;
   EraChara.get(target).cflag.set(40, old_cflag40);
   // 胸部真空在衣服内晃动
-  if (old_cflag40 & 4) {
+  if (old_cflag40 & CLOTH_BIT.UPPER) {
     if (
-      (old_cflag40 & 2) === 0 &&
-      b_worn & 2 &&
+      (old_cflag40 & CLOTH_BIT.BRA) === 0 &&
+      b_worn & CLOTH_BIT.BRA &&
       !EraChara.get(target).talent.get(109) &&
       !EraChara.get(target).talent.get(116)
     ) {
@@ -335,8 +339,8 @@ async function pritrain_message() {
 
   // 乳房穿孔
   const cflag7 = EraChara.get(target).cflag.get(7) || 0;
-  if (cflag7 & 1 && (old_cflag40 & 2) === 0) {
-    if ((old_cflag40 & 4) === 1) {
+  if (cflag7 & 1 && (old_cflag40 & CLOTH_BIT.BRA) === 0) {
+    if ((old_cflag40 & CLOTH_BIT.UPPER) === 1) {
       era.print(`隔着衣服，${target_name}乳头及上面的乳环浮现了出来。`);
     } else {
       era.print(`随着${target_name}身体的运动，两个乳环也随之起舞。`);
@@ -344,9 +348,12 @@ async function pritrain_message() {
   }
 
   // 无内裤穿下装且露出癖<3
-  if ((old_cflag40 & 1) === 0 && (old_cflag40 & 8 || old_cflag40 & 16)) {
+  if (
+    (old_cflag40 & CLOTH_BIT.PANTY) === 0 &&
+    (old_cflag40 & CLOTH_BIT.SKIRT || old_cflag40 & CLOTH_BIT.TROUSERS)
+  ) {
     if (
-      b_worn & 1 &&
+      b_worn & CLOTH_BIT.PANTY &&
       !EraChara.get(target).talent.get(135) &&
       (EraChara.get(target).abl.get(17) || 0) < 3
     ) {
@@ -357,8 +364,11 @@ async function pritrain_message() {
   }
 
   // 无内裤穿裙子且露出癖>=3
-  if ((old_cflag40 & 1) === 0 && old_cflag40 & 8) {
-    if (b_worn & 1 && (EraChara.get(target).abl.get(17) || 0) >= 3) {
+  if ((old_cflag40 & CLOTH_BIT.PANTY) === 0 && old_cflag40 & CLOTH_BIT.SKIRT) {
+    if (
+      b_worn & CLOTH_BIT.PANTY &&
+      (EraChara.get(target).abl.get(17) || 0) >= 3
+    ) {
       era.print(`${target_name}卷起裙子的下摆，把没穿内裤的私处呈现了出来。`);
     }
   }
@@ -369,10 +379,11 @@ async function pritrain_message() {
   // 下半身穿孔无内裤非裤装
   if (
     (cflag7 & 4 || cflag7 & 8) &&
-    (old_cflag40 & 1) === 0 &&
-    (old_cflag40 & 16) === 0
+    (old_cflag40 & CLOTH_BIT.PANTY) === 0 &&
+    (old_cflag40 & CLOTH_BIT.TROUSERS) === 0
   ) {
-    const loc = (old_cflag40 & 8) === 1 ? '从裙子里看到的' : '裸露着的';
+    const loc =
+      (old_cflag40 & CLOTH_BIT.SKIRT) === 1 ? '从裙子里看到的' : '裸露着的';
     let organ = '';
     if (
       EraChara.get(target).talent.get(122) ||

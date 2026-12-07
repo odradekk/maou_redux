@@ -52,9 +52,7 @@ const EraChara = require('#/era-utils/era-chara');
 const era_exflag = require('#/era-utils/era-exflag');
 const { ex_talentname } = require('#/system/chara/chara-ex');
 const { default_rand } = require('#/utils/numeric');
-
-/** 文案排版的全角空格（UNICODE 0x3000，page-main-menu.js 先例） */
-const FULL_WIDTH_SPACE = '\u3000';
+const { FULL_WIDTH_SPACE } = require('#/data/page-const');
 
 /** 名字承载（#5 决议；savestr 通道不存在，dungeon-trap.js 同款） */
 function name_of(cid) {

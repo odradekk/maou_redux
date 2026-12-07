@@ -14,6 +14,7 @@ const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { char_age_expect, rf_all } = require('#/system/chara/chara-family');
 const { default_rand } = require('#/utils/numeric');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 const int = Math.trunc;
 
@@ -478,7 +479,11 @@ function char_age_generate(cid, rand = default_rand) {
  */
 function char_body_generate_wapped(cid, rand = default_rand) {
   const settings = era_flag.game_settings || 0; // FLAG:5 开局设置位图
-  if (((settings >> 12) & 1) === 0 && ((settings >> 15) & 1) === 0) return;
+  if (
+    (settings & SETTING_MASK.SHOW_AGE) === 0 &&
+    (settings & SETTING_MASK.SHOW_SIZE) === 0
+  )
+    return;
 
   const t = (index) => EraChara.get(cid).talent.get(index) || 0;
   let age = 0;
@@ -507,7 +512,7 @@ function char_body_generate_wapped(cid, rand = default_rand) {
  */
 function char_bust_regenerate_wapped(cid, rand = default_rand) {
   const settings = era_flag.game_settings || 0;
-  if (((settings >> 15) & 1) === 0) return;
+  if ((settings & SETTING_MASK.SHOW_SIZE) === 0) return;
 
   const age = EraChara.get(cid).cflag.get(451) || 0;
   const height = EraChara.get(cid).cflag.get(453) || 0;

@@ -86,15 +86,11 @@ const { random_self_call } = require('#/system/chara/chara-self-call');
 const { chara_name } = require('#/utils/callname-utils');
 const { input_text } = require('#/utils/input-text');
 const { default_rand } = require('#/utils/numeric');
-
-/** `SETCOLORBYNAME GRAY`（page-ablup.js 同值） */
-const GRAY = '#808080';
+const { GRID_COLUMNS, GRAY } = require('#/data/page-const');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /** 素质格每行的格数（`LOCAL % 6`） */
 const TALENT_COLUMNS = 6;
-
-/** 栅格满行宽度（引擎 24 列） */
-const GRID_COLUMNS = 24;
 
 /** 页面总数（`<{L_PAGE+1}/5>` 的 5） */
 const PAGE_COUNT = 5;
@@ -1067,7 +1063,10 @@ async function char_custom(cid, mode, rand = default_rand) {
           await cm_cloth(cid, rand);
           await random_self_call(cid, rand);
           const settings = era_flag.game_settings || 0; // GETBIT(FLAG:5,12/15)
-          if (((settings >> 12) & 1) !== 0 || ((settings >> 15) & 1) !== 0) {
+          if (
+            (settings & SETTING_MASK.SHOW_AGE) !== 0 ||
+            (settings & SETTING_MASK.SHOW_SIZE) !== 0
+          ) {
             char_body_generate_wapped(cid, rand);
           }
           // 妊娠设定出产日期

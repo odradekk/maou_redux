@@ -11,6 +11,7 @@
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { equip_check } = require('#/system/equip/equip-check');
+const { EQUIP_EFFECT } = require('#/data/equip-const');
 
 /**
  * weapon_restore：按装备效果与素质重算角色的攻击力/防御力
@@ -23,7 +24,7 @@ const { equip_check } = require('#/system/equip/equip-check');
  */
 function weapon_restore(cid) {
   // 装备効果（W:8 = 2 装備強化）：攻/防 = 基础值 × (RESULT + 10) / 10
-  const power = equip_check(cid, 2) + 10;
+  const power = equip_check(cid, EQUIP_EFFECT.ENHANCE) + 10;
   EraChara.get(cid).cflag.set(11, EraChara.get(cid).cflag.get(13) * power); // CFLAG:A:13 基础攻击
   EraChara.get(cid).cflag.set(
     11,
@@ -52,7 +53,7 @@ function weapon_restore(cid) {
   }
 
   // 装备効果（W:8 = 11 装備劣化）：攻/防 ÷ (RESULT + 1)
-  const decay = equip_check(cid, 11) + 1;
+  const decay = equip_check(cid, EQUIP_EFFECT.DECAY) + 1;
   EraChara.get(cid).cflag.set(
     11,
     Math.floor(EraChara.get(cid).cflag.get(11) / decay),
@@ -63,7 +64,7 @@ function weapon_restore(cid) {
   );
 
   // 装备効果（W:8 = 7 攻撃変動）：攻 += RESULT * 10
-  const atk_up = equip_check(cid, 7);
+  const atk_up = equip_check(cid, EQUIP_EFFECT.ATTACK_CHANGE);
   if (atk_up > 0) {
     EraChara.get(cid).cflag.set(
       11,
@@ -72,7 +73,7 @@ function weapon_restore(cid) {
   }
 
   // 装备効果（W:8 = 8 防御変動）：防 += RESULT * 10
-  const def_up = equip_check(cid, 8);
+  const def_up = equip_check(cid, EQUIP_EFFECT.DEFENSE_CHANGE);
   if (def_up > 0) {
     EraChara.get(cid).cflag.set(
       12,

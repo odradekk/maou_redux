@@ -50,6 +50,7 @@ const {
 const { change_screen } = require('#/utils/screen-change');
 const { pad_display, pad_left } = require('#/utils/display-width');
 const { default_rand } = require('#/utils/numeric');
+const { SETTING_BIT } = require('#/data/setting-const');
 
 const int = Math.trunc;
 
@@ -227,23 +228,27 @@ async function config_age_setting(rand = default_rand) {
     // 字符串用 + 拼接而非模板串：全角空格填充避开 no-irregular-whitespace
     // 对模板字面量的差异（同 page-config.js）
     era.printButton(
-      '年龄的显示　　　　　　　　　　　　' + (getbit(v, 12) ? 'ON' : 'OFF'),
+      '年龄的显示　　　　　　　　　　　　' +
+        (getbit(v, SETTING_BIT.SHOW_AGE) ? 'ON' : 'OFF'),
       0,
     );
     era.printButton(
-      '使用不同种族的年龄设定　　　　' + (getbit(v, 13) ? 'ON' : 'OFF'),
+      '使用不同种族的年龄设定　　　　' +
+        (getbit(v, SETTING_BIT.RACE_AGE) ? 'ON' : 'OFF'),
       1,
     );
     // [9] 只在位 13 开时打印（隐藏分支的 ere 不可达性见文件头）
-    if (getbit(v, 13)) {
+    if (getbit(v, SETTING_BIT.RACE_AGE)) {
       era.printButton('详细设定', AGE_DETAIL_KEY);
     }
     era.printButton(
-      '显示换算成人类的年龄　　　' + (getbit(v, 14) ? 'ON' : 'OFF'),
+      '显示换算成人类的年龄　　　' +
+        (getbit(v, SETTING_BIT.SHOW_HUMAN_AGE) ? 'ON' : 'OFF'),
       2,
     );
     era.printButton(
-      '显示三围数据　　　　　　　　　　　' + (getbit(v, 15) ? 'ON' : 'OFF'),
+      '显示三围数据　　　　　　　　　　　' +
+        (getbit(v, SETTING_BIT.SHOW_SIZE) ? 'ON' : 'OFF'),
       3,
     );
     era.drawLine();
@@ -253,7 +258,7 @@ async function config_age_setting(rand = default_rand) {
       break;
     }
     if (result >= 0 && result <= 3) {
-      era_flag.game_settings = invertbit(v, 12 + result);
+      era_flag.game_settings = invertbit(v, SETTING_BIT.SHOW_AGE + result);
     } else if (result === AGE_DETAIL_KEY) {
       // 表未设时先播种默认，再进详细设定
       if (race_table_unset()) {
@@ -265,7 +270,7 @@ async function config_age_setting(rand = default_rand) {
 
   // 退出块（DO…LOOP 的 BREAK 之后）
   const v = era_flag.game_settings;
-  if (getbit(v, 12) || getbit(v, 15)) {
+  if (getbit(v, SETTING_BIT.SHOW_AGE) || getbit(v, SETTING_BIT.SHOW_SIZE)) {
     if (race_table_unset()) {
       seed_race_defaults();
     }

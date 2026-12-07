@@ -2,7 +2,7 @@
 
 对应工单：[issue #102](https://github.com/odradekk/maou_redux/issues/102)（路线图 #101）。本文记录结局体系的结构分析与最短通关路径结论，供理解结局判定与端到端验收参考；函数与变量以 `ere/` 现状为准。缺陷类条目按 #574 由阶段 7 的缺陷工单逐个处理。
 
-分支演出登记在 `ere/data/ending-scripts.js` 的 `END_SCRIPTS`，按族号、节号两级索引（菲娅线第 12 节是 `END_SCRIPTS[7][12]`）。下文用 `END7_12` 这类写法指代同一件事。
+分支演出登记在 `ere/data/ending-scripts-const.js` 的 `END_SCRIPTS`，按族号、节号两级索引（菲娅线第 12 节是 `END_SCRIPTS[7][12]`）。下文用 `END7_12` 这类写法指代同一件事。
 
 ## 结论摘要
 

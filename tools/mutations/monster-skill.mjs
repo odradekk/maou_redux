@@ -317,7 +317,7 @@ export default [
   {
     desc: 'M7179 战斗日志检查被恒关闭',
     file: 'ere/system/dungeon/monster-skill.js',
-    find: '  if ((era_flag.game_settings & 32) !== 0) {',
+    find: '  if ((era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {',
     replace: '  if (false) { // 变异：日志恒关闭',
     tests: ['monster-skill'],
     must_mention: '战斗日志开启时等待输出',

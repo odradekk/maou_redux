@@ -86,15 +86,7 @@ const {
   clothtype_text,
 } = require('#/utils/clothtype-utils');
 const { chara_name } = require('#/utils/callname-utils');
-
-// CFLAG:40 着衣位域：1 内裤 2 胸罩 4 上装 8 裙
-// 16 裤 64 特别服装
-const BIT_PANTY = 1;
-const BIT_BRA = 2;
-const BIT_UPPER = 4;
-const BIT_SKIRT = 8;
-const BIT_TROUSERS = 16;
-const BIT_SPECIAL = 64;
+const { CLOTH_BIT } = require('#/data/chara-const');
 
 // —— 读数默认值（未声明下标 undefined → 0，#13） ——
 
@@ -139,17 +131,17 @@ function com110_able0t(cid) {
   if (special_type(cid) === 0) {
     return 0;
   }
-  if ((worn(cid) & BIT_SPECIAL) === 0) {
+  if ((worn(cid) & CLOTH_BIT.SPECIAL) === 0) {
     return 0;
   }
   if (special_type(cid) === 69) {
-    if (worn(cid) & BIT_TROUSERS) {
+    if (worn(cid) & CLOTH_BIT.TROUSERS) {
       return 0;
     }
-    if (worn(cid) & BIT_SPECIAL && special_type(cid) <= 50) {
+    if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) <= 50) {
       return 0; // 尿布支内恒假（42==69 与 <=50 互斥）的双保险
     }
-    if (main_type(cid) === 202 && worn(cid) & BIT_SKIRT) {
+    if (main_type(cid) === 202 && worn(cid) & CLOTH_BIT.SKIRT) {
       return 0;
     }
   }
@@ -161,23 +153,23 @@ function com110_able0w(cid, b) {
   if (special_type(cid) === 0) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL) {
     return 0;
   }
-  if ((b & BIT_SPECIAL) === 0) {
+  if ((b & CLOTH_BIT.SPECIAL) === 0) {
     return 0;
   }
   if (laundry(cid, 47) !== 0) {
     return 0;
   }
   if (special_type(cid) === 69) {
-    if (worn(cid) & BIT_TROUSERS) {
+    if (worn(cid) & CLOTH_BIT.TROUSERS) {
       return 0;
     }
-    if (worn(cid) & BIT_SPECIAL && special_type(cid) <= 50) {
+    if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) <= 50) {
       return 0; // 同 com110_able0t：尿布支内恒假的双保险
     }
-    if (main_type(cid) === 202 && worn(cid) & BIT_SKIRT) {
+    if (main_type(cid) === 202 && worn(cid) & CLOTH_BIT.SKIRT) {
       return 0;
     }
   }
@@ -189,10 +181,13 @@ function com110_able1t(cid) {
   if (main_type(cid) <= 200) {
     return 0;
   }
-  if ((worn(cid) & (BIT_UPPER | BIT_SKIRT | BIT_TROUSERS)) === 0) {
+  if (
+    (worn(cid) & (CLOTH_BIT.UPPER | CLOTH_BIT.SKIRT | CLOTH_BIT.TROUSERS)) ===
+    0
+  ) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) <= 50) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) <= 50) {
     return 0;
   }
   return 1;
@@ -206,18 +201,21 @@ function com110_able1w(cid, b) {
   // 「上装穿着中或洗涤中」且「下装穿着中或洗涤中」→ 不可
   // 上下两半均还在（含洗涤中）时，不能重新穿上；
   // 只剩一半时仍允许重新穿衣，以处理部分衣物破损的情况。
-  if (worn(cid) & BIT_UPPER || laundry(cid, 45) !== 0) {
-    if (worn(cid) & (BIT_SKIRT | BIT_TROUSERS) || laundry(cid, 46) !== 0) {
+  if (worn(cid) & CLOTH_BIT.UPPER || laundry(cid, 45) !== 0) {
+    if (
+      worn(cid) & (CLOTH_BIT.SKIRT | CLOTH_BIT.TROUSERS) ||
+      laundry(cid, 46) !== 0
+    ) {
       return 0;
     }
   }
   if (
-    (b & BIT_UPPER) === 0 ||
-    ((b & BIT_SKIRT) === 0 && (b & BIT_TROUSERS) === 0)
+    (b & CLOTH_BIT.UPPER) === 0 ||
+    ((b & CLOTH_BIT.SKIRT) === 0 && (b & CLOTH_BIT.TROUSERS) === 0)
   ) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) <= 50) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) <= 50) {
     return 0;
   }
   return 1;
@@ -228,10 +226,10 @@ function com110_able2t(cid) {
   if (main_type(cid) >= 201) {
     return 0;
   }
-  if ((worn(cid) & BIT_UPPER) === 0) {
+  if ((worn(cid) & CLOTH_BIT.UPPER) === 0) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) <= 50) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) <= 50) {
     return 0;
   }
   return 1;
@@ -242,16 +240,16 @@ function com110_able2w(cid, b) {
   if (main_type(cid) >= 201) {
     return 0;
   }
-  if (worn(cid) & BIT_UPPER) {
+  if (worn(cid) & CLOTH_BIT.UPPER) {
     return 0;
   }
-  if ((b & BIT_UPPER) === 0) {
+  if ((b & CLOTH_BIT.UPPER) === 0) {
     return 0;
   }
   if (laundry(cid, 45) !== 0) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) <= 50) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) <= 50) {
     return 0;
   }
   return 1;
@@ -262,10 +260,10 @@ function com110_able3t(cid) {
   if (main_type(cid) >= 201) {
     return 0;
   }
-  if ((worn(cid) & (BIT_SKIRT | BIT_TROUSERS)) === 0) {
+  if ((worn(cid) & (CLOTH_BIT.SKIRT | CLOTH_BIT.TROUSERS)) === 0) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) === 11) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) === 11) {
     return 0; // 史莱姆着ぐるみ覆盖全身
   }
   return 1;
@@ -276,16 +274,16 @@ function com110_able3w(cid, b) {
   if (main_type(cid) >= 201) {
     return 0;
   }
-  if (worn(cid) & (BIT_SKIRT | BIT_TROUSERS)) {
+  if (worn(cid) & (CLOTH_BIT.SKIRT | CLOTH_BIT.TROUSERS)) {
     return 0;
   }
-  if ((b & (BIT_SKIRT | BIT_TROUSERS)) === 0) {
+  if ((b & (CLOTH_BIT.SKIRT | CLOTH_BIT.TROUSERS)) === 0) {
     return 0;
   }
   if (laundry(cid, 46) !== 0) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) === 11) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) === 11) {
     return 0;
   }
   return 1;
@@ -293,13 +291,13 @@ function com110_able3w(cid, b) {
 
 /** com110_able4t：胸罩脱衣（上装在身时不可） */
 function com110_able4t(cid) {
-  if ((worn(cid) & BIT_BRA) === 0) {
+  if ((worn(cid) & CLOTH_BIT.BRA) === 0) {
     return 0;
   }
-  if (worn(cid) & BIT_UPPER) {
+  if (worn(cid) & CLOTH_BIT.UPPER) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) <= 50) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) <= 50) {
     return 0;
   }
   return 1;
@@ -307,16 +305,16 @@ function com110_able4t(cid) {
 
 /** com110_able4w：胸罩穿衣（上半身全裸才可） */
 function com110_able4w(cid, b) {
-  if (worn(cid) & (BIT_BRA | BIT_UPPER)) {
+  if (worn(cid) & (CLOTH_BIT.BRA | CLOTH_BIT.UPPER)) {
     return 0;
   }
-  if ((b & BIT_BRA) === 0) {
+  if ((b & CLOTH_BIT.BRA) === 0) {
     return 0;
   }
   if (laundry(cid, 44) !== 0) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) <= 50) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) <= 50) {
     return 0;
   }
   return 1;
@@ -324,16 +322,16 @@ function com110_able4w(cid, b) {
 
 /** com110_able5t：内裤脱衣（裤型下装在身时不可） */
 function com110_able5t(cid) {
-  if ((worn(cid) & BIT_PANTY) === 0) {
+  if ((worn(cid) & CLOTH_BIT.PANTY) === 0) {
     return 0;
   }
-  if (worn(cid) & BIT_TROUSERS) {
+  if (worn(cid) & CLOTH_BIT.TROUSERS) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) === 11) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) === 11) {
     return 0;
   }
-  if (main_type(cid) === 202 && worn(cid) & BIT_SKIRT) {
+  if (main_type(cid) === 202 && worn(cid) & CLOTH_BIT.SKIRT) {
     return 0; // 和服下为裙时脱内裤不可
   }
   return 1;
@@ -341,22 +339,22 @@ function com110_able5t(cid) {
 
 /** com110_able5w：内裤穿衣 */
 function com110_able5w(cid, b) {
-  if (worn(cid) & BIT_PANTY) {
+  if (worn(cid) & CLOTH_BIT.PANTY) {
     return 0;
   }
-  if (worn(cid) & BIT_TROUSERS) {
+  if (worn(cid) & CLOTH_BIT.TROUSERS) {
     return 0;
   }
-  if ((b & BIT_PANTY) === 0) {
+  if ((b & CLOTH_BIT.PANTY) === 0) {
     return 0;
   }
   if (laundry(cid, 43) !== 0) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) === 11) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) === 11) {
     return 0;
   }
-  if (main_type(cid) === 202 && worn(cid) & BIT_SKIRT) {
+  if (main_type(cid) === 202 && worn(cid) & CLOTH_BIT.SKIRT) {
     return 0;
   }
   return 1;
@@ -371,7 +369,7 @@ function com111_able0l(cid) {
   if (special_type(cid) === 0) {
     return 0;
   }
-  if ((worn(cid) & BIT_SPECIAL) === 0) {
+  if ((worn(cid) & CLOTH_BIT.SPECIAL) === 0) {
     return 0;
   }
   return 1;
@@ -382,10 +380,10 @@ function com111_able1l(cid) {
   if (main_type(cid) <= 200) {
     return 0;
   }
-  if ((worn(cid) & BIT_UPPER) === 0) {
+  if ((worn(cid) & CLOTH_BIT.UPPER) === 0) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) <= 50) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) <= 50) {
     return 0;
   }
   return 1;
@@ -396,10 +394,10 @@ function com111_able2l(cid) {
   if (main_type(cid) <= 200) {
     return 0;
   }
-  if ((worn(cid) & (BIT_SKIRT | BIT_TROUSERS)) === 0) {
+  if ((worn(cid) & (CLOTH_BIT.SKIRT | CLOTH_BIT.TROUSERS)) === 0) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) === 11) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) === 11) {
     return 0;
   }
   return 1;
@@ -410,10 +408,10 @@ function com111_able3l(cid) {
   if (main_type(cid) >= 201) {
     return 0;
   }
-  if ((worn(cid) & BIT_UPPER) === 0) {
+  if ((worn(cid) & CLOTH_BIT.UPPER) === 0) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) <= 50) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) <= 50) {
     return 0;
   }
   return 1;
@@ -424,10 +422,10 @@ function com111_able4l(cid) {
   if (main_type(cid) >= 201) {
     return 0;
   }
-  if ((worn(cid) & (BIT_SKIRT | BIT_TROUSERS)) === 0) {
+  if ((worn(cid) & (CLOTH_BIT.SKIRT | CLOTH_BIT.TROUSERS)) === 0) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) === 11) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) === 11) {
     return 0;
   }
   return 1;
@@ -435,13 +433,13 @@ function com111_able4l(cid) {
 
 /** com111_able5l：胸罩撕破 */
 function com111_able5l(cid) {
-  if ((worn(cid) & BIT_BRA) === 0) {
+  if ((worn(cid) & CLOTH_BIT.BRA) === 0) {
     return 0;
   }
-  if (worn(cid) & BIT_UPPER) {
+  if (worn(cid) & CLOTH_BIT.UPPER) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) <= 50) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) <= 50) {
     return 0;
   }
   return 1;
@@ -449,16 +447,16 @@ function com111_able5l(cid) {
 
 /** com111_able6l：内裤撕破（和服下为裙时不可） */
 function com111_able6l(cid) {
-  if ((worn(cid) & BIT_PANTY) === 0) {
+  if ((worn(cid) & CLOTH_BIT.PANTY) === 0) {
     return 0;
   }
-  if (worn(cid) & BIT_TROUSERS) {
+  if (worn(cid) & CLOTH_BIT.TROUSERS) {
     return 0;
   }
-  if (worn(cid) & BIT_SPECIAL && special_type(cid) === 11) {
+  if (worn(cid) & CLOTH_BIT.SPECIAL && special_type(cid) === 11) {
     return 0;
   }
-  if (main_type(cid) === 202 && worn(cid) & BIT_SKIRT) {
+  if (main_type(cid) === 202 && worn(cid) & CLOTH_BIT.SKIRT) {
     return 0;
   }
   return 1;
@@ -611,7 +609,7 @@ async function com110({ target }) {
           special_type(target) >= 51 ? '取下了。' : '脱掉了。'
         }`,
       );
-      set_worn(target, worn(target) - BIT_SPECIAL);
+      set_worn(target, worn(target) - CLOTH_BIT.SPECIAL);
     } else if (result === 0 && w[0]) {
       // 特別コス装着（污物/尿浸时不可用）
       const mask = era_tflag.get(45);
@@ -624,7 +622,7 @@ async function com110({ target }) {
             special_type(target) >= 51 ? '装上了。' : '穿上了。'
           }`,
         );
-        set_worn(target, worn(target) | BIT_SPECIAL);
+        set_worn(target, worn(target) | CLOTH_BIT.SPECIAL);
       }
     } else if (result === 1 && t[1]) {
       // ワンピース脱衣（上下一起脱）
@@ -633,14 +631,14 @@ async function com110({ target }) {
         `${name}将${soiled_adjective(mask, 8, 4)}${clothtype_main2_text(target)}脱掉了。`,
       );
       let bits = worn(target);
-      if (bits & BIT_UPPER) {
-        bits -= BIT_UPPER;
+      if (bits & CLOTH_BIT.UPPER) {
+        bits -= CLOTH_BIT.UPPER;
       }
-      if (bits & BIT_SKIRT) {
-        bits -= BIT_SKIRT;
+      if (bits & CLOTH_BIT.SKIRT) {
+        bits -= CLOTH_BIT.SKIRT;
       }
-      if (bits & BIT_TROUSERS) {
-        bits -= BIT_TROUSERS;
+      if (bits & CLOTH_BIT.TROUSERS) {
+        bits -= CLOTH_BIT.TROUSERS;
       }
       set_worn(target, bits);
     } else if (result === 1 && w[1]) {
@@ -653,22 +651,23 @@ async function com110({ target }) {
         era.print(`${name}将${clothtype_main2_text(target)}穿上了。`);
         let bits = worn(target);
         if (laundry(target, 45) === 0) {
-          bits |= BIT_UPPER;
+          bits |= CLOTH_BIT.UPPER;
         }
         if (laundry(target, 46) === 0) {
           // 201-250 裙型 → 位 8 / 251-300 裤型 → 位 16
-          bits |= main_type(target) <= 250 ? BIT_SKIRT : BIT_TROUSERS;
+          bits |=
+            main_type(target) <= 250 ? CLOTH_BIT.SKIRT : CLOTH_BIT.TROUSERS;
         }
         set_worn(target, bits);
       }
     } else if (result === 1 && t[2]) {
       // ツーピース上脱衣
       era.print(`${name}将${clothtype_main2_text(target)}的上半身脱掉了。`);
-      set_worn(target, worn(target) - BIT_UPPER);
+      set_worn(target, worn(target) - CLOTH_BIT.UPPER);
     } else if (result === 1 && w[2]) {
       // ツーピース上装着
       era.print(`${name}把${clothtype_main2_text(target)}的上半身穿上了。`);
-      set_worn(target, worn(target) | BIT_UPPER);
+      set_worn(target, worn(target) | CLOTH_BIT.UPPER);
     } else if (result === 2 && t[3]) {
       // ツーピース下脱衣
       const mask = era_tflag.get(45);
@@ -678,11 +677,11 @@ async function com110({ target }) {
         }`,
       );
       let bits = worn(target);
-      if (bits & BIT_SKIRT) {
-        bits -= BIT_SKIRT;
+      if (bits & CLOTH_BIT.SKIRT) {
+        bits -= CLOTH_BIT.SKIRT;
       }
-      if (bits & BIT_TROUSERS) {
-        bits -= BIT_TROUSERS;
+      if (bits & CLOTH_BIT.TROUSERS) {
+        bits -= CLOTH_BIT.TROUSERS;
       }
       set_worn(target, bits);
     } else if (result === 2 && w[3]) {
@@ -700,22 +699,23 @@ async function com110({ target }) {
         // 1-100 裙型 → 位 8 / 101-200 裤型 → 位 16
         set_worn(
           target,
-          worn(target) | (main_type(target) <= 100 ? BIT_SKIRT : BIT_TROUSERS),
+          worn(target) |
+            (main_type(target) <= 100 ? CLOTH_BIT.SKIRT : CLOTH_BIT.TROUSERS),
         );
       }
     } else if (result === 3 && t[4]) {
       // ブラジャー脱衣
       era.print(`${name}的胸罩解开了。`);
-      set_worn(target, worn(target) - BIT_BRA);
+      set_worn(target, worn(target) - CLOTH_BIT.BRA);
     } else if (result === 3 && w[4]) {
       // ブラジャー装着
       era.print(`${name}穿上了胸罩。`);
-      set_worn(target, worn(target) | BIT_BRA);
+      set_worn(target, worn(target) | CLOTH_BIT.BRA);
     } else if (result === 4 && t[5]) {
       // 内裤脱衣（弄脏位检查下装 8/4，见文件头）
       const mask = era_tflag.get(45);
       era.print(`${name}把${soiled_adjective(mask, 8, 4)}内裤脱掉了。`);
-      set_worn(target, worn(target) - BIT_PANTY);
+      set_worn(target, worn(target) - CLOTH_BIT.PANTY);
     } else if (result === 4 && w[5]) {
       // パンツ装着
       const mask = era_tflag.get(45);
@@ -724,14 +724,14 @@ async function com110({ target }) {
         era.print(unusable);
       } else {
         era.print(`${name}穿上了内裤。`);
-        set_worn(target, worn(target) | BIT_PANTY);
+        set_worn(target, worn(target) | CLOTH_BIT.PANTY);
       }
     } else if (result === 7 && worn(target) !== 0) {
       // 全裸にして終了（贞操带直接选才脱得掉）
-      if (special_type(target) === 79 && worn(target) & BIT_SPECIAL) {
+      if (special_type(target) === 79 && worn(target) & CLOTH_BIT.SPECIAL) {
         era.print(`${name}除了贞操带以外一丝不挂。`);
         await era.waitAnyKey();
-        set_worn(target, BIT_SPECIAL);
+        set_worn(target, CLOTH_BIT.SPECIAL);
       } else {
         era.print(`${name}全裸了。`);
         set_worn(target, 0);
@@ -819,7 +819,7 @@ async function com111({ target }) {
     // 剥ぎ取れない特別コス（史莱姆/贞操带：被徒手撕破但撕不下来）
     if (
       result === 10 &&
-      worn(target) & BIT_SPECIAL &&
+      worn(target) & CLOTH_BIT.SPECIAL &&
       (special_type(target) === 11 || special_type(target) === 79)
     ) {
       era.print(`${clothtype_special_text(target)}被徒手撕破了。`);
@@ -829,14 +829,14 @@ async function com111({ target }) {
     if (result === 10 && l[0]) {
       // 特別コス引き裂き
       era.print(`${name}的${clothtype_special_text(target)}被强行剥掉了。`);
-      set_worn(target, worn(target) - BIT_SPECIAL);
+      set_worn(target, worn(target) - CLOTH_BIT.SPECIAL);
       set_laundry(target, 47, -3); // CFLAG:47 = -3（破り取られている）
     } else if (result === 11 && l[1]) {
       // ワンピース上半身引き裂き
       era.print(
         `${name}穿着的${clothtype_main2_text(target)}的上半身被撕坏了。`,
       );
-      set_worn(target, worn(target) - BIT_UPPER);
+      set_worn(target, worn(target) - CLOTH_BIT.UPPER);
       set_laundry(target, 45, -3);
     } else if (result === 12 && l[2]) {
       // ワンピース下半身引き裂き（位 4 一起消）
@@ -844,11 +844,11 @@ async function com111({ target }) {
         `${name}穿着的${clothtype_main2_text(target)}的下半身被撕坏了。`,
       );
       let bits = worn(target);
-      if (bits & BIT_SKIRT) {
-        bits -= BIT_SKIRT;
+      if (bits & CLOTH_BIT.SKIRT) {
+        bits -= CLOTH_BIT.SKIRT;
       }
-      if (bits & BIT_TROUSERS) {
-        bits -= BIT_TROUSERS;
+      if (bits & CLOTH_BIT.TROUSERS) {
+        bits -= CLOTH_BIT.TROUSERS;
       }
       set_worn(target, bits);
       set_laundry(target, 46, -3);
@@ -857,7 +857,7 @@ async function com111({ target }) {
       era.print(
         `${name}穿着的${clothtype_main2_text(target)}的上半身被撕破了。`,
       );
-      set_worn(target, worn(target) - BIT_UPPER);
+      set_worn(target, worn(target) - CLOTH_BIT.UPPER);
       set_laundry(target, 45, -3);
     } else if (result === 12 && l[4]) {
       // ツーピース下引き裂き
@@ -867,23 +867,23 @@ async function com111({ target }) {
         }`,
       );
       let bits = worn(target);
-      if (bits & BIT_SKIRT) {
-        bits -= BIT_SKIRT;
+      if (bits & CLOTH_BIT.SKIRT) {
+        bits -= CLOTH_BIT.SKIRT;
       }
-      if (bits & BIT_TROUSERS) {
-        bits -= BIT_TROUSERS;
+      if (bits & CLOTH_BIT.TROUSERS) {
+        bits -= CLOTH_BIT.TROUSERS;
       }
       set_worn(target, bits);
       set_laundry(target, 46, -3);
     } else if (result === 13 && l[5]) {
       // ブラジャー引き裂き（CFLAG:44 属主 stronghold，走门面 #71）
       era.print(`${name}的胸罩被撕碎了。`);
-      set_worn(target, worn(target) - BIT_BRA);
+      set_worn(target, worn(target) - CLOTH_BIT.BRA);
       EraChara.get(target).cflag.set(44, -3); // CFLAG:44 = -3
     } else if (result === 14 && l[6]) {
       // パンツ引き裂き
       era.print(`${name}的内裤被撕碎了。`);
-      set_worn(target, worn(target) - BIT_PANTY);
+      set_worn(target, worn(target) - CLOTH_BIT.PANTY);
       set_laundry(target, 43, -3);
     } else if (result === 19) {
       // 返回[穿脱衣服]

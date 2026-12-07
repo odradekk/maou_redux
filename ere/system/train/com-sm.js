@@ -68,7 +68,9 @@ const { times } = require('#/utils/numeric');
 const { soiling_cloth_no2 } = require('#/system/train/cloth');
 const { clothtype_special_text } = require('#/utils/clothtype-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
+const { EXPLV } = require('#/data/exp-level-const');
 const { NOITEM } = require('#/data/noitem-const');
+const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
 // —— 读数缺省处理（未声明下标 undefined → 0，#13；包装层 getter 一律 || 0） ——
 
 const tq = (cid, i) => EraChara.get(cid).tequip.get(i);
@@ -80,12 +82,6 @@ const tal = (cid, i) => EraChara.get(cid).talent.get(i);
 const palam = (cid, i) => EraChara.get(cid).param.get(i);
 const add_lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);
 const add_up = (cid, i, v) => EraChara.get(cid).delta.add(i, v);
-
-/**
- * EXPLV（经验等级阈值）：0,1,4,20,50,200。PALAMLV 复用
- * data/palam-level-const.js。
- */
-const EXPLV = [0, 1, 4, 20, 50, 200];
 
 /** 持有检查（各号可用性检查共用的「ITEM:x == 0 && NOITEM == 0」写法） */
 const has_item = (i) => (era.get(`item:${i}`) || 0) > 0 || NOITEM.value !== 0;
@@ -1344,16 +1340,17 @@ function assi_maso_blocked(s_min) {
 /** 着ぐるみ（ズーコ）：CFLAG:42 == 11 且特别服装位（CFLAG:40 & 64）在身 */
 const zooko_worn = (cid) =>
   EraChara.get(cid).cflag.get(42) === 11 &&
-  (EraChara.get(cid).cflag.get(40) & 64) !== 0;
+  (EraChara.get(cid).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0;
 
 /** 内裤或下装在身（CFLAG:40 & 17 = bit0 内裤 + bit4 裤）且着衣设定开 */
 const lower_worn = (cid) =>
-  (EraChara.get(cid).cflag.get(40) & 17) !== 0 && era_flag.clothing_system;
+  (EraChara.get(cid).cflag.get(40) & CLOTH_MASK.PANTY_OR_TROUSERS) !== 0 &&
+  era_flag.clothing_system;
 
 /** 尿布（CFLAG:42 == 69 且特别服装位）且着衣设定开 */
 const diaper_worn = (cid) =>
   EraChara.get(cid).cflag.get(42) === 69 &&
-  (EraChara.get(cid).cflag.get(40) & 64) !== 0 &&
+  (EraChara.get(cid).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
   era_flag.clothing_system;
 
 // 40 号可用性检查：打屁股——无道具要求
@@ -1638,10 +1635,10 @@ train_message_b_family.register(40, async () => {
     era.print(`${clothtype_special_text(target)}里的${tname}、好像不太有感觉…`);
   } else if (
     era_flag.prevcom === 40 &&
-    (EraChara.get(target).cflag.get(40) & 16) === 0
+    (EraChara.get(target).cflag.get(40) & CLOTH_BIT.TROUSERS) === 0
   ) {
     era.print(`${tname}被打的地方越来越红了…`); // 连续打
-  } else if ((EraChara.get(target).cflag.get(40) & 16) === 0) {
+  } else if ((EraChara.get(target).cflag.get(40) & CLOTH_BIT.TROUSERS) === 0) {
     era.print(`${tname}被打的地方变红了…`);
   }
 });

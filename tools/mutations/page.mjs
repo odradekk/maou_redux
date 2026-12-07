@@ -1683,9 +1683,9 @@ export default [
   {
     desc: 'M8423 INTERCEPT 孕妇出征位错一位（位 10 → 位 11）',
     file: 'ere/page/page-intercept.js',
-    find: '  if (talent(cid, 153) === 1 && getbit(era_flag.game_settings || 0, 10) === 0) {',
+    find: '  if (\n    talent(cid, 153) === 1 &&\n    getbit(era_flag.game_settings || 0, SETTING_BIT.PREGNANCY_INTERCEPT) === 0\n  ) {',
     replace:
-      '  if (talent(cid, 153) === 1 && getbit(era_flag.game_settings || 0, 11) === 0) {',
+      '  if (\n    talent(cid, 153) === 1 &&\n    getbit(era_flag.game_settings || 0, SETTING_BIT.SELF_INTRO) === 0\n  ) {',
     tests: ['page-intercept'],
     must_mention: '派遣判断 reject_reason',
   },
@@ -2121,8 +2121,8 @@ export default [
   {
     desc: 'M10203 PAGE-CONFIG 自动提升角色能力三态循环清位不全（漏清位 36）',
     file: 'ere/page/page-config.js',
-    find: 'v = v - 2 ** 35 - 2 ** 36;',
-    replace: 'v = v - 2 ** 35;',
+    find: 'v = v - SETTING_MASK.AUTO_PROMOTE - SETTING_MASK.AUTO_PROMOTE_MAIN_ONLY;',
+    replace: 'v = v - SETTING_MASK.AUTO_PROMOTE;',
     tests: ['page-config'],
     must_mention: '三态循环',
   },
@@ -2162,8 +2162,8 @@ export default [
   {
     desc: 'M10208 PAGE-CONFIG 勇者投降后的凌辱初始状态文案写反（许可/禁止互换）',
     file: 'ere/page/page-config.js',
-    find: "getbit(v5, 0) ? '许可' : '禁止'",
-    replace: "getbit(v5, 0) ? '禁止' : '许可'",
+    find: "getbit(v5, SETTING_BIT.HERO_CONCEDED_LEWD) ? '许可' : '禁止'",
+    replace: "getbit(v5, SETTING_BIT.HERO_CONCEDED_LEWD) ? '禁止' : '许可'",
     tests: ['page-config'],
     must_mention: '首屏渲染 page 0',
   },
@@ -2604,18 +2604,18 @@ export default [
   {
     desc: 'M10779 [3] 派遣条件：孕妇开关的位号改坏（FLAG:5 位 10 改位 11）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '  // 配置页的 [10] 开关）\n  if (\n    EraChara.get(cid).talent.pregnant === 1 &&\n    getbit(era_flag.game_settings, 10) === 0\n  ) {',
+    find: '  // 配置页的 [10] 开关）\n  if (\n    EraChara.get(cid).talent.pregnant === 1 &&\n    getbit(era_flag.game_settings, SETTING_BIT.PREGNANCY_INTERCEPT) === 0\n  ) {',
     replace:
-      '  // 配置页的 [10] 开关）\n  if (\n    EraChara.get(cid).talent.pregnant === 1 &&\n    getbit(era_flag.game_settings, 11) === 0\n  ) {',
+      '  // 配置页的 [10] 开关）\n  if (\n    EraChara.get(cid).talent.pregnant === 1 &&\n    getbit(era_flag.game_settings, SETTING_BIT.SELF_INTRO) === 0\n  ) {',
     tests: ['page-invasion'],
     must_mention: '1 号进列表',
   },
   {
     desc: 'M10780 [3] 派遣条件：孕妇开关的取值条件反向（=== 0 改 === 1）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '  // 配置页的 [10] 开关）\n  if (\n    EraChara.get(cid).talent.pregnant === 1 &&\n    getbit(era_flag.game_settings, 10) === 0\n  ) {',
+    find: '  // 配置页的 [10] 开关）\n  if (\n    EraChara.get(cid).talent.pregnant === 1 &&\n    getbit(era_flag.game_settings, SETTING_BIT.PREGNANCY_INTERCEPT) === 0\n  ) {',
     replace:
-      '  // 配置页的 [10] 开关）\n  if (\n    EraChara.get(cid).talent.pregnant === 1 &&\n    getbit(era_flag.game_settings, 10) === 1\n  ) {',
+      '  // 配置页的 [10] 开关）\n  if (\n    EraChara.get(cid).talent.pregnant === 1 &&\n    getbit(era_flag.game_settings, SETTING_BIT.PREGNANCY_INTERCEPT) === 1\n  ) {',
     tests: ['page-invasion'],
     must_mention: '预置输入已耗尽',
   },
@@ -2881,8 +2881,9 @@ export default [
   {
     desc: 'M10812 FLAG:5 的狂王俘虏位改坏（& 128 改 & 64）',
     file: 'ere/system/invasion/invasion-event.js',
-    find: '  return (era_flag.game_settings & 128) !== 0;',
-    replace: '  return (era_flag.game_settings & 64) !== 0;',
+    find: '  return (era_flag.game_settings & SETTING_MASK.NTR) !== 0;',
+    replace:
+      '  return (era_flag.game_settings & SETTING_MASK.AUTO_TRAP_REFILL) !== 0;',
     tests: ['page-invasion'],
     must_mention: 'CFLAG 状态写入',
   },
@@ -3438,8 +3439,8 @@ export default [
   },
   {
     desc: 'M11482 SHOW_FLOOR 设施名表错（500 商店街的全角尾随空格去掉：合行文本对不上）',
-    file: 'ere/page/page-shop.js',
-    find: "      500: '商店街\\u3000',",
+    file: 'ere/data/facility-const.js',
+    find: "  500: '商店街\\u3000',",
     replace: "      500: '商店街', // 变异：尾随全角空格删",
     tests: ['page-shop-floor'],
     must_mention: '楼层头与设施后缀合一行',
@@ -3488,9 +3489,9 @@ export default [
   {
     desc: 'M11550 CONFIG_AGE_SETTING [9] 详细设定的渲染门用错位（13 → 12，#547）',
     file: 'ere/page/page-config-age.js',
-    find: "    // [9] 只在位 13 开时打印（隐藏分支的 ere 不可达性见文件头）\n    if (getbit(v, 13)) {\n      era.printButton('详细设定', AGE_DETAIL_KEY);\n    }",
+    find: "    // [9] 只在位 13 开时打印（隐藏分支的 ere 不可达性见文件头）\n    if (getbit(v, SETTING_BIT.RACE_AGE)) {\n      era.printButton('详细设定', AGE_DETAIL_KEY);\n    }",
     replace: `    // 变异：渲染门用位 12
-    if (getbit(v, 12)) {
+    if (getbit(v, SETTING_BIT.SHOW_AGE)) {
       era.printButton('详细设定', 9);
     }`,
     tests: ['page-config-age'],
@@ -3499,7 +3500,7 @@ export default [
   {
     desc: 'M11551 CONFIG_AGE_SETTING [0]-[3] 翻错位（12+result → result，#547）',
     file: 'ere/page/page-config-age.js',
-    find: '    if (result >= 0 && result <= 3) {\n      era_flag.game_settings = invertbit(v, 12 + result);',
+    find: '    if (result >= 0 && result <= 3) {\n      era_flag.game_settings = invertbit(v, SETTING_BIT.SHOW_AGE + result);',
     replace:
       '    if (result >= 0 && result <= 3) {\n      era_flag.game_settings = invertbit(v, result); // 变异：翻错位',
     tests: ['page-config-age'],
@@ -3510,9 +3511,9 @@ export default [
   {
     desc: 'M11552 CONFIG_AGE_SETTING 退出块的触发门 || 写成 &&（位 12/15 只开其一时不再重算，#547）',
     file: 'ere/page/page-config-age.js',
-    find: '  // 退出块（DO…LOOP 的 BREAK 之后）\n  const v = era_flag.game_settings;\n  if (getbit(v, 12) || getbit(v, 15)) {',
+    find: '  // 退出块（DO…LOOP 的 BREAK 之后）\n  const v = era_flag.game_settings;\n  if (getbit(v, SETTING_BIT.SHOW_AGE) || getbit(v, SETTING_BIT.SHOW_SIZE)) {',
     replace:
-      '  // 退出块（DO…LOOP 的 BREAK 之后）\n  const v = era_flag.game_settings;\n  if (getbit(v, 12) && getbit(v, 15)) { // 变异：门写反',
+      '  // 退出块（DO…LOOP 的 BREAK 之后）\n  const v = era_flag.game_settings;\n  if (getbit(v, SETTING_BIT.SHOW_AGE) && getbit(v, SETTING_BIT.SHOW_SIZE)) { // 变异：门写反',
     tests: ['page-config-age'],
     must_mention: '村娘Ｂ 年龄 = RAND:5 + 14',
   },
@@ -3829,8 +3830,16 @@ export default [
   {
     desc: 'M11640 设置页 [3] 状态行读位错（位 3 → 位 4，#549 e2e 唯一检查）',
     file: 'ere/page/page-config.js',
-    find: `    config_row('勇者自动处刑机能', \`现在：\${getbit(v5, 3) ? 'ON' : 'OFF'}\`, 3);`,
-    replace: `    config_row('勇者自动处刑机能', \`现在：\${getbit(v5, 4) ? 'ON' : 'OFF'}\`, 3); // 变异：读位错`,
+    find: `    config_row(
+      '勇者自动处刑机能',
+      \`现在：\${getbit(v5, SETTING_BIT.HERO_AUTO_EXECUTION) ? 'ON' : 'OFF'}\`,
+      3,
+    );`,
+    replace: `    config_row(
+      '勇者自动处刑机能',
+      \`现在：\${getbit(v5, SETTING_BIT.MONSTER_INTERCEPT_OFF) ? 'ON' : 'OFF'}\`, // 变异：读位错
+      3,
+    );`,
     tests: ['event-auto-execution-e2e'],
     must_mention: '开启后重绘为 ON',
   },
@@ -5846,16 +5855,12 @@ export default [
   {
     desc: 'M17905 裁缝戒指页的强化键在等级不足时不再 disabled',
     file: 'ere/page/page-tailor.js',
-    find: `      era.printButton(
-        \`- 装备强化（\${ENHANCE_LEVEL}级后才能装备强化）\`,
-        EQUIP_ENHANCE_KEY,
-        { disabled: true, color: GRAY },
+    find: `        EQUIP_ENHANCE_KEY,
+        { disabled: true, color: DISABLED_GRAY },
       );
     } else if (cflag(cid, slot) >= 0) {`,
-    replace: `      era.printButton(
-        \`- 装备强化（\${ENHANCE_LEVEL}级后才能装备强化）\`,
-        EQUIP_ENHANCE_KEY,
-        { color: GRAY }, // 变异：去掉 disabled
+    replace: `        EQUIP_ENHANCE_KEY,
+        { color: DISABLED_GRAY }, // 变异：去掉 disabled
       );
     } else if (cflag(cid, slot) >= 0) {`,
     tests: ['page-tailor'],

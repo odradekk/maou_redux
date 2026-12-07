@@ -1,6 +1,6 @@
 /**
  * ere/system/dungeon/dungeon-battle.js / dungeon-battle2.js / monster-data.js /
- * data/monster-database.js 的行为测试（issue #175，阶段 3 H6）。
+ * data/monster-database-const.js 的行为测试（issue #175，阶段 3 H6）。
  *
  * 缝 = test/helpers/era-fixture.js。随机源经 rand 参数注入（run_dungeon
  * 先例）；对比测试的「存根态世界」以 Math.random 替换驱动（e2e 的
@@ -12,7 +12,7 @@
  *   - death_check / death_check2 的战败分支各有测试；
  *   - dungeon_spy 的 CFLAG:1 == 3 迎击入口（dungeon-main.test.js 已有一
  *     条真身行为用例，此处补 spy_battle 三分支的数值与背叛分支）；
- *   - monster-database 与原始数据表逐条比对（SOP §5 判断条件 7：机械转写的验收
+ *   - monster-database-const 与原始数据表逐条比对（SOP §5 判断条件 7：机械转写的验收
  *     证据是逐条等价，equip-database.test.js 先例）；
  *   - MONSTER_ATTACK 修好后的行为钉（#651）：怪物攻击按 数量 × 攻撃 扣
  *     勇者 HP 与气力（旧 off-by-one 写法已由本文件修复并删除反向变异）。

@@ -75,6 +75,8 @@ const {
   name_benki_menu,
   get_exp_benki_menu,
 } = require('#/system/train/benki');
+const { EQUIP_EFFECT } = require('#/data/equip-const');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /**
  * CAMPAIGN_MONSTER_LIST_{FLAG:400} 族：战役迷宫的出现怪物表（#469，
@@ -293,8 +295,8 @@ function speed_plus(atker, rand) {
     speed_x += 1;
   }
   // 装備効果（速度UP = 3 / 速度減 = 12）
-  speed_x += equip_check(atker, 3);
-  speed_x -= equip_check(atker, 12);
+  speed_x += equip_check(atker, EQUIP_EFFECT.SPEED_UP);
+  speed_x -= equip_check(atker, EQUIP_EFFECT.SPEED_DOWN);
   return speed_x - speed_y;
 }
 
@@ -478,7 +480,7 @@ function defence_chara_extra_dmg(arg0, dmg, rand) {
     hit = 60;
   }
   if (rand(100) - hit < 0) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print('勇者轻巧地闪开了。');
     }
     return 0;
@@ -590,12 +592,12 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
   const skill_tag = skill_extra_bonus(arg0, rand);
 
   // セリフ（FLAG:5 & 32 显示开关；口上分发）
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     await attack_koujo(arg0);
   }
 
   // 装備品効果（伤害增加 = 1）
-  const dmg_up = equip_check(arg0, 1);
+  const dmg_up = equip_check(arg0, EQUIP_EFFECT.DAMAGE_UP);
   let dmg = EraChara.get(arg0).cflag.attack; // DMG = CFLAG:11
   if (dmg_up > 0) {
     dmg *= dmg_up + 1;
@@ -617,7 +619,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
   const benki =
     EraChara.get(arg0).talent.cum_dump !== 0 &&
     EraChara.get(arg0).talent.common_sense_battle !== 0;
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     let line = skill_tag;
     if (benki) {
       // 作为肉便器的XX以（NAME_BENKI_MENU 的类型名）进行了诱惑！！
@@ -660,7 +662,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
 
   // ミス処理（失手率 W:11）
   if (rand(100) - w.失手率 < 0) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       if (benki) {
         era.print('肉便器遭到了痛骂');
       } else {
@@ -684,7 +686,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
   } else if (w.弹尽行为 === 1) {
     dmg = Math.floor(dmg / 2);
   } else if (w.弹尽行为 === 2) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       if (benki) {
         era.print('套子用完了、什么都没发生！');
       } else {
@@ -710,7 +712,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
 
   // 連続攻撃処理（连击率 W:13）
   if (rand(100) - w.连击率 < 0) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       if (benki) {
         era.print('马上再来一次！');
       } else {
@@ -731,7 +733,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
   // 先手かつ奇袭（TALENT:243）
   let surprise_tag = '';
   if (arg1 === 0 && EraChara.get(arg0).talent.surprise_attack === 1) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       surprise_tag = benki ? '似乎有点效果……' : '偷袭成功！！';
     }
     rest_def -= EraChara.get(arg0).cflag.level;
@@ -741,12 +743,12 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
   let poison_tag = '';
   if (w.特殊 & 1 && rand(2)) {
     if (target.status & 1) {
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         poison_tag = benki ? '对手似乎着迷了…' : '毒素不断侵蚀！！';
       }
       rest_def -= dmg;
     } else {
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         poison_tag = benki ? '成功诱惑了对手！' : '毒素增加了！！';
       }
       target.status += 1;
@@ -774,12 +776,12 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
     // SIF 单行作用域：战斗日志开关只盖住第一行打印，怪物名与
     // 「全灭了」两行无条件出
     if (boss_flag === 0) {
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print(`${surprise_tag}${poison_tag}勇者的攻击令`);
       }
       era.print(`${monster_name(mon_id)}全灭了………`);
     } else if (boss_flag === 1) {
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print(
           `${surprise_tag}${poison_tag}勇者的攻击打倒了『${era.get(`itemname:${mon_id}`) ?? ''}的boss』………`,
         );
@@ -798,7 +800,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
     era.set(`item:${mon_id}`, Math.max(stock - target.count, 0));
     target.count = 0;
 
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       await era.waitAnyKey();
     }
     return 1;
@@ -809,7 +811,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
   const killed = Math.floor(EraChara.get(arg0).cflag.attack / herd_def);
   // 死亡怪物計算
   era_flag.benki_common_sense += killed;
-  if ((settings & 32) !== 0 && boss_flag === 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0 && boss_flag === 0) {
     // Z == 1 的先导（…但是，）——Z 即 CFLAG:570（配下怪物号 >= 100 或 0），
     // 恒非 1，不可达（文件头注释）
     if (killed > 0) {
@@ -830,7 +832,10 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
         `${surprise_tag}${poison_tag}勇者因为对${monster_name(mon_id)}的恐惧失禁了………`,
       );
     }
-  } else if ((settings & 32) !== 0 && boss_flag === 1) {
+  } else if (
+    (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0 &&
+    boss_flag === 1
+  ) {
     era.print('BOSS忍受着勇者的攻击……');
   }
 
@@ -847,7 +852,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
     const stock = era.get(`item:${mon_id}`) || 0;
     era.set(`item:${mon_id}`, Math.max(stock - killed, 0));
   }
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     await era.waitAnyKey();
   }
   return 0;
@@ -894,7 +899,7 @@ async function slave_monster_attack(rand) {
   }
 
   // 演出
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print(
       `成为勇者属下的${era.get(`itemname:${minion.id}`) ?? ''}发动了攻击！！`,
     );
@@ -907,13 +912,13 @@ async function slave_monster_attack(rand) {
   if (z <= 0) {
     // 列全灭
     if (boss_flag === 0) {
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print(
           `勇者属下的攻击使${era.get(`itemname:${mon_id}`) ?? ''}全灭了………`,
         );
       }
     } else if (boss_flag === 1) {
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print(
           `勇者属下的攻击打倒了『${era.get(`itemname:${mon_id}`) ?? ''}的boss』………`,
         );
@@ -935,7 +940,7 @@ async function slave_monster_attack(rand) {
   const killed = Math.floor(z / target.defense);
   const mon_id2 = target.id;
   era_flag.benki_common_sense += killed;
-  if ((settings & 32) !== 0 && boss_flag === 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0 && boss_flag === 0) {
     if (killed > 0) {
       era.print(
         `勇者属下的攻击破坏了${era.get(`itemname:${mon_id2}`) ?? ''}中的${killed}只………`,
@@ -945,7 +950,10 @@ async function slave_monster_attack(rand) {
         `勇者属下因为对${era.get(`itemname:${mon_id2}`) ?? ''}的恐惧动弹不得………`,
       );
     }
-  } else if ((settings & 32) !== 0 && boss_flag === 1) {
+  } else if (
+    (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0 &&
+    boss_flag === 1
+  ) {
     era.print('BOSS忍受着勇者属下的攻击……');
   }
   // 経験値
@@ -959,7 +967,7 @@ async function slave_monster_attack(rand) {
   if (boss_flag === 0) {
     era.set(`item:${mon_id2}`, Math.max(stock2 - killed, 0));
   }
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     await era.waitAnyKey();
   }
   return 0;
@@ -991,7 +999,7 @@ async function monster_attack(arg0, arg1, rand, move_ctx = {}) {
 
   // 全滅時
   if (member <= 0) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print('负责防御的怪物全灭了………');
     }
     return 1;
@@ -1038,9 +1046,12 @@ async function monster_attack(arg0, arg1, rand, move_ctx = {}) {
   const monname_no = mon.id; // MONNAME
 
   // 攻击演出
-  if ((settings & 32) !== 0 && boss_flag === 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0 && boss_flag === 0) {
     era.print(`${monster_name(monname_no)}发动了攻击！！`);
-  } else if ((settings & 32) !== 0 && boss_flag === 1) {
+  } else if (
+    (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0 &&
+    boss_flag === 1
+  ) {
     era.print(
       `『${era.get(`itemname:${monname_no}`) ?? ''}的Boss』发动了攻击！！`,
     );
@@ -1062,7 +1073,7 @@ async function monster_attack(arg0, arg1, rand, move_ctx = {}) {
 
   if (dmg > 0) {
     // 防御値を超えるダメージ（气力扣减）
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print(`怪物的攻击使勇者受到了${dmg}伤害！`);
     }
     EraChara.get(arg0).base.willpower -= dmg;
@@ -1070,7 +1081,7 @@ async function monster_attack(arg0, arg1, rand, move_ctx = {}) {
   }
 
   // ダメージが無かった場合
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print('勇者拼死忍耐着怪物的攻击………');
   }
   return 0;
@@ -1112,7 +1123,7 @@ async function death_check(arg0) {
     // 键是怪物识别号，不是配下怪物号的域，文件头注释）
     const z = EraChara.get(arg0).cflag.subjugated_monster;
     // 装備効果(支配) = 9
-    if (equip_check(arg0, 9) > 0 && z < column.id) {
+    if (equip_check(arg0, EQUIP_EFFECT.DOMINATE) > 0 && z < column.id) {
       EraChara.get(arg0).cflag.subjugated_monster = column.id; // CFLAG:570（门面）
       era.print(`${name_of(arg0)}捕捉了濒死的怪物，并支配了其精神。`);
       await era.waitAnyKey();
@@ -1185,7 +1196,7 @@ async function victory_get(arg0, rand) {
     return 0;
   }
 
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print(`${name_of(arg0)}勇者开始搜刮战利品（善良值:-5）`);
     await era.waitAnyKey();
   }
@@ -1257,13 +1268,13 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
   }
   if (skeleton_count >= 3) {
     // スケルトン3人衆は戦闘スキップ
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print('*沿路向前……*');
       era.drawLine();
     }
     return 0;
   }
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print('*发生战斗！*');
     era.drawLine();
   }
@@ -1305,7 +1316,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
       EraChara.get(atker_slot).cflag.rest_flag & 32
     ) {
       // 先制不可（障碍物位）
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print('因为障碍物的阻挡未能先发制人……');
       }
     } else if (EraChara.get(atker_slot).talent.initiative === 1) {
@@ -1340,7 +1351,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
       rand_n(5) === 0
     ) {
       // 臆病・大人しい・悲観的：ランダムで逃げ出す
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print(`气馁的${name_of(arg0)}逃跑了……`);
       }
       // 勇者パーティーの疲労（より疲れる）
@@ -1364,7 +1375,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
     } else if (turn > 5) {
       // ターン数超過：強制的に戦闘が中断される
       const local = EraChara.get(0).cflag.level + rand_n(10) + 1;
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print(`${name_of(arg0)}逃跑了………`);
         era.print(`你与勇者得到了${local}点经验值`);
       }
@@ -1393,7 +1404,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
     }
 
     // === パラメータ表示（FLAG:5 & 32）===
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.drawLine();
       era.print(`第${turn + 1}回合`);
       era.drawLine();
@@ -1456,13 +1467,13 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
       if (r1 !== 999) {
         // 強制中断以外、全滅しても攻撃を行う
         if ((await monster_attack(atker, turn, rand_n, move_ctx)) === 999) {
-          if ((settings & 32) !== 0) {
+          if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
             era.print('战斗中断了');
           }
           interrupted = true;
         }
       } else if (r1 === 999) {
-        if ((settings & 32) !== 0) {
+        if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
           era.print('战斗中断了');
         }
         interrupted = true;
@@ -1473,13 +1484,13 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
       if (r1 === 0) {
         // 敗北も中断も無い場合、勇者の後攻
         if ((await enemy_attack(atker, 1, rand_n, move_ctx)) === 999) {
-          if ((settings & 32) !== 0) {
+          if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
             era.print('战斗中断了');
           }
           interrupted = true;
         }
       } else if (r1 === 999) {
-        if ((settings & 32) !== 0) {
+        if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
           era.print('战斗中断了');
         }
         interrupted = true;
@@ -1492,7 +1503,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
     // === 攻撃を行った勇者が堕ちたか判定 ===
     const dc = await death_check(atker);
     if (dc === 2) {
-      if ((settings & 1) !== 0) {
+      if ((settings & SETTING_MASK.HERO_CONCEDED_LEWD) !== 0) {
         await ryouzyoku(atker, rand_n);
       }
       break;
@@ -1519,7 +1530,10 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
   }
 
   // 侵攻中的再出发演出
-  if (EraChara.get(arg0).cflag.state === 2 && (settings & 32) !== 0) {
+  if (
+    EraChara.get(arg0).cflag.state === 2 &&
+    (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0
+  ) {
     era.print(`${name_of(arg0)}再次对地下城进行攻略`);
   }
 
