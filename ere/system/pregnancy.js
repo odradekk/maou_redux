@@ -31,8 +31,8 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { self_kojo } = require('#/kojo/kojo-system');
-const { chara } = require('#/facade/chara');
 const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
 const { nid } = require('#/system/chara/chara-family');
@@ -243,31 +243,39 @@ function subjects_of(subject) {
  * @returns {number} 恒 0
  */
 function nakadashi_check(cid, kind, rand = default_rand) {
-  const view = chara(cid);
   // FLAG:5 bit 2 = 启用妊娠系统：关闭时只清池（「妊娠不可でも膣射のリセット」）
-  if (((era.get('flag:5') || 0) & 4) === 0) {
+  if (((era_flag.game_settings || 0) & 4) === 0) {
     clear_pool(cid, kind);
     return 0;
   }
   // 男か未熟なら関数終了（**不清池**）
-  if (view.chara.男人 || view.train.未熟) return 0;
+  if (EraChara.get(cid).talent.get(122) || EraChara.get(cid).talent.get(135))
+    return 0;
   // 兽奸で対象が动物耳朵じゃないなら関数終了（**不清池**）
-  if (kind === 5 && !view.chara.动物耳朵) return 0;
+  if (kind === 5 && !EraChara.get(cid).talent.get(124)) return 0;
 
   const pool = pool_of(cid, kind);
   // 中だしされてないなら関数終了（**不清池**）
   if (pool === 0) return 0;
   // 妊娠確定済み・妊娠中・育儿中は清池して終了
-  if (view.event.预产日 > 0 || view.chara.妊娠 || view.chara.育儿中) {
+  if (
+    EraChara.get(cid).cflag.get(110) > 0 ||
+    EraChara.get(cid).talent.get(153) ||
+    EraChara.get(cid).talent.get(154)
+  ) {
     clear_pool(cid, kind);
     return 0;
   }
 
   // 排卵剤の有無による定数設定：HAIRANZAI = 3 - CFLAG:109 * 2
-  let ovulation = 3 - view.stronghold.排卵诱发剂 * 2;
+  let ovulation = 3 - EraChara.get(cid).cflag.get(109) * 2;
   // 人狼（TALENT:314 == 2）は満月（DAY:2 14-16 日）に妊娠しやすく
-  if (view.chara.种族 === 2 && era_flag.date >= 14 && era_flag.date <= 16) {
-    ovulation = view.stronghold.排卵诱发剂 === 1 ? 1 : 2;
+  if (
+    EraChara.get(cid).talent.get(314) === 2 &&
+    era_flag.date >= 14 &&
+    era_flag.date <= 16
+  ) {
+    ovulation = EraChara.get(cid).cflag.get(109) === 1 ? 1 : 2;
   }
   // 中出し量の六档：基底系数与阈值
   let base;
@@ -280,8 +288,8 @@ function nakadashi_check(cid, kind, rand = default_rand) {
   else [base, success] = [6, 2];
 
   // 上界 = (系数 + TALENT:100 娇小 * 2) * HAIRANZAI
-  const upper = (base + view.chara.娇小 * 2) * ovulation;
-  if (rand(upper) <= success) view.event.妊娠相手 = kind;
+  const upper = (base + EraChara.get(cid).talent.get(100) * 2) * ovulation;
+  if (rand(upper) <= success) EraChara.get(cid).cflag.set(102, kind);
   // 判定を行った膣射のリセット
   clear_pool(cid, kind);
   return 0;
@@ -289,26 +297,24 @@ function nakadashi_check(cid, kind, rand = default_rand) {
 
 /** 中出し量の読み出し：CFLAG:101（主人）/103-108（助手→客→犬→怪物→狂王） */
 function pool_of(cid, kind) {
-  const view = chara(cid);
-  if (kind === 1) return view.system.主人膣内射精;
-  if (kind === 2) return view.system.助手膣内射精;
-  if (kind === 3) return view.system.对象膣内射精;
-  if (kind === 4) return view.dungeon.客膣内射精;
-  if (kind === 5) return view.dungeon.犬膣内射精;
-  if (kind === 6) return view.dungeon.怪物膣内射精;
-  return view.system.狂王膣内射精;
+  if (kind === 1) return EraChara.get(cid).cflag.get(101);
+  if (kind === 2) return EraChara.get(cid).cflag.get(103);
+  if (kind === 3) return EraChara.get(cid).cflag.get(104);
+  if (kind === 4) return EraChara.get(cid).cflag.get(105);
+  if (kind === 5) return EraChara.get(cid).cflag.get(106);
+  if (kind === 6) return EraChara.get(cid).cflag.get(107);
+  return EraChara.get(cid).cflag.get(108);
 }
 
 /** 中出し量の清零（与 pool_of 同表） */
 function clear_pool(cid, kind) {
-  const view = chara(cid);
-  if (kind === 1) view.system.主人膣内射精 = 0;
-  else if (kind === 2) view.system.助手膣内射精 = 0;
-  else if (kind === 3) view.system.对象膣内射精 = 0;
-  else if (kind === 4) view.dungeon.客膣内射精 = 0;
-  else if (kind === 5) view.dungeon.犬膣内射精 = 0;
-  else if (kind === 6) view.dungeon.怪物膣内射精 = 0;
-  else view.system.狂王膣内射精 = 0;
+  if (kind === 1) EraChara.get(cid).cflag.set(101, 0);
+  else if (kind === 2) EraChara.get(cid).cflag.set(103, 0);
+  else if (kind === 3) EraChara.get(cid).cflag.set(104, 0);
+  else if (kind === 4) EraChara.get(cid).cflag.set(105, 0);
+  else if (kind === 5) EraChara.get(cid).cflag.set(106, 0);
+  else if (kind === 6) EraChara.get(cid).cflag.set(107, 0);
+  else EraChara.get(cid).cflag.set(108, 0);
 }
 
 /**
@@ -318,10 +324,9 @@ function clear_pool(cid, kind) {
 function run_in_vagina(pair, rand = default_rand) {
   if (!gate_ok(pair.iv)) return 0;
   for (const cid of subjects_of(pair.subject)) {
-    const view = chara(cid);
     // TALENT:153（妊娠）；kin 组另查 TALENT:158（同族不育）
-    if (view.chara.妊娠) continue;
-    if (pair.kin && view.event.同族不育) continue;
+    if (EraChara.get(cid).talent.get(153)) continue;
+    if (pair.kin && EraChara.get(cid).talent.get(158)) continue;
     nakadashi_check(cid, pair.kind, rand);
   }
   return 0;
@@ -339,18 +344,17 @@ function run_in_vagina(pair, rand = default_rand) {
 function run_conception(pair, rand = default_rand) {
   if (!gate_ok(pair.cc)) return 0;
   for (const cid of subjects_of(pair.subject)) {
-    const view = chara(cid);
-    if (view.chara.妊娠) continue;
-    if (view.event.妊娠相手 !== pair.kind) continue;
-    if (view.event.预产日 !== 0) continue;
+    if (EraChara.get(cid).talent.get(153)) continue;
+    if (EraChara.get(cid).cflag.get(102) !== pair.kind) continue;
+    if (EraChara.get(cid).cflag.get(110) !== 0) continue;
 
-    view.event.预产日 = era_flag.day_count + 10 + rand(6);
+    EraChara.get(cid).cflag.set(110, era_flag.day_count + 10 + rand(6));
     if (typeof pair.father === 'number') {
-      view.event.孩子父亲 = pair.father;
+      EraChara.get(cid).cflag.set(111, pair.father);
     } else {
       const parent = pair.father === 'target' ? era_flag.target : era_flag.assi;
-      view.event.孩子父亲 = nid(parent) + 1;
-      view.event.孩子父亲名字 = chara_callname(parent);
+      EraChara.get(cid).cflag.set(111, nid(parent) + 1);
+      EraChara.get(cid).cstr.set(2, chara_callname(parent));
     }
   }
   return 0;
@@ -411,8 +415,8 @@ function conception_check_all(rand = default_rand) {
  */
 function check_able_to_child_care(arg) {
   if (arg === 0) return 1; // 你は育児室にいない
-  if (chara(arg).invasion.状态 === 2) return 2; // 侵攻中の勇者だ
-  if (chara(arg).invasion.状态 !== 10) return 3; // 育児室にいない
+  if (EraChara.get(arg).cflag.get(1) === 2) return 2; // 侵攻中の勇者だ
+  if (EraChara.get(arg).cflag.get(1) !== 10) return 3; // 育児室にいない
   return 0;
 }
 
