@@ -45,10 +45,10 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
+const era_tflag = require('#/era-utils/era-tflag');
 const { piercing_state } = require('#/system/train/piercing-state');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const {
   com_able_family,
   com_family,
@@ -85,11 +85,11 @@ const { EXPLV } = require('#/data/exp-level-const');
 const { NOITEM } = require('#/data/noitem-const');
 
 // —— 共享读取助手（#13：未声明下标读值得 undefined，一律 || 0 取默认值） ——
-const tal = (id, i) => era.get(`talent:${id}:${i}`) || 0;
-const abl = (id, i) => Math.floor(era.get(`abl:${id}:${i}`) || 0);
-const tequip = (id, i) => era.get(`tequip:${id}:${i}`) || 0;
-const palam = (id, i) => era.get(`palam:${id}:${i}`) || 0;
-const exp = (id, i) => era.get(`exp:${id}:${i}`) || 0;
+const tal = (id, i) => EraChara.get(id).talent.get(i);
+const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
+const tequip = (id, i) => EraChara.get(id).tequip.get(i);
+const palam = (id, i) => EraChara.get(id).param.get(i);
+const exp = (id, i) => EraChara.get(id).exp.get(i);
 
 /** 名字表读取（ablname/talentname/expname…，#13 空值取默认值） */
 const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
@@ -104,21 +104,20 @@ function push_judge_tail(parts, a, v) {
 /** 目标角色的 SOURCE 读写 */
 function make_src_helpers(cid) {
   return {
-    src: (idx) => era.get(`source:${cid}:${idx}`) || 0,
-    set: (idx, v) => era.set(`source:${cid}:${idx}`, v),
+    src: (idx) => EraChara.get(cid).source.get(idx),
+    set: (idx, v) => EraChara.get(cid).source.set(idx, v),
   };
 }
 
 /** LOSEBASE:0/1 → deltabase 负向累加（引擎 base += deltabase 并钳位） */
-const lose = (cid, i, v) => era.add(`deltabase:${cid}:${i}`, -v);
+const lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);
 
 /** 汚れ双向移动：a |= b 后 b |= a（com-caress.js 的 stain_exchange 同款） */
 function stain_exchange(cid_a, idx_a, cid_b, idx_b) {
   const merged =
-    (era.get(`stain:${cid_a}:${idx_a}`) || 0) |
-    (era.get(`stain:${cid_b}:${idx_b}`) || 0);
-  era.set(`stain:${cid_a}:${idx_a}`, merged);
-  era.set(`stain:${cid_b}:${idx_b}`, merged);
+    EraChara.get(cid_a).stain.get(idx_a) | EraChara.get(cid_b).stain.get(idx_b);
+  EraChara.get(cid_a).stain.set(idx_a, merged);
+  EraChara.get(cid_b).stain.set(idx_b, merged);
 }
 
 /** 持有检查（COMABLE 各段的「ITEM:x == 0 && NOITEM == 0」共形） */
@@ -126,9 +125,9 @@ const has_item = (i) => (era.get(`item:${i}`) || 0) > 0 || NOITEM.value !== 0;
 
 /** ズーコの着ぐるみ判定（CFLAG:42==11 && (CFLAG:40&64) && FLAG:37，多处共形） */
 const zooko_worn = (cid) =>
-  (era.get(`cflag:${cid}:42`) || 0) === 11 &&
-  ((era.get(`cflag:${cid}:40`) || 0) & 64) !== 0 &&
-  (era.get('flag:37') || 0) !== 0;
+  EraChara.get(cid).cflag.get(42) === 11 &&
+  (EraChara.get(cid).cflag.get(40) & 64) !== 0 &&
+  era_flag.clothing_system !== 0;
 
 /** PBAND（ITEM:4 的内建常量赋值） */
 const PBAND = 4;
@@ -166,7 +165,7 @@ function able80() {
 
 function able81() {
   const target = era_flag.target;
-  if ((era.get('flag:25') || 0) & 16) return 0; // SM系滤镜
+  if (era_flag.order_filter & 16) return 0; // SM系滤镜
   if (exp(target, 0) < 75) return 0; // 私处经验不足
   if (tequip(target, 11)) return 0; // 震动器使用中
   if (tal(target, 122)) return 0; // 男人
@@ -185,20 +184,20 @@ function able81() {
   if (tequip(target, 58) && !has_item(13)) return 0; // 浴室PLAY无地垫
   if (tequip(target, 59)) return 0;
   if (
-    ((era.get(`cflag:${target}:40`) || 0) & 17) !== 0 &&
-    (era.get('flag:37') || 0)
+    (EraChara.get(target).cflag.get(40) & 17) !== 0 &&
+    era_flag.clothing_system
   )
     return 0; // 穿内裤/裤子类
   if (
-    (era.get(`cflag:${target}:42`) || 0) === 69 &&
-    ((era.get(`cflag:${target}:40`) || 0) & 64) !== 0 &&
-    (era.get('flag:37') || 0)
+    EraChara.get(target).cflag.get(42) === 69 &&
+    (EraChara.get(target).cflag.get(40) & 64) !== 0 &&
+    era_flag.clothing_system
   )
     return 0; // 尿布
   if (
-    (era.get(`cflag:${target}:42`) || 0) === 79 &&
-    ((era.get(`cflag:${target}:40`) || 0) & 64) !== 0 &&
-    (era.get('flag:37') || 0)
+    EraChara.get(target).cflag.get(42) === 79 &&
+    (EraChara.get(target).cflag.get(40) & 64) !== 0 &&
+    era_flag.clothing_system
   )
     return 0; // 贞操带
   if (tal(target, 273)) return 0; // 贞操封印
@@ -208,7 +207,7 @@ function able81() {
 
 function able82() {
   const target = era_flag.target;
-  if ((era.get('flag:25') || 0) & 16) return 0;
+  if (era_flag.order_filter & 16) return 0;
   if (tal(target, 135) && !tal(era_flag.player, 83)) return 0;
   if (tequip(target, 13)) return 0; // 肛门震动器
   if (exp(target, 1) < 75) return 0; // 肛门经验不足
@@ -229,14 +228,14 @@ function able82() {
   if (tequip(target, 58) && !has_item(13)) return 0;
   if (tequip(target, 59)) return 0;
   if (
-    ((era.get(`cflag:${target}:40`) || 0) & 17) !== 0 &&
-    (era.get('flag:37') || 0)
+    (EraChara.get(target).cflag.get(40) & 17) !== 0 &&
+    era_flag.clothing_system
   )
     return 0;
   if (
-    (era.get(`cflag:${target}:42`) || 0) === 69 &&
-    ((era.get(`cflag:${target}:40`) || 0) & 64) !== 0 &&
-    (era.get('flag:37') || 0)
+    EraChara.get(target).cflag.get(42) === 69 &&
+    (EraChara.get(target).cflag.get(40) & 64) !== 0 &&
+    era_flag.clothing_system
   )
     return 0;
   if (zooko_worn(target)) return 0;
@@ -245,7 +244,7 @@ function able82() {
 
 function able83() {
   const target = era_flag.target;
-  if ((era.get('flag:25') || 0) & 16) return 0;
+  if (era_flag.order_filter & 16) return 0;
   if (tal(target, 135) && !tal(era_flag.player, 83)) return 0;
   if (tequip(target, 11)) return 0;
   if (tequip(target, 13)) return 0;
@@ -269,20 +268,20 @@ function able83() {
   if (tequip(target, 58) && !has_item(13)) return 0;
   if (tequip(target, 59)) return 0;
   if (
-    ((era.get(`cflag:${target}:40`) || 0) & 17) !== 0 &&
-    (era.get('flag:37') || 0)
+    (EraChara.get(target).cflag.get(40) & 17) !== 0 &&
+    era_flag.clothing_system
   )
     return 0;
   if (
-    (era.get(`cflag:${target}:42`) || 0) === 69 &&
-    ((era.get(`cflag:${target}:40`) || 0) & 64) !== 0 &&
-    (era.get('flag:37') || 0)
+    EraChara.get(target).cflag.get(42) === 69 &&
+    (EraChara.get(target).cflag.get(40) & 64) !== 0 &&
+    era_flag.clothing_system
   )
     return 0;
   if (
-    (era.get(`cflag:${target}:42`) || 0) === 79 &&
-    ((era.get(`cflag:${target}:40`) || 0) & 64) !== 0 &&
-    (era.get('flag:37') || 0)
+    EraChara.get(target).cflag.get(42) === 79 &&
+    (EraChara.get(target).cflag.get(40) & 64) !== 0 &&
+    era_flag.clothing_system
   )
     return 0;
   if (tal(target, 273)) return 0;
@@ -292,8 +291,8 @@ function able83() {
 
 function able85() {
   const target = era_flag.target;
-  if ((era.get('flag:25') || 0) & 16) return 0;
-  if ((era.get('tflag:899') || 0) > 0) return 0; // 失神中
+  if (era_flag.order_filter & 16) return 0;
+  if (era_tflag.get(899) > 0) return 0; // 失神中
   if (!tequip(target, 22) && !tal(target, 57)) return 0; // 需利尿剂或漏尿癖
   if (!tequip(target, 58) && abl(target, 10) <= 2) return 0; // 顺从3+（浴室例外）
   return 1;
@@ -301,8 +300,8 @@ function able85() {
 
 function able87() {
   const target = era_flag.target;
-  if ((era.get('flag:25') || 0) & 16) return 0;
-  const worn = era.get(`cflag:${target}:7`) || 0;
+  if (era_flag.order_filter & 16) return 0;
+  const worn = EraChara.get(target).cflag.get(7);
   if (
     !has_item(34) &&
     (worn & 1) === 0 &&
@@ -329,7 +328,7 @@ function able87() {
 
 function able88() {
   const target = era_flag.target;
-  if ((era.get(`cflag:${target}:570`) || 0) <= 0) return 0; // 未设定从属怪物
+  if (EraChara.get(target).cflag.get(570) <= 0) return 0; // 未设定从属怪物
   if (
     !tequip(target, 89) &&
     (tequip(target, 11) ||
@@ -381,7 +380,7 @@ function able89() {
 function able90() {
   const target = era_flag.target;
   const player = era_flag.player;
-  if ((era.get('flag:25') || 0) & 1) return 0; // 爱抚系滤镜
+  if (era_flag.order_filter & 1) return 0; // 爱抚系滤镜
   if (tequip(target, 55)) return 0;
   if (tequip(target, 88)) return 0;
   if (
@@ -391,8 +390,8 @@ function able90() {
   )
     return 0; // 需男人/扶她/PBAND
   if (
-    ((era.get(`cflag:${target}:40`) || 0) & 6) !== 0 &&
-    (era.get('flag:37') || 0)
+    (EraChara.get(target).cflag.get(40) & 6) !== 0 &&
+    era_flag.clothing_system
   )
     return 0; // 穿胸罩或上装
   if (zooko_worn(target)) return 0;
@@ -581,42 +580,42 @@ async function com80(com_context) {
 
   // 大量射精 / 通常射精
   if (e === 2) {
-    era.add(`source:${target}:7`, 0); // 无操作（对齐后续 times 读点，占位）
+    EraChara.get(target).source.add(7, 0); // 无操作（对齐后续 times 读点，占位）
     set(7, src(7) * 2.0);
     set(5, src(5) * 1.5);
-    era.add(`exp:${player}:3`, 2);
-    chara(target).dungeon.精液经验 = chara(target).dungeon.精液经验 + 9;
+    EraChara.get(player).exp.add(3, 2);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 9);
     era.print('大量射精');
     era.print('精液经验＋９');
-    era.set(`stain:${player}:2`, (era.get(`stain:${player}:2`) || 0) | 4);
-    era.set('tflag:0', 2); // 口で射精させたフラグ
+    EraChara.get(player).stain.set(2, EraChara.get(player).stain.get(2) | 4);
+    era_tflag.set(0, 2); // 口で射精させたフラグ
     if (Math.floor(Math.random() * 5) === 0 && tal(target, 340)) {
-      era.set(`cflag:${target}:113`, 4); // 口内挿入フラグ
+      EraChara.get(target).cflag.set(113, 4); // 口内挿入フラグ
     }
   } else if (e === 1) {
     set(7, src(7));
-    era.add(`exp:${player}:3`, 1);
-    chara(target).dungeon.精液经验 = chara(target).dungeon.精液经验 + 3;
+    EraChara.get(player).exp.add(3, 1);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 3);
     era.print('射精');
     era.print('精液经验＋３');
-    era.set(`stain:${player}:2`, (era.get(`stain:${player}:2`) || 0) | 4);
-    era.set('tflag:0', 1);
+    EraChara.get(player).stain.set(2, EraChara.get(player).stain.get(2) | 4);
+    era_tflag.set(0, 1);
     if (Math.floor(Math.random() * 10) === 0 && tal(target, 340)) {
-      era.set(`cflag:${target}:113`, 4);
+      EraChara.get(target).cflag.set(113, 4);
     }
   }
 
   era.print(`${name_of('expname', 22)}＋１`);
-  chara(target).dungeon.口交经验 += 1;
+  EraChara.get(target).exp.set(22, EraChara.get(target).exp.get(22) + 1);
 
   // 奴隷の口⇔調教者のＰの汚れが移动
   stain_exchange(target, 0, player, 2);
 
   // 侍奉精神LV2+&&技巧LV2+ → なめ取る
   if (abl(target, 16) >= 2 && abl(target, 12) >= 2) {
-    era.set(`stain:${player}:2`, 2);
+    EraChara.get(player).stain.set(2, 2);
     if (e >= 1) {
-      era.set('tflag:8', 1);
+      era_tflag.set(8, 1);
     }
   }
 
@@ -624,30 +623,33 @@ async function com80(com_context) {
 
   // 初吻（TARGET 侧的第一次口内経験记录，与 com-caress.js 的
   // record_player_first_kiss（CFLAG:PLAYER:16）方向相反、槽位相同）
-  if ((era.get(`cflag:${target}:16`) || 0) === -1) {
-    era.set(`cflag:${target}:16`, 201);
-    era.set('tflag:13', 1);
-    era.set(`cstr:${target}:4`, chara_callname(player));
+  if (EraChara.get(target).cflag.get(16) === -1) {
+    EraChara.get(target).cflag.set(16, 201);
+    era_tflag.set(13, 1);
+    EraChara.get(target).cstr.set(4, chara_callname(player));
   }
 
   if (!tal(target, 122) && !tal(player, 122)) {
     era.print(`${name_of('expname', 40)}+7`);
-    era.add(`exp:${target}:40`, 7);
+    EraChara.get(target).exp.add(40, 7);
   } else if (tal(target, 122) && tal(player, 122)) {
     era.print(`${name_of('expname', 41)}+7`);
-    era.add(`exp:${target}:41`, 7);
+    EraChara.get(target).exp.add(41, 7);
   }
 
   if (!era_flag.assiplay && exp(target, 0) >= EXPLV[3]) {
-    era.add('tflag:30', 1);
+    era_tflag.add(30, 1);
   }
 
   if (tal(player, 121)) {
-    era.set(`source:${target}:13`, (era.get(`source:${target}:13`) || 0) / 2);
+    EraChara.get(target).source.set(
+      13,
+      EraChara.get(target).source.get(13) / 2,
+    );
   }
 
-  era.set('tflag:100', 1);
-  era.set('tflag:200', 2); // 屈服刻印２に相当
+  era_tflag.set(100, 1);
+  era_tflag.set(200, 2); // 屈服刻印２に相当
 
   return 1;
 }
@@ -657,7 +659,7 @@ async function com81({ target, player }) {
   era.print('拳交');
   await train_message_b();
 
-  era.set('tflag:19', 1); // 私处经验を伴うコマンドのフラグ
+  era_tflag.set(19, 1); // 私处经验を伴うコマンドのフラグ
 
   lose(target, 0, 600);
   lose(target, 1, 300);
@@ -681,20 +683,20 @@ async function com81({ target, player }) {
 
   if (!tal(target, 122) && !tal(player, 122)) {
     era.print(`${name_of('expname', 40)}+1`);
-    era.add(`exp:${target}:40`, 1);
+    EraChara.get(target).exp.add(40, 1);
   } else if (tal(target, 122) && tal(player, 122)) {
     era.print(`${name_of('expname', 41)}+1`);
-    era.add(`exp:${target}:41`, 1);
+    EraChara.get(target).exp.add(41, 1);
   }
 
-  chara(target).dungeon.私处经验 += 25;
+  EraChara.get(target).exp.set(0, EraChara.get(target).exp.get(0) + 25);
   era.print('私处经验＋２５');
 
   if (exp(target, 52) === 0) {
-    chara(target).dungeon.异常经验 += 1;
+    EraChara.get(target).exp.set(50, EraChara.get(target).exp.get(50) + 1);
     era.print('异常经验＋１');
   }
-  chara(target).dungeon.私处扩张经验 += 1;
+  EraChara.get(target).exp.set(52, EraChara.get(target).exp.get(52) + 1);
   era.print('私处扩张经验＋1');
 
   return 1;
@@ -812,14 +814,14 @@ async function com82({ target }) {
     set(13, src(13) / 3);
   }
 
-  chara(target).dungeon.肛门经验 += 25;
+  EraChara.get(target).exp.set(1, EraChara.get(target).exp.get(1) + 25);
   era.print('肛门经验＋２５');
 
   if (exp(target, 53) === 0) {
-    chara(target).dungeon.异常经验 += 1;
+    EraChara.get(target).exp.set(50, EraChara.get(target).exp.get(50) + 1);
     era.print('异常经验＋１');
   }
-  chara(target).dungeon.肛门扩张经验 += 1;
+  EraChara.get(target).exp.set(53, EraChara.get(target).exp.get(53) + 1);
   era.print('肛门扩张经验＋1');
 
   return 1;
@@ -830,7 +832,7 @@ async function com83({ target, player }) {
   era.print('双穴拳交');
   await train_message_b();
 
-  era.set('tflag:19', 1);
+  era_tflag.set(19, 1);
 
   const { src, set } = make_src_helpers(target);
   lose(target, 0, 800);
@@ -889,7 +891,7 @@ async function com83({ target, player }) {
     set(6, src(6) + 20000);
     set(11, src(11) + 2000);
     if (!tal(player, 122)) {
-      chara(target).dungeon.异常经验 += 1;
+      EraChara.get(target).exp.set(50, EraChara.get(target).exp.get(50) + 1);
       era.print(`${name_of('expname', 50)}＋１`);
     }
   } else if (exp(target, 0) < EXPLV[2]) {
@@ -1034,7 +1036,7 @@ async function com83({ target, player }) {
     set(14, src(14) * 0.6);
   }
 
-  chara(target).dungeon.肛门经验 += 25;
+  EraChara.get(target).exp.set(1, EraChara.get(target).exp.get(1) + 25);
   era.print('肛门经验＋２５');
 
   if (tal(target, 30)) {
@@ -1053,21 +1055,21 @@ async function com83({ target, player }) {
     }
   }
 
-  chara(target).dungeon.私处经验 += 25;
+  EraChara.get(target).exp.set(0, EraChara.get(target).exp.get(0) + 25);
   era.print('私处经验＋２５');
 
   if (exp(target, 52) === 0) {
-    chara(target).dungeon.异常经验 += 1;
+    EraChara.get(target).exp.set(50, EraChara.get(target).exp.get(50) + 1);
     era.print('异常经验＋１');
   }
-  chara(target).dungeon.私处扩张经验 += 1;
+  EraChara.get(target).exp.set(52, EraChara.get(target).exp.get(52) + 1);
   era.print('私处扩张经验＋1');
 
   if (exp(target, 53) === 0) {
-    chara(target).dungeon.异常经验 += 1;
+    EraChara.get(target).exp.set(50, EraChara.get(target).exp.get(50) + 1);
     era.print('异常经验＋１');
   }
-  chara(target).dungeon.肛门扩张经验 += 3;
+  EraChara.get(target).exp.set(53, EraChara.get(target).exp.get(53) + 3);
   era.print('肛门扩张经验＋3');
 
   return 1;
@@ -1192,15 +1194,15 @@ async function com84({ target, player }) {
     set(13, src(13) * 2.0);
   }
 
-  chara(target).dungeon.私处经验 += 1;
+  EraChara.get(target).exp.set(0, EraChara.get(target).exp.get(0) + 1);
   era.print('私处经验＋１');
 
   if (!tal(target, 122) && !tal(player, 122)) {
     era.print(`${name_of('expname', 40)}+3`);
-    era.add(`exp:${target}:40`, 3);
+    EraChara.get(target).exp.add(40, 3);
   } else if (tal(target, 122) && tal(player, 122)) {
     era.print(`${name_of('expname', 41)}+1`);
-    era.add(`exp:${target}:41`, 1);
+    EraChara.get(target).exp.add(41, 1);
   }
 
   return 1;
@@ -1318,19 +1320,19 @@ async function com85({ target, player }) {
   set(14, src(14) + a * 5);
 
   era.print(`${name_of('expname', 31)}＋２`);
-  chara(target).system.放尿经验 += 2;
+  EraChara.get(target).exp.set(31, EraChara.get(target).exp.get(31) + 2);
 
-  era.set(`stain:${target}:2`, (era.get(`stain:${target}:2`) || 0) | 32);
-  era.set(`stain:${target}:3`, (era.get(`stain:${target}:3`) || 0) | 32);
+  EraChara.get(target).stain.set(2, EraChara.get(target).stain.get(2) | 32);
+  EraChara.get(target).stain.set(3, EraChara.get(target).stain.get(3) | 32);
 
-  era.set('tflag:200', 2); // 屈服刻印２に相当
+  era_tflag.set(200, 2); // 屈服刻印２に相当
 
   if (!tal(target, 122) && !tal(player, 122)) {
     era.print(`${name_of('expname', 40)}+1`);
-    era.add(`exp:${target}:40`, 1);
+    EraChara.get(target).exp.add(40, 1);
   } else if (tal(target, 122) && tal(player, 122)) {
     era.print(`${name_of('expname', 41)}+1`);
-    era.add(`exp:${target}:41`, 1);
+    EraChara.get(target).exp.add(41, 1);
   }
 
   if (tequip(target, 90)) {
@@ -1340,7 +1342,7 @@ async function com85({ target, player }) {
   await soiling_cloth_no1(target);
 
   if (tequip(target, 22)) {
-    chara(target).system.利尿剂 = 0;
+    EraChara.get(target).tequip.set(22, 0);
   }
 
   return 1;
@@ -1361,7 +1363,7 @@ const PIERCING_INSTALL_V = {
 };
 
 function piercing_status_line(target) {
-  const worn = era.get(`cflag:${target}:7`) || 0;
+  const worn = EraChara.get(target).cflag.get(7);
   let line = `${chara_callname(target)}现在，`;
   if (worn & 1) line += '乳头';
   if (worn & 2) line += '肚脐 ';
@@ -1381,7 +1383,7 @@ function piercing_status_line(target) {
 async function piercing_choose_part({ target }) {
   for (;;) {
     piercing_status_line(target);
-    const worn = era.get(`cflag:${target}:7`) || 0;
+    const worn = EraChara.get(target).cflag.get(7);
     const stock = era.get('item:34') || 0;
     if (stock && PIERCING_BITS.some((bit) => (worn & bit) === 0)) {
       era.printButton('- 装上环', 0);
@@ -1448,7 +1450,7 @@ async function com87({ target, player }) {
   const p = await piercing_choose_part({ target });
   if (p === 0) return 0;
 
-  const worn = era.get(`cflag:${target}:7`) || 0;
+  const worn = EraChara.get(target).cflag.get(7);
   const auto_success = tequip(target, 44) || (worn & p) !== 0; // 绳子/取下即自動成功
 
   if (!auto_success) {
@@ -1478,8 +1480,8 @@ async function com87({ target, player }) {
       );
       s = 1;
     }
-    if ((era.get(`mark:${target}:1`) || 0) > 0) {
-      const mark1 = era.get(`mark:${target}:1`) || 0;
+    if (EraChara.get(target).mark.get(1) > 0) {
+      const mark1 = EraChara.get(target).mark.get(1);
       plus();
       a += mark1 * 3;
       parts.push(`${name_of('markname', 1)}LV${mark1}(${mark1 * 3})`);
@@ -1634,7 +1636,7 @@ async function com87({ target, player }) {
     set(14, src(14) * 1.5);
   }
 
-  const cflag7 = era.get(`cflag:${target}:7`) || 0;
+  const cflag7 = EraChara.get(target).cflag.get(7);
   if (cflag7 & (p * 128)) {
     // 过去装着经验：痛み減
     set(6, src(6) * 0.3);
@@ -1644,23 +1646,23 @@ async function com87({ target, player }) {
 
   if (cflag7 & p) {
     // 外す際にはダメージもパラメータ増減も無
-    lose(target, 0, -(era.get(`deltabase:${target}:0`) || 0)); // 归零（去掉上面已累计的负值）
-    era.set(`deltabase:${target}:0`, 0);
-    era.set(`deltabase:${target}:1`, 0);
+    lose(target, 0, -EraChara.get(target).deltabase.get(0)); // 归零（去掉上面已累计的负值）
+    EraChara.get(target).deltabase.set(0, 0);
+    EraChara.get(target).deltabase.set(1, 0);
     set(6, 0);
     set(13, 0);
     set(14, 0);
   }
 
   if (cflag7 === 0 && p !== 2) {
-    chara(target).dungeon.异常经验 += 1;
+    EraChara.get(target).exp.set(50, EraChara.get(target).exp.get(50) + 1);
     era.print('异常经验＋１');
   }
 
   if (cflag7 & p) {
-    era.set(`cflag:${target}:7`, cflag7 - p);
+    EraChara.get(target).cflag.set(7, cflag7 - p);
   } else {
-    era.set(`cflag:${target}:7`, cflag7 | p | (p * 128));
+    EraChara.get(target).cflag.set(7, cflag7 | p | (p * 128));
     era.add('item:34', -1);
     if (p === 1 || p === 4) {
       era.add('item:34', -1);
@@ -1673,14 +1675,14 @@ async function com87({ target, player }) {
 /** com88：使役魔兽 PLAY 开关。*/
 async function com88({ target }) {
   era.print('使役魔兽ＰＬＡＹ');
-  const inum = era.get(`cflag:${target}:570`) || 0;
+  const inum = EraChara.get(target).cflag.get(570);
   monster_data(inum, 3, target, -1);
   await train_message_b();
 
   if (tequip(target, 88)) {
-    era.set(`tequip:${target}:88`, 0);
+    EraChara.get(target).tequip.set(88, 0);
   } else {
-    era.set(`tequip:${target}:88`, 1);
+    EraChara.get(target).tequip.set(88, 1);
   }
   era_flag.tentacle_round = 0;
   return 1;
@@ -1692,9 +1694,9 @@ async function com89({ target }) {
   await train_message_b();
 
   if (tequip(target, 89)) {
-    era.set(`tequip:${target}:89`, 0);
+    EraChara.get(target).tequip.set(89, 0);
   } else {
-    era.set(`tequip:${target}:89`, 1);
+    EraChara.get(target).tequip.set(89, 1);
   }
   era_flag.tentacle_round = 0;
   return 1;
@@ -1789,7 +1791,7 @@ async function equip_com89() {
   }
 
   if (exp(target, 56) === 0) {
-    chara(target).dungeon.异常经验 += 1;
+    EraChara.get(target).exp.set(50, EraChara.get(target).exp.get(50) + 1);
     era.print('异常经验＋1');
   }
 
@@ -1799,7 +1801,7 @@ async function equip_com89() {
   // 唯一可合理代入的默认值 0（COM80 头注同类处理），下方汚れ/TFLAG:16 与
   // T 收尾在两条路径都执行（$END_EJAC 之后是共同尾段，挪到 if 外）
   let e = 0;
-  if ((era.get(`maxbase:${player_master}:4`) || 0) !== 0) {
+  if (EraChara.get(player_master).maxbase.get(4) !== 0) {
     let ejacb = 0;
     if (abl(target, 12) === 0) ejacb = 450;
     else if (abl(target, 12) === 1) ejacb = 1000;
@@ -1886,17 +1888,17 @@ async function equip_com89() {
     }
 
     if (e === 2) {
-      chara(target).dungeon.精液经验 += 3;
+      EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 3);
       era.print('兽奸大量射精');
       era.print('精液经验＋３');
       era_flag.tentacle_round += 5;
-      if (com === 21 || com === 34) era.set('tflag:38', 2);
+      if (com === 21 || com === 34) era_tflag.set(38, 2);
     } else if (e === 1) {
-      chara(target).dungeon.精液经验 += 1;
+      EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 1);
       era.print('兽奸射精');
       era.print('精液经验＋１');
       era_flag.tentacle_round += 2;
-      if (com === 21 || com === 34) era.set('tflag:38', 1);
+      if (com === 21 || com === 34) era_tflag.set(38, 1);
     }
 
     if (e) {
@@ -1908,39 +1910,39 @@ async function equip_com89() {
 
   // —— 汚れ与 T 收尾（$END_EJAC 之后的共同尾段，GOTO 命中时也执行）——
   if (com === 21)
-    era.set(`stain:${target}:3`, (era.get(`stain:${target}:3`) || 0) | 2);
+    EraChara.get(target).stain.set(3, EraChara.get(target).stain.get(3) | 2);
   if (com === 27)
-    era.set(`stain:${target}:4`, (era.get(`stain:${target}:4`) || 0) | 2);
+    EraChara.get(target).stain.set(4, EraChara.get(target).stain.get(4) | 2);
   if (com === 30)
-    era.set(`stain:${target}:1`, (era.get(`stain:${target}:1`) || 0) | 2);
+    EraChara.get(target).stain.set(1, EraChara.get(target).stain.get(1) | 2);
   if (com === 31)
-    era.set(`stain:${target}:0`, (era.get(`stain:${target}:0`) || 0) | 2);
+    EraChara.get(target).stain.set(0, EraChara.get(target).stain.get(0) | 2);
   if (com === 37)
-    era.set(`stain:${target}:0`, (era.get(`stain:${target}:0`) || 0) | 8);
+    EraChara.get(target).stain.set(0, EraChara.get(target).stain.get(0) | 8);
   if (com === 21 && e > 0)
-    era.set(`stain:${target}:3`, (era.get(`stain:${target}:3`) || 0) | 4);
+    EraChara.get(target).stain.set(3, EraChara.get(target).stain.get(3) | 4);
   if (com === 27 && e > 0)
-    era.set(`stain:${target}:4`, (era.get(`stain:${target}:4`) || 0) | 4);
+    EraChara.get(target).stain.set(4, EraChara.get(target).stain.get(4) | 4);
   if (com === 30 && e > 0)
-    era.set(`stain:${target}:1`, (era.get(`stain:${target}:1`) || 0) | 4);
+    EraChara.get(target).stain.set(1, EraChara.get(target).stain.get(1) | 4);
   if (com === 31 && e > 0)
-    era.set(`stain:${target}:0`, (era.get(`stain:${target}:0`) || 0) | 4);
+    EraChara.get(target).stain.set(0, EraChara.get(target).stain.get(0) | 4);
 
-  game.event.犬射精或处刑口上 = e;
+  era_tflag.set(16, e);
   const t_final = era_flag.tentacle_round;
   era.print(`兽奸经验＋${t_final}`);
-  chara(target).dungeon.兽奸经验 += t_final;
+  EraChara.get(target).exp.set(56, EraChara.get(target).exp.get(56) + t_final);
   era_flag.tentacle_round = 0;
 
-  if (tal(target, 0) && (era.get('tflag:19') || 0) && !tal(target, 124)) {
-    chara(target).dungeon.异常经验 += 2;
+  if (tal(target, 0) && era_tflag.get(19) && !tal(target, 124)) {
+    EraChara.get(target).exp.set(50, EraChara.get(target).exp.get(50) + 2);
     era.print('异常经验＋２');
   }
 
   if (com === 30) {
-    era.set('tflag:200', 2);
+    era_tflag.set(200, 2);
   } else if ([31, 21, 27, 34, 37].includes(com)) {
-    era.set('tflag:200', 3);
+    era_tflag.set(200, 3);
   }
 
   return 1;
@@ -1953,7 +1955,7 @@ async function com90({ target, assi }) {
   era.print('乳房插入');
   await train_message_b(); // 无 SELECTCOM==90 分支，真实无输出
 
-  era.set(`cflag:${target}:113`, 1); // 乳房挿入フラグ
+  EraChara.get(target).cflag.set(113, 1); // 乳房挿入フラグ
   await com_ejac_player_sex();
 
   const { src, set } = make_src_helpers(target);
@@ -2086,17 +2088,17 @@ async function com90({ target, assi }) {
  * 升格；64 号可用性检查未实现时按缺失语义处理（whenMissing: 0 = 不可用）。
  */
 adv_com_family.register(80, async () => {
-  era.set('tflag:42', 0);
+  era_tflag.set(42, 0);
   const prev = era_flag.prevcom;
   if (prev === 64) {
     if ((await com_able_family.call(64, { whenMissing: 0 })) === 1) {
-      era.set('tflag:42', 1);
+      era_tflag.set(42, 1);
       return 64;
     }
     return 80;
   }
   // 调教者从上回合切换（助手↔主人）
-  const t50 = era.get('tflag:50') || 0;
+  const t50 = era_tflag.get(50);
   const trainer_switched = era_flag.assiplay ? t50 === 0 : t50 !== 0;
   if (trainer_switched && [20, 21, 27, 64].includes(prev)) {
     if ((await com_able_family.call(64, { whenMissing: 0 })) === 1) {
@@ -2127,7 +2129,7 @@ train_message_b_family.register(81, async () => {
   era.print(
     `${chara_callname(target)}的私处、被${chara_callname(era_flag.player)}用拳头搅动着。`,
   );
-  if ((era.get('tflag:899') || 0) === 0) {
+  if (era_tflag.get(899) === 0) {
     if (abl(target, 2) === 2)
       era.print(`${chara_callname(target)}的私处被彻底打开了。`);
     else if (abl(target, 2) === 3)
@@ -2149,7 +2151,7 @@ train_message_b_family.register(82, async () => {
   era.print(
     `${chara_callname(target)}的肛门、被${chara_callname(era_flag.player)}用拳头搅动着。`,
   );
-  if ((era.get('tflag:899') || 0) === 0) {
+  if (era_tflag.get(899) === 0) {
     if (abl(target, 3) === 2)
       era.print(`${chara_callname(target)}的肛门、被彻底打开了。`);
     else if (abl(target, 3) === 3)
@@ -2169,7 +2171,7 @@ train_message_b_family.register(83, async () => {
   era.print(
     `${chara_callname(target)}的私处和肛门、被${chara_callname(era_flag.player)}用拳头搅动着。`,
   );
-  if ((era.get('tflag:899') || 0) === 0) {
+  if (era_tflag.get(899) === 0) {
     if (abl(target, 2) <= 4 || abl(target, 3) <= 4) {
       era.print(`${chara_callname(target)}双腿乱踢、筋疲力尽。`);
       era.print('被张开的私处及肛门、正飞散出大量的粘液。');
@@ -2185,7 +2187,7 @@ train_message_b_family.register(84, async () => {
   const target = era_flag.target;
   const player = era_flag.player;
   let line = `${chara_callname(player)}把${chara_callname(target)}的`;
-  if ((era.get(`cflag:${target}:40`) || 0) & 8 && abl(target, 17) !== 0) {
+  if (EraChara.get(target).cflag.get(40) & 8 && abl(target, 17) !== 0) {
     line += `穿着${clothtype_main2_text(target)}的裙摆翻起、`;
   }
   if (exp(target, 0) === 0) line += '未经人事的';
@@ -2220,8 +2222,8 @@ train_message_b_family.register(85, async () => {
   const target = era_flag.target;
   const player = era_flag.player;
   const name = chara_callname(target);
-  const flag40 = era.get(`cflag:${target}:40`) || 0;
-  const special = era.get(`cflag:${target}:42`) || 0;
+  const flag40 = EraChara.get(target).cflag.get(40);
+  const special = EraChara.get(target).cflag.get(42);
   if (tequip(target, 90)) {
     era.print(`被触手缠绕着的${name}在空中飞射着尿液…`);
   } else if (tequip(target, 44)) {
@@ -2373,7 +2375,7 @@ train_message_b_family.register(87, async () => {
     line += '鼻子';
   }
   era.print(line);
-  const worn = era.get(`cflag:${target}:7`) || 0;
+  const worn = EraChara.get(target).cflag.get(7);
   if (worn & p) {
     await era.printAndWait('上面的环拿下来了…');
   } else {
@@ -2385,8 +2387,8 @@ train_message_b_family.register(87, async () => {
 train_message_b_family.register(88, async () => {
   const target = era_flag.target;
   if (
-    (era.get(`cflag:${target}:42`) || 0) === 11 &&
-    (era.get(`cflag:${target}:40`) || 0) & 64
+    EraChara.get(target).cflag.get(42) === 11 &&
+    EraChara.get(target).cflag.get(40) & 64
   ) {
     era.print(clothtype_special_text(target));
   } else {
@@ -2405,8 +2407,8 @@ train_message_b_family.register(89, async () => {
   const target = era_flag.target;
   let prefix;
   if (
-    (era.get(`cflag:${target}:42`) || 0) === 11 &&
-    (era.get(`cflag:${target}:40`) || 0) & 64
+    EraChara.get(target).cflag.get(42) === 11 &&
+    EraChara.get(target).cflag.get(40) & 64
   ) {
     prefix = clothtype_special_text(target);
   } else {

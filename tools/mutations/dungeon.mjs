@@ -803,7 +803,7 @@ export default [
   {
     desc: 'M652 性奉侍完结的 534 置位删（交涉成立也不完结任务）',
     file: 'ere/system/dungeon/dungeon-quest.js',
-    find: "        era.print('*任务成功*'); // PRINTFORML\n        EraChara.get(cid).cflag.accepted_quest = setbit(\n          EraChara.get(cid).cflag.accepted_quest,",
+    find: "        era.print('*任务成功*'); // PRINTFORML\n        EraChara.get(cid).cflag.accepted_quest = setbit(\n          EraChara.get(cid).cflag.accepted_quest,\n          1,\n        );\n        return 1;",
     replace:
       "        era.print('*任务成功*'); // PRINTFORML\n        // 变异：SETBIT 534,1 删\n        return 1;",
     tests: ['dungeon-quest'],

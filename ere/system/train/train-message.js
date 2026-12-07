@@ -47,7 +47,9 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
+const era_tflag = require('#/era-utils/era-tflag');
 const { DispatchFamily } = require('#/system/dispatch/dispatch-family');
 const { DECLARED_COM_IDS } = require('#/system/train/com-family');
 const { chara_callname } = require('#/utils/callname-utils');
@@ -55,7 +57,6 @@ const {
   clothtype_main2_text,
   clothtype_special_text,
 } = require('#/utils/clothtype-utils');
-const { game } = require('#/facade/game');
 const { PALAMLV } = require('#/data/palam-level-const');
 
 /**
@@ -83,12 +84,12 @@ const rand_source = () => (n) => Math.floor(Math.random() * n);
 
 // —— 公共段的读数缺省处理（未声明下标返回 undefined，#13） ——
 
-const tal = (cid, i) => era.get(`talent:${cid}:${i}`) || 0;
-const abl = (cid, i) => era.get(`abl:${cid}:${i}`) || 0;
-const palam = (cid, i) => era.get(`palam:${cid}:${i}`) || 0;
-const exp = (cid, i) => era.get(`exp:${cid}:${i}`) || 0;
-const tq = (cid, i) => era.get(`tequip:${cid}:${i}`) || 0;
-const tflag = (i) => era.get(`tflag:${i}`) || 0;
+const tal = (cid, i) => EraChara.get(cid).talent.get(i);
+const abl = (cid, i) => EraChara.get(cid).abl.get(i);
+const palam = (cid, i) => EraChara.get(cid).param.get(i);
+const exp = (cid, i) => EraChara.get(cid).exp.get(i);
+const tq = (cid, i) => EraChara.get(cid).tequip.get(i);
+const tflag = (i) => era_tflag.get(i);
 
 /**
  * 肌肤色素质 → 文案里的色名。三条互斥、按 244 → 253 → 255 的顺序取首个
@@ -554,7 +555,7 @@ function emit_sex_ejaculation() {
   const name = chara_callname(target);
   const player_name = chara_callname(player);
   const level = tflag(2);
-  const milk_inside = (era.get(`cflag:${target}:113`) || 0) === 1; // CFLAG:113 乳内
+  const milk_inside = EraChara.get(target).cflag.get(113) === 1; // CFLAG:113 乳内
 
   if (level === 1 && milk_inside && selectcom === 90) {
     era.print(
@@ -641,8 +642,8 @@ function emit_sex_ejaculation() {
     // 抽出分支的写回归一（两处跨域写都经 event 域门面：
     // TFLAG:31 = game.event.本次调教处女丧失、TFLAG:60 = game.event.插着不拔，
     // 后者与 train_message_b 的尾部同一变量）
-    game.event.本次调教处女丧失 = 0;
-    game.event.插着不拔 = 0;
+    era_tflag.set(31, 0);
+    era_tflag.set(60, 0);
     return;
   }
 
@@ -710,7 +711,7 @@ function emit_sex_orgasm_afterglow() {
   }
   const target = era_flag.target;
   const orgasms = tflag(29);
-  const cflag40 = era.get(`cflag:${target}:40`) || 0;
+  const cflag40 = EraChara.get(target).cflag.get(40);
   const uncovered = (cflag40 & 16) === 0 && (cflag40 & 1) === 0;
   const dripping = tflag(19) && (tq(target, 11) || tflag(60)) && uncovered;
   const name = chara_callname(target);
@@ -749,8 +750,8 @@ function emit_incontinence() {
   const orgasms = tflag(29);
   const diuretic = tq(target, 22); // 利尿剂
   const incontinent = tal(target, 57); // 漏尿癖
-  const cflag40 = era.get(`cflag:${target}:40`) || 0;
-  const cflag42 = era.get(`cflag:${target}:42`) || 0;
+  const cflag40 = EraChara.get(target).cflag.get(40);
+  const cflag42 = EraChara.get(target).cflag.get(42);
   const urine = diuretic || incontinent;
 
   if (tflag(899) >= 2 && orgasms >= 3 && urine) {
@@ -924,7 +925,7 @@ function emit_virginity_and_cleanup() {
  */
 async function train_message_b() {
   // 調教テキスト省略設定（FLAG:6 & 1）→ 直接返回
-  if ((era.get('flag:6') || 0) & 1) {
+  if (era_flag.train_text_omitted & 1) {
     return;
   }
   // 点线分隔 ‥ —— ere 的 drawLine 是实线分隔（'‥' 点线是排版
@@ -938,8 +939,8 @@ async function train_message_b() {
   });
   // TFLAG:31 = 本次调教处女丧失：连续插入分支临时置 2，公共尾部归一回
   // 1；其余遗留值清零。FLAG:6 的早退在函数开头，不能越过它执行本段。
-  const virgin_blood = game.event.本次调教处女丧失;
-  game.event.本次调教处女丧失 = virgin_blood === 2 ? 1 : 0;
+  const virgin_blood = era_tflag.get(31);
+  era_tflag.set(31, virgin_blood === 2 ? 1 : 0);
 }
 
 /**
@@ -950,7 +951,7 @@ async function train_message_b() {
  */
 async function train_message_a() {
   // 調教テキスト省略設定（FLAG:6 & 1）→ 直接返回
-  if ((era.get('flag:6') || 0) & 1) {
+  if (era_flag.train_text_omitted & 1) {
     return;
   }
   // 点线分隔 ‥（排版近似说明同 train_message_b）
@@ -964,8 +965,8 @@ async function train_message_a() {
   // （死斗场灌精两分支，以及非死斗场触手分支的第二份）。
   // 非死斗场因此双重打印——有意为之，不是漏去重。死斗场命中链首后
   // 触手分支不再落（指令号不在内层三支时无输出）。
-  const tflag15 = era.get('tflag:15') || 0;
-  const tequip55 = era.get(`tequip:${era_flag.target}:55`) || 0;
+  const tflag15 = era_tflag.get(15);
+  const tequip55 = EraChara.get(era_flag.target).tequip.get(55);
   const target_name = chara_callname(era_flag.target);
   if (tflag15 === 1 && tequip55 !== 1) {
     era.print(`${target_name}身上的触手、吐出了体液…`);
@@ -997,15 +998,15 @@ async function train_message_a() {
   // 这是所有指令共用的 TFLAG:29 消费点，必须先于指令号分支输出；
   // 同一可见行的各片段在此一次性拼接成一条输出。
   const target = era_flag.target;
-  const orgasms = era.get('tflag:29') || 0;
-  const faint = era.get('tflag:899') || 0;
+  const orgasms = era_tflag.get(29);
+  const faint = era_tflag.get(899);
   if (orgasms > 0 && faint <= 1) {
     const target_name = chara_callname(target);
-    const ejaculates = era.get('tflag:10') || 0;
-    const milk = era.get('tflag:11') || 0;
+    const ejaculates = era_tflag.get(10);
+    const milk = era_tflag.get(11);
     const intersex =
-      (era.get(`talent:${target}:121`) || 0) > 0 ||
-      (era.get(`talent:${target}:122`) || 0) > 0;
+      EraChara.get(target).talent.get(121) > 0 ||
+      EraChara.get(target).talent.get(122) > 0;
     let line = target_name;
     if (milk === 1) {
       line += '从胸前滴落母乳';
@@ -1027,7 +1028,7 @@ async function train_message_a() {
         2: '悲催的短小的',
         3: '包着皮的',
         4: '马一样的',
-      }[era.get(`talent:${target}:318`) || 0];
+      }[EraChara.get(target).talent.get(318)];
       line += `${penis ?? ''}阴茎喷出了精液。`;
     } else if (ejaculates === 2) {
       const penis =
@@ -1036,7 +1037,7 @@ async function train_message_a() {
           2: '颤抖着、可怜的短小的',
           3: '裸露龟头的',
           4: '跳动着、马一样的',
-        }[era.get(`talent:${target}:318`) || 0] ?? '跳动着的';
+        }[EraChara.get(target).talent.get(318)] ?? '跳动着的';
       line += `${penis}阴茎中大量的精液飞散而出。`;
     }
     if (ejaculates === 0 && milk === 0 && (orgasms < 5 || intersex)) {

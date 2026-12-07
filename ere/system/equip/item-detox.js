@@ -5,11 +5,12 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { chara } = require('#/facade/chara');
 
 function item_detox(cid) {
   const view = chara(cid);
-  const name = era.get(`callname:${cid}:-1`) ?? '';
+  const name = EraChara.get(cid).name ?? '';
   era.print(`《${name}从寄生状态中恢复了》`);
   let detail = '';
   if (view.dungeon.私处产卵) detail += '*从私处寄生中恢复* ';

@@ -211,7 +211,9 @@ test('简单确认支成交：钱与道具数各动一次（先扣钱、后给�
   const money_index = fixture.var_writes.findIndex(
     (w) => w.name === 'flag:10004',
   );
-  const item_index = fixture.var_writes.findIndex((w) => w.name === 'item:0');
+  const item_index = fixture.var_writes.findIndex(
+    (w) => w.name === 'item:hold:0',
+  );
   assert(money_index >= 0 && item_index >= 0);
   assert(
     money_index < item_index,
@@ -232,7 +234,7 @@ test('简单确认支取消：钱与道具都不动（不再「先扣再退」�
   );
   assert(
     !fixture.var_writes.some(
-      (w) => w.name === 'flag:10004' || w.name === 'item:0',
+      (w) => w.name === 'flag:10004' || w.name === 'item:hold:0',
     ),
     '取消路径连写都不该有——退款式实现会在这里留一写',
   );
@@ -253,7 +255,9 @@ test('复数购买成交：按件数一次结清（扣钱 a×n、给货 n 件）
   const money_index = fixture.var_writes.findIndex(
     (w) => w.name === 'flag:10004',
   );
-  const item_index = fixture.var_writes.findIndex((w) => w.name === 'item:24');
+  const item_index = fixture.var_writes.findIndex(
+    (w) => w.name === 'item:hold:24',
+  );
   assert(money_index >= 0 && item_index >= 0);
   assert(money_index < item_index, '扣钱必须先于给货');
 });

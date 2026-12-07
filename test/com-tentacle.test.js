@@ -442,7 +442,7 @@ test('com108：初吻判定必须直读 cflag，不得走会把 -1 当 0 的门�
     'utf8',
   );
   assert.ok(
-    src.includes('if (era.get(`cflag:${target}:16`) === -1) {'),
+    src.includes('if (EraChara.get(target).cflag.get(16) === -1) {'),
     '初吻直写',
   );
 });

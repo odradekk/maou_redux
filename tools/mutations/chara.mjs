@@ -487,7 +487,9 @@ export default [
     replace:
       '        newchara = era.getAddedCharacters().length - 1; // 变异：按人数取号',
     tests: ['chara-name'],
-    must_mention: '返回值 = 新角色的角色号',
+    // 拦它的是「换人支删除刚加的角色并回到重挑」：按人数取号把重挑后的返回值
+    // 也换成「人数 - 1」，那条用例的重挑结果是 1 号、人数 - 1 是 2
+    must_mention: '返回重挑后的角色号',
   },
   {
     desc: 'M10601 异国分支不用 chara_make_inport 的返回值（#487：那位是它内部 addCharacter 的，不是掷中的位号）',
@@ -512,7 +514,12 @@ export default [
     replace:
       '        era.removeCharacter(era.getAddedCharacters().length - 1); // 变异\n        cn_rebuild(); // 重建名字表\n        continue; // 换人重挑',
     tests: ['chara-name'],
-    must_mention: '第一位（2 号）被删除，重挑到 1 号',
+    // 拦它的是「换人支删的是刚挑中的角色号，不是「已加入数 - 1」」：那条
+    // 用例先让 0/5/9 在场，再挑中 2 号，加入后名单 [0,2,5,9] 的
+    // 「已加入数 - 1」是 3——按人数取号会去删名单里没有的 3 号，
+    // 2 号留在编制里
+    must_mention:
+      '第一位（2 号）被删除，重挑到 1 号（魔王 0、5 号、9 号本就在名单里）',
   },
   {
     desc: 'M10604 「算了，不选了」支 DELCHARA 传「已加入数 - 1」（#487：刚招募的留在编制里）',
@@ -539,7 +546,9 @@ export default [
     replace:
       '      EraChara.get(era.getAddedCharacters().length - 1).cflag.set(1, 0); // 变异：写到「已加入数 - 1」',
     tests: ['chara-name'],
-    must_mention: 'CFLAG:1 归零',
+    // 拦它的是异国分支用例的「新角色 = 5 号」：变异把归零写到「人数 - 1」
+    // 的那位（夹具里是 2 号），5 号的 CFLAG:1 仍读回 undefined
+    must_mention: '新角色 = 5 号',
   },
   {
     desc: 'M10607 末尾 RETURN 给「已加入数 - 1」（#487：调用点据此点亮素质位）',
@@ -547,7 +556,9 @@ export default [
     find: '      return newchara;',
     replace: '      return era.getAddedCharacters().length - 1;',
     tests: ['chara-name'],
-    must_mention: '返回值 = 新角色的角色号',
+    // 拦它的是异国分支用例的返回值断言：chara_make_inport 交回 5 号，
+    // 变异改成「人数 - 1」（夹具名单 [0,5,9]，值是 2）
+    must_mention: 'newchara = chara_make_inport 的返回值（角色号）',
   },
   {
     desc: 'M10608 性格预设写入点改「已加入数 - 1」（#487：set_charasteristic 写错人）',
@@ -634,6 +645,8 @@ export default [
     replace:
       '        newchara = inport_cid; // 新角色的角色号\n        await chara_make(newchara, xingge, 0, rand_n, newchara); // 变异：异国也调 CHAR_MAKE',
     tests: ['chara-name'],
+    // 拦它的是「异国分支不跑非异国段」的第一条断言：夹具补种魔王 0 后
+    // 形象屏开得起来，变异多跑的那次 chara_make 才落在「等级被重置」上
     must_mention: 'chara_make 未执行（名单带来的等级未被重置为 1）',
   },
   {

@@ -31,23 +31,24 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
+const era_tflag = require('#/era-utils/era-tflag');
 const { MASTER } = require('#/utils/master');
 const { percent_floor } = require('#/utils/numeric');
 
-const tal = (id, i) => era.get(`talent:${id}:${i}`) || 0;
-const abl = (id, i) => Math.floor(era.get(`abl:${id}:${i}`) || 0);
-const tequip = (id, i) => era.get(`tequip:${id}:${i}`) || 0;
-const tflag = (i) => era.get(`tflag:${i}`) || 0;
-const set_tflag = (i, v) => era.set(`tflag:${i}`, v);
-const add_tflag = (i, v) => era.add(`tflag:${i}`, v);
+const tal = (id, i) => EraChara.get(id).talent.get(i);
+const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
+const tequip = (id, i) => EraChara.get(id).tequip.get(i);
+const tflag = (i) => era_tflag.get(i);
+const set_tflag = (i, v) => era_tflag.set(i, v);
+const add_tflag = (i, v) => era_tflag.add(i, v);
 /** UP（delta）的读写——表属主 train（PORT_TABLE_OWNERS），直写 */
-const up = (id, i) => era.get(`delta:${id}:${i}`) || 0;
-const add_up = (id, i, v) => era.add(`delta:${id}:${i}`, v);
-const zero_up = (id, i) => era.set(`delta:${id}:${i}`, 0);
+const up = (id, i) => EraChara.get(id).delta.get(i);
+const add_up = (id, i, v) => EraChara.get(id).delta.add(i, v);
+const zero_up = (id, i) => EraChara.get(id).delta.set(i, 0);
 /** 名字承载（#5 决议：无 savestr 通道，读 callname） */
-const name_of = (id) => era.get(`callname:${id}:-1`) ?? '';
+const name_of = (id) => EraChara.get(id).name ?? '';
 
 /** 代词 she：按 TALENT:122 显示他/她（三行纯函数，随这张工单内联） */
 function she(id) {
@@ -71,16 +72,16 @@ let Y = 0; // 膣内/肛内精液计数和（871+872）
 async function passout_check(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const cid = era_flag.target;
-  if ((era.get('flag:70') || 0) === 1) {
+  if (era_flag.passout_disabled === 1) {
     return; // 系统关闭（头注：全库零写点，恒开）
   }
   set_tflag(895, 0);
 
   const z = // Z = 本回合四部位绝顶计数和（NOWEX:0-3）
-    (era.get(`nowex:${cid}:0`) || 0) +
-    (era.get(`nowex:${cid}:1`) || 0) +
-    (era.get(`nowex:${cid}:2`) || 0) +
-    (era.get(`nowex:${cid}:3`) || 0);
+    EraChara.get(cid).nowex.get(0) +
+    EraChara.get(cid).nowex.get(1) +
+    EraChara.get(cid).nowex.get(2) +
+    EraChara.get(cid).nowex.get(3);
 
   // 连续强绝顶（首回 8% 记相位、次回 60% 失神）
   if (z >= 16 && tflag(897) === 0 && tflag(899) < 1 && rand_n(10) < 8) {
@@ -88,14 +89,14 @@ async function passout_check(rand) {
   } else if (z >= 16 && tflag(897) === 1 && tflag(899) < 1 && rand_n(10) < 6) {
     set_tflag(895, 1);
     set_tflag(897, 2);
-    era.add(`exp:${cid}:65`, 1);
+    EraChara.get(cid).exp.add(65, 1);
     era.print('失神');
   } else if (z < 16 && tflag(897) < 2 && tflag(899) < 1) {
     set_tflag(897, 0); // 连续中断，相位回退
   }
 
   // 苦痛（PALAM:9 的累计跨回合折算：≥ 15000 减去之）
-  let a = era.get(`palam:${cid}:9`) || 0;
+  let a = EraChara.get(cid).param.get(9);
   if (a >= 15000) {
     a -= 15000;
   }
@@ -107,7 +108,7 @@ async function passout_check(rand) {
     if (tflag(895) === 0) {
       set_tflag(895, 2);
       set_tflag(898, 2);
-      era.add(`exp:${cid}:65`, 1);
+      EraChara.get(cid).exp.add(65, 1);
       era.print('失神');
     } else if (tflag(895) === 1) {
       // 快感失神叠加苦痛 → 4
@@ -121,7 +122,7 @@ async function passout_check(rand) {
     if (tflag(895) === 0) {
       set_tflag(895, 3);
       set_tflag(896, 2);
-      era.add(`exp:${cid}:65`, 1);
+      EraChara.get(cid).exp.add(65, 1);
       era.print('失神');
     } else if (tflag(895) === 2) {
       // 苦痛失神叠加恐怖 → 6
@@ -159,8 +160,8 @@ async function passout_check(rand) {
 async function passout_text() {
   const cid = era_flag.target;
   const com = era_flag.selectcom || 0;
-  const cflag74 = () => era.get(`cflag:${cid}:74`) || 0;
-  const condom = () => chara(cid).event.主人避孕套; // TEQUIP:35（属主 event）
+  const cflag74 = () => EraChara.get(cid).cflag.get(74);
+  const condom = () => EraChara.get(cid).tequip.get(35); // TEQUIP:35（属主 event）
 
   // 失神瞬间：864-894 全清（REPEAT 31）
   if (tflag(895) > 0) {
@@ -282,7 +283,7 @@ async function passout_text() {
     }
     set_tflag(882, tequip(cid, 90)); // 触手
     if (cflag74() !== 0) {
-      era.set(`cflag:${cid}:74`, 0); // ぶっかけ位复位
+      EraChara.get(cid).cflag.set(74, 0); // ぶっかけ位复位
     }
   } else {
     // 失神次回起（含未失神回合）：与快照不同的位标 -1
@@ -375,7 +376,7 @@ async function passout_text() {
       // 恢复（等键 → 地の文章（CFLAG:99 == 0 才印））
       era.print(`${name_of(cid)}恢复了意识。`);
       await era.waitAnyKey();
-      if ((era.get(`cflag:${cid}:99`) || 0) === 0) {
+      if (EraChara.get(cid).cflag.get(99) === 0) {
         await passout_message();
       }
       // 此处原样保留被注释掉的 TFLAG:200 = 12 / 调 SELF_KOJO——头注
@@ -768,7 +769,7 @@ function passout_palam_up() {
   // 恐怖/屈服的折扣率 Z（屈服刻印 MARK:2 与顺从 ABL:10 抬 Z，
   // 爱慕 TALENT:85 减半）
   let z = 100;
-  z -= (era.get(`mark:${cid}:2`) || 0) * 10;
+  z -= EraChara.get(cid).mark.get(2) * 10;
   z -= abl(cid, 10) * 5;
   if (tal(cid, 85)) {
     z = Math.floor(z / 2);
@@ -797,17 +798,17 @@ function passout_palam_up() {
  */
 async function passout_outdoor() {
   const cid = era_flag.target;
-  era.set(`tequip:${cid}:54`, 0); // 野外 PLAY 解除（属主 train）
+  EraChara.get(cid).tequip.set(54, 0); // 野外 PLAY 解除（属主 train）
   era.print(`${name_of(cid)}失神了，所以带回了房间…`);
   await era.waitAnyKey();
   // 调教者的体力/气力（BASE:MASTER:0/1，钳 0）
-  chara(MASTER).dungeon.体力 = Math.max(
-    (era.get(`base:${MASTER}:0`) || 0) - 20,
+  EraChara.get(MASTER).base.set(
     0,
+    Math.max(EraChara.get(MASTER).base.get(0) - 20, 0),
   );
-  chara(MASTER).dungeon.气力 = Math.max(
-    (era.get(`base:${MASTER}:1`) || 0) - 10,
-    0,
+  EraChara.get(MASTER).base.set(
+    1,
+    Math.max(EraChara.get(MASTER).base.get(1) - 10, 0),
   );
 }
 

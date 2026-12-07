@@ -99,7 +99,7 @@ async function comseq_show() {
   era.print('已登录指令：');
   let count = 0;
   while (count < length) {
-    const id = era.get(`flag:${SLOT_BASE + count}`) || 0;
+    const id = era_flag.get(SLOT_BASE + count);
     // TRYCALLFORM COM_ABLE{FLAG:LOCAL}（未前置 RESULT=1：全库
     // 可直选指令的 COM_ABLE 均有定义，TRYCALL 落空路径实际不可达；
     // ere 侧 whenMissing:1 = 引擎「未定义即视为可执行」）
@@ -114,7 +114,7 @@ async function comseq_show() {
     // 同指令连打的 ×n 折叠（连续段一并消费）
     let times = 1;
     while (count < length - 1) {
-      const next_id = era.get(`flag:${SLOT_BASE + count + 1}`) || 0;
+      const next_id = era_flag.get(SLOT_BASE + count + 1);
       if (next_id !== id) {
         break;
       }
@@ -204,7 +204,7 @@ async function comseq_register() {
       game_train.当前选择的调教指令编号 = 0;
       local0 = 0;
       for (let slot = 550; slot <= 560; slot += 1) {
-        era.set(`flag:${slot}`, 0);
+        era_flag.set(slot, 0);
       }
       continue; // GOTO REDRAW_LOOP
     }
@@ -214,8 +214,8 @@ async function comseq_register() {
       const period = local0; // LOCAL:1 已登记条数的快照
       while (local0 <= 9) {
         // LOCAL:3 = 551 + (LOCAL:0 % LOCAL:1)——以 period 为周期取模板槽
-        const template = era.get(`flag:${SLOT_BASE + (local0 % period)}`) || 0;
-        era.set(`flag:${SLOT_BASE + local0}`, template);
+        const template = era_flag.get(SLOT_BASE + (local0 % period));
+        era_flag.set(SLOT_BASE + local0, template);
         game_train.指令菜单长度 += 1;
         local0 += 1;
       }
@@ -229,7 +229,7 @@ async function comseq_register() {
     game_train.当前选择的调教指令编号 = result;
 
     // 登记：写入槽位；首条覆盖旧菜单（SIF LOCAL:0 == 0 → 550 = 0）
-    era.set(`flag:${SLOT_BASE + local0}`, game_train.当前选择的调教指令编号);
+    era_flag.set(SLOT_BASE + local0, game_train.当前选择的调教指令编号);
     if (local0 === 0) {
       game_train.指令菜单长度 = 0;
     }
@@ -300,7 +300,7 @@ async function comseq_train() {
   const sequence = [];
   let blocked = false;
   for (let count = 0; count < length; count += 1) {
-    const id = era.get(`flag:${SLOT_BASE + count}`) || 0;
+    const id = era_flag.get(SLOT_BASE + count);
     // 预检查（探测在前、PREVCOM 推进在后——探测第 k 条
     // 时 PREVCOM = 第 k-1 条，首轮 = 进函数时的原值，COM_ABLE 的连续指令
     // 判定因此看到与真实执行一致的序列）

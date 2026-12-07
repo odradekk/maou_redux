@@ -4,15 +4,15 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
+const era_tflag = require('#/era-utils/era-tflag');
+const { karma } = require('#/system/chara/chara-stats');
+const { auto_ablup } = require('#/system/train/ablup');
+const { juel_check_main } = require('#/system/train/juel-check');
+const source_check_mod = require('#/system/train/source-check');
 const { chara_callname } = require('#/utils/callname-utils');
 const { clothtype_text } = require('#/utils/clothtype-utils');
-const { juel_check_main } = require('#/system/train/juel-check');
-const { auto_ablup } = require('#/system/train/ablup');
-const source_check_mod = require('#/system/train/source-check');
-const { karma } = require('#/system/chara/chara-stats');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const {
   ABL_B_TIERS_COM0,
   ABL_C_TIERS_COM0,
@@ -53,7 +53,7 @@ async function source_check_auto() {
  * @param {number} v 损耗量（正数＝损耗量）
  * @returns {unknown} era.add 的返回值
  */
-const lose = (cid, i, v) => era.add(`deltabase:${cid}:${i}`, -v);
+const lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);
 
 /**
  * 获取角色称呼（callname:${id}:-1）
@@ -79,10 +79,10 @@ function before_autotrain() {
   const target = era_flag.target;
   if (target >= 0) {
     for (let local = 0; local < 17; local += 1) {
-      era.set(`source:${target}:${local}`, 0);
+      EraChara.get(target).source.set(local, 0);
     }
     for (let local = 0; local < 17; local += 1) {
-      era.set(`delta:${target}:${local}`, 0);
+      EraChara.get(target).delta.set(local, 0);
     }
   }
   return 0;
@@ -95,34 +95,34 @@ function format_autotrain() {
   const target = era_flag.target;
   const assi = era_flag.assi;
 
-  chara(0).train.射精槽 = 0;
-  chara(target).train.射精槽 = 0;
+  EraChara.get(0).base.set(2, 0);
+  EraChara.get(target).base.set(2, 0);
   if (assi >= 0) {
-    chara(assi).train.射精槽 = 0;
+    EraChara.get(assi).base.set(2, 0);
   }
-  chara(target).train.母乳槽 = 0;
-  chara(0).train.触手射精槽 = 0;
+  EraChara.get(target).base.set(3, 0);
+  EraChara.get(0).base.set(4, 0);
 
   // LOSEBASE:0/1 = 0（损耗槽归零；deltabase 是负值通道）
-  era.set(`deltabase:${target}:0`, 0);
-  era.set(`deltabase:${target}:1`, 0);
+  EraChara.get(target).deltabase.set(0, 0);
+  EraChara.get(target).deltabase.set(1, 0);
 
   for (let i = 0; i < 200; i += 1) {
-    era.set(`tflag:${i}`, 0);
+    era_tflag.set(i, 0);
   }
 
   for (let local = 0; local < 17; local += 1) {
-    era.set(`palam:${target}:${local}`, 0);
+    EraChara.get(target).param.set(local, 0);
   }
 
   before_autotrain();
 
-  if (era.get(`talent:${target}:271`)) {
-    chara(target).train.润滑 = 3000;
-    chara(target).train.欲情 = 3000;
+  if (EraChara.get(target).talent.get(271)) {
+    EraChara.get(target).param.set(3, 3000);
+    EraChara.get(target).param.set(5, 3000);
   }
 
-  game.train.死斗场收入 = 0;
+  era_tflag.set(402, 0);
   return 0;
 }
 
@@ -132,47 +132,56 @@ function format_autotrain() {
  */
 async function after_autotrain(target) {
   // 善恶值增减
-  if (era.get(`ex:${target}:1`)) {
+  if (EraChara.get(target).ex.get(1)) {
     era.print('(私处绝顶导致善良值下降:-1)');
     await era.waitAnyKey();
     karma(target, -1);
   }
-  if (era.get(`ex:${target}:2`)) {
+  if (EraChara.get(target).ex.get(2)) {
     era.print('(肛门绝顶导致善良值下降:-2)');
     await era.waitAnyKey();
     karma(target, -2);
   }
 
   // 常时发情
-  if ((era.get('flag:75') || 0) === 0 && !era.get(`talent:${target}:271`)) {
-    const palam3 = era.get(`palam:${target}:3`) || 0;
+  if (
+    era_flag.always_aroused_disabled === 0 &&
+    !EraChara.get(target).talent.get(271)
+  ) {
+    const palam3 = EraChara.get(target).param.get(3);
     if (palam3 >= 10000) {
-      chara(target).train.蓄积润滑 += Math.floor(palam3 / 10000);
+      EraChara.get(target).cflag.set(
+        81,
+        EraChara.get(target).cflag.get(81) + Math.floor(palam3 / 10000),
+      );
     } else {
-      chara(target).train.蓄积润滑 = 0;
+      EraChara.get(target).cflag.set(81, 0);
     }
 
-    const palam5 = era.get(`palam:${target}:5`) || 0;
+    const palam5 = EraChara.get(target).param.get(5);
     if (palam5 >= 10000) {
-      chara(target).train.蓄积欲情 += Math.floor(palam5 / 10000);
+      EraChara.get(target).cflag.set(
+        82,
+        EraChara.get(target).cflag.get(82) + Math.floor(palam5 / 10000),
+      );
     } else {
-      chara(target).train.蓄积欲情 = 0;
+      EraChara.get(target).cflag.set(82, 0);
     }
   }
 
-  era.set(`gotjuel:${target}:100`, 0);
-  era.add(`cflag:${target}:667`, era.get(`cflag:${target}:666`) || 0);
+  EraChara.get(target).gotjewel.set(100, 0);
+  EraChara.get(target).cflag.add(667, EraChara.get(target).cflag.get(666));
 
   juel_check_main(target);
 
   // FLAG:5 第 35 位超出 JS 位运算的 32 位范围（1 << 35 回绕成 8、实读第 3
   // 位），按 64 位除法取位；第 35 位 = 设定 [20]「自动提升角色能力」
-  if (Math.floor((era.get('flag:5') || 0) / 2 ** 35) % 2 === 1) {
+  if (Math.floor(era_flag.game_settings / 2 ** 35) % 2 === 1) {
     await auto_ablup(); // SIF GETBIT(FLAG:5,35) → CALL AUTO_ABLUP
   }
 
-  if ((era.get(`cflag:${target}:667`) || 0) > 50) {
-    era.set(`cflag:${target}:667`, 50);
+  if (EraChara.get(target).cflag.get(667) > 50) {
+    EraChara.get(target).cflag.set(667, 50);
   }
 
   return 0;
@@ -192,7 +201,7 @@ async function autotrain() {
     const target = characters[i];
     era_flag.target = target;
 
-    if ((era.get(`cflag:${target}:666`) || 0) === 0) {
+    if (EraChara.get(target).cflag.get(666) === 0) {
       continue;
     }
 
@@ -202,7 +211,7 @@ async function autotrain() {
 
     await after_autotrain(target);
 
-    if ((era.get('flag:5') || 0) & (1 << 9)) {
+    if (era_flag.game_settings & (1 << 9)) {
       await era.waitAnyKey();
     } else {
       await era.waitAnyKey();
@@ -228,19 +237,21 @@ function com0_auto() {
   lose(target, 0, 1);
   lose(target, 1, 5);
 
-  const abl_c = abl_tier(era.get(`abl:${target}:0`)); // C感觉
-  const abl_b = abl_tier(era.get(`abl:${target}:1`)); // B感觉
+  const abl_c = abl_tier(EraChara.get(target).abl.get(0)); // C感觉
+  const abl_b = abl_tier(EraChara.get(target).abl.get(1)); // B感觉
 
-  chara(target).train.阴核快感 = ABL_C_TIERS_COM0[abl_c][0];
-  chara(target).train.乳房快感 = ABL_B_TIERS_COM0[abl_b][0];
+  EraChara.get(target).source.set(0, ABL_C_TIERS_COM0[abl_c][0]);
+  EraChara.get(target).source.set(17, ABL_B_TIERS_COM0[abl_b][0]);
   // SOURCE:3（情爱）是 C 感觉档的值加 B 感觉档的增量
-  chara(target).train.情爱 =
-    ABL_C_TIERS_COM0[abl_c][1] + ABL_B_TIERS_COM0[abl_b][1];
-  chara(target).train.性行为 = 60;
-  chara(target).train.不洁 = 30;
-  chara(target).train.露出 = 100;
+  EraChara.get(target).source.set(
+    3,
+    ABL_C_TIERS_COM0[abl_c][1] + ABL_B_TIERS_COM0[abl_b][1],
+  );
+  EraChara.get(target).source.set(4, 60);
+  EraChara.get(target).source.set(8, 30);
+  EraChara.get(target).source.set(12, 100);
 
-  chara(target).train.自动调教 += 1;
+  EraChara.get(target).cflag.set(666, EraChara.get(target).cflag.get(666) + 1);
   return 1;
 }
 
@@ -253,11 +264,11 @@ function com3_auto() {
 
   lose(target, 0, 5);
   lose(target, 1, 50);
-  chara(target).train.逃离 = 400;
+  EraChara.get(target).source.set(14, 400);
   let source0 = 0;
   let source12 = 0;
   let source13 = 0;
-  const abl0 = era.get(`abl:${target}:0`) || 0;
+  const abl0 = EraChara.get(target).abl.get(0);
   if (abl0 === 0) {
     source0 = 15;
     source12 = 2000;
@@ -285,7 +296,7 @@ function com3_auto() {
   }
 
   let source17 = 0;
-  const abl1 = era.get(`abl:${target}:1`) || 0;
+  const abl1 = EraChara.get(target).abl.get(1);
   if (abl1 === 0) source17 = 15;
   else if (abl1 === 1) source17 = 50;
   else if (abl1 === 2) source17 = 300;
@@ -295,7 +306,7 @@ function com3_auto() {
 
   let source4 = 0;
 
-  const abl12 = era.get(`abl:${target}:12`) || 0; // 技巧
+  const abl12 = EraChara.get(target).abl.get(12); // 技巧
   let tech_mult = 1.0;
   if (abl12 === 0) {
     source4 = 100;
@@ -319,7 +330,7 @@ function com3_auto() {
   source0 = Math.floor(source0 * tech_mult);
   source17 = Math.floor(source17 * tech_mult);
 
-  const abl31 = era.get(`abl:${target}:31`) || 0; // 自慰中毒
+  const abl31 = EraChara.get(target).abl.get(31); // 自慰中毒
   let source7 = 0;
   let addict_mult = 1.0;
   if (abl31 === 0) {
@@ -345,27 +356,27 @@ function com3_auto() {
   source17 = Math.floor(source17 * addict_mult);
 
   if (
-    !era.get(`talent:${target}:125`) &&
-    (era.get(`talent:${target}:310`) || 0) <= 20
+    !EraChara.get(target).talent.get(125) &&
+    EraChara.get(target).talent.get(310) <= 20
   ) {
     source12 = Math.floor(source12 * 2.0);
   }
 
-  chara(target).train.阴核快感 = source0;
+  EraChara.get(target).source.set(0, source0);
   // 自慰只直接刺激阴蒂与乳房：私处/肛门两路的源值恒为 0，技巧与自慰中毒的
   // 乘算都乘在 0 上，所以直接写 0，不参与乘算。
-  chara(target).train.私处快感 = 0;
-  chara(target).train.肛门快感 = 0;
-  chara(target).train.性行为 = source4;
-  chara(target).train.成瘾追加 = source7;
-  chara(target).train.露出 = source12;
-  chara(target).train.屈从 = source13;
-  chara(target).train.乳房快感 = source17;
+  EraChara.get(target).source.set(1, 0);
+  EraChara.get(target).source.set(2, 0);
+  EraChara.get(target).source.set(4, source4);
+  EraChara.get(target).source.set(7, source7);
+  EraChara.get(target).source.set(12, source12);
+  EraChara.get(target).source.set(13, source13);
+  EraChara.get(target).source.set(17, source17);
 
-  chara(target).dungeon.自慰经验 += 1;
+  EraChara.get(target).exp.set(10, EraChara.get(target).exp.get(10) + 1);
   era.print('自慰经验＋１');
 
-  chara(target).train.自动调教 += 1;
+  EraChara.get(target).cflag.set(666, EraChara.get(target).cflag.get(666) + 1);
   return 1;
 }
 
@@ -374,10 +385,10 @@ function com3_auto() {
  */
 function com13_auto() {
   const target = era_flag.target;
-  if ((era.get(`base:${target}:0`) || 0) < 500) return 0;
-  if ((era.get(`base:${target}:1`) || 0) < 300) return 0;
+  if (EraChara.get(target).base.get(0) < 500) return 0;
+  if (EraChara.get(target).base.get(1) < 300) return 0;
 
-  if (era.get(`tequip:${target}:90`)) {
+  if (EraChara.get(target).tequip.get(90)) {
     era.print('＜肛门触手插入中＞');
   } else {
     era.print('＜肛门虫插入中＞');
@@ -385,12 +396,12 @@ function com13_auto() {
 
   lose(target, 0, 10);
   lose(target, 1, 30);
-  chara(target).train.逃离 = 200;
+  EraChara.get(target).source.set(14, 200);
   let local0 = 0;
   let local1 = 0;
   let local2 = 0;
 
-  const abl3 = era.get(`abl:${target}:3`) || 0; // A感觉
+  const abl3 = EraChara.get(target).abl.get(3); // A感觉
   if (abl3 === 0) {
     local0 = 40;
     local1 = 300;
@@ -411,7 +422,7 @@ function com13_auto() {
     local1 = 2400;
   }
 
-  const exp1 = era.get(`exp:${target}:1`) || 0; // A经验
+  const exp1 = EraChara.get(target).exp.get(1); // A经验
   if (exp1 < 1) {
     local0 = Math.floor(local0 * 0.5);
     local2 = 2000;
@@ -432,7 +443,7 @@ function com13_auto() {
     local2 = 0;
   }
 
-  const palam3 = era.get(`palam:${target}:3`) || 0; // 润滑
+  const palam3 = EraChara.get(target).param.get(3); // 润滑
   if (palam3 < 100) {
     local0 = Math.floor(local0 * 0.4);
     local2 += 800;
@@ -450,14 +461,14 @@ function com13_auto() {
     local2 += 100;
   }
 
-  const palam5 = era.get(`palam:${target}:5`) || 0; // 欲情
+  const palam5 = EraChara.get(target).param.get(5); // 欲情
   if (palam5 < 100) local0 = Math.floor(local0 * 0.8);
   else if (palam5 < 500) local0 = Math.floor(local0 * 0.9);
   else if (palam5 < 3000) local0 = Math.floor(local0 * 1.0);
   else if (palam5 < 10000) local0 = Math.floor(local0 * 1.1);
   else local0 = Math.floor(local0 * 1.2);
 
-  const abl10 = era.get(`abl:${target}:10`) || 0; // 顺从
+  const abl10 = EraChara.get(target).abl.get(10); // 顺从
   let source14 = 200;
   if (abl10 === 0) {
     local0 = Math.floor(local0 * 0.8);
@@ -475,33 +486,51 @@ function com13_auto() {
     source14 = Math.floor(source14 * 0.3);
   }
 
-  if (era.get(`talent:${target}:99`)) local2 = Math.floor(local2 * 0.8); // 魁梧
-  if (era.get(`talent:${target}:100`)) local2 = Math.floor(local2 * 2.0); // 娇小体型
+  if (EraChara.get(target).talent.get(99)) local2 = Math.floor(local2 * 0.8); // 魁梧
+  if (EraChara.get(target).talent.get(100)) local2 = Math.floor(local2 * 2.0); // 娇小体型
 
   let source6 = local2;
-  if (era.get(`talent:${target}:135`)) source6 = Math.floor(source6 * 2.0); // 未成熟
+  if (EraChara.get(target).talent.get(135)) source6 = Math.floor(source6 * 2.0); // 未成熟
 
   let source13 = local1;
-  if (era.get(`talent:${target}:105`)) {
+  if (EraChara.get(target).talent.get(105)) {
     // A敏感
     source6 = Math.floor(source6 * 1.5);
     source13 = Math.floor(source13 * 1.5);
     source14 = Math.floor(source14 * 1.5);
-  } else if (era.get(`talent:${target}:106`)) {
+  } else if (EraChara.get(target).talent.get(106)) {
     // A迟钝
     source6 = Math.floor(source6 * 0.6);
     source13 = Math.floor(source13 * 0.6);
     source14 = Math.floor(source14 * 0.6);
   }
 
-  chara(target).train.肛门快感 += local0;
-  chara(target).train.屈从 += source13;
-  chara(target).train.疼痛 += source6;
-  chara(target).train.逃离 = source14;
+  EraChara.get(target).source.set(
+    2,
+    EraChara.get(target).source.get(2) + local0,
+  );
+  EraChara.get(target).source.set(
+    13,
+    EraChara.get(target).source.get(13) + source13,
+  );
+  EraChara.get(target).source.set(
+    6,
+    EraChara.get(target).source.get(6) + source6,
+  );
+  EraChara.get(target).source.set(14, source14);
 
-  if (era.get(`talent:${target}:0`) && era.get(`talent:${target}:30`)) {
-    chara(target).train.屈从 = Math.floor(chara(target).train.屈从 * 0.8);
-    chara(target).train.逃离 = Math.floor(chara(target).train.逃离 * 0.5);
+  if (
+    EraChara.get(target).talent.get(0) &&
+    EraChara.get(target).talent.get(30)
+  ) {
+    EraChara.get(target).source.set(
+      13,
+      Math.floor(EraChara.get(target).source.get(13) * 0.8),
+    );
+    EraChara.get(target).source.set(
+      14,
+      Math.floor(EraChara.get(target).source.get(14) * 0.5),
+    );
   }
 
   let exp1_add = 0;
@@ -510,10 +539,10 @@ function com13_auto() {
   else if (abl3 <= 7) exp1_add += 3;
   else exp1_add += 4;
 
-  chara(target).dungeon.肛门经验 += exp1_add;
+  EraChara.get(target).exp.set(1, EraChara.get(target).exp.get(1) + exp1_add);
   era.print(`肛门经验+${exp1_add}`);
 
-  chara(target).train.自动调教 += 1;
+  EraChara.get(target).cflag.set(666, EraChara.get(target).cflag.get(666) + 1);
   return 1;
 }
 
@@ -527,10 +556,10 @@ function com50_auto() {
   lose(target, 0, 0);
   lose(target, 1, 0);
 
-  chara(target).train.液体追加 = 10000;
-  chara(target).train.露出 = 300;
+  EraChara.get(target).source.set(10, 10000);
+  EraChara.get(target).source.set(12, 300);
 
-  chara(target).train.自动调教 += 1;
+  EraChara.get(target).cflag.set(666, EraChara.get(target).cflag.get(666) + 1);
   return 1;
 }
 
@@ -549,7 +578,7 @@ function com63_auto() {
   let source13 = 400;
   let source14 = 300;
 
-  const abl10 = era.get(`abl:${target}:10`) || 0; // 顺从
+  const abl10 = EraChara.get(target).abl.get(10); // 顺从
   let source11 = 0;
   if (abl10 === 0) source11 = 200;
   else if (abl10 === 1) source11 = 120;
@@ -560,7 +589,7 @@ function com63_auto() {
   let source0 = 0;
   let source4 = 0;
   let source5 = 0;
-  const abl0 = era.get(`abl:${target}:0`) || 0; // C感觉
+  const abl0 = EraChara.get(target).abl.get(0); // C感觉
   if (abl0 === 0) {
     source0 = 20;
     source4 = 0;
@@ -605,7 +634,7 @@ function com63_auto() {
   source13 = Math.floor(source13 * 0.5);
 
   // 侍奉精神乘算
-  const abl16 = era.get(`abl:${target}:16`) || 0;
+  const abl16 = EraChara.get(target).abl.get(16);
   if (abl16 === 0) source5 = Math.floor(source5 * 0.5);
   else if (abl16 === 1) source5 = Math.floor(source5 * 1.0);
   else if (abl16 === 2) source5 = Math.floor(source5 * 1.2);
@@ -613,15 +642,15 @@ function com63_auto() {
   else if (abl16 === 4) source5 = Math.floor(source5 * 1.7);
   else source5 = Math.floor(source5 * 2.0);
 
-  chara(target).train.阴核快感 = source0;
-  chara(target).train.性行为 = source4;
-  chara(target).train.达成感 = source5;
-  chara(target).train.欲情追加 = source11;
-  chara(target).train.露出 = source12;
-  chara(target).train.屈从 = source13;
-  chara(target).train.逃离 = source14;
+  EraChara.get(target).source.set(0, source0);
+  EraChara.get(target).source.set(4, source4);
+  EraChara.get(target).source.set(5, source5);
+  EraChara.get(target).source.set(11, source11);
+  EraChara.get(target).source.set(12, source12);
+  EraChara.get(target).source.set(13, source13);
+  EraChara.get(target).source.set(14, source14);
 
-  chara(target).train.自动调教 += 1;
+  EraChara.get(target).cflag.set(666, EraChara.get(target).cflag.get(666) + 1);
   return 1;
 }
 

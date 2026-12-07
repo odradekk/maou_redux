@@ -8,9 +8,8 @@
 
 'use strict';
 
-const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
 const { equip_check } = require('#/system/equip/equip-check');
 
 /**
@@ -25,64 +24,93 @@ const { equip_check } = require('#/system/equip/equip-check');
 function weapon_restore(cid) {
   // 装备効果（W:8 = 2 装備強化）：攻/防 = 基础值 × (RESULT + 10) / 10
   const power = equip_check(cid, 2) + 10;
-  chara(cid).dungeon.攻击力 = (era.get(`cflag:${cid}:13`) || 0) * power; // CFLAG:A:13 基础攻击
-  chara(cid).dungeon.攻击力 = Math.floor(chara(cid).dungeon.攻击力 / 10);
-  chara(cid).dungeon.防御力 = (era.get(`cflag:${cid}:14`) || 0) * power; // CFLAG:A:14 基础防御
-  chara(cid).dungeon.防御力 = Math.floor(chara(cid).dungeon.防御力 / 10);
+  EraChara.get(cid).cflag.set(11, EraChara.get(cid).cflag.get(13) * power); // CFLAG:A:13 基础攻击
+  EraChara.get(cid).cflag.set(
+    11,
+    Math.floor(EraChara.get(cid).cflag.get(11) / 10),
+  );
+  EraChara.get(cid).cflag.set(12, EraChara.get(cid).cflag.get(14) * power); // CFLAG:A:14 基础防御
+  EraChara.get(cid).cflag.set(
+    12,
+    Math.floor(EraChara.get(cid).cflag.get(12) / 10),
+  );
 
   // 鉄壁（TALENT:249）：气力 < 40% 时按等级（CFLAG:9）加成并回体力
   if (
     Math.floor(
-      ((era.get(`base:${cid}:1`) || 0) * 100) /
-        (era.get(`maxbase:${cid}:1`) || 0),
+      (EraChara.get(cid).base.get(1) * 100) / EraChara.get(cid).maxbase.get(1),
     ) < 40 &&
-    era.get(`talent:${cid}:249`)
+    EraChara.get(cid).talent.get(249)
   ) {
-    const level = era.get(`cflag:${cid}:9`) || 0; // CFLAG:A:9 等级
-    chara(cid).dungeon.攻击力 += level;
-    chara(cid).dungeon.防御力 += level;
-    chara(cid).dungeon.体力 += level * 10; // BASE:A:0 += CFLAG:A:9 * 10
-    if (chara(cid).dungeon.体力 > (era.get(`maxbase:${cid}:0`) || 0)) {
-      chara(cid).dungeon.体力 = era.get(`maxbase:${cid}:0`) || 0;
+    const level = EraChara.get(cid).cflag.get(9); // CFLAG:A:9 等级
+    EraChara.get(cid).cflag.set(11, EraChara.get(cid).cflag.get(11) + level);
+    EraChara.get(cid).cflag.set(12, EraChara.get(cid).cflag.get(12) + level);
+    EraChara.get(cid).base.set(0, EraChara.get(cid).base.get(0) + level * 10); // BASE:A:0 += CFLAG:A:9 * 10
+    if (EraChara.get(cid).base.get(0) > EraChara.get(cid).maxbase.get(0)) {
+      EraChara.get(cid).base.set(0, EraChara.get(cid).maxbase.get(0));
     }
   }
 
   // 装备効果（W:8 = 11 装備劣化）：攻/防 ÷ (RESULT + 1)
   const decay = equip_check(cid, 11) + 1;
-  chara(cid).dungeon.攻击力 = Math.floor(chara(cid).dungeon.攻击力 / decay);
-  chara(cid).dungeon.防御力 = Math.floor(chara(cid).dungeon.防御力 / decay);
+  EraChara.get(cid).cflag.set(
+    11,
+    Math.floor(EraChara.get(cid).cflag.get(11) / decay),
+  );
+  EraChara.get(cid).cflag.set(
+    12,
+    Math.floor(EraChara.get(cid).cflag.get(12) / decay),
+  );
 
   // 装备効果（W:8 = 7 攻撃変動）：攻 += RESULT * 10
   const atk_up = equip_check(cid, 7);
   if (atk_up > 0) {
-    chara(cid).dungeon.攻击力 += atk_up * 10;
+    EraChara.get(cid).cflag.set(
+      11,
+      EraChara.get(cid).cflag.get(11) + atk_up * 10,
+    );
   }
 
   // 装备効果（W:8 = 8 防御変動）：防 += RESULT * 10
   const def_up = equip_check(cid, 8);
   if (def_up > 0) {
-    chara(cid).dungeon.防御力 += def_up * 10;
+    EraChara.get(cid).cflag.set(
+      12,
+      EraChara.get(cid).cflag.get(12) + def_up * 10,
+    );
   }
 
   // 勲章による上位職（EXP:81 勲章数）
-  if (era.get(`talent:${cid}:210`)) {
+  if (EraChara.get(cid).talent.get(210)) {
     // 魔界将军：攻击偏重
-    chara(cid).dungeon.攻击力 += (era.get(`exp:${cid}:81`) || 0) * 2;
-    chara(cid).dungeon.防御力 += era.get(`exp:${cid}:81`) || 0;
-  } else if (era.get(`talent:${cid}:211`)) {
+    EraChara.get(cid).cflag.set(
+      11,
+      EraChara.get(cid).cflag.get(11) + EraChara.get(cid).exp.get(81) * 2,
+    );
+    EraChara.get(cid).cflag.set(
+      12,
+      EraChara.get(cid).cflag.get(12) + EraChara.get(cid).exp.get(81),
+    );
+  } else if (EraChara.get(cid).talent.get(211)) {
     // 魔导神官：防御偏重
-    chara(cid).dungeon.攻击力 += era.get(`exp:${cid}:81`) || 0;
-    chara(cid).dungeon.防御力 += (era.get(`exp:${cid}:81`) || 0) * 2;
+    EraChara.get(cid).cflag.set(
+      11,
+      EraChara.get(cid).cflag.get(11) + EraChara.get(cid).exp.get(81),
+    );
+    EraChara.get(cid).cflag.set(
+      12,
+      EraChara.get(cid).cflag.get(12) + EraChara.get(cid).exp.get(81) * 2,
+    );
   }
 
   // 人狼（TALENT:314 == 2）满月（DAY:2 = 14-16）：攻/防 ×10
   if (
-    (era.get(`talent:${cid}:314`) || 0) === 2 &&
+    EraChara.get(cid).talent.get(314) === 2 &&
     era_flag.date >= 14 &&
     era_flag.date <= 16
   ) {
-    chara(cid).dungeon.攻击力 *= 10;
-    chara(cid).dungeon.防御力 *= 10;
+    EraChara.get(cid).cflag.set(11, EraChara.get(cid).cflag.get(11) * 10);
+    EraChara.get(cid).cflag.set(12, EraChara.get(cid).cflag.get(12) * 10);
   }
 }
 

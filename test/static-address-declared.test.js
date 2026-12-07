@@ -89,6 +89,11 @@ const KNOWN_GAPS = {
   stain: [0, 1, 4],
   // 处刑称号：只写不读、没有名字来源。
   cstr: [30],
+  // 勇者的残机上限：Flag.yml 里没有这一格，原实现也没人写过它（恒 0）。
+  // #824 迁到开发套件时按「读值从 undefined 变 0」保留原语义，用
+  // `era_flag.get(94)`（访问器自带 `|| 0`）而不是补登记——登记会把它变成
+  // 真槽位，那是行为变更。要补登记另开工单，届时删掉这一格。
+  flag: [94],
 };
 
 /** 表名 → 声明集所在的表。引擎把几族数据分进多张桶，名字表只有一份。 */
@@ -182,39 +187,6 @@ function declaration_table_of(table) {
   return ALIAS.get(table) ?? table;
 }
 
-/**
- * 开发套件的动态访问器属性名 → 地址里的表名。
- *
- * `EraChara.get(cid).cflag.get(504)` 与 `era.get('cflag:cid:504')` 是同一个槽
- * （wrapper 内部就是这么拼地址的），#826 迁移后这类写法占了多数，扫描面必须
- * 同时覆盖，否则「序号在声明集内」的防线会在迁移后悄悄失效。
- */
-const ACCESSOR_TABLE = new Map([
-  ['abl', 'abl'],
-  ['base', 'base'],
-  ['maxbase', 'maxbase'],
-  ['cflag', 'cflag'],
-  ['c_relation', 'c_relation'],
-  ['c_relation_sub', 'c_relation_sub'],
-  ['cstr', 'cstr'],
-  ['delta', 'delta'],
-  ['deltabase', 'deltabase'],
-  ['equip', 'equip'],
-  ['ex', 'ex'],
-  ['ex_talent', 'ex_talent'],
-  ['exp', 'exp'],
-  ['gotjewel', 'gotjuel'],
-  ['jewel', 'juel'],
-  ['mark', 'mark'],
-  ['nowex', 'nowex'],
-  ['param', 'param'],
-  ['portcflag', 'portcflag'],
-  ['source', 'source'],
-  ['stain', 'stain'],
-  ['talent', 'talent'],
-  ['tequip', 'tequip'],
-]);
-
 /** 把序号集合写成 `0-15,100` 这样的紧凑区间 */
 function format_ids(ids) {
   const sorted = [...ids].sort((a, b) => a - b);
@@ -279,63 +251,59 @@ function scan_source(source, file_name) {
   const line_of = line_cursor(source);
   let dynamic = 0;
   let addresses = 0;
-  for (const { text: address, offset } of extractDataPaths(
-    blankComments(source),
-  )) {
+  const body = blankComments(source);
+  /** 一处带字面量序号的地址：核对它就完事 */
+  const check = (table, index, offset) => {
+    addresses += 1;
+    const where = `${file_name}:${line_of(offset)}`;
+    const key = declaration_table_of(table);
+    const declared = declaration_sets().get(key);
+    if (!declared) {
+      no_declaration.set(table, (no_declaration.get(table) ?? 0) + 1);
+      return;
+    }
+    checked.set(key, (checked.get(key) ?? 0) + 1);
+    if (!declared.ids.has(Number(index))) {
+      violations.push({ where, table, index: Number(index), declared });
+    }
+  };
+  for (const { text: address, offset } of extractDataPaths(body)) {
     const parts = address.split(':');
     // 一段地址没有序号可核对
     if (parts.length < 2) {
       continue;
     }
-    addresses += 1;
     const table = parts[0].toLowerCase();
-    const where = `${file_name}:${line_of(offset)}`;
     if (/[${}]/.test(table)) {
+      addresses += 1;
       dynamic += 1;
       continue;
     }
     const index = parts[parts.length - 1];
     if (!/^-?\d+$/.test(index)) {
+      addresses += 1;
       dynamic += 1;
       continue;
     }
-    const key = declaration_table_of(table);
-    const declared = declaration_sets().get(key);
-    if (!declared) {
-      no_declaration.set(table, (no_declaration.get(table) ?? 0) + 1);
-      continue;
-    }
-    checked.set(key, (checked.get(key) ?? 0) + 1);
-    if (!declared.ids.has(Number(index))) {
-      violations.push({
-        where,
-        table,
-        index: Number(index),
-        declared,
-      });
-    }
+    check(table, index, offset);
   }
-  // 开发套件的动态访问器：`EraChara.get(cid).cflag.get(504)`、`target.tequip.get(53)`
-  // 一类，序号是字面量时与手写地址同一条判据。
-  for (const match of blankComments(source).matchAll(
-    /\.([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)\b/g,
-  )) {
-    const table = ACCESSOR_TABLE.get(match[1]);
-    if (!table) {
-      continue;
-    }
-    addresses += 1;
-    const index = Number(match[2]);
-    const where = `${file_name}:${line_of(match.index)}`;
-    const key = declaration_table_of(table);
-    const declared = declaration_sets().get(key);
-    if (!declared) {
-      no_declaration.set(table, (no_declaration.get(table) ?? 0) + 1);
-      continue;
-    }
-    checked.set(key, (checked.get(key) ?? 0) + 1);
-    if (!declared.ids.has(index)) {
-      violations.push({ where, table, index, declared });
+  // 开发套件的动态读写（#823 起）：`EraChara.get(cid).tequip.get(45)`、
+  // `era_tflag.set(150, 1)`。序号照样是字面量，核对的还是同一份声明集；
+  // 访问器属性名与数据表名不同的三处（param→palam、jewel→juel、
+  // gotjewel→gotjuel）在表名上对回来。
+  const ACCESSOR_TABLE = {
+    param: 'palam',
+    jewel: 'juel',
+    gotjewel: 'gotjuel',
+  };
+  const accessor_sources = [
+    /EraChara\.get\([^()]*\)\.([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)(?=\s*[,)])/g,
+    /era_([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)(?=\s*[,)])/g,
+  ];
+  for (const re of accessor_sources) {
+    for (const match of body.matchAll(re)) {
+      const table = match[1].toLowerCase();
+      check(ACCESSOR_TABLE[table] ?? table, match[2], match.index);
     }
   }
   return { violations, dynamic, addresses, no_declaration, checked };
@@ -436,6 +404,50 @@ test('静态地址的序号都在 yml 的声明集内（#923 那类「读未声�
   );
 });
 
+/**
+ * 具名访问器把序号写死在生成区：`ere/era-utils/chara/era-<表>.js` 的每个
+ * getter/setter 都是 `data['<表>'][this.id][<序号>]`。这与
+ * `era.get('表:…:序号')` 是同一类静态地址，只是序号从调用点搬进了生成代码：
+ * yml 删掉一格时，字面量扫描一处也看不见（调用点写成 `talent.demon_princess`
+ * 这种具名访问），而具名读写照样落到未声明槽——读回 undefined、写进没有名字
+ * 的槽。#991 的 talent:1254 就是这一类：删掉 yml 条目后，菲娅结局的写入与
+ * 怪物召唤的读数都静默失效。生成区的表名走与字面量地址同一张别名表（juel 与
+ * palam、delta 与 palam 等），核对的是同一份声明集。
+ */
+test('具名访问器写死的序号都在 yml 的声明集里（#991 的第二来源：生成区）', () => {
+  const accessor_dir = path.join(ERE_DIR, 'era-utils', 'chara');
+  const missing = [];
+  let checked = 0;
+  for (const file of fs.readdirSync(accessor_dir)) {
+    if (!file.endsWith('.js')) {
+      continue;
+    }
+    const text = fs.readFileSync(path.join(accessor_dir, file), 'utf8');
+    for (const match of text.matchAll(
+      /data\['([a-z_]+)'\]\[this\.id\]\[(\d+)\]/g,
+    )) {
+      const table = match[1];
+      const index = Number(match[2]);
+      const declared = declaration_sets().get(declaration_table_of(table));
+      if (!declared) {
+        // 与字面量地址同列：无声明集表（relation / param 这些没有 yml 的）
+        continue;
+      }
+      checked += 1;
+      if (!declared.ids.has(index)) {
+        missing.push(`${file} → ${table}:${index}（${declared.file} 未声明）`);
+      }
+    }
+  }
+  assert.ok(checked > 1000, `扫描面自检：只核对了 ${checked} 处具名地址`);
+  assert.deepEqual(
+    missing.sort(),
+    [],
+    '具名访问器里的序号在对应 yml 的声明集里查不到——读回 undefined、' +
+      '写进没有名字的槽（与字面量越界同一类静默）',
+  );
+});
+
 test('扫描自证：越界项报出、动态地址与无声明集表分别计数', () => {
   const source = [
     'era.get(`delta:${cid}:2`);',
@@ -495,8 +507,13 @@ test('扫描面自检：文件数、地址数、声明集表数与动态地址�
     declared_tables >= 15,
     `只解析出 ${declared_tables} 张有声明集的表，yml 解析八成失效了`,
   );
+  // 动态地址的下限跟着扫描面走：#826 把 page/event/system/utils/data 里大量
+  // 「`cflag:${cid}:${slot}`」式的模板地址换成了开发套件的动态访问器
+  // （`EraChara.get(cid).cflag.set(slot, …)`），序号成了变量、不再算地址；
+  // 其中字面量序号的又按访问器再统计一遍（见 scan_source 的后半段）。
+  // 全库实测从 635 掉到 391，下限按当前实测的九成取。
   assert.ok(
-    SCAN.dynamic >= 500,
+    SCAN.dynamic >= 350,
     `只统计到 ${SCAN.dynamic} 处动态地址——这类跳过是值域分析缺席的代价，` +
       `数量掉到这么低说明扫描或分类坏了`,
   );

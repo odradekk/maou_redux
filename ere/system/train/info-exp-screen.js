@@ -15,6 +15,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { chara_callname } = require('#/utils/callname-utils');
 const { slice_display } = require('#/utils/display-width');
 const {
@@ -34,11 +35,11 @@ const EXP_NAME_LIMIT = 8;
  * @returns {string}
  */
 function kiss_bracket(cid) {
-  const flag = era.get(`cflag:${cid}:16`) || 0; // 未声明 → 按 0
+  const flag = EraChara.get(cid).cflag.get(16); // 未声明 → 按 0
   if (flag <= -1) {
     return ''; // IF CFLAG:16 > -1
   }
-  const partner = era.get(`cstr:${cid}:4`) ?? '';
+  const partner = EraChara.get(cid).cstr.get(4) ?? '';
   if (flag === 0) {
     return '[初吻对象：不明]'; // LOCAL == -1
   }
@@ -86,7 +87,7 @@ function kiss_bracket(cid) {
  * @returns {string}
  */
 function first_experience_bracket(cid) {
-  const flag = era.get(`cflag:${cid}:15`) || 0;
+  const flag = EraChara.get(cid).cflag.get(15);
   if (flag <= 0) {
     return ''; // IF CFLAG:15 > 0
   }
@@ -110,7 +111,7 @@ function first_experience_bracket(cid) {
     // SAVESTR:0 = 魔王的存档名（#5 决议：callname 承载）
     return `[初体验对象：${chara_callname(0)}]`;
   }
-  return `[初体验对象：${era.get(`cstr:${cid}:3`) ?? ''}]`;
+  return `[初体验对象：${EraChara.get(cid).cstr.get(3) ?? ''}]`;
 }
 
 /**
@@ -131,7 +132,7 @@ function show_info_exp(cid) {
     if (!keys.includes(id)) {
       continue;
     }
-    const value = era.get(`exp:${cid}:${id}`) || 0;
+    const value = EraChara.get(cid).exp.get(id);
     if (value === 0) {
       continue; // SIF EXP:COUNT == 0 → CONTINUE
     }
@@ -144,15 +145,15 @@ function show_info_exp(cid) {
   print_cell_grid(cells, EXP_PER_ROW * CELLS_PER_ITEM);
 
   // 等级行的本级需求/总经验公式（三分支）
-  const lv = era.get(`cflag:${cid}:9`) || 0; // CFLAG:9 = 等级
-  const battle_exp = era.get(`exp:${cid}:80`) || 0; // EXP:80 战斗经验
+  const lv = EraChara.get(cid).cflag.get(9); // CFLAG:9 = 等级
+  const battle_exp = EraChara.get(cid).exp.get(80); // EXP:80 战斗经验
   let need;
   let total;
   if (cid === 0) {
     // 魔王
     need = lv * 100 + 10;
     total = lv * lv * 50 - lv * 40 + battle_exp;
-  } else if (era.get(`talent:${cid}:220`) === 1) {
+  } else if (EraChara.get(cid).talent.get(220) === 1) {
     // TALENT:220（特殊成长曲线）
     need = lv * 20 + 10;
     total = lv * lv * 10 - 10 + battle_exp;

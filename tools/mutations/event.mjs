@@ -157,16 +157,16 @@ export default [
   {
     desc: 'M50 NOWEX 只写不并被破坏（直接并进 EX → 与引擎双重累加）',
     file: 'ere/system/train/source-check.js',
-    find: '  era.set(`nowex:${cid}:0`, ex_c);',
-    replace: '  era.add(`ex:${cid}:0`, ex_c);',
+    find: '  EraChara.get(cid).nowex.set(0, ex_c);',
+    replace: '  EraChara.get(cid).ex.add(0, ex_c);',
     tests: ['source-check'],
     must_mention: 'NOWEX',
   },
   {
     desc: 'M52 TFLAG:59 读了新 PREVCOM（应为旧值）',
     file: 'ere/system/train/source-check.js',
-    find: "  era.set('tflag:59', era_flag.prevcom);",
-    replace: "  era.set('tflag:59', era_flag.selectcom);",
+    find: '  era_tflag.set(59, era_flag.prevcom);',
+    replace: '  era_tflag.set(59, era_flag.selectcom);',
     tests: ['source-check'],
     must_mention: 'TFLAG:59 = 旧 PREVCOM',
   },
@@ -202,16 +202,16 @@ export default [
   {
     desc: 'M183 source-check 迁移回退一处（屈服刻印结算改回裸 era.set）',
     file: 'ere/system/train/source-check.js',
-    find: 'game.train.屈服刻印结算 = 1; // 屈服刻印１相当',
-    replace: "era.set('tflag:200', 1); // 屈服刻印１相当",
+    find: 'era_tflag.set(200, 1); // 屈服刻印１相当',
+    replace: "era.set('tflag:200', 1); // 变异：迁移回退（裸 era.set）",
     tests: ['source-check'],
     must_mention: '写经门面',
   },
   {
     desc: 'M184 source-check 迁移回退一处（反抗刻印改回裸 era.set）',
     file: 'ere/system/train/source-check.js',
-    find: 'chara(cid).system.反抗刻印 = 1;',
-    replace: 'era.set(`mark:${cid}:3`, 1);',
+    find: 'EraChara.get(cid).mark.set(3, 1);',
+    replace: 'era.set(`mark:${cid}:3`, 1); // 变异：迁移回退（裸 era.set）',
     tests: ['source-check'],
     must_mention: '写经门面',
   },
@@ -669,10 +669,10 @@ export default [
   {
     desc: 'M1100 SOURCE_CHECK 对象避孕套前置清 TFLAG:10 删（逆侵犯误计数）（#221）',
     file: 'ere/system/train/source-check.js',
-    find: `    if (chara(cid).train.对象避孕套 && tflag(10)) {
-      era.print(\`射在避孕套里（\${era.get(\`callname:\${cid}:-2\`) ?? ''}）\`);
-      chara(cid).train.对象避孕套 = 0;
-      game.system.对象射精 = 0;
+    find: `if (EraChara.get(cid).tequip.get(37) && tflag(10)) {
+      era.print(\`射在避孕套里（\${EraChara.get(cid).callname ?? ''}）\`);
+      EraChara.get(cid).tequip.set(37, 0);
+      era_tflag.set(10, 0);
     }`,
     replace: '    // 变异：对象避孕套不在内射链前清 TFLAG:10',
     tests: ['source-check'],
@@ -681,14 +681,20 @@ export default [
   {
     desc: 'M1101 SOURCE_CHECK 兽奸分支提前到 3P 主人前（优先链错序）（#221）',
     file: 'ere/system/train/source-check.js',
-    find: `      } else if (tflag(2) && tflag(40) === 1) {
-        chara(cid).system.主人膣内射精 += tflag(38);
-      } else if (era.get(\`tequip:\${cid}:89\`) && tflag(16)) {
-        chara(cid).dungeon.犬膣内射精 += tflag(16);`,
-    replace: `      } else if (era.get(\`tequip:\${cid}:89\`) && tflag(16)) {
-        chara(cid).dungeon.犬膣内射精 += tflag(16);
+    find: `} else if (tflag(2) && tflag(40) === 1) {
+        EraChara.get(cid).cflag.set(
+          101,
+          EraChara.get(cid).cflag.get(101) + tflag(38),
+        );
+      } else if (EraChara.get(cid).tequip.get(89) && tflag(16)) {
+        EraChara.get(cid).cflag.set(
+          106,
+          EraChara.get(cid).cflag.get(106) + tflag(16),
+        );`,
+    replace: `      } else if (EraChara.get(cid).tequip.get(89) && tflag(16)) {
+        EraChara.get(cid).cflag.set(106, EraChara.get(cid).cflag.get(106) +  tflag(16));
       } else if (tflag(2) && tflag(40) === 1) {
-        chara(cid).system.主人膣内射精 += tflag(38);`,
+        EraChara.get(cid).cflag.set(101, EraChara.get(cid).cflag.get(101) +  tflag(38));`,
     tests: ['source-check'],
     must_mention: '3P 主人优先于兽奸',
   },
@@ -796,18 +802,20 @@ export default [
   {
     desc: 'M6955 MUSEUM K2 口上：漏注册博物馆处理器',
     file: 'ere/kojo/kojo-k2-timid.js',
-    find: 'museum_koujo_family.register(2, (...args) => kojo_k2.museum_koujo(...args));',
-    replace: '// 变异：K2 博物馆口上未注册',
-    tests: ['event-museum'],
-    must_mention: 'K2 与 K4 口上模块注册博物馆处理器',
+    find: '  async museum_koujo(...args) {\n    return museum_koujo_k2(...args);\n  }',
+    replace:
+      '  async museum_koujo() {\n    return 0; // 变异：博物馆处理器未接本体\n  }',
+    tests: ['kojo-wiring'],
+    must_mention: '定义了却没人转交',
   },
   {
     desc: 'M6956 MUSEUM K4 口上：漏注册博物馆处理器',
     file: 'ere/kojo/kojo-k4-stoic.js',
-    find: 'museum_koujo_family.register(4, (...args) => kojo_k4.museum_koujo(...args));',
-    replace: '// 变异：K4 博物馆口上未注册',
-    tests: ['event-museum'],
-    must_mention: 'K2 与 K4 口上模块注册博物馆处理器',
+    find: '  async museum_koujo(event_no) {\n    return museum_koujo_k4(event_no);\n  }',
+    replace:
+      '  async museum_koujo() {\n    return 0; // 变异：博物馆处理器未接本体\n  }',
+    tests: ['kojo-wiring'],
+    must_mention: '定义了却没人转交',
   },
   {
     desc: 'M6957 MUSEUM 石像材质：ELSEIF 漏掉第二次 RAND',
@@ -963,7 +971,7 @@ export default [
   {
     desc: 'M7941 forced_semen_liking：TFLAG:110/seiin 双门条件被拆成恒真',
     file: 'ere/system/train/get-specialtalent.js',
-    find: '  if (!seiin || !game.event.精爱味觉 || talent(cid, 47) !== 0) {',
+    find: '  if (!seiin || !era_tflag.get(110) || talent(cid, 47) !== 0) {',
     replace: '  if (false) {',
     tests: ['event-get-specialtalent'],
     must_mention: 'TFLAG:110 为假时跳过',
@@ -2903,8 +2911,8 @@ export default [
   {
     desc: 'M9880 避孕套判定·主人侧：清位删（TEQUIP:35 不清零，下次判定会重复触发）',
     file: 'ere/system/train/source-check.js',
-    find: `      era.print('射在避孕套里');
-      chara(cid).event.主人避孕套 = 0;
+    find: `era.print('射在避孕套里');
+      EraChara.get(cid).tequip.set(35, 0);
       clear_condom_ejac();
     } else if (`,
     replace: `      era.print('射在避孕套里');
@@ -2916,18 +2924,18 @@ export default [
   {
     desc: 'M9881 避孕套判定：主人/助手分支的清位对象写反（TEQUIP:35/36 互换）',
     file: 'ere/system/train/source-check.js',
-    find: `      era_flag.assiplay === 0 &&
-      chara(cid).event.主人避孕套 &&
+    find: `era_flag.assiplay === 0 &&
+      EraChara.get(cid).tequip.get(35) &&
       condom_ejac_hit()
     ) {
       era.print('射在避孕套里');
-      chara(cid).event.主人避孕套 = 0;`,
+      EraChara.get(cid).tequip.set(35, 0);`,
     replace: `      era_flag.assiplay === 0 &&
-      chara(cid).train.助手避孕套 && // 变异：主人侧误读助手位
+      EraChara.get(cid).tequip.get(36) && // 变异：主人侧误读助手位
       condom_ejac_hit()
     ) {
       era.print('射在避孕套里');
-      chara(cid).train.助手避孕套 = 0;`,
+      EraChara.get(cid).tequip.set(36,  0);`,
     tests: ['source-check'],
     must_mention: '避孕套',
   },

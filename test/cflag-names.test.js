@@ -80,7 +80,7 @@ const DECLARED_COUNT = 254;
  * （`EraChara.get(cid).cflag.dog_vaginal_ejaculation += y` 一类），源码里再没有
  * add 打到它们上面。两个序号本身仍登记在 CFlag.yml，`+=` 因此从 0 起算。
  */
-const ADD_IDS = [13, 14, 31, 81, 82, 661, 662, 663, 664, 665];
+const ADD_IDS = [22, 31, 81, 82, 600, 661, 662, 663, 664, 665, 667];
 
 /** 解析 yml 里声明的序号（`"键":` + 两空格缩进的 `id:`，同引擎装载形状） */
 function declared_ids() {
@@ -157,10 +157,10 @@ function literal_addresses() {
       }
     }
     // 开发套件的动态访问器（`EraChara.get(cid).cflag.get(504)`）同样按字面量
-    // 序号寻址，与手写地址是同一个槽，扫描面不能漏掉它——#826 迁移后大部分
-    // cflag 读写点都在这里。
+    // 序号寻址，与手写地址是同一个槽；序号后面紧跟逗号或右括号才算字面量
+    // （`cflag.get(299 + arg)` 的首个数字是表达式的一部分，不是下标）。
     for (const match of body.matchAll(
-      /\.cflag\.(?:get|set|add)\(\s*(-?\d+)/g,
+      /\bcflag\.(?:get|set|add)\(\s*(-?\d+)(?=\s*[,)])/g,
     )) {
       const index = Number(match[1]);
       if (!found.has(index)) {
@@ -228,10 +228,10 @@ function add_addresses() {
         found.set(index, `${where}:${line}`);
       }
     }
-    // 开发套件的 `.cflag.add(序号, Δ)` 内部是 `get() + Δ` 再走
-    // era.add——get() 自带 || 0，不再有 undefined + n = NaN 那一类；但落点
-    // 仍按字面量序号登记面核对，与手写 add 一致。
-    for (const match of body.matchAll(/\.cflag\.add\(\s*(-?\d+)/g)) {
+    // 开发套件的动态 add（#823 起）：`EraChara.get(cid).cflag.add(600, v)`
+    for (const match of body.matchAll(
+      /EraChara\.get\([^()]*\)\.cflag\.add\(\s*(-?\d+)/g,
+    )) {
       const index = Number(match[1]);
       if (!found.has(index)) {
         const line = body.slice(0, match.index).split('\n').length;

@@ -11,12 +11,13 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { chara } = require('#/facade/chara');
 const { DispatchFamily } = require('#/system/dispatch/dispatch-family');
+const { remove_curse } = require('#/system/equip/equip-curse');
 const { equip_database } = require('#/system/equip/equip-lookup');
 const { equip_ring_spans } = require('#/system/equip/equip-print');
-const { remove_curse } = require('#/system/equip/equip-curse');
 const { default_rand } = require('#/utils/numeric');
 
 /**
@@ -60,19 +61,19 @@ async function equip_select(cid, rng = default_rand) {
   // 宝箱チェック：战役中走 CAMPAIGN_EQUIP_SELECT，否则按阶层读
   // FLAG:(阶层+339) 的道具号并消费一件
   let x;
-  if (chara(cid).invasion.状态 === 12) {
+  if (EraChara.get(cid).cflag.get(1) === 12) {
     // 战役中（CFLAG:A:1 == 12）——#469 起真身
-    x = await campaign_equip_select(chara(cid).dungeon.侵攻阶层);
+    x = await campaign_equip_select(EraChara.get(cid).cflag.get(501));
   } else {
     // Y = CFLAG:A:501 + 339；X = FLAG:Y
-    const y = (era.get(`cflag:${cid}:501`) || 0) + 339;
-    x = era.get(`flag:${y}`) || 0;
+    const y = EraChara.get(cid).cflag.get(501) + 339;
+    x = era_flag.get(y);
   }
   // SIF X < 300 RETURN 0（非装备道具号）
   if (x < 300) {
     return 0;
   }
-  if (chara(cid).invasion.状态 !== 12) {
+  if (EraChara.get(cid).cflag.get(1) !== 12) {
     // アイテム消費（IF ITEM:X <= 0 RETURN 0 ELSE ITEM:X -= 1）
     if ((era.get(`item:${x}`) || 0) <= 0) {
       return 0;
@@ -89,7 +90,7 @@ async function equip_select(cid, rng = default_rand) {
   // W = 0」起算、并让两个槽共享同一份记录——第二个槽能读到第一个槽留下的值，
   // 跨调用的外部残留不建模。
   const w = { 备注: x, 强度: 0, 诅咒: 0 }; // W:8 = X
-  const floor = era.get(`cflag:${cid}:501`) || 0; // CFLAG:A:501（阶层）
+  const floor = EraChara.get(cid).cflag.get(501); // CFLAG:A:501（阶层）
 
   // 两枚装饰槽同构（551 → 552；装饰 = CFLAG:551、装饰2 = CFLAG:552，
   // 门面字段按属主域 event 切片——ere/facade/chara-event.js）

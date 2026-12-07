@@ -17,20 +17,20 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
+const era_tflag = require('#/era-utils/era-tflag');
 const { times } = require('#/utils/numeric');
 
-const tal = (i) => era.get(`talent:${era_flag.target}:${i}`) || 0;
-const abl32 = () => Math.floor(era.get(`abl:${era_flag.target}:32`) || 0);
-const tflag = (i) => era.get(`tflag:${i}`) || 0;
+const tal = (i) => EraChara.get(era_flag.target).talent.get(i);
+const abl32 = () => Math.floor(EraChara.get(era_flag.target).abl.get(32));
+const tflag = (i) => era_tflag.get(i);
 /** 目标名的承载（#5 决议：无 savestr 通道，读 callname） */
-const name_of = (id) => era.get(`callname:${id}:-1`) ?? '';
+const name_of = (id) => EraChara.get(id).name ?? '';
 
 /** she：按对象性别取代词（男人→他，其余→她） */
 function she(id) {
-  return era.get(`talent:${id}:122`) || 0 ? '他' : '她';
+  return EraChara.get(id).talent.get(122) ? '他' : '她';
 }
 
 /**
@@ -40,7 +40,7 @@ function she(id) {
  * @returns {Promise<void>}
  */
 async function seiin_start() {
-  if ((era.get('flag:72') || 0) === 1) {
+  if (era_flag.semen_drink_disabled === 1) {
     return; // 系统关闭（头注：全库零写点，恒开）
   }
   if (tflag(0) === 0 || tflag(899) > 0) {
@@ -118,7 +118,7 @@ async function seiin_orgasm() {
   // 精饮绝顶只记 EXP:8 这一个计数：ex 表登记的是状态画面绝顶行那六个
   // （0-5），13 号从未登记、全库也没有读点，add 打在未声明的槽上是
   // undefined + 1 = NaN，调教期存下的存档里会落成 null
-  chara(cid).dungeon.精饮绝顶经验 = chara(cid).dungeon.精饮绝顶经验 + 1;
+  EraChara.get(cid).exp.set(8, EraChara.get(cid).exp.get(8) + 1);
 
   // 文案（TFLAG:0 == 2 = 连续两发）
   if (tflag(0) === 2) {
@@ -136,25 +136,31 @@ async function seiin_orgasm() {
   }
 
   // 源加成（基础 + 经验/精液中毒分档）
-  era.set(`source:${cid}:10`, 2000); // 屈从
-  era.set(`source:${cid}:11`, 5000); // 饮精
-  era.set(`source:${cid}:13`, 10000); // 中毒
-  if ((era.get(`exp:${cid}:8`) || 0) === 1) {
-    era.set(`source:${cid}:13`, times(era.get(`source:${cid}:13`) || 0, 3.0));
+  EraChara.get(cid).source.set(10, 2000); // 屈从
+  EraChara.get(cid).source.set(11, 5000); // 饮精
+  EraChara.get(cid).source.set(13, 10000); // 中毒
+  if (EraChara.get(cid).exp.get(8) === 1) {
+    EraChara.get(cid).source.set(
+      13,
+      times(EraChara.get(cid).source.get(13), 3.0),
+    );
   } else if (abl32() === 3) {
-    era.set(`source:${cid}:13`, times(era.get(`source:${cid}:13`) || 0, 2.0));
+    EraChara.get(cid).source.set(
+      13,
+      times(EraChara.get(cid).source.get(13), 2.0),
+    );
   } else if (abl32() === 4) {
     for (const k of [10, 11, 13]) {
-      era.set(
-        `source:${cid}:${k}`,
-        times(era.get(`source:${cid}:${k}`) || 0, 1.5),
+      EraChara.get(cid).source.set(
+        k,
+        times(EraChara.get(cid).source.get(k), 1.5),
       );
     }
   } else if (abl32() === 5) {
     for (const k of [10, 11]) {
-      era.set(
-        `source:${cid}:${k}`,
-        times(era.get(`source:${cid}:${k}`) || 0, 2.0),
+      EraChara.get(cid).source.set(
+        k,
+        times(EraChara.get(cid).source.get(k), 2.0),
       );
     }
   }
@@ -167,29 +173,29 @@ async function seiin_orgasm() {
  */
 async function seiin_compulsion_orgasm(p) {
   const cid = era_flag.target;
-  era.add(`cflag:${cid}:600`, 1); // 计数器 +1
+  EraChara.get(cid).cflag.add(600, 1); // 计数器 +1
 
-  const count = era.get(`cflag:${cid}:600`) || 0;
+  const count = EraChara.get(cid).cflag.get(600);
   if (count >= p) {
     // 达阈值 → 喜欢精液获得旗（属主 event 走门面）
     era.print('强制精饮绝顶');
     era.print(`${name_of(cid)}彻底地把精液的味道记住了…`);
-    game.event.精爱味觉 = 1; // TFLAG:110 = 1
+    era_tflag.set(110, 1); // TFLAG:110 = 1
   } else if (count === 1) {
     // 初回（附带异常经验）
     era.print('强制精饮绝顶');
     era.print(
-      `${name_of(cid)}将${era.get('callname:0:-1') ?? ''}射出的精液尽力喝下去了，`,
+      `${name_of(cid)}将${EraChara.get(0).name ?? ''}射出的精液尽力喝下去了，`,
     );
     era.print('通过持续不断的刺激，');
     era.print(`强制地让${she(cid)}去了……`);
     era.print('异常经验＋１');
-    chara(cid).dungeon.异常经验 = chara(cid).dungeon.异常经验 + 1;
+    EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + 1);
   } else {
     // 以降（同文无等待）
     era.print('强制精饮绝顶');
     era.print(
-      `${name_of(cid)}将${era.get('callname:0:-1') ?? ''}射出的精液尽力喝下去了，`,
+      `${name_of(cid)}将${EraChara.get(0).name ?? ''}射出的精液尽力喝下去了，`,
     );
     era.print('通过持续不断的刺激，');
     era.print(`强制地让${she(cid)}去了……`);
@@ -199,16 +205,19 @@ async function seiin_compulsion_orgasm(p) {
   if (count >= p) {
     if (abl32() < 3) {
       era.print(`${name_of(cid)}的精液中毒达到LV3了`);
-      era.set(`abl:${cid}:32`, 3); // 属主 train
+      EraChara.get(cid).abl.set(32, 3); // 属主 train
     }
   }
 
   // 源加成
-  era.set(`source:${cid}:13`, 1000);
+  EraChara.get(cid).source.set(13, 1000);
   if (count === 1) {
-    era.set(`source:${cid}:13`, times(era.get(`source:${cid}:13`) || 0, 1.5));
+    EraChara.get(cid).source.set(
+      13,
+      times(EraChara.get(cid).source.get(13), 1.5),
+    );
   } else if (count === p) {
-    era.set(`source:${cid}:5`, 1000); // 快乐否定
+    EraChara.get(cid).source.set(5, 1000); // 快乐否定
   }
 }
 

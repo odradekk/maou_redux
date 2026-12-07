@@ -49,9 +49,10 @@
  * 值域 0 时六档全不进）。
  */
 
-const era = require('#/era-electron');
-const era_flag = require('#/era-utils/era-flag');
 const { PALAMLV } = require('#/data/palam-level-const');
+const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
 
 /** 名字表读取的空值缺省处理（#13：未声明读值得 undefined） */
 const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
@@ -88,11 +89,11 @@ function palam_ladder(value) {
 async function com_order(a = 0, s = 0) {
   const target = era_flag.target;
   const player = era_flag.player;
-  const abl = (i) => era.get(`abl:${target}:${i}`) || 0;
-  const talent = (i) => era.get(`talent:${target}:${i}`) || 0;
-  const p_talent = (i) => era.get(`talent:${player}:${i}`) || 0;
-  const mark = (i) => era.get(`mark:${target}:${i}`) || 0;
-  const palam = (i) => era.get(`palam:${target}:${i}`) || 0;
+  const abl = (i) => EraChara.get(target).abl.get(i);
+  const talent = (i) => EraChara.get(target).talent.get(i);
+  const p_talent = (i) => EraChara.get(player).talent.get(i);
+  const mark = (i) => EraChara.get(target).mark.get(i);
+  const palam = (i) => EraChara.get(target).param.get(i);
   // 明细段累积（#219 起：不打印，返回给调用方拼整行——见接触面注）
   const parts = [];
   // 「 + 」分隔（SIF S 才打——首项不打）；负贡献段一律不查 S
@@ -268,7 +269,7 @@ async function com_order(a = 0, s = 0) {
   }
 
   // —— 相性：R = NO:PLAYER，RELATION:R 六档（负档不查 S）——
-  const relation = era.get(`relation:${target}:${player}`) || 0;
+  const relation = EraChara.get(target).relation_to(player) || 0;
   if (relation > 0 && relation < 30) {
     raw_minus();
     a -= 10;

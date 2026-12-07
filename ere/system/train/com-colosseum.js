@@ -57,7 +57,8 @@ const era = require('#/era-electron');
 /** 斗技场各屏的「暂时放过」键（三处同号） */
 const COLOSSEUM_PASS_KEY = 999;
 const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
+const EraChara = require('#/era-utils/era-chara');
+const era_tflag = require('#/era-utils/era-tflag');
 const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { com_able_family, com_family } = require('#/system/train/com-family');
 const {
@@ -84,8 +85,8 @@ const PBAND = 4;
 const MONSTER_SEP = '・';
 
 // 目标的 LOSEBASE 读数（deltabase 存负值；source-check 同款取反）
-const lose = (cid, k) => -1 * (era.get(`deltabase:${cid}:${k}`) || 0);
-const add_lose = (cid, k, v) => era.add(`deltabase:${cid}:${k}`, -v);
+const lose = (cid, k) => -1 * EraChara.get(cid).deltabase.get(k);
+const add_lose = (cid, k, v) => EraChara.get(cid).deltabase.add(k, -v);
 
 /**
  * com200：死斗场的进入/退出开关。
@@ -95,25 +96,25 @@ async function com200({ target }) {
   era.print('死斗场决斗');
   await train_message_b();
 
-  if (era.get(`tequip:${target}:55`)) {
+  if (EraChara.get(target).tequip.get(55)) {
     // 退出：清死斗场位、扣一张观战券（ITEM:35）
-    era.set(`tequip:${target}:55`, 0);
+    EraChara.get(target).tequip.set(55, 0);
     era.add('item:35', -1); // item 表 34-35 属主 train，直写
   } else {
     // 进入：置位、清陷落旗标、按胆怯/感情淡薄缩放的体力气力损耗
-    era.set(`tequip:${target}:55`, 1);
-    era.set('tflag:401', 0);
+    EraChara.get(target).tequip.set(55, 1);
+    era_tflag.set(401, 0);
     let a = 100; // A = 100
-    if (era.get(`talent:${target}:10`)) {
+    if (EraChara.get(target).talent.get(10)) {
       a = times(a, 2.0); // 胆怯
     }
-    if (era.get(`talent:${target}:22`)) {
+    if (EraChara.get(target).talent.get(22)) {
       a = times(a, 0.6); // 感情淡薄
     }
     add_lose(target, 0, a);
     add_lose(target, 1, a * 2);
-    era.add(`delta:${target}:10`, a * 20); // UP:10（恐怖）
-    era.add(`source:${target}:14`, a * 5); // SOURCE:14（逃离）
+    EraChara.get(target).delta.add(10, a * 20); // UP:10（恐怖）
+    EraChara.get(target).source.add(14, a * 5); // SOURCE:14（逃离）
   }
   // T = 0 —— 死写（全库无读者），不移植
   return 1;
@@ -129,21 +130,21 @@ async function com200({ target }) {
  * @returns {Promise<number>} 0 = 胜利 / 1 = 陷落
  */
 async function com_after_arena({ target, player, assi }) {
-  if ((era.get(`base:${target}:1`) || 0) > 0) {
+  if (EraChara.get(target).base.get(1) > 0) {
     // 胜利
     era.print('斗技胜利经验+1');
-    era.add(`exp:${target}:76`, 1); // EXP:76 斗技胜利经验（属主 train，直写）
+    EraChara.get(target).exp.add(76, 1); // EXP:76 斗技胜利经验（属主 train，直写）
     return 0;
   }
 
   era.print('＜奴隶陷落＞');
-  era.set('tflag:401', 1); // （全库无读者，陷落旗标照写）
+  era_tflag.set(401, 1); // （全库无读者，陷落旗标照写）
 
   if (assi === player) {
     // 助手亲自出战且气力 < 上限 1/5 → 助手退却（调教者归还主人）
     if (
-      (era.get(`base:${assi}:1`) || 0) <
-      idiv(era.get(`maxbase:${assi}:1`) || 0, 5)
+      EraChara.get(assi).base.get(1) <
+      idiv(EraChara.get(assi).maxbase.get(1), 5)
     ) {
       era.print('＜助手退却＞');
       era_flag.assiplay = 0;
@@ -164,17 +165,17 @@ function arena_slave_point({ target }) {
   const a = target; // A = TARGET
   weapon_restore(a); // 战闘値セット
   let b = 0;
-  b += era.get(`cflag:${a}:11`) || 0; // 攻击值
-  b += era.get(`cflag:${a}:12`) || 0; // 防御值
-  if ((era.get(`talent:${a}:241`) || 0) === 1) {
-    b += (era.get(`cflag:${a}:9`) || 0) * 2; // 魔术
+  b += EraChara.get(a).cflag.get(11); // 攻击值
+  b += EraChara.get(a).cflag.get(12); // 防御值
+  if (EraChara.get(a).talent.get(241) === 1) {
+    b += EraChara.get(a).cflag.get(9) * 2; // 魔术
   }
-  if ((era.get(`talent:${a}:250`) || 0) === 1) {
-    b += (era.get(`cflag:${a}:9`) || 0) * 2; // 咒术
+  if (EraChara.get(a).talent.get(250) === 1) {
+    b += EraChara.get(a).cflag.get(9) * 2; // 咒术
   }
   // 気力によって戦闘値が減少（整数除法）
-  b *= era.get(`base:${a}:1`) || 0;
-  b = idiv(b, era.get(`maxbase:${a}:1`) || 0);
+  b *= EraChara.get(a).base.get(1);
+  b = idiv(b, EraChara.get(a).maxbase.get(1));
   if (b <= 0) {
     b = 1;
   }
@@ -191,17 +192,17 @@ function arena_assi_point({ assi }) {
   const a = assi; // A = ASSI
   weapon_restore(a);
   let b = 0;
-  b += era.get(`cflag:${a}:11`) || 0;
-  b += era.get(`cflag:${a}:12`) || 0;
-  if ((era.get(`talent:${a}:241`) || 0) === 1) {
-    b += (era.get(`cflag:${a}:9`) || 0) * 2;
+  b += EraChara.get(a).cflag.get(11);
+  b += EraChara.get(a).cflag.get(12);
+  if (EraChara.get(a).talent.get(241) === 1) {
+    b += EraChara.get(a).cflag.get(9) * 2;
   }
-  if ((era.get(`talent:${a}:250`) || 0) === 1) {
-    b += (era.get(`cflag:${a}:9`) || 0) * 2;
+  if (EraChara.get(a).talent.get(250) === 1) {
+    b += EraChara.get(a).cflag.get(9) * 2;
   }
   // 気力比例（先各自 /100 再除）
-  b *= idiv(era.get(`base:${a}:1`) || 0, 100);
-  b = idiv(b, idiv(era.get(`maxbase:${a}:1`) || 0, 100));
+  b *= idiv(EraChara.get(a).base.get(1), 100);
+  b = idiv(b, idiv(EraChara.get(a).maxbase.get(1), 100));
   if (b <= 0) {
     b = 1;
   }
@@ -216,8 +217,8 @@ function arena_assi_point({ assi }) {
  */
 function assi_can_penetrate(assi) {
   return (
-    (era.get(`talent:${assi}:121`) || 0) === 1 ||
-    (era.get(`talent:${assi}:122`) || 0) === 1 ||
+    EraChara.get(assi).talent.get(121) === 1 ||
+    EraChara.get(assi).talent.get(122) === 1 ||
     (era.get(`item:${PBAND}`) || 0) === 1
   );
 }
@@ -259,7 +260,7 @@ async function com201({ target, player, assi }, rand = default_rand) {
 
   if (slave_point < assi_point) {
     // 奴隶战斗点更低 → 被压制
-    if ((era.get(`base:${target}:1`) || 0) <= 0) {
+    if (EraChara.get(target).base.get(1) <= 0) {
       // 気力 0：追加伤害无し
       era.print(`${chara_callname(assi)}将${chara_callname(target)}踩在脚下。`);
       await era.waitAnyKey();
@@ -270,7 +271,7 @@ async function com201({ target, player, assi }, rand = default_rand) {
       await era.waitAnyKey();
       add_lose(target, 0, assi_point); // 追加ダメージ
       add_lose(target, 1, assi_point * 5);
-      if ((era.get(`base:${target}:1`) || 0) < lose(target, 1)) {
+      if (EraChara.get(target).base.get(1) < lose(target, 1)) {
         // 气力 < 累计损耗 → 武器被打掉（陷落由 com_after_arena 报出）
         era.print(
           `然后，${chara_callname(assi)}发出痛恨的一击，将${chara_callname(target)}的武器打掉了。`,
@@ -284,12 +285,18 @@ async function com201({ target, player, assi }, rand = default_rand) {
     // 奴隶反击：直接扣助手体力气力（BASE:0/1 属主 dungeon，走门面）
     era.print(`${chara_callname(target)}对${chara_callname(assi)}进行了反击。`);
     await era.waitAnyKey();
-    chara(assi).dungeon.体力 -= slave_point;
-    chara(assi).dungeon.气力 -= slave_point * 10;
+    EraChara.get(assi).base.set(
+      0,
+      EraChara.get(assi).base.get(0) - slave_point,
+    );
+    EraChara.get(assi).base.set(
+      1,
+      EraChara.get(assi).base.get(1) - slave_point * 10,
+    );
   }
 
   // TFLAG:400 = 201（死斗场敌种，B 分支与 source-check 读）
-  era.set('tflag:400', 201);
+  era_tflag.set(400, 201);
   const after = await com_after_arena({ target, player, assi });
   if (after === 0) {
     return 1; // 胜利即收场
@@ -306,11 +313,11 @@ async function com201({ target, player, assi }, rand = default_rand) {
   // 无私处封印、非贞操带（CFLAG:42 != 79）、（未熟时须施虐狂助手）
   const can_vagina =
     penetrator &&
-    !era.get(`talent:${target}:122`) &&
-    !era.get(`talent:${target}:273`) &&
-    (era.get(`cflag:${target}:42`) || 0) !== 79 &&
-    (!era.get(`talent:${target}:135`) ||
-      (era.get(`talent:${assi}:83`) || 0) === 1);
+    !EraChara.get(target).talent.get(122) &&
+    !EraChara.get(target).talent.get(273) &&
+    EraChara.get(target).cflag.get(42) !== 79 &&
+    (!EraChara.get(target).talent.get(135) ||
+      EraChara.get(assi).talent.get(83) === 1);
   for (;;) {
     // 每个按钮自成一行，
     // 相互之间不补空行（#595）。
@@ -337,15 +344,15 @@ async function com201({ target, player, assi }, rand = default_rand) {
       }
       // 死斗场収入（LOSEBASE:0 × 5 + RAND:RESULT；过滤后 RESULT 恒 1，
       // RAND:1 恒 0——按算式照写）
-      era.add('tflag:402', lose(target, 0) * 5 + rand(com_result));
+      era_tflag.add(402, lose(target, 0) * 5 + rand(com_result));
     } else if (result === 1) {
       // 助手・胸爱抚（无実行不可检查——COM5 支无結果検査行）
       era.print('＜助手・胸爱抚＞');
       const com_result = await call_insult_com({ target, player, assi }, 5);
-      era.add('tflag:402', lose(target, 0) * 5 + rand(com_result));
+      era_tflag.add(402, lose(target, 0) * 5 + rand(com_result));
     } else if (result === 2 && can_vagina) {
       // 助手・背后位
-      if (era.get(`talent:${target}:122`)) {
+      if (EraChara.get(target).talent.get(122)) {
         return 0; // 対象是男人（菜单已滤，执行侧双保险）
       }
       era.print('＜助手・背后位＞');
@@ -353,12 +360,12 @@ async function com201({ target, player, assi }, rand = default_rand) {
       if (com_result === 0) {
         return 0; // 处女を奪わせなかった
       }
-      era.add('tflag:402', lose(target, 0) * 5 + rand(com_result));
+      era_tflag.add(402, lose(target, 0) * 5 + rand(com_result));
     } else if (result === 3 && penetrator) {
       // 助手・背后位肛交
       era.print('＜助手・背后位肛交＞');
       const com_result = await call_insult_com({ target, player, assi }, 27);
-      era.add('tflag:402', lose(target, 0) * 5 + rand(com_result));
+      era_tflag.add(402, lose(target, 0) * 5 + rand(com_result));
     } else if (result === COLOSSEUM_PASS_KEY) {
       // 暂时放过
       era.print(`${chara_callname(MASTER)}叫${chara_callname(assi)}退下了……`);
@@ -495,9 +502,9 @@ const RETIRE = Symbol('MONSTER_RETIRE');
 async function monster_insult_menu({ target, player, assi }, cfg, rand) {
   // [2] 私处的显示条件：非男人、无私处封印、非贞操带
   const show_vagina =
-    !era.get(`talent:${target}:122`) &&
-    !era.get(`talent:${target}:273`) &&
-    (era.get(`cflag:${target}:42`) || 0) !== 79;
+    !EraChara.get(target).talent.get(122) &&
+    !EraChara.get(target).talent.get(273) &&
+    EraChara.get(target).cflag.get(42) !== 79;
   for (;;) {
     // 202–206 号指令共用此菜单，每个按钮自成一行，
     // 按钮之间不补空行（#595）。
@@ -518,20 +525,20 @@ async function monster_insult_menu({ target, player, assi }, cfg, rand) {
       if (com_result === 0) {
         return 0;
       }
-      era.add('tflag:402', cfg.income(lose(target, 0)) + rand(com_result));
+      era_tflag.add(402, cfg.income(lose(target, 0)) + rand(com_result));
     } else if (result === 1) {
       // 胸爱抚
       era.print(`＜${cfg.label}${MONSTER_SEP}胸爱抚＞`);
       const com_result = await call_insult_com({ target, player, assi }, 5);
-      era.add('tflag:402', cfg.income(lose(target, 0)) + rand(com_result));
+      era_tflag.add(402, cfg.income(lose(target, 0)) + rand(com_result));
     } else if (result === 2) {
       // 背后位（执行条件比显示条件多一条贞操带复合判定）
       if (
-        era.get(`talent:${target}:122`) ||
-        era.get(`talent:${target}:273`) ||
-        ((era.get(`cflag:${target}:42`) || 0) === 79 &&
-          ((era.get(`cflag:${target}:40`) || 0) & 64) !== 0 &&
-          era.get('flag:37'))
+        EraChara.get(target).talent.get(122) ||
+        EraChara.get(target).talent.get(273) ||
+        (EraChara.get(target).cflag.get(42) === 79 &&
+          (EraChara.get(target).cflag.get(40) & 64) !== 0 &&
+          era_flag.clothing_system)
       ) {
         return 0; // （按钮已滤显示条件，执行侧双保险）
       }
@@ -540,12 +547,12 @@ async function monster_insult_menu({ target, player, assi }, cfg, rand) {
       if (com_result === 0) {
         return 0; // 处女を奪わせなかった
       }
-      era.add('tflag:402', cfg.income(lose(target, 0)) + rand(com_result));
+      era_tflag.add(402, cfg.income(lose(target, 0)) + rand(com_result));
     } else if (result === 3) {
       // 背后位肛交
       era.print(`＜${cfg.label}${MONSTER_SEP}背后位肛交＞`);
       const com_result = await call_insult_com({ target, player, assi }, 27);
-      era.add('tflag:402', cfg.income(lose(target, 0)) + rand(com_result));
+      era_tflag.add(402, cfg.income(lose(target, 0)) + rand(com_result));
     } else if (result === COLOSSEUM_PASS_KEY) {
       // 暂时放过：整条指令作废（monster_com 按 RETIRE 返回 0，
       // 与 COM201 的放过出口一致）
@@ -586,17 +593,17 @@ async function monster_com(
 
   // —— 战斗值计算 ——
   // 魔王等级（字面角色 0，见文件头「变量承载」）
-  const level = era.get('cflag:0:9') || 0;
-  const weak = (era.get(`base:${target}:0`) || 0) <= 0; // BASE:0 <= 0
+  const level = EraChara.get(0).cflag.get(9);
+  const weak = EraChara.get(target).base.get(0) <= 0; // BASE:0 <= 0
   add_lose(target, 0, cfg.open_lose0(level, weak));
   add_lose(target, 1, cfg.open_lose1(level));
 
   const slave_point = arena_slave_point({ target });
 
   // —— 战斗点较低时追加伤害 ——
-  const fainted = (era.get('tflag:899') || 0) > 0; // 失神中
+  const fainted = era_tflag.get(899) > 0; // 失神中
   if (slave_point < cfg.threshold(level) || fainted) {
-    if ((era.get(`base:${target}:1`) || 0) <= 0 || fainted) {
+    if (EraChara.get(target).base.get(1) <= 0 || fainted) {
       // 気力 0（或失神）：追加伤害无し
       era.print(monster_text(cfg.lose_no_stamina, target_name));
       await era.waitAnyKey();
@@ -606,7 +613,7 @@ async function monster_com(
       const [extra0, extra1] = monster_extra(cfg, level);
       add_lose(target, 0, extra0);
       add_lose(target, 1, extra1);
-      if ((era.get(`base:${target}:1`) || 0) < lose(target, 1)) {
+      if (EraChara.get(target).base.get(1) < lose(target, 1)) {
         // 気力 < 累计损耗
         era.print(monster_text(cfg.lose_down, target_name));
         await era.waitAnyKey();
@@ -619,7 +626,7 @@ async function monster_com(
     await era.waitAnyKey();
   }
 
-  era.set('tflag:400', com);
+  era_tflag.set(400, com);
   const after = await com_after_arena({ target, player, assi });
   if (after === 0) {
     return 1; // 胜利即收场
@@ -640,20 +647,20 @@ async function monster_com(
 
   // —— 206 号指令独有：扩张经验 ——
   if (cfg.expansion_exp) {
-    if ((era.get(`exp:${target}:52`) || 0) === 0 && era_flag.selectcom === 21) {
-      chara(target).dungeon.异常经验 += 1; // EXP:50（属主 dungeon，门面）
+    if (EraChara.get(target).exp.get(52) === 0 && era_flag.selectcom === 21) {
+      EraChara.get(target).exp.set(50, EraChara.get(target).exp.get(50) + 1); // EXP:50（属主 dungeon，门面）
       era.print('异常经验＋１');
     }
     if (era_flag.selectcom === 21) {
-      chara(target).dungeon.私处扩张经验 += 1; // EXP:52
+      EraChara.get(target).exp.set(52, EraChara.get(target).exp.get(52) + 1); // EXP:52
       era.print('私处扩张经验＋1');
     }
-    if ((era.get(`exp:${target}:53`) || 0) === 0 && era_flag.selectcom === 27) {
-      chara(target).dungeon.异常经验 += 1; // EXP:50
+    if (EraChara.get(target).exp.get(53) === 0 && era_flag.selectcom === 27) {
+      EraChara.get(target).exp.set(50, EraChara.get(target).exp.get(50) + 1); // EXP:50
       era.print('异常经验＋１');
     }
     if (era_flag.selectcom === 27) {
-      chara(target).dungeon.肛门扩张经验 += 1; // EXP:53
+      EraChara.get(target).exp.set(53, EraChara.get(target).exp.get(53) + 1); // EXP:53
       era.print('肛门扩张经验＋1');
     }
   }
@@ -674,20 +681,20 @@ async function monster_ejaculation({ target }) {
   const selectcom = era_flag.selectcom;
 
   // MAXBASE:MASTER:4 == 0（无射精槽）→ 跳过整段
-  if ((era.get(`maxbase:${master}:4`) || 0) === 0) {
+  if (EraChara.get(master).maxbase.get(4) === 0) {
     return;
   }
 
   // —— 射精量 B ——
   let b = 0;
   // ABL:12（技巧）分档（≥5 落 ELSE）
-  const abl12 = Math.min(Math.floor(era.get(`abl:${target}:12`) || 0), 5);
+  const abl12 = Math.min(Math.floor(EraChara.get(target).abl.get(12)), 5);
   b = [450, 1000, 1600, 2200, 2700, 3200][abl12];
   // ABL:10（顺从）倍率
-  const abl10 = Math.min(Math.floor(era.get(`abl:${target}:10`) || 0), 5);
+  const abl10 = Math.min(Math.floor(EraChara.get(target).abl.get(10)), 5);
   b = times(b, [0.3, 0.5, 0.7, 1.0, 1.2, 1.3][abl10]);
   // PALAM:5（欲情）倍率（对 PALAMLV 阈值）
-  const palam5 = era.get(`palam:${target}:5`) || 0;
+  const palam5 = EraChara.get(target).param.get(5);
   const lust_level = [1, 2, 3, 4, 5].findIndex((lv) => palam5 < PALAMLV[lv]);
   b = times(
     b,
@@ -715,11 +722,11 @@ async function monster_ejaculation({ target }) {
   const e = settle_ejaculation_gauge(master, b, 4);
 
   // 射精している → SOURCE 修正（精液中毒 ABL:32 分档）
-  const src = (idx) => era.get(`source:${target}:${idx}`) || 0;
-  const set_src = (idx, v) => era.set(`source:${target}:${idx}`, v);
+  const src = (idx) => EraChara.get(target).source.get(idx);
+  const set_src = (idx, v) => EraChara.get(target).source.set(idx, v);
   if (e) {
     set_src(4, times(src(4), 3.0)); // SOURCE:4（性行为）×3
-    const abl32 = Math.min(Math.floor(era.get(`abl:${target}:32`) || 0), 5);
+    const abl32 = Math.min(Math.floor(EraChara.get(target).abl.get(32)), 5);
     // SOURCE:7（成瘾追加）定值 + SOURCE:5（达成感）/SOURCE:13（屈从）倍率
     set_src(7, [0, 200, 500, 1200, 2500, 5000][abl32]);
     set_src(5, times(src(5), [2.0, 2.5, 3.0, 4.5, 6.0, 8.0][abl32]));
@@ -728,38 +735,38 @@ async function monster_ejaculation({ target }) {
 
   // —— 大量/通常射精 ——
   if (e === 2) {
-    chara(target).dungeon.精液经验 += 3; // EXP:20（属主 dungeon，门面）
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 3); // EXP:20（属主 dungeon，门面）
     era.print('怪物大量射精');
     era.print('精液经验＋３');
     if (selectcom === 21 || selectcom === 34) {
-      era.set('tflag:38', 2); // 私处内射精（怪物）
+      era_tflag.set(38, 2); // 私处内射精（怪物）
     }
     if (selectcom === 31) {
-      era.set('tflag:0', 2); // 口交射精
+      era_tflag.set(0, 2); // 口交射精
     }
     if (selectcom === 21 || selectcom === 27) {
-      era.set('tflag:2', 2); // 性行为射精
+      era_tflag.set(2, 2); // 性行为射精
     }
   } else if (e === 1) {
-    chara(target).dungeon.精液经验 += 1;
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 1);
     era.print('怪物射精');
     era.print('精液经验＋1');
     if (selectcom === 21 || selectcom === 34) {
-      era.set('tflag:38', 1);
+      era_tflag.set(38, 1);
     }
     if (selectcom === 31) {
-      era.set('tflag:0', 1);
+      era_tflag.set(0, 1);
     }
     if (selectcom === 21 || selectcom === 27) {
-      era.set('tflag:2', 1);
+      era_tflag.set(2, 1);
     }
   }
 
   // —— 污渍（STAIN 属主 train，直写；位 2=精液 4=大量 8=??）——
   const stain_or = (idx, bit) =>
-    era.set(
-      `stain:${target}:${idx}`,
-      (era.get(`stain:${target}:${idx}`) || 0) | bit,
+    EraChara.get(target).stain.set(
+      idx,
+      EraChara.get(target).stain.get(idx) | bit,
     );
   if (selectcom === 21) {
     stain_or(3, 2); // 私处
@@ -789,7 +796,7 @@ async function monster_ejaculation({ target }) {
     stain_or(0, 4);
   }
 
-  era.set('tflag:15', e); // 死斗场怪物が射精フラグ（source-check/A 头消费）
+  era_tflag.set(15, e); // 死斗场怪物が射精フラグ（source-check/A 头消费）
 }
 
 /**
@@ -807,21 +814,21 @@ async function com207({ target, player, assi }) {
   await train_message_b();
 
   // —— 战斗值计算 ——
-  const level = era.get('cflag:0:9') || 0;
+  const level = EraChara.get(0).cflag.get(9);
   add_lose(target, 1, level * 10); // （LOSEBASE:0 无し——气力要员）
 
   const slave_point = arena_slave_point({ target });
 
   // 207 号指令不检查失神状态 TFLAG:899
   if (slave_point < 5 * level) {
-    if ((era.get(`base:${target}:1`) || 0) <= 0) {
+    if (EraChara.get(target).base.get(1) <= 0) {
       era.print(`${target_name}被媚药史莱姆包裹着，完全无法抵抗了。`);
       await era.waitAnyKey();
     } else {
       era.print(`${target_name}被媚药史莱姆包裹着，动弹不得。`);
       await era.waitAnyKey();
       add_lose(target, 1, level * 10);
-      if ((era.get(`base:${target}:1`) || 0) < lose(target, 1)) {
+      if (EraChara.get(target).base.get(1) < lose(target, 1)) {
         // 气力低于累计损耗时显示陷落文本
         era.print(`然后，${target_name}被淹没在媚药史莱姆的体内了。`);
         await era.waitAnyKey();
@@ -834,7 +841,7 @@ async function com207({ target, player, assi }) {
     await era.waitAnyKey();
   }
 
-  era.set('tflag:400', 207);
+  era_tflag.set(400, 207);
   const after = await com_after_arena({ target, player, assi });
   if (after === 0) {
     return 1;
@@ -845,7 +852,7 @@ async function com207({ target, player, assi }) {
     // 每个按钮自成一行，按钮之间不补空行（#595）
     era.print('把粘液灌到哪里？？');
     era.printButton('- 嘴巴', 0);
-    if (!(era.get(`talent:${target}:122`) || 0)) {
+    if (!EraChara.get(target).talent.get(122)) {
       era.printButton('- 私处', 1); // （男人不显示）
     }
     era.printButton('- 肛门', 2);
@@ -860,7 +867,7 @@ async function com207({ target, player, assi }) {
     }
     if (result === 1) {
       // 私处（执行侧再次检查男人条件）
-      if (era.get(`talent:${target}:122`)) {
+      if (EraChara.get(target).talent.get(122)) {
         return 0; // 対象が男人なら戻る
       }
       era.print(
@@ -887,11 +894,11 @@ async function com207({ target, player, assi }) {
 
 com_able_family.register(200, async () => {
   // 自动不可（调教菜单实行中的 TFLAG:224 = 555）
-  if ((era.get('tflag:224') || 0) === 555) {
+  if (era_tflag.get(224) === 555) {
     return 0;
   }
   const target = era_flag.target;
-  const tequip = (idx) => era.get(`tequip:${target}:${idx}`) || 0;
+  const tequip = (idx) => EraChara.get(target).tequip.get(idx);
   // 未在死斗场时，任何持续装备中使用中则不可开启（道具使用中はダメ）
   if (
     tequip(55) === 0 &&
@@ -947,7 +954,7 @@ com_able_family.register(200, async () => {
 
 com_able_family.register(201, async () => {
   // 死斗场中才有
-  if ((era.get(`tequip:${era_flag.target}:55`) || 0) === 0) {
+  if (EraChara.get(era_flag.target).tequip.get(55) === 0) {
     return 0;
   }
   // 助手亲自出战才有
@@ -969,10 +976,10 @@ for (const [com, min_level] of [
   [207, 100],
 ]) {
   com_able_family.register(com, async () => {
-    if ((era.get(`tequip:${era_flag.target}:55`) || 0) === 0) {
+    if (EraChara.get(era_flag.target).tequip.get(55) === 0) {
       return 0; // 死斗场判定
     }
-    if ((era.get(`cflag:${era_flag.player}:9`) || 0) < min_level) {
+    if (EraChara.get(era_flag.player).cflag.get(9) < min_level) {
       return 0; // 等级要求（202 的下限为 0）
     }
     if (era_flag.assiplay) {
@@ -1008,7 +1015,7 @@ async function train_message_b_200() {
   const target = era_flag.target;
   const target_name = chara_callname(target);
 
-  if (era.get(`tequip:${target}:55`)) {
+  if (EraChara.get(target).tequip.get(55)) {
     // 退出支
     era.print(`${chara_callname(era_flag.player)}把${target_name}带回了房间…`);
     return;
@@ -1017,8 +1024,8 @@ async function train_message_b_200() {
   // 进入分支的服装前缀检查 CFLAG:40 的位 64/28，以及 CFLAG:42 是否 ≤ 50；
   // ere/utils/clothtype-utils.js 的取值函数（#215）返回服装名字，
   // 在此拼成整行，与 com0 的服装条件一致。
-  const cloth_bits = era.get(`cflag:${target}:40`) || 0;
-  const special_type = era.get(`cflag:${target}:42`) || 0;
+  const cloth_bits = EraChara.get(target).cflag.get(40);
+  const special_type = EraChara.get(target).cflag.get(42);
   let prefix;
   if ((cloth_bits & 64) !== 0 && special_type <= 50) {
     prefix = `${clothtype_special_text(target)}的模样、`;
@@ -1029,7 +1036,7 @@ async function train_message_b_200() {
   } else {
     prefix = '全裸的';
   }
-  if ((era.get(`base:${target}:1`) || 0) <= 0) {
+  if (EraChara.get(target).base.get(1) <= 0) {
     // 気力已尽的长句（PRINTFORMW）
     era.print(
       `${prefix}${target_name}被带到了死斗场。${target_name}已经完全没有战斗的力气了…`,
