@@ -380,6 +380,50 @@ test('静态地址的序号都在 yml 的声明集内（#923 那类「读未声�
   );
 });
 
+/**
+ * 具名访问器把序号写死在生成区：`ere/era-utils/chara/era-<表>.js` 的每个
+ * getter/setter 都是 `data['<表>'][this.id][<序号>]`。这与
+ * `era.get('表:…:序号')` 是同一类静态地址，只是序号从调用点搬进了生成代码：
+ * yml 删掉一格时，字面量扫描一处也看不见（调用点写成 `talent.demon_princess`
+ * 这种具名访问），而具名读写照样落到未声明槽——读回 undefined、写进没有名字
+ * 的槽。#991 的 talent:1254 就是这一类：删掉 yml 条目后，菲娅结局的写入与
+ * 怪物召唤的读数都静默失效。生成区的表名走与字面量地址同一张别名表（juel 与
+ * palam、delta 与 palam 等），核对的是同一份声明集。
+ */
+test('具名访问器写死的序号都在 yml 的声明集里（#991 的第二来源：生成区）', () => {
+  const accessor_dir = path.join(ERE_DIR, 'era-utils', 'chara');
+  const missing = [];
+  let checked = 0;
+  for (const file of fs.readdirSync(accessor_dir)) {
+    if (!file.endsWith('.js')) {
+      continue;
+    }
+    const text = fs.readFileSync(path.join(accessor_dir, file), 'utf8');
+    for (const match of text.matchAll(
+      /data\['([a-z_]+)'\]\[this\.id\]\[(\d+)\]/g,
+    )) {
+      const table = match[1];
+      const index = Number(match[2]);
+      const declared = declaration_sets().get(declaration_table_of(table));
+      if (!declared) {
+        // 与字面量地址同列：无声明集表（relation / param 这些没有 yml 的）
+        continue;
+      }
+      checked += 1;
+      if (!declared.ids.has(index)) {
+        missing.push(`${file} → ${table}:${index}（${declared.file} 未声明）`);
+      }
+    }
+  }
+  assert.ok(checked > 1000, `扫描面自检：只核对了 ${checked} 处具名地址`);
+  assert.deepEqual(
+    missing.sort(),
+    [],
+    '具名访问器里的序号在对应 yml 的声明集里查不到——读回 undefined、' +
+      '写进没有名字的槽（与字面量越界同一类静默）',
+  );
+});
+
 test('扫描自证：越界项报出、动态地址与无声明集表分别计数', () => {
   const source = [
     'era.get(`delta:${cid}:2`);',

@@ -1002,6 +1002,10 @@ test('rand_chara_make：掷勇者位的上界恒 16（位号 1-16）', async () 
 
 test('rand_chara_make：异国勇者分支不 addCharacter，用 chara_make_inport 返回的角色号', async () => {
   const fixture = create_era_fixture();
+  // 真机上魔王 0 恒在场：收下前开的形象屏会经使役魔兽段读 CFLAG:0:9。
+  // 缺了它，变异（异国分支也调 chara_make）会先在夹具世界里抛 TypeError，
+  // 而不是红在「名单等级未被重置」那条断言上。
+  join_master(fixture);
   seed_hero(fixture, 5);
   seed_hero(fixture, 9);
   fixture.era.addCharacter(9); // 编制**不连号**（#487）：只有 9 号先在场
@@ -1019,7 +1023,7 @@ test('rand_chara_make：异国勇者分支不 addCharacter，用 chara_make_inpo
   assert.equal(result, 5, 'newchara = chara_make_inport 的返回值（角色号）');
   assert.deepEqual(
     fixture.era.getAddedCharacters(),
-    [5, 9],
+    [0, 5, 9],
     '不重复 addCharacter',
   );
   assert.equal(fixture.store.get('cflag:5:1'), 0, '新角色 = 5 号');
@@ -1039,6 +1043,8 @@ test('rand_chara_make：异国勇者分支不 addCharacter，用 chara_make_inpo
 
 test('rand_chara_make：异国分支不跑非异国段——名单带来的性格/发色不被覆盖、不进形象确认、不写 FLAG:402、不调 chara_make', async () => {
   const fixture = create_era_fixture();
+  // 同上一条：魔王 0 在场才与真机一致，形象屏的使役魔兽段读得到 CFLAG:0:9
+  join_master(fixture);
   seed_hero(fixture, 5);
   seed_hero(fixture, 9);
   fixture.era.addCharacter(9); // 编制不连号：只有 9 号先在场
@@ -1196,6 +1202,28 @@ test('rand_chara_make：换人支删除刚加的角色并回到重挑', async ()
     fixture.era.getAddedCharacters(),
     [0, 1, 9],
     '第一位（2 号）被删除，重挑到 1 号（魔王 0 本就在名单里）',
+  );
+  assert.equal(result, 1, '返回重挑后的角色号');
+});
+
+test('rand_chara_make：换人支删的是刚挑中的角色号，不是「已加入数 - 1」', async () => {
+  const fixture = create_era_fixture();
+  join_master(fixture);
+  seed_hero(fixture, 1);
+  seed_hero(fixture, 2);
+  seed_hero(fixture, 5);
+  seed_hero(fixture, 9);
+  fixture.era.addCharacter(5);
+  fixture.era.addCharacter(9); // 编制**不连号**：0/5/9 先在场
+  answer_sequence(fixture, [100, 1, 100, 2]); // 改形象→换一个→再改形象→收下
+  // 第一次掷 1 → 位号 2；换人后的重挑掷骰用尽回落 0 → 位号 1。
+  // 挑中的 2 号加入后名单是 [0,2,5,9]，「已加入数 - 1」= 3——按人数取号会去
+  // 删名单里根本没有的 3 号，2 号留在编制里（#487 的原缺陷）
+  const result = await load_rand(fixture)(seq_capture([1]), not_overseas);
+  assert.deepEqual(
+    fixture.era.getAddedCharacters(),
+    [0, 1, 5, 9],
+    '第一位（2 号）被删除，重挑到 1 号（魔王 0、5 号、9 号本就在名单里）',
   );
   assert.equal(result, 1, '返回重挑后的角色号');
 });
