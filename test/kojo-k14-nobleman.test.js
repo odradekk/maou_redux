@@ -473,7 +473,7 @@ test('DUNGEON_VICTORY 臆病（TALENT:10）：弱气台词（整句日文已归�
     f.store.set('talent:20:10', 1);
   });
   const { dungeon_victory_k14 } = fixture.load_module('kojo/kojo-k14-nobleman');
-  await dungeon_victory_k14(() => 0);
+  await dungeon_victory_k14({ target: 20 }, () => 0);
   assert.ok(
     fixture
       .text_lines()
@@ -488,7 +488,7 @@ test('DUNGEON_ATTACK 侵攻中（CFLAG:1==2）反抗的（TALENT:11）：威势�
     f.store.set('talent:20:11', 1);
   });
   const { dungeon_attack_k14 } = fixture.load_module('kojo/kojo-k14-nobleman');
-  await dungeon_attack_k14(() => 0);
+  await dungeon_attack_k14({ target: 20 }, () => 0);
   assert.ok(fixture.text_lines().length >= 1);
   assert.ok(
     fixture.text_lines().some((l) => l.includes('怪物') || l.includes('不净')),
@@ -531,7 +531,7 @@ test('ENTERENEMY 反抗的（TALENT:11）：威势台词', async () => {
   const { enterenemy_koujo_k14 } = fixture.load_module(
     'kojo/kojo-k14-nobleman',
   );
-  await enterenemy_koujo_k14(() => 0);
+  await enterenemy_koujo_k14({ target: 20 });
   assert.deepEqual(
     fixture.text_lines(),
     ['「魔王！　不可原谅！」'],
@@ -546,7 +546,7 @@ test('GOHOUBI_REQUEST CFLAG:504==4：接吻奖励台词（%SAVESTR:A% 渲染）'
   const { gohoubi_request_koujo_k14 } = fixture.load_module(
     'kojo/kojo-k14-nobleman',
   );
-  await gohoubi_request_koujo_k14(() => 0);
+  await gohoubi_request_koujo_k14(20);
   assert.deepEqual(
     fixture.text_lines(),
     ['貴公子提出了回来之后想与你接吻的奖励。'],
@@ -569,7 +569,7 @@ test('#625 GOHOUBI_REQUEST CFLAG:504 1/2/3：兽名与前后文是同一行', as
     const { gohoubi_request_koujo_k14 } = fixture.load_module(
       'kojo/kojo-k14-nobleman',
     );
-    await gohoubi_request_koujo_k14(() => 0);
+    await gohoubi_request_koujo_k14(20);
     assert.deepEqual(
       fixture.text_lines(),
       [`貴公子提出了想要和${beast}进行交配的奖励。`],

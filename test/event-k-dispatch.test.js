@@ -6,11 +6,12 @@
  * 缝 = test/helpers/era-fixture.js（全项目唯一注入点）。覆盖：
  *   - 21 条派发的编号换算（性格素质 160-179 → LOCAL 100-119 → 分发键
  *     LOCAL - 100；EX_TALENT 101-800 → LOCAL 1001-1700 → 键 901-1600）；
- *   - 各入口的检查集与 TARGET 语义逐条驱动（有无 FLAG:7 检查、
- *     有无存在判定、是否 TARGET = A / B / ARG:0 并还原）；
+ *   - 各入口的检查集与目标语义逐条驱动（有无 FLAG:7 检查、有无存在判定）；
  *   - 缺席语义：未命中一律静默（TRYCALL 落空；#565 返工统一）——逐条钉住；
  *   - ATTACK_KOUJO_B（调用方在侵略域、尚未移植）；
- *   - TARGET 置位检查的两侧：置成传入对象 / cid 缺省时吃当前 TARGET；
+ *   - #860：七处入口不再临时改写 TARGET——迷宫四入口把目标装进参数对象
+ *     （ctx.target），奖惩三入口传 cid 实参；cid 缺省侧吃当前 TARGET、
+ *     合法 0 侧按它自己，两界都钉住；
  *   - 分发窗口（in_kojo_window）与键偏移：本地可达格在这里、边界格与窗口
  *     谓词本身在 test/kojo-system.test.js、ravish 站点另有逐点扫描；
  *   - DispatchFamily 族名全库唯一（#403 实测的缺陷形式：同名两实例，
@@ -72,28 +73,29 @@ function probe(sink) {
 
 // —— ATTACK_KOUJO_B ——
 
-test('ATTACK_KOUJO_B：TARGET 置为 B 侧对象、分发 DUNGEON_ATTACK_K{LOCAL-100} 后还原', async () => {
+test('ATTACK_KOUJO_B：目标经参数对象传给钩子、TARGET 不被改写', async () => {
   const fixture = setup_kojo();
   seed_noble(fixture); // 高貴 163 → LOCAL 103 → 键 3
   const era_flag = fixture.load_module('era-utils/era-flag');
   const { attack_koujo_b, dungeon_attack_family } = kojo_system(fixture);
   const seen = [];
-  let target_during = null;
   dungeon_attack_family.register(3, async (...args) => {
     seen.push(args);
-    target_during = era_flag.target; // TARGET = B
     return 0;
   });
   const rand = always;
 
-  era_flag.target = 5; // 调用前的 TARGET（另一角色，验「暂存/还原」）
+  era_flag.target = 5; // 调用前的 TARGET（另一角色）
   assert.equal(await attack_koujo_b(17, rand), 0);
-  assert.deepEqual(seen, [[rand]], '随机源透传（同族两入口一致）');
-  assert.equal(target_during, 17, '分发期间 TARGET = 传入的 B 侧角色号');
+  assert.deepEqual(
+    seen,
+    [[{ target: 17 }, rand]],
+    '目标角色以参数对象交给钩子（同族两入口一致），随机源透传',
+  );
   assert.equal(
     era_flag.target,
     5,
-    '返回后 TARGET 还原（同族 attack_koujo 约定）',
+    'TARGET 不再是调用期临时量：返回后仍是调用前的值',
   );
 });
 
@@ -142,7 +144,7 @@ test('KOJO_MESSAGE_MARKCNG：无存在判定（存在判定行是注释态）→
 
 // —— GOHOUBI_REQUEST_KOUJO ——
 
-test('GOHOUBI_REQUEST_KOUJO：签名 (cid) 由 #397 冻结，函数体真分发（#403 换体）', async () => {
+test('GOHOUBI_REQUEST_KOUJO：签名 (cid) 由 #397 冻结，目标经 cid 实参分发（#403/#860）', async () => {
   const fixture = setup_kojo();
   seed_noble(fixture);
   const era_flag = fixture.load_module('era-utils/era-flag');
@@ -157,17 +159,14 @@ test('GOHOUBI_REQUEST_KOUJO：签名 (cid) 由 #397 冻结，函数体真分发�
   );
 
   const seen = [];
-  let target_during = null;
   gohoubi_request_koujo_family.register(3, async (...args) => {
     seen.push(args);
-    target_during = era_flag.target;
     return 0;
   });
-  era_flag.target = 5; // 调用前的 TARGET（验 SWAP 的暂存/还原）
+  era_flag.target = 5; // 调用前的 TARGET（另一角色，验不改写）
   assert.equal(await gohoubi_request_koujo(17), 0);
   assert.deepEqual(seen, [[17]], 'K 侧收 cid（K7 直接用它读 CFLAG:504）');
-  assert.equal(target_during, 17, '分发期间 TARGET = A');
-  assert.equal(era_flag.target, 5, '返回后 TARGET 还原（SWAP）');
+  assert.equal(era_flag.target, 5, 'TARGET 不动（目标经 cid 参数传递）');
 });
 
 test('GOHOUBI_REQUEST_KOUJO：缺席目标静默（TRYCALLFORM 落空，#565 返工）', async () => {
@@ -326,6 +325,9 @@ function arg_value(name, ctx) {
       return 1;
     case 'rand':
       return ctx.rand;
+    case 'ctx':
+      // #860：需要目标角色的钩子收参数对象（run_kojo 组装，target = cid）
+      return { target: ctx.cid };
     default:
       throw new Error(`表里出现未登记的实参名：${name}`);
   }
@@ -486,66 +488,71 @@ test('缺席语义：未命中一律静默（TRYCALLFORM 落空，#565 返工统
   }
 });
 
-// —— TARGET 暂存/还原（SWAP LOCAL:2, TARGET 的等价改写） ——
+// —— 七处入口不再临时改写 TARGET（#860） ——
 
-// 七处会改 TARGET 的入口：ENTERENEMY_KOUJO、GOHOUBI_REQUEST_KOUJO
-// 、GOHOUBI_AFTER_KOUJO、OSIOKI_KOUJO
-// 是 SWAP 成对。VICTORY_KOUJO、ATTACK_KOUJO、
-// ATTACK_KOUJO_B 只置不还原，ere 侧按同族既有约定（attack_koujo
-// 先例）暂存/还原，不留跨调用的指针残留。其余分发点不碰 TARGET（读当前值，
-// 由调用方置）——两侧都在这儿钉住。
-const TARGET_SET_ENTRIES = [
+// 胜利 / 攻击 / 攻击(B) / 遭遇敌人 把目标角色装进参数对象交给钩子；
+// 奖赏请求 / 奖赏结算 / 惩罚结算 的钩子历来收 cid 实参。七处都不再
+// 「调用前改 TARGET、调用后还原」——中途抛异常不会把改过的存档变量留下。
+const TARGET_FREE_ENTRIES = [
   [
     'kojo/kojo-system',
     'victory_koujo',
     'dungeon_victory_family',
     ['cid', 'rand'],
+    (cid, rand) => [{ target: cid }, rand],
   ],
   [
     'kojo/kojo-system',
     'attack_koujo',
     'dungeon_attack_family',
     ['cid', 'rand'],
+    (cid, rand) => [{ target: cid }, rand],
   ],
   [
     'kojo/kojo-system',
     'attack_koujo_b',
     'dungeon_attack_family',
     ['cid', 'rand'],
+    (cid, rand) => [{ target: cid }, rand],
   ],
   [
     'kojo/kojo-system',
     'enterenemy_koujo',
     'enterenemy_koujo_family',
     ['cid', 'rand'],
+    (cid, rand) => [{ target: cid }, rand],
   ],
   [
     'kojo/kojo-dungeon-after',
     'gohoubi_request_koujo',
     'gohoubi_request_koujo_family',
     ['cid'],
+    (cid) => [cid],
   ],
   [
     'kojo/kojo-dungeon-after',
     'gohoubi_after_koujo',
     'gohoubi_after_koujo_family',
     ['cid', 'choice'],
+    (cid, _rand, choice) => [cid, choice],
   ],
   [
     'kojo/kojo-dungeon-after',
     'osioski_koujo',
     'osioski_koujo_family',
     ['cid', 'choice'],
+    (cid, _rand, choice) => [cid, choice],
   ],
 ];
 
-test('TARGET 暂存/还原：七处置/还原成对（分发期间 = 传入对象，返回后 = 调用前的值）', async () => {
+test('七处入口不改写 TARGET：目标经参数对象/实参交给钩子，返回后 TARGET 不变', async () => {
   for (const [
     module_name,
     entry_name,
     family_name,
     call,
-  ] of TARGET_SET_ENTRIES) {
+    expected_args,
+  ] of TARGET_FREE_ENTRIES) {
     const cid = 17;
     const rand = always;
     const fixture = create_era_fixture();
@@ -554,35 +561,31 @@ test('TARGET 暂存/还原：七处置/还原成对（分发期间 = 传入对�
     seed_noble(fixture, cid); // 高貴 163 → LOCAL 103 → 键 3
     const mod = fixture.load_module(module_name);
     const seen = [];
-    let target_during = null;
     fam(family_name).register(3, async (...args) => {
       seen.push(args);
-      target_during = era_flag.target;
       return 0;
     });
 
     era_flag.target = 5; // 调用前的 TARGET（另一角色）
-    await mod[entry_name](
-      ...call.map((name) => arg_value(name, { cid, rand, choice: 9 })),
-    );
+    const values = { cid, rand, choice: 9 };
+    await mod[entry_name](...call.map((name) => values[name]));
     assert.equal(seen.length, 1, `${entry_name}：handler 被调用`);
-    assert.equal(
-      target_during,
-      cid,
-      `${entry_name}：分发期间 TARGET = 传入对象`,
+    assert.deepEqual(
+      seen[0],
+      expected_args(cid, rand, 9),
+      `${entry_name}：目标经参数/实参传给钩子`,
     );
     assert.equal(
       era_flag.target,
       5,
-      `${entry_name}：返回后 TARGET 还原（不留跨调用残留）`,
+      `${entry_name}：TARGET 不再被临时改写（返回后仍是调用前的值）`,
     );
   }
 });
 
-test('TARGET 置位检查的两侧：cid 缺省（undefined / 负数）吃当前 TARGET，合法 0 按它自己', async () => {
-  // 三个入口的 `if (cid !== undefined && cid >= 0)` 是哨兵与合法值的边界：
-  // 缺省侧吃当前 TARGET（GET_KOJO_NUM 的参缺省语义），0 侧是合法角色号，
-  // 指针都不留残留
+test('参数对象的 target 两侧：cid 缺省吃当前 TARGET，合法 0 按它自己，TARGET 均不变', async () => {
+  // 三个入口的 `cid >= 0` 是哨兵与合法值的边界：缺省侧 target = 当前 TARGET
+  // （GET_KOJO_NUM 的参缺省语义），0 侧是合法角色号。指针都不写 TARGET。
   for (const [entry_name, family_name] of [
     ['victory_koujo', 'dungeon_victory_family'],
     ['attack_koujo', 'dungeon_attack_family'],
@@ -594,10 +597,8 @@ test('TARGET 置位检查的两侧：cid 缺省（undefined / 负数）吃当前
       const era_flag = fixture.load_module('era-utils/era-flag');
       const kojo = kojo_system(fixture);
       const seen = [];
-      let target_during = null;
       fam(family_name).register(3, async (...args) => {
         seen.push(args);
-        target_during = era_flag.target;
         return 0;
       });
       era_flag.target = 17;
@@ -605,20 +606,20 @@ test('TARGET 置位检查的两侧：cid 缺省（undefined / 负数）吃当前
 
       await kojo[entry_name](cid_arg, rand);
 
-      assert.deepEqual(
-        seen,
-        [[rand]],
-        `${entry_name}(cid=${cid_arg})：按当前 TARGET 分发、随机源透传`,
-      );
       assert.equal(
-        target_during,
-        17,
-        `${entry_name}(cid=${cid_arg})：分发期间 TARGET 未被覆盖`,
+        seen.length,
+        1,
+        `${entry_name}(cid=${cid_arg})：按当前 TARGET 分发`,
+      );
+      assert.deepEqual(
+        seen[0],
+        [{ target: 17 }, rand],
+        `${entry_name}(cid=${cid_arg})：参数对象里的 target = 当前 TARGET`,
       );
       assert.equal(
         era_flag.target,
         17,
-        `${entry_name}(cid=${cid_arg})：返回后 TARGET 仍是它`,
+        `${entry_name}(cid=${cid_arg})：TARGET 不动`,
       );
     }
   }
@@ -636,28 +637,22 @@ test('TARGET 置位检查的两侧：cid 缺省（undefined / 负数）吃当前
     const era_flag = fixture.load_module('era-utils/era-flag');
     const kojo = kojo_system(fixture);
     const seen = [];
-    let target_during = null;
     fam(family_name).register(0, async (...args) => {
       seen.push(args);
-      target_during = era_flag.target;
       return 0;
     });
-    era_flag.target = 17; // 调用前的 TARGET（验置/还原成 0）
+    era_flag.target = 17; // 调用前的 TARGET（验不被写成 0）
     const rand = always;
 
     await kojo[entry_name](0, rand);
 
+    assert.equal(seen.length, 1, `${entry_name}(cid=0)：按 0 号自己的编号分发`);
     assert.deepEqual(
-      seen,
-      [[rand]],
-      `${entry_name}(cid=0)：按 0 号自己的编号分发`,
+      seen[0],
+      [{ target: 0 }, rand],
+      `${entry_name}(cid=0)：参数对象里的 target = 0`,
     );
-    assert.equal(target_during, 0, `${entry_name}(cid=0)：分发期间 TARGET = 0`);
-    assert.equal(
-      era_flag.target,
-      17,
-      `${entry_name}(cid=0)：返回后 TARGET 还原成调用前的 17`,
-    );
+    assert.equal(era_flag.target, 17, `${entry_name}(cid=0)：TARGET 不动`);
   }
 });
 

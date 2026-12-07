@@ -6618,9 +6618,9 @@ async function benki_koujo_k903(rand) {
 }
 
 // dungeon_victory_k903
-async function dungeon_victory_k903(rand) {
+async function dungeon_victory_k903(ctx, rand) {
   const rand_n = rand ?? default_rand;
-  const target = era_flag.target;
+  const target = ctx.target;
   const a = target;
   await era.printAndWait(`「被本宫净化掉，也是你们这些虫子的荣幸吧～」`);
 
@@ -6675,9 +6675,9 @@ async function dungeon_victory_k903(rand) {
 }
 
 // dungeon_attack_k903
-async function dungeon_attack_k903(rand) {
+async function dungeon_attack_k903(ctx, rand) {
   const rand_n = rand ?? default_rand;
-  const target = era_flag.target;
+  const target = ctx.target;
   if (EraChara.get(target).cflag.get(1) == 2) {
     if (
       EraChara.get(target).talent.get(21) == 1 ||
@@ -7125,9 +7125,9 @@ async function grotesque_koujo_k903(event_no) {
 }
 
 // enterenemy_koujo_k903
-async function enterenemy_koujo_k903(rand) {
+async function enterenemy_koujo_k903(ctx, rand) {
   void rand;
-  const a = era_flag.target;
+  const a = ctx.target;
   if (
     EraChara.get(a).talent.get(21) == 1 ||
     EraChara.get(a).talent.get(22) == 1
@@ -7152,9 +7152,8 @@ async function enterenemy_koujo_k903(rand) {
 }
 
 // gohoubi_request_koujo_k903
-async function gohoubi_request_koujo_k903(rand) {
-  void rand;
-  const a = era_flag.target;
+async function gohoubi_request_koujo_k903(cid) {
+  const a = cid;
   // 从未赋值的 public static Y，清洁调用时其值为 0。
   const y = 0;
   if (EraChara.get(a).cflag.get(504) == 0) {
@@ -7195,10 +7194,8 @@ async function gohoubi_request_koujo_k903(rand) {
 }
 
 // gohoubi_after_koujo_k903
-async function gohoubi_after_koujo_k903(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function gohoubi_after_koujo_k903(cid, choice) {
+  const a = cid;
   const target_name = chara_name(a);
   if (choice == 0) {
     await era.printAndWait(
@@ -7607,10 +7604,8 @@ async function gohoubi_after_koujo_k903(rand, cid, choice) {
 }
 
 // osioki_koujo_k903
-async function osioki_koujo_k903(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function osioki_koujo_k903(cid, choice) {
+  const a = cid;
   if (choice == 0) {
     await era.printAndWait(`「只……只是没看见人罢了！」`);
   } else if (choice == 1) {
@@ -7781,18 +7776,18 @@ class KojoK903 extends KojoBase {
   }
 
   /** 迁移前注册的是零参闭包：族的实参不进本体 */
-  async gohoubi_request_koujo() {
-    return gohoubi_request_koujo_k903();
+  async gohoubi_request_koujo(...args) {
+    return gohoubi_request_koujo_k903(...args);
   }
 
   /** 本体沿用迁移时的三参形状（第一个实参是旧引擎的全局随机源，已不用） */
-  async gohoubi_after_koujo(cid, choice) {
-    return gohoubi_after_koujo_k903(undefined, cid, choice);
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k903(...args);
   }
 
   /** 同上，史拼 osioki 沿旧址 */
-  async osioski_koujo(cid, choice) {
-    return osioki_koujo_k903(undefined, cid, choice);
+  async osioski_koujo(...args) {
+    return osioki_koujo_k903(...args);
   }
 
   async gobi_koujo(...args) {

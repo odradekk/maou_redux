@@ -6821,7 +6821,7 @@ test('GOHOUBI_REQUEST：十种要求按 CFLAG:504 输出角色名与内容', asy
       f.store.set(`cflag:${LILY}:504`, request),
     );
     const { gohoubi_request_koujo_family } = require('./helpers/kojo-families');
-    await gohoubi_request_koujo_family.call(11, { args: [] });
+    await gohoubi_request_koujo_family.call(11, { args: [24] });
     const text = fixture.text_lines().join('');
     assert.ok(text.includes('莉莉'), `要求 ${request} 显示角色名`);
     assert.ok(text.includes(fragments[request]), `要求 ${request} 内容`);
@@ -6840,7 +6840,7 @@ test('GOHOUBI_REQUEST：兽交要求（CFLAG:504 = 1..3）同属一行，输出�
       f.store.set(`cflag:${LILY}:504`, request),
     );
     const { gohoubi_request_koujo_family } = require('./helpers/kojo-families');
-    await gohoubi_request_koujo_family.call(11, { args: [] });
+    await gohoubi_request_koujo_family.call(11, { args: [24] });
     assert.deepEqual(
       fixture.text_lines(),
       [`莉莉提出了和${animal}进行兽交的请求`],

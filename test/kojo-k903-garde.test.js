@@ -541,7 +541,7 @@ test('#625 GOHOUBI_REQUEST 保留 Y=0、兽名与前后文同一行（要求奖�
     const EraChara = fixture.load_module('era-utils/era-chara');
     EraChara.get(CID).cflag.set(504, req);
     const { gohoubi_request_koujo_family } = require('./helpers/kojo-families');
-    await gohoubi_request_koujo_family.call(KEY, { args: [] });
+    await gohoubi_request_koujo_family.call(KEY, { args: [33] });
     assert.deepEqual(
       fixture.text_lines(),
       [`「魔王大人，你懂得的吧…让本宫和${beast}好好地玩・一・玩吧♪」`],

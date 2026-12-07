@@ -10697,9 +10697,9 @@ async function dungeon_ryouzyoku_after_k10() {
 /**
  * dungeon_victory_k10：迷宫战斗胜利口上。
  */
-async function dungeon_victory_k10(rand) {
+async function dungeon_victory_k10(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const a = era_flag.target;
+  const a = ctx.target;
 
   if (rand_n(3) == 0) {
     await era.printAndWait(`「唔呼呼、今天的魔力格外顺畅呢♪」`);
@@ -10724,9 +10724,9 @@ async function dungeon_victory_k10(rand) {
 /**
  * dungeon_attack_k10：迷宫战斗攻击口上。
  */
-async function dungeon_attack_k10(rand) {
+async function dungeon_attack_k10(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
 
   if (EraChara.get(target).cflag.get(1) == 2) {
     if (rand_n(3) == 0) {
@@ -11357,9 +11357,9 @@ async function grotesque_koujo_k10(event_no) {
 /**
  * enterenemy_koujo_k10：魔王被俘时敌方入场口上。
  */
-async function enterenemy_koujo_k10(rand) {
+async function enterenemy_koujo_k10(ctx, rand) {
   void rand;
-  const a = era_flag.target;
+  const a = ctx.target;
 
   if (EraChara.get(a).talent.get(76) == 1) {
     await era.printAndWait(
@@ -11377,9 +11377,8 @@ async function enterenemy_koujo_k10(rand) {
  * CFLAG:A:504（要求奖赏）分支，A 恒为当前调教目标（K3 kojo-k3-noble.js
  * 的 gohoubi_request_koujo_k3 先例）。
  */
-async function gohoubi_request_koujo_k10(rand) {
-  void rand;
-  const a = era_flag.target;
+async function gohoubi_request_koujo_k10(cid) {
+  const a = cid;
 
   if (EraChara.get(a).cflag.get(504) == 0) {
     await era.printAndWait(`「好麻烦，唔，那给我一些钱好了」`);
@@ -11427,10 +11426,8 @@ async function gohoubi_request_koujo_k10(rand) {
  * 前置 TARGET = A）。choice 即 TFLAG:18（0=空手而归/1=有勋章未
  * 兑换/2=已兑换奖赏，按 CFLAG:A:504 再分支）。
  */
-async function gohoubi_after_koujo_k10(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function gohoubi_after_koujo_k10(cid, choice) {
+  const a = cid;
 
   if (choice == 0) {
     await era.printAndWait(`「就这样不许动？哈？」`);
@@ -11514,10 +11511,8 @@ async function gohoubi_after_koujo_k10(rand, cid, choice) {
 /**
  * osioki_koujo_k10：惩罚口上。choice 即 TFLAG:18。
  */
-async function osioki_koujo_k10(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function osioki_koujo_k10(cid, choice) {
+  const a = cid;
 
   if (choice == 0) {
     await era.printAndWait(`「得、得救了………」`);
@@ -11690,18 +11685,18 @@ class KojoK10 extends KojoBase {
   }
 
   /** 族实参只有角色号；本体的随机源位由调用方留空（迁移前的注册适配器同形） */
-  async gohoubi_request_koujo() {
-    return gohoubi_request_koujo_k10();
+  async gohoubi_request_koujo(...args) {
+    return gohoubi_request_koujo_k10(...args);
   }
 
   /** 族实参是 (cid, choice)，本体还要随机源在前 */
-  async gohoubi_after_koujo(cid, choice) {
-    return gohoubi_after_koujo_k10(undefined, cid, choice);
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k10(...args);
   }
 
   /** 同上；本体沿用史拼 osioki_koujo_k10（钩子名按基类） */
-  async osioski_koujo(cid, choice) {
-    return osioki_koujo_k10(undefined, cid, choice);
+  async osioski_koujo(...args) {
+    return osioki_koujo_k10(...args);
   }
 
   async gobi_koujo(...args) {

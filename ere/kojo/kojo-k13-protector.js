@@ -47,9 +47,8 @@ const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
 
-function bind_ctx(rand) {
+function bind_ctx(rand, target = era_flag.target) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
   const assi = era_flag.assi;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
@@ -5254,8 +5253,8 @@ async function benki_koujo_k13(rand) {
 }
 
 // dungeon_victory_k13
-async function dungeon_victory_k13(rand) {
-  const { rand_n, target, sc } = bind_ctx(rand);
+async function dungeon_victory_k13(ctx, rand) {
+  const { rand_n, target, sc } = bind_ctx(rand, ctx.target);
   const a = target;
 
   await era.printAndWait(`「呵呵……怎么样。${sc()}赢了」`);
@@ -5311,8 +5310,8 @@ async function dungeon_victory_k13(rand) {
 }
 
 // dungeon_attack_k13
-async function dungeon_attack_k13(rand) {
-  const { rand_n, target, sc } = bind_ctx(rand);
+async function dungeon_attack_k13(ctx, rand) {
+  const { rand_n, target, sc } = bind_ctx(rand, ctx.target);
 
   if (EraChara.get(target).cflag.get(1) == 2) {
     if (
@@ -5778,8 +5777,8 @@ async function grotesque_koujo_k13(event_no) {
 }
 
 // enterenemy_koujo_k13
-async function enterenemy_koujo_k13(rand) {
-  const a = era_flag.target;
+async function enterenemy_koujo_k13(ctx, rand) {
+  const a = ctx.target;
   void rand;
 
   if (
@@ -5806,11 +5805,10 @@ async function enterenemy_koujo_k13(rand) {
 }
 
 // gohoubi_request_koujo_k13
-async function gohoubi_request_koujo_k13(rand) {
-  const a = era_flag.target;
+async function gohoubi_request_koujo_k13(cid) {
+  const a = cid;
   const a_name = chara_name(a);
-  const { sc } = bind_ctx(rand);
-  void rand;
+  const { sc } = bind_ctx(undefined, cid);
 
   if (EraChara.get(a).cflag.get(504) == 0) {
     await era.printAndWait(`${a_name}要求奖励金钱`);
@@ -5857,10 +5855,9 @@ async function gohoubi_request_koujo_k13(rand) {
 }
 
 // gohoubi_after_koujo_k13
-async function gohoubi_after_koujo_k13(rand, cid, choice) {
-  const a = cid ?? era_flag.target;
-  const { sc } = bind_ctx(rand);
-  void rand;
+async function gohoubi_after_koujo_k13(cid, choice) {
+  const a = cid;
+  const { sc } = bind_ctx(undefined, cid);
 
   if (choice == 0) {
     await era.printAndWait(`「这样啊……真失望」`);
@@ -5926,9 +5923,8 @@ async function gohoubi_after_koujo_k13(rand, cid, choice) {
 }
 
 // osioki_koujo_k13
-async function osioki_koujo_k13(rand, cid, choice) {
-  const a = cid ?? era_flag.target;
-  void rand;
+async function osioki_koujo_k13(cid, choice) {
+  const a = cid;
 
   if (choice == 0) {
     await era.printAndWait('');
@@ -6086,18 +6082,18 @@ class KojoK13 extends KojoBase {
   }
 
   /** 迁移前注册的是零参闭包：族的实参不进本体 */
-  async gohoubi_request_koujo() {
-    return gohoubi_request_koujo_k13();
+  async gohoubi_request_koujo(...args) {
+    return gohoubi_request_koujo_k13(...args);
   }
 
   /** 本体沿用迁移时的三参形状（第一个实参是旧引擎的全局随机源，已不用） */
-  async gohoubi_after_koujo(cid, choice) {
-    return gohoubi_after_koujo_k13(undefined, cid, choice);
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k13(...args);
   }
 
   /** 同上，史拼 osioki 沿旧址 */
-  async osioski_koujo(cid, choice) {
-    return osioki_koujo_k13(undefined, cid, choice);
+  async osioski_koujo(...args) {
+    return osioki_koujo_k13(...args);
   }
 
   async gobi_koujo(...args) {

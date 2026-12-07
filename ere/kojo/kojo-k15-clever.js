@@ -7183,9 +7183,9 @@ async function benki_koujo_k15(rand) {
 }
 
 // @dungeon_victory_k15
-async function dungeon_victory_k15(rand) {
+async function dungeon_victory_k15(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
   const a = target;
 
   await era.printAndWait('');
@@ -7241,9 +7241,9 @@ async function dungeon_victory_k15(rand) {
 }
 
 // @dungeon_attack_k15
-async function dungeon_attack_k15(rand) {
+async function dungeon_attack_k15(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
 
   if (EraChara.get(target).cflag.get(1) == 2) {
     if (
@@ -7504,9 +7504,9 @@ async function grotesque_koujo_k15(event_no) {
 }
 
 // @enterenemy_koujo_k15
-async function enterenemy_koujo_k15(rand) {
+async function enterenemy_koujo_k15(ctx, rand) {
   void rand;
-  const a = era_flag.target;
+  const a = ctx.target;
   const sc = () => self_call(a); // %SELF_CALL(A)%：EVENT_K 分发前 TARGET=A（#233）
 
   if (
@@ -7533,9 +7533,8 @@ async function enterenemy_koujo_k15(rand) {
 }
 
 // @gohoubi_request_koujo_k15
-async function gohoubi_request_koujo_k15(rand) {
-  void rand;
-  const a = era_flag.target;
+async function gohoubi_request_koujo_k15(cid) {
+  const a = cid;
   const a_name = chara_name(a); // %SAVESTR:A%
   const sc = () => self_call(a); // %SELF_CALL(TARGET)%：EVENT_K 分发前 TARGET=A（#233）
 
@@ -7582,10 +7581,8 @@ async function gohoubi_request_koujo_k15(rand) {
 }
 
 // @gohoubi_after_koujo_k15
-async function gohoubi_after_koujo_k15(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function gohoubi_after_koujo_k15(cid, choice) {
+  const a = cid;
   const target_name = chara_name(a); // %SAVESTR:TARGET%
   const sc = () => self_call(a); // %SELF_CALL(TARGET)%
 
@@ -7717,10 +7714,8 @@ async function gohoubi_after_koujo_k15(rand, cid, choice) {
 }
 
 // @osioki_koujo_k15
-async function osioki_koujo_k15(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function osioki_koujo_k15(cid, choice) {
+  const a = cid;
   const target_name = chara_name(a); // %SAVESTR:TARGET%
   const sc = () => self_call(a); // %SELF_CALL(TARGET)%
 
@@ -7903,18 +7898,18 @@ class KojoK15 extends KojoBase {
   }
 
   /** 迁移前注册的是零参闭包：族的实参不进本体 */
-  async gohoubi_request_koujo() {
-    return gohoubi_request_koujo_k15();
+  async gohoubi_request_koujo(...args) {
+    return gohoubi_request_koujo_k15(...args);
   }
 
   /** 本体沿用迁移时的三参形状（第一个实参是旧引擎的全局随机源，已不用） */
-  async gohoubi_after_koujo(cid, choice) {
-    return gohoubi_after_koujo_k15(undefined, cid, choice);
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k15(...args);
   }
 
   /** 同上，史拼 osioki 沿旧址 */
-  async osioski_koujo(cid, choice) {
-    return osioki_koujo_k15(undefined, cid, choice);
+  async osioski_koujo(...args) {
+    return osioki_koujo_k15(...args);
   }
 
   async gobi_koujo(...args) {

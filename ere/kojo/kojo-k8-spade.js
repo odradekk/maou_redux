@@ -11939,9 +11939,9 @@ async function dungeon_ryouzyoku_after_k8() {
  *
  * @param {(n: number) => number} [rand] RAND:N 随机源
  */
-async function dungeon_victory_k8(rand) {
-  const target = era_flag.target;
-  const a = era_flag.target; // A：dungeon_victory_family 分派前置 TARGET = A
+async function dungeon_victory_k8(ctx, rand) {
+  const target = ctx.target;
+  const a = ctx.target; // A：dungeon_victory_family 分派前置 TARGET = A
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
 
@@ -11976,8 +11976,8 @@ async function dungeon_victory_k8(rand) {
  *
  * @param {(n: number) => number} [rand] RAND:N 随机源
  */
-async function dungeon_attack_k8(rand) {
-  const target = era_flag.target;
+async function dungeon_attack_k8(ctx, rand) {
+  const target = ctx.target;
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
 
   // 侵攻中
@@ -12796,9 +12796,9 @@ async function grotesque_koujo_k8(event_no) {
  *
  * @param {(n: number) => number} [rand] RAND:N 随机源（本函数未消费，随族签名保留）
  */
-async function enterenemy_koujo_k8(rand) {
+async function enterenemy_koujo_k8(ctx, rand) {
   void rand;
-  const a = era_flag.target;
+  const a = ctx.target;
 
   if (EraChara.get(a).talent.get(76) == 1) {
     // 淫乱
@@ -12822,9 +12822,8 @@ async function enterenemy_koujo_k8(rand) {
  *
  * @param {(n: number) => number} [rand] RAND:N 随机源（本函数未消费，随族签名保留）
  */
-async function gohoubi_request_koujo_k8(rand) {
-  void rand;
-  const a = era_flag.target;
+async function gohoubi_request_koujo_k8(cid) {
+  const a = cid;
   const a_name = chara_name(a); // %SAVESTR:A%
   const gohoubi = EraChara.get(a).cflag.get(504);
 
@@ -12887,10 +12886,8 @@ async function gohoubi_request_koujo_k8(rand) {
  * @param {number} [cid] 角色 ID（族签名给的 A；本实现取 era_flag.target，同 K3）
  * @param {number} [choice] 奖赏选择序号（TFLAG:18）
  */
-async function gohoubi_after_koujo_k8(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function gohoubi_after_koujo_k8(cid, choice) {
+  const a = cid;
   const a_name = chara_name(a); // %SAVESTR:A%
   const gohoubi = EraChara.get(a).cflag.get(504);
 
@@ -13007,10 +13004,8 @@ async function gohoubi_after_koujo_k8(rand, cid, choice) {
  * @param {number} [cid] 角色 ID（族签名给的 A；本实现取 era_flag.target，同 K3）
  * @param {number} [choice] 惩罚选择序号（TFLAG:18）
  */
-async function osioki_koujo_k8(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function osioki_koujo_k8(cid, choice) {
+  const a = cid;
 
   if (choice == 0) {
     // 放置PLAY
@@ -13188,18 +13183,18 @@ class KojoK8 extends KojoBase {
   }
 
   /** 族实参只有角色号；本体的随机源位由调用方留空（迁移前的注册适配器同形） */
-  async gohoubi_request_koujo() {
-    return gohoubi_request_koujo_k8();
+  async gohoubi_request_koujo(...args) {
+    return gohoubi_request_koujo_k8(...args);
   }
 
   /** 族实参是 (cid, choice)，本体还要随机源在前 */
-  async gohoubi_after_koujo(cid, choice) {
-    return gohoubi_after_koujo_k8(undefined, cid, choice);
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k8(...args);
   }
 
   /** 同上；本体沿用史拼 osioki_koujo_k8（钩子名按基类） */
-  async osioski_koujo(cid, choice) {
-    return osioki_koujo_k8(undefined, cid, choice);
+  async osioski_koujo(...args) {
+    return osioki_koujo_k8(...args);
   }
 
   async gobi_koujo(...args) {

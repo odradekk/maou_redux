@@ -10279,9 +10279,9 @@ async function benki_koujo_k1() {
 }
 
 // dungeon_victory_k1
-async function dungeon_victory_k1(rand) {
+async function dungeon_victory_k1(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
   const a = target;
   const sc = () => self_call(target);
 
@@ -10338,9 +10338,9 @@ async function dungeon_victory_k1(rand) {
 }
 
 // dungeon_attack_k1
-async function dungeon_attack_k1(rand) {
+async function dungeon_attack_k1(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
   const sc = () => self_call(target);
 
   if (EraChara.get(target).cflag.get(1) === 2) {
@@ -10813,8 +10813,8 @@ async function grotesque_koujo_k1(event_no) {
 }
 
 // enterenemy_koujo_k1
-async function enterenemy_koujo_k1() {
-  const target = era_flag.target;
+async function enterenemy_koujo_k1(ctx) {
+  const target = ctx.target;
   const a = target;
 
   if (
@@ -10844,8 +10844,7 @@ async function enterenemy_koujo_k1() {
 
 // gohoubi_request_koujo_k1
 async function gohoubi_request_koujo_k1(cid) {
-  const target = era_flag.target;
-  const a = cid ?? target;
+  const a = cid;
 
   if (EraChara.get(a).cflag.get(504) === 0) {
     await era.printAndWait(`「请多关照报酬是钱哦！」`);
@@ -10881,8 +10880,7 @@ async function gohoubi_request_koujo_k1(cid) {
 
 // gohoubi_after_koujo_k1
 async function gohoubi_after_koujo_k1(cid, choice) {
-  const target = era_flag.target;
-  const a = cid ?? target;
+  const a = cid;
 
   if (choice === 0) {
     await era.printAndWait(`「难得努力了一下…！」`);
@@ -10947,8 +10945,7 @@ async function gohoubi_after_koujo_k1(cid, choice) {
 
 // osioski_koujo_k1
 async function osioski_koujo_k1(cid, choice) {
-  const target = era_flag.target;
-  const a = cid ?? target;
+  const a = cid;
 
   if (choice === 0) {
     await era.printAndWait(`「得、得救了………」`);

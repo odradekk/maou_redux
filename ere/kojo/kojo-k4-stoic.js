@@ -5422,9 +5422,9 @@ async function benki_koujo_k4(rand) {
  * dungeon_victory_k4：战斗胜利口上（dungeon_victory_family 分派，TARGET = A）。
  * 决め台词 + 性格分档 + 残血判定（BASE:A:0/1 对 MAXBASE < 50%）。
  */
-async function dungeon_victory_k4(rand) {
-  const target = era_flag.target;
-  const a = era_flag.target; // A：dungeon_victory_family 分派前置 TARGET = A
+async function dungeon_victory_k4(ctx, rand) {
+  const target = ctx.target;
+  const a = ctx.target; // A：dungeon_victory_family 分派前置 TARGET = A
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
 
   await era.printAndWait(`「哼…这些杂鱼～」`);
@@ -5483,8 +5483,8 @@ async function dungeon_victory_k4(rand) {
  * dungeon_attack_k4：战斗攻击口上（dungeon_attack_family 分派，TARGET = A）。
  * CFLAG:1 == 2（侵攻中）与其余（迎击中）各按性格分档。
  */
-async function dungeon_attack_k4(rand) {
-  const target = era_flag.target;
+async function dungeon_attack_k4(ctx, rand) {
+  const target = ctx.target;
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
 
   if (EraChara.get(target).cflag.get(1) == 2) {
@@ -5941,8 +5941,8 @@ async function grotesque_koujo_k4(event_no) {
  * enterenemy_koujo_k4：迷宫攻略开始口上（enterenemy_koujo_family 分派，
  * TARGET = A）。按性格分档。
  */
-async function enterenemy_koujo_k4() {
-  const a = era_flag.target; // A：enterenemy_koujo_family 分派前置 TARGET = A
+async function enterenemy_koujo_k4(ctx) {
+  const a = ctx.target; // A：enterenemy_koujo_family 分派前置 TARGET = A
 
   if (
     EraChara.get(a).talent.get(21) == 1 ||
@@ -5973,8 +5973,8 @@ async function enterenemy_koujo_k4() {
  * 「狗」；504==2/3 的兽名分支本就不可达（选择变量从未赋值），已删除，
  * 两档落空串。
  */
-async function gohoubi_request_koujo_k4() {
-  const a = era_flag.target; // A：gohoubi_request_koujo_family 分派前置 TARGET = A
+async function gohoubi_request_koujo_k4(cid) {
+  const a = cid; // A：gohoubi_request_koujo_family 分派前置 TARGET = A
 
   if (EraChara.get(a).cflag.get(504) == 0) {
     await era.printAndWait(`「钱钱钱！嘻嘻嘻～」`);
@@ -6008,8 +6008,9 @@ async function gohoubi_request_koujo_k4() {
  * ABL:3 两分支同文（模板只写了一条台词，玩家不可区分）；504==9 两分支按
  * ABL 大小分用膣/肛措辞，判定有效。
  */
-async function gohoubi_after_koujo_k4() {
-  const a = era_flag.target; // A：gohoubi_after_koujo_family 分派前置 TARGET = A
+async function gohoubi_after_koujo_k4(cid, choice) {
+  void choice;
+  const a = cid; // A：gohoubi_after_koujo_family 分派前置 TARGET = A
 
   if (era_tflag.get(18) == 0) {
     await era.printAndWait(`「是这样啊……我明白了」`);
@@ -6096,8 +6097,9 @@ async function gohoubi_after_koujo_k4() {
  * osioski_koujo_k4：迎击失败后的惩罚口上（TARGET = A）。
  * TFLAG:18 0-9 分档（受虐/露出/淫乱等素质分档）。
  */
-async function osioski_koujo_k4() {
-  const a = era_flag.target; // A：osioski_koujo_family 分派前置 TARGET = A
+async function osioski_koujo_k4(cid, choice) {
+  void choice;
+  const a = cid; // A：osioski_koujo_family 分派前置 TARGET = A
 
   if (era_tflag.get(18) == 0) {
     await era.printAndWait(`「魔王大人真宽容……下次不会再失败的了！」`);
@@ -6241,12 +6243,12 @@ class KojoK4 extends KojoBase {
     return benki_koujo_k4(rand);
   }
 
-  async dungeon_victory(rand) {
-    return dungeon_victory_k4(rand);
+  async dungeon_victory(ctx, rand) {
+    return dungeon_victory_k4(ctx, rand);
   }
 
-  async dungeon_attack(rand) {
-    return dungeon_attack_k4(rand);
+  async dungeon_attack(ctx, rand) {
+    return dungeon_attack_k4(ctx, rand);
   }
 
   async dungeon_ryouzyoku() {
@@ -6281,20 +6283,20 @@ class KojoK4 extends KojoBase {
     return grotesque_koujo_k4(event_no);
   }
 
-  async enterenemy_koujo() {
-    return enterenemy_koujo_k4();
+  async enterenemy_koujo(ctx) {
+    return enterenemy_koujo_k4(ctx);
   }
 
-  async gohoubi_request_koujo() {
-    return gohoubi_request_koujo_k4();
+  async gohoubi_request_koujo(...args) {
+    return gohoubi_request_koujo_k4(...args);
   }
 
-  async gohoubi_after_koujo() {
-    return gohoubi_after_koujo_k4();
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k4(...args);
   }
 
-  async osioski_koujo() {
-    return osioski_koujo_k4();
+  async osioski_koujo(...args) {
+    return osioski_koujo_k4(...args);
   }
 
   async gobi_koujo(arg_0, rand) {

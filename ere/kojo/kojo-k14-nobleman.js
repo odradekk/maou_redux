@@ -5477,10 +5477,10 @@ async function benki_koujo_k14(rand) {
  * TALENT 分档（無関心/反抗的/臆病等）决胜台词 + 血量判定。A = 参战角色
  * （era_flag.target）。
  */
-async function dungeon_victory_k14(rand) {
+async function dungeon_victory_k14(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const a = era_flag.target;
-  const target = era_flag.target;
+  const a = ctx.target;
+  const target = ctx.target;
 
   await era.printAndWait('');
 
@@ -5538,9 +5538,9 @@ async function dungeon_victory_k14(rand) {
  * dungeon_attack_k14：迷宫战斗攻击口上。填了台词；按
  * CFLAG:1 侵攻中分档 + TALENT 性格分档。
  */
-async function dungeon_attack_k14(rand) {
+async function dungeon_attack_k14(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
 
   if (EraChara.get(target).cflag.get(1) == 2) {
     if (
@@ -5901,9 +5901,9 @@ async function grotesque_koujo_k14(event_no) {
  * enterenemy_koujo_k14：勇者来袭时的迎击口上（ENTER_ENEMY
  * 调用）。按 TALENT 性格分档，台词已填。
  */
-async function enterenemy_koujo_k14(rand) {
+async function enterenemy_koujo_k14(ctx, rand) {
   void rand;
-  const a = era_flag.target;
+  const a = ctx.target;
 
   if (
     EraChara.get(a).talent.get(21) == 1 ||
@@ -5932,9 +5932,8 @@ async function enterenemy_koujo_k14(rand) {
  * gohoubi_request_koujo_k14：迎击战果奖赏请求口上。按
  * CFLAG:A:504（要求奖赏）分档，台词已填（%SAVESTR:A% → chara_name(a)）。
  */
-async function gohoubi_request_koujo_k14(rand) {
-  void rand;
-  const a = era_flag.target;
+async function gohoubi_request_koujo_k14(cid) {
+  const a = cid;
 
   if (EraChara.get(a).cflag.get(504) == 0) {
     await era.printAndWait(`${chara_name(a)}提出了想要钱当报酬。`);
@@ -5975,11 +5974,9 @@ async function gohoubi_request_koujo_k14(rand) {
  * GET_KOJO_NUM 分派）。源直接读 TFLAG:18（choice 由调用方传入但不使用——
  * K14 与 K10 不同，源在函数体内读 TFLAG:18）。空模板骨架。
  */
-async function gohoubi_after_koujo_k14(rand, cid, choice) {
-  void rand;
-  void cid;
+async function gohoubi_after_koujo_k14(cid, choice) {
   void choice;
-  const a = era_flag.target;
+  const a = cid;
 
   if (era_tflag.get(18) == 0) {
     await era.printAndWait('');
@@ -6040,11 +6037,9 @@ async function gohoubi_after_koujo_k14(rand, cid, choice) {
  * osioski_koujo_k14：迎击失败惩罚口上。直接读 TFLAG:18
  * 分档（choice 传入不使用）。空模板骨架。
  */
-async function osioski_koujo_k14(rand, cid, choice) {
-  void rand;
-  void cid;
+async function osioski_koujo_k14(cid, choice) {
   void choice;
-  const a = era_flag.target;
+  const a = cid;
 
   if (era_tflag.get(18) == 0) {
     await era.printAndWait('');
@@ -6202,18 +6197,18 @@ class KojoK14 extends KojoBase {
   }
 
   /** 迁移前注册的是零参闭包：族的实参不进本体 */
-  async gohoubi_request_koujo() {
-    return gohoubi_request_koujo_k14();
+  async gohoubi_request_koujo(...args) {
+    return gohoubi_request_koujo_k14(...args);
   }
 
   /** 本体沿用迁移时的三参形状（第一个实参是旧引擎的全局随机源，已不用） */
-  async gohoubi_after_koujo(cid, choice) {
-    return gohoubi_after_koujo_k14(undefined, cid, choice);
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k14(...args);
   }
 
   /** 同上，本文件保留 osioski 的既有拼写（与 K0/K1 同族异拼，不改名） */
-  async osioski_koujo(cid, choice) {
-    return osioski_koujo_k14(undefined, cid, choice);
+  async osioski_koujo(...args) {
+    return osioski_koujo_k14(...args);
   }
 
   async gobi_koujo(...args) {

@@ -2381,7 +2381,7 @@ test('#625 gohoubi_request_koujo_k15：兽名与前后文是同一行（CFLAG:50
     const { gohoubi_request_koujo_k15 } = fixture.load_module(
       'kojo/kojo-k15-clever',
     );
-    await gohoubi_request_koujo_k15(() => 0);
+    await gohoubi_request_koujo_k15(31);
     assert.deepEqual(
       fixture.text_lines(),
       [`「迎击成功的话，请让我跟${beast}进行交配好吗？」`],

@@ -937,7 +937,7 @@ test('dungeon_victory_k12 源 A（target）HP 低分支', async () => {
     f.store.set('maxbase:20:1', 100);
   });
   const mod = fixture.load_module('kojo/kojo-k12-intellectual');
-  await mod.dungeon_victory_k12(() => 0);
+  await mod.dungeon_victory_k12({ target: 20 }, () => 0);
   assert.ok(
     fixture.text_lines().some((l) => l.includes('预料外的攻击')),
     fixture.text_lines().join('\n'),
@@ -1080,7 +1080,7 @@ test('#625 gohoubi_request_koujo_k12：兽名与前后文是同一行（CFLAG:50
     const { gohoubi_request_koujo_k12 } = fixture.load_module(
       'kojo/kojo-k12-intellectual',
     );
-    await gohoubi_request_koujo_k12(() => 0);
+    await gohoubi_request_koujo_k12(20);
     assert.deepEqual(
       fixture.text_lines(),
       [`智慧提出了与${beast}交尾的要求`, '「想要继续进行异种交配实验」'],

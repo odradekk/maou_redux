@@ -22833,9 +22833,9 @@ async function benki_koujo_k11(rand) {
 }
 
 // dungeon_victory_k11
-async function dungeon_victory_k11(rand) {
+async function dungeon_victory_k11(ctx, rand) {
   const random = rand ?? rand_n;
-  const a = era_flag.target;
+  const a = ctx.target;
 
   if (random(3) === 0) {
     await era.printAndWait(`「哈，这就……胜利了？」`);
@@ -22858,9 +22858,9 @@ async function dungeon_victory_k11(rand) {
 }
 
 // dungeon_attack_k11
-async function dungeon_attack_k11(rand) {
+async function dungeon_attack_k11(ctx, rand) {
   const random = rand ?? rand_n;
-  const target = era_flag.target;
+  const target = ctx.target;
 
   if (EraChara.get(target).cflag.get(1) === 2) {
     if (random(3) === 0) {
@@ -23299,8 +23299,8 @@ async function grotesque_koujo_k11(event_no) {
 }
 
 /** 魔王被俘时，当前攻略角色进入迷宫的专属台词。 */
-async function enterenemy_koujo_k11() {
-  const a = era_flag.target;
+async function enterenemy_koujo_k11(ctx) {
+  const a = ctx.target;
   if (EraChara.get(a).talent.get(76) === 1) {
     await era.printAndWait(
       `「才不是怀念魔王大人……阴茎的味道，才回到这里来的！」`,
@@ -23315,8 +23315,8 @@ async function enterenemy_koujo_k11() {
 }
 
 /** 迎击成功后的奖赏请求说明；CFLAG:A:504 由 stronghold 门面承载。 */
-async function gohoubi_request_koujo_k11() {
-  const a = era_flag.target;
+async function gohoubi_request_koujo_k11(cid) {
+  const a = cid;
   const name = chara_name(a);
   const request = EraChara.get(a).cflag.get(504);
   if (request === 0) {
@@ -23343,8 +23343,8 @@ async function gohoubi_request_koujo_k11() {
 }
 
 /** 奖赏结果各档均为空台词槽；choice 即 TFLAG:18。 */
-async function gohoubi_after_koujo_k11(_rand, _cid, choice) {
-  const request = EraChara.get(era_flag.target).cflag.get(504);
+async function gohoubi_after_koujo_k11(cid, choice) {
+  const request = EraChara.get(cid).cflag.get(504);
   if (
     choice === 0 ||
     choice === 1 ||
@@ -23356,7 +23356,7 @@ async function gohoubi_after_koujo_k11(_rand, _cid, choice) {
 }
 
 /** 迎击失败惩罚各档均为空；6/7 使用 PRINT，其余使用 PRINTFORMW。 */
-async function osioki_koujo_k11(_rand, _cid, choice) {
+async function osioki_koujo_k11(cid, choice) {
   if (choice === 6 || choice === 7) {
     await era.print('');
   } else if (choice >= 0 && choice <= 9) {
@@ -23638,18 +23638,18 @@ class KojoK11 extends KojoBase {
   }
 
   /** 迁移前注册的是零参闭包：族的实参不进本体 */
-  async gohoubi_request_koujo() {
-    return gohoubi_request_koujo_k11();
+  async gohoubi_request_koujo(...args) {
+    return gohoubi_request_koujo_k11(...args);
   }
 
   /** 本体沿用迁移时的三参形状（第一个实参是旧引擎的全局随机源，已不用） */
-  async gohoubi_after_koujo(cid, choice) {
-    return gohoubi_after_koujo_k11(undefined, cid, choice);
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k11(...args);
   }
 
   /** 同上，史拼 osioki 沿旧址 */
-  async osioski_koujo(cid, choice) {
-    return osioki_koujo_k11(undefined, cid, choice);
+  async osioski_koujo(...args) {
+    return osioki_koujo_k11(...args);
   }
 
   /**

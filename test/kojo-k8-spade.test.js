@@ -5038,7 +5038,7 @@ test('ENTERENEMY：淫乱 → 爱慕 → それ以外 三选一', async () => {
 
 async function speak_gohoubi_request_k8() {
   const { gohoubi_request_koujo_family } = require('./helpers/kojo-families');
-  return gohoubi_request_koujo_family.call(8, { args: [] });
+  return gohoubi_request_koujo_family.call(8, { args: [31] });
 }
 
 async function speak_gohoubi_after_k8(fixture, choice) {

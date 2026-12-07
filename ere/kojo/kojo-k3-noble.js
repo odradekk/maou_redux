@@ -11833,10 +11833,10 @@ async function benki_koujo_k3(rand) {
   return 0;
 }
 
-async function dungeon_victory_k3(rand) {
+async function dungeon_victory_k3(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
-  const a = era_flag.target;
+  const target = ctx.target;
+  const a = ctx.target;
 
   await era.printAndWait(`「呵呵～赢啦！♪」`);
 
@@ -11890,9 +11890,9 @@ async function dungeon_victory_k3(rand) {
   return 0;
 }
 
-async function dungeon_attack_k3(rand) {
+async function dungeon_attack_k3(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
   const sc = () => self_call(target);
 
   if (EraChara.get(target).cflag.get(1) === 2) {
@@ -12219,9 +12219,9 @@ async function grotesque_koujo_k3(event_no) {
   }
 }
 
-async function enterenemy_koujo_k3(rand) {
+async function enterenemy_koujo_k3(ctx, rand) {
   void rand;
-  const a = era_flag.target;
+  const a = ctx.target;
 
   if (
     EraChara.get(a).talent.get(21) === 1 ||
@@ -12250,9 +12250,8 @@ async function enterenemy_koujo_k3(rand) {
   }
 }
 
-async function gohoubi_request_koujo_k3(rand) {
-  void rand;
-  const a = era_flag.target;
+async function gohoubi_request_koujo_k3(cid) {
+  const a = cid;
 
   if (EraChara.get(a).cflag.get(504) === 0) {
     await era.printAndWait(`「${self_call(a)}想要钱当报酬的说」`);
@@ -12297,10 +12296,8 @@ async function gohoubi_request_koujo_k3(rand) {
   }
 }
 
-async function gohoubi_after_koujo_k3(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function gohoubi_after_koujo_k3(cid, choice) {
+  const a = cid;
 
   if (choice === 0) {
     await era.printAndWait(`「难得${self_call(a)}…什，什么都没有啦」`);
@@ -12387,10 +12384,8 @@ async function gohoubi_after_koujo_k3(rand, cid, choice) {
   }
 }
 
-async function osioski_koujo_k3(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function osioski_koujo_k3(cid, choice) {
+  const a = cid;
 
   if (choice === 0) {
     await era.printAndWait(`「得、得救了呀………」`);
@@ -12561,18 +12556,18 @@ class KojoK3 extends KojoBase {
   }
 
   /** 奖赏请求：迁移前的族注册不带实参（rand 恒 undefined），照旧 */
-  async gohoubi_request_koujo() {
-    return gohoubi_request_koujo_k3();
+  async gohoubi_request_koujo(...args) {
+    return gohoubi_request_koujo_k3(...args);
   }
 
   /** 奖赏结算后：迁移前的族注册只接 (cid, choice)，rand 传 undefined（照旧） */
-  async gohoubi_after_koujo(cid, choice) {
-    return gohoubi_after_koujo_k3(undefined, cid, choice);
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k3(...args);
   }
 
   /** 惩罚结算后：同 gohoubi_after_koujo 的实参形状（照旧） */
-  async osioski_koujo(cid, choice) {
-    return osioski_koujo_k3(undefined, cid, choice);
+  async osioski_koujo(...args) {
+    return osioski_koujo_k3(...args);
   }
 
   async gobi_koujo(...args) {

@@ -17,7 +17,9 @@
  *
  * 钩子名 = 分发族名小写 = 分发族入口名（三者在过渡期必须对齐：
  * `run_kojo` 用族名反查方法名）。实参沿用 #213 定下的 handler 契约——
- * 迁移时把旧 handler 原样挪成方法即可，实参不用改：
+ * 迁移时把旧 handler 原样挪成方法即可；#860 起需要「调用方目标角色」的钩子
+ * 把**参数对象放在第一个实参**（`ctx.target`，由 run_kojo 的 with_context
+ * 组装），不再临时改写 TARGET；奖惩三钩子历来收 cid 实参：
  *
  *   kojo_message_com(rand)                  指令口上（模板方法，见下）
  *   select_com(rand)                        指令分支体（子类覆盖这个，不覆盖上面那个）
@@ -28,8 +30,8 @@
  *   dog_kojo(rand)                          兽奸专用（由头部检查岔入）
  *   colosseum_kojo()                        死斗场专用（同上）
  *   benki_koujo(rand)                       便器口上
- *   dungeon_victory(rand)                   迷宫胜利
- *   dungeon_attack(rand)                    迷宫被攻击
+ *   dungeon_victory(ctx, rand)              迷宫胜利（ctx.target = 目标角色）
+ *   dungeon_attack(ctx, rand)               迷宫被攻击（同上）
  *   dungeon_ryouzyoku()                     迷宫凌辱前
  *   dungeon_ryouzyoku_after()               迷宫凌辱后
  *   ntr_koujo(rand, p)                      NTR（p = 旧引擎的全局 P）
@@ -38,8 +40,8 @@
  *   banishment_koujo(event_no)              流放处刑（处分号）
  *   public_exucution_koujo(event_no)        公开处刑（处分号）
  *   grotesque_koujo(event_no)               猎奇处刑（处分号）
- *   enterenemy_koujo(rand)                  遭遇敌人
- *   gohoubi_request_koujo(cid)              奖赏请求
+ *   enterenemy_koujo(ctx, rand)             遭遇敌人（ctx.target = 目标角色）
+ *   gohoubi_request_koujo(cid)              奖赏请求（cid = 目标角色）
  *   gohoubi_after_koujo(cid, choice)        奖赏结算后
  *   osioski_koujo(cid, choice)              惩罚结算后
  *   gobi_koujo(arg_0, rand)                 语尾（返回字符串，其余钩子返回 0）

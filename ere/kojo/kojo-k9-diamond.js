@@ -11621,11 +11621,11 @@ async function dungeon_ryouzyoku_after_k9(rand) {
 }
 
 // dungeon_victory_k9：死斗场获胜口上
-async function dungeon_victory_k9(rand) {
+async function dungeon_victory_k9(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
-  const a = era_flag.target;
+  const a = ctx.target;
 
   if (rand_n(3) == 0) {
     await era.printAndWait(`「哼、当然的结果嘛！」`);
@@ -11649,9 +11649,9 @@ async function dungeon_victory_k9(rand) {
 }
 
 // dungeon_attack_k9：死斗场攻击口上，CFLAG:1 = 状态 分侵攻/非侵攻
-async function dungeon_attack_k9(rand) {
+async function dungeon_attack_k9(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
 
   if (EraChara.get(target).cflag.get(1) == 2) {
     if (rand_n(3) == 0) {
@@ -12242,9 +12242,9 @@ async function grotesque_koujo_k9(event_no) {
 }
 
 // enterenemy_koujo_k9：入侵敌方遭遇口上
-async function enterenemy_koujo_k9(rand) {
+async function enterenemy_koujo_k9(ctx, rand) {
   void rand;
-  const a = era_flag.target;
+  const a = ctx.target;
 
   if (EraChara.get(a).talent.get(76) == 1) {
     await era.printAndWait(
@@ -12258,9 +12258,8 @@ async function enterenemy_koujo_k9(rand) {
 }
 
 // gohoubi_request_koujo_k9：迎击胜利后奖赏请求口上
-async function gohoubi_request_koujo_k9(rand) {
-  void rand;
-  const a = era_flag.target;
+async function gohoubi_request_koujo_k9(cid) {
+  const a = cid;
   const cid_name = chara_name(a); // %SAVESTR:A%（A 即 ARG:0，此处恒等于 TARGET）
 
   if (EraChara.get(a).cflag.get(504) == 0) {
@@ -12315,10 +12314,8 @@ async function gohoubi_request_koujo_k9(rand) {
 }
 
 // gohoubi_after_koujo_k9：迎击胜利后奖赏兑现口上
-async function gohoubi_after_koujo_k9(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function gohoubi_after_koujo_k9(cid, choice) {
+  const a = cid;
 
   if (choice == 0) {
     await era.printAndWait(`「为、为什么啦！」`);
@@ -12404,10 +12401,8 @@ async function gohoubi_after_koujo_k9(rand, cid, choice) {
 }
 
 // osioki_koujo_k9：迎击失败惩罚口上，TFLAG:18 分档同 gohoubi_after 复用
-async function osioki_koujo_k9(rand, cid, choice) {
-  void rand;
-  void cid;
-  const a = era_flag.target;
+async function osioki_koujo_k9(cid, choice) {
+  const a = cid;
 
   if (choice == 0) {
     await era.printAndWait(`「真、真是失礼了」`);
@@ -12579,18 +12574,18 @@ class KojoK9 extends KojoBase {
   }
 
   /** 族实参只有角色号；本体的随机源位由调用方留空（迁移前的注册适配器同形） */
-  async gohoubi_request_koujo() {
-    return gohoubi_request_koujo_k9();
+  async gohoubi_request_koujo(...args) {
+    return gohoubi_request_koujo_k9(...args);
   }
 
   /** 族实参是 (cid, choice)，本体还要随机源在前 */
-  async gohoubi_after_koujo(cid, choice) {
-    return gohoubi_after_koujo_k9(undefined, cid, choice);
+  async gohoubi_after_koujo(...args) {
+    return gohoubi_after_koujo_k9(...args);
   }
 
   /** 同上；本体沿用史拼 osioki_koujo_k9（钩子名按基类） */
-  async osioski_koujo(cid, choice) {
-    return osioki_koujo_k9(undefined, cid, choice);
+  async osioski_koujo(...args) {
+    return osioki_koujo_k9(...args);
   }
 
   async gobi_koujo(...args) {

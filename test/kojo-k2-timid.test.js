@@ -516,7 +516,7 @@ test('#625 GOHOUBI_REQUEST：兽名与前后文是同一行（CFLAG:504 三档�
     const fixture = await setup_k2((f) => f.store.set('cflag:31:504', req));
     const { gohoubi_request_koujo_k2 } =
       fixture.load_module('kojo/kojo-k2-timid');
-    await gohoubi_request_koujo_k2(seq_rand(0));
+    await gohoubi_request_koujo_k2(31);
     assert.deepEqual(
       fixture.text_lines(),
       [`「那个…回来的话…能让${beast}来和我…做…吗」`],

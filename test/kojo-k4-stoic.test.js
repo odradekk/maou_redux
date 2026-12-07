@@ -677,7 +677,7 @@ test('GOBI_KOUJO ARG:0 == 1-5 各支与 0 随机三选一（返回文字，#570�
 test('GOHOUBI_REQUEST（发情请求）：TFLAG:18 == 1 支出力', async () => {
   const fixture = await setup_k4((f) => f.store.set('tflag:18', 1));
   const mod = fixture.load_module('kojo/kojo-k4-stoic');
-  await mod.gohoubi_request_koujo_k4();
+  await mod.gohoubi_request_koujo_k4(31);
   assert.ok(
     fixture.text_lines().length > 0,
     `GOHOUBI_REQUEST TFLAG:18==1 出力：${JSON.stringify(fixture.text_lines())}`,
@@ -695,7 +695,7 @@ test('#625 GOHOUBI_REQUEST：兽名与前后文同一行（CFLAG:504 1/2/3，仅
   for (const [req, beast] of cases) {
     const fixture = await setup_k4((f) => f.store.set('cflag:31:504', req));
     const mod = fixture.load_module('kojo/kojo-k4-stoic');
-    await mod.gohoubi_request_koujo_k4();
+    await mod.gohoubi_request_koujo_k4(31);
     assert.deepEqual(
       fixture.text_lines(),
       [`「拜托了…让我和${beast}交配吧……！」`],

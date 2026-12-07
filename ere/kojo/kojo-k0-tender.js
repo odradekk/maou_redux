@@ -1527,8 +1527,8 @@ async function dungeon_ryouzyoku_after_k0() {
  *
  * @returns {Promise<number>} 0（RETURN 0）
  */
-async function gohoubi_request_koujo_k0() {
-  const target = era_flag.target;
+async function gohoubi_request_koujo_k0(cid) {
+  const target = cid;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if ((EraChara.get(target).cflag.get(504) || 0) === 0) {
@@ -1573,7 +1573,7 @@ async function gohoubi_request_koujo_k0() {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function gohoubi_after_koujo_k0(cid, choice) {
-  const target = era_flag.target;
+  const target = cid;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (choice === 0) {
@@ -1642,7 +1642,7 @@ async function gohoubi_after_koujo_k0(cid, choice) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function osioski_koujo_k0(cid, choice) {
-  const target = era_flag.target;
+  const target = cid;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (choice === 0) {
@@ -1912,9 +1912,9 @@ async function benki_koujo_k0() {
  *
  * @returns {Promise<number>} 0（RETURN 0）
  */
-async function dungeon_victory_k0(_cid, rand) {
+async function dungeon_victory_k0(ctx, rand) {
   /* eslint-disable no-irregular-whitespace -- 台词含全角空格（VICTORY 段，多行模板内无法逐行 disable） */
-  const target = era_flag.target;
+  const target = ctx.target;
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
 
   await era.printAndWait(`「爱能拯救世界！」`);
@@ -1978,9 +1978,9 @@ async function dungeon_victory_k0(_cid, rand) {
  *
  * @returns {Promise<number>} 0（RETURN 0）
  */
-async function dungeon_attack_k0(_cid, rand) {
+async function dungeon_attack_k0(ctx, rand) {
   /* eslint-disable no-irregular-whitespace -- 台词含全角空格（ATTACK 段，多行模板内无法逐行 disable） */
-  const target = era_flag.target;
+  const target = ctx.target;
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
 
   if (EraChara.get(target).cflag.get(1) === 2) {
@@ -2092,8 +2092,8 @@ function gobi_koujo_k0(arg_0, rand) {
  *
  * @returns {Promise<number>} 0（RETURN 0）
  */
-async function enterenemy_koujo_k0() {
-  const target = era_flag.target;
+async function enterenemy_koujo_k0(ctx) {
+  const target = ctx.target;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (

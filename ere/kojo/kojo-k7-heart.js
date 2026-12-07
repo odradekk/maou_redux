@@ -13872,9 +13872,9 @@ async function benki_koujo_k7() {
  * @param {(n: number) => number} [rand] RAND:N 的随机源
  * @returns {Promise<number>} 0
  */
-async function dungeon_victory_k7(rand) {
+async function dungeon_victory_k7(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
   const a = target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
 
@@ -13905,9 +13905,9 @@ async function dungeon_victory_k7(rand) {
  * @param {(n: number) => number} [rand] RAND:N 的随机源
  * @returns {Promise<number>} 0
  */
-async function dungeon_attack_k7(rand) {
+async function dungeon_attack_k7(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target = era_flag.target;
+  const target = ctx.target;
 
   if (EraChara.get(target).cflag.get(1) == 2) {
     if (rand_n(3) == 0) {
@@ -14576,8 +14576,8 @@ async function grotesque_koujo_k7(event_no) {
  * 的 `TARGET = A` 先例）。
  * @returns {Promise<number>} 0
  */
-async function enterenemy_koujo_k7() {
-  const target = era_flag.target;
+async function enterenemy_koujo_k7(ctx) {
+  const target = ctx.target;
   const a = target;
 
   if (EraChara.get(a).talent.get(76) == 1) {

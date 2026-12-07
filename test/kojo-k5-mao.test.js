@@ -423,7 +423,7 @@ test('GOHOUBI_REQUEST 钱奖赏 + GOHOUBI_AFTER choice==0 + OSIOKI choice==0', a
 test('迷宫胜利淫乱档：决め台词 + 随机第一句', async () => {
   const fixture = await setup_k5((f) => f.store.set('talent:17:76', 1));
   const mod = fixture.load_module('kojo/kojo-k5-mao');
-  await mod.dungeon_victory_k5(seq_rand(0));
+  await mod.dungeon_victory_k5({ target: 17 }, seq_rand(0));
   assert.ok(
     fixture.text_lines().some((line) => line.includes('快点来侵犯我啊')),
     '迷宫胜利必须含「快点来侵犯我啊」',
@@ -719,7 +719,7 @@ test('#625 GOHOUBI_REQUEST_KOUJO_K5：兽名与前后文同一行（CFLAG:504 �
       f.load_module('era-utils/era-chara').get(17).cflag.set(504, req);
     });
     const { gohoubi_request_koujo_family } = require('./helpers/kojo-families');
-    await gohoubi_request_koujo_family.call(5, { args: [] });
+    await gohoubi_request_koujo_family.call(5, { args: [17] });
     assert.ok(
       fixture
         .text_lines()
