@@ -4413,7 +4413,7 @@ class KojoK6 extends KojoBase {
    * @returns {Promise<boolean>} true = 继续说，false = 本回合不响
    */
   async header_checks(rand) {
-    const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+    const rand_n = rand ?? default_rand;
     const target = era_flag.target;
     if (era_flag.assi > 0 && era_flag.assiplay) {
       return false;

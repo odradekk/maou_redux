@@ -3,7 +3,7 @@
 // 分配，只作引用基准点，但全表必须唯一（#295；M117 曾被两票撞号，已改正）
 // ——重号由 gate_shape 随 --verify 秒级核对。
 /** 本分片条数（门 1）：增删条目必须同步改它，理由见 tools/mutation-check.mjs 头注 */
-export const COUNT = 2695; // #862 +10（M18628-M18637：K4-K7 各一条指令方法名写错、各一条头部检查不接线、K6/K7 的 select_com 不转交；K4/K5 的 select_com 条目原地改写） // #861 +9（M18619-M18627：指令口上按训练指令枚举拆成 com_<编号> 方法——方法名前缀写错、高级 COM 漏枚举、反查偏移一格、反查一律早退、K0/K1/K2/K3 各一条方法名写错、K0 头部检查不接线） // #860 +9（M18610-M18618：口上调用不再临时改写 TARGET + 调教后遗留变量参数化） // #857 +14（M15577-M15590：K12/K13/K15/K903/K11/K14 的口上子类——不进工厂、族注册直挂本体、select_com 不转交、奖赏结算钩子丢实参适配、零参钩子丢适配、COM 钩子改指别的本体） // #858：-11（删 17 条 K904 复制品的条目、加 6 条 M18517-M18522：K19 迁口上子类、K904 改为继承——不进工厂、素质错格、指令分支与语尾钩子不转交、EVENTEND #LATER 漏接线、K904 注册时退回父类；另 M6072/M6500/M6502 各合并两条、M6505 改锚点） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35 // 此前：#856 +7（M15570-M15576：K6/K7/K8/K9/K10 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、裸注册号写错、子类未导出、实参适配丢失） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35；#832 -4（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：删除门面/生成器/命名表/属性检查与随之失效的断言）；#832 改锚 8 条（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：门面访问器写法改为开发套件访问器，语义不变）
+export const COUNT = 2695; // #862 +10（M18650-M18659：K4-K7 各一条指令方法名写错、各一条头部检查不接线、K6/K7 的 select_com 不转交；K4/K5 的 select_com 条目原地改写） // #861 +9（M18619-M18627：指令口上按训练指令枚举拆成 com_<编号> 方法——方法名前缀写错、高级 COM 漏枚举、反查偏移一格、反查一律早退、K0/K1/K2/K3 各一条方法名写错、K0 头部检查不接线） // #860 +9（M18610-M18618：口上调用不再临时改写 TARGET + 调教后遗留变量参数化） // #857 +14（M15577-M15590：K12/K13/K15/K903/K11/K14 的口上子类——不进工厂、族注册直挂本体、select_com 不转交、奖赏结算钩子丢实参适配、零参钩子丢适配、COM 钩子改指别的本体） // #858：-11（删 17 条 K904 复制品的条目、加 6 条 M18517-M18522：K19 迁口上子类、K904 改为继承——不进工厂、素质错格、指令分支与语尾钩子不转交、EVENTEND #LATER 漏接线、K904 注册时退回父类；另 M6072/M6500/M6502 各合并两条、M6505 改锚点） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35 // 此前：#856 +7（M15570-M15576：K6/K7/K8/K9/K10 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、裸注册号写错、子类未导出、实参适配丢失） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35；#832 -4（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：删除门面/生成器/命名表/属性检查与随之失效的断言）；#832 改锚 8 条（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：门面访问器写法改为开发套件访问器，语义不变）
 
 export default [
   {
@@ -33017,7 +33017,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     must_mention: '助手调教中（ASSI > 0 && ASSIPLAY）：不输出',
   },
   {
-    desc: 'M18628 K4 指令方法名写错（com_0 改 com_99，爱抚静默）（#862）',
+    desc: 'M18650 K4 指令方法名写错（com_0 改 com_99，爱抚静默）（#862）',
     file: 'ere/kojo/kojo-k4-stoic.js',
     find: '  async com_0(rand) {',
     replace: '  async com_99(rand) { // 变异：方法名错',
@@ -33026,7 +33026,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '爱撫初回（CFLAG:301 == 0 且 MARK:2 < 2）：一句拒绝 + 推进到 1',
   },
   {
-    desc: 'M18629 K5 指令方法名写错（com_0 改 com_99，爱抚静默）（#862）',
+    desc: 'M18651 K5 指令方法名写错（com_0 改 com_99，爱抚静默）（#862）',
     file: 'ere/kojo/kojo-k5-mao.js',
     find: '  async com_0(rand) {',
     replace: '  async com_99(rand) { // 变异：方法名错',
@@ -33035,7 +33035,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '首次（CFLAG:301 == 0 且 MARK:2 < 2）：两句拒绝 + 状态推进到 1',
   },
   {
-    desc: 'M18630 K6 指令方法名写错（com_0 改 com_99，爱抚静默）（#862）',
+    desc: 'M18652 K6 指令方法名写错（com_0 改 com_99，爱抚静默）（#862）',
     file: 'ere/kojo/kojo-k6-wicked.js',
     find: '  async com_0(rand) {',
     replace: '  async com_99(rand) { // 变异：方法名错',
@@ -33044,7 +33044,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '爱撫初回（CFLAG:301 == 0 且 MARK:2 < 2）：两句拒绝 + 推进到 1',
   },
   {
-    desc: 'M18631 K7 指令方法名写错（com_0 改 com_99，爱抚静默）（#862）',
+    desc: 'M18653 K7 指令方法名写错（com_0 改 com_99，爱抚静默）（#862）',
     file: 'ere/kojo/kojo-k7-heart.js',
     find: '  async com_0(rand) {',
     replace: '  async com_99(rand) { // 变异：方法名错',
@@ -33053,7 +33053,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       'SELECTCOM==0（爱抚）初回：CFLAG:301==0 按屈服刻印分档，推进到 1',
   },
   {
-    desc: 'M18632 K4 头部检查不接线（header_checks 改名，跳过判定全部失守）（#862）',
+    desc: 'M18654 K4 头部检查不接线（header_checks 改名，跳过判定全部失守）（#862）',
     file: 'ere/kojo/kojo-k4-stoic.js',
     find: '  async header_checks() {',
     replace: '  async header_check() { // 变异：检查不接线',
@@ -33061,7 +33061,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
   },
   {
-    desc: 'M18633 K5 头部检查不接线（header_checks 改名，跳过判定全部失守）（#862）',
+    desc: 'M18655 K5 头部检查不接线（header_checks 改名，跳过判定全部失守）（#862）',
     file: 'ere/kojo/kojo-k5-mao.js',
     find: '  async header_checks(rand) {',
     replace: '  async header_check(rand) { // 变异：检查不接线',
@@ -33069,7 +33069,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     must_mention: '助手调教中（ASSI > 0 && ASSIPLAY）：不输出',
   },
   {
-    desc: 'M18634 K6 头部检查不接线（header_checks 改名，跳过判定全部失守）（#862）',
+    desc: 'M18656 K6 头部检查不接线（header_checks 改名，跳过判定全部失守）（#862）',
     file: 'ere/kojo/kojo-k6-wicked.js',
     find: '  async header_checks(rand) {',
     replace: '  async header_check(rand) { // 变异：检查不接线',
@@ -33077,7 +33077,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     must_mention: '助手调教（ASSI > 0 && ASSIPLAY）：静默跳过',
   },
   {
-    desc: 'M18635 K7 头部检查不接线（header_checks 改名，跳过判定全部失守）（#862）',
+    desc: 'M18657 K7 头部检查不接线（header_checks 改名，跳过判定全部失守）（#862）',
     file: 'ere/kojo/kojo-k7-heart.js',
     find: '  async header_checks(rand) {',
     replace: '  async header_check(rand) { // 变异：检查不接线',
@@ -33086,7 +33086,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       'TEQUIP:45（口塞）且 SELECTCOM != 45：头部第 2 道检查静默跳过',
   },
   {
-    desc: 'M18636 K6 的 select_com 不转交本体（指令口上集体失声）（#862）',
+    desc: 'M18658 K6 的 select_com 不转交本体（指令口上集体失声）（#862）',
     file: 'ere/kojo/kojo-k6-wicked.js',
     find: `  async select_com(rand) {
     return run_select_com(this, rand);
@@ -33099,7 +33099,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '爱撫初回（CFLAG:301 == 0 且 MARK:2 < 2）：两句拒绝 + 推进到 1',
   },
   {
-    desc: 'M18637 K7 的 select_com 不转交本体（指令口上集体失声）（#862）',
+    desc: 'M18659 K7 的 select_com 不转交本体（指令口上集体失声）（#862）',
     file: 'ere/kojo/kojo-k7-heart.js',
     find: `  async select_com(rand) {
     return run_select_com(this, rand);

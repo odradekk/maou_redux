@@ -3726,7 +3726,7 @@ class KojoK5 extends KojoBase {
    * @returns {Promise<boolean>} true = 继续说，false = 本回合不响
    */
   async header_checks(rand) {
-    const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+    const rand_n = rand ?? default_rand;
     const target = era_flag.target;
     // 助手が調教した時に口上をスキップする
     if (era_flag.assi > 0 && era_flag.assiplay) {
