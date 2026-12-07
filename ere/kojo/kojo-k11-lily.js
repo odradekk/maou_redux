@@ -110,7 +110,7 @@ const {
 } = require('#/event/event-aftertrain');
 const { heart } = require('#/kojo/kojo-text');
 const kojo_event = require('#/utils/self-kojo-event');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
@@ -132,10 +132,10 @@ const MASTER = 0;
  */
 async function handle_train() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const assi = era_flag.assi; // NO:ASSI（ere 角色 ID 直接对应）
-  const assi_name = chara_callname(assi); // %SAVESTR:ASSI%
+  const assi_name = chara_name(assi); // %SAVESTR:ASSI%
   if (era_flag.kojo_switch <= 0) {
     return 0;
   }
@@ -815,8 +815,8 @@ async function handle_train() {
  */
 async function k11_kojo2() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
 
   if (EraChara.get(target).talent.get(9) == 1 && era_flag.kojo_switch == 2) {
     // 崩坏
@@ -1067,8 +1067,8 @@ async function k11_kojo2() {
  */
 async function handle_end() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   if (era_flag.kojo_switch <= 0) {
     return 0;
   }
@@ -1355,10 +1355,10 @@ async function kojo_message_com_11(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   const player = era_flag.player;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(player); // %SAVESTR:PLAYER%
-  const master_name = chara_callname(MASTER); // %SAVESTR:MASTER%
-  const assi_name = era_flag.assi >= 0 ? chara_callname(era_flag.assi) : ''; // %SAVESTR:ASSI%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(player); // %SAVESTR:PLAYER%
+  const master_name = chara_name(MASTER); // %SAVESTR:MASTER%
+  const assi_name = era_flag.assi >= 0 ? chara_name(era_flag.assi) : ''; // %SAVESTR:ASSI%
   const assi_mao =
     era_flag.assi > 0 && era_flag.assiplay && era_flag.assi === 17;
 
@@ -21509,9 +21509,9 @@ async function dog_kojo_11(rand) {
  */
 async function kojo_message_palamcng_11(rand) {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   const player = era_flag.player;
-  const player_name = chara_callname(player);
+  const player_name = chara_name(player);
   const weapon_doggy =
     EraChara.get(player).talent.get(121) === 0 &&
     EraChara.get(player).talent.get(122) === 0
@@ -21987,8 +21987,8 @@ async function kojo_message_palamcng_11(rand) {
 /** kojo_message_markcng_11：四类 Lv3 刻印取得口上。 */
 async function kojo_message_markcng_11(rand) {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
+  const target_name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
   void rand;
 
   if (era_flag.assi > 0 && era_flag.assiplay && era_flag.assi !== 17) {
@@ -22117,10 +22117,10 @@ async function kojo_message_markcng_11(rand) {
 /** self_kojo_k11：调教后、晨间与妊娠事件口上。 */
 async function self_kojo_k11(rand) {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
-  const master_name = chara_callname(MASTER);
-  const assi_name = chara_callname(era_flag.assi);
+  const target_name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
+  const master_name = chara_name(MASTER);
+  const assi_name = chara_name(era_flag.assi);
   const q = peek_aftertrain_q();
   const s = peek_aftertrain_s();
   // F 是无专用生产者的单字母全局，开发套件没有覆盖它的静态表，保留直接读取（恒 || 0 兜底）。
@@ -22665,7 +22665,7 @@ async function self_kojo_k11(rand) {
 
 async function dungeon_ryouzyoku_k11() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
 
   if (EraChara.get(target).talent.get(0) === 1) {
     await era.printAndWait(
@@ -22689,7 +22689,7 @@ async function dungeon_ryouzyoku_k11() {
 // dungeon_ryouzyoku_after_k11
 async function dungeon_ryouzyoku_after_k11() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
 
   if (EraChara.get(target).talent.get(0) === 1) {
     await era.printAndWait(`「呜，呜呜……还好……处女身保住了……」`);
@@ -22966,8 +22966,8 @@ async function colosseum_kojo_11(rand) {
 // NTR 再捕获场景：P 是外部事件传入的场景编号（1-7、20）。
 async function ntr_koujo_k11(_rand, p = 0) {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const king_has_penis =
     era_flag.crazylord_gender === 0 || era_flag.crazylord_gender === 2;
 
@@ -23317,7 +23317,7 @@ async function enterenemy_koujo_k11() {
 /** 迎击成功后的奖赏请求说明；CFLAG:A:504 由 stronghold 门面承载。 */
 async function gohoubi_request_koujo_k11() {
   const a = era_flag.target;
-  const name = chara_callname(a);
+  const name = chara_name(a);
   const request = EraChara.get(a).cflag.get(504);
   if (request === 0) {
     await era.printAndWait(`${name}要求了金钱`);

@@ -720,9 +720,9 @@ export default [
   {
     desc: 'M15421 外观阴毛段的魔王判断退回读 no:${cid}（取到第 cid+1 个加入的角色）',
     file: 'ere/page/components/chara-appearance.js',
-    find: '  if (cid !== 0) {\n    row.push({ content: chara_callname(cid) });',
+    find: '  if (cid !== 0) {\n    row.push({ content: chara_name(cid) });',
     replace:
-      '  if ((era.get(`no:${cid}`) || cid) !== 0) {\n    row.push({ content: chara_callname(cid) });',
+      '  if ((era.get(`no:${cid}`) || cid) !== 0) {\n    row.push({ content: chara_name(cid) });',
     tests: ['chara-info-show'],
     must_mention: '只有魔王的阴毛段不带名字，与加入顺序无关',
   },

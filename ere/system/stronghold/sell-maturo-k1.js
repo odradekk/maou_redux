@@ -20,12 +20,12 @@ const { estimate_chara } = require('#/system/stronghold/sale');
 const { video_maturo } = require('#/system/stronghold/sell-video');
 const era_flag = require('#/era-utils/era-flag');
 const { search_family } = require('#/system/chara/chara-family');
-const { chara_callname, chara_name } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 async function sell_maturo_k1(cid = era_flag.target, { price, rand } = {}) {
   price ??= estimate_chara(cid).price;
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target_name = chara_callname(cid);
+  const target_name = chara_name(cid);
   const master_name = chara_name(0);
   const family_id = search_family(cid);
   let buyer = '';

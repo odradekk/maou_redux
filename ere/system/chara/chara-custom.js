@@ -57,7 +57,7 @@ const { char_body_generate_wapped } = require('#/system/chara/chara-body');
 const { chara_name_random_define } = require('#/system/chara/chara-name');
 const { st_up } = require('#/system/dungeon/dungeon-lvup');
 const { print_button_grid } = require('#/utils/button-grid');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { input_text } = require('#/utils/input-text');
 const { default_rand } = require('#/utils/numeric');
 
@@ -175,7 +175,7 @@ async function char_create(arg, rand = default_rand) {
       if (target < 0) {
         return 0;
       }
-      era.print(`你召唤出了${chara_callname(target)}……`);
+      era.print(`你召唤出了${chara_name(target)}……`);
       await era.waitAnyKey();
     }
     await char_custom(target, arg, rand);
@@ -301,7 +301,7 @@ async function char_append(arg, mode, rand = default_rand) {
         EraChara.get(cid).name = name; // SAVESTR:A 与 NAME:A
       } else {
         chara_name_random_define(cid, -1, rand);
-        era.print(`新建人物今后被称呼为${chara_callname(cid)}。`);
+        era.print(`新建人物今后被称呼为${chara_name(cid)}。`);
         await era.waitAnyKey();
       }
       break;

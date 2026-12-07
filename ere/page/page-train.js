@@ -33,7 +33,7 @@ const {
   show_equip_1,
   show_equip_2,
 } = require('#/page/components/chara-equip-status');
-const { chara_callname, chara_name } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 // PRINT_CLOTHTYPE 自 #215（J5）起为真身（ere/utils/clothtype-utils.js 的
 // 串构造：SHOW_STATUS 的【…】包裹段消费）
@@ -184,11 +184,11 @@ async function draw_status_screen(target) {
   // %SAVESTR:TARGET% 调教中   调教者:（助手调教=粉色助手名+（助手），
   // 否则浅蓝的主人姓名；无助手参与时再补「  助手:名」；行尾三个空格保留）
   const header = [
-    { content: `${chara_callname(target)} 调教中\u00A0\u00A0\u00A0调教者:` },
+    { content: `${chara_name(target)} 调教中\u00A0\u00A0\u00A0调教者:` },
   ];
   if (era_flag.assiplay !== 0) {
     // SETCOLOR 0xFF1493 → #ff1493（片段 color 直通渲染层，CSS 色串）
-    header.push({ content: chara_callname(era_flag.assi), color: '#ff1493' });
+    header.push({ content: chara_name(era_flag.assi), color: '#ff1493' });
     header.push({ content: ' (助手)' });
   } else {
     // SETCOLOR 0x87CEFA → #87cefa；PRINTS NAME:MASTER（姓名 = callname:-2）
@@ -196,7 +196,7 @@ async function draw_status_screen(target) {
   }
   if (era_flag.assi > 0 && era_flag.assiplay === 0) {
     header.push({
-      content: `\u00A0\u00A0助手:${chara_callname(era_flag.assi)}`,
+      content: `\u00A0\u00A0助手:${chara_name(era_flag.assi)}`,
     });
   }
   header.push({ content: '   ' }); // PRINT（行尾三空格）
@@ -271,7 +271,7 @@ async function draw_status_screen(target) {
       (EraChara.get(era_flag.assi).base.get(2) || 0) >= 2000)
   ) {
     print_base_bar(
-      `射精（${chara_callname(era_flag.assi)}）`,
+      `射精（${chara_name(era_flag.assi)}）`,
       EraChara.get(era_flag.assi).base.get(2) || 0,
       EraChara.get(era_flag.assi).maxbase.get(2) || 0,
       { suffix: EraChara.get(target).tequip.get(36) ? '避孕套使用中' : '' },
@@ -286,7 +286,7 @@ async function draw_status_screen(target) {
       (EraChara.get(target).base.get(2) || 0) >= 2000)
   ) {
     print_base_bar(
-      `射精（${chara_callname(target)}）`,
+      `射精（${chara_name(target)}）`,
       EraChara.get(target).base.get(2) || 0,
       EraChara.get(target).maxbase.get(2) || 0,
       { suffix: EraChara.get(target).tequip.get(37) ? '避孕套使用中' : '' },
@@ -299,7 +299,7 @@ async function draw_status_screen(target) {
       EraChara.get(0).maxbase.set(3, 10000);
     }
     print_base_bar(
-      `母乳（${chara_callname(0)}）`,
+      `母乳（${chara_name(0)}）`,
       EraChara.get(0).base.get(3) || 0,
       EraChara.get(0).maxbase.get(3) || 0,
     );
@@ -312,7 +312,7 @@ async function draw_status_screen(target) {
       EraChara.get(era_flag.assi).maxbase.set(3, 10000);
     }
     print_base_bar(
-      `母乳（${chara_callname(era_flag.assi)}）`,
+      `母乳（${chara_name(era_flag.assi)}）`,
       EraChara.get(era_flag.assi).base.get(3) || 0,
       EraChara.get(era_flag.assi).maxbase.get(3) || 0,
     );
@@ -324,7 +324,7 @@ async function draw_status_screen(target) {
       EraChara.get(target).maxbase.set(3, 10000);
     }
     print_base_bar(
-      `母乳（${chara_callname(target)}）`,
+      `母乳（${chara_name(target)}）`,
       EraChara.get(target).base.get(3) || 0,
       EraChara.get(target).maxbase.get(3) || 0,
     );

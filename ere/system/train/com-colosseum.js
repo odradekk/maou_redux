@@ -67,7 +67,7 @@ const {
   train_message_b_family,
 } = require('#/system/train/train-message');
 const { weapon_restore } = require('#/system/equip/weapon-restore');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
 const { default_rand, idiv, times } = require('#/utils/numeric');
 const {
@@ -262,19 +262,17 @@ async function com201({ target, player, assi }, rand = default_rand) {
     // 奴隶战斗点更低 → 被压制
     if (EraChara.get(target).base.get(1) <= 0) {
       // 気力 0：追加伤害无し
-      era.print(`${chara_callname(assi)}将${chara_callname(target)}踩在脚下。`);
+      era.print(`${chara_name(assi)}将${chara_name(target)}踩在脚下。`);
       await era.waitAnyKey();
     } else {
-      era.print(
-        `${chara_callname(target)}完全无法抵挡${chara_callname(assi)}的攻击！`,
-      );
+      era.print(`${chara_name(target)}完全无法抵挡${chara_name(assi)}的攻击！`);
       await era.waitAnyKey();
       add_lose(target, 0, assi_point); // 追加ダメージ
       add_lose(target, 1, assi_point * 5);
       if (EraChara.get(target).base.get(1) < lose(target, 1)) {
         // 气力 < 累计损耗 → 武器被打掉（陷落由 com_after_arena 报出）
         era.print(
-          `然后，${chara_callname(assi)}发出痛恨的一击，将${chara_callname(target)}的武器打掉了。`,
+          `然后，${chara_name(assi)}发出痛恨的一击，将${chara_name(target)}的武器打掉了。`,
         );
         await era.waitAnyKey();
         era.print('＜奴隶陷落＞');
@@ -283,7 +281,7 @@ async function com201({ target, player, assi }, rand = default_rand) {
     }
   } else {
     // 奴隶反击：直接扣助手体力气力（BASE:0/1 属主 dungeon，走门面）
-    era.print(`${chara_callname(target)}对${chara_callname(assi)}进行了反击。`);
+    era.print(`${chara_name(target)}对${chara_name(assi)}进行了反击。`);
     await era.waitAnyKey();
     EraChara.get(assi).base.set(
       0,
@@ -368,7 +366,7 @@ async function com201({ target, player, assi }, rand = default_rand) {
       era_tflag.add(402, lose(target, 0) * 5 + rand(com_result));
     } else if (result === COLOSSEUM_PASS_KEY) {
       // 暂时放过
-      era.print(`${chara_callname(MASTER)}叫${chara_callname(assi)}退下了……`);
+      era.print(`${chara_name(MASTER)}叫${chara_name(assi)}退下了……`);
       await era.waitAnyKey();
       return 0;
     } else {
@@ -556,7 +554,7 @@ async function monster_insult_menu({ target, player, assi }, cfg, rand) {
     } else if (result === COLOSSEUM_PASS_KEY) {
       // 暂时放过：整条指令作废（monster_com 按 RETIRE 返回 0，
       // 与 COM201 的放过出口一致）
-      era.print(`${chara_callname(MASTER)}${cfg.retire}`);
+      era.print(`${chara_name(MASTER)}${cfg.retire}`);
       await era.waitAnyKey();
       return RETIRE;
     } else {
@@ -586,7 +584,7 @@ async function monster_com(
   cfg,
   rand = default_rand,
 ) {
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   era.print(cfg.label);
 
   await train_message_b();
@@ -808,7 +806,7 @@ async function monster_ejaculation({ target }) {
  * @returns {Promise<number>} 子指令（COM51）的 RETURN 值或 0/1
  */
 async function com207({ target, player, assi }) {
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   era.print('媚药史莱姆');
 
   await train_message_b();
@@ -1013,11 +1011,11 @@ com_family.register(207, com207);
  */
 async function train_message_b_200() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
 
   if (EraChara.get(target).tequip.get(55)) {
     // 退出支
-    era.print(`${chara_callname(era_flag.player)}把${target_name}带回了房间…`);
+    era.print(`${chara_name(era_flag.player)}把${target_name}带回了房间…`);
     return;
   }
 

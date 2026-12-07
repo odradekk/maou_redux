@@ -23,7 +23,7 @@
  * 二维表（cstr:cid:2，孩子生父的自定义称呼），K3 先例见
  * kojo-k3-noble.js。gohoubi_request_koujo_k9 的 `%SAVESTR:A%`
  * 里的 A 即该函数的角色形参（此处恒等于
- * TARGET），落 `chara_callname(a)`。
+ * TARGET），落 `chara_name(a)`。
  *
  * == 假名残留 ==
  *
@@ -56,7 +56,7 @@ const { register_kojo } = require('#/kojo/kojo-factory');
 const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
-const { chara_callname, chara_name } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { piercing_state } = require('#/system/train/piercing-state');
 const {
   peek_aftertrain_s,
@@ -75,10 +75,10 @@ async function handle_train() {
   }
 
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const assi = era_flag.assi; // NO:ASSI（ere 角色 ID 直接对应）
-  const assi_name = chara_callname(assi); // %SAVESTR:ASSI%
+  const assi_name = chara_name(assi); // %SAVESTR:ASSI%
 
   if (EraChara.get(target).cflag.get(201) == 0) {
     era.drawLine();
@@ -1061,8 +1061,8 @@ async function handle_train() {
 async function k9_kojo2(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
 
   if (EraChara.get(target).talent.get(9) == 1 && era_flag.kojo_switch == 2) {
     era.drawLine();
@@ -1464,7 +1464,7 @@ async function handle_end() {
     return 0;
   }
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
 
   if (EraChara.get(target).base.get(0) <= 0) {
     return 0;
@@ -1571,8 +1571,8 @@ async function handle_end() {
 async function kojo_message_com_9(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const master_name = chara_name(0); // %NAME:MASTER%（MASTER 恒角色 0）
   const player = era_flag.player; // TALENT:PLAYER 用
 
@@ -10376,8 +10376,8 @@ async function dog_kojo_9(rand) {
  */
 async function kojo_message_palamcng_9() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   let P; // PALAM+UP 门槛判定的临时和，各分支覆写（承接全局单字母变量 P）
   let A; // 反抗刻印回避阈值判定的临时和（承接全局单字母变量 A）
 
@@ -10781,8 +10781,8 @@ async function kojo_message_palamcng_9() {
  */
 async function kojo_message_markcng_9() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
 
   if (era_flag.assi > 0 && era_flag.assiplay) {
     return 0;
@@ -10891,11 +10891,11 @@ async function kojo_message_markcng_9() {
  */
 async function self_kojo_k9() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const master_name = chara_name(0); // %NAME:MASTER%（MASTER 恒角色 0）
   const assi = era_flag.assi;
-  const assi_name = chara_callname(assi); // %SAVESTR:ASSI%
+  const assi_name = chara_name(assi); // %SAVESTR:ASSI%
   const s = peek_aftertrain_s(); // TFLAG:13==4 支的 SIF s >= 3 需要（跨函数全局 S，K7 先例）
   const S = peek_sale_price(); // TFLAG:13==6 卖却分支的 IF S >= 500000 需要（同名不同义，K5 先例）
   const cstr2 = EraChara.get(target).cstr.get(2); // %CSTR:2%（孩子生父的自定义称呼，K3 先例）
@@ -11525,7 +11525,7 @@ async function self_kojo_k9() {
 async function dungeon_ryouzyoku_k9(rand) {
   void rand;
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
 
   if (EraChara.get(target).talent.get(0) == 1) {
     await era.printAndWait(`「不…不要…我是不会将第一次交给你们的！」`);
@@ -11552,7 +11552,7 @@ async function dungeon_ryouzyoku_k9(rand) {
 async function dungeon_ryouzyoku_after_k9(rand) {
   void rand;
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
 
   if (EraChara.get(target).talent.get(0) == 1) {
     await era.printAndWait(`「啊啊～…啊…啊啊啊……我，我还…还是…处女来的啊………」`);
@@ -11624,7 +11624,7 @@ async function dungeon_ryouzyoku_after_k9(rand) {
 async function dungeon_victory_k9(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const a = era_flag.target;
 
   if (rand_n(3) == 0) {
@@ -11680,7 +11680,7 @@ async function dungeon_attack_k9(rand) {
 async function benki_koujo_k9(rand) {
   void rand;
   const a = era_flag.target;
-  const target_name = chara_callname(a); // %SAVESTR:TARGET%
+  const target_name = chara_name(a); // %SAVESTR:TARGET%
 
   if (era_flag.benki_behavior == 0) {
     if (EraChara.get(a).talent.get(76) == 1) {
@@ -11783,9 +11783,9 @@ async function benki_koujo_k9(rand) {
 async function colosseum_kojo_9(rand) {
   void rand;
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const assi = era_flag.assi;
-  const assi_name = chara_callname(assi); // %SAVESTR:ASSI%
+  const assi_name = chara_name(assi); // %SAVESTR:ASSI%
   const master_name = chara_name(0); // %NAME:MASTER%（MASTER 恒角色 0）
 
   if (era_flag.selectcom == 55) {
@@ -11963,8 +11963,8 @@ async function colosseum_kojo_9(rand) {
 async function ntr_koujo_k9(rand, P) {
   void rand;
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
 
   if (EraChara.get(target).cflag.get(650) == 0) {
     // CFLAG:650  = 1（变量语义：CFLAG 族，650）
@@ -12261,7 +12261,7 @@ async function enterenemy_koujo_k9(rand) {
 async function gohoubi_request_koujo_k9(rand) {
   void rand;
   const a = era_flag.target;
-  const cid_name = chara_callname(a); // %SAVESTR:A%（A 即 ARG:0，此处恒等于 TARGET）
+  const cid_name = chara_name(a); // %SAVESTR:A%（A 即 ARG:0，此处恒等于 TARGET）
 
   if (EraChara.get(a).cflag.get(504) == 0) {
     await era.printAndWait(

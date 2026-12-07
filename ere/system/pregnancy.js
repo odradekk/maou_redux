@@ -36,7 +36,7 @@ const { self_kojo } = require('#/kojo/kojo-system');
 const kojo_event = require('#/utils/self-kojo-event');
 const era_flag = require('#/era-utils/era-flag');
 const { nid } = require('#/system/chara/chara-family');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
 const { default_rand } = require('#/utils/numeric');
 
@@ -354,7 +354,7 @@ function run_conception(pair, rand = default_rand) {
     } else {
       const parent = pair.father === 'target' ? era_flag.target : era_flag.assi;
       EraChara.get(cid).cflag.set(111, nid(parent) + 1);
-      EraChara.get(cid).cstr.set(2, chara_callname(parent));
+      EraChara.get(cid).cstr.set(2, chara_name(parent));
     }
   }
   return 0;
@@ -475,7 +475,7 @@ async function child_care_chara(arg) {
   }
 
   // 你去了该角色的育儿室。
-  await era.printAndWait(`你去了${chara_callname(arg)}的育儿室。`);
+  await era.printAndWait(`你去了${chara_name(arg)}的育儿室。`);
   era.print(''); // 空行
   era_flag.target = arg; // TARGET = ARG
   await kojo_event.with_self_kojo_event(13, () =>

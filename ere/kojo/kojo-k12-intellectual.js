@@ -48,7 +48,7 @@ const { heart, self_call } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const { piercing_state } = require('#/system/train/piercing-state');
 const kojo_event = require('#/utils/self-kojo-event');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
@@ -62,7 +62,7 @@ const { register_kojo } = require('#/kojo/kojo-factory');
  */
 async function handle_train() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (era_flag.kojo_switch <= 0) {
@@ -196,7 +196,7 @@ async function handle_train() {
 async function k12_kojo2(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (EraChara.get(target).mark.get(3) == 3 && era_flag.kojo_switch == 2) {
@@ -300,7 +300,7 @@ async function k12_kojo2(rand) {
  */
 async function handle_end() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (era_flag.kojo_switch <= 0) {
@@ -424,7 +424,7 @@ async function kojo_message_com_12(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   const player = era_flag.player;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
   // %阴核(TARGET)%：TALENT:122 则「阴茎」否则「阴核」
   const clitoris_word = (cid) =>
@@ -3875,7 +3875,7 @@ async function kojo_message_com_12(rand) {
 async function dog_kojo_12(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (era_flag.selectcom == 0) {
@@ -5794,7 +5794,7 @@ async function gohoubi_request_koujo_k12(rand) {
   const a = era_flag.target; // A（目标角色）
   const sc = (x = target) => self_call(x); // %SELF_CALL(...)%
   if (EraChara.get(a).cflag.get(504) == 0) {
-    await era.printAndWait(`${chara_callname(a)}想要钱的样子`);
+    await era.printAndWait(`${chara_name(a)}想要钱的样子`);
     await era.printAndWait(`「请给我研究资金！」`);
   } else if (
     EraChara.get(a).cflag.get(504) == 1 ||
@@ -5811,26 +5811,26 @@ async function gohoubi_request_koujo_k12(rand) {
           ? '猪'
           : '马';
     await era.printAndWait(
-      `${chara_callname(a)}提出了与` + beast_word + `交尾的要求`,
+      `${chara_name(a)}提出了与` + beast_word + `交尾的要求`,
     );
     await era.printAndWait(`「想要继续进行异种交配实验」`);
   } else if (EraChara.get(a).cflag.get(504) == 4) {
-    await era.printAndWait(`${chara_callname(a)}想要归来的吻`);
+    await era.printAndWait(`${chara_name(a)}想要归来的吻`);
     await era.printAndWait(`「你的吻对研究很有帮助」`);
   } else if (EraChara.get(a).cflag.get(504) == 5) {
-    await era.printAndWait(`${chara_callname(a)}想要和你做爱`);
+    await era.printAndWait(`${chara_name(a)}想要和你做爱`);
     await era.printAndWait(`「想要你的精液呢」`);
   } else if (EraChara.get(a).cflag.get(504) == 6) {
-    await era.printAndWait(`${chara_callname(a)}想要精液`);
+    await era.printAndWait(`${chara_name(a)}想要精液`);
     await era.printAndWait(`「一喝下你的精液、头脑就格外清晰呢」`);
   } else if (EraChara.get(a).cflag.get(504) == 7) {
-    await era.printAndWait(`${chara_callname(a)}想要开乱交派对`);
+    await era.printAndWait(`${chara_name(a)}想要开乱交派对`);
     await era.printAndWait(`「偶尔也想开开派对试试呢」`);
   } else if (EraChara.get(a).cflag.get(504) == 8) {
-    await era.printAndWait(`${chara_callname(a)}想要你的尿液作为报酬`);
+    await era.printAndWait(`${chara_name(a)}想要你的尿液作为报酬`);
     await era.printAndWait(`「只要是你的东西不管是什么我都会很开心呢」`);
   } else if (EraChara.get(a).cflag.get(504) == 9) {
-    await era.printAndWait(`${chara_callname(a)}想要处男作为报酬`);
+    await era.printAndWait(`${chara_name(a)}想要处男作为报酬`);
     await era.printAndWait(`「对不懂性知识的家伙进行教育是${sc(a)}的义务呢」`);
   }
 }
@@ -6169,7 +6169,7 @@ async function benki_koujo_k12(rand) {
   void rand;
   const target = era_flag.target;
   const a = era_flag.target; // A（肉便器行动对象）
-  const target_name = chara_callname(a); // %SAVESTR:A%（初稿已展开）
+  const target_name = chara_name(a); // %SAVESTR:A%（初稿已展开）
   const sc = (x = target) => self_call(x); // %SELF_CALL(A)%
   const benki_player_name = () => benki_mod.benki_player_name(); // CALL BENKI_PLAYER_NAME
   if (era_flag.benki_behavior == 0) {

@@ -20,7 +20,7 @@ const { estimate_chara } = require('#/system/stronghold/sale');
 const { video_maturo } = require('#/system/stronghold/sell-video');
 const era_flag = require('#/era-utils/era-flag');
 const { search_family } = require('#/system/chara/chara-family');
-const { chara_callname, chara_name } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 // 15 个末路文案合为一张表，按末路编号交给 sell_maturo_k2_branch 分发。
 const K2_ENDINGS = {
@@ -103,7 +103,7 @@ const K2_ENDINGS = {
 
 /** sell_maturo_k2_branch：按末路编号分发 K2_ENDINGS 文案的统一入口。 */
 async function sell_maturo_k2_branch(branch, cid = era_flag.target) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   for (const line of K2_ENDINGS[branch]) {
     await era.printAndWait(line.replaceAll('{name}', name));
   }
@@ -134,7 +134,7 @@ function k2_route(price, sex_maniac, speech_level) {
 /** sell_maturo_k2：宠物市场的牝犬末路。 */
 async function sell_maturo_k2(cid = era_flag.target, { price } = {}) {
   price ??= estimate_chara(cid).price;
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   let buyer;
   let branch;
   let ending;

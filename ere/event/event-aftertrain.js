@@ -26,7 +26,7 @@ const era_exflag = require('#/era-utils/era-exflag');
 const { maou_kouho } = require('#/event/event-nextday');
 const { self_kojo } = require('#/kojo/kojo-system');
 const { self_call } = require('#/kojo/kojo-text');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { palam_settled } = require('#/data/palam-level-const');
 
 /**
@@ -95,15 +95,6 @@ function remember_sale_price(v) {
  */
 function remember_aftertrain_s(v) {
   leftover_s = v;
-}
-
-/**
- * 获取角色称呼（callname:${id}:-1）
- * @param {number} cid
- * @returns {string}
- */
-function chara_name(cid) {
-  return chara_callname(cid);
 }
 
 /** GETCHARA(n) 的等价物：在场返回角色号（= cid，#21 扁平化），不在场 -1 */

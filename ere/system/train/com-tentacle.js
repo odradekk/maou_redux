@@ -42,7 +42,7 @@ const {
   train_message_b,
   train_message_b_family,
 } = require('#/system/train/train-message');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand, idiv, times } = require('#/utils/numeric');
 const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
@@ -380,12 +380,12 @@ async function com208({ target, player, assi }, rand = default_rand) {
   era_tflag.set(402, era_tflag.get(402) + rand(slave_point)); // TFLAG:402 += RAND:RESULT
   const threshold = 10 * EraChara.get(0).cflag.get(9); // 字面角色 0
   if (slave_point < threshold) {
-    era.print(`${chara_callname(target)}被触手弄的手足无措。`);
+    era.print(`${chara_name(target)}被触手弄的手足无措。`);
     await era.waitAnyKey();
     add_lose(target, 0, 10);
     add_lose(target, 1, 200);
   } else {
-    era.print(`${chara_callname(target)}一瞬间就把触手打倒了。`);
+    era.print(`${chara_name(target)}一瞬间就把触手打倒了。`);
     await era.waitAnyKey();
   }
 
@@ -446,9 +446,9 @@ async function syokusyu_milk() {
     !tal(target, 116) &&
     !tal(target, 122)
   ) {
-    era.print(`在触手的挤奶动作下，${chara_callname(target)}流出了母乳。`);
+    era.print(`在触手的挤奶动作下，${chara_name(target)}流出了母乳。`);
     EraChara.get(target).talent.set(130, 1);
-    era.print(`${chara_callname(target)}获得了【母乳体质】！`);
+    era.print(`${chara_name(target)}获得了【母乳体质】！`);
   }
   return 1;
 }
@@ -556,16 +556,14 @@ function zooko_prefix(cid) {
 train_message_b_family.register(100, async () => {
   const target = era_flag.target;
   if (tequip(target, 90)) {
-    era.print(
-      `触手放开了${chara_callname(era_flag.target)}的身体、回到原位了…`,
-    );
+    era.print(`触手放开了${chara_name(era_flag.target)}的身体、回到原位了…`);
     return;
   }
-  let line = `${chara_callname(era_flag.player)}操控着异形的触手、`;
+  let line = `${chara_name(era_flag.player)}操控着异形的触手、`;
   if (in_zooko_msg(target)) {
     line += clothtype_special_text(target);
   } else {
-    line += `将${chara_callname(era_flag.target)}的身体`;
+    line += `将${chara_name(era_flag.target)}的身体`;
   }
   era.print(`${line}缠上了…`);
 });
@@ -622,7 +620,7 @@ for (const [id, spec] of Object.entries(B_TOGGLE)) {
   const com = Number(id);
   train_message_b_family.register(com, async () => {
     const target = era_flag.target;
-    const n = chara_callname(era_flag.target);
+    const n = chara_name(era_flag.target);
     if (tequip(target, spec.bit)) {
       era.print(spec.off(n));
       return;
@@ -640,20 +638,20 @@ train_message_b_family.register(150, async () => {
   const f = fetish(target);
   let tail;
   if (f === '嗅觉') {
-    tail = `${chara_callname(era_flag.target)}坚持不懈地熏陶着那个味道、似乎想要将味道烙进灵魂一般…`;
+    tail = `${chara_name(era_flag.target)}坚持不懈地熏陶着那个味道、似乎想要将味道烙进灵魂一般…`;
   } else if (f === '腋') {
-    tail = `${chara_callname(era_flag.target)}的侧胸不断地爱抚着、并舔起了腋下……`;
+    tail = `${chara_name(era_flag.target)}的侧胸不断地爱抚着、并舔起了腋下……`;
   } else {
     tail = `${f}调教开始了…`;
   }
-  era.print(`${chara_callname(era_flag.player)}向${tail}`); // PRINTFORM 链
+  era.print(`${chara_name(era_flag.player)}向${tail}`); // PRINTFORM 链
   // 裸 PRINTL 只收尾上面那条拼行（前一条没有换行）——不是空行，
   // 这里不补 print（#595）
 });
 
 train_message_a_family.register(150, async () => {
   const target = era_flag.target;
-  const n = chara_callname(era_flag.target);
+  const n = chara_name(era_flag.target);
   const f = fetish(target);
   const smell = f === '嗅觉';
   const addict = abl(target, 40);

@@ -56,7 +56,7 @@ const { register_kojo } = require('#/kojo/kojo-factory');
 const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
-const { chara_callname, chara_name } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 
 /** 读未声明的序号返回 undefined 而非 0（#13），口上条件一律 || 0 保底处理 */
@@ -71,8 +71,8 @@ const { PALAMLV } = require('#/data/palam-level-const');
  */
 async function handle_train() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const master_name = chara_name(0); // %CALLNAME:MASTER%（MASTER 恒角色 0）
   if (era_flag.kojo_switch <= 0) {
     return 0;
@@ -206,7 +206,7 @@ async function handle_train() {
  */
 async function k4_kojo2() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const rand_n = (n) => Math.floor(Math.random() * n);
 
   if (EraChara.get(target).mark.get(3) == 3 && era_flag.kojo_switch == 2) {
@@ -515,8 +515,8 @@ async function handle_end() {
 async function kojo_message_com_4(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const player = era_flag.player; // TALENT:PLAYER:318（手淫的调教者体型分档）
   const palam = (i) => EraChara.get(target).param.get(i) || 0;
   const delta = (i) => EraChara.get(target).delta.get(i) || 0;
@@ -3632,7 +3632,7 @@ async function kojo_message_com_4(rand) {
 async function dog_kojo_4(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
 
   if (era_flag.selectcom == 0) {
     if (EraChara.get(target).cflag.get(301) == 0) {
@@ -4873,7 +4873,7 @@ async function kojo_message_markcng_4() {
  */
 async function self_kojo_k4() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
 
   if (kojo_event.first_kiss_event == 1) {
     if (
@@ -5578,8 +5578,8 @@ async function dungeon_attack_k4(rand) {
  */
 async function colosseum_kojo_4() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const assi_name = chara_callname(era_flag.assi); // %SAVESTR:ASSI%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const assi_name = chara_name(era_flag.assi); // %SAVESTR:ASSI%
   const master_name = chara_name(0); // %NAME:MASTER%
   const assi = era_flag.assi;
   // 死斗场 SC31/21/27 三处同型的武器名：TALENT:ASSI:121/122 有则「阴茎」，

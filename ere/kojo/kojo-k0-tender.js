@@ -48,7 +48,7 @@ const era_flag = require('#/era-utils/era-flag');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
 const { search_family } = require('#/system/chara/chara-family');
-const { chara_callname, chara_name } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 
 /**
@@ -63,8 +63,8 @@ const { PALAMLV } = require('#/data/palam-level-const');
 async function k0_kojo2(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
+  const target_name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
   const sc = () => self_call(target);
   const master_name = chara_name(0);
 
@@ -235,12 +235,12 @@ async function k0_kojo2(rand) {
 // NORMAL，只有直调才能隔离「总开关 == 0」这道检查）。
 async function eventtrain_normal_k0(rand) {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   const sc = () => self_call(target);
   const scf = () => self_call_first(target);
   const master_name = chara_name(0);
   const assi = era_flag.assi;
-  const assi_name = assi >= 0 ? chara_callname(assi) : '';
+  const assi_name = assi >= 0 ? chara_name(assi) : '';
 
   if (era_flag.kojo_switch <= 0) {
     return 0;
@@ -769,7 +769,7 @@ async function eventtrain_normal_k0(rand) {
 // EVENTEND NORMAL 档：调教结束口上。死亡（BASE:0 <= 0）跳过。
 async function handle_end() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   const sc = () => self_call(target);
   const scf = () => self_call_first(target);
   const master_name = chara_name(0);
@@ -869,9 +869,9 @@ async function handle_end() {
  */
 async function self_kojo_k0(_rand, q = 0) {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const assi = era_flag.assi;
-  const assi_name = assi >= 0 ? chara_callname(assi) : ''; // %SAVESTR:ASSI%
+  const assi_name = assi >= 0 ? chara_name(assi) : ''; // %SAVESTR:ASSI%
   const master_name = chara_name(0); // %CALLNAME:MASTER%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
   // %SELF_CALL_FIRST(TARGET)% 在本函数未使用，不定义 scf
@@ -1460,7 +1460,7 @@ async function dungeon_ryouzyoku_k0() {
  */
 async function dungeon_ryouzyoku_after_k0() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
 
   if (EraChara.get(target).talent.get(0) === 1) {
     await era.printAndWait(`「太好了…前面还在…呜～…呜呜～」`);
@@ -1583,7 +1583,7 @@ async function gohoubi_after_koujo_k0(cid, choice) {
   } else if (choice === 2) {
     if ((EraChara.get(target).cflag.get(504) || 0) === 0) {
       await era.printAndWait(`「啊啊、这样就能给受伤的怪物们买治疗薬了」`);
-      await era.printAndWait(`${chara_callname(cid)}露出了慈母般的微笑………`); // %SAVESTR:A%
+      await era.printAndWait(`${chara_name(cid)}露出了慈母般的微笑………`); // %SAVESTR:A%
     } else if ((EraChara.get(target).cflag.get(504) || 0) === 1) {
       if (EraChara.get(target).talent.get(0) === 1) {
         await era.printAndWait(`「啊啊～！被小狗狗侵犯屁股了～…啊～啊啊～♪」`);
@@ -2138,13 +2138,13 @@ async function enterenemy_koujo_k0() {
         line =
           family_id < 0
             ? '「可爱的弟弟……等着我！」'
-            : `「${chara_callname(family_id)}……等着我！」`;
+            : `「${chara_name(family_id)}……等着我！」`;
         break;
       case 4:
         line =
           family_id < 0
             ? '「可爱的妹妹……我来救你了！」'
-            : `「${chara_callname(family_id)}……我来救你了！」`;
+            : `「${chara_name(family_id)}……我来救你了！」`;
         break;
       case 5:
         line = '「爸爸……等着我！」';
@@ -2156,13 +2156,13 @@ async function enterenemy_koujo_k0() {
         line =
           family_id < 0
             ? '「可爱的儿子……等着我！」'
-            : `「${chara_callname(family_id)}……等着我！」`;
+            : `「${chara_name(family_id)}……等着我！」`;
         break;
       case 8:
         line =
           family_id < 0
             ? '「可爱的女儿……我来就你了！」'
-            : `「${chara_callname(family_id)}……我来就你了！」`;
+            : `「${chara_name(family_id)}……我来就你了！」`;
         break;
       default:
         line = '「重要的家人……我来就你了！」';
@@ -2435,9 +2435,9 @@ async function grotesque_koujo_k0(event_type) {
  */
 async function colosseum_kojo_0() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const assi = era_flag.assi; // NO:ASSI（助手角色 ID）
-  const assi_name = assi >= 0 ? chara_callname(assi) : ''; // %SAVESTR:ASSI%
+  const assi_name = assi >= 0 ? chara_name(assi) : ''; // %SAVESTR:ASSI%
   const master_name = chara_name(0); // %NAME:MASTER%
 
   if (era_flag.selectcom === 55) {
@@ -2594,8 +2594,8 @@ async function dog_kojo_0(rand) {
   /* eslint-disable no-irregular-whitespace -- 台词含全角空格（DOG 段，多行模板内无法逐行 disable） */
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (era_flag.selectcom === 0) {
@@ -4136,8 +4136,8 @@ async function dog_kojo_0(rand) {
  */
 async function kojo_message_palamcng_0() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (era_flag.assi > 0 && era_flag.assiplay) {
@@ -4527,8 +4527,8 @@ async function kojo_message_com_0(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
 
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
   const scf = () => self_call_first(target); // %SELF_CALL_FIRST(TARGET)%
   // %阴核(TARGET)%：TALENT:122 则「阴茎」否则「阴核」

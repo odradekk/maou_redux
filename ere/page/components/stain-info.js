@@ -20,7 +20,7 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara_callname, chara_name } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 /** 六个部位的行首（六个分支，三段逐字相同） */
 const STAIN_PARTS = [
@@ -93,10 +93,10 @@ async function stain_info() {
   // 主人（MASTER 恒 0，不受换手影响）
   print_stain_block(chara_name(0), 0);
   // 调教对象（换手后的 TARGET）
-  print_stain_block(chara_callname(era_flag.target), era_flag.target);
+  print_stain_block(chara_name(era_flag.target), era_flag.target);
   // 助手（ASSI < 0 时整段跳过）
   if (era_flag.assi >= 0) {
-    print_stain_block(chara_callname(era_flag.assi), era_flag.assi);
+    print_stain_block(chara_name(era_flag.assi), era_flag.assi);
   }
 
   swap();

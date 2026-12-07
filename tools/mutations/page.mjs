@@ -1584,9 +1584,9 @@ export default [
   {
     desc: 'M8408 ABILITY_UP 魔王行的名字字段宽（12 → 13）',
     file: 'ere/page/page-ability-up.js',
-    find: '            `${pad_display(chara_callname(0), 12)}${NBSP.repeat(8)} ` +',
+    find: '            `${pad_display(chara_name(0), 12)}${NBSP.repeat(8)} ` +',
     replace:
-      '            `${pad_display(chara_callname(0), 13)}${NBSP.repeat(8)} ` +',
+      '            `${pad_display(chara_name(0), 13)}${NBSP.repeat(8)} ` +',
     tests: ['page-ability-up'],
     must_mention: '魔王行的名字与等级按定宽渲染',
   },
@@ -1953,7 +1953,7 @@ export default [
   {
     desc: 'M10104 派遣：魔王之影检查删除（#469）',
     file: 'ere/page/page-campaign.js',
-    find: '    if (EraChara.get(result).talent.get(292)) {\n      era.print(`由于${chara_callname(result)}是魔王之影而无法派遣`);\n      await era.waitAnyKey();\n      continue;\n    }',
+    find: '    if (EraChara.get(result).talent.get(292)) {\n      era.print(`由于${chara_name(result)}是魔王之影而无法派遣`);\n      await era.waitAnyKey();\n      continue;\n    }',
     replace: '    // 变异：魔王之影检查删除',
     tests: ['page-campaign'],
     must_mention: '魔王之影',
@@ -1961,18 +1961,18 @@ export default [
   {
     desc: 'M10105 派遣：已派遣检查失效（=== 12 改 === 120，#469）',
     file: 'ere/page/page-campaign.js',
-    find: '    if (EraChara.get(result).cflag.get(1) === 12) {\n      era.print(`${chara_callname(result)}已经被派遣了`);\n      await era.waitAnyKey();\n      continue;\n    }',
+    find: '    if (EraChara.get(result).cflag.get(1) === 12) {\n      era.print(`${chara_name(result)}已经被派遣了`);\n      await era.waitAnyKey();\n      continue;\n    }',
     replace:
-      '    if (EraChara.get(result).cflag.get(1) === 120) {\n      era.print(`${chara_callname(result)}已经被派遣了`); // 变异：条件失效\n      await era.waitAnyKey();\n      continue;\n    }',
+      '    if (EraChara.get(result).cflag.get(1) === 120) {\n      era.print(`${chara_name(result)}已经被派遣了`); // 变异：条件失效\n      await era.waitAnyKey();\n      continue;\n    }',
     tests: ['page-campaign'],
     must_mention: '已经被派遣了',
   },
   {
     desc: 'M10106 派遣：其他状态检查反转（!== 0 改 === 0，把待机者误挡、其他状态放行，#469）',
     file: 'ere/page/page-campaign.js',
-    find: '    if (EraChara.get(result).cflag.get(1) !== 0) {\n      era.print(`${chara_callname(result)}当前无法被派遣`);\n      await era.waitAnyKey();\n      continue;\n    }',
+    find: '    if (EraChara.get(result).cflag.get(1) !== 0) {\n      era.print(`${chara_name(result)}当前无法被派遣`);\n      await era.waitAnyKey();\n      continue;\n    }',
     replace:
-      '    if (EraChara.get(result).cflag.get(1) === 0) {\n      era.print(`${chara_callname(result)}当前无法被派遣`); // 变异：条件反转\n      await era.waitAnyKey();\n      continue;\n    }',
+      '    if (EraChara.get(result).cflag.get(1) === 0) {\n      era.print(`${chara_name(result)}当前无法被派遣`); // 变异：条件反转\n      await era.waitAnyKey();\n      continue;\n    }',
     tests: ['page-campaign'],
     must_mention: '其他状态（CFLAG:1 == 2，侵攻中）',
   },
@@ -2915,9 +2915,9 @@ export default [
   {
     desc: 'M10816 [2] 结果段的经验除数改坏（SINKOU / 2 改 / 4）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '    const exp_gain = Math.trunc(sinkou / 2);\n    EraChara.get(yusya_i).exp.battle_exp += exp_gain;\n    era.print(`${chara_callname(yusya_i)}获得了${exp_gain}点经验值！`);\n    await era.waitAnyKey();\n  }\n  // 侵攻度条 + DRAWLINE + WAIT（进度条一律读 FLAG:AREA）',
+    find: '    const exp_gain = Math.trunc(sinkou / 2);\n    EraChara.get(yusya_i).exp.battle_exp += exp_gain;\n    era.print(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);\n    await era.waitAnyKey();\n  }\n  // 侵攻度条 + DRAWLINE + WAIT（进度条一律读 FLAG:AREA）',
     replace:
-      '    const exp_gain = Math.trunc(sinkou / 4);\n    EraChara.get(yusya_i).exp.battle_exp += exp_gain; // 变异：除数改坏\n    era.print(`${chara_callname(yusya_i)}获得了${exp_gain}点经验值！`);\n    await era.waitAnyKey();\n  }\n  // 侵攻度条 + DRAWLINE + WAIT（进度条一律读 FLAG:AREA）',
+      '    const exp_gain = Math.trunc(sinkou / 4);\n    EraChara.get(yusya_i).exp.battle_exp += exp_gain; // 变异：除数改坏\n    era.print(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);\n    await era.waitAnyKey();\n  }\n  // 侵攻度条 + DRAWLINE + WAIT（进度条一律读 FLAG:AREA）',
     tests: ['page-invasion'],
     must_mention: '结果段',
   },
@@ -2949,9 +2949,9 @@ export default [
   {
     desc: 'M10820 [2] 性格旁白的档位号改坏（慈爱 160 改 161）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '      160,\n      `${chara_callname(yusya_i)}在侵略的时候依旧全程保持着慈爱的笑容',
+    find: '      160,\n      `${chara_name(yusya_i)}在侵略的时候依旧全程保持着慈爱的笑容',
     replace:
-      '      161,\n      `${chara_callname(yusya_i)}在侵略的时候依旧全程保持着慈爱的笑容',
+      '      161,\n      `${chara_name(yusya_i)}在侵略的时候依旧全程保持着慈爱的笑容',
     tests: ['page-invasion'],
     must_mention: '性格旁白',
   },
@@ -4106,9 +4106,9 @@ export default [
   {
     desc: 'M12076 服饰店现状行与追问行之间补回空行（空白源码行不产生输出）',
     file: 'ere/page/page-tailor.js',
-    find: '    era.print(`要让${chara_callname(arg)}穿上什么？`);',
+    find: '    era.print(`要让${chara_name(arg)}穿上什么？`);',
     replace:
-      "    era.print(''); // 变异：多补一条空行\n    era.print(`要让${chara_callname(arg)}穿上什么？`);",
+      "    era.print(''); // 变异：多补一条空行\n    era.print(`要让${chara_name(arg)}穿上什么？`);",
     tests: ['page-tailor'],
     must_mention: '现状行与追问行之间不夹空行',
   },
@@ -4437,18 +4437,18 @@ export default [
   {
     desc: 'M12252 横幅第一行的首段短横线删掉（拼接的开头那一段）',
     file: 'ere/page/page-chara-info-show.js',
-    find: '      `${dashes()} 魔王之影 『 ${chara_callname(shadow)} 』 ${dashes()}  `,',
+    find: '    era.print(`${dashes()} 魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}  `);',
     replace:
-      '      `魔王之影 『 ${chara_callname(shadow)} 』 ${dashes()}  `, // 变异：首段短横线没了',
+      '    era.print(`魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}  `); // 变异：首段短横线没了',
     tests: ['chara-info-show'],
     must_mention: '横幅第一行',
   },
   {
     desc: 'M12269 横幅第一行的尾随两个空格删掉（两个空格是拼行的一部分）',
     file: 'ere/page/page-chara-info-show.js',
-    find: '      `${dashes()} 魔王之影 『 ${chara_callname(shadow)} 』 ${dashes()}  `,',
+    find: '    era.print(`${dashes()} 魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}  `);',
     replace:
-      '      `${dashes()} 魔王之影 『 ${chara_callname(shadow)} 』 ${dashes()}`, // 变异：尾随两个空格没了',
+      '    era.print(`${dashes()} 魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}`); // 变异：尾随两个空格没了',
     tests: ['chara-info-show'],
     must_mention: '横幅第一行',
   },
@@ -4745,11 +4745,11 @@ export default [
     must_mention: '体力 ×9/10',
   },
   {
-    desc: 'M13217 FORT 绕路（INV_TYPE == 3）平安支的播报把勇者的称呼换成姓名（chara_nickname 改 chara_callname）',
+    desc: 'M13217 FORT 绕路（INV_TYPE == 3）平安支的播报把勇者的称呼换成姓名（chara_nickname 改 chara_name）',
     file: 'ere/system/invasion/invasion-event.js',
     find: '        `${chara_nickname(yusya)}绕开${info.fort}向${info.place}进发，因为路途遥远地形复杂耗费了一些体力。`,',
     replace:
-      '        `${chara_callname(yusya)}绕开${info.fort}向${info.place}进发，因为路途遥远地形复杂耗费了一些体力。`, // 变异：称呼换成姓名',
+      '        `${chara_name(yusya)}绕开${info.fort}向${info.place}进发，因为路途遥远地形复杂耗费了一些体力。`, // 变异：称呼换成姓名',
     tests: ['page-invasion'],
     must_mention: '勇者用称呼而不是姓名',
   },

@@ -20,7 +20,7 @@
  *     ere 侧一律显式传参；本文件内需要时改 era_flag.target 并在轮末还原
  *     （dog_walk 的 SAVE_TARGET 同款）。
  *   - 角色名/称呼的读数源是 callname 表（utils/callname-utils.js，本作
- *     里 = 名前）；角色称呼播报一律 chara_callname(cid)。
+ *     里 = 名前）；角色姓名播报一律 chara_name(cid)。
  *   - EVENTNEWDAY 的影寿命循环（TALENT:292 魔王之影）当前
  *     不可达（292 无写入路径）——按「登记不占位」处理（#119 KYOTEN_EVENT
  *     先例）：代码留接入注释，执行到也不输出。影角色票实现时补真身。
@@ -53,11 +53,7 @@ const { auto_save } = require('#/page/page-save-load');
 const kojo_event = require('#/utils/self-kojo-event');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
-const {
-  chara_callname,
-  chara_name,
-  chara_nickname,
-} = require('#/utils/callname-utils');
+const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 // 三张跨边的被调方，皆由并行票交付、这张工单只接入（各自的调用点
 // 见下方 run_event_nextday 里的调用处）
 const { aphrodisiac_addict } = require('#/event/event-addict');
@@ -107,7 +103,7 @@ function mark_name(n) {
  * @param {number} cid 角色 ID（角色循环的当前目标）
  */
 async function event_futa_f(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   era.print('（呃…这是什么？）');
   era.print(`${name}要【${talent_name(121)}】化吗？`);
   // 两行选项 → 按钮（PR #53 通则，#572）。本屏只印 0/1，两支各有出口，
@@ -233,7 +229,7 @@ async function sometimes_she_comes_back() {
         Math.floor((EraChara.get(cid).maxbase.get(0) || 0) / 10),
       );
       EraChara.get(cid).base.set(1, EraChara.get(cid).maxbase.get(1) || 0);
-      const name = chara_callname(cid);
+      const name = chara_name(cid);
       era.drawLine();
       era.print(
         `早上，${master_name}睁开双眼，发现确实已经死掉了的${name}就站在面前。`,
@@ -481,7 +477,7 @@ async function offervirgin_check(rand = default_rand) {
     return 0;
   }
 
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   const master = chara_nickname(0); // %CALLNAME:MASTER%
   // TEQUIP:35（安全套使用フラグ）在 EraElectron 里
   // 是**调教期专表**：三段寻址在调教外被引擎静默丢弃，写不进去也读不回来。
@@ -598,7 +594,7 @@ async function offervirgin_check(rand = default_rand) {
   if ((EraChara.get(cid).cflag.get(15) || 0) === 0) {
     // 初体験の相手を記録
     EraChara.get(cid).cflag.set(15, 1); // CFLAG:15 = NO:PLAYER + 1（PLAYER = 魔王 = 0 号）
-    EraChara.get(cid).cstr.set(3, chara_callname(0)); // %SAVESTR:PLAYER%
+    EraChara.get(cid).cstr.set(3, chara_name(0)); // %SAVESTR:PLAYER%
     // 目标侧的表读的是 **TALENT:PLAYER:122**（魔王的性别），
     // 不是目标自己的——与下面魔王侧的表正好相反
     const code = first_experience_code(
@@ -752,7 +748,7 @@ async function night_stalking_check(rand = default_rand) {
   const target = pool[index]; // 恒 < pool.length，无需再扫一遍
   index = 0;
 
-  const name = chara_callname(target);
+  const name = chara_name(target);
   era.print(
     `调教结束后，${chara_nickname(0)}正准备上床就寝，${name}突然跑到房间里来。`,
   );
@@ -909,7 +905,7 @@ async function dog_walk(rand = default_rand) {
 
   if (walking !== 0) {
     // 服（三段不换行输出，拼成一行）
-    const name = chara_callname(cid);
+    const name = chara_name(cid);
     const collar =
       play > 0 ? '好像自己散步似地，戴上项圈，四脚爬爬地出去了。' : '';
     era.print(`${clothtype_text(cid)}的${name}${collar}和野狗一起散了散步。`);
@@ -917,7 +913,7 @@ async function dog_walk(rand = default_rand) {
 
   if (play > 0 && no_sex === 0) {
     // 交尾
-    era.print(`${chara_callname(cid)}在散步途中无可忍耐地发情了，`);
+    era.print(`${chara_name(cid)}在散步途中无可忍耐地发情了，`);
     era.print(
       `${open > 0 ? '一边向路人展示着痴态，' : ''}一边引诱着野狗进行了交配。`,
     );
@@ -935,7 +931,7 @@ async function dog_walk(rand = default_rand) {
     EraChara.get(cid).exp.set(0, EraChara.get(cid).exp.get(0) + 1);
   } else if (play > 0 && no_sex === 1) {
     // 交尾無し（口交）
-    era.print(`${chara_callname(cid)}在散步途中无可忍耐地发情了，`);
+    era.print(`${chara_name(cid)}在散步途中无可忍耐地发情了，`);
     era.print(
       `${open > 0 ? '一边向路人展示着痴态，' : ''}一边帮野狗口交起来了。`,
     );
@@ -995,7 +991,7 @@ async function onesho(rand = default_rand) {
     }
     era.drawLine();
 
-    const name = chara_callname(cid);
+    const name = chara_name(cid);
     const palam = (n) => era.get(`palamname:${n}`) ?? '';
     const special = EraChara.get(cid).cflag.get(42) || 0;
     const catheter =
@@ -1167,7 +1163,7 @@ async function morning_fellatio(rand = default_rand) {
   }
 
   const { cid: l, aptitude: a } = chosen;
-  const name = chara_callname(l);
+  const name = chara_name(l);
   era.drawLine();
   await era.printAndWait(`早上，在${name}的口交中醒来。`);
   EraChara.get(l).exp.set(22, EraChara.get(l).exp.get(22) + a); // EXP:L:22 += A
@@ -1315,7 +1311,7 @@ async function event_mazoku(cid) {
     return; // SIF TALENT:魂缚 / RETURN
   }
 
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   EraChara.get(cid).talent.set(321, EraChara.get(cid).talent.get(314) || 0);
 
   if ((EraChara.get(cid).abl.get(11) || 0) >= 3) {
@@ -1362,7 +1358,7 @@ async function event_mazoku(cid) {
  * @param {number} cid 角色 ID（角色循环的当前目标）
  */
 async function event_morasi(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   era.print(`当晚，${name}尿床了…`);
   era.print(`${name}获得了【${talent_name(57)}】。`);
   EraChara.get(cid).talent.set(57, 1);
@@ -1386,7 +1382,7 @@ const YOUJI_CLEARED_TALENTS = [
  * @param {number} cid 角色 ID（角色循环的当前目标）
  */
 async function event_youji(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   era.print('（呃……这是什么？）');
   await era.printAndWait(`${name}的样子有点奇怪……`);
   await era.printAndWait(
@@ -1496,7 +1492,7 @@ async function run_event_nextday() {
   // 排卵诱发剂效果结束（REPEAT 含 0 号位）：有效则播报 + 清零
   for (const cid of era.getAddedCharacters()) {
     if (EraChara.get(cid).cflag.get(109)) {
-      era.print(`${chara_callname(cid)}的排卵诱发剂的效果消失了。`);
+      era.print(`${chara_name(cid)}的排卵诱发剂的效果消失了。`);
       era.drawLine();
       EraChara.get(cid).cflag.set(109, 0);
     }
@@ -1517,7 +1513,7 @@ async function run_event_nextday() {
       EraChara.get(cid).talent.get(153) ||
       EraChara.get(cid).talent.get(154)
     ) {
-      const name = chara_callname(cid);
+      const name = chara_name(cid);
       const birth_day = EraChara.get(cid).cflag.get(110) || 0;
       // 临月前 3 日
       if (birth_day - 3 === era_flag.day_count) {

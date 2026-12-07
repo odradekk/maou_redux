@@ -73,7 +73,7 @@
  *     GROTESQUE，处分方式编号/500/510/520/530 分档空模板）+
  *     ENTERENEMY_KOUJO_K14（台词已填）+ GOHOUBI_REQUEST
  *     （按 CFLAG:A:504 要求奖赏分档，台词已填，%SAVESTR:A% →
- *     chara_callname(a)）+ GOHOUBI_AFTER/OSIOKI
+ *     chara_name(a)）+ GOHOUBI_AFTER/OSIOKI
  *     （读 TFLAG:18，choice 参数传入不使用）+ GOBI
  *     （语尾 PRINTFORM，ARG:0 分档 + 随机三选）。
  *   S5（本片）：全家族注册（key 14）+ main-loop require 接入。
@@ -90,7 +90,7 @@ const era_flag = require('#/era-utils/era-flag');
 const { heart, self_call, self_call_first } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
-const { chara_callname, chara_name } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { piercing_state } = require('#/system/train/piercing-state');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
@@ -123,7 +123,7 @@ const { register_kojo } = require('#/kojo/kojo-factory');
  */
 async function handle_train() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const master_name = chara_name(0); // %NAME:MASTER%（MASTER 恒角色 0）
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
   const scf = () => self_call_first(target); // %SELF_CALL_FIRST(TARGET)%
@@ -5286,7 +5286,7 @@ async function benki_koujo_k14(rand) {
   void rand;
   const a = era_flag.target;
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%（A）
+  const target_name = chara_name(target); // %SAVESTR:TARGET%（A）
   const sc = () => self_call(a); // ${sc()}
 
   if (era_flag.benki_behavior == 0) {
@@ -5930,14 +5930,14 @@ async function enterenemy_koujo_k14(rand) {
 
 /**
  * gohoubi_request_koujo_k14：迎击战果奖赏请求口上。按
- * CFLAG:A:504（要求奖赏）分档，台词已填（%SAVESTR:A% → chara_callname(a)）。
+ * CFLAG:A:504（要求奖赏）分档，台词已填（%SAVESTR:A% → chara_name(a)）。
  */
 async function gohoubi_request_koujo_k14(rand) {
   void rand;
   const a = era_flag.target;
 
   if (EraChara.get(a).cflag.get(504) == 0) {
-    await era.printAndWait(`${chara_callname(a)}提出了想要钱当报酬。`);
+    await era.printAndWait(`${chara_name(a)}提出了想要钱当报酬。`);
   } else if (
     EraChara.get(a).cflag.get(504) == 1 ||
     EraChara.get(a).cflag.get(504) == 2 ||
@@ -5953,22 +5953,20 @@ async function gohoubi_request_koujo_k14(rand) {
           ? '猪'
           : '马';
     await era.printAndWait(
-      `${chara_callname(a)}提出了想要和` + beast_word + `进行交配的奖励。`,
+      `${chara_name(a)}提出了想要和` + beast_word + `进行交配的奖励。`,
     );
   } else if (EraChara.get(a).cflag.get(504) == 4) {
-    await era.printAndWait(
-      `${chara_callname(a)}提出了回来之后想与你接吻的奖励。`,
-    );
+    await era.printAndWait(`${chara_name(a)}提出了回来之后想与你接吻的奖励。`);
   } else if (EraChara.get(a).cflag.get(504) == 5) {
-    await era.printAndWait(`${chara_callname(a)}提出了想与你做爱的奖励。`);
+    await era.printAndWait(`${chara_name(a)}提出了想与你做爱的奖励。`);
   } else if (EraChara.get(a).cflag.get(504) == 6) {
-    await era.printAndWait(`${chara_callname(a)}提出了想要精液的奖励。`);
+    await era.printAndWait(`${chara_name(a)}提出了想要精液的奖励。`);
   } else if (EraChara.get(a).cflag.get(504) == 7) {
-    await era.printAndWait(`${chara_callname(a)}提出了想要海天盛筵的奖励。`);
+    await era.printAndWait(`${chara_name(a)}提出了想要海天盛筵的奖励。`);
   } else if (EraChara.get(a).cflag.get(504) == 8) {
-    await era.printAndWait(`${chara_callname(a)}提出了饮用圣水的奖励。`);
+    await era.printAndWait(`${chara_name(a)}提出了饮用圣水的奖励。`);
   } else if (EraChara.get(a).cflag.get(504) == 9) {
-    await era.printAndWait(`${chara_callname(a)}提出了童贞狩猎的奖励。`);
+    await era.printAndWait(`${chara_name(a)}提出了童贞狩猎的奖励。`);
   }
 }
 

@@ -49,7 +49,7 @@ const {
   peek_aftertrain_s,
   peek_sale_price,
 } = require('#/event/event-aftertrain');
-const { chara_callname, chara_name } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 
 /**
@@ -60,9 +60,9 @@ function bind_ctx(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   const assi = era_flag.assi;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
-  const assi_name = assi >= 0 ? chara_callname(assi) : ''; // %SAVESTR:ASSI%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
+  const assi_name = assi >= 0 ? chara_name(assi) : ''; // %SAVESTR:ASSI%
   const master_name = chara_name(0); // %NAME:MASTER%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
   const scf = () => self_call_first(target); // %SELF_CALL_FIRST(TARGET)%

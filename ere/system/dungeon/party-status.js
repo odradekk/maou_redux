@@ -13,7 +13,7 @@
 
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 /**
  * check_status 的单人判定段（队长 / 仲間A / 仲間B 的同构链）：
@@ -34,7 +34,7 @@ const { chara_callname } = require('#/utils/callname-utils');
  * @returns {number} STATUS 槽位（1 轻伤 / 0 元气满满；2-6 为不可达档）
  */
 function check_status_one(cid, mode) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   const hp_pct = Math.floor(
     (EraChara.get(cid).base.stamina * 100) / EraChara.get(cid).maxbase.stamina,
   );

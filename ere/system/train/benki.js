@@ -76,12 +76,12 @@ const era_flag = require('#/era-utils/era-flag');
 const bitch_log_mod = require('#/kojo/kojo-dungeon-bitch-log');
 const { benki_koujo } = require('#/kojo/kojo-system');
 const { v_able } = require('#/system/train/v-able');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 
 /** 名字读取（#5 决议：本作里 = 名前） */
 function name_of(cid) {
-  return chara_callname(cid);
+  return chara_name(cid);
 }
 
 /** 第三人称代词（TALENT:122 男人取「他」、否则「她」） */

@@ -39,7 +39,7 @@ const era_modsave = require('#/era-utils/era-modsave');
 const era_item = require('#/era-utils/era-item');
 const { get_look_info } = require('#/system/chara/look-info');
 const { change_screen } = require('#/utils/screen-change');
-const { chara_callname, chara_nickname } = require('#/utils/callname-utils');
+const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { EXPLV } = require('#/data/exp-level-const');
 
 const MAX_SALE_PRICE = 25_000_000;
@@ -69,7 +69,7 @@ async function check_sellassiable(cid = era_flag.target) {
     ability(11) >= 5;
   if (!sellable) return 0;
 
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   if ((EraChara.get(cid).cflag.sale_and_assistant || 0) <= 0) {
     era.print(`${name}可以卖掉了`);
     await era.waitAnyKey();
@@ -443,7 +443,7 @@ async function sale_chara(
   const details = estimate_chara(cid, { prostitution_effect });
   const { price } = details;
   if (price <= 0) return -1;
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   print_sale_details(cid, details, prostitution_effect);
   era.print(`${name}能卖出${price}点的样子。`);
   era.print(`把${name}卖掉吗？`);
@@ -503,7 +503,7 @@ async function long_good_bye(cid = era_flag.target) {
     era.drawLine();
     era.println();
     era.print(
-      `那天，${chara_callname(other)}被卖掉的${chara_callname(cid)}坐在马车上，`,
+      `那天，${chara_name(other)}被卖掉的${chara_name(cid)}坐在马车上，`,
     );
     era.print(
       `${EraChara.get(other).talent.never_cries ? '' : '泪眼朦胧了。'}视在脱离视野之前，`,
@@ -585,7 +585,7 @@ async function chara_sale({
           ? `[评价额:${price.toLocaleString('en-US')}点]`
           : '[不能卖掉]';
       const favorite = EraChara.get(cid).cflag.favorite ? ' [☆]' : '';
-      era.printButton(`${chara_callname(cid)} ${price_text}${favorite}`, cid);
+      era.printButton(`${chara_name(cid)} ${price_text}${favorite}`, cid);
     }
     era.drawLine({ content: '‥' });
     era.printButton('- 返回', SALE_BACK_KEY);
@@ -597,7 +597,7 @@ async function chara_sale({
       return SALE_BACK_KEY;
     }
     if (EraChara.get(selected).cflag.favorite) {
-      era.print(`${chara_callname(selected)}在你的收藏列表里，不能卖掉。`);
+      era.print(`${chara_name(selected)}在你的收藏列表里，不能卖掉。`);
       await era.waitAnyKey();
       continue;
     }
@@ -643,11 +643,11 @@ async function sell_milk() {
   if (EraChara.get(target).talent.get(0)) price *= 3; // TALENT:0 = 处女
   if (EraChara.get(target).talent.get(78)) price *= 2; // TALENT:78 = 母乳体质
 
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   era.print(`使用挤奶器从${target_name}身上榨出了${amount}cc的母乳。`);
   const assi = era_flag.assi;
   if (assi > 0 && EraChara.get(assi).abl.get(15)) {
-    const assi_name = chara_callname(assi);
+    const assi_name = chara_name(assi);
     era.print(
       `${assi_name}巧妙地推销，使${target_name}的母乳卖得比平常更贵了。`,
     );

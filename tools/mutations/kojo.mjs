@@ -198,7 +198,7 @@ export default [
     // 的「11 种怪物分派」断言（输出须含被凌辱者名「冒险者」）拦截。
     desc: 'M421 H14 插值承载改坏：arg_name_of 返回固定字符串',
     file: 'ere/kojo/kojo-dungeon-ravish-man.js',
-    find: '  return chara_callname(arg);',
+    find: '  return chara_name(arg);',
     replace: "  return '某人';",
     tests: ['kojo-dungeon-ravish-man'],
     must_mention: '怪物分派',
@@ -2614,11 +2614,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2342 EVENTTRAIN 主体 FLAG:7 <= 0 检查删（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `  const assi_name = chara_callname(assi); // %SAVESTR:ASSI%
+    find: `  const assi_name = chara_name(assi); // %SAVESTR:ASSI%
   if (era_flag.kojo_switch <= 0) {
     return 0;
   }`,
-    replace: `  const assi_name = chara_callname(assi); // %SAVESTR:ASSI%
+    replace: `  const assi_name = chara_name(assi); // %SAVESTR:ASSI%
   if (false) {
     // 变异：FLAG:7 <= 0 检查删
     return 0;
@@ -2906,14 +2906,14 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2364 K11_KOJO2 崩坏条件错格（TALENT:9==1 改 ==0）（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+    find: `  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
 
   if (EraChara.get(target).talent.get(9) == 1 && era_flag.kojo_switch == 2) {
     // 崩坏
     era.drawLine();
     await era.printAndWait(\`「咕嘿……咕嘿嘿嘿………」\`);
 `,
-    replace: `  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+    replace: `  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
 
   
   if (EraChara.get(target).talent.get(9) == 0 && era_flag.kojo_switch == 2) {
@@ -2989,11 +2989,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2369 EVENTEND 主体 FLAG:7 <= 0 检查删（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+    find: `  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   if (era_flag.kojo_switch <= 0) {
     return 0;
   }`,
-    replace: `  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+    replace: `  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   if (false) {
     // 变异：FLAG:7 <= 0 检查删
     return 0;
@@ -16012,14 +16012,14 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2294 K10 KOJO_MESSAGE_PALAMCNG_10 头部检查①ASSI&&ASSIPLAY 条件反转（#241）',
     file: 'ere/kojo/kojo-k10-club.js',
-    find: `  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+    find: `  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   void rand;
 
   if (era_flag.assi > 0 && era_flag.assiplay) {
     return 0;
   }`,
     replace:
-      '  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%\n  void rand;\n\n  if (era_flag.assi > 0 && !era_flag.assiplay) {  // 变异\n    return 0;\n  }',
+      '  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%\n  void rand;\n\n  if (era_flag.assi > 0 && !era_flag.assiplay) {  // 变异\n    return 0;\n  }',
     tests: ['kojo-k10-club'],
     must_mention: '头部检查①ASSI&&ASSIPLAY 静默跳过',
   },
@@ -16036,14 +16036,14 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2296 K10 KOJO_MESSAGE_MARKCNG_10 头部检查①ASSI&&ASSIPLAY 条件反转（#241）',
     file: 'ere/kojo/kojo-k10-club.js',
-    find: `  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+    find: `  const target_name = chara_name(target); // %SAVESTR:TARGET%
   void rand;
 
   if (era_flag.assi > 0 && era_flag.assiplay) {
     return 0;
   }`,
     replace:
-      '  const target_name = chara_callname(target); // %SAVESTR:TARGET%\n  void rand;\n\n  if (era_flag.assi > 0 && !era_flag.assiplay) {  // 变异\n    return 0;\n  }',
+      '  const target_name = chara_name(target); // %SAVESTR:TARGET%\n  void rand;\n\n  if (era_flag.assi > 0 && !era_flag.assiplay) {  // 变异\n    return 0;\n  }',
     tests: ['kojo-k10-club'],
     must_mention: '头部检查①ASSI&&ASSIPLAY 静默跳过',
   },
@@ -17676,16 +17676,16 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     file: 'ere/kojo/kojo-k8-spade.js',
     find: `async function kojo_message_markcng_8() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
 
   if (EraChara.get(target).tequip.get(45)) {
     return 0;
   }`,
     replace: `async function kojo_message_markcng_8() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
 
   if (EraChara.get(target).tequip.get(45) && false) {
     return 0;
@@ -20283,12 +20283,12 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3142 K0 EVENTTRAIN NORMAL 总开关检查删松（<= 0 改 < 0）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: `  const assi_name = assi >= 0 ? chara_callname(assi) : '';
+    find: `  const assi_name = assi >= 0 ? chara_name(assi) : '';
 
   if (era_flag.kojo_switch <= 0) {
     return 0;
   }`,
-    replace: `  const assi_name = assi >= 0 ? chara_callname(assi) : '';
+    replace: `  const assi_name = assi >= 0 ? chara_name(assi) : '';
 
   if (era_flag.kojo_switch < 0) {
     return 0;
@@ -20615,11 +20615,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3176 K0 PALAMCNG 助手调教检查删松（ASSI/ASSIPLAY 改恒 false）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: `  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+    find: `  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (era_flag.assi > 0 && era_flag.assiplay) {`,
-    replace: `  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+    replace: `  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (false) { // 变异：助手检查删松`,
@@ -21447,10 +21447,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3419 K14 GOHOUBI_REQUEST 接吻(4)档台词改字（#245）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `      \`\${chara_callname(a)}提出了回来之后想与你接吻的奖励。\`,
-    );`,
+    find: '    await era.printAndWait(`${chara_name(a)}提出了回来之后想与你接吻的奖励。`);',
     replace:
-      '      `${chara_callname(a)}提出了回来之后想与你接吻的奖励。（变异）`,\n    );',
+      '    await era.printAndWait(`${chara_name(a)}提出了回来之后想与你接吻的奖励。（变异）`);',
     tests: ['kojo-k14-nobleman'],
     must_mention: 'GOHOUBI_REQUEST CFLAG:504==4',
   },
@@ -29477,10 +29476,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M12800 K12 褒美请求·兽名拆回三条（#625：兽名与前后文又各占一行）',
     file: 'ere/kojo/kojo-k12-intellectual.js',
     find: `    await era.printAndWait(
-      \`\${chara_callname(a)}提出了与\` + beast_word + \`交尾的要求\`,
+      \`\${chara_name(a)}提出了与\` + beast_word + \`交尾的要求\`,
     );`,
     replace:
-      '    await era.print(`${chara_callname(a)}提出了与`); // 变异：拆回\n' +
+      '    await era.print(`${chara_name(a)}提出了与`); // 变异：拆回\n' +
       '    await era.print(beast_word); // 变异：拆回\n' +
       '    await era.printAndWait(`交尾的要求`); // 变异：拆回',
     tests: ['kojo-k12-intellectual'],
@@ -29490,10 +29489,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M12801 K14 褒美请求·兽名拆回三条（#625：兽名与前后文又各占一行）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
     find: `    await era.printAndWait(
-      \`\${chara_callname(a)}提出了想要和\` + beast_word + \`进行交配的奖励。\`,
+      \`\${chara_name(a)}提出了想要和\` + beast_word + \`进行交配的奖励。\`,
     );`,
     replace:
-      '    await era.print(`${chara_callname(a)}提出了想要和`); // 变异：拆回\n' +
+      '    await era.print(`${chara_name(a)}提出了想要和`); // 变异：拆回\n' +
       '    await era.print(beast_word); // 变异：拆回\n' +
       '    await era.printAndWait(`进行交配的奖励。`); // 变异：拆回',
     tests: ['kojo-k14-nobleman'],

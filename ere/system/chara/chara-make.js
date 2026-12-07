@@ -60,7 +60,7 @@ const {
   choose_charasteristic,
   choose_haircolor,
 } = require('#/system/chara/chara-and-hair'); // #392 起真身
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 // wearing_cloth_able 自 #215（J5）起为真身（ere/system/train/cloth.js）
 const { wearing_cloth_able } = require('#/system/train/cloth');
 const era_flag = require('#/era-utils/era-flag');
@@ -1941,7 +1941,7 @@ async function rand_chara_make(rand, char_make_inport, campaign_slave = false) {
       // 「异国的」前缀只在异国分支出现（见上方注释）；
       // 收下播报一行由前缀与称呼拼成
       era.print(
-        `${inport_cid === 0 ? '' : '异国的'}冒险者${chara_callname(newchara)}被囚禁在了地牢里！`,
+        `${inport_cid === 0 ? '' : '异国的'}冒险者${chara_name(newchara)}被囚禁在了地牢里！`,
       );
       era.drawLine({ isSolid: true });
       EraChara.get(newchara).cflag.set(1, 0); // CFLAG:1 初始位置

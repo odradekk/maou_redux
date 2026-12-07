@@ -23,7 +23,7 @@
  *     `era.get` 通道）；本文件各函数以 mon_num 形参接收该值，由 ryouzyoku
  *     分派时读出传入（#183 同款处置）。分派循环自己读列对象的三格
  *     （id / rape_type / count），不再经 e_get。
- *   - **%SAVESTR:ARG% 经 chara_callname(arg) 承载**（#5 决议：SAVESTR 无
+ *   - **%SAVESTR:ARG% 经 chara_name(arg) 承载**（#5 决议：SAVESTR 无
  *     引擎通道，#171 实测三段完全静默丢弃）：ARG 是参数角色号（被凌辱者），
  *     与口上文件的 TARGET 不同源，本文件用独立的 arg_name 变量。
  *   - **PRINTDATA/PRINTDATAW（DATAFORM 随机数组）**：在块内随机取一
@@ -125,7 +125,7 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { show_data } = require('#/system/chara/chara-data-screen'); // #390 起真身
 const { gobi_koujo, run_kojo } = require('#/kojo/kojo-system');
 const ravish_man_mod = require('#/kojo/kojo-dungeon-ravish-man');
@@ -141,7 +141,7 @@ function pick(list, rand_n) {
 }
 /** 通用：取被凌辱者名字（%SAVESTR:ARG% 的等价物） */
 function arg_name_of(arg) {
-  return chara_callname(arg);
+  return chara_name(arg);
 }
 
 /**

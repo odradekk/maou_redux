@@ -75,7 +75,7 @@ const {
   battle_column,
 } = require('#/system/dungeon/battle-state');
 const { karma } = require('#/system/dungeon/dungeon');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const {
   clothtype_main2_text,
   clothtype_special_text,
@@ -626,7 +626,7 @@ async function com80(com_context) {
   if (EraChara.get(target).cflag.get(16) === -1) {
     EraChara.get(target).cflag.set(16, 201);
     era_tflag.set(13, 1);
-    EraChara.get(target).cstr.set(4, chara_callname(player));
+    EraChara.get(target).cstr.set(4, chara_name(player));
   }
 
   if (!tal(target, 122) && !tal(player, 122)) {
@@ -1364,7 +1364,7 @@ const PIERCING_INSTALL_V = {
 
 function piercing_status_line(target) {
   const worn = EraChara.get(target).cflag.get(7);
-  let line = `${chara_callname(target)}现在，`;
+  let line = `${chara_name(target)}现在，`;
   if (worn & 1) line += '乳头';
   if (worn & 2) line += '肚脐 ';
   if (worn & 4) line += '左右阴唇 ';
@@ -2115,11 +2115,11 @@ adv_com_family.register(80, async () => {
 train_message_b_family.register(80, async () => {
   const target = era_flag.target;
   const player = era_flag.player;
-  let line = chara_callname(player);
+  let line = chara_name(player);
   if (tal(target, 304) === 8) {
-    line += `用双手紧紧拉扯着${chara_callname(target)}的双马尾、`;
+    line += `用双手紧紧拉扯着${chara_name(target)}的双马尾、`;
   }
-  line += '用阴茎粗暴地肆虐着' + chara_callname(target) + '的喉咙深处…';
+  line += '用阴茎粗暴地肆虐着' + chara_name(target) + '的喉咙深处…';
   era.print(line);
   return 0;
 });
@@ -2127,20 +2127,18 @@ train_message_b_family.register(80, async () => {
 train_message_b_family.register(81, async () => {
   const target = era_flag.target;
   era.print(
-    `${chara_callname(target)}的私处、被${chara_callname(era_flag.player)}用拳头搅动着。`,
+    `${chara_name(target)}的私处、被${chara_name(era_flag.player)}用拳头搅动着。`,
   );
   if (era_tflag.get(899) === 0) {
     if (abl(target, 2) === 2)
-      era.print(`${chara_callname(target)}的私处被彻底打开了。`);
+      era.print(`${chara_name(target)}的私处被彻底打开了。`);
     else if (abl(target, 2) === 3)
-      era.print(`${chara_callname(target)}的私处被张开、一时三刻缩不回去。`);
+      era.print(`${chara_name(target)}的私处被张开、一时三刻缩不回去。`);
     else if (abl(target, 2) === 4)
-      era.print(
-        `${chara_callname(target)}大开的体内、肉壁和子宫口全部清晰可见。`,
-      );
+      era.print(`${chara_name(target)}大开的体内、肉壁和子宫口全部清晰可见。`);
     else if (abl(target, 2) >= 5)
       era.print(
-        `${chara_callname(target)}表情恍惚、面带痴笑、自己用手指拉开着私处口……`,
+        `${chara_name(target)}表情恍惚、面带痴笑、自己用手指拉开着私处口……`,
       );
   }
   return 0;
@@ -2149,18 +2147,18 @@ train_message_b_family.register(81, async () => {
 train_message_b_family.register(82, async () => {
   const target = era_flag.target;
   era.print(
-    `${chara_callname(target)}的肛门、被${chara_callname(era_flag.player)}用拳头搅动着。`,
+    `${chara_name(target)}的肛门、被${chara_name(era_flag.player)}用拳头搅动着。`,
   );
   if (era_tflag.get(899) === 0) {
     if (abl(target, 3) === 2)
-      era.print(`${chara_callname(target)}的肛门、被彻底打开了。`);
+      era.print(`${chara_name(target)}的肛门、被彻底打开了。`);
     else if (abl(target, 3) === 3)
-      era.print(`${chara_callname(target)}的肛门被张开、一时三刻缩不回去。`);
+      era.print(`${chara_name(target)}的肛门被张开、一时三刻缩不回去。`);
     else if (abl(target, 3) === 4)
-      era.print(`${chara_callname(target)}大开的体内、直肠肉壁清晰可见。`);
+      era.print(`${chara_name(target)}大开的体内、直肠肉壁清晰可见。`);
     else if (abl(target, 3) >= 5)
       era.print(
-        `${chara_callname(target)}表情恍惚、面带痴笑、自己用手指拉开着肛门……`,
+        `${chara_name(target)}表情恍惚、面带痴笑、自己用手指拉开着肛门……`,
       );
   }
   return 0;
@@ -2169,14 +2167,14 @@ train_message_b_family.register(82, async () => {
 train_message_b_family.register(83, async () => {
   const target = era_flag.target;
   era.print(
-    `${chara_callname(target)}的私处和肛门、被${chara_callname(era_flag.player)}用拳头搅动着。`,
+    `${chara_name(target)}的私处和肛门、被${chara_name(era_flag.player)}用拳头搅动着。`,
   );
   if (era_tflag.get(899) === 0) {
     if (abl(target, 2) <= 4 || abl(target, 3) <= 4) {
-      era.print(`${chara_callname(target)}双腿乱踢、筋疲力尽。`);
+      era.print(`${chara_name(target)}双腿乱踢、筋疲力尽。`);
       era.print('被张开的私处及肛门、正飞散出大量的粘液。');
     } else if (abl(target, 2) >= 5 && abl(target, 3) >= 5) {
-      era.print(`${chara_callname(target)}回味着被残忍侵犯的余韵。`);
+      era.print(`${chara_name(target)}回味着被残忍侵犯的余韵。`);
       era.print('双手伸到完全张开的私处及肛门处、在周围不停摆弄着。');
     }
   }
@@ -2186,7 +2184,7 @@ train_message_b_family.register(83, async () => {
 train_message_b_family.register(84, async () => {
   const target = era_flag.target;
   const player = era_flag.player;
-  let line = `${chara_callname(player)}把${chara_callname(target)}的`;
+  let line = `${chara_name(player)}把${chara_name(target)}的`;
   if (EraChara.get(target).cflag.get(40) & 8 && abl(target, 17) !== 0) {
     line += `穿着${clothtype_main2_text(target)}的裙摆翻起、`;
   }
@@ -2209,10 +2207,10 @@ train_message_b_family.register(84, async () => {
   }
   era.print(line);
   if (tequip(target, 11) && abl(player, 12) >= 3) {
-    era.print(`${chara_callname(player)}灵活地操纵着蠕虫、玩弄着敏感的顶点…`);
+    era.print(`${chara_name(player)}灵活地操纵着蠕虫、玩弄着敏感的顶点…`);
   } else if (abl(player, 12) >= 3) {
     era.print(
-      `${chara_callname(player)}在${chara_callname(target)}的私处内弯曲手指、刺激着敏感的顶点…`,
+      `${chara_name(player)}在${chara_name(target)}的私处内弯曲手指、刺激着敏感的顶点…`,
     );
   }
   return 0;
@@ -2221,7 +2219,7 @@ train_message_b_family.register(84, async () => {
 train_message_b_family.register(85, async () => {
   const target = era_flag.target;
   const player = era_flag.player;
-  const name = chara_callname(target);
+  const name = chara_name(target);
   const flag40 = EraChara.get(target).cflag.get(40);
   const special = EraChara.get(target).cflag.get(42);
   if (tequip(target, 90)) {
@@ -2237,13 +2235,11 @@ train_message_b_family.register(85, async () => {
     abl(target, 10) >= 3 &&
     abl(target, 17) >= 3
   ) {
-    era.print(
-      `在${chara_callname(player)}的命令下、${name}当场在尿布里撒尿了、`,
-    );
+    era.print(`在${chara_name(player)}的命令下、${name}当场在尿布里撒尿了、`);
     era.print(`${name}表情呆滞、身体颤抖着…`);
   } else if (special === 69 && flag40 & 64) {
     era.print(
-      `在${chara_callname(player)}的命令下、${name}瞬间面红耳赤、当场在尿布里撒尿了…`,
+      `在${chara_name(player)}的命令下、${name}瞬间面红耳赤、当场在尿布里撒尿了…`,
     );
   } else if (
     special === 11 &&
@@ -2252,7 +2248,7 @@ train_message_b_family.register(85, async () => {
     abl(target, 17) >= 3
   ) {
     era.print(
-      `在${chara_callname(player)}的命令下、${name}微笑着、在${clothtype_special_text(target)}里面撒尿了…`,
+      `在${chara_name(player)}的命令下、${name}微笑着、在${clothtype_special_text(target)}里面撒尿了…`,
     );
     era.print('似乎因为被一种全新的方式欺负而愉悦着');
   } else if (special === 11 && flag40 & 64) {
@@ -2299,11 +2295,11 @@ train_message_b_family.register(85, async () => {
     tal(target, 132)
   ) {
     era.print(
-      `${chara_callname(player)}把${name}的双足抱起、手指不停地拨弄着尿道口、`,
+      `${chara_name(player)}把${name}的双足抱起、手指不停地拨弄着尿道口、`,
     );
     era.print(`${name}小小的身体不住颤抖、反射性地拉出尿来了…`);
   } else if (tal(target, 57) && abl(target, 10) >= 3 && abl(target, 21) >= 3) {
-    era.print(`${chara_callname(player)}用指尖玩弄着${name}的尿道口、`);
+    era.print(`${chara_name(player)}用指尖玩弄着${name}的尿道口、`);
     era.print(`${name}无法忍耐、反射性地拉出尿来了…`);
   } else if (
     abl(target, 10) >= 3 &&
@@ -2318,13 +2314,13 @@ train_message_b_family.register(85, async () => {
     abl(target, 17) >= 3 &&
     tequip(target, 54)
   ) {
-    era.print(`${name}在${chara_callname(player)}的命令下、`);
+    era.print(`${name}在${chara_name(player)}的命令下、`);
     era.print('到很多人的道路中间、双脚大开、露出阴部、');
     era.print('在路人的注视下、站着撒尿了…');
   } else if (abl(target, 10) >= 3 && abl(target, 17) >= 3) {
     let line = name;
     if (!tequip(target, 44)) line += '被从后抱起、M字大开脚、';
-    line += `在${chara_callname(player)}的注视下撒尿了…`;
+    line += `在${chara_name(player)}的注视下撒尿了…`;
     era.print(line);
   } else if (tequip(target, 54)) {
     era.print(`${name}充满了羞耻和屈辱的感觉、`);
@@ -2334,9 +2330,7 @@ train_message_b_family.register(85, async () => {
   } else if (tequip(target, 57)) {
     era.print(`${name}蹲下来尿着、完全不敢看镜子里的自己…`);
   } else if (tal(target, 132)) {
-    era.print(
-      `${name}被${chara_callname(player)}像小孩一样提起双脚、尿出来了…`,
-    );
+    era.print(`${name}被${chara_name(player)}像小孩一样提起双脚、尿出来了…`);
   } else {
     era.print(`${name}羞耻得脸红耳赤、在那场合蹲下来撒尿了…`);
   }
@@ -2346,7 +2340,7 @@ train_message_b_family.register(85, async () => {
 train_message_b_family.register(87, async () => {
   const target = era_flag.target;
   const p = piercing_state.p;
-  let line = `${chara_callname(era_flag.player)}将${chara_callname(target)}`;
+  let line = `${chara_name(era_flag.player)}将${chara_name(target)}`;
   if (p === 1) {
     if (palam(target, 5) >= PALAMLV[4]) line += '勃起的';
     else if (abl(target, 1) >= 4) line += '敏感的';
@@ -2392,7 +2386,7 @@ train_message_b_family.register(88, async () => {
   ) {
     era.print(clothtype_special_text(target));
   } else {
-    era.print(`${chara_callname(target)}命令`);
+    era.print(`${chara_name(target)}命令`);
   }
   const beast_name = monster_name(battle_column(BATTLE_COLUMN.MINION_A).id);
   if (tequip(target, 88)) {
@@ -2412,7 +2406,7 @@ train_message_b_family.register(89, async () => {
   ) {
     prefix = clothtype_special_text(target);
   } else {
-    prefix = chara_callname(target);
+    prefix = chara_name(target);
   }
   if (tequip(target, 89)) {
     era.print(`${prefix}把狗叫开了…`);

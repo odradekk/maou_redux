@@ -42,7 +42,7 @@ const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { karma } = require('#/system/chara/chara-stats');
 const { print_button_grid } = require('#/utils/button-grid');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { forced_payment } = require('#/kojo/kojo-forced-payment');
 const {
   expname,
@@ -59,7 +59,7 @@ const {
 const default_rand = (n) => Math.floor(Math.random() * n);
 
 /** 角色的显示名（%SAVESTR:ARG% 的等价物） */
-const name_of = (cid) => chara_callname(cid);
+const name_of = (cid) => chara_name(cid);
 
 /**
  * dungeon_bitch：地下城内卖春入口。

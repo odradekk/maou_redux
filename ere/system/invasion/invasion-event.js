@@ -17,7 +17,7 @@ const { char_make, name_reset } = require('#/system/chara/char-make');
 const { party_char_del } = require('#/system/dungeon/dungeon-party');
 const { print_progress_line } = require('#/system/invasion/invasion-progress');
 const { MAX_CHARANUM } = require('#/event/enter-enemy');
-const { chara_callname, chara_nickname } = require('#/utils/callname-utils');
+const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 
 /**
@@ -85,14 +85,14 @@ async function inv_death_check(arg0, arg1) {
   const elite_hp = EraChara.get(arg1).base.stamina;
   if (elite_hp <= 0) {
     era.print(
-      `${chara_nickname(arg1)}被${chara_callname(arg0)}率领的魔王军消灭了………`,
+      `${chara_nickname(arg1)}被${chara_name(arg0)}率领的魔王军消灭了………`,
     );
     era.println(); // PRINTL
     return 2;
   }
   if (elite_hp <= 100) {
     era.print(
-      `${chara_nickname(arg1)}被${chara_callname(arg0)}率领的魔王军击溃了………`,
+      `${chara_nickname(arg1)}被${chara_name(arg0)}率领的魔王军击溃了………`,
     );
     era.println();
     return 2;
@@ -112,10 +112,8 @@ async function inv_death_check(arg0, arg1) {
     EraChara.get(arg0).talent.crazylord_captive !== 0 &&
     captive_route()
   ) {
-    era.print(
-      `被狂王俘虏过的${chara_callname(arg0)}丧失了战意，抛下武器投降了。`,
-    );
-    era.print(`${chara_nickname(arg1)}俘获了${chara_callname(arg0)}………`); // PRINTFORMW
+    era.print(`被狂王俘虏过的${chara_name(arg0)}丧失了战意，抛下武器投降了。`);
+    era.print(`${chara_nickname(arg1)}俘获了${chara_name(arg0)}………`); // PRINTFORMW
     await era.waitAnyKey();
     EraChara.get(arg0).cflag.state = 9; // （CFLAG(ARG:0) 的第 1 位）= 9
     era.drawLine();
@@ -128,20 +126,20 @@ async function inv_death_check(arg0, arg1) {
     hero_hp <= 0
       ? {
           head: `魔王军被${chara_nickname(arg1)}消灭了，`,
-          captured: `${chara_callname(arg0)}也被俘虏了…………`,
-          escaped: `${chara_callname(arg0)}孤身逃了回来…………`,
+          captured: `${chara_name(arg0)}也被俘虏了…………`,
+          escaped: `${chara_name(arg0)}孤身逃了回来…………`,
         }
       : hero_hp <= 300
         ? {
             head: `魔王军被${chara_nickname(arg1)}击溃了，`,
-            captured: `${chara_callname(arg0)}也被俘虏了…………`,
-            escaped: `${chara_callname(arg0)}从乱军中逃了回来…………`,
+            captured: `${chara_name(arg0)}也被俘虏了…………`,
+            escaped: `${chara_name(arg0)}从乱军中逃了回来…………`,
           }
         : hero_mp <= 0
           ? {
               head: `被${chara_nickname(arg1)}包围的魔王军失去战斗的意志投降了，`,
-              captured: `${chara_callname(arg0)}被投降的部下献给了${chara_nickname(arg1)}…………`,
-              escaped: `${chara_callname(arg0)}没脸见人地逃了回来…………`,
+              captured: `${chara_name(arg0)}被投降的部下献给了${chara_nickname(arg1)}…………`,
+              escaped: `${chara_name(arg0)}没脸见人地逃了回来…………`,
             }
           : null;
   if (collapse === null) {
@@ -209,9 +207,7 @@ async function seiei_battle(area, state, rand) {
   await era.waitAnyKey();
   era.print('精锐部队出现了！');
   await era.waitAnyKey();
-  era.print(
-    `你的勇者${chara_callname(yusya)}率领着魔王军和精锐部队展开了战斗！`,
-  );
+  era.print(`你的勇者${chara_name(yusya)}率领着魔王军和精锐部队展开了战斗！`);
   await era.waitAnyKey();
   era.print('（怪物的战斗力将被添加到攻击力和体力和气力上）');
   await era.waitAnyKey();
@@ -255,13 +251,13 @@ async function seiei_battle(area, state, rand) {
       await era.waitAnyKey();
       era.print('没有时间了，战线已经不可能再维持下去了！'); // PRINTFORML
       era.print(
-        `${chara_callname(yusya)}的部队开始了后退，怪物们在后退中溃散着。`, // PRINTFORML
+        `${chara_name(yusya)}的部队开始了后退，怪物们在后退中溃散着。`, // PRINTFORML
       );
       era.print('最终活着回来的怪物不到十只………'); // PRINTFORML
       era.println(); // PRINTL（空行）
       const gained = Math.trunc(sinkou / 10);
       EraChara.get(yusya).exp.battle_exp += gained;
-      era.print(`${chara_callname(yusya)}获得了${gained}点经验值！`); // PRINTFORMW
+      era.print(`${chara_name(yusya)}获得了${gained}点经验值！`); // PRINTFORMW
       await era.waitAnyKey();
       await seiei_cleanup(seiei);
       return 1;
@@ -269,7 +265,7 @@ async function seiei_battle(area, state, rand) {
 
     // 双方状态（HP/气力条 + 攻防行；BARSTR → progress 格的偏离见文件头）
     era.drawLine();
-    era.print(`魔王军 ${chara_callname(yusya)}`);
+    era.print(`魔王军 ${chara_name(yusya)}`);
     print_progress_line(
       'HP',
       EraChara.get(yusya).base.stamina,
@@ -322,7 +318,7 @@ async function seiei_battle(area, state, rand) {
         era.print('迅猛的一击！');
       }
       era.print(
-        `${chara_callname(yusya)}率领魔王军的攻击使${chara_nickname(seiei)}受到了${damage * (crit ? 4 : 2)}点伤害！`,
+        `${chara_name(yusya)}率领魔王军的攻击使${chara_nickname(seiei)}受到了${damage * (crit ? 4 : 2)}点伤害！`,
       );
       if (EraChara.get(seiei).talent.ninjutsu === 0) {
         // 无「忍术」时攻防也受损（÷100 向零截断）
@@ -335,9 +331,7 @@ async function seiei_battle(area, state, rand) {
       EraChara.get(seiei).base.willpower -= damage * (crit ? 4 : 2);
       await era.waitAnyKey(); // WAIT
     } else {
-      era.print(
-        `${chara_nickname(seiei)}承受着${chara_callname(yusya)}的攻击。`,
-      );
+      era.print(`${chara_nickname(seiei)}承受着${chara_name(yusya)}的攻击。`);
       EraChara.get(seiei).cflag.defense = Math.trunc(
         EraChara.get(seiei).cflag.defense / 2,
       );
@@ -349,7 +343,7 @@ async function seiei_battle(area, state, rand) {
       // 魔王侧获得胜利
       const gained = Math.trunc(sinkou / 5);
       EraChara.get(yusya).exp.battle_exp += gained;
-      era.print(`${chara_callname(yusya)}获得了${gained}点经验值！`);
+      era.print(`${chara_name(yusya)}获得了${gained}点经验值！`);
       await era.waitAnyKey();
       await seiei_cleanup(seiei);
       break;
@@ -367,7 +361,7 @@ async function seiei_battle(area, state, rand) {
       );
       const damage = EraChara.get(seiei).cflag.attack - guard;
       era.print(
-        `${chara_nickname(seiei)}发起进攻使${chara_callname(yusya)}率领的魔王军受到了${damage * 5}点伤害！`,
+        `${chara_nickname(seiei)}发起进攻使${chara_name(yusya)}率领的魔王军受到了${damage * 5}点伤害！`,
       );
       if (EraChara.get(yusya).talent.ninjutsu === 0) {
         EraChara.get(yusya).cflag.attack -= Math.trunc(damage / 100);
@@ -380,7 +374,7 @@ async function seiei_battle(area, state, rand) {
       await era.waitAnyKey(); // WAIT
     } else {
       era.print(
-        `${chara_callname(yusya)}率领的魔王军承受着${chara_nickname(seiei)}的攻击。`,
+        `${chara_name(yusya)}率领的魔王军承受着${chara_nickname(seiei)}的攻击。`,
       );
       EraChara.get(yusya).cflag.defense = Math.trunc(
         Math.trunc(EraChara.get(yusya).cflag.defense / 3) * 2,
@@ -650,7 +644,7 @@ async function invasion_event_fort(
         EraChara.get(yusya).base.stamina = Math.trunc(
           EraChara.get(yusya).base.stamina / 2,
         );
-        era.print(`${chara_callname(yusya)}的体力减少了一半！`);
+        era.print(`${chara_name(yusya)}的体力减少了一半！`);
         // 注意：这里的 PRINTFORML 后没有 WAIT，等键由后面的 WAIT 承担
       }
       era.print('怪物数量减少了50%');
@@ -668,7 +662,7 @@ async function invasion_event_fort(
       EraChara.get(yusya).base.stamina = Math.trunc(
         (EraChara.get(yusya).base.stamina * 3) / 10,
       );
-      era.print(`${chara_callname(yusya)}的体力减少了70%！`);
+      era.print(`${chara_name(yusya)}的体力减少了70%！`);
     } else {
       era.println();
     }
@@ -725,7 +719,7 @@ async function invasion_event_fort(
       era.print(`侥幸获胜的魔王军，继续向${info.place}进发。`);
       era.print('');
       EraChara.get(yusya).base.stamina = 1;
-      era.print(`${chara_callname(yusya)}的体力归零`);
+      era.print(`${chara_name(yusya)}的体力归零`);
       state.sinkou = Math.trunc((state.sinkou * 7) / 10);
       era.print('怪物数量减少了30%');
       await era.waitAnyKey(); // WAIT
@@ -869,7 +863,7 @@ function fort_hero_reward(inv_type, state, divisor) {
   }
   const gained = Math.trunc(state.sinkou / divisor);
   EraChara.get(state.yusya_i).exp.battle_exp += gained;
-  era.print(`${chara_callname(state.yusya_i)}获得了${gained}点经验值！`);
+  era.print(`${chara_name(state.yusya_i)}获得了${gained}点经验值！`);
 }
 
 /**

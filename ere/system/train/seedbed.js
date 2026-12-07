@@ -8,7 +8,7 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 const {
   conception_check_syoku_to_t,
@@ -24,9 +24,7 @@ function get(name) {
 
 async function naedoko_man(cid) {
   era.drawLine();
-  await era.printAndWait(
-    `${chara_callname(cid)}被成群的梦魔包围，榨取着精液。`,
-  );
+  await era.printAndWait(`${chara_name(cid)}被成群的梦魔包围，榨取着精液。`);
   await era.printAndWait('梦魔们面带调笑，排着队翘起屁股，');
   await era.printAndWait(
     '直到让全员怀孕为止，使用精力增强的魔法让他一直勃起着。',
@@ -50,7 +48,7 @@ async function naedoko_man(cid) {
 
 async function naedoko_not_v(cid) {
   era.drawLine();
-  await era.printAndWait(`${chara_callname(cid)}被魔兽在菊穴内产了卵。`);
+  await era.printAndWait(`${chara_name(cid)}被魔兽在菊穴内产了卵。`);
   await era.printAndWait('卵在肠内茁壮成长，伴随着激烈的快感被排出来了…………');
   const level = EraChara.get(0).cflag.get(9);
   era.print(`肛门点数+${level * 10}`);
@@ -86,7 +84,7 @@ async function naedoko(cid, rand_n = default_rand) {
   }
 
   era.drawLine();
-  await era.printAndWait(`${chara_callname(cid)}的肉壁，被带孔的触手填满了`);
+  await era.printAndWait(`${chara_name(cid)}的肉壁，被带孔的触手填满了`);
   await era.printAndWait('触手不断地把养分、媚药及精液灌溉进去');
   if (get(`talent:${cid}:0`) === 1) {
     EraChara.get(cid).talent.set(0, 0);

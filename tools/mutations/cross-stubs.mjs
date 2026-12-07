@@ -308,9 +308,9 @@ export default [
   {
     desc: 'M6601 慈爱来袭口上的弟弟称呼分支文本改错',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: "            ? '「可爱的弟弟……等着我！」'\n            : `「${chara_callname(family_id)}……等着我！」`;",
+    find: "            ? '「可爱的弟弟……等着我！」'\n            : `「${chara_name(family_id)}……等着我！」`;",
     replace:
-      "            ? '「可爱的弟弟……等着我！」'\n            : `「${chara_callname(family_id)}……我来救你了！」`;",
+      "            ? '「可爱的弟弟……等着我！」'\n            : `「${chara_name(family_id)}……我来救你了！」`;",
     tests: ['cross-stubs'],
     must_mention: '慈爱来袭口上会找到家人并按关系称呼',
   },

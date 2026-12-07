@@ -34,7 +34,7 @@ const { invasion_ryouzyoku } = require('#/system/invasion/invasion-ravish');
 const { change_screen } = require('#/utils/screen-change');
 const { life_list_item } = require('#/page/page-life-list');
 const { get_enemy } = require('#/event/enter-enemy');
-const { chara_callname, chara_nickname } = require('#/utils/callname-utils');
+const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { print_button_grid } = require('#/utils/button-grid');
 const { default_rand } = require('#/utils/numeric');
 
@@ -529,7 +529,7 @@ async function raid_result_section(region, yusya_i, inkou) {
   const conquered = era_flag.get(region.sindo) !== 0;
   let sinkou = inkou;
   era.print(
-    `${chara_callname(yusya_i)}得到了魔王的力量！${region.name}被掠夺了。（善恶值:-5）`,
+    `${chara_name(yusya_i)}得到了魔王的力量！${region.name}被掠夺了。（善恶值:-5）`,
   ); // （PRINTFORM + PRINT 地区名 + PRINTW）
   await era.waitAnyKey();
   karma(yusya_i, -5); // CALL KARMA, YUSYA_I, -5
@@ -547,7 +547,7 @@ async function raid_result_section(region, yusya_i, inkou) {
   era_exflag.legit_money += sinkou; // EX_FLAG:4444 +=
   const exp_gain = Math.floor(sinkou / 20); // SINKOU / 20
   EraChara.get(yusya_i).exp.battle_exp += exp_gain;
-  era.print(`${chara_callname(yusya_i)}获得了${exp_gain}点经验值！`);
+  era.print(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);
   await era.waitAnyKey();
   // 侵攻度条 + DRAWLINE + WAIT（进度条一律读 FLAG:AREA）
   era.drawLine();
@@ -578,7 +578,7 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
   const conquered = era_flag.get(region.sindo) !== 0;
   let sinkou = inkou;
   era.print(
-    `${chara_callname(yusya_i)}带着怪物到达了${region.name}，尽可能地施暴着。（善良值:-50）`,
+    `${chara_name(yusya_i)}带着怪物到达了${region.name}，尽可能地施暴着。（善良值:-50）`,
   ); // （PRINTFORM + PRINT 地区名 + PRINTW）
   await era.waitAnyKey();
   karma(yusya_i, -50); // CALL KARMA, YUSYA_I, -50
@@ -586,28 +586,28 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
   const personality = [
     [
       160,
-      `${chara_callname(yusya_i)}在侵略的时候依旧全程保持着慈爱的笑容，她终于明白到一切都是为了${chara_callname(0)}而存在的………`,
+      `${chara_name(yusya_i)}在侵略的时候依旧全程保持着慈爱的笑容，她终于明白到一切都是为了${chara_name(0)}而存在的………`,
     ],
     [
       161,
-      `${chara_callname(yusya_i)}身先士卒，第一个飞跳入战场里，而且最后毫发无损。`,
+      `${chara_name(yusya_i)}身先士卒，第一个飞跳入战场里，而且最后毫发无损。`,
     ],
-    [162, `${chara_callname(yusya_i)}是优秀的指挥官，带领着怪物们侵略了。`],
+    [162, `${chara_name(yusya_i)}是优秀的指挥官，带领着怪物们侵略了。`],
     [
       163,
-      `${chara_callname(yusya_i)}穿着${chara_callname(0)}赐予的被诅咒的铠甲，高声大笑着率领怪物们突击了………`,
+      `${chara_name(yusya_i)}穿着${chara_name(0)}赐予的被诅咒的铠甲，高声大笑着率领怪物们突击了………`,
     ],
     [
       164,
-      `${chara_callname(yusya_i)}冷哼着耻笑跪求饶命的草民，随手将他们交给饥饿的巨兽了。`,
+      `${chara_name(yusya_i)}冷哼着耻笑跪求饶命的草民，随手将他们交给饥饿的巨兽了。`,
     ],
     [
       165,
-      `${chara_callname(yusya_i)}一边发出异样的笑声，一边用手中的火把将四周都点燃了………`,
+      `${chara_name(yusya_i)}一边发出异样的笑声，一边用手中的火把将四周都点燃了………`,
     ],
     [
       166,
-      `${chara_callname(yusya_i)}把侵略时所抢夺的金银财宝都献给了${chara_callname(0)}………`,
+      `${chara_name(yusya_i)}把侵略时所抢夺的金银财宝都献给了${chara_name(0)}………`,
     ],
   ].find(([talent]) => EraChara.get(yusya_i).talent.get(talent) !== 0);
   if (personality === undefined) {
@@ -625,7 +625,7 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
     era_exflag.legit_money += sinkou * 5;
     const exp_gain = Math.trunc(sinkou / 2);
     EraChara.get(yusya_i).exp.battle_exp += exp_gain;
-    era.print(`${chara_callname(yusya_i)}获得了${exp_gain}点经验值！`);
+    era.print(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);
     await era.waitAnyKey();
   } else {
     // （未征服）
@@ -635,7 +635,7 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
     era_exflag.legit_money += sinkou * 5;
     const exp_gain = Math.trunc(sinkou / 2);
     EraChara.get(yusya_i).exp.battle_exp += exp_gain;
-    era.print(`${chara_callname(yusya_i)}获得了${exp_gain}点经验值！`);
+    era.print(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);
     await era.waitAnyKey();
   }
   // 侵攻度条 + DRAWLINE + WAIT（进度条一律读 FLAG:AREA）
@@ -952,7 +952,7 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
   } else {
     // ===== 魔力结果段 =====
     // %SAVESTR:MASTER%的魔力爆发出来了！
-    era.print(`${chara_callname(0)}的魔力爆发出来了！`);
+    era.print(`${chara_name(0)}的魔力爆发出来了！`);
     await era.waitAnyKey();
     // 威力分档的演出文本
     const burst =
@@ -978,7 +978,7 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
       exp_sinkou = Math.min(exp_sinkou, 10000 * 10);
     }
     const exp_gain = Math.floor(exp_sinkou / 2);
-    era.print(`${chara_callname(0)}得到了${exp_gain}点经验值！`);
+    era.print(`${chara_name(0)}得到了${exp_gain}点经验值！`);
     await era.waitAnyKey();
     EraChara.get(0).exp.battle_exp += exp_gain; // EXP:0:80（魔王的侵略经验）
     era.drawLine();

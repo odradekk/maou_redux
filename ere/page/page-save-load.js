@@ -29,7 +29,7 @@
  *     addCharacter 会给每个新角色把这个槽预置成空串（引擎的 cstr 分支用
  *     `?? ""`），读侧 `|| ''` 与写入都不受影响；旧档里已加入的角色仍是
  *     undefined，同样按空串用。登记带来的只是「新角色的槽存在且为空」）；
- *   - SAVESTR:TARGET（build_save_info 的调教对象名）→ chara_callname(target)
+ *   - SAVESTR:TARGET（build_save_info 的调教对象名）→ chara_name(target)
  *     （读 callname:<角色号>:-1；#5 决议：SAVESTR 的名字承载归内置 callname）；
  *   - GETTIMES() → get_times()（`YYYY/MM/DD HH:MM:SS`，技能
  *     in-expression-functions.md）；
@@ -99,7 +99,7 @@ const { handle_load } = require('#/event/event-load');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { input_text } = require('#/utils/input-text');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 /**
  * 分页步长：SAVENOS()（「表示するセーブデータ数」配置）的默认值 20。
@@ -317,8 +317,8 @@ function build_save_info() {
   // TARGET >= 1 → 正在调教段（SAVESTR:TARGET）
   if (era_flag.target >= 1) {
     // SAVESTR:TARGET → callname 的 -1 下标（#5 决议；引擎里 callname:<号> 不
-    // 带下标读到的是整个名字表对象——必须用 chara_callname 读 -1）
-    text += ` 正在调教:${chara_callname(era_flag.target)}`;
+    // 带下标读到的是整个名字表对象——必须用 chara_name 读 -1）
+    text += ` 正在调教:${chara_name(era_flag.target)}`;
   }
   const story = EraChara.get(0).cstr.get(99);
   if (story.length > 0) {
