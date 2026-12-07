@@ -57,6 +57,7 @@ const {
   clothtype_main2_text,
   clothtype_special_text,
 } = require('#/utils/clothtype-utils');
+const { default_rand } = require('#/utils/numeric');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { CLOTH_BIT } = require('#/data/chara-const');
 
@@ -81,7 +82,7 @@ const train_message_a_family = new DispatchFamily(
 // 归为零输出（#565 删占位回落），哨兵随之退役。
 
 /** 随机源（[0, n) 整数，缺省均匀随机；get_adv_com 同款注入形状，#219 起） */
-const rand_source = () => (n) => Math.floor(Math.random() * n);
+const rand_source = () => default_rand;
 
 // —— 公共段的读数缺省处理（未声明下标返回 undefined，#13） ——
 

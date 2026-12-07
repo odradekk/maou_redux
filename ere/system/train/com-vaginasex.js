@@ -36,7 +36,7 @@ const era_flag = require('#/era-utils/era-flag');
 const era_tflag = require('#/era-utils/era-tflag');
 const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { incest } = require('#/system/train/incest');
-const { times } = require('#/utils/numeric');
+const { default_rand, times } = require('#/utils/numeric');
 const { chara_name } = require('#/utils/callname-utils');
 
 /** incest 使用当前 TARGET/PLAYER 计算亲族关系。 */
@@ -96,7 +96,7 @@ const SPIRIT_RATE = [0.5, 0.8, 1.2, 1.5, 1.8, 2.4]; // 侍奉精神（ABL:16）
  * @returns {Promise<void>}
  */
 async function com_ejac_player_sex(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const cid = era_flag.target;
   const player = era_flag.player;
   if (tequip(cid, 89)) {
@@ -386,7 +386,7 @@ async function confirm_lost_virgin() {
  * @returns {Promise<void>}
  */
 async function com_after_vagina_sex(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const cid = era_flag.target;
   const player = era_flag.player;
 

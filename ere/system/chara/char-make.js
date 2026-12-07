@@ -12,6 +12,7 @@ const { chara_make_inport } = require('#/system/chara/chara-make-inport');
 const { char_init } = require('#/system/chara/chara-init');
 const { chara_make_inherit } = require('#/system/chara/chara-make-inherit');
 const { chara_name_define, cn_rebuild } = require('#/system/chara/chara-name');
+const { default_rand } = require('#/utils/numeric');
 
 /**
  * char_make：角色生成入口。
@@ -68,7 +69,7 @@ async function set_char_cloth(cid, rand) {
  * @returns {Promise<number>} 0 = 非异国勇者；> 0 = 新建的异国勇者角色号
  */
 async function char_make_inport(arg0 = 1, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   if (rand_n(arg0) !== 0) {
     return 0;
   }

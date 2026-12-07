@@ -107,12 +107,13 @@ const era_flag = require('#/era-utils/era-flag');
 const { heart } = require('#/kojo/kojo-text');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
 
 /** RAND:N 的默认随机源（本文件的 on() 事件处理器不经分发注入 rand） */
-const rand_n = (n) => Math.floor(Math.random() * n);
+const rand_n = default_rand;
 /** MASTER 恒为角色 0（K1 kojo-k1-confident.js 同款先例） */
 const MASTER = 0;
 
@@ -1348,7 +1349,7 @@ async function handle_end() {
  * @returns {Promise<number>} 0（RETURN 0；TRYCALLFORM 不读返回值）
  */
 async function kojo_message_com_11(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const player = era_flag.player;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
@@ -20555,7 +20556,7 @@ async function kojo_message_com_11(rand) {
 }
 
 async function dog_kojo_11(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
 
   if (era_flag.selectcom === 0) {

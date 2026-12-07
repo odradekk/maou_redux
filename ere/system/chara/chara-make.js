@@ -61,6 +61,7 @@ const {
   choose_haircolor,
 } = require('#/system/chara/chara-and-hair'); // #392 起真身
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 // wearing_cloth_able 自 #215（J5）起为真身（ere/system/train/cloth.js）
 const { wearing_cloth_able } = require('#/system/train/cloth');
 const era_flag = require('#/era-utils/era-flag');
@@ -102,7 +103,7 @@ const { st_up } = require('#/system/dungeon/dungeon-lvup'); // #565 起接入
  * @returns {Promise<number>} 角色号
  */
 async function chara_make(cid, arg1 = 0, arg2 = 0, rand, template_id = cid) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const offspring = (EraChara.get(cid).ex_talent.get(2) || 0) !== 0; // EX_TALENT:2 后代
 
   // 性别（后代不掷；赤森奴隶恒 0 见文件头）
@@ -1714,7 +1715,7 @@ let character = 0; // 上一次的性格档（-1 = 未定义）
 let xingge = 0; // 性格设定值（查 GENERAL_CHARASTERISTICS 表写入，调 chara_make 时传入）
 
 async function rand_chara_make(rand, char_make_inport, campaign_slave = false) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const inport_check = char_make_inport ?? (() => Promise.resolve(0));
   // 换人重挑的循环入口
   for (;;) {

@@ -254,9 +254,9 @@ export default [
   {
     desc: 'M17957 相殺抽池：缺省随机源仍按池数折算（候选只剩一个时越出候选集）',
     file: 'ere/system/train/juel-check.js',
-    find: '      candidates[rng ? rng() : Math.floor(Math.random() * candidates.length)];',
+    find: '    const pick = candidates[rng ? rng() : default_rand(candidates.length)];',
     replace:
-      '      candidates[rng ? rng() : Math.floor(Math.random() * pools.length)];',
+      '    const pick = candidates[rng ? rng() : default_rand(pools.length)];',
     tests: ['juel-check'],
     must_mention: '缺省随机源被抽',
   },
@@ -541,7 +541,7 @@ export default [
   {
     desc: 'M748 升格规则收不到随机源（get_adv_com 不注入缺省 rand——签名契约破）',
     file: 'ere/system/train/com-adv.js',
-    find: `  const rule_rand = rand ?? ((n) => Math.floor(Math.random() * n));`,
+    find: `  const rule_rand = rand ?? default_rand;`,
     replace: `  const rule_rand = undefined; // 变异：随机源不注入`,
     tests: ['com-dispatch'],
     must_mention: 'rand 必须以函数形式注入规则',
@@ -5121,13 +5121,9 @@ export default [
     desc: 'M9590 TARGET_EJAC_CHECK 未熟随机修正 tal(135) 条件焊死为恒假',
     file: 'ere/system/train/source-check.js',
     find: `  const is_mijyuku = !!tal(135);
-  const mijyuku = is_mijyuku
-    ? Math.floor(Math.random() * 700) - Math.floor(Math.random() * 800) + 400
-    : 0;`,
+  const mijyuku = is_mijyuku ? default_rand(700) - default_rand(800) + 400 : 0;`,
     replace: `  const is_mijyuku = false; // 变异：tal(135) 焊死为恒假
-  const mijyuku = is_mijyuku
-    ? Math.floor(Math.random() * 700) - Math.floor(Math.random() * 800) + 400
-    : 0;`,
+  const mijyuku = is_mijyuku ? default_rand(700) - default_rand(800) + 400 : 0;`,
     tests: ['source-check'],
     must_mention: '未熟（TALENT:135）BASE:2 < 2000',
   },

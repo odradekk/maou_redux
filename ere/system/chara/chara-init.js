@@ -25,6 +25,7 @@ const { random_self_call } = require('#/system/chara/chara-self-call'); // #383 
 const { char_body_generate_wapped } = require('#/system/chara/chara-body'); // #385 起真身
 const { st_up } = require('#/system/dungeon/dungeon-lvup');
 const { SETTING_MASK } = require('#/data/setting-const');
+const { default_rand } = require('#/utils/numeric');
 
 /**
  * char_init：初始化从预设加入的角色。
@@ -40,7 +41,7 @@ const { SETTING_MASK } = require('#/data/setting-const');
  * @returns {Promise<number>} 恒返回角色号（cid）
  */
 async function char_init(cid, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   // 显示名槽无需手工写——callname:id:-2 已由 addCharacter
   // 自动写入（文件头），无动作

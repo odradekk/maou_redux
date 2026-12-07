@@ -82,6 +82,7 @@ const {
 } = require('#/utils/clothtype-utils');
 const { name_of } = require('#/utils/name-of');
 const { lose } = require('#/utils/deltabase-utils');
+const { default_rand } = require('#/utils/numeric');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { EXPLV } = require('#/data/exp-level-const');
 const { NOITEM } = require('#/data/noitem-const');
@@ -584,7 +585,7 @@ async function com80(com_context) {
     era.print('精液经验＋９');
     EraChara.get(player).stain.set(2, EraChara.get(player).stain.get(2) | 4);
     era_tflag.set(0, 2); // 口で射精させたフラグ
-    if (Math.floor(Math.random() * 5) === 0 && tal(target, 340)) {
+    if (default_rand(5) === 0 && tal(target, 340)) {
       EraChara.get(target).cflag.set(113, 4); // 口内挿入フラグ
     }
   } else if (e === 1) {
@@ -595,7 +596,7 @@ async function com80(com_context) {
     era.print('精液经验＋３');
     EraChara.get(player).stain.set(2, EraChara.get(player).stain.get(2) | 4);
     era_tflag.set(0, 1);
-    if (Math.floor(Math.random() * 10) === 0 && tal(target, 340)) {
+    if (default_rand(10) === 0 && tal(target, 340)) {
       EraChara.get(target).cflag.set(113, 4);
     }
   }

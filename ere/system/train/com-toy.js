@@ -34,7 +34,7 @@ const {
   train_message_b_family,
 } = require('#/system/train/train-message');
 const { chara_name } = require('#/utils/callname-utils');
-const { times } = require('#/utils/numeric');
+const { default_rand, times } = require('#/utils/numeric');
 const { confirm_lost_virgin } = require('#/system/train/com-vaginasex');
 const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
@@ -578,7 +578,7 @@ async function com19({ target }) {
 // —— equip_com11 / 13–19（由 source-check 按 EQUIP_COM_CHAIN 调用） ——
 
 /** equip_com11。 */
-async function equip_com11(rand = (n) => Math.floor(Math.random() * n)) {
+async function equip_com11(rand = default_rand) {
   const target = era_flag.target;
   era_tflag.set(19, 1);
   era.print(tq(target, 90) ? '＜触手插入中＞' : '＜蠕虫插入中＞');
@@ -651,7 +651,7 @@ async function equip_com11(rand = (n) => Math.floor(Math.random() * n)) {
 }
 
 /** equip_com13。 */
-async function equip_com13(rand = (n) => Math.floor(Math.random() * n)) {
+async function equip_com13(rand = default_rand) {
   const target = era_flag.target;
   era.print(tq(target, 90) ? '＜肛门触手插入中＞' : '＜肛门虫插入中＞');
   if (era_flag.date === 15 && rand(3) === 0) {

@@ -28,6 +28,7 @@ const { self_call } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
@@ -41,7 +42,7 @@ async function k15_kojo2() {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
-  const rand_n = (n) => Math.floor(Math.random() * n);
+  const rand_n = default_rand;
   const kojo_on = era_flag.kojo_switch;
 
   if (EraChara.get(target).mark.get(3) == 3 && kojo_on == 2) {
@@ -368,7 +369,7 @@ async function handle_end() {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
-  const rand_n = (n) => Math.floor(Math.random() * n);
+  const rand_n = default_rand;
 
   if ((era_flag.kojo_switch || 0) <= 0) {
     return 0;
@@ -502,7 +503,7 @@ async function handle_end() {
  * @returns {Promise<number>} 0
  */
 async function dog_kojo_15(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
@@ -1716,7 +1717,7 @@ async function colosseum_kojo_15() {
  * @returns {Promise<number>} 0
  */
 async function kojo_message_com_15(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
@@ -6644,7 +6645,7 @@ async function kojo_message_markcng_15() {
  * @returns {Promise<number>} 0
  */
 async function self_kojo_k15(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const assi_name = chara_name(era_flag.assi); // %SAVESTR:ASSI%
@@ -7186,7 +7187,7 @@ async function benki_koujo_k15(rand) {
 
 // @dungeon_victory_k15
 async function dungeon_victory_k15(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = ctx.target;
   const a = target;
 
@@ -7244,7 +7245,7 @@ async function dungeon_victory_k15(ctx, rand) {
 
 // @dungeon_attack_k15
 async function dungeon_attack_k15(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = ctx.target;
 
   if (EraChara.get(target).cflag.get(1) == 2) {

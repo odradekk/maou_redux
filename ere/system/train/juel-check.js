@@ -85,6 +85,7 @@ const { NBSP, pad_left } = require('#/utils/display-width'); // #577：对齐补
 const { LIGHT_SALMON } = require('#/data/page-const');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { SETTING_BIT } = require('#/data/setting-const');
+const { default_rand } = require('#/utils/numeric');
 
 /**
  * ABLUPxx 是 run_juel_check 输入分发的全部目标。ABLUP_IDS 是
@@ -229,8 +230,7 @@ function offset_negative_group(cid, pools, rng) {
   ) {
     // 候选池每轮按实际值重算：池子扣空后自动退出候选集，抽到的池总扣得动
     const candidates = pools.filter((id) => pool_value(id) > 0);
-    const pick =
-      candidates[rng ? rng() : Math.floor(Math.random() * candidates.length)];
+    const pick = candidates[rng ? rng() : default_rand(candidates.length)];
     let take = Math.floor(negative() / 2); // 扣减量 = JUEL:100 / 2
     if (take === 0) {
       take = 1; // 否定未清零时至少扣 1

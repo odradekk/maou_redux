@@ -40,6 +40,7 @@
 
 const { DispatchFamily } = require('#/system/dispatch/dispatch-family');
 const { DECLARED_TRAIN_IDS } = require('#/system/train/com-family');
+const { default_rand } = require('#/utils/numeric');
 
 /**
  * get_adv_com 的升格规则族。规则签名（#213 定死，族工单照此写）：
@@ -60,7 +61,7 @@ const adv_com_family = new DispatchFamily('GET_ADV_COM', DECLARED_TRAIN_IDS);
  * @throws {Error} id 不在可直选空间内（拼写错误）
  */
 async function get_adv_com(id, rand) {
-  const rule_rand = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rule_rand = rand ?? default_rand;
   return adv_com_family.call(id, { whenMissing: id, args: [rule_rand] });
 }
 

@@ -13,7 +13,7 @@ const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { adv_com_family, get_adv_com } = require('#/system/train/com-adv');
 const { com_order } = require('#/system/train/com-order');
 const { chara_name } = require('#/utils/callname-utils');
-const { idiv_trunc, times_exact } = require('#/utils/numeric');
+const { default_rand, idiv_trunc, times_exact } = require('#/utils/numeric');
 const { name_of } = require('#/utils/name-of');
 const { lose } = require('#/utils/deltabase-utils');
 const {
@@ -569,7 +569,7 @@ async function com31(com_context) {
   if (
     ejaculation.e &&
     talent_of(target, 340) &&
-    Math.floor(Math.random() * (ejaculation.e === 2 ? 5 : 10)) === 0
+    default_rand(ejaculation.e === 2 ? 5 : 10) === 0
   ) {
     EraChara.get(target).cflag.set(113, 4);
   }
@@ -1616,14 +1616,14 @@ async function train_message_b_31() {
     suffix = '怪物的阴茎…';
   else if (
     talent_of(player_id, 122) ||
-    (talent_of(player_id, 121) && Math.floor(Math.random() * 2) === 0)
+    (talent_of(player_id, 121) && default_rand(2) === 0)
   ) {
     suffix = `${player}的阴茎…`;
   } else if (
     !talent_of(player_id, 121) &&
     !talent_of(player_id, 122) &&
     (era.get('item:4') || 0) !== 0 &&
-    Math.floor(Math.random() * 8) === 0
+    default_rand(8) === 0
   ) {
     suffix = `${player}的假鸡巴…`;
   } else {

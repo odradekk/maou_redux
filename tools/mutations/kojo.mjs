@@ -23367,10 +23367,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M6056 K19 头部助手调教检查删松（#247）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+    find: `  const rand_n = rand ?? default_rand;
   if (era_flag.assi > 0 && era_flag.assiplay) {`,
     replace:
-      '  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));\n  if (false && era_flag.assi > 0 && era_flag.assiplay) {',
+      '  const rand_n = rand ?? default_rand;\n  if (false && era_flag.assi > 0 && era_flag.assiplay) {',
     tests: ['kojo-k19-fia'],
     must_mention: '助手调教检查无输出',
   },

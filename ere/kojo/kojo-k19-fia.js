@@ -31,6 +31,7 @@ const { register_kojo } = require('#/kojo/kojo-factory');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { PALAMLV } = require('#/data/palam-level-const');
 
 // 反复出现的变量语义：TALENT:9/76/85/314 = 崩坏/淫乱/爱慕/魔族种族；
@@ -396,7 +397,7 @@ async function k19_kojo2() {
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const master_name = chara_name(0); // %SAVESTR:MASTER%
   const sc = (cid = target) => self_call(cid);
-  const rand_n = (n) => Math.floor(Math.random() * n);
+  const rand_n = default_rand;
   if (EraChara.get(target).talent.get(9) == 1 && era_flag.kojo_switch == 2) {
     era.drawLine();
     await era.printAndWait(`「呜呜……不，不要过来……求求你！」`);
@@ -753,7 +754,7 @@ async function k19_fuku() {
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const master_name = chara_name(0); // %SAVESTR:MASTER%
   const sc = (cid = target) => self_call(cid);
-  const rand_n = (n) => Math.floor(Math.random() * n);
+  const rand_n = default_rand;
   if (EraChara.get(target).talent.get(9) == 1 && era_flag.kojo_switch == 2) {
     await era.printAndWait(`「呜……不要……」`);
     await era.printAndWait(
@@ -880,7 +881,7 @@ async function handle_end() {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const master_name = chara_name(0); // %SAVESTR:MASTER%
-  const rand_n = (n) => Math.floor(Math.random() * n);
+  const rand_n = default_rand;
   if (era_flag.kojo_switch <= 0) {
     return 0;
   }
@@ -1010,7 +1011,7 @@ async function kojo_message_com_19(rand) {
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const master_name = chara_name(0); // %SAVESTR:MASTER%
   const sc = (cid = target) => self_call(cid);
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   if (era_flag.assi > 0 && era_flag.assiplay) {
     return 0;
   }
@@ -8501,7 +8502,7 @@ async function dungeon_victory_k19(ctx, rand) {
   const target = ctx.target;
   const a = target; // A：当前战斗角色
   const sc = (cid = target) => self_call(cid);
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   if (EraChara.get(a).talent.get(76) == 1) {
     await era.printAndWait(`「诶嘿嘿，看来勇者桑还要继续加油才行呢❤」`);
     await era.print('');
@@ -8578,7 +8579,7 @@ async function dungeon_victory_k19(ctx, rand) {
 async function dungeon_attack_k19(ctx, rand) {
   const target = ctx.target;
   const sc = (cid = target) => self_call(cid);
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   if (EraChara.get(target).cflag.get(1) == 2) {
     if (rand_n(3) == 0) {
       await era.printAndWait(`「请，请住手吧！」`);

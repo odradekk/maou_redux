@@ -27,6 +27,7 @@ const { maou_kouho } = require('#/event/event-nextday');
 const { self_kojo } = require('#/kojo/kojo-system');
 const { self_call } = require('#/kojo/kojo-text');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { palam_settled } = require('#/data/palam-level-const');
 const { CLOTH_BIT } = require('#/data/chara-const');
 
@@ -580,7 +581,7 @@ async function aftertrain_lesbiansex_check(sex_result = 0) {
 async function aftertrain_masturbation_check(
   sex_result = 0,
   les_result = 0,
-  rand = (n) => Math.floor(Math.random() * n),
+  rand = default_rand,
 ) {
   const target = era_flag.target;
   const assi = era_flag.assi;

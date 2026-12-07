@@ -43,9 +43,9 @@ const EraChara = require('#/era-utils/era-chara');
 const { karma } = require('#/system/chara/chara-stats');
 const { expname, palamname } = require('#/kojo/kojo-dungeon-bitch-log');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 
 /** 默认随机源（[0, n) 整数）；测试注入定值序 */
-const default_rand = (n) => Math.floor(Math.random() * n);
 
 /** CFLAG:ARG:582 欠金（负数）的读取口——结算行与片酬行的显示值 */
 const debt_of = (cid) => EraChara.get(cid).cflag.get(582);

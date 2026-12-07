@@ -91,6 +91,7 @@ const { heart, self_call, self_call_first } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { piercing_state } = require('#/system/train/piercing-state');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
@@ -584,7 +585,7 @@ async function handle_train() {
  * @returns {Promise<number>} 0（TRYCALLFORM 不读返回值）
  */
 async function k14_kojo2(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
@@ -870,7 +871,7 @@ async function handle_end() {
  * @param {((n: number) => number) | undefined} [rand]
  */
 async function kojo_message_com_14(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
 
   if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
@@ -3832,7 +3833,7 @@ async function kojo_message_com_14(rand) {
  * PRINTFORMW 全空（155 处）。
  */
 async function dog_kojo_14(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
 
   if (era_flag.selectcom == 0) {
@@ -5478,7 +5479,7 @@ async function benki_koujo_k14(rand) {
  * （era_flag.target）。
  */
 async function dungeon_victory_k14(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const a = ctx.target;
   const target = ctx.target;
 
@@ -5539,7 +5540,7 @@ async function dungeon_victory_k14(ctx, rand) {
  * CFLAG:1 侵攻中分档 + TALENT 性格分档。
  */
 async function dungeon_attack_k14(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = ctx.target;
 
   if (EraChara.get(target).cflag.get(1) == 2) {

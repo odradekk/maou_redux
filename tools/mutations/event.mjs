@@ -31,9 +31,9 @@ export default [
   {
     desc: 'M11611 event-first 的 RAND_CHARA_MAKE 接入删除（随机奴隶不生成）',
     file: 'ere/event/event-first.js',
-    find: '  const rand_n = (n) => Math.floor(Math.random() * n);\n  await rand_chara_make(rand_n, () => char_make_inport(1, rand_n));',
+    find: '  const rand_n = default_rand;\n  await rand_chara_make(rand_n, () => char_make_inport(1, rand_n));',
     replace:
-      '  const rand_n = (n) => Math.floor(Math.random() * n);\n  // 变异：随机奴隶生成接入删除（rand_n 不再被消费，夹具输入面随之错位）',
+      '  const rand_n = default_rand;\n  // 变异：随机奴隶生成接入删除（rand_n 不再被消费，夹具输入面随之错位）',
     tests: ['event-first'],
     must_mention: '随机奴隶经 rand_chara_make 真身生成',
   },
@@ -244,7 +244,7 @@ export default [
   {
     desc: 'M188 侵攻度自然衰减归零（不减 RAND:100——通关天数估算失真）',
     file: 'ere/system/turnend-settle.js',
-    find: `      spec.write(spec.degree() - rand(100));
+    find: `      spec.write(spec.degree() - default_rand(100));
       era.print(spec.resist_text);`,
     replace: `      spec.write(spec.degree());
       era.print(spec.resist_text);`,

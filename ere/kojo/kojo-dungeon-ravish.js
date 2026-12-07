@@ -128,6 +128,7 @@ const era_flag = require('#/era-utils/era-flag');
 const { chara_name } = require('#/utils/callname-utils');
 const { she } = require('#/utils/chara-utils');
 const { pick } = require('#/utils/list-utils');
+const { default_rand } = require('#/utils/numeric');
 const { show_data } = require('#/system/chara/chara-data-screen'); // #390 起真身
 const { gobi_koujo, run_kojo } = require('#/kojo/kojo-system');
 const ravish_man_mod = require('#/kojo/kojo-dungeon-ravish-man');
@@ -188,7 +189,7 @@ async function dungeon_ryouzyoku_after() {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function ryouzyoku(arg, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   // VIRGIN = TALENT:ARG:0 —— 死变量（#DIM 声明后全文件无读取，见文件头）
   // PRINTFORML %SAVESTR:ARG%将被凌辱――
@@ -397,7 +398,7 @@ async function ryouzyoku(arg, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function orc_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
   const c131 = EraChara.get(arg).cflag.get(131);
 
@@ -1206,7 +1207,7 @@ async function orc_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function slime_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留（本文件只收女性对象）
@@ -1363,7 +1364,7 @@ async function slime_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function insect_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
@@ -1505,7 +1506,7 @@ async function insect_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function ivy_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
@@ -1603,7 +1604,7 @@ async function ivy_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function syokusyu_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
@@ -1768,7 +1769,7 @@ async function syokusyu_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function faily_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
@@ -1901,7 +1902,7 @@ async function faily_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function giant_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
@@ -2144,7 +2145,7 @@ async function giant_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function man_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
   const c131 = EraChara.get(arg).cflag.get(131);
 
@@ -2484,7 +2485,7 @@ async function man_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function girl_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   // SIF NO:ARG == 0 → RETURN 0（角色 0 = 魔王不可被凌辱）
@@ -2979,7 +2980,7 @@ async function girl_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function beast_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
@@ -3126,7 +3127,7 @@ async function beast_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function brain_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
@@ -3244,7 +3245,7 @@ async function brain_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function horse_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
@@ -3398,7 +3399,7 @@ async function horse_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function pc_ryou(arg0, arg1, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const winner_name = chara_name(arg0); // %SAVESTR:(ARG:0)%
   const loser_name = chara_name(arg1); // %SAVESTR:(ARG:1)%
   // MON_NUM：本函数不读战斗状态（#DIM 声明了但从未赋值——CALL MONSTER_DATA
@@ -4087,7 +4088,7 @@ async function pc_ryou(arg0, arg1, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function victory_ryouzyoku(arg = -1, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   // SIF ARG < 0 → ARG = A（当前攻击者，调用方已传）
   if (arg < 0) {
@@ -4157,7 +4158,7 @@ async function orc_ryou_yusya() {
  * @returns {Promise<number>} 0
  */
 async function slime_ryou_yusya(arg, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const play = rand_n(10) + 5; // PLAY = RAND:10 + 5
   const arg_name = chara_name(arg);
 
@@ -4225,7 +4226,7 @@ async function man_ryou_yusya() {
  * @returns {Promise<number>} 0
  */
 async function girl_ryou_yusya(arg, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const play = rand_n(10) + 5; // PLAY = RAND:10 + 5
   const arg_name = chara_name(arg);
 
@@ -4278,7 +4279,7 @@ async function horse_ryou_yusya() {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function dungeon_ryouzyoku_escape(arg, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   let sidea;
   let sideb;
 

@@ -43,6 +43,7 @@ const era_exflag = require('#/era-utils/era-exflag');
 const { karma } = require('#/system/chara/chara-stats');
 const { print_button_grid } = require('#/utils/button-grid');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { forced_payment } = require('#/kojo/kojo-forced-payment');
 const {
   expname,
@@ -56,7 +57,6 @@ const {
 } = require('#/kojo/kojo-dungeon-bitch-log');
 
 /** 默认随机源（[0, n) 整数）；测试注入定值序 */
-const default_rand = (n) => Math.floor(Math.random() * n);
 
 /**
  * dungeon_bitch：地下城内卖春入口。

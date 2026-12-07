@@ -34,7 +34,7 @@ const { com_able_family, com_family } = require('#/system/train/com-family');
 const { com_order } = require('#/system/train/com-order');
 const { chara_name } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
-const { idiv_trunc, times_exact } = require('#/utils/numeric');
+const { default_rand, idiv_trunc, times_exact } = require('#/utils/numeric');
 const { name_of } = require('#/utils/name-of');
 const { lose } = require('#/utils/deltabase-utils');
 const {
@@ -608,7 +608,7 @@ function record_first_exp(cid, other, table) {
 function maybe_mouth_seed(target, e, heavy_div, normal_div) {
   const n = e === 2 ? heavy_div : e === 1 ? normal_div : 0;
   if (!n) return;
-  if (Math.floor(Math.random() * n) === 0 && tal(target, 340)) {
+  if (default_rand(n) === 0 && tal(target, 340)) {
     EraChara.get(target).cflag.set(113, 4);
   }
 }

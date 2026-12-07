@@ -61,7 +61,7 @@ const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { train_message_a } = require('#/system/train/train-message');
 const { NBSP } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { MASTER } = require('#/utils/master');
-const { idiv, times } = require('#/utils/numeric');
+const { default_rand, idiv, times } = require('#/utils/numeric');
 const { base_settled } = require('#/utils/train-settle');
 const { lose_base } = require('#/utils/deltabase-utils');
 const {
@@ -1786,9 +1786,7 @@ function target_ejac_check() {
     return;
   }
   const is_mijyuku = !!tal(135);
-  const mijyuku = is_mijyuku
-    ? Math.floor(Math.random() * 700) - Math.floor(Math.random() * 800) + 400
-    : 0;
+  const mijyuku = is_mijyuku ? default_rand(700) - default_rand(800) + 400 : 0;
   const mijyuku_kenkai = EraChara.get(cid).base.get(2); // BASE:2 早期快照，用于未熟钳制判定
 
   let local = up(0) + up(1) + up(2) + up(14);

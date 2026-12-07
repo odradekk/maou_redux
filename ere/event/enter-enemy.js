@@ -55,6 +55,7 @@ const { show_chara_info } = require('#/page/page-chara-info-show'); // #390 起�
 const { enterenemy_koujo } = require('#/kojo/kojo-system');
 const { MAX_CHARANUM } = require('#/data/chara-const');
 const { SETTING_MASK } = require('#/data/setting-const');
+const { default_rand } = require('#/utils/numeric');
 
 /**
  * GETCHARA(n) 单参形式的等价物（event-endcheck.js 同款扁平化）：
@@ -135,7 +136,7 @@ function roll_initial_position(rand_n) {
  *   （人数上限六分支 / 同号角色已在场）
  */
 async function enter_enemy(arg0 = 0, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   // LOCAL = 10 写死（早退阈值用）：原月末检查要求 DAY:2 > LOCAL，该检查
   // 被注释掉的功能不恢复，每日来袭（#574 第 4 条）
@@ -282,7 +283,7 @@ async function enter_enemy(arg0 = 0, rand) {
  *
  * @returns {Promise<number>} 隐式 0
  */
-async function k_11_lily(rand_n = (n) => Math.floor(Math.random() * n)) {
+async function k_11_lily(rand_n = default_rand) {
   // エントリーフラグが立っていると出ない（FLAG:223 莉莉登场済，
   // event 域内直写）
   if ((era_flag.hero_entry_23 || 0) === 1) {
@@ -355,7 +356,7 @@ async function k_11_lily(rand_n = (n) => Math.floor(Math.random() * n)) {
  * @returns {Promise<number>} 1（全部早退口 0）
  */
 async function k_34_crazylord(rand_n) {
-  const roll = rand_n ?? ((n) => Math.floor(Math.random() * n));
+  const roll = rand_n ?? default_rand;
   // エントリーフラグが立っていると出ない（FLAG:224 狂王替身
   // 登场済，chara 属主——跨域走 era_flag 具名）
   if (era_flag.crazylord_entered === 1) {
@@ -465,7 +466,7 @@ async function k_34_crazylord(rand_n) {
  * @returns {Promise<number>} 生成角色号；人数上限或无可用预设时返回 0
  */
 async function get_enemy(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   // キャラが多すぎる場合中断（六分支，与主体同源的复制段）
   if (chara_cap_reached()) {

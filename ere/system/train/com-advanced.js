@@ -38,7 +38,7 @@ const {
 } = require('#/system/train/train-message');
 const { read_train_name } = require('#/system/train/train-name');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
-const { times } = require('#/utils/numeric');
+const { default_rand, times } = require('#/utils/numeric');
 const { name_of } = require('#/utils/name-of');
 const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
@@ -1350,7 +1350,7 @@ function ejac123(com_context, e) {
     era.print('精液经验＋９');
     EraChara.get(player).stain.set(2, stain(player, 2) | 4);
     era_tflag.set(0, 2);
-    if (Math.floor(Math.random() * 5) === 0 && tal(cid, 340)) {
+    if (default_rand(5) === 0 && tal(cid, 340)) {
       EraChara.get(cid).cflag.set(113, 4);
     }
   } else if (e === 1) {
@@ -1360,7 +1360,7 @@ function ejac123(com_context, e) {
     era.print('精液经验＋３');
     EraChara.get(player).stain.set(2, stain(player, 2) | 4);
     era_tflag.set(0, 1);
-    if (Math.floor(Math.random() * 10) === 0 && tal(cid, 340)) {
+    if (default_rand(10) === 0 && tal(cid, 340)) {
       EraChara.get(cid).cflag.set(113, 4);
     }
   }
@@ -1587,7 +1587,7 @@ function ejac124(com_context, e) {
     era.print('精液经验＋９');
     EraChara.get(player).stain.set(2, stain(player, 2) | 4);
     era_tflag.set(0, 2);
-    if (Math.floor(Math.random() * 5) === 0 && tal(cid, 340)) {
+    if (default_rand(5) === 0 && tal(cid, 340)) {
       EraChara.get(cid).cflag.set(113, 4);
     }
   } else if (e === 1) {
@@ -1597,7 +1597,7 @@ function ejac124(com_context, e) {
     era.print('精液经验＋３');
     EraChara.get(player).stain.set(2, stain(player, 2) | 4);
     era_tflag.set(0, 1);
-    if (Math.floor(Math.random() * 10) === 0 && tal(cid, 340)) {
+    if (default_rand(10) === 0 && tal(cid, 340)) {
       EraChara.get(cid).cflag.set(113, 4);
     }
   }

@@ -38,6 +38,7 @@ const { char_make_inport } = require('#/system/chara/char-make'); // 转发层�
 const { init_portcflag } = require('#/system/chara/chara-portcflag');
 const { geo_test, db_set } = require('#/system/dungeon/labo'); // 2D 模式分支（#181 H12）
 const { set_vil } = require('#/system/dungeon/labo-map');
+const { default_rand } = require('#/utils/numeric');
 
 // 普通档：源 EVENTFIRST 的其他定义随各自所属票接入。只有一个处理者，
 // 主循环进入 FIRST 时直接调用本函数（#853），不经过事件总线。
@@ -346,7 +347,7 @@ async function handle_first() {
   // RAND(1) 恒 0，异国判定恒真身跑（开局 FLAG:76 = 0，真身首行即返回 0 =
   // 非异国，page-campaign.js 的战役招募同款传法）。rand_n 缺省均匀随机
   // （#117 决议：ere 无全局 RAND 序列，测试经 override_math_random 注入）。
-  const rand_n = (n) => Math.floor(Math.random() * n);
+  const rand_n = default_rand;
   await rand_chara_make(rand_n, () => char_make_inport(1, rand_n));
 
   // 丽塔启动！ == 1 —— 丽塔块（addCharacter 223 + add_chara_ex +

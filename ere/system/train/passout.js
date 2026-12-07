@@ -35,7 +35,7 @@ const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_tflag = require('#/era-utils/era-tflag');
 const { MASTER } = require('#/utils/master');
-const { percent_floor } = require('#/utils/numeric');
+const { default_rand, percent_floor } = require('#/utils/numeric');
 const { she } = require('#/utils/chara-utils');
 const { chara_name } = require('#/utils/callname-utils');
 
@@ -65,7 +65,7 @@ let Y = 0; // 膣内/肛内精液计数和（871+872）
  * @returns {Promise<void>}
  */
 async function passout_check(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const cid = era_flag.target;
   if (era_flag.passout_disabled === 1) {
     return; // 系统关闭（头注：全库零写点，恒开）

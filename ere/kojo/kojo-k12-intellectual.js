@@ -49,6 +49,7 @@ const { gobi_text } = require('#/data/gobi-koujo-const');
 const { piercing_state } = require('#/system/train/piercing-state');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
@@ -194,7 +195,7 @@ async function handle_train() {
  * @returns {Promise<number>} 0/1（调用方不读返回值，K3/K10 同款）
  */
 async function k12_kojo2(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
@@ -421,7 +422,7 @@ async function handle_end() {
  * @returns {Promise<number>} 0（TRYCALLFORM 不读返回值）
  */
 async function kojo_message_com_12(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const player = era_flag.player;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
@@ -3873,7 +3874,7 @@ async function kojo_message_com_12(rand) {
 // 语境下可用的指令（爱抚/舔阴/胸爱抚/接吻/舔肛/背后位/背后位肛交/肛珠/眼罩/
 // 口交/手淫/骑乘位/肛门侍奉/交谈等）。本地函数，不进 family 分发。
 async function dog_kojo_12(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
@@ -5519,7 +5520,7 @@ async function dungeon_ryouzyoku_after_k12() {
 
 // dungeon_victory_k12：迷宫胜利口上（victory family）。
 async function dungeon_victory_k12(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = ctx.target;
   const a = ctx.target; // A（迷宫胜利时目标角色，K10 dungeon_victory_k10 同款）
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
@@ -5579,7 +5580,7 @@ async function dungeon_victory_k12(ctx, rand) {
 
 // dungeon_attack_k12：迷宫袭击口上（attack family）。
 async function dungeon_attack_k12(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = ctx.target;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
   if (EraChara.get(target).cflag.get(1) == 2) {
@@ -5970,7 +5971,7 @@ function gobi_koujo_k12(arg0, rand) {
 // colosseum_kojo_12：死斗场专用口上（TEQUIP:55 时由头部检查岔来）。
 // 本地函数不进 family 分发（同 dog_kojo_12）。
 async function colosseum_kojo_12(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
   void rand_n;

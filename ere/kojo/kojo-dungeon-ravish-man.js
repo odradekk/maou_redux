@@ -60,6 +60,7 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const { chara_name } = require('#/utils/callname-utils');
 const { pick } = require('#/utils/list-utils');
+const { default_rand } = require('#/utils/numeric');
 const { gobi_koujo } = require('#/kojo/kojo-system');
 
 // orc_ryou_man(arg)
@@ -73,7 +74,7 @@ const { gobi_koujo } = require('#/kojo/kojo-system');
  * @returns {Promise<number>} 0（RETURN 0；CALL 不读返回值）
  */
 async function orc_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   if (rand_n(5) === 0) {
@@ -584,7 +585,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function slime_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   if (rand_n(6) === 0) {
@@ -707,7 +708,7 @@ async function slime_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function insect_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   if (rand_n(2) === 0) {
@@ -751,7 +752,7 @@ async function insect_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function ivy_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   if (rand_n(2) === 0) {
@@ -804,7 +805,7 @@ async function ivy_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function syokusyu_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   if (rand_n(4) === 0) {
@@ -878,7 +879,7 @@ async function syokusyu_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function faily_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
 
   if (rand_n(2) === 0) {
@@ -932,7 +933,7 @@ async function faily_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function giant_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
   const c131 = EraChara.get(arg).cflag.get(131);
 
@@ -1113,7 +1114,7 @@ async function giant_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function man_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
   const c131 = EraChara.get(arg).cflag.get(131);
 
@@ -1378,7 +1379,7 @@ async function man_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function beast_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
   const c131 = EraChara.get(arg).cflag.get(131);
 
@@ -1468,7 +1469,7 @@ async function beast_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function brain_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
   const c131 = EraChara.get(arg).cflag.get(131);
 
@@ -1553,7 +1554,7 @@ async function brain_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function horse_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const arg_name = chara_name(arg);
   const c131 = EraChara.get(arg).cflag.get(131);
 

@@ -146,7 +146,7 @@ export default [
   {
     // 唯一性扫描的两条自检：拆豁免（口上的局部定义被扫出）与拆扫描面
     // （一份定义都找不到）。pipeline.mjs 的 M370 是同款形状。
-    desc: 'M13775 唯一性扫描的口上豁免被拆（kojo 里保留的 default_rand/MASTER 定义被扫出）',
+    desc: 'M13775 唯一性扫描的口上豁免被拆（kojo 里保留的 MASTER 定义被扫出）',
     file: 'test/utils-shared.test.js',
     find: "const EXEMPT_DIRS = [path.join(ERE_DIR, 'kojo')];",
     replace: 'const EXEMPT_DIRS = []; // 变异：口上不再豁免',
