@@ -18,7 +18,6 @@
  *   - 随机数经 rand 参数逐层透传（#117：ere 无全局随机序列），缺省均匀随机。
  */
 
-const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { default_rand } = require('#/utils/numeric');
@@ -150,16 +149,16 @@ function cmi_settalent(
   if (parent_b <= 0) {
     // 单亲，或魔王为父 → child 有 3/4 概率继承 parent_a 的素质
     if (rand(4)) {
-      era.set(
-        `talent:${child}:${index}`,
+      EraChara.get(child).talent.set(
+        index,
         EraChara.get(parent_a).talent.get(index),
       );
     }
   } else if (parent_a === 0) {
     // 魔王为母 → child 有 2/3 概率继承 parent_b 的素质
     if (rand(3)) {
-      era.set(
-        `talent:${child}:${index}`,
+      EraChara.get(child).talent.set(
+        index,
         EraChara.get(parent_b).talent.get(index),
       );
     }

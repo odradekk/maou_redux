@@ -431,15 +431,15 @@ export default [
   make_calc(
     9455,
     '死者苏生资格的 `FLAG <= -2` 改 `< -2`',
-    '  (era.get(`flag:${cid + 999}`) || 0) <= -2 &&',
-    '  (era.get(`flag:${cid + 999}`) || 0) < -2 &&',
+    '  era_flag.get(cid + 999) <= -2 &&',
+    '  era_flag.get(cid + 999) < -2 &&',
     '只有 FLAG <= -2 的槽进列表（-1 / 0 / 正数都不进）',
   ),
   make_calc(
     9456,
     '死者苏生资格的 `FLAG <= -2` 改 `<= 0`（缺省值被算成亡者）',
-    '  (era.get(`flag:${cid + 999}`) || 0) <= -2 &&',
-    '  (era.get(`flag:${cid + 999}`) || 0) <= 0 &&',
+    '  era_flag.get(cid + 999) <= -2 &&',
+    '  era_flag.get(cid + 999) <= 0 &&',
     '没有死亡候选时拒绝（|| 0 的缺省值是 0，不算亡者）',
   ),
   make(
@@ -896,8 +896,8 @@ export default [
   make_calc(
     14900,
     '苏生资格接受 -1 标记，出售后再次进入空名单',
-    '  (era.get(`flag:${cid + 999}`) || 0) <= -2 &&',
-    '  (era.get(`flag:${cid + 999}`) || 0) < 0 &&',
+    '  era_flag.get(cid + 999) <= -2 &&',
+    '  era_flag.get(cid + 999) < 0 &&',
     'resulection：苏生后出售的角色不再进入确认或空名单',
   ),
   make(
@@ -1001,7 +1001,7 @@ export default [
   make_calc(
     16805,
     'APPLY_TATTOO 不写 CSTR（刺青播报了但没落档）',
-    '  era.set(`cstr:${cid}:${part}`, text);',
+    '  EraChara.get(cid).cstr.set(part, text);',
     '  // 变异：刺青不落档',
     'tatoo_set_off：部位菜单 + 自由文字（刻印与消去两支）',
   ),
@@ -1022,7 +1022,7 @@ export default [
   make_calc(
     16808,
     'APPLY_REVIVE 漏写购买标记 -1（苏生过的人能再苏生一次）',
-    '  era.set(`flag:${preset + 999}`, -1); // FLAG:C = -1（购买标记）',
+    '  era_flag.set(preset + 999, -1); // FLAG:C = -1（购买标记）',
     '  // 变异：漏写购买标记',
     'resulection：苏生后出售的角色不再进入确认或空名单',
   ),
@@ -1050,8 +1050,8 @@ export default [
   make_calc(
     16812,
     'APPLY_WASHING 把素质写成 0（洗了但没加上）',
-    '  era.set(`talent:${cid}:${b}`, 1); // TALENT:T:B = 1（参数化下标，直写）',
-    '  era.set(`talent:${cid}:${b}`, 0); // 变异',
+    '  EraChara.get(cid).talent.set(b, 1); // TALENT:T:B = 1（参数化下标）',
+    '  EraChara.get(cid).talent.set(b, 0); // 变异',
     'brain_washing：四档「费用 × 素质」整表 + 三道检查',
   ),
   make_calc(

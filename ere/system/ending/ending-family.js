@@ -31,12 +31,8 @@ const { name_reset } = require('#/system/chara/char-make');
 const { party_char_del } = require('#/system/dungeon/dungeon-party');
 const { event_chara_leave } = require('#/event/event-chara-leave');
 const { inconseq_select } = require('#/system/ending/ending-screen');
+const { item_of } = require('#/utils/item-of');
 const { END_SCRIPTS } = require('#/data/ending-scripts');
-
-/** 二维表 / flag 读点：未声明下标读得 undefined（#13），一律 || 0 缺省处理 */
-function get(name) {
-  return era.get(name) || 0;
-}
 
 /**
  * END 族分发注册表：TRYCALLFORM END{族号}_{小节} 的等价物（#7 分发族）。
@@ -86,15 +82,15 @@ function op_finish() {
  */
 async function op_leave(cid) {
   // SIF FLAG:1 == GETCHARA(cid) → FLAG:1 = -1（调教对象指针）
-  if (get('flag:1') === cid) {
+  if (era_flag.last_train_target === cid) {
     era_flag.last_train_target = -1;
   }
   // `SIF FLAG:2 == GETCHARA(cid) → G:2 = -1`：G 是未声明的表（意图是
   // FLAG:2 的笔误）——写入不落任何表，保留这个无效果的操作，见文件头
   // 「前回の助手・調教対象より前だった場合はフラグを減算」是
   // DELCHARA 重排残留，ere 扁平化（#21）下角色号不重排，按先例不移植
-  era_flag.target = get('flag:1'); // TARGET = FLAG:1
-  era_flag.assi = get('flag:2'); // ASSI = FLAG:2
+  era_flag.target = era_flag.last_train_target; // TARGET = FLAG:1
+  era_flag.assi = era_flag.last_assistant; // ASSI = FLAG:2
   // CALL PARTY_CHAR_DEL, EX_FLAG:2803——实参是「失控奴隶号」而非 cid
   // （疑为笔误），保留这个错位的实参，见文件头
   party_char_del(era_exflag.runaway_slave_id);
@@ -113,11 +109,11 @@ async function op_rampage() {
   // FOR MONSTER, 100, 200（含头不含尾）/ ITEM:MONSTER /= 2（向零
   // 截断），命中 <= 30 且 MONSTER < 190 时保底 30
   for (let monster = 100; monster < 200; monster += 1) {
-    let stock = Math.trunc(get(`item:${monster}`) / 2);
+    let stock = Math.trunc((item_of(monster).count || 0) / 2);
     if (stock <= 30 && monster < 190) {
       stock = 30;
     }
-    era.set(`item:${monster}`, stock);
+    item_of(monster).count = stock;
   }
   // FOR CHARA, 1, CHARANUM（0 号魔王除外）：BASE:0 -= 800 / BASE:1 -= 1000
   // （跨域写经 chara 域门面，#71）
@@ -147,14 +143,14 @@ async function op_rampage() {
 function test_cond(cond, ctx) {
   const [kind, a, b, c, d] = cond;
   if (kind === 'talent_eq') {
-    return get(`talent:${a}:${b}`) === c;
+    return EraChara.get(a).talent.get(b) === c;
   }
   if (kind === 'result_is') {
     return ctx.result === a;
   }
   if (kind === 'cflag_between') {
     // 左闭右开：`X >= 下界 && X < 上界`
-    const value = get(`cflag:${a}:${b}`);
+    const value = EraChara.get(a).cflag.get(b);
     return value >= c && value < d;
   }
   throw new Error(`未知的结局段条件：${kind}`);
@@ -195,13 +191,13 @@ async function run_steps(steps, ctx) {
     } else if (op === 'exflag_set') {
       era_exflag.set(a, b);
     } else if (op === 'cflag') {
-      era.set(`cflag:${a}:${b}`, get(`cflag:${a}:${b}`) + c);
+      EraChara.get(a).cflag.set(b, EraChara.get(a).cflag.get(b) + c);
     } else if (op === 'talent') {
-      era.set(`talent:${a}:${b}`, c);
+      EraChara.get(a).talent.set(b, c);
     } else if (op === 'base') {
-      era.set(`base:${a}:${b}`, get(`base:${a}:${b}`) + c);
+      EraChara.get(a).base.set(b, EraChara.get(a).base.get(b) + c);
     } else if (op === 'exp') {
-      era.set(`exp:${a}:${b}`, get(`exp:${a}:${b}`) + c);
+      EraChara.get(a).exp.set(b, EraChara.get(a).exp.get(b) + c);
     } else if (op === 'inconseq') {
       await inconseq_select(a); // 菲娅线因果选择（event-ending.js）
     } else if (op === 'sub') {
