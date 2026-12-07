@@ -391,7 +391,7 @@ test('DUNGEON_ATTACK：奴隶态 TALENT:11 真身', async () => {
 
 async function speak_self_kojo_k1(fixture, rand, q) {
   const { self_kojo_family } = require('./helpers/kojo-families');
-  return self_kojo_family.call(1, { args: [rand, q] });
+  return self_kojo_family.call(1, { args: [rand], context: { q } });
 }
 
 async function speak_gohoubi_request_k1() {

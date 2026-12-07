@@ -104,10 +104,6 @@ const EraChara = require('#/era-utils/era-chara');
 const era_tflag = require('#/era-utils/era-tflag');
 const { piercing_state } = require('#/system/train/piercing-state');
 const era_flag = require('#/era-utils/era-flag');
-const {
-  peek_aftertrain_q,
-  peek_aftertrain_s,
-} = require('#/event/event-aftertrain');
 const { heart } = require('#/kojo/kojo-text');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
@@ -22115,14 +22111,14 @@ async function kojo_message_markcng_11(rand) {
 }
 
 /** self_kojo_k11：调教后、晨间与妊娠事件口上。 */
-async function self_kojo_k11(rand) {
+async function self_kojo_k11(ctx, rand) {
   const target = era_flag.target;
   const target_name = chara_name(target);
   const player_name = chara_name(era_flag.player);
   const master_name = chara_name(MASTER);
   const assi_name = chara_name(era_flag.assi);
-  const q = peek_aftertrain_q();
-  const s = peek_aftertrain_s();
+  const q = ctx.q;
+  const s = ctx.s;
   // F 是无专用生产者的单字母全局，开发套件没有覆盖它的静态表，保留直接读取（恒 || 0 兜底）。
   const f = era.get('f:0') || 0;
   const cstr2 = EraChara.get(target).cstr.get(2);

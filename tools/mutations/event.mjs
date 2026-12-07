@@ -4227,8 +4227,8 @@ export default [
   {
     desc: 'M15402 AFTERTRAIN 自慰检查不再交出自慰次数（SELF_KOJO 读到 0）',
     file: 'ere/event/event-aftertrain.js',
-    find: '  leftover_masturbation_count = a;\n',
-    replace: '  // 变异：不交出自慰次数\n',
+    find: `  await self_kojo(undefined, q, false, { masturbation_count: a });`,
+    replace: '  await self_kojo(undefined, q); // 变异：不交出自慰次数',
     tests: ['kojo-k10-club'],
     must_mention:
       '调教后自慰：按 AFTERTRAIN 自慰检查算出的次数选单数或复数措辞',

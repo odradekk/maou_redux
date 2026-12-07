@@ -58,10 +58,6 @@ const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
 const { piercing_state } = require('#/system/train/piercing-state');
-const {
-  peek_aftertrain_s,
-  peek_sale_price,
-} = require('#/event/event-aftertrain');
 const { PALAMLV } = require('#/data/palam-level-const');
 
 // EVENTTRAIN NORMAL 档：调教开始时的口上。
@@ -10889,17 +10885,17 @@ async function kojo_message_markcng_9() {
  * 亲离 CFLAG:274 + 妊娠发觉 CFLAG:271（含 CSTR:2 生父自定义称呼插值）+
  * 生产 CFLAG:272 + 卖春（sell_maturo_k0，#338 接通）。
  */
-async function self_kojo_k9() {
+async function self_kojo_k9(ctx) {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const master_name = chara_name(0); // %NAME:MASTER%（MASTER 恒角色 0）
   const assi = era_flag.assi;
   const assi_name = chara_name(assi); // %SAVESTR:ASSI%
-  const s = peek_aftertrain_s(); // TFLAG:13==4 支的 SIF s >= 3 需要（跨函数全局 S，K7 先例）
-  const S = peek_sale_price(); // TFLAG:13==6 卖却分支的 IF S >= 500000 需要（同名不同义，K5 先例）
+  const s = ctx.s; // TFLAG:13==4 支的 SIF s >= 3 需要（调教后加做次数）
+  const S = ctx.sale_price; // TFLAG:13==6 卖却分支的 IF S >= 500000 需要
   const cstr2 = EraChara.get(target).cstr.get(2); // %CSTR:2%（孩子生父的自定义称呼，K3 先例）
-  const q = 0; // event-aftertrain 尚未把 Q 传入 SELF_KOJO（K3 kojo-k3-noble.js 先例）
+  const q = ctx.q; // 自慰妄想对象（0 主人 / 1 助手 / 2 野狗）
 
   if (kojo_event.first_kiss_event == 1) {
     if (EraChara.get(target).talent.get(9) == 1) {
@@ -11303,7 +11299,7 @@ async function self_kojo_k9() {
     }
     await era.print('');
     if (EraChara.get(target).talent.get(122) != 1) {
-      await sell_maturo_k0(target, { price: S }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, { price: S || undefined }); // CALL SELL_MATURO_K0
     }
   }
 

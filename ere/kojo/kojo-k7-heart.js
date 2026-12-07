@@ -38,7 +38,6 @@ const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
 const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
-const { peek_aftertrain_s } = require('#/event/event-aftertrain');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
 const { piercing_state } = require('#/system/train/piercing-state');
@@ -12990,9 +12989,9 @@ async function kojo_message_markcng_7() {
  * @param {number} [q] 自慰妄想对象（0 主人 / 1 助手 / 2 野狗）
  * @returns {Promise<number>} 0
  */
-async function self_kojo_k7(rand, q) {
-  const Q = q;
-  const s = peek_aftertrain_s(); // TFLAG:13==4 支的 SIF s >= 3 需要（跨模块全局 S）
+async function self_kojo_k7(ctx, rand) {
+  const Q = ctx.q;
+  const s = ctx.s; // TFLAG:13==4 支的 SIF s >= 3 需要（调教后加做次数，显式传参）
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
@@ -13385,7 +13384,10 @@ async function self_kojo_k7(rand, q) {
       );
     }
     if (EraChara.get(target).talent.get(122) != 1) {
-      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 

@@ -609,7 +609,10 @@ test('SELF_KOJO_K13 TFLAG:13==6（卖却）：进入 SELL_MATURO_K0 真身', asy
   const kojo_event = fixture.load_module('utils/self-kojo-event');
   kojo_event.first_kiss_event = 6;
   const { self_kojo_family } = require('./helpers/kojo-families');
-  await self_kojo_family.call(13, { args: [] });
+  await self_kojo_family.call(13, {
+    args: [],
+    context: { sale_price: 100000 },
+  });
   assert.ok(fixture.text_lines().includes('要卖到哪个市场？'));
 });
 

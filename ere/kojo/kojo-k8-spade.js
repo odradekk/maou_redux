@@ -65,7 +65,6 @@ const era_tflag = require('#/era-utils/era-tflag');
 const era_item = require('#/era-utils/era-item');
 const { sell_maturo_k0 } = require('#/system/stronghold/sell-maturo-k0');
 const era_flag = require('#/era-utils/era-flag');
-const { peek_aftertrain_s } = require('#/event/event-aftertrain');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
 const { heart } = require('#/kojo/kojo-text');
@@ -11162,10 +11161,10 @@ async function kojo_message_markcng_8() {
  *   #214 决议：单字母全局改显式传参）
  * @returns {Promise<number>} 0
  */
-async function self_kojo_k8(rand, q) {
+async function self_kojo_k8(ctx, rand) {
   // 跨模块全局 S（调教后加做次数）：TFLAG:13 == 4
   // 一支要读，走 event-aftertrain 的既有访问器，不进族签名（K7 已有先例）
-  const s = peek_aftertrain_s();
+  const s = ctx.s;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
@@ -11180,13 +11179,13 @@ async function self_kojo_k8(rand, q) {
       // 崩坏してしまった場合
       await era.printAndWait(`「啊嗯…嗯啊大人嗯大人………」`);
       await era.printAndWait(`${target_name}像坏掉的玩具一样，疯狂的自慰着………`);
-    } else if (q === 1) {
+    } else if (ctx.q === 1) {
       // 爱がなくかつ助手とのレズセックス後なら百合气质×20%で助手
       await era.printAndWait(`「那个人…还会…来抱我吗…嗯…嗯嗯！」`);
       await era.printAndWait(
         `${target_name}像是在寻求${assi_name}的残渣一样，用手指抚摸着秘所………`,
       );
-    } else if (q === 2) {
+    } else if (ctx.q === 2) {
       // 上に該当せずかつ爱がなくアイテムに野良犬があれば、兽奸中毒×20%で野良犬
       await era.printAndWait(`「啊嗯…忘不了流浪狗大人的阴茎…啊…啊啊啊！」`);
       await era.printAndWait(
@@ -11579,7 +11578,10 @@ async function self_kojo_k8(rand, q) {
       await era.printAndWait(`然后被奴隶商人一推后背，就那样被装到了马车上………`);
     }
     if (EraChara.get(target).talent.get(122) !== 1) {
-      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 

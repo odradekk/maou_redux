@@ -44,11 +44,6 @@ const { register_kojo } = require('#/kojo/kojo-factory');
 const { heart, self_call, self_call_first } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
-const {
-  peek_aftertrain_q,
-  peek_aftertrain_s,
-  peek_sale_price,
-} = require('#/event/event-aftertrain');
 const { chara_name } = require('#/utils/callname-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 
@@ -9945,11 +9940,11 @@ async function kojo_message_markcng_5(rand) {
 }
 
 // self_kojo_k5
-async function self_kojo_k5(rand) {
+async function self_kojo_k5(ctx, rand) {
   const { target, target_name, assi_name, master_name } = bind_ctx(rand);
-  const Q = peek_aftertrain_q();
-  const s = peek_aftertrain_s();
-  const S = peek_sale_price();
+  const Q = ctx.q;
+  const s = ctx.s;
+  const S = ctx.sale_price;
 
   if (kojo_event.first_kiss_event === 1) {
     if (Q === 1) {

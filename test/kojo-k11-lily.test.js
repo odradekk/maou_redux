@@ -64,9 +64,9 @@ async function speak_markcng11() {
   return kojo_message_markcng_family.call(11, { args: [] });
 }
 
-async function speak_self11(fixture, rand = seq_rand()) {
+async function speak_self11(fixture, rand = seq_rand(), context) {
   const { self_kojo_family } = require('./helpers/kojo-families');
-  return self_kojo_family.call(11, { args: [rand] });
+  return self_kojo_family.call(11, { args: [rand], context });
 }
 
 // RAND:N 定值序：draws 依次被消费，越界取模（K3 test 同款先例）
@@ -7950,13 +7950,12 @@ test('SELF_KOJO_K11 九个事件阶段分别推进 CFLAG:261-265、271-274 并�
   }
 });
 
-test('SELF_KOJO_K11 调教后性交读取 aftertrain 的 S，并在三回以上补充次数', async () => {
+test('SELF_KOJO_K11 调教后性交读取参数对象的 S，并在三回以上补充次数', async () => {
   const fixture = setup_lily((f) => {
     f.store.set('tflag:13', 4);
     f.store.set(`abl:${LILY}:2`, 4);
   });
-  fixture.load_module('event/event-aftertrain').remember_aftertrain_s(3);
-  await speak_self11(fixture, seq_rand(0));
+  await speak_self11(fixture, seq_rand(0), { s: 3 });
   assert.match(fixture.text_lines().join('\n'), /被中出了3回之后/);
   assert.equal(fixture.store.get(`cflag:${LILY}:264`), 2);
 });

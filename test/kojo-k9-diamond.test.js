@@ -343,7 +343,7 @@ test('SELF_KOJO_K9 TFLAG:13==1（自慰）崩坏分支：TALENT:9==1 时走崩�
   );
 });
 
-test('SELF_KOJO_K9 TFLAG:13==4（调教后性交）：s 读 peek_aftertrain_s()（跨模块全局 S）', async () => {
+test('SELF_KOJO_K9 TFLAG:13==4（调教后性交）：s 读参数对象的加做次数', async () => {
   const fixture = await setup_k9();
   const era_flag = fixture.load_module('era-utils/era-flag');
   const aftertrain = fixture.load_module('event/event-aftertrain');

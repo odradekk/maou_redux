@@ -5126,20 +5126,19 @@ register_kojo(12, KojoK12);
 // 6 成熟出售（SELL_MATURO_K0，#338 接通）/ 9-10 妊娠发觉前段 / 11 妊娠发觉 /
 // 12 生产 / 999-998 育儿室·亲离。q 为自慰妄想对象（kojo-system.self_kojo 传）。
 // 空 PRINTFORMW 台词槽未填写，保持空输出。
-async function self_kojo_k12(rand, q) {
+async function self_kojo_k12(ctx, rand) {
   const target = era_flag.target;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
   void rand;
-  void q;
 
   if (kojo_event.first_kiss_event == 1) {
     if (EraChara.get(target).talent.get(9) == 1) {
       await era.printAndWait(`「啊哈、啊哈哈、啊哈哈哈」`);
-    } else if (q == 1) {
+    } else if (ctx.q == 1) {
       await era.printAndWait(
         `「${sc()}……一想到女孩子的裸体……就自慰起来了呢……」`,
       );
-    } else if (q == 2) {
+    } else if (ctx.q == 2) {
       await era.printAndWait(`「${sc()}……果然对和异种交配……很有兴趣呢」`);
     } else {
       if (
@@ -5273,7 +5272,10 @@ async function self_kojo_k12(rand, q) {
       await era.printAndWait('');
     }
     if (EraChara.get(target).talent.get(122) != 1) {
-      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 

@@ -3,7 +3,7 @@
 // 分配，只作引用基准点，但全表必须唯一（#295；M117 曾被两票撞号，已改正）
 // ——重号由 gate_shape 随 --verify 秒级核对。
 /** 本分片条数（门 1）：增删条目必须同步改它，理由见 tools/mutation-check.mjs 头注 */
-export const COUNT = 2672; // #860 +5（M18600-M18604：口上调用不再临时改写 TARGET——目标经参数对象/cid 实参传递的几个断点） // #857 +14（M15577-M15590：K12/K13/K15/K903/K11/K14 的口上子类——不进工厂、族注册直挂本体、select_com 不转交、奖赏结算钩子丢实参适配、零参钩子丢适配、COM 钩子改指别的本体） // #858：-11（删 17 条 K904 复制品的条目、加 6 条 M18517-M18522：K19 迁口上子类、K904 改为继承——不进工厂、素质错格、指令分支与语尾钩子不转交、EVENTEND #LATER 漏接线、K904 注册时退回父类；另 M6072/M6500/M6502 各合并两条、M6505 改锚点） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35 // 此前：#856 +7（M15570-M15576：K6/K7/K8/K9/K10 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、裸注册号写错、子类未导出、实参适配丢失） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35；#832 -4（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：删除门面/生成器/命名表/属性检查与随之失效的断言）；#832 改锚 8 条（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：门面访问器写法改为开发套件访问器，语义不变）
+export const COUNT = 2676; // #860 +9（M18600-M18608：口上调用不再临时改写 TARGET + 调教后遗留变量参数化） // #857 +14（M15577-M15590：K12/K13/K15/K903/K11/K14 的口上子类——不进工厂、族注册直挂本体、select_com 不转交、奖赏结算钩子丢实参适配、零参钩子丢适配、COM 钩子改指别的本体） // #858：-11（删 17 条 K904 复制品的条目、加 6 条 M18517-M18522：K19 迁口上子类、K904 改为继承——不进工厂、素质错格、指令分支与语尾钩子不转交、EVENTEND #LATER 漏接线、K904 注册时退回父类；另 M6072/M6500/M6502 各合并两条、M6505 改锚点） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35 // 此前：#856 +7（M15570-M15576：K6/K7/K8/K9/K10 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、裸注册号写错、子类未导出、实参适配丢失） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35；#832 -4（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：删除门面/生成器/命名表/属性检查与随之失效的断言）；#832 改锚 8 条（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：门面访问器写法改为开发套件访问器，语义不变）
 
 export default [
   {
@@ -575,10 +575,10 @@ export default [
     must_mention: '调教后自慰（TFLAG:13 == 1）：それ以外初回 → CFLAG:261 = 1',
   },
   {
-    desc: 'M1770 K4 SELF_KOJO 成熟出售真身调用丢失（#338）',
+    desc: 'M1770 K4-STOIC 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k4-stoic.js',
-    find: '      await sell_maturo_k0(target); // CALL SELL_MATURO_K0（源行 4305）',
-    replace: '      // 变异：成熟出售真身调用丢失',
+    find: `      await sell_maturo_k0(target, { price: ctx.sale_price || undefined }); // CALL SELL_MATURO_K0（源行 4305）`,
+    replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
   },
@@ -975,10 +975,13 @@ export default [
     must_mention: '兽奸爱抚也推进到 1',
   },
   {
-    desc: 'M1689 K1 成熟出售真身调用丢失（#338）',
+    desc: 'M1689 K1-CONFIDENT 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k1-confident.js',
-    find: '      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0',
-    replace: '      // 变异：成熟出售真身调用丢失',
+    find: `      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0`,
+    replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
   },
@@ -1291,10 +1294,13 @@ export default [
     must_mention: '死斗场（TEQUIP:55）最先',
   },
   {
-    desc: 'M1728 K3 成熟出售真身调用丢失（#338）',
+    desc: 'M1728 K3-NOBLE 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k3-noble.js',
-    find: '      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0',
-    replace: '      // 变异：成熟出售真身调用丢失',
+    find: `      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0`,
+    replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
   },
@@ -1911,12 +1917,12 @@ export default [
     must_mention: 'SELF_KOJO 助手妄想支出声',
   },
   {
-    desc: 'M2136 K6 SELF_KOJO leftover_s 回数门槛错档（S >= 3 改 99，#237）',
+    desc: 'M2136 K6 SELF_KOJO s 回数门槛错档（S >= 3 改 99，#237）',
     file: 'ere/kojo/kojo-k6-wicked.js',
     find: '      if (S >= 3) {',
     replace: '      if (S >= 99) {\n        // 变异',
     tests: ['kojo-k6-wicked'],
-    must_mention: 'leftover_s 回数插值',
+    must_mention: 'SELF_KOJO s 回数插值',
   },
   // —— #236（J26）：K5 マオ 口上模块（M1790-M1814 号段） ——
   {
@@ -20498,8 +20504,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3164 K0 SELF_KOJO 自慰 Q==2 野狗支删除（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: '    } else if (q === 2) {\n      era.print(`「啊啊～…狗狗大人…还是狗狗大人的肉棒最棒～………！」`);',
-    replace: '    } else if (q === 2) {\n      era.print(`变异：野狗支删除`);',
+    find: '    } else if (ctx.q === 2) {\n      era.print(`「啊啊～…狗狗大人…还是狗狗大人的肉棒最棒～………！」`);',
+    replace:
+      '    } else if (ctx.q === 2) {\n      era.print(`变异：野狗支删除`);',
     tests: ['kojo-k0-tender'],
     must_mention: 'TFLAG:13==1 自慰 Q==2 野狗支',
   },
@@ -20564,9 +20571,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3171 K0 SELF_KOJO 总开关检查删松（flag_guard 关掉）（#231）',
     file: 'ere/kojo/kojo-system.js',
-    find: `    args: [rand, q],
+    find: `    args: [rand],
     flag_guard: true,`,
-    replace: '    args: [rand, q],\n    flag_guard: false, // 变异：总开关删松',
+    replace: '    args: [rand],\n    flag_guard: false, // 变异：总开关删松',
     tests: ['kojo-k0-tender'],
     must_mention: 'SELF_KOJO：总开关 FLAG:7 <= 0 静默并清 TFLAG:15',
   },
@@ -21160,9 +21167,12 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     must_mention: '正常位初回推进到 1',
   },
   {
-    desc: 'M3335 K13 SELF_KOJO 成熟出售真身调用丢失（#338）',
+    desc: 'M3335 K13-PROTECTOR 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: '      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0',
+    find: `      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0`,
     replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
@@ -22294,12 +22304,12 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     must_mention: '反抗刻印Lv3 → 300=1',
   },
   {
-    desc: 'M3583 K15 SELF_KOJO leftover_q 助手条件改错（Q==1 改 ==2，#246）',
+    desc: 'M3583 K15 SELF_KOJO q 助手条件改错（Q==1 改 ==2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
     find: `    } else if (Q == 1) {`,
     replace: `    } else if (Q == 2) {  // 变异`,
     tests: ['kojo-k15-clever'],
-    must_mention: 'SELF_KOJO leftover_q 助手',
+    must_mention: 'SELF_KOJO q=1 助手',
   },
   {
     desc: 'M3584 K15 SELF_KOJO 调教后自慰推进值写错（CFLAG:261=1 改 2，#246）',
@@ -22318,9 +22328,12 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     must_mention: '夜袭 → 265=1',
   },
   {
-    desc: 'M3586 K15 SELF_KOJO 成熟出售真身调用丢失（#338）',
+    desc: 'M3586 K15-CLEVER 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: '      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0',
+    find: `      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0`,
     replace: `      void 0; // 变异：删除成熟出售真身调用`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
@@ -32095,74 +32108,96 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     must_mention: '非法参数等级地址',
   },
   {
-    desc: 'M7690 K2 成熟出售真身调用丢失',
+    desc: 'M7690 K2-TIMID 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k2-timid.js',
-    find: '      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0',
-    replace: '      // 变异：成熟出售真身调用丢失',
+    find: `      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0`,
+    replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
   },
   {
-    desc: 'M7691 K0 成熟出售真身调用丢失',
+    desc: 'M7691 K0-TENDER 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: '      await sell_maturo_k0(target, { rand: _rand }); // CALL SELL_MATURO_K0',
+    find: `      await sell_maturo_k0(target, {
+        rand: _rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0`,
     replace: '      // 变异：成熟出售真身调用丢失',
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
   },
   {
-    desc: 'M7692 K6 成熟出售真身调用丢失',
+    desc: 'M7692 K6-WICKED 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k6-wicked.js',
-    find: '      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0',
-    replace: '      // 变异：成熟出售真身调用丢失',
+    find: `      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0`,
+    replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
   },
   {
-    desc: 'M7693 K7 成熟出售真身调用丢失',
+    desc: 'M7693 K7-HEART 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: '      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0',
-    replace: '      // 变异：成熟出售真身调用丢失',
+    find: `      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0`,
+    replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
   },
   {
-    desc: 'M7694 K9 成熟出售真身调用丢失',
+    desc: 'M7694 K9-DIAMOND 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k9-diamond.js',
-    find: '      await sell_maturo_k0(target, { price: S }); // CALL SELL_MATURO_K0',
-    replace: '      // 变异：成熟出售真身调用丢失',
+    find: `      await sell_maturo_k0(target, { price: S || undefined }); // CALL SELL_MATURO_K0`,
+    replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
   },
   {
-    desc: 'M7695 K10 成熟出售真身调用丢失',
+    desc: 'M7695 K10-CLUB 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k10-club.js',
-    find: '      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0',
-    replace: '      // 变异：成熟出售真身调用丢失',
+    find: `      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0`,
+    replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
   },
   {
-    desc: 'M7696 K12 成熟出售真身调用丢失',
+    desc: 'M7696 K12-INTELLECTUAL 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: '      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0',
-    replace: '      // 变异：成熟出售真身调用丢失',
+    find: `      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0`,
+    replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
   },
   {
-    desc: 'M7697 K903 成熟出售真身调用丢失',
+    desc: 'M7697 K903-GARDE 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k903-garde.js',
-    find: '      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0',
-    replace: '      // 变异：成熟出售真身调用丢失',
+    find: `      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0`,
+    replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
   },
   {
     desc: "M15403 K10 调教后自慰退回读 era.get('a:0')（表不存在，次数恒 0）",
     file: 'ere/kojo/kojo-k10-club.js',
-    find: '  const masturbation_count = peek_masturbation_count();',
-    replace: "  const masturbation_count = era.get('a:0') || 0;",
+    find: '  const masturbation_count = ctx.masturbation_count; // AFTERTRAIN 自慰检查的自慰次数',
+    replace:
+      "  const masturbation_count = era.get('a:0') || 0; // 变异：退回读不存在的表",
     tests: ['kojo-k10-club'],
     must_mention:
       '调教后自慰：按 AFTERTRAIN 自慰检查算出的次数选单数或复数措辞',
@@ -32860,5 +32895,38 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     return 0; // 变异：整段失声`,
     tests: ['kojo-k3-noble'],
     must_mention: '野兽名并入整行',
+  },
+  {
+    desc: 'M18605 self_kojo 入口不把妄想对象放进参数对象',
+    file: 'ere/kojo/kojo-system.js',
+    find: `      q: q ?? 0,`,
+    replace: `      q: 0, // 变异：妄想对象不传`,
+    tests: ['event-aftertrain'],
+    must_mention: 'q=1 助手分支作为参数对象传入',
+  },
+  {
+    desc: 'M18606 self_kojo 入口不把加做次数放进参数对象',
+    file: 'ere/kojo/kojo-system.js',
+    find: `      s: leftovers.s ?? 0,`,
+    replace: `      s: 0, // 变异：加做次数不传`,
+    tests: ['event-aftertrain'],
+    must_mention: 'S=3 作为参数对象传入',
+  },
+  {
+    desc: 'M18607 K10 自慰次数读错参数通道（恒 0）',
+    file: 'ere/kojo/kojo-k10-club.js',
+    find: `  const masturbation_count = ctx.masturbation_count; // AFTERTRAIN 自慰检查的自慰次数`,
+    replace: `  const masturbation_count = ctx.s; // 变异：读错通道`,
+    tests: ['kojo-k10-club'],
+    must_mention:
+      '调教后自慰：按 AFTERTRAIN 自慰检查算出的次数选单数或复数措辞',
+  },
+  {
+    desc: 'M18608 K7 加做次数读错参数通道（恒 0）',
+    file: 'ere/kojo/kojo-k7-heart.js',
+    find: `  const s = ctx.s; // TFLAG:13==4 支的 SIF s >= 3 需要（调教后加做次数，显式传参）`,
+    replace: `  const s = ctx.masturbation_count; // 变异：读错通道`,
+    tests: ['kojo-k7-heart'],
+    must_mention: 'SELF_KOJO_K7',
   },
 ];

@@ -142,7 +142,7 @@ const EVENT_K_DISPATCH_TABLE = [
     module: 'kojo/kojo-system',
     flag_guard: true,
     call: ['rand', 'q'],
-    handler: ['rand', 'q'],
+    handler: ['ctx', 'rand'],
   },
   {
     dispatch: 'DUNGEON_RYOUZYOKU_K',
@@ -377,16 +377,26 @@ async function kojo_message_com(rand) {
  * @param {(n: number) => number} [rand] RAND:N 的随机源
  * @param {number} [q] 自慰妄想对象（0 主人 / 1 助手 / 2 野狗）
  * @param {boolean} [outside_train] 调教外事件不写只在调教期存在的 TFLAG:15
+ * @param {object} [leftovers] 调教后事件的遗留值（#860 起显式传参，不再靠
+ *   模块级全局）：s = 调教后加做次数、masturbation_count = 自慰次数、
+ *   sale_price = 出售价。缺省 0，与旧全局的初值一致
  * @returns {Promise<number>} 0
  */
-async function self_kojo(rand, q, outside_train = false) {
+async function self_kojo(rand, q, outside_train = false, leftovers = {}) {
   await run_kojo('self_kojo', {
-    args: [rand, q],
+    args: [rand],
     flag_guard: true,
     when_disabled: () => {
       if (!outside_train) {
         era_tflag.set(15, 0);
       }
+    },
+    with_context: true,
+    context: {
+      q: q ?? 0,
+      s: leftovers.s ?? 0,
+      masturbation_count: leftovers.masturbation_count ?? 0,
+      sale_price: leftovers.sale_price ?? 0,
     },
   });
   return 0;

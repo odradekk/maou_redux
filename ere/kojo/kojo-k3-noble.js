@@ -10952,7 +10952,7 @@ async function kojo_message_markcng_3(rand) {
   }
 }
 
-async function self_kojo_k3(rand) {
+async function self_kojo_k3(ctx, rand) {
   void rand;
   const target = era_flag.target;
   const target_name = chara_name(target);
@@ -10960,7 +10960,7 @@ async function self_kojo_k3(rand) {
   const scf = () => self_call_first(target);
   const cstr2 = EraChara.get(target).cstr.get(2) || '';
 
-  const q = 0; // event-aftertrain 尚未把 Q 传入 SELF_KOJO
+  const q = ctx.q; // 自慰妄想对象（0 主人 / 1 助手 / 2 野狗）
 
   if (kojo_event.first_kiss_event === 1) {
     if (q === 1) {
@@ -11227,7 +11227,10 @@ async function self_kojo_k3(rand) {
     }
     era.print('');
     if (EraChara.get(target).talent.get(122) !== 1) {
-      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 

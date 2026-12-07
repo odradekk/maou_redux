@@ -338,7 +338,7 @@ test('刻印取得（MARKCNG TFLAG:22 == 3）：苦痛刻印 Lv3 + CFLAG:297 = 1
 test('SELF_KOJO 调教后自慰（TFLAG:13 == 1）それ以外：推进 CFLAG:261', async () => {
   const fixture = await setup_k5((f) => f.store.set('tflag:13', 1));
   const mod = fixture.load_module('kojo/kojo-k5-mao');
-  await mod.self_kojo_k5();
+  await mod.self_kojo_k5({});
   assert.ok(fixture.text_lines().length > 0, 'SELF_KOJO 自慰支出声');
   assert.ok(
     (fixture.store.get('cflag:17:261') || 0) >= 1,
@@ -346,15 +346,13 @@ test('SELF_KOJO 调教后自慰（TFLAG:13 == 1）それ以外：推进 CFLAG:26
   );
 });
 
-test('SELF_KOJO 调教后性交 leftover_s >= 3：中出满足句', async () => {
+test('SELF_KOJO 调教后性交 s >= 3：中出满足句', async () => {
   const fixture = await setup_k5((f) => {
     f.store.set('tflag:13', 4);
     f.store.set('abl:17:2', 4);
   });
-  const after = fixture.load_module('event/event-aftertrain');
-  after.remember_aftertrain_s(3);
   const mod = fixture.load_module('kojo/kojo-k5-mao');
-  await mod.self_kojo_k5();
+  await mod.self_kojo_k5({ s: 3 });
   assert.ok(
     fixture
       .text_lines()
@@ -363,16 +361,14 @@ test('SELF_KOJO 调教后性交 leftover_s >= 3：中出满足句', async () => 
   );
 });
 
-test('SELF_KOJO 出售支 leftover_sale >= 1000000：贵族买下', async () => {
+test('SELF_KOJO 出售支 sale_price >= 1000000：贵族买下', async () => {
   const fixture = await setup_k5((f) => {
     f.store.set('tflag:13', 6);
     f.store.set('talent:17:85', 1);
     f.store.set('talent:17:314', 9);
   });
-  const after = fixture.load_module('event/event-aftertrain');
-  after.remember_sale_price(1000000);
   const mod = fixture.load_module('kojo/kojo-k5-mao');
-  await mod.self_kojo_k5();
+  await mod.self_kojo_k5({ sale_price: 1000000 });
   assert.ok(
     fixture.text_lines().some((line) => line.includes('被魔界的某位贵族买下')),
     '出售贵族档必须含「被魔界的某位贵族买下」',
@@ -700,7 +696,7 @@ test('#625 百合 PLAY·前缀行并入两条互斥终点（TIME == 0 / 1 两条
       era_flag.time = time;
     });
     const mod = fixture.load_module('kojo/kojo-k5-mao');
-    await mod.self_kojo_k5(seq_rand(0));
+    await mod.self_kojo_k5({}, seq_rand(0));
     assert.ok(
       fixture.text_lines().includes(`奴隶5看着那样的少女、感到很满意${tail}`),
       `TIME==${time}：前缀与收行落在同一行（#625）`,
@@ -757,7 +753,7 @@ test('SELF_KOJO 调教后自慰：尻穴狂档（TALENT:77）不再叠加淫乱�
     f.store.set('talent:17:77', 1); // 尻穴狂
   });
   const mod = fixture.load_module('kojo/kojo-k5-mao');
-  await mod.self_kojo_k5();
+  await mod.self_kojo_k5({});
   assert.deepEqual(fixture.text_lines(), [
     '「屁、屁股小穴♡…屁股小穴好舒服哟♡…我…已、已经不行了…要疯了啊…屁股小穴要翻开了啊♡」',
     '或许是主人看不到的原因、玛奥激烈地肛门自慰着、完全停不下来。',

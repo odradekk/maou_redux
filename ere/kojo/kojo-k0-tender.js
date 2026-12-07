@@ -867,7 +867,7 @@ async function handle_end() {
  * @param {number} [q] 自慰对象（EVENT_AFTERTRAIN 的 Q：1=助手/2=野狗/0=主人）
  * @returns {Promise<number>} 0
  */
-async function self_kojo_k0(_rand, q = 0) {
+async function self_kojo_k0(ctx, _rand) {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const assi = era_flag.assi;
@@ -877,14 +877,14 @@ async function self_kojo_k0(_rand, q = 0) {
   // %SELF_CALL_FIRST(TARGET)% 在本函数未使用，不定义 scf
 
   if (kojo_event.first_kiss_event === 1) {
-    if (q === 1) {
+    if (ctx.q === 1) {
       era.print(
         `「哈啊啊…那孩子…${assi_name}小姐的触感…还残留在身体上…${heart(1)}」`,
       );
       await era.printAndWait(
         `${target_name}为了寻求${assi_name}的残迹而把手指伸向了私处………`,
       );
-    } else if (q === 2) {
+    } else if (ctx.q === 2) {
       era.print(`「啊啊～…狗狗大人…还是狗狗大人的肉棒最棒～………！」`);
       await era.printAndWait(
         `${target_name}想着心爱的野狗，忍不住用自己的手指开始自慰………`,
@@ -1113,7 +1113,10 @@ async function self_kojo_k0(_rand, q = 0) {
     }
     era.print('');
     if (EraChara.get(target).talent.get(122) !== 1) {
-      await sell_maturo_k0(target, { rand: _rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand: _rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 

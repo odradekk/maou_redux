@@ -881,7 +881,7 @@ test('self_kojo_k12 TFLAG:13==1（调教后自慰）q=1 百合妄想', async () 
     kojo_event.first_kiss_event = 1;
   });
   const mod = fixture.load_module('kojo/kojo-k12-intellectual');
-  await mod.self_kojo_k12(undefined, 1);
+  await mod.self_kojo_k12({ q: 1 }, undefined);
   assert.deepEqual(fixture.text_lines(), [
     '「我……一想到女孩子的裸体……就自慰起来了呢……」',
   ]);
@@ -896,7 +896,7 @@ test('self_kojo_k12 TFLAG:13==11（妊娠发觉）爱慕+主人种', async () =>
     f.store.set('cflag:20:102', 1);
   });
   const mod = fixture.load_module('kojo/kojo-k12-intellectual');
-  await mod.self_kojo_k12(undefined, 0);
+  await mod.self_kojo_k12({ q: 0 }, undefined);
   assert.deepEqual(fixture.text_lines(), [
     '「来摸一下肚子……这是和你的爱的结晶哦……♪」',
   ]);

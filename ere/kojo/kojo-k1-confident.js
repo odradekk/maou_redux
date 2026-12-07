@@ -9389,7 +9389,7 @@ async function kojo_message_markcng_1() {
 }
 
 // self_kojo_k1
-async function self_kojo_k1(rand, q) {
+async function self_kojo_k1(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   const assi = era_flag.assi;
@@ -9408,12 +9408,12 @@ async function self_kojo_k1(rand, q) {
   if (kojo_event.first_kiss_event === 1) {
     if (EraChara.get(target).talent.get(9) === 1) {
       await era.printAndWait(`${target_name}像坏了的玩具似的疯狂的自慰着………`);
-    } else if (q === 1) {
+    } else if (ctx.q === 1) {
       await era.print(`「啊哈…那孩子的手指…太棒了…${heart(1)}」`);
       await era.printAndWait(
         `${target_name}就像在追寻着${assi_name}的痕迹一样用手指抚摸着秘处………`,
       );
-    } else if (q === 2) {
+    } else if (ctx.q === 2) {
       await era.print(`「嗯…呜嗯…好像要狗狗的………${heart(1)}」`);
       await era.printAndWait(`${target_name}用自己的手指自慰似乎完全不够………`);
     } else {
@@ -9704,7 +9704,10 @@ async function self_kojo_k1(rand, q) {
     }
     await era.print('');
     if (EraChara.get(target).talent.get(122) !== 1) {
-      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 

@@ -4871,7 +4871,7 @@ async function kojo_message_markcng_4() {
  * 12 生产 / 13 育儿室 / 14 亲离 / 999 死亡 / 998 寿命；末行 TFLAG:13 = 0。
  * 卖却分支的 PRINTFORMW 模板未填写（空串），保持空输出不补写。
  */
-async function self_kojo_k4() {
+async function self_kojo_k4(ctx) {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
 
@@ -5030,7 +5030,7 @@ async function self_kojo_k4() {
     }
     await era.print('');
     if (EraChara.get(target).talent.get(122) != 1) {
-      await sell_maturo_k0(target); // CALL SELL_MATURO_K0（源行 4305）
+      await sell_maturo_k0(target, { price: ctx.sale_price || undefined }); // CALL SELL_MATURO_K0（源行 4305）
     }
   }
 
@@ -6225,8 +6225,8 @@ class KojoK4 extends KojoBase {
     return kojo_message_markcng_4();
   }
 
-  async self_kojo() {
-    return self_kojo_k4();
+  async self_kojo(...args) {
+    return self_kojo_k4(...args);
   }
 
   /** 兽奸专用（头部检查 TEQUIP:89 岔入） */

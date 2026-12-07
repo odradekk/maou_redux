@@ -12,7 +12,6 @@ const EraChara = require('#/era-utils/era-chara');
 const era_tflag = require('#/era-utils/era-tflag');
 const era_item = require('#/era-utils/era-item');
 const { sell_maturo_k0 } = require('#/system/stronghold/sell-maturo-k0');
-const { peek_aftertrain_q } = require('#/event/event-aftertrain');
 const { heart, self_call } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
@@ -6048,11 +6047,11 @@ async function kojo_message_markcng_903() {
 }
 
 // self_kojo_k903
-async function self_kojo_k903(rand) {
+async function self_kojo_k903(ctx, rand) {
   void rand;
   const target = era_flag.target;
   const target_name = chara_name(target);
-  const Q = peek_aftertrain_q();
+  const Q = ctx.q;
   if (kojo_event.first_kiss_event == 1) {
     if (Q == 1) {
       await era.print('');
@@ -6220,7 +6219,10 @@ async function self_kojo_k903(rand) {
     }
     await era.print('');
     if (EraChara.get(target).talent.get(122) != 1) {
-      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 

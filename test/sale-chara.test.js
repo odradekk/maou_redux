@@ -129,21 +129,31 @@ test('SALE_CHARA：确认后结算资金、非作弊资金与威望并传递售�
   const era_flag = seed_world(fixture);
   fixture.set_inputs(0);
 
+  fixture.store.set('talent:31:165', 1); // 村娘A → 口上编号 105 → 键 5（让 SELF_KOJO 真正分发）
+  fixture.store.set('flag:7', 2); // 口上总开关默认 2
+  const { estimate_chara } = fixture.load_module('system/stronghold/sale');
+  const expected = estimate_chara(31, { prostitution_effect: 0 }).price;
+  const { get_kojo_num } = fixture.load_module('kojo/kojo-system');
+  const { self_kojo_family } = require('./helpers/kojo-families');
+  const seen = [];
+  self_kojo_family.register(get_kojo_num(31) - 100, async (...args) => {
+    seen.push(args);
+    return 0;
+  });
+
   const { sale_chara } = fixture.load_module('system/stronghold/sale');
   const price = await sale_chara(31, {
     rand: seq([0]),
     prostitution_effect: 0,
   });
 
-  assert.equal(price, 10);
-  assert.equal(era_flag.money, 110);
-  assert.equal(fixture.store.get('exflag:4444'), 10);
+  assert.equal(price, expected);
+  assert.equal(era_flag.money, 100 + expected);
+  assert.equal(fixture.store.get('exflag:4444'), expected);
   assert.equal(fixture.store.get('exflag:99'), 5);
-  assert.equal(
-    fixture.load_module('event/event-aftertrain').peek_sale_price(),
-    10,
-  );
-  assert(fixture.text_lines().includes('温妮以10点卖掉了。'));
+  assert.equal(seen.length, 1, '确认出售后调一次 SELF_KOJO');
+  assert.equal(seen[0][0].sale_price, expected, '售价作为参数对象传给口上');
+  assert(fixture.text_lines().includes(`温妮以${expected}点卖掉了。`));
   assert(fixture.text_lines().includes('威望值增加'));
 });
 
@@ -270,8 +280,6 @@ test('SALE_CHARA：零价普通、精英与近卫角色不结算也不触发出�
     if (key) fixture.store.set(key, 1);
     fixture.set_inputs(0);
     load_modules(fixture, 'kojo/kojo-k19-fia');
-    const aftertrain = fixture.load_module('event/event-aftertrain');
-    aftertrain.remember_sale_price(12345);
     const before = new Map(fixture.store);
 
     assert.equal(
@@ -285,7 +293,6 @@ test('SALE_CHARA：零价普通、精英与近卫角色不结算也不触发出�
 
     assert.deepEqual(fixture.era.getAddedCharacters(), [0, 19], key);
     assert.deepEqual(fixture.store, before, key);
-    assert.equal(aftertrain.peek_sale_price(), 12345, key);
     assert.equal(fixture.reset_inputs(), 1, '拒绝零价出售不等待确认输入');
     assert(!fixture.lines.some((line) => line.type === 'button'), key);
     assert(
@@ -635,12 +642,13 @@ test('菲娅两份 SELF_KOJO：出售分支按售价而非调教后性交次数�
     fixture.store.set(`talent:${cid}:85`, 1);
     if (cid === 19) fixture.store.set('talent:19:179', 1);
     else fixture.store.set('ex_talent:904:104', 1);
-    const aftertrain = fixture.load_module('event/event-aftertrain');
-    aftertrain.remember_aftertrain_s(0);
-    aftertrain.remember_sale_price(1_000_000);
-
     fixture.load_module(module_name);
-    await fixture.load_module('kojo/kojo-system').self_kojo();
+    await fixture
+      .load_module('kojo/kojo-system')
+      .self_kojo(undefined, undefined, false, {
+        s: 0,
+        sale_price: 1_000_000,
+      });
 
     assert(
       fixture.text_lines().some((line) => line.includes('现今当政的人类国王')),

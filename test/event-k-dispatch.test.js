@@ -311,7 +311,7 @@ function fam(name) {
 }
 
 /** 实参名 → 取值（驱动方上下文）。 */
-function arg_value(name, ctx) {
+function arg_value(name, ctx, row) {
   switch (name) {
     case 'cid':
       return ctx.cid;
@@ -326,8 +326,17 @@ function arg_value(name, ctx) {
     case 'rand':
       return ctx.rand;
     case 'ctx':
-      // #860：需要目标角色的钩子收参数对象（run_kojo 组装，target = cid）
-      return { target: ctx.cid };
+      // #860：需要目标角色的钩子收参数对象（run_kojo 组装，target = cid）；
+      // SELF_KOJO 的参数对象还带调教后遗留值（缺省 0）
+      return row.entry === 'self_kojo'
+        ? {
+            target: ctx.cid,
+            q: arg_value('q', ctx, row),
+            s: 0,
+            masturbation_count: 0,
+            sale_price: 0,
+          }
+        : { target: ctx.cid };
     default:
       throw new Error(`表里出现未登记的实参名：${name}`);
   }
@@ -375,7 +384,9 @@ async function drive_row(row, { key = 3, seed = () => {} } = {}) {
   }
   fixture.set_inputs(...Array(4).fill(0)); // 预置输入：入口里若有等键调用也不会卡住
   const ctx = { cid, rand };
-  const result = await entry(...row.call.map((name) => arg_value(name, ctx)));
+  const result = await entry(
+    ...row.call.map((name) => arg_value(name, ctx, row)),
+  );
   return { fixture, era_flag, mod, seen, target_during, rand, cid, result };
 }
 
@@ -389,7 +400,7 @@ test('21 行逐条驱动：注册 handler 后按 LOCAL-100 命中，实参形状
     );
     assert.deepEqual(
       seen,
-      [row.handler.map((name) => arg_value(name, { cid, rand }))],
+      [row.handler.map((name) => arg_value(name, { cid, rand }, row))],
       `${row.entry}：handler 实参逐条对上`,
     );
     assert.equal(era_flag.target, cid, `${row.entry}：分发后不留 target 残留`);
@@ -430,7 +441,7 @@ test('21 行逐条驱动（EX 分支）：EX_TALENT:102 → LOCAL 1002 → 键 9
     });
     assert.deepEqual(
       seen,
-      [row.handler.map((name) => arg_value(name, { cid, rand }))],
+      [row.handler.map((name) => arg_value(name, { cid, rand }, row))],
       `${row.entry}：检查的 LOCAL > 1000 分支可达`,
     );
   }
@@ -471,7 +482,9 @@ test('缺席语义：未命中一律静默（TRYCALLFORM 落空，#565 返工统
 
     const mod = fixture.load_module(row.module);
     const result = await mod[row.entry](
-      ...row.call.map((name) => arg_value(name, { cid: 17, rand: always })),
+      ...row.call.map((name) =>
+        arg_value(name, { cid: 17, rand: always }, row),
+      ),
     );
     const lines = fixture.text_lines();
 

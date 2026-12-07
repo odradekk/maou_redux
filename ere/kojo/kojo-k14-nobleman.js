@@ -4903,10 +4903,10 @@ async function kojo_message_markcng_14(rand) {
  * 空模板骨架。Q 由调用方传入（AFTERTRAIN_MASTURBATION_CHECK 的
  * Q==1 百合/ Q==2 野犬 判定）。
  */
-async function self_kojo_k14(rand, q) {
+async function self_kojo_k14(ctx, rand) {
   void rand;
   const target = era_flag.target;
-  let Q = q;
+  let Q = ctx.q;
 
   if (kojo_event.first_kiss_event == 1) {
     if (EraChara.get(target).talent.get(9) == 1) {

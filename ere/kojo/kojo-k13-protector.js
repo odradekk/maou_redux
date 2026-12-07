@@ -39,10 +39,6 @@ const { heart, self_call } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
-const {
-  peek_aftertrain_q,
-  peek_aftertrain_s,
-} = require('#/event/event-aftertrain');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
@@ -4787,13 +4783,11 @@ async function kojo_message_markcng_13(rand) {
 }
 
 // self_kojo_k13
-async function self_kojo_k13(rand) {
+async function self_kojo_k13(ctx, rand) {
   const { target } = bind_ctx(rand);
 
-  const Q = peek_aftertrain_q();
-  const S = peek_aftertrain_s();
+  const Q = ctx.q;
   void rand;
-  void S;
 
   if (kojo_event.first_kiss_event == 1) {
     if (EraChara.get(target).talent.get(9) == 1) {
@@ -4930,7 +4924,10 @@ async function self_kojo_k13(rand) {
       await era.printAndWait('');
     }
     if (EraChara.get(target).talent.get(122) != 1) {
-      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 

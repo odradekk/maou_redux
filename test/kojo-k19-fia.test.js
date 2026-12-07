@@ -478,7 +478,7 @@ test('MARKCNG：苦痛、快乐、屈服、反抗刻印首超分别推进', asyn
   }
 });
 
-test('SELF_KOJO 读取全局 Q 并在结束时清 TFLAG:13', async () => {
+test('SELF_KOJO 读取参数对象的 Q 并在结束时清 TFLAG:13', async () => {
   const fixture = await setup_fia(K19, (f, era_flag) => {
     join_slave_chara(f, 1, '助手');
     era_flag.assi = 1;
@@ -491,7 +491,6 @@ test('SELF_KOJO 读取全局 Q 并在结束时清 TFLAG:13', async () => {
   fixture.store.set(`abl:${CID}:22`, 4);
   fixture.store.set(`base:${CID}:0`, 1000);
   await after.aftertrain_masturbation_check(0, 1, () => 2);
-  assert.equal(after.peek_aftertrain_q(), 1, '全局 Q 由调教后判定置 1');
   assert.equal(fixture.store.get('tflag:13'), 0, 'SELF_KOJO 清 TFLAG:13');
   assert.ok(fixture.text_lines().length > 0, 'SELF_KOJO Q==1 有输出');
 });

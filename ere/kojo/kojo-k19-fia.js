@@ -24,11 +24,6 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_tflag = require('#/era-utils/era-tflag');
 const era_item = require('#/era-utils/era-item');
-const {
-  peek_aftertrain_q,
-  peek_aftertrain_s,
-  peek_sale_price,
-} = require('#/event/event-aftertrain');
 const era_flag = require('#/era-utils/era-flag');
 const { heart, self_call } = require('#/kojo/kojo-text');
 const { KojoBase } = require('#/kojo/kojo-base');
@@ -7702,22 +7697,22 @@ async function kojo_message_markcng_19() {
 }
 
 // self_kojo_k19
-async function self_kojo_k19() {
+async function self_kojo_k19(ctx) {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const assi_name = chara_name(era_flag.assi); // %SAVESTR:ASSI%
   const master_name = chara_name(0); // %SAVESTR:MASTER%
   const sc = (cid = target) => self_call(cid);
-  const sale_price = peek_sale_price(); // TFLAG:13 == 6 分支的 S（售价）
+  const sale_price = ctx.sale_price; // TFLAG:13 == 6 分支的 S（售价）
   if (kojo_event.first_kiss_event == 1) {
-    if (peek_aftertrain_q() == 1) {
+    if (ctx.q == 1) {
       await era.print(
         `「${assi_name}大人……那个……拜托……更加的……疼爱${sc()}……❤」`,
       );
       await era.printAndWait(
         `${target_name}拉着${assi_name}的手，轻轻摩擦着大腿，水汪汪的大眼睛里满是情欲的眼光。`,
       );
-    } else if (peek_aftertrain_q() == 2) {
+    } else if (ctx.q == 2) {
       await era.print(`「狗狗先生的那个……想要……这样子光靠手指的话……呜……」`);
       await era.printAndWait(
         `${target_name}有些欲求不满的自慰着，沉迷于异种的肉棒带来的快感中。`,
@@ -7981,9 +7976,9 @@ async function self_kojo_k19() {
           `${target_name}因为快感的刺激而微微的颤抖着，在${master_name}的身下撒着娇。`,
         );
       }
-      if (peek_aftertrain_s() >= 3) {
+      if (ctx.s >= 3) {
         await era.printAndWait(
-          `调教结束以后，忍不住又把${target_name}推倒在床上，在小穴里面射了${peek_aftertrain_s()}次才满足……`,
+          `调教结束以后，忍不住又把${target_name}推倒在床上，在小穴里面射了${ctx.s}次才满足……`,
         );
       }
       EraChara.get(target).cflag.set(264, 2);
@@ -7997,7 +7992,7 @@ async function self_kojo_k19() {
         `「肚子里面……呼啊啊啊……主人的那个……又…………嗯哈啊啊啊～～」`,
       );
       await era.printAndWait(
-        `调教结束后，忍不住又把${target_name}按在床上狠狠欺负了一番，射了${peek_aftertrain_s()}次才满足的起身……`,
+        `调教结束后，忍不住又把${target_name}按在床上狠狠欺负了一番，射了${ctx.s}次才满足的起身……`,
       );
       EraChara.get(target).cflag.set(264, 1);
     }

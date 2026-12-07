@@ -28,7 +28,6 @@ const { self_call } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
-const { peek_aftertrain_q } = require('#/event/event-aftertrain');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
@@ -6639,18 +6638,18 @@ async function kojo_message_markcng_15() {
 /**
  * self_kojo_k15：事件口上。TFLAG:13 分派调教后自慰 /
  * 百合 PLAY / 朝口交 / 调教后性交 / 夜袭 / 出售 / 妊娠发觉 / 生产 /
- * 育儿室 / 亲离 / 死亡 / 寿命。Q 走 peek_aftertrain_q()。
+ * 育儿室 / 亲离 / 死亡 / 寿命。Q 走参数对象的 q。
  *
  * @param {(n: number) => number} [rand] RAND:N 随机源
  * @returns {Promise<number>} 0
  */
-async function self_kojo_k15(rand) {
+async function self_kojo_k15(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const assi_name = chara_name(era_flag.assi); // %SAVESTR:ASSI%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
-  const Q = peek_aftertrain_q();
+  const Q = ctx.q;
 
   if (kojo_event.first_kiss_event == 1) {
     if (EraChara.get(target).talent.get(9) == 1) {
@@ -6851,7 +6850,10 @@ async function self_kojo_k15(rand) {
       );
     }
     if (!EraChara.get(target).talent.get(122)) {
-      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 

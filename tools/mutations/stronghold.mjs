@@ -704,10 +704,10 @@ export default [
     must_mention: '达到出售与助手门槛',
   },
   {
-    desc: 'M6808 SALE_CHARA 确认出售漏记售价上下文',
+    desc: 'M6808 SALE_CHARA 确认出售漏传售价（口上读到 0）',
     file: 'ere/system/stronghold/sale.js',
-    find: '      remember_sale_price(price);',
-    replace: '      remember_sale_price(0);',
+    find: '        self_kojo(rand, undefined, true, { sale_price: price }),',
+    replace: '        self_kojo(rand, undefined, true), // 变异：漏传售价',
     tests: ['sale-chara'],
     must_mention: '传递售价给口上',
   },
@@ -913,9 +913,8 @@ export default [
   {
     desc: 'M6832 K19 出售口上误读调教后性交次数',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: '  const sale_price = peek_sale_price(); // TFLAG:13 == 6 分支的 S（售价）',
-    replace:
-      '  const sale_price = peek_aftertrain_s(); // 变异：误读另一条 S 通道',
+    find: '  const sale_price = ctx.sale_price; // TFLAG:13 == 6 分支的 S（售价）',
+    replace: '  const sale_price = ctx.s; // 变异：误读另一条 S 通道',
     tests: ['sale-chara'],
     must_mention: '菲娅两份 SELF_KOJO',
   },

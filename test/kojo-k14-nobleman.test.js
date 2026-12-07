@@ -464,7 +464,7 @@ test('SELF 调教后性交（TFLAG:13==4）空模板：置 CFLAG:264=1', async (
     f.store.set('tflag:13', 4);
   });
   const { self_kojo_k14 } = fixture.load_module('kojo/kojo-k14-nobleman');
-  await self_kojo_k14(() => 0, 0);
+  await self_kojo_k14({ q: 0 }, () => 0);
   assert.equal(fixture.store.get('cflag:20:264'), 1);
 });
 

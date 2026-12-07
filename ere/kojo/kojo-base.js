@@ -26,7 +26,11 @@
  *   header_checks()                         七道头部检查；false = 本回合不响
  *   kojo_message_palamcng(rand)             参数变动口上
  *   kojo_message_markcng(rand)              刻印取得口上
- *   self_kojo(rand, q)                      调教后自慰等事件口上（q = 妄想对象）
+ *   self_kojo(ctx, rand)                    调教后事件口上：ctx.q = 自慰妄想对象，
+ *                                           ctx.s = 调教后加做次数、
+ *                                           ctx.masturbation_count = 自慰次数、
+ *                                           ctx.sale_price = 出售价（#860 起由调用
+ *                                           方显式传参，不再靠跨模块全局）
  *   dog_kojo(rand)                          兽奸专用（由头部检查岔入）
  *   colosseum_kojo()                        死斗场专用（同上）
  *   benki_koujo(rand)                       便器口上

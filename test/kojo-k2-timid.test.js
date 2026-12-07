@@ -334,7 +334,7 @@ test('MARKCNG：苦痛刻印 LV3 取得', async () => {
   assert.equal(fixture.store.get('cflag:31:297'), 1);
 });
 
-test('SELF_KOJO：leftover_q == 1 助手妄想支', async () => {
+test('SELF_KOJO：q == 1 助手妄想支', async () => {
   const fixture = await setup_k2((f) => {
     join_slave_chara(f, 1, '助手');
     const era_flag = f.load_module('era-utils/era-flag');
@@ -347,7 +347,6 @@ test('SELF_KOJO：leftover_q == 1 助手妄想支', async () => {
   fixture.store.set('abl:31:22', 4);
   fixture.store.set('base:31:0', 1000);
   await after.aftertrain_masturbation_check(0, 1, () => 2);
-  assert.equal(after.peek_aftertrain_q(), 1);
   assert.ok(
     fixture.text_lines().some((line) => line.includes('再来一次')),
     'SELF_KOJO 助手妄想支出声',

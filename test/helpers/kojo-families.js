@@ -33,6 +33,7 @@ const CONTEXT_HOOKS = new Set([
   'dungeon_victory',
   'dungeon_attack',
   'enterenemy_koujo',
+  'self_kojo',
 ]);
 
 /** 按编号直调时的默认参数对象（与 run_kojo 的缺省组装同形） */
@@ -62,7 +63,7 @@ function make_family(hook) {
   const hook_args_of = (options) => {
     const { args = [], context } = options;
     if (!with_context) return args;
-    return [context ?? default_context(hook), ...args];
+    return [{ ...default_context(hook), ...context }, ...args];
   };
   return {
     declared: DECLARED_IDS,

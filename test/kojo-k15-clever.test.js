@@ -2130,10 +2130,9 @@ test('SELF_KOJO 调教后自慰：それ以外写 CFLAG:261；Q==1 助手', asyn
   assi.store.set(`abl:${CID}:22`, 4);
   assi.store.set(`base:${CID}:0`, 1000);
   await after.aftertrain_masturbation_check(0, 1, () => 2);
-  assert.equal(after.peek_aftertrain_q(), 1, 'leftover_q == 1');
   assert.ok(
     assi.text_lines().some((l) => l.includes('好想要')),
-    'SELF_KOJO leftover_q 助手',
+    'SELF_KOJO q=1 助手',
   );
 });
 

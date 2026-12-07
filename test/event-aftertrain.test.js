@@ -21,7 +21,7 @@
  *     处女+A感觉≥3→肛门、其余→性交），以及失神检查与逆强暴复位。
  *
  * 已修缺陷（#270）：aftertrain_beastsex_check 报告分支的二次累加曾用自慰
- * 回数（leftover_a）结算，显示点数（B*200）与实得不符——现按兽奸回数 B
+ * 回数（已删除的跨模块全局）结算，显示点数（B*200）与实得不符——现按兽奸回数 B
  * 结算，显示与实得一致。
  */
 
@@ -701,32 +701,54 @@ test('AFTERTRAIN: aftertrain_masturbation_check 妄想对象 q=0 主人分支', 
   );
 });
 
-test('AFTERTRAIN: leftover_q 把妄想对象交给 SELF_KOJO', async () => {
+test('AFTERTRAIN: 妄想对象与自慰次数作为显式参数交给 SELF_KOJO', async () => {
   const { fixture } = seed_aftertrain_world({ assi: 1 });
-  const { aftertrain_masturbation_check, peek_aftertrain_q } =
-    fixture.load_module('event/event-aftertrain');
+  const { aftertrain_masturbation_check } = fixture.load_module(
+    'event/event-aftertrain',
+  );
+  fixture.store.set('talent:17:165', 1); // 村娘A → 口上编号 105 → 键 5（让 SELF_KOJO 真正分发）
+  fixture.store.set('flag:7', 2); // 口上总开关默认 2（否则入口在总开关处静默）
+  const { get_kojo_num } = fixture.load_module('kojo/kojo-system');
+  const { self_kojo_family } = require('./helpers/kojo-families');
+  const seen = [];
+  self_kojo_family.register(get_kojo_num(17) - 100, async (...args) => {
+    seen.push(args);
+    return 0;
+  });
   fixture.store.set('abl:17:0', 3);
   fixture.store.set('abl:17:11', 2);
   fixture.store.set('abl:17:31', 2);
   fixture.store.set('abl:17:22', 4);
   fixture.store.set('base:17:0', 1000);
   await aftertrain_masturbation_check(0, 1, () => 2);
-  assert.equal(peek_aftertrain_q(), 1, 'q=1 助手分支必须写入 leftover_q');
+  assert.equal(seen.length, 1, '自慰检查必须调 SELF_KOJO 一次');
+  assert.equal(seen[0][0].q, 1, 'q=1 助手分支作为参数对象传入');
+  assert.ok(seen[0][0].masturbation_count > 0, '自慰次数作为参数对象传入');
 });
 
-test('AFTERTRAIN: leftover_s 把回数交给 SELF_KOJO', async () => {
+test('AFTERTRAIN: 加做次数作为显式参数交给 SELF_KOJO', async () => {
   const { fixture } = seed_aftertrain_world();
-  const { aftertrain_sex_check, peek_aftertrain_s } = fixture.load_module(
+  const { aftertrain_sex_check } = fixture.load_module(
     'event/event-aftertrain',
   );
+  fixture.store.set('talent:17:165', 1); // 村娘A → 口上编号 105 → 键 5（让 SELF_KOJO 真正分发）
+  fixture.store.set('flag:7', 2); // 口上总开关默认 2（否则入口在总开关处静默）
+  const { get_kojo_num } = fixture.load_module('kojo/kojo-system');
+  const { self_kojo_family } = require('./helpers/kojo-families');
+  const seen = [];
+  self_kojo_family.register(get_kojo_num(17) - 100, async (...args) => {
+    seen.push(args);
+    return 0;
+  });
   satisfy_sex_gates(fixture, { abl_index: 2, abl_value: 5 });
   await aftertrain_sex_check();
-  assert.equal(peek_aftertrain_s(), 3, 'S=3 必须写入 leftover_s');
+  assert.equal(seen.length, 1, '性交检查必须调 SELF_KOJO 一次');
+  assert.equal(seen[0][0].s, 3, 'S=3 作为参数对象传入');
 
   fixture.store.set('talent:17:76', 0);
   fixture.store.set('talent:17:85', 0);
   assert.equal(await aftertrain_sex_check(), 0);
-  assert.equal(peek_aftertrain_s(), 0, '门槛未过必须清 leftover_s');
+  assert.equal(seen.length, 1, '门槛未过不再调 SELF_KOJO');
 });
 
 test('AFTERTRAIN: aftertrain_masturbation_check 男人阴茎点数分支', async () => {

@@ -53,10 +53,6 @@ const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
-const {
-  peek_aftertrain_s,
-  peek_masturbation_count,
-} = require('#/event/event-aftertrain');
 
 const { piercing_state } = require('#/system/train/piercing-state');
 
@@ -9890,22 +9886,22 @@ async function kojo_message_markcng_10(rand) {
 /**
  * self_kojo_k10：事件口上入口（EVENT_AFTERTRAIN 等处调用）。调教后自慰
  * CFLAG:261，NTR 调教后自慰 CFLAG:657 每次调用递减一次，归零后停止。
- * A 是 AFTERTRAIN 自慰检查算出的自慰次数，经 peek_masturbation_count 读取；
+ * A 是 AFTERTRAIN 自慰检查算出的自慰次数，经参数对象的 masturbation_count 传入；
  * 自慰描写里「射精多次后/射精后」等措辞与精液水洼的回数都用它。
  *
  * @param {(n: number) => number} [rand] RAND:N 的随机源
  * @param {number} [q] 自慰妄想对象（Q：0 主人 / 1 助手 / 2 野狗）
  */
-async function self_kojo_k10(rand, q) {
+async function self_kojo_k10(ctx, rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const assi_name = chara_name(era_flag.assi); // %SAVESTR:ASSI%
   const master_name = chara_nickname(0); // %CALLNAME:MASTER%（MASTER 恒角色 0）
-  let Q = q;
-  const s = peek_aftertrain_s(); // SIF s >= 3 需要（跨函数全局 S，K7 kojo-k7-heart.js 先例）
-  const masturbation_count = peek_masturbation_count(); // A：AFTERTRAIN 自慰检查的自慰次数
+  let Q = ctx.q;
+  const s = ctx.s; // SIF s >= 3 需要（调教后加做次数）
+  const masturbation_count = ctx.masturbation_count; // AFTERTRAIN 自慰检查的自慰次数
 
   void rand_n;
 
@@ -10405,7 +10401,10 @@ async function self_kojo_k10(rand, q) {
     }
     await era.print('');
     if (EraChara.get(target).talent.get(122) != 1) {
-      await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0
+      await sell_maturo_k0(target, {
+        rand,
+        price: ctx.sale_price || undefined,
+      }); // CALL SELL_MATURO_K0
     }
   }
 
