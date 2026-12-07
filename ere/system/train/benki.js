@@ -71,14 +71,13 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
+const bitch_log_mod = require('#/kojo/kojo-dungeon-bitch-log');
+const { benki_koujo } = require('#/kojo/kojo-system');
 const { v_able } = require('#/system/train/v-able');
 const { chara_callname } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
-const { benki_koujo } = require('#/kojo/kojo-system');
-const bitch_log_mod = require('#/kojo/kojo-dungeon-bitch-log');
 
 /** 名字读取（#5 决议：本作里 = 名前） */
 function name_of(cid) {
@@ -87,37 +86,37 @@ function name_of(cid) {
 
 /** 第三人称代词（TALENT:122 男人取「他」、否则「她」） */
 function she(cid) {
-  return (era.get(`talent:${cid}:122`) || 0) !== 0 ? '他' : '她';
+  return EraChara.get(cid).talent.get(122) !== 0 ? '他' : '她';
 }
 
 /** 素质读取助手（带 || 0 的缺省处理，#13） */
 function t(cid, idx) {
-  return era.get(`talent:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).talent.get(idx);
 }
 
 /** 能力读取助手 */
 function abl(cid, idx) {
-  return era.get(`abl:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).abl.get(idx);
 }
 
 /** 经验读取助手 */
 function exp(cid, idx) {
-  return era.get(`exp:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).exp.get(idx);
 }
 
 /** 肉便器行动内容（FLAG:62，属主 train——域内直写） */
 function flag62() {
-  return era.get('flag:62') || 0;
+  return era_flag.benki_behavior;
 }
 
 /** 肉便器侍奉对象（FLAG:64，属主 train——域内直写） */
 function flag64() {
-  return era.get('flag:64') || 0;
+  return era_flag.benki_service_target;
 }
 
 /** 肉便器常识改写（FLAG:63，属主 dungeon——跨域写走门面） */
 function flag63() {
-  return game.dungeon.肉便器常识改写;
+  return era_flag.benki_common_sense;
 }
 
 /**
@@ -149,12 +148,12 @@ async function run_benki(arg, rand_n = default_rand) {
   era.drawLine();
 
   // FLAG:62 = -1（行动内容初始）
-  era.set('flag:62', -1);
+  era_flag.benki_behavior = -1;
 
   // —— 常識改変フラグ（FLAG:63）——属主 dungeon，写走门面 ——
-  game.dungeon.肉便器常识改写 = 0; // FLAG:63 = 0
+  era_flag.benki_common_sense = 0; // FLAG:63 = 0
   if (t(arg, 283) > 0) {
-    game.dungeon.肉便器常识改写 = 1; // 常識改変【日常】
+    era_flag.benki_common_sense = 1; // 常識改変【日常】
   }
 
   // 初期人数1人
@@ -165,7 +164,7 @@ async function run_benki(arg, rand_n = default_rand) {
   play += clamp_benki_menu(menu);
 
   // 未確定の相手
-  era.set('flag:64', -1);
+  era_flag.benki_service_target = -1;
   choose_benki_dispatch(arg, menu);
   confirm_benki_partner(arg);
   benki_self_play_scores(arg, menu);
@@ -221,15 +220,15 @@ function benki_eligible(arg) {
   }
 
   // —— 気力・体力による制限 ——
-  if ((era.get(`base:${arg}:0`) || 0) < 300) {
+  if (EraChara.get(arg).base.get(0) < 300) {
     return false; // BASE:0 < 300
   }
-  if ((era.get(`base:${arg}:1`) || 0) < 100) {
+  if (EraChara.get(arg).base.get(1) < 100) {
     return false; // BASE:1 < 100
   }
 
   // —— 調教中以外除去 ——
-  if ((era.get(`cflag:${arg}:1`) || 0) !== 0) {
+  if (EraChara.get(arg).cflag.get(1) !== 0) {
     return false; // CFLAG:1 != 0（占用状态：待机 0/1 之外不结算）
   }
 
@@ -320,9 +319,9 @@ function benki_menu_scores(arg, menu) {
 
   // —— 服装による趣向（貞操帯，V減少） ——
   if (
-    (era.get(`cflag:${arg}:42`) || 0) === 79 &&
-    ((era.get(`cflag:${arg}:40`) || 0) & 64) !== 0 &&
-    (era.get('flag:37') || 0) !== 0
+    EraChara.get(arg).cflag.get(42) === 79 &&
+    (EraChara.get(arg).cflag.get(40) & 64) !== 0 &&
+    era_flag.clothing_system !== 0
   ) {
     menu[1] -= 20; //
   }
@@ -411,43 +410,43 @@ function choose_benki_dispatch(arg, menu) {
   // —— 配信分派（menu[6] >= 3 视频源足 → 配信系）——
   if (menu[6] >= 3) {
     if (menu[4] >= 3) {
-      era.set('flag:62', 7); // 兽奸配信
-      era.set('flag:64', 2); // 相手：大型犬
+      era_flag.benki_behavior = 7; // 兽奸配信
+      era_flag.benki_service_target = 2; // 相手：大型犬
     } else if (menu[3] >= 3) {
-      era.set('flag:62', 8); // 妓女購入配信
-      era.set('flag:64', 1); // 相手：娼婦
+      era_flag.benki_behavior = 8; // 妓女購入配信
+      era_flag.benki_service_target = 1; // 相手：娼婦
     } else if (menu[5] >= 3) {
-      era.set('flag:62', 9); // 野外露出配信
+      era_flag.benki_behavior = 9; // 野外露出配信
     } else if (menu[1] >= 3 && menu[2] >= 3) {
-      era.set('flag:62', 10); // 公衆便所配信
+      era_flag.benki_behavior = 10; // 公衆便所配信
     } else if (menu[2] >= 3) {
-      era.set('flag:62', 11); // A拡張配信
-      era.set('flag:64', -2); // 相手無し
+      era_flag.benki_behavior = 11; // A拡張配信
+      era_flag.benki_service_target = -2; // 相手無し
     } else {
-      era.set('flag:62', 12); // その他・自慰配信
-      era.set('flag:64', -2); // 相手無し
+      era_flag.benki_behavior = 12; // その他・自慰配信
+      era_flag.benki_service_target = -2; // 相手無し
     }
   } else if (menu[4] >= 3) {
-    era.set('flag:62', 2); // 兽奸便器
-    era.set('flag:64', 2); // 相手：大型犬
+    era_flag.benki_behavior = 2; // 兽奸便器
+    era_flag.benki_service_target = 2; // 相手：大型犬
   } else if (menu[3] >= 3) {
-    era.set('flag:62', 1); // レズ便器
+    era_flag.benki_behavior = 1; // レズ便器
     if (t(arg, 142)) {
-      era.set('flag:64', 7); // 萝莉控 → 幼い奴隷少女
+      era_flag.benki_service_target = 7; // 萝莉控 → 幼い奴隷少女
     } else {
-      era.set('flag:64', 9); // 淫魔
+      era_flag.benki_service_target = 9; // 淫魔
     }
   } else if (menu[0] >= 3) {
-    era.set('flag:62', 0); // 最下層民奉仕
-    era.set('flag:64', 0); // 相手：最下層民
+    era_flag.benki_behavior = 0; // 最下層民奉仕
+    era_flag.benki_service_target = 0; // 相手：最下層民
   } else if (menu[1] >= 3 && menu[2] >= 3) {
-    era.set('flag:62', 3); // 両穴プレイ
+    era_flag.benki_behavior = 3; // 両穴プレイ
   } else if (menu[1] >= 3) {
-    era.set('flag:62', 4); // Vプレイ
+    era_flag.benki_behavior = 4; // Vプレイ
   } else if (menu[2] >= 3) {
-    era.set('flag:62', 5); // Aプレイ
+    era_flag.benki_behavior = 5; // Aプレイ
   } else {
-    era.set('flag:62', 6); // その他。フェラ便器
+    era_flag.benki_behavior = 6; // その他。フェラ便器
   }
 }
 
@@ -459,15 +458,15 @@ function confirm_benki_partner(arg) {
   // —— 未定の相手を確定 ——
   if (flag64() === -1) {
     if (t(arg, 283) === 1) {
-      era.set('flag:64', 8); // 物乞い常識改変
+      era_flag.benki_service_target = 8; // 物乞い常識改変
     } else if (t(arg, 143)) {
-      era.set('flag:64', 4); // 正太控 → ダークエルフの少年
+      era_flag.benki_service_target = 4; // 正太控 → ダークエルフの少年
     } else if (t(arg, 141)) {
-      era.set('flag:64', 6); // 恋父情结 → オークの中年
+      era_flag.benki_service_target = 6; // 恋父情结 → オークの中年
     } else if (t(arg, 62)) {
-      era.set('flag:64', 5); // 反感污臭 → 脂ぎったオーク
+      era_flag.benki_service_target = 5; // 反感污臭 → 脂ぎったオーク
     } else {
-      era.set('flag:64', 3); // 魔族の男
+      era_flag.benki_service_target = 3; // 魔族の男
     }
   }
 }
@@ -693,40 +692,40 @@ async function settle_benki_video(arg, menu, play) {
   // 兽奸配信 / 妓女購入 / 自慰系 / 一般
   if (f62 === 7) {
     era.print(`兽奸经验+${play}`);
-    chara(arg).dungeon.兽奸经验 += play;
+    EraChara.get(arg).exp.set(56, EraChara.get(arg).exp.get(56) + play);
   } else if (f62 === 8) {
     era.print(`百合经验+${play}`);
-    chara(arg).train.百合经验 += play;
+    EraChara.get(arg).exp.set(40, EraChara.get(arg).exp.get(40) + play);
   } else if (f62 === 11 || f62 === 12) {
     era.print(`自慰经验+${play}`);
-    chara(arg).dungeon.自慰经验 += play;
+    EraChara.get(arg).exp.set(10, EraChara.get(arg).exp.get(10) + play);
   } else {
     era.print(`性交经验+${play}`);
     era.print(`精液经验+${play}`);
-    chara(arg).dungeon.性交经验 += play;
-    chara(arg).dungeon.精液经验 += play;
+    EraChara.get(arg).exp.set(5, EraChara.get(arg).exp.get(5) + play);
+    EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + play);
   }
   // 拡張配信
   if (f62 === 11) {
     era.print(`肛门扩张经验+${play}`);
-    chara(arg).dungeon.肛门扩张经验 += play;
+    EraChara.get(arg).exp.set(53, EraChara.get(arg).exp.get(53) + play);
   }
   // V/A ソース
   if (menu[1] >= 3) {
     era.print(`私处点数+${play * 10}`);
     era.print(`私处经验+${play}`);
-    chara(arg).dungeon.私处经验 += play;
+    EraChara.get(arg).exp.set(0, EraChara.get(arg).exp.get(0) + play);
   }
   if (menu[2] >= 3) {
     era.print(`肛门点数+${play * 10}`);
     era.print(`肛门经验+${play}`);
-    chara(arg).dungeon.肛门经验 += play;
+    EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + play);
   }
   // 拍摄经验 + 战斗经验
   era.print(`拍摄经验+${play}`);
-  chara(arg).train.拍摄经验 += play;
+  EraChara.get(arg).exp.set(70, EraChara.get(arg).exp.get(70) + play);
   era.print(`经验值+${play}`);
-  chara(arg).dungeon.战斗经验 += play;
+  EraChara.get(arg).exp.set(80, EraChara.get(arg).exp.get(80) + play);
 
   // 配信清算段的 JUEL 加算在 juel_settle 内（见下）
 }
@@ -740,8 +739,8 @@ async function settle_benki_video(arg, menu, play) {
  */
 async function settle_benki_beast(arg, menu, play, rand_n) {
   // —— 兽奸便器分派 ——
-  era.set('flag:62', 2); //
-  era.set('flag:64', 2); //
+  era_flag.benki_behavior = 2; //
+  era_flag.benki_service_target = 2; //
 
   let s = benki_pregnant_head(arg); //
   s += `${fs_bitch_looks(arg, rand_n)}`; //
@@ -796,17 +795,17 @@ async function settle_benki_beast(arg, menu, play, rand_n) {
   if (menu[1] >= 3) {
     era.print(`私处点数+${play * 10}`);
     era.print(`私处经验+${play}`);
-    chara(arg).dungeon.私处经验 += play;
+    EraChara.get(arg).exp.set(0, EraChara.get(arg).exp.get(0) + play);
   }
   if (menu[2] >= 3) {
     era.print(`肛门点数+${play * 10}`);
     era.print(`肛门经验+${play}`);
-    chara(arg).dungeon.肛门经验 += play;
+    EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + play);
   }
   era.print(`兽奸经验+${play}`);
   era.print(`经验值+${play}`);
-  chara(arg).dungeon.兽奸经验 += play;
-  chara(arg).dungeon.战斗经验 += play;
+  EraChara.get(arg).exp.set(56, EraChara.get(arg).exp.get(56) + play);
+  EraChara.get(arg).exp.set(80, EraChara.get(arg).exp.get(80) + play);
 }
 
 /**
@@ -818,8 +817,8 @@ async function settle_benki_beast(arg, menu, play, rand_n) {
  */
 async function settle_benki_service(arg, menu, play, rand_n) {
   // —— 奉仕便器分派 ——
-  era.set('flag:62', 0); //
-  era.set('flag:64', 0); //
+  era_flag.benki_behavior = 0; //
+  era_flag.benki_service_target = 0; //
 
   let s = benki_pregnant_head(arg); //
   s += `${fs_bitch_looks(arg, rand_n)}`; //
@@ -902,19 +901,19 @@ async function settle_benki_service(arg, menu, play, rand_n) {
   if (menu[1] >= 3) {
     era.print(`私处点数+${play * 10}`);
     era.print(`私处经验+${play}`);
-    chara(arg).dungeon.私处经验 += play;
+    EraChara.get(arg).exp.set(0, EraChara.get(arg).exp.get(0) + play);
   }
   if (menu[2] >= 3) {
     era.print(`肛门点数+${play * 10}`);
     era.print(`肛门经验+${play}`);
-    chara(arg).dungeon.肛门经验 += play;
+    EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + play);
   }
   era.print(`性交经验+${play}`);
   era.print(`精液经验+${play}`);
   era.print(`经验值+${play}`);
-  chara(arg).dungeon.性交经验 += play;
-  chara(arg).dungeon.精液经验 += play;
-  chara(arg).dungeon.战斗经验 += play;
+  EraChara.get(arg).exp.set(5, EraChara.get(arg).exp.get(5) + play);
+  EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + play);
+  EraChara.get(arg).exp.set(80, EraChara.get(arg).exp.get(80) + play);
 }
 
 /**
@@ -926,11 +925,11 @@ async function settle_benki_service(arg, menu, play, rand_n) {
  */
 async function settle_benki_lesbian(arg, menu, play, rand_n) {
   // —— 同性爱便器分派 ——
-  era.set('flag:62', 1); //
+  era_flag.benki_behavior = 1; //
   if (t(arg, 142)) {
-    era.set('flag:64', 7); // 萝莉控 → 幼い奴隷少女
+    era_flag.benki_service_target = 7; // 萝莉控 → 幼い奴隷少女
   } else {
-    era.set('flag:64', 9); // 淫魔
+    era_flag.benki_service_target = 9; // 淫魔
   }
 
   let s = benki_pregnant_head(arg); //
@@ -991,12 +990,12 @@ async function settle_benki_lesbian(arg, menu, play, rand_n) {
   juel_settle(arg, play);
   if (t(arg, 121)) {
     era.print(`射精经验+${play}`); // 扶她ボーナス
-    chara(arg).train.射精经验 += play;
+    EraChara.get(arg).exp.set(3, EraChara.get(arg).exp.get(3) + play);
   }
   era.print(`百合经验+${play}`);
   era.print(`经验值+${play}`);
-  chara(arg).train.百合经验 += play;
-  chara(arg).dungeon.战斗经验 += play;
+  EraChara.get(arg).exp.set(40, EraChara.get(arg).exp.get(40) + play);
+  EraChara.get(arg).exp.set(80, EraChara.get(arg).exp.get(80) + play);
 }
 
 /**
@@ -1009,13 +1008,13 @@ async function settle_benki_lesbian(arg, menu, play, rand_n) {
 async function settle_benki_general(arg, menu, play, rand_n) {
   // —— 一般（両穴/V/A/フェラ）便器分派 ——
   if (menu[1] >= 3 && menu[2] >= 3) {
-    era.set('flag:62', 3); // 両穴プレイ
+    era_flag.benki_behavior = 3; // 両穴プレイ
   } else if (menu[1] >= 3) {
-    era.set('flag:62', 4); // Vプレイ
+    era_flag.benki_behavior = 4; // Vプレイ
   } else if (menu[2] >= 3) {
-    era.set('flag:62', 5); // Aプレイ
+    era_flag.benki_behavior = 5; // Aプレイ
   } else {
-    era.set('flag:62', 6); // その他。フェラ便器
+    era_flag.benki_behavior = 6; // その他。フェラ便器
   }
 
   let s = benki_pregnant_head(arg); //
@@ -1098,21 +1097,21 @@ async function settle_benki_general(arg, menu, play, rand_n) {
   if (menu[1] >= 3) {
     era.print(`私处点数+${play * 10}`);
     era.print(`私处经验+${play}`);
-    chara(arg).dungeon.私处经验 += play;
+    EraChara.get(arg).exp.set(0, EraChara.get(arg).exp.get(0) + play);
   }
   if (menu[2] >= 3) {
     era.print(`肛门点数+${play * 10}`);
     era.print(`肛门经验+${play}`);
-    chara(arg).dungeon.肛门经验 += play;
+    EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + play);
   }
   if (menu[1] >= 3 || menu[2] >= 3) {
     era.print(`性交经验+${play}`); // AかVどちらかを満たせば
-    chara(arg).dungeon.性交经验 += play;
+    EraChara.get(arg).exp.set(5, EraChara.get(arg).exp.get(5) + play);
   }
   era.print(`精液经验+${play}`);
   era.print(`经验值+${play}`);
-  chara(arg).dungeon.精液经验 += play;
-  chara(arg).dungeon.战斗经验 += play;
+  EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + play);
+  EraChara.get(arg).exp.set(80, EraChara.get(arg).exp.get(80) + play);
 }
 
 /**
@@ -1152,9 +1151,9 @@ function juel_settle(cid, play) {
   }
   era.print(`欲情点数+${play * 10}`); //
   era.print(`耻情点数+${play * 5}`); //
-  era.set(`juel:${cid}:0`, (era.get(`juel:${cid}:0`) || 0) + play * 10); //
-  era.set(`juel:${cid}:5`, (era.get(`juel:${cid}:5`) || 0) + play * 10); //
-  era.set(`juel:${cid}:8`, (era.get(`juel:${cid}:8`) || 0) + play * 5); //
+  EraChara.get(cid).jewel.set(0, EraChara.get(cid).jewel.get(0) + play * 10); //
+  EraChara.get(cid).jewel.set(5, EraChara.get(cid).jewel.get(5) + play * 10); //
+  EraChara.get(cid).jewel.set(8, EraChara.get(cid).jewel.get(8) + play * 5); //
 }
 
 /**
@@ -1427,7 +1426,10 @@ async function get_exp_benki_menu(arg0, arg1) {
       get_palam[0] += play;
       era.print(`自慰经验+${Math.floor(play / 10)}`);
       await era.waitAnyKey(); // 输出后等键
-      chara(arg0).dungeon.自慰经验 += Math.floor(play / 10);
+      EraChara.get(arg0).exp.set(
+        10,
+        EraChara.get(arg0).exp.get(10) + Math.floor(play / 10),
+      );
       break;
     case 4:
     case 5:
@@ -1438,13 +1440,19 @@ async function get_exp_benki_menu(arg0, arg1) {
       get_palam[0] += play;
       era.print(`自慰经验+${Math.floor(play / 10)}`);
       await era.waitAnyKey(); // 输出后等键
-      chara(arg0).dungeon.自慰经验 += Math.floor(play / 10);
+      EraChara.get(arg0).exp.set(
+        10,
+        EraChara.get(arg0).exp.get(10) + Math.floor(play / 10),
+      );
       break;
     case 8:
       get_palam[1] += Math.floor(play / 2); // 指挿入れ
       era.print(`私处经验+${Math.floor(play / 10)}`);
       await era.waitAnyKey(); // 输出后等键
-      chara(arg0).dungeon.私处经验 += Math.floor(play / 10);
+      EraChara.get(arg0).exp.set(
+        0,
+        EraChara.get(arg0).exp.get(0) + Math.floor(play / 10),
+      );
       break;
     case 9:
       break; // アナル舐め
@@ -1455,7 +1463,10 @@ async function get_exp_benki_menu(arg0, arg1) {
       get_palam[1] += play; // 壺ワーム
       era.print(`私处经验+${Math.floor(play / 10)}`);
       await era.waitAnyKey(); // 输出后等键
-      chara(arg0).dungeon.私处经验 += Math.floor(play / 10);
+      EraChara.get(arg0).exp.set(
+        0,
+        EraChara.get(arg0).exp.get(0) + Math.floor(play / 10),
+      );
       break;
     case 20:
     case 21:
@@ -1465,7 +1476,10 @@ async function get_exp_benki_menu(arg0, arg1) {
       get_palam[1] += play;
       era.print(`私处经验+${Math.floor(play / 10)}`);
       await era.waitAnyKey(); // 输出后等键
-      chara(arg0).dungeon.私处经验 += Math.floor(play / 10);
+      EraChara.get(arg0).exp.set(
+        0,
+        EraChara.get(arg0).exp.get(0) + Math.floor(play / 10),
+      );
       break;
     case 26:
     case 27:
@@ -1475,7 +1489,10 @@ async function get_exp_benki_menu(arg0, arg1) {
       get_palam[2] += play;
       era.print(`肛门经验+${Math.floor(play / 10)}`);
       await era.waitAnyKey(); // 输出后等键
-      chara(arg0).dungeon.肛门经验 += Math.floor(play / 10);
+      EraChara.get(arg0).exp.set(
+        1,
+        EraChara.get(arg0).exp.get(1) + Math.floor(play / 10),
+      );
       break;
     case 30:
     case 31:
@@ -1485,7 +1502,10 @@ async function get_exp_benki_menu(arg0, arg1) {
       if (arg1 === 31) {
         era.print(`口交经验+${Math.floor(play / 10)}`);
         await era.waitAnyKey(); // 输出后等键
-        chara(arg0).dungeon.口交经验 += Math.floor(play / 10);
+        EraChara.get(arg0).exp.set(
+          22,
+          EraChara.get(arg0).exp.get(22) + Math.floor(play / 10),
+        );
       }
       break;
     case 33:
@@ -1499,7 +1519,10 @@ async function get_exp_benki_menu(arg0, arg1) {
       get_palam[6] += Math.floor(play / 3);
       era.print(`私处经验+${Math.floor(play / 10)}`);
       await era.waitAnyKey(); // 输出后等键
-      chara(arg0).dungeon.私处经验 += Math.floor(play / 10);
+      EraChara.get(arg0).exp.set(
+        0,
+        EraChara.get(arg0).exp.get(0) + Math.floor(play / 10),
+      );
       break;
     case 36:
       get_palam[7] += Math.floor(play / 2); // 騎乗位アナル
@@ -1507,7 +1530,10 @@ async function get_exp_benki_menu(arg0, arg1) {
       get_palam[6] += Math.floor(play / 3);
       era.print(`肛门经验+${Math.floor(play / 10)}`);
       await era.waitAnyKey(); // 输出后等键
-      chara(arg0).dungeon.肛门经验 += Math.floor(play / 10);
+      EraChara.get(arg0).exp.set(
+        1,
+        EraChara.get(arg0).exp.get(1) + Math.floor(play / 10),
+      );
       break;
     case 37:
       get_palam[7] += Math.floor(play / 2); // アナル奉仕
@@ -1525,9 +1551,9 @@ async function get_exp_benki_menu(arg0, arg1) {
     if (get_palam[i]) {
       era.print(`${era.get(`palamname:${i}`) ?? ''}+${get_palam[i]}`);
     }
-    era.set(
-      `juel:${arg0}:${i}`,
-      (era.get(`juel:${arg0}:${i}`) || 0) + get_palam[i],
+    EraChara.get(arg0).jewel.set(
+      i,
+      EraChara.get(arg0).jewel.get(i) + get_palam[i],
     );
   }
 

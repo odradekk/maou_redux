@@ -6,7 +6,7 @@
 'use strict';
 
 const era = require('#/era-electron');
-const { chara } = require('#/facade/chara');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_callname } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
@@ -32,18 +32,18 @@ async function naedoko_man(cid) {
     '直到让全员怀孕为止，使用精力增强的魔法让他一直勃起着。',
   );
   if (get(`talent:${cid}:1`) === 1) {
-    chara(cid).train.童贞 = 0;
+    EraChara.get(cid).talent.set(1, 0);
     era.print('【童贞丧失】');
   }
-  const level = chara(0).chara.等级;
+  const level = EraChara.get(0).cflag.get(9);
   era.print(`阴茎点数+${level * 10}`);
-  era.add(`juel:${cid}:0`, level * 10);
+  EraChara.get(cid).jewel.add(0, level * 10);
   era.print(`射精经验+${level}`);
-  era.add(`exp:${cid}:3`, level);
+  EraChara.get(cid).exp.add(3, level);
   era.print(`绝顶经验+${level}`);
-  chara(cid).dungeon.绝顶经验 += level;
+  EraChara.get(cid).exp.set(2, EraChara.get(cid).exp.get(2) + level);
   await era.printAndWait(`经验值+${level}`);
-  chara(cid).dungeon.战斗经验 += level;
+  EraChara.get(cid).exp.set(80, EraChara.get(cid).exp.get(80) + level);
   era.drawLine();
   return 0;
 }
@@ -52,15 +52,15 @@ async function naedoko_not_v(cid) {
   era.drawLine();
   await era.printAndWait(`${chara_callname(cid)}被魔兽在菊穴内产了卵。`);
   await era.printAndWait('卵在肠内茁壮成长，伴随着激烈的快感被排出来了…………');
-  const level = chara(0).chara.等级;
+  const level = EraChara.get(0).cflag.get(9);
   era.print(`肛门点数+${level * 10}`);
-  era.add(`juel:${cid}:2`, level * 10);
+  EraChara.get(cid).jewel.add(2, level * 10);
   era.print(`肛门经验+${level}`);
-  chara(cid).dungeon.肛门经验 += level;
+  EraChara.get(cid).exp.set(1, EraChara.get(cid).exp.get(1) + level);
   era.print('绝顶经验+1');
-  chara(cid).dungeon.绝顶经验 += 1;
+  EraChara.get(cid).exp.set(2, EraChara.get(cid).exp.get(2) + 1);
   await era.printAndWait(`经验值+${level * 5}`);
-  chara(cid).dungeon.战斗经验 += level * 5;
+  EraChara.get(cid).exp.set(80, EraChara.get(cid).exp.get(80) + level * 5);
   era.drawLine();
   return 0;
 }
@@ -68,9 +68,9 @@ async function naedoko_not_v(cid) {
 async function naedoko(cid, rand_n = default_rand) {
   // TALENT:209 = 苗床；CFLAG:1 = 当前状态（7 为苗床区域）。
   if (get(`talent:${cid}:209`) === 1) {
-    chara(cid).invasion.状态 = 7;
+    EraChara.get(cid).cflag.set(1, 7);
   }
-  if (chara(cid).invasion.状态 !== 7) return 0;
+  if (EraChara.get(cid).cflag.get(1) !== 7) return 0;
 
   // TALENT:122 = 男人。两值随机：非零走肛门业务，零走种马业务。
   if (get(`talent:${cid}:122`)) {
@@ -89,28 +89,28 @@ async function naedoko(cid, rand_n = default_rand) {
   await era.printAndWait(`${chara_callname(cid)}的肉壁，被带孔的触手填满了`);
   await era.printAndWait('触手不断地把养分、媚药及精液灌溉进去');
   if (get(`talent:${cid}:0`) === 1) {
-    chara(cid).chara.处女 = 0;
+    EraChara.get(cid).talent.set(0, 0);
     era.print('【处女丧失】');
     if (get(`cflag:${cid}:15`) === 0) {
-      chara(cid).train.初体验对象 = 102;
+      EraChara.get(cid).cflag.set(15, 102);
     }
   }
 
-  const level = chara(0).chara.等级;
+  const level = EraChara.get(0).cflag.get(9);
   era.print(`私处点数+${level * 10}`);
   era.print(`私处经验+${level}`);
-  era.add(`juel:${cid}:1`, level * 10);
-  chara(cid).dungeon.私处经验 += level;
+  EraChara.get(cid).jewel.add(1, level * 10);
+  EraChara.get(cid).exp.set(0, EraChara.get(cid).exp.get(0) + level);
   era.print(`肛门点数+${level * 10}`);
   era.print(`肛门经验+${level}`);
-  era.add(`juel:${cid}:2`, level * 10);
-  chara(cid).dungeon.肛门经验 += level;
+  EraChara.get(cid).jewel.add(2, level * 10);
+  EraChara.get(cid).exp.set(1, EraChara.get(cid).exp.get(1) + level);
   era.print(`精液经验+${level}`);
   era.print(`绝顶经验+${level}`);
-  chara(cid).dungeon.精液经验 += level;
-  chara(cid).dungeon.绝顶经验 += level;
+  EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + level);
+  EraChara.get(cid).exp.set(2, EraChara.get(cid).exp.get(2) + level);
   await era.printAndWait(`经验值+${level}`);
-  chara(cid).dungeon.战斗经验 += level;
+  EraChara.get(cid).exp.set(80, EraChara.get(cid).exp.get(80) + level);
   // 分隔线之后的射精/妊娠处理不再输出，这行就是本段最后一批输出——
   // 换屏规则（ADR-0009）下回主菜单前要经按键确认（waitAnyKey 只在
   // 有未读输出时才等）
@@ -118,7 +118,10 @@ async function naedoko(cid, rand_n = default_rand) {
   await era.waitAnyKey();
 
   era_flag.target = cid;
-  chara(cid).dungeon.怪物膣内射精 += rand_n(40);
+  EraChara.get(cid).cflag.set(
+    107,
+    EraChara.get(cid).cflag.get(107) + rand_n(40),
+  );
   in_vagina_syoku_to_t(rand_n);
   conception_check_syoku_to_t(rand_n);
   return 0;

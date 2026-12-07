@@ -17,17 +17,18 @@
  *   - 27（後背位）无顺从乘率、26（正常位肛交）有——与 V 版相反的拼法。
  */
 
-const era = require('#/era-electron');
-const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
-const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
-const { times } = require('#/utils/numeric');
-const { PALAMLV } = require('#/data/palam-level-const');
 const { EXPLV } = require('#/data/exp-level-const');
+const { PALAMLV } = require('#/data/palam-level-const');
+const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
+const era_tflag = require('#/era-utils/era-tflag');
+const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
+const { times } = require('#/utils/numeric');
 
-const tal = (id, i) => era.get(`talent:${id}:${i}`) || 0;
-const abl = (id, i) => Math.floor(era.get(`abl:${id}:${i}`) || 0);
-const tequip = (id, i) => era.get(`tequip:${id}:${i}`) || 0;
+const tal = (id, i) => EraChara.get(id).talent.get(i);
+const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
+const tequip = (id, i) => EraChara.get(id).tequip.get(i);
 
 /** ABL 分档取率：表按 LV0-5，超出取末位（缺省处理） */
 const abl_rate = (id, i, table) =>
@@ -35,7 +36,7 @@ const abl_rate = (id, i, table) =>
 
 /** EXP 阈值分档取率：< EXPLV[1] 取 rates[0] … ≥ EXPLV[5] 取末位 */
 function exp_rate(id, index, rates) {
-  const value = era.get(`exp:${id}:${index}`) || 0;
+  const value = EraChara.get(id).exp.get(index);
   for (let i = 1; i < EXPLV.length; i += 1) {
     if (value < EXPLV[i]) {
       return rates[i - 1];
@@ -101,7 +102,7 @@ async function com_ejac_player_analsex(rand) {
   b = times(b, abl_rate(cid, 14, [1.0, 1.1, 1.2, 1.3, 1.4, 1.5])); // 性交技術
   {
     // 潤滑（PALAM:3）
-    const lube = era.get(`palam:${cid}:3`) || 0;
+    const lube = EraChara.get(cid).param.get(3);
     if (lube < PALAMLV[1]) {
       b = times(b, 0.4);
     } else if (lube < PALAMLV[2]) {
@@ -118,7 +119,10 @@ async function com_ejac_player_analsex(rand) {
   b = times(b, exp_rate(cid, 1, [1.5, 1.0, 0.9, 0.8, 0.7, 0.6])); // 肛门经验
   b = times(b, exp_rate(cid, 53, [1.0, 0.9, 0.7, 0.5, 0.3, 0.1])); // 肛门拡张
   // 安全套装着中 ×0.50（主人位 35 属 event 走门面）
-  if (chara(cid).event.主人避孕套 || (era_flag.assiplay && tequip(cid, 36))) {
+  if (
+    EraChara.get(cid).tequip.get(35) ||
+    (era_flag.assiplay && tequip(cid, 36))
+  ) {
     b = times(b, 0.5);
   }
 
@@ -130,32 +134,32 @@ async function com_ejac_player_analsex(rand) {
   // 肛内异常妊娠（大量 / 通常，TALENT:340 异常妊娠体质；
   // CFLAG:109 异常妊娠许可时概率更高：大量 1/3（否则 1/5）、通常 1/5（否则 1/10））
   const anal_pregnancy = (heavy) => {
-    if (era.get(`cflag:${cid}:109`)) {
+    if (EraChara.get(cid).cflag.get(109)) {
       if (rand_n(heavy ? 3 : 5) === 0 && tal(cid, 340)) {
-        era.set(`cflag:${cid}:113`, 3);
+        EraChara.get(cid).cflag.set(113, 3);
       }
     } else if (rand_n(heavy ? 5 : 10) === 0 && tal(cid, 340)) {
-      era.set(`cflag:${cid}:113`, 3);
+      EraChara.get(cid).cflag.set(113, 3);
     }
   };
 
   if (e === 2) {
     // 大量射精
-    era.add(`exp:${player}:3`, 2);
-    chara(cid).dungeon.精液经验 = chara(cid).dungeon.精液经验 + 2;
+    EraChara.get(player).exp.add(3, 2);
+    EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + 2);
     era.print('大量射精');
     era.print('精液经验＋２');
-    era.set(`stain:${player}:2`, (era.get(`stain:${player}:2`) || 0) | 4);
-    era.set('tflag:2', 2);
+    EraChara.get(player).stain.set(2, EraChara.get(player).stain.get(2) | 4);
+    era_tflag.set(2, 2);
     anal_pregnancy(true);
   } else if (e === 1) {
     // 通常の射精
-    era.add(`exp:${player}:3`, 1);
-    chara(cid).dungeon.精液经验 = chara(cid).dungeon.精液经验 + 1;
+    EraChara.get(player).exp.add(3, 1);
+    EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + 1);
     era.print('射精');
     era.print('精液经验＋１');
-    era.set(`stain:${player}:2`, (era.get(`stain:${player}:2`) || 0) | 4);
-    era.set('tflag:2', 1);
+    EraChara.get(player).stain.set(2, EraChara.get(player).stain.get(2) | 4);
+    era_tflag.set(2, 1);
     anal_pregnancy(false);
   }
 }
@@ -179,25 +183,25 @@ async function com_after_anal_sex() {
   } else {
     s += 5;
   }
-  chara(cid).dungeon.肛门经验 = chara(cid).dungeon.肛门经验 + s;
+  EraChara.get(cid).exp.set(1, EraChara.get(cid).exp.get(1) + s);
   era.print(`肛门经验+${s}`);
   s = 0;
 
-  chara(cid).dungeon.性交经验 = chara(cid).dungeon.性交经验 + 1;
+  EraChara.get(cid).exp.set(5, EraChara.get(cid).exp.get(5) + 1);
   era.print('性交经验＋１');
 
   // 肛交怀孕对象判定（CFLAG:113 == 3 时；102 属主 event 走门面）
-  if ((era.get(`cflag:${cid}:113`) || 0) === 3) {
+  if (EraChara.get(cid).cflag.get(113) === 3) {
     if (era_flag.assiplay) {
-      chara(cid).event.妊娠相手 = 2; // 助手
+      EraChara.get(cid).cflag.set(102, 2); // 助手
     } else if (tequip(cid, 89)) {
-      chara(cid).event.妊娠相手 = 5; // 犬
+      EraChara.get(cid).cflag.set(102, 5); // 犬
     } else if (era_flag.selectcom === 202) {
-      chara(cid).event.妊娠相手 = 4; // 死斗场下层居民
+      EraChara.get(cid).cflag.set(102, 4); // 死斗场下层居民
     } else if (tequip(cid, 90) || tequip(cid, 55)) {
-      chara(cid).event.妊娠相手 = 6; // 怪物或触手
+      EraChara.get(cid).cflag.set(102, 6); // 怪物或触手
     } else {
-      chara(cid).event.妊娠相手 = 1; // 主人
+      EraChara.get(cid).cflag.set(102, 1); // 主人
     }
   }
   if (tequip(cid, 89)) {
@@ -208,11 +212,11 @@ async function com_after_anal_sex() {
   if (!tal(cid, 122) && !tal(player, 122)) {
     era.print(era.get('expname:40') ?? '');
     era.print('+5');
-    era.add(`exp:${cid}:40`, 5);
+    EraChara.get(cid).exp.add(40, 5);
   } else if (tal(cid, 122) && tal(player, 122)) {
     era.print(era.get('expname:41') ?? '');
     era.print('+7');
-    era.add(`exp:${cid}:41`, 7);
+    EraChara.get(cid).exp.add(41, 7);
   }
 
   if (tequip(cid, 55) && era_flag.assi !== player) {
@@ -232,26 +236,26 @@ async function com_after_anal_sex() {
   if (tal(cid, 122)) {
     e += 1;
   }
-  if ((era.get(`cflag:${cid}:2`) || 0) >= 1000 && !era_flag.assiplay) {
+  if (EraChara.get(cid).cflag.get(2) >= 1000 && !era_flag.assiplay) {
     era.print(`${era.get('expname:23') ?? ''}+${e}`);
-    era.add(`exp:${cid}:23`, e);
+    EraChara.get(cid).exp.add(23, e);
   }
   e = 0;
 
   // 主人亲自 → 好感度加成旗（判断条件 ABL:3 肛门感觉）
   if (!era_flag.assiplay) {
     if (abl(cid, 3) >= 3) {
-      era.add('tflag:30', 2);
+      era_tflag.add(30, 2);
     } else {
-      era.add('tflag:30', 1);
+      era_tflag.add(30, 1);
     }
   }
 
   // 汚移：对象的Ａ(4) ↔ 调教者的Ｐ(2)
-  const p_stain = era.get(`stain:${player}:2`) || 0;
-  const a_stain = era.get(`stain:${cid}:4`) || 0;
-  era.set(`stain:${cid}:4`, a_stain | p_stain);
-  era.set(`stain:${player}:2`, p_stain | a_stain);
+  const p_stain = EraChara.get(player).stain.get(2);
+  const a_stain = EraChara.get(cid).stain.get(4);
+  EraChara.get(cid).stain.set(4, a_stain | p_stain);
+  EraChara.get(player).stain.set(2, p_stain | a_stain);
 }
 
 module.exports = { com_ejac_player_analsex, com_after_anal_sex };

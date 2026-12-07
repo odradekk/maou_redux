@@ -12,13 +12,14 @@
  * 会静默拿到 undefined（#853 引入直接调用时暴露）。
  */
 
+const { EVENT } = require('#/data/event-name-const');
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
+const { handle_com } = require('#/event/event-com');
 const { emit } = require('#/system/event/registry');
 const { COM_MISSING, com_family } = require('#/system/train/com-family');
 const { handle_source_check } = require('#/system/train/source-check');
-const { handle_com } = require('#/event/event-com');
-const era_flag = require('#/era-utils/era-flag');
-const { EVENT } = require('#/data/event-name-const');
 
 /**
  * 全部入列角色的 NOWEX 清零（循环步骤 10）。
@@ -32,7 +33,7 @@ function clear_nowex_all() {
   const ex_keys = era.get('exkeys') || [];
   for (const cid of era.getCharactersInTrain()) {
     for (const key of ex_keys) {
-      era.set(`nowex:${cid}:${key}`, 0);
+      EraChara.get(cid).nowex.set(key, 0);
     }
   }
 }

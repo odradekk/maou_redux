@@ -12,11 +12,11 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
-const { com_able_family, com_family } = require('#/system/train/com-family');
+const era_tflag = require('#/era-utils/era-tflag');
 const { adv_com_family, get_adv_com } = require('#/system/train/com-adv');
+const { com_able_family, com_family } = require('#/system/train/com-family');
 const {
   train_message_a_family,
   train_message_b,
@@ -155,7 +155,7 @@ function vagina_experience_source(
   set_src(cid, 1, times(src(cid, 1), rates[index]));
   set_src(cid, 6, pains[index]);
   if (index === 0 && add_abnormal && era_flag.assiplay && !tal(player, 122)) {
-    chara(cid).dungeon.异常经验 += 1;
+    EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + 1);
     era.print('异常经验＋１');
   }
 }
@@ -672,7 +672,7 @@ function event_seitsu(com_context, site) {
   era.print(
     `${chara_callname(player)}的${site}被侵犯着，${chara_callname(cid)}开始精通这个了…`,
   );
-  chara(cid).train.未熟 = 0;
+  EraChara.get(cid).talent.set(135, 0);
 }
 
 function virgin_partner_code(relative, player_male) {
@@ -698,47 +698,47 @@ function reverse_love_exp(cid) {
 async function reverse_post24(com_context) {
   const { target: cid, player } = com_context;
   reverse_same_sex_exp(cid, player);
-  chara(player).dungeon.私处经验 += 1;
+  EraChara.get(player).exp.set(0, EraChara.get(player).exp.get(0) + 1);
   event_seitsu(com_context, '私处');
   reverse_love_exp(cid);
   if (tal(player, 0)) {
     await era.printAndWait('【处女丧失】');
-    chara(player).chara.处女 = 0;
-    if (!chara(player).train.初体验对象) {
+    EraChara.get(player).talent.set(0, 0);
+    if (!EraChara.get(player).cflag.get(15)) {
       // COM24 的玩家记录段只记录 TARGET + 1 与名字；近亲编码是其后目标
       // 童贞丧失分支专属，不能套用到玩家处女记录。
-      chara(player).train.初体验对象 = cid + 1;
-      chara(player).train.初体验对象名 = chara_callname(cid);
+      EraChara.get(player).cflag.set(15, cid + 1);
+      EraChara.get(player).cstr.set(3, chara_callname(cid));
     }
   }
   if (tal(cid, 1)) {
-    chara(cid).train.童贞 = 0;
+    EraChara.get(cid).talent.set(1, 0);
     era.print('【童贞丧失】');
-    if (!chara(cid).train.初体验对象) {
-      chara(cid).train.初体验对象 = player + 1;
-      chara(cid).train.初体验对象名 = chara_callname(player);
+    if (!EraChara.get(cid).cflag.get(15)) {
+      EraChara.get(cid).cflag.set(15, player + 1);
+      EraChara.get(cid).cstr.set(3, chara_callname(player));
       const code = virgin_partner_code(get('tflag:14'), tal(player, 122));
-      if (code !== undefined) chara(cid).train.初体验对象 = code;
+      if (code !== undefined) EraChara.get(cid).cflag.set(15, code);
     }
   }
   if (tal(cid, 119) || tal(cid, 121) || tal(cid, 122)) {
     set(`stain:${cid}:2`, get(`stain:${cid}:2`) | get(`stain:${player}:3`));
     set(`stain:${player}:3`, get(`stain:${player}:3`) | get(`stain:${cid}:2`));
   }
-  game.train.屈服刻印结算 = 2;
+  era_tflag.set(200, 2);
 }
 
 function reverse_post25(com_context) {
   const { target: cid, player } = com_context;
   reverse_same_sex_exp(cid, player);
-  chara(player).dungeon.肛门经验 += 1;
+  EraChara.get(player).exp.set(1, EraChara.get(player).exp.get(1) + 1);
   event_seitsu(com_context, '直肠');
   reverse_love_exp(cid);
   if (tal(cid, 119) || tal(cid, 121) || tal(cid, 122)) {
     set(`stain:${cid}:2`, get(`stain:${cid}:2`) | get(`stain:${player}:4`));
     set(`stain:${player}:4`, get(`stain:${player}:4`) | get(`stain:${cid}:2`));
   }
-  game.train.屈服刻印结算 = 2;
+  era_tflag.set(200, 2);
 }
 
 // —— COM26–29：肛交源计算 ——

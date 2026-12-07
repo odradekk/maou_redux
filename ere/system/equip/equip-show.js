@@ -30,8 +30,9 @@
 'use strict';
 
 const era = require('#/era-electron');
-const { equip_database } = require('#/system/equip/equip-lookup');
+const EraChara = require('#/era-utils/era-chara');
 const { equip_powerup } = require('#/system/equip/equip-check');
+const { equip_database } = require('#/system/equip/equip-lookup');
 const { print_equiptype_weapon } = require('#/system/equip/equip-print');
 
 /**
@@ -51,23 +52,23 @@ const { print_equiptype_weapon } = require('#/system/equip/equip-print');
  */
 function check_able_to_show_equip(cid) {
   // 売却可なら見れる
-  if ((era.get(`cflag:${cid}:0`) || 0) > 0) {
+  if (EraChara.get(cid).cflag.get(0) > 0) {
     return 0;
   }
   // 信頼度20以上なら見れる
-  if ((era.get(`cflag:${cid}:2`) || 0) >= 20) {
+  if (EraChara.get(cid).cflag.get(2) >= 20) {
     return 0;
   }
   // 従順1以上なら見れる
-  if ((era.get(`abl:${cid}:10`) || 0) > 0) {
+  if (EraChara.get(cid).abl.get(10) > 0) {
     return 0;
   }
   // 目立ちたがりなら見れる
-  if (era.get(`talent:${cid}:28`) || 0) {
+  if (EraChara.get(cid).talent.get(28)) {
     return 0;
   }
   // カルマ0以下なら見れる
-  if ((era.get(`cflag:${cid}:151`) || 0) <= 0) {
+  if (EraChara.get(cid).cflag.get(151) <= 0) {
     return 0;
   }
   // 見せられないよ
@@ -105,7 +106,7 @@ function show_button_equip(num, cid) {
  */
 function equip_st_show(cid) {
   // W:0 = CFLAG:ARG:550（武装槽）
-  const w = { 存储编号: era.get(`cflag:${cid}:550`) || 0 };
+  const w = { 存储编号: EraChara.get(cid).cflag.get(550) };
 
   // 名称行（PRINT_EQUIPTYPE_WEAPON + PRINTL 收行）
   print_equiptype_weapon(w);

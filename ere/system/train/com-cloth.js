@@ -76,6 +76,8 @@ const era = require('#/era-electron');
  */
 const CLOTH_CANCEL_KEY = 100;
 const era_flag = require('#/era-utils/era-flag');
+const EraChara = require('#/era-utils/era-chara');
+const era_tflag = require('#/era-utils/era-tflag');
 const { com_able_family, com_family } = require('#/system/train/com-family');
 const { wearing_cloth_all } = require('#/system/train/cloth');
 const {
@@ -83,7 +85,6 @@ const {
   clothtype_special_text,
   clothtype_text,
 } = require('#/utils/clothtype-utils');
-const { chara } = require('#/facade/chara');
 const { chara_callname } = require('#/utils/callname-utils');
 
 // CFLAG:40 着衣位域：1 内裤 2 胸罩 4 上装 8 裙
@@ -97,13 +98,13 @@ const BIT_SPECIAL = 64;
 
 // —— 读数默认值（未声明下标 undefined → 0，#13） ——
 
-const worn = (cid) => era.get(`cflag:${cid}:40`) || 0;
-const set_worn = (cid, v) => era.set(`cflag:${cid}:40`, v);
-const main_type = (cid) => era.get(`cflag:${cid}:41`) || 0;
-const special_type = (cid) => era.get(`cflag:${cid}:42`) || 0;
-const laundry = (cid, idx) => era.get(`cflag:${cid}:${idx}`) || 0;
-const set_laundry = (cid, idx, v) => era.set(`cflag:${cid}:${idx}`, v);
-const tequip = (cid, idx) => era.get(`tequip:${cid}:${idx}`) || 0;
+const worn = (cid) => EraChara.get(cid).cflag.get(40);
+const set_worn = (cid, v) => EraChara.get(cid).cflag.set(40, v);
+const main_type = (cid) => EraChara.get(cid).cflag.get(41);
+const special_type = (cid) => EraChara.get(cid).cflag.get(42);
+const laundry = (cid, idx) => EraChara.get(cid).cflag.get(idx);
+const set_laundry = (cid, idx, v) => EraChara.get(cid).cflag.set(idx, v);
+const tequip = (cid, idx) => EraChara.get(cid).tequip.get(idx);
 
 /** 裙型判定：CFLAG:41 ∈ [1,100] */
 const is_skirt = (cid) => {
@@ -604,7 +605,7 @@ async function com110({ target }) {
       await era.waitAnyKey();
     } else if (result === 0 && t[0]) {
       // 特別コス脱衣
-      const mask = era.get('tflag:45') || 0;
+      const mask = era_tflag.get(45);
       era.print(
         `${name}把${soiled_adjective(mask, 32, 16)}${clothtype_special_text(target)}${
           special_type(target) >= 51 ? '取下了。' : '脱掉了。'
@@ -613,7 +614,7 @@ async function com110({ target }) {
       set_worn(target, worn(target) - BIT_SPECIAL);
     } else if (result === 0 && w[0]) {
       // 特別コス装着（污物/尿浸时不可用）
-      const mask = era.get('tflag:45') || 0;
+      const mask = era_tflag.get(45);
       const unusable = soiled_unusable(mask, 32, 16);
       if (unusable) {
         era.print(unusable);
@@ -627,7 +628,7 @@ async function com110({ target }) {
       }
     } else if (result === 1 && t[1]) {
       // ワンピース脱衣（上下一起脱）
-      const mask = era.get('tflag:45') || 0;
+      const mask = era_tflag.get(45);
       era.print(
         `${name}将${soiled_adjective(mask, 8, 4)}${clothtype_main2_text(target)}脱掉了。`,
       );
@@ -644,7 +645,7 @@ async function com110({ target }) {
       set_worn(target, bits);
     } else if (result === 1 && w[1]) {
       // ワンピース装着（上下两半都不可用才成）
-      const mask = era.get('tflag:45') || 0;
+      const mask = era_tflag.get(45);
       const unusable = soiled_unusable(mask, 8, 4);
       if (unusable) {
         era.print(unusable);
@@ -670,7 +671,7 @@ async function com110({ target }) {
       set_worn(target, worn(target) | BIT_UPPER);
     } else if (result === 2 && t[3]) {
       // ツーピース下脱衣
-      const mask = era.get('tflag:45') || 0;
+      const mask = era_tflag.get(45);
       era.print(
         `${name}将${soiled_adjective(mask, 8, 4)}${clothtype_main2_text(target)}${
           is_skirt(target) ? '的裙子脱掉了。' : '的下半身脱掉了。'
@@ -686,7 +687,7 @@ async function com110({ target }) {
       set_worn(target, bits);
     } else if (result === 2 && w[3]) {
       // ツーピース下装着
-      const mask = era.get('tflag:45') || 0;
+      const mask = era_tflag.get(45);
       const unusable = soiled_unusable(mask, 8, 4);
       if (unusable) {
         era.print(unusable);
@@ -712,12 +713,12 @@ async function com110({ target }) {
       set_worn(target, worn(target) | BIT_BRA);
     } else if (result === 4 && t[5]) {
       // 内裤脱衣（弄脏位检查下装 8/4，见文件头）
-      const mask = era.get('tflag:45') || 0;
+      const mask = era_tflag.get(45);
       era.print(`${name}把${soiled_adjective(mask, 8, 4)}内裤脱掉了。`);
       set_worn(target, worn(target) - BIT_PANTY);
     } else if (result === 4 && w[5]) {
       // パンツ装着
-      const mask = era.get('tflag:45') || 0;
+      const mask = era_tflag.get(45);
       const unusable = soiled_unusable(mask, 2, 1);
       if (unusable) {
         era.print(unusable);
@@ -878,7 +879,7 @@ async function com111({ target }) {
       // ブラジャー引き裂き（CFLAG:44 属主 stronghold，走门面 #71）
       era.print(`${name}的胸罩被撕碎了。`);
       set_worn(target, worn(target) - BIT_BRA);
-      chara(target).stronghold.胸罩状态 = -3; // CFLAG:44 = -3
+      EraChara.get(target).cflag.set(44, -3); // CFLAG:44 = -3
     } else if (result === 14 && l[6]) {
       // パンツ引き裂き
       era.print(`${name}的内裤被撕碎了。`);
@@ -917,11 +918,11 @@ async function com111({ target }) {
 async function com_able110() {
   const target = era_flag.target;
   // 自动不可（CALLTRAIN 的自动回合标记）
-  if ((era.get('tflag:224') || 0) === 555) {
+  if (era_tflag.get(224) === 555) {
     return 0;
   }
   // 着衣設定を使ってない
-  if ((era.get('flag:37') || 0) === 0) {
+  if (era_flag.clothing_system === 0) {
     return 0;
   }
   // 着衣フラグが存在しない（既定服装与特别服装均未设定）

@@ -87,6 +87,8 @@ const { is_state } = require('#/system/flow/game-state');
 const { handle_show_status } = require('#/page/page-train');
 const { handle_show_usercom, handle_usercom } = require('#/page/page-usercom');
 const era_flag = require('#/era-utils/era-flag');
+const EraChara = require('#/era-utils/era-chara');
+const era_tstr = require('#/era-utils/era-tstr');
 const { EVENT } = require('#/data/event-name-const');
 
 /**
@@ -124,7 +126,7 @@ async function run_train() {
   // TSTR:90（前回指令名）清空：ere 的 tstr 是持久普通表（yml/TStr.yml，
   // #212 探针定论——beginTrain/endTrain 的调教期表清单里没有 tstr），
   // 引擎不替调用方清它，此处手动清
-  era.set('tstr:90', '');
+  era_tstr.set(90, '');
   // 建表 + 全部已加入角色入列（无隐式全角色入列，须显式展开；不重复
   // 初始化已入列角色——引擎语义，多次 beginTrain 不重置）
   era.beginTrain(...era.getAddedCharacters());
@@ -133,9 +135,9 @@ async function run_train() {
   // （#44 遗留）。首个消费者是指令的污垢移动（com0 的 V/B 口），在此补齐：
   // 口/手 0、Ｐ 2、Ｖ 1、Ａ 8
   for (const cid of era.getCharactersInTrain()) {
-    era.set(`stain:${cid}:2`, 2);
-    era.set(`stain:${cid}:3`, 1);
-    era.set(`stain:${cid}:4`, 8);
+    EraChara.get(cid).stain.set(2, 2);
+    EraChara.get(cid).stain.set(3, 1);
+    EraChara.get(cid).stain.set(4, 8);
   }
 
   // EVENTTRAIN 事件链（函数体在 event/event-train.js）

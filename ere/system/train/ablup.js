@@ -56,6 +56,7 @@ const HANDLER_QUIET = 'quiet';
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const era_modsave = require('#/era-utils/era-modsave');
+const EraChara = require('#/era-utils/era-chara');
 const { in_train_window, juel_settled } = require('#/utils/train-settle');
 // userablup 要调的两个检查（#462 实现，同域）
 const {
@@ -147,7 +148,7 @@ function track_value(track, lv) {
  * @returns {object}
  */
 function make_context(spec, cid) {
-  const talent = (id) => era.get(`talent:${cid}:${id}`) || 0;
+  const talent = (id) => EraChara.get(cid).talent.get(id);
   const level = level_ref(spec);
   let seal = 0;
   for (const id of spec.seal_talents ?? []) if (talent(id) & 2) seal += 1;
@@ -387,7 +388,7 @@ function pay(opt, state, ctx) {
   for (const [ref, amount] of opt.deduct ?? []) {
     const delta = -below_value(amount, state, ctx);
     if (ref[0] === 'juel' && in_train_window(ctx.cid)) {
-      era.add(`gotjuel:${ctx.cid}:${ref[1]}`, delta);
+      EraChara.get(ctx.cid).gotjewel.add(ref[1], delta);
     } else {
       era.add(ref_address(ref, ctx.cid), delta);
     }
@@ -1123,8 +1124,8 @@ const ABLUP_SPECS = {
         : { combo_break: false }),
       self_training: c.cid === MASTER,
       money: era_flag.money,
-      master_abl12: era.get(`abl:${MASTER}:12`) || 0,
-      flag30: era.get('flag:30') || 0,
+      master_abl12: EraChara.get(MASTER).abl.get(12),
+      flag30: era_flag.love_or_lewd_count,
     }),
     blocked: [
       { reason: 'max', when: (c) => c.lv >= 10, lines: '已达最高级' },
@@ -4025,13 +4026,13 @@ async function auto_ablup(
   const keep_target = era_flag.target;
   if (arg >= 0) era_flag.target = arg;
   const target = era_flag.target;
-  const talent = (id) => era.get(`talent:${target}:${id}`) || 0;
+  const talent = (id) => EraChara.get(target).talent.get(id);
 
   // 优先削去反发印记
   if ((await decide_ablup99(target)) === 1) {
     await core_ablup99(target);
     era.print(
-      `${chara_callname(target)}的${era.get('markname:3')}下降为LV${era.get(`mark:${target}:3`) || 0}`,
+      `${chara_callname(target)}的${era.get('markname:3')}下降为LV${EraChara.get(target).mark.get(3)}`,
     );
   }
 
@@ -4053,7 +4054,7 @@ async function auto_ablup(
     // 卖淫为负面评价时，等级不会自动提昇
     if (count === 37 && prostitution_effect === 0) continue;
     // 只自动提升部分能力（FLAG:5 位 36）
-    if (count > 15 && auto_getbit(era.get('flag:5'), 36)) break;
+    if (count > 15 && auto_getbit(era_flag.game_settings, 36)) break;
 
     await auto_ablup_core(count, 1);
   }
@@ -4071,14 +4072,14 @@ async function auto_ablup(
 async function auto_ablup_core(num, info) {
   const target = era_flag.target;
   for (;;) {
-    if ((era.get(`abl:${target}:${num}`) || 0) >= 10) return;
+    if (EraChara.get(target).abl.get(num) >= 10) return;
     if ((await decide_ablup(target, num)) <= 0) return;
     const core = CORE_HANDLERS[num];
     if (!core) return; // core_ablupN 落空
     const result = await core(target);
     if (result >= 0 && info) {
       era.print(
-        `${chara_callname(target)}的${era.get(`ablname:${num}`)}变为LV${era.get(`abl:${target}:${num}`) || 0}`,
+        `${chara_callname(target)}的${era.get(`ablname:${num}`)}变为LV${EraChara.get(target).abl.get(num)}`,
       );
     }
   }

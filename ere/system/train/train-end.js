@@ -20,16 +20,15 @@
  *      处理器，链上后续档照跑，不能再按已死目标寻址。
  */
 
+const { EVENT } = require('#/data/event-name-const');
+const { palam_settled } = require('#/data/palam-level-const');
 const era = require('#/era-electron');
-const { emit } = require('#/system/event/registry');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { name_reset } = require('#/system/chara/char-make');
 const { template_no_of } = require('#/system/chara/chara-pregnancy');
 const { party_char_del } = require('#/system/dungeon/dungeon-party');
-const { EVENT } = require('#/data/event-name-const');
-const { palam_settled } = require('#/data/palam-level-const');
+const { emit } = require('#/system/event/registry');
 
 // EVENTEND 链内登记、引擎收尾后冲账的待除名目标。-1 = 无登记（「未选中」
 // 的同款约定，era_flag.js 的 target 语义注）；0 是魔王（真实角色号），
@@ -59,12 +58,12 @@ function defer_train_death(cid) {
   // 除名对象由本模块的登记直接承载。flag:1 属主是 event 域，train 域
   // 写它经门面（#71）
   era_flag.target = -1;
-  game.event.上次调教对象 = -1;
+  era_flag.last_train_target = -1;
   era_flag.assi = -1;
   party_char_del(cid);
   // 死亡目标不获珠：清零令引擎 endTrain 的调教列加算成为无操作
   for (const key of era.get('palamkeys')) {
-    era.set(`gotjuel:${cid}:${key}`, 0);
+    EraChara.get(cid).gotjewel.set(key, 0);
   }
 }
 
@@ -102,7 +101,7 @@ async function settle_train_death() {
  */
 function save_train_desire() {
   for (const cid of era.getCharactersInTrain()) {
-    chara(cid).train.调教后欲情 = palam_settled(cid, 5);
+    EraChara.get(cid).cflag.set(668, palam_settled(cid, 5));
   }
 }
 

@@ -78,6 +78,8 @@ const {
   show_juel,
 } = require('#/system/train/ablup-screen');
 const era_flag = require('#/era-utils/era-flag');
+const EraChara = require('#/era-utils/era-chara');
+const era_tflag = require('#/era-utils/era-tflag');
 const { juel_settled } = require('#/utils/train-settle');
 const { NBSP, pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 
@@ -239,8 +241,8 @@ function offset_negative_group(cid, pools, rng) {
     if (pool_value(pick) < take) {
       take = pool_value(pick); // 池子里不够就整池扣走
     }
-    era.add(`gotjuel:${cid}:${pick}`, -take);
-    era.add(`gotjuel:${cid}:100`, -take);
+    EraChara.get(cid).gotjewel.add(pick, -take);
+    EraChara.get(cid).gotjewel.add(100, -take);
   }
 }
 
@@ -262,12 +264,12 @@ function render_settlement_row(cid, row) {
     // 基础行。行号 → juel 序号（3→乳房 14、12→癖好 15）
     const idx = row === 3 ? 14 : row === 12 ? 15 : row;
     // 癖好行读 CSTR:7（自定义癖好名，未定制/为空显示「癖好」）
-    const fetish = era.get(`cstr:${cid}:7`);
+    const fetish = EraChara.get(cid).cstr.get(7);
     const label =
       row === 12
         ? `${fetish || '癖好'}点数：(`
         : `${era.get(`palamname:${idx}`)}点数：(`;
-    const got = era.get(`gotjuel:${cid}:${idx}`) || 0;
+    const got = EraChara.get(cid).gotjewel.get(idx);
     const now = juel_settled(cid, idx);
     era.print([
       { content: label },
@@ -284,10 +286,10 @@ function render_settlement_row(cid, row) {
   // 其余 4/5/6/8/9/10 → TFLAG:(行号+47)/同名 juel
   const record = row === 11 ? 58 : row + 47;
   const idx = row === 11 ? 100 : row;
-  const tflag = era.get(`tflag:${record}`) || 0;
+  const tflag = era_tflag.get(record);
   // 本次增量 = 相殺前快照 - 相殺前的 juel 本身；抵消后的 gotjuel 已含负的
   // 抵消量，不能拿它当「本次增量」显示
-  const raw = era.get(`juel:${cid}:${idx}`) || 0;
+  const raw = EraChara.get(cid).jewel.get(idx);
   const got = tflag - raw;
   const now = juel_settled(cid, idx);
   era.print([
@@ -316,31 +318,46 @@ function render_settlement_row(cid, row) {
 function juel_check_main(cid, rng) {
   // 参数 0-15 逐项过梯子 → GOTJUEL 配分
   for (let count = 0; count <= 15; count += 1) {
-    const gain = palam_to_gain(era.get(`palam:${cid}:${count}`) || 0);
+    const gain = palam_to_gain(EraChara.get(cid).param.get(count));
     if (count === 0) {
       // 阴核 + EX:0（阴蒂绝顶）× 1000
-      era.set(`gotjuel:${cid}:0`, gain + (era.get(`ex:${cid}:0`) || 0) * 1000);
+      EraChara.get(cid).gotjewel.set(
+        0,
+        gain + EraChara.get(cid).ex.get(0) * 1000,
+      );
     } else if (count === 1) {
       // 私处 + EX:1（私处绝顶）
-      era.set(`gotjuel:${cid}:1`, gain + (era.get(`ex:${cid}:1`) || 0) * 1000);
+      EraChara.get(cid).gotjewel.set(
+        1,
+        gain + EraChara.get(cid).ex.get(1) * 1000,
+      );
     } else if (count === 2) {
       // 肛门 + EX:2（肛门绝顶）
-      era.set(`gotjuel:${cid}:2`, gain + (era.get(`ex:${cid}:2`) || 0) * 1000);
+      EraChara.get(cid).gotjewel.set(
+        2,
+        gain + EraChara.get(cid).ex.get(2) * 1000,
+      );
     } else if (count === 14) {
       // 乳房 + EX:3（乳房绝顶）
-      era.set(`gotjuel:${cid}:14`, gain + (era.get(`ex:${cid}:3`) || 0) * 1000);
+      EraChara.get(cid).gotjewel.set(
+        14,
+        gain + EraChara.get(cid).ex.get(3) * 1000,
+      );
     } else if (count === 15) {
       // 局部 + EX:4（癖好绝顶）。Exp.yml 无 id 4，ex:4 读得 undefined
       // → 加成 0；癖好绝顶的落点随癖好调教工单
-      era.set(`gotjuel:${cid}:15`, gain + (era.get(`ex:${cid}:4`) || 0) * 1000);
+      EraChara.get(cid).gotjewel.set(
+        15,
+        gain + EraChara.get(cid).ex.get(4) * 1000,
+      );
     } else if (count < 11) {
       // 3-10 原样落珠（3 润滑是死存储不落，见文件头）
       if (count !== 3) {
-        era.set(`gotjuel:${cid}:${count}`, gain);
+        EraChara.get(cid).gotjewel.set(count, gain);
       }
     } else {
       // 11 反感 / 12 不快 / 13 抑郁 → 汇入否定（GOTJUEL:100 +=）
-      era.add(`gotjuel:${cid}:100`, gain);
+      EraChara.get(cid).gotjewel.add(100, gain);
     }
   }
 
@@ -350,9 +367,9 @@ function juel_check_main(cid, rng) {
     if (count === 3) {
       continue;
     }
-    era.set(`tflag:${count + 51}`, juel_settled(cid, count + 4));
+    era_tflag.set(count + 51, juel_settled(cid, count + 4));
   }
-  era.set('tflag:58', juel_settled(cid, 100));
+  era_tflag.set(58, juel_settled(cid, 100));
 
   // 否定の珠による相殺（两个循环同构，参数化）：扣减写进 gotjuel 的负值
   offset_negative_group(cid, [4, 5, 6], rng); // 恭顺/欲情/屈服
@@ -360,7 +377,7 @@ function juel_check_main(cid, rng) {
 
   // 结算表头
   era.drawLine();
-  const cancelled_total = era.get('tflag:58') || 0;
+  const cancelled_total = era_tflag.get(58);
   era.print(
     `调教结果：${cancelled_total > 0 ? `否定点数${cancelled_total}个抵消。` : ''}`,
   ); // （无抵消时只有前缀）
@@ -400,7 +417,7 @@ async function run_juel_check() {
     // 自动升级点数（FLAG:5 位 35 置位时）：不进交互，直接收尾；
     // 三次 auto_ablup（目标 / 助手 assi>0 / 魔王）自 #467 起调真身
     // （ere/system/train/ablup.js 的 auto_ablup）
-    if (getbit(era.get('flag:5'), 35)) {
+    if (getbit(era_flag.game_settings, 35)) {
       // auto_ablup 三连：目标 → 助手（仅 assi > 0）→ 魔王
       await auto_ablup();
       if ((era_flag.assi || 0) > 0) {

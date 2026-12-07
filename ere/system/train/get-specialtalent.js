@@ -31,8 +31,10 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
+const era_tflag = require('#/era-utils/era-tflag');
 const { ex_talentname } = require('#/system/chara/chara-ex');
-const { game } = require('#/facade/game');
 const { chara_callname, chara_nickname } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
 
@@ -43,13 +45,13 @@ function talent(cid, n) {
   return get(`talent:${cid}:${n}`);
 }
 function set_talent(cid, n, v) {
-  era.set(`talent:${cid}:${n}`, v);
+  EraChara.get(cid).talent.set(n, v);
 }
 function abl(cid, n) {
   return get(`abl:${cid}:${n}`);
 }
 function set_abl(cid, n, v) {
-  era.set(`abl:${cid}:${n}`, v);
+  EraChara.get(cid).abl.set(n, v);
 }
 function exp(cid, n) {
   return get(`exp:${cid}:${n}`);
@@ -58,7 +60,7 @@ function cflag(cid, n) {
   return get(`cflag:${cid}:${n}`);
 }
 function set_cflag(cid, n, v) {
-  era.set(`cflag:${cid}:${n}`, v);
+  EraChara.get(cid).cflag.set(n, v);
 }
 function mark(cid, n) {
   return get(`mark:${cid}:${n}`);
@@ -111,7 +113,7 @@ function remove_dislike_talents_20_21(cid) {
     }
     era.print(`${line}失去了。`);
     era.print('否定点数减半。');
-    era.set(`juel:${cid}:100`, Math.floor(juel(cid, 100) / 2));
+    EraChara.get(cid).jewel.set(100, Math.floor(juel(cid, 100) / 2));
   }
 }
 
@@ -137,7 +139,7 @@ function remove_dislike_talents_32_34_84(cid) {
     }
     era.print(`${line}失去了。`);
     era.print('否定点数减半。');
-    era.set(`juel:${cid}:100`, Math.floor(juel(cid, 100) / 2));
+    EraChara.get(cid).jewel.set(100, Math.floor(juel(cid, 100) / 2));
   }
 }
 
@@ -173,7 +175,7 @@ async function offer_release_seal(cid) {
 async function check_mao_avatar(cid) {
   if (cid === 17) {
     // #21：角色号=预设号，NO:TARGET==17 直译为 cid===17
-    era.set(`ex_talent:${cid}:3`, 1);
+    EraChara.get(cid).ex_talent.set(3, 1);
     await era.printAndWait(
       `${chara_callname(cid)}一阵眩晕、似乎拥有了【${ex_talentname(3)}】的素质……`,
     );
@@ -194,7 +196,7 @@ async function love_awakening(cid) {
   set_talent(cid, 85, 1);
 
   if (talent(cid, 76) === 0) {
-    game.event.爱或淫乱人数 += 1; // FLAG:30
+    era_flag.love_or_lewd_count += 1; // FLAG:30
   }
 
   // 【傲娇(18)】+【反抗(11)】→【反抗】变【顺从相关(13)】
@@ -244,7 +246,7 @@ async function lewdness_awakening(cid) {
   set_talent(cid, 76, 1);
 
   if (talent(cid, 85) === 0) {
-    game.event.爱或淫乱人数 += 1; // FLAG:30
+    era_flag.love_or_lewd_count += 1; // FLAG:30
   }
 
   remove_dislike_talents_20_21(cid);
@@ -776,7 +778,7 @@ async function forced_semen_liking(cid, seiin) {
   // `&&` 的结论与次序无关，先判 SEIIN 的短路结果与原序逐字等价（SEIIN 为 0
   // 时两支都是「不习得」），顺带把「调教外不读 tflag」这条引擎约束显式化。
   // 另一处调用点（调教主循环）传 SEIIN = 1，在调教期内、tflag 在场。
-  if (!seiin || !game.event.精爱味觉 || talent(cid, 47) !== 0) {
+  if (!seiin || !era_tflag.get(110) || talent(cid, 47) !== 0) {
     return;
   }
   const name = chara_callname(cid);
@@ -789,7 +791,7 @@ async function forced_semen_liking(cid, seiin) {
     await era.printAndWait(`${name}的精液中毒LV3了。`);
     set_abl(cid, 32, 3);
   }
-  game.event.精爱味觉 = 0; // 取得フラグのリセット
+  era_tflag.set(110, 0); // 取得フラグのリセット
 }
 
 /** マイナス素质の消灭 */
@@ -814,7 +816,7 @@ async function negative_talent_removal(cid) {
 
 /** マスターの特殊能力（堕とした人数 5 人以上） */
 async function master_charm() {
-  if (game.event.爱或淫乱人数 >= 5 && talent(MASTER, 92) === 0) {
+  if (era_flag.love_or_lewd_count >= 5 && talent(MASTER, 92) === 0) {
     await era.printAndWait(
       `${chara_callname(MASTER)}掌握了【${talent_name(92)}】。`,
     );

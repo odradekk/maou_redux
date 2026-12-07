@@ -129,19 +129,43 @@ function literal_addresses() {
         found[table].set(index, `${where}:${line}`);
       }
     }
+    // 开发套件的动态读写：`EraChara.get(cid).tequip.get(45)` / `era_flag.get(94)`
+    for (const re of [
+      /EraChara\.get\([^()]*\)\.([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)/g,
+      /era_([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)/g,
+    ]) {
+      for (const match of body.matchAll(re)) {
+        const table = match[1].toLowerCase();
+        if (!(table in found)) {
+          continue;
+        }
+        const index = Number(match[2]);
+        if (!found[table].has(index)) {
+          const line = body.slice(0, match.index).split('\n').length;
+          found[table].set(index, `${where}:${line}`);
+        }
+      }
+    }
   }
   return found;
 }
+
+// flag 的例外：只放「源码确实在用、但没有名字来源、而且有意不登记」的格子。
+// flag:94 是勇者的残机上限，原实现恒 0；#824 迁到开发套件时用
+// `era_flag.get(94)`（自带 `|| 0`）保留原语义，登记反而会把它变成真槽位。
+// 新出现一格仍要红——这份清单只许缩短。
+const UNREGISTERED_OK = new Map([['flag', new Set([94])]]);
 
 test('源码按字面量下标寻址的 flag / tflag 序号都已登记（#830）', () => {
   const addresses = literal_addresses();
   const missing = [];
   for (const table of ['flag', 'tflag']) {
     const declared = declared_ids(table);
+    const ok = UNREGISTERED_OK.get(table) ?? new Set();
     for (const [index, where] of [...addresses[table]].sort(
       (a, b) => a[0] - b[0],
     )) {
-      if (!declared.has(index)) {
+      if (!declared.has(index) && !ok.has(index)) {
         missing.push(
           `${table}:${index}（${TABLES[table]} 无此序号，首个引用 ${where}）`,
         );

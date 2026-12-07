@@ -1,4 +1,5 @@
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 
 /**
  * 按本轮增量结算射精槽，返回普通（1）或大量（2）射精档位。
@@ -8,7 +9,7 @@ const era = require('#/era-electron');
 function settle_ejaculation_gauge(cid, amount, index = 2) {
   const address = `base:${cid}:${index}`;
   const total = (era.get(address) || 0) + amount;
-  const max = era.get(`maxbase:${cid}:${index}`) || 0;
+  const max = EraChara.get(cid).maxbase.get(index);
   const grade = total > max * 2 ? 2 : total > max ? 1 : 0;
   const remaining = grade
     ? Math.min(Math.max(total - max * grade, 0), max - 1)

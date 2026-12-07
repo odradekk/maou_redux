@@ -1003,11 +1003,11 @@ function create_era_fixture() {
     }
     const next = clamp_base_value(address, value);
     if (write_no(address, next)) {
-      var_writes.push({ name: var_name, value: next });
+      var_writes.push({ name: address, value: next });
       return next;
     }
     store.set(address, next);
-    var_writes.push({ name: var_name, value: next });
+    var_writes.push({ name: address, value: next });
     return next;
   };
   era.add = (var_name, value) => {
@@ -1028,11 +1028,11 @@ function create_era_fixture() {
         : (chara_no[Number(no_index[1])] ?? 0);
     const next = clamp_base_value(address, current + value);
     if (write_no(address, next)) {
-      var_writes.push({ name: var_name, value: next });
+      var_writes.push({ name: address, value: next });
       return next;
     }
     store.set(address, next);
-    var_writes.push({ name: var_name, value: next });
+    var_writes.push({ name: address, value: next });
     return next;
   };
 

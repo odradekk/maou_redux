@@ -9,7 +9,7 @@
  * 有意逐字面保留，不能改为 CFLAG:25。
  */
 
-const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { game } = require('#/facade/game');
 const { MASTER } = require('#/utils/master');
 
@@ -24,23 +24,23 @@ function incest(target, player) {
 
   // 按 21 → 25 顺序覆盖（后号覆盖前号）；数组只是把同构的逐号判断收进循环。
   for (const index of [21, 22, 23, 24]) {
-    const relation = era.get(`cflag:${target}:${index}`) || 0;
+    const relation = EraChara.get(target).cflag.get(index);
     if (relation !== 0 && relation % 100 === player) {
       game.train.近亲与自我口上 = Math.floor(relation / 100) + 1;
     }
   }
 
-  const relation25 = era.get(`cflag:${target}:25`) || 0;
+  const relation25 = EraChara.get(target).cflag.get(25);
   if (relation25 !== 0 && relation25 % 100 === player) {
     // 此处字面读取 CFLAG:24，不是 CFLAG:25。
     game.train.近亲与自我口上 =
-      Math.floor((era.get(`cflag:${target}:24`) || 0) / 100) + 1;
+      Math.floor(EraChara.get(target).cflag.get(24) / 100) + 1;
   }
 
   if (
     player === MASTER &&
     [21, 22, 23, 24, 25].some(
-      (index) => (era.get(`cflag:${target}:${index}`) || 0) === -1,
+      (index) => EraChara.get(target).cflag.get(index) === -1,
     )
   ) {
     game.train.近亲与自我口上 = 1;

@@ -17,8 +17,8 @@
 
 'use strict';
 
-const era = require('#/era-electron');
 const { EQUIP_DATABASE, EQUIP_ENCHANT } = require('#/data/equip-database');
+const era = require('#/era-electron');
 
 /**
  * 拆存储编码：存储编号 → 识别号 / 强度 / 前缀。

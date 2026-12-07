@@ -216,6 +216,16 @@ function add_addresses() {
         found.set(index, `${where}:${line}`);
       }
     }
+    // 开发套件的动态 add（#823 起）：`EraChara.get(cid).cflag.add(600, v)`
+    for (const match of body.matchAll(
+      /EraChara\.get\([^()]*\)\.cflag\.add\(\s*(-?\d+)/g,
+    )) {
+      const index = Number(match[1]);
+      if (!found.has(index)) {
+        const line = body.slice(0, match.index).split('\n').length;
+        found.set(index, `${where}:${line}`);
+      }
+    }
   }
   return found;
 }

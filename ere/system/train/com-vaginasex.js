@@ -27,14 +27,15 @@
  *     CFLAG:21–25 亲族关系计算都由共用函数承载。
  */
 
-const era = require('#/era-electron');
-const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
-const { incest } = require('#/system/train/incest');
-const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
-const { times } = require('#/utils/numeric');
-const { PALAMLV } = require('#/data/palam-level-const');
 const { EXPLV } = require('#/data/exp-level-const');
+const { PALAMLV } = require('#/data/palam-level-const');
+const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
+const era_tflag = require('#/era-utils/era-tflag');
+const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
+const { incest } = require('#/system/train/incest');
+const { times } = require('#/utils/numeric');
 
 /** incest 使用当前 TARGET/PLAYER 计算亲族关系。 */
 function call_incest() {
@@ -43,11 +44,11 @@ function call_incest() {
 
 // —— 结算时按 target / player 读取角色数据 ——
 
-const tal = (id, i) => era.get(`talent:${id}:${i}`) || 0;
-const abl = (id, i) => Math.floor(era.get(`abl:${id}:${i}`) || 0);
-const tequip = (id, i) => era.get(`tequip:${id}:${i}`) || 0;
+const tal = (id, i) => EraChara.get(id).talent.get(i);
+const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
+const tequip = (id, i) => EraChara.get(id).tequip.get(i);
 /** 显示名字读取 callname（#5：不使用 savestr 通道） */
-const name_of = (id) => era.get(`callname:${id}:-1`) ?? '';
+const name_of = (id) => EraChara.get(id).name ?? '';
 
 /** ABL 分档取率：表按 LV0-5，超出取末位（缺省处理） */
 const abl_rate = (id, i, table) =>
@@ -55,7 +56,7 @@ const abl_rate = (id, i, table) =>
 
 /** EXP 阈值分档取率：< EXPLV[1] 取 rates[0] … ≥ EXPLV[5] 取末位 */
 function exp_rate(id, index, rates) {
-  const value = era.get(`exp:${id}:${index}`) || 0;
+  const value = EraChara.get(id).exp.get(index);
   for (let i = 1; i < EXPLV.length; i += 1) {
     if (value < EXPLV[i]) {
       return rates[i - 1];
@@ -66,7 +67,7 @@ function exp_rate(id, index, rates) {
 
 /** 润滑（PALAM:3）对射精蓄积量的乘率（< LV4 分档 + ≥ LV4） */
 function lube_rate(cid) {
-  const lube = era.get(`palam:${cid}:3`) || 0;
+  const lube = EraChara.get(cid).param.get(3);
   if (lube < PALAMLV[1]) {
     return 0.6;
   }
@@ -180,7 +181,10 @@ async function com_ejac_player_sex(rand) {
   b = times(b, exp_rate(cid, 0, [1.5, 1.0, 0.9, 0.8, 0.7, 0.6])); // 私处经验
   b = times(b, exp_rate(cid, 52, [1.0, 0.8, 0.5, 0.3, 0.1, 0.05])); // 私处扩张
   // 佩戴安全套（主人位 35 属 event 走门面 / 助手位 36 直写）
-  if (chara(cid).event.主人避孕套 || (era_flag.assiplay && tequip(cid, 36))) {
+  if (
+    EraChara.get(cid).tequip.get(35) ||
+    (era_flag.assiplay && tequip(cid, 36))
+  ) {
     b = times(b, 0.6);
   }
 
@@ -192,21 +196,21 @@ async function com_ejac_player_sex(rand) {
   const print_ejac = (heavy) => {
     // 大量 / 通常射精的部位文案，heavy 表示大量射精
     const suffix = heavy ? '大量射精' : '射精';
-    if (chara(cid).event.主人避孕套 === 1) {
+    if (EraChara.get(cid).tequip.get(35) === 1) {
       era.print(suffix); // 戴套
-    } else if ((era.get(`cflag:${cid}:113`) || 0) === 1) {
+    } else if (EraChara.get(cid).cflag.get(113) === 1) {
       era.print(`乳内${suffix}`);
-    } else if ((era.get(`cflag:${cid}:113`) || 0) === 2) {
+    } else if (EraChara.get(cid).cflag.get(113) === 2) {
       era.print(suffix);
       era.print(
         `${name_of(cid)}的精巢似乎感受到了${heavy ? '强烈的' : ''}冲击`,
       );
-    } else if ((era.get(`cflag:${cid}:113`) || 0) === 3) {
+    } else if (EraChara.get(cid).cflag.get(113) === 3) {
       era.print(`肠内${suffix}`);
       era.print(
         `${name_of(cid)}的直肠深处被${heavy ? '大量的精液强烈地' : '精液'}冲击着`,
       );
-    } else if ((era.get(`cflag:${cid}:113`) || 0) === 4) {
+    } else if (EraChara.get(cid).cflag.get(113) === 4) {
       era.print(`口内${suffix}`);
       era.print(
         `${name_of(cid)}的喉咙深处被${heavy ? '大量的精液强烈地' : '精液'}冲击着`,
@@ -214,43 +218,43 @@ async function com_ejac_player_sex(rand) {
     } else {
       era.print(`膣内${suffix}`);
       // 阴道内受精判定（CFLAG:109 异常妊娠时概率更高）
-      if (era.get(`cflag:${cid}:109`)) {
+      if (EraChara.get(cid).cflag.get(109)) {
         if (rand_n(heavy ? 2 : 3) === 0) {
-          era.set(`cflag:${cid}:113`, -1);
+          EraChara.get(cid).cflag.set(113, -1);
         }
       } else if (rand_n(heavy ? 3 : 5) === 0) {
-        era.set(`cflag:${cid}:113`, -1);
+        EraChara.get(cid).cflag.set(113, -1);
       }
     }
   };
   if (e === 2) {
     // 大量射精
-    era.add(`exp:${player}:3`, 2);
-    chara(cid).dungeon.精液经验 = chara(cid).dungeon.精液经验 + 2;
+    EraChara.get(player).exp.add(3, 2);
+    EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + 2);
     print_ejac(true);
     era.print('精液经验＋２');
     // 调教者的阴茎沾上精液（STAIN 位 4）
-    era.set(`stain:${player}:2`, (era.get(`stain:${player}:2`) || 0) | 4);
-    era.set('tflag:2', 2); // 性交射精
-    if (!era_flag.assiplay && chara(cid).event.主人避孕套 === 0) {
-      era.set('tflag:38', 2); // 阴道内射精（主人・无套）
+    EraChara.get(player).stain.set(2, EraChara.get(player).stain.get(2) | 4);
+    era_tflag.set(2, 2); // 性交射精
+    if (!era_flag.assiplay && EraChara.get(cid).tequip.get(35) === 0) {
+      era_tflag.set(38, 2); // 阴道内射精（主人・无套）
     }
     if (era_flag.assiplay && tequip(cid, 36) === 0) {
-      era.set('tflag:38', 2); // 阴道内射精（助手・无套）
+      era_tflag.set(38, 2); // 阴道内射精（助手・无套）
     }
   } else if (e === 1) {
     // 通常射精（1 次量）
-    era.add(`exp:${player}:3`, 1);
-    chara(cid).dungeon.精液经验 = chara(cid).dungeon.精液经验 + 1;
+    EraChara.get(player).exp.add(3, 1);
+    EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + 1);
     print_ejac(false);
     era.print('精液经验＋１');
-    era.set(`stain:${player}:2`, (era.get(`stain:${player}:2`) || 0) | 4);
-    era.set('tflag:2', 1);
-    if (!era_flag.assiplay && chara(cid).event.主人避孕套 === 0) {
-      era.set('tflag:38', 1);
+    EraChara.get(player).stain.set(2, EraChara.get(player).stain.get(2) | 4);
+    era_tflag.set(2, 1);
+    if (!era_flag.assiplay && EraChara.get(cid).tequip.get(35) === 0) {
+      era_tflag.set(38, 1);
     }
     if (era_flag.assiplay && tequip(cid, 36) === 0) {
-      era.set('tflag:38', 1);
+      era_tflag.set(38, 1);
     }
   }
 
@@ -320,37 +324,37 @@ async function com_ejac_player_milk(b) {
   b = 1000 + Math.floor((b - 1000) / 2);
 
   // BASE 写入会立即封顶，分档与扣量必须使用写入前的总量。
-  const s = (era.get(`base:${player}:3`) || 0) + b;
-  const ejac = era.get(`maxbase:${player}:3`) || 0;
+  const s = EraChara.get(player).base.get(3) + b;
+  const ejac = EraChara.get(player).maxbase.get(3);
   const e = s > ejac * 2 ? 2 : s > ejac ? 1 : 0;
   // 调教者普通与大量喷乳均扣两倍上限。
   const next = e ? Math.max(s - ejac * 2, 0) : s;
-  era.set(`base:${player}:3`, e && next >= ejac ? ejac - 1 : next);
+  EraChara.get(player).base.set(3, e && next >= ejac ? ejac - 1 : next);
 
   if (e === 2) {
     // 大量喷乳
     era.print(`${name_of(player)}的乳头喷出了大量的母乳。`);
     era.print('喷奶经验＋２');
-    if ((era.get(`exp:${player}:54`) || 0) === 0) {
-      chara(player).dungeon.异常经验 = chara(player).dungeon.异常经验 + 1;
+    if (EraChara.get(player).exp.get(54) === 0) {
+      EraChara.get(player).exp.set(50, EraChara.get(player).exp.get(50) + 1);
       era.print('异常经验＋1');
     }
-    era.add(`exp:${player}:54`, 2);
-    era.set(`stain:${player}:5`, (era.get(`stain:${player}:5`) || 0) | 16); // Ｂ母乳
+    EraChara.get(player).exp.add(54, 2);
+    EraChara.get(player).stain.set(5, EraChara.get(player).stain.get(5) | 16); // Ｂ母乳
     // 5 号与 0-4 号同一条路：只写 NOWEX，EX:5 由回合结算折入一次（直写会让
     // 状态画面的次数翻倍）
-    era.add(`nowex:${player}:5`, 1);
+    EraChara.get(player).nowex.add(5, 1);
   } else if (e === 1) {
     // 喷乳
     era.print(`${name_of(player)}的乳头流出了母乳。`);
     era.print('喷奶经验＋1');
-    if ((era.get(`exp:${player}:54`) || 0) === 0) {
-      chara(player).dungeon.异常经验 = chara(player).dungeon.异常经验 + 1;
+    if (EraChara.get(player).exp.get(54) === 0) {
+      EraChara.get(player).exp.set(50, EraChara.get(player).exp.get(50) + 1);
       era.print('异常经验＋1');
     }
-    era.add(`exp:${player}:54`, 1);
-    era.set(`stain:${player}:5`, (era.get(`stain:${player}:5`) || 0) | 16);
-    era.add(`nowex:${player}:5`, 1);
+    EraChara.get(player).exp.add(54, 1);
+    EraChara.get(player).stain.set(5, EraChara.get(player).stain.get(5) | 16);
+    EraChara.get(player).nowex.add(5, 1);
   }
 }
 
@@ -400,18 +404,18 @@ async function com_after_vagina_sex(rand) {
   } else {
     s += 5;
   }
-  chara(cid).dungeon.私处经验 = chara(cid).dungeon.私处经验 + s;
+  EraChara.get(cid).exp.set(0, EraChara.get(cid).exp.get(0) + s);
   era.print(`私处经验+${s}`);
   s = 0;
 
-  chara(cid).dungeon.性交经验 = chara(cid).dungeon.性交经验 + 1;
+  EraChara.get(cid).exp.set(5, EraChara.get(cid).exp.get(5) + 1);
   era.print('性交经验＋１');
 
   // 异常经验（按初体验对象区分——此时 TALENT:0 尚未清除，
   // 处女丧失结算在回合后半的 source-check 结算中执行）
   let z = 0;
   call_incest(); // （TFLAG:14 清零后重算）
-  const t14 = () => era.get('tflag:14') || 0;
+  const t14 = () => era_tflag.get(14);
   // 对象是女性（非男人 122 且非扶她 121）
   if (tal(cid, 0) && !tal(player, 122) && tal(player, 121) !== 1) {
     z += 1;
@@ -428,13 +432,13 @@ async function com_after_vagina_sex(rand) {
     z += 1; // 骑乘位 +1
   }
   if (z) {
-    chara(cid).dungeon.异常经验 = chara(cid).dungeon.异常经验 + z;
+    EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + z);
     era.print(`${era.get('expname:50') ?? ''}＋${z}`); // %EXPNAME:50%
   }
 
   // 阴道内受精标记随机清除（RAND:2 == 0 → CFLAG:113 = 0）
   if (rand_n(2) === 0) {
-    era.set(`cflag:${cid}:113`, 0);
+    EraChara.get(cid).cflag.set(113, 0);
   }
 
   if (tequip(cid, 89)) {
@@ -445,7 +449,7 @@ async function com_after_vagina_sex(rand) {
   if (!tal(cid, 122) && !tal(player, 122)) {
     era.print(era.get('expname:40') ?? '');
     era.print('+4');
-    era.add(`exp:${cid}:40`, 4);
+    EraChara.get(cid).exp.add(40, 4);
   }
 
   if (tequip(cid, 55) && era_flag.assi !== player) {
@@ -470,9 +474,9 @@ async function com_after_vagina_sex(rand) {
     e = 3;
   }
   // 好感度 1000+ 且主人亲自
-  if ((era.get(`cflag:${cid}:2`) || 0) >= 1000 && !era_flag.assiplay) {
+  if (EraChara.get(cid).cflag.get(2) >= 1000 && !era_flag.assiplay) {
     era.print(`${era.get('expname:23') ?? ''}+${e}`);
-    era.add(`exp:${cid}:23`, e);
+    EraChara.get(cid).exp.add(23, e);
   }
   e = 0;
 
@@ -505,49 +509,49 @@ async function com_after_vagina_sex(rand) {
   // 主人亲自 → 好感度加成旗（TFLAG:30）
   if (!era_flag.assiplay) {
     if (abl(cid, 2) >= 3) {
-      era.add('tflag:30', 2);
+      era_tflag.add(30, 2);
     } else {
-      era.add('tflag:30', 1);
+      era_tflag.add(30, 1);
     }
   }
 
   // 调教者童贞丧失（亲族判定 + 初体验记录，代码表见头注）
   call_incest();
   if (tal(player, 1)) {
-    era.set(`talent:${player}:1`, 0); // （属主 train）
+    EraChara.get(player).talent.set(1, 0); // （属主 train）
     era.print('【童贞丧失】'); // PRINTW
     await era.waitAnyKey();
-    if ((era.get(`cflag:${player}:15`) || 0) === 0) {
-      era.set(`cflag:${player}:15`, cid + 1); // NO:TARGET + 1
-      era.set(`cstr:${player}:3`, name_of(cid));
+    if (EraChara.get(player).cflag.get(15) === 0) {
+      EraChara.get(player).cflag.set(15, cid + 1); // NO:TARGET + 1
+      EraChara.get(player).cstr.set(3, name_of(cid));
       // 初体验是近亲的代码表（与处女丧失结算的表不同——
       // 3↔4 两组互换、5/6 的性别位互换；两处代码表独立，不统一）
       if (t14() === 2 && tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 300);
+        EraChara.get(player).cflag.set(15, 300);
       } else if (t14() === 2 && !tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 301);
+        EraChara.get(player).cflag.set(15, 301);
       } else if (t14() === 3 && tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 306);
+        EraChara.get(player).cflag.set(15, 306);
       } else if (t14() === 3 && !tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 307);
+        EraChara.get(player).cflag.set(15, 307);
       } else if (t14() === 4 && tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 304);
+        EraChara.get(player).cflag.set(15, 304);
       } else if (t14() === 4 && !tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 305);
+        EraChara.get(player).cflag.set(15, 305);
       } else if (t14() === 5 && tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 309);
+        EraChara.get(player).cflag.set(15, 309);
       } else if (t14() === 6 && !tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 308);
+        EraChara.get(player).cflag.set(15, 308);
       }
     }
   }
-  era.set('tflag:14', 0);
+  era_tflag.set(14, 0);
 
   // 污渍转移：对象的Ｖ ↔ 调教者的Ｐ
-  const p_stain = era.get(`stain:${player}:2`) || 0;
-  const v_stain = era.get(`stain:${cid}:3`) || 0;
-  era.set(`stain:${cid}:3`, v_stain | p_stain);
-  era.set(`stain:${player}:2`, p_stain | v_stain);
+  const p_stain = EraChara.get(player).stain.get(2);
+  const v_stain = EraChara.get(cid).stain.get(3);
+  EraChara.get(cid).stain.set(3, v_stain | p_stain);
+  EraChara.get(player).stain.set(2, p_stain | v_stain);
 }
 
 /**
@@ -563,7 +567,7 @@ async function com_after_extra_sex() {
   // 乳房经验（乳房感觉 ABL:1 越高越多；首次 +异常经验 2）
   let b = 0;
   let abnormal = 0;
-  if ((era.get(`cflag:${cid}:113`) || 0) === 1) {
+  if (EraChara.get(cid).cflag.get(113) === 1) {
     if (abl(cid, 1) <= 1) {
       b += 2;
     } else if (abl(cid, 1) <= 4) {
@@ -573,23 +577,23 @@ async function com_after_extra_sex() {
     } else {
       b += 5;
     }
-    if ((era.get(`exp:${cid}:35`) || 0) < 1) {
+    if (EraChara.get(cid).exp.get(35) < 1) {
       abnormal += 2; // 首次乳房经验
     }
-    era.add(`exp:${cid}:35`, b);
+    EraChara.get(cid).exp.add(35, b);
     era.print(`乳房经验+${b}`);
   }
   b = 0;
 
-  chara(cid).dungeon.性交经验 = chara(cid).dungeon.性交经验 + 1;
+  EraChara.get(cid).exp.set(5, EraChara.get(cid).exp.get(5) + 1);
   era.print('性交经验＋１'); // 提示按 #60 使用简体
 
   // 异常经验只含首次乳房经验的 +2，不按初体验对象追加。
   // incest 仅更新亲族关系，不改变异常经验。
   call_incest();
-  const t14 = () => era.get('tflag:14') || 0;
+  const t14 = () => era_tflag.get(14);
   if (abnormal) {
-    chara(cid).dungeon.异常经验 = chara(cid).dungeon.异常经验 + abnormal;
+    EraChara.get(cid).exp.set(50, EraChara.get(cid).exp.get(50) + abnormal);
     era.print(`${era.get('expname:50') ?? ''}＋${abnormal}`);
   }
   if (tequip(cid, 89)) {
@@ -600,7 +604,7 @@ async function com_after_extra_sex() {
   if (!tal(cid, 122) && !tal(player, 122)) {
     era.print(era.get('expname:40') ?? '');
     era.print('+4');
-    era.add(`exp:${cid}:40`, 4);
+    EraChara.get(cid).exp.add(40, 4);
   }
 
   if (tequip(cid, 55) && era_flag.assi !== player) {
@@ -624,9 +628,9 @@ async function com_after_extra_sex() {
   } else {
     e = 3;
   }
-  if ((era.get(`cflag:${cid}:2`) || 0) >= 1000 && !era_flag.assiplay) {
+  if (EraChara.get(cid).cflag.get(2) >= 1000 && !era_flag.assiplay) {
     era.print(`${era.get('expname:23') ?? ''}+${e}`);
-    era.add(`exp:${cid}:23`, e);
+    EraChara.get(cid).exp.add(23, e);
   }
   e = 0;
 
@@ -659,41 +663,41 @@ async function com_after_extra_sex() {
   // 主人亲自时增加好感度加成标记；判断条件仍是 ABL:2 私处感觉。
   if (!era_flag.assiplay) {
     if (abl(cid, 2) >= 3) {
-      era.add('tflag:30', 2);
+      era_tflag.add(30, 2);
     } else {
-      era.add('tflag:30', 1);
+      era_tflag.add(30, 1);
     }
   }
 
   // 调教者童贞丧失（使用调教者的近亲代码表）
   call_incest();
   if (tal(player, 1)) {
-    era.set(`talent:${player}:1`, 0);
+    EraChara.get(player).talent.set(1, 0);
     era.print('【童贞丧失】'); // 提示按 #60 使用简体
     await era.waitAnyKey();
-    if ((era.get(`cflag:${player}:15`) || 0) === 0) {
-      era.set(`cflag:${player}:15`, cid + 1);
-      era.set(`cstr:${player}:3`, name_of(cid));
+    if (EraChara.get(player).cflag.get(15) === 0) {
+      EraChara.get(player).cflag.set(15, cid + 1);
+      EraChara.get(player).cstr.set(3, name_of(cid));
       if (t14() === 2 && tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 300);
+        EraChara.get(player).cflag.set(15, 300);
       } else if (t14() === 2 && !tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 301);
+        EraChara.get(player).cflag.set(15, 301);
       } else if (t14() === 3 && tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 306);
+        EraChara.get(player).cflag.set(15, 306);
       } else if (t14() === 3 && !tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 307);
+        EraChara.get(player).cflag.set(15, 307);
       } else if (t14() === 4 && tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 304);
+        EraChara.get(player).cflag.set(15, 304);
       } else if (t14() === 4 && !tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 305);
+        EraChara.get(player).cflag.set(15, 305);
       } else if (t14() === 5 && tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 309);
+        EraChara.get(player).cflag.set(15, 309);
       } else if (t14() === 6 && !tal(cid, 122)) {
-        era.set(`cflag:${player}:15`, 308);
+        EraChara.get(player).cflag.set(15, 308);
       }
     }
   }
-  era.set('tflag:14', 0);
+  era_tflag.set(14, 0);
 
   // 乳内性交不在目标阴道与调教者阴茎之间转移污渍。
 }

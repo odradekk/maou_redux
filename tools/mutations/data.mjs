@@ -909,7 +909,7 @@ export default [
   {
     desc: 'M18421 序号插值的地址不再计入「动态地址」（跳过数归零，「全跳过也算绿」失去可见性）（#970）',
     file: 'test/static-address-declared.test.js',
-    find: '    if (!/^-?\\d+$/.test(index)) {\n      dynamic += 1;\n      continue;\n    }',
+    find: '    const index = parts[parts.length - 1];\n    if (!/^-?\\d+$/.test(index)) {\n      addresses += 1;\n      dynamic += 1;\n      continue;\n    }',
     replace: '    if (!/^-?\\d+$/.test(index)) {\n      continue;\n    }',
     tests: ['static-address-declared'],
     must_mention: '处动态地址',

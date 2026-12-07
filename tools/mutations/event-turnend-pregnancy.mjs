@@ -495,8 +495,8 @@ export default [
   {
     desc: 'M8558 SPSKIL：喜欢精液条件的操作数次序改回原序（调教外读 tflag 崩）',
     file: 'ere/system/train/get-specialtalent.js',
-    find: '  if (!seiin || !game.event.精爱味觉 || talent(cid, 47) !== 0) {',
-    replace: '  if (!game.event.精爱味觉 || !seiin || talent(cid, 47) !== 0) {',
+    find: '  if (!seiin || !era_tflag.get(110) || talent(cid, 47) !== 0) {',
+    replace: '  if (!era_tflag.get(110) || !seiin || talent(cid, 47) !== 0) {',
     tests: ['event-turnend'],
     must_mention: 'key error',
   },

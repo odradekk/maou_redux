@@ -45,25 +45,26 @@
 'use strict';
 
 const era = require('#/era-electron');
-const era_flag = require('#/era-utils/era-flag');
+const EraChara = require('#/era-utils/era-chara');
 const era_exflag = require('#/era-utils/era-exflag');
-const { chara } = require('#/facade/chara');
+const era_flag = require('#/era-utils/era-flag');
+const era_tflag = require('#/era-utils/era-tflag');
+const { get_clothtype_special } = require('#/system/cloth-lookup');
 const { chara_callname } = require('#/utils/callname-utils');
 const { clothtype_main2_text } = require('#/utils/clothtype-utils');
-const { get_clothtype_special } = require('#/system/cloth-lookup');
 
 // —— 读数缺省处理（未声明下标 undefined → 0，#13；包装层 getter 一律 || 0） ——
 
-const worn = (cid) => era.get(`cflag:${cid}:40`) || 0; // CFLAG:40 位域
-const set_worn = (cid, v) => era.set(`cflag:${cid}:40`, v);
-const main_type = (cid) => era.get(`cflag:${cid}:41`) || 0;
-const special_type = (cid) => chara(cid).chara.特别服装类型; // CFLAG:42
-const talent = (cid, idx) => era.get(`talent:${cid}:${idx}`) || 0;
+const worn = (cid) => EraChara.get(cid).cflag.get(40); // CFLAG:40 位域
+const set_worn = (cid, v) => EraChara.get(cid).cflag.set(40, v);
+const main_type = (cid) => EraChara.get(cid).cflag.get(41);
+const special_type = (cid) => EraChara.get(cid).cflag.get(42); // CFLAG:42
+const talent = (cid, idx) => EraChara.get(cid).talent.get(idx);
 
 /** TFLAG:45 的置位（调教内调用方使用；返回更新后的掩码） */
 function or_tflag45(mask, bit, in_train) {
   if (in_train) {
-    era.set('tflag:45', mask | bit);
+    era_tflag.set(45, mask | bit);
   }
   return mask | bit;
 }
@@ -166,22 +167,22 @@ function wearing_cloth_able(cid) {
   // 洗濯中（≥1）/没收（-1）/废弃（-2）的部位不可着用——逐部位检查
   // 命中才写 CFLAG:40（-= 位），全不命中时**不写**（未写与写 0 在
   // undefined 读数上有别，测试可见）
-  if ((era.get(`cflag:${cid}:43`) || 0) !== 0) {
+  if (EraChara.get(cid).cflag.get(43) !== 0) {
     bits -= bits & 1;
   }
-  if ((era.get(`cflag:${cid}:44`) || 0) !== 0) {
+  if (EraChara.get(cid).cflag.get(44) !== 0) {
     bits -= bits & 2;
   }
-  if ((era.get(`cflag:${cid}:45`) || 0) !== 0) {
+  if (EraChara.get(cid).cflag.get(45) !== 0) {
     bits -= bits & 4;
   }
-  if ((era.get(`cflag:${cid}:46`) || 0) !== 0) {
+  if (EraChara.get(cid).cflag.get(46) !== 0) {
     bits -= bits & 8;
   }
-  if ((era.get(`cflag:${cid}:46`) || 0) !== 0) {
+  if (EraChara.get(cid).cflag.get(46) !== 0) {
     bits -= bits & 16;
   }
-  if ((era.get(`cflag:${cid}:47`) || 0) !== 0) {
+  if (EraChara.get(cid).cflag.get(47) !== 0) {
     bits -= bits & 64;
   }
   if (bits !== before) {
@@ -202,10 +203,10 @@ function wearing_cloth_able(cid) {
 async function aftertrain_cloth(cid, soiled_mask = undefined) {
   const in_train = soiled_mask === undefined;
   const name = chara_callname(cid);
-  const mask = () => (in_train ? era.get('tflag:45') || 0 : soiled_mask);
+  const mask = () => (in_train ? era_tflag.get(45) : soiled_mask);
   const set_mask = (v) => {
     if (in_train) {
-      era.set('tflag:45', v);
+      era_tflag.set(45, v);
     }
     soiled_mask = v;
   };
@@ -215,7 +216,7 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
     // 被拿去扔掉了（一行 + 等键）
     era.print(`（${name}的${get_clothtype_special(cid)}被拿去扔掉了）`);
     await era.waitAnyKey();
-    chara(cid).chara.特别服装类型 = 0; // CFLAG:42 = 0
+    EraChara.get(cid).cflag.set(42, 0); // CFLAG:42 = 0
     set_mask(mask() - 32);
     if (worn(cid) & 64) {
       set_worn(cid, worn(cid) - 64);
@@ -223,7 +224,7 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
   } else if (
     special_type(cid) === 69 &&
     (mask() & 16) !== 0 &&
-    (era.get(`cflag:${cid}:47`) || 0) === 0 &&
+    EraChara.get(cid).cflag.get(47) === 0 &&
     era_flag.money >= 50
   ) {
     // オムツの場合の特殊処理（换新 / 洗涤的选择）
@@ -240,15 +241,15 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
       era.print(`（为${name}换上了新的尿布）`);
       era_flag.money -= 50;
       era_exflag.legit_money -= 50;
-      era.set(`cflag:${cid}:47`, 0);
+      EraChara.get(cid).cflag.set(47, 0);
       set_mask(mask() - 16);
       if (talent(cid, 135) === 0) {
         // 未熟以外：耻情点数＋500（PALAMNAME:8 = 耻情）；
         // 本句与上句连续输出、各占一行，之间不是空行——
         // 不补 println（#595）
         era.print(`${era.get('palamname:8') ?? ''}点数＋500`);
-        const juel8 = era.get(`juel:${cid}:8`) || 0; // JUEL:8
-        era.set(`juel:${cid}:8`, juel8 + 500);
+        const juel8 = EraChara.get(cid).jewel.get(8); // JUEL:8
+        EraChara.get(cid).jewel.set(8, juel8 + 500);
       }
       await era.waitAnyKey();
     } else {
@@ -264,7 +265,7 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
   } else if (
     special_type(cid) !== 0 &&
     (mask() & 16) !== 0 &&
-    (era.get(`cflag:${cid}:47`) || 0) === 0
+    EraChara.get(cid).cflag.get(47) === 0
   ) {
     // 特別コスの洗濯
     era.print(`（${name}的${get_clothtype_special(cid)}被拿去洗了）`);
@@ -289,7 +290,7 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
     await era.waitAnyKey();
     if (main_type(cid) >= 201) {
       // 全身衣装は上下一緒に消える
-      era.set(`cflag:${cid}:41`, 0);
+      EraChara.get(cid).cflag.set(41, 0);
       let bits = worn(cid);
       if (bits & 4) {
         bits -= 4;
@@ -302,7 +303,7 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
       }
       set_worn(cid, bits);
     } else {
-      era.set(`cflag:${cid}:46`, -2); // ツーピースは下のみ廃棄
+      EraChara.get(cid).cflag.set(46, -2); // ツーピースは下のみ廃棄
       let bits = worn(cid);
       if (bits & 8) {
         bits -= 8;
@@ -316,7 +317,7 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
   } else if (
     main_type(cid) !== 0 &&
     (mask() & 4) !== 0 &&
-    (era.get(`cflag:${cid}:46`) || 0) === 0
+    EraChara.get(cid).cflag.get(46) === 0
   ) {
     // 被拿去洗了
     let line = `（${name}穿过的${clothtype_main2_text(cid)}`;
@@ -359,12 +360,12 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
     // 内衣被拿去扔掉了
     era.print(`（${name}的内衣被拿去扔掉了）`);
     await era.waitAnyKey();
-    era.set(`cflag:${cid}:43`, -2);
+    EraChara.get(cid).cflag.set(43, -2);
     if (worn(cid) & 1) {
       set_worn(cid, worn(cid) - 1);
     }
     set_mask(mask() - 2);
-  } else if ((mask() & 1) !== 0 && (era.get(`cflag:${cid}:43`) || 0) === 0) {
+  } else if ((mask() & 1) !== 0 && EraChara.get(cid).cflag.get(43) === 0) {
     // 内衣被拿去洗了
     era.print(`（${name}的内衣被拿去洗了）`);
     await era.waitAnyKey();
@@ -379,18 +380,18 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
   if (main_type(cid)) {
     // 上着上（45）も下（46）も不可 → 类型消除
     if (
-      (era.get(`cflag:${cid}:45`) || 0) < 0 &&
-      (era.get(`cflag:${cid}:46`) || 0) < 0
+      EraChara.get(cid).cflag.get(45) < 0 &&
+      EraChara.get(cid).cflag.get(46) < 0
     ) {
-      era.set(`cflag:${cid}:41`, 0);
+      EraChara.get(cid).cflag.set(41, 0);
     }
     // ふんどし用処理（192 は下が無ければ成立しない）
-    if (main_type(cid) === 192 && (era.get(`cflag:${cid}:46`) || 0) < 0) {
-      era.set(`cflag:${cid}:41`, 0);
+    if (main_type(cid) === 192 && EraChara.get(cid).cflag.get(46) < 0) {
+      EraChara.get(cid).cflag.set(41, 0);
     }
     // 外衣脱掉了（41 == 0）、但还穿着内衣（40 & 3）→ 类型 1
     if (main_type(cid) === 0 && (worn(cid) & 3) !== 0) {
-      era.set(`cflag:${cid}:41`, 1);
+      EraChara.get(cid).cflag.set(41, 1);
     }
   }
   // （此处曾有一条「内衣也脱掉了 → 类型 0」的追加分支：外层 if 对
@@ -399,8 +400,8 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
 
   // —— ダメになった特別コスは削除 ——
   if (special_type(cid)) {
-    if ((era.get(`cflag:${cid}:47`) || 0) < 0) {
-      chara(cid).chara.特别服装类型 = 0;
+    if (EraChara.get(cid).cflag.get(47) < 0) {
+      EraChara.get(cid).cflag.set(42, 0);
     }
   }
 
@@ -414,8 +415,8 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
  * @returns {Promise<number>} 恒 1
  */
 async function re_clothed(cid) {
-  const obedience = era.get(`abl:${cid}:10`) || 0; // ABL:10 顺从
-  const exposure = era.get(`abl:${cid}:17`) || 0; // ABL:17 露出癖
+  const obedience = EraChara.get(cid).abl.get(10); // ABL:10 顺从
+  const exposure = EraChara.get(cid).abl.get(17); // ABL:17 露出癖
   if (obedience + exposure < 3) {
     const before = worn(cid);
     wearing_cloth_able(cid);
@@ -456,10 +457,10 @@ function soiled_lower_prefix(cid) {
  */
 async function soiling_cloth_no1(cid, { in_train = true } = {}) {
   // 着衣設定でなければそのまま終了
-  if ((era.get('flag:37') || 0) === 0) {
+  if (era_flag.clothing_system === 0) {
     return 0;
   }
-  let mask = in_train ? era.get('tflag:45') || 0 : 0;
+  let mask = in_train ? era_tflag.get(45) : 0;
 
   // 着衣中に放尿：特别服装（≤50 的着装型或 69 尿布）暂时不可用
   if (
@@ -497,10 +498,10 @@ async function soiling_cloth_no1(cid, { in_train = true } = {}) {
  */
 async function soiling_cloth_no2(cid, { in_train = true } = {}) {
   // 着衣設定でなければそのまま終了
-  if ((era.get('flag:37') || 0) === 0) {
+  if (era_flag.clothing_system === 0) {
     return 0;
   }
-  let mask = in_train ? era.get('tflag:45') || 0 : 0;
+  let mask = in_train ? era_tflag.get(45) : 0;
 
   // 特别服装：洗濯 + 処分双位置位
   if (
