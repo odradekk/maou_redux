@@ -31,24 +31,20 @@
  *     RAND 序列，随机经注入的 rand_n 掷出，测试注入定值序；#183 同款）。
  *   - **`JUEL:ARG:n += v` / `EXP:ARG:n += v` 转 era.add**：
  *     `era.add` 语义 = 引擎的 +=（juel-check.js 先例；#183 同款）。
- *   - **跨域写走门面（#71）**：exp/base/cflag 的裸写改
- *     `chara(arg).dungeon.*`（dungeon 域访问器）与 `chara(arg).train.*`
- *     （train 域访问器，如 初吻对象 cflag:16 / 初体验对象 cflag:15）与
- *     `chara(arg).invasion.*`（invasion 域访问器，如 状态 cflag:1 /
- *     回城标志 cflag:507）。cflag:130/131（凌辱畏怖记忆：130 = 被凌辱
- *     怪物 ID、131 = 畏怖计数）属 dungeon 域（ownership/cflag-ownership
- *     .yml "130-131" owner: dungeon），无门面访问器——#182 复核时经
- *     tools/facade-names.js 补名并 node tools/gen-facade.js --force 重生成，
- *     本文件读用裸寻址、写走门面（读放行 #70；写必须具名 #72）。
+ *   - **跨域读写走开发套件（#829）**：角色表一律
+ *     `EraChara.get(cid).<表>.get/set/add(序号)`，不再按域挑门面：
+ *     exp/base/cflag/delta/cstr 等各表同一写法，cflag:130/131（凌辱
+ *     畏怖记忆：130 = 被凌辱怪物 ID、131 = 畏怖计数，属主 dungeon，
+ *     ownership/cflag-ownership.yml "130-131"）也一样。cflag:130/131
+ *     的读写不再有「读放行、写具名」的区分。
  *   - **CSTR:(ARG):3 = %SAVESTR:(ARG:0)%（初体验对象名）**：CSTR:3-4 属主
- *     train（ownership/cstr-ownership.yml），无既有门面访问器——经
- *     tools/facade-names.js 补名（初体验对象名）并重生成门面，
- *     `chara(arg1).train.初体验对象名 = name_of(arg0)`。
+ *     train（ownership/cstr-ownership.yml），写走
+ *     `EraChara.get(arg1).cstr.set(3, name_of(arg0))`。
  *   - **`SIF CFLAG:16 == -1 → CFLAG:16 = 995`**：初吻对象标记（995 = 怪物
  *     的阴茎，#47 的 page-info-exp.js 值域注释）。CFLAG:16 是 train 域跨域
- *     写（#71 门面规则），但门面 getter 的 `|| 0` 会吞 -1（未经历）的取值，
- *     读用裸寻址 `era.get('cflag:${arg}:16') ?? 0`，写走门面
- *     `chara(arg).train.初吻对象 = 995`（#183 同款处置）。
+ *     写，读走 `EraChara.get(arg).cflag.get(16) ?? 0`（动态访问器未初始化
+ *     得 0，-1 原样保留），写走 `EraChara.get(arg).cflag.set(16, 995)`
+ *     （#183 同款处置）。
  *   - **`CALL GOBI_KOUJO` 真身接通（#570）**：语尾口上分派（gobi_koujo）
  *     返回语尾文字——『猪…』整段拼成一行（PRINTFORM 夹两处
  *     GOBI 后 PRINTFORMW 收尾），ere 一次 print 即一行，故拼成整串一次
@@ -74,8 +70,9 @@
  *     变量参数写法（RAND(x) 取 [0, x)）；
  *     人工定 fear 变量（#183 的 MON_NUM 先例）。
  *   - **TALENT:ARG:种族 / 阴毛状态 / 魅力点 等中文下标**：yml/Talent.yml
- *     的名字表有「种族」（id 314）等条目，引擎列名寻址
- *     `talent:${cid}:种族` 可用（#183 引擎实测 setVar 通过中文名翻译）。
+ *     的名字表有「种族」（id 314）等条目，访问器的 get 也接受名字：
+ *     `EraChara.get(cid).talent.get('种族')`（#183 引擎实测 setVar 通过
+ *     中文名翻译）。
  *   - **`CALL DUNGEON_RYOUZYOKU` / `CALL DUNGEON_RYOUZYOKU_AFTER`**：口上前置/后置
  *     分派（TRYCALLFORM DUNGEON_RYOUZYOKU_K{LOCAL-100} /
  *     DUNGEON_RYOUZYOKU_AFTER_K{LOCAL-100}）。各角色口上文件把这些钩子
@@ -95,9 +92,8 @@
  *     EQUIP_DATABASE 填 W:1 识别号）。ERE 侧用 #174 真身
  *     equip_database(w)（ere/system/equip/equip-lookup.js），装备记录
  *     为普通对象（键 = W 列中文语义，#174 数据文件头注）；W:1 识别号
- *     49 = 触手武器分支。素手（存储编号 <= 0）时写入 CFLAG:550（chara
- *     域跨域写——cflag:550 属主 chara，无门面访问器，经
- *     tools/facade-names.js 补名「武器存储编号」并重生成门面）。
+ *     49 = 触手武器分支。素手（存储编号 <= 0）时写入 CFLAG:550
+ *     （属主 chara，走 `EraChara.get(arg0).cflag.set(550, …)`）。
  *   - **`CALL MONSTER_DATA`**：pc_ryou 里裸 CALL（无实参，读
  *     全局 A/B/C 上下文）——此时 B/C 是上一段残留（pc_ryou 的
  *     分派上下文之外），函数体未消费其 RESULT（后续直接按 TALENT 分支）。
@@ -395,7 +391,7 @@ async function ryouzyoku(arg, rand) {
 
   // 魔王（角色 0）被凌辱的处女丧失（EXP:0 > 0 且 TALENT:0 == 1）
   if (EraChara.get(0).exp.get(0) > 0 && EraChara.get(0).talent.get(0) === 1) {
-    EraChara.get(0).talent.set(0, 0); // TALENT:0 = 0（chara 域门面）
+    EraChara.get(0).talent.set(0, 0); // TALENT:0 = 0
     await era.print('【处女丧失】');
     EraChara.get(0).cflag.set(15, 104); // CFLAG:15 = 104（怪物）
   }

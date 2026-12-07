@@ -30,11 +30,10 @@
  *
  * == 变量与依赖 ==
  *
- *   - CFLAG:ARG:582（欠金，负数）→ chara(arg).patch.借款（patch 域门面，
- *     dungeon-trap.js 的诈骗陷阱同款）；
- *   - EXP:70 拍摄经验属 train 域（ere/facade/chara-train.js 的访问器），
- *     跨域写与 ere/system/dungeon/dungeon-lovers.js 同款；EXP:50 异常经验、
- *     EXP:0/1/5/20/22/74 走 dungeon 域访问器；
+ *   - CFLAG:ARG:582（欠金，负数）→ `EraChara.get(arg).cflag.get/set(582)`
+ *     （#829 起跨域写也统一走角色表动态访问器，不再分域）；
+ *   - EXP:70 拍摄经验、EXP:50 异常经验与 EXP:0/1/5/20/22/74 一律走
+ *     `EraChara.get(arg).exp.add/get(n)`（跨域写不再分域）；
  *   - KARMA → ere/system/chara/chara-stats.js 的 karma；EXPNAME / PALAMNAME →
  *     ere/kojo/kojo-dungeon-bitch-log.js 的两个查表口。
  */

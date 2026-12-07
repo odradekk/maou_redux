@@ -24,9 +24,8 @@
  *     `era.add` 语义 = 引擎的 +=（juel-check.js 先例）。
  *   - **`SIF CFLAG:16 == -1 → CFLAG:16 = 995`**：初吻对象标记（995 = 怪物
  *     的阴茎，#47 的 page-info-exp.js 值域注释）。CFLAG:16 是 train 域跨域
- *     写（#71 门面规则），但门面 getter 的 `|| 0` 会吞 -1（未经历）的取值，
- *     读用裸寻址 `era.get('cflag:${arg}:16')`，写走门面
- *     `chara(arg).train.初吻对象 = 995`。
+ *     写，读走 `EraChara.get(arg).cflag.get(16) ?? 0`（动态访问器未初始化
+ *     得 0，-1 原样保留），写走 `EraChara.get(arg).cflag.set(16, 995)`。
  *   - **`CALL GOBI_KOUJO` 真身接通（#570）**：语尾口上分派（gobi_koujo）
  *     返回语尾文字——『猪…』整段拼成一行（PRINTFORM 夹两处
  *     GOBI 后 PRINTFORMW 收尾），ere 一次 print 即一行，故拼成整串一次

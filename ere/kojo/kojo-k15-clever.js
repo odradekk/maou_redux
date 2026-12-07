@@ -1725,7 +1725,7 @@ async function kojo_message_com_15(rand) {
     return 0;
   }
   if (era_tflag.get(899)) {
-    // TFLAG:899（跨域读走门面）
+    // TFLAG:899（失神）
     return 0;
   }
   if (EraChara.get(target).tequip.get(89)) {
@@ -7327,7 +7327,6 @@ async function ntr_koujo_k15(rand, P) {
   P = P ?? 0;
 
   if (EraChara.get(target).cflag.get(650) == 0) {
-    // CFLAG:650  = 1（变量语义：CFLAG 族，650）
     EraChara.get(target).cflag.set(650, 1);
   }
 
@@ -7340,7 +7339,6 @@ async function ntr_koujo_k15(rand, P) {
     } else {
       await era.printAndWait('');
     }
-    // CFLAG:651  = 1（变量语义：CFLAG 族，651）
     EraChara.get(target).cflag.set(651, 1);
   } else if (P == 2) {
     if (
@@ -7351,7 +7349,6 @@ async function ntr_koujo_k15(rand, P) {
     } else {
       await era.printAndWait('');
     }
-    // CFLAG:652  = 1（变量语义：CFLAG 族，652）
     EraChara.get(target).cflag.set(652, 1);
   } else if (P == 3) {
     if (
@@ -7362,7 +7359,6 @@ async function ntr_koujo_k15(rand, P) {
     } else {
       await era.printAndWait('');
     }
-    // CFLAG:653  = 1（变量语义：CFLAG 族，653）
     EraChara.get(target).cflag.set(653, 1);
   } else if (P == 4) {
     if (
@@ -7373,7 +7369,6 @@ async function ntr_koujo_k15(rand, P) {
     } else {
       await era.printAndWait('');
     }
-    // CFLAG:654  = 1（变量语义：CFLAG 族，654）
     EraChara.get(target).cflag.set(654, 1);
   } else if (P == 5) {
     if (
@@ -7384,7 +7379,6 @@ async function ntr_koujo_k15(rand, P) {
     } else {
       await era.printAndWait('');
     }
-    // CFLAG:655  = 1（变量语义：CFLAG 族，655）
     EraChara.get(target).cflag.set(655, 1);
   } else if (P == 6) {
     if (
@@ -7395,7 +7389,6 @@ async function ntr_koujo_k15(rand, P) {
     } else {
       await era.printAndWait('');
     }
-    // CFLAG:656  = 1（变量语义：CFLAG 族，656）
     EraChara.get(target).cflag.set(656, 1);
   } else if (P == 7) {
     if (
@@ -7406,7 +7399,6 @@ async function ntr_koujo_k15(rand, P) {
     } else {
       await era.printAndWait('');
     }
-    // CFLAG:657  = 1（变量语义：CFLAG 族，657）
     EraChara.get(target).cflag.set(657, 1);
   } else if (P == 20) {
     if (
