@@ -19,6 +19,7 @@
 
 const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
+const { OBED_STRONG, SKILL_BASE_HI, SVC_RATE } = require('#/data/train-const');
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
@@ -44,11 +45,6 @@ function exp_rate(id, index, rates) {
   }
   return rates[rates.length - 1];
 }
-
-// 指令位表
-const SKILL_BASE_HI = [1500, 1600, 1800, 2000, 2400, 3000]; // 25/26
-const OBED_STRONG = [0.8, 0.9, 1.0, 1.1, 1.2, 1.3]; // 顺从乘率（弱侧）
-const SVC_RATE = [0.3, 0.7, 1.0, 1.2, 1.5, 1.8]; // 侍奉技术（ABL:13）
 
 /**
  * com_ejac_player_analsex：调教者的射精ゲージ蓄积与射精结算

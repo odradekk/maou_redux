@@ -72,6 +72,7 @@ const {
   battle_column,
 } = require('#/system/dungeon/battle-state');
 const { PALAMLV } = require('#/data/palam-level-const');
+const { EXPLV } = require('#/data/exp-level-const');
 const {
   ABL_B_TIERS_COM0,
   ABL_C_TIERS_COM0,
@@ -80,10 +81,6 @@ const {
 const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
 
 // —— 纯数据表（错一格不会报错——每档的用例与变异条目固定住） ——
-
-// EXPLV：经验等级阈值
-// 各等级从 0 起依次取下表值。
-const EXPLV = [0, 1, 4, 20, 50, 200, 400, 700, 1000, 1500, 2000];
 
 // COM0ABL:0/1 分档（[SOURCE:0, SOURCE:3] / [SOURCE:17, SOURCE:3 增量]）
 // 与自动调教的 com0_auto 共用，见 data/train-source-const.js。

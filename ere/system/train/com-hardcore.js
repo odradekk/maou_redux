@@ -84,6 +84,7 @@ const { PALAMLV } = require('#/data/palam-level-const');
 const { EXPLV } = require('#/data/exp-level-const');
 const { NOITEM } = require('#/data/noitem-const');
 const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
+const { PBAND } = require('#/data/train-const');
 
 // —— 共享读取助手（#13：未声明下标读值得 undefined，一律 || 0 取默认值） ——
 const tal = (id, i) => EraChara.get(id).talent.get(i);
@@ -129,9 +130,6 @@ const zooko_worn = (cid) =>
   EraChara.get(cid).cflag.get(42) === 11 &&
   (EraChara.get(cid).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
   era_flag.clothing_system !== 0;
-
-/** PBAND（ITEM:4 的内建常量赋值） */
-const PBAND = 4;
 
 /**
  * 升格直跳：升格目标已全部注册进 com_family（升格表能返回的每个号都有

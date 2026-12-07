@@ -29,6 +29,7 @@
 
 const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
+const { OBED_STRONG, SKILL_BASE_HI, SVC_RATE } = require('#/data/train-const');
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
@@ -85,11 +86,8 @@ function lube_rate(cid) {
 
 // com_ejac_player_sex 的指令位表。base = ABL:12（技巧）分档的
 // 基础值；obed/svc/spirit = ABL:10/13/16 的追加乘率（各自 ABL 0-5 分档）
-const SKILL_BASE_HI = [1500, 1600, 1800, 2000, 2400, 3000]; // 大半指令
 const SKILL_BASE_SP = [1500, 1600, 1800, 2500, 3200, 4000]; // 130/134
-const OBED_STRONG = [0.8, 0.9, 1.0, 1.1, 1.2, 1.3]; // 顺从乘率（弱侧）
 const OBED_WEAK = [1.0, 1.1, 1.2, 1.3, 1.4, 1.5]; // 顺从乘率（强侧）
-const SVC_RATE = [0.3, 0.7, 1.0, 1.2, 1.5, 1.8]; // 侍奉技术（ABL:13）
 const SPIRIT_RATE = [0.5, 0.8, 1.2, 1.5, 1.8, 2.4]; // 侍奉精神（ABL:16）
 
 /**

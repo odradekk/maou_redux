@@ -68,6 +68,7 @@ const { times } = require('#/utils/numeric');
 const { soiling_cloth_no2 } = require('#/system/train/cloth');
 const { clothtype_special_text } = require('#/utils/clothtype-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
+const { EXPLV } = require('#/data/exp-level-const');
 const { NOITEM } = require('#/data/noitem-const');
 const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
 // —— 读数缺省处理（未声明下标 undefined → 0，#13；包装层 getter 一律 || 0） ——
@@ -81,12 +82,6 @@ const tal = (cid, i) => EraChara.get(cid).talent.get(i);
 const palam = (cid, i) => EraChara.get(cid).param.get(i);
 const add_lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);
 const add_up = (cid, i, v) => EraChara.get(cid).delta.add(i, v);
-
-/**
- * EXPLV（经验等级阈值）：0,1,4,20,50,200。PALAMLV 复用
- * data/palam-level-const.js。
- */
-const EXPLV = [0, 1, 4, 20, 50, 200];
 
 /** 持有检查（各号可用性检查共用的「ITEM:x == 0 && NOITEM == 0」写法） */
 const has_item = (i) => (era.get(`item:${i}`) || 0) > 0 || NOITEM.value !== 0;

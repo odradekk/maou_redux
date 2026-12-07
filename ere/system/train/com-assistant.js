@@ -52,8 +52,7 @@ const {
 const { PALAMLV } = require('#/data/palam-level-const');
 const { EXPLV } = require('#/data/exp-level-const');
 const { NOITEM } = require('#/data/noitem-const');
-
-const PBAND = 4;
+const { PBAND } = require('#/data/train-const');
 
 const tal = (id, i) => EraChara.get(id).talent.get(i);
 const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));

@@ -76,9 +76,7 @@ const {
 } = require('#/utils/clothtype-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
-
-/** PBAND:0（EVENTFIRST 置 4）——ITEM:PBAND 即 ITEM:4 假阳具（持有判定） */
-const PBAND = 4;
+const { PBAND } = require('#/data/train-const');
 
 // 凌辱标题的主体・动作分隔（＜助手・口交＞ 一族的间隔号）：全角「・」是
 // 标题排版的组成部分——lang-table.js 的 EXEMPT_STRINGS 有本字面量的整串

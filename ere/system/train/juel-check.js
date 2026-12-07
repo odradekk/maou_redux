@@ -83,6 +83,7 @@ const era_tflag = require('#/era-utils/era-tflag');
 const { juel_settled } = require('#/utils/train-settle');
 const { NBSP, pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { LIGHT_SALMON } = require('#/data/page-const');
+const { PALAMLV } = require('#/data/palam-level-const');
 
 /**
  * ABLUPxx 是 run_juel_check 输入分发的全部目标。ABLUP_IDS 是
@@ -130,11 +131,6 @@ const ABLUP_HANDLERS = {
   99: ablup99,
   100: ablup100,
 };
-
-// PALAMLV 各级阈值，与 data/palam-level-const.js 的 PALAMLV 取值相同
-const PALAMLV = [
-  0, 100, 500, 3000, 10000, 30000, 60000, 100000, 150000, 250000,
-];
 
 // 獲得珠の梯子：PALAM 低于上界时得对应珠。乘数（×3 / ×2）是固定
 // 规则（PALAMLV:1*3 = 300 等）；梯子外（≥ PALAMLV:9）保底 12000
