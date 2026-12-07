@@ -686,6 +686,27 @@ function create_era_fixture() {
     return table;
   }
 
+  // 写记录的观测名：把引擎的别名表名归一成游戏侧地址的拼法。开发套件
+  // 的动态访问器用 param:/jewel: 寻址，与 era.set('palam:…') 是同一槽；
+  // var_writes 若照原串记，测试看到的地址拼法会随访问器实现漂移。
+  function observed_name(var_name) {
+    const segments = String(var_name).split(':');
+    if (segments[0] === 'item' && segments.length === 3) {
+      // 道具族：item:hold:N / item:sales:N / item:price:N 分别等价于
+      // item:N / itemsales:N / itemprice:N（见 normalize_address），观测面
+      // 统一成游戏侧地址的拼法，测试断言的地址不随访问器实现漂移。
+      if (segments[1] === 'sales') return `itemsales:${segments[2]}`;
+      if (segments[1] === 'price') return `itemprice:${segments[2]}`;
+      if (segments[1] === 'hold') return `item:${segments[2]}`;
+    }
+    if (segments[0] === 'param') {
+      segments[0] = 'palam';
+    } else if (segments[0].endsWith('jewel')) {
+      segments[0] = `${segments[0].slice(0, -5)}juel`;
+    }
+    return segments.join(':');
+  }
+
   // 按引擎检查逻辑核一次寻址：越界抛错 / 静默丢弃返回 false，正常放行 true
   function train_table_allows(var_name) {
     const table = normalize_table_name(var_name);
@@ -733,6 +754,21 @@ function create_era_fixture() {
     const table = normalize_table_name(segments[0]);
     segments[0] = table;
     if (segments.length === 3) {
+      if (
+        table === 'item' &&
+        ['hold', 'price', 'sales'].includes(segments[1])
+      ) {
+        // 引擎的 data.item 只有 hold / price / sales 三个子表，地址层把它们
+        // 拼成 item:hold:N / itemprice:N / itemsales:N 两种写法（`raw()` 用
+        // 前者、`era.get('itemsales:N')` 用后者），落同一个槽。
+        const field =
+          segments[1] === 'hold'
+            ? 'item:hold'
+            : segments[1] === 'price'
+              ? 'itemprice'
+              : 'itemsales';
+        return `${field}:${translate_name('item', segments[2])}`;
+      }
       if (table === 'base' || table === 'deltabase' || table === 'maxbase') {
         // deltabase/maxbase 与 base 共用 Base.yml 的名字表
         segments[2] = translate_name('base', segments[2]);
@@ -1003,11 +1039,11 @@ function create_era_fixture() {
     }
     const next = clamp_base_value(address, value);
     if (write_no(address, next)) {
-      var_writes.push({ name: var_name, value: next });
+      var_writes.push({ name: observed_name(var_name), value: next });
       return next;
     }
     store.set(address, next);
-    var_writes.push({ name: var_name, value: next });
+    var_writes.push({ name: observed_name(var_name), value: next });
     return next;
   };
   era.add = (var_name, value) => {
@@ -1028,11 +1064,11 @@ function create_era_fixture() {
         : (chara_no[Number(no_index[1])] ?? 0);
     const next = clamp_base_value(address, current + value);
     if (write_no(address, next)) {
-      var_writes.push({ name: var_name, value: next });
+      var_writes.push({ name: observed_name(var_name), value: next });
       return next;
     }
     store.set(address, next);
-    var_writes.push({ name: var_name, value: next });
+    var_writes.push({ name: observed_name(var_name), value: next });
     return next;
   };
 
@@ -1627,9 +1663,25 @@ function create_era_fixture() {
     return child_segments(key).size > 0;
   };
 
+  // raw 视图的键到平表槽位的翻译：引擎的 data.item.sales / price 就是
+  // itemsales / itemprice 两张表，具名访问器走 raw()、游戏侧地址走
+  // era.get('itemsales:N')，不翻译会各看各的槽。
+  const raw_store_key = (key) => {
+    const match = /^item:(sales|price):(\d+)$/.exec(key);
+    return match === null
+      ? key
+      : `${match[1] === 'sales' ? 'itemsales' : 'itemprice'}:${match[2]}`;
+  };
+
+  // raw 具名道具写的观测名：`item:hold:N` 是道具槽的引擎数据层拼法，
+  // 游戏侧地址（#903 前 era.get('item:N')）的拼法是 item:N，商店类测试按
+  // 后者查 var_writes。store 键仍是 item:hold:N（两段 item:N 归一到同一个槽）。
+  const observed_raw_name = (key) =>
+    key.replace(/^item:hold:(\d+)$/, 'item:$1');
+
   // 叶子值：store 里有什么就是什么；global 的两枚盖章常量取自 save_gate
   const raw_leaf_value = (key) =>
-    store.get(key) ??
+    store.get(raw_store_key(key)) ??
     declared_default_value(key) ??
     (key.startsWith('global:')
       ? global_constant(key.slice('global:'.length))
@@ -1666,12 +1718,13 @@ function create_era_fixture() {
           chara_no.push(...(Array.isArray(value) ? value : []));
           return true;
         }
-        store.set(key, value);
+        const store_key = raw_store_key(key);
+        store.set(store_key, value);
         // 开发套件的具名访问器写的是数据层本身（`era_flag.money = 800` →
         // `raw().data.flag[10000] = 800`），引擎侧不经 setVar，但**那是游戏
         // 代码的写**。var_writes 是「本次调用写了哪些变量」的观测面（#903 前
         // 每条写都过 era.set，换开发套件后全走这里），不记就等于把观测面丢了。
-        var_writes.push({ name: key, value });
+        var_writes.push({ name: observed_raw_name(store_key), value });
         return true;
       },
       has(_target, prop) {
@@ -1681,7 +1734,7 @@ function create_era_fixture() {
         if (typeof prop === 'symbol') {
           return false;
         }
-        store.delete(key_of(prop));
+        store.delete(raw_store_key(key_of(prop)));
         return true;
       },
       ownKeys() {
