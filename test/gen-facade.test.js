@@ -452,11 +452,14 @@ test('tequip 不进一维门面：JS 侧是三段寻址，按一维切会写错�
 // kojo-k904-fia.js 不在名单里：#858 起它只是 KojoK19 的子类（三处差异），
 // 台词与状态机都在 kojo-k19-fia.js，本检查对它已无可检查的内容。
 //
-// K6/K9/K10/K11 于 #828 迁到开发套件：本检查改认访问器形态（角色表动态、
-// flag 具名、tflag 动态），门面调用只剩 game.train 的两个闭包承载属性——它们
-// 不属于变量门面（调教外用调用链内的事件码，见 ere/facade/game-train.js 手写区）。
+// K3/K5（#827）与 K6/K9/K10/K11（#828）迁到开发套件：本检查改认访问器形态
+// （角色表动态、flag 具名、tflag 动态），门面调用只剩 game.train 的两个闭包承载
+// 属性——它们不属于变量门面（调教外用调用链内的事件码，见 ere/facade/game-train.js
+// 手写区）。
 test('口上样本里已有门面的读写不再拼 era.get/set 字符串', () => {
   const MIGRATED = new Set([
+    'kojo-k3-noble.js',
+    'kojo-k5-mao.js',
     'kojo-k6-wicked.js',
     'kojo-k9-diamond.js',
     'kojo-k10-club.js',
