@@ -29,7 +29,7 @@
  *   - cal_dungeon_daily：威望（EX_FLAG:99）钳上界 100 后每日 -2。
  *
  * 移植说明（有意偏离，均注明依据）：
- *   - SAVESTR:DAILYTARGET → name_of（CONTEXT.md「称呼」：本作 SAVESTR:x =
+ *   - SAVESTR:DAILYTARGET → chara_name（CONTEXT.md「称呼」：本作 SAVESTR:x =
  *     名前，等价 callname:x:-1）；
  *   - REPEAT CHARANUM 以已加入序号迭代，ere 侧按角色 ID 迭代
  *     （era.getAddedCharacters()，turnend-settle.js 同款说明）；
@@ -53,11 +53,7 @@ const era_exflag = require('#/era-utils/era-exflag');
 const { ex_talentname } = require('#/system/chara/chara-ex');
 const { default_rand } = require('#/utils/numeric');
 const { FULL_WIDTH_SPACE } = require('#/data/page-const');
-
-/** 名字承载（#5 决议；savestr 通道不存在，dungeon-trap.js 同款） */
-function name_of(cid) {
-  return era.get(`callname:${cid}:-1`) ?? '';
-}
+const { chara_name } = require('#/utils/callname-utils');
 
 /**
  * display_dungeon_daily：地城日常面板的部下
@@ -100,12 +96,12 @@ function display_dungeon_daily(rand = default_rand) {
     daily_target = storage[picked - 1]; // STORAGE:RESULT（一位下标）
     era.print('Testing Purpose');
     era.print(`${picked}`);
-    era.print(name_of(daily_target));
+    era.print(chara_name(daily_target));
   }
 
   // === 显示段 ===
   // DISPLAYCHARA = %SAVESTR:DAILYTARGET%
-  let display = name_of(daily_target);
+  let display = chara_name(daily_target);
   // 越界早退（SIF DAILYTARGET >= CHARANUM → RETURN 0；按语义移植
   // 为「不在已加入列表」，文件头）
   if (!added.includes(daily_target)) {

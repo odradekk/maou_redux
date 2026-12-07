@@ -36,9 +36,6 @@ const { chara_name } = require('#/utils/callname-utils');
 /** 默认随机源（[0, n) 整数）；测试注入定值序 */
 const default_rand = (n) => Math.floor(Math.random() * n);
 
-/** 角色的显示名（%SAVESTR:ARG% 的等价物） */
-const name_of = (cid) => chara_name(cid);
-
 /**
  * 经验名（%EXPNAME:idx% 的等价物；引擎静态表 exp 的列名）。
  * width 对齐源 %EXPNAME:LCOUNT, 16, RIGHT%（宽度对齐参数，见 page-info-exp
@@ -250,7 +247,7 @@ function fs_bitch(type, arg, rand = default_rand) {
         locals += '背叛的';
       }
       // %GET_LOOK_INFO(ARG, "种族")%的%SAVESTR:ARG%
-      locals += `${get_look_info(arg, '种族')}的${name_of(arg)}`;
+      locals += `${get_look_info(arg, '种族')}的${chara_name(arg)}`;
       return locals;
     }
     default:
@@ -447,7 +444,7 @@ async function log_bitch_hand(arg, place, kyaku, rand = default_rand) {
   // 片段文本留在输出语句里。
   const abl13 = EraChara.get(arg).abl.get(13);
   await era.printAndWait(
-    `${name_of(arg)}` +
+    `${chara_name(arg)}` +
       (abl13 === 0
         ? '公式般地揉搓着肉棒，一脸厌恶地'
         : abl13 === 1
@@ -518,10 +515,10 @@ async function log_bitch_hand(arg, place, kyaku, rand = default_rand) {
     const locals = fs_bitch('TOWN_MAN', kyaku); // 客名
     era.print(`客：${locals}`);
     const picks = {
-      1: ['「呵呵……谢啦……」', `男村民笑着调戏${name_of(arg)}。`],
+      1: ['「呵呵……谢啦……」', `男村民笑着调戏${chara_name(arg)}。`],
       2: [
         '「完全成了婊子了啊」',
-        `男冒险者把钱塞进了${name_of(arg)}的内衣里。`,
+        `男冒险者把钱塞进了${chara_name(arg)}的内衣里。`,
       ],
       3: [
         '「好棒哦，真是个，淫乱的大姐姐……」',
@@ -556,10 +553,10 @@ async function log_bitch_hand(arg, place, kyaku, rand = default_rand) {
   }
   // 固定地の文
   await era.printAndWait(
-    `${name_of(arg)}跪在地上一边套动着阴茎一边看向客人的脸，时不时伸出舌头舔向马眼，笑嘻嘻的看着客人在快感中颤抖的样子。`,
+    `${chara_name(arg)}跪在地上一边套动着阴茎一边看向客人的脸，时不时伸出舌头舔向马眼，笑嘻嘻的看着客人在快感中颤抖的样子。`,
   );
   await era.printAndWait(
-    `在一阵无可忍耐的射精之后，${name_of(arg)}一边舔着被弄脏的手一边不屑的看着气喘吁吁的客人，随后媚笑着开始下一次服务。`,
+    `在一阵无可忍耐的射精之后，${chara_name(arg)}一边舔着被弄脏的手一边不屑的看着气喘吁吁的客人，随后媚笑着开始下一次服务。`,
   );
 }
 
@@ -581,7 +578,7 @@ async function log_bitch_oral(arg, place, kyaku, rand = default_rand) {
   // 都不换行，到末段的 PRINTFORMW 才收行。
   const abl32 = EraChara.get(arg).abl.get(32);
   await era.printAndWait(
-    `${name_of(arg)}` +
+    `${chara_name(arg)}` +
       (abl32 === 0
         ? '看着顶到鼻尖的肉棒，脸色发青的'
         : abl32 === 1 || abl32 === 2
@@ -598,7 +595,7 @@ async function log_bitch_oral(arg, place, kyaku, rand = default_rand) {
       '进行着收费口交...',
   );
   await era.printAndWait(
-    `${name_of(arg)}跪在地上将客人的阳具吞入口中，用舌头仔细地舔舐着。`,
+    `${chara_name(arg)}跪在地上将客人的阳具吞入口中，用舌头仔细地舔舐着。`,
   );
 
   if (place === 'DUNGEON') {
@@ -676,10 +673,10 @@ async function log_bitch_oral(arg, place, kyaku, rand = default_rand) {
   // 固定地の文
   await era.printAndWait('头突然被用手紧紧的按住，随后腥臭的精液在口中爆发了');
   await era.printAndWait(
-    `还没等其缓过神来，客人就将阳具继续插入喉咙，按着${name_of(arg)}的头前后摇晃着套弄起来`,
+    `还没等其缓过神来，客人就将阳具继续插入喉咙，按着${chara_name(arg)}的头前后摇晃着套弄起来`,
   );
   await era.printAndWait(
-    `在粗重的喘息声中，${name_of(arg)}的脸和乳房都沾满了白浊腥臭的精液，更多的精液沿着${name_of(arg)}的嘴角垂流而下`,
+    `在粗重的喘息声中，${chara_name(arg)}的脸和乳房都沾满了白浊腥臭的精液，更多的精液沿着${chara_name(arg)}的嘴角垂流而下`,
   );
 }
 
@@ -701,7 +698,7 @@ async function log_bitch_les(arg, place, kyaku, rand = default_rand) {
   // 都不换行，到末段的 PRINTFORMW 才收行。
   const abl33 = EraChara.get(arg).abl.get(33);
   await era.printAndWait(
-    `${name_of(arg)}` +
+    `${chara_name(arg)}` +
       (abl33 === 0
         ? '“明明知道不会插进来的”这样喃喃自语着'
         : abl33 === 1 || abl33 === 2
@@ -718,10 +715,10 @@ async function log_bitch_les(arg, place, kyaku, rand = default_rand) {
       '进行着百合卖春...',
   );
   await era.printAndWait(
-    `${name_of(arg)}跪在地上，用舌头仔细地舔舐着魔女的阴蒂，头突然被用手紧紧的按住，魔女按着她的头前后摇晃着摩擦起来，在高潮的尖叫中潮吹，爱液溅在${name_of(arg)}的唇舌和脸上…`,
+    `${chara_name(arg)}跪在地上，用舌头仔细地舔舐着魔女的阴蒂，头突然被用手紧紧的按住，魔女按着她的头前后摇晃着摩擦起来，在高潮的尖叫中潮吹，爱液溅在${chara_name(arg)}的唇舌和脸上…`,
   );
   await era.printAndWait(
-    `在沉重的喘息声中，魔女将${name_of(arg)}搂在怀里，雌性发情的阴户互相摩刺激擦着，除了肉体的激烈碰撞声，随之而来的还有魔女和${name_of(arg)}的高潮绝叫…`,
+    `在沉重的喘息声中，魔女将${chara_name(arg)}搂在怀里，雌性发情的阴户互相摩刺激擦着，除了肉体的激烈碰撞声，随之而来的还有魔女和${chara_name(arg)}的高潮绝叫…`,
   );
 
   if (place === 'DUNGEON') {
@@ -884,7 +881,7 @@ async function log_bitch_anal(arg, place, kyaku, rand = default_rand) {
   // 都不换行，到末段的 PRINTFORMW 才收行。
   const abl3 = EraChara.get(arg).abl.get(3);
   await era.printAndWait(
-    `${name_of(arg)}` +
+    `${chara_name(arg)}` +
       (abl3 === 0
         ? '拼命忍耐着痛苦'
         : abl3 === 1
@@ -902,7 +899,7 @@ async function log_bitch_anal(arg, place, kyaku, rand = default_rand) {
                     : '') +
       '进行着肛交卖春...',
   );
-  await era.printAndWait(`${name_of(arg)}跪伏在床上，像母狗一样摇动着屁股…`);
+  await era.printAndWait(`${chara_name(arg)}跪伏在床上，像母狗一样摇动着屁股…`);
 
   if (place === 'DUNGEON') {
     // 地下城客
@@ -1066,16 +1063,16 @@ async function log_bitch_anal(arg, place, kyaku, rand = default_rand) {
   }
   // 固定地の文（源繁体已归一）
   await era.printAndWait(
-    `无法忍耐的客人从背将${name_of(arg)}抱住像狗一样耸动着，肛门在阳具的剧烈抽送中流出了白色的浆汁…`,
+    `无法忍耐的客人从背将${chara_name(arg)}抱住像狗一样耸动着，肛门在阳具的剧烈抽送中流出了白色的浆汁…`,
   );
   await era.printAndWait(
-    `四肢着地趴着的${name_of(arg)}的臀瓣每次与客人的腰肢发生撞击，都会提高的发出愉悦的呻吟声…`,
+    `四肢着地趴着的${chara_name(arg)}的臀瓣每次与客人的腰肢发生撞击，都会提高的发出愉悦的呻吟声…`,
   );
   await era.printAndWait(
-    `呼吸逐渐变得粗重而凌乱，客人将${name_of(arg)}的臀部像揉面一般地揉抚着，疯狂忘我地耸动着腰部…`,
+    `呼吸逐渐变得粗重而凌乱，客人将${chara_name(arg)}的臀部像揉面一般地揉抚着，疯狂忘我地耸动着腰部…`,
   );
   await era.printAndWait(
-    `随后客人躺在地上，让${name_of(arg)}坐上来自己动，${name_of(arg)}跨坐在客人的腰上扭动着自己的身体感受着火热阳具的刺激，乳首也被肆意揉搓着…`,
+    `随后客人躺在地上，让${chara_name(arg)}坐上来自己动，${chara_name(arg)}跨坐在客人的腰上扭动着自己的身体感受着火热阳具的刺激，乳首也被肆意揉搓着…`,
   );
 }
 
@@ -1102,7 +1099,7 @@ async function log_bitch_sex(arg, place, kyaku, rand = default_rand) {
   const abl2 = EraChara.get(arg).abl.get(2);
   const abl14 = EraChara.get(arg).abl.get(14);
   await era.printAndWait(
-    `${name_of(arg)}` +
+    `${chara_name(arg)}` +
       (abl2 === 0
         ? '拼命忍耐着痛苦'
         : abl2 === 1
@@ -1301,13 +1298,13 @@ async function log_bitch_sex(arg, place, kyaku, rand = default_rand) {
   }
   // 固定地の文（源繁体已归一）
   await era.printAndWait(
-    `${name_of(arg)}仰卧着用双腿用力的夹住趴在自己身上的客人的腰发出呻吟…`,
+    `${chara_name(arg)}仰卧着用双腿用力的夹住趴在自己身上的客人的腰发出呻吟…`,
   );
   await era.printAndWait(
     `随即被翻过身来，一边被玩弄肛门一边主动用屁股套弄着巨大的阴茎…`,
   );
   await era.printAndWait(
-    `随后${name_of(arg)}被客人抱了起来，双腿被架在肩上，像洋娃娃一样被猛烈插入，乳房像面团一样被跳动着变成各种淫靡的形状…`,
+    `随后${chara_name(arg)}被客人抱了起来，双腿被架在肩上，像洋娃娃一样被猛烈插入，乳房像面团一样被跳动着变成各种淫靡的形状…`,
   );
 }
 
@@ -1327,16 +1324,16 @@ async function log_bitch_animal(arg, place) {
   if (place === 'TOWN') {
     // 拼成一行：PRINTFORM %SAVESTR:ARG% + PRINTFORMW（#584）
     await era.printAndWait(
-      `${name_of(arg)}在大家的眼前不知羞耻的进行着兽交表演...`,
+      `${chara_name(arg)}在大家的眼前不知羞耻的进行着兽交表演...`,
     );
     await era.printAndWait(
-      `${name_of(arg)}进入了兽栏，在众人炽热的注目下像母狗一样趴在地上，扭动着身躯引诱着发情的猎犬。在野兽舌头的舔舐润滑后，令人兴奋的喘息和呜咽伴随着野兽的咆哮和肉体的撞击声缭绕在兽栏内，${name_of(arg)}比真正的雌兽还要卖力的摇晃着屁股，逢迎着非人的巨大阳具的刺激。`,
+      `${chara_name(arg)}进入了兽栏，在众人炽热的注目下像母狗一样趴在地上，扭动着身躯引诱着发情的猎犬。在野兽舌头的舔舐润滑后，令人兴奋的喘息和呜咽伴随着野兽的咆哮和肉体的撞击声缭绕在兽栏内，${chara_name(arg)}比真正的雌兽还要卖力的摇晃着屁股，逢迎着非人的巨大阳具的刺激。`,
     );
     await era.printAndWait(
-      `随后一条猎犬躺在地上，${name_of(arg)}主动跨坐在野兽的阴茎上扭动着自己的身体，乳首也被旁边的野兽轻轻撕咬拉扯着。肛门的粗暴插入使${name_of(arg)}趴在身下的野兽毛皮上陷入了恍惚，口水不由自主的流淌出来，其后插入口腔的兽茎令${name_of(arg)}窒息，无与伦比的快感让${name_of(arg)}成为了一具供野兽发泄性欲的肉娃娃。`,
+      `随后一条猎犬躺在地上，${chara_name(arg)}主动跨坐在野兽的阴茎上扭动着自己的身体，乳首也被旁边的野兽轻轻撕咬拉扯着。肛门的粗暴插入使${chara_name(arg)}趴在身下的野兽毛皮上陷入了恍惚，口水不由自主的流淌出来，其后插入口腔的兽茎令${chara_name(arg)}窒息，无与伦比的快感让${chara_name(arg)}成为了一具供野兽发泄性欲的肉娃娃。`,
     );
     await era.printAndWait(
-      `围观的观众们一边看着这场兽奸秀一边兴奋的手淫，时不时有人冲上前去向${name_of(arg)}的身上抛洒精液，而${name_of(arg)}也媚眼朦胧的感受着精液的温暖。`,
+      `围观的观众们一边看着这场兽奸秀一边兴奋的手淫，时不时有人冲上前去向${chara_name(arg)}的身上抛洒精液，而${chara_name(arg)}也媚眼朦胧的感受着精液的温暖。`,
     );
   }
 }

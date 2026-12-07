@@ -39,6 +39,7 @@ const {
 const { read_train_name } = require('#/system/train/train-name');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { times } = require('#/utils/numeric');
+const { name_of } = require('#/utils/name-of');
 const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { NOITEM } = require('#/data/noitem-const');
@@ -60,7 +61,6 @@ const clothes_on = () => era_flag.clothing_system !== 0;
 const target_name = () => chara_name(era_flag.target);
 const player_name = () => chara_name(era_flag.player);
 const player_nickname = () => chara_nickname(era_flag.player);
-const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
 const has_pband = () => (era.get('item:4') || 0) !== 0;
 const has_mat = () => (era.get('item:13') || 0) !== 0 || NOITEM.value !== 0;
 

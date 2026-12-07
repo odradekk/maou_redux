@@ -46,11 +46,8 @@ const dungeon_bitch_mod = require('#/kojo/kojo-dungeon-bitch'); // （真身 #18
 const { default_rand } = require('#/utils/numeric');
 const { EQUIP_EFFECT } = require('#/data/equip-const');
 const { SETTING_MASK } = require('#/data/setting-const');
-
+const { chara_name } = require('#/utils/callname-utils');
 /** 名字承载（#5 决议；savestr 通道不存在，dungeon.js 同款） */
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
 
 /**
  * 野外战斗函数全库无定义：撞上敌方单位/怪物时该回合移动即止，不发生战斗。
@@ -264,7 +261,7 @@ async function dungeon_map(a, rand) {
       (EraChara.get(a).base.stamina * 100) / EraChara.get(a).maxbase.stamina,
     ) < 45
   ) {
-    era.print(`${name_of(a)}决定返回了`); // PRINTFORML %SAVESTR:A%
+    era.print(`${chara_name(a)}决定返回了`); // PRINTFORML %SAVESTR:A%
     EraChara.get(a).cflag.returned_to_town = 1; // CFLAG:A:507 = 1
   } else if (
     Math.floor(
@@ -272,7 +269,7 @@ async function dungeon_map(a, rand) {
         EraChara.get(a).maxbase.willpower,
     ) < 45
   ) {
-    era.print(`${name_of(a)}决定返回了`);
+    era.print(`${chara_name(a)}决定返回了`);
     EraChara.get(a).cflag.returned_to_town = 1;
   }
   // 偶发卖春（真身 #184；rand_n 透传，与 3D 路径同款
@@ -318,7 +315,7 @@ async function dungeon_map(a, rand) {
     if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
       era.println(); // PRINTL（空行）
       era.drawLine();
-      await era.printAndWait(`${name_of(a)}藏起来休息了`); // PRINTFORMW（简体归一：來→来）
+      await era.printAndWait(`${chara_name(a)}藏起来休息了`); // PRINTFORMW（简体归一：來→来）
       era.drawLine();
       era.println(); // 真空行：PRINTFORMW 已收尾
     }

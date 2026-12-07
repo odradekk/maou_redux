@@ -3,7 +3,7 @@
 // 分配，只作引用基准，但全表必须唯一（#295；M117 曾被两票撞号，已改正）
 // ——重号由 gate_shape 随 --verify 秒级核对。
 /** 本分片条数（门 1）：增删条目必须同步改它，理由见 tools/mutation-check.mjs 头注 */
-export const COUNT = 19; // #792 新建：17 条守 numeric/master 的三组取整语义、MASTER 取值与唯一性扫描，另 2 条自 train 分片随实现迁来（M1112/M1409）
+export const COUNT = 24; // #792 新建：17 条守 numeric/master 的三组取整语义、MASTER 取值与唯一性扫描，另 2 条自 train 分片随实现迁来（M1112/M1409）；#839 新增 5 条守搬进 utils/ 的 she / name_of / lose_base / pick
 
 export default [
   // —— 随实现迁来的条目（#792）——
@@ -168,5 +168,48 @@ export default [
     replace: '  const negative = false; // 变异：负号分支拆掉',
     tests: ['numeric'],
     must_mention: 'times_exact：十进制定点乘法',
+  },
+  // —— #839：重复小函数搬进 utils/（M18628–M18632）——
+  {
+    desc: 'M18628 she 的代词取反（男人也说「她」）',
+    file: 'ere/utils/chara-utils.js',
+    find: "  return EraChara.get(cid).talent.male ? '他' : '她';",
+    replace:
+      "  return EraChara.get(cid).talent.male ? '她' : '他'; // 变异：代词取反",
+    tests: ['utils-shared'],
+    must_mention: 'she：TALENT:122 为真取「他」',
+  },
+  {
+    desc: 'M18629 name_of 去掉空串兜底（读不到名字时漏出 undefined）',
+    file: 'ere/utils/name-of.js',
+    find: "  return era.get(`${table}:${id}`) ?? '';",
+    replace: '  return era.get(`${table}:${id}`); // 变异：去掉空串兜底',
+    tests: ['utils-shared'],
+    must_mention: 'name_of：按序号读名字表',
+  },
+  {
+    desc: 'M18630 lose_base 不取反（损耗值读成负数）',
+    file: 'ere/utils/deltabase-utils.js',
+    find: '  return -1 * EraChara.get(cid).deltabase.get(idx);',
+    replace: '  return EraChara.get(cid).deltabase.get(idx); // 变异：不取反',
+    tests: ['utils-shared'],
+    must_mention: 'lose / lose_base：deltabase 写负值',
+  },
+  {
+    desc: 'M18631 pick 的随机上界宽一格（取到列表尾之后）',
+    file: 'ere/utils/list-utils.js',
+    find: '  return list[rand(list.length)];',
+    replace: '  return list[rand(list.length) + 1]; // 变异：上界宽一格',
+    tests: ['utils-shared'],
+    must_mention: 'pick：随机源按上界取值',
+  },
+  {
+    desc: 'M18632 pick 的缺省随机源不走 default_rand（测试注入的 Math.random 不生效）',
+    file: 'ere/utils/list-utils.js',
+    find: 'function pick(list, rand = default_rand) {',
+    replace:
+      'function pick(list, rand = () => 1) { // 变异：缺省随机源不走 default_rand',
+    tests: ['utils-shared'],
+    must_mention: 'pick：随机源按上界取值',
   },
 ];

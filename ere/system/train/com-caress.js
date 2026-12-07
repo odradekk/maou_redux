@@ -53,6 +53,8 @@ const {
   clothtype_main2_text,
   clothtype_special_text,
 } = require('#/utils/clothtype-utils');
+const { name_of } = require('#/utils/name-of');
+const { lose } = require('#/utils/deltabase-utils');
 const { com_order } = require('#/system/train/com-order');
 const { adv_com_family, get_adv_com } = require('#/system/train/com-adv');
 const {
@@ -235,9 +237,6 @@ function make_src_helpers(cid) {
     set: (idx, v) => EraChara.get(cid).source.set(idx, v),
   };
 }
-
-/** LOSEBASE:0/1 → deltabase 负向累加（引擎 base += deltabase 并钳位） */
-const lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);
 
 /** 角色的 TEQUIP 读数（装备位由装备指令写入）。 */
 const tequip = (cid, idx) => EraChara.get(cid).tequip.get(idx);
@@ -583,9 +582,6 @@ async function com2({ target, player }) {
  * 调用顺序为「指令判定段 → train_message_b」，不会读取其他指令留下的状态。
  */
 const order_state = { a: 0, v: 0, y: 0 };
-
-/** 名字表读取（ablname/talentname/markname/palamname…） */
-const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
 
 /** 判定行助手：把「= A … 实行值 V」的收尾段拼进 parts。 */
 function push_judge_tail(parts, a, v) {

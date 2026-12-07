@@ -63,6 +63,7 @@ const { NBSP } = require('#/utils/display-width'); // #577：对齐补位 NBSP �
 const { MASTER } = require('#/utils/master');
 const { idiv, times } = require('#/utils/numeric');
 const { base_settled } = require('#/utils/train-settle');
+const { lose_base } = require('#/utils/deltabase-utils');
 const {
   passout_check,
   passout_text,
@@ -121,8 +122,6 @@ const tflag = (i) => era_tflag.get(i);
 // count 0-4 射精系）是字面量列表与真计数器，展开与否届时裁——这张票不碰
 // （工单的统计：小尾巴，不是主命题）。
 
-/** LOSEBASE 的正数域读写（deltabase 存负值，见文件头） */
-const lose = (k) => -1 * EraChara.get(cid).deltabase.get(k);
 const add_lose = (k, v) => EraChara.get(cid).deltabase.add(k, -v);
 const set_lose = (k, v) => EraChara.get(cid).deltabase.set(k, -v);
 
@@ -3406,7 +3405,7 @@ async function handle_source_check(auto = false) {
     for (const k of [3, 4, 5, 7, 9, 13]) {
       set_up(k, idiv(up(k), 2));
     }
-    set_lose(0, lose(0) * 2 + 80);
+    set_lose(0, lose_base(cid, 0) * 2 + 80);
   }
 
   if (!auto) {
@@ -3433,8 +3432,8 @@ async function handle_source_check(auto = false) {
   if (!auto) {
     // 损耗值先快照：后面的损耗条在结算之前打印，读 base_settled 得到扣减后
     // 的值，LOSEBASE 本身独立存活到引擎结算
-    lose0 = Math.max(lose(0), 0);
-    lose1 = Math.max(lose(1), 0);
+    lose0 = Math.max(lose_base(cid, 0), 0);
+    lose1 = Math.max(lose_base(cid, 1), 0);
 
     // 挿しっぱ无判定（TFLAG:60：体位组指令才置 1，爱抚恒 0——条件照写）
     era_tflag.set(60, 0);

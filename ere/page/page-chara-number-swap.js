@@ -84,6 +84,7 @@ const { get_job_name } = require('#/page/page-select-target');
 const { change_screen } = require('#/utils/screen-change');
 const { pad_display } = require('#/utils/display-width');
 const { print_button_grid } = require('#/utils/button-grid');
+const { chara_name } = require('#/utils/callname-utils');
 
 /**
  * 换号族三屏的固定键。名册轮：[1999] 结束换号、[2000]/[2001] 翻页；
@@ -105,10 +106,6 @@ const NUM_PAGE = 25;
 // let 每次进入都回到 0，不等价。翻页状态跨次进入沿用，
 // 第 2 页退出后再进 [1700] 仍是第 2 页（test/page-chara-info.test.js 有用例钉住）。
 let no_page = 0;
-
-function name_of(cid) {
-  return era.get(`callname:${cid}:-1`) ?? '';
-}
 
 /**
  * 特殊角色标记，行尾追加青色 [SP]（rgb(0,255,255)）。
@@ -154,7 +151,7 @@ function swap_candidates() {
 function print_swap_row(cid) {
   const fragments = [
     {
-      content: ` ${name_of(cid)} ${get_job_name(cid)} LV:${pad_display(
+      content: ` ${chara_name(cid)} ${get_job_name(cid)} LV:${pad_display(
         String(EraChara.get(cid).cflag.get(9) || 0),
         4,
       )}`,
@@ -274,7 +271,9 @@ async function chara_number_swap() {
     // —— 确认屏 ——
     await change_screen();
     era.println();
-    era.print(`${name_of(first)}将与${name_of(second)}交换排序编号，确定吗？`);
+    era.print(
+      `${chara_name(first)}将与${chara_name(second)}交换排序编号，确定吗？`,
+    );
     era.printButton('是', CONFIRM_YES_KEY);
     era.printButton('否', CONFIRM_NO_KEY);
     const confirm = await era.input();

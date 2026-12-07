@@ -21,17 +21,12 @@ const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_tflag = require('#/era-utils/era-tflag');
 const { times } = require('#/utils/numeric');
+const { she } = require('#/utils/chara-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 const tal = (i) => EraChara.get(era_flag.target).talent.get(i);
 const abl32 = () => Math.floor(EraChara.get(era_flag.target).abl.get(32));
 const tflag = (i) => era_tflag.get(i);
-/** 目标名的承载（#5 决议：无 savestr 通道，读 callname） */
-const name_of = (id) => EraChara.get(id).name ?? '';
-
-/** she：按对象性别取代词（男人→他，其余→她） */
-function she(id) {
-  return EraChara.get(id).talent.get(122) ? '他' : '她';
-}
 
 /**
  * seiin_start：口内射精的连锁绝顶入口。
@@ -122,16 +117,16 @@ async function seiin_orgasm() {
 
   // 文案（TFLAG:0 == 2 = 连续两发）
   if (tflag(0) === 2) {
-    era.print(`${name_of(cid)}精饮绝顶`);
+    era.print(`${chara_name(cid)}精饮绝顶`);
     era.print('精饮绝顶经验＋1');
     era.print('大量的精液把喉咙灌开了，');
     era.print(
-      `${name_of(cid)}一边发出含糊不清的呻吟，一边颤抖着肩膀，达到绝顶高潮了……`,
+      `${chara_name(cid)}一边发出含糊不清的呻吟，一边颤抖着肩膀，达到绝顶高潮了……`,
     );
   } else {
-    era.print(`${name_of(cid)}精饮绝顶`);
+    era.print(`${chara_name(cid)}精饮绝顶`);
     era.print('精饮绝顶经验＋1');
-    era.print(`阴茎塞满了口腔，${name_of(cid)}只能发出含糊不清的声音，`);
+    era.print(`阴茎塞满了口腔，${chara_name(cid)}只能发出含糊不清的声音，`);
     era.print('随着肩膀轻微的颤动，达到高潮了…');
   }
 
@@ -179,13 +174,13 @@ async function seiin_compulsion_orgasm(p) {
   if (count >= p) {
     // 达阈值 → 喜欢精液获得旗（属主 event 走门面）
     era.print('强制精饮绝顶');
-    era.print(`${name_of(cid)}彻底地把精液的味道记住了…`);
+    era.print(`${chara_name(cid)}彻底地把精液的味道记住了…`);
     era_tflag.set(110, 1); // TFLAG:110 = 1
   } else if (count === 1) {
     // 初回（附带异常经验）
     era.print('强制精饮绝顶');
     era.print(
-      `${name_of(cid)}将${EraChara.get(0).name ?? ''}射出的精液尽力喝下去了，`,
+      `${chara_name(cid)}将${EraChara.get(0).name ?? ''}射出的精液尽力喝下去了，`,
     );
     era.print('通过持续不断的刺激，');
     era.print(`强制地让${she(cid)}去了……`);
@@ -195,7 +190,7 @@ async function seiin_compulsion_orgasm(p) {
     // 以降（同文无等待）
     era.print('强制精饮绝顶');
     era.print(
-      `${name_of(cid)}将${EraChara.get(0).name ?? ''}射出的精液尽力喝下去了，`,
+      `${chara_name(cid)}将${EraChara.get(0).name ?? ''}射出的精液尽力喝下去了，`,
     );
     era.print('通过持续不断的刺激，');
     era.print(`强制地让${she(cid)}去了……`);
@@ -204,7 +199,7 @@ async function seiin_compulsion_orgasm(p) {
   // 达阈值且精液中毒未满 3 → 直接抬到 LV3
   if (count >= p) {
     if (abl32() < 3) {
-      era.print(`${name_of(cid)}的精液中毒达到LV3了`);
+      era.print(`${chara_name(cid)}的精液中毒达到LV3了`);
       EraChara.get(cid).abl.set(32, 3); // 属主 train
     }
   }

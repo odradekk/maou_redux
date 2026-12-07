@@ -43,11 +43,7 @@ const trap_mod = require('#/system/dungeon/dungeon-trap');
 const { campaign_monster_list } = require('#/system/dungeon/dungeon-campaign');
 const ex_item_mod = require('#/system/dungeon/ex-item');
 const { default_rand } = require('#/utils/numeric');
-
-/** 名字承载（#5 决议；savestr 通道不存在，dungeon.js 先例） */
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
+const { chara_name } = require('#/utils/callname-utils');
 
 /** GETBIT(X, n) */
 function getbit(v, n) {
@@ -105,18 +101,18 @@ async function set_quest(arg, rand = default_rand) {
       if (reward === 1) {
         // お金
         const local = EraChara.get(cid).cflag.level * 10 + 100;
-        era.print(`${name_of(cid)}完成了任务、获得了资金${local}！`);
+        era.print(`${chara_name(cid)}完成了任务、获得了资金${local}！`);
         await era.waitAnyKey(); // PRINTFORMW
         EraChara.get(cid).cflag.money += local; // CFLAG:580 += LOCAL
       } else if (reward === 2) {
         // 道德
         const local = 10;
-        era.print(`${name_of(cid)}完成了任务、道德提升了${local}！`);
+        era.print(`${chara_name(cid)}完成了任务、道德提升了${local}！`);
         await era.waitAnyKey(); // PRINTFORMW
         karma(cid, local); // CALL KARMA, (PM:LCOUNT), LOCAL
       } else if (reward === 3) {
         // 道具
-        era.print(`${name_of(cid)}完成了任务！`);
+        era.print(`${chara_name(cid)}完成了任务！`);
         await era.waitAnyKey(); // PRINTFORMW
         await ex_item_mod.add_ex_item(-3, cid, 1); // CALL ADD_EX_ITEM, -3, (PM:LCOUNT), 1
       }
@@ -181,7 +177,7 @@ async function set_quest(arg, rand = default_rand) {
 
     // クエスト：受注状態 → 名前打印
     EraChara.get(cid).cflag.accepted_quest = 1;
-    era.print(`${name_of(cid)}接受了任务！`);
+    era.print(`${chara_name(cid)}接受了任务！`);
     await quest_select(cid, '名前', 0, rand_n);
   }
 
@@ -419,7 +415,7 @@ async function quest_select(arg, args, quest_line = 0, rand = default_rand) {
         EraChara.get(arg).cflag.quest_victim_variant = rand_n(5);
       } else if (args === '成功') {
         era.print(
-          `${name_of(arg)}将被${mon_name}掳走的${quest_victim(1, EraChara.get(arg).cflag.quest_victim_variant)}安全救出了！`,
+          `${chara_name(arg)}将被${mon_name}掳走的${quest_victim(1, EraChara.get(arg).cflag.quest_victim_variant)}安全救出了！`,
         );
       } else if (args === '失败') {
         era.print(
@@ -440,7 +436,7 @@ async function quest_select(arg, args, quest_line = 0, rand = default_rand) {
         EraChara.get(arg).cflag.quest_victim_variant = rand_n(5);
       } else if (args === '成功') {
         era.print(
-          `${name_of(arg)}将被${mon_name}诱惑了的${quest_victim(2, EraChara.get(arg).cflag.quest_victim_variant)}安全救出了！`,
+          `${chara_name(arg)}将被${mon_name}诱惑了的${quest_victim(2, EraChara.get(arg).cflag.quest_victim_variant)}安全救出了！`,
         );
       } else if (args === '失败') {
         era.print(
@@ -459,7 +455,7 @@ async function quest_select(arg, args, quest_line = 0, rand = default_rand) {
         EraChara.get(arg).cflag.quest_victim_variant = rand_n(5);
       } else if (args === '成功') {
         era.print(
-          `${name_of(arg)}将${mon_name}的肝打了包用回城魔法传送了、成功治好了${quest_victim(3, EraChara.get(arg).cflag.quest_victim_variant)}的异状！`,
+          `${chara_name(arg)}将${mon_name}的肝打了包用回城魔法传送了、成功治好了${quest_victim(3, EraChara.get(arg).cflag.quest_victim_variant)}的异状！`,
         );
       } else if (args === '失败') {
         era.print(
@@ -667,7 +663,7 @@ async function quest_battle_set(arg0, rand = default_rand) {
         );
         return 1;
       }
-      era.print(`${name_of(cid)}用愤怒的话语回绝了`); // PRINTFORML
+      era.print(`${chara_name(cid)}用愤怒的话语回绝了`); // PRINTFORML
     }
   }
 
@@ -754,7 +750,7 @@ async function orc_quest_bitch(arg, column, rand_n) {
   const monid = battle_column(column).id;
   const monnum = battle_column(column).count;
   era.print(
-    `${name_of(arg)}服从了命令、舔起了${era.get(`itemname:${monid}`) ?? ''}的阴茎……`,
+    `${chara_name(arg)}服从了命令、舔起了${era.get(`itemname:${monid}`) ?? ''}的阴茎……`,
   );
   era.print(`口交经验+${monnum}`);
   era.print(`精液经验+${monnum}`);
@@ -774,7 +770,7 @@ async function slime_quest_bitch(arg, column, rand_n) {
   const monid = battle_column(column).id;
   const monnum = battle_column(column).count;
   const mon_name = era.get(`itemname:${monid}`) ?? '';
-  era.print(`${name_of(arg)}服从了命令、${mon_name}慢慢地`);
+  era.print(`${chara_name(arg)}服从了命令、${mon_name}慢慢地`);
   if (EraChara.get(arg).talent.futanari) {
     era.print('将阴茎插了进去……'); // PRINTL
     era.print(`阴茎点数+${monnum}`);
@@ -794,7 +790,7 @@ async function insect_quest_bitch(arg, column, rand_n) {
   const monid = battle_column(column).id;
   const monnum = battle_column(column).count;
   era.print(
-    `${name_of(arg)}服从了命令、与${era.get(`itemname:${monid}`) ?? ''}交尾了……`,
+    `${chara_name(arg)}服从了命令、与${era.get(`itemname:${monid}`) ?? ''}交尾了……`,
   );
   if (EraChara.get(arg).talent.futanari) {
     era.print(`阴茎点数+${monnum}`);
@@ -813,8 +809,8 @@ async function ivy_quest_bitch(arg, column, rand_n) {
   const monid = battle_column(column).id;
   const monnum = battle_column(column).count;
   const mon_name = era.get(`itemname:${monid}`) ?? '';
-  era.print(`${name_of(arg)}服从了命令、将身体交给了${mon_name}……`);
-  era.print(`${mon_name}勒住了${name_of(arg)}的头！`);
+  era.print(`${chara_name(arg)}服从了命令、将身体交给了${mon_name}……`);
+  era.print(`${mon_name}勒住了${chara_name(arg)}的头！`);
   era.print(`苦痛点数+${monnum}`);
   era.print(`恐怖点数+${monnum}`);
   EraChara.get(arg).jewel.pain += monnum; // JUEL:ARG:9（苦痛）
@@ -829,7 +825,7 @@ async function syokusyu_quest_bitch(arg, column, rand_n) {
   const monid = battle_column(column).id;
   const monnum = battle_column(column).count;
   era.print(
-    `${name_of(arg)}服从了命令、任凭${era.get(`itemname:${monid}`) ?? ''}的触手触碰……`,
+    `${chara_name(arg)}服从了命令、任凭${era.get(`itemname:${monid}`) ?? ''}的触手触碰……`,
   );
   if (EraChara.get(arg).talent.futanari) {
     era.print(`阴茎点数+${monnum}`);
@@ -850,7 +846,7 @@ async function faily_quest_bitch(arg, column, rand_n) {
   const monid = battle_column(column).id;
   const monnum = battle_column(column).count;
   const mon_name = era.get(`itemname:${monid}`) ?? '';
-  era.print(`${name_of(arg)}服从了命令、对${mon_name}`);
+  era.print(`${chara_name(arg)}服从了命令、对${mon_name}`);
   if (EraChara.get(arg).talent.futanari) {
     era.print('用阴茎摩擦了起来……'); // PRINTL
     era.print(`阴茎点数+${monnum}`);
@@ -870,7 +866,7 @@ async function giant_quest_bitch(arg, column, rand_n) {
   const monid = battle_column(column).id;
   const monnum = battle_column(column).count;
   era.print(
-    `${name_of(arg)}服从了命令、舔起了${era.get(`itemname:${monid}`) ?? ''}的巨根……`,
+    `${chara_name(arg)}服从了命令、舔起了${era.get(`itemname:${monid}`) ?? ''}的巨根……`,
   );
   era.print(`口交经验+${monnum}`);
   era.print(`精液经验+${monnum}`);
@@ -887,7 +883,7 @@ async function man_quest_bitch(arg, column, rand_n) {
   const monid = battle_column(column).id;
   const monnum = battle_column(column).count;
   era.print(
-    `${name_of(arg)}服从了命令、舔起了${era.get(`itemname:${monid}`) ?? ''}的阴茎……`,
+    `${chara_name(arg)}服从了命令、舔起了${era.get(`itemname:${monid}`) ?? ''}的阴茎……`,
   );
   era.print(`口交经验+${monnum}`);
   era.print(`精液经验+${monnum}`);
@@ -904,7 +900,7 @@ async function girl_quest_bitch(arg, column, rand_n) {
   const monid = battle_column(column).id;
   const monnum = battle_column(column).count;
   const mon_name = era.get(`itemname:${monid}`) ?? '';
-  era.print(`${name_of(arg)}服从了命令、与${mon_name}`);
+  era.print(`${chara_name(arg)}服从了命令、与${mon_name}`);
   if (EraChara.get(arg).talent.futanari) {
     era.print('交尾了……'); // PRINTL
     era.print(`阴茎点数+${monnum}`);
@@ -927,7 +923,7 @@ async function beast_quest_bitch(arg, column, rand_n) {
   const monid = battle_column(column).id;
   const monnum = battle_column(column).count;
   era.print(
-    `${name_of(arg)}服从了命令、舔起了${era.get(`itemname:${monid}`) ?? ''}的阴茎……`,
+    `${chara_name(arg)}服从了命令、舔起了${era.get(`itemname:${monid}`) ?? ''}的阴茎……`,
   );
   era.print(`口交经验+${monnum}`);
   era.print(`精液经验+${monnum}`);
@@ -947,7 +943,7 @@ async function brain_quest_bitch(arg, column, rand_n) {
   const monid = battle_column(column).id;
   const monnum = battle_column(column).count;
   era.print(
-    `${name_of(arg)}服从了命令、任${era.get(`itemname:${monid}`) ?? ''}侵犯着大脑开始自慰了起来……`,
+    `${chara_name(arg)}服从了命令、任${era.get(`itemname:${monid}`) ?? ''}侵犯着大脑开始自慰了起来……`,
   );
   era.print(`阴茎点数+${monnum}`);
   EraChara.get(arg).jewel.clitoris += monnum;
@@ -961,7 +957,7 @@ async function horse_quest_bitch(arg, column, rand_n) {
   const monid = battle_column(column).id;
   const monnum = battle_column(column).count;
   era.print(
-    `${name_of(arg)}服从了命令、舔起了${era.get(`itemname:${monid}`) ?? ''}的马阴茎……`,
+    `${chara_name(arg)}服从了命令、舔起了${era.get(`itemname:${monid}`) ?? ''}的马阴茎……`,
   );
   era.print(`口交经验+${monnum}`);
   era.print(`精液经验+${monnum}`);

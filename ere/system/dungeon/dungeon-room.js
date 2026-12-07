@@ -15,7 +15,7 @@
  *
  * 说明（有意偏离，均注明依据）：
  *   - **SAVESTR 无引擎通道**（#171 钉下）：名字承载一律 `callname:${id}:-1`
- *     （#5 决议），本文件统一由 name_of 承担；
+ *     （#5 决议），统一由 chara_name 承担；
  *   - ere 无全局 RAND 序列（#117），随机经注入的 rand 掷出（缺省
  *     Math.random，run_dungeon 第二参透传——迷宫/陷阱/房间共用同一随机源，
  *     #176 先例）。**注意店遭遇掷（RAND:10）在早退之后、无条件的
@@ -61,6 +61,7 @@ const ex_item_mod = require('#/system/dungeon/ex-item');
 const summon_mod = require('#/system/dungeon/monster-summon');
 const { default_rand } = require('#/utils/numeric');
 const { SETTING_MASK } = require('#/data/setting-const');
+const { chara_name } = require('#/utils/callname-utils');
 
 /**
  * CAMPAIGN_ROOM_EXTRA_{FLAG:400} 族：战役迷宫房间的扩张位域（#469，
@@ -71,11 +72,6 @@ const campaign_room_extra_family = new DispatchFamily(
   'CAMPAIGN_ROOM_EXTRA',
   [1],
 );
-
-/** 名字承载（#5 决议；savestr 通道不存在，文件头） */
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
 
 /**
  * campaign_room_extra：战役迷宫房间的
@@ -240,7 +236,7 @@ async function dungeon_room_build(a, rand_n) {
         `${era_flag.get(room_id + 10) & 1 ? '：○' : '：×'}` +
         `${era_flag.get(room_id + 10) & 2 ? '：○' : '：×'}`,
     ); // 同一显示行
-    era.print(`${name_of(a)}的工作变为内职了。`); // printformw
+    era.print(`${chara_name(a)}的工作变为内职了。`); // printformw
     await era.waitAnyKey();
   }
 
@@ -308,7 +304,7 @@ async function dungeon_shop(a, extra, rand_n) {
   if (extra & 1 && rand_n(3) === 0) {
     // 武器屋分岐
     if (show) {
-      era.print(`${name_of(a)}找到了武器店…`); // printformw
+      era.print(`${chara_name(a)}找到了武器店…`); // printformw
       await era.waitAnyKey();
     }
 
@@ -316,7 +312,7 @@ async function dungeon_shop(a, extra, rand_n) {
 
     if (EraChara.get(a).cflag.money < cost) {
       if (show) {
-        era.print(`${name_of(a)}带的钱不够，眼巴巴地看着橱窗发愁……`);
+        era.print(`${chara_name(a)}带的钱不够，眼巴巴地看着橱窗发愁……`);
         await era.waitAnyKey();
       }
       return 0;
@@ -339,7 +335,7 @@ async function dungeon_shop(a, extra, rand_n) {
   } else if (extra & 2 && rand_n(2) === 0) {
     // 道具屋分岐
     if (show) {
-      era.print(`${name_of(a)}找到了道具店…`);
+      era.print(`${chara_name(a)}找到了道具店…`);
       await era.waitAnyKey();
     }
 
@@ -347,7 +343,7 @@ async function dungeon_shop(a, extra, rand_n) {
 
     if (EraChara.get(a).cflag.money < cost) {
       if (show) {
-        era.print(`${name_of(a)}带的钱不够，眼巴巴地看着橱窗发愁……`);
+        era.print(`${chara_name(a)}带的钱不够，眼巴巴地看着橱窗发愁……`);
         await era.waitAnyKey();
       }
       return 0;
@@ -372,7 +368,7 @@ async function dungeon_shop(a, extra, rand_n) {
   // 逛街档的钱检
   if (EraChara.get(a).cflag.money < cost) {
     if (show) {
-      era.print(`${name_of(a)}带的钱不够，在商店街边走边叹气……`);
+      era.print(`${chara_name(a)}带的钱不够，在商店街边走边叹气……`);
       await era.waitAnyKey();
     }
     return 0;
@@ -385,7 +381,7 @@ async function dungeon_shop(a, extra, rand_n) {
   EraChara.get(a).base.willpower += 50; // BASE:A:1 += 50
 
   if (show) {
-    era.print(`${name_of(a)}在商店街尽情地大吃大喝…（体力+20、气力+50）`);
+    era.print(`${chara_name(a)}在商店街尽情地大吃大喝…（体力+20、气力+50）`);
     await era.waitAnyKey();
     era.print(`现金收入+${cost}`);
     await era.waitAnyKey();
@@ -418,14 +414,14 @@ async function dungeon_shop_itemsell(a, rand_n = default_rand) {
   if (show) {
     era.println();
     era.print(
-      `${name_of(a)}发现了一间不可思议的房间，里面有着陈列架和柜台，正在卖着东西……`,
+      `${chara_name(a)}发现了一间不可思议的房间，里面有着陈列架和柜台，正在卖着东西……`,
     );
   }
 
   // 否定の珠売却
   if (EraChara.get(a).jewel.negation > 2000) {
     if (show) {
-      era.print(`很反感魔王的${name_of(a)}从店主处拿到了赞助……（资金+500）`);
+      era.print(`很反感魔王的${chara_name(a)}从店主处拿到了赞助……（资金+500）`);
       await era.waitAnyKey();
     }
     EraChara.get(a).jewel.negation = EraChara.get(a).jewel.negation - 500;
@@ -436,7 +432,7 @@ async function dungeon_shop_itemsell(a, rand_n = default_rand) {
   if (EraChara.get(a).mark.resistance_mark > 0) {
     if (show) {
       era.print(
-        `很讨厌魔王的${name_of(a)}从店主处获得了力量……（经验值+${EraChara.get(a).mark.resistance_mark * 1000}）`,
+        `很讨厌魔王的${chara_name(a)}从店主处获得了力量……（经验值+${EraChara.get(a).mark.resistance_mark * 1000}）`,
       );
       await era.waitAnyKey();
     }
@@ -451,7 +447,7 @@ async function dungeon_shop_itemsell(a, rand_n = default_rand) {
   // 钱检
   if (EraChara.get(a).cflag.money < cost) {
     if (show) {
-      era.print(`${name_of(a)}带的钱不够，眼巴巴地在店里转了一圈……`); // PRINTFORML（无读键）
+      era.print(`${chara_name(a)}带的钱不够，眼巴巴地在店里转了一圈……`); // PRINTFORML（无读键）
     }
     return 0;
   }
@@ -567,7 +563,7 @@ async function dungeon_swamp(a, extra) {
   }
 
   if (show) {
-    era.print(`${name_of(a)}走在毒沼中………（${dmg}点伤害！）`);
+    era.print(`${chara_name(a)}走在毒沼中………（${dmg}点伤害！）`);
     await era.waitAnyKey();
   }
 
@@ -905,7 +901,7 @@ async function dungeon_ice(a, extra, rand_n) {
 
   if (show) {
     era.print(
-      `${name_of(a)}在冰室的严寒中哆嗦着身体………（攻击力下降一成！）` +
+      `${chara_name(a)}在冰室的严寒中哆嗦着身体………（攻击力下降一成！）` +
         `${mdmg > 0 ? `（${mdmg}点气力下降！）` : ''}`,
     ); // 拼行 + PRINTW
     await era.waitAnyKey();
@@ -978,7 +974,7 @@ async function dungeon_heat(a, extra, rand_n) {
   if (show) {
     era.println();
     era.print(
-      `${name_of(a)}由于热砂的暑气，集中力下降了……（防御力下降一成！）` +
+      `${chara_name(a)}由于热砂的暑气，集中力下降了……（防御力下降一成！）` +
         `${dmg > 0 ? `（火柱造成了${dmg}点伤害！）` : ''}`,
     ); // 拼行 + PRINTW
     await era.waitAnyKey();
@@ -1030,7 +1026,7 @@ async function dungeon_mase(a, extra, rand_n, ctx) {
   }
 
   if (show) {
-    era.print(`${name_of(a)}在迷宫里迷路了………`); // printformw
+    era.print(`${chara_name(a)}在迷宫里迷路了………`); // printformw
     await era.waitAnyKey();
     if (back > 0) {
       era.print('突然发现走了回头路！'); // printform
@@ -1085,7 +1081,7 @@ async function dungeon_museum(a, extra, rand_n) {
 
   if (show) {
     era.print(
-      `${name_of(a)}看到了勇者们变成的装饰品，发自内心地颤抖着………（气力-${mdmg}）`,
+      `${chara_name(a)}看到了勇者们变成的装饰品，发自内心地颤抖着………（气力-${mdmg}）`,
     ); // PRINTFORML（无读键；原文「変成」#60 归一为「变」）
     if (dmg > 0) {
       era.print(`用牺牲者制作成的魔像发起了攻击！（${dmg}伤害！）`);
@@ -1177,7 +1173,7 @@ async function dungeon_hotel(a, extra) {
 
   if (menu === 0) {
     if (show) {
-      era.print(`${name_of(a)}面露厌恶的穿过了街道…`);
+      era.print(`${chara_name(a)}面露厌恶的穿过了街道…`);
       await era.waitAnyKey();
     }
     return 0;
@@ -1197,7 +1193,7 @@ async function dungeon_hotel(a, extra) {
   // 钱检
   if (EraChara.get(a).cflag.money < cost) {
     if (show) {
-      era.print(`${name_of(a)}带的钱好像不够了…`);
+      era.print(`${chara_name(a)}带的钱好像不够了…`);
       await era.waitAnyKey();
     }
     return 0;
@@ -1217,7 +1213,9 @@ async function dungeon_hotel(a, extra) {
       menu === 1 || menu === 2
         ? '享受着地上无法体会到的背德的快感……'
         : '愉快地享乐着…';
-    era.print(`${name_of(a)}在娼馆街和${partner}一起${enjoy}（善恶值下降了1）`);
+    era.print(
+      `${chara_name(a)}在娼馆街和${partner}一起${enjoy}（善恶值下降了1）`,
+    );
     era.print(`现金收入+${cost}`);
     await era.waitAnyKey();
   }

@@ -24,8 +24,6 @@ const { search_family } = require('#/system/chara/chara-family');
 const { get_look_info } = require('#/system/chara/look-info');
 const { select_yes_no } = require('#/utils/input-yes-no');
 
-const name_of = (cid) => chara_name(cid);
-
 const LOVER_NAMES = new Map([
   [1, '温柔的青年'],
   [2, '威严的彪形大汉'],
@@ -62,7 +60,7 @@ function name_lover(lover, print_flag = 0) {
 async function enter_lover(cid) {
   if (cid < 0) return 0;
   era.print('派遣魔王的手下外出，设下恋爱陷阱诱惑对象勇者堕落');
-  era.print(`选择派遣谁外出诱惑${name_of(cid)}呢？`);
+  era.print(`选择派遣谁外出诱惑${chara_name(cid)}呢？`);
   era.drawLine();
   era.printButton('谁都不派遣', 0);
   for (let lover = 1; lover < 100; lover += 1) {
@@ -85,11 +83,11 @@ async function enter_lover(cid) {
     EraChara.get(cid).cflag.lover_love = 0; // CFLAG:607 = 爱情度/交往日数
   }
   if (selected > 0) {
-    era.print(`${name_of(cid)}为目标`);
+    era.print(`${chara_name(cid)}为目标`);
     name_lover(selected, 1);
     await era.printAndWait('开始接触邂逅了');
   } else {
-    await era.printAndWait(`引诱${name_of(cid)}的行动正在进行中`);
+    await era.printAndWait(`引诱${chara_name(cid)}的行动正在进行中`);
   }
   return 1;
 }
@@ -891,7 +889,7 @@ function play_named_lover_scene(cid, lover, marriage, love_lv, love_exp) {
   const [template, gains] = profile.stages[stage];
   add_exp(love_exp, gains);
   const output = template
-    .replaceAll('{hero}', name_of(cid))
+    .replaceAll('{hero}', chara_name(cid))
     .replaceAll('{lover}', profile.name);
   era.print(output);
   return profile.name;
@@ -908,8 +906,8 @@ function paired_text(hero, lover, both, self_only, other_only, neither) {
 function play_character_lover_scene(cid, love_exp) {
   const lover_id = search_family(cid, 'LOVE');
   if (lover_id < 0) return 0;
-  const hero_name = name_of(cid);
-  const lover_name = name_of(lover_id);
+  const hero_name = chara_name(cid);
+  const lover_name = chara_name(lover_id);
   const hero_place = EraChara.get(cid).cflag.state; // CFLAG:1 = 状态
   const lover_place = EraChara.get(lover_id).cflag.state;
   const hero_fallen = EraChara.get(cid).cflag.sale_and_assistant > 0; // CFLAG:0 = 陷落
@@ -1146,7 +1144,7 @@ async function settle_love_exp(
     EraChara.get(cid).cstr.first_sex_partner_name = lover_name; // CSTR:3（跨域写）
   }
   if (love_exp[8] > 0) {
-    era.print(`${name_of(cid)}特意将水晶球保留了下来、向认识的人炫耀……`);
+    era.print(`${chara_name(cid)}特意将水晶球保留了下来、向认识的人炫耀……`);
   }
 
   const summary = [];
@@ -1238,7 +1236,7 @@ async function dungeon_town_lover(cid, rand = default_rand) {
     const result = play_character_lover_scene(cid, love_exp);
     if (result === 0) return 0;
     const lover_id = search_family(cid, 'LOVE');
-    lover_name = name_of(lover_id);
+    lover_name = chara_name(lover_id);
   } else {
     lover_name = play_named_lover_scene(
       cid,
@@ -1299,7 +1297,7 @@ async function dungeon_town_lover_chara_enter(cid, rand = default_rand) {
   }
   if (candidate === 0) {
     if (EraChara.get(cid).talent.in_love === 0) return 0; // TALENT:85 = 爱
-    era.print(`${name_of(cid)}向你表白了……`);
+    era.print(`${chara_name(cid)}向你表白了……`);
     era.print('要接受吗？');
     if ((await select_yes_no()) === 1) return 0;
   }
@@ -1315,12 +1313,12 @@ async function dungeon_town_lover_chara_enter(cid, rand = default_rand) {
 
   if (cid !== 0 && candidate !== cid) {
     await era.printAndWait(
-      `${name_of(cid)}被${name_of(candidate)}吸引了，两人开始交往了……`,
+      `${chara_name(cid)}被${chara_name(candidate)}吸引了，两人开始交往了……`,
     );
   }
   if (candidate === cid) {
     await era.printAndWait(
-      `${name_of(cid)}被自己的${get_look_info(cid, '魅力点')}吸引了……`,
+      `${chara_name(cid)}被自己的${get_look_info(cid, '魅力点')}吸引了……`,
     );
   }
   return 1;

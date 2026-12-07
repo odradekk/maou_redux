@@ -97,7 +97,6 @@ const {
   archive_slot_of,
   dispose_character,
   release_equipment,
-  she,
 } = require('#/event/event-execution-common');
 const { grotesque } = require('#/event/event-grotesque');
 const { museum } = require('#/event/event-museum');
@@ -107,6 +106,7 @@ const era_exflag = require('#/era-utils/era-exflag');
 const era_flag = require('#/era-utils/era-flag');
 const { search_family } = require('#/system/chara/chara-family');
 const { chara_name } = require('#/utils/callname-utils');
+const { she } = require('#/utils/chara-utils');
 const { NBSP } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { default_rand } = require('#/utils/numeric');
 

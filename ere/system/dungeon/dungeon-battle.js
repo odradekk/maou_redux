@@ -5,7 +5,7 @@
  * 主循环据此刻 BREAK 并走 get_down_enemy。
  * 说明（有意偏离，均注明依据）：
  *   - **SAVESTR 无引擎通道**（#171 钉下）：名字承载一律 `callname:${id}:-1`
- *     （#5 决议），统一走本文件 name_of；
+ *     （#5 决议），统一走 utils/callname-utils 的 chara_name；
  *   - ere 无全局 RAND 序列（#117），随机经注入的 rand 掷出（run_dungeon
  *     第二参先例）。**死赋值处的 RAND 消费照掷**（ATK_TURN =
  *     RAND:3 之后无读者）——PRNG 序列逐位确定是种子化回归测试的
@@ -35,6 +35,7 @@ const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { default_rand } = require('#/utils/numeric');
+const { chara_name } = require('#/utils/callname-utils');
 const { karma } = require('#/system/chara/chara-stats');
 const {
   attack_koujo: speak_attack_koujo,
@@ -85,16 +86,6 @@ const { SETTING_MASK } = require('#/data/setting-const');
  * 预置 190（骸骨缺省）。族与入口的真身在 dungeon-campaign.js：迷宫主流程、
  * 任务、房间三处都要用，而它们互相顶层 require。
  */
-
-/** 名字承载（#5 决议；savestr 通道不存在，文件头） */
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
-
-/** SHE(ARG) 代词（三行纯函数，已内联） */
-function she(cid) {
-  return EraChara.get(cid).talent.male !== 0 ? '他' : '她';
-}
 
 // —— 跨域转发与缺省实现（真身在其它域，经模块对象引用避免循环依赖）——
 
@@ -624,9 +615,9 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
     if (benki) {
       // 作为肉便器的XX以（NAME_BENKI_MENU 的类型名）进行了诱惑！！
       // CALL name_benki_menu,PLAY_TYPE（#217 真身：返回类型名拼行）
-      line += `作为肉便器的${name_of(arg0)}以${name_benki_menu(play_type)}进行了诱惑！！`;
+      line += `作为肉便器的${chara_name(arg0)}以${name_benki_menu(play_type)}进行了诱惑！！`;
     } else {
-      line += `勇者${name_of(arg0)}使用${
+      line += `勇者${chara_name(arg0)}使用${
         [
           '',
           '巨型',
@@ -703,10 +694,10 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
   const trauma_mon = EraChara.get(arg0).cflag.ravish_fear_monster;
   const trauma_lv = EraChara.get(arg0).cflag.ravish_fear_count;
   if (trauma_mon === target.id && trauma_lv > 5) {
-    era.print(`${name_of(arg0)}受凌辱回忆的影响、似乎失去了反抗的意志……`);
+    era.print(`${chara_name(arg0)}受凌辱回忆的影响、似乎失去了反抗的意志……`);
     dmg = Math.floor(dmg / 10);
   } else if (trauma_mon === target.id && trauma_lv >= 0) {
-    era.print(`${name_of(arg0)}受凌辱回忆的影响、似乎恐慌不已……`);
+    era.print(`${chara_name(arg0)}受凌辱回忆的影响、似乎恐慌不已……`);
     dmg = Math.floor((dmg * (6 - trauma_lv)) / 10);
   }
 
@@ -1061,10 +1052,10 @@ async function monster_attack(arg0, arg1, rand, move_ctx = {}) {
   const trauma_mon = EraChara.get(arg0).cflag.ravish_fear_monster;
   const trauma_lv = EraChara.get(arg0).cflag.ravish_fear_count;
   if (trauma_mon === monname_no && trauma_lv > 5) {
-    era.print(`${name_of(arg0)}受凌辱回忆的影响、防御变慢了……`);
+    era.print(`${chara_name(arg0)}受凌辱回忆的影响、防御变慢了……`);
     dmg *= 2;
   } else if (trauma_mon === monname_no && trauma_lv >= 0) {
-    era.print(`${name_of(arg0)}受凌辱回忆的影响、反应变慢了……`);
+    era.print(`${chara_name(arg0)}受凌辱回忆的影响、反应变慢了……`);
     dmg = Math.floor((dmg * (6 + trauma_lv)) / 5);
   }
 
@@ -1096,17 +1087,17 @@ async function monster_attack(arg0, arg1, rand, move_ctx = {}) {
 async function death_check(arg0) {
   // プレイヤー死亡判定
   if (EraChara.get(arg0).base.stamina <= 0) {
-    era.print(`${name_of(arg0)}最终在潮湿的地下城中用尽了最后的气力。`);
+    era.print(`${chara_name(arg0)}最终在潮湿的地下城中用尽了最后的气力。`);
     EraChara.get(arg0).cflag.state = 0;
     return 2;
   }
   if (EraChara.get(arg0).base.stamina <= 300) {
-    era.print(`${name_of(arg0)}感觉到生命垂危，投降求饶了。`);
+    era.print(`${chara_name(arg0)}感觉到生命垂危，投降求饶了。`);
     EraChara.get(arg0).cflag.state = 0;
     return 2;
   }
   if (EraChara.get(arg0).base.willpower <= 0) {
-    era.print(`${name_of(arg0)}失去了战斗的意志，丢掉武器投降了。`);
+    era.print(`${chara_name(arg0)}失去了战斗的意志，丢掉武器投降了。`);
     EraChara.get(arg0).cflag.state = 0;
     return 2;
   }
@@ -1125,7 +1116,7 @@ async function death_check(arg0) {
     // 装備効果(支配) = 9
     if (equip_check(arg0, EQUIP_EFFECT.DOMINATE) > 0 && z < column.id) {
       EraChara.get(arg0).cflag.subjugated_monster = column.id; // CFLAG:570（门面）
-      era.print(`${name_of(arg0)}捕捉了濒死的怪物，并支配了其精神。`);
+      era.print(`${chara_name(arg0)}捕捉了濒死的怪物，并支配了其精神。`);
       await era.waitAnyKey();
     }
   }
@@ -1197,7 +1188,7 @@ async function victory_get(arg0, rand) {
   }
 
   if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-    era.print(`${name_of(arg0)}勇者开始搜刮战利品（善良值:-5）`);
+    era.print(`${chara_name(arg0)}勇者开始搜刮战利品（善良值:-5）`);
     await era.waitAnyKey();
   }
 
@@ -1352,7 +1343,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
     ) {
       // 臆病・大人しい・悲観的：ランダムで逃げ出す
       if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-        era.print(`气馁的${name_of(arg0)}逃跑了……`);
+        era.print(`气馁的${chara_name(arg0)}逃跑了……`);
       }
       // 勇者パーティーの疲労（より疲れる）
       EraChara.get(arg0).base.willpower -= rand_n(40);
@@ -1367,7 +1358,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
       // ランダムで逃走失敗する
       if (rand_n(3) === 0) {
         era.print('*逃跑失败*');
-        era.print(`${name_of(arg0)}没能逃跑！`);
+        era.print(`${chara_name(arg0)}没能逃跑！`);
         await era.waitAnyKey();
       } else {
         break;
@@ -1376,7 +1367,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
       // ターン数超過：強制的に戦闘が中断される
       const local = EraChara.get(0).cflag.level + rand_n(10) + 1;
       if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-        era.print(`${name_of(arg0)}逃跑了………`);
+        era.print(`${chara_name(arg0)}逃跑了………`);
         era.print(`你与勇者得到了${local}点经验值`);
       }
       // 勇者パーティーの疲労
@@ -1396,7 +1387,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
       // ランダムで逃走失敗する
       if (rand_n(3) === 0) {
         era.print('*逃跑失败*');
-        era.print(`${name_of(arg0)}没能逃跑！`);
+        era.print(`${chara_name(arg0)}没能逃跑！`);
         await era.waitAnyKey();
       } else {
         break;
@@ -1412,8 +1403,8 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
       const sideb = EraChara.get(arg0).cflag.companion_b;
       // 名前行（对齐近似：直接并列，文件头「字宽对齐不做」）
       era.print(
-        ` ${name_of(arg0)}${sidea > 0 ? `  | ${name_of(sidea)}` : ''}${
-          sideb > 0 ? `  | ${name_of(sideb)}` : ''
+        ` ${chara_name(arg0)}${sidea > 0 ? `  | ${chara_name(sidea)}` : ''}${
+          sideb > 0 ? `  | ${chara_name(sideb)}` : ''
         }`,
       );
       // HP / 气 / 攻 / 防（数值近似 BAR）
@@ -1534,7 +1525,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
     EraChara.get(arg0).cflag.state === 2 &&
     (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0
   ) {
-    era.print(`${name_of(arg0)}再次对地下城进行攻略`);
+    era.print(`${chara_name(arg0)}再次对地下城进行攻略`);
   }
 
   // === 装備の回復（队长与两同伴同构）===
@@ -1573,8 +1564,6 @@ function monster_data_call(inum, line, arg2, arg3, rand) {
 }
 
 module.exports = {
-  name_of,
-  she,
   magic: magic_mod.magic,
   monster_list,
   select_atker,

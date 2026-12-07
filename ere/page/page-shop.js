@@ -61,7 +61,7 @@ function handle_shop() {
 async function show_shop() {
   // SAVESTR:0 = 你（魔王的存档名字串）：#5 决议由内置 callname:0:-1
   // 承载（Chara0.yml 的名前同为「你」）。ere 侧没有它的读者——需要魔王名
-  // 时一律走 name_of(0)/chara_name，所以这里不做「每轮重写回你」的
+  // 时一律走 chara_name(0)，所以这里不做「每轮重写回你」的
   // 维护（#548 清单订正：名字按钮 498/499 也不读它）。
 
   // 防御性日期修正：月/日小于 1 时钳成 1。EVENTFIRST 链只初始化

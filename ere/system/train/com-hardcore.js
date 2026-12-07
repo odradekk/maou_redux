@@ -80,6 +80,8 @@ const {
   clothtype_main2_text,
   clothtype_special_text,
 } = require('#/utils/clothtype-utils');
+const { name_of } = require('#/utils/name-of');
+const { lose } = require('#/utils/deltabase-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { EXPLV } = require('#/data/exp-level-const');
 const { NOITEM } = require('#/data/noitem-const');
@@ -92,9 +94,6 @@ const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
 const tequip = (id, i) => EraChara.get(id).tequip.get(i);
 const palam = (id, i) => EraChara.get(id).param.get(i);
 const exp = (id, i) => EraChara.get(id).exp.get(i);
-
-/** 名字表读取（ablname/talentname/expname…，#13 空值取默认值） */
-const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
 
 /** 判定行助手：把「= A … 实行值 V」的收尾段拼进 parts（com-caress.js 同款） */
 function push_judge_tail(parts, a, v) {
@@ -110,9 +109,6 @@ function make_src_helpers(cid) {
     set: (idx, v) => EraChara.get(cid).source.set(idx, v),
   };
 }
-
-/** LOSEBASE:0/1 → deltabase 负向累加（引擎 base += deltabase 并钳位） */
-const lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);
 
 /** 汚れ双向移动：a |= b 后 b |= a（com-caress.js 的 stain_exchange 同款） */
 function stain_exchange(cid_a, idx_a, cid_b, idx_b) {

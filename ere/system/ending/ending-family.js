@@ -33,6 +33,7 @@ const { event_chara_leave } = require('#/event/event-chara-leave');
 const { inconseq_select } = require('#/system/ending/ending-screen');
 const { item_of } = require('#/utils/item-of');
 const { END_SCRIPTS } = require('#/data/ending-scripts-const');
+const { chara_name } = require('#/utils/callname-utils');
 
 /**
  * END 族分发注册表：TRYCALLFORM END{族号}_{小节} 的等价物（#7 分发族）。
@@ -42,11 +43,6 @@ const { END_SCRIPTS } = require('#/data/ending-scripts-const');
  */
 const END_FAMILY = new DispatchFamily('END', [7, 10, 11, 14]);
 
-/** 姓名读数（SAVESTR:x / NAME:x 在 ere 侧的共同源，#5 决议） */
-function name_of(cid) {
-  return era.get(`callname:${cid}:-1`) ?? '';
-}
-
 /**
  * %SAVESTR:MASTER% 的插值。本数据表里唯一出现的取值写法是 MASTER
  * （65 段全量扫描的结论），故不做通用 %…% 求值器——遇到未知写法会原样
@@ -55,7 +51,7 @@ function name_of(cid) {
  * @returns {string}
  */
 function interpolate(text) {
-  return text.split('%SAVESTR:MASTER%').join(name_of(0));
+  return text.split('%SAVESTR:MASTER%').join(chara_name(0));
 }
 
 /**

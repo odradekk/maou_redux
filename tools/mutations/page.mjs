@@ -3873,34 +3873,35 @@ export default [
   {
     desc: 'M11723 勇者行的名字补齐删除（%SAVESTR,MAX_NAME_LEN,LEFT% 丢填充）',
     file: 'ere/page/page-dungeon-info2.js',
-    find: '      content: `${pad_display(name_of(cid), max_name_len)}\\u3000`,',
-    replace: '      content: `${name_of(cid)}\\u3000`, // 变异：勇者行不补齐',
+    find: '      content: `${pad_display(chara_name(cid), max_name_len)}\\u3000`,',
+    replace:
+      '      content: `${chara_name(cid)}\\u3000`, // 变异：勇者行不补齐',
     tests: ['page-dungeon-info'],
     must_mention: '同队行：队员名按显示宽度右补半角空格',
   },
   {
     desc: 'M11724 护卫行的名字补齐删除（%SAVESTR,MAX_NAME_LEN,LEFT% 丢填充）',
     file: 'ere/page/page-dungeon-info2.js',
-    find: '          { content: pad_display(name_of(cid), max_name_len) },',
-    replace: '          { content: name_of(cid) }, // 变异：护卫行不补齐',
+    find: '          { content: pad_display(chara_name(cid), max_name_len) },',
+    replace: '          { content: chara_name(cid) }, // 变异：护卫行不补齐',
     tests: ['page-dungeon-info'],
     must_mention: '静态宽度不回落',
   },
   {
     desc: 'M11725 勇者行补齐退回按字符数（pad_display → padEnd，全角名的填充只到一半）',
     file: 'ere/page/page-dungeon-info2.js',
-    find: '      content: `${pad_display(name_of(cid), max_name_len)}\\u3000`,',
+    find: '      content: `${pad_display(chara_name(cid), max_name_len)}\\u3000`,',
     replace:
-      "      content: `${name_of(cid).padEnd(max_name_len, ' ')}\\u3000`, // 变异：按字符数补",
+      "      content: `${chara_name(cid).padEnd(max_name_len, ' ')}\\u3000`, // 变异：按字符数补",
     tests: ['page-dungeon-info'],
     must_mention: '全角算 2 格，不是字符数',
   },
   {
     desc: 'M11726 护卫行补齐退回按字符数（pad_display → padEnd，全角名的填充只到一半）',
     file: 'ere/page/page-dungeon-info2.js',
-    find: '          { content: pad_display(name_of(cid), max_name_len) },',
+    find: '          { content: pad_display(chara_name(cid), max_name_len) },',
     replace:
-      "          { content: name_of(cid).padEnd(max_name_len, ' ') }, // 变异：按字符数补",
+      "          { content: chara_name(cid).padEnd(max_name_len, ' ') }, // 变异：按字符数补",
     tests: ['page-dungeon-info'],
     must_mention: '第二轮：护卫行仍按第一轮的 12 列补齐',
   },

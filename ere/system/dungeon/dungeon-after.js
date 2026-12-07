@@ -7,7 +7,7 @@
  * 说明（有意偏离，均注明依据）：
  *   - 经全局 A 传角色（CFLAG:A:1 / SAVESTR:A / EXP:A:N）的做法改为 ere
  *     侧显式传参 cid（#5 决议第六条）；RESULT（INPUT 的输入值）改局部变量；
- *   - SAVESTR:A → name_of（CONTEXT.md「称呼」：本作 SAVESTR:x = 名前）；
+ *   - SAVESTR:A → chara_name（CONTEXT.md「称呼」：本作 SAVESTR:x = 名前）；
  *   - 奖惩两分支的选项菜单（三行、九项）自 #572 起
  *     升格为 `era.printButton`（PR #53 通则，正文不写 [编号] 前缀）。
  *     **#180 的纯文本先例不适用于此处**：那一条针对的是「WAIT 夹在选项
@@ -56,15 +56,11 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
+const { chara_name } = require('#/utils/callname-utils');
 const {
   gohoubi_after_koujo,
   osioski_koujo,
 } = require('#/kojo/kojo-dungeon-after');
-
-/** 名字承载（#5 决议；savestr 通道不存在，dungeon-trap.js 同款） */
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
 
 /**
  * dungeon_after：战果结算的分派层。
@@ -129,7 +125,7 @@ function osioski_reward_levels(cid) {
  * @returns {Promise<void>} 无显式返回
  */
 async function gohoubi(cid) {
-  const name = name_of(cid);
+  const name = chara_name(cid);
   era.println(); // PRINTL
   era.print(`${name}打倒了勇者，凯旋而归，来到你的身边，`);
   await era.waitAnyKey();
@@ -520,7 +516,7 @@ async function gohoubi(cid) {
  * @returns {Promise<void>} 恒 return 0
  */
 async function osioski(cid) {
-  const name = name_of(cid);
+  const name = chara_name(cid);
   era.println(); // PRINTL
   era.print(`${name}没有发现勇者（或者是输了），失败而归`);
   await era.waitAnyKey();

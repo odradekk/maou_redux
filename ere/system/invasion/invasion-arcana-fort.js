@@ -64,11 +64,8 @@ const { party_char_del } = require('#/system/dungeon/dungeon-party');
 const { arcana_battle } = require('#/system/invasion/invasion-arcana-battle');
 const { default_rand } = require('#/utils/numeric');
 const { SETTING_MASK } = require('#/data/setting-const');
-
+const { chara_name } = require('#/utils/callname-utils');
 /** 名字承载（#5 决议：SAVESTR:x ↔ callname:x:-1） */
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
 
 /** 每页候选数（#DIM NUM_PAGE = 26） */
 const NUM_PAGE = 26;
@@ -287,7 +284,7 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
       if (index >= no_page * NUM_PAGE && index < (no_page + 1) * NUM_PAGE) {
         // 行文本（[可以攻击] 恒真并入，见文件头）
         era.printButton(
-          `${name_of(cid)} LV${EraChara.get(cid).cflag.level} 攻击${
+          `${chara_name(cid)} LV${EraChara.get(cid).cflag.level} 攻击${
             EraChara.get(cid).cflag.attack
           } 防御${EraChara.get(cid).cflag.defense} [可以攻击]`,
           index,
@@ -347,7 +344,9 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
     // 東の砦 黑方片
     if (former_hero) {
       await print_w('在东方堡垒遇到了黑方片，把剑插在地上，双臂交叉抱于胸前。');
-      await print_w(`黑方片看着曾经是同伴的${name_of(y_arcana)}，皱起了眉头。`);
+      await print_w(
+        `黑方片看着曾经是同伴的${chara_name(y_arcana)}，皱起了眉头。`,
+      );
       await print_w(
         '「怎么会这样，难道你已经成为了魔王的手下了吗？…………没办法了，事已至此，受伤可别怪我！做好觉悟吧！！」',
       );
@@ -371,7 +370,9 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
       await print_w(
         '在西方堡垒遇到了白梅花，发现刺客的她把正在看的书塞回了长袍内。',
       );
-      await print_w(`白梅花看着曾经是同伴的${name_of(y_arcana)}，瞪大了眼睛。`);
+      await print_w(
+        `白梅花看着曾经是同伴的${chara_name(y_arcana)}，瞪大了眼睛。`,
+      );
       await print_w(
         '「哎呀呀…你成了魔王的奴隶真令人意外呢，我还以为你会咬舌自尽之类的。」',
       );
@@ -402,7 +403,7 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
         '在南方堡垒遇到了银黑桃，穿着全套黑色的忍者服，完全不像被偷袭的样子。',
       );
       await print_w(
-        `银黑桃看着曾经是同伴的${name_of(y_arcana)}，发出了一声吃惊的声音。`,
+        `银黑桃看着曾经是同伴的${chara_name(y_arcana)}，发出了一声吃惊的声音。`,
       );
       await print_w(
         '「原来如此，与你为敌我也从未想过。既然如此，我也要认真起来了！」',
@@ -430,7 +431,7 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
         '在北方堡垒遇到了作为亲卫队长的金红桃，金色的铠甲闪烁着犹如太阳一样的光芒，隐约可见有符文在光芒里浮动着。',
       );
       await print_w(
-        `金红桃看着曾经是同伴的${name_of(y_arcana)}，露出了一瞬间的悲伤，但马上又重振了精神。`,
+        `金红桃看着曾经是同伴的${chara_name(y_arcana)}，露出了一瞬间的悲伤，但马上又重振了精神。`,
       );
       await print_w(
         '「哎呀呀……真令人为难，我也不想和曾经的同伴兵戎相见但这也是狂王大人的命令～所以……」',
@@ -465,7 +466,7 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
   era.addCharacter(a_arcana); // 等 ADDCHARA 22
   await add_chara_ex(a_arcana); // 等 ADDCHARA_EX(CHARANUM-1)
   // SAVESTR:A = %NAME:A% 是 no-op（文件头）；CSTR:1 照写
-  EraChara.get(a_arcana).cstr.joined_name = name_of(a_arcana); // 等 CSTR:A:1
+  EraChara.get(a_arcana).cstr.joined_name = chara_name(a_arcana); // 等 CSTR:A:1
   if (tmp_arcana === 1) {
     EraChara.get(a_arcana).abl.masturbation_addiction = 1; // ABL:A:31 = 1
     EraChara.get(a_arcana).exp.masturbation_exp = 30; // EXP:A:10 = 30
@@ -507,7 +508,7 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
   // === 勝ち ===
   if (battle_result === 2) {
     era.drawLine();
-    era.print(`圣灵骑士${name_of(a_arcana)}战败了…`);
+    era.print(`圣灵骑士${chara_name(a_arcana)}战败了…`);
     // 赏金（MONEY / EX_FLAG:4444 镜像）
     const gain = 1000 * EraChara.get(a_arcana).cflag.level;
     era_flag.money += gain;
@@ -531,7 +532,9 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
       ],
     }[tmp_arcana];
     await print_w(`而且${gate_texts[0]}`);
-    await print_w(`然后，被俘虏了的${name_of(a_arcana)}被带到你的地下城了………`);
+    await print_w(
+      `然后，被俘虏了的${chara_name(a_arcana)}被带到你的地下城了………`,
+    );
     await print_w(gate_texts[1]);
     // FLAG:92 |= 位
     era_flag.arcana_fort_stage = stage | { 0: 1, 1: 4, 2: 2, 3: 8 }[tmp_arcana];

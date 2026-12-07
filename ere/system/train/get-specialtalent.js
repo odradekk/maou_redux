@@ -37,6 +37,7 @@ const era_tflag = require('#/era-utils/era-tflag');
 const { ex_talentname } = require('#/system/chara/chara-ex');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
+const { she } = require('#/utils/chara-utils');
 
 function get(name) {
   return era.get(name) || 0;
@@ -73,9 +74,6 @@ function base(cid, n) {
 }
 function talent_name(n) {
   return era.get(`talentname:${n}`) || '';
-}
-function she(cid) {
-  return talent(cid, 122) ? '他' : '她';
 }
 
 /** 通用「素质消失」渲染：PRINTFORMW（等键）+ TALENT:id = 0 */

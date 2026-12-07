@@ -50,12 +50,9 @@
  */
 
 const { PALAMLV } = require('#/data/palam-level-const');
-const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-
-/** 名字表读取的空值缺省处理（#13：未声明读值得 undefined） */
-const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
+const { name_of } = require('#/utils/name-of');
 
 /** PALAM 的贡献阶梯（恭顺/恐怖同一形状）：值 → L（0..5） */
 function palam_ladder(value) {

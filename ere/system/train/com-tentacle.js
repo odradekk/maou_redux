@@ -44,6 +44,7 @@ const {
 } = require('#/system/train/train-message');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand, idiv, times } = require('#/utils/numeric');
+const { name_of } = require('#/utils/name-of');
 const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { NOITEM } = require('#/data/noitem-const');
@@ -57,7 +58,6 @@ const add_lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);
 const add_src = (cid, i, v) => EraChara.get(cid).source.add(i, v);
 const set_src = (cid, i, v) => EraChara.get(cid).source.set(i, v);
 const src = (cid, i) => EraChara.get(cid).source.get(i);
-const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
 const has_item = (i) => (era.get(`item:${i}`) || 0) > 0 || NOITEM.value !== 0;
 const zooko_worn = (cid) =>
   EraChara.get(cid).cflag.get(42) === 11 &&

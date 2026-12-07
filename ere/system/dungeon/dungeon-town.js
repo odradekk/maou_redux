@@ -16,7 +16,7 @@
  *   - town_pt_dayevent / town_pt_party 演出段显式 `TARGET = PM:LCOUNT`
  *     ——镜像为 era_flag.target 写（#5 决议第六条）；
  *   - %SAVESTR:PM% = SAVESTR:(PM:0)（数组名省略下标即取第 0 元）——队长名，
- *     name_of(pm[0])；名字承载一律 callname（#5 决议）；
+ *     chara_name(pm[0])；名字承载一律 callname（#5 决议）；
  *   - 整数除法向零截断：`CFLAG:582 / 10`（负数）、`LOCAL /= 100`
  *     均 Math.trunc（-1234/10 = -123，不是 floor 的 -124）；
  *   - LIMIT(X, min, max) = MIN(MAX(X, min), max)——town_hensai 的
@@ -54,11 +54,8 @@ const {
 const bitch_mod = require('#/kojo/kojo-dungeon-bitch');
 const { default_rand } = require('#/utils/numeric');
 const { SETTING_MASK } = require('#/data/setting-const');
-
+const { chara_name } = require('#/utils/callname-utils');
 /** 名字承载（#5 决议；savestr 通道不存在，dungeon.js 先例） */
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
 
 /** 队伍编成（PM:0 队长 / PM:1 仲間A CFLAG:531 / PM:2 仲間B CFLAG:532） */
 function party_of(arg) {
@@ -145,7 +142,7 @@ async function town_pt_rest(pm0, pm1, pm2, rand_n) {
   const pm = [pm0, pm1, pm2];
   if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
     era.print(
-      `${name_of(pm[0])}的队伍在旅馆里进行了修整，恢复着冒险的疲惫……（HP、气力全恢复）`,
+      `${chara_name(pm[0])}的队伍在旅馆里进行了修整，恢复着冒险的疲惫……（HP、气力全恢复）`,
     ); // （%SAVESTR:PM% = 队长名）
   }
   EraChara.get(pm[0]).cflag.restart_point -= 1; // CFLAG:PM:508--（PM 省略下标 = PM:0）
@@ -178,7 +175,7 @@ async function town_pt_funding(pm0, pm1, pm2, rand_n) {
   if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
     // PRINTFORM…PRINTV…PRINTFORML 三段拼一行（文件头：彩色数值段归并）
     era.print(
-      `${name_of(pm[0])}的队伍接受了故乡的支持者的援助，每人获得了${local}点资金。`,
+      `${chara_name(pm[0])}的队伍接受了故乡的支持者的援助，每人获得了${local}点资金。`,
     );
   }
 
@@ -285,7 +282,7 @@ function town_sell(arg) {
     return;
   }
   if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
-    era.print(`${name_of(arg)}把战利品换成了钱，获得了${loot}点资金。`);
+    era.print(`${chara_name(arg)}把战利品换成了钱，获得了${loot}点资金。`);
   }
   EraChara.get(arg).cflag.money += loot; // CFLAG:580 += CFLAG:581
   EraChara.get(arg).cflag.loot_value = 0;
@@ -306,7 +303,7 @@ async function town_hoshounin(arg) {
   }
   const local = EraChara.get(0).cflag.level * 8 + 500; // （CFLAG:0:9 = 魔王等级）
   if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
-    era.print(`作为担保人的${name_of(arg)}又去借钱了，债务增加了${local}点……`);
+    era.print(`作为担保人的${chara_name(arg)}又去借钱了，债务增加了${local}点……`);
   }
   EraChara.get(arg).cflag.debt -= local; // CFLAG:582 -= LOCAL（patch 门面）
 }
@@ -338,7 +335,7 @@ async function town_hensai(arg) {
     const interest = Math.trunc(loan / 10); // 利率 = CFLAG:582 / 10（截断）
     EraChara.get(arg).cflag.debt += interest;
     era.print(
-      `${name_of(arg)}回城后，查看了自己的债务，加了利息之后，债务变成了${EraChara.get(arg).cflag.debt}点……`,
+      `${chara_name(arg)}回城后，查看了自己的债务，加了利息之后，债务变成了${EraChara.get(arg).cflag.debt}点……`,
     );
   }
 
@@ -388,7 +385,7 @@ async function town_hensai(arg) {
 
   if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
     era.print(
-      `${name_of(arg)}将总计${EraChara.get(arg).cflag.debt}的债务归还了${local}点。`,
+      `${chara_name(arg)}将总计${EraChara.get(arg).cflag.debt}的债务归还了${local}点。`,
     );
   }
   EraChara.get(arg).cflag.debt += local; // CFLAG:582 += LOCAL（趋近 0）
@@ -409,14 +406,14 @@ async function town_loan(arg, rand_n) {
   if (EraChara.get(arg).cflag.debt < -50000) {
     // 负债累累（打印有 FLAG:5&32 检查，数值分支无检查）
     if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
-      era.print(`${name_of(arg)}负债累累，再也没人愿意借钱给她了……`);
+      era.print(`${chara_name(arg)}负债累累，再也没人愿意借钱给她了……`);
     }
     return;
   }
   // 借款判定（RAND:(260 + CFLAG:151) < 50——此处善恶值显式带 ARG）
   if (rand_n(260 + EraChara.get(arg).cflag.karma) < 50) {
     if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
-      era.print(`${name_of(arg)}借了1000点资金。`);
+      era.print(`${chara_name(arg)}借了1000点资金。`);
     }
     EraChara.get(arg).cflag.debt -= 1000; // CFLAG:582 -= 1000
     EraChara.get(arg).cflag.money += 1000; // CFLAG:580 += 1000
@@ -432,7 +429,7 @@ async function town_loan(arg, rand_n) {
 async function town_pt_shopping(pm0, pm1, pm2, rand_n = default_rand) {
   const pm = [pm0, pm1, pm2];
   if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
-    era.print(`${name_of(pm[0])}的队伍在道具店进行了攻略的准备工作…`);
+    era.print(`${chara_name(pm[0])}的队伍在道具店进行了攻略的准备工作…`);
   }
   for (let lcount = 0; lcount < 3; lcount += 1) {
     if (pm[lcount] <= 0) {
@@ -493,7 +490,7 @@ async function town_pt_planning(pm0, pm1, pm2, rand_n) {
     EraChara.get(pm[0]).talent.evil_woman;
   if (hero_or_die) {
     if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
-      era.print(`满腔热血的${name_of(pm[0])}的队伍决定向地下城的最深处进发。`);
+      era.print(`满腔热血的${chara_name(pm[0])}的队伍决定向地下城的最深处进发。`);
     }
     for (const cid of pm) {
       if (cid > 0) {
@@ -504,7 +501,7 @@ async function town_pt_planning(pm0, pm1, pm2, rand_n) {
   }
 
   if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
-    era.print(`${name_of(pm[0])}的队伍制定了新的冒险计划。`);
+    era.print(`${chara_name(pm[0])}的队伍制定了新的冒险计划。`);
   }
 
   // —— 情報取得 ——
@@ -689,7 +686,7 @@ async function town_pt_party(pm0, pm1, pm2, rand_n) {
   const total = cost[0] + cost[1] + cost[2];
   if (total !== 0) {
     if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
-      era.print(`${name_of(pm[0])}的队伍进行了丰盛的晚宴，预祝冒险的成功……`);
+      era.print(`${chara_name(pm[0])}的队伍进行了丰盛的晚宴，预祝冒险的成功……`);
     }
     for (let lcount = 0; lcount < 3; lcount += 1) {
       if (pm[lcount] <= 0) {
@@ -714,7 +711,7 @@ async function town_pt_party(pm0, pm1, pm2, rand_n) {
     const man = EraChara.get(t).talent.male !== 0; // TALENT:122 男人
     const futanari = EraChara.get(t).talent.futanari !== 0; // TALENT:121 扶她
 
-    era.print(name_of(t)); // PRINTFORM %SAVESTR:TARGET%（行首，待续）
+    era.print(chara_name(t)); // PRINTFORM %SAVESTR:TARGET%（行首，待续）
 
     if (karma_v > 50) {
       // カルマが高い場合
@@ -733,7 +730,7 @@ async function town_pt_party(pm0, pm1, pm2, rand_n) {
         if (rand_n(5) === 0) {
           line += '扶她';
         }
-        era.print(name_of(t) + line + '妓女买了春……'); // PRINTL 收行
+        era.print(chara_name(t) + line + '妓女买了春……'); // PRINTL 收行
         await before_autotrain();
         // 貝合わせ自動調教（扶她或非男）
         if (futanari || !man) {
@@ -746,7 +743,9 @@ async function town_pt_party(pm0, pm1, pm2, rand_n) {
         await source_check_auto();
       } else if (EraChara.get(t).talent.shotacon) {
         // ショタコンの場合少年風俗へ
-        era.print(name_of(t) + '到以和少年做嘿嘿嘿的事为卖点的店里玩乐去了……');
+        era.print(
+          chara_name(t) + '到以和少年做嘿嘿嘿的事为卖点的店里玩乐去了……',
+        );
         await before_autotrain();
         autotrain_mod.com0_auto(); // CALL com0_auto
         await source_check_auto();

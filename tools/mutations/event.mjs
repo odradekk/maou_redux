@@ -1236,7 +1236,7 @@ export default [
   {
     desc: 'M8226 结局段插值：%SAVESTR:MASTER% 不替换（原样输出）',
     file: 'ere/system/ending/ending-family.js',
-    find: "  return text.split('%SAVESTR:MASTER%').join(name_of(0));",
+    find: "  return text.split('%SAVESTR:MASTER%').join(chara_name(0));",
     replace: '  return text;',
     tests: ['page-ending'],
     must_mention: '插值',

@@ -104,18 +104,18 @@ export default [
   {
     desc: 'M8872 奴隶子菜单：侵攻中（状态 2）的拒绝条件改成状态 3',
     file: 'ere/system/chara/chara-marriage.js',
-    find: '    if ((EraChara.get(pick).cflag.get(1) || 0) === 2) {\n      era.print(`${name_of(pick)}尚未在支配之下。`);',
+    find: '    if ((EraChara.get(pick).cflag.get(1) || 0) === 2) {\n      era.print(`${chara_name(pick)}尚未在支配之下。`);',
     replace:
-      '    if ((EraChara.get(pick).cflag.get(1) || 0) === 3) {\n      era.print(`${name_of(pick)}尚未在支配之下。`);',
+      '    if ((EraChara.get(pick).cflag.get(1) || 0) === 3) {\n      era.print(`${chara_name(pick)}尚未在支配之下。`);',
     tests: ['chara-marriage'],
     must_mention: '奴隶子菜单的四条拒绝与返回',
   },
   {
     desc: 'M8873 奴隶子菜单：选中者已婚的拒绝条件读到 609 上（永远不拦）',
     file: 'ere/system/chara/chara-marriage.js',
-    find: '    if ((EraChara.get(pick).cflag.get(601) || 0) !== 0) {\n      era.print(`${name_of(pick)}已婚了。`);',
+    find: '    if ((EraChara.get(pick).cflag.get(601) || 0) !== 0) {\n      era.print(`${chara_name(pick)}已婚了。`);',
     replace:
-      '    if ((EraChara.get(pick).cflag.get(609) || 0) !== 0) {\n      era.print(`${name_of(pick)}已婚了。`);',
+      '    if ((EraChara.get(pick).cflag.get(609) || 0) !== 0) {\n      era.print(`${chara_name(pick)}已婚了。`);',
     tests: ['chara-marriage'],
     must_mention: '奴隶子菜单的四条拒绝与返回',
   },
@@ -217,7 +217,7 @@ export default [
     desc: 'M9031 家族册配偶的名字不再查家族册（恒读「无」）',
     file: 'ere/system/chara/chara-marriage.js',
     find: `    const partner = search_family(cid, 'MARRIAGE');
-    return partner > 0 ? name_of(partner) : '无';`,
+    return partner > 0 ? chara_name(partner) : '无';`,
     replace: `    return '无';`,
     tests: ['chara-marriage'],
     must_mention: '取家族册上的名字',

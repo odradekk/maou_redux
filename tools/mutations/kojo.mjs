@@ -196,10 +196,10 @@ export default [
     // #183：%SAVESTR:ARG% 插值承载改坏（arg_name 变固定串）。旧文本锁只
     // 比对字面量片段、不守插值映射本身（名字变了片段仍在）——由行为测试
     // 的「11 种怪物分派」断言（输出须含被凌辱者名「冒险者」）拦截。
-    desc: 'M421 H14 插值承载改坏：arg_name_of 返回固定字符串',
-    file: 'ere/kojo/kojo-dungeon-ravish-man.js',
-    find: '  return chara_name(arg);',
-    replace: "  return '某人';",
+    desc: 'M421 H14 插值承载改坏：chara_name 返回固定字符串',
+    file: 'ere/utils/callname-utils.js',
+    find: "  return era.get(`callname:${cid}:-1`) ?? '';",
+    replace: "  return '某人'; // 变异：插值承载改坏",
     tests: ['kojo-dungeon-ravish-man'],
     must_mention: '怪物分派',
   },
@@ -24653,11 +24653,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M11404 强制肉偿的高档 PLAY 上界改错（RAND:20 改 RAND:19，#544）',
     file: 'ere/kojo/kojo-forced-payment.js',
-    find: `          \`\${name_of(arg)}那幅晃腰摆臀的淫荡模样，大大取悦了派对的宾客们\`,
+    find: `          \`\${chara_name(arg)}那幅晃腰摆臀的淫荡模样，大大取悦了派对的宾客们\`,
         );
         play = rand_n(20) + 10;`,
     replace:
-      '          `${name_of(arg)}那幅晃腰摆臀的淫荡模样，大大取悦了派对的宾客们`,\n        );\n        play = rand_n(19) + 10;',
+      '          `${chara_name(arg)}那幅晃腰摆臀的淫荡模样，大大取悦了派对的宾客们`,\n        );\n        play = rand_n(19) + 10;',
     tests: ['kojo-forced-payment'],
     must_mention: '档高档 PLAY 的 RAND 上界',
   },
@@ -24667,32 +24667,32 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: `        cost = play * 100 + rand_n(1000) + 1000;
       } else {
         await era.printAndWait(
-          \`\${name_of(arg)}那青涩懵懂的模样，让派对的宾客们感到新鲜\`,`,
+          \`\${chara_name(arg)}那青涩懵懂的模样，让派对的宾客们感到新鲜\`,`,
     replace:
-      '        cost = play * 100 + rand_n(900) + 1000;\n      } else {\n        await era.printAndWait(\n          `${name_of(arg)}那青涩懵懂的模样，让派对的宾客们感到新鲜`,',
+      '        cost = play * 100 + rand_n(900) + 1000;\n      } else {\n        await era.printAndWait(\n          `${chara_name(arg)}那青涩懵懂的模样，让派对的宾客们感到新鲜`,',
     tests: ['kojo-forced-payment'],
     must_mention: '档高档 COST 的 RAND 上界',
   },
   {
     desc: 'M11406 强制肉偿的低档 PLAY 上界改错（RAND:10 改 RAND:9，#544）',
     file: 'ere/kojo/kojo-forced-payment.js',
-    find: `          \`\${name_of(arg)}那青涩懵懂的模样，让派对的宾客们感到新鲜\`,
+    find: `          \`\${chara_name(arg)}那青涩懵懂的模样，让派对的宾客们感到新鲜\`,
         );
         play = rand_n(10) + 5;`,
     replace:
-      '          `${name_of(arg)}那青涩懵懂的模样，让派对的宾客们感到新鲜`,\n        );\n        play = rand_n(9) + 5;',
+      '          `${chara_name(arg)}那青涩懵懂的模样，让派对的宾客们感到新鲜`,\n        );\n        play = rand_n(9) + 5;',
     tests: ['kojo-forced-payment'],
     must_mention: '档低档 PLAY 的 RAND 上界',
   },
   {
     desc: 'M11407 强制肉偿的低档 COST 上界改错（RAND:500 改 RAND:400，#544）',
     file: 'ere/kojo/kojo-forced-payment.js',
-    find: `          \`\${name_of(arg)}那青涩懵懂的模样，让派对的宾客们感到新鲜\`,
+    find: `          \`\${chara_name(arg)}那青涩懵懂的模样，让派对的宾客们感到新鲜\`,
         );
         play = rand_n(10) + 5;
         cost = play * 100 + rand_n(500) + 500;`,
     replace:
-      '          `${name_of(arg)}那青涩懵懂的模样，让派对的宾客们感到新鲜`,\n        );\n        play = rand_n(10) + 5;\n        cost = play * 100 + rand_n(400) + 500;',
+      '          `${chara_name(arg)}那青涩懵懂的模样，让派对的宾客们感到新鲜`,\n        );\n        play = rand_n(10) + 5;\n        cost = play * 100 + rand_n(400) + 500;',
     tests: ['kojo-forced-payment'],
     must_mention: '档低档 COST 的 RAND 上界',
   },
@@ -24778,9 +24778,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M11419 强制肉偿的开场行插值顺序错位（「由于{名}欠的」写成「{名}由于欠的」，显示名跑到句首，#544）',
     file: 'ere/kojo/kojo-forced-payment.js',
-    find: '    `由于${name_of(arg)}欠的债务实在太高了，在休息的时候${name_of(arg)}被某位的债主绑架了！`,',
+    find: '    `由于${chara_name(arg)}欠的债务实在太高了，在休息的时候${chara_name(arg)}被某位的债主绑架了！`,',
     replace:
-      '    `${name_of(arg)}由于欠的债务实在太高了，在休息的时候${name_of(arg)}被某位的债主绑架了！`,',
+      '    `${chara_name(arg)}由于欠的债务实在太高了，在休息的时候${chara_name(arg)}被某位的债主绑架了！`,',
     tests: ['kojo-forced-payment'],
     must_mention: '档开场',
   },
@@ -24809,18 +24809,18 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M11423 强制肉偿的 ANAL 档点数系数改错（{PLAY*10} 改 {PLAY*11}，点数文案与 PLAY 脱钩，#544）',
     file: 'ere/kojo/kojo-forced-payment.js',
-    find: '      `${name_of(arg)}的${palamname(2)}点数＋${play * 10}，${palamname(5)}点数＋${play * 20}，${palamname(7)}点数＋${play}`,',
+    find: '      `${chara_name(arg)}的${palamname(2)}点数＋${play * 10}，${palamname(5)}点数＋${play * 20}，${palamname(7)}点数＋${play}`,',
     replace:
-      '      `${name_of(arg)}的${palamname(2)}点数＋${play * 11}，${palamname(5)}点数＋${play * 20}，${palamname(7)}点数＋${play}`,',
+      '      `${chara_name(arg)}的${palamname(2)}点数＋${play * 11}，${palamname(5)}点数＋${play * 20}，${palamname(7)}点数＋${play}`,',
     tests: ['kojo-forced-payment'],
     must_mention: 'ANAL 档点数名（肛门）',
   },
   {
     desc: 'M11424 强制肉偿的 SEX 档点数系数改错（{PLAY*20} 改 {PLAY*21}，SEX 档的欲情点数，#544）',
     file: 'ere/kojo/kojo-forced-payment.js',
-    find: '      `${name_of(arg)}的${palamname(1)}点数＋${play * 10}，${palamname(5)}点数＋${play * 20}，${palamname(7)}点数＋${play}`,',
+    find: '      `${chara_name(arg)}的${palamname(1)}点数＋${play * 10}，${palamname(5)}点数＋${play * 20}，${palamname(7)}点数＋${play}`,',
     replace:
-      '      `${name_of(arg)}的${palamname(1)}点数＋${play * 10}，${palamname(5)}点数＋${play * 21}，${palamname(7)}点数＋${play}`,',
+      '      `${chara_name(arg)}的${palamname(1)}点数＋${play * 10}，${palamname(5)}点数＋${play * 21}，${palamname(7)}点数＋${play}`,',
     tests: ['kojo-forced-payment'],
     must_mention: 'SEX 档点数名（私处）',
   },
@@ -25245,19 +25245,21 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M11940 卖春失败（有客）行拆回两条（#584：两行合成的一整行被拆）',
     file: 'ere/kojo/kojo-dungeon-bitch.js',
     find: `    await era.printAndWait(
-      \`\${kyaku}人群的声音嘈杂着、交涉终了，一个人也没有买下\${name_of(arg)}，就这样子离开了\`,
+      \`\${kyaku}人群的声音嘈杂着、交涉终了，一个人也没有买下\${chara_name(arg)}，就这样子离开了\`,
     );`,
     replace:
-      '    era.print(`${kyaku}人群的声音嘈杂着、`); // （变异：拆回）\n    await era.printAndWait(\n      `交涉终了，一个人也没有买下${name_of(arg)}，就这样子离开了`,\n    ); // （变异：拆回）',
+      '    era.print(`${kyaku}人群的声音嘈杂着、`); // （变异：拆回）\n    await era.printAndWait(\n      `交涉终了，一个人也没有买下${chara_name(arg)}，就这样子离开了`,\n    ); // （变异：拆回）',
     tests: ['kojo-dungeon-bitch'],
     must_mention: '两句必须落在同一行',
   },
   {
     desc: 'M11941 兽奸描写首行拆回两条（#584：两行合成的一整行被拆）',
     file: 'ere/kojo/kojo-dungeon-bitch.js',
-    find: '  await era.printAndWait(`${name_of(arg)}无法压抑兽交的欲望悄悄寻找着兽穴...`);',
+    find: `  await era.printAndWait(
+    \`\${chara_name(arg)}无法压抑兽交的欲望悄悄寻找着兽穴...\`,
+  );`,
     replace:
-      "  era.print(`${name_of(arg)}无法压抑兽交的欲望`); // （变异：拆回）\n  await era.printAndWait('悄悄寻找着兽穴...'); // （变异：拆回）",
+      "  era.print(`${chara_name(arg)}无法压抑兽交的欲望`); // （变异：拆回）\n  await era.printAndWait('悄悄寻找着兽穴...'); // （变异：拆回）",
     tests: ['kojo-dungeon-bitch'],
     must_mention: 'DUNGEON_ANIMAL 首行必须是整行',
   },
@@ -25265,10 +25267,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M11942 强制肉偿结算行拆回两条（#584：多行合成的一整行被拆）',
     file: 'ere/kojo/kojo-forced-payment.js',
     find: `  await era.printAndWait(
-    \`被强制用肉体偿债的\${name_of(arg)}抵销了\${cost}点的债务，当前欠金变为\${debt_of(arg)}点……\`,
+    \`被强制用肉体偿债的\${chara_name(arg)}抵销了\${cost}点的债务，当前欠金变为\${debt_of(arg)}点……\`,
   );`,
     replace:
-      '  era.print(`被强制用肉体偿债的${name_of(arg)}抵销了`); // （变异：拆回）\n  await era.printAndWait(\n    `${cost}点的债务，当前欠金变为${debt_of(arg)}点……`,\n  ); // （变异：拆回）',
+      '  era.print(`被强制用肉体偿债的${chara_name(arg)}抵销了`); // （变异：拆回）\n  await era.printAndWait(\n    `${cost}点的债务，当前欠金变为${debt_of(arg)}点……`,\n  ); // （变异：拆回）',
     tests: ['kojo-forced-payment'],
     must_mention: '结算行（#584 起是同一行）',
   },
@@ -25303,10 +25305,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M11945 兽交卖春首行拆回两条（#584：两行合成的一整行被拆）',
     file: 'ere/kojo/kojo-dungeon-bitch-log.js',
     find: `    await era.printAndWait(
-      \`\${name_of(arg)}在大家的眼前不知羞耻的进行着兽交表演...\`,
+      \`\${chara_name(arg)}在大家的眼前不知羞耻的进行着兽交表演...\`,
     );`,
     replace:
-      "    era.print(`${name_of(arg)}`); // （变异：拆回）\n    await era.printAndWait('在大家的眼前不知羞耻的进行着兽交表演...'); // （变异：拆回）",
+      "    era.print(`${chara_name(arg)}`); // （变异：拆回）\n    await era.printAndWait('在大家的眼前不知羞耻的进行着兽交表演...'); // （变异：拆回）",
     tests: ['kojo-dungeon-bitch-log'],
     must_mention: 'TOWN 首行是名字 + 固定文的整行',
   },
@@ -26975,10 +26977,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M12700 女版卖春·LOG_BITCH_HAND 整行拆回多条（#624：名字与收行又各占一行）',
     file: 'ere/kojo/kojo-dungeon-bitch-log.js',
     find: `  await era.printAndWait(
-    \`\${name_of(arg)}\` +
+    \`\${chara_name(arg)}\` +
       (abl13 === 0`,
     replace:
-      '  era.print(`${name_of(arg)}`); // 变异：拆回\n' +
+      '  era.print(`${chara_name(arg)}`); // 变异：拆回\n' +
       '  await era.printAndWait(\n' +
       "    '' +\n" +
       '      (abl13 === 0',
@@ -26989,10 +26991,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M12701 女版卖春·LOG_BITCH_ORAL 整行拆回多条（#624）',
     file: 'ere/kojo/kojo-dungeon-bitch-log.js',
     find: `  await era.printAndWait(
-    \`\${name_of(arg)}\` +
+    \`\${chara_name(arg)}\` +
       (abl32 === 0`,
     replace:
-      '  era.print(`${name_of(arg)}`); // 变异：拆回\n' +
+      '  era.print(`${chara_name(arg)}`); // 变异：拆回\n' +
       '  await era.printAndWait(\n' +
       "    '' +\n" +
       '      (abl32 === 0',
@@ -27003,10 +27005,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M12702 女版卖春·LOG_BITCH_LES 整行拆回多条（#624）',
     file: 'ere/kojo/kojo-dungeon-bitch-log.js',
     find: `  await era.printAndWait(
-    \`\${name_of(arg)}\` +
+    \`\${chara_name(arg)}\` +
       (abl33 === 0`,
     replace:
-      '  era.print(`${name_of(arg)}`); // 变异：拆回\n' +
+      '  era.print(`${chara_name(arg)}`); // 变异：拆回\n' +
       '  await era.printAndWait(\n' +
       "    '' +\n" +
       '      (abl33 === 0',
@@ -27017,10 +27019,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M12703 女版卖春·LOG_BITCH_ANAL 整行拆回多条（#624）',
     file: 'ere/kojo/kojo-dungeon-bitch-log.js',
     find: `  await era.printAndWait(
-    \`\${name_of(arg)}\` +
+    \`\${chara_name(arg)}\` +
       (abl3 === 0`,
     replace:
-      '  era.print(`${name_of(arg)}`); // 变异：拆回\n' +
+      '  era.print(`${chara_name(arg)}`); // 变异：拆回\n' +
       '  await era.printAndWait(\n' +
       "    '' +\n" +
       '      (abl3 === 0',
@@ -27031,10 +27033,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M12704 女版卖春·LOG_BITCH_SEX 整行拆回多条（#624）',
     file: 'ere/kojo/kojo-dungeon-bitch-log.js',
     find: `  await era.printAndWait(
-    \`\${name_of(arg)}\` +
+    \`\${chara_name(arg)}\` +
       (abl2 === 0`,
     replace:
-      '  era.print(`${name_of(arg)}`); // 变异：拆回\n' +
+      '  era.print(`${chara_name(arg)}`); // 变异：拆回\n' +
       '  await era.printAndWait(\n' +
       "    '' +\n" +
       '      (abl2 === 0',
@@ -27398,10 +27400,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M12734 内职·副业行拆回多条（#624：随机副业名又占一行）',
     file: 'ere/kojo/kojo-dungeon-bitch.js',
     find: `    await era.printAndWait(
-      \`\${name_of(arg)}从事了\` + job + \`副业\${local}点收入。\`,
+      \`\${chara_name(arg)}从事了\` + job + \`副业\${local}点收入。\`,
     );`,
     replace:
-      '    await era.print(`${name_of(arg)}从事了`); // 变异：拆回\n' +
+      '    await era.print(`${chara_name(arg)}从事了`); // 变异：拆回\n' +
       '    await era.print(job); // 变异：拆回\n' +
       '    await era.printAndWait(`副业${local}点收入。`); // 变异：拆回',
     tests: ['kojo-dungeon-bitch'],
@@ -27565,10 +27567,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M12747 女版卖春·客行前缀拆回两条（#624：名字又单独成行）',
     file: 'ere/kojo/kojo-dungeon-bitch.js',
     find: `        await era.print(
-          (girl[0] && man[0] ? '于是' : name_of(arg)) + \`以\${locals}为对手\`,
+          (girl[0] && man[0] ? '于是' : chara_name(arg)) + \`以\${locals}为对手\`,
         );`,
     replace:
-      "        await era.print(girl[0] && man[0] ? '于是' : name_of(arg)); // 变异：拆回\n" +
+      "        await era.print(girl[0] && man[0] ? '于是' : chara_name(arg)); // 变异：拆回\n" +
       '        await era.print(`以${locals}为对手`); // 变异：拆回',
     tests: ['kojo-dungeon-bitch'],
     must_mention: '前缀并进「以 LOCALS 为对手」那条',
@@ -27576,11 +27578,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12748 女版卖春·街中客行前缀拆回两条（#624）',
     file: 'ere/kojo/kojo-dungeon-bitch.js',
-    find: `          await era.print(
-            (girl[0] && man[0] ? '于是' : name_of(arg)) + \`以\${locals}为对手\`,
-          );`,
+    find: `        await era.print(
+          (girl[0] && man[0] ? '于是' : chara_name(arg)) + \`以\${locals}为对手\`,
+        );`,
     replace:
-      "          await era.print(girl[0] && man[0] ? '于是' : name_of(arg)); // 变异：拆回\n" +
+      "          await era.print(girl[0] && man[0] ? '于是' : chara_name(arg)); // 变异：拆回\n" +
       '          await era.print(`以${locals}为对手`); // 变异：拆回',
     tests: ['kojo-dungeon-bitch'],
     must_mention: '前缀并进那一条',

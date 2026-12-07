@@ -21,15 +21,12 @@ const { item_detox } = require('#/system/equip/item-detox');
 const { karma } = require('#/system/chara/chara-stats');
 const { default_rand } = require('#/utils/numeric');
 const { SETTING_MASK } = require('#/data/setting-const');
+const { chara_name } = require('#/utils/callname-utils');
 
 const ITEM_FIRST_SLOT = 560;
 const ITEM_SLOT_COUNT = 5;
 const ITEM_MIN = 400;
 const ITEM_COUNT = 14;
-
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
 
 function show_log() {
   return (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
@@ -56,7 +53,7 @@ function set_status_bit(cid, bit) {
 function item_line(cid, appraise, known, unknown, verb, result) {
   if (show_log()) {
     era.print(
-      `${name_of(cid)}${verb[0]}${appraise ? unknown : known}${verb[1]}${result}`,
+      `${chara_name(cid)}${verb[0]}${appraise ? unknown : known}${verb[1]}${result}`,
     );
   }
 }
@@ -130,11 +127,11 @@ function heal_rod_item(cid, appraise, rand = default_rand) {
   }
   if (show_log()) {
     era.print(
-      `${name_of(cid)}把${appraise ? '【谜之杖】' : '回复之杖'}挥动着！`,
+      `${chara_name(cid)}把${appraise ? '【谜之杖】' : '回复之杖'}挥动着！`,
     );
     if (cursed) {
       era.print('这是被诅咒的振动杖！');
-      era.print(`${name_of(cid)}在催眠状态下开始自慰`);
+      era.print(`${chara_name(cid)}在催眠状态下开始自慰`);
       era.print('自慰经验+1');
       era.print('欲情点数+20');
       era.print('阴核点数+10');
@@ -168,11 +165,11 @@ function mind_rod_item(cid, appraise, rand = default_rand) {
   }
   if (show_log()) {
     era.print(
-      `${name_of(cid)}把${appraise ? '【谜之杖】' : '精神之杖'}挥动着！`,
+      `${chara_name(cid)}把${appraise ? '【谜之杖】' : '精神之杖'}挥动着！`,
     );
     if (cursed) {
       era.print('这是被诅咒的肛门振动杖！');
-      era.print(`${name_of(cid)}在催眠状态下开始自慰`);
+      era.print(`${chara_name(cid)}在催眠状态下开始自慰`);
       era.print('自慰经验+1');
       era.print('肛门经验+1');
       era.print('欲情点数+20');
@@ -388,13 +385,13 @@ function invisible_potion_item(cid, appraise, rand = default_rand) {
   const cursed = appraise === 1 && rand(3) === 0;
   if (show_log()) {
     era.print(
-      `${name_of(cid)}将${appraise ? '【谜之液体】' : '透明化之药'}喝掉了！`,
+      `${chara_name(cid)}将${appraise ? '【谜之液体】' : '透明化之药'}喝掉了！`,
     );
   }
   if (cursed) {
     if (show_log()) {
       era.print('竟然是衣服透明化之药啊！');
-      era.print(`${name_of(cid)}变得赤身裸体了……(耻情点数+15)`);
+      era.print(`${chara_name(cid)}变得赤身裸体了……(耻情点数+15)`);
     }
     if (EraChara.get(cid).talent.shy) {
       if (show_log()) {
@@ -519,7 +516,7 @@ function sell_ex_item(cid, rand = default_rand) {
     }
   }
   if (sold > 0 && money > 0) {
-    era.print(`${name_of(cid)}卖掉了${sold}个道具，获得了${money}点资金。`);
+    era.print(`${chara_name(cid)}卖掉了${sold}个道具，获得了${money}点资金。`);
     EraChara.get(cid).cflag.money += money;
   }
   return 0;
@@ -595,7 +592,7 @@ async function add_ex_item(kind, cid, source, rand = default_rand) {
     }
     EraChara.get(cid).cflag.set(slot, item_no);
     era.print(
-      `${appraise_text}${name_of(cid)}将${ex_item_name(item_no)}${source === 1 ? '买下了' : '入手了'}`,
+      `${appraise_text}${chara_name(cid)}将${ex_item_name(item_no)}${source === 1 ? '买下了' : '入手了'}`,
     );
     await era.waitAnyKey();
     return item_no;
@@ -653,7 +650,7 @@ async function get_junk_item(cid, rand) {
     local = 1;
   }
   if ((era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-    era.print(`${name_of(cid)}找到了价值${local}的财物。`);
+    era.print(`${chara_name(cid)}找到了价值${local}的财物。`);
   }
 
   // CFLAG:ARG:581 += LOCAL（dungeon 属主域内）

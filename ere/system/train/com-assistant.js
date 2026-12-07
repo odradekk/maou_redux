@@ -35,6 +35,8 @@ const { com_order } = require('#/system/train/com-order');
 const { chara_name } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
 const { idiv_trunc, times_exact } = require('#/utils/numeric');
+const { name_of } = require('#/utils/name-of');
+const { lose } = require('#/utils/deltabase-utils');
 const {
   confirm_condom,
   confirm_condom2,
@@ -108,7 +110,6 @@ async function jump_to_advanced(com_context, id) {
   return com_family.call(id, { whenMissing: 1, args: [com_context] });
 }
 
-const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
 const mark = (cid, i) => Math.floor(EraChara.get(cid).mark.get(i));
 const stain_of = (cid, i) => EraChara.get(cid).stain.get(i);
 const pick = (table, level) =>
@@ -127,8 +128,6 @@ function make_src(cid) {
     },
   };
 }
-
-const lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);
 
 function palam_level(value) {
   if (value < PALAMLV[1]) return 0;

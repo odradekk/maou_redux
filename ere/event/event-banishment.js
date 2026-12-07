@@ -20,12 +20,12 @@ const {
   apply_prestige,
   archive_fate,
   dispose_character,
-  she,
 } = require('#/event/event-execution-common');
 const { banishment_koujo } = require('#/kojo/kojo-system');
 const era_flag = require('#/era-utils/era-flag');
 const { search_family } = require('#/system/chara/chara-family');
 const { chara_name } = require('#/utils/callname-utils');
+const { she } = require('#/utils/chara-utils');
 const { default_rand } = require('#/utils/numeric');
 const { FAMILY_VIEW } = require('#/data/event-const');
 

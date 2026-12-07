@@ -14,6 +14,8 @@ const { adv_com_family, get_adv_com } = require('#/system/train/com-adv');
 const { com_order } = require('#/system/train/com-order');
 const { chara_name } = require('#/utils/callname-utils');
 const { idiv_trunc, times_exact } = require('#/utils/numeric');
+const { name_of } = require('#/utils/name-of');
+const { lose } = require('#/utils/deltabase-utils');
 const {
   COM_MISSING,
   com_able_family,
@@ -47,7 +49,6 @@ const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
 
 /** 本文件没有未实现的移植调用；口上由 source-check 的既有分发承载。 */
 
-const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
 const value = (table, cid, id) => era.get(`${table}:${cid}:${id}`) || 0;
 /** 表读数：cid 由调用方给出（指令函数从上下文解构，助手按参数转发） */
 const talent_of = (cid, id) => value('talent', cid, id);
@@ -55,7 +56,6 @@ const abl_of = (cid, id) => Math.floor(value('abl', cid, id));
 const exp_of = (cid, id) => value('exp', cid, id);
 const palam_of = (cid, id) => value('palam', cid, id);
 const tequip_of = (cid, id) => value('tequip', cid, id);
-const lose = (cid, id, amount) => EraChara.get(cid).deltabase.add(id, -amount);
 
 function source_helpers(cid) {
   return {

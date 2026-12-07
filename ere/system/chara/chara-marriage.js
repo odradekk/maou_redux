@@ -107,6 +107,8 @@ const {
 const { monsterplay_list } = require('#/system/dungeon/monster-play');
 const { life_list } = require('#/page/page-life-list');
 const { default_rand } = require('#/utils/numeric');
+const { she } = require('#/utils/chara-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 /** 判定返回值：不可结婚（状态不对） */
 const MARRIAGE_BLOCKED = 1;
@@ -183,19 +185,9 @@ const T_HOMETOWN_WIFE = 157;
 /** 异种婚姻素质 */
 const T_CROSS_MARRIAGE = 159;
 
-/** 代词：男人 → 他，其余 → 她 */
-function she(cid) {
-  return talent(cid, 122) ? '他' : '她';
-}
-
 /** 已加入角色 ID 表（#21 的 ID 世界；编号是否在册的判断用它，不拿总数比大小） */
 function added_ids() {
   return era.getAddedCharacters();
-}
-
-/** 角色显示名（callname 的 -1 列） */
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
 }
 
 /** 物品名（`itemname:n`） */
@@ -281,7 +273,7 @@ function show_button_marriage(num, arg) {
  * @param {(name: string) => string} other 其他档的整行正文
  */
 function print_reaction(arg, lust, love, other) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   if (talent(arg, 76) === 1) {
     era.print(lust(name));
   } else if (talent(arg, 85) === 1) {
@@ -303,7 +295,7 @@ const CALM = (name) => `${name}静静地处理着结婚事宜。`;
  * @returns {Promise<number>} 恒 0
  */
 async function orc_marriage(arg, groom_num) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   const groom = itemname(groom_num);
   era.print(`${name}和${groom}结婚了。`);
   era.print('---');
@@ -331,7 +323,7 @@ async function orc_marriage(arg, groom_num) {
  * @returns {Promise<number>} 恒 0
  */
 async function slime_marriage(arg, groom_num) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   const groom = itemname(groom_num);
   era.print(`${name}和${groom}结婚了。`);
   era.print('---');
@@ -359,7 +351,7 @@ async function slime_marriage(arg, groom_num) {
  * @returns {Promise<number>} 恒 0
  */
 async function insect_marriage(arg, groom_num) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   const groom = itemname(groom_num);
   era.print(`${name}和${groom}结婚了。`);
   era.print('---');
@@ -386,7 +378,7 @@ async function insect_marriage(arg, groom_num) {
  * @returns {Promise<number>} 恒 0
  */
 async function ivy_marriage(arg, groom_num) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   const groom = itemname(groom_num);
   era.print(`${name}和${groom}结婚了。`);
   era.print('---');
@@ -410,7 +402,7 @@ async function ivy_marriage(arg, groom_num) {
  * @returns {Promise<number>} 恒 0
  */
 async function syokusyu_marriage(arg, groom_num) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   const groom = itemname(groom_num);
   era.print(`${name}和触手结婚了。`);
   era.print('---');
@@ -437,7 +429,7 @@ async function syokusyu_marriage(arg, groom_num) {
  * @returns {Promise<number>} 恒 0
  */
 async function faily_marriage(arg, groom_num) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   const groom = itemname(groom_num);
   era.print(`${name}和${groom}结婚了。`);
   era.print('---');
@@ -464,7 +456,7 @@ async function faily_marriage(arg, groom_num) {
  * @returns {Promise<number>} 恒 0
  */
 async function giant_marriage(arg, groom_num) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   const groom = itemname(groom_num);
   era.print(`${name}和${groom}结婚了。`);
   era.print(`从今以后，${name}要过着成为${groom}飞机杯的生活了。`);
@@ -510,7 +502,7 @@ function groom_with_prefix(arg, groom_num, prefixes) {
  * @returns {Promise<number>} 恒 0
  */
 async function man_marriage(arg, groom_num) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   const groom = groom_with_prefix(arg, groom_num, [
     [141, '中年'],
     [143, '少年'],
@@ -538,7 +530,7 @@ async function man_marriage(arg, groom_num) {
  * @returns {Promise<number>} 恒 0
  */
 async function girl_marriage(arg, groom_num) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   const groom = groom_with_prefix(arg, groom_num, [
     [140, '熟女'],
     [142, '幼女'],
@@ -567,7 +559,7 @@ async function girl_marriage(arg, groom_num) {
  * @param {(name: string) => string} addict 兽奸中毒档
  */
 function print_beast_reaction(arg, beast, addict) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   if (talent(arg, 136) === 1) {
     era.print(beast(name));
   } else if ((EraChara.get(arg).abl.get(39) || 0) >= 1) {
@@ -584,7 +576,7 @@ function print_beast_reaction(arg, beast, addict) {
  * @returns {number} 恒 0
  */
 function beast_marriage(arg, groom_num) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   const groom = itemname(groom_num);
   era.print(`${name}和${groom}结婚了。`);
   era.print('---');
@@ -610,7 +602,7 @@ function beast_marriage(arg, groom_num) {
  * @returns {Promise<number>} 恒 0
  */
 async function brain_marriage(arg, groom_num) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   const groom = itemname(groom_num);
   era.print(`${name}和${groom}结婚了。`);
   era.print('---');
@@ -635,7 +627,7 @@ async function brain_marriage(arg, groom_num) {
  * @returns {number} 恒 0
  */
 function horse_marriage(arg, groom_num) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   const groom = itemname(groom_num);
   era.print(`${name}和${groom}结婚了。`);
   era.print(`从今以后，${name}要到马厩和${groom}共同生活了。`);
@@ -662,7 +654,7 @@ function horse_marriage(arg, groom_num) {
  * @returns {number} 恒 0
  */
 function marriage_dog(arg) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   era.print(`${name}和野狗结婚了。`);
   era.print(`从今以后，${name}将在狗屋和野狗一起生活。`);
   era.print('---');
@@ -687,7 +679,7 @@ function marriage_dog(arg) {
  * @returns {Promise<number>} 恒 0
  */
 async function marriage_you(arg) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   era.print(`${name}和你结婚了。`);
   era.print(`从今以后，${name}就是魔王的妃子之一了，魔王妃千岁！`);
   await era.waitAnyKey();
@@ -700,7 +692,7 @@ async function marriage_you(arg) {
  * @returns {Promise<number>} 恒 0
  */
 async function marriage_lovers(arg) {
-  const name = name_of(arg);
+  const name = chara_name(arg);
   const lover = EraChara.get(arg).cflag.get(606) || 0;
   era.print(`${name}被允许与信赖的恋人结婚了`);
   era.print(`从此以后${name}和`);
@@ -716,8 +708,8 @@ async function marriage_lovers(arg) {
  * @returns {Promise<number>} 恒 0
  */
 async function slave_marriage(arg, partner) {
-  const name = name_of(arg);
-  const other = name_of(partner);
+  const name = chara_name(arg);
+  const other = chara_name(partner);
   era.print(`${name}和${other}结婚了。`);
   era.print(`从今往后${name}和${other}将携手白头……`);
   await era.waitAnyKey();
@@ -759,7 +751,7 @@ function current_spouse_text(cid) {
     (EraChara.get(0).cflag.get(601) || 0) ===
     (EraChara.get(cid).cflag.get(6) || 0)
   ) {
-    return name_of(0);
+    return chara_name(0);
   }
   // `CFLAG:601 == 0` 的两支分档在上面的 `== 0` 早退之后恒假——死支已删，
   // 精简为可达分支
@@ -767,7 +759,7 @@ function current_spouse_text(cid) {
   if (spouse % 10 === 9) {
     // 一の位が 9：家族册上的人
     const partner = search_family(cid, 'MARRIAGE');
-    return partner > 0 ? name_of(partner) : '无';
+    return partner > 0 ? chara_name(partner) : '无';
   }
   return itemname(spouse);
 }
@@ -816,7 +808,7 @@ function print_marriage_menu(arg) {
   }
   print_choice('返回', 999);
   // 尾部的「目前结婚对象」列
-  era.print(`[${name_of(arg)}目前结婚对象:${current_spouse_text(arg)}]`);
+  era.print(`[${chara_name(arg)}目前结婚对象:${current_spouse_text(arg)}]`);
 }
 
 /**
@@ -861,20 +853,20 @@ async function slave_sub_menu(arg, no_page) {
       return { partner: null, no_page: page }; // 越界（ID 世界改写）
     }
     if ((EraChara.get(pick).cflag.get(1) || 0) === 2) {
-      era.print(`${name_of(pick)}尚未在支配之下。`);
+      era.print(`${chara_name(pick)}尚未在支配之下。`);
       return { partner: null, no_page: page };
     }
     if ((EraChara.get(pick).cflag.get(1) || 0) !== 0) {
-      era.print(`${name_of(pick)}处于无法出席婚礼的状态。`);
+      era.print(`${chara_name(pick)}处于无法出席婚礼的状态。`);
       return { partner: null, no_page: page };
     }
     if ((EraChara.get(pick).cflag.get(601) || 0) !== 0) {
-      era.print(`${name_of(pick)}已婚了。`);
+      era.print(`${chara_name(pick)}已婚了。`);
       return { partner: null, no_page: page };
     }
     // 自恋条件：内层只有这一支，命中即回重画
     if (pick === arg) {
-      era.print(`${name_of(pick)}并不是一个自恋狂。`);
+      era.print(`${chara_name(pick)}并不是一个自恋狂。`);
       return { partner: null, no_page: page };
     }
     return { partner: pick, no_page: page };
@@ -919,7 +911,7 @@ function resolve_groom(arg, groom_num, groom_type, partner, rand) {
       let label = '';
       if (found >= 0) {
         // 恋人就是家族册上的实人：同时把对方那一侧登记好
-        label = name_of(found);
+        label = chara_name(found);
         EraChara.get(found).cflag.set(601, SPOUSE_LOVER); // CFLAG:601
         EraChara.get(found).cflag.set(602, 0); // CFLAG:602
         // 已婚 / 离婚 的状态各进一位
@@ -956,7 +948,7 @@ function resolve_groom(arg, groom_num, groom_type, partner, rand) {
       EraChara.get(partner).cflag.set(601, chara_id_output(arg) + 9);
     }
     return {
-      label: name_of(partner),
+      label: chara_name(partner),
       groom_num: chara_id_output(partner) + 9,
       groom_type,
     };
@@ -1014,7 +1006,7 @@ function virgin_roll(arg, groom_type, partner, rand) {
   if (partner_futa && arg_futa) return rand(5) + 1;
   if (!partner_male && talent(partner, 0) && arg_male) {
     // partner 为女性、arg 为男性：直接让对方破处
-    era.print(`${name_of(partner)}【处女丧失】`);
+    era.print(`${chara_name(partner)}【处女丧失】`);
     EraChara.get(partner).talent.set(0, 0);
   }
   return virgin_b;
@@ -1059,11 +1051,11 @@ function apply_first_kiss(arg) {
     // 既有写法先后写 1 与「你的 ID + 1」（你的 ID 恒 0，两次同值，
     // 第一行是冗余赋值）；#21 起角色 ID 即编号，故两次同值
     EraChara.get(arg).cflag.set(16, FIRST_KISS_YOU);
-    EraChara.get(arg).cstr.set(4, name_of(0)); // CSTR:4
+    EraChara.get(arg).cstr.set(4, chara_name(0)); // CSTR:4
     if ((EraChara.get(0).cflag.get(16) ?? 0) === -1) {
       // 調教者の初吻（NO:ARG + 1 编码）
       EraChara.get(0).cflag.set(16, arg + 1);
-      EraChara.get(0).cstr.set(4, name_of(arg));
+      EraChara.get(0).cstr.set(4, chara_name(arg));
     }
   } else if (spouse === SPOUSE_DOG) {
     EraChara.get(arg).cflag.set(16, FIRST_KISS_DOG);
@@ -1084,7 +1076,7 @@ function apply_cross_marriage(arg) {
   if (!talent(arg, 293) && !talent(arg, 294)) return;
   if ((EraChara.get(arg).exp.get(58) || 0) < 300) return;
   if (talent(arg, T_CROSS_MARRIAGE) !== 0) return;
-  const name = name_of(arg);
+  const name = chara_name(arg);
   era.print(`${name}与肉体・精神接彼此相爱的伙伴结婚了…`);
   era.print('今后将不再是以主从的关系，而是将彼此当成对等的存在来一起生活');
   era.print(`${name}得到了【${talentname(T_CROSS_MARRIAGE)}】`);
@@ -1151,7 +1143,7 @@ async function marriage(arg, rand = default_rand) {
       era.print('对象已婚了。');
       return 0;
     } else if ((EraChara.get(arg).cflag.get(601) || 0) > 0) {
-      era.print(`${name_of(arg)}已婚了。`);
+      era.print(`${chara_name(arg)}已婚了。`);
       return 0;
     }
     // 其余可送达的值只有怪物编号（100-199）：菜单用 monsterplay_list 画，它
@@ -1165,7 +1157,7 @@ async function marriage(arg, rand = default_rand) {
     const resolved = resolve_groom(arg, groom_num, groom_type, partner, rand);
     groom_num = resolved.groom_num;
     groom_type = resolved.groom_type;
-    era.print(`*${name_of(arg)}和${resolved.label}举行了结婚典礼*`);
+    era.print(`*${chara_name(arg)}和${resolved.label}举行了结婚典礼*`);
 
     // 結婚相手と結婚爱情の再設定
     EraChara.get(arg).cflag.set(601, groom_num);
@@ -1218,7 +1210,7 @@ function divorce(arg) {
   }
   EraChara.get(arg).cflag.set(601, 0);
   EraChara.get(arg).cflag.set(609, 0);
-  era.print(`${name_of(arg)}离婚了。`);
+  era.print(`${chara_name(arg)}离婚了。`);
   // 結婚状態の更新（重婚/再婚 → 単婚）
   const state = marriage_state(arg);
   if (state === MARRIAGE_STATE_BIGAMY || state === MARRIAGE_STATE_REMARRIED) {

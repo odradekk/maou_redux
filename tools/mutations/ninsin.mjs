@@ -318,9 +318,9 @@ export default [
   {
     desc: 'M7381 妊娠重置的超乳保护分支失效',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '  if (view.talent.get(119)) {\n    era.print(`${name_of(cid)}超乳仍然淫乱地胀大着缩不回去了。`);',
+    find: '  if (view.talent.get(119)) {\n    era.print(`${chara_name(cid)}超乳仍然淫乱地胀大着缩不回去了。`);',
     replace:
-      '  if (false) {\n    era.print(`${name_of(cid)}超乳仍然淫乱地胀大着缩不回去了。`);',
+      '  if (false) {\n    era.print(`${chara_name(cid)}超乳仍然淫乱地胀大着缩不回去了。`);',
     tests: ['chara-pregnancy'],
     must_mention: '区分超乳与普通胸部',
   },
@@ -610,9 +610,9 @@ export default [
   {
     desc: 'M13254 生育部位文案改回读 0 号角色',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '`${name_of(cid)}平安的${child_birth_place_text(cid)}生下了${description}。`,',
+    find: '`${chara_name(cid)}平安的${child_birth_place_text(cid)}生下了${description}。`,',
     replace:
-      '`${name_of(cid)}平安的${child_birth_place_text(0)}生下了${description}。`,',
+      '`${chara_name(cid)}平安的${child_birth_place_text(0)}生下了${description}。`,',
     tests: ['chara-pregnancy'],
     must_mention: '正常生产分支取母亲的异常妊娠部位',
   },

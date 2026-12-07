@@ -13,7 +13,7 @@
  *     代码是 LOCAL:0 = CFLAG:9 * 10 + 10（LV * 10 + 10）。以代码为准，
  *     注释保留并在此指明——曲线按代码；
  *   - NAME:MASTER / SAVESTR:ARG 都承载名前（CONTEXT.md「称呼」：本作把
- *     SAVESTR:x 赋成 %NAME:x%，两者同值），统一 name_of（#5 决议）；
+ *     SAVESTR:x 赋成 %NAME:x%，两者同值），统一 chara_name（#5 决议）；
  *   - ere 无全局 RAND 序列（#117 决议），st_up 的六处掷骰经注入 rand_n
  *     掷出（缺省 Math.random；turnend 调用点不注入——结算循环的随机量
  *     本就逐回合独立，测试经模块替换注入）；
@@ -29,11 +29,7 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { default_rand } = require('#/utils/numeric');
-
-/** 名字承载（#5 决议；savestr 通道不存在，dungeon-trap.js 同款） */
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
+const { chara_name } = require('#/utils/callname-utils');
 
 /**
  * st_up：单角色升一级的基础数值结算。
@@ -150,7 +146,7 @@ function lvup(cid, rand = default_rand) {
 
   // 升级播报（NAME:MASTER 与 SAVESTR:ARG 同为名前，文件头）
   if (gained > 0) {
-    const local_s = name_of(cid);
+    const local_s = chara_name(cid);
     era.print(`*${local_s}的等级提升为LV${EraChara.get(cid).cflag.level}*`);
   }
   // 初心者（TALENT:291）在战斗中成长到 LV30 → 失去初心者
@@ -158,7 +154,7 @@ function lvup(cid, rand = default_rand) {
     EraChara.get(cid).talent.beginner !== 0 &&
     EraChara.get(cid).cflag.level >= 30
   ) {
-    const local_s = name_of(cid);
+    const local_s = chara_name(cid);
     era.print(`${local_s}在战斗中越发成熟，终于成长成了真正的勇者……`);
     era.print(`${local_s}失去了[初心者]。`);
     EraChara.get(cid).talent.beginner = 0; // TALENT:291（chara 域门面）
@@ -167,4 +163,4 @@ function lvup(cid, rand = default_rand) {
   return gained;
 }
 
-module.exports = { lvup, st_up, name_of };
+module.exports = { lvup, st_up };

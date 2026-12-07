@@ -1682,7 +1682,7 @@ export default [
     file: 'ere/system/train/seiin.js',
     find: `  if (count >= p) {
     if (abl32() < 3) {
-      era.print(\`\${name_of(cid)}的精液中毒达到LV3了\`);
+      era.print(\`\${chara_name(cid)}的精液中毒达到LV3了\`);
       EraChara.get(cid).abl.set(32, 3); // 属主 train
     }
   }`,
@@ -2552,9 +2552,9 @@ export default [
   {
     desc: 'M1024 com201 凌辱收入算式的 ×5 改 ×4',
     file: 'ere/system/train/com-colosseum.js',
-    find: '      era_tflag.add(402, lose(target, 0) * 5 + rand(com_result));\n    } else if (result === 2 && can_vagina) {',
+    find: '      era_tflag.add(402, lose_base(target, 0) * 5 + rand(com_result));\n    } else if (result === 2 && can_vagina) {',
     replace:
-      '      era_tflag.add(402, lose(target, 0) * 4 + rand(com_result));\n    } else if (result === 2 && can_vagina) {',
+      '      era_tflag.add(402, lose_base(target, 0) * 4 + rand(com_result));\n    } else if (result === 2 && can_vagina) {',
     tests: ['com-colosseum'],
     must_mention: '收入 = LOSEBASE:0 × 5',
   },
@@ -3421,9 +3421,9 @@ export default [
   {
     desc: 'M14105 精巢射精文案通常支加回悬空的「的」',
     file: 'ere/system/train/com-vaginasex.js',
-    find: "`${name_of(cid)}的精巢似乎感受到了${heavy ? '强烈的' : ''}冲击`",
+    find: "`${chara_name(cid)}的精巢似乎感受到了${heavy ? '强烈的' : ''}冲击`",
     replace:
-      "`${name_of(cid)}的精巢似乎感受到了${heavy ? '强烈的' : '的'}冲击`",
+      "`${chara_name(cid)}的精巢似乎感受到了${heavy ? '强烈的' : '的'}冲击`",
     tests: ['com-vaginasex'],
     must_mention: '通常射精读得通',
   },
@@ -7428,11 +7428,11 @@ export default [
   {
     desc: 'M9786 AUTO handler：气力０的损耗漏掉 +80（损耗当场生效但少了固定一档）',
     file: 'ere/system/train/source-check.js',
-    find: `    set_lose(0, lose(0) * 2 + 80);
+    find: `    set_lose(0, lose_base(cid, 0) * 2 + 80);
   }
 
   if (!auto) {`,
-    replace: `    set_lose(0, lose(0) * 2); // 变异：漏掉 +80
+    replace: `    set_lose(0, lose_base(cid, 0) * 2); // 变异：漏掉 +80
   }
 
   if (!auto) {`,
@@ -9480,10 +9480,10 @@ export default [
   },
   {
     desc: 'M11005 lose 助手的负值通道写反（deltabase 存正值——损耗反成回复）',
-    file: 'ere/system/train/autotrain.js',
-    find: 'const lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);',
+    file: 'ere/utils/deltabase-utils.js',
+    find: '  return EraChara.get(cid).deltabase.add(idx, -amount);',
     replace:
-      'const lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, v); // 变异：符号写反',
+      '  return EraChara.get(cid).deltabase.add(idx, amount); // 变异：符号写反',
     tests: ['autotrain'],
     must_mention: 'LOSEBASE:0 = 1 → deltabase 负值',
   },
@@ -10183,14 +10183,14 @@ export default [
     find: `  s += '作为侍奉用便器在地下城里服侍着'; //
   era.print(s);`,
     replace: `  s += '作为侍奉用便器在地下城里服侍着'; //
-  era.print(\`\${s}\${benki_player_name()}\${name_of(arg)}\`);`,
+  era.print(\`\${s}\${benki_player_name()}\${chara_name(arg)}\`);`,
     tests: ['benki'],
     must_mention: '收行句在场',
   },
   {
     desc: 'M12261 奉仕分派：对象名丢了角色名（名字与对象名同在一条拼行的行尾）',
     file: 'ere/system/train/benki.js',
-    find: `  era.print(\`\${benki_player_name()}\${name_of(arg)}\`);`,
+    find: `  era.print(\`\${benki_player_name()}\${chara_name(arg)}\`);`,
     replace: `  era.print(\`\${benki_player_name()}\`); // 变异：角色名没了`,
     tests: ['benki'],
     must_mention: '对象名落在下一行行首',
@@ -10198,20 +10198,20 @@ export default [
   {
     desc: 'M12262 奉仕分派：角色名挪回穴句行行首（那条显示行不再带角色名）',
     file: 'ere/system/train/benki.js',
-    find: `  era.print(\`\${benki_player_name()}\${name_of(arg)}\`);
+    find: `  era.print(\`\${benki_player_name()}\${chara_name(arg)}\`);
 
   s = '';`,
-    replace: `  era.print(\`\${benki_player_name()}\${name_of(arg)}\`);
+    replace: `  era.print(\`\${benki_player_name()}\${chara_name(arg)}\`);
 
-  s = \`\${name_of(arg)}\`; // 变异：角色名挪回穴句行`,
+  s = \`\${chara_name(arg)}\`; // 变异：角色名挪回穴句行`,
     tests: ['benki'],
     must_mention: '穴句行不再带角色名',
   },
   {
     desc: 'M12263 奉仕清算：共处理句并回首行，传闻也并回去',
     file: 'ere/system/train/benki.js',
-    find: `  era.print(\`\${name_of(arg)}共处理了\${play}个底层\`);`,
-    replace: `  era.print(\`\${name_of(arg)}共处理了\${play}个底层\${benki_player_name()}的性欲。\${service_rumor(arg, play)}\`); // 变异：并回一行`,
+    find: `  era.print(\`\${chara_name(arg)}共处理了\${play}个底层\`);`,
+    replace: `  era.print(\`\${chara_name(arg)}共处理了\${play}个底层\${benki_player_name()}的性欲。\${service_rumor(arg, play)}\`); // 变异：并回一行`,
     tests: ['benki'],
     must_mention: '共处理句自成一行',
   },
@@ -10236,8 +10236,8 @@ export default [
   {
     desc: 'M12266 同性爱清算：共处理句并回首行，传闻也并回去',
     file: 'ere/system/train/benki.js',
-    find: `  era.print(\`\${name_of(arg)}一共处理了\${play}个\`);`,
-    replace: `  era.print(\`\${name_of(arg)}一共处理了\${play}个\${benki_player_name()}的性欲。\${lesbian_rumor(arg, play)}\`); // 变异：并回一行`,
+    find: `  era.print(\`\${chara_name(arg)}一共处理了\${play}个\`);`,
+    replace: `  era.print(\`\${chara_name(arg)}一共处理了\${play}个\${benki_player_name()}的性欲。\${lesbian_rumor(arg, play)}\`); // 变异：并回一行`,
     tests: ['benki'],
     must_mention: '共处理句自成一行',
   },
@@ -10263,9 +10263,9 @@ export default [
     desc: 'M12257 一般分派清算：共处理句与传闻拆回两行（两者原同属一行）',
     file: 'ere/system/train/benki.js',
     find: `  era.print(
-    \`\${name_of(arg)}共处理了\${play}个\${benki_player_name()}的性欲。\${general_rumor(arg, play)}\`,
+    \`\${chara_name(arg)}共处理了\${play}个\${benki_player_name()}的性欲。\${general_rumor(arg, play)}\`,
   );`,
-    replace: `  era.print(\`\${name_of(arg)}共处理了\${play}个\${benki_player_name()}的性欲。\`); // 变异：拆两行
+    replace: `  era.print(\`\${chara_name(arg)}共处理了\${play}个\${benki_player_name()}的性欲。\`); // 变异：拆两行
   era.print(general_rumor(arg, play));`,
     tests: ['benki'],
     must_mention: '传闻收同一行',
@@ -11506,13 +11506,13 @@ export default [
   {
     desc: 'M17550 结算时又当场写 base（引擎再扣一次 = 双重扣减）',
     file: 'ere/system/train/source-check.js',
-    find: `    lose0 = Math.max(lose(0), 0);
-    lose1 = Math.max(lose(1), 0);`,
-    replace: `    lose0 = Math.max(lose(0), 0);
-    lose1 = Math.max(lose(1), 0);
+    find: `    lose0 = Math.max(lose_base(cid, 0), 0);
+    lose1 = Math.max(lose_base(cid, 1), 0);`,
+    replace: `    lose0 = Math.max(lose_base(cid, 0), 0);
+    lose1 = Math.max(lose_base(cid, 1), 0);
     // 变异：当场结算（引擎再扣一次 = 双重扣减）
     for (const k of [0, 1]) {
-      if (lose(k) !== 0) {
+      if (lose_base(cid, k) !== 0) {
         era.set(\`base:\${cid}:\${k}\`, base_settled(cid, k));
         era.set(\`deltabase:\${cid}:\${k}\`, 0);
       }
@@ -11535,7 +11535,7 @@ export default [
     file: 'ere/system/train/source-check.js',
     find: `  // 体力气力扣减只写 deltabase——base 的加算、钳 0..maxbase 与 deltabase 的`,
     replace: `  for (const k of [0, 1]) {
-    if (lose(k) !== 0) {
+    if (lose_base(cid, k) !== 0) {
       era.set(\`base:\${cid}:\${k}\`, base_settled(cid, k));
       era.set(\`deltabase:\${cid}:\${k}\`, 0);
     }

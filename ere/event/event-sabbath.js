@@ -33,6 +33,7 @@ const era_item = require('#/era-utils/era-item');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
+const { pick } = require('#/utils/list-utils');
 
 function talent(cid, n) {
   return EraChara.get(cid).talent.get(n);
@@ -48,11 +49,6 @@ function add_exp(cid, n, v) {
 }
 function add_juel(cid, n, v) {
   EraChara.get(cid).jewel.add(n, v);
-}
-
-/** 随机取一条（DATAFORM 数组的等价物） */
-function pick(list, rand) {
-  return list[rand(list.length)];
 }
 
 /**

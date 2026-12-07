@@ -125,10 +125,10 @@ export default [
     desc: 'M7861 soul_dislocation 归零康复播报被短路',
     file: 'ere/system/chara/chara-soul-transfer.js',
     find: `    if (next === 0) {
-      era.print(\`\${name_of(cid)}从【\${ex_talentname(0)}】中恢复了\`);
+      era.print(\`\${chara_name(cid)}从【\${ex_talentname(0)}】中恢复了\`);
     }`,
     replace: `    if (false) {
-      era.print(\`\${name_of(cid)}从【\${ex_talentname(0)}】中恢复了\`);
+      era.print(\`\${chara_name(cid)}从【\${ex_talentname(0)}】中恢复了\`);
     }`,
     tests: ['chara-soul-transfer'],
     must_mention: 'soul_dislocation：命中降级，降到 0 时播报康复',
@@ -373,32 +373,32 @@ export default [
   {
     desc: 'M11303 名册魔王行姓名格的空档退回 10 格（5 个全角空格——引擎实测名字比角色行右一个半角字符，#535 验收）',
     file: 'ere/page/page-chara-info.js',
-    find: 'content: `\\u3000\\u3000\\u3000\\u3000 ${name_of(0)}',
-    replace: 'content: `\\u3000\\u3000\\u3000\\u3000\\u3000${name_of(0)}',
+    find: 'content: `\\u3000\\u3000\\u3000\\u3000 ${chara_name(0)}',
+    replace: 'content: `\\u3000\\u3000\\u3000\\u3000\\u3000${chara_name(0)}',
     tests: ['page-chara-info'],
     must_mention: '魔王行与角色行的姓名前缀显示宽度相等',
   },
   {
     desc: 'M11304 名册魔王行姓名格的半角空格被吃掉（空档只剩 8 格，#535）',
     file: 'ere/page/page-chara-info.js',
-    find: 'content: `\\u3000\\u3000\\u3000\\u3000 ${name_of(0)}',
-    replace: 'content: `\\u3000\\u3000\\u3000\\u3000${name_of(0)}',
+    find: 'content: `\\u3000\\u3000\\u3000\\u3000 ${chara_name(0)}',
+    replace: 'content: `\\u3000\\u3000\\u3000\\u3000${chara_name(0)}',
     tests: ['page-chara-info'],
     must_mention: '魔王行与角色行的姓名前缀显示宽度相等',
   },
   {
     desc: 'M11305 名册角色行姓名格多一个空格（前缀 10 格，与魔王行不齐，#535）',
     file: 'ere/page/page-chara-info.js',
-    find: '{\n          content: ` ${name_of(cid)} LV',
-    replace: '{ content: `  ${name_of(cid)} LV',
+    find: '{\n          content: ` ${chara_name(cid)} LV',
+    replace: '{ content: `  ${chara_name(cid)} LV',
     tests: ['page-chara-info'],
     must_mention: '魔王行与角色行的姓名前缀显示宽度相等',
   },
   {
     desc: 'M11306 名册角色行姓名格少了徽章后的空格（前缀 8 格，与魔王行不齐，#535）',
     file: 'ere/page/page-chara-info.js',
-    find: '{\n          content: ` ${name_of(cid)} LV',
-    replace: '{ content: `${name_of(cid)} LV',
+    find: '{\n          content: ` ${chara_name(cid)} LV',
+    replace: '{ content: `${chara_name(cid)} LV',
     tests: ['page-chara-info'],
     must_mention: '魔王行与角色行的姓名前缀显示宽度相等',
   },
@@ -598,9 +598,12 @@ export default [
   {
     desc: 'M11451 换号确认：文案里两个名字对调',
     file: 'ere/page/page-chara-number-swap.js',
-    find: '    era.print(`${name_of(first)}将与${name_of(second)}交换排序编号，确定吗？`);',
-    replace:
-      '    era.print(`${name_of(second)}将与${name_of(first)}交换排序编号，确定吗？`);',
+    find: `    era.print(
+      \`\${chara_name(first)}将与\${chara_name(second)}交换排序编号，确定吗？\`,
+    );`,
+    replace: `    era.print(
+      \`\${chara_name(second)}将与\${chara_name(first)}交换排序编号，确定吗？\`,
+    );`,
     tests: ['page-chara-info'],
     must_mention: '确认文案逐字',
   },
@@ -626,8 +629,8 @@ export default [
   {
     desc: 'M11454 换号行体：职业列被删（GET_JOB_NAME 不再进行文本）',
     file: 'ere/page/page-chara-number-swap.js',
-    find: '      content: ` ${name_of(cid)} ${get_job_name(cid)} LV:${pad_display(',
-    replace: '      content: ` ${name_of(cid)} LV:${pad_display(',
+    find: '      content: ` ${chara_name(cid)} ${get_job_name(cid)} LV:${pad_display(',
+    replace: '      content: ` ${chara_name(cid)} LV:${pad_display(',
     tests: ['page-chara-info'],
     must_mention: '甲带着自己的职业与等级',
   },
@@ -832,9 +835,9 @@ export default [
   {
     desc: 'M13260 等级购买播报改回写魔王名字（奴隶升级也播「你花费了」）',
     file: 'ere/system/chara/chara-info-actions.js',
-    find: '    await era.printAndWait(\n      `${name_of(cid)}花费了${cost}G，购买了经验${need}点`,\n    );',
+    find: '    await era.printAndWait(\n      `${chara_name(cid)}花费了${cost}G，购买了经验${need}点`,\n    );',
     replace:
-      '    await era.printAndWait(\n      `${name_of(0)}花费了${cost}G，购买了经验${need}点`,\n    );',
+      '    await era.printAndWait(\n      `${chara_name(0)}花费了${cost}G，购买了经验${need}点`,\n    );',
     tests: ['chara-info-actions'],
     must_mention: '购买播报用被升级角色的名字',
   },

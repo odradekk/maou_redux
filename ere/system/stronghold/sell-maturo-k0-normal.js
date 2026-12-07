@@ -14,10 +14,7 @@
 
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
-
-function she(id) {
-  return (EraChara.get(id).talent.male || 0) !== 0 ? '他' : '她';
-}
+const { she } = require('#/utils/chara-utils');
 
 /** normal_matu_ge500k：常态 · 魔族 · 五十万以上。 */
 async function normal_matu_ge500k(ctx) {

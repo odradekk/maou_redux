@@ -55,6 +55,7 @@ const {
   pad_display,
   pad_left,
 } = require('#/utils/display-width');
+const { chara_name } = require('#/utils/callname-utils');
 
 // SETCOLOR 128,255,0（选中项绿色）
 const COLOR_SELECTED = 'rgb(128, 255, 0)';
@@ -125,11 +126,6 @@ function item_count(i) {
 /** CFLAG:cid:N 读 */
 function cflag_get(cid, i) {
   return EraChara.get(cid).cflag.get(i) || 0;
-}
-
-/** SAVESTR:cid（部下显示名）——dungeon.js name_of 同款寻址（#5 决议） */
-function name_of(cid) {
-  return era.get(`callname:${cid}:-1`) ?? '';
 }
 
 /**
@@ -233,7 +229,7 @@ async function enemy_exist2(floor) {
     if (cflag_get(cid, 1) !== 2 && cflag_get(cid, 1) !== 3) {
       continue;
     }
-    const name = name_of(cid);
+    const name = chara_name(cid);
     // MAX_NAME_LEN = MAX(STRLENS(SAVESTR:L_CHAR), MAX_NAME_LEN)——
     // STRLENS 按 Shift-JIS 字节计（全角 2），display_width 同尺（#563）
     max_name_len = Math.max(display_width(name), max_name_len);
@@ -302,7 +298,7 @@ async function enemy_exist2(floor) {
     }
     // %SAVESTR:L_CHAR,MAX_NAME_LEN,LEFT%（名字对齐到最长名）
     row_fragments.push({
-      content: `${pad_display(name_of(cid), max_name_len)}\u3000`,
+      content: `${pad_display(chara_name(cid), max_name_len)}\u3000`,
       ...(body_color ? { color: body_color } : {}),
     });
   }
@@ -329,7 +325,7 @@ async function enemy_exist2(floor) {
             color: COLOR_SUBORDINATE,
           },
           // %SAVESTR:COUNT,MAX_NAME_LEN,LEFT%
-          { content: pad_display(name_of(cid), max_name_len) },
+          { content: pad_display(chara_name(cid), max_name_len) },
         ];
         // TALENT:200-211 的素质名依次追加
         for (let t = 200; t < 212; t += 1) {

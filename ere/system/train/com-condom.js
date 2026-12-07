@@ -23,6 +23,7 @@ const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_item = require('#/era-utils/era-item');
 const { MASTER } = require('#/utils/master');
+const { chara_name } = require('#/utils/callname-utils');
 
 /**
  * condom_settings：调教菜单 [103] 的设定画面。
@@ -140,7 +141,7 @@ async function confirm_condom() {
         return 1;
       }
       if (result === 2) {
-        era.print(`今后和${name_of(cid)}做都是直接来。`);
+        era.print(`今后和${chara_name(cid)}做都是直接来。`);
         EraChara.get(cid).cflag.set(61, 2);
         continue; // RESTART
       }
@@ -178,7 +179,7 @@ async function confirm_condom() {
           return 1;
         }
         if (result === 1) {
-          era.print(`今后对${name_of(cid)}不再确认。`);
+          era.print(`今后对${chara_name(cid)}不再确认。`);
           EraChara.get(cid).cflag.set(61, 2);
           return 1;
         }
@@ -212,12 +213,12 @@ async function confirm_condom2() {
       EraChara.get(MASTER).cflag.get(61) !== 2
     ) {
       // （主人的 CFLAG:61——注意是 MASTER 行不是 TARGET 行）
-      era.print(`${name_of(cid)}使用安全套吗？`);
+      era.print(`${chara_name(cid)}使用安全套吗？`);
       era.printButton('- 用', 0);
       era.printButton('- 这次直接来', 1);
       const result = await era.input();
       if (result === 0) {
-        era.print(`${name_of(cid)}戴着套`);
+        era.print(`${chara_name(cid)}戴着套`);
         era_item.condom.count -= 1;
         EraChara.get(cid).tequip.set(37, 1);
       } else if (result === 1) {
@@ -227,11 +228,6 @@ async function confirm_condom2() {
     }
     return 1;
   }
-}
-
-/** %SAVESTR:x% 的名字承载（#5 决议：无 savestr 通道，读 callname） */
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
 }
 
 module.exports = { condom_settings, confirm_condom, confirm_condom2 };

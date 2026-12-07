@@ -99,6 +99,7 @@ const dungeon_bitch_mod = require('#/kojo/kojo-dungeon-bitch');
 const { default_rand } = require('#/utils/numeric');
 const { EQUIP_EFFECT } = require('#/data/equip-const');
 const { SETTING_MASK } = require('#/data/setting-const');
+const { chara_name } = require('#/utils/callname-utils');
 
 const {
   campaign_room,
@@ -113,11 +114,6 @@ const {
 // 战役 1「赤蛮咒森」的族与入口真身在 ere/system/dungeon/dungeon-campaign.js
 // （房间选择 / 讨伐对象 / 踏破与终局三处都要用，故落在比战斗模块更低的位置）。
 // 本文件只把入口留在自己的导出面上，供既有调用点照旧取用。
-
-/** 名字承载（#5 决议；savestr 通道不存在，文件头） */
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
 
 // —— 已换真身的跨域入口（工单 #172 十组 + 附属）——
 
@@ -172,8 +168,8 @@ async function bedroom_battle_male(cid) {
   }
   // SELECTCASE MODE（CASE 1/2/3 同文归并）
   return mode === 0
-    ? `${name_of(0)}从睡梦中醒了过来。`
-    : `${name_of(0)}察觉到了${name_of(cid)}的气息。`;
+    ? `${chara_name(0)}从睡梦中醒了过来。`
+    : `${chara_name(0)}察觉到了${chara_name(cid)}的气息。`;
 }
 
 /**
@@ -197,7 +193,7 @@ const TURN_ABORT = 'abort';
  */
 async function run_dungeon(arg0, rand) {
   const rand_n = rand ?? default_rand;
-  const leader_name = name_of(arg0);
+  const leader_name = chara_name(arg0);
 
   // MAPC：演出用词（战役是「迷宮」，其余「地下城」）
   const mapc = EraChara.get(arg0).cflag.state === 12 ? '迷宫' : '地下城';
@@ -569,7 +565,7 @@ async function dungeon_master_room(ctx) {
         // 两句 PRINTFORM 都不换行 → 拼成同一显示行
         //（本函数返回后半句，一次 print 落行；#548 订正）
         era.print(
-          `${name_of(0)}察觉到了${leader_name}的气息。` +
+          `${chara_name(0)}察觉到了${leader_name}的气息。` +
             (await bedroom_battle_male(arg0)),
         );
       } else {
@@ -1073,7 +1069,7 @@ async function dungeon_battle_campaign(ctx) {
       EraChara.get(ctx.sidea).cflag.state !== 3 &&
       EraChara.get(ctx.sidea).cflag.state !== 12
     ) {
-      era.print(`${name_of(ctx.sidea)}被抓住了…`);
+      era.print(`${chara_name(ctx.sidea)}被抓住了…`);
       EraChara.get(ctx.sidea).cflag.returned_to_town = 0;
       party_del(ctx.sidea);
       turnend += 1;
@@ -1085,7 +1081,7 @@ async function dungeon_battle_campaign(ctx) {
       EraChara.get(ctx.sideb).cflag.state !== 3 &&
       EraChara.get(ctx.sideb).cflag.state !== 12
     ) {
-      era.print(`${name_of(ctx.sideb)}被抓住了…`);
+      era.print(`${chara_name(ctx.sideb)}被抓住了…`);
       EraChara.get(ctx.sideb).cflag.returned_to_town = 0;
       party_del(ctx.sideb);
       turnend += 1;
@@ -1225,7 +1221,7 @@ async function dungeon_key_search(ctx) {
                 await era.waitAnyKey();
               } else {
                 era.print(
-                  `………没有看错，是那时候被${name_of(0)}丢掉的贞操带钥匙。${leader_name}终于找到了贞操带钥匙！`,
+                  `………没有看错，是那时候被${chara_name(0)}丢掉的贞操带钥匙。${leader_name}终于找到了贞操带钥匙！`,
                 );
                 await era.waitAnyKey();
                 era.print(
@@ -1418,7 +1414,7 @@ async function dungeon_rest_phase(ctx) {
   // 熟睡后对同伴降善恶值）
   if (ctx.sidea > 0 && EraChara.get(ctx.sidea).cflag.state === 3) {
     era.print(
-      `${name_of(ctx.sidea)}在大家都熟睡后开始了奇妙的仪式……（同伴的善良值-1）`,
+      `${chara_name(ctx.sidea)}在大家都熟睡后开始了奇妙的仪式……（同伴的善良值-1）`,
     );
     await era.waitAnyKey();
     karma(arg0, -1);
@@ -1428,7 +1424,7 @@ async function dungeon_rest_phase(ctx) {
   }
   if (ctx.sideb > 0 && EraChara.get(ctx.sideb).cflag.state === 3) {
     era.print(
-      `${name_of(ctx.sideb)}在大家都熟睡后开始了奇妙的仪式……（同伴的善良值-1）`,
+      `${chara_name(ctx.sideb)}在大家都熟睡后开始了奇妙的仪式……（同伴的善良值-1）`,
     );
     await era.waitAnyKey();
     karma(arg0, -1);
@@ -1503,9 +1499,9 @@ async function get_down_enemy(arg0) {
     EraChara.get(arg0).cflag.karma <= -150 &&
     EraChara.get(arg0).cflag.state === 2
   ) {
-    era.print(`${name_of(arg0)}背叛了使命，向魔王军投诚了……`);
+    era.print(`${chara_name(arg0)}背叛了使命，向魔王军投诚了……`);
   } else {
-    era.print(`${name_of(arg0)}被抓住了…`);
+    era.print(`${chara_name(arg0)}被抓住了…`);
   }
   // MONEY += CFLAG:580 / 100（所持金的百分之一充公；EX_FLAG:4444
   // 金钱增减镜像）

@@ -45,6 +45,7 @@ const summon_mod = require('#/system/dungeon/monster-summon');
 const { default_rand } = require('#/utils/numeric');
 const { MAX_CHARANUM } = require('#/data/chara-const');
 const { SETTING_BIT } = require('#/data/setting-const');
+const { chara_name } = require('#/utils/callname-utils');
 
 /**
  * 后代 ID 区间的起点：必须在**全部页面固定按钮编号之上**（issue #560）。
@@ -65,10 +66,6 @@ const { SETTING_BIT } = require('#/data/setting-const');
  */
 const FIRST_CHILD_ID = 100000;
 const CHILD_ID_BLOCK_SIZE = 100;
-
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
 
 function talent_name(id) {
   return era.get(`talentname:${id}`) ?? '';
@@ -202,10 +199,10 @@ async function preg_talent_get(cid) {
   }[kind];
   if (place) era.print(place);
   era.print('');
-  era.print(`${name_of(cid)}获得了【${talent_name(153)}】`);
+  era.print(`${chara_name(cid)}获得了【${talent_name(153)}】`);
   const special = { 1: 341, 2: 342, 3: 343, 4: 344 }[kind];
   if (special) {
-    era.print(`${name_of(cid)}获得了【${talent_name(special)}】`);
+    era.print(`${chara_name(cid)}获得了【${talent_name(special)}】`);
     EraChara.get(cid).talent.set(special, 1);
   }
   await era.waitAnyKey();
@@ -219,30 +216,30 @@ function n_breast_grow(cid, rand = default_rand) {
   const view = EraChara.get(cid);
   if (view.talent.get(116)) {
     era.print(
-      `${name_of(cid)}的胸部从【${talent_name(116)}】膨胀为【${talent_name(109)}】了。`,
+      `${chara_name(cid)}的胸部从【${talent_name(116)}】膨胀为【${talent_name(109)}】了。`,
     );
     view.talent.set(116, 0);
     view.talent.set(109, 1);
   } else if (view.talent.get(109)) {
     era.print(
-      `${name_of(cid)}的胸部从【${talent_name(109)}】膨胀为普通大小了。`,
+      `${chara_name(cid)}的胸部从【${talent_name(109)}】膨胀为普通大小了。`,
     );
     view.talent.set(109, 0);
   } else if (view.talent.get(110)) {
     era.print(
-      `${name_of(cid)}的胸部从【${talent_name(110)}】膨胀为【${talent_name(114)}】了。`,
+      `${chara_name(cid)}的胸部从【${talent_name(110)}】膨胀为【${talent_name(114)}】了。`,
     );
     view.talent.set(110, 0);
     view.talent.set(114, 1);
   } else if (view.talent.get(114)) {
     era.print(
-      `${name_of(cid)}的胸部从【${talent_name(114)}】膨胀为【${talent_name(119)}】了。`,
+      `${chara_name(cid)}的胸部从【${talent_name(114)}】膨胀为【${talent_name(119)}】了。`,
     );
     view.talent.set(114, 0);
     view.talent.set(119, 1);
   } else if (!view.talent.get(119)) {
     era.print(
-      `${name_of(cid)}的胸部从普通大小膨胀为【${talent_name(110)}】了。`,
+      `${chara_name(cid)}的胸部从普通大小膨胀为【${talent_name(110)}】了。`,
     );
     view.talent.set(110, 1);
   }
@@ -298,14 +295,14 @@ function n_breast_reverse(cid, rand = default_rand) {
 function n_reset_status(cid, rand = default_rand) {
   const view = EraChara.get(cid);
   if (view.talent.get(119)) {
-    era.print(`${name_of(cid)}超乳仍然淫乱地胀大着缩不回去了。`);
+    era.print(`${chara_name(cid)}超乳仍然淫乱地胀大着缩不回去了。`);
   } else {
     n_breast_reverse(cid, rand);
-    era.print(`由于不再给孩子哺乳，${name_of(cid)}的胸部而变小了。`);
+    era.print(`由于不再给孩子哺乳，${chara_name(cid)}的胸部而变小了。`);
   }
   if (view.talent.get(130) === 1) {
     view.talent.set(130, 0);
-    era.print(`${name_of(cid)}不再泌乳了。`);
+    era.print(`${chara_name(cid)}不再泌乳了。`);
   }
   view.talent.set(153, 0);
   view.talent.set(154, 0);
@@ -383,9 +380,9 @@ async function n_change_status(cid, rand = default_rand) {
     ),
   );
   n_breast_grow(cid, rand);
-  era.print(`由于怀孕，${name_of(cid)}的胸部而变大了。`);
+  era.print(`由于怀孕，${chara_name(cid)}的胸部而变大了。`);
   if (!(EraChara.get(cid).talent.get(130) || 0)) {
-    era.print(`${name_of(cid)}开始分泌母乳了。`);
+    era.print(`${chara_name(cid)}开始分泌母乳了。`);
     await era.waitAnyKey();
     EraChara.get(cid).talent.set(130, 1);
   }
@@ -395,18 +392,18 @@ async function n_change_status(cid, rand = default_rand) {
   const lewd = EraChara.get(cid).talent.get(76) || 0;
 
   if (stress < 100 || cid === 0) {
-    era.print(`${name_of(cid)}高兴地爱抚着自己的肚子………`);
+    era.print(`${chara_name(cid)}高兴地爱抚着自己的肚子………`);
   } else if (!(EraChara.get(cid).talent.get(9) || 0)) {
-    era.print(`${name_of(cid)}呆如木鸡，`);
-    era.print(`${name_of(cid)}的心中，有什么东西坏掉了……`);
-    era.print(`${name_of(cid)}的精神【${talent_name(9)}】了。`);
+    era.print(`${chara_name(cid)}呆如木鸡，`);
+    era.print(`${chara_name(cid)}的心中，有什么东西坏掉了……`);
+    era.print(`${chara_name(cid)}的精神【${talent_name(9)}】了。`);
     await era.waitAnyKey();
     if (love) {
-      era.print(`${name_of(cid)}失去了【${talent_name(85)}】。`);
+      era.print(`${chara_name(cid)}失去了【${talent_name(85)}】。`);
       EraChara.get(cid).talent.set(85, 0);
     }
     if (lewd) {
-      era.print(`${name_of(cid)}失去了【${talent_name(76)}】。`);
+      era.print(`${chara_name(cid)}失去了【${talent_name(76)}】。`);
       EraChara.get(cid).talent.set(76, 0);
     }
     EraChara.get(cid).talent.set(9, 1);
@@ -466,15 +463,16 @@ async function ninsin_aware(cid, rand = default_rand) {
   )
     return 0;
 
-  era.print(`${name_of(cid)}的样子有点奇怪……`);
-  if (source === 1) era.print(`${name_of(cid)}好像有了${name_of(0)}的孩子，`);
+  era.print(`${chara_name(cid)}的样子有点奇怪……`);
+  if (source === 1)
+    era.print(`${chara_name(cid)}好像有了${chara_name(0)}的孩子，`);
   else if (source === 2 || source === 3)
     era.print(
-      `${name_of(cid)}好像有了${EraChara.get(cid).cstr.get(2) || ''}的孩子，`,
+      `${chara_name(cid)}好像有了${EraChara.get(cid).cstr.get(2) || ''}的孩子，`,
     );
   else if (source === 4)
-    era.print(`${name_of(cid)}好像有了连名字都不知道的男人的孩子，`);
-  else if (source === 5) era.print(`${name_of(cid)}好像有了野狗的孩子。`);
+    era.print(`${chara_name(cid)}好像有了连名字都不知道的男人的孩子，`);
+  else if (source === 5) era.print(`${chara_name(cid)}好像有了野狗的孩子。`);
   else if (source === 6) {
     let monster = '怪物';
     if ((EraChara.get(cid).cflag.get(112) || 0) > 0 && rand(3) === 0) {
@@ -482,8 +480,8 @@ async function ninsin_aware(cid, rand = default_rand) {
     } else {
       EraChara.get(cid).cflag.set(112, 0);
     }
-    era.print(`${name_of(cid)}好像有了${monster}的孩子。`);
-  } else era.print(`${name_of(cid)}好像有了狂王的孩子，`);
+    era.print(`${chara_name(cid)}好像有了${monster}的孩子。`);
+  } else era.print(`${chara_name(cid)}好像有了狂王的孩子，`);
   if (source !== 6) era.print('');
   await preg_talent_get(cid);
   if (source === 5 || source === 6) {
@@ -498,16 +496,18 @@ async function ninsin_aware(cid, rand = default_rand) {
 
 /** ninsin_reach_term：临产前移动与迎击召回。 */
 async function ninsin_reach_term(cid, rand = default_rand) {
-  era.print(`${name_of(cid)}快要临盘了……`);
+  era.print(`${chara_name(cid)}快要临盘了……`);
   if ((EraChara.get(cid).cflag.get(1) || 0) === 9) {
-    era.print(`为了准备生产，${name_of(cid)}被移动到了狂王的育儿室。`);
+    era.print(`为了准备生产，${chara_name(cid)}被移动到了狂王的育儿室。`);
     await era.waitAnyKey();
     era.drawLine();
     return 0;
   }
   let state = EraChara.get(cid).cflag.get(1) || 0;
   if (![3, 7, 8].includes(state)) {
-    await era.printAndWait(`为了准备生产，${name_of(cid)}被移动到了育儿室。`);
+    await era.printAndWait(
+      `为了准备生产，${chara_name(cid)}被移动到了育儿室。`,
+    );
     EraChara.get(cid).cflag.set(1, 10);
   }
   if (setting_bit(SETTING_BIT.PREGNANCY_INTERCEPT)) {
@@ -516,7 +516,7 @@ async function ninsin_reach_term(cid, rand = default_rand) {
   } else {
     if (state === 3) {
       await era.printAndWait(
-        `为了准备生产，迎击中的${name_of(cid)}开始了返回。`,
+        `为了准备生产，迎击中的${chara_name(cid)}开始了返回。`,
       );
       EraChara.get(cid).cflag.set(507, 0);
     }
@@ -526,9 +526,11 @@ async function ninsin_reach_term(cid, rand = default_rand) {
   }
   state = EraChara.get(cid).cflag.get(1) || 0;
   if (state === 3) {
-    await era.printAndWait(`为了准备生产，迎击中的${name_of(cid)}开始了返回。`);
+    await era.printAndWait(
+      `为了准备生产，迎击中的${chara_name(cid)}开始了返回。`,
+    );
     if (rand(9) > 0) {
-      await era.printAndWait(`${name_of(cid)}希望被传送召回`);
+      await era.printAndWait(`${chara_name(cid)}希望被传送召回`);
       await chara_info_callback(cid);
     } else {
       EraChara.get(cid).cflag.set(507, 0);
@@ -666,7 +668,7 @@ async function ninsin_give_birth(mother, rand = default_rand) {
 }
 
 function child_description(cid, father) {
-  if (father === 0) return `${name_of(0)}的孩子`;
+  if (father === 0) return `${chara_name(0)}的孩子`;
   if (father >= 0) return `${EraChara.get(cid).cstr.get(2) || ''}的孩子`;
   return (
     {
@@ -694,19 +696,19 @@ async function child_care_change_nurse(cid, rand = default_rand) {
   const broken = EraChara.get(cid).talent.get(9) || 0;
   if (!eligible.length) {
     era.print(
-      `${broken ? '崩坏了的' : '现在的'}${name_of(cid)}不能照顾孩子。找不到照看孩子的人，${name_of(0)}不得已将孩子遗弃了。`,
+      `${broken ? '崩坏了的' : '现在的'}${chara_name(cid)}不能照顾孩子。找不到照看孩子的人，${chara_name(0)}不得已将孩子遗弃了。`,
     );
     await era.waitAnyKey();
     n_reset_status(cid, rand);
     return 0;
   }
   era.print(
-    `${broken ? '崩坏了的' : '现在的'}${name_of(cid)}不能照顾孩子。要把孩子交给谁来照顾？`,
+    `${broken ? '崩坏了的' : '现在的'}${chara_name(cid)}不能照顾孩子。要把孩子交给谁来照顾？`,
   );
   await era.waitAnyKey();
   era.drawLine();
   for (const [index, id] of eligible.entries()) {
-    era.printButton(name_of(id), index);
+    era.printButton(chara_name(id), index);
   }
   era.drawLine();
   const abandon = eligible.length;
@@ -719,7 +721,7 @@ async function child_care_change_nurse(cid, rand = default_rand) {
     await era.clear(1);
   }
   if (selected === abandon) {
-    era.print(`${name_of(0)}不得已将孩子遗弃了。`);
+    era.print(`${chara_name(0)}不得已将孩子遗弃了。`);
     await era.waitAnyKey();
   } else {
     selected = eligible[selected];
@@ -731,16 +733,16 @@ async function child_care_change_nurse(cid, rand = default_rand) {
     EraChara.get(selected).talent.set(154, 1);
     if (selected === era_flag.target) era_flag.target = -1;
     if (selected === era_flag.assi) era_flag.assi = -1;
-    era.print(`${name_of(selected)}开始在育儿室照顾孩子。`);
+    era.print(`${chara_name(selected)}开始在育儿室照顾孩子。`);
     if (
       !(EraChara.get(selected).talent.get(130) || 0) &&
       !(EraChara.get(selected).talent.get(122) || 0)
     ) {
-      era.print(`${name_of(selected)}开始分泌母乳了。`);
+      era.print(`${chara_name(selected)}开始分泌母乳了。`);
       EraChara.get(selected).talent.set(130, 1);
     }
     if (!(EraChara.get(selected).talent.get(122) || 0)) {
-      era.print(`由于给孩子哺乳，${name_of(selected)}的胸部变大了。`);
+      era.print(`由于给孩子哺乳，${chara_name(selected)}的胸部变大了。`);
       n_breast_grow(selected, rand);
     }
     await era.waitAnyKey();
@@ -753,7 +755,9 @@ async function child_care_change_nurse(cid, rand = default_rand) {
 async function child_care_begin(cid, rand = default_rand) {
   if (EraChara.get(cid).talent.get(9) || 0)
     return child_care_change_nurse(cid, rand);
-  era.print(`${cid === 0 ? name_of(0) : name_of(cid)}开始在育儿室照顾孩子。`);
+  era.print(
+    `${cid === 0 ? chara_name(0) : chara_name(cid)}开始在育儿室照顾孩子。`,
+  );
   EraChara.get(cid).cflag.set(1, 10);
   if (era_flag.last_train_target === cid) era_flag.last_train_target = -1;
   if (era_flag.last_assistant === cid) era_flag.last_assistant = -1;
@@ -763,8 +767,8 @@ async function child_care_begin(cid, rand = default_rand) {
     (EraChara.get(cid).cflag.get(111) || 0) === 0 &&
     !(EraChara.get(cid).talent.get(155) || 0)
   ) {
-    era.print(`${name_of(cid)}温柔地哄着为你生下的孩子………`);
-    era.print(`看来${name_of(cid)}的【${talent_name(155)}】觉醒了。`);
+    era.print(`${chara_name(cid)}温柔地哄着为你生下的孩子………`);
+    era.print(`看来${chara_name(cid)}的【${talent_name(155)}】觉醒了。`);
     EraChara.get(cid).talent.set(155, 1);
   }
   await era.waitAnyKey();
@@ -776,7 +780,7 @@ async function ninsin_reach_day(cid, rand = default_rand) {
   const stored_father = EraChara.get(cid).cflag.get(111) || 0;
   const father = resolve_father(cid);
   if (stored_father > 0 && father >= 0) {
-    EraChara.get(cid).cstr.set(2, name_of(father));
+    EraChara.get(cid).cstr.set(2, chara_name(father));
   }
   const description = child_description(
     cid,
@@ -787,11 +791,11 @@ async function ninsin_reach_day(cid, rand = default_rand) {
   const state = EraChara.get(cid).cflag.get(1) || 0;
   if (state === 3 || state === 2) {
     await era.printAndWait(
-      `在地下城内的${name_of(cid)}突然感到一阵剧痛，晕了过去………`,
+      `在地下城内的${chara_name(cid)}突然感到一阵剧痛，晕了过去………`,
     );
     if (father === -2 || father === -3) {
       era.print(
-        `从血泊中醒来的${name_of(cid)}发现自己在昏迷时${child_birth_place_text(cid)}生下了孩子……`,
+        `从血泊中醒来的${chara_name(cid)}发现自己在昏迷时${child_birth_place_text(cid)}生下了孩子……`,
       );
       await ninsin_give_birth(cid, rand);
       EraChara.get(cid).base.set(
@@ -803,7 +807,9 @@ async function ninsin_reach_day(cid, rand = default_rand) {
         int_div(EraChara.get(cid).base.get(1) || 0, 3),
       );
     } else {
-      await era.printAndWait(`从血泊中醒来的${name_of(cid)}发现自己流产了………`);
+      await era.printAndWait(
+        `从血泊中醒来的${chara_name(cid)}发现自己流产了………`,
+      );
       EraChara.get(cid).maxbase.set(
         0,
         int_div(EraChara.get(cid).maxbase.get(0) || 0, 3),
@@ -827,7 +833,7 @@ async function ninsin_reach_day(cid, rand = default_rand) {
     return 0;
   }
   await era.printAndWait(
-    `${name_of(cid)}平安的${child_birth_place_text(cid)}生下了${description}。`,
+    `${chara_name(cid)}平安的${child_birth_place_text(cid)}生下了${description}。`,
   );
   era_flag.target = cid;
   await kojo_event.with_self_kojo_event(12, () =>
@@ -846,7 +852,7 @@ async function ninsin_reach_day(cid, rand = default_rand) {
     !(EraChara.get(0).talent.get(156) || 0) &&
     (EraChara.get(0).talent.get(122) || 0)
   ) {
-    era.print(`${name_of(0)}的【${talent_name(156)}】觉醒了。`);
+    era.print(`${chara_name(0)}的【${talent_name(156)}】觉醒了。`);
     await era.waitAnyKey();
     EraChara.get(0).talent.set(156, 1);
   }
@@ -858,7 +864,7 @@ async function ninsin_reach_day(cid, rand = default_rand) {
     !(EraChara.get(cid).talent.get(343) || 0) &&
     !(EraChara.get(cid).talent.get(344) || 0)
   ) {
-    era.print(`${name_of(cid)}再生的处女膜因为生产而破损了………`);
+    era.print(`${chara_name(cid)}再生的处女膜因为生产而破损了………`);
     EraChara.get(cid).talent.set(0, 0);
   }
   EraChara.get(cid).talent.set(341, 0);
@@ -871,7 +877,7 @@ async function ninsin_reach_day(cid, rand = default_rand) {
 
 /** child_care_depart：育儿结束并生成孩子。 */
 async function child_care_depart(cid, rand = default_rand) {
-  era.print(`${name_of(cid)}照顾的孩子终于可以离开母亲了。`);
+  era.print(`${chara_name(cid)}照顾的孩子终于可以离开母亲了。`);
   era.drawLine();
   await era.waitAnyKey();
   era_flag.target = cid;
@@ -881,7 +887,7 @@ async function child_care_depart(cid, rand = default_rand) {
   const child = await ninsin_give_birth(cid, rand);
   if (child >= 0) {
     await era.printAndWait(
-      `${name_of(cid)}带着起名为${name_of(child)}的孩子离开了育儿室。`,
+      `${chara_name(cid)}带着起名为${chara_name(child)}的孩子离开了育儿室。`,
     );
     EraChara.get(cid).cflag.set(1, 0);
     EraChara.get(child).cflag.set(1, 0);
@@ -914,7 +920,7 @@ async function ninsin_main(rand = default_rand) {
       ) {
         EraChara.get(cid).cflag.set(1, 10);
         era.drawLine();
-        era.print(`${name_of(cid)}被移动到了育儿室中……`);
+        era.print(`${chara_name(cid)}被移动到了育儿室中……`);
         era.drawLine();
       }
     } else if (due + 5 === era_flag.day_count) {
@@ -922,7 +928,7 @@ async function ninsin_main(rand = default_rand) {
       await child_care_depart(cid, rand);
     } else if (EraChara.get(cid).talent.get(154) || 0) {
       era.drawLine();
-      era.print(`${name_of(cid)}在育儿室照顾孩子……`);
+      era.print(`${chara_name(cid)}在育儿室照顾孩子……`);
       era.drawLine();
     }
   }

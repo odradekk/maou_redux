@@ -74,6 +74,7 @@ const {
   clothtype_main2_text,
   clothtype_special_text,
 } = require('#/utils/clothtype-utils');
+const { lose_base } = require('#/utils/deltabase-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
 const { PBAND } = require('#/data/train-const');
@@ -83,8 +84,6 @@ const { PBAND } = require('#/data/train-const');
 // 豁免（#212/#213 的 COMPOUND_SEP 同款处置，动态拼名走本常量）
 const MONSTER_SEP = '・';
 
-// 目标的 LOSEBASE 读数（deltabase 存负值；source-check 同款取反）
-const lose = (cid, k) => -1 * EraChara.get(cid).deltabase.get(k);
 const add_lose = (cid, k, v) => EraChara.get(cid).deltabase.add(k, -v);
 
 /**
@@ -268,7 +267,7 @@ async function com201({ target, player, assi }, rand = default_rand) {
       await era.waitAnyKey();
       add_lose(target, 0, assi_point); // 追加ダメージ
       add_lose(target, 1, assi_point * 5);
-      if (EraChara.get(target).base.get(1) < lose(target, 1)) {
+      if (EraChara.get(target).base.get(1) < lose_base(target, 1)) {
         // 气力 < 累计损耗 → 武器被打掉（陷落由 com_after_arena 报出）
         era.print(
           `然后，${chara_name(assi)}发出痛恨的一击，将${chara_name(target)}的武器打掉了。`,
@@ -341,12 +340,12 @@ async function com201({ target, player, assi }, rand = default_rand) {
       }
       // 死斗场収入（LOSEBASE:0 × 5 + RAND:RESULT；过滤后 RESULT 恒 1，
       // RAND:1 恒 0——按算式照写）
-      era_tflag.add(402, lose(target, 0) * 5 + rand(com_result));
+      era_tflag.add(402, lose_base(target, 0) * 5 + rand(com_result));
     } else if (result === 1) {
       // 助手・胸爱抚（无実行不可检查——COM5 支无結果検査行）
       era.print('＜助手・胸爱抚＞');
       const com_result = await call_insult_com({ target, player, assi }, 5);
-      era_tflag.add(402, lose(target, 0) * 5 + rand(com_result));
+      era_tflag.add(402, lose_base(target, 0) * 5 + rand(com_result));
     } else if (result === 2 && can_vagina) {
       // 助手・背后位
       if (EraChara.get(target).talent.get(122)) {
@@ -357,12 +356,12 @@ async function com201({ target, player, assi }, rand = default_rand) {
       if (com_result === 0) {
         return 0; // 处女を奪わせなかった
       }
-      era_tflag.add(402, lose(target, 0) * 5 + rand(com_result));
+      era_tflag.add(402, lose_base(target, 0) * 5 + rand(com_result));
     } else if (result === 3 && penetrator) {
       // 助手・背后位肛交
       era.print('＜助手・背后位肛交＞');
       const com_result = await call_insult_com({ target, player, assi }, 27);
-      era_tflag.add(402, lose(target, 0) * 5 + rand(com_result));
+      era_tflag.add(402, lose_base(target, 0) * 5 + rand(com_result));
     } else if (result === COLOSSEUM_PASS_KEY) {
       // 暂时放过
       era.print(`${chara_name(MASTER)}叫${chara_name(assi)}退下了……`);
@@ -522,12 +521,12 @@ async function monster_insult_menu({ target, player, assi }, cfg, rand) {
       if (com_result === 0) {
         return 0;
       }
-      era_tflag.add(402, cfg.income(lose(target, 0)) + rand(com_result));
+      era_tflag.add(402, cfg.income(lose_base(target, 0)) + rand(com_result));
     } else if (result === 1) {
       // 胸爱抚
       era.print(`＜${cfg.label}${MONSTER_SEP}胸爱抚＞`);
       const com_result = await call_insult_com({ target, player, assi }, 5);
-      era_tflag.add(402, cfg.income(lose(target, 0)) + rand(com_result));
+      era_tflag.add(402, cfg.income(lose_base(target, 0)) + rand(com_result));
     } else if (result === 2) {
       // 背后位（执行条件比显示条件多一条贞操带复合判定）
       if (
@@ -544,12 +543,12 @@ async function monster_insult_menu({ target, player, assi }, cfg, rand) {
       if (com_result === 0) {
         return 0; // 处女を奪わせなかった
       }
-      era_tflag.add(402, cfg.income(lose(target, 0)) + rand(com_result));
+      era_tflag.add(402, cfg.income(lose_base(target, 0)) + rand(com_result));
     } else if (result === 3) {
       // 背后位肛交
       era.print(`＜${cfg.label}${MONSTER_SEP}背后位肛交＞`);
       const com_result = await call_insult_com({ target, player, assi }, 27);
-      era_tflag.add(402, cfg.income(lose(target, 0)) + rand(com_result));
+      era_tflag.add(402, cfg.income(lose_base(target, 0)) + rand(com_result));
     } else if (result === COLOSSEUM_PASS_KEY) {
       // 暂时放过：整条指令作废（monster_com 按 RETIRE 返回 0，
       // 与 COM201 的放过出口一致）
@@ -610,7 +609,7 @@ async function monster_com(
       const [extra0, extra1] = monster_extra(cfg, level);
       add_lose(target, 0, extra0);
       add_lose(target, 1, extra1);
-      if (EraChara.get(target).base.get(1) < lose(target, 1)) {
+      if (EraChara.get(target).base.get(1) < lose_base(target, 1)) {
         // 気力 < 累计损耗
         era.print(monster_text(cfg.lose_down, target_name));
         await era.waitAnyKey();
@@ -825,7 +824,7 @@ async function com207({ target, player, assi }) {
       era.print(`${target_name}被媚药史莱姆包裹着，动弹不得。`);
       await era.waitAnyKey();
       add_lose(target, 1, level * 10);
-      if (EraChara.get(target).base.get(1) < lose(target, 1)) {
+      if (EraChara.get(target).base.get(1) < lose_base(target, 1)) {
         // 气力低于累计损耗时显示陷落文本
         era.print(`然后，${target_name}被淹没在媚药史莱姆的体内了。`);
         await era.waitAnyKey();

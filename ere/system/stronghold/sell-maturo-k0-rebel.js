@@ -14,10 +14,7 @@
 
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
-
-function she(id) {
-  return (EraChara.get(id).talent.male || 0) !== 0 ? '他' : '她';
-}
+const { she } = require('#/utils/chara-utils');
 
 /** rebel_matu_ge100k：反抗刻印 · 魔族 · 十万以上。 */
 async function rebel_matu_ge100k(ctx) {
