@@ -910,7 +910,10 @@ export default [
     desc: 'M18421 序号插值的地址不再计入「动态地址」（跳过数归零，「全跳过也算绿」失去可见性）（#970）',
     file: 'test/static-address-declared.test.js',
     find: '    const index = parts[parts.length - 1];\n    if (!/^-?\\d+$/.test(index)) {\n      addresses += 1;\n      dynamic += 1;\n      continue;\n    }',
-    replace: '    if (!/^-?\\d+$/.test(index)) {\n      continue;\n    }',
+    replace:
+      '    const index = parts[parts.length - 1];\n    if (!/^-?\\d+$/.test(index)) {\n      continue;\n    }',
+    // 保留 `const index` 声明：删掉它会让测试文件直接 ReferenceError，
+    // 断言输出里没有用例名，静态检查看不到「处动态地址」这句。
     tests: ['static-address-declared'],
     must_mention: '处动态地址',
   },
