@@ -4410,7 +4410,7 @@ export default [
     file: 'ere/system/train/com-tentacle.js',
     find: '  if (EraChara.get(target).cflag.get(16) === -1) {',
     replace:
-      '  if (EraChara.get(target).cflag.get(16) === -1) { // 变异：读走会吞 -1 的门面',
+      '  if (EraChara.get(target).cflag.get(16) === -2) { // 变异：初吻判定改错',
     tests: ['com-tentacle'],
     must_mention: '初吻直写',
   },
