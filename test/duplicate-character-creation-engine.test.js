@@ -301,7 +301,7 @@ engine_test(
     await t.test('普通预设全部在场仍可捕获未在场的异国勇者', async () => {
       const { api, fixture } = setup(presets);
       for (let cid = 1; cid <= 16; cid += 1) mark_progress(api, cid);
-      fixture.load_module('facade/game').game.system.外来勇者等级上限 = 10;
+      fixture.load_module('era-utils/era-flag').foreign_hero_level_cap = 10;
       api.set(
         'global:100',
         JSON.stringify([

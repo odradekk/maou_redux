@@ -1315,17 +1315,17 @@ test('朝フェラ（MORNING_FELLATIO）：SELF_KOJO 以事件码 3 在调教外
   fixture.store.set('flag:7', 1); // SELF_KOJO 的总开关
   const { morning_fellatio } = fixture.load_module('event/event-nextday');
   // 口上本身由 kojo 域的单测覆盖；这里只钉「以事件码 3、在调教外」这一处接入
-  const { game } = fixture.load_module('facade/game');
+  const kojo_event = fixture.load_module('utils/self-kojo-event');
   const events = [];
-  const original = game.train.with_self_kojo_event;
-  game.train.with_self_kojo_event = async (event, callback) => {
+  const original = kojo_event.with_self_kojo_event;
+  kojo_event.with_self_kojo_event = async (event, callback) => {
     events.push(event);
     return callback();
   };
   try {
     await morning_fellatio(() => 0);
   } finally {
-    game.train.with_self_kojo_event = original;
+    kojo_event.with_self_kojo_event = original;
   }
 
   assert.deepEqual(events, [3], 'TFLAG:13 = 3（朝フェラ口上）');
@@ -2921,17 +2921,17 @@ test('夜这い（NIGHT_STALKING_CHECK）：SELF_KOJO 以事件码 5 在调教�
   fixture.store.set('talent:0:122', 1);
   seed_night_candidate(fixture, 31, '温妮');
   const { night_stalking_check } = fixture.load_module('event/event-nextday');
-  const { game } = fixture.load_module('facade/game');
+  const kojo_event = fixture.load_module('utils/self-kojo-event');
   const events = [];
-  const original = game.train.with_self_kojo_event;
-  game.train.with_self_kojo_event = async (event, callback) => {
+  const original = kojo_event.with_self_kojo_event;
+  kojo_event.with_self_kojo_event = async (event, callback) => {
     events.push(event);
     return callback();
   };
   try {
     await night_stalking_check(() => 0);
   } finally {
-    game.train.with_self_kojo_event = original;
+    kojo_event.with_self_kojo_event = original;
   }
 
   assert.deepEqual(events, [5], 'TFLAG:13 = 5（夜这い口上）');

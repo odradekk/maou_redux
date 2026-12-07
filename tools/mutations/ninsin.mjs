@@ -1,6 +1,6 @@
 // 变异条目表切片：issue #346 妊娠、育儿与怪物召唤。
 /** 本分片条数（门 1）：增删条目必须同步改它。 */
-export const COUNT = 78; // #884 +4（M16600-M16603：预设模板字段的读取、读档补填的判据/写入值、奴隶后代改读字段）； #560 起 +2（M11780/M11781：后代 ID 区间与模板号反推）；#653 -3 +5（删反向变异 M7200/M7201/M7203，新增 M13250-M13254 检查修复后的行为）
+export const COUNT = 78; // #884 +4（M16600-M16603：预设模板字段的读取、读档补填的判据/写入值、奴隶后代改读字段）； #560 起 +2（M11780/M11781：后代 ID 区间与模板号反推）；#653 -3 +5（删反向变异 M7200/M7201/M7203，新增 M13250-M13254 检查修复后的行为）；#832 改锚 14 条（M7186/M7202/M7204/M7209/M7210/M7211/M7212/M7213/M7214/M7215/M7380/M7381/M7385/M13253：门面访问器写法改为开发套件访问器，语义不变）
 
 export default [
   {
@@ -54,8 +54,8 @@ export default [
   {
     desc: 'M7186 幼年随机失败边界从 2 漂到 3',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: 'if (cv.年龄 <= 14 && rand(5) > 1)',
-    replace: 'if (cv.年龄 <= 14 && rand(5) > 2)',
+    find: '  if (cv.cflag.get(451) <= 14 && rand(5) > 1) {',
+    replace: '  if (cv.cflag.get(451) <= 14 && rand(5) > 2) {',
     tests: ['chara-pregnancy'],
     must_mention: '幼年筛选 2 失败',
   },
@@ -168,17 +168,17 @@ export default [
   {
     desc: 'M7202 绝壁升档后漏置贫乳',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '    view.绝壁 = 0;\n    view.贫乳 = 1;',
-    replace: '    view.绝壁 = 0;',
+    find: '    view.talent.set(116, 0);\n    view.talent.set(109, 1);',
+    replace: '    view.talent.set(116, 0);',
     tests: ['chara-pregnancy'],
     must_mention: '胸部升档覆盖绝壁',
   },
   {
     desc: 'M7204 体型重算的两个独立设定位误改为同时成立',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '    view.巨乳 = 1;\n  }\n  if (cid !== 0 && (setting_bit(12) || setting_bit(15))) {',
+    find: '    view.talent.set(110, 1);\n  }\n  if (cid !== 0 && (setting_bit(12) || setting_bit(15))) {',
     replace:
-      '    view.巨乳 = 1;\n  }\n  if (cid !== 0 && (setting_bit(12) && setting_bit(15))) {',
+      '    view.talent.set(110, 1);\n  }\n  if (cid !== 0 && (setting_bit(12) && setting_bit(15))) {',
     tests: ['chara-pregnancy'],
     must_mention: '第 12 位或第 15 位单独开启',
   },
@@ -217,15 +217,16 @@ export default [
   {
     desc: 'M7209 贫乳升档后仍保留贫乳',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '    view.贫乳 = 0;\n  } else if (view.巨乳) {',
-    replace: '    view.贫乳 = 1;\n  } else if (view.巨乳) {',
+    find: '    view.talent.set(109, 0);\n  } else if (view.talent.get(110)) {',
+    replace:
+      '    view.talent.set(109, 1);\n  } else if (view.talent.get(110)) {',
     tests: ['chara-pregnancy'],
     must_mention: '胸部升档覆盖绝壁',
   },
   {
     desc: 'M7210 普通胸部升档后漏置巨乳',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '  } else if (!view.超乳) {\n    era.print(',
+    find: '  } else if (!view.talent.get(119)) {\n    era.print(',
     replace: '  } else if (false) {\n    era.print(',
     tests: ['chara-pregnancy'],
     must_mention: '胸部升档覆盖绝壁',
@@ -233,41 +234,42 @@ export default [
   {
     desc: 'M7211 巨乳升档后漏置爆乳',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '    view.巨乳 = 0;\n    view.爆乳 = 1;',
-    replace: '    view.巨乳 = 0;\n    view.爆乳 = 0;',
+    find: '    view.talent.set(110, 0);\n    view.talent.set(114, 1);',
+    replace: '    view.talent.set(110, 0);\n    view.talent.set(114, 0);',
     tests: ['chara-pregnancy'],
     must_mention: '胸部升档覆盖绝壁',
   },
   {
     desc: 'M7212 爆乳升档后漏置超乳',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '    view.爆乳 = 0;\n    view.超乳 = 1;',
-    replace: '    view.爆乳 = 0;\n    view.超乳 = 0;',
+    find: '    view.talent.set(114, 0);\n    view.talent.set(119, 1);',
+    replace: '    view.talent.set(114, 0);\n    view.talent.set(119, 0);',
     tests: ['chara-pregnancy'],
     must_mention: '胸部升档覆盖绝壁',
   },
   {
     desc: 'M7213 爆乳降档后漏置巨乳',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '    view.爆乳 = 0;\n    view.巨乳 = 1;',
-    replace: '    view.爆乳 = 0;\n    view.巨乳 = 0;',
+    find: '    view.talent.set(114, 0);\n    view.talent.set(110, 1);',
+    replace: '    view.talent.set(114, 0);\n    view.talent.set(110, 0);',
     tests: ['chara-pregnancy'],
     must_mention: '胸部降档覆盖绝壁、贫乳、普通、巨乳、爆乳与超乳六种状态',
   },
   {
     desc: 'M7214 巨乳降档后仍保留巨乳',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '  } else if (view.巨乳) {\n    view.巨乳 = 0;\n  } else if (!view.贫乳',
+    find: '  } else if (view.talent.get(110)) {\n    view.talent.set(110, 0);\n  } else if (!view.talent.get(109)',
     replace:
-      '  } else if (view.巨乳) {\n    view.巨乳 = 1;\n  } else if (!view.贫乳',
+      '  } else if (view.talent.get(110)) {\n    view.talent.set(110, 1);\n  } else if (!view.talent.get(109)',
     tests: ['chara-pregnancy'],
     must_mention: '胸部降档覆盖绝壁、贫乳、普通、巨乳、爆乳与超乳六种状态',
   },
   {
     desc: 'M7215 普通胸部降档后漏置贫乳',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '  } else if (!view.贫乳 && !view.绝壁) {\n    view.贫乳 = 1;',
-    replace: '  } else if (!view.贫乳 && !view.绝壁) {\n    view.贫乳 = 0;',
+    find: '  } else if (!view.talent.get(109) && !view.talent.get(116)) {\n    view.talent.set(109, 1);',
+    replace:
+      '  } else if (!view.talent.get(109) && !view.talent.get(116)) {\n    view.talent.set(109, 0);',
     tests: ['chara-pregnancy'],
     must_mention: '胸部降档覆盖绝壁、贫乳、普通、巨乳、爆乳与超乳六种状态',
   },
@@ -308,15 +310,15 @@ export default [
   {
     desc: 'M7380 妊娠重置漏清母乳体质',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '    view.母乳体质 = 0;',
-    replace: '    view.母乳体质 = 1;',
+    find: '    view.talent.set(130, 0);',
+    replace: '    view.talent.set(130, 1);',
     tests: ['chara-pregnancy'],
     must_mention: '独立清除泌乳',
   },
   {
     desc: 'M7381 妊娠重置的超乳保护分支失效',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '  if (view.超乳) {\n    era.print(`${name_of(cid)}超乳仍然淫乱地胀大着缩不回去了。`);',
+    find: '  if (view.talent.get(119)) {\n    era.print(`${name_of(cid)}超乳仍然淫乱地胀大着缩不回去了。`);',
     replace:
       '  if (false) {\n    era.print(`${name_of(cid)}超乳仍然淫乱地胀大着缩不回去了。`);',
     tests: ['chara-pregnancy'],
@@ -350,8 +352,8 @@ export default [
   {
     desc: 'M7385 已妊娠者仍重复进入发觉流程',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '    cv.妊娠 ||\n    cv.育儿中 ||',
-    replace: '    false ||\n    cv.育儿中 ||',
+    find: '    cv.talent.get(153) ||\n    cv.talent.get(154) ||',
+    replace: '    false ||\n    cv.talent.get(154) ||',
     tests: ['chara-pregnancy'],
     must_mention: '全部前置条件',
   },
@@ -600,8 +602,8 @@ export default [
   {
     desc: 'M13253 超乳降档改回写超乳（永不退档）',
     file: 'ere/system/chara/chara-pregnancy.js',
-    find: '    view.超乳 = 0;\n    view.爆乳 = 1;',
-    replace: '    view.超乳 = 1;',
+    find: '    view.talent.set(119, 0);\n    view.talent.set(114, 1);',
+    replace: '    view.talent.set(119, 1);',
     tests: ['chara-pregnancy'],
     must_mention: '超乳 → 爆乳',
   },

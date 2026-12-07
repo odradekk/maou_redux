@@ -13,7 +13,6 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
 const { DispatchFamily } = require('#/system/dispatch/dispatch-family');
 const { remove_curse } = require('#/system/equip/equip-curse');
 const { equip_database } = require('#/system/equip/equip-lookup');
@@ -92,10 +91,9 @@ async function equip_select(cid, rng = default_rand) {
   const w = { 备注: x, 强度: 0, 诅咒: 0 }; // W:8 = X
   const floor = EraChara.get(cid).cflag.get(501); // CFLAG:A:501（阶层）
 
-  // 两枚装饰槽同构（551 → 552；装饰 = CFLAG:551、装饰2 = CFLAG:552，
-  // 门面字段按属主域 event 切片——ere/facade/chara-event.js）
-  for (const field of ['装饰', '装饰2']) {
-    w.存储编号 = chara(cid).event[field]; // W:0 = CFLAG:A:55x
+  // 两枚装饰槽同构（551 → 552；装饰 = CFLAG:551、装饰2 = CFLAG:552）
+  for (const slot of [551, 552]) {
+    w.存储编号 = EraChara.get(cid).cflag.get(slot); // W:0 = CFLAG:A:55x
     const found = equip_database(w);
 
     // `W:0 == -1 || RESULT && W:2 < CFLAG:A:501 && W:5 == 0` 按
@@ -106,7 +104,7 @@ async function equip_select(cid, rng = default_rand) {
       const equipped = await remove_curse(w, cid, rng);
       // RESULT && W:7 == 1（装饰）才装上
       if (equipped && w.部位 === 1) {
-        chara(cid).event[field] = w.存储编号;
+        EraChara.get(cid).cflag.set(slot, w.存储编号);
         // 「勇者把 + 戒指名 + 装备上了。」整行一次输出，随后读键
         era.print(['勇者把', ...equip_ring_spans(w), '装备上了。']);
         await era.waitAnyKey();

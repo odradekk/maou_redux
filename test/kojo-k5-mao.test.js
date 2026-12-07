@@ -543,7 +543,7 @@ test('#625 交谈·自我介绍：名字段与后续同一行（首次与二次�
       f.store.set('abl:17:17', 5); // 的 (TALENT:89 || ABL:17 >= 5)
       f.store.set('abl:17:31', abl31);
       if (talked) {
-        f.load_module('facade/chara').chara(17).kojo.交谈 = 1;
+        f.load_module('era-utils/era-chara').get(17).cflag.set(357, 1);
       }
     });
     const era_flag = fixture.load_module('era-utils/era-flag');
@@ -577,7 +577,7 @@ test('#625 交谈·发出了…的声音：工具档与前后文同一行（首�
         f.store.set(`tequip:17:${tequip}`, 1);
       }
       if (talked) {
-        f.load_module('facade/chara').chara(17).kojo.交谈 = 1;
+        f.load_module('era-utils/era-chara').get(17).cflag.set(357, 1);
       }
     });
     const era_flag = fixture.load_module('era-utils/era-flag');
@@ -665,10 +665,10 @@ test('#625 交谈·前缀行并入各互斥分支（首次与二次两处的六�
         f.store.set('talent:17:76', 1);
       }
       if (seed.not_pulled) {
-        f.load_module('facade/game').game.event.插着不拔 = 1;
+        f.load_module('era-utils/era-tflag').set(60, 1);
       }
       if (talked) {
-        f.load_module('facade/chara').chara(17).kojo.交谈 = 1;
+        f.load_module('era-utils/era-chara').get(17).cflag.set(357, 1);
       }
     });
     const era_flag = fixture.load_module('era-utils/era-flag');
@@ -694,7 +694,7 @@ test('#625 百合 PLAY·前缀行并入两条互斥终点（TIME == 0 / 1 两条
       join_slave_chara(f, 5, '奴隶5');
       f.store.set('talent:17:85', 1); // 爱慕档分支
       f.store.set('cflag:17:262', 3); // 百合 PLAY < 4
-      f.load_module('facade/game').game.train.初吻与自我口上 = 2; // 入口
+      f.load_module('utils/self-kojo-event').first_kiss_event = 2; // 入口
       const era_flag = f.load_module('era-utils/era-flag');
       era_flag.assi = 5;
       era_flag.time = time;
@@ -716,7 +716,7 @@ test('#625 GOHOUBI_REQUEST_KOUJO_K5：兽名与前后文同一行（CFLAG:504 �
   ];
   for (const [req, beast] of cases) {
     const fixture = await setup_k5((f) => {
-      f.load_module('facade/chara').chara(17).stronghold.要求奖赏 = req;
+      f.load_module('era-utils/era-chara').get(17).cflag.set(504, req);
     });
     const { gohoubi_request_koujo_family } = require('./helpers/kojo-families');
     await gohoubi_request_koujo_family.call(5, { args: [] });
@@ -751,7 +751,7 @@ test('SELECTCOM 30 手淫：侍奉精神Lv3以上档不再要求爱慕（#688）
 
 test('SELF_KOJO 调教后自慰：尻穴狂档（TALENT:77）不再叠加淫乱要求（#688），口上开关关闭时在 CFLAG:261=4（本档上限）命中推进到 4', async () => {
   const fixture = await setup_k5((f) => {
-    f.load_module('facade/game').game.train.初吻与自我口上 = 1; // 入口：调教后自慰段
+    f.load_module('utils/self-kojo-event').first_kiss_event = 1; // 入口：调教后自慰段
     f.store.set('flag:7', 0); // 口上开关关闭，档推进上限生效
     f.store.set('cflag:17:261', 4);
     f.store.set('talent:17:77', 1); // 尻穴狂

@@ -44,7 +44,6 @@ const { karma } = require('#/system/chara/chara-stats');
 const { party_del } = require('#/system/dungeon/dungeon-party');
 const { add_ex_item } = require('#/system/dungeon/ex-item');
 const { select_yes_no } = require('#/utils/input-yes-no');
-const { chara } = require('#/facade/chara');
 const { default_rand, times } = require('#/utils/numeric');
 
 /** 判定返回值：不是侵攻中的勇者 */
@@ -394,13 +393,12 @@ function heal_affection(arg, index) {
  * @param {number} delta 加值
  */
 function heal_base(arg, index, delta) {
-  const view = chara(arg).dungeon;
-  const max =
-    index === 0 ? view.体力上限 : EraChara.get(arg).maxbase.get(1) || 0;
-  const next = (index === 0 ? view.体力 : view.气力) + delta;
+  const view = EraChara.get(arg);
+  const max = index === 0 ? view.maxbase.get(0) : view.maxbase.get(1) || 0;
+  const next = (index === 0 ? view.base.get(0) : view.base.get(1)) + delta;
   const capped = Math.min(next, max);
-  if (index === 0) view.体力 = capped;
-  else view.气力 = capped;
+  if (index === 0) view.base.set(0, capped);
+  else view.base.set(1, capped);
 }
 
 /**

@@ -15,10 +15,8 @@
  * 字段（yml/PortCFlag.yml）：
  *   0 数据版本——加入角色时盖的移植版本戳，只有写入点；
  *   1 排序编号——名册「编号」视图的排列键（#545 返工），默认回落角色 ID。
- * 两个字段都直接 era.get/set 具名寻址、不经域门面：portcflag 在
- * tools/facade-names.js 的 PORT_TABLE_OWNERS 里没有属主声明（该文件写明
- * 「第二个字段进来时随字段语义在此声明」，是留给日后并入门面的条件），本字段
- * 只被名册页读写、跨域写径尚未出现，与「数据版本」同款保持直连。
+ * 两个字段都直接 era.get/set 具名寻址、不走开发套件：portcflag 没有跨域
+ * 写径（只被名册页读写），本字段与「数据版本」同款保持直连。
  */
 
 const EraChara = require('#/era-utils/era-chara');

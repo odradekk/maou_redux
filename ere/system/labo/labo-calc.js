@@ -11,15 +11,16 @@
 /* eslint-disable no-irregular-whitespace -- 部位封锁的播报缩进是全角空格（`　　《…被封锁了》`，原文标点保留） */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
+const era_item = require('#/era-utils/era-item');
 const { wearing_cloth_able } = require('#/system/train/cloth');
 const { char_size_generate } = require('#/system/chara/chara-body');
 const { add_chara_ex, DECLARED_CHARA_IDS } = require('#/system/chara/chara-ex');
 const { normalize_idle_status } = require('#/system/chara/chara-init');
 const { get_look_info, KIND } = require('#/system/chara/look-info');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
+const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
 const { default_rand } = require('#/utils/numeric');
@@ -90,12 +91,12 @@ function pay(amount) {
  * @param {number} count 枚数
  */
 function spend_medals(count) {
-  chara(MASTER).event.勋章经验 = medal_count() - count;
+  EraChara.get(MASTER).exp.set(81, medal_count() - count);
 }
 
 /** 勋章清空（苏生与续命的代价） */
 function reset_medal() {
-  chara(MASTER).event.勋章经验 = 0;
+  EraChara.get(MASTER).exp.set(81, 0);
 }
 
 // ————————————————————————————————————————————————
@@ -120,8 +121,8 @@ function regenerated_bust(cid, rand) {
     return; // GETBIT(FLAG:5,12) || GETBIT(FLAG:5,15)
   }
   const body = char_size_generate(cid, cflag(cid, 451), 1, rand);
-  chara(cid).chara.体重 = body[3]; // CFLAG:T:454 = RESULT:3
-  chara(cid).chara.胸围 = body[4]; // CFLAG:T:455 = RESULT:4
+  EraChara.get(cid).cflag.set(454, body[3]); // CFLAG:T:454 = RESULT:3
+  EraChara.get(cid).cflag.set(455, body[4]); // CFLAG:T:455 = RESULT:4
 }
 
 /** 阳具形状的显示名（`《巨根》` 等，0 = 普通） */
@@ -155,29 +156,29 @@ function bustup_guard(cid) {
 function apply_bustup(cid) {
   if (talent(cid, 116)) {
     const line = `《${savestr(cid)}的【${talentname(109)}】消去了》`;
-    chara(cid).chara.绝壁 = 0; // TALENT:T:116 = 0
-    chara(cid).chara.贫乳 = 1; // TALENT:T:109 = 1
+    EraChara.get(cid).talent.set(116, 0); // TALENT:T:116 = 0
+    EraChara.get(cid).talent.set(109, 1); // TALENT:T:109 = 1
     return [line];
   }
   if (talent(cid, 109)) {
     const line = `《${savestr(cid)}的胸是标准大小》`;
-    chara(cid).chara.贫乳 = 0;
+    EraChara.get(cid).talent.set(109, 0);
     return [line];
   }
   if (talent(cid, 110)) {
     const line = `《${savestr(cid)}获得【${talentname(114)}】了》`;
-    chara(cid).chara.巨乳 = 0;
-    chara(cid).chara.爆乳 = 1;
+    EraChara.get(cid).talent.set(110, 0);
+    EraChara.get(cid).talent.set(114, 1);
     return [line];
   }
   if (talent(cid, 114)) {
     const line = `《${savestr(cid)}获得【${talentname(119)}】了》`;
-    chara(cid).chara.爆乳 = 0;
-    chara(cid).chara.超乳 = 1;
+    EraChara.get(cid).talent.set(114, 0);
+    EraChara.get(cid).talent.set(119, 1);
     return [line];
   }
   const line = `《${savestr(cid)}获得【${talentname(110)}】了》`;
-  chara(cid).chara.巨乳 = 1;
+  EraChara.get(cid).talent.set(110, 1);
   return [line];
 }
 
@@ -205,29 +206,29 @@ function bustdown_guard(cid) {
 function apply_bustdown(cid) {
   if (talent(cid, 119)) {
     const line = `《${savestr(cid)}获得了【${talentname(114)}】》`;
-    chara(cid).chara.超乳 = 0;
-    chara(cid).chara.爆乳 = 1;
+    EraChara.get(cid).talent.set(119, 0);
+    EraChara.get(cid).talent.set(114, 1);
     return [line];
   }
   if (talent(cid, 114)) {
     const line = `《${savestr(cid)}获得了【${talentname(110)}】》`;
-    chara(cid).chara.爆乳 = 0;
-    chara(cid).chara.巨乳 = 1;
+    EraChara.get(cid).talent.set(114, 0);
+    EraChara.get(cid).talent.set(110, 1);
     return [line];
   }
   if (talent(cid, 110)) {
     const line = `《${savestr(cid)}的胸是标准大小》`;
-    chara(cid).chara.巨乳 = 0;
+    EraChara.get(cid).talent.set(110, 0);
     return [line];
   }
   if (talent(cid, 109)) {
     const line = `《${savestr(cid)}的胸部线条完全没有了》`;
-    chara(cid).chara.贫乳 = 0;
-    chara(cid).chara.绝壁 = 1;
+    EraChara.get(cid).talent.set(109, 0);
+    EraChara.get(cid).talent.set(116, 1);
     return [line];
   }
   const line = `《${savestr(cid)}获得了【${talentname(109)}】》`;
-  chara(cid).chara.贫乳 = 1;
+  EraChara.get(cid).talent.set(109, 1);
   return [line];
 }
 
@@ -242,10 +243,10 @@ function apply_bustdown(cid) {
  * @returns {string[]} 要打印的播报行
  */
 function apply_futanari(cid, shape) {
-  chara(cid).chara.扶她 = 1;
-  chara(cid).stronghold.肉芽诅咒 = 0; // TALENT:T:326 = 0（属主 stronghold）
-  chara(cid).chara.阴茎的状态 = shape;
-  chara(cid).train.童贞 = 1;
+  EraChara.get(cid).talent.set(121, 1);
+  EraChara.get(cid).talent.set(326, 0); // TALENT:T:326 = 0（属主 stronghold）
+  EraChara.get(cid).talent.set(318, shape);
+  EraChara.get(cid).talent.set(1, 1);
   return [
     `《${savestr(cid)}获得【${talentname(121)}】了》`,
     '阴茎的状态：', // PRINT
@@ -266,7 +267,7 @@ const TATOO_NAME = {
 };
 
 /**
- * 刺青的刻印/消去：刺青位 CSTR:10-19 在 ownership 里无测量事实
+ * 刺青的刻印/消去：刺青位 CSTR:10-19 在#832 已删除的 ownership 区段表里无测量事实
  * （cstr 表实测下标 11 个，不含 10-19），且寻址含变量段、本就是动态下标
  * ——按既有做法直写。
  * @param {number} cid 角色 ID
@@ -290,9 +291,9 @@ function apply_tattoo(cid, part, text) {
  */
 function hair_color_preview(cid, color) {
   const before = talent(cid, 300);
-  chara(cid).chara.头发颜色 = color; // SWAP TALENT:T:头发颜色, COL
+  EraChara.get(cid).talent.set(300, color); // SWAP TALENT:T:头发颜色, COL
   const shown = hair_color_name(cid); // GET_LOOK_INFO
-  chara(cid).chara.头发颜色 = before; // SWAP 换回
+  EraChara.get(cid).talent.set(300, before); // SWAP 换回
   return shown;
 }
 
@@ -303,7 +304,7 @@ function hair_color_preview(cid, color) {
  * @returns {string} 要打印的播报行
  */
 function apply_hair_color(cid, color) {
-  chara(cid).chara.头发颜色 = color; // TALENT:T:头发颜色 = COL
+  EraChara.get(cid).talent.set(300, color); // TALENT:T:头发颜色 = COL
   return `《${savestr(cid)}的发色变成【${hair_color_name(cid)}】了》`;
 }
 
@@ -336,13 +337,13 @@ function skin_color_name(cid) {
  */
 function apply_skin_color(cid, col) {
   const current = skin_color_name(cid);
-  chara(cid).chara.白皙 = 0;
-  chara(cid).chara.褐色肌肤 = 0;
-  chara(cid).chara.恶魔肌肤 = 0;
+  EraChara.get(cid).talent.set(255, 0);
+  EraChara.get(cid).talent.set(253, 0);
+  EraChara.get(cid).talent.set(244, 0);
   if (col === 1) {
-    chara(cid).chara.白皙 = 1;
+    EraChara.get(cid).talent.set(255, 1);
   } else if (col === 2) {
-    chara(cid).chara.褐色肌肤 = 1;
+    EraChara.get(cid).talent.set(253, 1);
   }
   return `《${savestr(cid)}的${current}变成${SKIN_NAMES[col]}了》`;
 }
@@ -393,7 +394,10 @@ function block_feeling_rows(cid) {
  * @returns {string} 要打印的播报行
  */
 function apply_block_feeling(cid, pid) {
-  chara(cid).chara[PID_TALENT_NAMES[pid]] = talent(cid, PID_TALENT[pid]) | 2;
+  EraChara.get(cid).talent.set(
+    PID_TALENT[pid],
+    talent(cid, PID_TALENT[pid]) | 2,
+  );
   const part_label = talent(cid, 122)
     ? PID_LABEL_MALE[pid]
     : PID_LABEL_FEMALE[pid];
@@ -415,8 +419,8 @@ function apply_amnesia_reset(cid) {
     era_flag.assi = 0;
   }
   // 前回助手だった場合は解除
-  if (game.event.上次助手 === cid) {
-    game.event.上次助手 = -1;
+  if (era_flag.last_assistant === cid) {
+    era_flag.last_assistant = -1;
   }
 
   // ABL / MARK / JUEL / 特殊性癖（74-78）全清（动态下标，无属主判定）
@@ -434,13 +438,13 @@ function apply_amnesia_reset(cid) {
   }
 
   // 陥落系素質
-  chara(cid).stronghold.爱慕 = 0; // TALENT:D:85 = 0
-  chara(cid).event.盲从 = 0; // TALENT:D:86 = 0
+  EraChara.get(cid).talent.set(85, 0); // TALENT:D:85 = 0
+  EraChara.get(cid).talent.set(86, 0); // TALENT:D:86 = 0
 
   // CFLAG の初期化
-  chara(cid).stronghold.出售与助手资格 = 0; // CFLAG:D:0 = 0
-  chara(cid).chara.好感度 = 0; // CFLAG:D:2 = 0
-  chara(cid).stronghold.调教回数 = 0; // CFLAG:D:10 = 0
+  EraChara.get(cid).cflag.set(0, 0); // CFLAG:D:0 = 0
+  EraChara.get(cid).cflag.set(2, 0); // CFLAG:D:2 = 0
+  EraChara.get(cid).cflag.set(10, 0); // CFLAG:D:10 = 0
 }
 
 /**
@@ -463,7 +467,7 @@ function amnesia_state(cid) {
  * @param {number} cid 角色 ID
  */
 function mark_amnesia_broken(cid) {
-  chara(cid).stronghold.崩坏 = 1; // TALENT:D:9 = 1
+  EraChara.get(cid).talent.set(9, 1); // TALENT:D:9 = 1
 }
 
 // ————————————————————————————————————————————————
@@ -520,10 +524,10 @@ function apply_st_up(cid, b, times) {
     return '气力强化了。';
   }
   if (b === 2) {
-    chara(cid).chara.基础攻击 = cflag(cid, 13) + times; // CFLAG:T:13 += RESULT
+    EraChara.get(cid).cflag.set(13, cflag(cid, 13) + times); // CFLAG:T:13 += RESULT
     return '攻击强化了。';
   }
-  chara(cid).chara.基础防御 = cflag(cid, 14) + times;
+  EraChara.get(cid).cflag.set(14, cflag(cid, 14) + times);
   return '防御强化了。';
 }
 
@@ -569,7 +573,7 @@ function apply_washing(cid, b) {
  * @returns {string} 要打印的播报行
  */
 function buy_tentacles() {
-  game.stronghold.触手生物 = 1; // ITEM:90 = 1
+  era_item.tentacle_creature.count = 1; // ITEM:90 = 1
   return `《${itemname(90)}入手了》`;
 }
 
@@ -617,11 +621,11 @@ function apply_given_life(cid) {
   const lines = [];
   if (talent(cid, 124)) {
     lines.push(`${savestr(cid)}的寿命被延长了`);
-    chara(cid).chara.动物耳朵 = 0; // TALENT:T:124 = 0
+    EraChara.get(cid).talent.set(124, 0); // TALENT:T:124 = 0
   }
   if (base(cid, 10) > 0) {
     lines.push(`${savestr(cid)}的寿命还有很久，无需延长。`);
-    chara(cid).stronghold.寿命 = 0; // BASE:T:10 = 0
+    EraChara.get(cid).base.set(10, 0); // BASE:T:10 = 0
   }
   return lines;
 }
@@ -692,7 +696,7 @@ function chastity_key_guard(cid) {
  * @returns {string[]} 要打印的播报行
  */
 function apply_chastity_key(cid) {
-  chara(cid).stronghold.贞操带钥匙已丢弃 = 0; // CFLAG:T:49 = 0
+  EraChara.get(cid).cflag.set(49, 0); // CFLAG:T:49 = 0
   return [`《${savestr(cid)}的贞操带钥匙找到了》`, '《【勋章】不见了》'];
 }
 
@@ -715,8 +719,8 @@ function specialtalent_swap(cid) {
     mark(cid, 1) === 3 &&
     mark(cid, 2) === 3
   ) {
-    chara(cid).stronghold.爱慕 = 0; // TALENT:T:85 = 0
-    chara(cid).stronghold.淫乱 = 1; // TALENT:T:76 = 1
+    EraChara.get(cid).talent.set(85, 0); // TALENT:T:85 = 0
+    EraChara.get(cid).talent.set(76, 1); // TALENT:T:76 = 1
     return {
       ok: true,
       lines: [
@@ -736,8 +740,8 @@ function specialtalent_swap(cid) {
     mark(cid, 2) === 3 &&
     abl(cid, 16) >= 3
   ) {
-    chara(cid).stronghold.淫乱 = 0;
-    chara(cid).stronghold.爱慕 = 1;
+    EraChara.get(cid).talent.set(76, 0);
+    EraChara.get(cid).talent.set(85, 1);
     return {
       ok: true,
       lines: [
@@ -762,9 +766,9 @@ function specialtalent_swap(cid) {
  * @returns {string} 要打印的播报行
  */
 function apply_free_train(cid, text) {
-  chara(cid).stronghold.自由调教内容 = text; // CSTR:LOCAL:7 = %RESULTS%
-  chara(cid).train.局部感觉 = 0; // ABL:LOCAL:4 = 0
-  chara(cid).train.局部中毒 = 0; // ABL:LOCAL:40 = 0
+  EraChara.get(cid).cstr.set(7, text); // CSTR:LOCAL:7 = %RESULTS%
+  EraChara.get(cid).abl.set(4, 0); // ABL:LOCAL:4 = 0
+  EraChara.get(cid).abl.set(40, 0); // ABL:LOCAL:40 = 0
   era.set(`juel:${cid}:15`, 0); // JUEL:LOCAL:15 = 0（无属主产物，直写）
   if (text === '') {
     return '自由局部调教重置完毕。';
@@ -902,7 +906,7 @@ function labo_dr_get_talent(cid, index, message) {
 function labo_dr_change_hair_color(cid, color) {
   if (talent(cid, 300) !== color) {
     const before = `${savestr(cid)}的头发颜色从${hair_color_name(cid)}`; // PRINTFORM
-    chara(cid).chara.头发颜色 = color; // TALENT:ARG:头发颜色 = ARG:1
+    EraChara.get(cid).talent.set(300, color); // TALENT:ARG:头发颜色 = ARG:1
     return [before, `变成${hair_color_name(cid)}了`]; // PRINTFORMW
   }
   return [];
@@ -918,10 +922,10 @@ function labo_dr_change_hair_color(cid, color) {
 function apply_rebirth(cid, type_id, rand = default_rand) {
   // 种族切换（原种族只在首次转生时记录）
   if (talent(cid, 314) !== 9) {
-    chara(cid).chara.原种族 = talent(cid, 314);
+    EraChara.get(cid).talent.set(321, talent(cid, 314));
   }
-  chara(cid).chara.种族 = 9;
-  chara(cid).chara.现种族 = type_id;
+  EraChara.get(cid).talent.set(314, 9);
+  EraChara.get(cid).talent.set(322, type_id);
   const lines = [
     '浓郁的魔力充斥四周………',
     `${savestr(cid)}的转生仪式成功了，已经转生为`,
@@ -969,20 +973,20 @@ async function apply_summon(id) {
   era.addCharacter(id); // ADDCHARA LOCAL
   const new_cid = id;
   await add_chara_ex_defined(new_cid); // CALL ADDCHARA_EX, CHARANUM-1
-  chara(new_cid).chara.加入时名字 = chara_name(new_cid);
+  EraChara.get(new_cid).cstr.set(1, chara_name(new_cid));
   const prev_target = era_flag.target; // LOCAL:2 = TARGET
   era_flag.target = new_cid; // TARGET = LOCAL:1
   wearing_cloth_able(new_cid); // CALL WEARING_CLOTH_ABLE
   era_flag.target = prev_target; // TARGET = LOCAL:2
 
-  chara(new_cid).stronghold.魔王之影 = 1; // TALENT:(LOCAL:1):286-292 = 1
-  chara(new_cid).invasion.状态 = 11; // CFLAG:(LOCAL:1):1 = 11（召喚酔い）
-  chara(new_cid).chara.命名检查 = 1; // CFLAG:(LOCAL:1):420 = 1
+  EraChara.get(new_cid).talent.set(292, 1); // TALENT:(LOCAL:1):286-292 = 1
+  EraChara.get(new_cid).cflag.set(1, 11); // CFLAG:(LOCAL:1):1 = 11（召喚酔い）
+  EraChara.get(new_cid).cflag.set(420, 1); // CFLAG:(LOCAL:1):420 = 1
   for (let idx = 800; idx < 810; idx += 1) {
     era.set(`cflag:${new_cid}:${idx}`, 0); // （动态下标，直写）
   }
-  chara(MASTER).chara.等级 = cflag(MASTER, 9) - 30; // CFLAG:0:9 -= 30
-  game.invasion.肉便器数 = game.invasion.肉便器数 - 30; // FLAG:83 -= 30
+  EraChara.get(MASTER).cflag.set(9, cflag(MASTER, 9) - 30); // CFLAG:0:9 -= 30
+  era_flag.meat_toilet_count = era_flag.meat_toilet_count - 30; // FLAG:83 -= 30
   return new_cid;
 }
 
@@ -1032,10 +1036,10 @@ function penis_remodel_intro(cid) {
  * @returns {string[]} 要打印的播报行
  */
 function apply_penis_remodel(cid, shape) {
-  chara(cid).chara.扶她 = 1; // TALENT:T:121 = 1
-  chara(cid).stronghold.肉芽诅咒 = 0; // TALENT:T:326 = 0（属主 stronghold）
-  chara(cid).chara.阴茎的状态 = shape; // TALENT:T:318 = RESULT
-  chara(cid).train.童贞 = 1; // TALENT:T:1 = 1
+  EraChara.get(cid).talent.set(121, 1); // TALENT:T:121 = 1
+  EraChara.get(cid).talent.set(326, 0); // TALENT:T:326 = 0（属主 stronghold）
+  EraChara.get(cid).talent.set(318, shape); // TALENT:T:318 = RESULT
+  EraChara.get(cid).talent.set(1, 1); // TALENT:T:1 = 1
   return [
     `《${savestr(cid)}获得【${talentname(121)}】了》`,
     '肉棒的状态：', // PRINT
@@ -1070,7 +1074,7 @@ async function add_chara_ex_defined(cid) {
  * @returns {Promise<unknown>}
  */
 function with_self_kojo(event, callback) {
-  return game.train.with_self_kojo_event(event, callback);
+  return kojo_event.with_self_kojo_event(event, callback);
 }
 
 module.exports = {

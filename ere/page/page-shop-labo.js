@@ -597,7 +597,7 @@ async function shojo_seal_off() {
 /**
  * tatoo_set_off：刺青的刻印/消去（部位 ＋ 自由文字两段输入）。
  *
- * 刺青位 CSTR:10-19 在 ownership 里无测量事实（cstr 表实测下标 11 个，
+ * 刺青位 CSTR:10-19 在#832 已删除的 ownership 区段表里无测量事实（cstr 表实测下标 11 个，
  * 不含 10-19），且寻址含变量段、本就是动态下标——写入在 labo-calc 里直写。
  */
 async function tatoo_set_off() {

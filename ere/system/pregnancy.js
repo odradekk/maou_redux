@@ -33,7 +33,7 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const { self_kojo } = require('#/kojo/kojo-system');
-const { game } = require('#/facade/game');
+const kojo_event = require('#/utils/self-kojo-event');
 const era_flag = require('#/era-utils/era-flag');
 const { nid } = require('#/system/chara/chara-family');
 const { chara_name } = require('#/utils/callname-utils');
@@ -478,7 +478,7 @@ async function child_care_chara(arg) {
   await era.printAndWait(`你去了${chara_name(arg)}的育儿室。`);
   era.print(''); // 空行
   era_flag.target = arg; // TARGET = ARG
-  await game.train.with_self_kojo_event(13, () =>
+  await kojo_event.with_self_kojo_event(13, () =>
     self_kojo(undefined, undefined, true),
   ); // 口上事件码 13 后调 SELF_KOJO
   return 0;

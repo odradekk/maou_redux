@@ -30,8 +30,7 @@ const {
   nid_get_type,
   chara_name_random_define,
 } = require('#/system/chara/chara-name');
-const { game } = require('#/facade/game');
-const { chara } = require('#/facade/chara');
+const kojo_event = require('#/utils/self-kojo-event');
 const { self_kojo } = require('#/kojo/kojo-system');
 const { ntr_child_birth } = require('#/system/ntr');
 const era_flag = require('#/era-utils/era-flag');
@@ -216,35 +215,35 @@ async function preg_talent_get(cid) {
 
 /** n_breast_grow：胸部尺寸上升一档。 */
 function n_breast_grow(cid, rand = default_rand) {
-  const view = chara(cid).chara;
-  if (view.绝壁) {
+  const view = EraChara.get(cid);
+  if (view.talent.get(116)) {
     era.print(
       `${name_of(cid)}的胸部从【${talent_name(116)}】膨胀为【${talent_name(109)}】了。`,
     );
-    view.绝壁 = 0;
-    view.贫乳 = 1;
-  } else if (view.贫乳) {
+    view.talent.set(116, 0);
+    view.talent.set(109, 1);
+  } else if (view.talent.get(109)) {
     era.print(
       `${name_of(cid)}的胸部从【${talent_name(109)}】膨胀为普通大小了。`,
     );
-    view.贫乳 = 0;
-  } else if (view.巨乳) {
+    view.talent.set(109, 0);
+  } else if (view.talent.get(110)) {
     era.print(
       `${name_of(cid)}的胸部从【${talent_name(110)}】膨胀为【${talent_name(114)}】了。`,
     );
-    view.巨乳 = 0;
-    view.爆乳 = 1;
-  } else if (view.爆乳) {
+    view.talent.set(110, 0);
+    view.talent.set(114, 1);
+  } else if (view.talent.get(114)) {
     era.print(
       `${name_of(cid)}的胸部从【${talent_name(114)}】膨胀为【${talent_name(119)}】了。`,
     );
-    view.爆乳 = 0;
-    view.超乳 = 1;
-  } else if (!view.超乳) {
+    view.talent.set(114, 0);
+    view.talent.set(119, 1);
+  } else if (!view.talent.get(119)) {
     era.print(
       `${name_of(cid)}的胸部从普通大小膨胀为【${talent_name(110)}】了。`,
     );
-    view.巨乳 = 1;
+    view.talent.set(110, 1);
   }
   if (cid !== 0 && (setting_bit(12) || setting_bit(15))) {
     const result = char_size_generate(
@@ -261,17 +260,17 @@ function n_breast_grow(cid, rand = default_rand) {
 
 /** n_breast_reverse：胸部尺寸下降一档。 */
 function n_breast_reverse(cid, rand = default_rand) {
-  const view = chara(cid).chara;
-  if (view.超乳) {
-    view.超乳 = 0;
-    view.爆乳 = 1;
-  } else if (view.爆乳) {
-    view.爆乳 = 0;
-    view.巨乳 = 1;
-  } else if (view.巨乳) {
-    view.巨乳 = 0;
-  } else if (!view.贫乳 && !view.绝壁) {
-    view.贫乳 = 1;
+  const view = EraChara.get(cid);
+  if (view.talent.get(119)) {
+    view.talent.set(119, 0);
+    view.talent.set(114, 1);
+  } else if (view.talent.get(114)) {
+    view.talent.set(114, 0);
+    view.talent.set(110, 1);
+  } else if (view.talent.get(110)) {
+    view.talent.set(110, 0);
+  } else if (!view.talent.get(109) && !view.talent.get(116)) {
+    view.talent.set(109, 1);
   } else {
     return 0;
   }
@@ -290,19 +289,19 @@ function n_breast_reverse(cid, rand = default_rand) {
 
 /** n_reset_status：妊娠/育儿结束后的恢复。 */
 function n_reset_status(cid, rand = default_rand) {
-  const view = chara(cid).chara;
-  if (view.超乳) {
+  const view = EraChara.get(cid);
+  if (view.talent.get(119)) {
     era.print(`${name_of(cid)}超乳仍然淫乱地胀大着缩不回去了。`);
   } else {
     n_breast_reverse(cid, rand);
     era.print(`由于不再给孩子哺乳，${name_of(cid)}的胸部而变小了。`);
   }
-  if (view.母乳体质 === 1) {
-    view.母乳体质 = 0;
+  if (view.talent.get(130) === 1) {
+    view.talent.set(130, 0);
     era.print(`${name_of(cid)}不再泌乳了。`);
   }
-  view.妊娠 = 0;
-  view.育儿中 = 0;
+  view.talent.set(153, 0);
+  view.talent.set(154, 0);
   EraChara.get(cid).maxbase.set(0, EraChara.get(cid).maxbase.get(0) + 500);
   n_flag_clear(cid);
   return 0;
@@ -407,7 +406,7 @@ async function n_change_status(cid, rand = default_rand) {
     await era.waitAnyKey();
   }
   era_flag.target = cid;
-  await game.train.with_self_kojo_event(11, () =>
+  await kojo_event.with_self_kojo_event(11, () =>
     self_kojo(rand, undefined, true),
   );
   era.drawLine();
@@ -416,27 +415,32 @@ async function n_change_status(cid, rand = default_rand) {
 
 /** ninsin_aware：检查受孕条件并进入妊娠状态。 */
 async function ninsin_aware(cid, rand = default_rand) {
-  const cv = chara(cid).chara;
+  const cv = EraChara.get(cid);
   if (
-    cv.妊娠 ||
-    cv.育儿中 ||
-    cv.乳内妊娠 ||
-    cv.精巢妊娠 ||
-    cv.肛内妊娠 ||
-    cv.口内妊娠
+    cv.talent.get(153) ||
+    cv.talent.get(154) ||
+    cv.talent.get(341) ||
+    cv.talent.get(342) ||
+    cv.talent.get(343) ||
+    cv.talent.get(344)
   )
     return 0;
   if (!setting_bit(2)) return 0;
   const abnormal = EraChara.get(cid).talent.get(340) || 0;
-  if ((cv.处女 || cv.私处封印 || cv.男人) && !abnormal) return 0;
-  if (cv.年龄 <= 9) {
+  if (
+    (cv.talent.get(0) || cv.talent.get(273) || cv.talent.get(122)) &&
+    !abnormal
+  )
+    return 0;
+  if (cv.cflag.get(451) <= 9) {
     n_flag_clear(cid);
     return 0;
   }
   const kind = EraChara.get(cid).cflag.get(113) || 0;
   if ([1, 2, 3, 4].includes(kind) && !abnormal) return 0;
-  if (kind === 2 && !EraChara.get(cid).talent.get(121) && !cv.男人) return 0;
-  if (cv.年龄 <= 14 && rand(5) > 1) {
+  if (kind === 2 && !EraChara.get(cid).talent.get(121) && !cv.talent.get(122))
+    return 0;
+  if (cv.cflag.get(451) <= 14 && rand(5) > 1) {
     n_flag_clear(cid);
     return 0;
   }
@@ -479,7 +483,7 @@ async function ninsin_aware(cid, rand = default_rand) {
     era.print('异种妊娠经验+1');
     EraChara.get(cid).exp.set(62, EraChara.get(cid).exp.get(62) + 1);
     await era.waitAnyKey();
-    cv.妊娠 = 1;
+    cv.talent.set(153, 1);
   }
   await n_change_status(cid, rand);
   return 1;
@@ -811,7 +815,7 @@ async function ninsin_reach_day(cid, rand = default_rand) {
   }
   if (state === 9) {
     era_flag.target = cid;
-    await game.train.with_self_kojo_event(12, () => ntr_child_birth(rand));
+    await kojo_event.with_self_kojo_event(12, () => ntr_child_birth(rand));
     n_reset_status(cid, rand);
     return 0;
   }
@@ -819,7 +823,7 @@ async function ninsin_reach_day(cid, rand = default_rand) {
     `${name_of(cid)}平安的${child_birth_place_text(cid)}生下了${description}。`,
   );
   era_flag.target = cid;
-  await game.train.with_self_kojo_event(12, () =>
+  await kojo_event.with_self_kojo_event(12, () =>
     self_kojo(rand, undefined, true),
   );
   if (father === -2 || father === -3) {
@@ -864,7 +868,7 @@ async function child_care_depart(cid, rand = default_rand) {
   era.drawLine();
   await era.waitAnyKey();
   era_flag.target = cid;
-  await game.train.with_self_kojo_event(14, () =>
+  await kojo_event.with_self_kojo_event(14, () =>
     self_kojo(rand, undefined, true),
   );
   const child = await ninsin_give_birth(cid, rand);

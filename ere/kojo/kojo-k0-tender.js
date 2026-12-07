@@ -43,7 +43,7 @@ const {
 } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 
-const { game } = require('#/facade/game');
+const kojo_event = require('#/utils/self-kojo-event');
 const era_flag = require('#/era-utils/era-flag');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
@@ -876,7 +876,7 @@ async function self_kojo_k0(_rand, q = 0) {
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
   // %SELF_CALL_FIRST(TARGET)% 在本函数未使用，不定义 scf
 
-  if (game.train.初吻与自我口上 === 1) {
+  if (kojo_event.first_kiss_event === 1) {
     if (q === 1) {
       era.print(
         `「哈啊啊…那孩子…${assi_name}小姐的触感…还残留在身体上…${heart(1)}」`,
@@ -937,7 +937,7 @@ async function self_kojo_k0(_rand, q = 0) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 2) {
+  if (kojo_event.first_kiss_event === 2) {
     if (
       EraChara.get(target).talent.get(76) &&
       ((EraChara.get(target).cflag.get(262) || 0) < 5 ||
@@ -981,7 +981,7 @@ async function self_kojo_k0(_rand, q = 0) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 3) {
+  if (kojo_event.first_kiss_event === 3) {
     if (
       EraChara.get(target).talent.get(76) === 1 &&
       ((EraChara.get(target).cflag.get(263) || 0) < 3 ||
@@ -1043,7 +1043,7 @@ async function self_kojo_k0(_rand, q = 0) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 4) {
+  if (kojo_event.first_kiss_event === 4) {
     if (
       (EraChara.get(target).abl.get(2) || 0) >= 4 &&
       ((EraChara.get(target).cflag.get(264) || 0) < 2 ||
@@ -1071,7 +1071,7 @@ async function self_kojo_k0(_rand, q = 0) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 5) {
+  if (kojo_event.first_kiss_event === 5) {
     if (
       (EraChara.get(target).cflag.get(265) || 0) < 1 ||
       era_flag.kojo_switch === 2
@@ -1088,7 +1088,7 @@ async function self_kojo_k0(_rand, q = 0) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 6) {
+  if (kojo_event.first_kiss_event === 6) {
     if (
       EraChara.get(target).talent.get(85) &&
       (EraChara.get(target).mark.get(3) || 0) < 3
@@ -1117,7 +1117,7 @@ async function self_kojo_k0(_rand, q = 0) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 11) {
+  if (kojo_event.first_kiss_event === 11) {
     if ((EraChara.get(target).cflag.get(271) || 0) == 0) {
       if (EraChara.get(target).talent.get(9) === 1) {
         await era.printAndWait(
@@ -1208,7 +1208,7 @@ async function self_kojo_k0(_rand, q = 0) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 12) {
+  if (kojo_event.first_kiss_event === 12) {
     if ((EraChara.get(target).cflag.get(272) || 0) == 0) {
       if (EraChara.get(target).talent.get(9) === 1) {
         await era.printAndWait(
@@ -1285,7 +1285,7 @@ async function self_kojo_k0(_rand, q = 0) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 13) {
+  if (kojo_event.first_kiss_event === 13) {
     if (
       EraChara.get(target).talent.get(85) ||
       EraChara.get(target).talent.get(76)
@@ -1306,7 +1306,7 @@ async function self_kojo_k0(_rand, q = 0) {
     EraChara.get(target).cflag.set(273, 1);
   }
 
-  if (game.train.初吻与自我口上 === 14) {
+  if (kojo_event.first_kiss_event === 14) {
     if (
       EraChara.get(target).talent.get(85) ||
       EraChara.get(target).talent.get(76)
@@ -1316,7 +1316,7 @@ async function self_kojo_k0(_rand, q = 0) {
     EraChara.get(target).cflag.set(274, 1);
   }
 
-  if (game.train.初吻与自我口上 === 999) {
+  if (kojo_event.first_kiss_event === 999) {
     if (EraChara.get(target).talent.get(85)) {
       await era.printAndWait('');
     } else {
@@ -1324,7 +1324,7 @@ async function self_kojo_k0(_rand, q = 0) {
     }
   }
 
-  if (game.train.初吻与自我口上 === 998) {
+  if (kojo_event.first_kiss_event === 998) {
     if (EraChara.get(target).talent.get(85)) {
       await era.printAndWait('');
     } else {
@@ -1332,7 +1332,7 @@ async function self_kojo_k0(_rand, q = 0) {
     }
   }
 
-  game.train.初吻与自我口上 = 0;
+  kojo_event.first_kiss_event = 0;
 
   return 0;
 }
@@ -5134,7 +5134,7 @@ async function kojo_message_com_0(rand) {
   // IF SELECTCOM == 6（接吻，CFLAG:307）
   if (era_flag.selectcom === 6) {
     const hometown_lover = EraChara.get(target).talent.get(317) === 4;
-    const first_kiss = game.train.初吻与自我口上;
+    const first_kiss = kojo_event.first_kiss_event;
     const master_play =
       !era_flag.assiplay &&
       !EraChara.get(target).tequip.get(89) &&

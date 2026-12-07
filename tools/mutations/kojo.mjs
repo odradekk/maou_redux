@@ -3,7 +3,7 @@
 // 分配，只作引用基准点，但全表必须唯一（#295；M117 曾被两票撞号，已改正）
 // ——重号由 gate_shape 随 --verify 秒级核对。
 /** 本分片条数（门 1）：增删条目必须同步改它，理由见 tools/mutation-check.mjs 头注 */
-export const COUNT = 2671; // #857 +14（M15577-M15590：K12/K13/K15/K903/K11/K14 的口上子类——不进工厂、族注册直挂本体、select_com 不转交、奖赏结算钩子丢实参适配、零参钩子丢适配、COM 钩子改指别的本体） // #858：-11（删 17 条 K904 复制品的条目、加 6 条 M18517-M18522：K19 迁口上子类、K904 改为继承——不进工厂、素质错格、指令分支与语尾钩子不转交、EVENTEND #LATER 漏接线、K904 注册时退回父类；另 M6072/M6500/M6502 各合并两条、M6505 改锚点） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35 // 此前：#856 +7（M15570-M15576：K6/K7/K8/K9/K10 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、裸注册号写错、子类未导出、实参适配丢失） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35
+export const COUNT = 2667; // #857 +14（M15577-M15590：K12/K13/K15/K903/K11/K14 的口上子类——不进工厂、族注册直挂本体、select_com 不转交、奖赏结算钩子丢实参适配、零参钩子丢适配、COM 钩子改指别的本体） // #858：-11（删 17 条 K904 复制品的条目、加 6 条 M18517-M18522：K19 迁口上子类、K904 改为继承——不进工厂、素质错格、指令分支与语尾钩子不转交、EVENTEND #LATER 漏接线、K904 注册时退回父类；另 M6072/M6500/M6502 各合并两条、M6505 改锚点） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35 // 此前：#856 +7（M15570-M15576：K6/K7/K8/K9/K10 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、裸注册号写错、子类未导出、实参适配丢失） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35；#832 -4（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：删除门面/生成器/命名表/属性检查与随之失效的断言）；#832 改锚 8 条（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：门面访问器写法改为开发套件访问器，语义不变）
 
 export default [
   {
@@ -2115,8 +2115,8 @@ export default [
   {
     desc: 'M1811 K5 SELF_KOJO 自慰入口错档（TFLAG:13 == 1 改 9）（#236）',
     file: 'ere/kojo/kojo-k5-mao.js',
-    find: '  if (game.train.初吻与自我口上 === 1) {',
-    replace: '  if (game.train.初吻与自我口上 === 9) {',
+    find: '  if (kojo_event.first_kiss_event === 1) {',
+    replace: '  if (kojo_event.first_kiss_event === 9) {',
     tests: ['kojo-k5-mao'],
     must_mention: 'SELF_KOJO 自慰支出声',
   },
@@ -12249,8 +12249,8 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M4713 SELF_KOJO_K11 结束不清 TFLAG:13（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: '  game.train.初吻与自我口上 = 0;',
-    replace: '  game.train.初吻与自我口上 = 1; // （变异）',
+    find: '  kojo_event.first_kiss_event = 0;',
+    replace: '  kojo_event.first_kiss_event = 1; // （变异）',
     tests: ['kojo-k11-lily'],
     must_mention: '并清 TFLAG:13',
   },
@@ -16094,13 +16094,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2301 K10 SELF_KOJO_K10 TFLAG:13 派发条件改错（==13 改 ==14，#241）',
     file: 'ere/kojo/kojo-k10-club.js',
-    find: `if (game.train.初吻与自我口上 == 13) {
-    if (
-      EraChara.get(target).talent.get(85) ||
-      EraChara.get(target).talent.get(76)
-    ) {`,
-    replace: `  if (game.train.初吻与自我口上 == 14) {  // 变异
-    if (EraChara.get(target).talent.get(85) || EraChara.get(target).talent.get(76)) {`,
+    find: '  if (kojo_event.first_kiss_event == 13) {\n    if (\n      EraChara.get(target).talent.get(85) ||\n      EraChara.get(target).talent.get(76)\n    ) {',
+    replace:
+      '  if (kojo_event.first_kiss_event == 14) {\n    if (\n      EraChara.get(target).talent.get(85) ||\n      EraChara.get(target).talent.get(76)\n    ) {',
     tests: ['kojo-k10-club'],
     must_mention: 'CSTR:2 插值',
   },
@@ -17855,7 +17851,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M1966 K8 SELF_KOJO_K8 末行复位丢失（TFLAG:13 = 0 删除，#239）',
     file: 'ere/kojo/kojo-k8-spade.js',
-    find: '  game.train.初吻与自我口上 = 0; // TFLAG:13 = 0',
+    find: '  kojo_event.first_kiss_event = 0; // TFLAG:13 = 0',
     replace: '  // 变异：末行复位丢失',
     tests: ['kojo-k8-spade'],
     must_mention: '末行复位',
@@ -18584,10 +18580,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M1645 K0 接吻初吻故乡恋人条件错格（TALENT:317 == 4 改 == 5）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: `    const hometown_lover = EraChara.get(target).talent.get(317) === 4;
-    const first_kiss = game.train.初吻与自我口上;`,
-    replace: `    const hometown_lover = EraChara.get(target).talent.get(317) === 5;
-    const first_kiss = game.train.初吻与自我口上;`,
+    find: '    const hometown_lover = EraChara.get(target).talent.get(317) === 4;\n    const first_kiss = kojo_event.first_kiss_event;',
+    replace:
+      '    const hometown_lover = EraChara.get(target).talent.get(317) === 5;\n    const first_kiss = kojo_event.first_kiss_event;',
     tests: ['kojo-k0-tender'],
     must_mention: '故乡恋人',
   },
@@ -20561,7 +20556,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3170 K0 SELF_KOJO 结尾 TFLAG:13 清理删除（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: '  game.train.初吻与自我口上 = 0;',
+    find: '  kojo_event.first_kiss_event = 0;',
     replace: '  // 变异：TFLAG:13 清理删除',
     tests: ['kojo-k0-tender'],
     must_mention: '结尾清 TFLAG:13',
@@ -20578,8 +20573,8 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3172 K0 SELF_KOJO 自慰档读 TFLAG:13 改成 TFLAG:14（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: '  if (game.train.初吻与自我口上 === 1) {',
-    replace: '  if (game.train.初吻与自我口上 === 14) {',
+    find: '  if (kojo_event.first_kiss_event === 1) {',
+    replace: '  if (kojo_event.first_kiss_event === 14) {',
     tests: ['kojo-k0-tender'],
     must_mention: 'TFLAG:13==1 自慰 Q==0 主人档（淫乱推进 CFLAG:261）',
   },
@@ -22658,7 +22653,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3226 K12 SELF_KOJO TFLAG:13 归零删除',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: '  game.train.初吻与自我口上 = 0;',
+    find: '  kojo_event.first_kiss_event = 0;',
     replace: '  // 变异：TFLAG:13 归零删除',
     tests: ['kojo-k12-intellectual'],
     must_mention: 'self_kojo_k12 TFLAG:13==1',
@@ -24570,49 +24565,6 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   // —— #493：门面属性名/域写错（JS 静默读 undefined）——
   {
-    desc: 'M10700 K3 胸爱抚乳头环支属性名退回不存在的「穿孔装着」（#493：undefined & 1 === 0，本支恒不触发）',
-    file: 'ere/kojo/kojo-k3-noble.js',
-    find: '        EraChara.get(target).cflag.get(7) & 1 &&',
-    replace: '        EraChara.get(target).cflag.get(999) & 1 &&',
-    tests: ['kojo-k3-noble', 'facade-property-check'],
-    must_mention: '被那么用力地揉的话',
-  },
-  {
-    desc: 'M10701 K3 穿环初回支属性名退回「穿孔装着」（#493：六段「初次开洞」演出全部失效）',
-    file: 'ere/kojo/kojo-k3-noble.js',
-    find: '        if (EraChara.get(target).cflag.get(7) & p) {\n          await era.printAndWait(\n            `${target_name}因为第一次在皮肤上开洞而发出了悲鸣。`,',
-    replace:
-      '        if (EraChara.get(target).cflag.get(999) & p) {\n          await era.printAndWait(\n            `${target_name}因为第一次在皮肤上开洞而发出了悲鸣。`,',
-    tests: ['kojo-k3-noble', 'facade-property-check'],
-    must_mention: '因为第一次在皮肤上开洞而发出了悲鸣',
-  },
-  {
-    desc: 'M10702 K11 妊娠发觉野良犬支域写错（invasion 改 kojo，#493：undefined !== 9 恒真）',
-    file: 'ere/kojo/kojo-k11-lily.js',
-    find: `\`「好，好像怀孕了……应该是\${cstr2}的孩子呢，怀上了女人的孩子……感觉好奇怪……」\`,
-        );
-        await era.printAndWait(
-          \`\${target_name}将自己怀孕的事报告了\${master_name}……\`,
-        );
-      } else if (
-        EraChara.get(target).cflag.get(102) === 5 &&
-        EraChara.get(target).talent.get(136) &&
-        EraChara.get(target).cflag.get(1) !== 9
-      ) {`,
-    replace: `          \`「好，好像怀孕了……应该是\${cstr2}的孩子呢，怀上了女人的孩子……感觉好奇怪……」\`,
-        );
-        await era.printAndWait(
-          \`\${target_name}将自己怀孕的事报告了\${master_name}……\`,
-        );
-      } else if (
-        EraChara.get(target).cflag.get(102) === 5 &&
-        EraChara.get(target).talent.get(136) &&
-        undefined !== 9
-      ) {`,
-    tests: ['kojo-k11-lily', 'facade-property-check'],
-    must_mention: '被侵犯得怀孕了',
-  },
-  {
     desc: 'M10703 K14 PALAMCNG 耻情读成增量一侧（#493：当前值 + 增量的算式被拆，NaN > PALAMLV:2 恒假）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
     find: `const P3 =
@@ -24631,16 +24583,6 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '  const P4 = EraChara.get(target).delta.get(10) + EraChara.get(target).delta.get(10);',
     tests: ['kojo-k14-nobleman'],
     must_mention: '首次恐怖 Lv2 置 224=1',
-  },
-  {
-    desc: 'M10709 K9 对面座位爱慕支的初吻条件域写错（train 改别名上的 kojo，#493 复核发现的第 14 处：undefined >= 0 恒假，亲吻句恒不出）',
-    file: 'ere/kojo/kojo-k9-diamond.js',
-    find: `);
-          if (EraChara.get(target).cflag.get(16) >= 0) {`,
-    replace: `          );
-          if (undefined >= 0) {`,
-    tests: ['kojo-k9-diamond', 'facade-property-check'],
-    must_mention: '湿润的舌头就立马从缝隙中钻进来',
   },
   {
     desc: 'M10711 K9 对面座位爱慕支 RAND:2 分支的同一处初吻条件退回（第 14 处第二站点）',

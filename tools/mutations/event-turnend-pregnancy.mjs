@@ -4,7 +4,7 @@
 // 分配，只作引用基准，但全表必须唯一（#295）——重号由 gate_shape 随
 // --verify 秒级核对。
 /** 本分片条数（门 1）：增删条目必须同步改它，理由见 tools/mutation-check.mjs 头注 */
-export const COUNT = 60; // #401 建表 60 条（M8501-M8560，本工单号段上限）
+export const COUNT = 60; // #401 建表 60 条（M8501-M8560，本工单号段上限）；#832 改锚 1 条（M8535：门面访问器写法改为开发套件访问器，语义不变）
 
 export default [
   // —— event-pregnancy.js：12 组成对函数的共同形状与维度数据 ——
@@ -299,8 +299,8 @@ export default [
   {
     desc: 'M8535 妊娠：CHILD_CARE_CHARA 的事件码 13 改成 11（口上分流错人）',
     file: 'ere/system/pregnancy.js',
-    find: '  await game.train.with_self_kojo_event(13, () =>',
-    replace: '  await game.train.with_self_kojo_event(11, () =>',
+    find: '  await kojo_event.with_self_kojo_event(13, () =>',
+    replace: '  await kojo_event.with_self_kojo_event(11, () =>',
     tests: ['pregnancy'],
     must_mention: '事件码经调教外通道传进口上',
   },

@@ -288,7 +288,7 @@ for (const [role, player] of [
       const world = seed_world({ player });
       const { fixture, era_flag, com_able_family } = world;
       fixture.era.addCharacterForTrain(ASSI);
-      const { chara } = fixture.load_module('facade/chara');
+      const EraChara = fixture.load_module('era-utils/era-chara');
       era_flag.assiplay = player === ASSI ? 1 : 0;
       for (const cid of [0, ASSI]) {
         fixture.era.set(`talent:${cid}:122`, 1);
@@ -296,20 +296,20 @@ for (const [role, player] of [
       }
       fixture.era.set('maxbase:0:2', 100000);
       fixture.era.set(`maxbase:${ASSI}:2`, maximum);
-      chara(TARGET).dungeon.肛门经验 = 20;
-      chara(0).train.射精经验 = 7;
-      chara(ASSI).train.射精经验 = 11;
-      chara(TARGET).train.射精经验 = 13;
+      EraChara.get(TARGET).exp.set(1, 20);
+      EraChara.get(0).exp.set(3, 7);
+      EraChara.get(ASSI).exp.set(3, 11);
+      EraChara.get(TARGET).exp.set(3, 13);
 
       assert.equal(await com_able_family.call(64), 1, '合法可执行的三人调教');
       assert.equal(await run_com(world, 64), 1);
       assert.equal(
-        chara(ASSI).train.射精经验,
+        EraChara.get(ASSI).exp.get(3),
         11 + grade,
         '助手射精经验归助手',
       );
-      assert.equal(chara(0).train.射精经验, 7, '主人不获助手经验');
-      assert.equal(chara(TARGET).train.射精经验, 13, '对象不获助手经验');
+      assert.equal(EraChara.get(0).exp.get(3), 7, '主人不获助手经验');
+      assert.equal(EraChara.get(TARGET).exp.get(3), 13, '对象不获助手经验');
       assert.equal(
         fixture.era.get(`base:${ASSI}:2`),
         remaining,
@@ -349,7 +349,7 @@ for (const [role, player] of [
     test(`#775 三人调教射精经验归属：${role}，主人${label}`, async () => {
       const world = seed_world({ player });
       const { fixture, era_flag, com_able_family } = world;
-      const { chara } = fixture.load_module('facade/chara');
+      const EraChara = fixture.load_module('era-utils/era-chara');
       era_flag.assiplay = player === ASSI ? 1 : 0;
       for (const cid of [0, ASSI]) {
         fixture.era.set(`talent:${cid}:122`, 1);
@@ -357,16 +357,16 @@ for (const [role, player] of [
       }
       fixture.era.set('maxbase:0:2', maximum);
       fixture.era.set(`maxbase:${ASSI}:2`, 100000);
-      chara(TARGET).dungeon.肛门经验 = 20;
-      chara(0).train.射精经验 = 7;
-      chara(ASSI).train.射精经验 = 11;
-      chara(TARGET).train.射精经验 = 13;
+      EraChara.get(TARGET).exp.set(1, 20);
+      EraChara.get(0).exp.set(3, 7);
+      EraChara.get(ASSI).exp.set(3, 11);
+      EraChara.get(TARGET).exp.set(3, 13);
 
       assert.equal(await com_able_family.call(64), 1, '合法可执行的三人调教');
       assert.equal(await run_com(world, 64), 1);
-      assert.equal(chara(0).train.射精经验, 7 + grade, '主人射精经验归主人');
-      assert.equal(chara(ASSI).train.射精经验, 11, '未射精助手不获主人经验');
-      assert.equal(chara(TARGET).train.射精经验, 13, '对象不获主人经验');
+      assert.equal(EraChara.get(0).exp.get(3), 7 + grade, '主人射精经验归主人');
+      assert.equal(EraChara.get(ASSI).exp.get(3), 11, '未射精助手不获主人经验');
+      assert.equal(EraChara.get(TARGET).exp.get(3), 13, '对象不获主人经验');
       assert.equal(
         fixture.era.get('base:0:2'),
         remaining,
@@ -437,7 +437,7 @@ for (const [label, maximum, grade, remaining, semen_exp] of [
   test(`#777 双枪口交助手射精经验归属：助手${label}`, async () => {
     const world = seed_world({ player: ASSI });
     const { fixture, era_flag, com_able_family } = world;
-    const { chara } = fixture.load_module('facade/chara');
+    const EraChara = fixture.load_module('era-utils/era-chara');
     fixture.era.addCharacterForTrain(ASSI);
     era_flag.assiplay = 1;
     for (const cid of [0, ASSI]) {
@@ -447,18 +447,22 @@ for (const [label, maximum, grade, remaining, semen_exp] of [
     fixture.era.set('talent:0:91', 1);
     fixture.era.set('maxbase:0:2', 1000000);
     fixture.era.set(`maxbase:${ASSI}:2`, maximum);
-    chara(0).train.射精经验 = 7;
-    chara(ASSI).train.射精经验 = 11;
-    chara(TARGET).train.射精经验 = 13;
-    chara(TARGET).dungeon.精液经验 = 17;
+    EraChara.get(0).exp.set(3, 7);
+    EraChara.get(ASSI).exp.set(3, 11);
+    EraChara.get(TARGET).exp.set(3, 13);
+    EraChara.get(TARGET).exp.set(20, 17);
 
     assert.equal(await com_able_family.call(66), 1, '合法可执行的双枪口交');
     assert.equal(await run_com(world, 66), 1);
-    assert.equal(chara(ASSI).train.射精经验, 11 + grade, '助手射精经验归助手');
-    assert.equal(chara(0).train.射精经验, 7, '主人不获助手经验');
-    assert.equal(chara(TARGET).train.射精经验, 13, '对象不获助手经验');
     assert.equal(
-      chara(TARGET).dungeon.精液经验,
+      EraChara.get(ASSI).exp.get(3),
+      11 + grade,
+      '助手射精经验归助手',
+    );
+    assert.equal(EraChara.get(0).exp.get(3), 7, '主人不获助手经验');
+    assert.equal(EraChara.get(TARGET).exp.get(3), 13, '对象不获助手经验');
+    assert.equal(
+      EraChara.get(TARGET).exp.get(20),
       17 + semen_exp,
       '对象精液经验保留原结算',
     );
@@ -847,9 +851,9 @@ test('COM62：魔王童贞与助手处女的初体验对象是对方 ID + 1，�
   fixture.store.set(`talent:${ASSI}:0`, 1); // 助手处女
   fixture.set_inputs(1);
   assert.equal(await run_com(world, 62), 1);
-  const { chara } = fixture.load_module('facade/chara');
-  assert.equal(chara(0).train.初体验对象, ASSI + 1, '魔王的对象是助手');
-  assert.equal(chara(ASSI).train.初体验对象, 1, '助手的对象是魔王');
+  const EraChara = fixture.load_module('era-utils/era-chara');
+  assert.equal(EraChara.get(0).cflag.get(15), ASSI + 1, '魔王的对象是助手');
+  assert.equal(EraChara.get(ASSI).cflag.get(15), 1, '助手的对象是魔王');
 });
 
 test('COM65：助手处女与目标童贞的初体验对象是对方 ID + 1，与加入顺序无关', async () => {
@@ -861,7 +865,15 @@ test('COM65：助手处女与目标童贞的初体验对象是对方 ID + 1，�
   fixture.store.set(`talent:${TARGET}:1`, 1); // 目标童贞
   fixture.set_inputs(0); // 同意让目标夺走助手处女
   assert.equal(await run_com(world, 65), 1);
-  const { chara } = fixture.load_module('facade/chara');
-  assert.equal(chara(ASSI).train.初体验对象, TARGET + 1, '助手的对象是目标');
-  assert.equal(chara(TARGET).train.初体验对象, ASSI + 1, '目标的对象是助手');
+  const EraChara = fixture.load_module('era-utils/era-chara');
+  assert.equal(
+    EraChara.get(ASSI).cflag.get(15),
+    TARGET + 1,
+    '助手的对象是目标',
+  );
+  assert.equal(
+    EraChara.get(TARGET).cflag.get(15),
+    ASSI + 1,
+    '目标的对象是助手',
+  );
 });

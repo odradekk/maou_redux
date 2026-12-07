@@ -1,6 +1,6 @@
 // issue #333：阶段 5a 段 0 的九个跨域前置函数。
 /** 本分片条数（门 1）：增删条目必须同步改它，理由见 tools/mutation-check.mjs 头注 */
-export const COUNT = 39; // #710 -1：M6576（SELECT_YES_NO 接受非法输入）随按钮化删除——越界输入由引擎拒收，该分支不可观察；同轮 M6577（纯文本行的 0/1 含义互换）改写成按钮版 M14235（条数不变，断言消息改成「0 = 是的、1 = 不要」）
+export const COUNT = 39; // #710 -1：M6576（SELECT_YES_NO 接受非法输入）随按钮化删除——越界输入由引擎拒收，该分支不可观察；同轮 M6577（纯文本行的 0/1 含义互换）改写成按钮版 M14235（条数不变，断言消息改成「0 = 是的、1 = 不要」）；#832 改锚 1 条（M6579：门面访问器写法改为开发套件访问器，语义不变）
 
 export default [
   {
@@ -143,8 +143,8 @@ export default [
   {
     desc: 'M6579 ITEM_DETOX 不清私处寄生状态',
     file: 'ere/system/equip/item-detox.js',
-    find: '  view.dungeon.私处产卵 = 0;',
-    replace: '  view.dungeon.私处产卵 = 1;',
+    find: '  view.talent.set(190, 0);',
+    replace: '  view.talent.set(190, 1);',
     tests: ['cross-stubs'],
     must_mention: '清除四种寄生素质',
   },

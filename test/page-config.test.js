@@ -14,18 +14,18 @@ function load(fixture) {
 test('config_filter_setting：0-4 切换 FLAG:25 对应位，100 返回', async () => {
   const fixture = create_era_fixture();
   const { config_filter_setting } = load(fixture);
-  const { game } = fixture.load_module('facade/game');
+  const era_flag = fixture.load_module('era-utils/era-flag');
   fixture.set_inputs(0, 2, 100);
   const result = await config_filter_setting();
   assert.equal(result, 0);
-  assert.equal(game.train.指令过滤, 0b101); // 位0（爱抚）与位2（私处性交）
+  assert.equal(era_flag.order_filter, 0b101); // 位0（爱抚）与位2（私处性交）
 });
 
 test('filter_status_text：按位〇/× 摘要（颜色不镜像，文字标记保留信息）', () => {
   const fixture = create_era_fixture();
   const { filter_status_text } = load(fixture);
-  const { game } = fixture.load_module('facade/game');
-  game.train.指令过滤 = 0b1; // 位0（爱抚）已过滤
+  const era_flag = fixture.load_module('era-utils/era-flag');
+  era_flag.order_filter = 0b1; // 位0（爱抚）已过滤
   const line = filter_status_text();
   assert(line.includes('爱抚×'));
   assert(line.includes('器具〇'));
@@ -70,23 +70,23 @@ test('virgin_conceded_status_text：三档文案（<=-1/0/>=1）', () => {
 test('config_penis_you_setting：0-4 写 chara(0).chara.阴茎的状态 并回显名称', async () => {
   const fixture = create_era_fixture();
   const { config_penis_you_setting } = load(fixture);
-  const { chara } = fixture.load_module('facade/chara');
+  const EraChara = fixture.load_module('era-utils/era-chara');
   fixture.set_inputs(1);
   const result = await config_penis_you_setting();
   assert.equal(result, 0);
-  assert.equal(chara(0).chara.阴茎的状态, 1);
+  assert.equal(EraChara.get(0).talent.get(318), 1);
   assert(fixture.text_lines().some((t) => t.includes('《巨根》')));
 });
 
 test('config_penis_you_setting：999 直接返回，不改状态；非 0-4/999 静默无操作（无重试循环）', async () => {
   const fixture = create_era_fixture();
   const { config_penis_you_setting } = load(fixture);
-  const { chara } = fixture.load_module('facade/chara');
-  const before = chara(0).chara.阴茎的状态;
+  const EraChara = fixture.load_module('era-utils/era-chara');
+  const before = EraChara.get(0).talent.get(318);
   fixture.set_inputs(999);
   const result = await config_penis_you_setting();
   assert.equal(result, 0);
-  assert.equal(chara(0).chara.阴茎的状态, before);
+  assert.equal(EraChara.get(0).talent.get(318), before);
 });
 
 // —— #615：print 正文不带尾换行（CONTEXT.md「输出 API 的排版与对齐」）——
@@ -156,59 +156,59 @@ test('prostitution_effect_status_text：三档文案（modsave:0，0 为默认�
 test('dispatch_config(0-10)：INVERTBIT FLAG:5 逐位切换', async () => {
   const fixture = create_era_fixture();
   const { dispatch_config } = load(fixture);
-  const { game } = fixture.load_module('facade/game');
+  const era_flag = fixture.load_module('era-utils/era-flag');
   await dispatch_config(0, 0);
-  assert.equal(game.dungeon.游戏设定, 1);
+  assert.equal(era_flag.game_settings, 1);
   await dispatch_config(0, 0);
-  assert.equal(game.dungeon.游戏设定, 0);
+  assert.equal(era_flag.game_settings, 0);
   await dispatch_config(10, 0);
-  assert.equal(game.dungeon.游戏设定, 2 ** 10);
+  assert.equal(era_flag.game_settings, 2 ** 10);
 });
 
 test('dispatch_config(11/12)：着衣系统/濒死自动结束调教取反（各自独立 flag，非 FLAG:5 位）', async () => {
   const fixture = create_era_fixture();
   const { dispatch_config } = load(fixture);
-  const { game } = fixture.load_module('facade/game');
+  const era_flag = fixture.load_module('era-utils/era-flag');
   await dispatch_config(11, 0);
-  assert.equal(game.system.着衣系统, 1);
+  assert.equal(era_flag.clothing_system, 1);
   await dispatch_config(11, 0);
-  assert.equal(game.system.着衣系统, 0);
+  assert.equal(era_flag.clothing_system, 0);
   await dispatch_config(12, 0);
-  assert.equal(game.system.濒死自动结束调教, 1);
+  assert.equal(era_flag.auto_end_train_when_dying, 1);
   // 切换 11/12 不应动到 FLAG:5
-  assert.equal(game.dungeon.游戏设定, 0);
+  assert.equal(era_flag.game_settings, 0);
 });
 
 test('dispatch_config(14)：自我介绍式角色信息 = FLAG:5 位 11', async () => {
   const fixture = create_era_fixture();
   const { dispatch_config } = load(fixture);
-  const { game } = fixture.load_module('facade/game');
+  const era_flag = fixture.load_module('era-utils/era-flag');
   await dispatch_config(14, 1);
-  assert.equal(game.dungeon.游戏设定, 2 ** 11);
+  assert.equal(era_flag.game_settings, 2 ** 11);
 });
 
 test('dispatch_config(16/17/18)：FLAG:5 位 32-34 用算术运算而非位运算（避免 32 位截断溢出）', async () => {
   const fixture = create_era_fixture();
   const { dispatch_config } = load(fixture);
-  const { game } = fixture.load_module('facade/game');
+  const era_flag = fixture.load_module('era-utils/era-flag');
   await dispatch_config(16, 1);
-  assert.equal(game.dungeon.游戏设定, 2 ** 32);
+  assert.equal(era_flag.game_settings, 2 ** 32);
   await dispatch_config(17, 1);
-  assert.equal(game.dungeon.游戏设定, 2 ** 32 + 2 ** 33);
+  assert.equal(era_flag.game_settings, 2 ** 32 + 2 ** 33);
   await dispatch_config(18, 1);
-  assert.equal(game.dungeon.游戏设定, 2 ** 32 + 2 ** 33 + 2 ** 34);
+  assert.equal(era_flag.game_settings, 2 ** 32 + 2 ** 33 + 2 ** 34);
 });
 
 test('dispatch_config(20)：位 35/36 三态循环（未设→仅 35→35+36→清零两位）', async () => {
   const fixture = create_era_fixture();
   const { dispatch_config } = load(fixture);
-  const { game } = fixture.load_module('facade/game');
+  const era_flag = fixture.load_module('era-utils/era-flag');
   await dispatch_config(20, 1);
-  assert.equal(game.dungeon.游戏设定, 2 ** 35);
+  assert.equal(era_flag.game_settings, 2 ** 35);
   await dispatch_config(20, 1);
-  assert.equal(game.dungeon.游戏设定, 2 ** 35 + 2 ** 36);
+  assert.equal(era_flag.game_settings, 2 ** 35 + 2 ** 36);
   await dispatch_config(20, 1);
-  assert.equal(game.dungeon.游戏设定, 0);
+  assert.equal(era_flag.game_settings, 0);
 });
 
 test('dispatch_config(22-25)：FLAG:8 位 0-3 独立切换（含菜单文字被注释掉、未打印按钮的 22）', async () => {
@@ -251,11 +251,11 @@ test('dispatch_config(15)：进入年龄/三围子菜单（CONFIG_AGE_SETTING �
 test('dispatch_config(19)：进入 config_penis_you_setting 子菜单', async () => {
   const fixture = create_era_fixture();
   const { dispatch_config } = load(fixture);
-  const { chara } = fixture.load_module('facade/chara');
+  const EraChara = fixture.load_module('era-utils/era-chara');
   fixture.set_inputs(1);
   const page = await dispatch_config(19, 0);
   assert.equal(page, 0);
-  assert.equal(chara(0).chara.阴茎的状态, 1);
+  assert.equal(EraChara.get(0).talent.get(318), 1);
 });
 
 test('dispatch_config(21)：进入 config_virgin_conceded_setting 子菜单', async () => {
@@ -420,11 +420,11 @@ test('config_menu：首屏渲染 page 0 的按钮与初始状态文案', async (
 test('config_menu：完整一轮——page0 切换开关、翻页到 page1、经 [100] 返回', async () => {
   const fixture = create_era_fixture();
   const { config_menu } = load(fixture);
-  const { game } = fixture.load_module('facade/game');
+  const era_flag = fixture.load_module('era-utils/era-flag');
   fixture.set_inputs(0, 101, 100);
   const result = await config_menu();
   assert.equal(result, 0);
-  assert.equal(game.dungeon.游戏设定, 1);
+  assert.equal(era_flag.game_settings, 1);
   const buttons = fixture.lines_history.filter((l) => l.type === 'button');
   // 翻页后 page1 的按钮应已渲染过（历史行史里能找到 [23] 素质表示行）
   assert(buttons.some((b) => b.accelerator === 23));

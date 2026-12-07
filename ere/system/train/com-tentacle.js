@@ -28,7 +28,7 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_tflag = require('#/era-utils/era-tflag');
-const { game } = require('#/facade/game');
+const kojo_event = require('#/utils/self-kojo-event');
 const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { clothtype_special_text } = require('#/utils/clothtype-utils');
 const {
@@ -308,7 +308,7 @@ async function com108({ target }) {
   // 初吻：CFLAG:16 直写（门面会吞 -1）
   if (EraChara.get(target).cflag.get(16) === -1) {
     EraChara.get(target).cflag.set(16, 999);
-    game.train.初吻与自我口上 = 1; // TFLAG:13
+    kojo_event.first_kiss_event = 1; // TFLAG:13
   }
 
   apply_serve_and_skill(target);

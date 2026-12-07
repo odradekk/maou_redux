@@ -41,7 +41,7 @@ const make_calc = (id, desc, find, replace, must_mention) => ({
 });
 
 /** 本分片条数（门 1）：增删条目必须同步改它 */
-export const COUNT = 131; // #953 +2（M18000/M18001：被删缺省支的编号集前提） // #888 +14（M16800–M16813：页面与 system/labo 的分界） // #872 +2（M16505/M16506：数量输入的 rule 与空候选收摊） // #814 +1（M15861：苏生后漏掉待机档归一）； // 界面流程缺陷 +1（M15305：丰胸加价不足的提示等键）；#750 +5（M14900–M14904：统一苏生资格，排除 -1 与无效预设）；#743 +3（M14605–M14607：在场角色的苏生前置、名单与提交检查）；#740 +7（M14562–M14568：勋章提示不读素质 398、苏生名单取预设名）；#724 返工 +12（M14500–M14511：条目尾段等键删除）；此前 +3（M14496/M14497/M14499） // #567 起 +4（M11840-M11842/M11844：刺青与自由局部调教的两处自由输入与提示行）；#562 +4（M11866-M11868 页脚不产生空行、M11872 :272 的真空行）
+export const COUNT = 131; // #953 +2（M18000/M18001：被删缺省支的编号集前提） // #888 +14（M16800–M16813：页面与 system/labo 的分界） // #872 +2（M16505/M16506：数量输入的 rule 与空候选收摊） // #814 +1（M15861：苏生后漏掉待机档归一）； // 界面流程缺陷 +1（M15305：丰胸加价不足的提示等键）；#750 +5（M14900–M14904：统一苏生资格，排除 -1 与无效预设）；#743 +3（M14605–M14607：在场角色的苏生前置、名单与提交检查）；#740 +7（M14562–M14568：勋章提示不读素质 398、苏生名单取预设名）；#724 返工 +12（M14500–M14511：条目尾段等键删除）；此前 +3（M14496/M14497/M14499） // #567 起 +4（M11840-M11842/M11844：刺青与自由局部调教的两处自由输入与提示行）；#562 +4（M11866-M11868 页脚不产生空行、M11872 :272 的真空行）；#832 改锚 6 条（M9442/M16802/M16803/M16804/M16806/M16809：门面访问器写法改为开发套件访问器，语义不变）
 
 export default [
   // —— 价格：MODIFY 族整表（每条的价格字面量各一） ——
@@ -338,8 +338,8 @@ export default [
   make_entries(
     9442,
     'DEIMMATURITY 的 RAND:2 上界改 3',
-    'chara(cid).chara.阴茎的状态 = talent(cid, 318) - rand(2);',
-    'chara(cid).chara.阴茎的状态 = talent(cid, 318) - rand(3);',
+    '        EraChara.get(cid).talent.set(318, talent(cid, 318) - rand(2));',
+    '        EraChara.get(cid).talent.set(318, talent(cid, 318) - rand(3));',
     'RAND:2 的上界是 2',
   ),
   make_calc(
@@ -980,21 +980,21 @@ export default [
   make_calc(
     16802,
     'APPLY_BUSTUP 的贫乳一档写成 0（贫乳化之后仍是绝壁）',
-    '    chara(cid).chara.贫乳 = 1; // TALENT:T:109 = 1',
-    '    chara(cid).chara.贫乳 = 0; // 变异',
+    '    EraChara.get(cid).talent.set(109, 1); // TALENT:T:109 = 1',
+    '    EraChara.get(cid).talent.set(109, 0); // 变异',
     'modify_bustup：乳房档位递升整表（绝壁→贫乳→普通→巨乳→爆乳→超乳）',
   ),
   make_calc(
     16803,
     'APPLY_HAIR_COLOR 不写发色（播报换成新色、存档仍是旧色）',
-    '  chara(cid).chara.头发颜色 = color; // TALENT:T:头发颜色 = COL',
+    '  EraChara.get(cid).talent.set(300, color); // TALENT:T:头发颜色 = COL',
     '  // 变异：漏写发色',
     'modify_hair_color：颜色菜单七档 + [999] 回角色选择',
   ),
   make_calc(
     16804,
     'HAIR_COLOR_PREVIEW 预览之后不换回原值（看色就改了发色）',
-    '  chara(cid).chara.头发颜色 = before; // SWAP 换回',
+    '  EraChara.get(cid).talent.set(300, before); // SWAP 换回',
     '  // 变异：预览不换回',
     'modify_hair_color：颜色菜单七档 + [999] 回角色选择',
   ),
@@ -1008,7 +1008,7 @@ export default [
   make_calc(
     16806,
     'APPLY_FREE_TRAIN 不重置局部感觉（换内容后旧成果还在）',
-    '  chara(cid).train.局部感觉 = 0; // ABL:LOCAL:4 = 0',
+    '  EraChara.get(cid).abl.set(4, 0); // ABL:LOCAL:4 = 0',
     '  // 变异：漏清局部感觉',
     'set_free_train：写入 CSTR:7 与两项 ABL + 两档提示',
   ),
@@ -1029,8 +1029,8 @@ export default [
   make_calc(
     16809,
     'APPLY_SUMMON 的召唤酔い写成 12（不是 CFLAG:1 = 11 那一档）',
-    '  chara(new_cid).invasion.状态 = 11; // CFLAG:(LOCAL:1):1 = 11（召喚酔い）',
-    '  chara(new_cid).invasion.状态 = 12; // 变异',
+    '  EraChara.get(new_cid).cflag.set(1, 11); // CFLAG:(LOCAL:1):1 = 11（召喚酔い）',
+    '  EraChara.get(new_cid).cflag.set(1, 12); // 变异',
     'summon_slave：前置与生成流程（等级 / 肉便器 / 候选按钮 / 空候选）',
   ),
   make_calc(

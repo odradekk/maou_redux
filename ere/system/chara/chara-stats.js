@@ -6,7 +6,6 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
 const { chara_name } = require('#/utils/callname-utils');
 
 /**
@@ -49,14 +48,14 @@ async function chara_lv_check(cid) {
     return 0;
   }
 
-  const view = chara(cid);
-  const level = (EraChara.get(cid).cflag.get(9) || 0) - 1; // CFLAG:9 等级
-  EraChara.get(cid).cflag.set(9, level);
-  view.dungeon.战斗经验 = level * 10; // EXP:80 = 等级 * 10
-  view.dungeon.攻击力 -= 1; // CFLAG:11 攻击力
-  view.dungeon.防御力 -= 1; // CFLAG:12 防御力
-  view.chara.基础攻击 -= 1; // CFLAG:13 基础攻击
-  view.chara.基础防御 -= 1; // CFLAG:14 基础防御
+  const view = EraChara.get(cid);
+  const level = (view.cflag.get(9) || 0) - 1; // CFLAG:9 等级
+  view.cflag.set(9, level);
+  view.exp.set(80, level * 10); // EXP:80 = 等级 * 10
+  view.cflag.add(11, -1); // CFLAG:11 攻击力
+  view.cflag.add(12, -1); // CFLAG:12 防御力
+  view.cflag.add(13, -1); // CFLAG:13 基础攻击
+  view.cflag.add(14, -1); // CFLAG:14 基础防御
 
   if (((era_flag.game_settings || 0) & 32) !== 0) {
     await era.printAndWait(`${chara_name(cid)}下降了一级`);

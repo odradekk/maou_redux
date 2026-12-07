@@ -15,7 +15,7 @@ const { sell_maturo_k0 } = require('#/system/stronghold/sell-maturo-k0');
 const { peek_aftertrain_q } = require('#/event/event-aftertrain');
 const { heart, self_call } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
-const { game } = require('#/facade/game');
+const kojo_event = require('#/utils/self-kojo-event');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
@@ -868,7 +868,10 @@ async function kojo_message_com_903(rand = default_rand) {
   }
 
   if (era_flag.selectcom == 6) {
-    if (EraChara.get(target).cflag.get(307) == 0 && game.train.初吻与自我口上) {
+    if (
+      EraChara.get(target).cflag.get(307) == 0 &&
+      kojo_event.first_kiss_event
+    ) {
       if (
         EraChara.get(target).talent.get(76) == 1 &&
         era_flag.assiplay == 0 &&
@@ -4382,7 +4385,10 @@ async function dog_kojo_903(rand) {
   }
 
   if (era_flag.selectcom == 6) {
-    if (EraChara.get(target).cflag.get(307) == 0 && game.train.初吻与自我口上) {
+    if (
+      EraChara.get(target).cflag.get(307) == 0 &&
+      kojo_event.first_kiss_event
+    ) {
       if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait(
           `「嗯唔…啾…嗯……哈…这可是…咕啾……本宫的初吻哦…咕唔…♪」`,
@@ -6047,7 +6053,7 @@ async function self_kojo_k903(rand) {
   const target = era_flag.target;
   const target_name = chara_name(target);
   const Q = peek_aftertrain_q();
-  if (game.train.初吻与自我口上 == 1) {
+  if (kojo_event.first_kiss_event == 1) {
     if (Q == 1) {
       await era.print('');
     } else if (Q == 2) {
@@ -6096,7 +6102,7 @@ async function self_kojo_k903(rand) {
     }
   }
 
-  if (game.train.初吻与自我口上 == 2) {
+  if (kojo_event.first_kiss_event == 2) {
     if (
       EraChara.get(target).talent.get(76) &&
       (EraChara.get(target).cflag.get(262) < 5 || era_flag.kojo_switch == 2)
@@ -6134,7 +6140,7 @@ async function self_kojo_k903(rand) {
     }
   }
 
-  if (game.train.初吻与自我口上 == 3) {
+  if (kojo_event.first_kiss_event == 3) {
     if (
       EraChara.get(target).talent.get(76) == 1 &&
       (EraChara.get(target).cflag.get(263) < 3 || era_flag.kojo_switch == 2)
@@ -6174,7 +6180,7 @@ async function self_kojo_k903(rand) {
     }
   }
 
-  if (game.train.初吻与自我口上 == 4) {
+  if (kojo_event.first_kiss_event == 4) {
     if (
       EraChara.get(target).abl.get(2) >= 4 &&
       (EraChara.get(target).cflag.get(264) < 2 || era_flag.kojo_switch == 2)
@@ -6192,14 +6198,14 @@ async function self_kojo_k903(rand) {
     }
   }
 
-  if (game.train.初吻与自我口上 == 5) {
+  if (kojo_event.first_kiss_event == 5) {
     if (EraChara.get(target).cflag.get(265) < 1 || era_flag.kojo_switch == 2) {
       await era.printAndWait(`「本宫晚上……稍微有点睡不着呢……想，想看着你……」`);
       EraChara.get(target).cflag.set(265, 1);
     }
   }
 
-  if (game.train.初吻与自我口上 == 6) {
+  if (kojo_event.first_kiss_event == 6) {
     if (
       EraChara.get(target).talent.get(85) &&
       EraChara.get(target).mark.get(3) < 3
@@ -6218,7 +6224,7 @@ async function self_kojo_k903(rand) {
     }
   }
 
-  if (game.train.初吻与自我口上 == 11) {
+  if (kojo_event.first_kiss_event == 11) {
     if (EraChara.get(target).cflag.get(271) >= 1) {
       return 0;
     }
@@ -6274,7 +6280,7 @@ async function self_kojo_k903(rand) {
     EraChara.get(target).cflag.set(271, 1);
   }
 
-  if (game.train.初吻与自我口上 == 12) {
+  if (kojo_event.first_kiss_event == 12) {
     if (EraChara.get(target).cflag.get(272) >= 1) {
       return 0;
     }
@@ -6326,7 +6332,7 @@ async function self_kojo_k903(rand) {
     EraChara.get(target).cflag.set(272, 1);
   }
 
-  if (game.train.初吻与自我口上 == 13) {
+  if (kojo_event.first_kiss_event == 13) {
     if (
       EraChara.get(target).talent.get(85) ||
       EraChara.get(target).talent.get(76)
@@ -6340,7 +6346,7 @@ async function self_kojo_k903(rand) {
     EraChara.get(target).cflag.set(273, 1);
   }
 
-  if (game.train.初吻与自我口上 == 14) {
+  if (kojo_event.first_kiss_event == 14) {
     if (
       EraChara.get(target).talent.get(85) ||
       EraChara.get(target).talent.get(76)
@@ -6350,7 +6356,7 @@ async function self_kojo_k903(rand) {
     EraChara.get(target).cflag.set(274, 1);
   }
 
-  if (game.train.初吻与自我口上 == 999) {
+  if (kojo_event.first_kiss_event == 999) {
     if (EraChara.get(target).talent.get(85)) {
       await era.printAndWait('');
     } else {
@@ -6358,7 +6364,7 @@ async function self_kojo_k903(rand) {
     }
   }
 
-  if (game.train.初吻与自我口上 == 998) {
+  if (kojo_event.first_kiss_event == 998) {
     if (EraChara.get(target).talent.get(85)) {
       await era.printAndWait('');
     } else {
@@ -6366,7 +6372,7 @@ async function self_kojo_k903(rand) {
     }
   }
 
-  game.train.初吻与自我口上 = 0;
+  kojo_event.first_kiss_event = 0;
 
   return 0;
 }

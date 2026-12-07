@@ -15,11 +15,11 @@
 
 'use strict';
 
+const EraChara = require('#/era-utils/era-chara');
 const {
   n_breast_grow,
   n_breast_reverse,
 } = require('#/system/chara/chara-pregnancy');
-const { chara } = require('#/facade/chara');
 const {
   cflag,
   exp_of,
@@ -52,7 +52,7 @@ const MODIFY_BONYU_ITEM = {
   },
   confirm: (cid) => [`将${savestr(cid)}母乳体质化吗？`],
   apply: (cid) => {
-    chara(cid).chara.母乳体质 = 1;
+    EraChara.get(cid).talent.set(130, 1);
     return [`《${savestr(cid)}的母乳，现在随时为你待命了》`];
   },
   after: (cid, rand) => n_breast_grow(cid, rand), // CALL N_BREAST_GROW, T
@@ -75,7 +75,7 @@ const MODIFY_FUTANARI_ERASE_ITEM = {
   },
   confirm: (cid) => [`将${savestr(cid)}的阴茎消去么？`],
   apply: (cid) => {
-    chara(cid).chara.扶她 = 0;
+    EraChara.get(cid).talent.set(121, 0);
     return [`《${savestr(cid)}的【${talentname(121)}】消去了》`];
   },
 };
@@ -93,7 +93,7 @@ const MODIFY_ANIMAL_ITEM = {
     talent(cid, 124) ? `${savestr(cid)}已经有动物耳朵了。` : null,
   confirm: (cid) => [`赋予${savestr(cid)}动物耳朵吗？`],
   apply: (cid) => {
-    chara(cid).chara.动物耳朵 = 1;
+    EraChara.get(cid).talent.set(124, 1);
     if (talent(cid, 314) === 2) {
       // 人狼（种族 2）的场合换文案
       return [`《${savestr(cid)}取得人狼的象征【${talentname(124)}】了！》`];
@@ -111,7 +111,7 @@ const MODIFY_ANIMAL_ERASE_ITEM = {
   guard: (cid) => (talent(cid, 124) === 0 ? '没有动物耳朵给你消去' : null),
   confirm: (cid) => [`要消去${savestr(cid)}的动物耳朵吗？`],
   apply: (cid) => {
-    chara(cid).chara.动物耳朵 = 0;
+    EraChara.get(cid).talent.set(124, 0);
     if (talent(cid, 314) === 2) {
       return [`《${savestr(cid)}失去了人狼的象征【${talentname(124)}】了……》`];
     }
@@ -128,9 +128,9 @@ const MODIFY_REMOVEHAIR_ITEM = {
   guard: (cid) => (talent(cid, 125) ? `${savestr(cid)}本来就是白虎。` : null),
   confirm: (cid) => [`帮${savestr(cid)}永久脱毛吗？`],
   apply: (cid) => {
-    chara(cid).stronghold.白虎 = 1;
-    chara(cid).chara.阴毛状态 = 1;
-    chara(cid).chara.阴毛生长极限 = 1;
+    EraChara.get(cid).talent.set(125, 1);
+    EraChara.get(cid).talent.set(310, 1);
+    EraChara.get(cid).talent.set(311, 1);
     return [`《${savestr(cid)}获得【${talentname(125)}】了》`];
   },
 };
@@ -145,7 +145,7 @@ const MODIFY_DEIMMATURITY_ITEM = {
     talent(cid, 135) === 0 ? `${savestr(cid)}不是未熟的人。` : null,
   confirm: (cid) => [`消去${savestr(cid)}的未熟么？`],
   apply: (cid) => {
-    chara(cid).train.未熟 = 0;
+    EraChara.get(cid).talent.set(135, 0);
     return [
       `《${savestr(cid)}的【${talentname(135)}】消去了》`,
       `《${savestr(cid)}的身体发育了》`,
@@ -158,11 +158,11 @@ const MODIFY_DEIMMATURITY_ITEM = {
     }
     if (talent(cid, 122) || talent(cid, 121)) {
       if (talent(cid, 318) > 1) {
-        chara(cid).chara.阴茎的状态 = talent(cid, 318) - rand(2);
+        EraChara.get(cid).talent.set(318, talent(cid, 318) - rand(2));
       }
       // 「念のため」的下限钳制
       if (talent(cid, 318) < 0) {
-        chara(cid).chara.阴茎的状态 = 0;
+        EraChara.get(cid).talent.set(318, 0);
       }
     }
     if (talent(cid, 122) === 0) {
@@ -191,7 +191,7 @@ const MODIFY_BONYU_ERASE_ITEM = {
   },
   confirm: (cid) => [`消去${savestr(cid)}的母乳体质么？`],
   apply: (cid) => {
-    chara(cid).chara.母乳体质 = 0;
+    EraChara.get(cid).talent.set(130, 0);
     return [`《${savestr(cid)}不再分泌母乳了》`];
   },
   after: (cid, rand) => n_breast_reverse(cid, rand), // CALL N_BREAST_REVERSE, T
@@ -206,8 +206,8 @@ const MODIFY_OMORASHI_ERASE_ITEM = {
   guard: (cid) => (talent(cid, 57) === 0 ? '没有漏尿癖' : null),
   confirm: (cid) => [`消去${savestr(cid)}的漏尿癖吗？`],
   apply: (cid) => {
-    chara(cid).event.漏尿癖 = 0;
-    chara(cid).system.放尿经验 = 0;
+    EraChara.get(cid).talent.set(57, 0);
+    EraChara.get(cid).exp.set(31, 0);
     return [`《${savestr(cid)}的漏尿癖被治好了》`];
   },
 };
@@ -229,9 +229,9 @@ const SHOJO_SAISEI_ITEM = {
   },
   confirm: (cid) => [`再生${savestr(cid)}的处女膜吗？`],
   apply: (cid) => {
-    chara(cid).chara.处女 = 1;
+    EraChara.get(cid).talent.set(0, 1);
     // CFLAG:T:71 += 1
-    chara(cid).stronghold.处女膜已再生 = chara(cid).stronghold.处女膜已再生 + 1;
+    EraChara.get(cid).cflag.set(71, EraChara.get(cid).cflag.get(71) + 1);
     return [`《${savestr(cid)}获得【${talentname(0)}】》`];
   },
 };
@@ -246,7 +246,7 @@ const SHOJO_SEAL_ITEM = {
     talent(cid, 273) ? `${savestr(cid)}的性器已经被封印了。` : null, // PRINTFORM
   confirm: (cid) => [`封印${savestr(cid)}的性器吗？`],
   apply: (cid) => {
-    chara(cid).chara.私处封印 = 1;
+    EraChara.get(cid).talent.set(273, 1);
     return [`《${savestr(cid)}获得【${talentname(273)}】》`];
   },
 };
@@ -261,7 +261,7 @@ const SHOJO_SEAL_OFF_ITEM = {
     talent(cid, 273) === 0 ? `${savestr(cid)}本来就没有被封印。` : null, // PRINTFORM
   confirm: (cid) => [`解除${savestr(cid)}的封印吗？`],
   apply: (cid) => {
-    chara(cid).chara.私处封印 = 0;
+    EraChara.get(cid).talent.set(273, 0);
     return [`《${savestr(cid)}的【${talentname(273)}】失去了》`];
   },
 };
@@ -288,23 +288,23 @@ const TRANS_SEX_ITEM = {
     if (talent(cid, 122)) {
       // 男人ならそれを外す
       lines.push(`《${savestr(cid)}的【${talentname(122)}】被消去了》`);
-      chara(cid).chara.男人 = 0;
-      chara(cid).chara.处女 = 1;
-      chara(cid).train.童贞 = 0;
+      EraChara.get(cid).talent.set(122, 0);
+      EraChara.get(cid).talent.set(0, 1);
+      EraChara.get(cid).talent.set(1, 0);
     } else {
       // 男人でなければ男人をつける（扶她先消去）
       if (talent(cid, 121)) {
         lines.push(`《${savestr(cid)}的【${talentname(121)}】被消去了》`);
-        chara(cid).chara.扶她 = 0;
+        EraChara.get(cid).talent.set(121, 0);
       }
       lines.push(`《${savestr(cid)}获得【${talentname(122)}】了》`);
-      chara(cid).chara.男人 = 1;
-      chara(cid).chara.处女 = 0;
-      chara(cid).train.童贞 = 1;
+      EraChara.get(cid).talent.set(122, 1);
+      EraChara.get(cid).talent.set(0, 0);
+      EraChara.get(cid).talent.set(1, 1);
     }
     lines.push(`${expname(50)}＋1`); // PRINTFORMW %EXPNAME:50%＋{Z}（Z = 1）
-    chara(cid).dungeon.异常经验 = exp_of(cid, 50) + 1; // EXP:T:50 += Z
-    chara(cid).stronghold.已性转 = 1; // CFLAG:T:70 = 1
+    EraChara.get(cid).exp.set(50, exp_of(cid, 50) + 1); // EXP:T:50 += Z
+    EraChara.get(cid).cflag.set(70, 1); // CFLAG:T:70 = 1
     return lines;
   },
 };
@@ -326,7 +326,7 @@ const HORN_ITEM = {
   },
   confirm: (cid) => [`让${savestr(cid)}长出犄角吗？`],
   apply: (cid) => {
-    chara(cid).chara.角 = 1; // TALENT:T:264 = 1
+    EraChara.get(cid).talent.set(264, 1); // TALENT:T:264 = 1
     return [`《${savestr(cid)}长出了犄角》`];
   },
 };
@@ -361,9 +361,9 @@ const BLUESKIN_ITEM = {
   guard: evil_body_guard(244),
   confirm: (cid) => [`赋予${savestr(cid)}恶魔肌肤吗？`],
   apply: (cid) => {
-    chara(cid).chara.恶魔肌肤 = 1; // TALENT:T:244 = 1
-    chara(cid).chara.褐色肌肤 = 0;
-    chara(cid).chara.白皙 = 0;
+    EraChara.get(cid).talent.set(244, 1); // TALENT:T:244 = 1
+    EraChara.get(cid).talent.set(253, 0);
+    EraChara.get(cid).talent.set(255, 0);
     if (talent(cid, 253) === 1 || talent(cid, 255) === 1) {
       // 褐色肌肤或白皙被恶魔肌肤取代时的措辞
       const from = talent(cid, 253) === 1 ? '褐色肌肤' : '白皙';
@@ -382,7 +382,7 @@ const EVILWING_ITEM = {
   guard: evil_body_guard(245),
   confirm: (cid) => [`赋予${savestr(cid)}恶魔的翅膀吗？`],
   apply: (cid) => {
-    chara(cid).chara.恶魔翅膀 = 1;
+    EraChara.get(cid).talent.set(245, 1);
     return [`《${savestr(cid)}长出了恶魔的翅膀》`];
   },
 };
@@ -396,7 +396,7 @@ const EVILTAIL_ITEM = {
   guard: evil_body_guard(246),
   confirm: (cid) => [`赋予${savestr(cid)}恶魔的尾巴？`],
   apply: (cid) => {
-    chara(cid).chara.恶魔尾巴 = 1;
+    EraChara.get(cid).talent.set(246, 1);
     return [`《${savestr(cid)}长出恶魔的尾巴了》`];
   },
 };
@@ -410,7 +410,7 @@ const EVILSIGHT_ITEM = {
   guard: evil_body_guard(247),
   confirm: (cid) => [`赋予${savestr(cid)}恶魔的眼睛？`],
   apply: (cid) => {
-    chara(cid).chara.恶魔眼睛 = 1;
+    EraChara.get(cid).talent.set(247, 1);
     return [`《${savestr(cid)}获得了恶魔的眼睛》`];
   },
 };
@@ -427,7 +427,7 @@ const SOULBOUND_ITEM = {
   mode: 2, // CALL LIFE_LIST(NO_PAGE,2,NUM_PAGE)
   master: false, // RESULT < 1
   guard: (cid) => {
-    if (chara(cid).stronghold.魂缚) {
+    if (EraChara.get(cid).talent.get(274)) {
       return `${savestr(cid)}的灵魂已经被束缚过了`;
     }
     if (cflag(cid, 1) === 2) {
@@ -437,7 +437,7 @@ const SOULBOUND_ITEM = {
   },
   confirm: (cid) => [`${savestr(cid)}施展魂缚吗？`],
   apply: (cid) => {
-    chara(cid).stronghold.魂缚 = 1; // TALENT:T:魂缚 = 1
+    EraChara.get(cid).talent.set(274, 1); // TALENT:T:魂缚 = 1
     return [`《${savestr(cid)}的灵魂》`];
   },
 };
@@ -450,7 +450,7 @@ const SOULBOUND_ERASE_ITEM = {
   mode: 2, // CALL LIFE_LIST(NO_PAGE,2,NUM_PAGE)
   master: false, // RESULT < 1
   guard: (cid) => {
-    if (!chara(cid).stronghold.魂缚) {
+    if (!EraChara.get(cid).talent.get(274)) {
       return `${savestr(cid)}的灵魂没有被束缚`;
     }
     if (cflag(cid, 1) === 2) {
@@ -460,7 +460,7 @@ const SOULBOUND_ERASE_ITEM = {
   },
   confirm: (cid) => [`${savestr(cid)}的魂缚状态解除吗？`],
   apply: (cid) => {
-    chara(cid).stronghold.魂缚 = 0;
+    EraChara.get(cid).talent.set(274, 0);
     return [`《${savestr(cid)}的魂缚状态解除了》`];
   },
 };
@@ -482,7 +482,7 @@ const ENCHARMED_ERASE_ITEM = {
   },
   confirm: (cid) => [`将${savestr(cid)}被狂王俘虏的印记消去？`],
   apply: (cid) => {
-    chara(cid).stronghold.狂王俘虏 = 0;
+    EraChara.get(cid).talent.set(280, 0);
     return [`《${savestr(cid)}的【${talentname(280)}】被消去了》`];
   },
 };
@@ -504,7 +504,7 @@ const MAGICRESIST_ITEM = {
   },
   confirm: (cid) => [`赋予${savestr(cid)}魔法耐性吗？`],
   apply: (cid) => {
-    chara(cid).chara.魔法耐性 = 1;
+    EraChara.get(cid).talent.set(257, 1);
     return [`《${savestr(cid)}获得了魔法耐性》`];
   },
 };
@@ -526,7 +526,7 @@ const EXTRA_PREG_MARK_ITEM = {
   },
   confirm: (cid) => [`赋予${savestr(cid)}异常妊娠体质吗？`],
   apply: (cid) => {
-    chara(cid).stronghold.异常妊娠体质 = 1; // TALENT:T:340 = 1
+    EraChara.get(cid).talent.set(340, 1); // TALENT:T:340 = 1
     return [`《${savestr(cid)}获得了异常妊娠体质》`];
   },
 };
@@ -548,7 +548,7 @@ const EXTRA_PREG_ERASE_ITEM = {
   },
   confirm: (cid) => [`要消除${savestr(cid)}异常妊娠体质吗？`],
   apply: (cid) => {
-    chara(cid).stronghold.异常妊娠体质 = 0;
+    EraChara.get(cid).talent.set(340, 0);
     return [`《${savestr(cid)}的异常妊娠体质消除了》`];
   },
 };
@@ -575,8 +575,8 @@ const ANTI_AGING_ITEM = {
   },
   confirm: (cid) => [`要让${savestr(cid)}服用减龄魔药吗？`],
   apply: (cid) => {
-    chara(cid).chara.年龄 = cflag(cid, 451) - 10; // CFLAG:T:451 -= 10
-    chara(cid).chara.种族年龄 = cflag(cid, 452) - 10; // CFLAG:T:452 -= 10
+    EraChara.get(cid).cflag.set(451, cflag(cid, 451) - 10); // CFLAG:T:451 -= 10
+    EraChara.get(cid).cflag.set(452, cflag(cid, 452) - 10); // CFLAG:T:452 -= 10
     return [`《${savestr(cid)}的肉体年轻了10岁》`];
   },
 };
@@ -603,11 +603,11 @@ const CURE_INSANE_ITEM = {
     const lines = [];
     if (talent(cid, 9)) {
       lines.push(`《${savestr(cid)}的瞳孔，再度射出理性的光辉了。》`);
-      chara(cid).stronghold.崩坏 = 0; // TALENT:T:9 = 0
+      EraChara.get(cid).talent.set(9, 0); // TALENT:T:9 = 0
     }
     if (talent(cid, 123)) {
       lines.push(`《${savestr(cid)}从无尽的噩梦中苏醒了。》`);
-      chara(cid).event.疯狂 = 0; // TALENT:T:123 = 0
+      EraChara.get(cid).talent.set(123, 0); // TALENT:T:123 = 0
     }
     return lines;
   },

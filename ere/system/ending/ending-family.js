@@ -23,6 +23,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { DispatchFamily } = require('#/system/dispatch/dispatch-family');
@@ -30,8 +31,6 @@ const { name_reset } = require('#/system/chara/char-make');
 const { party_char_del } = require('#/system/dungeon/dungeon-party');
 const { event_chara_leave } = require('#/event/event-chara-leave');
 const { inconseq_select } = require('#/system/ending/ending-screen');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const { END_SCRIPTS } = require('#/data/ending-scripts');
 
 /** 二维表 / flag 读点：未声明下标读得 undefined（#13），一律 || 0 缺省处理 */
@@ -88,7 +87,7 @@ function op_finish() {
 async function op_leave(cid) {
   // SIF FLAG:1 == GETCHARA(cid) → FLAG:1 = -1（调教对象指针）
   if (get('flag:1') === cid) {
-    game.event.上次调教对象 = -1;
+    era_flag.last_train_target = -1;
   }
   // `SIF FLAG:2 == GETCHARA(cid) → G:2 = -1`：G 是未声明的表（意图是
   // FLAG:2 的笔误）——写入不落任何表，保留这个无效果的操作，见文件头
@@ -126,8 +125,8 @@ async function op_rampage() {
     if (cid === 0) {
       continue;
     }
-    chara(cid).dungeon.体力 -= 800;
-    chara(cid).dungeon.气力 -= 1000;
+    EraChara.get(cid).base.set(0, EraChara.get(cid).base.get(0) - 800);
+    EraChara.get(cid).base.set(1, EraChara.get(cid).base.get(1) - 1000);
   }
   // 金库损失：TIMES MONEY, 0.80（整数变量按向零截断落值），
   // 损失额同时从「非作弊资金」追踪器扣掉

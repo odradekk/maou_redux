@@ -38,8 +38,8 @@ const WRITE_CALL_RE =
   /\b(writeFileSync|appendFileSync|unlinkSync|rmSync|renameSync|truncateSync|copyFileSync|cpSync|mkdirSync)\s*\(/g;
 
 /** 单行 const/let 初始化表：标识符 → 初值文本。同名多处声明视为**歧义**
- * （跨作用域同名：参数 dir/target 与别处的 const dir 撞名——实测 gen-facade
- * 的假阳性形式），歧义名不参与解析，宁可放行不可误报。 */
+ * （跨作用域同名：参数 dir/target 与别处的 const dir 撞名——实测同名声明
+ * 互撞的假阳性形式），歧义名不参与解析，宁可放行不可误报。 */
 function build_const_map(text) {
   const decls = new Map();
   const re = /(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*([^;\n]+)/g;

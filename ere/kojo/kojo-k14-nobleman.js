@@ -14,7 +14,7 @@
  * == 已性转（CFLAG:70）的跨域读 ==
  *
  * 性転換済（male→female 改造完成标志）由据点改造流程写入
- * （CFLAG:T:70 = 1），属主 stronghold（ownership/cflag-ownership.yml
+ * （CFLAG:T:70 = 1），属主 stronghold（#832 已删除的 ownership 区段表
  * "70-71"）。本文件全篇在「性転換済み」分支里**只读**它（与 TALENT:122 == 0
  * 一起判「原本是男人、现已变为女性的身体」），走
  * `EraChara.get(target).cflag.get(70)`（#829 起统一走开发套件动态访问器）。
@@ -76,8 +76,7 @@
  *     chara_name(a)）+ GOHOUBI_AFTER/OSIOKI
  *     （读 TFLAG:18，choice 参数传入不使用）+ GOBI
  *     （语尾 PRINTFORM，ARG:0 分档 + 随机三选）。
- *   S5（本片）：全家族注册（key 14）+ main-loop require 接入 +
- *     gen-facade strict-list 补 kojo-k14-nobleman.js。
+ *   S5（本片）：全家族注册（key 14）+ main-loop require 接入。
  *
  * 这张工单无 SELL_MATURO_K0 调用（SELF_KOJO 卖却分支为空模板，无 CALL 行）。
  */
@@ -90,7 +89,7 @@ const era_tflag = require('#/era-utils/era-tflag');
 const era_flag = require('#/era-utils/era-flag');
 const { heart, self_call, self_call_first } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
-const { game } = require('#/facade/game');
+const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
 const { piercing_state } = require('#/system/train/piercing-state');
 const { PALAMLV } = require('#/data/palam-level-const');
@@ -1166,7 +1165,10 @@ async function kojo_message_com_14(rand) {
   }
 
   if (era_flag.selectcom == 6) {
-    if (EraChara.get(target).cflag.get(307) == 0 && game.train.初吻与自我口上) {
+    if (
+      EraChara.get(target).cflag.get(307) == 0 &&
+      kojo_event.first_kiss_event
+    ) {
       if (
         EraChara.get(target).talent.get(76) == 1 &&
         era_flag.assiplay == 0 &&
@@ -3975,7 +3977,10 @@ async function dog_kojo_14(rand) {
   }
 
   if (era_flag.selectcom == 6) {
-    if (EraChara.get(target).cflag.get(307) == 0 && game.train.初吻与自我口上) {
+    if (
+      EraChara.get(target).cflag.get(307) == 0 &&
+      kojo_event.first_kiss_event
+    ) {
       if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait('');
       } else if (EraChara.get(target).talent.get(76) == 1) {
@@ -4903,7 +4908,7 @@ async function self_kojo_k14(rand, q) {
   const target = era_flag.target;
   let Q = q;
 
-  if (game.train.初吻与自我口上 == 1) {
+  if (kojo_event.first_kiss_event == 1) {
     if (EraChara.get(target).talent.get(9) == 1) {
       await era.printAndWait('');
     } else if (Q == 1) {
@@ -4939,7 +4944,7 @@ async function self_kojo_k14(rand, q) {
     }
   }
 
-  if (game.train.初吻与自我口上 == 2) {
+  if (kojo_event.first_kiss_event == 2) {
     if (
       EraChara.get(target).talent.get(76) &&
       (EraChara.get(target).cflag.get(262) < 5 || era_flag.kojo_switch == 2)
@@ -4973,7 +4978,7 @@ async function self_kojo_k14(rand, q) {
     }
   }
 
-  if (game.train.初吻与自我口上 == 3) {
+  if (kojo_event.first_kiss_event == 3) {
     if (
       EraChara.get(target).talent.get(76) == 1 &&
       (EraChara.get(target).cflag.get(263) < 3 || era_flag.kojo_switch == 2)
@@ -5001,7 +5006,7 @@ async function self_kojo_k14(rand, q) {
     }
   }
 
-  if (game.train.初吻与自我口上 == 4) {
+  if (kojo_event.first_kiss_event == 4) {
     if (
       EraChara.get(target).abl.get(2) >= 4 &&
       (EraChara.get(target).cflag.get(264) < 2 || era_flag.kojo_switch == 2)
@@ -5017,14 +5022,14 @@ async function self_kojo_k14(rand, q) {
     }
   }
 
-  if (game.train.初吻与自我口上 == 5) {
+  if (kojo_event.first_kiss_event == 5) {
     if (EraChara.get(target).cflag.get(265) < 1 || era_flag.kojo_switch == 2) {
       await era.printAndWait('');
       EraChara.get(target).cflag.set(265, 1);
     }
   }
 
-  if (game.train.初吻与自我口上 == 6) {
+  if (kojo_event.first_kiss_event == 6) {
     if (
       EraChara.get(target).talent.get(85) &&
       EraChara.get(target).mark.get(3) < 3
@@ -5039,7 +5044,7 @@ async function self_kojo_k14(rand, q) {
     }
   }
 
-  if (game.train.初吻与自我口上 == 11) {
+  if (kojo_event.first_kiss_event == 11) {
     if (EraChara.get(target).cflag.get(271) >= 1) {
       return 0;
     }
@@ -5057,7 +5062,7 @@ async function self_kojo_k14(rand, q) {
     EraChara.get(target).cflag.set(271, 1);
   }
 
-  if (game.train.初吻与自我口上 == 12) {
+  if (kojo_event.first_kiss_event == 12) {
     if (EraChara.get(target).cflag.get(272) >= 1) {
       return 0;
     }
@@ -5075,7 +5080,7 @@ async function self_kojo_k14(rand, q) {
     EraChara.get(target).cflag.set(272, 1);
   }
 
-  if (game.train.初吻与自我口上 == 13) {
+  if (kojo_event.first_kiss_event == 13) {
     if (EraChara.get(target).talent.get(153)) {
       await era.printAndWait('');
     } else if (EraChara.get(target).talent.get(154)) {
@@ -5084,12 +5089,12 @@ async function self_kojo_k14(rand, q) {
     EraChara.get(target).cflag.set(273, 1);
   }
 
-  if (game.train.初吻与自我口上 == 14) {
+  if (kojo_event.first_kiss_event == 14) {
     await era.printAndWait('');
     EraChara.get(target).cflag.set(274, 1);
   }
 
-  if (game.train.初吻与自我口上 == 999) {
+  if (kojo_event.first_kiss_event == 999) {
     if (EraChara.get(target).talent.get(85)) {
       await era.printAndWait('');
     } else {
@@ -5097,7 +5102,7 @@ async function self_kojo_k14(rand, q) {
     }
   }
 
-  if (game.train.初吻与自我口上 == 998) {
+  if (kojo_event.first_kiss_event == 998) {
     if (EraChara.get(target).talent.get(85)) {
       await era.printAndWait('');
     } else {
@@ -5105,7 +5110,7 @@ async function self_kojo_k14(rand, q) {
     }
   }
 
-  game.train.初吻与自我口上 = 0;
+  kojo_event.first_kiss_event = 0;
 
   return 0;
 }

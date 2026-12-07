@@ -3,16 +3,14 @@
  * TEQUIP 表建模的行为测试（issue #215 J5：服装系统与 TEQUIP 建模）。
  *
  * 缝 = test/helpers/era-fixture.js。覆盖：
- *   - **12 个区段各有测试**（验收项）：区间数据直接解析
- *     ownership/tequip-ownership.yml——每条区间取代表下标，火车表内
- *     写入→读回持久；
+ *   - **12 个区段各有测试**（验收项）：区间取 #133 的文件级实测结果
+ *     （原表随 #832 删除 ownership/ 后内联在下方 INTERVALS），每条区间
+ *     取代表下标，火车表内写入→读回持久；
  *   - 四个口上头部检查位（45 口塞 / 55 死斗场 / 89 兽奸 / 90 触手，
- *     #213 的 kojo_message_com 七道检查读它们）经 train 域门面可写，
+ *     #213 的 kojo_message_com 七道检查读它们）经开发套件可写，
  *     且检查真实触发（tequip:55 → COLOSSEUM_KOJO 支、tequip:90 → 静默
  *     跳过）——写入路径打通的端到端证明；
- *   - 跨域两段（22 属 system、35 属 event）经属主域门面写（#71：门面本体
- *     在 ere/facade/chara-system.js
- *     与 chara-event.js）；
+ *   - 跨域两段（22 属 system、35 属 event）经开发套件写；
  *   - 引擎建删语义：调教外三段寻址写入静默丢弃、读回 undefined（不抛
  *     错）；beginTrain 后可写、endTrain 删表（夹具 TRAIN_ONLY_TABLES
  *     镜像的同一条，此处从游戏代码视角钉住给族票当契约）。
@@ -21,17 +19,13 @@
  */
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
 const { load_modules } = require('./helpers/event-registration');
 const { join_slave_chara, preset_chara_0 } = require('./helpers/chara');
 
-const REPO = path.resolve(__dirname, '..');
-
-// —— 世界底座：开火车表、指好 TARGET、装门面与口上 ——
+// —— 世界底座：开火车表、指好 TARGET、装开发套件与口上 ——
 
 function seed_world() {
   const fixture = create_era_fixture();
@@ -48,27 +42,23 @@ function seed_world() {
   return fixture;
 }
 
-// —— 1. 12 个区段各有测试（区间数据来自 ownership 产物，数据驱动） ——
+// —— 1. 12 个区段各有测试（区间数据内联，数据驱动） ——
 
-/** 解析 tequip-ownership.yml 的区间 → [{ key, start, end, owner }] */
-function load_intervals() {
-  const text = fs.readFileSync(
-    path.join(REPO, 'ownership', 'tequip-ownership.yml'),
-    'utf8',
-  );
-  const re = /^"(\d+)(?:-(\d+))?":\r?\n {2}owner: ([a-z][a-z0-9_]*)/gm;
-  const out = [];
-  let match;
-  while ((match = re.exec(text))) {
-    out.push({
-      key: match[1],
-      start: Number(match[1]),
-      end: match[2] ? Number(match[2]) : Number(match[1]),
-      owner: match[3],
-    });
-  }
-  return out;
-}
+/** #133 对全库 TEQUIP 写入点的文件级实测：12 条区段与属主域 */
+const INTERVALS = [
+  { key: '11', start: 11, end: 11, owner: 'train' },
+  { key: '13-19', start: 13, end: 19, owner: 'train' },
+  { key: '21', start: 21, end: 21, owner: 'train' },
+  { key: '22', start: 22, end: 22, owner: 'system' },
+  { key: '35', start: 35, end: 35, owner: 'event' },
+  { key: '36-37', start: 36, end: 37, owner: 'train' },
+  { key: '43-47', start: 43, end: 47, owner: 'train' },
+  { key: '49', start: 49, end: 49, owner: 'train' },
+  { key: '53-55', start: 53, end: 55, owner: 'train' },
+  { key: '57-59', start: 57, end: 59, owner: 'train' },
+  { key: '88-90', start: 88, end: 90, owner: 'train' },
+  { key: '98', start: 98, end: 98, owner: 'train' },
+];
 
 // 旗标一览（eramaou 的旗标汇总资料）的代表下标注释——区间代表取首下标，语义名照旗标一览
 const INTERVAL_NOTES = {
@@ -86,7 +76,7 @@ const INTERVAL_NOTES = {
   98: '触手口辱',
 };
 
-for (const interval of load_intervals()) {
+for (const interval of INTERVALS) {
   const index = interval.start;
   test(`TEQUIP 区间 ${interval.key}（属主 ${interval.owner}）：火车表内写入持久——${INTERVAL_NOTES[index] ?? `代表下标 ${index}`}`, () => {
     const fixture = seed_world();
@@ -99,11 +89,10 @@ for (const interval of load_intervals()) {
   });
 }
 
-test('TEQUIP 区间覆盖完整：ownership 产物恰 12 条（J5 验收面的数据源）', () => {
-  const intervals = load_intervals();
-  assert.equal(intervals.length, 12, '区间数与 #133 文件级重测一致');
+test('TEQUIP 区间覆盖完整：实测恰 12 条（J5 验收面的数据源）', () => {
+  assert.equal(INTERVALS.length, 12, '区间数与 #133 文件级重测一致');
   assert.deepEqual(
-    intervals.map((i) => i.owner),
+    INTERVALS.map((i) => i.owner),
     [
       'train',
       'train',
@@ -124,13 +113,13 @@ test('TEQUIP 区间覆盖完整：ownership 产物恰 12 条（J5 验收面的�
 
 // —— 2. 四个口上检查位可写（验收项：写入路径归 J5）——
 
-test('四个口上检查位经 train 域门面可写：口塞 45 / 死斗场 55 / 兽奸 89 / 触手 90', () => {
+test('四个口上检查位经开发套件可写：口塞 45 / 死斗场 55 / 兽奸 89 / 触手 90', () => {
   const fixture = seed_world();
-  const { chara } = fixture.load_module('facade/chara');
-  chara(31).train.口塞 = 1;
-  chara(31).train.死斗场 = 1;
-  chara(31).train.兽奸 = 1;
-  chara(31).train.触手 = 1;
+  const EraChara = fixture.load_module('era-utils/era-chara');
+  EraChara.get(31).tequip.set(45, 1);
+  EraChara.get(31).tequip.set(55, 1);
+  EraChara.get(31).tequip.set(89, 1);
+  EraChara.get(31).tequip.set(90, 1);
   assert.equal(fixture.era.get('tequip:31:45'), 1, '口塞（TEQUIP:45）');
   assert.equal(fixture.era.get('tequip:31:55'), 1, '死斗场（TEQUIP:55）');
   assert.equal(fixture.era.get('tequip:31:89'), 1, '兽奸（TEQUIP:89）');
@@ -165,13 +154,13 @@ test('检查真实触发：触手位置位 → 口上静默跳过（无爱抚台
   );
 });
 
-// —— 3. 跨域两段经属主域门面写（#71）——
+// —— 3. 跨域两段经开发套件写（#71 的属主约定仍在语言层）——
 
-test('跨域两段经门面写：tequip:22 走 chara(cid).system、tequip:35 走 chara(cid).event', () => {
+test('跨域两段经开发套件写：tequip:22 与 tequip:35 都走 era-chara 的动态访问器', () => {
   const fixture = seed_world();
-  const { chara } = fixture.load_module('facade/chara');
-  chara(31).system.利尿剂 = 1;
-  chara(31).event.主人避孕套 = 1;
+  const EraChara = fixture.load_module('era-utils/era-chara');
+  EraChara.get(31).tequip.set(22, 1);
+  EraChara.get(31).tequip.set(35, 1);
   assert.equal(
     fixture.era.get('tequip:31:22'),
     1,

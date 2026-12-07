@@ -50,7 +50,7 @@ const {
 const { is_state } = require('#/system/flow/game-state');
 const { run_endcheck } = require('#/system/ending/endcheck');
 const { auto_save } = require('#/page/page-save-load');
-const { game } = require('#/facade/game');
+const kojo_event = require('#/utils/self-kojo-event');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
@@ -587,9 +587,9 @@ async function offervirgin_check(rand = default_rand) {
 
   // 親族関係の判定。TFLAG:14 只在调教期存在（EraElectron 的
   // tflag 表随 endTrain 删除），本链跑在日循环里——经 game.train 的调教外
-  // 通道承载（facade/game-train.js 的 with_relation_event）
+  // 通道承载（utils/self-kojo-event 的 with_relation_event）
   era_flag.player = 0; // PLAYER = MASTER（MASTER 恒 0）
-  const relation = await game.train.with_relation_event(() => incest(cid, 0));
+  const relation = await kojo_event.with_relation_event(() => incest(cid, 0));
 
   if ((EraChara.get(cid).cflag.get(15) || 0) === 0) {
     // 初体験の相手を記録
@@ -755,7 +755,7 @@ async function night_stalking_check(rand = default_rand) {
   await era.waitAnyKey(); // WAIT
 
   era_flag.target = target; // TARGET = NIGHT_TARGET
-  await game.train.with_self_kojo_event(5, () =>
+  await kojo_event.with_self_kojo_event(5, () =>
     self_kojo(rand, undefined, true),
   ); // TFLAG:13 = 5 / CALL SELF_KOJO
 
@@ -1179,7 +1179,7 @@ async function morning_fellatio(rand = default_rand) {
   EraChara.get(l).jewel.add(7, a * 40);
 
   era_flag.target = l; // TARGET = L
-  await game.train.with_self_kojo_event(3, () =>
+  await kojo_event.with_self_kojo_event(3, () =>
     self_kojo(rand, undefined, true),
   ); // TFLAG:13 = 3 / CALL SELF_KOJO
 
@@ -1506,7 +1506,7 @@ async function run_event_nextday() {
 
   // 出産日播报（FOR LOCAL, 0, CHARANUM 含 0 号位；妊娠 153 / 育儿
   // 中 154；三个 CALL 目前没有调用点（被注释掉），保持不调用——只剩分隔线）。
-  // CFLAG:110 出産日の属主即 event 域（ownership/cflag-ownership.yml），域内
+  // CFLAG:110 出産日の属主即 event 域（#832 已删除的 ownership 区段表），域内
   // 直读；写点在妊娠系统，本处只读比较
   for (const cid of era.getAddedCharacters()) {
     if (

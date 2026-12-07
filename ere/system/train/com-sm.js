@@ -9,7 +9,7 @@
  *   - SOURCE:xx → `source:${cid}:${xx}`；UP:xx → `delta:${cid}:${xx}`；
  *     LOSEBASE → `deltabase` 的负值累加；结算都在回合循环（train-loop.js）。
  *   - TEQUIP:43-49（眼罩/绳/口塞/灌肠+肛塞/拘束衣/—/电极）是本族的装备位，
- *     属主 train（ownership/tequip-ownership.yml "43-47"/"49"），域内直写；
+ *     属主 train（#832 已删除的 ownership 区段表 "43-47"/"49"），域内直写；
  *     桶随 beginTrain 建、endTrain 删。
  *   - 触手回合计数 → flag:10030（era_flag.tentacle_round，旧 T:0）：写者是
  *     本族 com46/com49 的触手支，消费者是触手族的 100 号装备持续位（随 J17）。
@@ -17,7 +17,7 @@
  *     「ITEM:x == 0 && NOITEM == 0」在当前移植面下等价于「没有该道具就
  *     不可执行」。
  *   - EXP:1（肛门经验）/ EXP:30（被虐快乐经验）/ EXP:50（异常经验）属主
- *     dungeon（ownership/exp-ownership.yml）——跨域写走门面
+ *     dungeon（#832 已删除的 ownership 区段表）——跨域写走门面
  *     chara(cid).dungeon.<字段>（#71）；EXP:23/40/41/51 属主 train，直写。
  *
  * == get_adv_com CASE 40 与升格跳转的落点（#213 签名） ==

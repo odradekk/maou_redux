@@ -5,7 +5,7 @@
  *   TFLAG:204  当前选择指令号的暂存（门面「当前选择的调教指令编号」）；
  *   TFLAG:224  索求口上抑制（调教菜单实行中 = 555，门面「索求口上抑制」）；
  *   FLAG:550   菜单长度（门面「指令菜单长度」）；
- *   FLAG:551～560 指令号保存槽——**无门面访问器**（facade-names 未列，
+ *   FLAG:551～560 指令号保存槽——**无开发套件具名访问器**（yml 名字表未列，
  *   并行期不扩共同面），经 era.set 直写（kojo-dungeon-ravish.js 的
  *   cflag:550 同款先例）：era.set('flag:551', 指令号)。
  *
@@ -37,7 +37,7 @@
 
 const era = require('#/era-electron');
 const era_flag = require('#/era-utils/era-flag');
-const game_train = require('#/facade/game-train');
+const era_tflag = require('#/era-utils/era-tflag');
 const { change_screen } = require('#/utils/screen-change');
 const {
   com_able_family,
@@ -74,9 +74,9 @@ async function multi_comable(id) {
   if (!DECLARED_TRAIN_IDS.includes(id)) {
     return 0;
   }
-  game_train.索求口上抑制 = COMSEQ_ACTIVE;
+  era_tflag.set(224, COMSEQ_ACTIVE);
   const able = await com_able_family.call(id, { whenMissing: 1 });
-  game_train.索求口上抑制 = 0;
+  era_tflag.set(224, 0);
   return able;
 }
 
@@ -95,7 +95,7 @@ async function multi_comable(id) {
  * @returns {Promise<void>}
  */
 async function comseq_show() {
-  const length = game_train.指令菜单长度;
+  const length = era_flag.order_menu_length;
   era.print('已登录指令：');
   let count = 0;
   while (count < length) {
@@ -168,7 +168,7 @@ async function comseq_register() {
     await print_comlist();
     era.println(); // （这一条是真空行——上面的方格已由自己的 PRINTL 收尾）
     // 出口按钮（条件与文案逐字；按钮正文不带 [编号] 前缀）
-    if (game_train.指令菜单长度 > 0) {
+    if (era_flag.order_menu_length > 0) {
       era.printButton('重置菜单', REGISTER_RESET_KEY);
     }
     if (local0 > 0) {
@@ -200,8 +200,8 @@ async function comseq_register() {
     }
 
     // 重置菜单：TFLAG:204 清零、长度与 551-560 槽全清（550 亦清）
-    if (result === REGISTER_RESET_KEY && game_train.指令菜单长度 > 0) {
-      game_train.当前选择的调教指令编号 = 0;
+    if (result === REGISTER_RESET_KEY && era_flag.order_menu_length > 0) {
+      era_tflag.set(204, 0);
       local0 = 0;
       for (let slot = 550; slot <= 560; slot += 1) {
         era_flag.set(slot, 0);
@@ -216,7 +216,7 @@ async function comseq_register() {
         // LOCAL:3 = 551 + (LOCAL:0 % LOCAL:1)——以 period 为周期取模板槽
         const template = era_flag.get(SLOT_BASE + (local0 % period));
         era_flag.set(SLOT_BASE + local0, template);
-        game_train.指令菜单长度 += 1;
+        era_flag.order_menu_length += 1;
         local0 += 1;
       }
       break; // 填满（> 9）即 GOTO COMPLETE
@@ -226,14 +226,14 @@ async function comseq_register() {
     // 重试」的 `continue` 已删除（#953）：本屏的指令按钮由 print_comlist
     // 打印，它只打印 `multi_comable(id) === 1` 的编号，拒收的指令没有按钮，
     // 白名单下到不了这里
-    game_train.当前选择的调教指令编号 = result;
+    era_tflag.set(204, result);
 
     // 登记：写入槽位；首条覆盖旧菜单（SIF LOCAL:0 == 0 → 550 = 0）
-    era_flag.set(SLOT_BASE + local0, game_train.当前选择的调教指令编号);
+    era_flag.set(SLOT_BASE + local0, era_tflag.get(204));
     if (local0 === 0) {
-      game_train.指令菜单长度 = 0;
+      era_flag.order_menu_length = 0;
     }
-    game_train.指令菜单长度 += 1;
+    era_flag.order_menu_length += 1;
 
     // 第 10 条登记完（local0 递增后 > 9）不再重画，直入完成段
     local0 += 1;
@@ -249,7 +249,7 @@ async function comseq_register() {
   era.drawLine();
   era.print('调教菜单登录完毕'); // PRINTW（print + 等键——夹具对等待
   await era.waitAnyKey(); // 的观测统一走 waitAnyKey，PRINTW 的既有约定）
-  game_train.当前选择的调教指令编号 = 0;
+  era_tflag.set(204, 0);
   return 0;
 }
 
@@ -258,7 +258,7 @@ async function comseq_register() {
  * 由 run_calltrain 在序列尾部调用。
  */
 function calltrainend() {
-  game_train.索求口上抑制 = 0;
+  era_tflag.set(224, 0);
 }
 
 /**
@@ -294,9 +294,9 @@ async function comseq_train() {
   era.drawLine();
   era.print('开始自动执行调教指令'); // PRINTFORMW（print + 等键）
   await era.waitAnyKey();
-  game_train.索求口上抑制 = COMSEQ_ACTIVE;
+  era_tflag.set(224, COMSEQ_ACTIVE);
   const prevcom_saved = era_flag.prevcom; // PREVCOM 待避（只存不改）
-  const length = game_train.指令菜单长度;
+  const length = era_flag.order_menu_length;
   const sequence = [];
   let blocked = false;
   for (let count = 0; count < length; count += 1) {
@@ -318,7 +318,7 @@ async function comseq_train() {
   if (!blocked) {
     pending = await run_calltrain(sequence); // CALLTRAIN FLAG:550
   } else {
-    game_train.索求口上抑制 = 0; // 不可实行 → 旗标复位
+    era_tflag.set(224, 0); // 不可实行 → 旗标复位
     // PRINTL（整行自成一行，不补空行——#595）；这条报文没有后续结算输出，
     // 尾部补等键，保证下一轮回合画面换屏时它已被按键确认（ADR-0009）
     era.print('所登录的指令目前无法实行');

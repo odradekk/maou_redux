@@ -46,7 +46,6 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_tstr = require('#/era-utils/era-tstr');
 const era_flag = require('#/era-utils/era-flag');
-const game_train = require('#/facade/game-train');
 const { begin, STATE } = require('#/system/flow/game-state');
 const { read_train_name } = require('#/system/train/train-name');
 const { com_index } = require('#/system/train/com-index');
@@ -248,7 +247,7 @@ async function handle_show_usercom(usable = []) {
   //（默认态渲染成 [107][108][990] 同行）
   const filters = [];
   for (const [acc, label, mask] of FILTER_BUTTONS) {
-    const on = (game_train.指令过滤 & mask) !== 0;
+    const on = (era_flag.order_filter & mask) !== 0;
     const off_color = FILTER_COLORS[acc];
     filters.push([
       acc,
@@ -266,7 +265,7 @@ async function handle_show_usercom(usable = []) {
   // 之后自成一段；网格行之间与页脚之后都不补空行（语义与勘误见
   // CONTEXT.md「输出 API 的排版与对齐」）
   const footer = [];
-  if (game_train.指令菜单长度 > 0) {
+  if (era_flag.order_menu_length > 0) {
     footer.push([MENU_SHOW_KEY, '调教菜单表示']);
     footer.push([MENU_RUN_KEY, '调教菜单实行']);
   }
@@ -338,10 +337,10 @@ async function handle_usercom(result) {
   // 31 ^ 位（30/29/27/23/15 各值与 31^mask 等价，取位算式）
   for (const [acc, , mask] of FILTER_BUTTONS) {
     if (result === acc) {
-      if ((game_train.指令过滤 & mask) !== 0) {
-        game_train.指令过滤 &= 31 ^ mask;
+      if ((era_flag.order_filter & mask) !== 0) {
+        era_flag.order_filter &= 31 ^ mask;
       } else {
-        game_train.指令过滤 |= mask;
+        era_flag.order_filter |= mask;
       }
       return;
     }
@@ -351,7 +350,7 @@ async function handle_usercom(result) {
     await comseq_register();
     return;
   }
-  if (result === MENU_SHOW_KEY && game_train.指令菜单长度 > 0) {
+  if (result === MENU_SHOW_KEY && era_flag.order_menu_length > 0) {
     // 调教菜单表示（DRAWLINE + 显示 + DRAWLINE + WAIT）
     era.drawLine();
     await comseq_show();
@@ -359,7 +358,7 @@ async function handle_usercom(result) {
     await era.waitAnyKey();
     return;
   }
-  if (result === MENU_RUN_KEY && game_train.指令菜单长度 > 0) {
+  if (result === MENU_RUN_KEY && era_flag.order_menu_length > 0) {
     // 调教菜单实行（无 RETURN 1，落尾 RETURN 0——重绘回合画面）
     await comseq_train();
     return;

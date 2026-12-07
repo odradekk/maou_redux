@@ -136,7 +136,9 @@ engine_test(
     assert.ok(fields[13].includes('12,翼纹/'), '字符串段的位置不变');
 
     flags.communication_hero_level_one = 0;
-    fixture.load_module('facade/game').game.system.外来勇者等级上限 = 100;
+    // 混合引擎用例：具名访问器走 raw()（夹具层），而 chara_make_inport 经
+    // era.get 读真引擎层，这里必须用动态 set 写同一层
+    fixture.load_module('era-utils/era-flag').set(76, 100);
     const { chara_make_inport } = fixture.load_module(
       'system/chara/chara-make-inport',
     );
