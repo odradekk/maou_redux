@@ -12,7 +12,7 @@ const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const era_item = require('#/era-utils/era-item');
 const { chara_name } = require('#/utils/callname-utils');
-const { times_trunc } = require('#/utils/numeric');
+const { default_rand, times_trunc } = require('#/utils/numeric');
 
 const ARCHIVE_SIZE = 20000;
 
@@ -323,10 +323,10 @@ function apply_command(cid, assi, command, equipment, state) {
 function make_video_title(cid, state) {
   let title = '';
   if (state.action[1] > 3) {
-    title += Math.floor(Math.random() * 2) ? '虐待癖' : '抖S';
+    title += default_rand(2) ? '虐待癖' : '抖S';
   } else if (state.action[2] > 3) {
-    if (Math.floor(Math.random() * 3) === 1) title += '受虐癖';
-    else if (Math.floor(Math.random() * 3) === 2) title += '被虐狂';
+    if (default_rand(3) === 1) title += '受虐癖';
+    else if (default_rand(3) === 2) title += '被虐狂';
     else title += '抖M';
   }
 
@@ -593,7 +593,7 @@ async function event_video_day(cid) {
   if (mania > 0 && mania < 100) {
     viewers = Math.trunc((viewers * (100 - mania)) / 100) + 1;
   }
-  let fans = Math.trunc(viewers / 100) + Math.floor(Math.random() * 2);
+  let fans = Math.trunc(viewers / 100) + default_rand(2);
   fans *= Math.trunc(mania / 2) + 1;
   if (fans > viewers) fans = viewers;
 

@@ -164,18 +164,18 @@ export default [
   {
     desc: 'M481 death_check 投降分支的陷落写入删（CFLAG:1 = 0 不写）',
     file: 'ere/system/dungeon/dungeon-battle.js',
-    find: '    era.print(`${name_of(arg0)}感觉到生命垂危，投降求饶了。`);\n    EraChara.get(arg0).cflag.state = 0;\n    return 2;',
+    find: '    era.print(`${chara_name(arg0)}感觉到生命垂危，投降求饶了。`);\n    EraChara.get(arg0).cflag.state = 0;\n    return 2;',
     replace:
-      '    era.print(`${name_of(arg0)}感觉到生命垂危，投降求饶了。`);\n    // 变异：投降的陷落写入删（CFLAG:1 = 0 不写）\n    return 2;',
+      '    era.print(`${chara_name(arg0)}感觉到生命垂危，投降求饶了。`);\n    // 变异：投降的陷落写入删（CFLAG:1 = 0 不写）\n    return 2;',
     tests: ['dungeon-battle'],
     must_mention: '投降（CFLAG:1 = 0）',
   },
   {
     desc: 'M482 death_check2 勇者侧退场的陷落写入删',
     file: 'ere/system/dungeon/dungeon-battle2.js',
-    find: '    era.print(`${name_of(arg1)}最终在潮湿的地下城中用尽了最后的气力。`);\n    EraChara.get(arg1).cflag.state = 0;\n    return 2;',
+    find: '    era.print(`${chara_name(arg1)}最终在潮湿的地下城中用尽了最后的气力。`);\n    EraChara.get(arg1).cflag.state = 0;\n    return 2;',
     replace:
-      '    era.print(`${name_of(arg1)}最终在潮湿的地下城中用尽了最后的气力。`);\n    // 变异：勇者退场的陷落写入删\n    return 2;',
+      '    era.print(`${chara_name(arg1)}最终在潮湿的地下城中用尽了最后的气力。`);\n    // 变异：勇者退场的陷落写入删\n    return 2;',
     tests: ['dungeon-battle'],
     must_mention: '勇者 CFLAG:1 = 0',
   },
@@ -929,9 +929,9 @@ export default [
   {
     desc: 'M6735 对人格斗魔法箭的倍率改坏（五倍改四倍）',
     file: 'ere/system/dungeon/magic.js',
-    find: '  await print_wait(`${name_of(caster)}咏唱了魔法箭！`);\n  add_base(caster, 1, -15);\n  damage = magic_bonus_c_to_c(caster, get_cflag(caster, 9) * 5, defender);',
+    find: '  await print_wait(`${chara_name(caster)}咏唱了魔法箭！`);\n  add_base(caster, 1, -15);\n  damage = magic_bonus_c_to_c(caster, get_cflag(caster, 9) * 5, defender);',
     replace:
-      '  await print_wait(`${name_of(caster)}咏唱了魔法箭！`);\n  add_base(caster, 1, -15);\n  damage = magic_bonus_c_to_c(caster, get_cflag(caster, 9) * 4, defender); // 变异',
+      '  await print_wait(`${chara_name(caster)}咏唱了魔法箭！`);\n  add_base(caster, 1, -15);\n  damage = magic_bonus_c_to_c(caster, get_cflag(caster, 9) * 4, defender); // 变异',
     tests: ['dungeon-magic'],
     must_mention: '造成伤害并消灭怪物',
   },
@@ -1025,9 +1025,9 @@ export default [
   {
     desc: 'M6747 魔法箭把未知 TARGET_TYPE 当成角色对角色分支',
     file: 'ere/system/dungeon/magic.js',
-    find: '  if (target_type !== 3 && target_type !== 4) {\n    return 0;\n  }\n  const caster = target_type === 3 ? b : a;\n  const defender = target_type === 3 ? a : b;\n  await print_wait(`${name_of(caster)}咏唱了魔法箭！`);',
+    find: '  if (target_type !== 3 && target_type !== 4) {\n    return 0;\n  }\n  const caster = target_type === 3 ? b : a;\n  const defender = target_type === 3 ? a : b;\n  await print_wait(`${chara_name(caster)}咏唱了魔法箭！`);',
     replace:
-      '  if (false) { // 变异：未知类型落进角色法术\n    return 0;\n  }\n  const caster = target_type === 3 ? b : a;\n  const defender = target_type === 3 ? a : b;\n  await print_wait(`${name_of(caster)}咏唱了魔法箭！`);',
+      '  if (false) { // 变异：未知类型落进角色法术\n    return 0;\n  }\n  const caster = target_type === 3 ? b : a;\n  const defender = target_type === 3 ? a : b;\n  await print_wait(`${chara_name(caster)}咏唱了魔法箭！`);',
     tests: ['dungeon-magic'],
     must_mention: '未命中任何法术分支',
   },
@@ -1070,9 +1070,9 @@ export default [
   {
     desc: 'M6752 energy_drain_magic 把未知目标当角色对角色分支',
     file: 'ere/system/dungeon/magic.js',
-    find: '  if (target_type !== 3 && target_type !== 4) {\n    return 0;\n  }\n  const caster = target_type === 3 ? b : a;\n  const defender = target_type === 3 ? a : b;\n  await print_wait(`${name_of(caster)}咏唱了魔法吸取！`);',
+    find: '  if (target_type !== 3 && target_type !== 4) {\n    return 0;\n  }\n  const caster = target_type === 3 ? b : a;\n  const defender = target_type === 3 ? a : b;\n  await print_wait(`${chara_name(caster)}咏唱了魔法吸取！`);',
     replace:
-      '  if (false) { // 变异：目标检查删除\n    return 0;\n  }\n  const caster = target_type === 3 ? b : a;\n  const defender = target_type === 3 ? a : b;\n  await print_wait(`${name_of(caster)}咏唱了魔法吸取！`);',
+      '  if (false) { // 变异：目标检查删除\n    return 0;\n  }\n  const caster = target_type === 3 ? b : a;\n  const defender = target_type === 3 ? a : b;\n  await print_wait(`${chara_name(caster)}咏唱了魔法吸取！`);',
     tests: ['dungeon-magic'],
     must_mention: '未命中任何法术分支',
   },
@@ -1114,9 +1114,9 @@ export default [
   {
     desc: 'M6757 奴隶火球误伤施法者而非勇者',
     file: 'ere/system/dungeon/magic.js',
-    find: '  const caster = target_type === 3 ? b : a;\n  const defender = target_type === 3 ? a : b;\n  await print_wait(`${name_of(caster)}咏唱了火球术！`);',
+    find: '  const caster = target_type === 3 ? b : a;\n  const defender = target_type === 3 ? a : b;\n  await print_wait(`${chara_name(caster)}咏唱了火球术！`);',
     replace:
-      '  const caster = target_type === 3 ? b : a;\n  const defender = b; // 变异：type 3 也打 B\n  await print_wait(`${name_of(caster)}咏唱了火球术！`);',
+      '  const caster = target_type === 3 ? b : a;\n  const defender = b; // 变异：type 3 也打 B\n  await print_wait(`${chara_name(caster)}咏唱了火球术！`);',
     tests: ['dungeon-magic'],
     must_mention: '按目标类型伤害角色或怪物群',
   },
@@ -2019,16 +2019,16 @@ export default [
   {
     desc: 'M6908 野狗婚后动态正文拆成多行',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '  } else if (EraChara.get(cid).talent.bitch == 1) {\n    let description = name_of(cid);',
+    find: '  } else if (EraChara.get(cid).talent.bitch == 1) {\n    let description = chara_name(cid);',
     replace:
-      "  } else if (EraChara.get(cid).talent.bitch == 1) {\n    era.print(name_of(cid));\n    let description = ''; // 变异：拆开同一显示行",
+      "  } else if (EraChara.get(cid).talent.bitch == 1) {\n    era.print(chara_name(cid));\n    let description = ''; // 变异：拆开同一显示行",
     tests: ['marriage-day'],
     must_mention: '身体分流写入不同经验，后者另有显式等待',
   },
   {
     desc: 'M6909 主标题只输出结婚生活后缀',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '  await era.printAndWait(`*${name_of(cid)}和${spouse_name}的结婚生活*`);',
+    find: '  await era.printAndWait(`*${chara_name(cid)}和${spouse_name}的结婚生活*`);',
     replace: "  await era.printAndWait('的结婚生活*'); // 变异：标题前段丢失",
     tests: ['marriage-day'],
     must_mention: '主函数：种类零回退到默认角色的同居正文',
@@ -2117,9 +2117,9 @@ export default [
   {
     desc: 'M6919 妖精教学随机范围扩大',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '  if (rand(10) == 0) {\n    await era.printAndWait(\n      `${marriage_name(cid)}对${name_of(cid)}淫荡的身体非常满意',
+    find: '  if (rand(10) == 0) {\n    await era.printAndWait(\n      `${marriage_name(cid)}对${chara_name(cid)}淫荡的身体非常满意',
     replace:
-      '  if (rand(10) <= 1) { // 变异：扩大教学随机范围\n    await era.printAndWait(\n      `${marriage_name(cid)}对${name_of(cid)}淫荡的身体非常满意',
+      '  if (rand(10) <= 1) { // 变异：扩大教学随机范围\n    await era.printAndWait(\n      `${marriage_name(cid)}对${chara_name(cid)}淫荡的身体非常满意',
     tests: ['marriage-day'],
     must_mention: '教学随机未命中时不会授予魅惑',
   },
@@ -2128,7 +2128,7 @@ export default [
     file: 'ere/system/dungeon/marriage-day.js',
     find: '.get(cid).talent.male || EraChara.get(cid).talent.futanari) {\n    if (EraChara.get(cid).talent.penis_state == 2) {\n      if (\n        marriage_partner_status(cid) == 0 &&\n        rand(10) == 0 &&\n        era_flag.game_settings & SETTING_MASK.NTR\n      ) {\n        // CFLAG[603]  = 1（变量语义：CFLAG 族，(cid)[603]）\n        EraChara.get(cid).cflag.spouse_status = 1;\n      } else if (marriage_partner_status(cid) == 1 && rand(10) == 0) {\n        // CFLAG[603]  = 2（变量语义',
     replace:
-      '} else if (EraChara.get(cid).abl.bestiality_addiction >= 1 && EraChara.get(cid).cflag.spousal_love > 40) { // 变异：错用且\n    if (\n      EraChara.get(cid).talent.vagina_seal == 1 ||\n      (EraChara.get(cid).cflag.special_costume_type == 79 &&\n        EraChara.get(cid).cflag.clothing_state & 64 &&\n        era_flag.clothing_system) ||\n      EraChara.get(cid).talent.male == 1\n    ) {\n      await era.printAndWait(\n        `${name_of(cid)}如牝犬一般吐着舌头兴奋地扭动腰肢迎接着${marriage_name(cid)}。`,',
+      '} else if (EraChara.get(cid).abl.bestiality_addiction >= 1 && EraChara.get(cid).cflag.spousal_love > 40) { // 变异：错用且\n    if (\n      EraChara.get(cid).talent.vagina_seal == 1 ||\n      (EraChara.get(cid).cflag.special_costume_type == 79 &&\n        EraChara.get(cid).cflag.clothing_state & 64 &&\n        era_flag.clothing_system) ||\n      EraChara.get(cid).talent.male == 1\n    ) {\n      await era.printAndWait(\n        `${chara_name(cid)}如牝犬一般吐着舌头兴奋地扭动腰肢迎接着${marriage_name(cid)}。`,',
     tests: ['marriage-day'],
     must_mention: '高爱情角色进入高收益兽奸分支',
   },
@@ -2445,9 +2445,9 @@ export default [
   {
     desc: 'M11487 bedroom_battle_male 睡着分支文案错（MODE 0 也返回「察觉到了气息」）',
     file: 'ere/system/dungeon/dungeon.js',
-    find: '    ? `${name_of(0)}从睡梦中醒了过来。`',
+    find: '    ? `${chara_name(0)}从睡梦中醒了过来。`',
     replace:
-      '    ? `${name_of(0)}察觉到了${name_of(cid)}的气息。` // 变异：MODE 0 文案错',
+      '    ? `${chara_name(0)}察觉到了${chara_name(cid)}的气息。` // 变异：MODE 0 文案错',
     tests: ['dungeon-bedroom'],
     must_mention: 'MODE 0',
   },

@@ -40,11 +40,12 @@ const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { piercing_state } = require('#/system/train/piercing-state');
 const { PALAMLV } = require('#/data/palam-level-const');
 
 /** RAND:N 的默认随机源（本文件的 on() 事件处理器不经分发注入 rand） */
-const rand_n = (n) => Math.floor(Math.random() * n);
+const rand_n = default_rand;
 /** MASTER 恒为角色 0（K1 kojo-k1-confident.js 同款先例） */
 const MASTER = 0;
 
@@ -1617,7 +1618,7 @@ async function handle_end() {
  * @returns {Promise<number>} 0（TRYCALLFORM 不读返回值）
  */
 async function kojo_message_com_7(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
@@ -11328,7 +11329,7 @@ async function kojo_message_com_7(rand) {
  * @returns {Promise<number>} 0
  */
 async function dog_kojo_7(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
 
   if (era_flag.selectcom == 0) {
@@ -13875,7 +13876,7 @@ async function benki_koujo_k7() {
  * @returns {Promise<number>} 0
  */
 async function dungeon_victory_k7(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = ctx.target;
   const a = target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
@@ -13908,7 +13909,7 @@ async function dungeon_victory_k7(ctx, rand) {
  * @returns {Promise<number>} 0
  */
 async function dungeon_attack_k7(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = ctx.target;
 
   if (EraChara.get(target).cflag.get(1) == 2) {

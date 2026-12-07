@@ -57,6 +57,7 @@ const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { piercing_state } = require('#/system/train/piercing-state');
 const { PALAMLV } = require('#/data/palam-level-const');
 
@@ -1055,7 +1056,7 @@ async function handle_train() {
  * @returns {Promise<number>} 1（RETURN 1）或 undefined（无 RETURN 的支）
  */
 async function k9_kojo2(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
@@ -1565,7 +1566,7 @@ async function handle_end() {
  * @returns {Promise<number>} 0（RETURN 0；TRYCALLFORM 不读返回值）
  */
 async function kojo_message_com_9(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
@@ -9422,7 +9423,7 @@ async function kojo_message_com_9(rand) {
  * @param {(n: number) => number} [rand] RAND:N 随机源
  */
 async function dog_kojo_9(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
 
   if (era_flag.selectcom == 0) {
@@ -11618,7 +11619,7 @@ async function dungeon_ryouzyoku_after_k9(rand) {
 
 // dungeon_victory_k9：死斗场获胜口上
 async function dungeon_victory_k9(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = ctx.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const a = ctx.target;
@@ -11646,7 +11647,7 @@ async function dungeon_victory_k9(ctx, rand) {
 
 // dungeon_attack_k9：死斗场攻击口上，CFLAG:1 = 状态 分侵攻/非侵攻
 async function dungeon_attack_k9(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = ctx.target;
 
   if (EraChara.get(target).cflag.get(1) == 2) {

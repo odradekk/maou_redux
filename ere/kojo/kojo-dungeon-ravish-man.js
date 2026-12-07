@@ -59,21 +59,9 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const { chara_name } = require('#/utils/callname-utils');
+const { pick } = require('#/utils/list-utils');
+const { default_rand } = require('#/utils/numeric');
 const { gobi_koujo } = require('#/kojo/kojo-system');
-
-/** PRINTDATA/PRINTDATAW 的随机取一条（DATAFORM 数组的等价物） */
-function pick(list, rand_n) {
-  return list[rand_n(list.length)];
-}
-
-/**
- * 通用：取被凌辱者名字（%SAVESTR:ARG% 的等价物）。
- * @param {number} arg 角色号
- * @returns {string}
- */
-function arg_name_of(arg) {
-  return chara_name(arg);
-}
 
 // orc_ryou_man(arg)
 /**
@@ -86,8 +74,8 @@ function arg_name_of(arg) {
  * @returns {Promise<number>} 0（RETURN 0；CALL 不读返回值）
  */
 async function orc_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   if (rand_n(5) === 0) {
     // PRINTDATAW 口交三选一
@@ -597,8 +585,8 @@ async function orc_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function slime_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   if (rand_n(6) === 0) {
     // 黏液侵犯
@@ -720,8 +708,8 @@ async function slime_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function insect_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   if (rand_n(2) === 0) {
     // 嘴巴产卵
@@ -764,8 +752,8 @@ async function insect_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function ivy_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   if (rand_n(2) === 0) {
     // 勒颈
@@ -817,8 +805,8 @@ async function ivy_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function syokusyu_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   if (rand_n(4) === 0) {
     // 触手入嘴
@@ -891,8 +879,8 @@ async function syokusyu_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function faily_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   if (rand_n(2) === 0) {
     // 假阳具
@@ -945,8 +933,8 @@ async function faily_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function giant_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
   const c131 = EraChara.get(arg).cflag.get(131);
 
   // 畏怖阶段口上（PRINTDATAW 三档）
@@ -1126,8 +1114,8 @@ async function giant_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function man_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
   const c131 = EraChara.get(arg).cflag.get(131);
 
   // 畏怖阶段口上（PRINTDATAW 三档）
@@ -1391,8 +1379,8 @@ async function man_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function beast_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
   const c131 = EraChara.get(arg).cflag.get(131);
 
   // 畏怖阶段口上（PRINTDATAW 三档）
@@ -1481,8 +1469,8 @@ async function beast_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function brain_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
   const c131 = EraChara.get(arg).cflag.get(131);
 
   // 畏怖阶段口上（PRINTDATAW 三档）
@@ -1566,8 +1554,8 @@ async function brain_ryou_man(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function horse_ryou_man(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
   const c131 = EraChara.get(arg).cflag.get(131);
 
   // 畏怖阶段口上（PRINTDATAW 三档）

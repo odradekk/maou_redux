@@ -23,13 +23,10 @@ const { chara_lv_check } = require('#/system/chara/chara-stats');
 const { battle_column } = require('#/system/dungeon/battle-state');
 const { default_rand, idiv_trunc } = require('#/utils/numeric');
 const { SETTING_MASK } = require('#/data/setting-const');
+const { chara_name } = require('#/utils/callname-utils');
 
 function show_log() {
   return (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-}
-
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
 }
 
 function monster_name(column) {
@@ -283,13 +280,13 @@ async function teleport_magic(
     if (serious <= 0) {
       return 0;
     }
-    await print_wait(`${name_of(a)}在危机关头使出传送术脱离了！`);
+    await print_wait(`${chara_name(a)}在危机关头使出传送术脱离了！`);
     add_base(a, 1, -10);
     move_ctx.d20 = rand(100);
     return 999;
   }
   if (target_type === 2) {
-    await print_wait(`怪物用传送把${name_of(a)}送走了。`);
+    await print_wait(`怪物用传送把${chara_name(a)}送走了。`);
     move_ctx.d20 = rand(100);
     EraChara.get(a).cflag.lost_state = 1; // CFLAG:509 = 迷惑状态（dungeon 域）
     return 999;
@@ -298,7 +295,7 @@ async function teleport_magic(
     if (get_base(b, 0) > 600) {
       return 0;
     }
-    await print_wait(`${name_of(b)}在危机关头使出传送术脱离了！`);
+    await print_wait(`${chara_name(b)}在危机关头使出传送术脱离了！`);
     add_base(b, 1, -10);
     EraChara.get(b).cflag.public_masturbation_exp = rand(100); // CFLAG:3
     return 999;
@@ -310,7 +307,7 @@ async function teleport_magic(
 async function sleep_magic(target_type, a, b, rand = default_rand) {
   let damage;
   if (target_type === 1) {
-    await print_wait(`${name_of(a)}咏唱了睡眠咒语！`);
+    await print_wait(`${chara_name(a)}咏唱了睡眠咒语！`);
     add_base(a, 1, -30);
     damage = magic_bonus_c_to_m(a, get_cflag(a, 9), b);
     damage -= idiv_trunc(battle_column(b).level, 5);
@@ -348,7 +345,7 @@ async function sleep_magic(target_type, a, b, rand = default_rand) {
   }
   const caster = target_type === 3 ? b : a;
   const defender = target_type === 3 ? a : b;
-  await print_wait(`${name_of(caster)}咏唱了睡眠咒语！！`);
+  await print_wait(`${chara_name(caster)}咏唱了睡眠咒语！！`);
   add_base(caster, 1, -30);
   damage = magic_bonus_c_to_c(caster, get_cflag(caster, 9), defender);
   damage = magic_damage_cap(
@@ -382,7 +379,7 @@ function kill_monsters(a, b, damage) {
 async function energy_bolt_magic(target_type, a, b) {
   let damage;
   if (target_type === 1) {
-    await print_wait(`${name_of(a)}咏唱了魔法箭！`);
+    await print_wait(`${chara_name(a)}咏唱了魔法箭！`);
     add_base(a, 1, -15);
     damage = magic_bonus_c_to_m(a, get_cflag(a, 9) * 5, b);
     damage -= idiv_trunc(battle_column(b).level, 20);
@@ -415,7 +412,7 @@ async function energy_bolt_magic(target_type, a, b) {
   }
   const caster = target_type === 3 ? b : a;
   const defender = target_type === 3 ? a : b;
-  await print_wait(`${name_of(caster)}咏唱了魔法箭！`);
+  await print_wait(`${chara_name(caster)}咏唱了魔法箭！`);
   add_base(caster, 1, -15);
   damage = magic_bonus_c_to_c(caster, get_cflag(caster, 9) * 5, defender);
   damage = magic_damage_cap(
@@ -433,7 +430,7 @@ async function energy_bolt_magic(target_type, a, b) {
 async function energy_drain_magic(target_type, a, b) {
   let damage;
   if (target_type === 1) {
-    await print_wait(`${name_of(a)}咏唱了魔法吸收！`);
+    await print_wait(`${chara_name(a)}咏唱了魔法吸收！`);
     add_base(a, 1, -30);
     damage = magic_bonus_c_to_m(a, get_cflag(a, 9) * 5, b);
     damage = magic_damage_cap(
@@ -474,7 +471,7 @@ async function energy_drain_magic(target_type, a, b) {
   }
   const caster = target_type === 3 ? b : a;
   const defender = target_type === 3 ? a : b;
-  await print_wait(`${name_of(caster)}咏唱了魔法吸取！`);
+  await print_wait(`${chara_name(caster)}咏唱了魔法吸取！`);
   add_base(caster, 1, -30);
   damage = magic_bonus_c_to_c(caster, get_cflag(caster, 9) * 5, defender);
   damage = magic_damage_cap(
@@ -494,7 +491,7 @@ async function energy_drain_magic(target_type, a, b) {
 async function fireball_magic(target_type, a, b) {
   let damage;
   if (target_type === 1) {
-    await print_wait(`${name_of(a)}咏唱了火球术！`);
+    await print_wait(`${chara_name(a)}咏唱了火球术！`);
     add_base(a, 1, -40);
     damage = idiv_trunc(get_cflag(a, 9) * battle_column(b).count, 2);
     damage = magic_bonus_c_to_m(a, damage, b);
@@ -532,7 +529,7 @@ async function fireball_magic(target_type, a, b) {
   }
   const caster = target_type === 3 ? b : a;
   const defender = target_type === 3 ? a : b;
-  await print_wait(`${name_of(caster)}咏唱了火球术！`);
+  await print_wait(`${chara_name(caster)}咏唱了火球术！`);
   add_base(caster, 1, -40);
   damage = magic_bonus_c_to_c(caster, get_cflag(caster, 9) * 10, defender);
   damage = magic_damage_cap(
@@ -574,11 +571,11 @@ async function heal_magic(target_type, a, b) {
       return 0;
     }
     await print_wait(
-      `${name_of(a)}咏唱了治疗术！${patient === a ? '自己' : name_of(patient)}得到了治疗！`,
+      `${chara_name(a)}咏唱了治疗术！${patient === a ? '自己' : chara_name(patient)}得到了治疗！`,
     );
     add_base(a, 1, -5);
     damage = magic_bonus_c_to_c(a, get_cflag(a, 9) * 5, -1);
-    await print_wait(`${name_of(patient)}的HP恢复了${damage}点！`);
+    await print_wait(`${chara_name(patient)}的HP恢复了${damage}点！`);
     add_base(patient, 0, damage);
     return 0;
   }
@@ -602,10 +599,10 @@ async function heal_magic(target_type, a, b) {
   ) {
     return 0;
   }
-  await print_wait(`${name_of(b)}咏唱了治疗术！`);
+  await print_wait(`${chara_name(b)}咏唱了治疗术！`);
   add_base(b, 1, -5);
   damage = magic_bonus_c_to_c(b, get_cflag(b, 9) * 5, -1);
-  await print_wait(`${name_of(b)}的HP恢复了${damage}点！`);
+  await print_wait(`${chara_name(b)}的HP恢复了${damage}点！`);
   add_base(b, 0, damage);
   return 0;
 }
@@ -619,7 +616,7 @@ async function shield_magic() {
 async function curse_magic(target_type, a, b, rand = default_rand) {
   let damage;
   if (target_type === 1) {
-    await print_wait(`${name_of(a)}咏唱了诅咒术！`);
+    await print_wait(`${chara_name(a)}咏唱了诅咒术！`);
     add_base(a, 1, -30);
     damage = magic_bonus_c_to_m(a, get_cflag(a, 9), b);
     damage = magic_damage_cap(
@@ -658,7 +655,7 @@ async function curse_magic(target_type, a, b, rand = default_rand) {
   }
   const caster = target_type === 3 ? b : a;
   const defender = target_type === 3 ? a : b;
-  await print_wait(`${name_of(caster)}咏唱了诅咒术！`);
+  await print_wait(`${chara_name(caster)}咏唱了诅咒术！`);
   add_base(caster, 1, -30);
   damage = magic_bonus_c_to_c(caster, get_cflag(caster, 9), defender);
   damage = magic_damage_cap(
@@ -682,7 +679,7 @@ async function curse_magic(target_type, a, b, rand = default_rand) {
 async function mind_drain_magic(target_type, a, b) {
   let damage;
   if (target_type === 1) {
-    await print_wait(`${name_of(a)}咏唱了精神吸收！`);
+    await print_wait(`${chara_name(a)}咏唱了精神吸收！`);
     add_base(a, 1, -30);
     damage = magic_bonus_c_to_m(a, get_cflag(a, 9) * 5, b);
     damage = magic_damage_cap(
@@ -724,7 +721,7 @@ async function mind_drain_magic(target_type, a, b) {
   const caster = target_type === 3 ? b : a;
   const defender = target_type === 3 ? a : b;
   await print_wait(
-    `${name_of(caster)}咏唱了${target_type === 4 ? '魔法吸取' : '精神吸收'}！`,
+    `${chara_name(caster)}咏唱了${target_type === 4 ? '魔法吸取' : '精神吸收'}！`,
   );
   add_base(caster, 1, -30);
   damage = magic_bonus_c_to_c(caster, get_cflag(caster, 9) * 5, defender);
@@ -745,7 +742,7 @@ async function mind_drain_magic(target_type, a, b) {
 async function lv_drain_magic(target_type, a, b) {
   let damage;
   if (target_type === 1) {
-    await print_wait(`${name_of(a)}咏唱了经验吸取！`);
+    await print_wait(`${chara_name(a)}咏唱了经验吸取！`);
     add_base(a, 1, -50);
     damage = magic_bonus_c_to_m(a, get_cflag(a, 9) * 10, b);
     damage = magic_damage_cap(
@@ -759,7 +756,7 @@ async function lv_drain_magic(target_type, a, b) {
       killed <= 0 ? '但好像完全没有效果。' : `经验吸取贯穿了${killed}只怪物！`,
     );
     add_exp(a, idiv_trunc(damage, 20));
-    await print_wait(`${name_of(a)}得到了${idiv_trunc(damage, 20)}点经验！`);
+    await print_wait(`${chara_name(a)}得到了${idiv_trunc(damage, 20)}点经验！`);
     return 0;
   }
   if (target_type === 2) {
@@ -782,7 +779,7 @@ async function lv_drain_magic(target_type, a, b) {
   }
   const caster = target_type === 3 ? b : a;
   const defender = target_type === 3 ? a : b;
-  await print_wait(`${name_of(caster)}咏唱了经验吸收！`);
+  await print_wait(`${chara_name(caster)}咏唱了经验吸收！`);
   add_base(caster, 1, -50);
   damage = magic_bonus_c_to_c(caster, get_cflag(caster, 9), defender);
   damage = magic_damage_cap(
@@ -799,7 +796,7 @@ async function lv_drain_magic(target_type, a, b) {
     await chara_lv_check(defender); // 手动降级整段被注释掉，不移植
   }
   add_exp(caster, idiv_trunc(damage, 2));
-  await print_wait(`${name_of(caster)}得到${idiv_trunc(damage, 2)}经验值！`);
+  await print_wait(`${chara_name(caster)}得到${idiv_trunc(damage, 2)}经验值！`);
   return 0;
 }
 
@@ -807,7 +804,7 @@ async function apply_level_drain(cid, damage) {
   add_exp(cid, -damage);
   add_base(cid, 0, -damage * 10);
   await print_wait(
-    `吸取${name_of(cid)}${damage}点经验值并造成了${damage * 10}点HP的伤害！`,
+    `吸取${chara_name(cid)}${damage}点经验值并造成了${damage * 10}点HP的伤害！`,
   );
   if (get_exp(cid) < 0) {
     EraChara.get(cid).cflag.level -= 1;
@@ -816,7 +813,7 @@ async function apply_level_drain(cid, damage) {
     EraChara.get(cid).cflag.defense -= 1;
     EraChara.get(cid).cflag.base_attack -= 1;
     EraChara.get(cid).cflag.base_defense -= 1;
-    await print_wait(`${name_of(cid)}的等级下降了1级。`);
+    await print_wait(`${chara_name(cid)}的等级下降了1级。`);
   }
   await chara_lv_check(cid);
 }

@@ -70,6 +70,8 @@ const {
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
+const { is_virgin } = require('#/utils/chara-utils');
 
 const { PALAMLV } = require('#/data/palam-level-const');
 
@@ -81,7 +83,7 @@ const { PALAMLV } = require('#/data/palam-level-const');
  * @returns {object} 各 com 方法解构使用
  */
 function bind_ctx(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const player = era_flag.player;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
@@ -112,7 +114,7 @@ async function handle_end() {
 }
 
 async function eventtrain_k3(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target);
   const player_name = chara_name(era_flag.player);
@@ -944,7 +946,7 @@ async function eventend_k3(rand) {
 }
 
 async function k3_kojo2(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target);
   const player_name = chara_name(era_flag.player);
@@ -1227,7 +1229,7 @@ async function k3_kojo2(rand) {
 }
 
 async function dog_kojo_3(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target);
   const master_name = chara_name(0);
@@ -2582,7 +2584,7 @@ async function colosseum_kojo_3(rand) {
 }
 
 async function kojo_message_palamcng_3(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target);
   const sc = () => self_call(target);
@@ -4018,7 +4020,7 @@ async function benki_koujo_k3(rand) {
 }
 
 async function dungeon_victory_k3(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = ctx.target;
   const a = ctx.target;
 
@@ -4075,7 +4077,7 @@ async function dungeon_victory_k3(ctx, rand) {
 }
 
 async function dungeon_attack_k3(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = ctx.target;
   const sc = () => self_call(target);
 
@@ -6117,14 +6119,13 @@ class KojoK3 extends KojoBase {
         const lewd = EraChara.get(target).talent.get(76) === 1; // 淫乱
         const female_dog = EraChara.get(target).talent.get(136) === 1; // 牝犬
         const greedy = EraChara.get(target).talent.get(271) === 1; // 时常发情
-        const virgin = EraChara.get(target).talent.get(0) === 1; // 处女
         era.print(
           `${'\u3000'}只要是魔王大人的命令来的话、${sc()}一定会在这里…用这个` +
             (devoted ? '魔王大人专用' : '') +
             (lewd ? '淫乱' : '') +
             (female_dog ? '牝犬' : '') +
             (greedy ? '贪欲' : '') +
-            (virgin ? '处女' : '') +
+            (is_virgin(target) ? '处女' : '') +
             `小穴来、给今天看到的大家侍奉也说不定呢。`,
         );
         era.print(

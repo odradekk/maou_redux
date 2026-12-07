@@ -80,6 +80,9 @@ const {
   clothtype_main2_text,
   clothtype_special_text,
 } = require('#/utils/clothtype-utils');
+const { name_of } = require('#/utils/name-of');
+const { lose } = require('#/utils/deltabase-utils');
+const { default_rand } = require('#/utils/numeric');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { EXPLV } = require('#/data/exp-level-const');
 const { NOITEM } = require('#/data/noitem-const');
@@ -92,9 +95,6 @@ const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
 const tequip = (id, i) => EraChara.get(id).tequip.get(i);
 const palam = (id, i) => EraChara.get(id).param.get(i);
 const exp = (id, i) => EraChara.get(id).exp.get(i);
-
-/** 名字表读取（ablname/talentname/expname…，#13 空值取默认值） */
-const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
 
 /** 判定行助手：把「= A … 实行值 V」的收尾段拼进 parts（com-caress.js 同款） */
 function push_judge_tail(parts, a, v) {
@@ -110,9 +110,6 @@ function make_src_helpers(cid) {
     set: (idx, v) => EraChara.get(cid).source.set(idx, v),
   };
 }
-
-/** LOSEBASE:0/1 → deltabase 负向累加（引擎 base += deltabase 并钳位） */
-const lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);
 
 /** 汚れ双向移动：a |= b 后 b |= a（com-caress.js 的 stain_exchange 同款） */
 function stain_exchange(cid_a, idx_a, cid_b, idx_b) {
@@ -588,7 +585,7 @@ async function com80(com_context) {
     era.print('精液经验＋９');
     EraChara.get(player).stain.set(2, EraChara.get(player).stain.get(2) | 4);
     era_tflag.set(0, 2); // 口で射精させたフラグ
-    if (Math.floor(Math.random() * 5) === 0 && tal(target, 340)) {
+    if (default_rand(5) === 0 && tal(target, 340)) {
       EraChara.get(target).cflag.set(113, 4); // 口内挿入フラグ
     }
   } else if (e === 1) {
@@ -599,7 +596,7 @@ async function com80(com_context) {
     era.print('精液经验＋３');
     EraChara.get(player).stain.set(2, EraChara.get(player).stain.get(2) | 4);
     era_tflag.set(0, 1);
-    if (Math.floor(Math.random() * 10) === 0 && tal(target, 340)) {
+    if (default_rand(10) === 0 && tal(target, 340)) {
       EraChara.get(target).cflag.set(113, 4);
     }
   }

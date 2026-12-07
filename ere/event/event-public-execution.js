@@ -11,12 +11,12 @@ const { public_exucution_koujo } = require('#/kojo/kojo-system');
 const era_flag = require('#/era-utils/era-flag');
 const { search_family } = require('#/system/chara/chara-family');
 const { chara_name } = require('#/utils/callname-utils');
+const { she } = require('#/utils/chara-utils');
 const { default_rand } = require('#/utils/numeric');
 const {
   apply_prestige,
   archive_fate,
   dispose_character,
-  she,
 } = require('#/event/event-execution-common');
 
 async function public_execution(cid, rand_n = default_rand) {

@@ -52,6 +52,7 @@ const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo, run_select_com } = require('#/kojo/kojo-factory');
 const { search_family } = require('#/system/chara/chara-family');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { PALAMLV } = require('#/data/palam-level-const');
 
 /**
@@ -64,7 +65,7 @@ const { PALAMLV } = require('#/data/palam-level-const');
  * @returns {Promise<number>}
  */
 async function k0_kojo2(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target);
   const player_name = chara_name(era_flag.player);
@@ -1921,7 +1922,7 @@ async function benki_koujo_k0() {
 async function dungeon_victory_k0(ctx, rand) {
   /* eslint-disable no-irregular-whitespace -- 台词含全角空格（VICTORY 段，多行模板内无法逐行 disable） */
   const target = ctx.target;
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   await era.printAndWait(`「爱能拯救世界！」`);
 
@@ -1987,7 +1988,7 @@ async function dungeon_victory_k0(ctx, rand) {
 async function dungeon_attack_k0(ctx, rand) {
   /* eslint-disable no-irregular-whitespace -- 台词含全角空格（ATTACK 段，多行模板内无法逐行 disable） */
   const target = ctx.target;
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   if (EraChara.get(target).cflag.get(1) === 2) {
     if (
@@ -2598,7 +2599,7 @@ async function colosseum_kojo_0() {
  */
 async function dog_kojo_0(rand) {
   /* eslint-disable no-irregular-whitespace -- 台词含全角空格（DOG 段，多行模板内无法逐行 disable） */
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
@@ -4527,7 +4528,7 @@ async function kojo_message_markcng_0() {
  * @returns {object} 各 com 方法解构使用
  */
 function bind_ctx(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%

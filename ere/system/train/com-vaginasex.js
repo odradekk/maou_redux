@@ -36,7 +36,8 @@ const era_flag = require('#/era-utils/era-flag');
 const era_tflag = require('#/era-utils/era-tflag');
 const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { incest } = require('#/system/train/incest');
-const { times } = require('#/utils/numeric');
+const { default_rand, times } = require('#/utils/numeric');
+const { chara_name } = require('#/utils/callname-utils');
 
 /** incest 使用当前 TARGET/PLAYER 计算亲族关系。 */
 function call_incest() {
@@ -48,8 +49,6 @@ function call_incest() {
 const tal = (id, i) => EraChara.get(id).talent.get(i);
 const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
 const tequip = (id, i) => EraChara.get(id).tequip.get(i);
-/** 显示名字读取 callname（#5：不使用 savestr 通道） */
-const name_of = (id) => EraChara.get(id).name ?? '';
 
 /** ABL 分档取率：表按 LV0-5，超出取末位（缺省处理） */
 const abl_rate = (id, i, table) =>
@@ -97,7 +96,7 @@ const SPIRIT_RATE = [0.5, 0.8, 1.2, 1.5, 1.8, 2.4]; // 侍奉精神（ABL:16）
  * @returns {Promise<void>}
  */
 async function com_ejac_player_sex(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const cid = era_flag.target;
   const player = era_flag.player;
   if (tequip(cid, 89)) {
@@ -201,17 +200,17 @@ async function com_ejac_player_sex(rand) {
     } else if (EraChara.get(cid).cflag.get(113) === 2) {
       era.print(suffix);
       era.print(
-        `${name_of(cid)}的精巢似乎感受到了${heavy ? '强烈的' : ''}冲击`,
+        `${chara_name(cid)}的精巢似乎感受到了${heavy ? '强烈的' : ''}冲击`,
       );
     } else if (EraChara.get(cid).cflag.get(113) === 3) {
       era.print(`肠内${suffix}`);
       era.print(
-        `${name_of(cid)}的直肠深处被${heavy ? '大量的精液强烈地' : '精液'}冲击着`,
+        `${chara_name(cid)}的直肠深处被${heavy ? '大量的精液强烈地' : '精液'}冲击着`,
       );
     } else if (EraChara.get(cid).cflag.get(113) === 4) {
       era.print(`口内${suffix}`);
       era.print(
-        `${name_of(cid)}的喉咙深处被${heavy ? '大量的精液强烈地' : '精液'}冲击着`,
+        `${chara_name(cid)}的喉咙深处被${heavy ? '大量的精液强烈地' : '精液'}冲击着`,
       );
     } else {
       era.print(`膣内${suffix}`);
@@ -331,7 +330,7 @@ async function com_ejac_player_milk(b) {
 
   if (e === 2) {
     // 大量喷乳
-    era.print(`${name_of(player)}的乳头喷出了大量的母乳。`);
+    era.print(`${chara_name(player)}的乳头喷出了大量的母乳。`);
     era.print('喷奶经验＋２');
     if (EraChara.get(player).exp.get(54) === 0) {
       EraChara.get(player).exp.set(50, EraChara.get(player).exp.get(50) + 1);
@@ -344,7 +343,7 @@ async function com_ejac_player_milk(b) {
     EraChara.get(player).nowex.add(5, 1);
   } else if (e === 1) {
     // 喷乳
-    era.print(`${name_of(player)}的乳头流出了母乳。`);
+    era.print(`${chara_name(player)}的乳头流出了母乳。`);
     era.print('喷奶经验＋1');
     if (EraChara.get(player).exp.get(54) === 0) {
       EraChara.get(player).exp.set(50, EraChara.get(player).exp.get(50) + 1);
@@ -363,7 +362,7 @@ async function com_ejac_player_milk(b) {
 async function confirm_lost_virgin() {
   const cid = era_flag.target;
   if (tal(cid, 0)) {
-    era.print(`夺取${name_of(cid)}的处女吗？`);
+    era.print(`夺取${chara_name(cid)}的处女吗？`);
     era.printButton('- 来吧女人', 0);
     era.printButton('- 让她继续做女孩', 1);
     for (;;) {
@@ -387,7 +386,7 @@ async function confirm_lost_virgin() {
  * @returns {Promise<void>}
  */
 async function com_after_vagina_sex(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const cid = era_flag.target;
   const player = era_flag.player;
 
@@ -521,7 +520,7 @@ async function com_after_vagina_sex(rand) {
     await era.waitAnyKey();
     if (EraChara.get(player).cflag.get(15) === 0) {
       EraChara.get(player).cflag.set(15, cid + 1); // NO:TARGET + 1
-      EraChara.get(player).cstr.set(3, name_of(cid));
+      EraChara.get(player).cstr.set(3, chara_name(cid));
       // 初体验是近亲的代码表（与处女丧失结算的表不同——
       // 3↔4 两组互换、5/6 的性别位互换；两处代码表独立，不统一）
       if (t14() === 2 && tal(cid, 122)) {
@@ -675,7 +674,7 @@ async function com_after_extra_sex() {
     await era.waitAnyKey();
     if (EraChara.get(player).cflag.get(15) === 0) {
       EraChara.get(player).cflag.set(15, cid + 1);
-      EraChara.get(player).cstr.set(3, name_of(cid));
+      EraChara.get(player).cstr.set(3, chara_name(cid));
       if (t14() === 2 && tal(cid, 122)) {
         EraChara.get(player).cflag.set(15, 300);
       } else if (t14() === 2 && !tal(cid, 122)) {

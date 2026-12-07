@@ -69,6 +69,7 @@ const { life_list_item } = require('#/page/page-life-list');
 const { change_screen } = require('#/utils/screen-change');
 const { chara_name } = require('#/utils/callname-utils');
 const { print_button_grid } = require('#/utils/button-grid');
+const { default_rand } = require('#/utils/numeric');
 
 /** 战役槽位号空间：SELECT_CAMPAIGN 的 `FOR LOCAL,1,21`（1-20） */
 const CAMPAIGN_SLOT_IDS = Array.from({ length: 20 }, (_, i) => i + 1);
@@ -180,7 +181,7 @@ async function recruit_campaign_slave(rand) {
   // 转发层即成环，所以只能由调用点作形参注入（chara-make.js 的 JSDoc 同款
   // 说明）；`rand_n` 一路传下去，两条路径共用一条 RAND 序列
   // （enter-enemy.js 的两处调用点同款）。
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const recruited = await rand_chara_make(
     rand_n,
     () => char_make_inport(1, rand_n),

@@ -53,6 +53,7 @@ const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 
 const { piercing_state } = require('#/system/train/piercing-state');
 
@@ -1033,7 +1034,7 @@ async function handle_train() {
  * 爱慕（各含体力 BASE:0 高低分档）取首个命中，随机三选一收尾。
  */
 async function k10_kojo2(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
@@ -1496,7 +1497,7 @@ async function handle_end() {
  * @returns {Promise<number>} 0（TRYCALLFORM 不读返回值）
  */
 async function kojo_message_com_10(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const player = era_flag.player;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
@@ -8441,7 +8442,7 @@ async function kojo_message_com_10(rand) {
  * kojo_message_com_10 同构，计数器照常推进。
  */
 async function dog_kojo_10(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
 
   if (era_flag.selectcom == 0) {
@@ -9893,7 +9894,7 @@ async function kojo_message_markcng_10(rand) {
  * @param {number} [q] 自慰妄想对象（Q：0 主人 / 1 助手 / 2 野狗）
  */
 async function self_kojo_k10(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
@@ -10697,7 +10698,7 @@ async function dungeon_ryouzyoku_after_k10() {
  * dungeon_victory_k10：迷宫战斗胜利口上。
  */
 async function dungeon_victory_k10(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const a = ctx.target;
 
   if (rand_n(3) == 0) {
@@ -10724,7 +10725,7 @@ async function dungeon_victory_k10(ctx, rand) {
  * dungeon_attack_k10：迷宫战斗攻击口上。
  */
 async function dungeon_attack_k10(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = ctx.target;
 
   if (EraChara.get(target).cflag.get(1) == 2) {
@@ -11035,7 +11036,7 @@ async function colosseum_kojo_10(rand) {
  * P 由外部调用方传入，本文件内暂无调用点——与其余 K 文件同构现状）。
  */
 async function ntr_koujo_k10(rand, P) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%

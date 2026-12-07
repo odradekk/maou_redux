@@ -39,7 +39,7 @@
  *     的读写不再有「读放行、写具名」的区分。
  *   - **CSTR:(ARG):3 = %SAVESTR:(ARG:0)%（初体验对象名）**：CSTR:3-4 属主
  *     train（#832 已删除的 ownership 区段表），写走
- *     `EraChara.get(arg1).cstr.set(3, name_of(arg0))`。
+ *     `EraChara.get(arg1).cstr.set(3, chara_name(arg0))`。
  *   - **`SIF CFLAG:16 == -1 → CFLAG:16 = 995`**：初吻对象标记（995 = 怪物
  *     的阴茎，#47 的 page-info-exp.js 值域注释）。CFLAG:16 是 train 域跨域
  *     写，读走 `EraChara.get(arg).cflag.get(16) ?? 0`（动态访问器未初始化
@@ -126,6 +126,9 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_name } = require('#/utils/callname-utils');
+const { is_male, is_virgin, she } = require('#/utils/chara-utils');
+const { pick } = require('#/utils/list-utils');
+const { default_rand } = require('#/utils/numeric');
 const { show_data } = require('#/system/chara/chara-data-screen'); // #390 起真身
 const { gobi_koujo, run_kojo } = require('#/kojo/kojo-system');
 const ravish_man_mod = require('#/kojo/kojo-dungeon-ravish-man');
@@ -134,25 +137,6 @@ const { check_status } = require('#/system/dungeon/party-status');
 const { equip_database } = require('#/system/equip/equip-lookup');
 const { monstername } = require('#/system/dungeon/monster-data');
 const { battle_column } = require('#/system/dungeon/battle-state');
-
-/** PRINTDATA/PRINTDATAW 的随机取一条（DATAFORM 数组的等价物） */
-function pick(list, rand_n) {
-  return list[rand_n(list.length)];
-}
-/** 通用：取被凌辱者名字（%SAVESTR:ARG% 的等价物） */
-function arg_name_of(arg) {
-  return chara_name(arg);
-}
-
-/**
- * SHE(ARG) 代词（%SHE(x)% 的等价物；魔改新增的三行
- * 纯函数，dungeon-battle.js 同款内联）。TALENT:122 = 男人 → 他，否则 她。
- * @param {number} cid 角色号
- * @returns {string}
- */
-function she(cid) {
-  return EraChara.get(cid).talent.get(122) !== 0 ? '他' : '她';
-}
 
 /**
  * 迷宫凌辱两钩子的共同分发体：交给 run_kojo（按 `get_kojo_num` 取到的编号
@@ -205,11 +189,11 @@ async function dungeon_ryouzyoku_after() {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function ryouzyoku(arg, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   // VIRGIN = TALENT:ARG:0 —— 死变量（#DIM 声明后全文件无读取，见文件头）
   // PRINTFORML %SAVESTR:ARG%将被凌辱――
-  await era.print(`${arg_name_of(arg)}将被凌辱――`);
+  await era.print(`${chara_name(arg)}将被凌辱――`);
   await era.print(''); // PRINTL
   era.drawLine();
 
@@ -289,12 +273,11 @@ async function ryouzyoku(arg, rand) {
 
     const type = row.rape_type; // 凌辱类型 1-12
     const mon_num = row.count; // 该列怪物数量
-    const is_male = EraChara.get(arg).talent.get(122) !== 0; // TALENT:ARG:122
 
     // 按凌辱类型分派（男人 → H14 *_RYOU男，否则 → 本文件 *_RYOU）
     if (type === 1) {
       // カタコト（兽人）
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.orc_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -302,7 +285,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 2) {
       // 史莱姆
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.slime_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -310,7 +293,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 3) {
       // 昆虫
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.insect_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -318,7 +301,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 4) {
       // 蔦触手
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.ivy_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -326,7 +309,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 5) {
       // 触手
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.syokusyu_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -334,7 +317,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 6) {
       // 妖精
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.faily_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -342,7 +325,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 7) {
       // 巨人
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.giant_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -350,7 +333,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 8) {
       // 男
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.man_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -361,7 +344,7 @@ async function ryouzyoku(arg, rand) {
       await girl_ryou(arg, mon_num, rand_n);
     } else if (type === 10) {
       // 獣
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.beast_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -369,7 +352,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 11) {
       // 脑奸
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.brain_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -377,7 +360,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 12) {
       // 馬
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.horse_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -414,8 +397,8 @@ async function ryouzyoku(arg, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function orc_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
   const c131 = EraChara.get(arg).cflag.get(131);
 
   // 男人の場合（TALENT:122）——本文件只服务女性对象；分派已
@@ -1223,8 +1206,8 @@ async function orc_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function slime_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留（本文件只收女性对象）
   if (EraChara.get(arg).talent.get(122)) {
@@ -1380,8 +1363,8 @@ async function slime_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function insect_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
   if (EraChara.get(arg).talent.get(122)) {
@@ -1522,8 +1505,8 @@ async function insect_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function ivy_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
   if (EraChara.get(arg).talent.get(122)) {
@@ -1620,8 +1603,8 @@ async function ivy_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function syokusyu_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
   if (EraChara.get(arg).talent.get(122)) {
@@ -1785,8 +1768,8 @@ async function syokusyu_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function faily_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
   if (EraChara.get(arg).talent.get(122)) {
@@ -1918,8 +1901,8 @@ async function faily_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function giant_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
   if (EraChara.get(arg).talent.get(122)) {
@@ -2161,8 +2144,8 @@ async function giant_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function man_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
   const c131 = EraChara.get(arg).cflag.get(131);
 
   // 男人の場合（TALENT:122）——结构保留
@@ -2318,10 +2301,9 @@ async function man_ryou(arg, mon_num, rand) {
       EraChara.get(arg).talent.get(119);
     const has_penis =
       EraChara.get(arg).talent.get(121) || EraChara.get(arg).talent.get(122);
-    const virgin = EraChara.get(arg).talent.get(0);
     await era.printAndWait(
       `${arg_name}的身上，被写着` +
-        (virgin ? '【处女开通纪念】' : '【最喜欢阴茎】') +
+        (is_virgin(arg) ? '【处女开通纪念】' : '【最喜欢阴茎】') +
         (dull ? '【性冷淡便器】' : '') +
         (modest ? '【千金小姐便器出道】' : '') +
         (wet ? '【又粘又湿】' : '') +
@@ -2501,8 +2483,8 @@ async function man_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function girl_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   // SIF NO:ARG == 0 → RETURN 0（角色 0 = 魔王不可被凌辱）
   // SIF NO:ARG == 0 → RETURN 0（NO = 角色 ID，ere 侧直接判 arg）
@@ -2996,8 +2978,8 @@ async function girl_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function beast_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
   if (EraChara.get(arg).talent.get(122)) {
@@ -3143,8 +3125,8 @@ async function beast_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function brain_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
   if (EraChara.get(arg).talent.get(122)) {
@@ -3261,8 +3243,8 @@ async function brain_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function horse_ryou(arg, mon_num, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const arg_name = arg_name_of(arg);
+  const rand_n = rand ?? default_rand;
+  const arg_name = chara_name(arg);
 
   // 男人の場合（TALENT:122）——结构保留
   if (EraChara.get(arg).talent.get(122)) {
@@ -3415,9 +3397,9 @@ async function horse_ryou(arg, mon_num, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function pc_ryou(arg0, arg1, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const winner_name = arg_name_of(arg0); // %SAVESTR:(ARG:0)%
-  const loser_name = arg_name_of(arg1); // %SAVESTR:(ARG:1)%
+  const rand_n = rand ?? default_rand;
+  const winner_name = chara_name(arg0); // %SAVESTR:(ARG:0)%
+  const loser_name = chara_name(arg1); // %SAVESTR:(ARG:1)%
   // MON_NUM：本函数不读战斗状态（#DIM 声明了但从未赋值——CALL MONSTER_DATA
   // 是死调用，不产生 MON_NUM 写入，见文件头）。所有 {MON_NUM}
   // 显示插值在脚本里即为 0（JS 侧 mon_num 参数缺省 0，行为一致）。
@@ -4104,7 +4086,7 @@ async function pc_ryou(arg0, arg1, rand) {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function victory_ryouzyoku(arg = -1, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   // SIF ARG < 0 → ARG = A（当前攻击者，调用方已传）
   if (arg < 0) {
@@ -4174,9 +4156,9 @@ async function orc_ryou_yusya() {
  * @returns {Promise<number>} 0
  */
 async function slime_ryou_yusya(arg, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const play = rand_n(10) + 5; // PLAY = RAND:10 + 5
-  const arg_name = arg_name_of(arg);
+  const arg_name = chara_name(arg);
 
   // 扶她/男人/性癖
   if (
@@ -4242,9 +4224,9 @@ async function man_ryou_yusya() {
  * @returns {Promise<number>} 0
  */
 async function girl_ryou_yusya(arg, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const play = rand_n(10) + 5; // PLAY = RAND:10 + 5
-  const arg_name = arg_name_of(arg);
+  const arg_name = chara_name(arg);
 
   // 扶她/男人/性癖
   if (
@@ -4295,7 +4277,7 @@ async function horse_ryou_yusya() {
  * @returns {Promise<number>} 0（RETURN 0）
  */
 async function dungeon_ryouzyoku_escape(arg, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   let sidea;
   let sideb;
 
@@ -4336,24 +4318,24 @@ async function dungeon_ryouzyoku_escape(arg, rand) {
   // 发现奄奄一息的勇者
   if (sidea && sideb) {
     await era.printAndWait(
-      `${arg_name_of(sidea)}与${arg_name_of(sideb)}发现了奄奄一息的${arg_name_of(arg)}`,
+      `${chara_name(sidea)}与${chara_name(sideb)}发现了奄奄一息的${chara_name(arg)}`,
     );
   } else if (sidea && !sideb) {
     await era.printAndWait(
-      `${arg_name_of(sidea)}发现了奄奄一息的${arg_name_of(arg)}`,
+      `${chara_name(sidea)}发现了奄奄一息的${chara_name(arg)}`,
     );
   } else if (!sidea && sideb) {
     await era.printAndWait(
-      `${arg_name_of(sideb)}发现了奄奄一息的${arg_name_of(arg)}`,
+      `${chara_name(sideb)}发现了奄奄一息的${chara_name(arg)}`,
     );
   }
 
-  const arg_name = arg_name_of(arg);
+  const arg_name = chara_name(arg);
   // 救援判定分档
   if (rating > 9) {
     // 队伍状况不容乐观——只能眼睁睁看着被带走
     await era.print(
-      `${arg_name_of(sidea)}与${arg_name_of(sideb)}的状况实在不容乐观`,
+      `${chara_name(sidea)}与${chara_name(sideb)}的状况实在不容乐观`,
     );
     await era.printAndWait(`只能眼睁睁地看着${arg_name}被带往了地下城深处…`);
   } else if (EraChara.get(arg).cflag.get(131) > 5) {
@@ -4364,7 +4346,7 @@ async function dungeon_ryouzyoku_escape(arg, rand) {
       EraChara.get(sideb).cflag.get(131) <= 3
     ) {
       await era.print(
-        `${arg_name_of(sidea)}与${arg_name_of(sideb)}只好悻悻离去…`,
+        `${chara_name(sidea)}与${chara_name(sideb)}只好悻悻离去…`,
       );
     } else {
       if (
@@ -4372,22 +4354,22 @@ async function dungeon_ryouzyoku_escape(arg, rand) {
         EraChara.get(sideb).cflag.get(131) <= 3
       ) {
         await era.print(
-          `${arg_name_of(sidea)}看着${arg_name}的样子、吞了吞口水`,
+          `${chara_name(sidea)}看着${arg_name}的样子、吞了吞口水`,
         );
         await era.print('露出了若有所思的神情、似乎已经出神了');
         await era.printAndWait(
-          `${arg_name_of(sideb)}只得带着${arg_name_of(sidea)}悻悻离去…`,
+          `${chara_name(sideb)}只得带着${chara_name(sidea)}悻悻离去…`,
         );
       } else if (
         EraChara.get(sideb).cflag.get(131) > 3 &&
         EraChara.get(sidea).cflag.get(131) <= 3
       ) {
         await era.print(
-          `${arg_name_of(sideb)}看着${arg_name}的样子、吞了吞口水`,
+          `${chara_name(sideb)}看着${arg_name}的样子、吞了吞口水`,
         );
         await era.print('露出了若有所思的神情、似乎已经出神了');
         await era.printAndWait(
-          `${arg_name_of(sidea)}只得带着${arg_name_of(sideb)}悻悻离去…`,
+          `${chara_name(sidea)}只得带着${chara_name(sideb)}悻悻离去…`,
         );
       }
     }
@@ -4397,7 +4379,7 @@ async function dungeon_ryouzyoku_escape(arg, rand) {
       EraChara.get(sidea).cflag.get(131) <= 3 &&
       EraChara.get(sideb).cflag.get(131) <= 3
     ) {
-      await era.print(`${arg_name_of(sidea)}与${arg_name_of(sideb)}伺机而动`);
+      await era.print(`${chara_name(sidea)}与${chara_name(sideb)}伺机而动`);
       if (rand_n(fear) === 0) {
         // 救援成功
         await era.printAndWait(`终于寻到机会将${arg_name}救下并逃出了地下城`);
@@ -4410,13 +4392,13 @@ async function dungeon_ryouzyoku_escape(arg, rand) {
         await era.printAndWait(`但${arg_name}很快就被魔族们带往了地下城深处…`);
       }
     } else {
-      await era.print(`${arg_name_of(sidea)}与${arg_name_of(sideb)}伺机而动`);
+      await era.print(`${chara_name(sidea)}与${chara_name(sideb)}伺机而动`);
       if (
         EraChara.get(sidea).cflag.get(131) > 3 &&
         EraChara.get(sideb).cflag.get(131) <= 3
       ) {
         await era.print(
-          `${arg_name_of(sidea)}看着${arg_name}的样子、吞了吞口水`,
+          `${chara_name(sidea)}看着${arg_name}的样子、吞了吞口水`,
         );
         await era.print('露出了若有所思的神情、似乎已经出神了');
         if (rand_n(fear) === 0) {
@@ -4434,7 +4416,7 @@ async function dungeon_ryouzyoku_escape(arg, rand) {
         EraChara.get(sidea).cflag.get(131) <= 3
       ) {
         await era.print(
-          `${arg_name_of(sideb)}看着${arg_name}的样子、吞了吞口水`,
+          `${chara_name(sideb)}看着${arg_name}的样子、吞了吞口水`,
         );
         await era.print('露出了若有所思的神情、似乎已经出神了');
         if (rand_n(fear) === 0) {

@@ -79,16 +79,9 @@ const { v_able } = require('#/system/train/v-able');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 const { CLOTH_BIT } = require('#/data/chara-const');
-
+const { she } = require('#/utils/chara-utils');
 /** 名字读取（#5 决议：本作里 = 名前） */
-function name_of(cid) {
-  return chara_name(cid);
-}
-
 /** 第三人称代词（TALENT:122 男人取「他」、否则「她」） */
-function she(cid) {
-  return EraChara.get(cid).talent.get(122) !== 0 ? '他' : '她';
-}
 
 /** 素质读取助手（带 || 0 的缺省处理，#13） */
 function t(cid, idx) {
@@ -572,7 +565,7 @@ async function print_benki_opening(arg, menu, rand_n) {
   if (menu[6] >= 3) {
     line += '水晶球播放了，'; //
   }
-  line += `${name_of(arg)}在`;
+  line += `${chara_name(arg)}在`;
 
   // いつ？
   line += f62 === 9 ? '人来人往的白天，' : '深夜，';
@@ -664,14 +657,14 @@ async function print_benki_opening(arg, menu, rand_n) {
  */
 async function settle_benki_video(arg, menu, play) {
   const f62 = flag62();
-  era.print(`${name_of(arg)}共${clear_line(f62, play)}`);
+  era.print(`${chara_name(arg)}共${clear_line(f62, play)}`);
 
   // 噂（水晶球传播）
-  let rumor = `录下${name_of(arg)}痴态的水晶球，`;
+  let rumor = `录下${chara_name(arg)}痴态的水晶球，`;
   rumor += play > 25 ? '公开地' : '暗地里';
   rumor += play > 15 ? '大量地' : '少数地';
   rumor += play > 10 ? '被复制' : '被交易';
-  rumor += `传播着，${name_of(arg)}的传闻，传到`;
+  rumor += `传播着，${chara_name(arg)}的传闻，传到`;
   if (play > 30) {
     rumor += '故乡';
   } else if (play > 25) {
@@ -752,7 +745,7 @@ async function settle_benki_beast(arg, menu, play, rand_n) {
   s += '作为公共便器，处理着地下城内魔兽们的性欲。'; //
   era.print(s);
 
-  s = `${name_of(arg)}`; //
+  s = `${chara_name(arg)}`; //
   if (menu[1] >= 3 && menu[2] >= 3) {
     s += '的子宫和直肠，灌满了魔兽的精液，';
     play += menu[1] + menu[2]; // A&Vボーナス
@@ -782,7 +775,7 @@ async function settle_benki_beast(arg, menu, play, rand_n) {
     play = 1; // 最低一匹
   }
 
-  era.print(`${name_of(arg)}一共处理了${play}只魔兽的性欲。。`); //
+  era.print(`${chara_name(arg)}一共处理了${play}只魔兽的性欲。。`); //
 
   // 噂（兽奸）
   era.print(beast_rumor(arg, play));
@@ -845,7 +838,7 @@ async function settle_benki_service(arg, menu, play, rand_n) {
 
   // 侍奉对象名落在新行行首，与角色名拼成同一条显示行：#615 起角色名
   // 随这一行收尾，不再起始下一条穴句行
-  era.print(`${benki_player_name()}${name_of(arg)}`);
+  era.print(`${benki_player_name()}${chara_name(arg)}`);
 
   s = ''; // 段的穴句（角色名已在上一行）
   if (menu[1] >= 3 && menu[2] >= 3) {
@@ -887,7 +880,7 @@ async function settle_benki_service(arg, menu, play, rand_n) {
 
   // 这条输出自带换行——清算首行到此收尾（#615：此前把对象名与
   // 「的性欲。」并进了同一行，少了一次换行）
-  era.print(`${name_of(arg)}共处理了${play}个底层`);
+  era.print(`${chara_name(arg)}共处理了${play}个底层`);
 
   // 对象名 + 「的性欲。」 + 传闻拼成同一条显示行（传闻接在
   // 「的性欲。」之后）
@@ -946,7 +939,7 @@ async function settle_benki_lesbian(arg, menu, play, rand_n) {
   if (t(arg, 121)) {
     s += '双性人的'; // 扶她
   }
-  s += `${name_of(arg)}`; //
+  s += `${chara_name(arg)}`; //
   if (t(arg, 121) && t(arg, 142)) {
     s += '在精囊被掏空之前，都在和年轻淫魔扭动着腰。'; //
     play += 6;
@@ -978,7 +971,7 @@ async function settle_benki_lesbian(arg, menu, play, rand_n) {
   }
 
   // 这条输出自带换行——清算首行到此收尾（#615，同奉仕分派）
-  era.print(`${name_of(arg)}一共处理了${play}个`);
+  era.print(`${chara_name(arg)}一共处理了${play}个`);
 
   // 对象名 + 「的性欲。」 + 传闻拼成同一条显示行
   era.print(`${benki_player_name()}的性欲。${lesbian_rumor(arg, play)}`);
@@ -1039,7 +1032,7 @@ async function settle_benki_general(arg, menu, play, rand_n) {
   // 这条空内容输出只收尾上面那条拼行——前一条没有换行，故它不是
   // 空行，这里不补 println（#595）
 
-  s = `${name_of(arg)}`; //
+  s = `${chara_name(arg)}`; //
   if (t(arg, 26) || t(arg, 10)) {
     s += '最初是恐惧，之后就'; // 悲观的・胆怯
   }
@@ -1086,7 +1079,7 @@ async function settle_benki_general(arg, menu, play, rand_n) {
   // 共处理句、对象名、「的性欲。」与传闻同属一条显示行（#615：此前
   // 拆成两行）
   era.print(
-    `${name_of(arg)}共处理了${play}个${benki_player_name()}的性欲。${general_rumor(arg, play)}`,
+    `${chara_name(arg)}共处理了${play}个${benki_player_name()}的性欲。${general_rumor(arg, play)}`,
   );
 
   // 口上前把 TARGET 切到本角色
@@ -1164,7 +1157,7 @@ function juel_settle(cid, play) {
  * @returns {string}
  */
 function beast_rumor(cid, play) {
-  const name = name_of(cid);
+  const name = chara_name(cid);
   if (play > 30) {
     return `${name}与其和同族做爱，还是比较喜欢在厕所与魔兽的阴茎玩。这样的传闻扩散到${she(cid)}的故乡。这么可爱的脸却有这么变态的欲望，被乡人蔑视了。`;
   }
@@ -1193,7 +1186,7 @@ function beast_rumor(cid, play) {
  * @returns {string}
  */
 function service_rumor(cid, play) {
-  const name = name_of(cid);
+  const name = chara_name(cid);
   const saint = t(cid, 122) ? '圣者' : '圣女'; // 男人→圣者/否则圣女
   if (play > 30) {
     return `${name}拥有肮脏欲望和差劲眼光的传闻扩散到了故乡，以无论多脏的东西会乐意给予性施舍的${saint}而闻名。`;
@@ -1223,7 +1216,7 @@ function service_rumor(cid, play) {
  * @returns {string}
  */
 function lesbian_rumor(cid, play) {
-  const name = name_of(cid);
+  const name = chara_name(cid);
   if (play > 30) {
     return `${name}是个喜欢强奸女人的女勇者，这样的传闻传到了故乡，被朋友的女儿们嫌弃了。以变态百合女而闻名。`;
   }
@@ -1252,7 +1245,7 @@ function lesbian_rumor(cid, play) {
  * @returns {string}
  */
 function general_rumor(cid, play) {
-  const name = name_of(cid);
+  const name = chara_name(cid);
   if (play > 30) {
     return `${name}向魔族谄媚的传闻传到了故乡，被乡里鄙视了。${name}作为最喜欢肮脏阴茎的变态公众便器而闻名。`;
   }

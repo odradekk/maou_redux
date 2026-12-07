@@ -53,6 +53,7 @@ const { party_char_del } = require('#/system/dungeon/dungeon-party');
 const { show_chara_info } = require('#/page/page-chara-info-show'); // #390 起真身
 const { default_rand } = require('#/utils/numeric');
 const { SETTING_MASK } = require('#/data/setting-const');
+const { chara_name } = require('#/utils/callname-utils');
 
 /**
  * ending_1：人间界征服的中场结局（GOOD END）。
@@ -173,11 +174,6 @@ async function ending_2() {
   return begin(STATE.TITLE);
 }
 
-/** 角色姓名（NAME:x / SAVESTR:x 在 ere 侧的共同读数源，#5 决议） */
-function name_of(cid) {
-  return era.get(`callname:${cid}:-1`) ?? '';
-}
-
 /**
  * char_gift 的三个 ARG 档。head/tail 与角色名拼出播报文案，
  * 其余三串各是询问、按钮与种族文案。
@@ -270,7 +266,7 @@ async function char_gift(arg, rand = default_rand) {
       await char_init(a);
       // 贡品播报（head/tail 与角色名拼接，见函数头）
       era.drawLine({ isSolid: true });
-      era.print(`${head}${name_of(no_chara)}${tail}`);
+      era.print(`${head}${chara_name(no_chara)}${tail}`);
       era.drawLine({ isSolid: true });
       // 贡品播报与 PRINTW（空行 + 读键）
       era.print('');
@@ -401,7 +397,7 @@ async function char_gift(arg, rand = default_rand) {
     }
     // 定人选播报
     era.drawLine({ isSolid: true });
-    era.print(`${race}挑选少女${name_of(a)}作为贡品………`);
+    era.print(`${race}挑选少女${chara_name(a)}作为贡品………`);
     era.drawLine({ isSolid: true });
     era.print(''); // PRINTW（定人选播报）
     await era.waitAnyKey();

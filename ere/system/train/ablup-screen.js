@@ -27,6 +27,7 @@ const {
   print_cell_grid,
 } = require('#/utils/text-grid');
 const { GRAY } = require('#/data/page-const');
+const { is_male } = require('#/utils/chara-utils');
 
 // 感觉缺失（[―] 灰显）的判定：能力 0-3 → TALENT:101/107/103/105 的第 1
 // 位（& 2）。名字：阴蒂/乳房/私处/肛门钝感（yml/Talent.yml）
@@ -100,15 +101,15 @@ async function show_ablup_select(cid) {
     if (count === 38) continue;
     // 性别过滤：男无 私处感觉/百合气质/百合中毒，女无 断背气质/
     // ＢＬ中毒（34 已被上行区间跳过，条件保留原样）
-    const male = EraChara.get(cid).talent.get(122);
-    if (male && (count === 2 || count === 22 || count === 33)) continue;
-    if (!male && (count === 23 || count === 34)) continue;
+    if (is_male(cid) && (count === 2 || count === 22 || count === 33)) continue;
+    if (!is_male(cid) && (count === 23 || count === 34)) continue;
     // 感觉缺失 → 灰色按钮近似灰字 [―]（编号仍显示）
     const lost =
       count <= 3 &&
       (EraChara.get(cid).talent.get(DULL_TALENT[count]) & 2) !== 0;
     // 能力名（男人的第 0 项显示「阴茎感觉」）
-    const name = count === 0 && male ? '阴茎感觉' : era.get(`ablname:${count}`);
+    const name =
+      count === 0 && is_male(cid) ? '阴茎感觉' : era.get(`ablname:${count}`);
     const level = EraChara.get(cid).abl.get(count);
     // 可提升标记 `*`（#467）：decide_ablup 判定可提升时在按钮正文尾追
     // 同一格式

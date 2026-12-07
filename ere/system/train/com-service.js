@@ -13,7 +13,9 @@ const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { adv_com_family, get_adv_com } = require('#/system/train/com-adv');
 const { com_order } = require('#/system/train/com-order');
 const { chara_name } = require('#/utils/callname-utils');
-const { idiv_trunc, times_exact } = require('#/utils/numeric');
+const { default_rand, idiv_trunc, times_exact } = require('#/utils/numeric');
+const { name_of } = require('#/utils/name-of');
+const { lose } = require('#/utils/deltabase-utils');
 const {
   COM_MISSING,
   com_able_family,
@@ -47,7 +49,6 @@ const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
 
 /** 本文件没有未实现的移植调用；口上由 source-check 的既有分发承载。 */
 
-const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
 const value = (table, cid, id) => era.get(`${table}:${cid}:${id}`) || 0;
 /** 表读数：cid 由调用方给出（指令函数从上下文解构，助手按参数转发） */
 const talent_of = (cid, id) => value('talent', cid, id);
@@ -55,7 +56,6 @@ const abl_of = (cid, id) => Math.floor(value('abl', cid, id));
 const exp_of = (cid, id) => value('exp', cid, id);
 const palam_of = (cid, id) => value('palam', cid, id);
 const tequip_of = (cid, id) => value('tequip', cid, id);
-const lose = (cid, id, amount) => EraChara.get(cid).deltabase.add(id, -amount);
 
 function source_helpers(cid) {
   return {
@@ -569,7 +569,7 @@ async function com31(com_context) {
   if (
     ejaculation.e &&
     talent_of(target, 340) &&
-    Math.floor(Math.random() * (ejaculation.e === 2 ? 5 : 10)) === 0
+    default_rand(ejaculation.e === 2 ? 5 : 10) === 0
   ) {
     EraChara.get(target).cflag.set(113, 4);
   }
@@ -1616,14 +1616,14 @@ async function train_message_b_31() {
     suffix = '怪物的阴茎…';
   else if (
     talent_of(player_id, 122) ||
-    (talent_of(player_id, 121) && Math.floor(Math.random() * 2) === 0)
+    (talent_of(player_id, 121) && default_rand(2) === 0)
   ) {
     suffix = `${player}的阴茎…`;
   } else if (
     !talent_of(player_id, 121) &&
     !talent_of(player_id, 122) &&
     (era.get('item:4') || 0) !== 0 &&
-    Math.floor(Math.random() * 8) === 0
+    default_rand(8) === 0
   ) {
     suffix = `${player}的假鸡巴…`;
   } else {

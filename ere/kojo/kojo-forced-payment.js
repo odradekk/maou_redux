@@ -43,12 +43,9 @@ const EraChara = require('#/era-utils/era-chara');
 const { karma } = require('#/system/chara/chara-stats');
 const { expname, palamname } = require('#/kojo/kojo-dungeon-bitch-log');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 
 /** 默认随机源（[0, n) 整数）；测试注入定值序 */
-const default_rand = (n) => Math.floor(Math.random() * n);
-
-/** 角色的显示名（%SAVESTR:ARG% 的等价物） */
-const name_of = (cid) => chara_name(cid);
 
 /** CFLAG:ARG:582 欠金（负数）的读取口——结算行与片酬行的显示值 */
 const debt_of = (cid) => EraChara.get(cid).cflag.get(582);
@@ -83,7 +80,7 @@ async function forced_payment(arg, rand = default_rand) {
   let cost = 0;
 
   await era.printAndWait(
-    `由于${name_of(arg)}欠的债务实在太高了，在休息的时候${name_of(arg)}被某位的债主绑架了！`,
+    `由于${chara_name(arg)}欠的债务实在太高了，在休息的时候${chara_name(arg)}被某位的债主绑架了！`,
   );
 
   // SELECTCASE RAND:4（四档，RAND:4 恒在 0-3）
@@ -91,23 +88,23 @@ async function forced_payment(arg, rand = default_rand) {
     // 第一档：乱交派对
     case 0:
       era.print(
-        `${name_of(arg)}被强制灌了媚药并换上只有几根吊带之外什么也没有的淫荡内衣`,
+        `${chara_name(arg)}被强制灌了媚药并换上只有几根吊带之外什么也没有的淫荡内衣`,
       );
       era.print(
-        `然后几乎跟全裸没什么两样的${name_of(arg)}，被丢入乱交派对里进行还债。`,
+        `然后几乎跟全裸没什么两样的${chara_name(arg)}，被丢入乱交派对里进行还债。`,
       );
       era.print(
-        `昏昏沉沉的${name_of(arg)}带着迷茫的媚笑，就这样跟派对里的男男女女一直交媾着……`,
+        `昏昏沉沉的${chara_name(arg)}带着迷茫的媚笑，就这样跟派对里的男男女女一直交媾着……`,
       );
       if (is_veteran(arg)) {
         await era.printAndWait(
-          `${name_of(arg)}那幅晃腰摆臀的淫荡模样，大大取悦了派对的宾客们`,
+          `${chara_name(arg)}那幅晃腰摆臀的淫荡模样，大大取悦了派对的宾客们`,
         );
         play = rand_n(20) + 10;
         cost = play * 100 + rand_n(1000) + 1000;
       } else {
         await era.printAndWait(
-          `${name_of(arg)}那青涩懵懂的模样，让派对的宾客们感到新鲜`,
+          `${chara_name(arg)}那青涩懵懂的模样，让派对的宾客们感到新鲜`,
         );
         play = rand_n(10) + 5;
         cost = play * 100 + rand_n(500) + 500;
@@ -117,23 +114,23 @@ async function forced_payment(arg, rand = default_rand) {
     // 第二档：壁洞公共便所
     case 1:
       era.print(
-        `${name_of(arg)}被蒙上了眼睛并除去下半身的衣物，然后固定在一个壁洞上`,
+        `${chara_name(arg)}被蒙上了眼睛并除去下半身的衣物，然后固定在一个壁洞上`,
       );
       era.print('也不知道是在城里的那个位置，就这样开始了壁洞公共便所的PLAY……');
       era.print(
-        `什么也看不见的${name_of(arg)}，除了能听见不知是谁的污言秽语与指指点点之外`,
+        `什么也看不见的${chara_name(arg)}，除了能听见不知是谁的污言秽语与指指点点之外`,
       );
       era.print('就只能感受到炙热的肉棒在身后及嘴巴里来来回回进出着……');
       if (is_veteran(arg)) {
         await era.printAndWait(
-          `即使不知对象是谁，${name_of(arg)}那淫荡的身体居然因为这样的PLAY兴奋了`,
+          `即使不知对象是谁，${chara_name(arg)}那淫荡的身体居然因为这样的PLAY兴奋了`,
         );
         await era.printAndWait('让围在这个壁洞"消遣"的人们络绎不绝……');
         play = rand_n(20) + 10;
         cost = play * 100 + rand_n(1000) + 1000;
       } else {
         await era.printAndWait(
-          `即使不知对象是谁，${name_of(arg)}那青涩懵懂的身体也因为这样的PLAY渐渐兴奋了起来`,
+          `即使不知对象是谁，${chara_name(arg)}那青涩懵懂的身体也因为这样的PLAY渐渐兴奋了起来`,
         );
         await era.printAndWait('让围在这个壁洞"消遣"的人们络绎不绝……');
         play = rand_n(10) + 5;
@@ -144,35 +141,35 @@ async function forced_payment(arg, rand = default_rand) {
     // 第三档：教堂审判
     case 2:
       era.print(
-        `${name_of(arg)}被蒙上了眼睛并除去全身的衣物，然后固定在一个十字架上`,
+        `${chara_name(arg)}被蒙上了眼睛并除去全身的衣物，然后固定在一个十字架上`,
       );
       era.print(
-        `这难道是在在城里的哪个教堂吗？茫然的${name_of(arg)}就这样开始被审判了……`,
+        `这难道是在在城里的哪个教堂吗？茫然的${chara_name(arg)}就这样开始被审判了……`,
       );
       era.print(
-        `什么也看不见的${name_of(arg)}，能听见底下不知是谁的祈祷声与窃窃私语`,
+        `什么也看不见的${chara_name(arg)}，能听见底下不知是谁的祈祷声与窃窃私语`,
       );
       era.print(
-        `欠债过多的${name_of(arg)}最后被判决了犯了"贪婪"的罪名，并需要立即接受教徒的"净化"`,
+        `欠债过多的${chara_name(arg)}最后被判决了犯了"贪婪"的罪名，并需要立即接受教徒的"净化"`,
       );
       era.print(
-        `基于神的仁爱，教徒们决定用滚烫的肉棒代替了烙铁，在${name_of(arg)}的身体，嘴巴里进进出出着……`,
+        `基于神的仁爱，教徒们决定用滚烫的肉棒代替了烙铁，在${chara_name(arg)}的身体，嘴巴里进进出出着……`,
       );
       if (is_veteran(arg)) {
         await era.printAndWait(
-          `在受刑时，${name_of(arg)}那淫荡的身体反应，让教徒们更加地谴责`,
+          `在受刑时，${chara_name(arg)}那淫荡的身体反应，让教徒们更加地谴责`,
         );
         await era.printAndWait(
-          `为了彻底纠正${name_of(arg)}的淫行，只好一直追加"刑罚"的数量了……`,
+          `为了彻底纠正${chara_name(arg)}的淫行，只好一直追加"刑罚"的数量了……`,
         );
         play = rand_n(20) + 10;
         cost = play * 100 + rand_n(1000) + 1000;
       } else {
         await era.printAndWait(
-          `在受刑时，${name_of(arg)}那青涩懵懂的身体不停挣扎着，被教徒们认定为是不服从审判的反应`,
+          `在受刑时，${chara_name(arg)}那青涩懵懂的身体不停挣扎着，被教徒们认定为是不服从审判的反应`,
         );
         await era.printAndWait(
-          `为了让${name_of(arg)}认清自己的罪行，只好一直追加"刑罚"的数量了……`,
+          `为了让${chara_name(arg)}认清自己的罪行，只好一直追加"刑罚"的数量了……`,
         );
         play = rand_n(10) + 5;
         cost = play * 100 + rand_n(500) + 500;
@@ -182,26 +179,26 @@ async function forced_payment(arg, rand = default_rand) {
     // 第四档：牢房安抚
     case 3:
       era.print(
-        `${name_of(arg)}被剥除全身的衣物，然后丢入牢房中进行"安抚"犯人们的活动`,
+        `${chara_name(arg)}被剥除全身的衣物，然后丢入牢房中进行"安抚"犯人们的活动`,
       );
       era.print(
         '为了降低牢狱的暴动率，维护社会的秩序，果然还是需要人挺身而出进行奉献',
       );
       era.print(
-        `就这样${name_of(arg)}变成了犯人们的泄欲工具，上上下下的洞口全被被不停地轮奸着……`,
+        `就这样${chara_name(arg)}变成了犯人们的泄欲工具，上上下下的洞口全被被不停地轮奸着……`,
       );
       if (is_veteran(arg)) {
         await era.printAndWait(
-          `${name_of(arg)}那积极的服务精神，连牢头都赞赏不已，甚至加入了体验的行列……`,
+          `${chara_name(arg)}那积极的服务精神，连牢头都赞赏不已，甚至加入了体验的行列……`,
         );
         play = rand_n(20) + 10;
         cost = play * 100 + rand_n(1000) + 1000;
       } else {
         await era.printAndWait(
-          `在服务时，${name_of(arg)}那青涩懵懂的身体不停挣扎着，连牢头看了都摇头不已`,
+          `在服务时，${chara_name(arg)}那青涩懵懂的身体不停挣扎着，连牢头看了都摇头不已`,
         );
         await era.printAndWait(
-          `最后只好将${name_of(arg)}铐在栏杆上，让他好好为整个牢狱进行贡献……`,
+          `最后只好将${chara_name(arg)}铐在栏杆上，让他好好为整个牢狱进行贡献……`,
         );
         play = rand_n(10) + 5;
         cost = play * 100 + rand_n(500) + 500;
@@ -219,12 +216,12 @@ async function forced_payment(arg, rand = default_rand) {
   // 结算行：五条 PRINTFORM/PRINTFORMW 拼成一行（#584；
   // 中间行 SETCOLORBYNAME SkyBlue / LightSalmon 的染色本作未建模）
   await era.printAndWait(
-    `被强制用肉体偿债的${name_of(arg)}抵销了${cost}点的债务，当前欠金变为${debt_of(arg)}点……`,
+    `被强制用肉体偿债的${chara_name(arg)}抵销了${cost}点的债务，当前欠金变为${debt_of(arg)}点……`,
   );
 
   // 1/3 机率被拍片纪录，增加还债的金额
   if (!rand_n(3)) {
-    await era.printAndWait(`${name_of(arg)}用肉体还债的过程被人拍下来了！`);
+    await era.printAndWait(`${chara_name(arg)}用肉体还债的过程被人拍下来了！`);
     // 两条 PRINTFORM + PRINTFORMW 拼成一行（#584；SkyBlue 染色未建模）
     // 片酬只求值一次：显示与入账同一个数（RAND:100 只取一次）
     const shown_price = Math.trunc((cost * 1) / 3) + rand_n(100);
@@ -237,7 +234,9 @@ async function forced_payment(arg, rand = default_rand) {
     );
     // 两条 PRINTFORM + PRINTFORMW 拼成一行（#584；LightSalmon 染色未建模）
     await era.printAndWait(`当前欠金变为${debt_of(arg)}点……`);
-    era.print(`${name_of(arg)}的${expname(50)}，${expname(70)} 经验值上升了 1`);
+    era.print(
+      `${chara_name(arg)}的${expname(50)}，${expname(70)} 经验值上升了 1`,
+    );
     EraChara.get(arg).exp.set(50, EraChara.get(arg).exp.get(50) + 1); // EXP:ARG:50
     EraChara.get(arg).exp.set(70, EraChara.get(arg).exp.get(70) + 1); // EXP:ARG:70（train 域）
   }
@@ -255,19 +254,19 @@ async function forced_payment(arg, rand = default_rand) {
     EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + play); // EXP:ARG:1 肛门经验
     EraChara.get(arg).jewel.set(2, EraChara.get(arg).jewel.get(2) + play * 10); // JUEL:ARG:2 肛门
     era.print(
-      `${name_of(arg)}的${expname(22)}，${expname(20)}，${expname(74)}，${expname(1)}，${expname(5)}经验值上升了${play}`,
+      `${chara_name(arg)}的${expname(22)}，${expname(20)}，${expname(74)}，${expname(1)}，${expname(5)}经验值上升了${play}`,
     );
     era.print(
-      `${name_of(arg)}的${palamname(2)}点数＋${play * 10}，${palamname(5)}点数＋${play * 20}，${palamname(7)}点数＋${play}`,
+      `${chara_name(arg)}的${palamname(2)}点数＋${play * 10}，${palamname(5)}点数＋${play * 20}，${palamname(7)}点数＋${play}`,
     );
   } else {
     EraChara.get(arg).exp.set(0, EraChara.get(arg).exp.get(0) + play); // EXP:ARG:0 私处经验
     EraChara.get(arg).jewel.set(1, EraChara.get(arg).jewel.get(1) + play * 10); // JUEL:ARG:1 私处
     era.print(
-      `${name_of(arg)}的${expname(22)}，${expname(20)}，${expname(74)}，${expname(0)}，${expname(5)}经验值上升了${play}`,
+      `${chara_name(arg)}的${expname(22)}，${expname(20)}，${expname(74)}，${expname(0)}，${expname(5)}经验值上升了${play}`,
     );
     era.print(
-      `${name_of(arg)}的${palamname(1)}点数＋${play * 10}，${palamname(5)}点数＋${play * 20}，${palamname(7)}点数＋${play}`,
+      `${chara_name(arg)}的${palamname(1)}点数＋${play * 10}，${palamname(5)}点数＋${play * 20}，${palamname(7)}点数＋${play}`,
     );
   }
 

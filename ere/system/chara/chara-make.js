@@ -61,6 +61,8 @@ const {
   choose_haircolor,
 } = require('#/system/chara/chara-and-hair'); // #392 起真身
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
+const { is_male } = require('#/utils/chara-utils');
 // wearing_cloth_able 自 #215（J5）起为真身（ere/system/train/cloth.js）
 const { wearing_cloth_able } = require('#/system/train/cloth');
 const era_flag = require('#/era-utils/era-flag');
@@ -102,7 +104,7 @@ const { st_up } = require('#/system/dungeon/dungeon-lvup'); // #565 起接入
  * @returns {Promise<number>} 角色号
  */
 async function chara_make(cid, arg1 = 0, arg2 = 0, rand, template_id = cid) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const offspring = (EraChara.get(cid).ex_talent.get(2) || 0) !== 0; // EX_TALENT:2 后代
 
   // 性别（后代不掷；赤森奴隶恒 0 见文件头）
@@ -314,7 +316,6 @@ async function cm_base(cid) {
  * @param {(n: number) => number} rand_n 随机源
  */
 async function cm_kj(cid, arg, rand_n) {
-  const is_male = (EraChara.get(cid).talent.get(122) || 0) !== 0;
   // 清 TALENT 160..179
   for (let i = 160; i < 180; i += 1) {
     EraChara.get(cid).talent.set(i, 0);
@@ -330,14 +331,14 @@ async function cm_kj(cid, arg, rand_n) {
         x = rand_n(11) + 160;
         continue;
       }
-      if (is_male && x === 166) {
+      if (is_male(cid) && x === 166) {
         // 男人不能是恶女
         x = rand_n(11) + 160;
         continue;
       }
       break;
     }
-    if (is_male && x === 163) {
+    if (is_male(cid) && x === 163) {
       // 高贵的男人是贵公子
       x = 174;
     }
@@ -348,7 +349,7 @@ async function cm_kj(cid, arg, rand_n) {
     if (x >= 167 && x <= 169) {
       // ハート/スペード/ダイヤ（ユニーク）→ +5 段
       x += 5;
-      if (!is_male && x === 174) {
+      if (!is_male(cid) && x === 174) {
         // 女性贵公子回高贵
         x = 163;
       }
@@ -1119,7 +1120,6 @@ async function cm_family_talent(cid, rand_n) {
   if (family_id > 0) {
     const f = (n) => EraChara.get(family_id).talent.get(n) || 0;
     const set_t = (n, v = 1) => EraChara.get(cid).talent.set(n, v);
-    const is_male = (EraChara.get(cid).talent.get(122) || 0) !== 0;
 
     // 家族 <15 岁
     if ((EraChara.get(family_id).cflag.get(451) || 0) < 15) {
@@ -1135,7 +1135,7 @@ async function cm_family_talent(cid, rand_n) {
       // 巨乳以上则胸围升一段（女性限定）。第三个条件是
       // `f(119) === 0`——家族无超乳即升
       if ((f(110) && rand_n(4)) || (f(114) && rand_n(2)) || f(119) === 0) {
-        if (!is_male) {
+        if (!is_male(cid)) {
           if ((EraChara.get(cid).talent.get(116) || 0) !== 0) {
             set_t(116, 0); // 绝壁 → 贫乳
             set_t(109);
@@ -1172,7 +1172,7 @@ async function cm_family_talent(cid, rand_n) {
       // 绝壁假或掷 0 都命中；与升档段第三个条件 `f(119) === 0`（只判素质）
       // 不同形，各自命中面保持原样。
       if ((f(109) && rand_n(4)) || (f(116) && rand_n(2)) === 0) {
-        if (!is_male) {
+        if (!is_male(cid)) {
           if ((EraChara.get(cid).talent.get(119) || 0) !== 0) {
             set_t(119, 0); // 超乳 → 爆乳
             set_t(114);
@@ -1387,12 +1387,11 @@ async function cm_ns_exp(cid, rand_n) {
 async function cm_cloth(cid, rand_n) {
   const t = (n) => EraChara.get(cid).talent.get(n) || 0;
   const tv = (n) => (EraChara.get(cid).talent.get(n) || 0) !== 0;
-  const is_male = tv(122);
   const race2 = t(319); // 种族2
   const set_weapon = (v) => EraChara.get(cid).cflag.set(550, v); // CFLAG:550 初始装备
   let r = 0; // 服装类型
 
-  if (tv(200) && is_male) {
+  if (tv(200) && is_male(cid)) {
     // 男战士：锁子甲 + 剑
     r = 3;
     set_weapon(40);
@@ -1423,7 +1422,7 @@ async function cm_cloth(cid, rand_n) {
       }
       set_weapon(40); // 剑
     }
-  } else if (tv(201) && is_male) {
+  } else if (tv(201) && is_male(cid)) {
     // 男魔法师：冒险服 + 护符 + 法杖
     r = 103;
     EraChara.get(cid).cflag.set(42, 85); // 护符（CFLAG:42 域内）
@@ -1449,7 +1448,7 @@ async function cm_cloth(cid, rand_n) {
       r = 207;
     }
     set_weapon(46); // 权杖
-  } else if (tv(203) && is_male) {
+  } else if (tv(203) && is_male(cid)) {
     // 男盗贼：冒险服 + 匕首
     r = 103;
     set_weapon(43);
@@ -1463,7 +1462,7 @@ async function cm_cloth(cid, rand_n) {
       r = 103;
     }
     set_weapon(43); // 匕首
-  } else if (tv(205) && is_male) {
+  } else if (tv(205) && is_male(cid)) {
     // 男骑士：骑士铠 + 剑
     r = 105;
     set_weapon(40);
@@ -1477,7 +1476,7 @@ async function cm_cloth(cid, rand_n) {
       r = 111;
     }
     set_weapon(40); // 剑
-  } else if (tv(206) && is_male) {
+  } else if (tv(206) && is_male(cid)) {
     // 男巫女：巫女装束 + 法杖
     r = 104;
     set_weapon(41);
@@ -1485,7 +1484,7 @@ async function cm_cloth(cid, rand_n) {
     // 巫女
     r = 104;
     set_weapon(41); // 法杖
-  } else if (tv(207) && is_male) {
+  } else if (tv(207) && is_male(cid)) {
     // 男忍者：忍者装束 + 手里剑
     r = 110;
     set_weapon(44);
@@ -1493,7 +1492,7 @@ async function cm_cloth(cid, rand_n) {
     // 忍者
     r = 110;
     set_weapon(44); // 手里剑
-  } else if (tv(208) && is_male) {
+  } else if (tv(208) && is_male(cid)) {
     // 男弓师：冒险服 + 箭
     r = 103;
     set_weapon(45);
@@ -1562,7 +1561,7 @@ async function cm_cloth(cid, rand_n) {
     } else {
       r = 294;
     }
-    if (is_male && r === 201) {
+    if (is_male(cid) && r === 201) {
       r = 103;
     }
     set_weapon(42);
@@ -1714,7 +1713,7 @@ let character = 0; // 上一次的性格档（-1 = 未定义）
 let xingge = 0; // 性格设定值（查 GENERAL_CHARASTERISTICS 表写入，调 chara_make 时传入）
 
 async function rand_chara_make(rand, char_make_inport, campaign_slave = false) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const inport_check = char_make_inport ?? (() => Promise.resolve(0));
   // 换人重挑的循环入口
   for (;;) {

@@ -30,10 +30,7 @@ const era_exflag = require('#/era-utils/era-exflag');
 const era_flag = require('#/era-utils/era-flag');
 const { party_del } = require('#/system/dungeon/dungeon-party');
 const { lvup } = require('#/system/dungeon/dungeon-lvup');
-
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
+const { chara_name } = require('#/utils/callname-utils');
 
 /**
  * is_able_to_ability_up：能力提升资格判定。
@@ -98,7 +95,7 @@ async function chara_info_recover_hp(cid) {
     return;
   }
 
-  era.print(`要使用金钱恢复${name_of(cid)}的体力和气力吗？`);
+  era.print(`要使用金钱恢复${chara_name(cid)}的体力和气力吗？`);
   era.print(
     `恢复${max_hp - hp}点体力和${max_mp - mp}点气力，需花费金钱${cost}G`,
   );
@@ -109,7 +106,9 @@ async function chara_info_recover_hp(cid) {
     return; // 还是算了
   }
   if (result === 0) {
-    await era.printAndWait(`花费${cost}G，恢复了${name_of(cid)}的体力与气力`);
+    await era.printAndWait(
+      `花费${cost}G，恢复了${chara_name(cid)}的体力与气力`,
+    );
     era_flag.money -= cost;
     era_exflag.legit_money -= cost;
     EraChara.get(cid).base.set(0, max_hp);
@@ -147,7 +146,7 @@ async function chara_info_up_level(cid) {
     return;
   }
 
-  era.print(`要使用金钱提升${name_of(cid)}的等级吗？`);
+  era.print(`要使用金钱提升${chara_name(cid)}的等级吗？`);
   era.print(`到下一级经验还要${need}点，需花费金钱${cost}G`);
   era.printButton('提升等级', 0);
   era.printButton('还是算了', 1);
@@ -157,7 +156,7 @@ async function chara_info_up_level(cid) {
   }
   if (result === 0) {
     await era.printAndWait(
-      `${name_of(cid)}花费了${cost}G，购买了经验${need}点`,
+      `${chara_name(cid)}花费了${cost}G，购买了经验${need}点`,
     );
     era_flag.money -= cost;
     era_exflag.legit_money -= cost;
@@ -180,7 +179,7 @@ async function chara_info_callback(cid) {
   const master_lv = EraChara.get(0).cflag.get(9) || 0;
   if (target_lv >= master_lv) {
     await era.printAndWait(
-      `LV${master_lv}的${name_of(0)}无法对LV${target_lv}的${name_of(cid)}发动传送魔法`,
+      `LV${master_lv}的${chara_name(0)}无法对LV${target_lv}的${chara_name(cid)}发动传送魔法`,
     );
     return;
   }
@@ -191,13 +190,13 @@ async function chara_info_callback(cid) {
   const master_mp = EraChara.get(0).base.get(1) || 0;
   if (cost > master_mp) {
     await era.printAndWait(
-      `${name_of(0)}的气力不足以对${name_of(cid)}发动传送魔法（需要${cost}点，当前${master_mp}点）`,
+      `${chara_name(0)}的气力不足以对${chara_name(cid)}发动传送魔法（需要${cost}点，当前${master_mp}点）`,
     );
     return;
   }
 
-  era.print(`要召回出击中的${name_of(cid)}吗？`);
-  era.print(`发动传送魔法需要消耗${name_of(0)}的气力${cost}点`);
+  era.print(`要召回出击中的${chara_name(cid)}吗？`);
+  era.print(`发动传送魔法需要消耗${chara_name(0)}的气力${cost}点`);
   era.printButton('立即召回', 0);
   era.printButton('还是算了', 1);
   const result = await era.input();
@@ -207,7 +206,7 @@ async function chara_info_callback(cid) {
   if (result === 0) {
     EraChara.get(0).base.set(1, master_mp - cost);
     await era.printAndWait(
-      `${name_of(0)}使用魔法把${name_of(cid)}传送了回来！`,
+      `${chara_name(0)}使用魔法把${chara_name(cid)}传送了回来！`,
     );
     party_del(cid);
     EraChara.get(cid).cflag.set(1, 0);

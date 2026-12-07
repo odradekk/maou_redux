@@ -21,16 +21,7 @@ const era_exflag = require('#/era-utils/era-exflag');
 const { search_family } = require('#/system/chara/chara-family');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
-
-// 本函数沿各分支密集读取的数字槽：TALENT 11 反抗心、12 刚强、14 文静、
-// 16 嚣张、26 悲观、28 爱表现、34 抵抗、35 害羞、57 漏尿癖、60 容易自慰、
-// 80 倒错、85 爱慕、89 露出狂、113 魅力、121 扶她、122 男人、130 母乳体质、
-// 136 牝犬、153 妊娠、220 精英、308 体型、312 魅力点、315 成为勇者前的生活、
-// 317 喜欢的东西、329 造型王；EX_TALENT:1 是扣威望的特殊角色标志；
-// MARK:3 是反抗刻印。槽位语义见 yml/Talent.yml、yml/Mark.yml。
-function she(cid) {
-  return EraChara.get(cid).talent.get(122) ? '他' : '她';
-}
+const { she } = require('#/utils/chara-utils');
 
 // MATURO 与 LOCALS 是函数级静态槽；宝石支及隐藏的 100 输入会观察到
 // 上次调用的残值，故不能降成每次调用重置的 JS 局部量。

@@ -13,6 +13,7 @@ const { juel_check_main } = require('#/system/train/juel-check');
 const source_check_mod = require('#/system/train/source-check');
 const { chara_name } = require('#/utils/callname-utils');
 const { clothtype_text } = require('#/utils/clothtype-utils');
+const { lose } = require('#/utils/deltabase-utils');
 const {
   ABL_B_TIERS_COM0,
   ABL_C_TIERS_COM0,
@@ -42,19 +43,6 @@ async function source_check_auto() {
   await source_check_mod.handle_source_check_auto();
   era.nextTurnInTrain();
 }
-
-/**
- * LOSEBASE → `deltabase:${cid}:${i}` 的负向累加（全项目同款写法，见
- * system/train/com-caress.js 等）。#508 订正：原写 `era.add('losebase:0', v)`
- * 在真引擎上落 `key error in getter/setter! key (losebase:0)` 且写不落——
- * EraElectron 没有 losebase 表（app.asar 寻址层，engine-bundle 探针实证），
- * 夹具对未知二段族照收，故此前测试看不出来。
- * @param {number} cid
- * @param {number} i LOSEBASE 下标（0 体力 / 1 气力）
- * @param {number} v 损耗量（正数＝损耗量）
- * @returns {unknown} era.add 的返回值
- */
-const lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);
 
 /**
  * before_autotrain：自动调教前的重置

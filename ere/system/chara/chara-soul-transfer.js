@@ -40,16 +40,7 @@ const {
   relation_swap_rebuild,
 } = require('#/system/chara/chara-family');
 const { default_rand } = require('#/utils/numeric');
-
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
-
-// 称呼（callname:cid:-2）：确认对话仅这一处用它，其余
-// 全用姓名（callname:cid:-1，见 name_of）
-function nickname_of(cid) {
-  return EraChara.get(cid).callname ?? '';
-}
+const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 
 /** 数值型角色表：[表名, 声明的元素数]。ex_talent 无声明（本项目扩展表），
  * 取 ere 侧实测最大下标 901 的宽松上界。 */
@@ -258,7 +249,7 @@ function bodycheck_maou() {
  */
 async function transfer_soul(cid, mode = 0, rand = default_rand) {
   if (!mode) {
-    era.print(`要将${nickname_of(0)}的灵魂转移到${name_of(cid)}上么？`);
+    era.print(`要将${chara_nickname(0)}的灵魂转移到${chara_name(cid)}上么？`);
     era.printButton('是', 0);
     era.printButton('否', 1);
     const result = await era.input();
@@ -301,7 +292,7 @@ async function transfer_soul(cid, mode = 0, rand = default_rand) {
   }
   EraChara.get(cid).ex_talent.set(0, debuff);
   EraChara.get(0).ex_talent.set(0, 0);
-  era.print(`${name_of(cid)}陷入了【${ex_talentname(0)}】`);
+  era.print(`${chara_name(cid)}陷入了【${ex_talentname(0)}】`);
   // 转移播报在回名册前经按键确认（名册循环换屏会清掉本屏，ADR-0009）
   await era.waitAnyKey();
 
@@ -325,7 +316,7 @@ function soul_dislocation(cid, rand = default_rand) {
     if (next < 0) next = 0;
     EraChara.get(cid).ex_talent.set(0, next);
     if (next === 0) {
-      era.print(`${name_of(cid)}从【${ex_talentname(0)}】中恢复了`);
+      era.print(`${chara_name(cid)}从【${ex_talentname(0)}】中恢复了`);
     }
   }
 }

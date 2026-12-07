@@ -38,9 +38,9 @@ const { weapon_restore } = require('#/system/equip/weapon-restore');
 // duel_attack / speed_plus2 在测试里整体可替换
 const battle2 = require('#/system/dungeon/dungeon-battle2');
 const { SETTING_MASK } = require('#/data/setting-const');
+const { chara_name } = require('#/utils/callname-utils');
 
 /** 名字承载（#5 决议：SAVESTR:x ↔ callname:x:-1，随 dungeon-battle2 复用） */
-const { name_of } = battle2;
 
 /**
  * death_check4：圣灵骑士对战的中断判定。圣灵（B）先判、
@@ -54,17 +54,17 @@ const { name_of } = battle2;
 async function death_check4(atker, defer) {
   // 圣灵ナイト死亡判定（PRINTFORML，无等待）
   if (EraChara.get(defer).base.stamina <= 0) {
-    era.print(`${name_of(defer)}徒劳地奋战着，力竭了。`);
+    era.print(`${chara_name(defer)}徒劳地奋战着，力竭了。`);
     EraChara.get(defer).cflag.state = 0;
     return 2;
   }
   if (EraChara.get(defer).base.stamina <= 300) {
-    era.print(`${name_of(defer)}感觉到生命垂危，投降求饶了。`);
+    era.print(`${chara_name(defer)}感觉到生命垂危，投降求饶了。`);
     EraChara.get(defer).cflag.state = 0;
     return 2;
   }
   if (EraChara.get(defer).base.willpower <= 0) {
-    era.print(`${name_of(defer)}失去了战意，丢掉武器投降了。`);
+    era.print(`${chara_name(defer)}失去了战意，丢掉武器投降了。`);
     EraChara.get(defer).cflag.state = 0;
     return 2;
   }
@@ -72,22 +72,22 @@ async function death_check4(atker, defer) {
   // 魔王側の生き残りを判定（狂王線：退场状态 9）
   const crazy = era_flag.game_settings & SETTING_MASK.NTR;
   if (EraChara.get(atker).base.stamina <= 0 && crazy) {
-    era.print(`${name_of(atker)}在圣灵骑士前力竭倒下了。`);
-    era.print(`${name_of(defer)}把她抱起来并带回了狂王的城堡。`);
+    era.print(`${chara_name(atker)}在圣灵骑士前力竭倒下了。`);
+    era.print(`${chara_name(defer)}把她抱起来并带回了狂王的城堡。`);
     await era.waitAnyKey();
     EraChara.get(atker).cflag.state = 9;
     return 1;
   }
   if (EraChara.get(atker).base.stamina <= 300 && crazy) {
-    era.print(`${name_of(atker)}感觉到生命垂危，投降求饶了。`);
-    era.print(`${name_of(defer)}把她绑起来并带回了狂王的城堡。`);
+    era.print(`${chara_name(atker)}感觉到生命垂危，投降求饶了。`);
+    era.print(`${chara_name(defer)}把她绑起来并带回了狂王的城堡。`);
     await era.waitAnyKey();
     EraChara.get(atker).cflag.state = 9;
     return 1;
   }
   if (EraChara.get(atker).base.willpower <= 0 && crazy) {
-    era.print(`${name_of(atker)}失去了战意，丢掉武器投降了。`);
-    era.print(`${name_of(defer)}把她绑起来并带回了狂王的城堡。`);
+    era.print(`${chara_name(atker)}失去了战意，丢掉武器投降了。`);
+    era.print(`${chara_name(defer)}把她绑起来并带回了狂王的城堡。`);
     await era.waitAnyKey();
     EraChara.get(atker).cflag.state = 9;
     return 1;
@@ -95,20 +95,20 @@ async function death_check4(atker, defer) {
 
   // 通常線（退场状态 0；HP≤0 档无第二行）
   if (EraChara.get(atker).base.stamina <= 0) {
-    era.print(`${name_of(atker)}在圣灵骑士前力竭倒下了。`);
+    era.print(`${chara_name(atker)}在圣灵骑士前力竭倒下了。`);
     EraChara.get(atker).cflag.state = 0;
     return 1;
   }
   if (EraChara.get(atker).base.stamina <= 300) {
-    era.print(`${name_of(atker)}感觉到生命垂危，投降求饶了。`);
-    era.print(`${name_of(defer)}怜悯着倒下的她，把她赶到了堡垒外。`);
+    era.print(`${chara_name(atker)}感觉到生命垂危，投降求饶了。`);
+    era.print(`${chara_name(defer)}怜悯着倒下的她，把她赶到了堡垒外。`);
     await era.waitAnyKey();
     EraChara.get(atker).cflag.state = 0;
     return 1;
   }
   if (EraChara.get(atker).base.willpower <= 0) {
-    era.print(`${name_of(atker)}失去了战意，丢掉武器投降了。`);
-    era.print(`${name_of(defer)}怜悯着倒下的她，把她赶到了堡垒外。`);
+    era.print(`${chara_name(atker)}失去了战意，丢掉武器投降了。`);
+    era.print(`${chara_name(defer)}怜悯着倒下的她，把她赶到了堡垒外。`);
     await era.waitAnyKey();
     EraChara.get(atker).cflag.state = 0;
     return 1;
@@ -154,7 +154,7 @@ async function arcana_battle(atker, defer, rand, move_ctx = {}) {
     // 時間切れ（TURN > 15）
     if (turn > 15) {
       if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-        era.print(`${name_of(atker)}逃跑了………`);
+        era.print(`${chara_name(atker)}逃跑了………`);
       }
       EraChara.get(atker).base.willpower -= rand(30);
       break;
@@ -163,7 +163,7 @@ async function arcana_battle(atker, defer, rand, move_ctx = {}) {
     // パラメータ表示。BARL（HP/气力条，宽 50）无 era API 通道，
     // 跳过（dungeon.js 的 BARL 先例）；其余 PRINT 段一一对应。
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-      era.print(name_of(atker));
+      era.print(chara_name(atker));
       era.print('HP');
       era.print('气力');
       era.print(
@@ -171,7 +171,7 @@ async function arcana_battle(atker, defer, rand, move_ctx = {}) {
       );
       era.print('VS');
       await era.waitAnyKey();
-      era.print(name_of(defer));
+      era.print(chara_name(defer));
       era.print('HP');
       era.print('气力');
       era.print(
@@ -242,7 +242,7 @@ async function arcana_battle(atker, defer, rand, move_ctx = {}) {
   // 圣灵骑士仍在任（CFLAG:1 == 2）→ 元勇者被击退的叙述
   // （PRINTFORML，无显示开关检查——原样保留）
   if (EraChara.get(defer).cflag.state === 2) {
-    era.print(`${name_of(atker)}被圣灵骑士击败了………`);
+    era.print(`${chara_name(atker)}被圣灵骑士击败了………`);
   }
 
   // 装備の回復（双方）

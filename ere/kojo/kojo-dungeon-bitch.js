@@ -43,6 +43,7 @@ const era_exflag = require('#/era-utils/era-exflag');
 const { karma } = require('#/system/chara/chara-stats');
 const { print_button_grid } = require('#/utils/button-grid');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { forced_payment } = require('#/kojo/kojo-forced-payment');
 const {
   expname,
@@ -56,10 +57,6 @@ const {
 } = require('#/kojo/kojo-dungeon-bitch-log');
 
 /** 默认随机源（[0, n) 整数）；测试注入定值序 */
-const default_rand = (n) => Math.floor(Math.random() * n);
-
-/** 角色的显示名（%SAVESTR:ARG% 的等价物） */
-const name_of = (cid) => chara_name(cid);
 
 /**
  * dungeon_bitch：地下城内卖春入口。
@@ -341,9 +338,9 @@ async function sell_bitch(arg, place, rand = default_rand) {
         // - GIRL && MAN 时它与客名合计合成一条（PRINTFORML 收行）；
         // - 其余情况那条不执行、行继续，此时前缀并进「以 LOCALS 为对手」那条
         //   （前缀提到语句外共用）。
-        // 前缀是「内联在收行语句的模板里」，其余分支用 name_of(arg) 直接调用（不是模板槽位）。
+        // 前缀是「内联在收行语句的模板里」，其余分支用 chara_name(arg) 直接调用（不是模板槽位）。
         if (girl[0] && man[0]) {
-          era.print(`${name_of(arg)}${locals}、`);
+          era.print(`${chara_name(arg)}${locals}、`);
         }
         if (girl[0]) {
           locals = fs_log_bitch(
@@ -358,7 +355,7 @@ async function sell_bitch(arg, place, rand = default_rand) {
         // 拼成一行：「于是」（只在 GIRL && MAN 时输出，
         // 那时前缀已由上面那条收行）与「以%LOCALS%为对手」都不换行。
         await era.print(
-          (girl[0] && man[0] ? '于是' : name_of(arg)) + `以${locals}为对手`,
+          (girl[0] && man[0] ? '于是' : chara_name(arg)) + `以${locals}为对手`,
         );
 
         locals = fs_log_bitch(
@@ -377,7 +374,9 @@ async function sell_bitch(arg, place, rand = default_rand) {
         // - 其余情况行继续，前缀并进 GIRL && MAN 的那条或「以 LOCALS 为对手」那条。
         locals = '';
         if (play[0] === play[6]) {
-          await era.printAndWait(`${name_of(arg)}进行了${play[6]}次兽交秀。`);
+          await era.printAndWait(
+            `${chara_name(arg)}进行了${play[6]}次兽交秀。`,
+          );
         } else {
           if (man[0]) {
             locals = fs_log_bitch(
@@ -390,7 +389,7 @@ async function sell_bitch(arg, place, rand = default_rand) {
             );
           }
           if (girl[0] && man[0]) {
-            era.print(name_of(arg) + `${locals}、`);
+            era.print(chara_name(arg) + `${locals}、`);
           }
           if (girl[0]) {
             locals = fs_log_bitch(
@@ -405,7 +404,8 @@ async function sell_bitch(arg, place, rand = default_rand) {
           // 拼成一行：「于是」（只在 GIRL && MAN 时输出，
           // 那时前缀已由上面那条收行）与「以%LOCALS%为对手」都不换行。
           await era.print(
-            (girl[0] && man[0] ? '于是' : name_of(arg)) + `以${locals}为对手`,
+            (girl[0] && man[0] ? '于是' : chara_name(arg)) +
+              `以${locals}为对手`,
           );
 
           locals = fs_log_bitch(
@@ -458,36 +458,36 @@ async function sell_bitch(arg, place, rand = default_rand) {
         EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + play[0]); // EXP:0:80 += PLAY
         EraChara.get(arg).exp.set(80, EraChara.get(arg).exp.get(80) + play[0]);
         await era.printAndWait(
-          `${name_of(arg)}淫荡行为成为了魔王和奴隶们的力量（经验值＋${play[0]}）`,
+          `${chara_name(arg)}淫荡行为成为了魔王和奴隶们的力量（经验值＋${play[0]}）`,
         );
 
         if (EraChara.get(arg).cflag.get(1) === 2) {
           // 侵攻中的勇者：所持金变化
           local = EraChara.get(arg).cflag.get(580) - prev_money;
-          await era.printAndWait(`${name_of(arg)}获得了${local}数量的金币`);
+          await era.printAndWait(`${chara_name(arg)}获得了${local}数量的金币`);
         } else {
           // 奴隶：收入按好感度分成上交
           local = era_flag.money - prev_money;
           if (EraChara.get(arg).cflag.get(2) >= 5000) {
             local = Math.floor((local / 10) * 9); // LOCAL/10*9
             await era.printAndWait(
-              `基于对魔王的爱意，${name_of(arg)}将卖得收入的九成都上交了。献上了${local}点资金。`,
+              `基于对魔王的爱意，${chara_name(arg)}将卖得收入的九成都上交了。献上了${local}点资金。`,
             );
           } else if (EraChara.get(arg).cflag.get(2) >= 3000) {
             local = Math.floor((local / 10) * 9); // LOCAL/10*9
             await era.printAndWait(
-              `基于对魔王的感情，${name_of(arg)}将卖得收入的七成都上交了。献上了${local}点资金。`,
+              `基于对魔王的感情，${chara_name(arg)}将卖得收入的七成都上交了。献上了${local}点资金。`,
             );
           } else {
             if (local % 2) {
               local = Math.floor(local / 3); // LOCAL /= 2 + 1（复合赋值右侧整体求值 = LOCAL / 3）
               await era.printAndWait(
-                `${name_of(arg)}将卖得收入的一半上交了。献上了${local}点资金。`,
+                `${chara_name(arg)}将卖得收入的一半上交了。献上了${local}点资金。`,
               );
             } else {
               local = Math.floor(local / 2); // LOCAL /= 2
               await era.printAndWait(
-                `${name_of(arg)}将卖得收入的一半上交了。献上了${local}点资金。`,
+                `${chara_name(arg)}将卖得收入的一半上交了。献上了${local}点资金。`,
               );
             }
           }
@@ -503,7 +503,7 @@ async function sell_bitch(arg, place, rand = default_rand) {
         local = EraChara.get(arg).cflag.get(580) - prev_money;
         EraChara.get(arg).exp.set(80, EraChara.get(arg).exp.get(80) + local); // EXP:ARG:80 += LOCAL
         await era.printAndWait(
-          `获得了${name_of(arg)}${local}点的金钱以及经验值。`,
+          `获得了${chara_name(arg)}${local}点的金钱以及经验值。`,
         );
       }
 
@@ -538,7 +538,7 @@ async function fail_message(arg, kyaku, has_kyaku, no_kyaku) {
     EraChara.get(arg).cflag.get(151) > 100
   ) {
     await era.printAndWait(
-      `${name_of(arg)}醒来后，将不知羞耻的想法从脑袋里赶走了。`,
+      `${chara_name(arg)}醒来后，将不知羞耻的想法从脑袋里赶走了。`,
     );
   } else if (EraChara.get(arg).cflag.get(151) > 50) {
     await era.printAndWait('在下不定决心而烦恼的时候，时间不断地流失掉了...');
@@ -549,7 +549,7 @@ async function fail_message(arg, kyaku, has_kyaku, no_kyaku) {
   } else if (has_kyaku) {
     // 拼成一行：PRINTFORM（不换行）+ PRINTFORMW（#584）
     await era.printAndWait(
-      `${kyaku}人群的声音嘈杂着、交涉终了，一个人也没有买下${name_of(arg)}，就这样子离开了`,
+      `${kyaku}人群的声音嘈杂着、交涉终了，一个人也没有买下${chara_name(arg)}，就这样子离开了`,
     );
   } else if (no_kyaku) {
     await era.printAndWait('于是、一个对象也没有找到');
@@ -867,7 +867,7 @@ async function dungeon_work(arg, rand = default_rand) {
     // 拼成一行：「…从事了」、随机副业名与
     // PRINTFORMW 收行都不换行。
     await era.printAndWait(
-      `${name_of(arg)}从事了` + job + `副业${local}点收入。`,
+      `${chara_name(arg)}从事了` + job + `副业${local}点收入。`,
     );
   }
   // 收入入账
@@ -888,14 +888,16 @@ async function dungeon_animal(arg, rand = default_rand) {
   const play = fi_culc_bitch(arg, 'PLAY', 'ANIMAL', rand);
 
   // 描写（拼成一行：PRINTFORM + PRINTFORMW——#584）
-  await era.printAndWait(`${name_of(arg)}无法压抑兽交的欲望悄悄寻找着兽穴...`);
+  await era.printAndWait(
+    `${chara_name(arg)}无法压抑兽交的欲望悄悄寻找着兽穴...`,
+  );
   // PRINTFORMW %SAVESTR:ARG%进入了野兽的巢穴…
   await era.printAndWait(
-    `${name_of(arg)}进入了野兽的巢穴，像母狗一样趴在地上，扭动着身躯引诱着发情的野兽。在野兽舌头的舔舐润滑后，令人兴奋的喘息和呜咽伴随着野兽的咆哮和肉体的撞击声缭绕在兽穴内，${name_of(arg)}比真正的雌兽还要卖力的摇晃着屁股，逢迎着非人的巨大阳具的刺激。`,
+    `${chara_name(arg)}进入了野兽的巢穴，像母狗一样趴在地上，扭动着身躯引诱着发情的野兽。在野兽舌头的舔舐润滑后，令人兴奋的喘息和呜咽伴随着野兽的咆哮和肉体的撞击声缭绕在兽穴内，${chara_name(arg)}比真正的雌兽还要卖力的摇晃着屁股，逢迎着非人的巨大阳具的刺激。`,
   );
   // PRINTFORMW 随后%SAVESTR:ARG%翻身将野兽压倒在地…
   await era.printAndWait(
-    `随后${name_of(arg)}翻身将野兽压倒在地，主动跨坐在野兽的阴茎上扭动着自己的身体，同时将自己的乳首送到野兽嘴边享受着口舌的舔舐。粗暴的动作使${name_of(arg)}骑在野兽上陷入了恍惚，口水不由自主的流淌出来，无与伦比的快感让${name_of(arg)}成为了一具供野兽发泄性欲的肉娃娃。`,
+    `随后${chara_name(arg)}翻身将野兽压倒在地，主动跨坐在野兽的阴茎上扭动着自己的身体，同时将自己的乳首送到野兽嘴边享受着口舌的舔舐。粗暴的动作使${chara_name(arg)}骑在野兽上陷入了恍惚，口水不由自主的流淌出来，无与伦比的快感让${chara_name(arg)}成为了一具供野兽发泄性欲的肉娃娃。`,
   );
   await era.printAndWait(`忘我地与野兽样的魔物交尾了${play}次…`);
 
@@ -922,7 +924,7 @@ async function dungeon_animal(arg, rand = default_rand) {
   // 魔王和奴隶们的力量（经验值）
   // PRINTFORMW %SAVESTR:ARG%的淫荡行为成为了魔王和奴隶们的力量…
   await era.printAndWait(
-    `${name_of(arg)}的淫荡行为成为了魔王和奴隶们的力量（经验值＋${play}）`,
+    `${chara_name(arg)}的淫荡行为成为了魔王和奴隶们的力量（经验值＋${play}）`,
   );
   EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + play); // EXP:0:80 += PLAY
   EraChara.get(arg).exp.set(80, EraChara.get(arg).exp.get(80) + play);
@@ -947,7 +949,7 @@ async function self_bitch(arg, place, rand = default_rand) {
   const play = fi_culc_bitch(arg, 'PLAY', 'SELF', rand);
   let local = 0;
 
-  await era.printAndWait(`${name_of(arg)}无法压抑性欲，自慰了起来`);
+  await era.printAndWait(`${chara_name(arg)}无法压抑性欲，自慰了起来`);
 
   // 妄想对象分档（调教后自慰的妄想对象）
   // レズ（无爱慕且百合气质 > RAND:5）
@@ -976,8 +978,8 @@ async function self_bitch(arg, place, rand = default_rand) {
     rand(40) < EraChara.get(arg).cflag.get(10)
   ) {
     const dreams = [
-      `想起${name_of(0)}的事`, // %CALLNAME:MASTER% —— 魔王名
-      `一次次呼唤着${name_of(0)}的名字`,
+      `想起${chara_name(0)}的事`, // %CALLNAME:MASTER% —— 魔王名
+      `一次次呼唤着${chara_name(0)}的名字`,
       '想起了上次的调教',
       '想象着下一次的调教',
     ];
@@ -1073,11 +1075,11 @@ async function self_bitch(arg, place, rand = default_rand) {
     EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + play); // EXP:0:80 += PLAY
     // PRINTFORMW %SAVESTR:ARG%的淫荡行为成为了魔王和奴隶们的力量…
     await era.printAndWait(
-      `${name_of(arg)}的淫荡行为成为了魔王和奴隶们的力量（经验值＋${play}）`,
+      `${chara_name(arg)}的淫荡行为成为了魔王和奴隶们的力量（经验值＋${play}）`,
     );
   } else {
     EraChara.get(arg).exp.set(80, EraChara.get(arg).exp.get(80) + play);
-    await era.printAndWait(`${name_of(arg)}获得了${play}点经验值。`);
+    await era.printAndWait(`${chara_name(arg)}获得了${play}点经验值。`);
   }
 }
 

@@ -20,10 +20,6 @@ function talent(cid, id) {
   return EraChara.get(cid).talent.get(id);
 }
 
-function she(cid) {
-  return talent(cid, 122) ? '他' : '她';
-}
-
 function apply_prestige(cid) {
   // TALENT:220 = 精英；EX_TALENT:1 = 扣威望的特殊角色。
   if (!talent(cid, 220) && !EraChara.get(cid).ex_talent.get(1)) {
@@ -117,5 +113,4 @@ module.exports = {
   archive_slot_of,
   dispose_character,
   release_equipment,
-  she,
 };

@@ -34,7 +34,9 @@ const { com_able_family, com_family } = require('#/system/train/com-family');
 const { com_order } = require('#/system/train/com-order');
 const { chara_name } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
-const { idiv_trunc, times_exact } = require('#/utils/numeric');
+const { default_rand, idiv_trunc, times_exact } = require('#/utils/numeric');
+const { name_of } = require('#/utils/name-of');
+const { lose } = require('#/utils/deltabase-utils');
 const {
   confirm_condom,
   confirm_condom2,
@@ -108,7 +110,6 @@ async function jump_to_advanced(com_context, id) {
   return com_family.call(id, { whenMissing: 1, args: [com_context] });
 }
 
-const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
 const mark = (cid, i) => Math.floor(EraChara.get(cid).mark.get(i));
 const stain_of = (cid, i) => EraChara.get(cid).stain.get(i);
 const pick = (table, level) =>
@@ -127,8 +128,6 @@ function make_src(cid) {
     },
   };
 }
-
-const lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);
 
 function palam_level(value) {
   if (value < PALAMLV[1]) return 0;
@@ -609,7 +608,7 @@ function record_first_exp(cid, other, table) {
 function maybe_mouth_seed(target, e, heavy_div, normal_div) {
   const n = e === 2 ? heavy_div : e === 1 ? normal_div : 0;
   if (!n) return;
-  if (Math.floor(Math.random() * n) === 0 && tal(target, 340)) {
+  if (default_rand(n) === 0 && tal(target, 340)) {
     EraChara.get(target).cflag.set(113, 4);
   }
 }

@@ -71,6 +71,7 @@ const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { piercing_state } = require('#/system/train/piercing-state');
 const { PALAMLV } = require('#/data/palam-level-const');
 
@@ -1091,7 +1092,7 @@ async function k8_kojo2() {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
-  const rand_n = (n) => Math.floor(Math.random() * n);
+  const rand_n = default_rand;
   // 「TIME == 0 ? 今日 # 今夜」/「TIME == 0 ? 今日 # 今宵」条件文本三元
   const today_or_night = era_flag.time === 0 ? '今日' : '今夜';
   const today_or_eve = era_flag.time === 0 ? '今日' : '今宵';
@@ -1600,7 +1601,7 @@ async function kojo_message_com_8(rand) {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   // 助手が調教した時に口上をスキップする
   if (era_flag.assi > 0 && era_flag.assiplay) {
@@ -9615,7 +9616,7 @@ async function kojo_message_com_8(rand) {
  */
 async function dog_kojo_8(rand) {
   const target = era_flag.target;
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   if (era_flag.selectcom == 0) {
     // 兽奸爱撫 CFLAG:301
@@ -10553,7 +10554,7 @@ async function kojo_message_palamcng_8(rand) {
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   let p = 0;
   let a_up = 0;
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   if (era_flag.assi > 0 && era_flag.assiplay) {
     return 0;
@@ -11945,7 +11946,7 @@ async function dungeon_victory_k8(ctx, rand) {
   const target = ctx.target;
   const a = ctx.target; // A：dungeon_victory_family 分派前置 TARGET = A
   const target_name = chara_name(target); // %SAVESTR:TARGET%
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   // 決め台詞
   if (rand_n(3) == 0) {
@@ -11980,7 +11981,7 @@ async function dungeon_victory_k8(ctx, rand) {
  */
 async function dungeon_attack_k8(ctx, rand) {
   const target = ctx.target;
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   // 侵攻中
   if (EraChara.get(target).cflag.get(1) == 2) {

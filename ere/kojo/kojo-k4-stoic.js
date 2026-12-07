@@ -57,6 +57,7 @@ const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { PALAMLV } = require('#/data/palam-level-const');
 
 /** 读未声明的序号返回 undefined 而非 0（#13），口上条件一律 || 0 保底处理 */
@@ -207,7 +208,7 @@ async function handle_train() {
 async function k4_kojo2() {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
-  const rand_n = (n) => Math.floor(Math.random() * n);
+  const rand_n = default_rand;
 
   if (EraChara.get(target).mark.get(3) == 3 && era_flag.kojo_switch == 2) {
     era.drawLine();
@@ -513,7 +514,7 @@ async function handle_end() {
  * @returns {Promise<number>} 0（RETURN 0；TRYCALLFORM 不读返回值）
  */
 async function kojo_message_com_4(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
@@ -3630,7 +3631,7 @@ async function kojo_message_com_4(rand) {
  * @returns {Promise<number>} 0
  */
 async function dog_kojo_4(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
 
@@ -5310,7 +5311,7 @@ async function dungeon_ryouzyoku_after_k4() {
  */
 async function benki_koujo_k4(rand) {
   const a = era_flag.target; // A：benki_koujo_family 分派前置 TARGET = A
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   if (era_flag.benki_behavior == 0) {
     if (era_flag.benki_common_sense == 1) {
@@ -5425,7 +5426,7 @@ async function benki_koujo_k4(rand) {
 async function dungeon_victory_k4(ctx, rand) {
   const target = ctx.target;
   const a = ctx.target; // A：dungeon_victory_family 分派前置 TARGET = A
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   await era.printAndWait(`「哼…这些杂鱼～」`);
 
@@ -5485,7 +5486,7 @@ async function dungeon_victory_k4(ctx, rand) {
  */
 async function dungeon_attack_k4(ctx, rand) {
   const target = ctx.target;
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
 
   if (EraChara.get(target).cflag.get(1) == 2) {
     if (

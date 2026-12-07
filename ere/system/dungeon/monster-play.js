@@ -19,6 +19,7 @@ const {
 } = require('#/system/dungeon/battle-state');
 const { print_button_grid } = require('#/utils/button-grid');
 const { default_rand } = require('#/utils/numeric');
+const { chara_name } = require('#/utils/callname-utils');
 
 /** ITEM:N 怪物库存；未声明槽按初值 0 处理。 */
 function item_count(id) {
@@ -28,11 +29,6 @@ function item_count(id) {
 /** ITEMNAME:N 怪物名。 */
 function item_name(id) {
   return era.get(`itemname:${id}`) ?? '';
-}
-
-/** SAVESTR:A 在 ere 的名字承载。 */
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
 }
 
 /** PRINTW / PRINTFORMW：输出一行并等键。 */
@@ -66,7 +62,7 @@ async function monster_play_dog(cid, y) {
   }
   await print_wait('『汪汪，汪汪汪～～』');
   await print_wait(
-    `${name_of(cid)}用甜美的声音把狗引到怀里，${name_of(cid)}四肢分开，把野狗膨胀的阴茎引入了私处。`,
+    `${chara_name(cid)}用甜美的声音把狗引到怀里，${chara_name(cid)}四肢分开，把野狗膨胀的阴茎引入了私处。`,
   );
   era.print(`私处经验+${y}`);
   EraChara.get(cid).exp.vagina_exp += y; // EXP:A:0 = 私处经验
@@ -93,7 +89,7 @@ async function orc_monster_play(cid, y, rand = default_rand) {
   if (rand(2) === 0) {
     await print_wait('『魔王大人…我的鸡鸡快要…！』');
     await print_wait(
-      `${name_of(cid)}全裸着玩弄兽人的阴茎。浓厚的精液流入${name_of(cid)}的嘴里了…`,
+      `${chara_name(cid)}全裸着玩弄兽人的阴茎。浓厚的精液流入${chara_name(cid)}的嘴里了…`,
     );
     era.print(`口交经验+${y}`);
     era.print(`精液经验+${y}`);
@@ -102,7 +98,7 @@ async function orc_monster_play(cid, y, rand = default_rand) {
   } else {
     await print_wait('『大家，一起向魔王大人齐射…！』');
     await print_wait(
-      `${name_of(cid)}的私处内，嘴里，肛门，所有洞里都插着兽人们的阴茎，被精液注射得满满的！`,
+      `${chara_name(cid)}的私处内，嘴里，肛门，所有洞里都插着兽人们的阴茎，被精液注射得满满的！`,
     );
     await print_wait('空洞的眼睛望着地下城那微暗的天花板，失去了焦点。');
     await print_wait(
@@ -130,16 +126,16 @@ async function slime_monster_play(cid, y, rand = default_rand) {
   }
   await print_wait('黏液怪蠢动着………');
   if (rand(2) === 0) {
-    await print_wait(`${name_of(cid)}享受着黏液浴。`);
+    await print_wait(`${chara_name(cid)}享受着黏液浴。`);
     await print_wait('…黏黏糊糊的！');
     era.print(`耻情点数+${y * 10}`);
     era.print(`欲情点数+${y * 10}`);
     EraChara.get(cid).jewel.lust += y * 10; // JUEL:A:5（文案称耻情，有意保留）
     EraChara.get(cid).jewel.shame += y * 10; // JUEL:A:8（文案称欲情，有意保留）
   } else {
-    await print_wait(`${name_of(cid)}享受着黏液浴。`);
+    await print_wait(`${chara_name(cid)}享受着黏液浴。`);
     await print_wait(
-      `${name_of(cid)}的肛门被大量的黏液逆流进去，正品味着那美妙的感觉。`,
+      `${chara_name(cid)}的肛门被大量的黏液逆流进去，正品味着那美妙的感觉。`,
     );
     era.print(`肛门经验+${y}`);
     era.print(`耻情点数+${y * 10}`);
@@ -161,13 +157,13 @@ async function insect_monster_play(cid, y, rand = default_rand) {
   await print_wait('在节肢动物的甲壳上摩擦着…');
   if (rand(2) === 0) {
     await print_wait('『嗯…嗯…嗯嗯……』');
-    await print_wait(`${name_of(cid)}用嘴吸啜了输卵管。`);
+    await print_wait(`${chara_name(cid)}用嘴吸啜了输卵管。`);
     era.print(`欲情点数+${y * 10}`);
     EraChara.get(cid).jewel.lust += y * 10; // JUEL:A:5 = 欲情点数写入槽
   } else {
     await print_wait('『咦～～呀～～』');
-    await print_wait(`${name_of(cid)}的肛门被输卵管贯通，在里面产卵了。`);
-    await print_wait(`${name_of(cid)}四肢大张，准备着产卵。`);
+    await print_wait(`${chara_name(cid)}的肛门被输卵管贯通，在里面产卵了。`);
+    await print_wait(`${chara_name(cid)}四肢大张，准备着产卵。`);
     await print_wait(`${y}只轮流从体内滚落到身下，从臀部到背部全被卵覆盖了。`);
     era.print(`肛门经验+${y}`);
     EraChara.get(cid).exp.anal_exp += y; // EXP:A:1 = 肛门经验
@@ -186,11 +182,13 @@ async function ivy_monster_play(cid, y, rand = default_rand) {
   if (rand(2) === 0) {
     await print_wait('藤蔓紧紧地缠绕着！');
     await print_wait(
-      `不知轻重的藤蔓勒得${name_of(cid)}非常痛苦，在被开放的瞬间，大口大口地喘着粗气。`,
+      `不知轻重的藤蔓勒得${chara_name(cid)}非常痛苦，在被开放的瞬间，大口大口地喘着粗气。`,
     );
   } else {
     await print_wait('藤蔓在肛门里扎根了。');
-    await print_wait(`${name_of(cid)}的肛门被蹂躏着，发出了声嘶力竭的尖叫。`);
+    await print_wait(
+      `${chara_name(cid)}的肛门被蹂躏着，发出了声嘶力竭的尖叫。`,
+    );
     await print_wait('藤蔓吸收到了养分，一口气从直肠中拔出来了。');
     era.print(`肛门经验+${y}`);
     EraChara.get(cid).exp.anal_exp += y; // EXP:A:1 = 肛门经验
@@ -212,12 +210,12 @@ async function syokusyu_monster_play(cid, y, rand = default_rand) {
   await print_wait('触手蠢蠢欲动………');
   const x = rand(4);
   if (x === 0) {
-    await print_wait(`${name_of(cid)}用嘴吸啜着触手前端流出的粘液，`);
+    await print_wait(`${chara_name(cid)}用嘴吸啜着触手前端流出的粘液，`);
     await print_wait('大量的体液迸发，被呛到了，不久之后意识渐渐地模糊………');
     era.print(`欲情点数+${y * 10}`);
     EraChara.get(cid).jewel.lust += y * 10; // JUEL:A:5 = 欲情点数
   } else if (x === 1) {
-    await print_wait(`触手在${name_of(cid)}的肛门里不断深入着，`);
+    await print_wait(`触手在${chara_name(cid)}的肛门里不断深入着，`);
     await print_wait('肛门不断吸收着触手洒在直肠内的体液，');
     await print_wait('最后，菊门放松，淫秽的肛门里开始流出大量的浑浊体液。');
     era.print(`肛门经验+${y}`);
@@ -225,7 +223,7 @@ async function syokusyu_monster_play(cid, y, rand = default_rand) {
     EraChara.get(cid).jewel.lust += y * 10; // JUEL:A:5 = 欲情点数
     EraChara.get(cid).exp.anal_exp += y; // EXP:A:1 = 肛门经验
   } else if (x === 2) {
-    await print_wait(`${name_of(cid)}的性器接受了触手的侵犯，`);
+    await print_wait(`${chara_name(cid)}的性器接受了触手的侵犯，`);
     await print_wait('粗大的触手，分泌着媚药的成分，在私处里不断抽插着。');
     era.print(`私处经验+${y}`);
     era.print(`欲情点数+${y * 10}`);
@@ -234,9 +232,9 @@ async function syokusyu_monster_play(cid, y, rand = default_rand) {
     EraChara.get(cid).cflag.monster_vaginal_ejaculation += y; // CFLAG:A:107 = 阴道内射精计数
   } else {
     await print_wait(
-      `${name_of(cid)}嘴也好，肛门也好，私处也好，所有被触手入侵的地方，都流出了大量的体液，`,
+      `${chara_name(cid)}嘴也好，肛门也好，私处也好，所有被触手入侵的地方，都流出了大量的体液，`,
     );
-    await print_wait(`里面还带有媚药的成分，${name_of(cid)}完全沉醉其中了…`);
+    await print_wait(`里面还带有媚药的成分，${chara_name(cid)}完全沉醉其中了…`);
     era.print(`肛门经验+${y}`);
     era.print(`私处经验+${y}`);
     era.print(`欲情点数+${y * 10}`);
@@ -259,11 +257,13 @@ async function fairy_monster_play(cid, y) {
   );
   if (male || futanari) {
     await print_wait('『这就是，魔王大人的鸡鸡……』');
-    await print_wait(`${name_of(cid)}的阴茎，妖精用全身仔细地侍奉着`);
+    await print_wait(`${chara_name(cid)}的阴茎，妖精用全身仔细地侍奉着`);
     era.print(`阴茎点数+${y * 10}`);
   } else {
     await print_wait('『舔了哦！』');
-    await print_wait(`${name_of(cid)}的阴蒂和两个乳头，被妖精们不停舔舐着，`);
+    await print_wait(
+      `${chara_name(cid)}的阴蒂和两个乳头，被妖精们不停舔舐着，`,
+    );
     await print_wait('由于妖精们的舌头运用身体感到越来越苦闷了。');
     era.print(`阴核点数+${y * 10}`);
   }
@@ -283,7 +283,9 @@ async function giant_monster_play(cid, y) {
   await print_wait('『魔王大人，被弄坏了也可以么？』');
   // X = 0；其余三分支恒不达，不引入随机源。
   await print_wait('『洒家这辈子值了！！！』');
-  await print_wait(`${name_of(cid)}的腰被巨人抓着，雄壮的阴茎在体内抽插着，`);
+  await print_wait(
+    `${chara_name(cid)}的腰被巨人抓着，雄壮的阴茎在体内抽插着，`,
+  );
   await print_wait('『嗯！魔王大人！真舒服！！』');
   await print_wait('一瞬间，腹部夸张地膨胀起来，大量的精液喷涌而出了…');
   era.print(`私处经验+${y}`);
@@ -307,7 +309,7 @@ async function man_monster_play(cid, y, rand = default_rand) {
   if (rand(2) === 0) {
     await print_wait('『啊噢…魔王大人…好舒服…』');
     await print_wait(
-      `${name_of(cid)}全裸着侍奉魔族的阴茎。${name_of(cid)}的舌头，让魔族男身体越发苦闷了。`,
+      `${chara_name(cid)}全裸着侍奉魔族的阴茎。${chara_name(cid)}的舌头，让魔族男身体越发苦闷了。`,
     );
     era.print(`口交经验+${y}`);
     era.print(`精液经验+${y}`);
@@ -315,9 +317,9 @@ async function man_monster_play(cid, y, rand = default_rand) {
     EraChara.get(cid).exp.semen_exp += y; // EXP:A:20 = 精液经验
   } else {
     await print_wait('『魔王大人…这么漂亮的屁股…！』');
-    await print_wait(`${name_of(cid)}手扶墙壁，向男魔族们抬起屁股诱惑着，`);
-    await print_wait(`魔族们争先恐后地勃起了，抢着侵犯${name_of(cid)}，`);
-    await print_wait(`${name_of(cid)}的呻吟越来越大声，正享受着这份快感。`);
+    await print_wait(`${chara_name(cid)}手扶墙壁，向男魔族们抬起屁股诱惑着，`);
+    await print_wait(`魔族们争先恐后地勃起了，抢着侵犯${chara_name(cid)}，`);
+    await print_wait(`${chara_name(cid)}的呻吟越来越大声，正享受着这份快感。`);
     era.print(`私处经验+${y}`);
     era.print(`肛门经验+${y}`);
     era.print(`精液经验+${y}`);
@@ -342,7 +344,7 @@ async function girl_monster_play(cid, y) {
     await print_wait(
       '『噢～啊～魔王大人～好棒♡♡♡可以的话，每晚都让我们来侍奉你吧？我们会为魔王大人做任何事情～怎么玩都可以哦！』',
     );
-    await print_wait(`${name_of(cid)}的阴茎旁，围着一群恳求着的魔族女孩。`);
+    await print_wait(`${chara_name(cid)}的阴茎旁，围着一群恳求着的魔族女孩。`);
     era.print(`阴茎点数+${y * 10}`);
     era.print(`欲情点数+${y * 10}`);
     EraChara.get(cid).jewel.clitoris += y * 10; // JUEL:A:0 = 阴茎点数
@@ -350,7 +352,7 @@ async function girl_monster_play(cid, y) {
   } else {
     await print_wait('『啊～魔王大人！我是你的奴隶♪』');
     await print_wait(
-      `${name_of(cid)}的${EraChara.get(cid).talent.futanari === 1 ? '阴茎' : '假阳具'}侵犯着魔族女孩，`,
+      `${chara_name(cid)}的${EraChara.get(cid).talent.futanari === 1 ? '阴茎' : '假阳具'}侵犯着魔族女孩，`,
     );
     await print_wait('同为女人，感受到了与众不同的快感。');
     era.print(`阴核点数+${y * 10}`);
@@ -446,7 +448,7 @@ async function beast_monster_play(cid, y) {
   }
   await print_wait('『呼～呼～～』');
   await print_wait(
-    `${name_of(cid)}用甜美的声音把魔兽引到怀里，${name_of(cid)}四肢分开，把魔兽膨胀的阴茎引入了私处。`,
+    `${chara_name(cid)}用甜美的声音把魔兽引到怀里，${chara_name(cid)}四肢分开，把魔兽膨胀的阴茎引入了私处。`,
   );
   era.print(`私处经验+${y}`);
   EraChara.get(cid).exp.vagina_exp += y; // EXP:A:0 = 私处经验
@@ -463,8 +465,10 @@ async function horse_monster_play(cid, y) {
     return 0;
   }
   await print_wait('『吁～吁！』');
-  await print_wait(`${name_of(cid)}哄着马的同时，屏息弯腰潜入到马的下腹处，`);
-  await print_wait(`马的巨大阴茎，即使对于${name_of(cid)}来说也相当大了。`);
+  await print_wait(
+    `${chara_name(cid)}哄着马的同时，屏息弯腰潜入到马的下腹处，`,
+  );
+  await print_wait(`马的巨大阴茎，即使对于${chara_name(cid)}来说也相当大了。`);
   era.print(`苦痛点数+${y * 10}`);
   era.print(`恐怖点数+${y * 10}`);
   era.print(`私处经验+${y}`);

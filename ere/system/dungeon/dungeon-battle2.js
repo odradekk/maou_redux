@@ -46,11 +46,9 @@ const { party_del } = require('#/system/dungeon/dungeon-party');
 const { default_rand } = require('#/utils/numeric');
 const { EQUIP_EFFECT } = require('#/data/equip-const');
 const { SETTING_MASK } = require('#/data/setting-const');
-
+const { chara_name } = require('#/utils/callname-utils');
+const { she } = require('#/utils/chara-utils');
 /** 名字承载（#5 决议） */
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
 
 /** 阴核(ARG) 称呼（已内联） */
 function clitoris_word(cid) {
@@ -395,7 +393,7 @@ async function duel_attack(arg0, arg1, arg2, arg3, rand, move_ctx = {}) {
   const show = decode_equip_no(w.存储编号);
   if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print(
-      `${skill_tag}${atktitle}${punct}${name_of(arg0)}使用${
+      `${skill_tag}${atktitle}${punct}${chara_name(arg0)}使用${
         [
           '',
           '巨型',
@@ -455,7 +453,7 @@ async function duel_attack(arg0, arg1, arg2, arg3, rand, move_ctx = {}) {
     if (roll === 1) {
       // 1/3でダメージ補正三分の一に（改 W:9 全局的写法——ere 侧记在 w 上）
       w.伤害强化 = Math.floor(w.伤害强化 / 3);
-      era.print(`${atktitle}${punct}${name_of(arg0)}假装攻击……其实在放水……`);
+      era.print(`${atktitle}${punct}${chara_name(arg0)}假装攻击……其实在放水……`);
     }
   }
 
@@ -484,7 +482,7 @@ async function duel_attack(arg0, arg1, arg2, arg3, rand, move_ctx = {}) {
   if (dmg > 0) {
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print(
-        `${surprise_tag}${atktitle}${punct}${name_of(arg0)}的攻击令${name_of(arg2)}受到${dmg}点伤害！`,
+        `${surprise_tag}${atktitle}${punct}${chara_name(arg0)}的攻击令${chara_name(arg2)}受到${dmg}点伤害！`,
       );
     }
     // 経験値
@@ -497,7 +495,7 @@ async function duel_attack(arg0, arg1, arg2, arg3, rand, move_ctx = {}) {
 
   if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print(
-      `${name_of(arg2)}拼命忍受着${atktitle}${punct}${name_of(arg0)}的攻击………`,
+      `${chara_name(arg2)}拼命忍受着${atktitle}${punct}${chara_name(arg0)}的攻击………`,
     );
   }
   if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
@@ -544,7 +542,7 @@ async function slave_monster_attack_to_enemy(arg0, arg1) {
       Math.floor(EraChara.get(arg1).cflag.defense / 3) * 2,
     );
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-      era.print(`怪物的攻击使勇者${name_of(arg1)}受到${damage}伤害！`);
+      era.print(`怪物的攻击使勇者${chara_name(arg1)}受到${damage}伤害！`);
     }
     EraChara.get(arg1).base.stamina -= damage;
     EraChara.get(arg1).base.willpower -= damage;
@@ -555,7 +553,7 @@ async function slave_monster_attack_to_enemy(arg0, arg1) {
     return 0;
   }
   if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-    era.print(`勇者${name_of(arg1)}拼命忍受着怪物的攻击………`);
+    era.print(`勇者${chara_name(arg1)}拼命忍受着怪物的攻击………`);
   }
 
   // 防御衰减
@@ -606,7 +604,7 @@ async function slave_monster_attack_to_slave(arg0, arg1) {
       Math.floor(EraChara.get(arg0).cflag.defense / 3) * 2,
     );
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-      era.print(`怪物的攻击使${name_of(arg0)}受到${damage}点伤害！`);
+      era.print(`怪物的攻击使${chara_name(arg0)}受到${damage}点伤害！`);
     }
     EraChara.get(arg0).base.stamina -= damage;
     EraChara.get(arg0).base.willpower -= damage;
@@ -617,7 +615,7 @@ async function slave_monster_attack_to_slave(arg0, arg1) {
     return 0;
   }
   if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-    era.print(`${name_of(arg0)}拼命忍受着怪物的攻击………`);
+    era.print(`${chara_name(arg0)}拼命忍受着怪物的攻击………`);
   }
 
   // 防御衰减
@@ -640,17 +638,17 @@ async function slave_monster_attack_to_slave(arg0, arg1) {
 function death_check2(arg0, arg1) {
   // 勇者死亡判定
   if (EraChara.get(arg1).base.stamina <= 0) {
-    era.print(`${name_of(arg1)}最终在潮湿的地下城中用尽了最后的气力。`);
+    era.print(`${chara_name(arg1)}最终在潮湿的地下城中用尽了最后的气力。`);
     EraChara.get(arg1).cflag.state = 0;
     return 2;
   }
   if (EraChara.get(arg1).base.stamina <= 300) {
-    era.print(`${name_of(arg1)}感觉到生命垂危，投降求饶了。`);
+    era.print(`${chara_name(arg1)}感觉到生命垂危，投降求饶了。`);
     EraChara.get(arg1).cflag.state = 0;
     return 2;
   }
   if (EraChara.get(arg1).base.willpower <= 0) {
-    era.print(`${name_of(arg1)}失去了战斗的意志，丢掉武器投降了。`);
+    era.print(`${chara_name(arg1)}失去了战斗的意志，丢掉武器投降了。`);
     EraChara.get(arg1).cflag.state = 0;
     return 2;
   }
@@ -658,13 +656,13 @@ function death_check2(arg0, arg1) {
   // 魔王側（狂王线 FLAG:5 & 128：退场状态 9 = 成为狂王的东西）
   const crazy = era_flag.game_settings & SETTING_MASK.NTR;
   if (EraChara.get(arg0).base.stamina <= 0 && crazy) {
-    era.print(`${name_of(arg0)}最终在潮湿的地下城中用尽了最后的气力。`);
+    era.print(`${chara_name(arg0)}最终在潮湿的地下城中用尽了最后的气力。`);
     EraChara.get(arg0).cflag.state = 9;
     return 1;
   }
   if (EraChara.get(arg0).base.stamina <= 300 && crazy) {
-    era.print(`${name_of(arg0)}感觉到生命垂危，投降求饶了。`);
-    era.print(`${name_of(arg1)}将堕落的同伴遣送回国了。`);
+    era.print(`${chara_name(arg0)}感觉到生命垂危，投降求饶了。`);
+    era.print(`${chara_name(arg1)}将堕落的同伴遣送回国了。`);
     EraChara.get(arg0).cflag.state = 9;
     return 1;
   }
@@ -674,35 +672,35 @@ function death_check2(arg0, arg1) {
     crazy
   ) {
     // 被狂王俘虏过的（TALENT:280）气力 1000 以下即丧失战意
-    era.print(`被狂王俘虏过的${name_of(arg0)}丧失了战意，丢下武器投降了。`);
+    era.print(`被狂王俘虏过的${chara_name(arg0)}丧失了战意，丢下武器投降了。`);
     era.print(
-      `看着${name_of(arg0)}的求饶，${name_of(arg1)}把这个堕落的同伴送回本国了。`,
+      `看着${chara_name(arg0)}的求饶，${chara_name(arg1)}把这个堕落的同伴送回本国了。`,
     );
     EraChara.get(arg0).cflag.state = 9;
     return 1;
   }
   if (EraChara.get(arg0).base.willpower <= 0 && crazy) {
-    era.print(`${name_of(arg0)}失去了战斗的意志，丢掉武器投降了。`);
-    era.print(`${name_of(arg1)}将堕落的同伴遣送回国了。`);
+    era.print(`${chara_name(arg0)}失去了战斗的意志，丢掉武器投降了。`);
+    era.print(`${chara_name(arg1)}将堕落的同伴遣送回国了。`);
     EraChara.get(arg0).cflag.state = 9;
     return 1;
   }
 
   // 通常線（退场状态 0）
   if (EraChara.get(arg0).base.stamina <= 0) {
-    era.print(`${name_of(arg0)}最终在潮湿的地下城中用尽了最后的气力。`);
+    era.print(`${chara_name(arg0)}最终在潮湿的地下城中用尽了最后的气力。`);
     EraChara.get(arg0).cflag.state = 0;
     return 1;
   }
   if (EraChara.get(arg0).base.stamina <= 300) {
-    era.print(`${name_of(arg0)}感觉到生命垂危，投降求饶了。`);
-    era.print(`${name_of(arg1)}怜悯着堕落了的同伴，静静地走开了。`);
+    era.print(`${chara_name(arg0)}感觉到生命垂危，投降求饶了。`);
+    era.print(`${chara_name(arg1)}怜悯着堕落了的同伴，静静地走开了。`);
     EraChara.get(arg0).cflag.state = 0;
     return 1;
   }
   if (EraChara.get(arg0).base.willpower <= 0) {
-    era.print(`${name_of(arg0)}失去了战斗的意志，丢掉武器投降了。`);
-    era.print(`${name_of(arg1)}怜悯着堕落了的同伴，静静地走开了。`);
+    era.print(`${chara_name(arg0)}失去了战斗的意志，丢掉武器投降了。`);
+    era.print(`${chara_name(arg1)}怜悯着堕落了的同伴，静静地走开了。`);
     EraChara.get(arg0).cflag.state = 0;
     return 1;
   }
@@ -727,9 +725,9 @@ async function spy_battle(arg0, arg1, rand) {
   if (rand(3) === 0) {
     // 謎の薬投与
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-      era.print(`${name_of(arg0)}对${name_of(arg1)}谎称说有去除疲劳的药，`);
+      era.print(`${chara_name(arg0)}对${chara_name(arg1)}谎称说有去除疲劳的药，`);
       era.print(`给${battle.she(arg1)}煎服了桃色的草……`);
-      era.print(`${name_of(arg1)}并不知这其实是一种媚药……`);
+      era.print(`${chara_name(arg1)}并不知这其实是一种媚药……`);
       era.print(`欲情点数+${10 + technique * 8}`);
     }
     // 技巧によって気力ダメージは増える
@@ -742,10 +740,10 @@ async function spy_battle(arg0, arg1, rand) {
       EraChara.get(arg1).talent.bisexual !== 0 ||
       EraChara.get(arg1).abl.lesbian_temper > 0; // 双性恋·百合气质
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-      era.print(`${name_of(arg0)}帮${name_of(arg1)}做了按摩，`);
+      era.print(`${chara_name(arg0)}帮${chara_name(arg1)}做了按摩，`);
       era.print('妖艳的手爱抚着胸部和下腹……');
       if (bi) {
-        era.print(`${name_of(arg1)}感觉也不错……`);
+        era.print(`${chara_name(arg1)}感觉也不错……`);
         era.print(`欲情点数+${8 + technique * 3}`);
         era.print(`${clitoris_word(arg1)}点数+${1 + technique * 2}`);
         era.print(`乳房点数+${1 + technique * 2}`);
@@ -768,8 +766,8 @@ async function spy_battle(arg0, arg1, rand) {
   } else {
     // 下剤投与
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-      era.print(`${name_of(arg0)}在${name_of(arg1)}的饭菜里下了泻药，`);
-      era.print(`${name_of(arg1)}吃坏了肚子，蹲在地下城的角落里额头冒汗……`);
+      era.print(`${chara_name(arg0)}在${chara_name(arg1)}的饭菜里下了泻药，`);
+      era.print(`${chara_name(arg1)}吃坏了肚子，蹲在地下城的角落里额头冒汗……`);
     }
     // 技巧によってダメージは増える
     hdmg += technique * 20;
@@ -787,7 +785,7 @@ async function spy_battle(arg0, arg1, rand) {
   kdmg *= -1;
 
   if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-    era.print(`${name_of(arg1)}因为疲劳，HP${hdmg}、气力${mdmg}下降了。`);
+    era.print(`${chara_name(arg1)}因为疲劳，HP${hdmg}、气力${mdmg}下降了。`);
     era.print(`（善良值减少了:${kdmg}）`);
   }
 
@@ -890,15 +888,15 @@ async function dungeon_spy(arg0, rand) {
     ) {
       // 性格が慈爱か懦弱で抖S气质Lv3未満かつ善恶値が秩序：2/3で躊躇う
       era.print(
-        `勇者${name_of(leader)}已经没有多少抵抗的余力了，现在正是让对方陷落的好时机！`,
+        `勇者${chara_name(leader)}已经没有多少抵抗的余力了，现在正是让对方陷落的好时机！`,
       );
       era.print(
-        `虽然时间不长，但起码是同伴一场，${name_of(arg0)}为背叛朋友的事踌躇着。`,
+        `虽然时间不长，但起码是同伴一场，${chara_name(arg0)}为背叛朋友的事踌躇着。`,
       );
     } else if (EraChara.get(arg0).talent.sadist !== 0 && rand_n(3) !== 0) {
       // [施虐狂]の場合2/3で潜入続行
       era.print(
-        `${name_of(arg0)}饶有兴致地欣赏着勇者${name_of(leader)}凄惨痛苦的样子。`,
+        `${chara_name(arg0)}饶有兴致地欣赏着勇者${chara_name(leader)}凄惨痛苦的样子。`,
       );
     } else if (
       enemy &&
@@ -907,12 +905,12 @@ async function dungeon_spy(arg0, rand) {
     ) {
       // もう一人の仲間がいて潜入奴隷ではないなら2/3で失敗
       era.print(
-        `${name_of(arg0)}窥探着勇者${name_of(leader)}的样子，寻找着背叛的机会。`,
+        `${chara_name(arg0)}窥探着勇者${chara_name(leader)}的样子，寻找着背叛的机会。`,
       );
-      era.print(`但是由于附近${name_of(enemy)}的行动而一直没有机会行动……`);
+      era.print(`但是由于附近${chara_name(enemy)}的行动而一直没有机会行动……`);
     } else {
       // 真の裏切り
-      era.print(`${name_of(arg0)}看着勇者${name_of(leader)}`);
+      era.print(`${chara_name(arg0)}看着勇者${chara_name(leader)}`);
       if (
         Math.floor((EraChara.get(leader).base.stamina * 100) / max_hp_l) <
         Math.floor((EraChara.get(leader).base.willpower * 100) / max_wp_l)
@@ -923,7 +921,7 @@ async function dungeon_spy(arg0, rand) {
       }
       era.print('的样子，觉得正是时机，拔出了武器！');
       era.print('面对一脸茫然的勇者，');
-      era.print(`${name_of(arg0)}`);
+      era.print(`${chara_name(arg0)}`);
       // 刺青炫耀。标签固定取第一项而非随机抽中项，有意保留。
       const tatoos = get_tatoo(arg0);
       if (tatoos.length > 0 && (tatoos[0] !== 10 || tatoos.length >= 2)) {
@@ -949,7 +947,7 @@ async function dungeon_spy(arg0, rand) {
       }
       era.print('拘束起来了……');
       era.println();
-      era.print(`${name_of(leader)}被抓住了……`);
+      era.print(`${chara_name(leader)}被抓住了……`);
       // 賞金（MONEY / EX_FLAG:4444 镜像）
       const gain = 100 * EraChara.get(leader).cflag.level;
       era_flag.money += gain;
@@ -967,9 +965,9 @@ async function dungeon_spy(arg0, rand) {
       party_del(leader);
       era.println(); // 真空行：PRINTFORMW 已收尾（PRINTL 落在空行上）
       // 要让其回来吗
-      era.print(`要让${name_of(arg0)}`);
+      era.print(`要让${chara_name(arg0)}`);
       if (enemy !== 0 && EraChara.get(enemy).cflag.dungeon_action === 4) {
-        era.print(`和${name_of(enemy)}`);
+        era.print(`和${chara_name(enemy)}`);
       }
       era.print('回来吗？');
       // #710：两枚确认键改成按钮（正文的 `- ` 是既有文案，编号由引擎按
@@ -981,9 +979,11 @@ async function dungeon_spy(arg0, rand) {
         EraChara.get(arg0).cflag.state = 5;
         if (enemy !== 0 && EraChara.get(enemy).cflag.dungeon_action === 4) {
           EraChara.get(enemy).cflag.state = 5;
-          era.print(`${name_of(arg0)}和${name_of(enemy)}各自使用了回城魔法。`);
+          era.print(
+            `${chara_name(arg0)}和${chara_name(enemy)}各自使用了回城魔法。`,
+          );
         } else {
-          era.print(`${name_of(arg0)}使用了回城魔法。`);
+          era.print(`${chara_name(arg0)}使用了回城魔法。`);
         }
       }
       return 0;
@@ -1061,9 +1061,9 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
   if (enemy === 0) {
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       if (EraChara.get(arg0).cflag.returned_to_town === 1) {
-        era.print(`${name_of(arg0)}专心恢复体力`);
+        era.print(`${chara_name(arg0)}专心恢复体力`);
       } else {
-        era.print(`${name_of(arg0)}在寻找勇者，但没有找到`);
+        era.print(`${chara_name(arg0)}在寻找勇者，但没有找到`);
       }
       await era.waitAnyKey();
     }
@@ -1175,7 +1175,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
     // 時間切れ
     if (turn > 15) {
       if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-        era.print(`${name_of(arg0)}逃跑了………`);
+        era.print(`${chara_name(arg0)}逃跑了………`);
       }
       EraChara.get(arg0).base.willpower -= rand_n(30);
       break;
@@ -1184,7 +1184,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
     // パラメータ表示（FLAG:5 & 32，近似同 dungeon-battle 版）
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.drawLine();
-      era.print(` ${name_of(arg0)}`);
+      era.print(` ${chara_name(arg0)}`);
       era.print(
         ` HP ${EraChara.get(arg0).base.stamina}/${EraChara.get(arg0).maxbase.stamina}`,
       );
@@ -1200,7 +1200,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
       await era.waitAnyKey();
       era.drawLine();
       era.print(
-        ` ${name_of(enemy)}${sidea > 0 ? `  | ${name_of(sidea)}` : ''}${sideb > 0 ? `  | ${name_of(sideb)}` : ''}`,
+        ` ${chara_name(enemy)}${sidea > 0 ? `  | ${chara_name(sidea)}` : ''}${sideb > 0 ? `  | ${chara_name(sideb)}` : ''}`,
       );
       era.print(
         ` HP ${EraChara.get(enemy).base.stamina}/${EraChara.get(enemy).maxbase.stamina}${sidea > 0 ? `  | HP ${EraChara.get(sidea).base.stamina}/${EraChara.get(sidea).maxbase.stamina}` : ''}${sideb > 0 ? `  | HP ${EraChara.get(sideb).base.stamina}/${EraChara.get(sideb).maxbase.stamina}` : ''}`,
@@ -1392,11 +1392,11 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
   // === 返り値（B = 败者号，显式传出）===
   era_flag.target = arg0; // A = ARG:0
   if (EraChara.get(arg0).cflag.state === 0) {
-    era.print(`${name_of(arg0)}败给了勇者，回到了魔王身边。`);
+    era.print(`${chara_name(arg0)}败给了勇者，回到了魔王身边。`);
     return { result: 1, loser: 0 };
   }
   if (EraChara.get(arg0).cflag.state === 9) {
-    era.print(`${name_of(arg0)}败给了勇者，成为了狂王的东西。`);
+    era.print(`${chara_name(arg0)}败给了勇者，成为了狂王的东西。`);
     return { result: 1, loser: 0 };
   }
   if (EraChara.get(enemy).cflag.state === 0) {
@@ -1412,7 +1412,6 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
 }
 
 module.exports = {
-  name_of,
   clitoris_word,
   get_tatoo,
   tatoo_locate_name,

@@ -409,10 +409,10 @@ export default [
     desc: 'M7817 set_suit_selfcall CASE1 姿态>=5 边界改错（#383）',
     file: 'ere/system/chara/chara-self-call.js',
     find: `          if (attitude >= 5) {
-            word = male ? '老子' : '老娘';
+            word = is_male(cid) ? '老子' : '老娘';
           }`,
     replace: `          if (attitude >= 7) {
-            word = male ? '老子' : '老娘';
+            word = is_male(cid) ? '老子' : '老娘';
           }`,
     tests: ['chara-self-call'],
     must_mention: '姿态>=5，非男性→老娘',
@@ -430,8 +430,9 @@ export default [
   {
     desc: 'M7819 set_suit_selfcall CASE3 输出词两性倒接（#383）',
     file: 'ere/system/chara/chara-self-call.js',
-    find: "          EraChara.get(cid).cstr.set(60, male ? '鄙人' : '人家')",
-    replace: "          EraChara.get(cid).cstr.set(60, male ? '人家' : '鄙人')",
+    find: "          EraChara.get(cid).cstr.set(60, is_male(cid) ? '鄙人' : '人家')",
+    replace:
+      "          EraChara.get(cid).cstr.set(60, is_male(cid) ? '人家' : '鄙人')",
     tests: ['chara-self-call'],
     must_mention: '非男性→人家',
   },

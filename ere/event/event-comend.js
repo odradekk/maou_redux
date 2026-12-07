@@ -25,13 +25,8 @@ const { on, TIER } = require('#/system/event/registry');
 const { begin, is_state, STATE } = require('#/system/flow/game-state');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_name } = require('#/utils/callname-utils');
+const { she } = require('#/utils/chara-utils');
 const { EVENT } = require('#/data/event-name-const');
-
-// she(cid)：性别代词——TALENT:x:122（男人）→「他」，其余（含 121 扶她）
-// →「她」。代词全集的逐字核对归输出比对票（#48）。
-function she(cid) {
-  return EraChara.get(cid).talent.get(122) ? '他' : '她';
-}
 
 // 目标侧判定
 async function check_target_vitals() {

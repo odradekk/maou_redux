@@ -17,11 +17,10 @@ const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
-
-const default_rand = (n) => Math.floor(Math.random() * n);
 // 旧引擎数值变量未声明时为 0；EraElectron 原始 API 返回 undefined（#13）。
 
 // EVENTTRAIN NORMAL 档：调教开始口上。

@@ -107,12 +107,14 @@ const era_flag = require('#/era-utils/era-flag');
 const { heart } = require('#/kojo/kojo-text');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
+const { is_virgin } = require('#/utils/chara-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
 
 /** RAND:N 的默认随机源（本文件的 on() 事件处理器不经分发注入 rand） */
-const rand_n = (n) => Math.floor(Math.random() * n);
+const rand_n = default_rand;
 /** MASTER 恒为角色 0（K1 kojo-k1-confident.js 同款先例） */
 const MASTER = 0;
 
@@ -1348,7 +1350,7 @@ async function handle_end() {
  * @returns {Promise<number>} 0（RETURN 0；TRYCALLFORM 不读返回值）
  */
 async function kojo_message_com_11(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const player = era_flag.player;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
@@ -1519,11 +1521,9 @@ async function kojo_message_com_11(rand) {
 
   // IF SELECTCOM == 1（舔阴 CFLAG:302）
   if (era_flag.selectcom === 1) {
-    const virgin = EraChara.get(target).talent.get(0) === 1;
-
     // 初めて（CFLAG:302 == 0）
     if (EraChara.get(target).cflag.get(302) === 0) {
-      if (virgin) {
+      if (is_virgin(target)) {
         if (assi_mao) {
           await era.printAndWait(
             `『啊呀、姐姐的蜜穴真好看…咦，还没有被魔王疼爱过这里吗？』`,
@@ -2613,7 +2613,6 @@ async function kojo_message_com_11(rand) {
 
   // IF SELECTCOM == 7（自己扒开 CFLAG:308）
   if (era_flag.selectcom === 7) {
-    const virgin = EraChara.get(target).talent.get(0) === 1;
     // 初めて（CFLAG:308 == 0）
     if (EraChara.get(target).cflag.get(308) === 0) {
       if (assi_mao) {
@@ -2675,7 +2674,7 @@ async function kojo_message_com_11(rand) {
         await era.printAndWait(
           `${target_name}扬起眉毛，献媚般地向${player_name}展示着自己的蜜穴深处。`,
         );
-        if (virgin) {
+        if (is_virgin(target)) {
           await era.printAndWait(
             `「这个处女膜是为魔王大人保留的，但是也别让我等太久了……否则${heart(1)}」`,
           );
@@ -2698,7 +2697,7 @@ async function kojo_message_com_11(rand) {
         await era.printAndWait(
           `${target_name}边害羞地微微喘息着、边向${player_name}展示着自己的蜜穴及更深处。`,
         );
-        if (virgin) {
+        if (is_virgin(target)) {
           await era.printAndWait(
             `「我，我的处女膜…漂亮吗…？啊啊啊，我居然说了这么害羞的话！」`,
           );
@@ -2732,7 +2731,7 @@ async function kojo_message_com_11(rand) {
         (EraChara.get(target).cflag.get(308) <= 4 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
-        if (virgin) {
+        if (is_virgin(target)) {
           await era.printAndWait(
             `「哈啊，能看见吗，${player_name}，看见姐姐淫荡的蜜穴了吗？」`,
           );
@@ -2763,7 +2762,7 @@ async function kojo_message_com_11(rand) {
         (EraChara.get(target).cflag.get(308) <= 3 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
-        if (virgin) {
+        if (is_virgin(target)) {
           await era.printAndWait(
             `『姐姐怎么还是处女呀、快点把这里奉献给魔王大人吧。大人可是很温柔的哦？』`,
           );
@@ -2819,7 +2818,7 @@ async function kojo_message_com_11(rand) {
         await era.printAndWait(
           `妹妹的话让${target_name}羞愧得脸红到了耳根、但异样的心理快感却让蜜穴却不住地分泌出更多爱液………`,
         );
-        if (virgin) {
+        if (is_virgin(target)) {
           await era.printAndWait(
             `『姐姐的蜜穴好色情，好有诱惑力啊。魔王大人居然还没有侵犯过姐姐这里。如果我是男人的话一定早就………』`,
           );
@@ -2836,7 +2835,7 @@ async function kojo_message_com_11(rand) {
         await era.printAndWait(
           `${player_name}看着${target_name}万分羞愧的样子，笑的嘴巴都歪了。本是亲姐妹的两人，现在的关系已经完全不正常了。`,
         );
-        if (virgin) {
+        if (is_virgin(target)) {
           await era.printAndWait(
             `『姐姐的处女膜还在呀、怎么还没有献给魔王大人呢？』`,
           );
@@ -2853,7 +2852,7 @@ async function kojo_message_com_11(rand) {
       await era.printAndWait(
         `${target_name}带着献媚的表情，向${player_name}展示着自己的蜜穴。`,
       );
-      if (virgin) {
+      if (is_virgin(target)) {
         await era.printAndWait(
           `「这个处女膜是为魔王大人保留的，但是也别让我等太久哦${heart(1)}」`,
         );
@@ -2881,7 +2880,7 @@ async function kojo_message_com_11(rand) {
       await era.printAndWait(
         `${target_name}边害羞的喘息着，边向${player_name}展示着自己的蜜穴。`,
       );
-      if (virgin) {
+      if (is_virgin(target)) {
         await era.printAndWait(
           `「我的处女膜，魔王大人觉得漂，漂亮吗？啊啊啊，说这种话好羞耻！」`,
         );
@@ -2909,7 +2908,7 @@ async function kojo_message_com_11(rand) {
       await era.printAndWait(
         `「啊……哈啊…这，这样就行了吧…什么，什么！还要继续吗？！」`,
       );
-      if (virgin) {
+      if (is_virgin(target)) {
         await era.printAndWait(`「好，好吧…我继续，继续！」`);
         await era.printAndWait(
           `${target_name}再次向${player_name}分开自己的蜜穴，这次将完好的处女膜也展示出来了………`,
@@ -2923,7 +2922,7 @@ async function kojo_message_com_11(rand) {
       // それ以外（爱慕無し、露出癖Lv3未満）
       await era.printAndWait(`「人家的这里…到底有什么好看的…要看那么多遍！」`);
       await era.printAndWait(`对于、咬着嘴唇对着${player_name}怒目而视。`);
-      if (virgin) {
+      if (is_virgin(target)) {
         await era.printAndWait(
           `「处女膜也看见了吧？…这样好了吧…你还想要怎么样！」`,
         );
@@ -3338,12 +3337,10 @@ async function kojo_message_com_11(rand) {
   // IF SELECTCOM == 11（壶虫 CFLAG:312／着脱 CFLAG:372，
   // TEQUIP:11 判定已装/未装两态）
   if (era_flag.selectcom === 11) {
-    const virgin = EraChara.get(target).talent.get(0) === 1;
-
     if (EraChara.get(target).tequip.get(11)) {
       // 初めて（CFLAG:312 == 0，开始时）
       if (EraChara.get(target).cflag.get(312) === 0) {
-        if (virgin) {
+        if (is_virgin(target)) {
           // 处女
           if (assi_mao) {
             await era.printAndWait(
@@ -4684,8 +4681,7 @@ async function kojo_message_com_11(rand) {
         : '阴茎';
     if (EraChara.get(target).cflag.get(321) === 0) {
       // 初めて
-      const virgin = EraChara.get(target).talent.get(0) === 1;
-      if (virgin) {
+      if (is_virgin(target)) {
         // 处女
         if (assi_mao) {
           if (EraChara.get(target).talent.get(76) === 1) {
@@ -5351,8 +5347,7 @@ async function kojo_message_com_11(rand) {
         : '阴茎';
     if (EraChara.get(target).cflag.get(322) === 0) {
       // 初めて
-      const virgin = EraChara.get(target).talent.get(0) === 1;
-      if (virgin) {
+      if (is_virgin(target)) {
         // 处女
         if (assi_mao) {
           if (EraChara.get(target).talent.get(76) === 1) {
@@ -6046,8 +6041,7 @@ async function kojo_message_com_11(rand) {
   if (era_flag.selectcom === 22) {
     if (EraChara.get(target).cflag.get(323) === 0) {
       // 初めて
-      const virgin = EraChara.get(target).talent.get(0) === 1;
-      if (virgin) {
+      if (is_virgin(target)) {
         // 处女（模板骨架未填写，PRINTFORMW 无正文）
         await era.printAndWait('');
       } else {
@@ -6442,8 +6436,7 @@ async function kojo_message_com_11(rand) {
         : '阴茎';
     if (EraChara.get(target).cflag.get(324) === 0) {
       // 初めて
-      const virgin = EraChara.get(target).talent.get(0) === 1;
-      if (virgin) {
+      if (is_virgin(target)) {
         // 处女（模板骨架未填写，PRINTFORMW 无正文）
         await era.printAndWait(''); // PRINTFORMW 空行
       } else {
@@ -20555,7 +20548,7 @@ async function kojo_message_com_11(rand) {
 }
 
 async function dog_kojo_11(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
 
   if (era_flag.selectcom === 0) {

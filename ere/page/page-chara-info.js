@@ -134,11 +134,8 @@ const {
 } = require('#/system/pregnancy');
 const { show_chara_info } = require('#/page/page-chara-info-show');
 const { print_button_grid } = require('#/utils/button-grid');
+const { chara_name } = require('#/utils/callname-utils');
 const NUM_PAGE = 24;
-
-function name_of(cid) {
-  return era.get(`callname:${cid}:-1`) ?? '';
-}
 
 // —— show_chara_act ——
 
@@ -227,7 +224,7 @@ function chara_marriage_before(cid) {
 function marriage_bracket_text(cid) {
   const spouse = EraChara.get(cid).cflag.get(601) || 0;
   if (spouse === 900) return '野狗';
-  if (spouse === 901) return name_of(0);
+  if (spouse === 901) return chara_name(0);
   if (spouse === 0) return chara_marriage_before(cid);
   if (spouse === 902) {
     // 情人（CFLAG:606）：读同一张登记表取裸文本（整行打印的场合另有
@@ -243,11 +240,11 @@ function marriage_bracket_text(cid) {
     (EraChara.get(0).cflag.get(601) || 0) ===
     (EraChara.get(cid).cflag.get(6) || 0)
   ) {
-    return name_of(0);
+    return chara_name(0);
   }
   if (spouse % 10 === 9) {
     const found = search_family(cid, 'MARRIAGE');
-    return found > 0 ? name_of(found) : '无';
+    return found > 0 ? chara_name(found) : '无';
   }
   return era.get(`itemname:${spouse}`) ?? '';
 }
@@ -281,7 +278,7 @@ function print_master_header() {
       // 4 个全角空格 + 1 个半角空格＝9 格：与角色行的「徽章 8 格 + 空格」对齐。
       // 引擎不对文本格折叠空白（#535 验收实测：5 个全角空格显示为 10 格），
       // 这一个半角空格自成一段、前后都不是空白，折叠规则也吃不掉它
-      content: `\u3000\u3000\u3000\u3000 ${name_of(0)} LV${EraChara.get(0).cflag.get(9) || 0}`,
+      content: `\u3000\u3000\u3000\u3000 ${chara_name(0)} LV${EraChara.get(0).cflag.get(9) || 0}`,
       config: { align: 'left', width: 13 },
     },
   ]);
@@ -372,7 +369,7 @@ function print_chara_row(cid, middle_fragment, suffix_fragments) {
       content: [
         badge,
         {
-          content: ` ${name_of(cid)} LV${EraChara.get(cid).cflag.get(9) || 0}`,
+          content: ` ${chara_name(cid)} LV${EraChara.get(cid).cflag.get(9) || 0}`,
         },
         middle_fragment,
       ],
@@ -834,14 +831,14 @@ async function chara_info_individual(arg, chara_sort) {
         if (is_trainable(current) === 0) {
           era_flag.target = current;
           era_flag.last_train_target = current;
-          await era.printAndWait(`${name_of(current)}成为了调教对象……`);
+          await era.printAndWait(`${chara_name(current)}成为了调教对象……`);
         }
         continue;
       case 7:
         if (is_assistable(current) === 0) {
           era_flag.assi = current;
           era_flag.last_assistant = current;
-          await era.printAndWait(`${name_of(current)}成为了助手……`);
+          await era.printAndWait(`${chara_name(current)}成为了助手……`);
         }
         continue;
       case 10:

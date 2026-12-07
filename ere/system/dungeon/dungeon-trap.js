@@ -9,7 +9,7 @@
  *
  * 说明（有意偏离，均注明依据）：
  *   - **SAVESTR 无引擎通道**（#171 钉下）：名字承载一律 `callname:${id}:-1`
- *     （#5 决议），统一走本文件 name_of；
+ *     （#5 决议），统一走 chara_name；
  *   - ere 无全局 RAND 序列（#117），随机经注入的 rand_n 掷出（缺省
  *     Math.random，run_dungeon 第二参透传——迷宫与陷阱共用同一随机源，
  *     #175 对比测试与 ENDING_2 e2e 的种子确定性依赖这一点）；
@@ -67,6 +67,7 @@ const party_mod = require('#/system/dungeon/dungeon-party');
 const summon_mod = require('#/system/dungeon/monster-summon');
 const { default_rand } = require('#/utils/numeric');
 const { SETTING_MASK } = require('#/data/setting-const');
+const { chara_name } = require('#/utils/callname-utils');
 
 /**
  * CAMPAIGN_TRAP_{FLAG:400} 族：战役迷宫的陷阱槽读值（#469，决议 #7）。
@@ -74,11 +75,6 @@ const { SETTING_MASK } = require('#/data/setting-const');
  * ere/page/page-campaign-1.js 注册。
  */
 const campaign_trap_family = new DispatchFamily('CAMPAIGN_TRAP', [1]);
-
-/** 名字承载（#5 决议；savestr 通道不存在，文件头） */
-function name_of(cid) {
-  return EraChara.get(cid).name ?? '';
-}
 
 /** 指定 CFLAG 位是否立起（CFLAG:503 位域，文件头） */
 function cbit(cid, idx, bit) {
@@ -391,7 +387,7 @@ async function dungeon_trap(a, tries, rand, ctx) {
 async function pit_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   // 落下フラグ（位 6）
@@ -478,7 +474,7 @@ async function pit_trap(a, rand_n) {
 async function arrow_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -544,7 +540,7 @@ async function arrow_trap(a, rand_n) {
 async function teleport_trap(a, rand_n, ctx) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -608,7 +604,7 @@ async function teleport_trap(a, rand_n, ctx) {
 async function one_way_trap(a, rand_n, ctx) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   // 侵攻度不足 40 时不作动（不消耗：以 RETURN 1 实现，而非
@@ -672,7 +668,7 @@ async function one_way_trap(a, rand_n, ctx) {
 async function love_gas_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -744,7 +740,7 @@ async function love_gas_trap(a, rand_n) {
 async function syokusyu_floor_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   // 落下フラグ
@@ -818,7 +814,7 @@ async function syokusyu_floor_trap(a, rand_n) {
 async function love_bath_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   // 落下フラグ
@@ -893,7 +889,7 @@ async function love_bath_trap(a, rand_n) {
 async function self_saimin_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
 
   if (show) {
     era.print('突然头晕目眩，身体失去自由了… ');
@@ -963,7 +959,7 @@ async function self_saimin_trap(a, rand_n) {
 async function imitater_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   // 掷骰在落下判定之前（顺序有意保留）
@@ -1050,7 +1046,7 @@ async function imitater_trap(a, rand_n) {
 async function summon_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -1089,7 +1085,7 @@ async function summon_trap(a, rand_n) {
 async function succubus_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -1198,7 +1194,7 @@ async function succubus_trap(a, rand_n) {
 async function slime_room_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   let dice = rand_n(100);
@@ -1287,7 +1283,7 @@ async function slime_room_trap(a, rand_n) {
 async function net_trap(a) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   let local = 10 + diff * 5;
@@ -1332,7 +1328,7 @@ async function net_trap(a) {
 async function shop_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -1394,7 +1390,7 @@ async function shop_trap(a, rand_n) {
 async function blackout_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -1449,7 +1445,7 @@ async function blackout_trap(a, rand_n) {
 async function shoot_trap(a, rand_n, ctx) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   // 侵攻度不足时不作动（以 RETURN 1 实现，非注释态的
@@ -1544,7 +1540,7 @@ async function shoot_trap(a, rand_n, ctx) {
 async function dispell_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -1595,7 +1591,7 @@ async function dispell_trap(a, rand_n) {
 async function oil_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -1634,7 +1630,7 @@ async function oil_trap(a, rand_n) {
 async function fire_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -1674,7 +1670,7 @@ async function fire_trap(a, rand_n) {
 async function a_worm_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -1744,7 +1740,7 @@ async function a_worm_trap(a, rand_n) {
 async function love_bug_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   // 落下フラグ
@@ -1828,7 +1824,7 @@ async function love_bug_trap(a, rand_n) {
 async function dark_juel_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -1897,7 +1893,7 @@ async function dark_juel_trap(a, rand_n) {
 async function def_down_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -1923,7 +1919,7 @@ async function def_down_trap(a, rand_n) {
 async function atk_down_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -1949,7 +1945,7 @@ async function atk_down_trap(a, rand_n) {
 async function mag_down_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -1975,7 +1971,7 @@ async function mag_down_trap(a, rand_n) {
 async function all_down_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
 
   if (show) {
@@ -2011,7 +2007,7 @@ function pick_data(rand_n, options) {
  * @returns {Promise<void>} 无 RETURN
  */
 async function fraud_story1(a, rand_n) {
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
   const karma = EraChara.get(a).cflag.karma;
 
@@ -2085,7 +2081,7 @@ async function fraud_story1(a, rand_n) {
  * @returns {Promise<void>} 无 RETURN
  */
 async function fraud_story2(a, rand_n) {
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
   const karma = EraChara.get(a).cflag.karma;
 
@@ -2186,7 +2182,7 @@ async function fraud_story2(a, rand_n) {
  * @returns {Promise<void>} 无 RETURN
  */
 async function fraud_story3(a, rand_n) {
-  const name = name_of(a);
+  const name = chara_name(a);
   const diff = era_flag.trap_level;
   const karma = EraChara.get(a).cflag.karma;
 

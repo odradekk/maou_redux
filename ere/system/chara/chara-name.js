@@ -55,6 +55,7 @@ const {
   LIST_CHARA_NAME_SIZE,
 } = require('#/system/chara/chara-name-list');
 const { default_rand } = require('#/utils/numeric');
+const { is_male } = require('#/utils/chara-utils');
 
 /** 五个名字表计数（#332 起在本文件） */
 const WEST_NAME_COUNT = 585;
@@ -123,10 +124,9 @@ function chara_name_random_define(cid, type = -1, rand = default_rand) {
   let nid;
   // 掷名循环：同编号已存在时重掷；已加入角色为空时一轮结束。
   for (;;) {
-    const male = talent(122) !== 0; // TALENT:122 男人
     if (name_type === 0) {
       nid = rand(JAPANESE_NAME_COUNT) + 200;
-      if (male) {
+      if (is_male(cid)) {
         nid = rand(JAPANESE_MALE_NAME_COUNT) + 3000;
       }
     } else if (name_type === 2) {
@@ -137,7 +137,7 @@ function chara_name_random_define(cid, type = -1, rand = default_rand) {
       if (nid >= 200) {
         nid += 1000;
       }
-      if (male) {
+      if (is_male(cid)) {
         nid = rand(WEST_MALE_NAME_COUNT) + 2000;
       }
     }
@@ -170,13 +170,13 @@ function chara_name_random_define(cid, type = -1, rand = default_rand) {
       name_type = 0;
     } else if (
       name_type === 0 &&
-      male &&
+      is_male(cid) &&
       int_div(count * 4, 10) > JAPANESE_MALE_NAME_COUNT
     ) {
       name_type = 1;
     } else if (
       name_type === 1 &&
-      male &&
+      is_male(cid) &&
       count > int_div(WEST_MALE_NAME_COUNT * 8, 10)
     ) {
       name_type = 0;

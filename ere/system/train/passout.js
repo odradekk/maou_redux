@@ -35,7 +35,9 @@ const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_tflag = require('#/era-utils/era-tflag');
 const { MASTER } = require('#/utils/master');
-const { percent_floor } = require('#/utils/numeric');
+const { default_rand, percent_floor } = require('#/utils/numeric');
+const { she } = require('#/utils/chara-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 const tal = (id, i) => EraChara.get(id).talent.get(i);
 const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
@@ -47,13 +49,6 @@ const add_tflag = (i, v) => era_tflag.add(i, v);
 const up = (id, i) => EraChara.get(id).delta.get(i);
 const add_up = (id, i, v) => EraChara.get(id).delta.add(i, v);
 const zero_up = (id, i) => EraChara.get(id).delta.set(i, 0);
-/** 名字承载（#5 决议：无 savestr 通道，读 callname） */
-const name_of = (id) => EraChara.get(id).name ?? '';
-
-/** 代词 she：按 TALENT:122 显示他/她（三行纯函数，随这张工单内联） */
-function she(id) {
-  return tal(id, 122) ? '他' : '她';
-}
 
 // G/X/Y：passout_message 尾写、passout_palam_up 读（头注——不落表）
 let G = 0; // 精液系计数和（868+869+870+874+875+876）
@@ -70,7 +65,7 @@ let Y = 0; // 膣内/肛内精液计数和（871+872）
  * @returns {Promise<void>}
  */
 async function passout_check(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const cid = era_flag.target;
   if (era_flag.passout_disabled === 1) {
     return; // 系统关闭（头注：全库零写点，恒开）
@@ -336,7 +331,7 @@ async function passout_text() {
       }
       // 空内容输出落在上一行已收行之后 → 真空行（#595）
       era.print('');
-      era.print(`…绝顶的快感令${name_of(cid)}全身抽搐，当场倒下了，`);
+      era.print(`…绝顶的快感令${chara_name(cid)}全身抽搐，当场倒下了，`);
       era.print('因为过于强烈的刺激失去了意识。');
     } else if (tflag(895) === 2) {
       // 苦痛失神
@@ -345,7 +340,7 @@ async function passout_text() {
       }
       // 空内容输出落在上一行已收行之后 → 真空行（#595）
       era.print('');
-      era.print(`…${name_of(cid)}当场倒下，因为过于强烈的痛楚失去了意识。`);
+      era.print(`…${chara_name(cid)}当场倒下，因为过于强烈的痛楚失去了意识。`);
     } else if (tflag(895) === 3) {
       // 恐怖失神
       if (gagged()) {
@@ -353,7 +348,7 @@ async function passout_text() {
       }
       // 空内容输出落在上一行已收行之后 → 真空行（#595）
       era.print('');
-      era.print(`…${name_of(cid)}当场倒下，因为过于强烈的恐惧失去了意识`);
+      era.print(`…${chara_name(cid)}当场倒下，因为过于强烈的恐惧失去了意识`);
     } else if (tflag(895) === 4) {
       // 快感 + 苦痛
       if (gagged()) {
@@ -361,7 +356,7 @@ async function passout_text() {
       }
       // 空内容输出落在上一行已收行之后 → 真空行（#595）
       era.print('');
-      era.print(`…${name_of(cid)}全身抽搐，当场倒下了，`);
+      era.print(`…${chara_name(cid)}全身抽搐，当场倒下了，`);
       era.print('被快感和痛楚同时冲击，失去了意识。');
     } else if (tflag(895) === 6) {
       // 苦痛 + 恐怖
@@ -370,11 +365,11 @@ async function passout_text() {
       }
       // 空内容输出落在上一行已收行之后 → 真空行（#595）
       era.print('');
-      era.print(`…${name_of(cid)}全身抽搐，当场倒下了，`);
+      era.print(`…${chara_name(cid)}全身抽搐，当场倒下了，`);
       era.print('受不了无法忍耐的痛楚和恐惧，失去了意识。');
     } else if (tflag(896) === 3 && tflag(897) === 3 && tflag(898) === 3) {
       // 恢复（等键 → 地の文章（CFLAG:99 == 0 才印））
-      era.print(`${name_of(cid)}恢复了意识。`);
+      era.print(`${chara_name(cid)}恢复了意识。`);
       await era.waitAnyKey();
       if (EraChara.get(cid).cflag.get(99) === 0) {
         await passout_message();
@@ -383,7 +378,7 @@ async function passout_text() {
     } else {
       // 空内容输出落在上一行已收行之后 → 真空行（#595）
       era.print('');
-      era.print(`${name_of(cid)}依然未醒来。`);
+      era.print(`${chara_name(cid)}依然未醒来。`);
     }
   }
 }
@@ -417,12 +412,12 @@ async function passout_message() {
       era.print('尻穴');
     }
     era.print(
-      `给侵犯了，不顾失去意识的${name_of(cid)}，粗野地对待${she(cid)}。`,
+      `给侵犯了，不顾失去意识的${chara_name(cid)}，粗野地对待${she(cid)}。`,
     );
     if (com === 101 || com === 102) {
       era.print('触手');
     } else {
-      era.print(name_of(player));
+      era.print(chara_name(player));
     }
     era.print('的抽插在持续中……');
     await era.waitAnyKey();
@@ -490,7 +485,7 @@ async function passout_message() {
     } else if (tal(cid, 10) === 1) {
       era.print('马上哭了起来…');
     } else {
-      era.print(`紧紧地盯着${name_of(player)}…`);
+      era.print(`紧紧地盯着${chara_name(player)}…`);
     }
     await era.waitAnyKey();
   } else if (tflag(872) >= 1) {
@@ -514,7 +509,7 @@ async function passout_message() {
     } else if (tal(cid, 10) === 1) {
       era.print('马上哭了起来…');
     } else {
-      era.print(`紧紧地盯着${name_of(player)}…`);
+      era.print(`紧紧地盯着${chara_name(player)}…`);
     }
     await era.waitAnyKey();
   } else if (tflag(876) >= 1) {
@@ -799,7 +794,7 @@ function passout_palam_up() {
 async function passout_outdoor() {
   const cid = era_flag.target;
   EraChara.get(cid).tequip.set(54, 0); // 野外 PLAY 解除（属主 train）
-  era.print(`${name_of(cid)}失神了，所以带回了房间…`);
+  era.print(`${chara_name(cid)}失神了，所以带回了房间…`);
   await era.waitAnyKey();
   // 调教者的体力/气力（BASE:MASTER:0/1，钳 0）
   EraChara.get(MASTER).base.set(

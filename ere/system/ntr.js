@@ -45,10 +45,6 @@ const SENSATION_KIND = Object.freeze({
   },
 });
 
-function name_of(cid) {
-  return chara_name(cid);
-}
-
 function sensation_cost(level) {
   const costs = [1, 20, 400, 8000, 20000, 40000, 60000, 90000, 120000, 180000];
   const exps = [2, 10, 30, 75, 150, 180, 250, 350, 500, 600];
@@ -225,7 +221,7 @@ async function ntr_play(cid, rand = default_rand) {
   era_flag.target = cid;
   try {
     await era.printAndWait('收到了使者专程送来的水晶球');
-    era.print(`水晶球里${name_of(cid)}`);
+    era.print(`水晶球里${chara_name(cid)}`);
 
     if (
       (EraChara.get(cid).talent.get(0) === 1 && rand(2) === 0) ||
@@ -272,7 +268,9 @@ async function ntr_play(cid, rand = default_rand) {
       EraChara.get(cid).talent.set(280, 1);
       EraChara.get(cid).cflag.set(15, 105);
       EraChara.get(cid).cstr.set(rand(8) + 10, '狂王的纹章');
-      await era.printAndWait(`${name_of(cid)}的身体已经完全变成了狂王的形状了`);
+      await era.printAndWait(
+        `${chara_name(cid)}的身体已经完全变成了狂王的形状了`,
+      );
       return 0;
     }
 
@@ -313,7 +311,7 @@ async function ntr_play(cid, rand = default_rand) {
         '无套侵犯着，不争气的淫乱小穴对属于狂王的大肉棒吸啜不已的样子被拍下来了…',
       );
       await era.printAndWait(
-        `${name_of(cid)}主动怀抱住狂王的脖颈，深深地拥吻，彼此的舌头交缠在了一起…`,
+        `${chara_name(cid)}主动怀抱住狂王的脖颈，深深地拥吻，彼此的舌头交缠在了一起…`,
       );
       await era.printAndWait(
         '有一瞬间望向了镜头，但马上又沉迷地扭动着腰肢服侍起了狂王的大肉棒……',
@@ -357,7 +355,7 @@ async function ntr_play(cid, rand = default_rand) {
           ? '被包围轮奸侵犯的样子被拍下来了……'
           : '两穴同时被侵犯的样子被拍下来了……',
       );
-      era.print(`${name_of(cid)}向狂王发着完全忠诚的爱的誓言，`);
+      era.print(`${chara_name(cid)}向狂王发着完全忠诚的爱的誓言，`);
       await era.printAndWait('没有一丝犹豫，毫不嫌弃地为狂王高亢娇喘着…');
       await ntr_koujo(5, rand);
       if (!EraChara.get(cid).talent.get(122)) {
@@ -391,7 +389,7 @@ async function ntr_play(cid, rand = default_rand) {
       if (!EraChara.get(cid).talent.get(122))
         era.print('身上写着「私处10G，肛门免费」的文字，');
       await era.printAndWait('还有性交的次数也写在身上。');
-      era.print(`${name_of(cid)}向狂王发着完全忠诚的誓言，`);
+      era.print(`${chara_name(cid)}向狂王发着完全忠诚的誓言，`);
       await era.printAndWait('毫不讨厌地作为便器侍奉着每一位来宾…');
       await ntr_koujo(6, rand);
       if (!EraChara.get(cid).talent.get(122)) era.print('私处经验+20');
@@ -413,7 +411,7 @@ async function ntr_play(cid, rand = default_rand) {
     } else if (p === 7) {
       era.print(`侍奉狂王${era_flag.crazylord_gender === 1 ? '小穴' : '肉棒'}`);
       await era.printAndWait('的样子被拍下来了……');
-      era.print(`${name_of(cid)}作为狂王传递信息的道具，`);
+      era.print(`${chara_name(cid)}作为狂王传递信息的道具，`);
       await era.printAndWait('对着镜头一边痴情的舔着一边淫荡地笑着……');
       era.print('那张脸被来自狂王的');
       era.print(era_flag.crazylord_gender === 1 ? '爱液' : '精液');
@@ -441,8 +439,8 @@ async function ntr_video(cid, rand = default_rand) {
   if (EraChara.get(cid).cflag.get(1) !== 9) return 0;
   era.print('');
   if (rand(6) === 0 && EraChara.get(cid).talent.get(153) === 0 && cid > 0) {
-    era.print(`狂王命令${name_of(cid)}去封印魔王，`);
-    await era.printAndWait(`${name_of(cid)}往地下城出发了。`);
+    era.print(`狂王命令${chara_name(cid)}去封印魔王，`);
+    await era.printAndWait(`${chara_name(cid)}往地下城出发了。`);
     EraChara.get(cid).cflag.set(1, 2); // 与下文重复写同一值
     EraChara.get(cid).cflag.set(501, 1);
     EraChara.get(cid).cflag.set(502, 0);

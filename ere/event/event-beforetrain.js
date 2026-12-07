@@ -8,17 +8,9 @@ const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_name } = require('#/utils/callname-utils');
 const { clothtype_text } = require('#/utils/clothtype-utils');
+const { she } = require('#/utils/chara-utils');
 const { wearing_cloth_all } = require('#/system/train/cloth');
 const { CLOTH_BIT } = require('#/data/chara-const');
-
-/**
- * 第三人称代词（she(TARGET)）
- * @param {number} cid
- * @returns {string}
- */
-function she(cid) {
-  return EraChara.get(cid).talent.get(122) ? '他' : '她';
-}
 
 /**
  * pritrain_message_noclothes：初调教时・着衣设定关闭

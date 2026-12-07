@@ -33,6 +33,8 @@ const era_item = require('#/era-utils/era-item');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
+const { pick } = require('#/utils/list-utils');
+const { is_male, is_futa } = require('#/utils/chara-utils');
 
 function talent(cid, n) {
   return EraChara.get(cid).talent.get(n);
@@ -48,11 +50,6 @@ function add_exp(cid, n, v) {
 }
 function add_juel(cid, n, v) {
   EraChara.get(cid).jewel.add(n, v);
-}
-
-/** 随机取一条（DATAFORM 数组的等价物） */
-function pick(list, rand) {
-  return list[rand(list.length)];
 }
 
 /**
@@ -90,24 +87,22 @@ async function sabbath(cid, rand = default_rand) {
   let count_z = 0;
 
   const name = chara_name(cid);
-  const is_futa = talent(cid, 121) !== 0; // 扶她
-  const is_male = talent(cid, 122) !== 0; // 男奴隶
 
   // 开场：全裸的魔族女性/女奴隶陪侍（男）｜阴茎勃起（扶她）｜邪恶服装（其余）
-  const opening = is_male
+  const opening = is_male(cid)
     ? '全裸的魔族女性和女奴隶在陪侍着，'
-    : is_futa
+    : is_futa(cid)
       ? '暴露乳房的装束让阴茎勃起了，'
       : '穿着乳房、性器、屁股全部暴露的邪恶服装，';
   await era.printAndWait(
     `${name}参与了献给无名的淫荡女神的仪式，${opening}对地下城里的怪物们，进行了性施舍。`,
   );
 
-  if (is_male) {
+  if (is_male(cid)) {
     // 男奴隶：抱着魔族女人，将精液施舍给了她
     era.print(`${name}抱着魔族女人，`);
     await era.printAndWait('将精液施舍给了她。');
-  } else if (is_futa) {
+  } else if (is_futa(cid)) {
     // 扶她：抱着魔族女人，将精液施舍给了她（处女/私处封印分支侍奉方式不同）
     era.print(`${name}抱着魔族女人，`);
     await era.printAndWait('将精液施舍给了她。');

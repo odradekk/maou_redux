@@ -25,7 +25,7 @@ const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_tflag = require('#/era-utils/era-tflag');
 const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
-const { times } = require('#/utils/numeric');
+const { default_rand, times } = require('#/utils/numeric');
 
 const tal = (id, i) => EraChara.get(id).talent.get(i);
 const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
@@ -53,7 +53,7 @@ function exp_rate(id, index, rates) {
  * @returns {Promise<void>}
  */
 async function com_ejac_player_analsex(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const cid = era_flag.target;
   const player = era_flag.player;
   if (tequip(cid, 89)) {

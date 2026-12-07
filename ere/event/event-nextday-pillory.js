@@ -28,6 +28,7 @@ const era_flag = require('#/era-utils/era-flag');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 const { clothtype_main2_text } = require('#/utils/clothtype-utils');
+const { she } = require('#/utils/chara-utils');
 const {
   conception_check_syoku_to_t,
   in_vagina_syoku_to_t,
@@ -41,11 +42,6 @@ function talent_name(n) {
 /** %PALAMNAME:n% 的读数源 */
 function palam_name(n) {
   return era.get(`palamname:${n}`) ?? '';
-}
-
-/** SHE() 代词：男人 → 他，其余 → 她 */
-function she(cid) {
-  return (EraChara.get(cid).talent.get(122) || 0) !== 0 ? '他' : '她';
 }
 
 /** 涂鸦开场（临月 / 妊娠 / 其余三支；%SAVESTR% 用调用时的名字填） */

@@ -43,6 +43,7 @@ const { kyoten_event } = require('#/system/invasion/invasion-kyoten');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_name } = require('#/utils/callname-utils');
 const { item_of } = require('#/utils/item-of');
+const { default_rand } = require('#/utils/numeric');
 const { EVENT } = require('#/data/event-name-const');
 const { run_event_newday } = require('#/event/event-nextday');
 const { equip_check } = require('#/system/equip/equip-check');
@@ -66,11 +67,6 @@ const { marriage_day } = require('#/system/dungeon/marriage-day');
 const { auto_execution } = require('#/event/event-execution-batch');
 const { EQUIP_EFFECT } = require('#/data/equip-const');
 const { SETTING_MASK } = require('#/data/setting-const');
-
-/** RAND:N（0..N-1）的等价物 */
-function rand(n) {
-  return Math.floor(Math.random() * n);
-}
 
 /**
  * 把开窗之后才加入的角色补进调教名单。
@@ -412,9 +408,12 @@ async function settle_in_train_window(target_pool) {
         // 8 层以上有一成概率换成稀有怪物（191-193），前提是魔王持有该怪物
         let partner = (EraChara.get(cid).cflag.get(501) || 0) - 1;
         partner *= 10;
-        partner += 100 + rand(5);
-        if ((EraChara.get(cid).cflag.get(501) || 0) >= 8 && rand(10) === 0) {
-          const rare = 191 + rand(3);
+        partner += 100 + default_rand(5);
+        if (
+          (EraChara.get(cid).cflag.get(501) || 0) >= 8 &&
+          default_rand(10) === 0
+        ) {
+          const rare = 191 + default_rand(3);
           if ((item_of(rare).count || 0) > 0) {
             partner = rare;
           }
@@ -425,7 +424,7 @@ async function settle_in_train_window(target_pool) {
         if (EraChara.get(cid).cflag.get(570) === 0) {
           let x = 0;
           for (x = 0; x < 9; x += 1) {
-            if (rand(3) === 0) {
+            if (default_rand(3) === 0) {
               break;
             }
           }
@@ -433,9 +432,9 @@ async function settle_in_train_window(target_pool) {
             x = 8;
           }
           x *= 10;
-          x += 100 + rand(5);
-          if (rand(50) === 0) {
-            x = 191 + rand(3);
+          x += 100 + default_rand(5);
+          if (default_rand(50) === 0) {
+            x = 191 + default_rand(3);
           }
           EraChara.get(cid).cflag.set(570, x);
         }
@@ -505,7 +504,7 @@ async function settle_in_train_window(target_pool) {
     ) {
       EraChara.get(cid).cflag.set(
         2,
-        EraChara.get(cid).cflag.get(2) + -rand(100),
+        EraChara.get(cid).cflag.get(2) + -default_rand(100),
       );
     }
 
@@ -731,7 +730,7 @@ async function settle_in_train_window(target_pool) {
 async function decay_invasion_degree(region, spec) {
   if (spec.conquered === 0) {
     if (spec.degree() > 0) {
-      spec.write(spec.degree() - rand(100));
+      spec.write(spec.degree() - default_rand(100));
       era.print(spec.resist_text);
       era.print(spec.lost_text);
       await era.waitAnyKey(); // PRINTW 的读键
@@ -741,9 +740,9 @@ async function decay_invasion_degree(region, spec) {
       // kyoten_event(region)（未征服分支）
       await kyoten_event(region);
     }
-  } else if (spec.conquered === 1 && rand(spec.reconquer_rand) === 0) {
+  } else if (spec.conquered === 1 && default_rand(spec.reconquer_rand) === 0) {
     if (spec.degree() > 100) {
-      spec.write(spec.degree() - rand(100));
+      spec.write(spec.degree() - default_rand(100));
       era.print(spec.reconquer_resist_text);
       era.print(spec.reconquer_lost_text);
       await era.waitAnyKey();

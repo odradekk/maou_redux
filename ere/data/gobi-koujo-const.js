@@ -29,6 +29,7 @@
 
 const era_flag = require('#/era-utils/era-flag');
 const { self_call } = require('#/kojo/kojo-text');
+const { default_rand } = require('#/utils/numeric');
 
 /** 自称占位符（`.kojo` 字典里的同记号） */
 const SELF_CALL_TOKEN = '%SELF_CALL%';
@@ -166,7 +167,7 @@ function gobi_text(id, arg0, rand) {
   if (texts.length === 1) {
     return fill_self_call(texts[0]);
   }
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   let index = 2;
   if (rand_n(3) === 0) {
     index = 0;
