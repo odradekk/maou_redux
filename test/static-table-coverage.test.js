@@ -211,7 +211,12 @@ engine_test(
   '游戏代码地址里的每张表，引擎都认识（缺表时一、二段写入被丢弃，三段直接崩溃）',
   () => {
     const loader = load_all_products();
+    // 单字母全局是 EraBasic 时代的外部变量，引擎没有对应的静态表，读出来
+    // 恒为 undefined（代码里按 `|| 0` 兜底）。K11 夜袭按 F 选择蜜穴或肛门，
+    // 这一处随 #828 从 era0 显式写成 era.get，保留原行为。
+    const LEGACY_SINGLE_LETTER_GLOBALS = new Set(['f:0']);
     const unknown = collect_addresses()
+      .filter(({ address }) => !LEGACY_SINGLE_LETTER_GLOBALS.has(address))
       .filter(({ table }) => {
         const key = static_table_of(table);
         return key !== undefined && !loader.static_data[key];
