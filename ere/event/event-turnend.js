@@ -48,7 +48,7 @@ const era_exflag = require('#/era-utils/era-exflag');
 const era_modsave = require('#/era-utils/era-modsave');
 const { name_reset } = require('#/system/chara/char-make');
 const { party_char_del } = require('#/system/dungeon/dungeon-party');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 const { EVENT } = require('#/data/event-name-const');
 const {
@@ -267,12 +267,12 @@ async function debug_check(rand = default_rand) {
         EraChara.get(victim).cflag.get(1) === 0
       ) {
         await era.printAndWait(
-          `${chara_callname(victim)}的房间，刚好在宝库的正上方。`,
+          `${chara_name(victim)}的房间，刚好在宝库的正上方。`,
         );
         await era.printAndWait(
           '睡梦中的她没有任何防备，不幸地被猛烈的爆炸所淹没。',
         );
-        await era.printAndWait(`${chara_callname(victim)}被炸死了。`);
+        await era.printAndWait(`${chara_name(victim)}被炸死了。`);
         // 引用作废 + 队伍清理 + 除名 + 名字表重建（erase_chara）
         erase_chara(victim);
         victim = -1;
@@ -286,7 +286,7 @@ async function debug_check(rand = default_rand) {
   // —— 第二段：失控奴隶 → 自身的魔力爆炸 ——
   const runaway = era_exflag.runaway_slave_id;
   if (runaway > 0 && not_in_ending) {
-    const runaway_name = chara_callname(runaway); // LOCALS
+    const runaway_name = chara_name(runaway); // LOCALS
     era.drawLine(); // 分隔线 + 首行
     await era.printAndWait('整个地下城，其实就是一个巨大的封印，');
     await era.waitAnyKey(true); // FORCEWAIT
@@ -320,9 +320,9 @@ async function debug_check(rand = default_rand) {
         EraChara.get(neighbour).cflag.get(1) === 0
       ) {
         await era.printAndWait(
-          `${chara_callname(neighbour)}因为房间就在${runaway_name}的旁边，也被她暴走的魔力波及了。`,
+          `${chara_name(neighbour)}因为房间就在${runaway_name}的旁边，也被她暴走的魔力波及了。`,
         );
-        await era.printAndWait(`${chara_callname(neighbour)}也被炸死了。`);
+        await era.printAndWait(`${chara_name(neighbour)}也被炸死了。`);
         // 同上（erase_chara）
         erase_chara(neighbour);
         neighbour = -1;

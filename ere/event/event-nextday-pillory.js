@@ -26,7 +26,7 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 const { clothtype_main2_text } = require('#/utils/clothtype-utils');
 const {
@@ -137,8 +137,8 @@ async function pillory(rand = default_rand) {
     return 0; // 晒し台状態以外は除外
   }
 
-  const name = chara_callname(cid); // %SAVESTR:TARGET%
-  const master = chara_callname(0); // %CALLNAME:MASTER%
+  const name = chara_name(cid); // %SAVESTR:TARGET%
+  const master = chara_name(0); // %CALLNAME:MASTER%
   const talent = (n) => EraChara.get(cid).talent.get(n) || 0;
   const cflag = (n) => EraChara.get(cid).cflag.get(n) || 0;
 

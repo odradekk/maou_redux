@@ -55,7 +55,7 @@ const {
 const { check_sellassiable } = require('#/system/stronghold/sale');
 const { yokubo_up_check } = require('#/system/train/ability-check');
 const { ABLUP_HANDLERS, HANDLER_QUIET } = require('#/system/train/juel-check');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { NBSP, pad_display, pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { print_button_grid } = require('#/utils/button-grid');
 
@@ -143,7 +143,7 @@ function draw_list(select_menu, no_page) {
       [
         {
           content:
-            `${pad_display(chara_callname(0), 12)}${NBSP.repeat(8)} ` +
+            `${pad_display(chara_name(0), 12)}${NBSP.repeat(8)} ` +
             `LV${pad_left(String(cflag(0, 9)), 4)}`,
         },
       ],
@@ -282,7 +282,7 @@ async function ability_up_core(arg) {
   for (;;) {
     await change_screen();
     era.drawLine(); // 分割线
-    era.print(chara_callname(arg)); // 目标名
+    era.print(chara_name(arg)); // 目标名
     era.drawLine(); // 点线分割线
     show_info_exp(arg);
     show_juel(arg);

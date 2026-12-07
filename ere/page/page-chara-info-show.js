@@ -73,7 +73,7 @@ const {
 } = require('#/page/components/chara-appearance');
 const { show_talent_condition } = require('#/page/page-chara-talent-condition');
 const { get_job_name } = require('#/page/page-select-target');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { NBSP, pad_display, pad_left } = require('#/utils/display-width');
 const { default_rand } = require('#/utils/numeric');
 
@@ -247,9 +247,7 @@ async function sacrifice_flow(cid, background) {
     // 横幅第一行：分割线 + ` 魔王之影 『 … 』 ` + 分割线 +
     // 尾随两个空格 + 两个换行——头一个 \n 收行，第二个是
     // 两行横幅之间的真空行（#615）
-    era.print(
-      `${dashes()} 魔王之影 『 ${chara_callname(shadow)} 』 ${dashes()}  `,
-    );
+    era.print(`${dashes()} 魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}  `);
     era.println(); // 第二个 \n：横幅之间的真空行
     // 横幅第二行：分割线 + `< 完 全 召 唤 >` + 分割线与尾随两个空格——
     // 三段是同一显示行（#615：此前被拆成三行）
@@ -308,7 +306,7 @@ async function sacrifice_flow(cid, background) {
       // 纯文本行玩家敲不进编号，这一支就成了死路。
       const state = cflag(id, 1);
       const color = cflag(id, 700) ? SACRIFICED_COLOR : LIST_COLORS.get(state);
-      const label = `${pad_display(chara_callname(id), 12)} （${get_look_info(id, SACRIFICE_KINDS[page])}） ${pad_display(get_job_name(id), 6)} LV${pad_left(String(cflag(id, 9)), 3)} ${cflag(id, 700) ? '[☆]' : ''}`;
+      const label = `${pad_display(chara_name(id), 12)} （${get_look_info(id, SACRIFICE_KINDS[page])}） ${pad_display(get_job_name(id), 6)} LV${pad_left(String(cflag(id, 9)), 3)} ${cflag(id, 700) ? '[☆]' : ''}`;
       // 编号前缀由引擎按 showAcc 自动拼（正文不写 `[N]`，AGENTS.md 那条硬约束）
       era.printButton(label, id, color === undefined ? undefined : { color });
     }
@@ -364,9 +362,7 @@ async function sacrifice_flow(cid, background) {
       }
       // 献祭确认
       era.println();
-      era.print(
-        `确定要将 ${chara_callname(result)} 献祭？（*将永远失去这个奴隶）`,
-      );
+      era.print(`确定要将 ${chara_name(result)} 献祭？（*将永远失去这个奴隶）`);
       era.println();
       // 两个选项也是真按钮（#530）：本轮白名单为空时它们「碰巧」能用（自由
       // 输入），一旦上面多打一枚按钮就成了死路——按通则一律按钮化
@@ -375,7 +371,7 @@ async function sacrifice_flow(cid, background) {
       era.printButton('终止', 0);
       const confirm = await era.input();
       if (confirm === 1) {
-        era.print(`${chara_callname(result)} 成为了祭品之一`);
+        era.print(`${chara_name(result)} 成为了祭品之一`);
         await era.waitAnyKey();
         sacrifice_chara(shadow, result, page);
       }

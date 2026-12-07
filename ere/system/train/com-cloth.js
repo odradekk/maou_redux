@@ -85,7 +85,7 @@ const {
   clothtype_special_text,
   clothtype_text,
 } = require('#/utils/clothtype-utils');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 // CFLAG:40 着衣位域：1 内裤 2 胸罩 4 上装 8 裙
 // 16 裤 64 特别服装
@@ -501,7 +501,7 @@ function soiled_unusable(mask, poop_bit, pee_bit) {
  * @returns {Promise<number>} 返回 0（全部出口；回合取消语义见文件头）
  */
 async function com110({ target }) {
-  const name = chara_callname(target);
+  const name = chara_name(target);
 
   for (;;) {
     era.print('穿脱衣服');
@@ -762,7 +762,7 @@ async function com110({ target }) {
  * @returns {Promise<number>} 返回 0 / 1
  */
 async function com111({ target }) {
-  const name = chara_callname(target);
+  const name = chara_name(target);
 
   for (;;) {
     era.print('撕破衣服'); // 撕破菜单标题

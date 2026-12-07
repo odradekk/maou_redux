@@ -847,9 +847,9 @@ export default [
   {
     desc: 'M6961 MUSEUM 反抗口上：反抗刻印 Lv3 错判为 Lv2',
     file: 'ere/event/event-museum.js',
-    find: "        locals = '射精';\n\n        if (EraChara.get(a).talent.get(130)) {\n          await era.printAndWait(\n            `稍微一碰就会喷出母乳的${chara_callname(a)}的乳首也被变换、从勃起的尖端喷出了水…`,\n          );\n          locals += '喷乳';\n        }\n\n        if (\n          EraChara.get(target).mark.get(3) === 3 &&",
+    find: "        locals = '射精';\n\n        if (EraChara.get(a).talent.get(130)) {\n          await era.printAndWait(\n            `稍微一碰就会喷出母乳的${chara_name(a)}的乳首也被变换、从勃起的尖端喷出了水…`,\n          );\n          locals += '喷乳';\n        }\n\n        if (\n          EraChara.get(target).mark.get(3) === 3 &&",
     replace:
-      "        locals = '射精';\n\n        if (EraChara.get(a).talent.get(130)) {\n          await era.printAndWait(\n            `稍微一碰就会喷出母乳的${chara_callname(a)}的乳首也被变换、从勃起的尖端喷出了水…`,\n          );\n          locals += '喷乳';\n        }\n\n        if (\n          EraChara.get(target).mark.get(3) === 2 &&",
+      "        locals = '射精';\n\n        if (EraChara.get(a).talent.get(130)) {\n          await era.printAndWait(\n            `稍微一碰就会喷出母乳的${chara_name(a)}的乳首也被变换、从勃起的尖端喷出了水…`,\n          );\n          locals += '喷乳';\n        }\n\n        if (\n          EraChara.get(target).mark.get(3) === 2 &&",
     tests: ['event-museum'],
     must_mention: '反抗刻印 3 与反抗素质进入叛逆口上',
   },

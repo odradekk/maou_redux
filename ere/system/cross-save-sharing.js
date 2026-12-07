@@ -14,7 +14,7 @@ const { is_state } = require('#/system/flow/game-state');
 const { handle_load } = require('#/event/event-load');
 const era_flag = require('#/era-utils/era-flag');
 const era_global = require('#/era-utils/era-global');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 const BACKUP_SLOT = 999;
 const SHARE_SLOT_FIRST = 1000;
@@ -100,7 +100,7 @@ function serialize_character(cid) {
     EraChara.get(cid).cflag.get(190),
     cid, // NO:CHARA；ere 的角色 ID 即预设编号
     EraChara.get(cid).cflag.get(9),
-    chara_callname(cid), // NICKNAME 的等价名字载体
+    chara_name(cid), // NICKNAME 的等价名字载体
   ];
   for (const [size, view_of] of TABLE_SIZES) {
     fields.push(sparse_values(cid, view_of, size));
@@ -177,7 +177,7 @@ async function export_menu() {
     for (const cid of era.getAddedCharacters()) {
       if (cid === 0 || EraChara.get(cid).cflag.get(1) !== 0) continue;
       era.printButton(
-        `${chara_callname(cid)} LV${EraChara.get(cid).cflag.get(9)}\u3000HP ${EraChara.get(cid).base.get(0)}／${EraChara.get(cid).maxbase.get(0)} 调教次数 ${EraChara.get(cid).cflag.get(10)}`,
+        `${chara_name(cid)} LV${EraChara.get(cid).cflag.get(9)}\u3000HP ${EraChara.get(cid).base.get(0)}／${EraChara.get(cid).maxbase.get(0)} 调教次数 ${EraChara.get(cid).cflag.get(10)}`,
         cid,
         selected.includes(cid) ? { color: '#66ffff' } : undefined,
       );
@@ -194,7 +194,7 @@ async function export_menu() {
     const result = await era.input();
     if (result === EXPORT_CANCEL) return 0;
     if (result === EXPORT_DECIDE && selected.length > 0) {
-      selected.forEach((cid) => era.print(chara_callname(cid)));
+      selected.forEach((cid) => era.print(chara_name(cid)));
       era.print(`${selected.length}名勇者就可以了吗？`);
       era.printButton('好的', 0);
       era.printButton('不要', 1);

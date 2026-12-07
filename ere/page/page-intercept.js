@@ -45,7 +45,7 @@ const { gohoubi_request } = require('#/system/stronghold/gohoubi-request');
 const { add_ex_item } = require('#/system/dungeon/ex-item');
 const { life_list_item } = require('#/page/page-life-list');
 const { change_screen } = require('#/utils/screen-change');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 const { getbit } = require('#/kojo/kojo-dungeon-bitch-log');
 const { print_button_grid } = require('#/utils/button-grid');
@@ -154,9 +154,8 @@ function dispatchable_ids() {
 /** 拒因对应的提示（BASE/BUSY 无提示，只 CLEARLINE 1 回输入） */
 const REJECT_MESSAGES = {
   MASTER: () => '魔王大人，亲自迎击的话，这几天就不能爱爱了哦！才不要！',
-  UNTAMED: (cid) => `${chara_callname(cid)}还未被驯服，拒绝你的命令了。`,
-  PREGNANT: (cid) =>
-    `${chara_callname(cid)}怀孕了，派孕妇打仗是违反月内瓦条约的～`,
+  UNTAMED: (cid) => `${chara_name(cid)}还未被驯服，拒绝你的命令了。`,
+  PREGNANT: (cid) => `${chara_name(cid)}怀孕了，派孕妇打仗是违反月内瓦条约的～`,
   GUARD: () => '待着身边的才叫近卫嘛。',
   CHILD: () => '毕竟是自己的孩子，怎么忍心随意放手嘛。',
 };
@@ -175,7 +174,7 @@ async function print_wait(text) {
  * @param {number} item_get 道具补给标志
  */
 function draw_settings(select, floor, work, item_get) {
-  era.print(`${chara_callname(select)}的迎击设定`);
+  era.print(`${chara_name(select)}的迎击设定`);
   era.drawLine(); // （DRAWLINE + 出发阶层行）
   era.printButton(`出发阶层　　　- ${floor}层`, 0);
   era.printButton(`迎击时顺便　　- ${WORK_TEXTS[work] ?? '内职'}`, 1);
@@ -203,7 +202,7 @@ function draw_settings(select, floor, work, item_get) {
 async function pick_floor(select) {
   for (;;) {
     era.print('出发层设定');
-    era.print(`可用魔王的力量把${chara_callname(select)}传送到任意阶层。`);
+    era.print(`可用魔王的力量把${chara_name(select)}传送到任意阶层。`);
     era.print('从那一层出发？ (1-9)');
     for (let f = FLOOR_MIN; f <= FLOOR_MAX; f += 1) {
       era.printButton(String(f), f); // 的 [1] [2] … [9]
@@ -387,14 +386,14 @@ async function intercept(rand = default_rand) {
         talent(result, 254) === 1 &&
         era_flag.money < DISPATCH_COST
       ) {
-        await print_wait(`金钱不足，${chara_callname(result)}无视了你的命令`);
+        await print_wait(`金钱不足，${chara_name(result)}无视了你的命令`);
         continue;
       }
       // 支付提示（真正扣款在出击决定里）
       if (cflag(result, 0) === 0) {
         era.print('支付了金钱');
       }
-      era.print(`*${chara_callname(result)}作为你的爪牙外出迎击了*`); // 原版是 PRINTW
+      era.print(`*${chara_name(result)}作为你的爪牙外出迎击了*`); // 原版是 PRINTW
       // 播报后等键再进迎击设定（ADR-0009：换屏前的输出先经按键确认）
       await era.waitAnyKey();
       select = result;

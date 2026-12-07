@@ -47,7 +47,7 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_tflag = require('#/era-utils/era-tflag');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { times } = require('#/utils/numeric');
 const {
   clothtype_main2_text,
@@ -293,7 +293,7 @@ function print_love_exp(target, e) {
 function record_player_first_kiss(player, target, code) {
   if (EraChara.get(player).cflag.get(16) === -1) {
     EraChara.get(player).cflag.set(16, code);
-    EraChara.get(player).cstr.set(4, chara_callname(target)); // CSTR:4 = 初吻对象名
+    EraChara.get(player).cstr.set(4, chara_name(target)); // CSTR:4 = 初吻对象名
   }
 }
 
@@ -1202,7 +1202,7 @@ async function event_seitsu(target, player) {
     return 0;
   }
   era.print(
-    `${chara_callname(player)}的阴茎被吸啜着，${chara_callname(target)}开始精通这个了…`,
+    `${chara_name(player)}的阴茎被吸啜着，${chara_name(target)}开始精通这个了…`,
   );
   EraChara.get(target).talent.set(135, 0); // 未熟剥落（talent:135 属主 train）
   return 1;
@@ -1330,7 +1330,7 @@ async function event_junyu(target, player) {
   ) {
     return 0;
   }
-  era.print(`${chara_callname(target)}的乳房被玩弄着，里面的母乳漏出来了…`);
+  era.print(`${chara_name(target)}的乳房被玩弄着，里面的母乳漏出来了…`);
   EraChara.get(target).talent.set(130, 1); // （talent:130 属主 chara，走门面）
   return 1;
 }
@@ -1588,7 +1588,7 @@ async function com6(com_context) {
   if (EraChara.get(target).cflag.get(16) === -1) {
     era_tflag.set(13, 1); // 初吻
     EraChara.get(target).cflag.set(16, 1);
-    EraChara.get(target).cstr.set(4, chara_callname(player)); // CSTR:4 = 初吻对象名
+    EraChara.get(target).cstr.set(4, chara_name(player)); // CSTR:4 = 初吻对象名
     love_e += 20;
     if (era_flag.assiplay && assi > 0) {
       // 初吻对象是助手时，对象对助手的关系 +10（==10 抬 110、>200 钳 200）
@@ -2079,7 +2079,7 @@ async function print_pregnancy_kick(target, target_name) {
 async function train_message_b_0() {
   const target = era_flag.target;
   const player = era_flag.player;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
 
   // 服装前缀（#215，ere/utils/clothtype-utils.js）
   const cloth_bits = EraChara.get(target).cflag.get(40);
@@ -2123,7 +2123,7 @@ async function train_message_b_0() {
     line += '狗的舌头舔舐着';
   } else {
     // 普通支
-    line += chara_callname(player);
+    line += chara_name(player);
     const mouth_stain = EraChara.get(target).stain.get(0);
     const kissable =
       (mouth_stain < 2 ||
@@ -2151,8 +2151,8 @@ function monster_species_text(species, table) {
 /** train_message_b_1：舔阴。 */
 async function train_message_b_1() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
+  const target_name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
   const lust3 = EraChara.get(target).param.get(5) >= PALAMLV[3];
   const futanari = EraChara.get(target).talent.get(121);
 
@@ -2255,8 +2255,8 @@ async function train_message_b_1() {
 /** train_message_b_2：肛门爱抚。 */
 async function train_message_b_2() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
+  const target_name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
   const deep =
     EraChara.get(target).param.get(5) >= PALAMLV[3] &&
     EraChara.get(target).abl.get(3) >= 3;
@@ -2311,8 +2311,8 @@ async function train_message_b_2() {
 /** train_message_b_3：自慰，读取判定段的 last_order.a/v。 */
 async function train_message_b_3(rand) {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
+  const target_name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
   const { a, v } = order_state;
 
   // 牡奴/牝奴称呼（rand(2) 参与分流）
@@ -2403,8 +2403,8 @@ async function train_message_b_3(rand) {
 /** train_message_b_4：口交。 */
 async function train_message_b_4(rand) {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
+  const target_name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
   const lust3 = EraChara.get(target).param.get(5) >= PALAMLV[3];
 
   const head = EraChara.get(target).tequip.get(89) ? '狗' : player_name;
@@ -2425,9 +2425,9 @@ async function train_message_b_4(rand) {
 /** train_message_b_5：胸爱抚。 */
 async function train_message_b_5() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
-  const assi_name = chara_callname(era_flag.assi);
+  const target_name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
+  const assi_name = chara_name(era_flag.assi);
   const teq = (idx) => EraChara.get(target).tequip.get(idx) !== 0;
   const talent = (i) => EraChara.get(target).talent.get(i);
   // 前缀与后文分步拼接，只在一行完整时输出。
@@ -2609,8 +2609,8 @@ async function train_message_b_5() {
 /** train_message_b_6：接吻。 */
 async function train_message_b_6() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
+  const target_name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
   const teq = (idx) => EraChara.get(target).tequip.get(idx) !== 0;
   const talent = (i) => EraChara.get(target).talent.get(i);
   const clear_minded = era_tflag.get(899) === 0;
@@ -2707,8 +2707,8 @@ async function train_message_b_6() {
 /** train_message_b_7：自己扒开。 */
 async function train_message_b_7() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
+  const target_name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
   const talent = (i) => EraChara.get(target).talent.get(i);
   const abl = (i) => EraChara.get(target).abl.get(i);
   const teq = (idx) => EraChara.get(target).tequip.get(idx) !== 0;
@@ -2805,8 +2805,8 @@ async function train_message_b_7() {
 /** train_message_b_8：插入手指。 */
 async function train_message_b_8() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
+  const target_name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
   const teq = (idx) => EraChara.get(target).tequip.get(idx) !== 0;
   const exp_v = EraChara.get(target).exp.get(0);
   const lube4 = EraChara.get(target).param.get(3) >= PALAMLV[4];
@@ -2891,8 +2891,8 @@ async function train_message_b_8() {
 /** train_message_b_9：舔肛。 */
 async function train_message_b_9() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
+  const target_name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
   const deep =
     EraChara.get(target).param.get(5) >= PALAMLV[3] &&
     EraChara.get(target).abl.get(3) >= 3;
@@ -2938,8 +2938,8 @@ async function train_message_b_9() {
  */
 async function train_message_a_0() {
   const target = era_flag.target;
-  const player_name = chara_callname(era_flag.player);
-  const target_name = chara_callname(target);
+  const player_name = chara_name(era_flag.player);
+  const target_name = chara_name(target);
 
   // SELECTCOM == 0 由分发表保证；另两项在此检查。
   // 紧缚或失神时不输出反应，
@@ -3019,8 +3019,8 @@ async function train_message_a_0() {
 /** train_message_a_1：舔阴。 */
 async function train_message_a_1() {
   const target = era_flag.target;
-  const player_name = chara_callname(era_flag.player);
-  const target_name = chara_callname(target);
+  const player_name = chara_name(era_flag.player);
+  const target_name = chara_name(target);
   if (era_tflag.get(899) > 1) {
     return; // 检查（SELECTCOM == 1 由分发表保证）
   }
@@ -3067,7 +3067,7 @@ async function train_message_a_1() {
 /** train_message_a_2：肛门爱抚。 */
 async function train_message_a_2() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   if (era_tflag.get(899) > 1) {
     return; // 检查
   }
@@ -3104,7 +3104,7 @@ async function train_message_a_2() {
 /** train_message_a_3：自慰，不检查 TFLAG:899。 */
 async function train_message_a_3() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   const talent = (i) => EraChara.get(target).talent.get(i);
   const abl17 = EraChara.get(target).abl.get(17);
 
@@ -3188,8 +3188,8 @@ async function train_message_a_3() {
 /** train_message_a_5：胸爱抚。 */
 async function train_message_a_5() {
   const target = era_flag.target;
-  const player_name = chara_callname(era_flag.player);
-  const target_name = chara_callname(target);
+  const player_name = chara_name(era_flag.player);
+  const target_name = chara_name(target);
   const talent = (i) => EraChara.get(target).talent.get(i);
   const teq = (idx) => EraChara.get(target).tequip.get(idx) !== 0;
 

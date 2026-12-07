@@ -14,7 +14,7 @@
  *   - 随机取一条演出按 kojo-dungeon-ravish-man.js 先例
  *     译为 `pick(list, rand)` + `rand` 形参（缺省 Math.random，测试注入
  *     定值序）；
- *   - 角色称呼读 chara_callname（#5 决议，callname 表无引擎对应）。
+ *   - 角色姓名读 chara_name（#5 决议，callname 表无引擎对应）。
  *   - **sabbath_day 的种族向分支（TALENT:315==11/12「大地女神」「大海女神」
  *     冒渎）是死代码，不构造**：函数入口的无条件检查要求「至少持有法术或
  *     咒术之一」，而这两个种族分支要触发，必须先让 TALENT:250 分支与
@@ -31,7 +31,7 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_item = require('#/era-utils/era-item');
 const era_flag = require('#/era-utils/era-flag');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 
 function talent(cid, n) {
@@ -89,7 +89,7 @@ async function sabbath(cid, rand = default_rand) {
   let count_s = 0;
   let count_z = 0;
 
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   const is_futa = talent(cid, 121) !== 0; // 扶她
   const is_male = talent(cid, 122) !== 0; // 男奴隶
 
@@ -289,7 +289,7 @@ async function sabbath_day(cid, rand = default_rand) {
   }
 
   const user = rand(4); // 题材编号
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   // 段首的空行：上一事件的收尾已结束当前行，这里补一个空行
   era.println();
   // 仪式播报之后是空源码行（没有换行输出），故不补空行

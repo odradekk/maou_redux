@@ -198,7 +198,7 @@ export default [
     // 的「11 种怪物分派」断言（输出须含被凌辱者名「冒险者」）拦截。
     desc: 'M421 H14 插值承载改坏：arg_name_of 返回固定字符串',
     file: 'ere/kojo/kojo-dungeon-ravish-man.js',
-    find: '  return chara_callname(arg);',
+    find: '  return chara_name(arg);',
     replace: "  return '某人';",
     tests: ['kojo-dungeon-ravish-man'],
     must_mention: '怪物分派',
@@ -20288,12 +20288,12 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3142 K0 EVENTTRAIN NORMAL 总开关检查删松（<= 0 改 < 0）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: `  const assi_name = assi >= 0 ? chara_callname(assi) : '';
+    find: `  const assi_name = assi >= 0 ? chara_name(assi) : '';
 
   if (era_flag.kojo_switch <= 0) {
     return 0;
   }`,
-    replace: `  const assi_name = assi >= 0 ? chara_callname(assi) : '';
+    replace: `  const assi_name = assi >= 0 ? chara_name(assi) : '';
 
   if (era_flag.kojo_switch < 0) {
     return 0;
@@ -20620,11 +20620,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3176 K0 PALAMCNG 助手调教检查删松（ASSI/ASSIPLAY 改恒 false）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: `  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+    find: `  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (era_flag.assi > 0 && era_flag.assiplay) {`,
-    replace: `  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+    replace: `  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
   if (false) { // 变异：助手检查删松`,
@@ -21452,10 +21452,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3419 K14 GOHOUBI_REQUEST 接吻(4)档台词改字（#245）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `      \`\${chara_callname(a)}提出了回来之后想与你接吻的奖励。\`,
-    );`,
+    find: '    await era.printAndWait(`${chara_name(a)}提出了回来之后想与你接吻的奖励。`);',
     replace:
-      '      `${chara_callname(a)}提出了回来之后想与你接吻的奖励。（变异）`,\n    );',
+      '    await era.printAndWait(`${chara_name(a)}提出了回来之后想与你接吻的奖励。（变异）`);',
     tests: ['kojo-k14-nobleman'],
     must_mention: 'GOHOUBI_REQUEST CFLAG:504==4',
   },
@@ -29535,10 +29534,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M12800 K12 褒美请求·兽名拆回三条（#625：兽名与前后文又各占一行）',
     file: 'ere/kojo/kojo-k12-intellectual.js',
     find: `    await era.printAndWait(
-      \`\${chara_callname(a)}提出了与\` + beast_word + \`交尾的要求\`,
+      \`\${chara_name(a)}提出了与\` + beast_word + \`交尾的要求\`,
     );`,
     replace:
-      '    await era.print(`${chara_callname(a)}提出了与`); // 变异：拆回\n' +
+      '    await era.print(`${chara_name(a)}提出了与`); // 变异：拆回\n' +
       '    await era.print(beast_word); // 变异：拆回\n' +
       '    await era.printAndWait(`交尾的要求`); // 变异：拆回',
     tests: ['kojo-k12-intellectual'],
@@ -29548,10 +29547,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M12801 K14 褒美请求·兽名拆回三条（#625：兽名与前后文又各占一行）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
     find: `    await era.printAndWait(
-      \`\${chara_callname(a)}提出了想要和\` + beast_word + \`进行交配的奖励。\`,
+      \`\${chara_name(a)}提出了想要和\` + beast_word + \`进行交配的奖励。\`,
     );`,
     replace:
-      '    await era.print(`${chara_callname(a)}提出了想要和`); // 变异：拆回\n' +
+      '    await era.print(`${chara_name(a)}提出了想要和`); // 变异：拆回\n' +
       '    await era.print(beast_word); // 变异：拆回\n' +
       '    await era.printAndWait(`进行交配的奖励。`); // 变异：拆回',
     tests: ['kojo-k14-nobleman'],

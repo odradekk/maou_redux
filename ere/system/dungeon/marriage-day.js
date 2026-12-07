@@ -15,7 +15,7 @@ const {
   dungeon_town_lover,
   dungeon_town_lover_chara_enter,
 } = require('#/system/dungeon/dungeon-lovers');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
@@ -28,7 +28,7 @@ const {
   battle_column,
 } = require('#/system/dungeon/battle-state');
 
-const name_of = (cid) => chara_callname(cid);
+const name_of = (cid) => chara_name(cid);
 const marriage_name = (cid) => item_name(EraChara.get(cid).cflag.spouse || 0);
 const talent_name = (index) => era.get(`talentname:${index}`) ?? '';
 // ITEM[怪物编号] = 当前持有的对应怪物数量（婚后事件的配偶存在判断条件）。

@@ -12,7 +12,7 @@ const era_tflag = require('#/era-utils/era-tflag');
 const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { adv_com_family, get_adv_com } = require('#/system/train/com-adv');
 const { com_order } = require('#/system/train/com-order');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { idiv_trunc, times_exact } = require('#/utils/numeric');
 const {
   COM_MISSING,
@@ -375,7 +375,7 @@ function love_exp(target, amount) {
 function player_first_kiss(target, player, code) {
   if (EraChara.get(target).cflag.get(16) === -1) {
     EraChara.get(target).cflag.set(16, code);
-    EraChara.get(target).cstr.set(4, chara_callname(player));
+    EraChara.get(target).cstr.set(4, chara_name(player));
     era_tflag.set(13, 1);
   }
 }
@@ -1551,10 +1551,10 @@ com_able_family.register(38, async () => {
 // —— train_message_b：30-38 的 B 文 ——
 
 function target_name() {
-  return chara_callname(era_flag.target);
+  return chara_name(era_flag.target);
 }
 function player_name() {
-  return chara_callname(era_flag.player);
+  return chara_name(era_flag.player);
 }
 
 async function train_message_b_30() {

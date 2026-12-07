@@ -83,7 +83,7 @@ const {
   cm_ns_exp,
 } = require('#/system/chara/chara-make');
 const { random_self_call } = require('#/system/chara/chara-self-call');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { input_text } = require('#/utils/input-text');
 const { default_rand } = require('#/utils/numeric');
 
@@ -775,7 +775,7 @@ async function chara_first_xp(cid, rand = default_rand) {
       const position = await era.input({
         rule: `(?:${KISS_POSITIONS.join('|')})`,
       });
-      kiss_name = chara_callname(0); // %SAVESTR:MASTER%
+      kiss_name = chara_name(0); // %SAVESTR:MASTER%
       kiss = position;
     } else if (kiss === 995) {
       // 野狗：部位码加到 995 上（996/997/998）
@@ -814,7 +814,7 @@ async function chara_first_xp(cid, rand = default_rand) {
           era.printButton('肛门', 401);
           const position = await era.input();
           // 按钮集就是 KISS_POSITIONS 四项，故不再有越界重问
-          kiss_name = chara_callname(0);
+          kiss_name = chara_name(0);
           kiss = position;
         }
         break;
@@ -957,7 +957,7 @@ async function chara_first_xp(cid, rand = default_rand) {
       } else if (local === 0) {
         // %SAVESTR:LOCAL% —— LOCAL 此处为 0 / 1（CFLAG:15=1 或 2），
         // SAVESTR:0 是魔王的称呼（#5 决议：SAVESTR:x ↔ callname:x:-1）
-        era.print(`[初体验对象：${chara_callname(local)}]`);
+        era.print(`[初体验对象：${chara_name(local)}]`);
       } else {
         era.print(`[初体验对象：${EraChara.get(cid).cstr.get(3) || ''}]`);
       }
@@ -1013,11 +1013,11 @@ async function char_custom(cid, mode, rand = default_rand) {
     // 页眉用制表符分段（标题／现价值／页码），\t 保留。
     if (mode === 0) {
       era.print(
-        `设定角色属性（${chara_callname(cid)}）\t角色现价值为${price}\t\t<${page + 1}/${PAGE_COUNT}>`,
+        `设定角色属性（${chara_name(cid)}）\t角色现价值为${price}\t\t<${page + 1}/${PAGE_COUNT}>`,
       );
     } else {
       era.print(
-        `修改角色属性（${chara_callname(cid)}）\t\t\t<${page + 1}/${PAGE_COUNT}>`,
+        `修改角色属性（${chara_name(cid)}）\t\t\t<${page + 1}/${PAGE_COUNT}>`,
       );
     }
     era.drawLine();
@@ -1082,7 +1082,7 @@ async function char_custom(cid, mode, rand = default_rand) {
             EraChara.get(cid).cflag.set(111, 0);
           }
           price = chara_cost(cid); // 再次检查价格
-          era.print(`${chara_callname(cid)}的最终价格是${price}点，可以吗？`);
+          era.print(`${chara_name(cid)}的最终价格是${price}点，可以吗？`);
           // 的两项 → 按钮（同上）
           era.printButton('好，就是这样了！', 1);
           era.printButton('我还想再修改一下。', 2);
@@ -1097,7 +1097,7 @@ async function char_custom(cid, mode, rand = default_rand) {
                 continue draw; // GOTO DRAW_PAGE
               }
               era.print(
-                `花费金钱${price}点，${chara_callname(cid)}现已加入啃鸡鸡豪华午餐。`,
+                `花费金钱${price}点，${chara_name(cid)}现已加入啃鸡鸡豪华午餐。`,
               ); // PRINTFORMW
               await era.waitAnyKey();
               era_flag.money -= price; // MONEY -= PRICE
@@ -1111,7 +1111,7 @@ async function char_custom(cid, mode, rand = default_rand) {
           }
         }
         // ARG:1 == 1：直接完成
-        era.print(`${chara_callname(cid)}现已加入啃鸡鸡豪华午餐。`);
+        era.print(`${chara_name(cid)}现已加入啃鸡鸡豪华午餐。`);
         await era.waitAnyKey();
         return;
       }

@@ -51,7 +51,7 @@ const { item_detox } = require('#/system/equip/item-detox');
 const { trap_price } = require('#/system/dungeon/dungeon-trap');
 const { life_list } = require('#/page/page-life-list');
 const { change_screen } = require('#/utils/screen-change');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { print_button_grid } = require('#/utils/button-grid');
 const { item_of } = require('#/utils/item-of');
@@ -608,7 +608,7 @@ async function buy_simple(bought) {
   if (bought === 38) {
     era_exflag.legit_money -= 100000;
     era.print(
-      `《${chara_callname(0)}掌握了【${era.get('talentname:91') ?? ''}】》`,
+      `《${chara_name(0)}掌握了【${era.get('talentname:91') ?? ''}】》`,
     );
     EraChara.get(0).talent.set(91, 1);
     item_of(bought).count = 0;
@@ -922,14 +922,14 @@ async function use_item(bought) {
       (EraChara.get(result).base.get(0) || 0) ===
         (EraChara.get(result).maxbase.get(0) || 0)
     ) {
-      era.print(`${chara_callname(result)}的体力已经达到了最大值`);
+      era.print(`${chara_name(result)}的体力已经达到了最大值`);
       await era.waitAnyKey();
       continue;
     }
     // 否定点数已是 0 时熏香用不了
     if (bought === 31 && (EraChara.get(result).jewel.get(100) || 0) < 1) {
       era.print(
-        `${chara_callname(result)}的${era.get('palamname:100') ?? ''}点数已经不能再减少了`,
+        `${chara_name(result)}的${era.get('palamname:100') ?? ''}点数已经不能再减少了`,
       );
       await era.waitAnyKey();
       continue;
@@ -940,7 +940,7 @@ async function use_item(bought) {
       ((EraChara.get(result).base.get(10) || 0) === 0 ||
         (EraChara.get(result).talent.get(85) || 0) === 0)
     ) {
-      era.print(`${chara_callname(result)}已经不受寿命限制了`);
+      era.print(`${chara_name(result)}已经不受寿命限制了`);
       await era.waitAnyKey();
       continue;
     }
@@ -954,13 +954,9 @@ async function use_item(bought) {
         (EraChara.get(result).talent.get(154) || 0) !== 0)
     ) {
       if (EraChara.get(result).talent.get(153) || 0) {
-        era.print(
-          `怀孕中的${chara_callname(result)}不能使用${item_name(bought)}`,
-        );
+        era.print(`怀孕中的${chara_name(result)}不能使用${item_name(bought)}`);
       } else {
-        era.print(
-          `育儿中的${chara_callname(result)}不能使用${item_name(bought)}`,
-        );
+        era.print(`育儿中的${chara_name(result)}不能使用${item_name(bought)}`);
       }
       await era.waitAnyKey();
       continue;
@@ -989,7 +985,7 @@ const USE_EFFECTS = {
  * @param {number} cid 使用对象（角色 ID）
  */
 function apply_use_effect(bought, cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   if (bought === 29) {
     // 寄生回復：除虫本体在 ere/system/equip/item-detox.js（#333）
     era_exflag.legit_money -= USE_LEDGER[29];
@@ -1103,7 +1099,7 @@ function technique_of_master_up() {
   era_flag.skill_talent_item_count = 0;
   era_item.technique_level_book.count = 0; // 吃掉这件道具（本函数只服务 52 号）
   era_exflag.legit_money -= TECHNIQUE_UNIT_PRICE;
-  era.print(`《${chara_callname(0)}的技巧LV${level}了》`);
+  era.print(`《${chara_name(0)}的技巧LV${level}了》`);
 }
 
 module.exports = {

@@ -533,9 +533,9 @@ export default [
   {
     desc: 'M10605 收下播报的称呼取「已加入数 - 1」（#487：报的是别人的名字）',
     file: 'ere/system/chara/chara-make.js',
-    find: "        `${inport_cid === 0 ? '' : '异国的'}冒险者${chara_callname(newchara)}被囚禁在了地牢里！`,",
+    find: "        `${inport_cid === 0 ? '' : '异国的'}冒险者${chara_name(newchara)}被囚禁在了地牢里！`,",
     replace:
-      "        `${inport_cid === 0 ? '' : '异国的'}冒险者${chara_callname(era.getAddedCharacters().length - 1)}被囚禁在了地牢里！`,",
+      "        `${inport_cid === 0 ? '' : '异国的'}冒险者${chara_name(era.getAddedCharacters().length - 1)}被囚禁在了地牢里！`,",
     tests: ['chara-and-hair'],
     must_mention: '收下播报点名新加入的 3 号',
   },
@@ -661,9 +661,9 @@ export default [
   {
     desc: 'M10619 收下播报的「异国的」前缀判断反转（SIF LOCAL:0 加错档）',
     file: 'ere/system/chara/chara-make.js',
-    find: "        `${inport_cid === 0 ? '' : '异国的'}冒险者${chara_callname(newchara)}被囚禁在了地牢里！`,",
+    find: "        `${inport_cid === 0 ? '' : '异国的'}冒险者${chara_name(newchara)}被囚禁在了地牢里！`,",
     replace:
-      "        `${inport_cid === 0 ? '异国的' : ''}冒险者${chara_callname(newchara)}被囚禁在了地牢里！`,",
+      "        `${inport_cid === 0 ? '异国的' : ''}冒险者${chara_name(newchara)}被囚禁在了地牢里！`,",
     tests: ['chara-name'],
     must_mention: '非异国档不加「异国的」前缀',
   },

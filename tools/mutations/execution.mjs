@@ -451,8 +451,9 @@ export default [
   {
     desc: 'M7313 动物放生：把主角名写死成你',
     file: 'ere/event/event-banishment.js',
-    find: '      `${chara_callname(0)}将已经变成小动物的${name}放逐了。`,',
-    replace: '      `你将已经变成小动物的${name}放逐了。`,',
+    find: '    await era.printAndWait(`${chara_name(0)}将已经变成小动物的${name}放逐了。`);',
+    replace:
+      '    await era.printAndWait(`你将已经变成小动物的${name}放逐了。`);',
     tests: ['event-execution'],
     must_mention: '动物放生保留主角名与失去人类记忆的结句',
   },
@@ -475,7 +476,7 @@ export default [
   {
     desc: 'M7316 流放演出：失忆支把主角名写死成你',
     file: 'ere/event/event-banishment.js',
-    find: '      `被${chara_callname(0)}抹去记忆的${name}茫然失措，被放逐了`,',
+    find: '      `被${chara_name(0)}抹去记忆的${name}茫然失措，被放逐了`,',
     replace: '      `被你抹去记忆的${name}茫然失措，被放逐了`,',
     tests: ['event-execution'],
     must_mention: '诅咒、失忆与回归前世均使用实际主角名',
@@ -576,7 +577,7 @@ export default [
     file: 'ere/event/event-banishment.js',
     find: `  } else if (result === 3) {
     await era.printAndWait(
-      \`\${name}所有的力量都在被\${chara_callname(0)}打上烙印的那一瞬间封印了，\`,
+      \`\${name}所有的力量都在被\${chara_name(0)}打上烙印的那一瞬间封印了，\`,
     );`,
     replace: `  } else if (result === 3) {
     await era.printAndWait(
@@ -588,7 +589,7 @@ export default [
   {
     desc: 'M7329 动物末路：变形演出把主角名写死成你',
     file: 'ere/event/event-banishment.js',
-    find: '    `随后${chara_callname(0)}将${she(cid)}变成了${selected[0]}的样子。`,',
+    find: '    `随后${chara_name(0)}将${she(cid)}变成了${selected[0]}的样子。`,',
     replace: '    `随后你将${she(cid)}变成了${selected[0]}的样子。`,',
     tests: ['event-execution'],
     must_mention: '动物放生保留主角名与失去人类记忆的结句',
@@ -981,7 +982,7 @@ export default [
   {
     desc: 'M11376 处分分发：公开处刑开场播报写错',
     file: 'ere/event/event-execution-batch.js',
-    find: '    era.print(`${chara_callname(0)}把${name}公开处刑了。`);',
+    find: '    era.print(`${chara_name(0)}把${name}公开处刑了。`);',
     replace: '    era.print(`${name}被公开处刑了。`);',
     tests: ['event-execution-batch'],
     must_mention: '方法 1/2/3 分发：公开处刑 / 博物馆 / 猎奇处刑各自完成处置',
@@ -1691,18 +1692,18 @@ export default [
   {
     desc: 'M13818 单选版固定示众支照批量版写录像书架槽位',
     file: 'ere/event/event-execution.js',
-    find: '  const title = `魔族公厕${chara_callname(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  video_maturo2(cid);',
+    find: '  const title = `魔族公厕${chara_name(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  video_maturo2(cid);',
     replace:
-      '  const title = `魔族公厕${chara_callname(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  era.set(`videoarchive:${era.getAddedCharacters().indexOf(cid)}`, title);\n  video_maturo2(cid);',
+      '  const title = `魔族公厕${chara_name(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  era.set(`videoarchive:${era.getAddedCharacters().indexOf(cid)}`, title);\n  video_maturo2(cid);',
     tests: ['event-execution-variant-diff'],
     must_mention: '单选版不写书架',
   },
   {
     desc: 'M13819 单选版士兵化支照批量版写录像书架槽位',
     file: 'ere/event/event-execution.js',
-    find: '  const title = `魔王傀儡${chara_callname(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  video_maturo2(cid);',
+    find: '  const title = `魔王傀儡${chara_name(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  video_maturo2(cid);',
     replace:
-      '  const title = `魔王傀儡${chara_callname(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  era.set(`videoarchive:${era.getAddedCharacters().indexOf(cid)}`, title);\n  video_maturo2(cid);',
+      '  const title = `魔王傀儡${chara_name(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  era.set(`videoarchive:${era.getAddedCharacters().indexOf(cid)}`, title);\n  video_maturo2(cid);',
     tests: ['event-execution-variant-diff'],
     must_mention: '单选版不写书架',
   },

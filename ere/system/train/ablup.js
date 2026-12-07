@@ -63,7 +63,7 @@ const {
   jujun_up_check,
   yokubo_up_check,
 } = require('#/system/train/ability-check');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { NBSP } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { MASTER } = require('#/utils/master');
 
@@ -4032,7 +4032,7 @@ async function auto_ablup(
   if ((await decide_ablup99(target)) === 1) {
     await core_ablup99(target);
     era.print(
-      `${chara_callname(target)}的${era.get('markname:3')}下降为LV${EraChara.get(target).mark.get(3)}`,
+      `${chara_name(target)}的${era.get('markname:3')}下降为LV${EraChara.get(target).mark.get(3)}`,
     );
   }
 
@@ -4079,7 +4079,7 @@ async function auto_ablup_core(num, info) {
     const result = await core(target);
     if (result >= 0 && info) {
       era.print(
-        `${chara_callname(target)}的${era.get(`ablname:${num}`)}变为LV${EraChara.get(target).abl.get(num)}`,
+        `${chara_name(target)}的${era.get(`ablname:${num}`)}变为LV${EraChara.get(target).abl.get(num)}`,
       );
     }
   }

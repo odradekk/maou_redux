@@ -11,7 +11,7 @@ const era_videoarchive = require('#/era-utils/era-videoarchive');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const era_item = require('#/era-utils/era-item');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { times_trunc } = require('#/utils/numeric');
 
 const ARCHIVE_SIZE = 20000;
@@ -340,8 +340,7 @@ function make_video_title(cid, state) {
   const life = EraChara.get(cid).talent.pre_hero_life || 0; // 成为勇者前的生活
   const lives = EraChara.get(cid).talent.male ? MALE_LIVES : FEMALE_LIVES;
   title += lives[life] || '奴隶';
-  if ((EraChara.get(cid).abl.exhibitionism || 0) >= 4)
-    title += chara_callname(cid);
+  if ((EraChara.get(cid).abl.exhibitionism || 0) >= 4) title += chara_name(cid);
   title += '的';
 
   if (state.extra[7] > 3) title += '野外';
@@ -500,7 +499,7 @@ async function sell_video(cid = era_flag.target, assi = era_flag.assi) {
   // TFLAG:32 = 录像内容位图；位 0 为处女丧失、位 1 为自我介绍。
   if (era_tflag.get(32) & 1) {
     score += 5000;
-    era.print(`影像中记录了${chara_callname(cid)}丧失处女的画面`);
+    era.print(`影像中记录了${chara_name(cid)}丧失处女的画面`);
     target.exp.set(50, target.exp.get(50) + 1); // EXP:50 = 异常经验
     era.print(`${era.get('expname:50') || ''}＋１`);
   }
@@ -552,7 +551,7 @@ async function sell_video(cid = era_flag.target, assi = era_flag.assi) {
         (score * (EraChara.get(assi).abl.talk_skill || 0) * 5) / 100,
       );
       await era.printAndWait(
-        `${chara_callname(assi)}的巧妙的编辑，令视频价值提高了${edit_bonus}点。`,
+        `${chara_name(assi)}的巧妙的编辑，令视频价值提高了${edit_bonus}点。`,
       );
       score += edit_bonus;
     }

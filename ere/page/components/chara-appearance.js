@@ -30,7 +30,7 @@ const {
   clothtype_main2_text,
   clothtype_text,
 } = require('#/utils/clothtype-utils');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 /** CFLAG 下标（裸下标，逐个注释） */
 const CF_GAPED = 40; // 着衣状态位域
@@ -111,7 +111,7 @@ function show_appearance(cid) {
   const g = cflag(cid, CF_GAPED);
   // 现在の格好（FLAG:37 服装系统打开时才出）
   if (era_flag.clothing_system) {
-    row.push({ content: ` ${chara_callname(cid)}现在的样子是` });
+    row.push({ content: ` ${chara_name(cid)}现在的样子是` });
     row.push({ content: clothtype_text(cid) });
     row.push({ content: '。' });
     end_row();
@@ -167,7 +167,7 @@ function show_appearance(cid) {
 
   // 阴毛状态的开头：非魔王才显示名字
   if (cid !== 0) {
-    row.push({ content: chara_callname(cid) });
+    row.push({ content: chara_name(cid) });
   }
   // 阴毛（TALENT:125 白虎优先；无 ELSE 分支，不命中则本行不收）
   const hair = talent(cid, TALENT_HAIR_STATE);

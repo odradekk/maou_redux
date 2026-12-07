@@ -31,7 +31,7 @@ const {
 const era_exflag = require('#/era-utils/era-exflag');
 const era_flag = require('#/era-utils/era-flag');
 const { search_family } = require('#/system/chara/chara-family');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 const { banishment } = require('#/event/event-banishment');
 const {
@@ -103,7 +103,7 @@ function print_candidates(candidates) {
   // 按钮正文里的列补位会被引擎折叠（连续空白合成一个空格），原文本行的
   // 对齐规格随文本行一起去，正文只留「名字 职业 LV 等级」与两个标记。
   candidates.forEach((cid, index) => {
-    let line = `${chara_callname(cid)} ${job_name(cid)} LV ${EraChara.get(cid).cflag.get(9)}`;
+    let line = `${chara_name(cid)} ${job_name(cid)} LV ${EraChara.get(cid).cflag.get(9)}`;
     if (EraChara.get(cid).cflag.get(700)) line += ' [☆]';
     if (EraChara.get(cid).cflag.get(0) > 0) line += ' [可卖掉]';
     era.printButton(line, index);
@@ -152,7 +152,7 @@ async function call_execution_kojo(cid, result) {
 async function keep_as_soldier(cid) {
   // TALENT:254 = 魔之刻印（士兵化完成标记）。
   EraChara.get(cid).talent.set(254, 1);
-  era.print(`在${chara_callname(cid)}的身体上刻上了服从的刻印，`);
+  era.print(`在${chara_name(cid)}的身体上刻上了服从的刻印，`);
   await era.printAndWait('只残留一点点的意识和记忆，');
   await era.printAndWait('命令其现在就去把勇者杀光。');
   EraChara.get(cid).cflag.set(
@@ -164,7 +164,7 @@ async function keep_as_soldier(cid) {
     Math.trunc(EraChara.get(cid).cflag.get(14) / 2),
   );
   await era.printAndWait('*法术的副作用导致其战斗力下降了*');
-  const title = `魔王傀儡${chara_callname(cid)}`;
+  const title = `魔王傀儡${chara_name(cid)}`;
   EraChara.get(cid).cstr.set(30, title);
   era_tstr.set(30, title);
   video_maturo2(cid);
@@ -172,7 +172,7 @@ async function keep_as_soldier(cid) {
 
 async function keep_on_display(cid) {
   EraChara.get(cid).cflag.set(1, 8);
-  era.print(`把${chara_callname(cid)}的屁股抬高，扣在固定的枷锁上，`);
+  era.print(`把${chara_name(cid)}的屁股抬高，扣在固定的枷锁上，`);
   await era.printAndWait('任由怪物们发泄性欲，');
   if (EraChara.get(cid).talent.get(9) === 1) {
     await era.printAndWait('被玩坏了的奴隶，什么都意识不到，在痴笑着。');
@@ -181,7 +181,7 @@ async function keep_on_display(cid) {
   } else {
     await era.printAndWait('悲哀的奴隶，对今后将发生的制裁害怕极了。');
   }
-  const title = `魔族公厕${chara_callname(cid)}`;
+  const title = `魔族公厕${chara_name(cid)}`;
   EraChara.get(cid).cstr.set(30, title);
   era_tstr.set(30, title);
   video_maturo2(cid);
@@ -189,9 +189,9 @@ async function keep_on_display(cid) {
 
 function release_without_memory(cid) {
   era.print(
-    `${chara_callname(cid)}被清除了关于地下城的所有记忆，被丢到地下城外了。`,
+    `${chara_name(cid)}被清除了关于地下城的所有记忆，被丢到地下城外了。`,
   );
-  era.print(`${chara_callname(cid)}再次开始了冒险……`);
+  era.print(`${chara_name(cid)}再次开始了冒险……`);
   EraChara.get(cid).cflag.set(501, 1);
   EraChara.get(cid).cflag.set(502, 0);
   EraChara.get(cid).cflag.set(1, 2);
@@ -205,14 +205,14 @@ async function make_toilet(cid) {
   era_flag.meat_toilet_count += 1;
   apply_prestige(cid);
   const family_id = search_family(cid);
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   const prelude = EraChara.get(cid).talent.get(85)
     ? `${name}不知道自己为什么要被做成肉便器，不停地高叫着你的名字，请求饶恕。`
     : '';
   // 肉便器段的四条输出语句里，前三条不等待（合成本轮输出），只有收尾一条
   // 等待。#561 第 3 条；event-execution-batch.js 的肉便器段同款
   era.print(
-    `${prelude}但${chara_callname(0)}依然给${name}烙上了封锁所有力量的封印，`,
+    `${prelude}但${chara_name(0)}依然给${name}烙上了封锁所有力量的封印，`,
   );
   era.print('被吸收了全部力量的她，身体变成淫靡的肉块了。');
   era.print('作为地下城里怪物的慰问品被使用着，');
@@ -376,13 +376,13 @@ async function execution(rand_n = default_rand) {
       }
       if (result <= 4 && EraChara.get(cid).cflag.get(700)) {
         await era.printAndWait(
-          `${chara_callname(cid)}在收藏列表之中，不能被处刑。`,
+          `${chara_name(cid)}在收藏列表之中，不能被处刑。`,
         );
         continue;
       }
       if (result === 5 && cid >= 17 && cid <= 40) {
         await era.printAndWait(
-          `${chara_callname(cid)}拥有【不受洗脑】，无法进行士兵化洗脑。`,
+          `${chara_name(cid)}拥有【不受洗脑】，无法进行士兵化洗脑。`,
         );
         continue;
       }
@@ -390,23 +390,19 @@ async function execution(rand_n = default_rand) {
       era_flag.target = cid;
       await call_execution_kojo(cid, result);
       if (result === 0) {
-        era.print(
-          `${chara_callname(0)}把${chara_callname(cid)}从地下城里永久驱逐了。`,
-        );
+        era.print(`${chara_name(0)}把${chara_name(cid)}从地下城里永久驱逐了。`);
         return banishment(cid, rand_n);
       }
       if (result === 1) {
-        era.print(`${chara_callname(0)}把${chara_callname(cid)}公开处刑了。`);
+        era.print(`${chara_name(0)}把${chara_name(cid)}公开处刑了。`);
         return public_execution(cid, rand_n);
       }
       if (result === 2) {
-        await era.printAndWait(`${chara_callname(cid)}被带到了工作室……`);
+        await era.printAndWait(`${chara_name(cid)}被带到了工作室……`);
         return museum(cid, rand_n);
       }
       if (result === 3) {
-        era.print(
-          `${chara_callname(0)}决定让${chara_callname(cid)}品尝真正的痛苦…`,
-        );
+        era.print(`${chara_name(0)}决定让${chara_name(cid)}品尝真正的痛苦…`);
         await era.printAndWait('　　　　　　　　　　< ※ 注 意 ！ ※ >');
         await era.printAndWait('（之后将发生非常黄暴的事！！）');
         return grotesque(cid);
@@ -432,7 +428,7 @@ async function execution_mini(cid = era_flag.target, note = '') {
   release_equipment(cid);
   era.drawLine();
   if (note === '') {
-    era.print(`给${chara_callname(cid)}刻下了封印所有力量的烙印。`);
+    era.print(`给${chara_name(cid)}刻下了封印所有力量的烙印。`);
     await era.printAndWait('继续处刑');
     apply_prestige(cid);
   }

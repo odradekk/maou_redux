@@ -14,7 +14,7 @@ const { equip_get } = require('#/system/equip/equip-lookup');
 const { video_maturo } = require('#/system/stronghold/sell-video');
 const { remove_character } = require('#/system/chara-removal');
 const era_exflag = require('#/era-utils/era-exflag');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 function talent(cid, id) {
   return EraChara.get(cid).talent.get(id);
@@ -59,7 +59,7 @@ function archive_slot_of(cid) {
 }
 
 function archive_fate(cid, fate) {
-  const title = `${fate}${chara_callname(cid)}`;
+  const title = `${fate}${chara_name(cid)}`;
   // TSTR:30 = VIDEO_MATURO 的一次性标题；SUISEI_STR 是录像书架，槽位取角色
   // 在已加入列表中的位置（archive_slot_of 的注释）。
   era_tstr.set(30, title);

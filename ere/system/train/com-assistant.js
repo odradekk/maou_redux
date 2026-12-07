@@ -32,7 +32,7 @@ const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { adv_com_family, get_adv_com } = require('#/system/train/com-adv');
 const { com_able_family, com_family } = require('#/system/train/com-family');
 const { com_order } = require('#/system/train/com-order');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
 const { idiv_trunc, times_exact } = require('#/utils/numeric');
 const {
@@ -285,14 +285,14 @@ function record_target_kiss(target, player, code) {
   if (EraChara.get(target).cflag.get(16) === -1) {
     era_tflag.set(13, 1);
     EraChara.get(target).cflag.set(16, code);
-    EraChara.get(target).cstr.set(4, chara_callname(player));
+    EraChara.get(target).cstr.set(4, chara_name(player));
   }
 }
 
 function record_player_kiss(player, target, code) {
   if (EraChara.get(player).cflag.get(16) === -1) {
     EraChara.get(player).cflag.set(16, code);
-    EraChara.get(player).cstr.set(4, chara_callname(target));
+    EraChara.get(player).cstr.set(4, chara_name(target));
   }
 }
 
@@ -437,8 +437,8 @@ async function hairset({ target, player }) {
   const src = make_src(target);
   let cut = 0;
   let styled = 0;
-  const t_name = chara_callname(target);
-  const p_name = chara_callname(player);
+  const t_name = chara_name(target);
+  const p_name = chara_name(player);
 
   if (EraChara.get(target).talent.get(302) > 100) {
     for (;;) {
@@ -602,7 +602,7 @@ function record_first_exp(cid, other, table) {
   if (EraChara.get(cid).cflag.get(15) !== 0) return;
   // NO:x 即角色 ID x。引擎的 no:<n> 按已加入序号取角色，不是角色 ID
   EraChara.get(cid).cflag.set(15, other + 1);
-  EraChara.get(cid).cstr.set(3, chara_callname(other));
+  EraChara.get(cid).cstr.set(3, chara_name(other));
   const code = first_exp_code(era_tflag.get(14), tal(other, 122), table);
   if (code) EraChara.get(cid).cflag.set(15, code);
 }
@@ -1159,7 +1159,7 @@ async function com62({ target, player, assi }) {
     EraChara.get(MASTER).talent.set(1, 0);
     if (EraChara.get(MASTER).cflag.get(15) === 0) {
       EraChara.get(MASTER).cflag.set(15, assi + 1);
-      EraChara.get(MASTER).cstr.set(3, chara_callname(assi));
+      EraChara.get(MASTER).cstr.set(3, chara_name(assi));
       const code = first_exp_code(t14b, tal(assi, 122), [
         [2, 1, 300],
         [2, 0, 301],
@@ -1177,7 +1177,7 @@ async function com62({ target, player, assi }) {
     EraChara.get(assi).talent.set(0, 0);
     if (EraChara.get(assi).cflag.get(15) === 0) {
       EraChara.get(assi).cflag.set(15, MASTER + 1);
-      EraChara.get(assi).cstr.set(3, chara_callname(MASTER));
+      EraChara.get(assi).cstr.set(3, chara_name(MASTER));
       const code = first_exp_code(t14b, tal(MASTER, 122), [
         [1, 1, 300],
         [1, 0, 301],
@@ -1203,14 +1203,14 @@ async function com62({ target, player, assi }) {
     stain_exchange(MASTER, 2, assi, 3);
   }
   if (!tal(MASTER, 122) && !tal(assi, 122)) {
-    era.print(`百合经验+10(${chara_callname(assi)})`);
+    era.print(`百合经验+10(${chara_name(assi)})`);
     EraChara.get(assi).exp.set(40, EraChara.get(assi).exp.get(40) + 10);
   } else if (tal(MASTER, 122) && tal(assi, 122)) {
-    era.print(`断背经验+10(${chara_callname(assi)})`);
+    era.print(`断背经验+10(${chara_name(assi)})`);
     EraChara.get(assi).exp.set(41, EraChara.get(assi).exp.get(41) + 10);
   }
   if (cflag(assi, 2) >= 1000) {
-    era.print(`爱情经验+2(${chara_callname(assi)})`);
+    era.print(`爱情经验+2(${chara_name(assi)})`);
     EraChara.get(assi).exp.set(23, EraChara.get(assi).exp.get(23) + 2);
   }
   era_tflag.set(100, 1);
@@ -1464,11 +1464,11 @@ async function com64({ target, player, assi }) {
     if (t40 === 3) {
       era_tflag.set(13, 1);
       EraChara.get(target).cflag.set(16, 201);
-      EraChara.get(target).cstr.set(4, chara_callname(MASTER));
+      EraChara.get(target).cstr.set(4, chara_name(MASTER));
     } else if (t41 === 3) {
       era_tflag.set(13, 1);
       EraChara.get(target).cflag.set(16, 201);
-      EraChara.get(target).cstr.set(4, chara_callname(assi));
+      EraChara.get(target).cstr.set(4, chara_name(assi));
     }
   }
   if (master_e === 2) {
@@ -1547,9 +1547,7 @@ async function com65({ target, player }) {
   if (!(await finish_judge(parts, state, 40))) return 0;
   await train_message_b();
   if (tal(player, 0)) {
-    era.print(
-      `${chara_callname(player)}的处女，让${chara_callname(target)}夺走好吗？`,
-    );
+    era.print(`${chara_name(player)}的处女，让${chara_name(target)}夺走好吗？`);
     era.printButton('- 好', 0);
     era.printButton('- 不要', 1);
     if ((await era.input()) === 1) return 0;
@@ -1673,13 +1671,13 @@ async function com65({ target, player }) {
   if (e === 2) {
     EraChara.get(player).exp.set(3, EraChara.get(player).exp.get(3) + 2);
     EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + 1);
-    era.print(`${chara_callname(player)}大量射精`);
+    era.print(`${chara_name(player)}大量射精`);
     era.print('精液经验＋１');
     mark_penis_stain(player);
     era_tflag.set(6, 2);
   } else if (e === 1) {
     EraChara.get(player).exp.set(3, EraChara.get(player).exp.get(3) + 1);
-    era.print(`${chara_callname(player)}射精`);
+    era.print(`${chara_name(player)}射精`);
     mark_penis_stain(player);
     era_tflag.set(6, 1);
   }
@@ -1799,14 +1797,14 @@ async function com67({ target, player }) {
   t.add_talent(target, 71, -1);
   if (abl(player, 32)) {
     t.add_custom(
-      `${chara_callname(player)}的${name_of('ablname', 32)}`,
+      `${chara_name(player)}的${name_of('ablname', 32)}`,
       abl(player, 32),
     );
   }
   if (tal(player, 83))
-    t.add_custom(`${chara_callname(player)}${name_of('talentname', 83)}`, 6);
+    t.add_custom(`${chara_name(player)}${name_of('talentname', 83)}`, 6);
   if (tal(player, 87))
-    t.add_custom(`${chara_callname(player)}${name_of('talentname', 87)}`, 3);
+    t.add_custom(`${chara_name(player)}${name_of('talentname', 87)}`, 3);
   if (!(await finish_judge(parts, state, 16))) return 0;
   await train_message_b();
   lose(target, 0, 30);
@@ -2314,16 +2312,14 @@ async function com72({ target, player }) {
   src.add(7, a);
   src.add(11, a);
   src.add(12, a);
-  era.print(
-    `${chara_callname(player)}将${chara_callname(target)}的阴毛漂亮地刮掉了。`,
-  );
+  era.print(`${chara_name(player)}将${chara_name(target)}的阴毛漂亮地刮掉了。`);
   if (EraChara.get(target).base.get(0) > 0) {
-    const name = chara_callname(target);
+    const name = chara_name(target);
     const expo = abl(target, 17);
     if (expo < 2) {
       era.print(
         tequip(target, 44)
-          ? `${name}面红耳赤，不断回避着${chara_callname(player)}的视线，不敢与之相交…`
+          ? `${name}面红耳赤，不断回避着${chara_name(player)}的视线，不敢与之相交…`
           : `${name}面红耳赤，还试图用手遮住光滑的性器…`,
       );
     } else if (expo === 2) era.print(`${name}害羞地看着自己光溜溜的阴部…`);
@@ -2382,14 +2378,14 @@ adv_com_family.register(61, async () => {
 
 train_message_b_family.register(60, async () => {
   era.print(
-    `${chara_callname(era_flag.assi)}与${chara_callname(era_flag.target)}舌头相互交缠、接吻着…`,
+    `${chara_name(era_flag.assi)}与${chara_name(era_flag.target)}舌头相互交缠、接吻着…`,
   );
   return 0;
 });
 
 train_message_b_family.register(61, async () => {
   era.print(
-    `${chara_callname(era_flag.target)}舔舐着${chara_callname(era_flag.player)}的阴唇…`,
+    `${chara_name(era_flag.target)}舔舐着${chara_name(era_flag.player)}的阴唇…`,
   );
   return 0;
 });
@@ -2398,11 +2394,9 @@ train_message_b_family.register(62, async () => {
   const target = era_flag.target;
   const assi = era_flag.assi;
   if (era_tflag.get(60) && era_flag.prevcom === 62) {
-    era.print(
-      `在${chara_callname(target)}的面前、不断侵犯着${chara_callname(assi)}…`,
-    );
+    era.print(`在${chara_name(target)}的面前、不断侵犯着${chara_name(assi)}…`);
   } else {
-    let line = `在${chara_callname(target)}的面前、${chara_callname(assi)}`;
+    let line = `在${chara_name(target)}的面前、${chara_name(assi)}`;
     line += exp(assi, 0) === 0 ? '第一次' : '的私处';
     era.print(`${line}被贯穿了…`);
   }
@@ -2411,16 +2405,16 @@ train_message_b_family.register(62, async () => {
 
 train_message_b_family.register(63, async () => {
   era.print(
-    `${chara_callname(era_flag.player)}和${chara_callname(era_flag.target)}用阴唇相互摩擦着…`,
+    `${chara_name(era_flag.player)}和${chara_name(era_flag.target)}用阴唇相互摩擦着…`,
   );
   return 0;
 });
 
 train_message_b_family.register(64, async () => {
   const target = era_flag.target;
-  const master = chara_callname(MASTER);
-  const assi = chara_callname(era_flag.assi);
-  const name = chara_callname(target);
+  const master = chara_name(MASTER);
+  const assi = chara_name(era_flag.assi);
+  const name = chara_name(target);
   const t40 = era_tflag.get(40);
   const t41 = era_tflag.get(41);
   const site = (who, part, leading) => {
@@ -2456,14 +2450,14 @@ train_message_b_family.register(64, async () => {
 
 train_message_b_family.register(65, async () => {
   era.print(
-    `${chara_callname(era_flag.target)}抱着${chara_callname(era_flag.player)}…`,
+    `${chara_name(era_flag.target)}抱着${chara_name(era_flag.player)}…`,
   );
   return 0;
 });
 
 train_message_b_family.register(66, async () => {
   era.print(
-    `${chara_callname(era_flag.target)}同时侍奉着${chara_callname(MASTER)}和${chara_callname(era_flag.player)}的阴茎…`,
+    `${chara_name(era_flag.target)}同时侍奉着${chara_name(MASTER)}和${chara_name(era_flag.player)}的阴茎…`,
   );
   return 0;
 });
@@ -2471,9 +2465,9 @@ train_message_b_family.register(66, async () => {
 train_message_b_family.register(68, async () => {
   const target = era_flag.target;
   const assi = era_flag.assi;
-  const master = chara_callname(MASTER);
-  const t_name = chara_callname(target);
-  const a_name = chara_callname(assi);
+  const master = chara_name(MASTER);
+  const t_name = chara_name(target);
+  const a_name = chara_name(assi);
   const t_love = tal(target, 85) || tal(target, 76);
   const a_love = tal(assi, 85) || tal(assi, 76);
   if (t_love && a_love) {
@@ -2489,24 +2483,22 @@ train_message_b_family.register(68, async () => {
 train_message_b_family.register(69, async () => {
   const other = tequip(era_flag.target, 89)
     ? '狗'
-    : chara_callname(era_flag.player);
-  era.print(
-    `${chara_callname(era_flag.target)}和${other}相互舔舐着彼此的性器…`,
-  );
+    : chara_name(era_flag.player);
+  era.print(`${chara_name(era_flag.target)}和${other}相互舔舐着彼此的性器…`);
   return 0;
 });
 
 train_message_b_family.register(70, async () => {
   const target = era_flag.target;
   const assi = era_flag.assi;
-  const prefix = `${chara_callname(target)}和${chara_callname(assi)}`;
+  const prefix = `${chara_name(target)}和${chara_name(assi)}`;
   if (tal(target, 263) && tal(assi, 263)) {
     era.print(
-      `${prefix}抱着${chara_callname(MASTER)}的阴茎、两人一起用全身侍奉着…`,
+      `${prefix}抱着${chara_name(MASTER)}的阴茎、两人一起用全身侍奉着…`,
     );
   } else {
     era.print(
-      `${prefix} 用两人的性器夹紧了${chara_callname(MASTER)}的阴茎、一起动着腰、使劲摩擦着…`,
+      `${prefix} 用两人的性器夹紧了${chara_name(MASTER)}的阴茎、一起动着腰、使劲摩擦着…`,
     );
   }
   return 0;
@@ -2514,14 +2506,14 @@ train_message_b_family.register(70, async () => {
 
 train_message_b_family.register(71, async () => {
   era.print(
-    `${chara_callname(era_flag.target)}和${chara_callname(era_flag.assi)}用两人的乳房夹紧了${chara_callname(MASTER)}的阴茎、一起挺着胸、使劲摩擦着…`,
+    `${chara_name(era_flag.target)}和${chara_name(era_flag.assi)}用两人的乳房夹紧了${chara_name(MASTER)}的阴茎、一起挺着胸、使劲摩擦着…`,
   );
   return 0;
 });
 
 train_message_b_family.register(72, async () => {
   const target = era_flag.target;
-  const name = chara_callname(target);
+  const name = chara_name(target);
   let head;
   if (tequip(target, 44)) {
     head = `${name}被绑了起来并强制分开了双腿、`;
@@ -2531,7 +2523,7 @@ train_message_b_family.register(72, async () => {
     head = `双腿大开的${name}那`;
   }
   const dense = tal(target, 310) > 400 ? '任意生长的浓密' : '';
-  era.print(`${head}${dense}阴毛被${chara_callname(era_flag.player)}刮了干净…`);
+  era.print(`${head}${dense}阴毛被${chara_name(era_flag.player)}刮了干净…`);
   return 0;
 });
 
@@ -2568,7 +2560,7 @@ train_message_a_family.register(72, async () => {
   const part = tal(target, 121) || tal(target, 122) ? '阴茎、' : '阴部、';
   const mood = abl(target, 17) >= 3 ? '得意地' : '凄凉地';
   era.print(
-    `像婴儿一样裸露出自己的${part}${chara_callname(target)}${mood}看着自己的下体…`,
+    `像婴儿一样裸露出自己的${part}${chara_name(target)}${mood}看着自己的下体…`,
   );
   return 0;
 });

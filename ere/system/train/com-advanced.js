@@ -37,7 +37,7 @@ const {
   train_message_b_family,
 } = require('#/system/train/train-message');
 const { read_train_name } = require('#/system/train/train-name');
-const { chara_callname, chara_nickname } = require('#/utils/callname-utils');
+const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { times } = require('#/utils/numeric');
 const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
@@ -56,8 +56,8 @@ const add_lose = (id, i, v) => EraChara.get(id).deltabase.add(i, -v);
 const worn = (id) => EraChara.get(id).cflag.get(40);
 const special = (id) => EraChara.get(id).cflag.get(42);
 const clothes_on = () => era_flag.clothing_system !== 0;
-const target_name = () => chara_callname(era_flag.target);
-const player_name = () => chara_callname(era_flag.player);
+const target_name = () => chara_name(era_flag.target);
+const player_name = () => chara_name(era_flag.player);
 const player_nickname = () => chara_nickname(era_flag.player);
 const name_of = (table, id) => era.get(`${table}:${id}`) ?? '';
 const has_pband = () => (era.get('item:4') || 0) !== 0;
@@ -1385,7 +1385,7 @@ function after123(com_context, e) {
   }
   if (EraChara.get(cid).cflag.get(16) === -1) {
     EraChara.get(cid).cflag.set(16, player + 201);
-    EraChara.get(cid).cstr.set(4, chara_callname(player));
+    EraChara.get(cid).cstr.set(4, chara_name(player));
     era_tflag.set(13, 1);
   }
   const love = tal(cid, 122) ? 2 : 1;
@@ -1622,7 +1622,7 @@ function after124(com_context, e) {
   }
   if (EraChara.get(cid).cflag.get(16) === -1) {
     EraChara.get(cid).cflag.set(16, 201);
-    EraChara.get(cid).cstr.set(4, chara_callname(player));
+    EraChara.get(cid).cstr.set(4, chara_name(player));
     era_tflag.set(13, 1);
   }
   const love = tal(cid, 122) ? 2 : 1;
@@ -2065,7 +2065,7 @@ function after125(com_context, e) {
   }
   if (EraChara.get(cid).cflag.get(16) === -1) {
     EraChara.get(cid).cflag.set(16, 201);
-    EraChara.get(cid).cstr.set(4, chara_callname(player));
+    EraChara.get(cid).cstr.set(4, chara_name(player));
     era_tflag.set(13, 1);
   }
   const love = tal(cid, 122) ? 2 : 1;
@@ -2188,7 +2188,7 @@ function after126(com_context, e) {
   }
   if (EraChara.get(cid).cflag.get(16) === -1) {
     EraChara.get(cid).cflag.set(16, 201);
-    EraChara.get(cid).cstr.set(4, chara_callname(player));
+    EraChara.get(cid).cstr.set(4, chara_name(player));
     era_tflag.set(13, 1);
   }
   const love = tal(cid, 122) ? 2 : 1;

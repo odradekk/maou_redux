@@ -20,11 +20,7 @@ const { normalize_idle_status } = require('#/system/chara/chara-init');
 const { get_look_info, KIND } = require('#/system/chara/look-info');
 const { chara } = require('#/facade/chara');
 const { game } = require('#/facade/game');
-const {
-  chara_callname,
-  chara_name,
-  chara_nickname,
-} = require('#/utils/callname-utils');
+const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
 const { default_rand } = require('#/utils/numeric');
 
@@ -61,7 +57,7 @@ const expname = (id) => era.get(`expname:${id}`) ?? '';
 /** `%ITEMPRICE:n%`（转生门槛 `ITEMPRICE:L_ID / 20` 用） */
 const item_price = (id) => era.get(`itemprice:${id}`) || 0;
 /** `%SAVESTR:x%`（本作里 = 名前） */
-const savestr = (cid) => chara_callname(cid);
+const savestr = (cid) => chara_name(cid);
 /** `%GET_LOOK_INFO(cid, "头发颜色")%` */
 const hair_color_name = (cid) => get_look_info(cid, KIND.HAIR_COLOR);
 

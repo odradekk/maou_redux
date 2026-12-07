@@ -41,7 +41,7 @@ const {
   BATTLE_COLUMN,
   battle_column,
 } = require('#/system/dungeon/battle-state');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { times } = require('#/utils/numeric');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { EXPLV } = require('#/data/exp-level-const');
@@ -62,8 +62,8 @@ const add_lose = (cid, index, value) =>
   add(`deltabase:${cid}:${index}`, -value);
 const divide = (value, divisor) => Math.floor(value / divisor);
 const below = (cid, index, level) => palam(cid, index) < PALAMLV[level];
-const target_name = () => chara_callname(era_flag.target);
-const player_name = () => chara_callname(era_flag.player);
+const target_name = () => chara_name(era_flag.target);
+const player_name = () => chara_name(era_flag.player);
 
 /** 目标与上一回合调教者一致。 */
 function same_trainer() {
@@ -600,9 +600,7 @@ function check_reverse_sex(com_context, player_virgin_penalty) {
 async function confirm_reverse_virgin(com_context) {
   const { target, player } = com_context;
   if (!tal(player, 0)) return await confirm_condom2();
-  era.print(
-    `${chara_callname(player)}的处女，要让${chara_callname(target)}夺走吗？`,
-  );
+  era.print(`${chara_name(player)}的处女，要让${chara_name(target)}夺走吗？`);
   era.printButton('- 好的', 0);
   era.printButton('- 不好', 1);
   // 非 0/1 的键入值在 ere 的按钮白名单处被拒收，不会到达这里。
@@ -653,11 +651,11 @@ function reverse_source(com_context) {
 
 function reverse_same_sex_exp(cid, player) {
   if (!tal(cid, 122) && !tal(player, 122)) {
-    era.print(`${chara_callname(cid)}与${chara_callname(player)}的百合经验+3`);
+    era.print(`${chara_name(cid)}与${chara_name(player)}的百合经验+3`);
     add(`exp:${cid}:40`, 3);
     add(`exp:${player}:40`, 3);
   } else if (tal(cid, 122) && tal(player, 122)) {
-    era.print(`${chara_callname(cid)}与${chara_callname(player)}的断背经验+3`);
+    era.print(`${chara_name(cid)}与${chara_name(player)}的断背经验+3`);
     add(`exp:${cid}:41`, 3);
     add(`exp:${player}:41`, 3);
   }
@@ -670,7 +668,7 @@ function event_seitsu(com_context, site) {
   if (abl(cid, 0) <= 4 || tq(cid, 90) || tq(cid, 89)) return;
   if (get(`relation:${cid}:${player}`) < 150) return;
   era.print(
-    `${chara_callname(player)}的${site}被侵犯着，${chara_callname(cid)}开始精通这个了…`,
+    `${chara_name(player)}的${site}被侵犯着，${chara_name(cid)}开始精通这个了…`,
   );
   EraChara.get(cid).talent.set(135, 0);
 }
@@ -708,7 +706,7 @@ async function reverse_post24(com_context) {
       // COM24 的玩家记录段只记录 TARGET + 1 与名字；近亲编码是其后目标
       // 童贞丧失分支专属，不能套用到玩家处女记录。
       EraChara.get(player).cflag.set(15, cid + 1);
-      EraChara.get(player).cstr.set(3, chara_callname(cid));
+      EraChara.get(player).cstr.set(3, chara_name(cid));
     }
   }
   if (tal(cid, 1)) {
@@ -716,7 +714,7 @@ async function reverse_post24(com_context) {
     era.print('【童贞丧失】');
     if (!EraChara.get(cid).cflag.get(15)) {
       EraChara.get(cid).cflag.set(15, player + 1);
-      EraChara.get(cid).cstr.set(3, chara_callname(player));
+      EraChara.get(cid).cstr.set(3, chara_name(player));
       const code = virgin_partner_code(get('tflag:14'), tal(player, 122));
       if (code !== undefined) EraChara.get(cid).cflag.set(15, code);
     }
@@ -1497,7 +1495,7 @@ async function message_b20() {
 function arena_vagina_message() {
   const code = get('tflag:400');
   if (code === 201) {
-    const as_name = chara_callname(era_flag.assi);
+    const as_name = chara_name(era_flag.assi);
     const tool =
       tal(era_flag.assi, 121) || tal(era_flag.assi, 122)
         ? '用阴茎'
@@ -1800,7 +1798,7 @@ function arena_anal_message() {
   const code = get('tflag:400');
   if (code === 201)
     era.print(
-      `企图逃跑的${target_name()}被${chara_callname(era_flag.assi)}抓住、压下身下……`,
+      `企图逃跑的${target_name()}被${chara_name(era_flag.assi)}抓住、压下身下……`,
     );
   else if (code === 202)
     era.print(`企图逃跑的${target_name()}被最下层居民无情地追逐着……`);

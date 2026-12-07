@@ -984,7 +984,7 @@ export default [
     desc: 'M801 SOILING_CLOTH_NO1 内裤置位删（bit 1 不置）',
     file: 'ere/system/train/cloth.js',
     find: `  if (worn(cid) & 1) {
-    era.print(\`《\${chara_callname(cid)}的内衣沾满了尿》\`);
+    era.print(\`《\${chara_name(cid)}的内衣沾满了尿》\`);
     mask = or_tflag45(mask, 1, in_train);
   }
   return mask;
@@ -993,7 +993,7 @@ export default [
 /**
  * soiling_cloth_no2：調教中のおもらし処理（大）——脱糞，`,
     replace: `  if (worn(cid) & 1) {
-    era.print(\`《\${chara_callname(cid)}的内衣沾满了尿》\`);
+    era.print(\`《\${chara_name(cid)}的内衣沾满了尿》\`);
   }
   return mask;
 }
@@ -3859,9 +3859,9 @@ export default [
   {
     desc: 'M1415 com72 本体误调 train_message_b（#225）',
     file: 'ere/system/train/com-assistant.js',
-    find: '  era.print(\n    `${chara_callname(player)}将${chara_callname(target)}的阴毛漂亮地刮掉了。`,\n  );',
+    find: '  era.print(`${chara_name(player)}将${chara_name(target)}的阴毛漂亮地刮掉了。`);',
     replace:
-      '  await train_message_b(); // 变异：源侧 COM72 不调 B\n  era.print(\n    `${chara_callname(player)}将${chara_callname(target)}的阴毛漂亮地刮掉了。`,\n  );',
+      '  await train_message_b(); // 变异：源侧 COM72 不调 B\n  era.print(`${chara_name(player)}将${chara_name(target)}的阴毛漂亮地刮掉了。`);',
     tests: ['com-assistant'],
     must_mention: 'COM72 本体不得再调 B72',
   },
@@ -4608,16 +4608,16 @@ export default [
   {
     desc: 'M8118 A 股间射精 0 分支：122 支改判 121（阴茎互捅支失守）',
     file: 'ere/system/train/train-message.js',
-    find: '    if (selectcom === 122) {\n      era.print(\n        `${head}精液、将${chara_callname(player)}的阴茎用精液一吐为快了…`,\n      );',
+    find: '    if (selectcom === 122) {\n      era.print(`${head}精液、将${chara_name(player)}的阴茎用精液一吐为快了…`);',
     replace:
-      '    if (selectcom === 121) {\n      era.print(\n        `${head}精液、将${chara_callname(player)}的阴茎用精液一吐为快了…`,\n      );',
+      '    if (selectcom === 121) {\n      era.print(`${head}精液、将${chara_name(player)}的阴茎用精液一吐为快了…`);',
     tests: ['train-message'],
     must_mention: '0 分支 · 122 · 对象普通射精',
   },
   {
     desc: 'M8119 A 股间射精 0 分支：33 支丢「精液、把〈主人〉的」前缀（与 62 支合流）',
     file: 'ere/system/train/train-message.js',
-    find: '      const line =\n        selectcom === 33 ? `${head}精液、把${chara_callname(player)}的` : head;',
+    find: '      const line =\n        selectcom === 33 ? `${head}精液、把${chara_name(player)}的` : head;',
     replace: '      const line = head; // 变异：33 支的前缀删',
     tests: ['train-message'],
     must_mention: '0 分支 · 33 · 恶魔肌肤',
@@ -10637,9 +10637,9 @@ export default [
   {
     desc: 'M13010 SOILING_CLOTH_NO2 特别服装行的右书名号又缺（污物句不闭合）',
     file: 'ere/system/train/cloth.js',
-    find: '      `《${chara_callname(cid)}的${get_clothtype_special(cid)}沾满了污物》`,',
+    find: '      `《${chara_name(cid)}的${get_clothtype_special(cid)}沾满了污物》`,',
     replace:
-      '      `《${chara_callname(cid)}的${get_clothtype_special(cid)}沾满了污物`,',
+      '      `《${chara_name(cid)}的${get_clothtype_special(cid)}沾满了污物`,',
     tests: ['cloth-func'],
     must_mention: '右书名号闭合',
   },

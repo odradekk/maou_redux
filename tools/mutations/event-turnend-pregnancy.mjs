@@ -92,7 +92,7 @@ export default [
   {
     desc: 'M8511 妊娠：父亲名字（CSTR:2）不写了',
     file: 'ere/system/pregnancy.js',
-    find: '\n      EraChara.get(cid).cstr.set(2, chara_callname(parent));',
+    find: '\n      EraChara.get(cid).cstr.set(2, chara_name(parent));',
     replace: '      // 变异：父亲名字不实现',
     tests: ['pregnancy'],
     must_mention: 'NID 码组同步写父亲名字',
@@ -315,7 +315,7 @@ export default [
   {
     desc: 'M8537 妊娠：CHILD_CARE_CHARA 的到访播报不写（流程静默）',
     file: 'ere/system/pregnancy.js',
-    find: '  await era.printAndWait(`你去了${chara_callname(arg)}的育儿室。`);',
+    find: '  await era.printAndWait(`你去了${chara_name(arg)}的育儿室。`);',
     replace: '  // 变异：到访播报不写',
     tests: ['pregnancy', 'page-chara-info'],
     must_mention: '到访播报',

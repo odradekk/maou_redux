@@ -22,7 +22,7 @@ const {
   BATTLE_COLUMN,
   battle_column,
 } = require('#/system/dungeon/battle-state');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 /** 两段统一的粉色（0xff1493）→ 渲染层 CSS 色串 */
 const EQUIP_COLOR = '#ff1493';
@@ -127,7 +127,7 @@ function show_equip_1(cid) {
   const line = [];
   const push = (text) => line.push({ content: text, color: EQUIP_COLOR });
   // 头行在染色之前，是默认色；其后整段才是粉色
-  line.push({ content: `使用中(${chara_callname(cid)}) ` });
+  line.push({ content: `使用中(${chara_name(cid)}) ` });
   for (const { bit, text } of EQUIP_1_SINGLES) {
     if (t(bit)) push(` ${text}`);
   }

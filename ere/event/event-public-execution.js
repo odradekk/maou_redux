@@ -10,7 +10,7 @@ const EraChara = require('#/era-utils/era-chara');
 const { public_exucution_koujo } = require('#/kojo/kojo-system');
 const era_flag = require('#/era-utils/era-flag');
 const { search_family } = require('#/system/chara/chara-family');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 const {
   apply_prestige,
@@ -44,14 +44,14 @@ async function public_execution(cid, rand_n = default_rand) {
   // 公开处刑口上（public_exucution_koujo）：处分号作为实参传入
   await public_exucution_koujo(cid, result);
 
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   let fate;
   if (result === 0) {
     const prelude = EraChara.get(cid).talent.get(85)
       ? `${name}不知道自己为什么要被做成肉便器，不停地高叫着你的名字，请求饶恕。`
       : '';
     await era.printAndWait(
-      `${prelude}但${chara_callname(0)}依然给${name}烙上了封锁所有力量的封印。`,
+      `${prelude}但${chara_name(0)}依然给${name}烙上了封锁所有力量的封印。`,
     );
     era.print('直到玩坏为止，让地下城里的怪物们随意地凌辱，');
     await era.printAndWait('为了一时的娱乐而被公开处刑了。');
@@ -66,7 +66,7 @@ async function public_execution(cid, rand_n = default_rand) {
       ? `${name}不知道自己为什么要被做成肉便器，不停地高叫着你的名字，请求饶恕。`
       : '';
     await era.printAndWait(
-      `${prelude}但${chara_callname(0)}依然给${name}烙上了封锁所有力量的封印，`,
+      `${prelude}但${chara_name(0)}依然给${name}烙上了封锁所有力量的封印，`,
     );
     await era.printAndWait('在地下城的大街上，全裸地被吊起来了。');
     await era.printAndWait('脖子上挂着一块【我卖淫！！】的牌子，');
@@ -77,7 +77,7 @@ async function public_execution(cid, rand_n = default_rand) {
     );
     if (EraChara.get(cid).talent.get(85)) {
       await era.printAndWait(
-        `${name}的尸体，被悬挂示众三天之后，${chara_callname(0)}亲自将${she(cid)}火化了。`,
+        `${name}的尸体，被悬挂示众三天之后，${chara_name(0)}亲自将${she(cid)}火化了。`,
       );
     }
     // 淫行悬挂支的空行：上一行已带等待结束，这里补一个空行（#597）
@@ -90,9 +90,7 @@ async function public_execution(cid, rand_n = default_rand) {
     await era.printAndWait(
       `在咒术师的咏唱下，有一只白色的球状灵魂从${she(cid)}不停挣扎的身体里被吸出来了。`,
     );
-    await era.printAndWait(
-      `${chara_callname(0)}随意地一伸手，把那灵魂捏碎啦！`,
-    );
+    await era.printAndWait(`${chara_name(0)}随意地一伸手，把那灵魂捏碎啦！`);
     await era.printAndWait(
       '这光景，以【违逆魔王的勇者】为题，在全地下城里直播。',
     );

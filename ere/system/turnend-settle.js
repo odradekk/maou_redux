@@ -41,7 +41,7 @@ const { on } = require('#/system/event/registry');
 const { begin, is_state, STATE } = require('#/system/flow/game-state');
 const { kyoten_event } = require('#/system/invasion/invasion-kyoten');
 const era_flag = require('#/era-utils/era-flag');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { item_of } = require('#/utils/item-of');
 const { EVENT } = require('#/data/event-name-const');
 const { run_event_newday } = require('#/event/event-nextday');
@@ -657,7 +657,7 @@ async function settle_in_train_window(target_pool) {
   // -10）即战役失败。播报文案写「体力耗尽」，判定用的是气力（BASE:MASTER:1）
   // ——文案与判定变量的这一不一致按现状保留。
   if (era_flag.hero_campaign_active >= 1 && EraChara.get(0).base.get(1) <= 0) {
-    era.print(`***${chara_callname(0)}的体力耗尽了***`);
+    era.print(`***${chara_name(0)}的体力耗尽了***`);
     await era.waitAnyKey();
     era.print('战役结束了');
     await era.waitAnyKey();

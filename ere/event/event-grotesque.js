@@ -9,7 +9,7 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const { grotesque_koujo } = require('#/kojo/kojo-system');
 const era_flag = require('#/era-utils/era-flag');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const {
   apply_prestige,
   archive_fate,
@@ -120,10 +120,10 @@ async function grotesque(cid) {
   // 猎奇处刑口上（grotesque_koujo）：处分号作为实参传入
   await grotesque_koujo(cid, result);
 
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   const ending = ENDINGS[result];
   const prelude = EraChara.get(cid).talent.get(85)
-    ? `${name}就这样不知道为什么会被处刑的情况下、怜爱地叫着你的名字请求着原谅。然而${chara_callname(0)}却`
+    ? `${name}就这样不知道为什么会被处刑的情况下、怜爱地叫着你的名字请求着原谅。然而${chara_name(0)}却`
     : '';
   await era.printAndWait(
     `${prelude}${format_line(ending.seal || '在{name}的身上刻下了封印所有力量的烙印', name)}`,

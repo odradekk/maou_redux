@@ -82,7 +82,7 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const { get_look_info } = require('#/system/chara/look-info'); // #389 起的全量真身
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const {
   NBSP,
   display_width,
@@ -266,7 +266,7 @@ function base_field_text(cid, name_width, lv_width) {
   // 先例——那里是为 dungeon ↔ dungeon-battle 的环）。
   const { get_job_name } = require('#/page/page-select-target');
   return (
-    `${pad_display(chara_callname(cid), name_width)} ` +
+    `${pad_display(chara_name(cid), name_width)} ` +
     `${pad_display(get_job_name(cid), 8)} ` +
     `LV${pad_left(String(cflag(cid, 9)), lv_width)}`
   );
@@ -293,7 +293,7 @@ function life_list(no_page = 0, mode = 1, num_page = 20) {
   let max_name_len = 0;
   let max_lv_len = 0;
   for (const cid of era.getAddedCharacters()) {
-    max_name_len = Math.max(max_name_len, display_width(chara_callname(cid)));
+    max_name_len = Math.max(max_name_len, display_width(chara_name(cid)));
     max_lv_len = Math.max(max_lv_len, String(cflag(cid, 9)).length);
   }
   const num_width = max_num_len + 2; // 的 %LOCALS, MAX_NUM_LEN+2, RIGHT%
@@ -321,7 +321,7 @@ function life_list(no_page = 0, mode = 1, num_page = 20) {
       [
         {
           content:
-            `${pad_display(chara_callname(0), name_width)}` +
+            `${pad_display(chara_name(0), name_width)}` +
             `${NBSP.repeat(8)} LV${pad_left(String(cflag(0, 9)), lv_width)}`,
         },
       ],

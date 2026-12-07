@@ -38,7 +38,7 @@ const { get_look_info } = require('#/system/chara/look-info');
 const { heart, self_call } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const { game } = require('#/facade/game');
-const { chara_callname, chara_name } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const {
   peek_aftertrain_q,
   peek_aftertrain_s,
@@ -51,9 +51,9 @@ function bind_ctx(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   const assi = era_flag.assi;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
-  const assi_name = assi >= 0 ? chara_callname(assi) : ''; // %SAVESTR:ASSI%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
+  const assi_name = assi >= 0 ? chara_name(assi) : ''; // %SAVESTR:ASSI%
   const master_name = chara_name(0); // %NAME:MASTER%
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
   return {
@@ -5472,7 +5472,7 @@ async function colosseum_kojo_13(rand) {
 // ntr_koujo_k13
 async function ntr_koujo_k13(rand, P) {
   const { target, sc } = bind_ctx(rand);
-  const a_name = chara_callname(era_flag.target);
+  const a_name = chara_name(era_flag.target);
   P = P ?? 0;
 
   if (EraChara.get(target).cflag.get(650) == 0) {
@@ -5802,7 +5802,7 @@ async function enterenemy_koujo_k13(rand) {
 // gohoubi_request_koujo_k13
 async function gohoubi_request_koujo_k13(rand) {
   const a = era_flag.target;
-  const a_name = chara_callname(a);
+  const a_name = chara_name(a);
   const { sc } = bind_ctx(rand);
   void rand;
 

@@ -28,7 +28,7 @@ const {
   BATTLE_COLUMN,
   battle_column,
 } = require('#/system/dungeon/battle-state');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 
 /** 使役魔兽名的青绿（0x63E390）→ 渲染层 CSS 色串 */
@@ -111,13 +111,13 @@ function marriage_fragments(cid, cflag) {
     return [{ content: '野狗' }];
   }
   if (marry === MARRY_MASTER) {
-    return [{ content: chara_callname(0) }]; // %SAVESTR:MASTER%
+    return [{ content: chara_name(0) }]; // %SAVESTR:MASTER%
   }
   if (marry === MARRY_LOVER) {
     if (cflag(606) === 200) {
       // 家族关系为恋人的角色
       const found = search_family(cid, 'LOVE');
-      return [{ content: found > 0 ? chara_callname(found) : '恋人' }];
+      return [{ content: found > 0 ? chara_name(found) : '恋人' }];
     }
     // name_lover（print_flag = 1）是整行出口，本段要与前后拼成同一行，
     // 故取同一张表（LOVER_NAMES 已由 page-chara-info.js 消费）
@@ -136,7 +136,7 @@ function marriage_fragments(cid, cflag) {
   const local = marry % 10;
   if (local === 9) {
     const found = search_family(cid, 'MARRIAGE');
-    return [{ content: found > 0 ? chara_callname(found) : '无' }];
+    return [{ content: found > 0 ? chara_name(found) : '无' }];
   }
   return [{ content: era.get(`itemname:${marry}`) ?? '' }];
 }
