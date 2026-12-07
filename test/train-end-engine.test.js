@@ -94,6 +94,10 @@ function seed_world() {
   flags.assi = flags.assi_backup = flags.assi_record = 32;
   flags.master_backup = flags.player = 0;
   api.set('flag:35', 0); // 濒死自动结束关闭。
+  // FLAG:35 在游戏代码里走开发套件的具名访问器（`era_flag.auto_end_train_when_dying`
+  // 读 raw() 数据层），而本用例的 era.get/set/add 绑的是上面那台真引擎——
+  // 平的 flag 槽两边各有一份，种子要同时写进夹具的数据层。
+  fixture.store.set('flag:35', 0);
   api.set('flag:37', 0); // 本用例不启用着衣系统。
   api.set('base:31:0', 0);
   api.set('juel:31:0', 10);
@@ -156,6 +160,7 @@ engine_test('真实引擎：调教结束的死亡除名与珠结算', async (t) 
       api.set('maxbase:31:0', 2000);
       api.set('base:31:0', stamina);
       api.set('flag:35', auto_end);
+      fixture.store.set('flag:35', auto_end); // 具名访问器读夹具数据层
       api.set('ex:31:0', 1); // 一次阴蒂绝顶获得 1000 珠。
       fixture.set_inputs(999);
       const { run_aftertrain } = fixture.load_module('system/train/train-end');

@@ -14,6 +14,9 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_tflag = require('#/era-utils/era-tflag');
+const era_item = require('#/era-utils/era-item');
 const { begin, STATE } = require('#/system/flow/game-state');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
@@ -21,8 +24,6 @@ const era_exflag = require('#/era-utils/era-exflag');
 // 本文件的 charadead_check，ere 侧此前只有 EVENTEND 的魔王倒下分支
 // 引用它
 const { maou_kouho } = require('#/event/event-nextday');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const { self_kojo } = require('#/kojo/kojo-system');
 const { self_call } = require('#/kojo/kojo-text');
 const { chara_callname } = require('#/utils/callname-utils');
@@ -139,15 +140,15 @@ async function charadead_check() {
   }
 
   // 生きてるなら問題ナシ（BASE:0 = 目标的体力）
-  if ((era.get(`base:${target}:0`) || 0) > 0) {
+  if ((EraChara.get(target).base.get(0) || 0) > 0) {
     return 0;
   }
 
   // 瀕死時に調教を自動終了（FLAG:35 = 濒死自动结束开关，
   // event-comend.js 同一变量）：体力钳到 1 后按存活返回
-  if (era.get('flag:35')) {
-    if ((era.get(`base:${target}:0`) || 0) < 1) {
-      chara(target).dungeon.体力 = 1;
+  if (era_flag.auto_end_train_when_dying) {
+    if ((EraChara.get(target).base.get(0) || 0) < 1) {
+      EraChara.get(target).base.set(0, 1);
     }
     return 0;
   }
@@ -239,7 +240,7 @@ async function charadead_check() {
 
   // 死亡時口上（TFLAG:13 = 999 的事件码；EVENTEND 尚在调教期，
   // tflag 表开着——self_check 的同款调法）
-  game.train.初吻与自我口上 = 999;
+  era_tflag.set(13, 999);
   await self_kojo();
   era.drawLine();
   era.println(); // PRINTL（空行）
@@ -249,22 +250,22 @@ async function charadead_check() {
   era.drawLine();
   // BASE:0 = -1（引擎把 base 钳到 0，★死亡★ 显示不出来——见文件头
   // 「移植说明」的这处偏离；写入仍保留 -1 的意图）
-  chara(target).dungeon.体力 = -1;
+  EraChara.get(target).base.set(0, -1);
 
   // FLAG:1000–1099 = 预设 1–100 的苏生标记（-2 = 已死）。苏生会重新
   // 创建预设角色，无法恢复后代本人，因此只登记该范围内的固定角色 ID。
   if (target >= 1 && target <= 100) {
-    era.set(`flag:${target + 999}`, -2);
+    era_flag.set(target + 999, -2);
   }
 
   // キャラの殺害回数に加算
-  game.event.杀死人数 += 1;
+  era_flag.kill_count += 1;
 
   // 殺した人数が3人以上で、【威圧感】が付く（TALENT:93）
-  if (game.event.杀死人数 >= 3 && !era.get('talent:0:93')) {
+  if (era_flag.kill_count >= 3 && !EraChara.get(0).talent.get(93)) {
     era.print(`${chara_name(0)}掌握了【${era.get('talentname:93') ?? ''}】。`);
     await era.waitAnyKey(); // 等待确认
-    era.set('talent:0:93', 1);
+    EraChara.get(0).talent.set(93, 1);
   }
 
   return 1; // RETURN 1, TEMP（TEMP 无读者，见 JSDoc）
@@ -278,39 +279,46 @@ async function aftertrain_sex_check() {
   leftover_s = 0;
   const target = era_flag.target;
   if (target < 0) return 0;
-  if (era.get(`talent:${target}:135`)) return 0; // 未成熟
-  if (!era.get(`talent:${target}:85`) && !era.get(`talent:${target}:76`))
+  if (EraChara.get(target).talent.get(135)) return 0; // 未成熟
+  if (
+    !EraChara.get(target).talent.get(85) &&
+    !EraChara.get(target).talent.get(76)
+  )
     return 0; // 爱慕 / 淫乱
-  if ((era.get(`exp:${target}:5`) || 0) < 30) return 0; // 性交经验 >= 30
-  if (era.get(`talent:${target}:0`) || era.get(`talent:${target}:122`))
+  if ((EraChara.get(target).exp.get(5) || 0) < 30) return 0; // 性交经验 >= 30
+  if (
+    EraChara.get(target).talent.get(0) ||
+    EraChara.get(target).talent.get(122)
+  )
     return 0; // 处女 / 男性
 
   // 贞操带 / 贞操封印
   if (
-    (era.get(`cflag:${target}:42`) || 0) === 79 &&
-    (era.get(`cflag:${target}:40`) || 0) & 64
+    (EraChara.get(target).cflag.get(42) || 0) === 79 &&
+    (EraChara.get(target).cflag.get(40) || 0) & 64
   ) {
     return 0;
   }
-  if (era.get(`cflag:${target}:273`)) return 0;
+  if (EraChara.get(target).cflag.get(273)) return 0;
 
   // 主人为男性或扶她
-  if (!era.get('talent:0:122') && !era.get('talent:0:121')) return 0;
-  if ((era.get(`base:${target}:0`) || 0) < 500) return 0; // 濒死
+  if (!EraChara.get(0).talent.get(122) && !EraChara.get(0).talent.get(121))
+    return 0;
+  if ((EraChara.get(target).base.get(0) || 0) < 500) return 0; // 濒死
 
   let s = 0;
-  const abl2 = era.get(`abl:${target}:2`) || 0; // V感觉
+  const abl2 = EraChara.get(target).abl.get(2) || 0; // V感觉
   if (abl2 === 4) s += 1;
   else if (abl2 === 5) s += 2;
   else if (abl2 >= 6) s += 3;
 
-  const abl30 = era.get(`abl:${target}:30`) || 0; // 性交中毒
+  const abl30 = EraChara.get(target).abl.get(30) || 0; // 性交中毒
   if (abl30 > 0) s += Math.floor(abl30 / 2) + 1;
 
   if (s <= 0) return 0;
 
-  const abl11 = era.get(`abl:${target}:11`) || 0; // 欲望
-  const abl16 = era.get(`abl:${target}:16`) || 0; // 侍奉精神
+  const abl11 = EraChara.get(target).abl.get(11) || 0; // 欲望
+  const abl16 = EraChara.get(target).abl.get(16) || 0; // 侍奉精神
   const palam5 = palam_settled(target, 5); // 欲情（结算后的值）
   const palamlv3 = 3000;
   const palamlv4 = 10000;
@@ -321,13 +329,13 @@ async function aftertrain_sex_check() {
   // 分发，它自己的上限也停在 5），`>= 6` 恒不成立，从未加过分（ADR-0008）。
   if (abl11 >= 4 && abl2 >= 3 && palam5 >= palamlv3) s += 1;
 
-  if (era.get(`talent:${target}:85`)) s += 1; // 爱慕
-  if (era.get(`talent:${target}:76`)) s += 1; // 淫乱
-  if (era.get(`talent:${target}:75`)) s += 2; // 性爱狂
+  if (EraChara.get(target).talent.get(85)) s += 1; // 爱慕
+  if (EraChara.get(target).talent.get(76)) s += 1; // 淫乱
+  if (EraChara.get(target).talent.get(75)) s += 2; // 性爱狂
 
-  if (era.get(`talent:${target}:70`))
+  if (EraChara.get(target).talent.get(70))
     s += 1; // 接受快感
-  else if (era.get(`talent:${target}:71`)) s -= 2; // 否定快感
+  else if (EraChara.get(target).talent.get(71)) s -= 2; // 否定快感
 
   if (s <= 0) return 0;
 
@@ -342,7 +350,7 @@ async function aftertrain_sex_check() {
 
   // 口上事件码 TFLAG:13 = 4 后调 SELF_KOJO（在私处经验播报之前）
   leftover_s = s;
-  game.train.初吻与自我口上 = 4;
+  era_tflag.set(13, 4);
   await self_kojo();
   era.print(`V经验＋${s}`);
   era.print(`性交经验＋${s}`);
@@ -351,13 +359,13 @@ async function aftertrain_sex_check() {
   era.print(`欲情点数＋${s * 250}`);
   await era.waitAnyKey();
 
-  chara(target).dungeon.私处经验 += s;
-  chara(target).dungeon.性交经验 += s;
-  era.add(`juel:${target}:1`, s * 200);
-  era.add(`juel:${target}:4`, s * 100);
-  era.add(`juel:${target}:5`, s * 250);
+  EraChara.get(target).exp.set(0, EraChara.get(target).exp.get(0) + s);
+  EraChara.get(target).exp.set(5, EraChara.get(target).exp.get(5) + s);
+  EraChara.get(target).jewel.add(1, s * 200);
+  EraChara.get(target).jewel.add(4, s * 100);
+  EraChara.get(target).jewel.add(5, s * 250);
 
-  const abl10 = era.get(`abl:${target}:10`) || 0; // 顺从
+  const abl10 = EraChara.get(target).abl.get(10) || 0; // 顺从
   if (abl10 + abl2 + abl16 >= 13) {
     era.print(`${target_name}在依依不舍地拉着${master_name}的袖子，`);
     await era.waitAnyKey();
@@ -375,25 +383,29 @@ async function aftertrain_sex_check() {
 async function aftertrain_analsex_check() {
   const target = era_flag.target;
   if (target < 0) return 0;
-  if (!era.get(`talent:${target}:85`) && !era.get(`talent:${target}:76`))
+  if (
+    !EraChara.get(target).talent.get(85) &&
+    !EraChara.get(target).talent.get(76)
+  )
     return 0;
-  if ((era.get(`exp:${target}:5`) || 0) < 30) return 0;
-  if (!era.get('talent:0:122') && !era.get('talent:0:121')) return 0;
-  if ((era.get(`base:${target}:0`) || 0) < 500) return 0;
+  if ((EraChara.get(target).exp.get(5) || 0) < 30) return 0;
+  if (!EraChara.get(0).talent.get(122) && !EraChara.get(0).talent.get(121))
+    return 0;
+  if ((EraChara.get(target).base.get(0) || 0) < 500) return 0;
 
   let s = 0;
-  const abl3 = era.get(`abl:${target}:3`) || 0; // A感觉
+  const abl3 = EraChara.get(target).abl.get(3) || 0; // A感觉
   if (abl3 === 4) s += 1;
   else if (abl3 === 5) s += 2;
   else if (abl3 >= 6) s += 3;
 
-  const abl30 = era.get(`abl:${target}:30`) || 0;
+  const abl30 = EraChara.get(target).abl.get(30) || 0;
   if (abl30 > 0) s += Math.floor(abl30 / 2) + 1;
 
   if (s <= 0) return 0;
 
-  const abl11 = era.get(`abl:${target}:11`) || 0;
-  const abl16 = era.get(`abl:${target}:16`) || 0;
+  const abl11 = EraChara.get(target).abl.get(11) || 0;
+  const abl16 = EraChara.get(target).abl.get(16) || 0;
   const palam5 = palam_settled(target, 5); // 欲情（结算后的值）
   const palamlv3 = 3000;
   const palamlv4 = 10000;
@@ -404,17 +416,17 @@ async function aftertrain_analsex_check() {
   // 分发，它自己的上限也停在 5），`>= 6` 恒不成立，从未加过分（ADR-0008）。
   if (
     abl11 >= 4 &&
-    (era.get(`abl:${target}:2`) || 0) >= 3 &&
+    (EraChara.get(target).abl.get(2) || 0) >= 3 &&
     palam5 >= palamlv3
   )
     s += 1;
 
-  if (era.get(`talent:${target}:85`)) s += 1;
-  if (era.get(`talent:${target}:76`)) s += 1;
-  if (era.get(`talent:${target}:75`)) s += 2;
+  if (EraChara.get(target).talent.get(85)) s += 1;
+  if (EraChara.get(target).talent.get(76)) s += 1;
+  if (EraChara.get(target).talent.get(75)) s += 2;
 
-  if (era.get(`talent:${target}:70`)) s += 1;
-  else if (era.get(`talent:${target}:71`)) s -= 2;
+  if (EraChara.get(target).talent.get(70)) s += 1;
+  else if (EraChara.get(target).talent.get(71)) s -= 2;
 
   if (s <= 0) return 0;
 
@@ -435,13 +447,13 @@ async function aftertrain_analsex_check() {
   era.print(`欲情点数＋${s * 250}`);
   await era.waitAnyKey();
 
-  chara(target).dungeon.肛门经验 += s;
-  chara(target).dungeon.性交经验 += s;
-  era.add(`juel:${target}:2`, s * 200);
-  era.add(`juel:${target}:4`, s * 100);
-  era.add(`juel:${target}:5`, s * 250);
+  EraChara.get(target).exp.set(1, EraChara.get(target).exp.get(1) + s);
+  EraChara.get(target).exp.set(5, EraChara.get(target).exp.get(5) + s);
+  EraChara.get(target).jewel.add(2, s * 200);
+  EraChara.get(target).jewel.add(4, s * 100);
+  EraChara.get(target).jewel.add(5, s * 250);
 
-  const abl10 = era.get(`abl:${target}:10`) || 0;
+  const abl10 = EraChara.get(target).abl.get(10) || 0;
   if (abl10 + abl3 + abl16 >= 13) {
     era.print(`${target_name}在依依不舍地拉着${master_name}的袖子，`);
     await era.waitAnyKey();
@@ -461,20 +473,23 @@ async function aftertrain_lesbiansex_check(sex_result = 0) {
   const target = era_flag.target;
   const assi = era_flag.assi;
   if (target < 0 || assi < 0) return 0;
-  if (era.get(`talent:${target}:122`) || era.get(`talent:${assi}:122`))
+  if (
+    EraChara.get(target).talent.get(122) ||
+    EraChara.get(assi).talent.get(122)
+  )
     return 0;
 
-  const abl22 = era.get(`abl:${target}:22`) || 0; // 百合气质
-  const abl0 = era.get(`abl:${target}:0`) || 0; // C感觉
-  const abl10 = era.get(`abl:${target}:10`) || 0; // 顺从
-  const abl11 = era.get(`abl:${target}:11`) || 0; // 欲望
+  const abl22 = EraChara.get(target).abl.get(22) || 0; // 百合气质
+  const abl0 = EraChara.get(target).abl.get(0) || 0; // C感觉
+  const abl10 = EraChara.get(target).abl.get(10) || 0; // 顺从
+  const abl11 = EraChara.get(target).abl.get(11) || 0; // 欲望
   if (abl22 < 2 || abl0 < 3 || abl10 < 2 || abl11 < 2) return 0;
 
-  const target_les_addict = era.get(`abl:${target}:33`) || 0;
-  const assi_les_addict = era.get(`abl:${assi}:33`) || 0;
+  const target_les_addict = EraChara.get(target).abl.get(33) || 0;
+  const assi_les_addict = EraChara.get(assi).abl.get(33) || 0;
   if (target_les_addict === 0 && assi_les_addict === 0) return 0;
 
-  if ((era.get(`base:${target}:0`) || 0) < 500) return 0;
+  if ((EraChara.get(target).base.get(0) || 0) < 500) return 0;
 
   let n = 0;
   if (target_les_addict === 1) n += 1;
@@ -496,37 +511,37 @@ async function aftertrain_lesbiansex_check(sex_result = 0) {
   const palam5 = palam_settled(target, 5); // 欲情（结算后的值）
   const palamlv3 = 3000;
   if (abl22 >= 5 && palam5 >= palamlv3) n += 1;
-  if ((era.get(`abl:${assi}:22`) || 0) >= 3 && palam5 >= palamlv3) n += 1;
+  if ((EraChara.get(assi).abl.get(22) || 0) >= 3 && palam5 >= palamlv3) n += 1;
   // ABL:5 的分支已删：那一格没有名字条目，也没有升格途径（ablup5 不接入
   // 分发，它自己的上限也停在 5），`>= 6` 恒不成立，从未加过分（ADR-0008）。
   if (
     abl11 >= 4 &&
-    (era.get(`abl:${target}:2`) || 0) >= 3 &&
+    (EraChara.get(target).abl.get(2) || 0) >= 3 &&
     palam5 >= palamlv3
   )
     n += 1;
 
   // 相性
-  const relation = era.get(`relation:${target}:${assi}`) || 0;
+  const relation = EraChara.get(target).relation_to(assi) || 0;
   if (relation > 0) {
     n = Math.floor((n * relation) / 100);
   }
 
-  if (era.get(`talent:${target}:24`)) n -= 1; // 保守的
-  if (era.get(`talent:${assi}:24`)) n -= 1;
-  if (era.get(`talent:${target}:27`)) n -= 1; // 戒备森严
-  if (era.get(`talent:${assi}:27`)) n -= 1;
+  if (EraChara.get(target).talent.get(24)) n -= 1; // 保守的
+  if (EraChara.get(assi).talent.get(24)) n -= 1;
+  if (EraChara.get(target).talent.get(27)) n -= 1; // 戒备森严
+  if (EraChara.get(assi).talent.get(27)) n -= 1;
 
-  if (era.get(`talent:${target}:81`)) n += 2; // 双性恋
-  if (era.get(`talent:${assi}:81`)) n += 2;
-  if (era.get(`talent:${target}:76`)) n += 1; // 淫乱
-  if (era.get(`talent:${assi}:76`)) n += 1;
+  if (EraChara.get(target).talent.get(81)) n += 2; // 双性恋
+  if (EraChara.get(assi).talent.get(81)) n += 2;
+  if (EraChara.get(target).talent.get(76)) n += 1; // 淫乱
+  if (EraChara.get(assi).talent.get(76)) n += 1;
 
-  if (era.get(`talent:${target}:70`)) n += 1;
-  else if (era.get(`talent:${target}:71`)) n -= 2;
+  if (EraChara.get(target).talent.get(70)) n += 1;
+  else if (EraChara.get(target).talent.get(71)) n -= 2;
 
-  if (era.get(`talent:${assi}:70`)) n += 1;
-  else if (era.get(`talent:${assi}:71`)) n -= 2;
+  if (EraChara.get(assi).talent.get(70)) n += 1;
+  else if (EraChara.get(assi).talent.get(71)) n -= 2;
 
   if (n <= 0) return 0;
 
@@ -544,7 +559,7 @@ async function aftertrain_lesbiansex_check(sex_result = 0) {
   await era.waitAnyKey();
 
   // TFLAG:13 = 2; CALL SELF_KOJO
-  game.train.初吻与自我口上 = 2;
+  era_tflag.set(13, 2);
   await self_kojo();
 
   const exp2_add = Math.floor((n * 100 * abl10) / 500);
@@ -555,52 +570,52 @@ async function aftertrain_lesbiansex_check(sex_result = 0) {
   era.print(`快C点数＋${n * 100 * abl10}`);
   era.print(`欲情点数＋${n * 200}`);
 
-  chara(target).train.百合经验 += n * 20;
-  chara(target).dungeon.绝顶经验 += exp2_add;
-  era.add(`juel:${target}:0`, n * 100 * abl10);
-  era.add(`juel:${target}:5`, n * 200);
+  EraChara.get(target).exp.set(40, EraChara.get(target).exp.get(40) + n * 20);
+  EraChara.get(target).exp.set(2, EraChara.get(target).exp.get(2) + exp2_add);
+  EraChara.get(target).jewel.add(0, n * 100 * abl10);
+  EraChara.get(target).jewel.add(5, n * 200);
 
-  const abl12 = era.get(`abl:${target}:12`) || 0; // 技巧
-  const abl16 = era.get(`abl:${target}:16`) || 0; // 侍奉精神
-  if (era.get(`talent:${assi}:121`)) {
+  const abl12 = EraChara.get(target).abl.get(12) || 0; // 技巧
+  const abl16 = EraChara.get(target).abl.get(16) || 0; // 侍奉精神
+  if (EraChara.get(assi).talent.get(121)) {
     // 助手是扶她
     era.print(`精液经验＋${n}`);
     era.print(`屈服点数＋${n * 100 * (abl12 + abl16)}`);
     era.print(`习得点数＋${n * 100 * (abl12 + abl16)}`);
-    chara(target).dungeon.精液经验 += n;
-    era.add(`juel:${target}:6`, n * 100 * (abl12 + abl16));
-    era.add(`juel:${target}:7`, n * 100 * (abl12 + abl16));
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + n);
+    EraChara.get(target).jewel.add(6, n * 100 * (abl12 + abl16));
+    EraChara.get(target).jewel.add(7, n * 100 * (abl12 + abl16));
   } else {
     era.print(`屈服点数＋${n * 50 * (abl12 + abl16)}`);
     era.print(`习得点数＋${n * 50 * (abl12 + abl16)}`);
-    era.add(`juel:${target}:6`, n * 50 * (abl12 + abl16));
-    era.add(`juel:${target}:7`, n * 50 * (abl12 + abl16));
+    EraChara.get(target).jewel.add(6, n * 50 * (abl12 + abl16));
+    EraChara.get(target).jewel.add(7, n * 50 * (abl12 + abl16));
   }
 
-  if (era.get(`talent:${assi}:83`)) {
+  if (EraChara.get(assi).talent.get(83)) {
     // 助手抖S
     era.print(`苦痛快乐经验＋${n}`);
-    const abl21 = era.get(`abl:${target}:21`) || 0;
+    const abl21 = EraChara.get(target).abl.get(21) || 0;
     if (n * 100 * abl21 > 0) {
       era.print(`苦痛点数＋${n * 100 * abl21}`);
     }
-    era.add(`juel:${target}:9`, n * 100 * abl21);
-    chara(target).dungeon.被虐快乐经验 += n;
+    EraChara.get(target).jewel.add(9, n * 100 * abl21);
+    EraChara.get(target).exp.set(30, EraChara.get(target).exp.get(30) + n);
   }
 
-  if (era.get(`talent:${target}:121`)) {
+  if (EraChara.get(target).talent.get(121)) {
     // 目标是扶她
     era.print(`射精经验＋${n}`);
     era.print(`耻情点数＋${n * 100}`);
-    chara(target).train.射精经验 += n;
-    era.add(`juel:${target}:8`, n * 100);
+    EraChara.get(target).exp.set(3, EraChara.get(target).exp.get(3) + n);
+    EraChara.get(target).jewel.add(8, n * 100);
   }
 
   if (
-    era.get(`talent:${target}:121`) &&
-    era.get(`talent:${assi}:121`) &&
+    EraChara.get(target).talent.get(121) &&
+    EraChara.get(assi).talent.get(121) &&
     abl16 >= 3 &&
-    (era.get(`abl:${target}:32`) || 0) >= 3
+    (EraChara.get(target).abl.get(32) || 0) >= 3
   ) {
     era.print(`${assi_name}和${target_name}`);
     if (era_flag.time === 0) {
@@ -618,13 +633,13 @@ async function aftertrain_lesbiansex_check(sex_result = 0) {
     era.print(`屈服点数＋${n * 100}`);
     era.print(`耻情点数＋${n * 100}`);
 
-    chara(target).train.射精经验 += n;
-    chara(target).dungeon.精液经验 += n;
-    chara(target).dungeon.侍奉快乐经验 += n;
-    chara(target).dungeon.口交经验 += n;
-    era.add(`juel:${target}:5`, n * 100);
-    era.add(`juel:${target}:6`, n * 100);
-    era.add(`juel:${target}:8`, n * 100);
+    EraChara.get(target).exp.set(3, EraChara.get(target).exp.get(3) + n);
+    EraChara.get(target).exp.set(20, EraChara.get(target).exp.get(20) + n);
+    EraChara.get(target).exp.set(21, EraChara.get(target).exp.get(21) + n);
+    EraChara.get(target).exp.set(22, EraChara.get(target).exp.get(22) + n);
+    EraChara.get(target).jewel.add(5, n * 100);
+    EraChara.get(target).jewel.add(6, n * 100);
+    EraChara.get(target).jewel.add(8, n * 100);
   }
 
   return 1;
@@ -646,16 +661,16 @@ async function aftertrain_masturbation_check(
   const assi = era_flag.assi;
   if (target < 0) return 0;
   if (
-    (era.get(`abl:${target}:0`) || 0) < 3 ||
-    (era.get(`abl:${target}:11`) || 0) < 2
+    (EraChara.get(target).abl.get(0) || 0) < 3 ||
+    (EraChara.get(target).abl.get(11) || 0) < 2
   )
     return 0;
-  if (era.get(`talent:${target}:150`)) return 0; // 从不自慰
-  if ((era.get(`base:${target}:0`) || 0) < 500) return 0;
+  if (EraChara.get(target).talent.get(150)) return 0; // 从不自慰
+  if ((EraChara.get(target).base.get(0) || 0) < 500) return 0;
 
   let a = 0;
   leftover_q = 0;
-  const abl31 = era.get(`abl:${target}:31`) || 0; // 自慰中毒
+  const abl31 = EraChara.get(target).abl.get(31) || 0; // 自慰中毒
   if (abl31 === 1) a += 1;
   else if (abl31 === 2) a += 2;
   else if (abl31 === 3) a += 4;
@@ -663,37 +678,37 @@ async function aftertrain_masturbation_check(
   else if (abl31 === 5) a += 9;
   else if (abl31 >= 6) a += 14;
 
-  const abl11 = era.get(`abl:${target}:11`) || 0;
+  const abl11 = EraChara.get(target).abl.get(11) || 0;
   const palam5 = palam_settled(target, 5); // 欲情（结算后的值）
   const palamlv3 = 3000;
   const palamlv4 = 10000;
 
-  if (era.get(`talent:${target}:60`) && abl11 >= 3 && palam5 >= palamlv3)
+  if (EraChara.get(target).talent.get(60) && abl11 >= 3 && palam5 >= palamlv3)
     a += 1;
   if (assi >= 0) {
-    if (era.get(`talent:${assi}:118`) && abl11 >= 4 && palam5 >= palamlv3)
+    if (EraChara.get(assi).talent.get(118) && abl11 >= 4 && palam5 >= palamlv3)
       a += 1;
   }
 
-  const abl17 = era.get(`abl:${target}:17`) || 0;
+  const abl17 = EraChara.get(target).abl.get(17) || 0;
   if (abl11 >= 5 && abl17 >= 4 && palam5 >= palamlv4) a += 1;
   if (abl11 >= 4 && abl17 >= 3 && palam5 >= palamlv4) a += 1;
 
   if (a <= 0) return 0;
-  if (era.get(`talent:${target}:74`)) a = Math.floor(a * 1.5);
-  if (assi >= 0 && era.get(`talent:${assi}:118`)) a = Math.floor(a * 1.2);
+  if (EraChara.get(target).talent.get(74)) a = Math.floor(a * 1.5);
+  if (assi >= 0 && EraChara.get(assi).talent.get(118)) a = Math.floor(a * 1.2);
 
-  if (era.get(`talent:${target}:17`)) a += 1;
-  if (era.get(`talent:${target}:33`)) a += 1;
+  if (EraChara.get(target).talent.get(17)) a += 1;
+  if (EraChara.get(target).talent.get(33)) a += 1;
 
-  if (era.get(`talent:${target}:15`)) a -= 1;
-  if (era.get(`talent:${target}:20`)) a -= 1;
-  if (era.get(`talent:${target}:32`)) a -= 1;
+  if (EraChara.get(target).talent.get(15)) a -= 1;
+  if (EraChara.get(target).talent.get(20)) a -= 1;
+  if (EraChara.get(target).talent.get(32)) a -= 1;
 
-  if (era.get(`talent:${target}:70`)) a += 1;
-  else if (era.get(`talent:${target}:71`)) a -= 2;
+  if (EraChara.get(target).talent.get(70)) a += 1;
+  else if (EraChara.get(target).talent.get(71)) a -= 2;
 
-  if (era.get(`talent:${target}:76`)) a += 1;
+  if (EraChara.get(target).talent.get(76)) a += 1;
   if (a <= 0) return 0;
 
   const target_name = chara_name(target);
@@ -706,18 +721,22 @@ async function aftertrain_masturbation_check(
   else if (sex_result === 1) prefix = `${master_name}出去之后，`;
 
   let q = 0;
-  const abl22 = era.get(`abl:${target}:22`) || 0;
-  const abl39 = era.get(`abl:${target}:39`) || 0;
+  const abl22 = EraChara.get(target).abl.get(22) || 0;
+  const abl39 = EraChara.get(target).abl.get(39) || 0;
 
-  if (!era.get(`talent:${target}:85`) && les_result === 1 && abl22 > rand(5)) {
+  if (
+    !EraChara.get(target).talent.get(85) &&
+    les_result === 1 &&
+    abl22 > rand(5)
+  ) {
     era.print(
       `${target_name}在${prefix}好像一边想着${assi_name}，一边自慰了${a}次。`,
     );
     q = 1;
   } else if (
-    !era.get(`talent:${target}:85`) &&
+    !EraChara.get(target).talent.get(85) &&
     abl39 > rand(5) &&
-    (era.get('item:22') || 0) > 0
+    (era_item.stray_dog.count || 0) > 0
   ) {
     era.print(
       `${target_name}在${prefix}好像一边妄想着与野狗交配，一边自慰了${a}次。`,
@@ -733,12 +752,12 @@ async function aftertrain_masturbation_check(
   leftover_masturbation_count = a;
   // TFLAG:13 = 1; CALL SELF_KOJO
   leftover_q = q;
-  game.train.初吻与自我口上 = 1;
+  era_tflag.set(13, 1);
   await self_kojo(undefined, q);
   era.print(`自慰经验＋${a}`);
-  chara(target).dungeon.自慰经验 += a;
+  EraChara.get(target).exp.set(10, EraChara.get(target).exp.get(10) + a);
 
-  if (era.get(`talent:${target}:122`)) {
+  if (EraChara.get(target).talent.get(122)) {
     era.print(`阴茎点数＋${a * 500}`);
   } else {
     era.print(`快C点数＋${a * 500}`);
@@ -747,23 +766,23 @@ async function aftertrain_masturbation_check(
   era.print(`欲情点数＋${a * 250}`);
   await era.waitAnyKey();
 
-  era.add(`juel:${target}:0`, a * 500);
-  era.add(`juel:${target}:4`, a * 100);
-  era.add(`juel:${target}:5`, a * 250);
+  EraChara.get(target).jewel.add(0, a * 500);
+  EraChara.get(target).jewel.add(4, a * 100);
+  EraChara.get(target).jewel.add(5, a * 250);
 
-  const abl10 = era.get(`abl:${target}:10`) || 0;
-  const abl21 = era.get(`abl:${target}:21`) || 0;
+  const abl10 = EraChara.get(target).abl.get(10) || 0;
+  const abl21 = EraChara.get(target).abl.get(21) || 0;
   if (abl10 + abl17 + abl21 >= 10 && era_flag.time === 0) {
     era.print(`在那之后${target_name}来报告了。`);
     era.print(`耻情点数＋${a * 200}`);
-    era.add(`juel:${target}:8`, a * 200);
+    EraChara.get(target).jewel.add(8, a * 200);
   }
 
   if ((abl10 >= 5 || abl11 >= 5) && q === 0) {
     era.print(`无论自慰了多少次，也无法填满对${master_name}的欲望。`);
     await era.waitAnyKey();
   } else if (
-    (abl11 >= 5 || (era.get(`abl:${target}:33`) || 0) >= 3) &&
+    (abl11 >= 5 || (EraChara.get(target).abl.get(33) || 0) >= 3) &&
     q === 1
   ) {
     era.print(`无论自慰了多少次，也无法填满对${assi_name}的欲望。`);
@@ -783,23 +802,26 @@ async function aftertrain_masturbation_check(
 async function aftertrain_beastsex_check() {
   const target = era_flag.target;
   if (target < 0) return 0;
-  if (era.get(`talent:${target}:135`)) return 0; // 未成熟
-  if ((era.get(`exp:${target}:56`) || 0) < 50) return 0; // 兽奸经验 >= 50
-  if (era.get(`talent:${target}:0`) || era.get(`talent:${target}:122`))
+  if (EraChara.get(target).talent.get(135)) return 0; // 未成熟
+  if ((EraChara.get(target).exp.get(56) || 0) < 50) return 0; // 兽奸经验 >= 50
+  if (
+    EraChara.get(target).talent.get(0) ||
+    EraChara.get(target).talent.get(122)
+  )
     return 0; // 处女 / 男性
 
   if (
-    (era.get(`cflag:${target}:42`) || 0) === 79 &&
-    (era.get(`cflag:${target}:40`) || 0) & 64
+    (EraChara.get(target).cflag.get(42) || 0) === 79 &&
+    (EraChara.get(target).cflag.get(40) || 0) & 64
   ) {
     return 0;
   }
-  if (era.get(`cflag:${target}:273`)) return 0;
-  if ((era.get('item:22') || 0) === 0) return 0;
-  if ((era.get(`base:${target}:0`) || 0) < 500) return 0;
+  if (EraChara.get(target).cflag.get(273)) return 0;
+  if ((era_item.stray_dog.count || 0) === 0) return 0;
+  if ((EraChara.get(target).base.get(0) || 0) < 500) return 0;
 
   let b = 0;
-  const abl39 = era.get(`abl:${target}:39`) || 0; // 兽奸中毒
+  const abl39 = EraChara.get(target).abl.get(39) || 0; // 兽奸中毒
   if (abl39 === 0) b -= 2;
   else if (abl39 === 1) b -= 1;
   else if (abl39 === 2) b += 0;
@@ -808,36 +830,40 @@ async function aftertrain_beastsex_check() {
   else if (abl39 === 5) b += 3;
   else if (abl39 >= 6) b += 4;
 
-  const abl11 = era.get(`abl:${target}:11`) || 0;
-  const abl17 = era.get(`abl:${target}:17`) || 0;
+  const abl11 = EraChara.get(target).abl.get(11) || 0;
+  const abl17 = EraChara.get(target).abl.get(17) || 0;
   const palam5 = palam_settled(target, 5); // 欲情（结算后的值）
   const palamlv3 = 3000;
   const palamlv4 = 10000;
 
-  if (era.get(`talent:${target}:124`) && abl11 >= 3 && palam5 >= palamlv3)
+  if (EraChara.get(target).talent.get(124) && abl11 >= 3 && palam5 >= palamlv3)
     b += 1;
   if (abl11 >= 5 && abl17 >= 4 && palam5 >= palamlv4) b += 1;
   if (abl11 >= 4 && abl17 >= 3 && palam5 >= palamlv4) b += 1;
 
-  if (era.get(`talent:${target}:136`)) b += 2; // 牝犬
+  if (EraChara.get(target).talent.get(136)) b += 2; // 牝犬
 
   if (b <= 0) return 0;
 
-  if (era.get(`talent:${target}:17`)) b += 1;
-  if (era.get(`talent:${target}:33`)) b += 1;
-  if (era.get(`talent:${target}:124`)) b += 1;
+  if (EraChara.get(target).talent.get(17)) b += 1;
+  if (EraChara.get(target).talent.get(33)) b += 1;
+  if (EraChara.get(target).talent.get(124)) b += 1;
 
-  if (era.get(`talent:${target}:15`)) b -= 1;
-  if (era.get(`talent:${target}:20`)) b -= 1;
-  if (era.get(`talent:${target}:32`)) b -= 1;
-  if (era.get(`talent:${target}:62`) && !era.get(`talent:${target}:64`)) b -= 2;
+  if (EraChara.get(target).talent.get(15)) b -= 1;
+  if (EraChara.get(target).talent.get(20)) b -= 1;
+  if (EraChara.get(target).talent.get(32)) b -= 1;
+  if (
+    EraChara.get(target).talent.get(62) &&
+    !EraChara.get(target).talent.get(64)
+  )
+    b -= 2;
 
-  if (era.get(`talent:${target}:70`)) b += 1;
-  else if (era.get(`talent:${target}:71`)) b -= 2;
+  if (EraChara.get(target).talent.get(70)) b += 1;
+  else if (EraChara.get(target).talent.get(71)) b -= 2;
 
-  if (era.get(`talent:${target}:76`)) b += 1;
+  if (EraChara.get(target).talent.get(76)) b += 1;
 
-  if (era.get(`talent:${target}:136`)) b = Math.floor(b * 1.5);
+  if (EraChara.get(target).talent.get(136)) b = Math.floor(b * 1.5);
 
   if (b <= 0) return 0;
 
@@ -849,27 +875,27 @@ async function aftertrain_beastsex_check() {
   era.print(`兽奸经验＋${b}`);
   era.print(`绝顶经验＋${b}`);
   era.print(`性交经验＋${b}`);
-  chara(target).dungeon.兽奸经验 += b;
-  chara(target).dungeon.私处经验 += b;
-  chara(target).dungeon.性交经验 += b;
+  EraChara.get(target).exp.set(56, EraChara.get(target).exp.get(56) + b);
+  EraChara.get(target).exp.set(0, EraChara.get(target).exp.get(0) + b);
+  EraChara.get(target).exp.set(5, EraChara.get(target).exp.get(5) + b);
 
   era.print(`快V点数＋${b * 200}`);
   era.print(`屈服点数＋${b * 300}`);
   era.print(`耻情点数＋${b * 200}`);
   await era.waitAnyKey();
 
-  era.add(`juel:${target}:1`, b * 200);
-  era.add(`juel:${target}:6`, b * 300);
-  era.add(`juel:${target}:8`, b * 200);
+  EraChara.get(target).jewel.add(1, b * 200);
+  EraChara.get(target).jewel.add(6, b * 300);
+  EraChara.get(target).jewel.add(8, b * 200);
 
-  const abl10 = era.get(`abl:${target}:10`) || 0;
-  const abl21 = era.get(`abl:${target}:21`) || 0;
+  const abl10 = EraChara.get(target).abl.get(10) || 0;
+  const abl21 = EraChara.get(target).abl.get(21) || 0;
   if (abl10 + abl17 + abl21 >= 12 && era_flag.time === 0) {
-    const tail = era.get(`talent:${target}:124`) ? '摇着尾巴，' : '';
+    const tail = EraChara.get(target).talent.get(124) ? '摇着尾巴，' : '';
     era.print(`在那之后${target_name}${tail}来报告了。`);
     era.print(`耻情点数＋${b * 200}`);
     // 二次累加与显示同按兽奸回数 B（#270：曾用自慰回数残留，显示与实得不符）
-    era.add(`juel:${target}:8`, b * 200);
+    EraChara.get(target).jewel.add(8, b * 200);
   }
 
   return 1;
@@ -882,24 +908,24 @@ async function aftertrain_beastsex_check() {
  */
 async function self_check(rand) {
   // 逆レイプ関連のもの
-  if (era.get('cflag:0:61')) {
-    chara(0).train.逆强暴 = 0;
+  if (EraChara.get(0).cflag.get(61)) {
+    EraChara.get(0).cflag.set(61, 0);
   }
 
   const target = era_flag.target;
   if (target < 0) return 0;
 
   // 失神中に調教終了したらスルー
-  if ((era.get('tflag:899') || 0) >= 1) {
+  if ((era_tflag.get(899) || 0) >= 1) {
     return 0;
   }
 
   // 調教後の性交渉チェック
   let s = 0;
-  const abl2 = era.get(`abl:${target}:2`) || 0; // V感觉
-  const abl3 = era.get(`abl:${target}:3`) || 0; // A感觉
-  const is_male = era.get(`talent:${target}:122`);
-  const is_virgin = era.get(`talent:${target}:0`);
+  const abl2 = EraChara.get(target).abl.get(2) || 0; // V感觉
+  const abl3 = EraChara.get(target).abl.get(3) || 0; // A感觉
+  const is_male = EraChara.get(target).talent.get(122);
+  const is_virgin = EraChara.get(target).talent.get(0);
 
   if (is_male || (!is_male && abl2 < abl3) || (is_virgin && abl3 >= 3)) {
     s = await aftertrain_analsex_check();

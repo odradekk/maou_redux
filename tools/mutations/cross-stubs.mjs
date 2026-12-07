@@ -159,15 +159,15 @@ export default [
   {
     desc: 'M6581 NAKADASHI_CHECK 妊娠开关掩码 4 改错',
     file: 'ere/system/pregnancy.js',
-    find: "  if (((era.get('flag:5') || 0) & 4) === 0) {",
-    replace: "  if (((era.get('flag:5') || 0) & 2) === 0) {",
+    find: '  if (((era_flag.game_settings || 0) & 4) === 0) {',
+    replace: '  if (((era_flag.game_settings || 0) & 2) === 0) {',
     tests: ['cross-stubs'],
     must_mention: '剂量、体型和排卵药共同决定掷骰上界',
   },
   {
     desc: 'M6582 NAKADASHI_CHECK 男性早退条件改坏',
     file: 'ere/system/pregnancy.js',
-    find: '  if (view.chara.男人 || view.train.未熟) return 0;',
+    find: '\n  if (EraChara.get(cid).talent.get(122) || EraChara.get(cid).talent.get(135))\n    return 0;',
     replace: '  if (view.chara.男人 && view.train.未熟) return 0;',
     tests: ['cross-stubs'],
     must_mention: '男性和非兽耳犬交配早退时不消费精液池',
@@ -175,7 +175,7 @@ export default [
   {
     desc: 'M6583 NAKADASHI_CHECK 犬父系编号 5 改错',
     file: 'ere/system/pregnancy.js',
-    find: '  if (kind === 5 && !view.chara.动物耳朵) return 0;',
+    find: '\n  if (kind === 5 && !EraChara.get(cid).talent.get(124)) return 0;',
     replace: '  if (kind === 4 && !view.chara.动物耳朵) return 0;',
     tests: ['cross-stubs'],
     must_mention: '男性和非兽耳犬交配早退时不消费精液池',
@@ -191,7 +191,7 @@ export default [
   {
     desc: 'M6585 NAKADASHI_CHECK 娇小素质倍率 2 改错',
     file: 'ere/system/pregnancy.js',
-    find: '  const upper = (base + view.chara.娇小 * 2) * ovulation;',
+    find: '\n  const upper = (base + EraChara.get(cid).talent.get(100) * 2) * ovulation;',
     replace: '  const upper = (base + view.chara.娇小) * ovulation;',
     tests: ['cross-stubs'],
     must_mention: '剂量、体型和排卵药共同决定掷骰上界',
@@ -199,7 +199,7 @@ export default [
   {
     desc: 'M6586 NAKADASHI_CHECK 成功比较从小于等于退化为小于',
     file: 'ere/system/pregnancy.js',
-    find: '  if (rand(upper) <= success) view.event.妊娠相手 = kind;',
+    find: '\n  if (rand(upper) <= success) EraChara.get(cid).cflag.set(102, kind);',
     replace: '  if (rand(upper) < success) view.event.妊娠相手 = kind;',
     tests: ['cross-stubs'],
     must_mention: '剂量、体型和排卵药共同决定掷骰上界',
@@ -207,9 +207,9 @@ export default [
   {
     desc: 'M6587 NAKADASHI_CHECK 预产日检查阈值改错',
     file: 'ere/system/pregnancy.js',
-    find: '  if (view.event.预产日 > 0 || view.chara.妊娠 || view.chara.育儿中) {',
+    find: '  if (\n    EraChara.get(cid).cflag.get(110) > 0 ||\n    EraChara.get(cid).talent.get(153) ||\n    EraChara.get(cid).talent.get(154)\n  ) {',
     replace:
-      '  if (view.event.预产日 > 10 || view.chara.妊娠 || view.chara.育儿中) {',
+      '  if (\n    EraChara.get(cid).cflag.get(110) > 10 ||\n    EraChara.get(cid).talent.get(153) ||\n    EraChara.get(cid).talent.get(154)\n  ) {',
     tests: ['cross-stubs'],
     must_mention: '已有预产日或正在妊娠时清池但不改妊娠相手',
   },

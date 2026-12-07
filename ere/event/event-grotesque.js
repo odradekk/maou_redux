@@ -6,15 +6,14 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { grotesque_koujo } = require('#/kojo/kojo-system');
-const { chara } = require('#/facade/chara');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_callname } = require('#/utils/callname-utils');
 const {
   apply_prestige,
   archive_fate,
   dispose_character,
-  get,
 } = require('#/event/event-execution-common');
 
 const ENDINGS = [
@@ -123,7 +122,7 @@ async function grotesque(cid) {
 
   const name = chara_callname(cid);
   const ending = ENDINGS[result];
-  const prelude = get(`talent:${cid}:85`)
+  const prelude = EraChara.get(cid).talent.get(85)
     ? `${name}就这样不知道为什么会被处刑的情况下、怜爱地叫着你的名字请求着原谅。然而${chara_callname(0)}却`
     : '';
   await era.printAndWait(
@@ -133,7 +132,7 @@ async function grotesque(cid) {
     await era.printAndWait(format_line(line, name));
   }
   const beloved = ending.beloved;
-  if (get(`talent:${cid}:85`) && beloved) {
+  if (EraChara.get(cid).talent.get(85) && beloved) {
     for (const line of Array.isArray(beloved) ? beloved : [beloved]) {
       await era.printAndWait(format_line(line, name));
     }
@@ -141,7 +140,7 @@ async function grotesque(cid) {
   era.println(); // 空行：处刑叙述结束，与后续结算隔开
   era.print('到手的勇者之力以勋章的形式保留下来了');
   era.print('勋章经验+1');
-  chara(0).event.勋章经验 += 1;
+  EraChara.get(0).exp.set(81, EraChara.get(0).exp.get(81) + 1);
 
   archive_fate(cid, ending.fate);
   return dispose_character(cid, {

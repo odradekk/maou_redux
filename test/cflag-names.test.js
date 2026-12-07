@@ -156,6 +156,18 @@ function literal_addresses() {
         found.set(index, `${where}:${line}`);
       }
     }
+    // 开发套件的动态访问器（`EraChara.get(cid).cflag.get(504)`）同样按字面量
+    // 序号寻址，与手写地址是同一个槽；序号后面紧跟逗号或右括号才算字面量
+    // （`cflag.get(299 + arg)` 的首个数字是表达式的一部分，不是下标）。
+    for (const match of body.matchAll(
+      /\bcflag\.(?:get|set|add)\(\s*(-?\d+)(?=\s*[,)])/g,
+    )) {
+      const index = Number(match[1]);
+      if (!found.has(index)) {
+        const line = body.slice(0, match.index).split('\n').length;
+        found.set(index, `${where}:${line}`);
+      }
+    }
   }
   return found;
 }

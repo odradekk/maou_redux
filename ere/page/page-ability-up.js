@@ -36,6 +36,7 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const {
   life_list_enemy,
@@ -84,7 +85,7 @@ let prev_mode = 0;
 
 /** CFLAG 读数缺省处理（#13：未声明下标 undefined → 0） */
 function cflag(cid, idx) {
-  return era.get(`cflag:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).cflag.get(idx) || 0;
 }
 
 /**
@@ -242,7 +243,7 @@ async function ability_up() {
           await print_guard('数值已超出允许范围外');
           continue;
         }
-        if ((era.get(`base:${result}:0`) || 0) < 1) {
+        if ((EraChara.get(result).base.get(0) || 0) < 1) {
           await print_guard('濒死中，无法选择');
           continue;
         }

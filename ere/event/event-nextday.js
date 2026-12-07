@@ -40,6 +40,8 @@
  *     已随 #953 删除（三处都只剩一次 input）。
  */
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_item = require('#/era-utils/era-item');
 const {
   soul_dislocation,
   swap_chara,
@@ -48,7 +50,6 @@ const {
 const { is_state } = require('#/system/flow/game-state');
 const { run_endcheck } = require('#/system/ending/endcheck');
 const { auto_save } = require('#/page/page-save-load');
-const { chara } = require('#/facade/chara');
 const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
@@ -82,6 +83,7 @@ const summon_mod = require('#/system/dungeon/monster-summon');
 // 同属一个全局随机序列，ere 侧各自缺省即等价
 const room_day_mod = require('#/system/dungeon/dungeon-room');
 const { default_rand, times } = require('#/utils/numeric');
+const { item_of } = require('#/utils/item-of');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { NOITEM } = require('#/data/noitem-const');
 
@@ -114,12 +116,12 @@ async function event_futa_f(cid) {
   era.printButton('- 不要', 1);
   if ((await era.input()) === 0) {
     era.print(`${name}获得了【${talent_name(121)}】。`);
-    chara(cid).stronghold.肉芽诅咒 = 0;
-    chara(cid).chara.扶她 = 1;
-    chara(cid).train.童贞 = 1;
+    EraChara.get(cid).talent.set(326, 0);
+    EraChara.get(cid).talent.set(121, 1);
+    EraChara.get(cid).talent.set(1, 1);
   } else {
     era.print(`${name}失去了【${talent_name(326)}】。`);
-    chara(cid).stronghold.肉芽诅咒 = 0;
+    EraChara.get(cid).talent.set(326, 0);
   }
   await era.waitAnyKey();
 }
@@ -155,15 +157,15 @@ async function running_cost() {
   if (era_flag.day_count > 31) cost += 1000;
   if (era_flag.day_count > 51) cost += 2000;
 
-  const facilities = era.get('flag:48') || 0;
+  const facilities = era_flag.facility_bitmap || 0;
   for (const [bit, amount] of RUNNING_COST_FACILITIES) {
     if (facilities & bit) cost += amount;
   }
-  if (facilities & 64) cost += (era.get('flag:40') || 0) * 500;
+  if (facilities & 64) cost += (era_flag.facility_headcount || 0) * 500;
 
   // 基礎生活費（1 人あたり）难度档 × 人数
   const charnum = era.getAddedCharacters().length;
-  const difficulty = era.get('flag:5') || 0;
+  const difficulty = era_flag.game_settings || 0;
   if (difficulty <= 2 || difficulty === 9) cost += charnum * 100;
   else if (difficulty === 3) cost += charnum * 200;
   else if (difficulty === 4) cost += charnum * 300;
@@ -224,12 +226,13 @@ async function sometimes_she_comes_back() {
     if (cid === 0) {
       continue; // 主人公は判定から省く
     }
-    if ((era.get(`base:${cid}:0`) || 0) === 0) {
+    if ((EraChara.get(cid).base.get(0) || 0) === 0) {
       // 体力 = 上限の 1/10（整数除算）、気力 = 上限
-      chara(cid).dungeon.体力 = Math.floor(
-        (era.get(`maxbase:${cid}:0`) || 0) / 10,
+      EraChara.get(cid).base.set(
+        0,
+        Math.floor((EraChara.get(cid).maxbase.get(0) || 0) / 10),
       );
-      chara(cid).dungeon.气力 = era.get(`maxbase:${cid}:1`) || 0;
+      EraChara.get(cid).base.set(1, EraChara.get(cid).maxbase.get(1) || 0);
       const name = chara_callname(cid);
       era.drawLine();
       era.print(
@@ -263,37 +266,37 @@ function get_chara(no) {
  */
 function fellatio_aptitude(cid) {
   if (
-    (era.get(`abl:${cid}:11`) || 0) < 4 || // 欲望
-    (era.get(`abl:${cid}:16`) || 0) < 4 || // 侍奉精神
-    (era.get(`abl:${cid}:32`) || 0) < 1 // 精液中毒
+    (EraChara.get(cid).abl.get(11) || 0) < 4 || // 欲望
+    (EraChara.get(cid).abl.get(16) || 0) < 4 || // 侍奉精神
+    (EraChara.get(cid).abl.get(32) || 0) < 1 // 精液中毒
   ) {
     return null;
   }
-  if ((era.get(`base:${cid}:0`) || 0) <= 0) return null; // 已死
-  if ((era.get(`base:${cid}:0`) || 0) <= 500) return null; // 濒死
+  if ((EraChara.get(cid).base.get(0) || 0) <= 0) return null; // 已死
+  if ((EraChara.get(cid).base.get(0) || 0) <= 500) return null; // 濒死
   if (
-    era.get(`talent:${cid}:154`) || // 育儿中
-    ((era.get(`cflag:${cid}:110`) || 0) - 2 <= era_flag.day_count && // 临月
-      era.get(`talent:${cid}:153`))
+    EraChara.get(cid).talent.get(154) || // 育儿中
+    ((EraChara.get(cid).cflag.get(110) || 0) - 2 <= era_flag.day_count && // 临月
+      EraChara.get(cid).talent.get(153))
   ) {
     return null;
   }
-  if ((era.get(`cflag:${cid}:1`) || 0) !== 0) return null; // 不在魔王房间
+  if ((EraChara.get(cid).cflag.get(1) || 0) !== 0) return null; // 不在魔王房间
   if (
-    (era.get(`cflag:${cid}:601`) || 0) !== 0 &&
-    (era.get(`cflag:${cid}:601`) || 0) !== 901
+    (EraChara.get(cid).cflag.get(601) || 0) !== 0 &&
+    (EraChara.get(cid).cflag.get(601) || 0) !== 901
   ) {
     return null; // 未婚或与魔王结婚
   }
-  if (era.get(`talent:${cid}:151`)) return null; // 绝不侍奉
-  if ((era.get(`mark:${cid}:3`) || 0) > 0) return null; // 反抗刻印
+  if (EraChara.get(cid).talent.get(151)) return null; // 绝不侍奉
+  if ((EraChara.get(cid).mark.get(3) || 0) > 0) return null; // 反抗刻印
 
-  let a = era.get(`abl:${cid}:32`) || 0;
-  if (era.get(`talent:${cid}:61`)) a += 1; // 不怕污臭
-  if (era.get(`talent:${cid}:62`)) a -= 1; // 反感污臭
-  if (era.get(`talent:${cid}:63`)) a += 1; // 献身的
-  if (era.get(`talent:${cid}:76`)) a += 1; // 淫乱
-  if (era.get(`talent:${cid}:85`)) a += 1; // 爱慕
+  let a = EraChara.get(cid).abl.get(32) || 0;
+  if (EraChara.get(cid).talent.get(61)) a += 1; // 不怕污臭
+  if (EraChara.get(cid).talent.get(62)) a -= 1; // 反感污臭
+  if (EraChara.get(cid).talent.get(63)) a += 1; // 献身的
+  if (EraChara.get(cid).talent.get(76)) a += 1; // 淫乱
+  if (EraChara.get(cid).talent.get(85)) a += 1; // 爱慕
   return a > 0 ? a : null; // SIF A > 0
 }
 
@@ -304,7 +307,7 @@ function fellatio_aptitude(cid) {
  * @returns {boolean}
  */
 function has_item(i) {
-  return (era.get(`item:${i}`) || 0) > 0 || NOITEM.value !== 0;
+  return (item_of(i).count || 0) > 0 || NOITEM.value !== 0;
 }
 
 /**
@@ -313,45 +316,51 @@ function has_item(i) {
  * @returns {boolean} true = 该早退
  */
 function virgin_offer_blocked(cid) {
-  if ((era.get('flag:38') || 0) <= -1) return true; // 処女献上禁止
+  if ((era_flag.virgin_conceded_mode || 0) <= -1) return true; // 処女献上禁止
   if ((era_flag.target ?? 0) < 0) return true; // 調教対象が空
-  if (era.get(`talent:${cid}:151`)) return true; // 绝不侍奉
-  if (era.get(`talent:${cid}:135`)) return true; // 未熟
-  if ((era.get(`talent:${cid}:0`) || 0) === 0 || era.get(`talent:${cid}:122`)) {
+  if (EraChara.get(cid).talent.get(151)) return true; // 绝不侍奉
+  if (EraChara.get(cid).talent.get(135)) return true; // 未熟
+  if (
+    (EraChara.get(cid).talent.get(0) || 0) === 0 ||
+    EraChara.get(cid).talent.get(122)
+  ) {
     return true; // 非处女或男人
   }
   if (
-    (era.get('talent:0:122') || 0) === 0 &&
-    (era.get('talent:0:121') || 0) === 0
+    (EraChara.get(0).talent.get(122) || 0) === 0 &&
+    (EraChara.get(0).talent.get(121) || 0) === 0
   ) {
     return true; // 主人既非男人也非扶她
   }
   if (
-    (era.get(`talent:${cid}:85`) || 0) === 0 &&
-    (era.get(`talent:${cid}:76`) || 0) === 0
+    (EraChara.get(cid).talent.get(85) || 0) === 0 &&
+    (EraChara.get(cid).talent.get(76) || 0) === 0
   ) {
     return true; // 既无爱也无淫乱
   }
   if (
-    (era.get(`abl:${cid}:10`) || 0) +
-      (era.get(`abl:${cid}:11`) || 0) +
-      (era.get(`abl:${cid}:16`) || 0) <=
+    (EraChara.get(cid).abl.get(10) || 0) +
+      (EraChara.get(cid).abl.get(11) || 0) +
+      (EraChara.get(cid).abl.get(16) || 0) <=
     10
   ) {
     return true; // 顺+欲+侍奉 ≤ 10
   }
-  if ((era.get(`base:${cid}:0`) || 0) < 500) return true; // 瀕死
-  if ((era.get(`cflag:${cid}:71`) || 0) > 0) return true; // 処女膜再生済
+  if ((EraChara.get(cid).base.get(0) || 0) < 500) return true; // 瀕死
+  if ((EraChara.get(cid).cflag.get(71) || 0) > 0) return true; // 処女膜再生済
   if (
-    (era.get(`cflag:${cid}:42`) || 0) === 79 &&
-    ((era.get(`cflag:${cid}:49`) || 0) === 0 ||
-      (era.get(`cflag:${cid}:50`) || 0) === 0)
+    (EraChara.get(cid).cflag.get(42) || 0) === 79 &&
+    ((EraChara.get(cid).cflag.get(49) || 0) === 0 ||
+      (EraChara.get(cid).cflag.get(50) || 0) === 0)
   ) {
     return true; // 貞操帯の鍵
   }
-  const status = era.get(`cflag:${cid}:1`) || 0; // 魔王部屋にいない
+  const status = EraChara.get(cid).cflag.get(1) || 0; // 魔王部屋にいない
   if (status !== 0 && status !== 1) return true;
-  if ((era.get('flag:38') || 0) === 0 && era.get(`cflag:${cid}:62`)) {
+  if (
+    (era_flag.virgin_conceded_mode || 0) === 0 &&
+    EraChara.get(cid).cflag.get(62)
+  ) {
     return true; // もうダメだぞ（一次限定の発生済）
   }
   return false;
@@ -368,16 +377,16 @@ function virgin_offer_blocked(cid) {
  */
 function virgin_offer_score(cid, rand) {
   let s = -rand(3); // S = (RAND:3 * -1)
-  if (era.get(`talent:${cid}:85`)) {
+  if (EraChara.get(cid).talent.get(85)) {
     // 爱 → 顺从档
-    const loyalty = era.get(`abl:${cid}:10`) || 0;
+    const loyalty = EraChara.get(cid).abl.get(10) || 0;
     if (loyalty === 4) s += 1;
     else if (loyalty === 5) s += 2;
     else if (loyalty >= 6) s += 3;
   }
-  if (era.get(`talent:${cid}:76`)) {
+  if (EraChara.get(cid).talent.get(76)) {
     // 淫乱 → 欲望档
-    const desire = era.get(`abl:${cid}:11`) || 0;
+    const desire = EraChara.get(cid).abl.get(11) || 0;
     if (desire === 4) s += 1;
     else if (desire === 5) s += 2;
     else if (desire >= 6) s += 3;
@@ -387,27 +396,27 @@ function virgin_offer_score(cid, rand) {
   // 跑在日循环里，值由 system/train/train-end.js 的 save_train_desire 在关窗
   // 前落进 cflag。
   if (
-    (era.get(`abl:${cid}:11`) || 0) >= 5 &&
-    (era.get(`abl:${cid}:16`) || 0) >= 5 &&
-    chara(cid).train.调教后欲情 >= PALAMLV[4]
+    (EraChara.get(cid).abl.get(11) || 0) >= 5 &&
+    (EraChara.get(cid).abl.get(16) || 0) >= 5 &&
+    EraChara.get(cid).cflag.get(668) >= PALAMLV[4]
   ) {
     s += 1;
   }
   if (
-    (era.get(`abl:${cid}:11`) || 0) >= 4 &&
-    (era.get(`abl:${cid}:16`) || 0) >= 4 &&
-    chara(cid).train.调教后欲情 >= PALAMLV[4]
+    (EraChara.get(cid).abl.get(11) || 0) >= 4 &&
+    (EraChara.get(cid).abl.get(16) || 0) >= 4 &&
+    EraChara.get(cid).cflag.get(668) >= PALAMLV[4]
   ) {
     s += 1;
   }
-  if (era.get(`talent:${cid}:70`))
+  if (EraChara.get(cid).talent.get(70))
     s += 1; // 接受快感
-  else if (era.get(`talent:${cid}:71`)) s -= 2; // 否定快感
-  if (era.get(`talent:${cid}:30`))
+  else if (EraChara.get(cid).talent.get(71)) s -= 2; // 否定快感
+  if (EraChara.get(cid).talent.get(30))
     s -= 2; // 看重贞操
-  else if (era.get(`talent:${cid}:31`)) s += 1; // 看轻贞操
-  if (era.get(`talent:${cid}:27`)) s += 1; // 好奇心
-  if (era.get(`talent:${cid}:27`)) s -= 2; // 戒备森严（与好奇心同读 TALENT:27）
+  else if (EraChara.get(cid).talent.get(31)) s += 1; // 看轻贞操
+  if (EraChara.get(cid).talent.get(27)) s += 1; // 好奇心
+  if (EraChara.get(cid).talent.get(27)) s -= 2; // 戒备森严（与好奇心同读 TALENT:27）
   return s;
 }
 
@@ -486,12 +495,12 @@ async function offervirgin_check(rand = default_rand) {
   await era.printAndWait(
     '双腿摩擦着，手足无措，面红耳赤，看来是想把自己的处女奉献给你……',
   );
-  if (era.get(`cflag:${cid}:49`)) {
+  if (EraChara.get(cid).cflag.get(49)) {
     era.print(`那只手，曾经那么的抗拒${master}，`);
     await era.printAndWait('而现在，正紧紧地握着自己贞操带的钥匙。');
     await era.printAndWait('看来是为了今晚，拼命地找回来了。');
   }
-  if (era.get(`talent:${cid}:273`)) {
+  if (EraChara.get(cid).talent.get(273)) {
     era.print('封印的力量，现在在本人欲望的冲击下摇摇欲坠。');
     await era.printAndWait(
       '在她本人的帮助下，想要现在突破封印，应该变得容易了吧。',
@@ -508,25 +517,25 @@ async function offervirgin_check(rand = default_rand) {
   if (answer === 1) {
     // 拒绝支
     era.print(`${name}失望而归，作为女孩子的自尊，遭到了毁灭性打击。`);
-    chara(cid).system.顺从 -= 2; // ABL:10 -= 2
-    if ((era.get(`abl:${cid}:10`) || 0) < 0) {
-      chara(cid).system.顺从 = 0;
+    EraChara.get(cid).abl.set(10, EraChara.get(cid).abl.get(10) + -2); // ABL:10 -= 2
+    if ((EraChara.get(cid).abl.get(10) || 0) < 0) {
+      EraChara.get(cid).abl.set(10, 0);
       await era.printAndWait(
-        `${era.get('ablname:10') ?? ''}降低为${era.get(`abl:${cid}:10`) || 0}。`,
+        `${era.get('ablname:10') ?? ''}降低为${EraChara.get(cid).abl.get(10) || 0}。`,
       );
     }
-    if (era.get(`cflag:${cid}:49`)) {
+    if (EraChara.get(cid).cflag.get(49)) {
       await era.printAndWait(`${name}的贞操带的钥匙拿回来了。`);
-      chara(cid).stronghold.贞操带钥匙已丢弃 = 0; // CFLAG:49 = 0
-      era.set(`cflag:${cid}:50`, 0); // （注释：不清会飞回奴隶手里）
+      EraChara.get(cid).cflag.set(49, 0); // CFLAG:49 = 0
+      EraChara.get(cid).cflag.set(50, 0); // （注释：不清会飞回奴隶手里）
     }
-    if ((era.get('flag:38') || 0) === 0) {
-      era.set(`cflag:${cid}:62`, 1); // 発生済フラグ
+    if ((era_flag.virgin_conceded_mode || 0) === 0) {
+      EraChara.get(cid).cflag.set(62, 1); // 発生済フラグ
     }
     return 0;
   }
 
-  if (era.get(`item:24`)) {
+  if (era_item.condom.count) {
     // 安全套二问（本屏只印 0/1，原先「非 1 → 重问」的回边没有受理面，#953）
     era.print('要使用安全套吗？');
     // 两行选项 → 按钮（PR #53 通则，#572）
@@ -536,18 +545,18 @@ async function offervirgin_check(rand = default_rand) {
       condom = 1; // TEQUIP:35 = 1
     }
     if (condom === 1) {
-      game.train.安全套 -= 1; // ITEM:24 -= 1
+      era_item.condom.count = (era_item.condom.count || 0) - 1; // ITEM:24 -= 1
     }
   }
 
   era.print(`${name}将处女奉献给了${master}……`);
   await era.printAndWait('【处女丧失】'); // PRINTW
-  chara(cid).chara.处女 = 0; // TALENT:0 = 0
+  EraChara.get(cid).talent.set(0, 0); // TALENT:0 = 0
 
-  if (era.get(`talent:${cid}:273`)) {
+  if (EraChara.get(cid).talent.get(273)) {
     // 封印も解かれる
     await era.printAndWait('守护贞操的封印破碎了……');
-    chara(cid).chara.私处封印 = 0;
+    EraChara.get(cid).talent.set(273, 0);
   }
 
   // 経験・珠の獲得
@@ -559,14 +568,14 @@ async function offervirgin_check(rand = default_rand) {
   era.print(`${era.get('palamname:5') ?? ''}点数＋${s * 500}`);
   era.print(`${era.get('palamname:6') ?? ''}点数＋${s * 1000}`);
   await era.printAndWait(`${era.get('palamname:9') ?? ''}点数＋${s * 1000}`);
-  chara(cid).dungeon.私处经验 += 2;
-  chara(cid).dungeon.性交经验 += 1;
-  chara(cid).dungeon.精液经验 += 1;
-  era.add(`juel:${cid}:1`, s * 400);
-  era.add(`juel:${cid}:4`, s * 1000);
-  era.add(`juel:${cid}:5`, s * 500);
-  era.add(`juel:${cid}:6`, s * 1000);
-  era.add(`juel:${cid}:9`, s * 1000);
+  EraChara.get(cid).exp.set(0, EraChara.get(cid).exp.get(0) + 2);
+  EraChara.get(cid).exp.set(5, EraChara.get(cid).exp.get(5) + 1);
+  EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + 1);
+  EraChara.get(cid).jewel.add(1, s * 400);
+  EraChara.get(cid).jewel.add(4, s * 1000);
+  EraChara.get(cid).jewel.add(5, s * 500);
+  EraChara.get(cid).jewel.add(6, s * 1000);
+  EraChara.get(cid).jewel.add(9, s * 1000);
 
   if (condom === 0) {
     // 膣内射精チェック。IN_VAGINA_M_TO_T/CONCEPTION_CHECK_M_TO_T
@@ -574,7 +583,7 @@ async function offervirgin_check(rand = default_rand) {
     // 供 in_vagina_all/conception_check_all 复用），只是这个调用点一直没接
     // 上、留着占位——era_flag.target 此刻正是 cid（本函数开头 `const cid =
     // era_flag.target`），两个函数按 TARGET 隐式取人，直接调用即可（#406）
-    chara(cid).system.主人膣内射精 = 30; // CFLAG:101 = 30
+    EraChara.get(cid).cflag.set(101, 30); // CFLAG:101 = 30
     in_vagina_m_to_t(rand);
     conception_check_m_to_t(rand);
   }
@@ -586,43 +595,43 @@ async function offervirgin_check(rand = default_rand) {
   era_flag.player = 0; // PLAYER = MASTER（MASTER 恒 0）
   const relation = await game.train.with_relation_event(() => incest(cid, 0));
 
-  if ((era.get(`cflag:${cid}:15`) || 0) === 0) {
+  if ((EraChara.get(cid).cflag.get(15) || 0) === 0) {
     // 初体験の相手を記録
-    chara(cid).train.初体验对象 = 1; // CFLAG:15 = NO:PLAYER + 1（PLAYER = 魔王 = 0 号）
-    chara(cid).train.初体验对象名 = chara_callname(0); // %SAVESTR:PLAYER%
+    EraChara.get(cid).cflag.set(15, 1); // CFLAG:15 = NO:PLAYER + 1（PLAYER = 魔王 = 0 号）
+    EraChara.get(cid).cstr.set(3, chara_callname(0)); // %SAVESTR:PLAYER%
     // 目标侧的表读的是 **TALENT:PLAYER:122**（魔王的性别），
     // 不是目标自己的——与下面魔王侧的表正好相反
     const code = first_experience_code(
       relation,
-      !!era.get('talent:0:122'),
+      !!EraChara.get(0).talent.get(122),
       false,
     );
-    if (code !== null) chara(cid).train.初体验对象 = code;
+    if (code !== null) EraChara.get(cid).cflag.set(15, code);
   }
 
-  if (era.get('talent:0:1')) {
+  if (EraChara.get(0).talent.get(1)) {
     // マスターが童贞なら童贞喪失
-    chara(0).train.童贞 = 0;
-    if ((era.get(`cflag:0:15`) || 0) === 0) {
-      chara(0).train.初体验对象 = cid + 1; // NO:TARGET + 1
-      chara(0).train.初体验对象名 = name; // %SAVESTR:TARGET%
+    EraChara.get(0).talent.set(1, 0);
+    if ((EraChara.get(0).cflag.get(15) || 0) === 0) {
+      EraChara.get(0).cflag.set(15, cid + 1); // NO:TARGET + 1
+      EraChara.get(0).cstr.set(3, name); // %SAVESTR:TARGET%
       const code = first_experience_code(
         relation,
-        !!era.get(`talent:${cid}:122`),
+        !!EraChara.get(cid).talent.get(122),
         true,
       );
-      if (code !== null) chara(0).train.初体验对象 = code;
+      if (code !== null) EraChara.get(0).cflag.set(15, code);
     }
   }
   // TFLAG:14 = 0 —— 调教外通道的临时值随 with_relation_event 出链归还，
   // 无需再写（本函数后续不读它）
 
-  if (era.get(`cflag:${cid}:49`)) {
+  if (EraChara.get(cid).cflag.get(49)) {
     await era.printAndWait(`${name}的贞操带的钥匙拿回来了。`);
-    chara(cid).stronghold.贞操带钥匙已丢弃 = 0; // CFLAG:49 = 0
-    chara(cid).train.着衣状态 -= 64; // CFLAG:40 -= 64
-    era.set(`cflag:${cid}:50`, 0);
-    chara(cid).chara.特别服装类型 = 0;
+    EraChara.get(cid).cflag.set(49, 0); // CFLAG:49 = 0
+    EraChara.get(cid).cflag.set(40, EraChara.get(cid).cflag.get(40) + -64); // CFLAG:40 -= 64
+    EraChara.get(cid).cflag.set(50, 0);
+    EraChara.get(cid).cflag.set(42, 0);
   }
 
   era.drawLine();
@@ -639,68 +648,68 @@ async function offervirgin_check(rand = default_rand) {
  */
 function night_ok_flag(cid) {
   if (
-    (era.get(`abl:${cid}:11`) || 0) < 4 || // 欲望
-    (era.get(`abl:${cid}:30`) || 0) < 1 // 性交中毒
+    (EraChara.get(cid).abl.get(11) || 0) < 4 || // 欲望
+    (EraChara.get(cid).abl.get(30) || 0) < 1 // 性交中毒
   ) {
     return null;
   }
-  if ((era.get(`base:${cid}:0`) || 0) <= 0) return null; // 已死
-  if ((era.get(`base:${cid}:0`) || 0) <= 500) return null; // 濒死
+  if ((EraChara.get(cid).base.get(0) || 0) <= 0) return null; // 已死
+  if ((EraChara.get(cid).base.get(0) || 0) <= 500) return null; // 濒死
   if (
-    era.get(`talent:${cid}:154`) ||
-    ((era.get(`cflag:${cid}:110`) || 0) - 2 <= era_flag.day_count &&
-      era.get(`talent:${cid}:153`))
+    EraChara.get(cid).talent.get(154) ||
+    ((EraChara.get(cid).cflag.get(110) || 0) - 2 <= era_flag.day_count &&
+      EraChara.get(cid).talent.get(153))
   ) {
     return null; // 育儿中或临月
   }
-  if ((era.get(`cflag:${cid}:1`) || 0) !== 0) return null;
-  const marriage = era.get(`cflag:${cid}:601`) || 0;
+  if ((EraChara.get(cid).cflag.get(1) || 0) !== 0) return null;
+  const marriage = EraChara.get(cid).cflag.get(601) || 0;
   if (marriage !== 0 && marriage !== 901) return null;
-  if (era.get(`talent:${cid}:151`)) return null; // 绝不侍奉
-  if ((era.get(`mark:${cid}:3`) || 0) > 0) return null; // 反抗刻印
+  if (EraChara.get(cid).talent.get(151)) return null; // 绝不侍奉
+  if ((EraChara.get(cid).mark.get(3) || 0) > 0) return null; // 反抗刻印
 
   const sum = (n) =>
-    (era.get(`abl:${cid}:10`) || 0) +
-    (era.get(`abl:${cid}:11`) || 0) +
-    (era.get(`abl:${cid}:${n}`) || 0);
+    (EraChara.get(cid).abl.get(10) || 0) +
+    (EraChara.get(cid).abl.get(11) || 0) +
+    (EraChara.get(cid).abl.get(n) || 0);
   // 处女 / 非男人 / 男人 / 贞操带 四支门槛（条件互不包含，逐条照写）
-  if (era.get(`talent:${cid}:0`) && sum(3) <= 14) return null;
+  if (EraChara.get(cid).talent.get(0) && sum(3) <= 14) return null;
   if (
-    (era.get(`talent:${cid}:122`) || 0) === 0 &&
+    (EraChara.get(cid).talent.get(122) || 0) === 0 &&
     sum(2) <= 12 &&
     sum(3) <= 14
   ) {
     return null;
   }
-  if (era.get(`talent:${cid}:122`) && sum(3) <= 12) return null;
+  if (EraChara.get(cid).talent.get(122) && sum(3) <= 12) return null;
   if (
-    (era.get(`cflag:${cid}:42`) || 0) === 79 &&
-    ((era.get(`cflag:${cid}:40`) || 0) & 64) !== 0 &&
+    (EraChara.get(cid).cflag.get(42) || 0) === 79 &&
+    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&
     sum(3) <= 14
   ) {
     return null;
   }
 
-  let ok = era.get(`abl:${cid}:30`) || 0; // 性交中毒
-  if (era.get(`talent:${cid}:33`)) ok += 1; // 开放
-  if (era.get(`talent:${cid}:20`)) ok -= 2; // 克制
-  if (era.get(`talent:${cid}:70`)) ok += 1; // 接受快感
-  if (era.get(`talent:${cid}:71`)) ok -= 1; // 否定快感
+  let ok = EraChara.get(cid).abl.get(30) || 0; // 性交中毒
+  if (EraChara.get(cid).talent.get(33)) ok += 1; // 开放
+  if (EraChara.get(cid).talent.get(20)) ok -= 2; // 克制
+  if (EraChara.get(cid).talent.get(70)) ok += 1; // 接受快感
+  if (EraChara.get(cid).talent.get(71)) ok -= 1; // 否定快感
   if (
-    era.get(`talent:${cid}:75`) &&
-    (era.get(`talent:${cid}:0`) || 0) === 0 &&
-    (era.get(`abl:${cid}:2`) || 0) >= (era.get(`abl:${cid}:3`) || 0)
+    EraChara.get(cid).talent.get(75) &&
+    (EraChara.get(cid).talent.get(0) || 0) === 0 &&
+    (EraChara.get(cid).abl.get(2) || 0) >= (EraChara.get(cid).abl.get(3) || 0)
   ) {
     ok += 1; // 性爱狂
   }
   if (
-    era.get(`talent:${cid}:77`) &&
-    (era.get(`talent:${cid}:0`) ||
-      (era.get(`abl:${cid}:3`) || 0) > (era.get(`abl:${cid}:2`) || 0))
+    EraChara.get(cid).talent.get(77) &&
+    (EraChara.get(cid).talent.get(0) ||
+      (EraChara.get(cid).abl.get(3) || 0) > (EraChara.get(cid).abl.get(2) || 0))
   ) {
     ok += 1; // 尻穴狂
   }
-  if (era.get(`talent:${cid}:76`) && era.get(`talent:${cid}:0`)) {
+  if (EraChara.get(cid).talent.get(76) && EraChara.get(cid).talent.get(0)) {
     ok += 1; // 淫乱（处女限定）
   }
   return ok > 0 ? ok : null;
@@ -721,8 +730,8 @@ function night_ok_flag(cid) {
  */
 async function night_stalking_check(rand = default_rand) {
   if (
-    (era.get('talent:0:122') || 0) === 0 &&
-    (era.get('talent:0:121') || 0) === 0
+    (EraChara.get(0).talent.get(122) || 0) === 0 &&
+    (EraChara.get(0).talent.get(121) || 0) === 0
   ) {
     return 0; // 主人が男人でないとダメ
   }
@@ -757,23 +766,26 @@ async function night_stalking_check(rand = default_rand) {
   // Ｖ使用フラグ（男人 / 处女 / 贞操带 / 贞操封印 / A 感覚压过 V
   // 任一成立即走肛门支）
   let use_v = 1;
-  if (era.get(`talent:${target}:122`)) use_v = 0;
-  if (era.get(`talent:${target}:0`)) use_v = 0;
+  if (EraChara.get(target).talent.get(122)) use_v = 0;
+  if (EraChara.get(target).talent.get(0)) use_v = 0;
   if (
-    (era.get(`cflag:${target}:42`) || 0) === 79 &&
-    ((era.get(`cflag:${target}:40`) || 0) & 64) !== 0
+    (EraChara.get(target).cflag.get(42) || 0) === 79 &&
+    ((EraChara.get(target).cflag.get(40) || 0) & 64) !== 0
   ) {
     use_v = 0;
   }
-  if (era.get(`talent:${target}:273`)) use_v = 0;
-  if ((era.get(`abl:${target}:2`) || 0) < (era.get(`abl:${target}:3`) || 0)) {
+  if (EraChara.get(target).talent.get(273)) use_v = 0;
+  if (
+    (EraChara.get(target).abl.get(2) || 0) <
+    (EraChara.get(target).abl.get(3) || 0)
+  ) {
     use_v = 0;
   }
 
   // セックス回数（两支共用 ABL:30 作基数）
-  let play = era.get(`abl:${target}:30`) || 0;
+  let play = EraChara.get(target).abl.get(30) || 0;
   const sense = use_v === 1 ? 2 : 3; // V 感覚 / 肛门感覚
-  const sense_value = era.get(`abl:${target}:${sense}`) || 0;
+  const sense_value = EraChara.get(target).abl.get(sense) || 0;
   if (sense_value <= 4) play += 1;
   else if (sense_value === 5) play += 2;
   else if (sense_value >= 6) play += 4;
@@ -786,16 +798,16 @@ async function night_stalking_check(rand = default_rand) {
     era.print(`${play}次交合之后，两人相拥而眠，深深沉睡了。`);
     era.print(`${era.get('expname:0') ?? ''}＋${play}`);
     era.print(`${era.get('expname:5') ?? ''}＋${play}`);
-    chara(target).dungeon.私处经验 += play;
-    chara(target).dungeon.性交经验 += play;
+    EraChara.get(target).exp.set(0, EraChara.get(target).exp.get(0) + play);
+    EraChara.get(target).exp.set(5, EraChara.get(target).exp.get(5) + play);
     era.print(`${era.get('palamname:1') ?? ''}点数＋${play * 400}`);
     era.print(`${era.get('palamname:4') ?? ''}点数＋${play * 250}`);
     await era.printAndWait(
       `${era.get('palamname:5') ?? ''}点数＋${play * 250}`,
     );
-    era.add(`juel:${target}:1`, play * 400);
-    era.add(`juel:${target}:4`, play * 250);
-    era.add(`juel:${target}:5`, play * 250);
+    EraChara.get(target).jewel.add(1, play * 400);
+    EraChara.get(target).jewel.add(4, play * 250);
+    EraChara.get(target).jewel.add(5, play * 250);
   } else {
     // 肛門
     era.print(
@@ -804,16 +816,16 @@ async function night_stalking_check(rand = default_rand) {
     era.print(`${play}次交合之后，两人相拥而眠，深深沉睡了。`);
     era.print(`${era.get('expname:1') ?? ''}＋${play}`);
     era.print(`${era.get('expname:5') ?? ''}＋${play}`);
-    chara(target).dungeon.肛门经验 += play;
-    chara(target).dungeon.性交经验 += play;
+    EraChara.get(target).exp.set(1, EraChara.get(target).exp.get(1) + play);
+    EraChara.get(target).exp.set(5, EraChara.get(target).exp.get(5) + play);
     era.print(`${era.get('palamname:2') ?? ''}点数＋${play * 400}`);
     era.print(`${era.get('palamname:4') ?? ''}点数＋${play * 250}`);
     await era.printAndWait(
       `${era.get('palamname:5') ?? ''}点数＋${play * 250}`,
     );
-    era.add(`juel:${target}:2`, play * 400);
-    era.add(`juel:${target}:4`, play * 250);
-    era.add(`juel:${target}:5`, play * 250);
+    EraChara.get(target).jewel.add(2, play * 400);
+    EraChara.get(target).jewel.add(4, play * 250);
+    EraChara.get(target).jewel.add(5, play * 250);
   }
 
   era.drawLine();
@@ -861,8 +873,8 @@ async function dog_walk(rand = default_rand) {
   // 「CFLAG:1 != 0 或 CFLAG:0 == 0」——按并集写，不构造重复支。
   if (
     walking !== 0 &&
-    ((era.get(`cflag:${picked()}:1`) || 0) !== 0 ||
-      (era.get(`cflag:${picked()}:0`) || 0) === 0)
+    ((EraChara.get(picked()).cflag.get(1) || 0) !== 0 ||
+      (EraChara.get(picked()).cflag.get(0) || 0) === 0)
   ) {
     walking = 0;
   }
@@ -875,22 +887,22 @@ async function dog_walk(rand = default_rand) {
   let open = -2; // 露出要素（若干の抵抗あり）
   let no_sex = 0; // V禁止
 
-  play += era.get(`abl:${cid}:39`) || 0; // 兽奸中毒
-  if (era.get(`talent:${cid}:136`)) play += 2; // 牝犬
-  open += era.get(`abl:${cid}:17`) || 0; // 露出癖
-  if (era.get(`talent:${cid}:89`)) open += 1; // 露出狂
-  if (era.get(`talent:${cid}:28`)) open += 1; // 目立ちたがり
-  if (era.get(`talent:${cid}:124`) && play > 0) play += 1; // 動物耳
-  if ((era.get(`talent:${cid}:317`) || 0) === 12 && play > 0) play += 1;
+  play += EraChara.get(cid).abl.get(39) || 0; // 兽奸中毒
+  if (EraChara.get(cid).talent.get(136)) play += 2; // 牝犬
+  open += EraChara.get(cid).abl.get(17) || 0; // 露出癖
+  if (EraChara.get(cid).talent.get(89)) open += 1; // 露出狂
+  if (EraChara.get(cid).talent.get(28)) open += 1; // 目立ちたがり
+  if (EraChara.get(cid).talent.get(124) && play > 0) play += 1; // 動物耳
+  if ((EraChara.get(cid).talent.get(317) || 0) === 12 && play > 0) play += 1;
 
-  if (era.get(`talent:${cid}:0`)) {
+  if (EraChara.get(cid).talent.get(0)) {
     no_sex = 1; // 処女
-  } else if (era.get(`talent:${cid}:273`)) {
+  } else if (EraChara.get(cid).talent.get(273)) {
     no_sex = 1; // 処女封印
   } else if (
-    (era.get(`cflag:${cid}:42`) || 0) === 79 &&
-    ((era.get(`cflag:${cid}:40`) || 0) & 64) !== 0 &&
-    era.get('flag:37')
+    (EraChara.get(cid).cflag.get(42) || 0) === 79 &&
+    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&
+    era_flag.clothing_system
   ) {
     no_sex = 1; // 貞操帯
   }
@@ -912,15 +924,15 @@ async function dog_walk(rand = default_rand) {
     era.print(`${era.get('expname:56') ?? ''}+1`);
     era.print(`${era.get('palamname:0') ?? ''}点数+${5 * play}`);
     era.print(`${era.get('palamname:5') ?? ''}点数+${5 * play}`);
-    chara(cid).dungeon.兽奸经验 += 1; // EXP:DOG_WALKING:56 += 1
-    era.add(`juel:${cid}:0`, 5 * play);
-    era.add(`juel:${cid}:5`, 5 * play);
+    EraChara.get(cid).exp.set(56, EraChara.get(cid).exp.get(56) + 1); // EXP:DOG_WALKING:56 += 1
+    EraChara.get(cid).jewel.add(0, 5 * play);
+    EraChara.get(cid).jewel.add(5, 5 * play);
     era.print(`${era.get('expname:5') ?? ''}+1`);
     era.print(`${era.get('expname:0') ?? ''}+1`);
     era.print(`${era.get('palamname:1') ?? ''}之珠+${4 * play}`);
-    era.add(`juel:${cid}:1`, 4 * play);
-    chara(cid).dungeon.性交经验 += 1;
-    chara(cid).dungeon.私处经验 += 1;
+    EraChara.get(cid).jewel.add(1, 4 * play);
+    EraChara.get(cid).exp.set(5, EraChara.get(cid).exp.get(5) + 1);
+    EraChara.get(cid).exp.set(0, EraChara.get(cid).exp.get(0) + 1);
   } else if (play > 0 && no_sex === 1) {
     // 交尾無し（口交）
     era.print(`${chara_callname(cid)}在散步途中无可忍耐地发情了，`);
@@ -929,18 +941,18 @@ async function dog_walk(rand = default_rand) {
     );
     era.print(`${era.get('expname:56') ?? ''}+1`);
     era.print(`${era.get('palamname:5') ?? ''}点数+${5 * play}`);
-    chara(cid).dungeon.兽奸经验 += 1;
-    era.add(`juel:${cid}:5`, 5 * play);
+    EraChara.get(cid).exp.set(56, EraChara.get(cid).exp.get(56) + 1);
+    EraChara.get(cid).jewel.add(5, 5 * play);
     era.print(`${era.get('expname:22') ?? ''}+1`);
     era.print(`${era.get('expname:20') ?? ''}+1`);
-    chara(cid).dungeon.口交经验 += 1;
-    chara(cid).dungeon.精液经验 += 1;
+    EraChara.get(cid).exp.set(22, EraChara.get(cid).exp.get(22) + 1);
+    EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + 1);
   }
 
   if (play > 0 && open > 0) {
     // 露出した場合恥情点数
     await era.printAndWait(`${era.get('palamname:8') ?? ''}点数+${5 * play}`);
-    era.add(`juel:${cid}:8`, 5 * play);
+    EraChara.get(cid).jewel.add(8, 5 * play);
   } else {
     await era.waitAnyKey();
   }
@@ -971,29 +983,29 @@ async function dog_walk(rand = default_rand) {
 async function onesho(rand = default_rand) {
   for (const cid of era.getAddedCharacters()) {
     if (
-      (era.get(`talent:${cid}:57`) || 0) !== 1 ||
+      (EraChara.get(cid).talent.get(57) || 0) !== 1 ||
       rand(12) >
-        Math.floor((era.get(`exp:${cid}:31`) || 0) / 10) +
-          (era.get(`talent:${cid}:132`) || 0) * 2
+        Math.floor((EraChara.get(cid).exp.get(31) || 0) / 10) +
+          (EraChara.get(cid).talent.get(132) || 0) * 2
     ) {
       continue;
     }
-    if ((era.get(`base:${cid}:0`) || 0) <= 0) {
+    if ((EraChara.get(cid).base.get(0) || 0) <= 0) {
       continue; // 死んでたらダメ
     }
     era.drawLine();
 
     const name = chara_callname(cid);
     const palam = (n) => era.get(`palamname:${n}`) ?? '';
-    const special = era.get(`cflag:${cid}:42`) || 0;
+    const special = EraChara.get(cid).cflag.get(42) || 0;
     const catheter =
       (special === 99 || special === 98) &&
-      ((era.get(`cflag:${cid}:40`) || 0) & 64) !== 0 &&
-      era.get('flag:37') &&
-      (era.get(`cflag:${cid}:1`) || 0) < 2;
+      ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&
+      era_flag.clothing_system &&
+      (EraChara.get(cid).cflag.get(1) || 0) < 2;
 
     if (catheter) {
-      const loyalty = era.get(`abl:${cid}:10`) || 0;
+      const loyalty = EraChara.get(cid).abl.get(10) || 0;
       if (loyalty < 3) {
         // 一档：毫无察觉
         era.print(`装上了尿道导管，一晚上，毫无察觉的漏尿了的${name}，`);
@@ -1003,19 +1015,19 @@ async function onesho(rand = default_rand) {
         switch (rand(4)) {
           case 0:
             era.print(`${palam(8)}点数＋10`);
-            era.add('juel:0:8', 10);
+            EraChara.get(0).jewel.add(8, 10);
             break;
           case 1:
             era.print(`${palam(8)}点数＋20`);
-            era.add('juel:0:8', 20);
+            EraChara.get(0).jewel.add(8, 20);
             break;
           case 2:
             era.print(`${palam(9)}点数＋10`);
-            era.add('juel:0:9', 10);
+            EraChara.get(0).jewel.add(9, 10);
             break;
           default:
             era.print(`${palam(9)}点数＋20`);
-            era.add('juel:0:9', 20);
+            EraChara.get(0).jewel.add(9, 20);
             break;
         }
       } else if (loyalty < 6) {
@@ -1030,60 +1042,61 @@ async function onesho(rand = default_rand) {
         );
         era.print('早上起床时一点脏污都没有。');
         if (
-          (era.get(`talent:${cid}:72`) || 0) === 1 ||
-          (era.get(`talent:${cid}:80`) || 0) === 1 ||
-          (era.get(`talent:${cid}:88`) || 0) === 1 ||
-          (era.get(`talent:${cid}:89`) || 0) === 1
+          (EraChara.get(cid).talent.get(72) || 0) === 1 ||
+          (EraChara.get(cid).talent.get(80) || 0) === 1 ||
+          (EraChara.get(cid).talent.get(88) || 0) === 1 ||
+          (EraChara.get(cid).talent.get(89) || 0) === 1
         ) {
-          if ((era.get(`talent:${cid}:60`) || 0) === 1) {
+          if ((EraChara.get(cid).talent.get(60) || 0) === 1) {
             // 容易自慰：坦白 + 自慰经验 + 侍奉快乐/羞耻
             era.print(`${name}向${chara_nickname(0)}坦白了尿床的事，`);
             era.print('以及那之后，因为导管特有的瘙痒感，用导管自慰了的事。');
             era.print(`${era.get('expname:10') ?? ''}＋1`);
             await era.printAndWait(`${palam(5)}点数＋800`);
             await era.printAndWait(`${palam(8)}点数＋800`);
-            chara(cid).dungeon.自慰经验 += 1; // EXP:COUNT:10 += 1
-            era.add(`juel:${cid}:5`, 800);
-            era.add(`juel:${cid}:8`, 800);
+            EraChara.get(cid).exp.set(10, EraChara.get(cid).exp.get(10) + 1); // EXP:COUNT:10 += 1
+            EraChara.get(cid).jewel.add(5, 800);
+            EraChara.get(cid).jewel.add(8, 800);
           } else {
             // 报告 + 羞耻
             era.print(
               `${name}向${chara_nickname(0)}报告了尿床了的事，脸上染上了羞愧的深色。`,
             );
             await era.printAndWait(`${palam(8)}点数＋300`);
-            era.add(`juel:${cid}:8`, 300);
+            EraChara.get(cid).jewel.add(8, 300);
           }
         }
         switch (rand(3)) {
           case 0:
             era.print(`${palam(4)}点数＋10`);
-            era.add('juel:0:4', 10);
+            EraChara.get(0).jewel.add(4, 10);
             break;
           case 1:
             era.print(`${palam(4)}点数＋20`);
-            era.add('juel:0:4', 20);
+            EraChara.get(0).jewel.add(4, 20);
             break;
           default:
             era.print(`${palam(4)}点数＋30`);
-            era.add('juel:0:4', 30);
+            EraChara.get(0).jewel.add(4, 30);
             break;
         }
       }
     } else {
       // 无导管（注释「元々あった記述」）
       era.print(`${name}尿床了……`);
-      chara(cid).system.放尿经验 += 1; // EXP:COUNT:31 += 1
+      EraChara.get(cid).exp.set(31, EraChara.get(cid).exp.get(31) + 1); // EXP:COUNT:31 += 1
       era.print(`${era.get('expname:31') ?? ''}＋1`);
       era_flag.target = cid; // TARGET = COUNT
       // 汚れた衣類の洗濯（调教外通道：soiling 的返回值喂给
       // aftertrain_cloth 的 soiled_mask，见 cloth.js 文件头）
       const mask = await soiling_cloth_no1(cid, { in_train: false });
       await aftertrain_cloth(cid, mask);
-      if ((era.get(`cflag:${cid}:1`) || 0) !== 0) {
+      if ((EraChara.get(cid).cflag.get(1) || 0) !== 0) {
         continue; // 魔王部屋にいないとダメ
       }
       if (
-        (era.get(`abl:${cid}:17`) || 0) + (era.get(`abl:${cid}:21`) || 0) >=
+        (EraChara.get(cid).abl.get(17) || 0) +
+          (EraChara.get(cid).abl.get(21) || 0) >=
         8 // 露出 + 抖M气质
       ) {
         era.print(`关于自己尿床的事${name}`); // PRINTFORM（不换行）
@@ -1093,7 +1106,7 @@ async function onesho(rand = default_rand) {
           era.print('来向你报告了。');
         }
         await era.printAndWait(`${palam(8)}点数＋1000`);
-        era.add(`juel:${cid}:8`, 1000);
+        EraChara.get(cid).jewel.add(8, 1000);
       }
     }
   }
@@ -1120,8 +1133,8 @@ async function onesho(rand = default_rand) {
  */
 async function morning_fellatio(rand = default_rand) {
   if (
-    (era.get('talent:0:122') || 0) === 0 &&
-    (era.get('talent:0:121') || 0) === 0
+    (EraChara.get(0).talent.get(122) || 0) === 0 &&
+    (EraChara.get(0).talent.get(121) || 0) === 0
   ) {
     return 0; // 主人が男人でないとダメ
   }
@@ -1157,17 +1170,17 @@ async function morning_fellatio(rand = default_rand) {
   const name = chara_callname(l);
   era.drawLine();
   await era.printAndWait(`早上，在${name}的口交中醒来。`);
-  chara(l).dungeon.口交经验 += a; // EXP:L:22 += A
+  EraChara.get(l).exp.set(22, EraChara.get(l).exp.get(22) + a); // EXP:L:22 += A
   era.print(`${era.get('expname:22') ?? ''}＋${a}`);
-  chara(l).dungeon.精液经验 += Math.floor(a / 2); // EXP:L:20 += A/2
+  EraChara.get(l).exp.set(20, EraChara.get(l).exp.get(20) + Math.floor(a / 2)); // EXP:L:20 += A/2
   era.print(`${era.get('expname:20') ?? ''}＋${Math.floor(a / 2)}`);
   era.print(`${name}带着淫媚的笑容，抬起沾满精液的脸，进行了上午的问候。`);
   era.print(`${era.get('palamname:4') ?? ''}点数＋${a * 100}`);
   era.print(`${era.get('palamname:6') ?? ''}点数＋${a * 30}`);
   await era.printAndWait(`${era.get('palamname:7') ?? ''}点数＋${a * 40}`);
-  era.add(`juel:${l}:4`, a * 100);
-  era.add(`juel:${l}:6`, a * 30);
-  era.add(`juel:${l}:7`, a * 40);
+  EraChara.get(l).jewel.add(4, a * 100);
+  EraChara.get(l).jewel.add(6, a * 30);
+  EraChara.get(l).jewel.add(7, a * 40);
 
   era_flag.target = l; // TARGET = L
   await game.train.with_self_kojo_event(3, () =>
@@ -1196,7 +1209,7 @@ function maou_kouho() {
     if (cid === 0) {
       continue; // FOR COUNT, 1, CHARANUM
     }
-    if (era.get(`ex_talent:${cid}:3`)) {
+    if (EraChara.get(cid).ex_talent.get(3)) {
       temp = cid;
     }
   }
@@ -1258,30 +1271,30 @@ async function event_maou_tenshin(rand = default_rand) {
   const candidate = era_exflag.next_maou;
   if (candidate === get_chara(17)) {
     era_exflag.prev_maou = candidate; // （见文件头）
-    era.add(
-      `maxbase:${candidate}:0`,
-      Math.floor((era.get('maxbase:0:0') || 0) / 3),
+    EraChara.get(candidate).maxbase.add(
+      0,
+      Math.floor((EraChara.get(0).maxbase.get(0) || 0) / 3),
     );
-    era.add(
-      `maxbase:${candidate}:1`,
-      Math.floor((era.get('maxbase:0:1') || 0) / 3),
+    EraChara.get(candidate).maxbase.add(
+      1,
+      Math.floor((EraChara.get(0).maxbase.get(1) || 0) / 3),
     );
     swap_chara(0, candidate); // MASTER = GETCHARA(17)
     era_exflag.prestige -= 30;
-    era.set('ex_talent:0:200', 1); // 新魔王的【魔王】标记
-    era.set('ex_talent:0:3', 0); // 候补标记清除
+    EraChara.get(0).ex_talent.set(200, 1); // 新魔王的【魔王】标记
+    EraChara.get(0).ex_talent.set(3, 0); // 候补标记清除
     for (const cid of era.getAddedCharacters()) {
       // FOR COUNT, 0, CHARANUM（含 0 号位）
-      chara(cid).chara.好感度 = 0;
-      if (era.get(`talent:${cid}:85`)) {
-        chara(cid).stronghold.爱慕 = 0;
+      EraChara.get(cid).cflag.set(2, 0);
+      if (EraChara.get(cid).talent.get(85)) {
+        EraChara.get(cid).talent.set(85, 0);
       }
-      if (era.get(`talent:${cid}:86`)) {
-        era.set(`talent:${cid}:86`, 0);
+      if (EraChara.get(cid).talent.get(86)) {
+        EraChara.get(cid).talent.set(86, 0);
       }
     }
   } else {
-    era.set(`ex_talent:${candidate}:3`, 0);
+    EraChara.get(candidate).ex_talent.set(3, 0);
     await transfer_soul(candidate, 1, rand); // CALL TRANSFER_SOUL, EX_FLAG:3, 1
     era_exflag.prestige -= 15;
   }
@@ -1298,20 +1311,20 @@ async function event_maou_tenshin(rand = default_rand) {
  * @param {number} cid 角色 ID（循环里的 TARGET）
  */
 async function event_mazoku(cid) {
-  if (era.get(`talent:${cid}:274`)) {
+  if (EraChara.get(cid).talent.get(274)) {
     return; // SIF TALENT:魂缚 / RETURN
   }
 
   const name = chara_callname(cid);
-  chara(cid).chara.原种族 = era.get(`talent:${cid}:314`) || 0;
+  EraChara.get(cid).talent.set(321, EraChara.get(cid).talent.get(314) || 0);
 
-  if ((era.get(`abl:${cid}:11`) || 0) >= 3) {
+  if ((EraChara.get(cid).abl.get(11) || 0) >= 3) {
     // 淫乱ならサキュバス、それ以外はナイトガール
-    const race = era.get(`talent:${cid}:76`) ? 152 : 132;
-    chara(cid).chara.现种族 = race;
-    chara(cid).chara.种族 = 9;
-    chara(cid).chara.魅惑 = 1;
-    chara(cid).chara.诱惑 = 1;
+    const race = EraChara.get(cid).talent.get(76) ? 152 : 132;
+    EraChara.get(cid).talent.set(322, race);
+    EraChara.get(cid).talent.set(314, 9);
+    EraChara.get(cid).talent.set(91, 1);
+    EraChara.get(cid).talent.set(481, 1);
     await era.printAndWait('全身充满了浓厚的魔力………');
     await era.printAndWait(`${name}被深度改造，舍弃了原来的种族，`);
     // ・ 与插值分段拼接：整串豁免只认「字面量整体」，模板串里的插值会把它切碎
@@ -1326,9 +1339,9 @@ async function event_mazoku(cid) {
     );
     era.print(''); // PRINTFORML（空行）
   } else {
-    chara(cid).chara.现种族 = 140; // インプ
-    chara(cid).chara.种族 = 9;
-    era.set(`talent:${cid}:482`, 1);
+    EraChara.get(cid).talent.set(322, 140); // インプ
+    EraChara.get(cid).talent.set(314, 9);
+    EraChara.get(cid).talent.set(482, 1);
     await era.printAndWait('全身充满了浓厚的魔力………');
     await era.printAndWait(`${name}被深度改造，舍弃了原来的种族，`);
     await era.printAndWait(
@@ -1352,7 +1365,7 @@ async function event_morasi(cid) {
   const name = chara_callname(cid);
   era.print(`当晚，${name}尿床了…`);
   era.print(`${name}获得了【${talent_name(57)}】。`);
-  era.set(`talent:${cid}:57`, 1);
+  EraChara.get(cid).talent.set(57, 1);
   await era.waitAnyKey();
 }
 
@@ -1379,21 +1392,21 @@ async function event_youji(cid) {
   await era.printAndWait(
     `${name}再也无法接受严厉的调教，获得了【${talent_name(131)}】…`,
   );
-  era.set(`talent:${cid}:131`, 1);
+  EraChara.get(cid).talent.set(131, 1);
 
   for (const n of YOUJI_CLEARED_TALENTS) {
-    if (era.get(`talent:${cid}:${n}`)) {
-      era.set(`talent:${cid}:${n}`, 0);
+    if (EraChara.get(cid).talent.get(n)) {
+      EraChara.get(cid).talent.set(n, 0);
       era.print(`【${talent_name(n)}】消失了。`);
     }
   }
 
-  if (!(era.get(`talent:${cid}:57`) || 0)) {
-    era.set(`talent:${cid}:57`, 1);
+  if (!(EraChara.get(cid).talent.get(57) || 0)) {
+    EraChara.get(cid).talent.set(57, 1);
     era.print(`获得了【${talent_name(57)}】。`);
   }
 
-  chara(cid).system.反抗刻印 = 0;
+  EraChara.get(cid).mark.set(3, 0);
   era.print(`【${mark_name(3)}】变为０。`);
 
   await era.waitAnyKey();
@@ -1412,62 +1425,63 @@ async function run_event_nextday() {
 
     // 不思議の根（TALENT:326 肉芽诅咒）+ 精液经验 150 以上 → 扶她化
     if (
-      (era.get(`talent:${cid}:121`) || 0) === 0 &&
-      (era.get(`talent:${cid}:122`) || 0) === 0
+      (EraChara.get(cid).talent.get(121) || 0) === 0 &&
+      (EraChara.get(cid).talent.get(122) || 0) === 0
     ) {
       if (
-        (era.get(`talent:${cid}:326`) || 0) === 1 &&
-        (era.get(`exp:${cid}:20`) || 0) >= 150
+        (EraChara.get(cid).talent.get(326) || 0) === 1 &&
+        (EraChara.get(cid).exp.get(20) || 0) >= 150
       ) {
         await event_futa_f(cid);
       }
     }
 
     // 放尿经验（幼稚 15 / 一般 40）→ 漏尿癖；两支 SIF 各自独立
-    if ((era.get(`talent:${cid}:57`) || 0) === 0) {
+    if ((EraChara.get(cid).talent.get(57) || 0) === 0) {
       if (
-        era.get(`talent:${cid}:132`) &&
-        (era.get(`exp:${cid}:31`) || 0) >= 15
+        EraChara.get(cid).talent.get(132) &&
+        (EraChara.get(cid).exp.get(31) || 0) >= 15
       ) {
         await event_morasi(cid);
       }
       if (
-        !(era.get(`talent:${cid}:132`) || 0) &&
-        (era.get(`exp:${cid}:31`) || 0) >= 40
+        !(EraChara.get(cid).talent.get(132) || 0) &&
+        (EraChara.get(cid).exp.get(31) || 0) >= 40
       ) {
         await event_morasi(cid);
       }
     }
 
     // 反抗刻印 3 + 全能力 5 → 幼儿退行（两支 ELSEIF）
-    if ((era.get(`mark:${cid}:3`) || 0) === 3) {
+    if ((EraChara.get(cid).mark.get(3) || 0) === 3) {
       if (
-        (era.get(`talent:${cid}:132`) || era.get(`talent:${cid}:134`)) &&
-        (era.get(`abl:${cid}:11`) || 0) >= 5 &&
-        (era.get(`abl:${cid}:10`) || 0) >= 5 &&
-        (era.get(`abl:${cid}:21`) || 0) >= 5 &&
-        (era.get(`exp:${cid}:50`) || 0) >= 5
+        (EraChara.get(cid).talent.get(132) ||
+          EraChara.get(cid).talent.get(134)) &&
+        (EraChara.get(cid).abl.get(11) || 0) >= 5 &&
+        (EraChara.get(cid).abl.get(10) || 0) >= 5 &&
+        (EraChara.get(cid).abl.get(21) || 0) >= 5 &&
+        (EraChara.get(cid).exp.get(50) || 0) >= 5
       ) {
         await event_youji(cid);
       } else if (
-        (era.get(`abl:${cid}:11`) || 0) >= 5 &&
-        (era.get(`abl:${cid}:10`) || 0) >= 5 &&
-        (era.get(`abl:${cid}:21`) || 0) >= 5 &&
-        (era.get(`abl:${cid}:17`) || 0) >= 5 &&
-        (era.get(`exp:${cid}:50`) || 0) >= 7 &&
-        (era.get(`talent:${cid}:57`) || 0) === 1
+        (EraChara.get(cid).abl.get(11) || 0) >= 5 &&
+        (EraChara.get(cid).abl.get(10) || 0) >= 5 &&
+        (EraChara.get(cid).abl.get(21) || 0) >= 5 &&
+        (EraChara.get(cid).abl.get(17) || 0) >= 5 &&
+        (EraChara.get(cid).exp.get(50) || 0) >= 7 &&
+        (EraChara.get(cid).talent.get(57) || 0) === 1
       ) {
         await event_youji(cid);
       }
     }
 
     // 恶魔器官四件齐 → 种族魔族化
-    if ((era.get(`talent:${cid}:314`) || 0) !== 9) {
+    if ((EraChara.get(cid).talent.get(314) || 0) !== 9) {
       if (
-        (era.get(`talent:${cid}:244`) || 0) === 1 &&
-        (era.get(`talent:${cid}:245`) || 0) === 1 &&
-        (era.get(`talent:${cid}:246`) || 0) === 1 &&
-        (era.get(`talent:${cid}:247`) || 0) === 1
+        (EraChara.get(cid).talent.get(244) || 0) === 1 &&
+        (EraChara.get(cid).talent.get(245) || 0) === 1 &&
+        (EraChara.get(cid).talent.get(246) || 0) === 1 &&
+        (EraChara.get(cid).talent.get(247) || 0) === 1
       ) {
         await event_mazoku(cid);
       }
@@ -1481,15 +1495,15 @@ async function run_event_nextday() {
 
   // 排卵诱发剂效果结束（REPEAT 含 0 号位）：有效则播报 + 清零
   for (const cid of era.getAddedCharacters()) {
-    if (chara(cid).stronghold.排卵诱发剂) {
+    if (EraChara.get(cid).cflag.get(109)) {
       era.print(`${chara_callname(cid)}的排卵诱发剂的效果消失了。`);
       era.drawLine();
-      chara(cid).stronghold.排卵诱发剂 = 0;
+      EraChara.get(cid).cflag.set(109, 0);
     }
   }
 
   // 熏香の使用回数をクリア（FLAG:61 = 0）
-  game.stronghold.每日香料购买数 = 0;
+  era_flag.daily_spice_purchase = 0;
 
   // 妊娠\出産\育児室関連处理
   await pregnancy_mod.ninsin_main();
@@ -1499,9 +1513,12 @@ async function run_event_nextday() {
   // CFLAG:110 出産日の属主即 event 域（ownership/cflag-ownership.yml），域内
   // 直读；写点在妊娠系统，本处只读比较
   for (const cid of era.getAddedCharacters()) {
-    if (era.get(`talent:${cid}:153`) || era.get(`talent:${cid}:154`)) {
+    if (
+      EraChara.get(cid).talent.get(153) ||
+      EraChara.get(cid).talent.get(154)
+    ) {
       const name = chara_callname(cid);
-      const birth_day = era.get(`cflag:${cid}:110`) || 0;
+      const birth_day = EraChara.get(cid).cflag.get(110) || 0;
       // 临月前 3 日
       if (birth_day - 3 === era_flag.day_count) {
         era.drawLine();
@@ -1518,7 +1535,7 @@ async function run_event_nextday() {
       } else if (birth_day + 5 === era_flag.day_count) {
         era.drawLine();
         // 育儿中
-      } else if (era.get(`talent:${cid}:154`)) {
+      } else if (EraChara.get(cid).talent.get(154)) {
         era.drawLine();
         era.print(`${name}正在哺育幼儿……`);
         era.drawLine();
@@ -1534,7 +1551,7 @@ async function run_event_nextday() {
     if (cid === 0) {
       continue;
     }
-    if (era.get(`talent:${cid}:0`)) {
+    if (EraChara.get(cid).talent.get(0)) {
       await offervirgin_check();
     }
   }
@@ -1565,13 +1582,16 @@ async function run_event_nextday() {
 
     // 善恶值随机变动（KARMA 四支；第一支条件是非处女——与
     // 注释「处女の場合」的字面语义相反，条件按原样保留，见文件头）
-    if (!(era.get(`talent:${cid}:0`) || 0) && default_rand(3) === 0) {
+    if (!(EraChara.get(cid).talent.get(0) || 0) && default_rand(3) === 0) {
       karma(cid, 1);
     }
-    if ((era.get(`talent:${cid}:85`) || 0) === 1 && default_rand(3) === 0) {
+    if (
+      (EraChara.get(cid).talent.get(85) || 0) === 1 &&
+      default_rand(3) === 0
+    ) {
       karma(cid, 1);
     }
-    if (chara(cid).invasion.状态 === 2 && default_rand(3) === 0) {
+    if (EraChara.get(cid).cflag.get(1) === 2 && default_rand(3) === 0) {
       karma(cid, 1);
     }
     if (default_rand(2) === 0) {
@@ -1583,12 +1603,12 @@ async function run_event_nextday() {
     // 信仰值增减：圣女（TALENT:315 == 12，成为勇者前的生活）/
     // 神官/ 巫女上升；信仰不足 30 衰减；其后随机增减
     if (
-      (era.get(`talent:${cid}:315`) || 0) === 12 ||
-      era.get(`talent:${cid}:202`) ||
-      era.get(`talent:${cid}:206`)
+      (EraChara.get(cid).talent.get(315) || 0) === 12 ||
+      EraChara.get(cid).talent.get(202) ||
+      EraChara.get(cid).talent.get(206)
     ) {
       faith(cid, 1);
-    } else if (chara(cid).chara.信仰值 < 30) {
+    } else if (EraChara.get(cid).cflag.get(152) < 30) {
       faith(cid, -1);
     } else if (default_rand(4) === 0) {
       faith(cid, 1);

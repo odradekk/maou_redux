@@ -21,6 +21,8 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_item = require('#/era-utils/era-item');
 const { begin, is_state, STATE } = require('#/system/flow/game-state');
 const { maounet } = require('#/system/cross-save-sharing');
 const { chara_sale } = require('#/system/stronghold/sale');
@@ -46,13 +48,12 @@ const {
   chara_info_individual_wrapped,
 } = require('#/page/page-chara-info');
 const { secret_labo } = require('#/page/page-shop-labo');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
 const era_audio = require('#/era-utils/era-audio');
 const era_exflag = require('#/era-utils/era-exflag');
 const { NBSP, pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { print_button_grid } = require('#/utils/button-grid');
+const { item_of } = require('#/utils/item-of');
 
 /** 已加入角色数上限（[120] 召唤的满员门槛） */
 const MAX_CHARANUM = 90;
@@ -122,12 +123,15 @@ function apply_bug_guards() {
   // 包装层风格 || 0 处理缺值，#13）
   if (
     era_flag.target >= 1 &&
-    (era.get(`cflag:${era_flag.target}:1`) || 0) !== 0
+    (EraChara.get(era_flag.target).cflag.get(1) || 0) !== 0
   ) {
     era_flag.target = -1;
   }
   // ASSI >= 1：同上
-  if (era_flag.assi >= 1 && (era.get(`cflag:${era_flag.assi}:1`) || 0) !== 0) {
+  if (
+    era_flag.assi >= 1 &&
+    (EraChara.get(era_flag.assi).cflag.get(1) || 0) !== 0
+  ) {
     era_flag.assi = -1;
   }
 }
@@ -147,7 +151,8 @@ function apply_bug_guards() {
 function count_selectable_slaves() {
   return era
     .getAddedCharacters()
-    .filter((id) => id !== 0 && (era.get(`cflag:${id}:1`) || 0) === 0).length;
+    .filter((id) => id !== 0 && (EraChara.get(id).cflag.get(1) || 0) === 0)
+    .length;
 }
 
 /**
@@ -201,7 +206,7 @@ function dim_slot() {
 /** FLAG:36 信息面板选择（0=物品/技能、1=持有陷阱、4=地城概况、5=地城日常） */
 function active_panel() {
   // 未声明读值 undefined → || 0 处理缺值（#13）
-  return era.get('flag:36') || 0;
+  return era_flag.display_mode || 0;
 }
 
 /**
@@ -212,8 +217,7 @@ function active_panel() {
 function count_sellable_slaves() {
   return era
     .getAddedCharacters()
-    .filter((cid) => cid !== 0 && chara(cid).stronghold.出售与助手资格 > 0)
-    .length;
+    .filter((cid) => cid !== 0 && EraChara.get(cid).cflag.get(0) > 0).length;
 }
 
 /**
@@ -260,7 +264,7 @@ const MAIN_MENU_ITEMS = [
     label: '物品/技能',
     dim: () => active_panel() !== 0,
     run: () => {
-      era.set('flag:36', 0);
+      era_flag.display_mode = 0;
     },
   },
   {
@@ -269,7 +273,7 @@ const MAIN_MENU_ITEMS = [
     label: '持有陷阱',
     dim: () => active_panel() !== 1,
     run: () => {
-      era.set('flag:36', 1);
+      era_flag.display_mode = 1;
     },
   },
   {
@@ -278,7 +282,7 @@ const MAIN_MENU_ITEMS = [
     label: '地城概况',
     dim: () => active_panel() !== 4,
     run: () => {
-      era.set('flag:36', 4);
+      era_flag.display_mode = 4;
     },
   },
   {
@@ -287,7 +291,7 @@ const MAIN_MENU_ITEMS = [
     label: '地城日常',
     dim: () => active_panel() !== 5,
     run: () => {
-      era.set('flag:36', 5);
+      era_flag.display_mode = 5;
     },
   },
 
@@ -316,7 +320,7 @@ const MAIN_MENU_ITEMS = [
   // 设定一问随 #181 H12，当前恒 0）
   {
     id: 102,
-    label: () => ((era.get('flag:502') || 0) === 0 ? '地下城' : '场子'),
+    label: () => ((era_flag.map_2d_mode || 0) === 0 ? '地下城' : '场子'),
     run: () => dungeon_info2(),
   },
   // [103] 处刑 / [104] 迎击：A > 0（同 [100]，不发明别的可用性规则）
@@ -360,10 +364,10 @@ const MAIN_MENU_ITEMS = [
     id: 108,
     label: '换装',
     enabled: () =>
-      count_selectable_slaves() > 0 && (era.get('flag:37') || 0) === 1,
+      count_selectable_slaves() > 0 && (era_flag.clothing_system || 0) === 1,
     run: async () => {
       await tailor_main();
-      era_flag.target = era.get('flag:1') || 0;
+      era_flag.target = era_flag.last_train_target || 0;
     },
   },
   // [109] 侵略：出兵成功才转场 TURNEND。没有这枚按钮，整条侵略线在实机上
@@ -388,7 +392,7 @@ const MAIN_MENU_ITEMS = [
   {
     id: 110,
     label: '实验室',
-    enabled: () => (era.get('talent:0:325') || 0) === 1,
+    enabled: () => (EraChara.get(0).talent.get(325) || 0) === 1,
     run: () => secret_labo(),
   },
   // [111] 设施·设备：肉便器或博物馆展品存在时才显示
@@ -396,7 +400,8 @@ const MAIN_MENU_ITEMS = [
     id: 111,
     label: '设施·设备',
     enabled: () =>
-      (era.get('flag:83') || 0) !== 0 || (era.get('flag:84') || 0) !== 0,
+      (era_flag.meat_toilet_count || 0) !== 0 ||
+      (era_flag.exhibit_count || 0) !== 0,
     run: () => infrastructure(count_selectable_slaves()),
   },
   // [120] 召唤：原版「卡拉启动！== 1」的内联卡拉入队事件用 SAVEDATA 自定义
@@ -412,7 +417,7 @@ const MAIN_MENU_ITEMS = [
     label: '休息',
     run: () => {
       era.print('你专心于内政，稍作了休息……（税金+5%）');
-      game.stronghold.税金修正 += 5;
+      era_flag.tax_surcharge += 5;
       return begin(STATE.TURNEND);
     },
   },
@@ -507,8 +512,8 @@ async function run_train() {
         .filter(
           (cid) =>
             cid !== 0 &&
-            (era.get(`cflag:${cid}:0`) || 0) === 2 &&
-            (era.get(`cflag:${cid}:1`) || 0) === 0 &&
+            (EraChara.get(cid).cflag.get(0) || 0) === 2 &&
+            (EraChara.get(cid).cflag.get(1) || 0) === 0 &&
             era_flag.target !== cid,
         ).length;
       if (assi_candidates >= 1) {
@@ -543,7 +548,7 @@ async function run_train() {
     }
   }
   // 育儿室判定：CFLAG:MASTER:1 == 10 → 打印报文后返回
-  if ((era.get('cflag:0:1') || 0) === 10) {
+  if ((EraChara.get(0).cflag.get(1) || 0) === 10) {
     era.print('育儿室中的你不能进行调教……'); // 魔王呼名恒为「你」
     await era.waitAnyKey(); // 报文后等一键
     return undefined;
@@ -690,7 +695,7 @@ function append_item_slot(state, id) {
     state.line = '';
     state.column = 0;
   }
-  const count = era.get(`item:${id}`) || 0;
+  const count = item_of(id).count || 0;
   if (count <= 0) {
     return;
   }
@@ -722,11 +727,11 @@ function draw_have_items() {
     [327, '【淫魔知识】'],
     [328, '【魔虫知识】'],
   ]
-    .filter(([id]) => (era.get(`talent:0:${id}`) || 0) === 1)
+    .filter(([id]) => (EraChara.get(0).talent.get(id) || 0) === 1)
     .map(([, label]) => label)
     .join('');
   era.print(
-    `${FULL_WIDTH_SPACE}技巧Lv： Lv${era.get('abl:0:12') || 0}${FULL_WIDTH_SPACE}${FULL_WIDTH_SPACE}所持知识： ${knowledge_tags} `,
+    `${FULL_WIDTH_SPACE}技巧Lv： Lv${EraChara.get(0).abl.get(12) || 0}${FULL_WIDTH_SPACE}${FULL_WIDTH_SPACE}所持知识： ${knowledge_tags} `,
   );
 
   const state = { line: '', column: 0 };
@@ -737,7 +742,7 @@ function draw_have_items() {
 
   state.line = '';
   state.column = 0;
-  const ring_count = era.get('item:91') || 0;
+  const ring_count = era_item.ornamental_ring.count || 0;
   if (ring_count > 0) {
     state.line = `${item_name(91)}(${ring_count}) `;
   }
@@ -778,7 +783,7 @@ function draw_dungeon_overview() {
   // 头行读数：CFLAG:0:9（迷宫 Lv，魔王侧）、EXP:0:80（迷宫经验）、
   // FLAG:85（陷阱 Lv）、FLAG:60+1（勇者初期 Lv 的修正量 +1）
   era.print(
-    `${FULL_WIDTH_SPACE}迷宫Lv： Lv${era.get('cflag:0:9') || 0} (经验值： ${era.get('exp:0:80') || 0})\u3000\u3000陷阱Lv：Lv${era.get('flag:85') || 0}\u3000\u3000现在的勇者初期Lv： Lv${(era.get('flag:60') || 0) + 1}`,
+    `${FULL_WIDTH_SPACE}迷宫Lv： Lv${EraChara.get(0).cflag.get(9) || 0} (经验值： ${EraChara.get(0).exp.get(80) || 0})\u3000\u3000陷阱Lv：Lv${era_flag.trap_level || 0}\u3000\u3000现在的勇者初期Lv： Lv${(era_flag.hero_base_level_bonus || 0) + 1}`,
   );
   // 统计桶清零 + 两个累计量
   const temp = new Array(100).fill(0);
@@ -789,12 +794,12 @@ function draw_dungeon_overview() {
     if (cid === 0) {
       continue;
     }
-    const state = era.get(`cflag:${cid}:1`) || 0;
+    const state = EraChara.get(cid).cflag.get(1) || 0;
     if (state === 2 || state === 3) {
       if (state === 2) {
         // 1 层以下且攻略度 0 → 「迷宫外」（TEMP:10）；否则按层计数
-        const floor = era.get(`cflag:${cid}:501`) || 0;
-        if (floor <= 1 && (era.get(`cflag:${cid}:502`) || 0) === 0) {
+        const floor = EraChara.get(cid).cflag.get(501) || 0;
+        if (floor <= 1 && (EraChara.get(cid).cflag.get(502) || 0) === 0) {
           temp[10] += 1;
         } else {
           temp[floor] += 1;
@@ -803,12 +808,12 @@ function draw_dungeon_overview() {
       }
       if (state === 3) {
         // 迎击按层计数（索引 +10 与勇者错开）
-        temp[(era.get(`cflag:${cid}:501`) || 0) + 10] += 1;
+        temp[(EraChara.get(cid).cflag.get(501) || 0) + 10] += 1;
         temp[96] += 1; // 迎击总数
       }
     }
     // 近卫（EX_TALENT:x:1）与奴隶（非侵攻非 9）累计
-    guard_count += (era.get(`ex_talent:${cid}:1`) || 0) > 0 ? 1 : 0;
+    guard_count += (EraChara.get(cid).ex_talent.get(1) || 0) > 0 ? 1 : 0;
     slave_count += state !== 2 && state !== 9 ? 1 : 0;
   }
   // 逐层一览（Z 扫 100 个怪物槽，每 10 格一层；B/C 部下累计）
@@ -817,7 +822,7 @@ function draw_dungeon_overview() {
     // B = 该层部下数（ITEM:(Z+100) 的 10 格和）
     let floor_minions = 0;
     for (let slot = 0; slot < 10; slot += 1) {
-      floor_minions += era.get(`item:${(floor - 1) * 10 + slot + 100}`) || 0;
+      floor_minions += item_of((floor - 1) * 10 + slot + 100).count || 0;
     }
     total_minions += floor_minions;
     if (floor !== 10) {
@@ -839,7 +844,7 @@ function draw_dungeon_overview() {
         },
       ];
       // 设施名（FLAG:(层+349)，500-507 的映射表）
-      const facility = era.get(`flag:${floor + 349}`) || 0;
+      const facility = era_flag.get(floor + 349) || 0;
       const facility_names = {
         500: '商店街\u3000',
         501: '沼泽\u3000\u3000',
@@ -866,7 +871,7 @@ function draw_dungeon_overview() {
   // 空行 + 统计行（肉便器/展品读 FLAG:83/84）
   era.print(FULL_WIDTH_SPACE);
   era.print(
-    ` 部下统计：${total_minions}只, 奴隶：${slave_count}人, 勇者：${temp[97]}人, 迎击：${temp[96]}人, 肉便器：${era.get('flag:83') || 0}个, 展品：${era.get('flag:84') || 0}个`,
+    ` 部下统计：${total_minions}只, 奴隶：${slave_count}人, 勇者：${temp[97]}人, 迎击：${temp[96]}人, 肉便器：${era_flag.meat_toilet_count || 0}个, 展品：${era_flag.exhibit_count || 0}个`,
   );
 }
 

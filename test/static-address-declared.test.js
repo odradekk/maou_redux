@@ -297,8 +297,8 @@ function scan_source(source, file_name) {
     gotjewel: 'gotjuel',
   };
   const accessor_sources = [
-    /EraChara\.get\([^()]*\)\.([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)/g,
-    /era_([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)/g,
+    /EraChara\.get\([^()]*\)\.([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)(?=\s*[,)])/g,
+    /era_([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)(?=\s*[,)])/g,
   ];
   for (const re of accessor_sources) {
     for (const match of body.matchAll(re)) {
@@ -507,8 +507,13 @@ test('扫描面自检：文件数、地址数、声明集表数与动态地址�
     declared_tables >= 15,
     `只解析出 ${declared_tables} 张有声明集的表，yml 解析八成失效了`,
   );
+  // 动态地址的下限跟着扫描面走：#826 把 page/event/system/utils/data 里大量
+  // 「`cflag:${cid}:${slot}`」式的模板地址换成了开发套件的动态访问器
+  // （`EraChara.get(cid).cflag.set(slot, …)`），序号成了变量、不再算地址；
+  // 其中字面量序号的又按访问器再统计一遍（见 scan_source 的后半段）。
+  // 全库实测从 635 掉到 391，下限按当前实测的九成取。
   assert.ok(
-    SCAN.dynamic >= 500,
+    SCAN.dynamic >= 350,
     `只统计到 ${SCAN.dynamic} 处动态地址——这类跳过是值域分析缺席的代价，` +
       `数量掉到这么低说明扫描或分类坏了`,
   );

@@ -18,6 +18,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_callname, chara_name } = require('#/utils/callname-utils');
 
@@ -57,7 +58,7 @@ const TALENT_MAN = 122; // 男人
  * @param {number} cid 该方角色 ID
  */
 function print_stain_block(head, cid) {
-  const t = (index) => era.get(`talent:${cid}:${index}`) || 0;
+  const t = (index) => EraChara.get(cid).talent.get(index) || 0;
   for (let count = 0; count < STAIN_PARTS.length; count += 1) {
     if (count === PART_PENIS && t(TALENT_FUTA) === 0 && t(TALENT_MAN) === 0) {
       continue;
@@ -65,7 +66,7 @@ function print_stain_block(head, cid) {
     if (count === PART_VAGINA && t(TALENT_MAN) !== 0) continue;
     if (count === PART_BREAST && t(TALENT_MAN) !== 0) continue;
     const fragments = [{ content: head + STAIN_PARTS[count] }];
-    const value = era.get(`stain:${cid}:${count}`) || 0;
+    const value = EraChara.get(cid).stain.get(count) || 0;
     for (const { bit, text } of STAIN_BITS) {
       if ((value & bit) !== 0) fragments.push({ content: text });
     }

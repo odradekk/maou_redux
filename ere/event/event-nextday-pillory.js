@@ -23,8 +23,8 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { game } = require('#/facade/game');
-const { chara } = require('#/facade/chara');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_callname } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
@@ -46,7 +46,7 @@ function palam_name(n) {
 
 /** SHE() 代词：男人 → 他，其余 → 她 */
 function she(cid) {
-  return (era.get(`talent:${cid}:122`) || 0) !== 0 ? '他' : '她';
+  return (EraChara.get(cid).talent.get(122) || 0) !== 0 ? '他' : '她';
 }
 
 /** 涂鸦开场（临月 / 妊娠 / 其余三支；%SAVESTR% 用调用时的名字填） */
@@ -133,14 +133,14 @@ const HUMAN_USERS = [null, '魔族男人', '暗精灵的少年', '下等恶魔',
  */
 async function pillory(rand = default_rand) {
   const cid = era_flag.target; // 隐式指向 TARGET
-  if ((era.get(`cflag:${cid}:1`) || 0) !== 8) {
+  if ((EraChara.get(cid).cflag.get(1) || 0) !== 8) {
     return 0; // 晒し台状態以外は除外
   }
 
   const name = chara_callname(cid); // %SAVESTR:TARGET%
   const master = chara_callname(0); // %CALLNAME:MASTER%
-  const talent = (n) => era.get(`talent:${cid}:${n}`) || 0;
-  const cflag = (n) => era.get(`cflag:${cid}:${n}`) || 0;
+  const talent = (n) => EraChara.get(cid).talent.get(n) || 0;
+  const cflag = (n) => EraChara.get(cid).cflag.get(n) || 0;
 
   // 各种使用次数 + 侵犯者代表
   let count_f = 0;
@@ -242,7 +242,7 @@ async function pillory(rand = default_rand) {
   const belt =
     (cflag(42) || 0) === 79 &&
     ((cflag(40) || 0) & 64) !== 0 &&
-    era.get('flag:37');
+    era_flag.clothing_system;
   if (talent(0)) {
     era.print('『处女』');
     count_a += rand(20) + 1;
@@ -253,7 +253,7 @@ async function pillory(rand = default_rand) {
     count_a += rand(20) + 1;
     count_f += rand(10) + 1;
     count_s += count_a + count_f + rand(10);
-  } else if ((era.get(`abl:${cid}:39`) || 0) >= 1 && rand(2) === 0) {
+  } else if ((EraChara.get(cid).abl.get(39) || 0) >= 1 && rand(2) === 0) {
     era.print(BEAST_TAGS[rand(3)]);
     count_f += rand(10) + 1;
     count_v += rand(10) + 1;
@@ -494,11 +494,14 @@ async function pillory(rand = default_rand) {
   }
 
   // 正字计数累加
-  era.add(`cflag:${cid}:661`, count_v);
-  era.add(`cflag:${cid}:662`, count_a);
-  era.add(`cflag:${cid}:663`, count_f);
-  era.add(`cflag:${cid}:664`, count_b);
-  era.add(`cflag:${cid}:665`, count_s - count_v - count_a - count_f - count_b);
+  EraChara.get(cid).cflag.add(661, count_v);
+  EraChara.get(cid).cflag.add(662, count_a);
+  EraChara.get(cid).cflag.add(663, count_f);
+  EraChara.get(cid).cflag.add(664, count_b);
+  EraChara.get(cid).cflag.add(
+    665,
+    count_s - count_v - count_a - count_f - count_b,
+  );
 
   // 正字显示（五个槽，各自 RAND 选表头 + 五进制笔画）
   for (let slot = 0; slot < 5; slot += 1) {
@@ -621,35 +624,38 @@ async function pillory(rand = default_rand) {
   // 经验与珠结算
   if (count_a > 0) {
     era.print(`${era.get('expname:1') ?? ''}+${count_a}`);
-    chara(cid).dungeon.肛门经验 += count_a;
+    EraChara.get(cid).exp.set(1, EraChara.get(cid).exp.get(1) + count_a);
   }
   if (count_v > 0 && !talent(122)) {
     era.print(`${era.get('expname:0') ?? ''}+${count_v}`);
-    chara(cid).dungeon.私处经验 += count_v;
+    EraChara.get(cid).exp.set(0, EraChara.get(cid).exp.get(0) + count_v);
   }
   if (count_a + count_v > 0) {
     era.print(`${era.get('expname:5') ?? ''}+${count_a + count_v}`);
-    chara(cid).dungeon.性交经验 += count_a + count_v;
+    EraChara.get(cid).exp.set(
+      5,
+      EraChara.get(cid).exp.get(5) + (count_a + count_v),
+    );
   }
   if (count_s > 0) {
     era.print(`${era.get('expname:20') ?? ''}+${count_s}`);
-    chara(cid).dungeon.精液经验 += count_s;
+    EraChara.get(cid).exp.set(20, EraChara.get(cid).exp.get(20) + count_s);
   }
   if (count_f > 0) {
     era.print(`${era.get('expname:22') ?? ''}+${count_f}`);
-    chara(cid).dungeon.口交经验 += count_f;
+    EraChara.get(cid).exp.set(22, EraChara.get(cid).exp.get(22) + count_f);
   }
   if (count_z > 0) {
     era.print(`${era.get('expname:56') ?? ''}+${count_z}`);
-    chara(cid).dungeon.兽奸经验 += count_z;
+    EraChara.get(cid).exp.set(56, EraChara.get(cid).exp.get(56) + count_z);
   }
   if (count_a > 0) {
     era.print(`${palam_name(2)}点数+${count_a}`);
-    era.add(`juel:${cid}:2`, count_a);
+    EraChara.get(cid).jewel.add(2, count_a);
   }
   if (count_v > 0 && !talent(122)) {
     era.print(`${palam_name(1)}点数+${count_v}`);
-    era.add(`juel:${cid}:1`, count_v);
+    EraChara.get(cid).jewel.add(1, count_v);
   }
 
   const grader = talent(0) + talent(15) + talent(24) + talent(30) + talent(163);
@@ -660,19 +666,19 @@ async function pillory(rand = default_rand) {
     if (cflag(661) > 50) {
       const bonus = Math.floor((local0 * cflag(661)) / 50);
       era.print(`${palam_name(6)}点数+${bonus}`);
-      era.add(`juel:${cid}:6`, bonus);
+      EraChara.get(cid).jewel.add(6, bonus);
     } else {
       era.print(`${palam_name(6)}点数+${local0}`);
-      era.add(`juel:${cid}:6`, local0);
+      EraChara.get(cid).jewel.add(6, local0);
     }
     era.print(`${palam_name(8)}点数+${local0}`);
-    era.add(`juel:${cid}:8`, local0);
+    EraChara.get(cid).jewel.add(8, local0);
   }
   if (count_a + count_v + count_s + count_z > 0) {
     era.print(
       `${palam_name(100)}点数+${count_a + count_v + count_s + count_z}`,
     );
-    era.add(`juel:${cid}:100`, count_a + count_v + count_s + count_z);
+    EraChara.get(cid).jewel.add(100, count_a + count_v + count_s + count_z);
   }
   era.print(
     `${name}的身体，被弄了${cflag(661) + cflag(662) + cflag(663) + cflag(664) + cflag(665)}次，精液流得到处都是……`,
@@ -686,8 +692,11 @@ async function pillory(rand = default_rand) {
         (cflag(661) + cflag(662) + cflag(663) + cflag(664) + cflag(665)) / 5,
       ) + 1;
     for (const dispatched of era.getAddedCharacters()) {
-      if (chara(dispatched).invasion.状态 === 12) {
-        chara(dispatched).dungeon.战斗经验 += exp_gain;
+      if (EraChara.get(dispatched).cflag.get(1) === 12) {
+        EraChara.get(dispatched).exp.set(
+          80,
+          EraChara.get(dispatched).exp.get(80) + exp_gain,
+        );
       }
     }
     era.print(`通过榨取攻略中的奴隶的能量获得了${exp_gain}点经验值`);
@@ -698,27 +707,30 @@ async function pillory(rand = default_rand) {
   await era.waitAnyKey(); // WAIT
 
   // 精神达到极限则解放（第二支条件被第一支吞掉，不可达，照写）
-  if ((era.get(`juel:${cid}:100`) || 0) > 120 + cflag(9) * 40) {
+  if ((EraChara.get(cid).jewel.get(100) || 0) > 120 + cflag(9) * 40) {
     era.print(`${name}的精神达到极限了……`);
     await era.printAndWait('*从示众台解放*');
     for (const slot of [661, 662, 663, 664, 665]) {
-      era.set(`cflag:${cid}:${slot}`, 0);
+      EraChara.get(cid).cflag.set(slot, 0);
     }
-    chara(cid).invasion.状态 = 0; // CFLAG:1 = 0
-    chara(cid).patch.待处刑标签 = 0; // CFLAG:777 = 0
-  } else if ((era.get(`juel:${cid}:100`) || 0) > 120 + 150 * 40) {
+    EraChara.get(cid).cflag.set(1, 0); // CFLAG:1 = 0
+    EraChara.get(cid).cflag.set(777, 0); // CFLAG:777 = 0
+  } else if ((EraChara.get(cid).jewel.get(100) || 0) > 120 + 150 * 40) {
     era.print(`${name}的精神达到极限了……`);
     await era.printAndWait('*从示众台解放*');
     for (const slot of [661, 662, 663, 664, 665]) {
-      era.set(`cflag:${cid}:${slot}`, 0);
+      EraChara.get(cid).cflag.set(slot, 0);
     }
-    chara(cid).invasion.状态 = 0;
-    chara(cid).patch.待处刑标签 = 0;
+    EraChara.get(cid).cflag.set(1, 0);
+    EraChara.get(cid).cflag.set(777, 0);
   }
 
   if (count_v > 0) {
     // 妊娠チェック（被调方是 #401 交付的真身，这张工单接入）
-    chara(cid).dungeon.怪物膣内射精 += count_v; // CFLAG:107 += COUNT_V
+    EraChara.get(cid).cflag.set(
+      107,
+      EraChara.get(cid).cflag.get(107) + count_v,
+    ); // CFLAG:107 += COUNT_V
     in_vagina_syoku_to_t(rand);
     conception_check_syoku_to_t(rand);
   }

@@ -9,15 +9,15 @@
  * 排在其它处理器之前。
  */
 
-const era = require('#/era-electron');
+const era_tflag = require('#/era-utils/era-tflag');
 
 async function handle_com() {
   // TFLAG:0～30 はコマンドを選択する度に空にする（半开区间 0..29）
   for (let i = 0; i < 30; i += 1) {
-    era.set(`tflag:${i}`, 0);
+    era_tflag.set(i, 0);
   }
   // TFLAG:100 = 0
-  era.set('tflag:100', 0);
+  era_tflag.set(100, 0);
   // 逐行重绘抑制 —— 不镜像（没有对应语义）
 }
 

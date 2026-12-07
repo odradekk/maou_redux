@@ -73,6 +73,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const {
@@ -81,7 +82,6 @@ const {
 } = require('#/system/chara/chara-portcflag');
 const { get_job_name } = require('#/page/page-select-target');
 const { change_screen } = require('#/utils/screen-change');
-const { chara } = require('#/facade/chara');
 const { pad_display } = require('#/utils/display-width');
 const { print_button_grid } = require('#/utils/button-grid');
 
@@ -118,8 +118,9 @@ function name_of(cid) {
  */
 function is_sp(cid) {
   return (
-    [165, 167, 168, 169, 170, 171].some((t) => era.get(`talent:${cid}:${t}`)) ||
-    [101, 102, 103, 104, 4].some((t) => era.get(`ex_talent:${cid}:${t}`))
+    [165, 167, 168, 169, 170, 171].some((t) =>
+      EraChara.get(cid).talent.get(t),
+    ) || [101, 102, 103, 104, 4].some((t) => EraChara.get(cid).ex_talent.get(t))
   );
 }
 
@@ -135,11 +136,11 @@ function is_sp(cid) {
 function swap_candidates() {
   const ids = era.getAddedCharacters().filter((cid) => {
     if (cid === 0) return false; // 对象是魔王剃除
-    const state = chara(cid).invasion.状态;
+    const state = EraChara.get(cid).cflag.get(1);
     return (
       (state === 0 || state === 7) &&
-      (!(era.get(`ex_talent:${cid}:1`) || 0) ||
-        ((era.get(`ex_talent:${cid}:2`) || 0) !== 0 &&
+      (!(EraChara.get(cid).ex_talent.get(1) || 0) ||
+        ((EraChara.get(cid).ex_talent.get(2) || 0) !== 0 &&
           (era_exflag.mod_switch_bits & 2) !== 0))
     );
   });
@@ -154,7 +155,7 @@ function print_swap_row(cid) {
   const fragments = [
     {
       content: ` ${name_of(cid)} ${get_job_name(cid)} LV:${pad_display(
-        String(era.get(`cflag:${cid}:9`) || 0),
+        String(EraChara.get(cid).cflag.get(9) || 0),
         4,
       )}`,
     },

@@ -131,8 +131,8 @@ function literal_addresses() {
     }
     // 开发套件的动态读写：`EraChara.get(cid).tequip.get(45)` / `era_flag.get(94)`
     for (const re of [
-      /EraChara\.get\([^()]*\)\.([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)/g,
-      /era_([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)/g,
+      /EraChara\.get\([^()]*\)\.([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)(?=\s*[,)])/g,
+      /era_([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)(?=\s*[,)])/g,
     ]) {
       for (const match of body.matchAll(re)) {
         const table = match[1].toLowerCase();

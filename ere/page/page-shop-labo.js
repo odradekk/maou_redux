@@ -57,6 +57,7 @@
 /* eslint-disable no-irregular-whitespace -- 正文里的全角空格（`　[…]`、`　　此项改造…`、`%SAVESTR:RESULT%　…`，原文标点保留） */
 
 const era = require('#/era-electron');
+const era_item = require('#/era-utils/era-item');
 const era_flag = require('#/era-utils/era-flag');
 const { weapon_restore } = require('#/system/equip/weapon-restore');
 const { char_create } = require('#/system/chara/chara-custom');
@@ -138,7 +139,6 @@ const {
   MAX_CHARANUM,
 } = require('#/system/chara/chara-pregnancy');
 const { self_kojo } = require('#/kojo/kojo-system');
-const { game } = require('#/facade/game');
 const { chara_nickname } = require('#/utils/callname-utils');
 const { COUNT_RULE } = require('#/utils/input-rule');
 const { input_text } = require('#/utils/input-text');
@@ -1387,7 +1387,7 @@ async function summon_slave() {
     await era.waitAnyKey();
     return 0;
   }
-  if (game.invasion.肉便器数 < 30) {
+  if (era_flag.meat_toilet_count < 30) {
     era.print('肉便器数量不足'); // PRINTW
     await era.waitAnyKey();
     return 0;
@@ -1517,7 +1517,7 @@ function labo_page2() {
 function labo_page3() {
   era.print('□其他');
   era.print(''); // PRINTL
-  if (game.stronghold.触手生物 === 0) {
+  if ((era_item.tentacle_creature.count || 0) === 0) {
     era.printButton('- 购买触手生物           （50000点）', 50);
   }
   if (exp_of(MASTER, 81)) {
@@ -1659,7 +1659,7 @@ async function secret_labo(rand = default_rand) {
       // 洗脑四档（C/B 现置后进 brain_washing）
       const [cost, b] = WASHING_MENU[result];
       await brain_washing(cost, b);
-    } else if (result === 50 && game.stronghold.触手生物 === 0) {
+    } else if (result === 50 && (era_item.tentacle_creature.count || 0) === 0) {
       await bougt_tentacles();
     } else if (result === 51 && exp_of(MASTER, 81)) {
       await resulection();
@@ -1687,34 +1687,34 @@ async function secret_labo(rand = default_rand) {
       // 生命摇篮：勇者数量与上限的六道检查（过了才进 char_create）。
       // 六支的条件与阈值各支互不相同，有意不抽成表：抽表反而看不清
       // 「哪一支在拦」
-      if (game.event.人间界征服完了 === 0 && charanum() > 60) {
+      if (era_flag.human_realm_fallen === 0 && charanum() > 60) {
         era.print('勇者数量过多');
         await era.waitAnyKey(); // PRINTW
       } else if (
-        game.event.精灵领域征服完了 === 0 &&
-        game.event.龙山征服完了 === 0 &&
-        game.event.天界征服完了 === 0 &&
+        era_flag.elf_realm_conquered === 0 &&
+        era_flag.dragon_realm_conquered === 0 &&
+        era_flag.heaven_conquered === 0 &&
         charanum() > 65
       ) {
         era.print('勇者数量过多');
         await era.waitAnyKey();
       } else if (
-        game.event.精灵领域征服完了 * game.event.龙山征服完了 === 0 &&
-        game.event.龙山征服完了 * game.event.天界征服完了 === 0 &&
-        game.event.天界征服完了 * game.event.精灵领域征服完了 === 0 &&
+        era_flag.elf_realm_conquered * era_flag.dragon_realm_conquered === 0 &&
+        era_flag.dragon_realm_conquered * era_flag.heaven_conquered === 0 &&
+        era_flag.heaven_conquered * era_flag.elf_realm_conquered === 0 &&
         charanum() > 70
       ) {
         era.print('勇者数量过多');
         await era.waitAnyKey();
       } else if (
-        (game.event.精灵领域征服完了 === 0 ||
-          game.event.龙山征服完了 === 0 ||
-          game.event.天界征服完了 === 0) &&
+        (era_flag.elf_realm_conquered === 0 ||
+          era_flag.dragon_realm_conquered === 0 ||
+          era_flag.heaven_conquered === 0) &&
         charanum() > 75
       ) {
         era.print('勇者数量过多');
         await era.waitAnyKey();
-      } else if (game.invasion.亲卫队砦侵攻度 < 15 && charanum() > 80) {
+      } else if (era_flag.arcana_fort_stage < 15 && charanum() > 80) {
         era.print('勇者数量过多');
         await era.waitAnyKey();
       } else if (charanum() >= MAX_CHARANUM) {

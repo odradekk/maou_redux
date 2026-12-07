@@ -27,8 +27,8 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { on } = require('#/system/event/registry');
-const { chara } = require('#/facade/chara');
 const era_flag = require('#/era-utils/era-flag');
 const { EVENT } = require('#/data/event-name-const');
 
@@ -38,19 +38,18 @@ async function handle_comend() {
   // CFLAG:TARGET:100 —— 已经认定过就不再认定（一次性位）。
   // 这里的 RETURN 0 只结束**本定义**的执行，链上其它 EVENTCOMEND 照跑
   // （#SINGLE 才有中断语义，本函数没有）
-  if (era.get(`cflag:${target}:100`)) {
+  if (EraChara.get(target).cflag.get(100)) {
     return 0;
   }
 
   // IF EXP:0 == 0 && EXP:1 > 0 && TALENT:30
   //    EXP:0 私处经验（没有膣经验）/ EXP:1 肛门经验（有肛经验）/ TALENT:30 看重贞操
-  const view = chara(target);
   if (
-    view.dungeon.私处经验 === 0 &&
-    view.dungeon.肛门经验 > 0 &&
-    view.event.看重贞操
+    EraChara.get(target).exp.get(0) === 0 &&
+    EraChara.get(target).exp.get(1) > 0 &&
+    EraChara.get(target).talent.get(30)
   ) {
-    era.set(`cflag:${target}:100`, 1);
+    EraChara.get(target).cflag.set(100, 1);
     await era.printAndWait(
       '（能守住贞操的话，稍微被进攻一下后面，也不是不能接受）',
     ); // 打印后等待确认

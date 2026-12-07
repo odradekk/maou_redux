@@ -23,10 +23,10 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_item = require('#/era-utils/era-item');
 const { begin, STATE } = require('#/system/flow/game-state');
 const { first_setting } = require('#/page/page-first-setting');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const era_global = require('#/era-utils/era-global');
@@ -50,7 +50,7 @@ async function handle_first() {
   // 装载期初值 -1（旧引擎在 RESETDATA/返回标题时恢复）
   // ——ere 无这两个钩子，等价落点＝新档初始化。
   for (let i = 10018; i <= 10028; i += 1) {
-    era.set(`flag:${i}`, -1);
+    era_flag.set(i, -1);
   }
 
   // HAIRCOLOR/CHARACTER = -1：#DIM 函数局部，写后全函数无读者，不移植。
@@ -68,11 +68,11 @@ async function handle_first() {
   // （写经门面，#71）。
   // FLAGNAME:26 = 种族年龄表（槽 0-5，低位在前）
   // FLAGNAME:27 = 种族年龄表续（槽 6-7）
-  game.chara.种族年龄设定_0 = [11, 115, 431, 325, 15, 232];
-  game.chara.种族年龄设定_1 = [1, 1];
+  era_flag.race_age_setting_0 = [11, 115, 431, 325, 15, 232];
+  era_flag.race_age_setting_1 = [1, 1];
 
   // FLAG:500 = 2 —— 狂王初期性别：扶她
-  era.set('flag:500', 2);
+  era_flag.crazylord_gender = 2;
 
   // CALL FIRST_SETTING —— 交互式开局设置，issue #463 起全量实现（除
   // 丽塔/卡拉隐藏分支，SAVEDATA 变量无 ere 落点，见 first-setting.js 文件
@@ -84,7 +84,7 @@ async function handle_first() {
 
   // REPEAT 14：FLAG:60..73 = -1（男性冒险者用着素质展示位等）
   for (let i = 60; i < 60 + 14; i += 1) {
-    era.set(`flag:${i}`, -1);
+    era_flag.set(i, -1);
   }
 
   // TARGET = -1（包装层：flag:10005）。BOUGHT（购入品指针）随 #867 的
@@ -92,7 +92,7 @@ async function handle_first() {
   era_flag.target = -1;
 
   // FLAG:5 = 17179934119 —— 战斗日志显示设置（位打包）
-  era.set('flag:5', 17179934119);
+  era_flag.game_settings = 17179934119;
 
   // DAY:1 = 1 —— 月份（包装层：flag:10001）。天数/日不初始化，
   // 留 0，勿补成 1 月 1 日（era-flag.js 手写区有注）。
@@ -105,11 +105,11 @@ async function handle_first() {
   // 在场。test/variable-yml.test.js 有「表缺席即抛 reading 'name'」的
   // 回归锁。顺序上，进商店轮时 EVENTSHOP 的清零循环会把本位
   // 一并清 0，在售位由商店侧重新点亮——两层写入都保留。
-  era.set('itemsales:53', 1);
+  era_item.experience_book.sales = 1;
 
   // A=200; REPEAT 8：FLAG:200..207 = 1
   for (let i = 200; i < 200 + 8; i += 1) {
-    era.set(`flag:${i}`, 1);
+    era_flag.set(i, 1);
   }
 
   // PBAND = 4 —— 假阳具的道具号。PBAND 是旧引擎内建非角色变量，
@@ -117,12 +117,12 @@ async function handle_first() {
   // （`era.get('item:4')`，ere/kojo 八个口上文件共 25 处）（#552）。
 
   // FLAG:35 = 0 —— 濒死时自动结束调教：关
-  era.set('flag:35', 0);
+  era_flag.auto_end_train_when_dying = 0;
   // FLAG:37 = 1 —— 着衣系统：开（主菜单读它）
-  era.set('flag:37', 1);
+  era_flag.clothing_system = 1;
 
   // INVERTBIT FLAG:8, 0/1/2 —— 新档 FLAG:8 为 0，翻三位后 = 0b111
-  era.set('flag:8', 7);
+  era_flag.adventurer_flags = 7;
 
   // 冒險者性別 = -1 —— GLOBAL SAVEDATA（魔改使用的全局变量声明），#547 起落
   // global:3（era_global.adventurer_gender）：每次开局无条件重置 -1（跨档
@@ -142,14 +142,14 @@ async function handle_first() {
   // CFLAG:0:451 = 21（魔王相当于人类年龄）、EX_FLAG:99 = 70
   // （初始威望）——威望播种自 #117 起接入（包装层写入；侵略线窄路径的
   // 前置，威望 0 会让首次魔力出兵落进「岌岌可危」档直接失败）；CFLAG 照落：
-  era.set('cflag:0:451', 21);
+  EraChara.get(0).cflag.set(451, 21);
   era_exflag.prestige = 70;
 
   // IF FLAG:502 == 1（2D 地图模式）：GEO_TEST/SET_VIL + DB 50×50
   // 清零。#181（H12）起 FLAG:502 有玩家置位路径（first-setting 的地下城
   // 模式一问），分支可达，正文接真身（ere/system/dungeon/labo.js 与
   // labo-map.js；DA/DB/DC 的承载见 labo.js 文件头）。
-  if ((era.get('flag:502') || 0) === 1) {
+  if ((era_flag.map_2d_mode || 0) === 1) {
     geo_test(); // CALL GEO_TEST（缺省随机源走 Math.random）
     set_vil(); // CALL SET_VIL
     // FOR 50×50：DB 清零
@@ -178,7 +178,7 @@ async function handle_first() {
   // 加入列表为 [0, 17]，分支内写的「1」全部是已加入序号 1（= 角色 ID
   // 17），ere 侧一律按角色 ID 寻址（CONTEXT.md 末节）；直接写数字 1 会写到
   // 角色 ID 1 头上，有「序号≠ID」场景的测试固定住。
-  if ((era.get('flag:501') || 0) === 1) {
+  if ((era_flag.initial_slave_type || 0) === 1) {
     // 五行叙述（各带读键）
     era.print('首先，要奖励一下唤醒了我沉睡的愚蠢女人啊……');
     await era.waitAnyKey();
@@ -225,7 +225,7 @@ async function handle_first() {
     // 防御」减半的是 13/14，两组各 15）；16 未定状态位（-1 = 未设定，迷宫
     // 代码在 -1 时临时改写 995，开局设置对魔王同置 -1）；450 一人称
     // （自称）编号（kojo-self-call 的一个人称設定，31 = 表内编号）。
-    era.set('cflag:17:420', 1); // 玛奥专属标记
+    EraChara.get(17).cflag.set(420, 1); // 玛奥专属标记
     // chara_name_define（无实参；#565 起真身 ere/system/chara/chara-name.js）：
     // 省略的数值参数按 0 处理（技能手册：不做 TARGET 代入），L_A = 0 = 魔王
     // （cid 0 与 NO:0 同值）——走特殊角色分支，把魔王的称呼重写为预设
@@ -233,14 +233,14 @@ async function handle_first() {
     // 名字表、不碰称呼）、NID 写回 10000、关系称呼重建一次。村娘（cid 17）
     // 的命名不经此调用：其称呼同样来自 addCharacter 的预设直写，NID 维持不写
     chara_name_define(0);
-    era.set('cflag:17:9', 1);
-    era.set('cflag:17:1', 0);
-    era.set('cflag:17:11', 15);
-    era.set('cflag:17:12', 15);
-    era.set('cflag:17:13', 15);
-    era.set('cflag:17:14', 15);
-    era.set('cflag:17:16', -1);
-    chara(17).chara.一人称档位 = 31;
+    EraChara.get(17).cflag.set(9, 1);
+    EraChara.get(17).cflag.set(1, 0);
+    EraChara.get(17).cflag.set(11, 15);
+    EraChara.get(17).cflag.set(12, 15);
+    EraChara.get(17).cflag.set(13, 15);
+    EraChara.get(17).cflag.set(14, 15);
+    EraChara.get(17).cflag.set(16, -1);
+    EraChara.get(17).cflag.set(450, 31);
 
     // char_body_generate_wapped —— 角色身体生成（#385 起真身；
     // FLAG:26/27 种族年龄表的消费者，闸门在函数的 FLAG:5 位 12/15 检查里）

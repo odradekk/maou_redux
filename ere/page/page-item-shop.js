@@ -43,10 +43,10 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_item = require('#/era-utils/era-item');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
-const { game } = require('#/facade/game');
-const { chara } = require('#/facade/chara');
 const { item_detox } = require('#/system/equip/item-detox');
 const { trap_price } = require('#/system/dungeon/dungeon-trap');
 const { life_list } = require('#/page/page-life-list');
@@ -54,6 +54,7 @@ const { change_screen } = require('#/utils/screen-change');
 const { chara_callname } = require('#/utils/callname-utils');
 const { pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { print_button_grid } = require('#/utils/button-grid');
+const { item_of } = require('#/utils/item-of');
 
 /**
  * 金额单位：价格与状态行按「数值 + pts.」显示（位置在后，如
@@ -82,7 +83,7 @@ const TARGET_CANCEL_KEY = 999;
 
 /** TALENT 读数缺省处理（#13：未声明下标读回 undefined，按 0 计） */
 function talent(cid, idx) {
-  return era.get(`talent:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).talent.get(idx) || 0;
 }
 
 /**
@@ -99,7 +100,7 @@ const SALES_COUNT = 300;
  */
 function clear_shop() {
   for (let i = 0; i < SALES_COUNT; i += 1) {
-    era.set(`itemsales:${i}`, 0);
+    item_of(i).sales = 0;
   }
 }
 
@@ -183,101 +184,104 @@ function master_has(talent_id) {
 function saleitem_check() {
   // 初始在售
   for (let i = 0; i < BASE_SALES_COUNT; i += 1) {
-    era.set(`itemsales:${i}`, 1);
+    item_of(i).sales = 1;
   }
   // 围裙、电极接头、拘束衣スーツ（0-23 段已含，有意再写一遍）
   for (const id of EXTRA_NON_CONSUMABLES) {
-    era.set(`itemsales:${id}`, 1);
+    item_of(id).sales = 1;
   }
 
   // 营养剂：调合知识（主人或助手的素质）
-  era.set(`itemsales:${NUTRITION}`, 0);
+  item_of(NUTRITION).sales = 0;
   if (master_has(BLEND_TALENT)) {
-    era.set(`itemsales:${NUTRITION}`, 1);
+    item_of(NUTRITION).sales = 1;
   }
 
   // 三件无条件非消耗品
   for (const id of ALWAYS_NON_CONSUMABLES) {
-    era.set(`itemsales:${id}`, 1);
+    item_of(id).sales = 1;
   }
 
   // 已持有的非消耗品下架（条件是「恰好 1 件」）
   for (let i = 0; i < BASE_SALES_COUNT; i += 1) {
-    if ((era.get(`item:${i}`) || 0) === 1) {
-      era.set(`itemsales:${i}`, 0);
+    if ((item_of(i).count || 0) === 1) {
+      item_of(i).sales = 0;
     }
   }
 
   // 消耗品与录像带
   for (const id of CONSUMABLES) {
-    era.set(`itemsales:${id}`, 1);
+    item_of(id).sales = 1;
   }
-  if (era.get('item:6') || 0) {
-    era.set(`itemsales:${VIDEO_TAPE}`, 1);
+  if (era_item.crystal_ball.count || 0) {
+    item_of(VIDEO_TAPE).sales = 1;
   }
 
   // 药品系道具：同「调合知识」条件
   for (const id of [...BLEND_ITEMS, NUTRITION]) {
-    era.set(`itemsales:${id}`, 0);
+    item_of(id).sales = 0;
   }
   if (master_has(BLEND_TALENT)) {
     for (const id of BLEND_ITEMS) {
-      era.set(`itemsales:${id}`, 1);
+      item_of(id).sales = 1;
     }
     // 营养剂在药品系那段之外单独置 1（既有行为，有意不合并）
-    era.set(`itemsales:${NUTRITION}`, 1);
+    item_of(NUTRITION).sales = 1;
   }
 
   // 秘密アイテム
-  era.set(`itemsales:${SECRET_ITEM}`, 0);
+  item_of(SECRET_ITEM).sales = 0;
   if (master_has(SECRET_TALENT)) {
-    era.set(`itemsales:${SECRET_ITEM}`, 1);
+    item_of(SECRET_ITEM).sales = 1;
   }
 
   // 消耗品持有上限
   for (const id of STOCK_LIMITED) {
-    if ((era.get(`item:${id}`) || 0) >= STOCK_LIMIT) {
-      era.set(`itemsales:${id}`, 0);
+    if ((item_of(id).count || 0) >= STOCK_LIMIT) {
+      item_of(id).sales = 0;
     }
   }
 
   // 好感测定仪（持有即下架）
-  era.set(`itemsales:${LOVE_METER}`, 1);
-  if (era.get(`item:${LOVE_METER}`) || 0) {
-    era.set(`itemsales:${LOVE_METER}`, 0);
+  item_of(LOVE_METER).sales = 1;
+  if (item_of(LOVE_METER).count || 0) {
+    item_of(LOVE_METER).sales = 0;
   }
 
   // ラブダイナミックス（已持有素质 或 HARD/POWERFUL 难度 → 下架）
-  era.set(`itemsales:${LOVE_DYNAMICS}`, 1);
+  item_of(LOVE_DYNAMICS).sales = 1;
   if (talent(0, LOVE_DYNAMICS_TALENT) === 1) {
-    era.set(`itemsales:${LOVE_DYNAMICS}`, 0);
+    item_of(LOVE_DYNAMICS).sales = 0;
   }
-  const difficulty = era.get('flag:5') || 0;
+  const difficulty = era_flag.game_settings || 0;
   if (HARD_LEVELS.includes(difficulty)) {
-    era.set(`itemsales:${LOVE_DYNAMICS}`, 0);
+    item_of(LOVE_DYNAMICS).sales = 0;
   }
 
   // 秘密知识道具
-  era.set(`itemsales:${SECRET_KNOWLEDGE_ITEM}`, 1);
+  item_of(SECRET_KNOWLEDGE_ITEM).sales = 1;
   if (talent(0, SECRET_TALENT) === 1) {
-    era.set(`itemsales:${SECRET_KNOWLEDGE_ITEM}`, 0);
+    item_of(SECRET_KNOWLEDGE_ITEM).sales = 0;
   }
 
   // 调合知识道具
-  era.set(`itemsales:${BLEND_KNOWLEDGE_ITEM}`, 1);
+  item_of(BLEND_KNOWLEDGE_ITEM).sales = 1;
   if (talent(0, BLEND_TALENT) === 1) {
-    era.set(`itemsales:${BLEND_KNOWLEDGE_ITEM}`, 0);
+    item_of(BLEND_KNOWLEDGE_ITEM).sales = 0;
   }
 
   // 技巧等级道具（上限 10，且不超过堕とした人数 + 2）
-  era.set(`itemsales:${TECHNIQUE_ITEM}`, 1);
-  const technique = era.get('abl:0:12') || 0;
-  if (technique >= TECHNIQUE_MAX || technique > (era.get('flag:30') || 0) + 1) {
-    era.set(`itemsales:${TECHNIQUE_ITEM}`, 0);
+  item_of(TECHNIQUE_ITEM).sales = 1;
+  const technique = EraChara.get(0).abl.get(12) || 0;
+  if (
+    technique >= TECHNIQUE_MAX ||
+    technique > (era_flag.love_or_lewd_count || 0) + 1
+  ) {
+    item_of(TECHNIQUE_ITEM).sales = 0;
   }
 
   // 经验值道具（无条件）
-  era.set(`itemsales:${EXP_ITEM}`, 1);
+  item_of(EXP_ITEM).sales = 1;
 }
 
 /** %ITEMNAME:id%（Item.yml 登记名） */
@@ -287,7 +291,7 @@ function item_name(id) {
 
 /** %ITEMPRICE:id%（Item.yml 的 price，缺号回落 0） */
 function item_price(id) {
-  return era.get(`itemprice:${id}`) || 0;
+  return item_of(id).price || 0;
 }
 
 /**
@@ -311,7 +315,7 @@ function item_grid_rows(start, end, text, width, skip = []) {
     if (skip.includes(id)) {
       continue;
     }
-    const count = era.get(`item:${id}`) || 0;
+    const count = item_of(id).count || 0;
     if (count === 0) {
       continue;
     }
@@ -362,7 +366,7 @@ function print_shopitem() {
   const ids = (era.get('itemkeys') || []).slice().sort((a, b) => a - b);
   const items = [];
   for (const id of ids) {
-    if (!(era.get(`itemsales:${id}`) || 0)) {
+    if (!(item_of(id).sales || 0)) {
       continue;
     }
     const price = item_price(id);
@@ -399,7 +403,10 @@ async function item_shop() {
 
   // 标签行染色（LightSalmon）
   era.print([
-    { content: `[技巧Lv:${era.get('abl:0:12') || 0}]`, color: LIGHT_SALMON },
+    {
+      content: `[技巧Lv:${EraChara.get(0).abl.get(12) || 0}]`,
+      color: LIGHT_SALMON,
+    },
   ]);
   era.print([{ content: '[调教道具一览]', color: LIGHT_SALMON }]);
   // 第一段（持有道具，0-23）
@@ -418,7 +425,7 @@ async function item_shop() {
   for (const row of item_grid_rows(
     SECOND_GRID_START,
     SECOND_GRID_END,
-    (id) => `${item_name(id)}(所持:${era.get(`item:${id}`) || 0})`,
+    (id) => `${item_name(id)}(所持:${item_of(id).count || 0})`,
     SECOND_GRID_WIDTH,
     SECOND_GRID_SKIP,
   )) {
@@ -542,7 +549,7 @@ const USE_LEDGER = {
  * @returns {Promise<number>} 1 = 已成交 / 0 = 取消或判定失败
  */
 async function purchase(item_id) {
-  if (!(era.get(`itemsales:${item_id}`) || 0)) {
+  if (!(item_of(item_id).sales || 0)) {
     return 0; // 判定失败（不在售）
   }
   if (era_flag.money < item_price(item_id)) {
@@ -587,7 +594,7 @@ async function buy_simple(bought) {
 
   // 确认后一次结清：先扣钱、再给货
   era_flag.money -= item_price(bought);
-  era.add(`item:${bought}`, 1);
+  item_of(bought).count = (item_of(bought).count || 0) + 1;
 
   // 《购买了…》
   era.print(`《购买了${item_name(bought)}》`);
@@ -603,20 +610,20 @@ async function buy_simple(bought) {
     era.print(
       `《${chara_callname(0)}掌握了【${era.get('talentname:91') ?? ''}】》`,
     );
-    chara(0).chara.魅惑 = 1;
-    era.set(`item:${bought}`, 0);
+    EraChara.get(0).talent.set(91, 1);
+    item_of(bought).count = 0;
   }
   // 素質アイテム【秘密知識】（39）
   if (bought === 39) {
     era_exflag.legit_money -= 100000;
-    chara(0).stronghold.魔界知识 = 1;
-    era.set(`item:${bought}`, 0);
+    EraChara.get(0).talent.set(325, 1);
+    item_of(bought).count = 0;
   }
   // 素質アイテム【调合知识】（42）
   if (bought === 42) {
     era_exflag.legit_money -= 40000;
-    chara(0).stronghold.调合知识 = 1;
-    era.set(`item:${bought}`, 0);
+    EraChara.get(0).talent.set(55, 1);
+    item_of(bought).count = 0;
   }
   // 素質アイテム【技巧LV】（52）：难度档的倍率段整段不启用，
   // 现行实现只有一条 technique_of_master_up 调用
@@ -628,17 +635,17 @@ async function buy_simple(bought) {
   // 借购入品指针切屏的做法）：道具店的页脚就有 [998]，玩家自己按一下
   if (bought === 54) {
     era_exflag.legit_money -= 100000;
-    chara(0).stronghold.淫魔知识 = 1;
-    era.set(`item:${bought}`, 0);
-    era.set(`itemsales:${bought}`, 0);
+    EraChara.get(0).talent.set(327, 1);
+    item_of(bought).count = 0;
+    item_of(bought).sales = 0;
     era.print('* 可以购买淫魔的陷阱了 *');
   }
   // 素質アイテム【魔虫知识】（56）
   if (bought === 56) {
     era_exflag.legit_money -= 10000;
-    chara(0).stronghold.魔虫知识 = 1;
-    era.set(`item:${bought}`, 0);
-    era.set(`itemsales:${bought}`, 0);
+    EraChara.get(0).talent.set(328, 1);
+    item_of(bought).count = 0;
+    item_of(bought).sales = 0;
     era.print('* 一些陷阱被强化了 *');
   }
 
@@ -716,14 +723,14 @@ async function use_exp_item(count) {
       continue;
     }
     // 卖却済み・臨死中的角色不可选
-    if ((era.get(`cflag:${result}:1`) || 0) !== 0) {
+    if ((EraChara.get(result).cflag.get(1) || 0) !== 0) {
       era.print('此人物尚不可选择');
       // 提示后等键再重画选人屏（ADR-0009：换屏前的输出先经按键确认）
       await era.waitAnyKey();
       continue;
     }
     // 经验值到手（RESULT == 0 即魔王，MASTER 也是 0）
-    chara(result).dungeon.战斗经验 = chara(result).dungeon.战斗经验 + gained;
+    EraChara.get(result).exp.set(80, EraChara.get(result).exp.get(80) + gained);
     era.print(`得到了${gained}点经验值`);
     return;
   }
@@ -748,7 +755,7 @@ async function buy_plural(bought) {
 
   // 上限：B* 是可持数（100 - 已持有）、C 是钱够买几件、D 取小、E 记是哪
   // 一侧吃紧（0 = 持有上限、1 = 钱）。确认后才付款，所以 C 不预留那一件
-  const b = 100 - (era.get(`item:${bought}`) || 0);
+  const b = 100 - (item_of(bought).count || 0);
   const c = Math.trunc(era_flag.money / a);
   let d;
   let e;
@@ -760,8 +767,8 @@ async function buy_plural(bought) {
     e = 1;
   }
   // 陷阱等级不能越过地下城的阶层上限
-  const trap_level = game.stronghold.陷阱等级;
-  const maze_level = era.get('cflag:0:9') || 0;
+  const trap_level = era_flag.trap_level;
+  const maze_level = EraChara.get(0).cflag.get(9) || 0;
   if (bought === 55 && trap_level + d > maze_level) {
     d = maze_level - trap_level;
   }
@@ -787,7 +794,7 @@ async function buy_plural(bought) {
     }
     // 确认后一次结清：先扣钱、再给货，记账额与件数同步
     era_flag.money -= a * result;
-    era.add(`item:${bought}`, result);
+    item_of(bought).count = (item_of(bought).count || 0) + result;
     era_exflag.legit_money -= a * result;
     // 成交行：买一件与买多件两套文案，各自等一次键（别在分支外再等一次，
     // 玩家会多按一键）
@@ -802,8 +809,8 @@ async function buy_plural(bought) {
 
   // 経験値アイテム（53）：买完转「让谁使用」的角色选择
   if (bought === 53) {
-    era.set(`item:${bought}`, 0);
-    era.set(`itemsales:${bought}`, 1);
+    item_of(bought).count = 0;
+    item_of(bought).sales = 1;
     await use_exp_item(result);
   }
 
@@ -816,21 +823,22 @@ async function buy_plural(bought) {
     // 于是 LOCAL = FLAG:85 + RESULT <= CFLAG:0:9 恒成立——照 #391 的
     // 既定处理精简，不移植（保留它等于留一段没有用例能站到另一侧的代码）。
     era.print(`《陷阱上升到Lv${result}》`);
-    game.stronghold.陷阱等级 = trap_level + result;
-    era.set(`item:${bought}`, 0);
-    era.set(`itemsales:${bought}`, 1);
+    era_flag.trap_level = trap_level + result;
+    item_of(bought).count = 0;
+    item_of(bought).sales = 1;
   }
 
   // 指輪（91）：一枚一枚进 ITEM:300，超过 99 的部分原价退还
   if (bought === 91) {
-    era.set(`item:${bought}`, 0);
-    era.set(`itemsales:${bought}`, 1);
-    game.stronghold.装饰戒指 = game.stronghold.装饰戒指 + result;
-    if ((era.get('item:300') || 0) > 99) {
-      const x = (era.get('item:300') || 0) - 99;
+    item_of(bought).count = 0;
+    item_of(bought).sales = 1;
+    era_item.decorative_ring.count =
+      (era_item.decorative_ring.count || 0) + result;
+    if ((era_item.decorative_ring.count || 0) > 99) {
+      const x = (era_item.decorative_ring.count || 0) - 99;
       era_flag.money += x * 100;
       era_exflag.legit_money += x * 100;
-      game.stronghold.装饰戒指 = 99;
+      era_item.decorative_ring.count = 99;
       era.print('退还了多余的戒指');
     }
   }
@@ -905,21 +913,21 @@ async function use_item(bought) {
       continue;
     }
     // RESULT == 0 是魔王本人（ere 侧角色号 0 就是 MASTER）
-    if ((era.get(`base:${result}:0`) || 0) < 1) {
+    if ((EraChara.get(result).base.get(0) || 0) < 1) {
       continue; // 売却済み・臨死中
     }
     // 体力已满时营养剂用不了
     if (
       bought === 30 &&
-      (era.get(`base:${result}:0`) || 0) ===
-        (era.get(`maxbase:${result}:0`) || 0)
+      (EraChara.get(result).base.get(0) || 0) ===
+        (EraChara.get(result).maxbase.get(0) || 0)
     ) {
       era.print(`${chara_callname(result)}的体力已经达到了最大值`);
       await era.waitAnyKey();
       continue;
     }
     // 否定点数已是 0 时熏香用不了
-    if (bought === 31 && (era.get(`juel:${result}:100`) || 0) < 1) {
+    if (bought === 31 && (EraChara.get(result).jewel.get(100) || 0) < 1) {
       era.print(
         `${chara_callname(result)}的${era.get('palamname:100') ?? ''}点数已经不能再减少了`,
       );
@@ -929,8 +937,8 @@ async function use_item(bought) {
     // 没有【爱慕】或没有寿命限制时 WG 电池用不了
     if (
       bought === 33 &&
-      ((era.get(`base:${result}:10`) || 0) === 0 ||
-        (era.get(`talent:${result}:85`) || 0) === 0)
+      ((EraChara.get(result).base.get(10) || 0) === 0 ||
+        (EraChara.get(result).talent.get(85) || 0) === 0)
     ) {
       era.print(`${chara_callname(result)}已经不受寿命限制了`);
       await era.waitAnyKey();
@@ -942,10 +950,10 @@ async function use_item(bought) {
     // 分组得到同一棵树——两种读法在一切取值上同值，故按显式括号保留结构（#517）。
     if (
       bought === 40 &&
-      ((era.get(`talent:${result}:153`) || 0) !== 0 ||
-        (era.get(`talent:${result}:154`) || 0) !== 0)
+      ((EraChara.get(result).talent.get(153) || 0) !== 0 ||
+        (EraChara.get(result).talent.get(154) || 0) !== 0)
     ) {
-      if (era.get(`talent:${result}:153`) || 0) {
+      if (EraChara.get(result).talent.get(153) || 0) {
         era.print(
           `怀孕中的${chara_callname(result)}不能使用${item_name(bought)}`,
         );
@@ -992,45 +1000,48 @@ function apply_use_effect(bought, cid) {
     // 体力回復
     era_exflag.legit_money -= USE_LEDGER[30];
     era.print(`《${name}的体力恢复了1000点》`);
-    const max = era.get(`maxbase:${cid}:0`) || 0;
-    chara(cid).dungeon.体力 = Math.min(chara(cid).dungeon.体力 + 1000, max);
+    const max = EraChara.get(cid).maxbase.get(0) || 0;
+    EraChara.get(cid).base.set(
+      0,
+      Math.min(EraChara.get(cid).base.get(0) + 1000, max),
+    );
     return;
   }
   if (bought === 31) {
     // 否定点数半減
     era_exflag.legit_money -= USE_LEDGER[31];
     era.print(`《${name}的否定点数减半了》`);
-    const juel = era.get(`juel:${cid}:100`) || 0;
+    const juel = EraChara.get(cid).jewel.get(100) || 0;
     era.print(` 否定点数:${juel} -> ${Math.trunc(juel / 2)}`);
-    era.set(`juel:${cid}:100`, Math.trunc(juel / 2));
-    game.stronghold.每日香料购买数 = game.stronghold.每日香料购买数 + 1;
+    EraChara.get(cid).jewel.set(100, Math.trunc(juel / 2));
+    era_flag.daily_spice_purchase = era_flag.daily_spice_purchase + 1;
     return;
   }
   if (bought === 33) {
     // 寿命制限削除
     era_exflag.legit_money -= USE_LEDGER[33];
     era.print(`《${name}不再有寿命限制了》`);
-    chara(cid).stronghold.寿命 = 0;
+    EraChara.get(cid).base.set(10, 0);
     return;
   }
   if (bought === 40) {
     // 排卵促進
     era_exflag.legit_money -= USE_LEDGER[40];
     era.print(`《${name}更容易怀孕了》`);
-    chara(cid).stronghold.排卵诱发剂 = 1;
+    EraChara.get(cid).cflag.set(109, 1);
     return;
   }
   if (bought === 41) {
     // 生毛剤
     era_exflag.legit_money -= USE_LEDGER[41];
-    const hair = era.get(`talent:${cid}:311`) || 0;
+    const hair = EraChara.get(cid).talent.get(311) || 0;
     if (hair > 200) {
       era.print('…涂上之后似乎没什么效果');
-      chara(cid).chara.阴毛生长极限 = 201;
+      EraChara.get(cid).talent.set(311, 201);
     } else {
       era.print(`《${name}可以长出更多阴毛了》`);
-      chara(cid).chara.阴毛生长极限 = hair + 50;
-      chara(cid).stronghold.白虎 = 0; // 白虎を消す
+      EraChara.get(cid).talent.set(311, hair + 50);
+      EraChara.get(cid).talent.set(125, 0); // 白虎を消す
     }
   }
 }
@@ -1053,14 +1064,14 @@ const TECHNIQUE_UNIT_PRICE = 5000;
  * @returns {Promise<number>} 0 = 未成交 / 1 = 已升级
  */
 async function technique_of_master(f) {
-  if ((era.get('flag:33') || 0) === f - 1) {
+  if ((era_flag.skill_talent_item_count || 0) === f - 1) {
     // 只差最后一件
     technique_of_master_up();
     return 1;
   }
-  game.stronghold.技巧素质道具数 = game.stronghold.技巧素质道具数 + 1;
+  era_flag.skill_talent_item_count = era_flag.skill_talent_item_count + 1;
   era.print(''); // 空行
-  const remaining = f - (era.get('flag:33') || 0);
+  const remaining = f - (era_flag.skill_talent_item_count || 0);
   era.print(`为了提高技巧LV，需要 ${remaining} 个。`);
   era.print('买光剩余的吗？');
   era.printButton('- 好的', 0);
@@ -1087,10 +1098,10 @@ async function technique_of_master(f) {
  * technique_of_master_up：技巧等级 +1、清已投入件数、吃掉道具。
  */
 function technique_of_master_up() {
-  const level = (era.get('abl:0:12') || 0) + 1;
-  chara(0).system.技巧 = level;
-  game.stronghold.技巧素质道具数 = 0;
-  era.set('item:52', 0); // 吃掉这件道具（本函数只服务 52 号）
+  const level = (EraChara.get(0).abl.get(12) || 0) + 1;
+  EraChara.get(0).abl.set(12, level);
+  era_flag.skill_talent_item_count = 0;
+  era_item.technique_level_book.count = 0; // 吃掉这件道具（本函数只服务 52 号）
   era_exflag.legit_money -= TECHNIQUE_UNIT_PRICE;
   era.print(`《${chara_callname(0)}的技巧LV${level}了》`);
 }

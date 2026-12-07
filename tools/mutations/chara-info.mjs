@@ -153,11 +153,8 @@ export default [
   {
     desc: 'M7864 COMPARE_CHARA_ACT 侵攻/异层迎击的楼层比较支整支短路',
     file: 'ere/page/page-chara-info.js',
-    find: `  if (
-    (state_a === 2 || state_a === 3) &&
-    (era.get(\`cflag:\${a}:501\`) || 0) !== (era.get(\`cflag:\${b}:501\`) || 0)
-  ) {`,
-    replace: `  if (false) {`,
+    find: '\n  if (\n    (state_a === 2 || state_a === 3) &&\n    (EraChara.get(a).cflag.get(501) || 0) !==\n      (EraChara.get(b).cflag.get(501) || 0)\n  ) {',
+    replace: '  if (false) {',
     tests: ['page-chara-info'],
     must_mention:
       'compare_chara_act：按 (状态+11-act)%11 排名，同排名再按楼层/ID 决胜',
@@ -310,9 +307,9 @@ export default [
   {
     desc: 'M11141 compare_chara_act 按 C 式「&& 优先」读错（状态 2 不再吃楼层条件——左结合，#517）',
     file: 'ere/page/page-chara-info.js',
-    find: '    (state_a === 2 || state_a === 3) &&\n    (era.get(`cflag:${a}:501`) || 0) !== (era.get(`cflag:${b}:501`) || 0)',
+    find: '\n    (state_a === 2 || state_a === 3) &&\n    (EraChara.get(a).cflag.get(501) || 0) !==\n      (EraChara.get(b).cflag.get(501) || 0)',
     replace:
-      '    state_a === 2 ||\n    (state_a === 3 &&\n      (era.get(`cflag:${a}:501`) || 0) !== (era.get(`cflag:${b}:501`) || 0))',
+      '    state_a === 2 ||\n    (state_a === 3 &&\n      (EraChara.get(a).cflag.get(501) || 0) !== (EraChara.get(b).cflag.get(501) || 0))',
     tests: ['page-chara-info'],
     must_mention: '楼层相等时落 ID 决胜',
   },
@@ -336,8 +333,8 @@ export default [
   {
     desc: 'M11210 名册魔王行的等级地址写错（cflag:0:9 读成 cflag:0:10——名字与等级同格，等级此前无人断言，#530 验收抽样）',
     file: 'ere/page/page-chara-info.js',
-    find: "LV${era.get('cflag:0:9') || 0}`",
-    replace: "LV${era.get('cflag:0:10') || 0}`",
+    find: 'LV${EraChara.get(0).cflag.get(9) || 0}`',
+    replace: 'LV${EraChara.get(0).cflag.get(10) || 0}`',
     tests: ['page-chara-info'],
     must_mention: '魔王行的等级取自 cflag:0:9',
   },
@@ -358,8 +355,8 @@ export default [
   {
     desc: 'M11301 名册角色行的等级地址写错（cflag:cid:9 读成 cflag:cid:10——魔王行同款缺口，#535 顺带补钉）',
     file: 'ere/page/page-chara-info.js',
-    find: 'LV${era.get(`cflag:${cid}:9`) || 0}`',
-    replace: 'LV${era.get(`cflag:${cid}:10`) || 0}`',
+    find: 'LV${EraChara.get(cid).cflag.get(9) || 0}`',
+    replace: 'LV${EraChara.get(cid).cflag.get(10) || 0}`',
     tests: ['page-chara-info'],
     must_mention: '角色行的等级取自 cflag:cid:9',
   },
@@ -392,7 +389,7 @@ export default [
   {
     desc: 'M11305 名册角色行姓名格多一个空格（前缀 10 格，与魔王行不齐，#535）',
     file: 'ere/page/page-chara-info.js',
-    find: '{ content: ` ${name_of(cid)} LV',
+    find: '{\n          content: ` ${name_of(cid)} LV',
     replace: '{ content: `  ${name_of(cid)} LV',
     tests: ['page-chara-info'],
     must_mention: '魔王行与角色行的姓名前缀显示宽度相等',
@@ -400,7 +397,7 @@ export default [
   {
     desc: 'M11306 名册角色行姓名格少了徽章后的空格（前缀 8 格，与魔王行不齐，#535）',
     file: 'ere/page/page-chara-info.js',
-    find: '{ content: ` ${name_of(cid)} LV',
+    find: '{\n          content: ` ${name_of(cid)} LV',
     replace: '{ content: `${name_of(cid)} LV',
     tests: ['page-chara-info'],
     must_mention: '魔王行与角色行的姓名前缀显示宽度相等',
@@ -500,7 +497,7 @@ export default [
   {
     desc: 'M11439 换号显示检查：近卫（EX_TALENT:1）排除分支被短路',
     file: 'ere/page/page-chara-number-swap.js',
-    find: '      (!(era.get(`ex_talent:${cid}:1`) || 0) ||',
+    find: '      (!(EraChara.get(cid).ex_talent.get(1) || 0) ||',
     replace: '      (true ||',
     tests: ['page-chara-info'],
     must_mention: '铁石心肠关：角色 4 不应列出',
@@ -620,9 +617,9 @@ export default [
   {
     desc: 'M11453 换号行体：[SP] 判定的 TALENT 表丢了村娘 165',
     file: 'ere/page/page-chara-number-swap.js',
-    find: '    [165, 167, 168, 169, 170, 171].some((t) => era.get(`talent:${cid}:${t}`)) ||',
+    find: '    [165, 167, 168, 169, 170, 171].some((t) =>\n      EraChara.get(cid).talent.get(t),\n    ) ||',
     replace:
-      '    [167, 168, 169, 170, 171].some((t) => era.get(`talent:${cid}:${t}`)) ||',
+      '    [167, 168, 169, 170, 171].some((t) =>\n      EraChara.get(cid).talent.get(t),\n    ) ||',
     tests: ['page-chara-info'],
     must_mention: '[SP] 标记（村娘系）',
   },
@@ -637,8 +634,8 @@ export default [
   {
     desc: 'M11455 换号行体：等级地址 cflag:cid:9 读成 :10',
     file: 'ere/page/page-chara-number-swap.js',
-    find: '        String(era.get(`cflag:${cid}:9`) || 0),',
-    replace: '        String(era.get(`cflag:${cid}:10`) || 0),',
+    find: '        String(EraChara.get(cid).cflag.get(9) || 0),',
+    replace: '        String(EraChara.get(cid).cflag.get(10) || 0),',
     tests: ['page-chara-info'],
     must_mention: '甲带着自己的职业与等级',
   },
@@ -736,9 +733,9 @@ export default [
   {
     desc: 'M11467 名单行片段：收藏标记的地址 cflag:cid:700 读成 :701',
     file: 'ere/page/page-chara-info.js',
-    find: "    content: (era.get(`cflag:${cid}:700`) || 0) !== 0 ? '[\\u2606]' : '',",
+    find: "    content: (EraChara.get(cid).cflag.get(700) || 0) !== 0 ? '[\\u2606]' : '',",
     replace:
-      "    content: (era.get(`cflag:${cid}:701`) || 0) !== 0 ? '[\\u2606]' : '',",
+      "    content: (EraChara.get(cid).cflag.get(701) || 0) !== 0 ? '[\\u2606]' : '',",
     tests: ['page-chara-info'],
     must_mention: '收藏标记读 cflag:cid:700',
   },
@@ -762,8 +759,8 @@ export default [
   {
     desc: 'M11469 换号行体：等级列的左对齐宽度 4 改 3（定宽 4 左对齐的列——#545 第 2 轮返工）',
     file: 'ere/page/page-chara-number-swap.js',
-    find: '        String(era.get(`cflag:${cid}:9`) || 0),\n        4,',
-    replace: '        String(era.get(`cflag:${cid}:9`) || 0),\n        3,',
+    find: '        String(EraChara.get(cid).cflag.get(9) || 0),\n        4,',
+    replace: '        String(EraChara.get(cid).cflag.get(9) || 0),\n        3,',
     tests: ['page-chara-info'],
     must_mention: '1 位等级补 3 格',
   },

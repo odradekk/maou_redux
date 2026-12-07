@@ -31,10 +31,10 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const monster_play_mod = require('#/system/dungeon/monster-play');
 const { change_screen } = require('#/utils/screen-change');
-const { game } = require('#/facade/game');
 const { chara_callname } = require('#/utils/callname-utils');
 const { print_button_grid } = require('#/utils/button-grid');
 
@@ -61,7 +61,7 @@ function is_trainable(cid) {
     return 1;
   }
   // 占用中（CFLAG:x:1 != 0）→ 2
-  if ((era.get(`cflag:${cid}:1`) || 0) !== 0) {
+  if ((EraChara.get(cid).cflag.get(1) || 0) !== 0) {
     return 2;
   }
   return 0;
@@ -79,11 +79,11 @@ function is_assistable(cid) {
     return 1;
   }
   // 非助手役（CFLAG:x:0 != 2）→ 2
-  if ((era.get(`cflag:${cid}:0`) || 0) !== 2) {
+  if ((EraChara.get(cid).cflag.get(0) || 0) !== 2) {
     return 2;
   }
   // 占用中（CFLAG:x:1 != 0）→ 3
-  if ((era.get(`cflag:${cid}:1`) || 0) !== 0) {
+  if ((EraChara.get(cid).cflag.get(1) || 0) !== 0) {
     return 3;
   }
   // 当前目标不能兼助手 → 4
@@ -100,7 +100,7 @@ function is_assistable(cid) {
  * @returns {string}
  */
 function get_job_name(cid) {
-  const has = (id) => (era.get(`talent:${cid}:${id}`) || 0) !== 0;
+  const has = (id) => (EraChara.get(cid).talent.get(id) || 0) !== 0;
   if (has(200)) return '战士';
   if (has(201)) return '魔法师';
   if (has(202)) return '神官';
@@ -123,10 +123,10 @@ function get_job_name(cid) {
  * @returns {string}
  */
 function love_status_tag(cid) {
-  if ((era.get(`talent:${cid}:85`) || 0) !== 0) {
+  if ((EraChara.get(cid).talent.get(85) || 0) !== 0) {
     return '<爱慕>';
   }
-  if ((era.get(`talent:${cid}:76`) || 0) !== 0) {
+  if ((EraChara.get(cid).talent.get(76) || 0) !== 0) {
     return '<淫乱>';
   }
   return '<未沦陷>';
@@ -139,21 +139,21 @@ function love_status_tag(cid) {
  * @returns {string}
  */
 function trainable_row_text(cid) {
-  const level = era.get(`cflag:${cid}:9`) || 0;
-  const cur = era.get(`base:${cid}:0`) || 0;
-  const max = era.get(`maxbase:${cid}:0`) || 0;
-  const train_count = era.get(`cflag:${cid}:10`) || 0;
+  const level = EraChara.get(cid).cflag.get(9) || 0;
+  const cur = EraChara.get(cid).base.get(0) || 0;
+  const max = EraChara.get(cid).maxbase.get(0) || 0;
+  const train_count = EraChara.get(cid).cflag.get(10) || 0;
   let tags = love_status_tag(cid);
-  if ((era.get(`cflag:${cid}:700`) || 0) !== 0) {
+  if ((EraChara.get(cid).cflag.get(700) || 0) !== 0) {
     tags += '[☆]';
   }
-  if ((era.get(`talent:${cid}:73`) || 0) !== 0) {
+  if ((EraChara.get(cid).talent.get(73) || 0) !== 0) {
     tags += '[陷]';
   }
-  if ((era.get(`talent:${cid}:72`) || 0) !== 0) {
+  if ((EraChara.get(cid).talent.get(72) || 0) !== 0) {
     tags += '[瘾]';
   }
-  if ((era.get(`talent:${cid}:135`) || 0) !== 0) {
+  if ((EraChara.get(cid).talent.get(135) || 0) !== 0) {
     tags += '[未]';
   }
   return `${chara_callname(cid)} ${get_job_name(cid)} LV${level} HP(${cur}/${max}) 调教回数:${train_count} ${tags}`;
@@ -166,26 +166,26 @@ function trainable_row_text(cid) {
  * @returns {string}
  */
 function assistable_row_text(cid) {
-  const level = era.get(`cflag:${cid}:9`) || 0;
-  const cur = era.get(`base:${cid}:0`) || 0;
-  const max = era.get(`maxbase:${cid}:0`) || 0;
+  const level = EraChara.get(cid).cflag.get(9) || 0;
+  const cur = EraChara.get(cid).base.get(0) || 0;
+  const max = EraChara.get(cid).maxbase.get(0) || 0;
   let tags = love_status_tag(cid);
-  if ((era.get(`talent:${cid}:64`) || 0) !== 0) {
+  if ((EraChara.get(cid).talent.get(64) || 0) !== 0) {
     tags += '[脏]';
   }
-  if ((era.get(`talent:${cid}:83`) || 0) !== 0) {
+  if ((EraChara.get(cid).talent.get(83) || 0) !== 0) {
     tags += '[虐]';
   }
-  if ((era.get(`talent:${cid}:87`) || 0) !== 0) {
+  if ((EraChara.get(cid).talent.get(87) || 0) !== 0) {
     tags += '[恶]';
   }
-  if ((era.get(`talent:${cid}:91`) || 0) !== 0) {
+  if ((EraChara.get(cid).talent.get(91) || 0) !== 0) {
     tags += '[魅]';
   }
-  if ((era.get(`talent:${cid}:92`) || 0) !== 0) {
+  if ((EraChara.get(cid).talent.get(92) || 0) !== 0) {
     tags += '[迷]';
   }
-  if ((era.get(`talent:${cid}:93`) || 0) !== 0) {
+  if ((EraChara.get(cid).talent.get(93) || 0) !== 0) {
     tags += '[威]';
   }
   return `${chara_callname(cid)} ${get_job_name(cid)} LV${level} HP(${cur}/${max}) ${tags}`;
@@ -298,13 +298,13 @@ async function select_target() {
     if (is_trainable(result) === 0) {
       // 可调教对象 → 置 TARGET 与 FLAG:1，返回 1
       era_flag.target = result;
-      era.set('flag:1', result);
+      era_flag.last_train_target = result;
       return 1;
     }
     if (is_assistable(result) === 0) {
       // 可助手对象 → 置 ASSI 与 FLAG:2，返回 1
       era_flag.assi = result;
-      era.set('flag:2', result);
+      era_flag.last_assistant = result;
       return 1;
     }
     if (result === PAGE_PREV_KEY) {
@@ -379,7 +379,7 @@ async function select_assi() {
     if (result === OTHER_KEY) {
       // 无助手 → 置 ASSI = -1，返回 0
       era_flag.assi = -1;
-      game.event.上次助手 = -1;
+      era_flag.last_assistant = -1;
       return 0;
     }
     if (result === BACK_KEY) {
@@ -389,7 +389,7 @@ async function select_assi() {
     if (is_assistable(result) === 0) {
       // 可助手对象 → 置 ASSI 与 FLAG:2，返回 1
       era_flag.assi = result;
-      game.event.上次助手 = result;
+      era_flag.last_assistant = result;
       return 1;
     }
     if (result === PAGE_PREV_KEY) {

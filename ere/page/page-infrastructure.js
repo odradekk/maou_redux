@@ -19,8 +19,8 @@
 'use strict';
 
 const era = require('#/era-electron');
+const era_flag = require('#/era-utils/era-flag');
 const { video_check, video_shelf } = require('#/system/stronghold/sell-video');
-const { game } = require('#/facade/game');
 const { print_button_grid } = require('#/utils/button-grid');
 
 // FLAG:83/84 = 肉便器/展品总数；600–612 = 十三类展品计数；
@@ -186,10 +186,6 @@ const EXHIBITS = new Map([
   ],
 ]);
 
-function get(name) {
-  return era.get(name) || 0;
-}
-
 /**
  * 设施菜单（0-12 是展品槽位号，由 EXHIBITS 决定）与农场内屏的固定键。
  * 槽位号本身是数据，不设常量；固定键只列本屏导航与三个非槽位入口。
@@ -230,7 +226,7 @@ function print_menu() {
 
 async function show_exhibit(result) {
   const [slot, name, descriptions] = EXHIBITS.get(result);
-  const count = get(`flag:${slot}`);
+  const count = era_flag.get(slot);
   if (count === 0) {
     await era.printAndWait(`还没制作过${name}。`);
     return;
@@ -244,12 +240,13 @@ async function show_exhibit(result) {
 
 function seed_name() {
   return (
-    ['怪物', '俘虏的中年', '俘虏的少年', '扶她淫魔'][get('flag:613')] ?? '怪物'
+    ['怪物', '俘虏的中年', '俘虏的少年', '扶她淫魔'][era_flag.ranch_stud] ??
+    '怪物'
   );
 }
 
 async function show_farm() {
-  const count = get('flag:83');
+  const count = era_flag.meat_toilet_count;
   if (count === 0) {
     await era.printAndWait('还没放置过肉便器。');
     return;
@@ -258,15 +255,15 @@ async function show_farm() {
   era.print('肉便器们，不分昼夜地被');
   await era.printAndWait(`${seed_name()}们使用着。`);
   era.print('无论是疯了、晕了还是怀孕了，都不能阻止这种狂暴的侵犯。');
-  if (get('flag:613') === 1) {
+  if (era_flag.ranch_stud === 1) {
     await era.printAndWait(
       '俘虏的中年的黏稠腥臭的精液让肉便器的改造子宫一瞬怀孕、产生了魔物的孩子……',
     );
-  } else if (get('flag:613') === 2) {
+  } else if (era_flag.ranch_stud === 2) {
     await era.printAndWait(
       '俘虏的少年年轻的浓稠精液让肉便器的改造子宫一瞬怀孕、产生了魔物的孩子……',
     );
-  } else if (get('flag:613') === 3) {
+  } else if (era_flag.ranch_stud === 3) {
     await era.printAndWait(
       '扶她淫魔的媚药精液让肉便器的改造子宫一瞬怀孕、产生了魔物的孩子……',
     );
@@ -281,11 +278,11 @@ async function show_farm() {
     // 返回 → 按钮（PR #53 通则，#572）
     era.printButton(`播种者  现在：${seed_name()}`, 0);
     era.printButton(
-      `人类牧场记录  现在：${get('flag:614') & 1 ? '不显示' : '显示'}`,
+      `人类牧场记录  现在：${era_flag.ranch_display_settings & 1 ? '不显示' : '显示'}`,
       1,
     );
     era.printButton(
-      `卖掉产出的孩子  现在：${get('flag:614') & 2 ? '出售' : '不出售'}`,
+      `卖掉产出的孩子  现在：${era_flag.ranch_display_settings & 2 ? '出售' : '不出售'}`,
       2,
     );
     era.printButton('返回', FARM_BACK_KEY);
@@ -303,9 +300,10 @@ async function show_farm() {
       await era.printAndWait(
         `播种者设为${['怪物', '俘虏的中年', '俘虏的少年', '扶她淫魔'][selected]}了`,
       );
-      game.event.人间牧场竿役 = selected;
+      era_flag.ranch_stud = selected;
     } else if (result >= 1 && result <= 2) {
-      era.set('flag:614', get('flag:614') ^ (1 << (result - 1)));
+      era_flag.ranch_display_settings =
+        era_flag.ranch_display_settings ^ (1 << (result - 1));
     }
   }
 }
@@ -377,7 +375,7 @@ async function infrastructure(selectable_count) {
     if (result < 0) continue;
     if (EXHIBITS.has(result)) await show_exhibit(result);
     else if (result === ALL_EXHIBITS_KEY) {
-      const count = get('flag:84');
+      const count = era_flag.exhibit_count;
       if (count === 0) await era.printAndWait('还没制作过展品。');
       else {
         era.print(`博物馆内现在有 ${count}个展品。`);

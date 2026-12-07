@@ -6,8 +6,8 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { public_exucution_koujo } = require('#/kojo/kojo-system');
-const { chara } = require('#/facade/chara');
 const era_flag = require('#/era-utils/era-flag');
 const { search_family } = require('#/system/chara/chara-family');
 const { chara_callname } = require('#/utils/callname-utils');
@@ -16,7 +16,6 @@ const {
   apply_prestige,
   archive_fate,
   dispose_character,
-  get,
   she,
 } = require('#/event/event-execution-common');
 
@@ -48,7 +47,7 @@ async function public_execution(cid, rand_n = default_rand) {
   const name = chara_callname(cid);
   let fate;
   if (result === 0) {
-    const prelude = get(`talent:${cid}:85`)
+    const prelude = EraChara.get(cid).talent.get(85)
       ? `${name}不知道自己为什么要被做成肉便器，不停地高叫着你的名字，请求饶恕。`
       : '';
     await era.printAndWait(
@@ -56,14 +55,14 @@ async function public_execution(cid, rand_n = default_rand) {
     );
     era.print('直到玩坏为止，让地下城里的怪物们随意地凌辱，');
     await era.printAndWait('为了一时的娱乐而被公开处刑了。');
-    if (get(`talent:${cid}:85`)) {
+    if (EraChara.get(cid).talent.get(85)) {
       await era.printAndWait(`${name}的尸体，作为祭品被怪物郑重地奉献给你了。`);
     }
     // 凌辱致死支的空行：上一行已带等待结束，这里补一个空行（#597）
     era.println();
     fate = '凌辱致死';
   } else if (result === 1) {
-    const prelude = get(`talent:${cid}:85`)
+    const prelude = EraChara.get(cid).talent.get(85)
       ? `${name}不知道自己为什么要被做成肉便器，不停地高叫着你的名字，请求饶恕。`
       : '';
     await era.printAndWait(
@@ -72,11 +71,11 @@ async function public_execution(cid, rand_n = default_rand) {
     await era.printAndWait('在地下城的大街上，全裸地被吊起来了。');
     await era.printAndWait('脖子上挂着一块【我卖淫！！】的牌子，');
     await era.printAndWait(
-      get(`talent:${cid}:122`)
+      EraChara.get(cid).talent.get(122)
         ? '嘴巴和肛门，都被巨大的假阳具贯穿了。'
         : '私处和肛门，都被巨大的假阳具贯穿了。',
     );
-    if (get(`talent:${cid}:85`)) {
+    if (EraChara.get(cid).talent.get(85)) {
       await era.printAndWait(
         `${name}的尸体，被悬挂示众三天之后，${chara_callname(0)}亲自将${she(cid)}火化了。`,
       );
@@ -114,12 +113,12 @@ async function public_execution(cid, rand_n = default_rand) {
     fate = selected_fate;
   }
 
-  chara(0).event.勋章经验 += 1;
+  EraChara.get(0).exp.set(81, EraChara.get(0).exp.get(81) + 1);
   // 魂粉碎支没有空行：上一行的带等待输出只收尾前面那串未换行的 print；
   // 前两支的空行各写在上面两支的末尾（#597）
   era.print('得到了用勇者力量形成的勋章');
   era.print('勋章经验+1');
-  if (family_id >= 0) era.set(`cstr:${family_id}:5`, fate);
+  if (family_id >= 0) EraChara.get(family_id).cstr.set(5, fate);
   // SUISEI_STR:A 是「按书架槽位」记标题（A = 该角色在角色数组里的下标，
   // event-execution-common.js 的 archive_slot_of）；VIDEO_MATURO 另按开关
   // 把同一标题追加进首个空槽。

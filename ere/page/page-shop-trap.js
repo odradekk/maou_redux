@@ -30,10 +30,11 @@
 'use strict';
 
 const era = require('#/era-electron');
-const { game } = require('#/facade/game');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { print_shopitem } = require('#/page/page-item-shop');
 const { change_screen } = require('#/utils/screen-change');
+const { item_of } = require('#/utils/item-of');
 const { pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 
 /** SETCOLORBYNAME LightSalmon 的 ere 等价物 */
@@ -89,44 +90,44 @@ function item_name(id) {
  */
 function saleitem_check_trap() {
   for (const id of SALES_ALWAYS) {
-    era.set(`itemsales:${id}`, 1);
+    item_of(id).sales = 1;
   }
 
-  if ((era.get('talent:0:327') || 0) === 1) {
+  if ((EraChara.get(0).talent.get(327) || 0) === 1) {
     // えっちな陷阱（魔王的淫魔知识）
     for (const id of SALES_EROTIC) {
-      era.set(`itemsales:${id}`, 1);
+      item_of(id).sales = 1;
     }
   } else {
     // 淫魔知识
     for (const id of SALES_SUCCUBUS_KNOWLEDGE) {
-      era.set(`itemsales:${id}`, 1);
+      item_of(id).sales = 1;
     }
   }
 
   // 魔虫知识**不在**时点亮 56（SIF，单一语句的 IF）
-  if ((era.get('talent:0:328') || 0) === 0) {
+  if ((EraChara.get(0).talent.get(328) || 0) === 0) {
     for (const id of SALES_WORM_BASE) {
-      era.set(`itemsales:${id}`, 1);
+      item_of(id).sales = 1;
     }
   }
 
   // 魔蟲知識でも手に入る罠
-  if ((era.get('talent:0:328') || 0) === 1) {
+  if ((EraChara.get(0).talent.get(328) || 0) === 1) {
     for (const id of SALES_WORM_EXTRA) {
-      era.set(`itemsales:${id}`, 1);
+      item_of(id).sales = 1;
     }
   }
 
   // 指輪
   for (const id of SALES_RING) {
-    era.set(`itemsales:${id}`, 1);
+    item_of(id).sales = 1;
   }
 
   // 陷阱Lv（严格小于：相等不点亮 55）
-  if (game.stronghold.陷阱等级 < (era.get('cflag:0:9') || 0)) {
+  if (era_flag.trap_level < (EraChara.get(0).cflag.get(9) || 0)) {
     for (const id of SALES_LEVEL_TRAP) {
-      era.set(`itemsales:${id}`, 1);
+      item_of(id).sales = 1;
     }
   }
 
@@ -150,7 +151,7 @@ function item_grid_rows({ start, end }) {
   let row = '';
   let column = 0;
   for (let id = start; id < end; id += 1) {
-    const count = era.get(`item:${id}`) || 0;
+    const count = item_of(id).count || 0;
     if (count === 0) {
       continue;
     }
@@ -191,7 +192,7 @@ async function item_shop_trap() {
 
   // SETCOLORBYNAME LightSalmon → RESETCOLOR
   era.print([
-    { content: `[陷阱Lv:${game.stronghold.陷阱等级}]`, color: LIGHT_SALMON },
+    { content: `[陷阱Lv:${era_flag.trap_level}]`, color: LIGHT_SALMON },
   ]);
   era.print([{ content: '[陷阱]', color: LIGHT_SALMON }]);
   for (const row of item_grid_rows(TRAP_IDS)) {

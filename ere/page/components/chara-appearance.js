@@ -20,6 +20,8 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
 const {
   equip_ring_spans,
   equip_weapon_spans,
@@ -78,15 +80,15 @@ const TALENT_WHITE_TIGER = 125; // 白虎
 const TALENT_HAIR_STATE = 310; // 阴毛状态
 
 function cflag(cid, index) {
-  return era.get(`cflag:${cid}:${index}`) || 0;
+  return EraChara.get(cid).cflag.get(index) || 0;
 }
 
 function cstr(cid, index) {
-  return era.get(`cstr:${cid}:${index}`) ?? '';
+  return EraChara.get(cid).cstr.get(index) ?? '';
 }
 
 function talent(cid, index) {
-  return era.get(`talent:${cid}:${index}`) || 0;
+  return EraChara.get(cid).talent.get(index) || 0;
 }
 
 /**
@@ -108,7 +110,7 @@ function show_appearance(cid) {
 
   const g = cflag(cid, CF_GAPED);
   // 现在の格好（FLAG:37 服装系统打开时才出）
-  if (era.get('flag:37')) {
+  if (era_flag.clothing_system) {
     row.push({ content: ` ${chara_callname(cid)}现在的样子是` });
     row.push({ content: clothtype_text(cid) });
     row.push({ content: '。' });
@@ -148,7 +150,9 @@ function show_appearance(cid) {
   // スカートタイプ着用で従順＋露出度が 3 未満
   if (
     (g & BIT_SKIRT) !== 0 &&
-    (era.get(`abl:${cid}:10`) || 0) + (era.get(`abl:${cid}:17`) || 0) < 3
+    (EraChara.get(cid).abl.get(10) || 0) +
+      (EraChara.get(cid).abl.get(17) || 0) <
+      3
   ) {
     return 0;
   }

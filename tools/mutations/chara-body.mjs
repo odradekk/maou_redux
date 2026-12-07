@@ -380,8 +380,8 @@ export default [
   make(
     8085,
     '月替的种族年龄换算接入被拆掉（CFLAG:451 恒 0）',
-    '      chara(cid).chara.年龄 = human_age_generate(\n        chara(cid).chara.种族年龄,\n        cid,\n      );',
-    '      chara(cid).chara.年龄 = 0;',
+    '      EraChara.get(cid).cflag.set(\n        451,\n        human_age_generate(EraChara.get(cid).cflag.get(452), cid),\n      );',
+    '      EraChara.get(cid).cflag.set(451, 0);',
     '奴隶的年龄应写入换算结果',
     {
       file: 'ere/event/event-nextmonth.js',

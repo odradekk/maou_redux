@@ -733,6 +733,21 @@ function create_era_fixture() {
     const table = normalize_table_name(segments[0]);
     segments[0] = table;
     if (segments.length === 3) {
+      if (
+        table === 'item' &&
+        ['hold', 'price', 'sales'].includes(segments[1])
+      ) {
+        // 引擎的 data.item 只有 hold / price / sales 三个子表，地址层把它们
+        // 拼成 item:hold:N / itemprice:N / itemsales:N 两种写法（`raw()` 用
+        // 前者、`era.get('itemsales:N')` 用后者），落同一个槽。
+        const field =
+          segments[1] === 'hold'
+            ? 'item:hold'
+            : segments[1] === 'price'
+              ? 'itemprice'
+              : 'itemsales';
+        return `${field}:${translate_name('item', segments[2])}`;
+      }
       if (table === 'base' || table === 'deltabase' || table === 'maxbase') {
         // deltabase/maxbase 与 base 共用 Base.yml 的名字表
         segments[2] = translate_name('base', segments[2]);
@@ -1627,9 +1642,19 @@ function create_era_fixture() {
     return child_segments(key).size > 0;
   };
 
+  // raw 视图的键到平表槽位的翻译：引擎的 data.item.sales / price 就是
+  // itemsales / itemprice 两张表，具名访问器走 raw()、游戏侧地址走
+  // era.get('itemsales:N')，不翻译会各看各的槽。
+  const raw_store_key = (key) => {
+    const match = /^item:(sales|price):(\d+)$/.exec(key);
+    return match === null
+      ? key
+      : `${match[1] === 'sales' ? 'itemsales' : 'itemprice'}:${match[2]}`;
+  };
+
   // 叶子值：store 里有什么就是什么；global 的两枚盖章常量取自 save_gate
   const raw_leaf_value = (key) =>
-    store.get(key) ??
+    store.get(raw_store_key(key)) ??
     declared_default_value(key) ??
     (key.startsWith('global:')
       ? global_constant(key.slice('global:'.length))
@@ -1666,12 +1691,13 @@ function create_era_fixture() {
           chara_no.push(...(Array.isArray(value) ? value : []));
           return true;
         }
-        store.set(key, value);
+        const store_key = raw_store_key(key);
+        store.set(store_key, value);
         // 开发套件的具名访问器写的是数据层本身（`era_flag.money = 800` →
         // `raw().data.flag[10000] = 800`），引擎侧不经 setVar，但**那是游戏
         // 代码的写**。var_writes 是「本次调用写了哪些变量」的观测面（#903 前
         // 每条写都过 era.set，换开发套件后全走这里），不记就等于把观测面丢了。
-        var_writes.push({ name: key, value });
+        var_writes.push({ name: store_key, value });
         return true;
       },
       has(_target, prop) {
@@ -1681,7 +1707,7 @@ function create_era_fixture() {
         if (typeof prop === 'symbol') {
           return false;
         }
-        store.delete(key_of(prop));
+        store.delete(raw_store_key(key_of(prop)));
         return true;
       },
       ownKeys() {

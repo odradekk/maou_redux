@@ -37,10 +37,12 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { menu_button } = require('#/page/components/menu-button');
 const { change_screen } = require('#/utils/screen-change');
+const { item_of } = require('#/utils/item-of');
 const {
   item_name,
   monster_setup,
@@ -107,22 +109,22 @@ let max_name_len = 0;
 
 /** FLAG:N 读：未声明下标 undefined → 0（#13） */
 function flag_get(i) {
-  return era.get(`flag:${i}`) || 0;
+  return era_flag.get(i) || 0;
 }
 
 /** FLAG:N 写 */
 function flag_set(i, v) {
-  era.set(`flag:${i}`, v);
+  era_flag.set(i, v);
 }
 
 /** ITEM:N 读（库存数） */
 function item_count(i) {
-  return era.get(`item:${i}`) || 0;
+  return item_of(i).count || 0;
 }
 
 /** CFLAG:cid:N 读 */
 function cflag_get(cid, i) {
-  return era.get(`cflag:${cid}:${i}`) || 0;
+  return EraChara.get(cid).cflag.get(i) || 0;
 }
 
 /** SAVESTR:cid（部下显示名）——dungeon.js name_of 同款寻址（#5 决议） */
@@ -317,7 +319,7 @@ async function enemy_exist2(floor) {
       // FOR COUNT, 0, CHARANUM 从 0 起
       if (
         cflag_get(cid, 1) === 0 &&
-        (era.get(`ex_talent:${cid}:1`) || 0) !== 0
+        (EraChara.get(cid).ex_talent.get(1) || 0) !== 0
       ) {
         const fragments = [
           { content: '[护卫中]\u3000', color: COLOR_SUBORDINATE },
@@ -331,7 +333,7 @@ async function enemy_exist2(floor) {
         ];
         // TALENT:200-211 的素质名依次追加
         for (let t = 200; t < 212; t += 1) {
-          if ((era.get(`talent:${cid}:${t}`) || 0) !== 0) {
+          if ((EraChara.get(cid).talent.get(t) || 0) !== 0) {
             fragments.push({
               content: String(era.get(`talentname:${t}`) ?? ''),
             });

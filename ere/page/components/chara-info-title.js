@@ -23,6 +23,8 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
 const {
   char_body_generate_wapped,
   cup_size,
@@ -56,7 +58,7 @@ const TITLE_BADGE_WIDTH = 3;
 const TITLE_AGE_WIDTH = 15;
 
 function talent(cid, index) {
-  return era.get(`talent:${cid}:${index}`) || 0;
+  return EraChara.get(cid).talent.get(index) || 0;
 }
 
 /**
@@ -121,23 +123,24 @@ function show_info_title(cid, rand = default_rand) {
   let age_str = '';
   if (getbit(BIT_AGE) && cid !== 0) {
     // 身体数据尚未生成时现生成（生成后 CFLAG:451 非 0）
-    if ((era.get(`cflag:${cid}:451`) || 0) === 0) {
+    if ((EraChara.get(cid).cflag.get(451) || 0) === 0) {
       char_body_generate_wapped(cid, rand);
     }
     age_str = getbit(BIT_RACE_AGE)
-      ? `${era.get(`cflag:${cid}:452`) || 0} 岁` // 种族年龄
-      : `${era.get(`cflag:${cid}:451`) || 0} 岁`; // 人类年龄
+      ? `${EraChara.get(cid).cflag.get(452) || 0} 岁` // 种族年龄
+      : `${EraChara.get(cid).cflag.get(451) || 0} 岁`; // 人类年龄
     if (
       getbit(BIT_RACE_AGE) &&
       getbit(BIT_HUMAN_AGE) &&
-      (era.get(`cflag:${cid}:451`) || 0) !== (era.get(`cflag:${cid}:452`) || 0)
+      (EraChara.get(cid).cflag.get(451) || 0) !==
+        (EraChara.get(cid).cflag.get(452) || 0)
     ) {
       // 换算人类年龄（{..., 3} 是右对齐宽 3）
-      age_str += ` (换算人类${pad_left(String(era.get(`cflag:${cid}:451`) || 0), 3)} 岁)`;
+      age_str += ` (换算人类${pad_left(String(EraChara.get(cid).cflag.get(451) || 0), 3)} 岁)`;
     }
     if (talent(cid, TALENT_MAOU_SHADOW) !== 0) {
       // 寿命倒计时（{CFLAG:820, 3} 同样右对齐宽 3）
-      age_str += ` [寿命还有${pad_left(String(era.get(`cflag:${cid}:820`) || 0), 3)} 天]`;
+      age_str += ` [寿命还有${pad_left(String(EraChara.get(cid).cflag.get(820) || 0), 3)} 天]`;
     }
   }
   // 年龄行同样入标题行：右侧对齐到行尾（原为右对齐宽 48）
@@ -155,7 +158,7 @@ function show_info_title(cid, rand = default_rand) {
  * @returns {boolean}
  */
 function getbit(bit) {
-  return (((era.get('flag:5') || 0) >> bit) & 1) !== 0;
+  return (((era_flag.game_settings || 0) >> bit) & 1) !== 0;
 }
 
 /**
@@ -167,7 +170,7 @@ function getbit(bit) {
  * @returns {string}
  */
 function size_str(cid, index) {
-  const value = era.get(`cflag:${cid}:${index}`) || 0;
+  const value = EraChara.get(cid).cflag.get(index) || 0;
   return `${pad_left(String(Math.trunc(value / 10)), 3)}.${value % 10}`;
 }
 
@@ -261,9 +264,9 @@ function quest_now() {
  */
 function quest_guard(cid) {
   return (
-    (era.get(`cflag:${cid}:534`) || 0) === 1 &&
-    (era.get(`cflag:${cid}:1`) || 0) === 2 &&
-    (((era.get('flag:8') || 0) >> 3) & 1) !== 0
+    (EraChara.get(cid).cflag.get(534) || 0) === 1 &&
+    (EraChara.get(cid).cflag.get(1) || 0) === 2 &&
+    (((era_flag.adventurer_flags || 0) >> 3) & 1) !== 0
   );
 }
 

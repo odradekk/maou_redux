@@ -31,29 +31,26 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_item = require('#/era-utils/era-item');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { party_del } = require('#/system/dungeon/dungeon-party');
-const { game } = require('#/facade/game');
-const { chara } = require('#/facade/chara');
 const { chara_callname, chara_nickname } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
 const { default_rand } = require('#/utils/numeric');
 
-function get(name) {
-  return era.get(name) || 0;
-}
 function talent(cid, n) {
-  return get(`talent:${cid}:${n}`);
+  return EraChara.get(cid).talent.get(n);
 }
 function set_talent(cid, n, v) {
-  era.set(`talent:${cid}:${n}`, v);
+  EraChara.get(cid).talent.set(n, v);
 }
 function cflag(cid, n) {
-  return get(`cflag:${cid}:${n}`);
+  return EraChara.get(cid).cflag.get(n);
 }
 function set_cflag(cid, n, v) {
-  era.set(`cflag:${cid}:${n}`, v);
+  EraChara.get(cid).cflag.set(n, v);
 }
 
 /**
@@ -70,7 +67,7 @@ async function aphrodisiac_addict(cid, rand = default_rand) {
   // 每 7 日一次：体内媚药残留度 -1（下限 0），[媚药中毒]时再查禁断症状
   if ((era_flag.day_count + 1) % 7 === 0) {
     if (cflag(cid, 31) > 0) {
-      era.add(`cflag:${cid}:31`, -1);
+      EraChara.get(cid).cflag.add(31, -1);
       if (cflag(cid, 31) < 0) {
         set_cflag(cid, 31, 0);
       }
@@ -160,7 +157,7 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
   await era.waitAnyKey();
 
   // 持有媚药道具（ITEM:26）时可喂服免除本轮
-  if (get('item:26')) {
+  if (era_item.aphrodisiac.count) {
     era.print(`给予${chara_callname(cid)}媚药吗？`);
     // #710：两枚确认键改成按钮（正文的 `- ` 是既有文案，编号由引擎按
     // showAcc 拼）。此处紧接 input，中间没有等键，按钮点得动；本屏只有
@@ -186,8 +183,8 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
       era.print(`${chara_callname(cid)}抢过了装着浓缩媚药的瓶子，`);
       era.print('马上如饥似渴地一饮而尽，放心地叹了一口气。');
       await era.waitAnyKey();
-      era.add(`cflag:${cid}:31`, 1);
-      game.train.媚药 -= 1;
+      EraChara.get(cid).cflag.add(31, 1);
+      era_item.aphrodisiac.count = (era_item.aphrodisiac.count || 0) - 1;
       return 0;
     }
   }
@@ -195,9 +192,9 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
   // 侵攻中角色：无媚药可用，独自捱过症状后退出本轮
   if (cflag(cid, 1) === 2) {
     era.print(`数小时后${chara_callname(cid)}身体的颤抖终于停了下来。`);
-    chara(cid).dungeon.体力 -= 300;
-    if (get(`base:${cid}:0`) < 1) {
-      chara(cid).dungeon.体力 = 1;
+    EraChara.get(cid).base.set(0, EraChara.get(cid).base.get(0) + -300);
+    if (EraChara.get(cid).base.get(0) < 1) {
+      EraChara.get(cid).base.set(0, 1);
     }
     return 0;
   }
@@ -242,37 +239,37 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
     await era.waitAnyKey();
     era.print(`${chara_callname(cid)}的体力和气力衰退了。`);
 
-    era.add(`maxbase:${cid}:0`, -50);
-    if (get(`base:${cid}:0`) > get(`maxbase:${cid}:0`)) {
-      chara(cid).dungeon.体力 = get(`maxbase:${cid}:0`);
+    EraChara.get(cid).maxbase.add(0, -50);
+    if (EraChara.get(cid).base.get(0) > EraChara.get(cid).maxbase.get(0)) {
+      EraChara.get(cid).base.set(0, EraChara.get(cid).maxbase.get(0));
     }
-    if (get(`maxbase:${cid}:0`) < 600) {
-      era.set(`maxbase:${cid}:0`, 600);
-    }
-
-    era.add(`maxbase:${cid}:1`, -50);
-    if (get(`base:${cid}:1`) > get(`maxbase:${cid}:1`)) {
-      chara(cid).dungeon.气力 = get(`maxbase:${cid}:1`);
-    }
-    if (get(`maxbase:${cid}:1`) < 100) {
-      era.set(`maxbase:${cid}:1`, 100);
+    if (EraChara.get(cid).maxbase.get(0) < 600) {
+      EraChara.get(cid).maxbase.set(0, 600);
     }
 
-    chara(cid).dungeon.体力 -= 500;
-    if (get(`base:${cid}:0`) < 1) {
-      chara(cid).dungeon.体力 = 1;
+    EraChara.get(cid).maxbase.add(1, -50);
+    if (EraChara.get(cid).base.get(1) > EraChara.get(cid).maxbase.get(1)) {
+      EraChara.get(cid).base.set(1, EraChara.get(cid).maxbase.get(1));
+    }
+    if (EraChara.get(cid).maxbase.get(1) < 100) {
+      EraChara.get(cid).maxbase.set(1, 100);
+    }
+
+    EraChara.get(cid).base.set(0, EraChara.get(cid).base.get(0) + -500);
+    if (EraChara.get(cid).base.get(0) < 1) {
+      EraChara.get(cid).base.set(0, 1);
     }
 
     for (const other of era.getAddedCharacters()) {
       if ((talent(other, 117) || talent(other, 63)) && cflag(other, 1) === 0) {
-        chara(other).dungeon.体力 -= 200;
-        if (get(`base:${other}:0`) < 1) {
-          chara(other).dungeon.体力 = 1;
+        EraChara.get(other).base.set(0, EraChara.get(other).base.get(0) + -200);
+        if (EraChara.get(other).base.get(0) < 1) {
+          EraChara.get(other).base.set(0, 1);
         }
       } else if (rand(3) === 0 && cflag(other, 1) === 0) {
-        chara(other).dungeon.体力 -= 200;
-        if (get(`base:${other}:0`) < 1) {
-          chara(other).dungeon.体力 = 1;
+        EraChara.get(other).base.set(0, EraChara.get(other).base.get(0) + -200);
+        if (EraChara.get(other).base.get(0) < 1) {
+          EraChara.get(other).base.set(0, 1);
         }
       }
     }
@@ -282,21 +279,21 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
     era.print('护理人员也辛苦了，');
     era.print('这次总算平安度过了……');
     await era.waitAnyKey();
-    chara(cid).dungeon.体力 -= 300;
-    if (get(`base:${cid}:0`) < 1) {
-      chara(cid).dungeon.体力 = 1;
+    EraChara.get(cid).base.set(0, EraChara.get(cid).base.get(0) + -300);
+    if (EraChara.get(cid).base.get(0) < 1) {
+      EraChara.get(cid).base.set(0, 1);
     }
 
     for (const other of era.getAddedCharacters()) {
       if (talent(other, 117) || talent(other, 63)) {
-        chara(other).dungeon.体力 -= 100;
-        if (get(`base:${other}:0`) < 1) {
-          chara(other).dungeon.体力 = 1;
+        EraChara.get(other).base.set(0, EraChara.get(other).base.get(0) + -100);
+        if (EraChara.get(other).base.get(0) < 1) {
+          EraChara.get(other).base.set(0, 1);
         }
       } else if (rand(3) === 0) {
-        chara(other).dungeon.体力 -= 100;
-        if (get(`base:${other}:0`) < 1) {
-          chara(other).dungeon.体力 = 1;
+        EraChara.get(other).base.set(0, EraChara.get(other).base.get(0) + -100);
+        if (EraChara.get(other).base.get(0) < 1) {
+          EraChara.get(other).base.set(0, 1);
         }
       }
     }
@@ -359,16 +356,16 @@ async function precipitate_withdrawal_be_a_misanthropist(cid) {
   await era.printAndWait(
     `${name}饱受禁断症状的痛苦，被${chara_nickname(MASTER)}嫌弃了。`,
   );
-  const relation = get(`relation:${cid}:0`);
+  const relation = EraChara.get(cid).relation_to(0) || 0;
   if (relation === 0) {
-    era.set(`relation:${cid}:0`, 50);
+    EraChara.get(cid).set_relation_to(0, 50);
   } else {
-    era.add(`relation:${cid}:0`, -50);
-    if (get(`relation:${cid}:0`) < 30) {
-      era.set(`relation:${cid}:0`, 30);
+    EraChara.get(cid).set_relation_to(0, relation - 50);
+    if (EraChara.get(cid).relation_to(0) < 30) {
+      EraChara.get(cid).set_relation_to(0, 30);
     }
   }
-  chara(cid).chara.好感度 -= 200;
+  EraChara.get(cid).cflag.set(2, EraChara.get(cid).cflag.get(2) + -200);
 }
 
 /** precipitate_withdrawal_fall_into_disfavor：失宠（保底处理） */
@@ -378,7 +375,7 @@ async function precipitate_withdrawal_fall_into_disfavor(cid) {
   await era.printAndWait(
     `${name}饱受禁断症状的痛苦，被${chara_nickname(MASTER)}嫌弃了。`,
   );
-  chara(cid).chara.好感度 -= 200;
+  EraChara.get(cid).cflag.set(2, EraChara.get(cid).cflag.get(2) + -200);
 }
 
 // 七级梯子：W = RAND:50 - V + U*2，按区间选出候选表，表内按
@@ -420,7 +417,7 @@ function candidate_available(cid, key) {
     case 'crazy':
       return talent(cid, 123) === 0;
     case 'misanthropist': {
-      const relation = get(`relation:${cid}:0`);
+      const relation = EraChara.get(cid).relation_to(0) || 0;
       return relation === 0 || relation > 50;
     }
     case 'resister':

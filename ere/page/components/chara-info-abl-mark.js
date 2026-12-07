@@ -23,6 +23,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { print_cell_grid } = require('#/utils/text-grid');
 
 /** 素质编号（yml/Talent.yml 的名字表；编号 + 注释寻址） */
@@ -89,7 +90,7 @@ function bar_text(cur, max, len) {
  * @param {number} cid 角色 ID
  */
 function show_info_abl(cid) {
-  const t = (index) => era.get(`talent:${cid}:${index}`) || 0;
+  const t = (index) => EraChara.get(cid).talent.get(index) || 0;
   const male = t(TALENT_MAN) !== 0;
   const penis = male || t(TALENT_FUTA) !== 0;
   const cells = [];
@@ -115,7 +116,7 @@ function show_info_abl(cid) {
     if (!male && (abl === ABL_HOMO || abl === ABL_HOMO_ADDICT)) {
       continue;
     }
-    const level = era.get(`abl:${cid}:${abl}`) || 0;
+    const level = EraChara.get(cid).abl.get(abl) || 0;
     if (level === 0) {
       continue; // 零值不显示
     }
@@ -152,7 +153,7 @@ function show_info_abl(cid) {
 function show_info_mark(cid) {
   const cells = [];
   for (const [index, mark_id] of MARKS.entries()) {
-    const level = era.get(`mark:${cid}:${mark_id}`) || 0;
+    const level = EraChara.get(cid).mark.get(mark_id) || 0;
     cells.push({
       type: 'text',
       content: `${MARK_LABELS[index]}:LV${level} ${bar_text(level, MARK_BAR_MAX, MARK_BAR_LEN)}`,
