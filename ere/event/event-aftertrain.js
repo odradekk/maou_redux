@@ -28,6 +28,7 @@ const { self_kojo } = require('#/kojo/kojo-system');
 const { self_call } = require('#/kojo/kojo-text');
 const { chara_name } = require('#/utils/callname-utils');
 const { palam_settled } = require('#/data/palam-level-const');
+const { CLOTH_BIT } = require('#/data/chara-const');
 
 /**
 
@@ -219,7 +220,7 @@ async function aftertrain_sex_check() {
   // 贞操带 / 贞操封印
   if (
     (EraChara.get(target).cflag.get(42) || 0) === 79 &&
-    (EraChara.get(target).cflag.get(40) || 0) & 64
+    (EraChara.get(target).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL
   ) {
     return 0;
   }
@@ -733,7 +734,7 @@ async function aftertrain_beastsex_check() {
 
   if (
     (EraChara.get(target).cflag.get(42) || 0) === 79 &&
-    (EraChara.get(target).cflag.get(40) || 0) & 64
+    (EraChara.get(target).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL
   ) {
     return 0;
   }

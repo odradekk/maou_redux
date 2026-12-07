@@ -10,6 +10,7 @@ const { ntr_koujo } = require('#/kojo/kojo-system');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand, times_trunc } = require('#/utils/numeric');
+const { CLOTH_BIT } = require('#/data/chara-const');
 
 // decide_ablup2/3（ere/system/train/ablup.js）在同一算法中以这组序号切换
 // 私处/肛门语义；此处保持为单张语义表，
@@ -228,7 +229,7 @@ async function ntr_play(cid, rand = default_rand) {
     if (
       (EraChara.get(cid).talent.get(0) === 1 && rand(2) === 0) ||
       (EraChara.get(cid).cflag.get(42) === 79 &&
-        (EraChara.get(cid).cflag.get(40) & 64) !== 0 &&
+        (EraChara.get(cid).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
         era_flag.clothing_system) ||
       EraChara.get(cid).talent.get(273)
     ) {

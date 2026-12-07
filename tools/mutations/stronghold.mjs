@@ -1386,8 +1386,8 @@ export default [
   {
     desc: 'M8919 道具商店网格的每行格数错一格（GRID_COLUMNS 5 → 4）',
     file: 'ere/page/page-item-shop.js',
-    find: 'const GRID_COLUMNS = 5;',
-    replace: 'const GRID_COLUMNS = 4;',
+    find: 'const ITEMS_PER_ROW = 5;',
+    replace: 'const ITEMS_PER_ROW = 4;',
     tests: ['item-shop'],
     must_mention: '两段一览的网格',
   },

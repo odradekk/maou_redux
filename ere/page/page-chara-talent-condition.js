@@ -34,6 +34,7 @@ const {
   slice_display,
 } = require('#/utils/display-width');
 const { EXPLV } = require('#/data/exp-level-const');
+const { TALENT } = require('#/data/chara-const');
 
 /** stc_printc 的缺省列宽（15） */
 const STC_PRINT_WIDTH = 15;
@@ -51,9 +52,6 @@ const COLOR = {
 
 /** 素质编号（yml/Talent.yml） */
 const TALENT_BREAK = 9; // 崩坏
-const TALENT_INRAN = 76; // 淫乱
-const TALENT_AIBA = 85; // 爱慕
-const TALENT_MAN = 122; // 男人
 const TALENT_LABEL_LIMIT = 4; // 名字 4 字节以下才补「条件」/「素质」二字
 const TALENT_FAMILY_GUARD = 184; // 挡掉爱慕条件行的第二个条件
 
@@ -102,7 +100,7 @@ const SEIIN_ADJUST = [
   [71, 4],
   [72, -5],
   [80, -2],
-  [TALENT_INRAN, -20],
+  [TALENT.LEWD, -20],
 ];
 
 /** 四枚「特殊性感素质」的已得数决定三档需求的上浮 */
@@ -176,7 +174,7 @@ function stc_lab_tal(row, cid, id) {
   else if (talent_of(cid, id) !== 0) color = COLOR.achieve;
   let label = era.get(`talentname:${id}`) ?? '';
   // 男体的「淫核」改称绝伦
-  if (id === T_SUPER_CLIT && talent_of(cid, TALENT_MAN) !== 0) label = '绝伦';
+  if (id === T_SUPER_CLIT && talent_of(cid, TALENT.MALE) !== 0) label = '绝伦';
   // 名字 4 字节以下补「条件」二字
   if (display_width(label) <= TALENT_LABEL_LIMIT) {
     label = `${pad_display(label, 4)}条件`;
@@ -196,7 +194,7 @@ function stc_say_abl(row, cid, id, level) {
   const color = abl_of(cid, id) >= level ? COLOR.true : COLOR.false;
   // 男体的 0 号能力（阴蒂感觉）改称阴茎感觉
   const label =
-    id === 0 && talent_of(cid, TALENT_MAN) !== 0
+    id === 0 && talent_of(cid, TALENT.MALE) !== 0
       ? '阴茎感觉'
       : pad_display(era.get(`ablname:${id}`) ?? '', 6);
   stc_printc(row, `[${label} Lv${level}]`, color);
@@ -241,7 +239,7 @@ function stc_say_mark(row, cid, id, need = 0) {
 function stc_say_tal(row, cid, id) {
   const color = talent_of(cid, id) !== 0 ? COLOR.true : COLOR.false;
   let label = era.get(`talentname:${id}`) ?? '';
-  if (id === T_SUPER_CLIT && talent_of(cid, TALENT_MAN) !== 0) label = '绝伦';
+  if (id === T_SUPER_CLIT && talent_of(cid, TALENT.MALE) !== 0) label = '绝伦';
   if (display_width(label) <= TALENT_LABEL_LIMIT) label += '素质';
   stc_printc(row, `[${label}]`, color, 12);
 }
@@ -375,10 +373,10 @@ function show_talent_condition(cid) {
   const t = (index) => talent_of(cid, index);
   const row = new_row();
   const affection = EraChara.get(cid).cflag.get(2) || 0; // CFLAG:2 好感度
-  const man = t(TALENT_MAN) !== 0;
+  const man = t(TALENT.MALE) !== 0;
 
   // —— 助手条件（有 爱慕 或 淫乱 时才有这一行）——
-  if (t(TALENT_INRAN) !== 0 || t(TALENT_AIBA) !== 0) {
+  if (t(TALENT.LEWD) !== 0 || t(TALENT.IN_LOVE) !== 0) {
     let lab_color = COLOR.default;
     if (t(TALENT_BREAK) !== 0) lab_color = COLOR.invalid;
     else if (affection === 2) lab_color = COLOR.achieve;
@@ -389,18 +387,22 @@ function show_talent_condition(cid) {
       affection >= 2000 ? COLOR.true : COLOR.false,
     );
     stc_sayno_mark(row, cid, 3);
-    if (t(TALENT_INRAN) !== 0) {
-      put(row, `[${era.get(`talentname:${TALENT_INRAN}`) ?? ''}]`, COLOR.true);
+    if (t(TALENT.LEWD) !== 0) {
+      put(row, `[${era.get(`talentname:${TALENT.LEWD}`) ?? ''}]`, COLOR.true);
     }
-    if (t(TALENT_AIBA) !== 0) {
-      put(row, `[${era.get(`talentname:${TALENT_AIBA}`) ?? ''}]`, COLOR.true);
+    if (t(TALENT.IN_LOVE) !== 0) {
+      put(
+        row,
+        `[${era.get(`talentname:${TALENT.IN_LOVE}`) ?? ''}]`,
+        COLOR.true,
+      );
     }
     end_row(row); // PRINTL
   }
 
   // —— 爱慕条件（未获得 爱慕 与 求爱 时）——
-  if (t(TALENT_AIBA) === 0 && t(TALENT_FAMILY_GUARD) === 0) {
-    stc_lab_tal(row, cid, TALENT_AIBA);
+  if (t(TALENT.IN_LOVE) === 0 && t(TALENT_FAMILY_GUARD) === 0) {
+    stc_lab_tal(row, cid, TALENT.IN_LOVE);
     stc_printc(
       row,
       '[好感度 100%]',
@@ -415,8 +417,8 @@ function show_talent_condition(cid) {
   }
 
   // —— 淫乱条件（未获得 爱慕 时）——
-  if (t(TALENT_AIBA) === 0) {
-    stc_lab_tal(row, cid, TALENT_INRAN);
+  if (t(TALENT.IN_LOVE) === 0) {
+    stc_lab_tal(row, cid, TALENT.LEWD);
     stc_printc(
       row,
       '[好感度 100%]',
@@ -657,11 +659,11 @@ function show_talent_condition(cid) {
   stc_lab_tal(row, cid, T_OBEDIENT);
   put(row, '', t(T_OBEDIENT) !== 0 ? COLOR.true : COLOR.false);
   put(row, '【');
-  stc_say_tal(row, cid, TALENT_AIBA);
+  stc_say_tal(row, cid, TALENT.IN_LOVE);
   stc_say_exp(row, cid, 81, 5);
   stc_say_abl(row, cid, 10, 4);
   put(row, '】【');
-  stc_say_tal(row, cid, TALENT_INRAN);
+  stc_say_tal(row, cid, TALENT.LEWD);
   stc_say_exp(row, cid, 81, 10);
   stc_say_abl(row, cid, 10, 5);
   put(row, '】');

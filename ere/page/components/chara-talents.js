@@ -30,6 +30,7 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { ex_talentname } = require('#/system/chara/chara-ex');
+const { TALENT } = require('#/data/chara-const');
 
 /** FLAG:5 位 8 = 素质分类显示（设置页标签） */
 const BIT_TALENT_GROUP = 8;
@@ -43,8 +44,6 @@ const ROW_INDENT = '　　　　';
 /** 素质编号（yml/Talent.yml 的名字表；原件以名字寻址，此处用编号 + 注释） */
 const TALENT_MAIDEN = 0; // 处女
 const TALENT_VIRGIN = 1; // 童贞
-const TALENT_FUTA = 121; // 扶她
-const TALENT_MAN = 122; // 男人
 const TALENT_SEALED = 273; // 私处封印
 const TALENT_PENIS = 318; // 阴茎的状态
 const TALENT_WITCH = 206; // 巫者（该编号恒以固定名显示）
@@ -151,7 +150,7 @@ const SECTIONS = [
       {
         id: 133,
         guard: (t) =>
-          t(133) !== 0 && (t(TALENT_FUTA) !== 0 || t(TALENT_MAN) !== 0),
+          t(133) !== 0 && (t(TALENT.FUTANARI) !== 0 || t(TALENT.MALE) !== 0),
       },
       { id: 153 },
       { id: 341 },
@@ -268,7 +267,7 @@ function talent_label(cid, id, mode) {
   }
   let label = talent_name(id);
   // 男体：三个素质换用阴茎侧的名字
-  if ((EraChara.get(cid).talent.get(TALENT_MAN) || 0) !== 0) {
+  if ((EraChara.get(cid).talent.get(TALENT.MALE) || 0) !== 0) {
     if (id === 101) label = '阴茎钝感';
     else if (id === 102) label = '阴茎敏感';
     else if (id === 230) label = '绝伦';
@@ -277,7 +276,7 @@ function talent_label(cid, id, mode) {
   if (mode === 1) {
     if (id === 101) {
       label =
-        (EraChara.get(cid).talent.get(TALENT_MAN) || 0) !== 0
+        (EraChara.get(cid).talent.get(TALENT.MALE) || 0) !== 0
           ? '阴茎感觉封锁'
           : '阴核感觉封锁';
     } else if (id === 103) label = '私处感觉封锁';
@@ -348,10 +347,10 @@ function show_talent_grouped(cid) {
 
   // 性別行：性别标 +（男/扶她时）阴茎状态标 + 三个素质标
   const gender = [{ content: '　性别：' }];
-  if (t(TALENT_MAN) !== 0) gender.push({ content: '[男]' });
-  else if (t(TALENT_FUTA) !== 0) gender.push({ content: '[扶她]' });
+  if (t(TALENT.MALE) !== 0) gender.push({ content: '[男]' });
+  else if (t(TALENT.FUTANARI) !== 0) gender.push({ content: '[扶她]' });
   else gender.push({ content: '[女]' });
-  if (t(TALENT_MAN) !== 0 || t(TALENT_FUTA) !== 0) {
+  if (t(TALENT.MALE) !== 0 || t(TALENT.FUTANARI) !== 0) {
     const state = t(TALENT_PENIS); // TALENT:318 五档
     if (state >= 0 && state < PENIS_LABELS.length) {
       gender.push({ content: PENIS_LABELS[state], color: PENIS_COLOR });
@@ -395,7 +394,8 @@ function show_talent_plain(cid) {
     if (count >= PLAIN_SKIP_FROM && count < PLAIN_SKIP_TO) continue;
     if (t(count) === 0) continue;
     // 早泄只在扶她/男人时显示
-    if (count === 133 && t(TALENT_FUTA) === 0 && t(TALENT_MAN) === 0) continue;
+    if (count === 133 && t(TALENT.FUTANARI) === 0 && t(TALENT.MALE) === 0)
+      continue;
     show_talent_group(line, cid, count, 0);
   }
   for (let id = PLAIN_EXTRA_FROM; id < PLAIN_EXTRA_TO; id += 1) {

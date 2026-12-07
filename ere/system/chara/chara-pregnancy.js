@@ -43,8 +43,8 @@ const { st_up } = require('#/system/dungeon/dungeon-lvup');
 const { item_name } = require('#/system/dungeon/monster-data');
 const summon_mod = require('#/system/dungeon/monster-summon');
 const { default_rand } = require('#/utils/numeric');
+const { MAX_CHARANUM } = require('#/data/chara-const');
 
-const MAX_CHARANUM = 90;
 /**
  * 后代 ID 区间的起点：必须在**全部页面固定按钮编号之上**（issue #560）。
  *

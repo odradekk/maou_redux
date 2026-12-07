@@ -88,6 +88,7 @@ const {
 } = require('#/system/train/ability-check');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { EXPLV } = require('#/data/exp-level-const');
+const { CLOTH_BIT } = require('#/data/chara-const');
 // —— 结算上下文：目标 / 调教者的变量读写助手 ——
 
 let cid; // TARGET
@@ -3274,7 +3275,7 @@ async function handle_source_check(auto = false) {
     // 着衣位无写入路径，照写条件
     if (
       EraChara.get(cid).cflag.get(42) === 11 &&
-      EraChara.get(cid).cflag.get(40) & 64
+      EraChara.get(cid).cflag.get(40) & CLOTH_BIT.SPECIAL
     ) {
       set_src(6, times(src(6), 0.1));
       if (!EraChara.get(cid).tequip.get(90)) {

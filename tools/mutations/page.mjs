@@ -5846,16 +5846,12 @@ export default [
   {
     desc: 'M17905 裁缝戒指页的强化键在等级不足时不再 disabled',
     file: 'ere/page/page-tailor.js',
-    find: `      era.printButton(
-        \`- 装备强化（\${ENHANCE_LEVEL}级后才能装备强化）\`,
-        EQUIP_ENHANCE_KEY,
-        { disabled: true, color: GRAY },
+    find: `        EQUIP_ENHANCE_KEY,
+        { disabled: true, color: DISABLED_GRAY },
       );
     } else if (cflag(cid, slot) >= 0) {`,
-    replace: `      era.printButton(
-        \`- 装备强化（\${ENHANCE_LEVEL}级后才能装备强化）\`,
-        EQUIP_ENHANCE_KEY,
-        { color: GRAY }, // 变异：去掉 disabled
+    replace: `        EQUIP_ENHANCE_KEY,
+        { color: DISABLED_GRAY }, // 变异：去掉 disabled
       );
     } else if (cflag(cid, slot) >= 0) {`,
     tests: ['page-tailor'],

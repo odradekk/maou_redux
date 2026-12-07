@@ -52,6 +52,7 @@ const era_tflag = require('#/era-utils/era-tflag');
 const { get_clothtype_special } = require('#/system/cloth-lookup');
 const { chara_name } = require('#/utils/callname-utils');
 const { clothtype_main2_text } = require('#/utils/clothtype-utils');
+const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
 
 // —— 读数缺省处理（未声明下标 undefined → 0，#13；包装层 getter 一律 || 0） ——
 
@@ -86,19 +87,19 @@ function wearing_cloth_all(cid) {
   // 標準コス処理（CFLAG:41 != 0）
   if (main_type(cid) !== 0) {
     // パンツ装着
-    bits |= 1;
+    bits |= CLOTH_BIT.PANTY;
     // 绝壁(116)、未熟(135)＋幼稚(132)＆贫乳(109)の場合を除きブラ装着
     if (
       talent(cid, 116) === 0 &&
       talent(cid, 135) === 0 &&
       (talent(cid, 132) === 0 || talent(cid, 109) === 0)
     ) {
-      bits |= 2;
+      bits |= CLOTH_BIT.BRA;
     }
     const type = main_type(cid);
     // 和服(202)・バニースーツ(254)用ノーブラ化処理
-    if (bits & 2 && (type === 202 || type === 254)) {
-      bits -= 2;
+    if (bits & CLOTH_BIT.BRA && (type === 202 || type === 254)) {
+      bits -= CLOTH_BIT.BRA;
     }
     // 全裸の上にまとうタイプ（191-200 / 241-250 / 291-300）
     if (type >= 191 && type <= 200) {
@@ -115,38 +116,38 @@ function wearing_cloth_all(cid) {
       bits = 0;
     }
     // オムツ着用時（CFLAG:42 == 69）のノーパン処理
-    if (bits & 1 && special_type(cid) === 69) {
-      bits -= 1;
+    if (bits & CLOTH_BIT.PANTY && special_type(cid) === 69) {
+      bits -= CLOTH_BIT.PANTY;
     }
 
     // 下装类型 → 位 4 与位 8/16
     if (type >= 1 && type <= 100) {
       // スカートタイプのツーピース
-      bits |= 4;
-      bits |= 8;
+      bits |= CLOTH_BIT.UPPER;
+      bits |= CLOTH_BIT.SKIRT;
     } else if (type >= 101 && type <= 200) {
       // ズボンタイプのツーピース
-      bits |= 4;
-      bits |= 16;
+      bits |= CLOTH_BIT.UPPER;
+      bits |= CLOTH_BIT.TROUSERS;
     } else if (type >= 201 && type <= 250) {
       // スカートタイプの全身衣装
-      bits |= 4;
-      bits |= 8;
+      bits |= CLOTH_BIT.UPPER;
+      bits |= CLOTH_BIT.SKIRT;
     } else if (type >= 251 && type <= 300) {
       // ズボンタイプの全身衣装
-      bits |= 4;
-      bits |= 16;
+      bits |= CLOTH_BIT.UPPER;
+      bits |= CLOTH_BIT.TROUSERS;
     }
 
     // ふんどし（192）は位 16 单独成立
     if (type === 192) {
-      bits = 16;
+      bits = CLOTH_BIT.TROUSERS;
     }
   }
 
   // 特別コスの装着（位 64）
   if (special_type(cid)) {
-    bits |= 64;
+    bits |= CLOTH_BIT.SPECIAL;
   }
 
   set_worn(cid, bits);
@@ -168,22 +169,22 @@ function wearing_cloth_able(cid) {
   // 命中才写 CFLAG:40（-= 位），全不命中时**不写**（未写与写 0 在
   // undefined 读数上有别，测试可见）
   if (EraChara.get(cid).cflag.get(43) !== 0) {
-    bits -= bits & 1;
+    bits -= bits & CLOTH_BIT.PANTY;
   }
   if (EraChara.get(cid).cflag.get(44) !== 0) {
-    bits -= bits & 2;
+    bits -= bits & CLOTH_BIT.BRA;
   }
   if (EraChara.get(cid).cflag.get(45) !== 0) {
-    bits -= bits & 4;
+    bits -= bits & CLOTH_BIT.UPPER;
   }
   if (EraChara.get(cid).cflag.get(46) !== 0) {
-    bits -= bits & 8;
+    bits -= bits & CLOTH_BIT.SKIRT;
   }
   if (EraChara.get(cid).cflag.get(46) !== 0) {
-    bits -= bits & 16;
+    bits -= bits & CLOTH_BIT.TROUSERS;
   }
   if (EraChara.get(cid).cflag.get(47) !== 0) {
-    bits -= bits & 64;
+    bits -= bits & CLOTH_BIT.SPECIAL;
   }
   if (bits !== before) {
     set_worn(cid, bits);
@@ -218,8 +219,8 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
     await era.waitAnyKey();
     EraChara.get(cid).cflag.set(42, 0); // CFLAG:42 = 0
     set_mask(mask() - 32);
-    if (worn(cid) & 64) {
-      set_worn(cid, worn(cid) - 64);
+    if (worn(cid) & CLOTH_BIT.SPECIAL) {
+      set_worn(cid, worn(cid) - CLOTH_BIT.SPECIAL);
     }
   } else if (
     special_type(cid) === 69 &&
@@ -258,8 +259,8 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
       await era.waitAnyKey();
       // 洗衣状态不再设置：洗涤即时完成，尿布下次着衣即可穿回
       set_mask(mask() - 16);
-      if (worn(cid) & 64) {
-        set_worn(cid, worn(cid) - 64);
+      if (worn(cid) & CLOTH_BIT.SPECIAL) {
+        set_worn(cid, worn(cid) - CLOTH_BIT.SPECIAL);
       }
     }
   } else if (
@@ -272,8 +273,8 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
     await era.waitAnyKey();
     // 洗衣状态不再设置：洗涤即时完成，下次着衣即可穿回
     set_mask(mask() - 16);
-    if (worn(cid) & 64) {
-      set_worn(cid, worn(cid) - 64);
+    if (worn(cid) & CLOTH_BIT.SPECIAL) {
+      set_worn(cid, worn(cid) - CLOTH_BIT.SPECIAL);
     }
   }
 
@@ -292,24 +293,24 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
       // 全身衣装は上下一緒に消える
       EraChara.get(cid).cflag.set(41, 0);
       let bits = worn(cid);
-      if (bits & 4) {
-        bits -= 4;
+      if (bits & CLOTH_BIT.UPPER) {
+        bits -= CLOTH_BIT.UPPER;
       }
-      if (bits & 8) {
-        bits -= 8;
+      if (bits & CLOTH_BIT.SKIRT) {
+        bits -= CLOTH_BIT.SKIRT;
       }
-      if (bits & 16) {
-        bits -= 16;
+      if (bits & CLOTH_BIT.TROUSERS) {
+        bits -= CLOTH_BIT.TROUSERS;
       }
       set_worn(cid, bits);
     } else {
       EraChara.get(cid).cflag.set(46, -2); // ツーピースは下のみ廃棄
       let bits = worn(cid);
-      if (bits & 8) {
-        bits -= 8;
+      if (bits & CLOTH_BIT.SKIRT) {
+        bits -= CLOTH_BIT.SKIRT;
       }
-      if (bits & 16) {
-        bits -= 16;
+      if (bits & CLOTH_BIT.TROUSERS) {
+        bits -= CLOTH_BIT.TROUSERS;
       }
       set_worn(cid, bits);
     }
@@ -331,24 +332,24 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
     if (main_type(cid) >= 201) {
       // 全身衣装は上下とも洗濯（洗衣状态不再设置，只收穿着位）
       let bits = worn(cid);
-      if (bits & 4) {
-        bits -= 4;
+      if (bits & CLOTH_BIT.UPPER) {
+        bits -= CLOTH_BIT.UPPER;
       }
-      if (bits & 8) {
-        bits -= 8;
+      if (bits & CLOTH_BIT.SKIRT) {
+        bits -= CLOTH_BIT.SKIRT;
       }
-      if (bits & 16) {
-        bits -= 16;
+      if (bits & CLOTH_BIT.TROUSERS) {
+        bits -= CLOTH_BIT.TROUSERS;
       }
       set_worn(cid, bits);
     } else {
       // 两截型只收下装位（洗衣状态不再设置）
       let bits = worn(cid);
-      if (bits & 8) {
-        bits -= 8;
+      if (bits & CLOTH_BIT.SKIRT) {
+        bits -= CLOTH_BIT.SKIRT;
       }
-      if (bits & 16) {
-        bits -= 16;
+      if (bits & CLOTH_BIT.TROUSERS) {
+        bits -= CLOTH_BIT.TROUSERS;
       }
       set_worn(cid, bits);
     }
@@ -361,8 +362,8 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
     era.print(`（${name}的内衣被拿去扔掉了）`);
     await era.waitAnyKey();
     EraChara.get(cid).cflag.set(43, -2);
-    if (worn(cid) & 1) {
-      set_worn(cid, worn(cid) - 1);
+    if (worn(cid) & CLOTH_BIT.PANTY) {
+      set_worn(cid, worn(cid) - CLOTH_BIT.PANTY);
     }
     set_mask(mask() - 2);
   } else if ((mask() & 1) !== 0 && EraChara.get(cid).cflag.get(43) === 0) {
@@ -370,8 +371,8 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
     era.print(`（${name}的内衣被拿去洗了）`);
     await era.waitAnyKey();
     // 洗衣状态不再设置：洗涤即时完成，下次着衣即可穿回
-    if (worn(cid) & 1) {
-      set_worn(cid, worn(cid) - 1);
+    if (worn(cid) & CLOTH_BIT.PANTY) {
+      set_worn(cid, worn(cid) - CLOTH_BIT.PANTY);
     }
     set_mask(mask() - 1);
   }
@@ -390,7 +391,7 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
       EraChara.get(cid).cflag.set(41, 0);
     }
     // 外衣脱掉了（41 == 0）、但还穿着内衣（40 & 3）→ 类型 1
-    if (main_type(cid) === 0 && (worn(cid) & 3) !== 0) {
+    if (main_type(cid) === 0 && (worn(cid) & CLOTH_MASK.PANTY_OR_BRA) !== 0) {
       EraChara.get(cid).cflag.set(41, 1);
     }
   }
@@ -464,7 +465,7 @@ async function soiling_cloth_no1(cid, { in_train = true } = {}) {
 
   // 着衣中に放尿：特别服装（≤50 的着装型或 69 尿布）暂时不可用
   if (
-    (worn(cid) & 64) !== 0 &&
+    (worn(cid) & CLOTH_BIT.SPECIAL) !== 0 &&
     (special_type(cid) <= 50 || special_type(cid) === 69)
   ) {
     era.print(`《${chara_name(cid)}的${get_clothtype_special(cid)}沾满了尿》`);
@@ -475,12 +476,15 @@ async function soiling_cloth_no1(cid, { in_train = true } = {}) {
     }
   }
   // 下装
-  if ((worn(cid) & 8) !== 0 || (worn(cid) & 16) !== 0) {
+  if (
+    (worn(cid) & CLOTH_BIT.SKIRT) !== 0 ||
+    (worn(cid) & CLOTH_BIT.TROUSERS) !== 0
+  ) {
     era.print(`${soiled_lower_prefix(cid)}沾满了尿》`);
     mask = or_tflag45(mask, 4, in_train);
   }
   // 内裤
-  if (worn(cid) & 1) {
+  if (worn(cid) & CLOTH_BIT.PANTY) {
     era.print(`《${chara_name(cid)}的内衣沾满了尿》`);
     mask = or_tflag45(mask, 1, in_train);
   }
@@ -503,7 +507,7 @@ async function soiling_cloth_no2(cid, { in_train = true } = {}) {
 
   // 特别服装：洗濯 + 処分双位置位
   if (
-    (worn(cid) & 64) !== 0 &&
+    (worn(cid) & CLOTH_BIT.SPECIAL) !== 0 &&
     (special_type(cid) <= 50 || special_type(cid) === 69)
   ) {
     era.print(
@@ -517,13 +521,16 @@ async function soiling_cloth_no2(cid, { in_train = true } = {}) {
     }
   }
   // 下装：洗濯 + 処分
-  if ((worn(cid) & 8) !== 0 || (worn(cid) & 16) !== 0) {
+  if (
+    (worn(cid) & CLOTH_BIT.SKIRT) !== 0 ||
+    (worn(cid) & CLOTH_BIT.TROUSERS) !== 0
+  ) {
     era.print(`${soiled_lower_prefix(cid)}沾满了污物》`);
     mask = or_tflag45(mask, 4, in_train);
     mask = or_tflag45(mask, 8, in_train);
   }
   // 内裤
-  if (worn(cid) & 1) {
+  if (worn(cid) & CLOTH_BIT.PANTY) {
     era.print(`《${chara_name(cid)}的内衣沾满了污物》`);
     mask = or_tflag45(mask, 1, in_train);
     mask = or_tflag45(mask, 2, in_train);

@@ -53,9 +53,7 @@ const { family_register } = require('#/system/chara/chara-family');
 const { char_body_generate_wapped } = require('#/system/chara/chara-body'); // #385 起真身
 const { show_chara_info } = require('#/page/page-chara-info-show'); // #390 起真身
 const { enterenemy_koujo } = require('#/kojo/kojo-system');
-
-/** 在场角色数上限（MAX_CHARANUM = 90） */
-const MAX_CHARANUM = 90;
+const { MAX_CHARANUM } = require('#/data/chara-const');
 
 /**
  * GETCHARA(n) 单参形式的等价物（event-endcheck.js 同款扁平化）：

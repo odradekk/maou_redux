@@ -19,6 +19,7 @@
 
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
+const { CLOTH_BIT } = require('#/data/chara-const');
 
 /**
  * v_able：角色的 V 行为是否可能。
@@ -38,7 +39,7 @@ function v_able(cid) {
   }
   if (
     EraChara.get(cid).cflag.get(42) === 79 &&
-    (EraChara.get(cid).cflag.get(40) & 64) !== 0 &&
+    (EraChara.get(cid).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
     era_flag.clothing_system
   ) {
     return 0; // 贞操带（CFLAG:42 = 79 且下着位着装，服装系统启用）

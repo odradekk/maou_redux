@@ -2122,7 +2122,7 @@ export default [
   {
     desc: 'M8497 ONESHO 导管判定：CFLAG:40 的位 64 改成位 32',
     file: 'ere/event/event-nextday.js',
-    find: '      (special === 99 || special === 98) &&\n      ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&',
+    find: '      (special === 99 || special === 98) &&\n      ((EraChara.get(cid).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0 &&',
     replace:
       '      (special === 99 || special === 98) &&\n      ((EraChara.get(cid).cflag.get(40) || 0) & 32) !== 0 &&',
     tests: ['event-nextday'],
@@ -2360,9 +2360,9 @@ export default [
   {
     desc: 'M8625 DOG_WALK：貞操帯的服装编号 79 改成 78',
     file: 'ere/event/event-nextday.js',
-    find: '    (EraChara.get(cid).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&\n    era_flag.clothing_system',
+    find: '    (EraChara.get(cid).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(cid).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0 &&\n    era_flag.clothing_system',
     replace:
-      '    (EraChara.get(cid).cflag.get(42) || 0) === 78 &&\n    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&\n    era_flag.clothing_system',
+      '    (EraChara.get(cid).cflag.get(42) || 0) === 78 &&\n    ((EraChara.get(cid).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0 &&\n    era_flag.clothing_system',
     tests: ['event-nextday'],
     must_mention: '贞操带（42 == 79 且位 64 且着衣开）',
   },
@@ -2625,9 +2625,9 @@ export default [
   {
     desc: 'M8655 夜这い准入：贞操带支的门槛 14 抬成 15',
     file: 'ere/event/event-nextday.js',
-    find: '    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&\n    sum(3) <= 14',
+    find: '    ((EraChara.get(cid).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0 &&\n    sum(3) <= 14',
     replace:
-      '    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&\n    sum(3) <= 15',
+      '    ((EraChara.get(cid).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0 &&\n    sum(3) <= 15',
     tests: ['event-nextday'],
     must_mention: '15 过线',
   },
@@ -2667,9 +2667,9 @@ export default [
   {
     desc: 'M8660 夜这い：V 使用标志的贞操带支漏判',
     file: 'ere/event/event-nextday.js',
-    find: '    (EraChara.get(target).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(target).cflag.get(40) || 0) & 64) !== 0\n  ) {\n    use_v = 0;\n  }',
+    find: '    (EraChara.get(target).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(target).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0\n  ) {\n    use_v = 0;\n  }',
     replace:
-      '    (EraChara.get(target).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(target).cflag.get(40) || 0) & 64) !== 0\n  ) {\n    use_v = 1;\n  }',
+      '    (EraChara.get(target).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(target).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0\n  ) {\n    use_v = 1;\n  }',
     tests: ['event-nextday'],
     must_mention: '贞操带：肛门经验 += PLAY',
   },

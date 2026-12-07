@@ -9,6 +9,7 @@ const SHOW = 'ere/page/components/chara-info-title.js';
 const TALENTS = 'ere/page/components/chara-talents.js';
 const ABLMARK = 'ere/page/components/chara-info-abl-mark.js';
 const APPEAR = 'ere/page/components/chara-appearance.js';
+const CHARA_CONST = 'ere/data/chara-const.js';
 const STAIN = 'ere/page/components/stain-info.js';
 const EQUIP = 'ere/page/components/chara-equip-status.js';
 const DATA = 'ere/system/chara/chara-data-screen.js';
@@ -91,11 +92,11 @@ export default [
     8706,
     'SHOW_INFO_TITLE：爱慕与淫乱的优先级对调',
     SHOW,
-    `  if (talent(cid, TALENT_AIBA) !== 0) {
+    `  if (talent(cid, TALENT.IN_LOVE) !== 0) {
     cells.push({
       type: 'text',
       content: '<爱慕>',`,
-    `  if (talent(cid, TALENT_INRAN) !== 0) {
+    `  if (talent(cid, TALENT.LEWD) !== 0) {
     cells.push({
       type: 'text',
       content: '<淫乱>',`,
@@ -265,16 +266,18 @@ export default [
     8728,
     'show_appearance：上身的位由 6 改成 4（胸部刺青的条件判错）',
     APPEAR,
-    'const BIT_TOPS_OFF = 6; // 上半身赤裸（位 1 + 位 2）',
-    'const BIT_TOPS_OFF = 4; // 上半身赤裸（位 1 + 位 2）',
+    `    if (bit === PIERCING_BIT.NIPPLE && (g & CLOTH_MASK.BRA_OR_UPPER) !== 0)
+      continue;`,
+    `    if (bit === PIERCING_BIT.NIPPLE && (g & CLOTH_BIT.UPPER) !== 0)
+      continue;`,
     'show_appearance：六处刺青逐条按 CSTR:10-17 出现（表驱动）',
   ),
   make(
     8729,
     'SHOW_APPEARACE：穿环的位序对调（鼻子与嘴唇）',
-    APPEAR,
-    "  { bit: 64, name: '鼻子' },\n  { bit: 32, name: '嘴唇' },",
-    "  { bit: 32, name: '鼻子' },\n  { bit: 64, name: '嘴唇' },",
+    CHARA_CONST,
+    "  { bit: PIERCING_BIT.NOSE, name: '鼻子' },\n  { bit: PIERCING_BIT.LIP, name: '嘴唇' },",
+    "  { bit: PIERCING_BIT.LIP, name: '鼻子' },\n  { bit: PIERCING_BIT.NOSE, name: '嘴唇' },",
     '位序',
   ),
   make(
@@ -291,8 +294,8 @@ export default [
     8731,
     'stain_info：男人跳过乳房位的条件被删',
     STAIN,
-    '    if (count === PART_BREAST && t(TALENT_MAN) !== 0) continue;',
-    '    if (false && count === PART_BREAST && t(TALENT_MAN) !== 0) continue;',
+    '    if (count === PART_BREAST && t(TALENT.MALE) !== 0) continue;',
+    '    if (false && count === PART_BREAST && t(TALENT.MALE) !== 0) continue;',
     '部位名六档',
   ),
   make(
@@ -477,8 +480,8 @@ export default [
     8755,
     'stain_info：私处位的跳位条件错挂到乳房位',
     STAIN,
-    '    if (count === PART_VAGINA && t(TALENT_MAN) !== 0) continue;',
-    '    if (count === PART_BREAST && t(TALENT_MAN) !== 0) continue;',
+    '    if (count === PART_VAGINA && t(TALENT.MALE) !== 0) continue;',
+    '    if (count === PART_BREAST && t(TALENT.MALE) !== 0) continue;',
     '部位名六档',
   ),
   make(

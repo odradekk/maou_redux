@@ -82,6 +82,7 @@ const { default_rand, times } = require('#/utils/numeric');
 const { item_of } = require('#/utils/item-of');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { NOITEM } = require('#/data/noitem-const');
+const { CLOTH_BIT } = require('#/data/chara-const');
 
 /** 素质名（%TALENTNAME:n%）的读数源：引擎素质名表 */
 function talent_name(n) {
@@ -680,7 +681,7 @@ function night_ok_flag(cid) {
   if (EraChara.get(cid).talent.get(122) && sum(3) <= 12) return null;
   if (
     (EraChara.get(cid).cflag.get(42) || 0) === 79 &&
-    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&
+    ((EraChara.get(cid).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0 &&
     sum(3) <= 14
   ) {
     return null;
@@ -766,7 +767,7 @@ async function night_stalking_check(rand = default_rand) {
   if (EraChara.get(target).talent.get(0)) use_v = 0;
   if (
     (EraChara.get(target).cflag.get(42) || 0) === 79 &&
-    ((EraChara.get(target).cflag.get(40) || 0) & 64) !== 0
+    ((EraChara.get(target).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0
   ) {
     use_v = 0;
   }
@@ -897,7 +898,7 @@ async function dog_walk(rand = default_rand) {
     no_sex = 1; // 処女封印
   } else if (
     (EraChara.get(cid).cflag.get(42) || 0) === 79 &&
-    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&
+    ((EraChara.get(cid).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0 &&
     era_flag.clothing_system
   ) {
     no_sex = 1; // 貞操帯
@@ -996,7 +997,7 @@ async function onesho(rand = default_rand) {
     const special = EraChara.get(cid).cflag.get(42) || 0;
     const catheter =
       (special === 99 || special === 98) &&
-      ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&
+      ((EraChara.get(cid).cflag.get(40) || 0) & CLOTH_BIT.SPECIAL) !== 0 &&
       era_flag.clothing_system &&
       (EraChara.get(cid).cflag.get(1) || 0) < 2;
 

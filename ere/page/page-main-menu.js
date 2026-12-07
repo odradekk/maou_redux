@@ -55,9 +55,7 @@ const { NBSP, pad_display } = require('#/utils/display-width'); // #577：对齐
 const { print_button_grid } = require('#/utils/button-grid');
 const { item_of } = require('#/utils/item-of');
 const { FULL_WIDTH_SPACE } = require('#/data/page-const');
-
-/** 已加入角色数上限（[120] 召唤的满员门槛） */
-const MAX_CHARANUM = 90;
+const { MAX_CHARANUM } = require('#/data/chara-const');
 
 /** FLAG:36 → 子面板绘制函数（其余值回落物品/技能；#395 四支全部真身） */
 function draw_panel(active_panel) {

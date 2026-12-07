@@ -863,13 +863,13 @@ export default [
     file: 'ere/system/train/cloth.js',
     find: `    } else if (type >= 101 && type <= 200) {
       // ズボンタイプのツーピース
-      bits |= 4;
-      bits |= 16;
+      bits |= CLOTH_BIT.UPPER;
+      bits |= CLOTH_BIT.TROUSERS;
     }`,
     replace: `    } else if (type >= 101 && type <= 200) {
       // ズボンタイプのツーピース
-      bits |= 4;
-      bits |= 8;
+      bits |= CLOTH_BIT.UPPER;
+      bits |= CLOTH_BIT.SKIRT;
     }`,
     tests: ['cloth-func'],
     must_mention: '裤装两截（41=106 军服',
@@ -877,7 +877,7 @@ export default [
   {
     desc: 'M791 WEARING_CLOTH_ALL 胸罩装着删（bits |= 2 失效）',
     file: 'ere/system/train/cloth.js',
-    find: `      bits |= 2;
+    find: `      bits |= CLOTH_BIT.BRA;
     }
     const type = main_type(cid);`,
     replace: `    }
@@ -888,7 +888,7 @@ export default [
   {
     desc: 'M792 WEARING_CLOTH_ALL 和服/兔女郎免胸罩删（202/254 判恒假）',
     file: 'ere/system/train/cloth.js',
-    find: 'if (bits & 2 && (type === 202 || type === 254)) {',
+    find: 'if (bits & CLOTH_BIT.BRA && (type === 202 || type === 254)) {',
     replace: 'if (false) {',
     tests: ['cloth-func'],
     must_mention: '254 兔女郎装',
@@ -896,8 +896,8 @@ export default [
   {
     desc: 'M793 WEARING_CLOTH_ALL 尿布免内裤删（42=69 判恒假）',
     file: 'ere/system/train/cloth.js',
-    find: '    // オムツ着用時（CFLAG:42 == 69）のノーパン処理\n    if (bits & 1 && special_type(cid) === 69) {\n      bits -= 1;\n    }',
-    replace: '    // オムツ着用時（CFLAG:42 == 69）のノーパン処理（变异：删）',
+    find: '    // オムツ着用時（CFLAG:42 == 69）のノーパン処理\n    if (bits & CLOTH_BIT.PANTY && special_type(cid) === 69) {\n      bits -= CLOTH_BIT.PANTY;\n    }',
+    replace: '    // 变异：尿布免内裤处理删',
     tests: ['cloth-func'],
     must_mention: '尿布（42=69）→ 免内裤',
   },
@@ -905,7 +905,7 @@ export default [
     desc: 'M794 WEARING_CLOTH_ABLE 下装双剥改单剥（46 的位 16 剥除删）',
     file: 'ere/system/train/cloth.js',
     find: `  if (EraChara.get(cid).cflag.get(46) !== 0) {
-    bits -= bits & 16;
+    bits -= bits & CLOTH_BIT.TROUSERS;
   }`,
     replace: `  if (EraChara.get(cid).cflag.get(46) !== 0) {
     // 变异：位 16 不剥
@@ -963,7 +963,7 @@ export default [
   {
     desc: 'M801 SOILING_CLOTH_NO1 内裤置位删（bit 1 不置）',
     file: 'ere/system/train/cloth.js',
-    find: `  if (worn(cid) & 1) {
+    find: `  if (worn(cid) & CLOTH_BIT.PANTY) {
     era.print(\`《\${chara_name(cid)}的内衣沾满了尿》\`);
     mask = or_tflag45(mask, 1, in_train);
   }
@@ -972,7 +972,7 @@ export default [
 
 /**
  * soiling_cloth_no2：調教中のおもらし処理（大）——脱糞，`,
-    replace: `  if (worn(cid) & 1) {
+    replace: `  if (worn(cid) & CLOTH_BIT.PANTY) {
     era.print(\`《\${chara_name(cid)}的内衣沾满了尿》\`);
   }
   return mask;
@@ -1003,7 +1003,7 @@ export default [
   {
     desc: 'M804 train_message_b 服装前缀的基本服装支删（位 28 判恒假）',
     file: 'ere/system/train/com-caress.js',
-    find: '  } else if ((cloth_bits & 28) !== 0) {',
+    find: '  } else if ((cloth_bits & CLOTH_MASK.UPPER_OR_LOWER) !== 0) {',
     replace: '  } else if (false) {',
     tests: ['cloth-func'],
     must_mention: '基本服装前缀（get_clothtype_main2 取名）',
@@ -1734,7 +1734,7 @@ export default [
   {
     desc: 'M990 全裸分支漏保留贞操带位（42=79 且位 64 时 40=64 改 0）',
     file: 'ere/system/train/com-cloth.js',
-    find: `        set_worn(target, BIT_SPECIAL);`,
+    find: `        set_worn(target, CLOTH_BIT.SPECIAL);`,
     replace: `        set_worn(target, 0); // 变异：贞操带位不保留`,
     tests: ['com-cloth'],
     must_mention: '仅剩位 64',
@@ -1754,16 +1754,15 @@ export default [
   if (main_type(cid) >= 201) {
     return 0;
   }
-  if ((worn(cid) & BIT_UPPER) === 0) {
+  if ((worn(cid) & CLOTH_BIT.UPPER) === 0) {
     return 0;
   }`,
     replace: `function com110_able2t(cid) {
   if (main_type(cid) >= 201) {
     return 0;
   }
-  if ((worn(cid) & BIT_SKIRT) === 0) {
-    // 变异：条件错位
-    return 0;
+  if ((worn(cid) & CLOTH_BIT.SKIRT) === 0) {
+    return 0; // 变异：条件错位
   }`,
     tests: ['com-cloth'],
     must_mention: 'W:2 动作行',
@@ -1771,26 +1770,25 @@ export default [
   {
     desc: 'M993 W:1 的裙型位错（201-250 段落位 8 改位 16）',
     file: 'ere/system/train/com-cloth.js',
-    find: `          bits |= main_type(target) <= 250 ? BIT_SKIRT : BIT_TROUSERS;`,
-    replace: `          bits |= main_type(target) <= 250 ? BIT_TROUSERS : BIT_SKIRT; // 变异：位对调`,
+    find: `            main_type(target) <= 250 ? CLOTH_BIT.SKIRT : CLOTH_BIT.TROUSERS;`,
+    replace: `            main_type(target) <= 250 ? CLOTH_BIT.TROUSERS : CLOTH_BIT.SKIRT;`,
     tests: ['com-cloth'],
     must_mention: '201-250 裙型 → 位 4+8',
   },
   {
     desc: 'M994 W:5 洗濯条件错（CFLAG:43 改查 44）',
     file: 'ere/system/train/com-cloth.js',
-    find: `  if ((b & BIT_PANTY) === 0) {
+    find: `  if ((b & CLOTH_BIT.PANTY) === 0) {
     return 0;
   }
   if (laundry(cid, 43) !== 0) {
     return 0;
   }`,
-    replace: `  if ((b & BIT_PANTY) === 0) {
+    replace: `  if ((b & CLOTH_BIT.PANTY) === 0) {
     return 0;
   }
   if (laundry(cid, 44) !== 0) {
-    // 变异：洗濯位错
-    return 0;
+    return 0; // 变异：洗濯位错
   }`,
     tests: ['com-cloth'],
     must_mention: 'CFLAG:43 != 0 时 W:5 不出现',
@@ -1800,16 +1798,14 @@ export default [
     file: 'ere/system/train/com-cloth.js',
     find: `    if (
       result === 10 &&
-      worn(target) & BIT_SPECIAL &&
+      worn(target) & CLOTH_BIT.SPECIAL &&
       (special_type(target) === 11 || special_type(target) === 79)
     ) {
       era.print(\`\${clothtype_special_text(target)}被徒手撕破了。\`);
       await era.waitAnyKey();
       return 0;
-    }
-`,
-    replace: `    // 变异：徒手检查整块删（直落 L:0 撕破）
-`,
+    }`,
+    replace: `    // 变异：徒手检查整块删（直落 L:0 撕破）`,
     tests: ['com-cloth'],
     must_mention: '撕不动直接退出',
   },
@@ -1900,8 +1896,11 @@ export default [
   {
     desc: 'M1004 able1w 上下两半检查删（洗涤中两半也可重穿整件）',
     file: 'ere/system/train/com-cloth.js',
-    find: `  if (worn(cid) & BIT_UPPER || laundry(cid, 45) !== 0) {
-    if (worn(cid) & (BIT_SKIRT | BIT_TROUSERS) || laundry(cid, 46) !== 0) {
+    find: `  if (worn(cid) & CLOTH_BIT.UPPER || laundry(cid, 45) !== 0) {
+    if (
+      worn(cid) & (CLOTH_BIT.SKIRT | CLOTH_BIT.TROUSERS) ||
+      laundry(cid, 46) !== 0
+    ) {
       return 0;
     }
   }`,
@@ -1912,7 +1911,7 @@ export default [
   {
     desc: 'M1005 able5t 和服支删（202 下为裙也可脱内裤）',
     file: 'ere/system/train/com-cloth.js',
-    find: `  if (main_type(cid) === 202 && worn(cid) & BIT_SKIRT) {
+    find: `  if (main_type(cid) === 202 && worn(cid) & CLOTH_BIT.SKIRT) {
     return 0; // 和服下为裙时脱内裤不可
   }
   return 1;
@@ -3517,7 +3516,7 @@ export default [
     find: `  if (
     worn &&
     era_flag.clothing_system &&
-    (worn !== 64 || EraChara.get(cid).cflag.get(42) <= 70)
+    (worn !== CLOTH_BIT.SPECIAL || EraChara.get(cid).cflag.get(42) <= 70)
   )
     return 0;`,
     replace: '  // 变异：着衣检查删',
@@ -3657,14 +3656,18 @@ export default [
   {
     desc: 'M1110 com34/36 骑乘位衣物判定把目标号漏传（#222）',
     file: 'ere/system/train/com-service.js',
-    find: `  if (tequip_of(target, 58) && !(era.get('item:13') || 0) && NOITEM.value === 0)
-    return 0;
-  if (costume_blocked(target, 17)) return 0;
-  if (special(target) === 79 && worn(target) & 64 && clothes_on()) return 0;`,
-    replace: `  if (tequip_of(target, 58) && !(era.get('item:13') || 0) && NOITEM.value === 0)
-    return 0;
-  if (costume_blocked(17)) return 0; // 变异：误把位掩码当目标号
-  if (special(target) === 79 && worn(target) & 64 && clothes_on()) return 0;`,
+    find: `  if (costume_blocked(target, 17)) return 0;
+  if (
+    special(target) === 79 &&
+    worn(target) & CLOTH_BIT.SPECIAL &&
+    clothes_on()
+  )`,
+    replace: `  if (costume_blocked(17)) return 0; // 变异：误把位掩码当目标号
+  if (
+    special(target) === 79 &&
+    worn(target) & CLOTH_BIT.SPECIAL &&
+    clothes_on()
+  )`,
     tests: ['com-service'],
     must_mention: '30-38 号可用性检查',
   },
@@ -4948,7 +4951,7 @@ export default [
   {
     desc: 'M8166 A 失禁段：服形式的位条件 CFLAG:40 & 16 改 & 32',
     file: 'ere/system/train/train-message.js',
-    find: '  if (cflag40 & 16 && burst) {',
+    find: '  if (cflag40 & CLOTH_BIT.TROUSERS && burst) {',
     replace: '  if (cflag40 & 32 && burst) {',
     tests: ['train-message'],
     must_mention: '服放尿（40 & 16',
@@ -9663,9 +9666,9 @@ export default [
   {
     desc: 'M11143 com4 服装检查按 C 式「&& 优先」读错（位 1 不再吃 FLAG:37，脚本侧左结合，#517）',
     file: 'ere/system/train/com-caress.js',
-    find: '  if (((worn & 1) !== 0 || (worn & 16) !== 0) && era_flag.clothing_system) {',
+    find: '  if (\n    ((worn & CLOTH_BIT.PANTY) !== 0 || (worn & CLOTH_BIT.TROUSERS) !== 0) &&\n    era_flag.clothing_system\n  ) {',
     replace:
-      '  if ((worn & 1) !== 0 || ((worn & 16) !== 0 && era_flag.clothing_system)) {',
+      '  if (\n    (worn & CLOTH_BIT.PANTY) !== 0 ||\n    ((worn & CLOTH_BIT.TROUSERS) !== 0 && era_flag.clothing_system)\n  ) {',
     tests: ['com-caress'],
     must_mention: 'FLAG:37 关 → 位 1 不挡',
   },
@@ -10569,10 +10572,10 @@ export default [
     file: 'ere/system/train/cloth.js',
     find: `      // 洗衣状态不再设置：洗涤即时完成，尿布下次着衣即可穿回
       set_mask(mask() - 16);
-      if (worn(cid) & 64) {`,
+      if (worn(cid) & CLOTH_BIT.SPECIAL) {`,
     replace: `      era.set(\`cflag:\${cid}:47\`, 2); // 变异：洗衣状态复辟
       set_mask(mask() - 16);
-      if (worn(cid) & 64) {`,
+      if (worn(cid) & CLOTH_BIT.SPECIAL) {`,
     tests: ['cloth-func'],
     must_mention: '洗衣状态不再设置（洗过不留占用）',
   },
@@ -10607,9 +10610,9 @@ export default [
     desc: 'M13009 内裤洗涤的洗衣状态复辟（CFLAG:43 又置 2）',
     file: 'ere/system/train/cloth.js',
     find: `    // 洗衣状态不再设置：洗涤即时完成，下次着衣即可穿回
-    if (worn(cid) & 1) {`,
+    if (worn(cid) & CLOTH_BIT.PANTY) {`,
     replace: `    era.set(\`cflag:\${cid}:43\`, 2); // 变异：洗衣状态复辟
-    if (worn(cid) & 1) {`,
+    if (worn(cid) & CLOTH_BIT.PANTY) {`,
     tests: ['cloth-func'],
     must_mention: '洗衣状态不再设置',
   },

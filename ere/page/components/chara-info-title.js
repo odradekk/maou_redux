@@ -35,12 +35,10 @@ const { chara_name } = require('#/utils/callname-utils');
 const { NBSP, pad_display, pad_left } = require('#/utils/display-width');
 const { default_rand } = require('#/utils/numeric');
 const { print_cell_grid } = require('#/utils/text-grid');
+const { TALENT } = require('#/data/chara-const');
 
 // 素质编号（yml/Talent.yml 的名字表；本项目用编号 + 行尾注释寻址）
-const TALENT_AIBA = 85; // 爱慕
-const TALENT_INRAN = 76; // 淫乱
 const TALENT_MAOU_SHADOW = 292; // 魔王之影（寿命倒计时的显示位）
-const TALENT_MAN = 122; // 男人
 
 /** FLAG:5 开局设置位图的分位（设置页对应开关的标签见各常量行尾注释） */
 const BIT_AGE = 12; // 显示角色的年龄
@@ -91,7 +89,7 @@ function show_info_title(cid, rand = default_rand) {
     },
   ];
   // 爱慕优先于淫乱，两者都不命中时该格留空（原来的五个全角空格占位）
-  if (talent(cid, TALENT_AIBA) !== 0) {
+  if (talent(cid, TALENT.IN_LOVE) !== 0) {
     cells.push({
       type: 'text',
       content: '<爱慕>',
@@ -101,7 +99,7 @@ function show_info_title(cid, rand = default_rand) {
         color: ENAMORED_COLOR,
       },
     });
-  } else if (talent(cid, TALENT_INRAN) !== 0) {
+  } else if (talent(cid, TALENT.LEWD) !== 0) {
     cells.push({
       type: 'text',
       content: '<淫乱>',
@@ -209,7 +207,7 @@ async function show_block(cid) {
         content: `身高 ${size_str(cid, 453)} cm\u3000B ${size_str(cid, 455)} cm`,
       },
     ];
-    if (talent(cid, TALENT_MAN) === 0) {
+    if (talent(cid, TALENT.MALE) === 0) {
       bust.push({ content: pad_display(`(${cup_size(cid)})`, 7) });
     } else {
       bust.push({ content: NBSP.repeat(7) }); // （男性不显示罩杯，补 7 格保持行宽）

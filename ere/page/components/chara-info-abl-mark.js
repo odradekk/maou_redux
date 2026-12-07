@@ -25,10 +25,7 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const { print_cell_grid } = require('#/utils/text-grid');
-
-/** 素质编号（yml/Talent.yml 的名字表；编号 + 注释寻址） */
-const TALENT_FUTA = 121; // 扶她
-const TALENT_MAN = 122; // 男人
+const { TALENT } = require('#/data/chara-const');
 
 /** 能力编号（yml/Abl.yml） */
 const ABL_CLITORIS = 0; // 阴蒂感觉（男体显示为阴茎感觉）
@@ -91,8 +88,8 @@ function bar_text(cur, max, len) {
  */
 function show_info_abl(cid) {
   const t = (index) => EraChara.get(cid).talent.get(index) || 0;
-  const male = t(TALENT_MAN) !== 0;
-  const penis = male || t(TALENT_FUTA) !== 0;
+  const male = t(TALENT.MALE) !== 0;
+  const penis = male || t(TALENT.FUTANARI) !== 0;
   const cells = [];
 
   for (let abl = 0; abl < 41; abl += 1) {

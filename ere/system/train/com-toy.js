@@ -39,6 +39,7 @@ const { confirm_lost_virgin } = require('#/system/train/com-vaginasex');
 const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { NOITEM } = require('#/data/noitem-const');
+const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
 // syokusyu_milk 的真身在触手族文件（#227/J17 导出；#548 起调用点换真身）——
 // 族模块只能函数内延迟 require，见 equip_com16 的注释
 
@@ -982,20 +983,22 @@ async function equip_com19() {
 
 const tool_filtered = () => (era_flag.order_filter & 2) !== 0;
 const lower_worn = (cid) =>
-  (EraChara.get(cid).cflag.get(40) & 17) !== 0 && era_flag.clothing_system;
+  (EraChara.get(cid).cflag.get(40) & CLOTH_MASK.PANTY_OR_TROUSERS) !== 0 &&
+  era_flag.clothing_system;
 const upper_worn = (cid) =>
-  (EraChara.get(cid).cflag.get(40) & 6) !== 0 && era_flag.clothing_system;
+  (EraChara.get(cid).cflag.get(40) & CLOTH_MASK.BRA_OR_UPPER) !== 0 &&
+  era_flag.clothing_system;
 const diaper_worn = (cid) =>
   EraChara.get(cid).cflag.get(42) === 69 &&
-  (EraChara.get(cid).cflag.get(40) & 64) !== 0 &&
+  (EraChara.get(cid).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
   era_flag.clothing_system;
 const chastity_belt_worn = (cid) =>
   EraChara.get(cid).cflag.get(42) === 79 &&
-  (EraChara.get(cid).cflag.get(40) & 64) !== 0 &&
+  (EraChara.get(cid).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
   era_flag.clothing_system;
 const zooko_worn = (cid) =>
   EraChara.get(cid).cflag.get(42) === 11 &&
-  (EraChara.get(cid).cflag.get(40) & 64) !== 0 &&
+  (EraChara.get(cid).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0 &&
   era_flag.clothing_system;
 const normal_scene_blocked = (cid) =>
   tq(cid, 90) || tq(cid, 89) || tq(cid, 88) || tq(cid, 55);
@@ -1204,7 +1207,7 @@ com_able_family.register(18, async () => {
   const worn = EraChara.get(cid).cflag.get(40);
   return worn &&
     era_flag.clothing_system &&
-    (worn !== 64 || EraChara.get(cid).cflag.get(42) <= 70)
+    (worn !== CLOTH_BIT.SPECIAL || EraChara.get(cid).cflag.get(42) <= 70)
     ? 0
     : 1;
 });

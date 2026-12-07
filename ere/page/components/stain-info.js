@@ -21,6 +21,7 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_name } = require('#/utils/callname-utils');
+const { TALENT } = require('#/data/chara-const');
 
 /** 六个部位的行首（六个分支，三段逐字相同） */
 const STAIN_PARTS = [
@@ -47,10 +48,6 @@ const PART_PENIS = 2;
 const PART_VAGINA = 3;
 const PART_BREAST = 5;
 
-/** 素质编号（yml/Talent.yml） */
-const TALENT_FUTA = 121; // 扶她
-const TALENT_MAN = 122; // 男人
-
 /**
  * 一方角色的六行污渍（三方各一段，三段同形）。
  *
@@ -60,11 +57,15 @@ const TALENT_MAN = 122; // 男人
 function print_stain_block(head, cid) {
   const t = (index) => EraChara.get(cid).talent.get(index) || 0;
   for (let count = 0; count < STAIN_PARTS.length; count += 1) {
-    if (count === PART_PENIS && t(TALENT_FUTA) === 0 && t(TALENT_MAN) === 0) {
+    if (
+      count === PART_PENIS &&
+      t(TALENT.FUTANARI) === 0 &&
+      t(TALENT.MALE) === 0
+    ) {
       continue;
     }
-    if (count === PART_VAGINA && t(TALENT_MAN) !== 0) continue;
-    if (count === PART_BREAST && t(TALENT_MAN) !== 0) continue;
+    if (count === PART_VAGINA && t(TALENT.MALE) !== 0) continue;
+    if (count === PART_BREAST && t(TALENT.MALE) !== 0) continue;
     const fragments = [{ content: head + STAIN_PARTS[count] }];
     const value = EraChara.get(cid).stain.get(count) || 0;
     for (const { bit, text } of STAIN_BITS) {

@@ -77,6 +77,7 @@ const {
   ABL_C_TIERS_COM0,
   abl_tier,
 } = require('#/data/train-source-const');
+const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
 
 // —— 纯数据表（错一格不会报错——每档的用例与变异条目固定住） ——
 
@@ -2069,7 +2070,7 @@ async function print_pregnancy_kick(target, target_name) {
     EraChara.get(target).talent.get(153) &&
     EraChara.get(target).cflag.get(110) <= era_flag.day_count + 10 &&
     (EraChara.get(target).cflag.get(42) !== 11 ||
-      (EraChara.get(target).cflag.get(40) & 64) === 0)
+      (EraChara.get(target).cflag.get(40) & CLOTH_BIT.SPECIAL) === 0)
   ) {
     era.print(`${target_name}圆滚滚的腹部里、微微感觉到胎儿在踢脚……`);
   }
@@ -2085,9 +2086,9 @@ async function train_message_b_0() {
   const cloth_bits = EraChara.get(target).cflag.get(40);
   const special_type = EraChara.get(target).cflag.get(42);
   let line = '';
-  if ((cloth_bits & 64) !== 0 && special_type <= 50) {
+  if ((cloth_bits & CLOTH_BIT.SPECIAL) !== 0 && special_type <= 50) {
     line += `隔着${clothtype_special_text(target)}、`;
-  } else if ((cloth_bits & 28) !== 0) {
+  } else if ((cloth_bits & CLOTH_MASK.UPPER_OR_LOWER) !== 0) {
     line += `隔着${clothtype_main2_text(target)}、`;
   } else if (cloth_bits !== 0) {
     line += '隔着内衣、';
@@ -2327,7 +2328,7 @@ async function train_message_b_3(rand) {
   } else if (a > v && a < 50) {
     // 命令下的起步（着衣/性格/摄像机前）
     let line = `在${player_name}要求自慰的命令下、${target_name}`;
-    if (EraChara.get(target).cflag.get(40) & 8) {
+    if (EraChara.get(target).cflag.get(40) & CLOTH_BIT.SKIRT) {
       line += `${clothtype_main2_text(target)}的前摆提了起来、露出了性器官、`;
     }
     if (EraChara.get(target).talent.get(15)) {
@@ -2616,7 +2617,7 @@ async function train_message_b_6() {
   const clear_minded = era_tflag.get(899) === 0;
   const full_cloth =
     EraChara.get(target).cflag.get(42) === 11 &&
-    (EraChara.get(target).cflag.get(40) & 64) !== 0;
+    (EraChara.get(target).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0;
 
   if (teq(89) && full_cloth) {
     // 流浪狗隔着布偶装舔舐，前缀、服装与后文合为一行
@@ -2732,7 +2733,7 @@ async function train_message_b_7() {
   if (teq(53)) {
     line += '在摄像机前';
   }
-  const cloth_front = EraChara.get(target).cflag.get(40) & 8;
+  const cloth_front = EraChara.get(target).cflag.get(40) & CLOTH_BIT.SKIRT;
   if (cloth_front && abl(17) !== 0) {
     line += `${clothtype_main2_text(target)}的前摆翻了上去、`;
   }
@@ -2777,7 +2778,7 @@ async function train_message_b_7() {
   // 贞操带
   if (
     EraChara.get(target).cflag.get(42) === 79 &&
-    (EraChara.get(target).cflag.get(40) & 64) !== 0
+    (EraChara.get(target).cflag.get(40) & CLOTH_BIT.SPECIAL) !== 0
   ) {
     era.print(`然后、${target_name}的阴部、被结实的贞操带紧紧保护着。`);
   }
@@ -2814,7 +2815,7 @@ async function train_message_b_8() {
   const g_spot =
     era_flag.prevcom === 8 && EraChara.get(era_flag.player).abl.get(12) >= 3;
   const cloth_front =
-    (EraChara.get(target).cflag.get(40) & 8) !== 0 &&
+    (EraChara.get(target).cflag.get(40) & CLOTH_BIT.SKIRT) !== 0 &&
     EraChara.get(target).abl.get(17) !== 0;
 
   // 前缀先写入 finger_prefix，
@@ -3387,10 +3388,10 @@ function cloth_blocked(target, bits) {
   if ((worn & bits) !== 0 && flag37) {
     return true;
   }
-  if (special === 69 && (worn & 64) !== 0 && flag37) {
+  if (special === 69 && (worn & CLOTH_BIT.SPECIAL) !== 0 && flag37) {
     return true;
   }
-  return special === 11 && (worn & 64) !== 0 && flag37;
+  return special === 11 && (worn & CLOTH_BIT.SPECIAL) !== 0 && flag37;
 }
 
 /** 助手嫌弃污物的共用判定（顺从 3 以下 + 反感污臭 + 非不怕脏 → 不可） */
@@ -3555,7 +3556,10 @@ com_able_family.register(4, async () => {
   // JavaScript 的 && 优先，因此需显式括起两位的或条件。
   // 整体等价于 `(CFLAG:40 & 17) && FLAG:37`（#517）。
   const worn = EraChara.get(target).cflag.get(40);
-  if (((worn & 1) !== 0 || (worn & 16) !== 0) && era_flag.clothing_system) {
+  if (
+    ((worn & CLOTH_BIT.PANTY) !== 0 || (worn & CLOTH_BIT.TROUSERS) !== 0) &&
+    era_flag.clothing_system
+  ) {
     return 0;
   }
   if (cloth_blocked(target, 0)) {
@@ -3579,10 +3583,14 @@ com_able_family.register(5, async () => {
   // 胸罩或上装（位 2|4）
   const worn = EraChara.get(target).cflag.get(40);
   const special = EraChara.get(target).cflag.get(42);
-  if ((worn & 6) !== 0 && era_flag.clothing_system) {
+  if ((worn & CLOTH_MASK.BRA_OR_UPPER) !== 0 && era_flag.clothing_system) {
     return 0;
   }
-  if (special === 11 && (worn & 64) !== 0 && era_flag.clothing_system) {
+  if (
+    special === 11 &&
+    (worn & CLOTH_BIT.SPECIAL) !== 0 &&
+    era_flag.clothing_system
+  ) {
     return 0;
   }
   return 1;
@@ -3703,7 +3711,11 @@ com_able_family.register(8, async () => {
   // 贞操带（79）
   const worn = EraChara.get(target).cflag.get(40);
   const special = EraChara.get(target).cflag.get(42);
-  if (special === 79 && (worn & 64) !== 0 && era_flag.clothing_system) {
+  if (
+    special === 79 &&
+    (worn & CLOTH_BIT.SPECIAL) !== 0 &&
+    era_flag.clothing_system
+  ) {
     return 0;
   }
   if (EraChara.get(target).talent.get(273)) {
