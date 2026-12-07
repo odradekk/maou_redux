@@ -44,6 +44,7 @@ const { unit_check, mon_check, set_vil } = require('#/system/dungeon/labo-map');
 const { ending_2 } = require('#/system/ending/ending-screen');
 const dungeon_bitch_mod = require('#/kojo/kojo-dungeon-bitch'); // （真身 #184；模块对象引用，测试可替换）
 const { default_rand } = require('#/utils/numeric');
+const { EQUIP_EFFECT } = require('#/data/equip-const');
 
 /** 名字承载（#5 决议；savestr 通道不存在，dungeon.js 同款） */
 function name_of(cid) {
@@ -77,11 +78,11 @@ async function unit_move(a, walk20, rand) {
   }
 
   // 装備効果(侵攻)（W:8 = 17，#174 真身）
-  if (equip_check(a, 17) > 0) {
+  if (equip_check(a, EQUIP_EFFECT.INVASION_UP) > 0) {
     x *= 2;
   }
   // 装備効果(試練)（W:8 = 19）
-  if (equip_check(a, 19) > 0) {
+  if (equip_check(a, EQUIP_EFFECT.INVASION_DOWN) > 0) {
     x = Math.floor(x / 2);
   }
 
@@ -292,12 +293,18 @@ async function dungeon_map(a, rand) {
 
   // —— 休憩フェイズ ——
   // 装備効果(キャンプ)（W:8 = 18）：休憩位 0 且 RESULT > 0 → +1
-  if (!(EraChara.get(a).cflag.rest_flag & 1) && equip_check(a, 18) > 0) {
+  if (
+    !(EraChara.get(a).cflag.rest_flag & 1) &&
+    equip_check(a, EQUIP_EFFECT.BARRIER) > 0
+  ) {
     EraChara.get(a).cflag.rest_flag += 1;
   }
 
   // 装備効果(キャンプ禁止)（W:8 = 19）：休憩位 1 且 RESULT > 0 → -1
-  if (EraChara.get(a).cflag.rest_flag & 1 && equip_check(a, 19) > 0) {
+  if (
+    EraChara.get(a).cflag.rest_flag & 1 &&
+    equip_check(a, EQUIP_EFFECT.INVASION_DOWN) > 0
+  ) {
     EraChara.get(a).cflag.rest_flag -= 1;
   }
 

@@ -75,6 +75,7 @@ const {
   name_benki_menu,
   get_exp_benki_menu,
 } = require('#/system/train/benki');
+const { EQUIP_EFFECT } = require('#/data/equip-const');
 
 /**
  * CAMPAIGN_MONSTER_LIST_{FLAG:400} 族：战役迷宫的出现怪物表（#469，
@@ -293,8 +294,8 @@ function speed_plus(atker, rand) {
     speed_x += 1;
   }
   // 装備効果（速度UP = 3 / 速度減 = 12）
-  speed_x += equip_check(atker, 3);
-  speed_x -= equip_check(atker, 12);
+  speed_x += equip_check(atker, EQUIP_EFFECT.SPEED_UP);
+  speed_x -= equip_check(atker, EQUIP_EFFECT.SPEED_DOWN);
   return speed_x - speed_y;
 }
 
@@ -595,7 +596,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
   }
 
   // 装備品効果（伤害增加 = 1）
-  const dmg_up = equip_check(arg0, 1);
+  const dmg_up = equip_check(arg0, EQUIP_EFFECT.DAMAGE_UP);
   let dmg = EraChara.get(arg0).cflag.attack; // DMG = CFLAG:11
   if (dmg_up > 0) {
     dmg *= dmg_up + 1;
@@ -1112,7 +1113,7 @@ async function death_check(arg0) {
     // 键是怪物识别号，不是配下怪物号的域，文件头注释）
     const z = EraChara.get(arg0).cflag.subjugated_monster;
     // 装備効果(支配) = 9
-    if (equip_check(arg0, 9) > 0 && z < column.id) {
+    if (equip_check(arg0, EQUIP_EFFECT.DOMINATE) > 0 && z < column.id) {
       EraChara.get(arg0).cflag.subjugated_monster = column.id; // CFLAG:570（门面）
       era.print(`${name_of(arg0)}捕捉了濒死的怪物，并支配了其精神。`);
       await era.waitAnyKey();

@@ -44,6 +44,7 @@ const monster_skill_mod = require('#/system/dungeon/monster-skill');
 const battle = require('#/system/dungeon/dungeon-battle');
 const { party_del } = require('#/system/dungeon/dungeon-party');
 const { default_rand } = require('#/utils/numeric');
+const { EQUIP_EFFECT } = require('#/data/equip-const');
 
 /** 名字承载（#5 决议） */
 function name_of(cid) {
@@ -178,11 +179,11 @@ function speed_plus2(a, b, rand) {
   }
 
   // 奴隶的装备（速度UP 3 / 速度減 12）
-  speed_x += equip_check(a, 3);
-  speed_x -= equip_check(a, 12);
+  speed_x += equip_check(a, EQUIP_EFFECT.SPEED_UP);
+  speed_x -= equip_check(a, EQUIP_EFFECT.SPEED_DOWN);
   // 换手全局 A 查勇者装备的写法——ere 侧直接对 b 查
-  speed_y += equip_check(b, 3);
-  speed_y -= equip_check(b, 12);
+  speed_y += equip_check(b, EQUIP_EFFECT.SPEED_UP);
+  speed_y -= equip_check(b, EQUIP_EFFECT.SPEED_DOWN);
 
   return speed_x - speed_y;
 }

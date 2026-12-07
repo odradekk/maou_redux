@@ -97,6 +97,7 @@ const {
 const { ending_2 } = require('#/system/ending/ending-screen');
 const dungeon_bitch_mod = require('#/kojo/kojo-dungeon-bitch');
 const { default_rand } = require('#/utils/numeric');
+const { EQUIP_EFFECT } = require('#/data/equip-const');
 
 const {
   campaign_room,
@@ -395,11 +396,11 @@ async function advance_dungeon_walk(ctx) {
   }
 
   // 装備効果(侵攻)（W:8 = 17，#174 真身）
-  if (equip_check(arg0, 17) > 0) {
+  if (equip_check(arg0, EQUIP_EFFECT.INVASION_UP) > 0) {
     walk *= 2;
   }
   // 装備効果(試練)（W:8 = 19）
-  if (equip_check(arg0, 19) > 0) {
+  if (equip_check(arg0, EQUIP_EFFECT.INVASION_DOWN) > 0) {
     walk = Math.floor(walk / 2);
   }
 
@@ -818,16 +819,16 @@ async function dungeon_facility_phase(ctx) {
   // 此处复用同一槽）
   const trap_ctx = ctx.move_ctx;
   // 装備効果(陷阱誘発)（W:8 = 20）
-  if (equip_check(trap_target, 20) > 0) {
+  if (equip_check(trap_target, EQUIP_EFFECT.TRAP_INDUCE) > 0) {
     await trap_mod.dungeon_trap(
       trap_target,
-      equip_check(trap_target, 20),
+      equip_check(trap_target, EQUIP_EFFECT.TRAP_INDUCE),
       rand_n,
       trap_ctx,
     );
   } else {
     // 装備効果(陷阱避け)（W:8 = 16）：RESULT < RAND:10 时触发
-    if (equip_check(trap_target, 16) < rand_n(10)) {
+    if (equip_check(trap_target, EQUIP_EFFECT.TRAP_AVOID) < rand_n(10)) {
       await trap_mod.dungeon_trap(trap_target, 0, rand_n, trap_ctx);
     }
   }
@@ -1438,7 +1439,7 @@ async function dungeon_rest_phase(ctx) {
     if (camper <= 0) {
       continue;
     }
-    if (equip_check(camper, 18) > 0) {
+    if (equip_check(camper, EQUIP_EFFECT.BARRIER) > 0) {
       if (!(EraChara.get(camper).cflag.rest_flag & 1)) {
         EraChara.get(camper).cflag.rest_flag += 1;
       }
@@ -1452,7 +1453,7 @@ async function dungeon_rest_phase(ctx) {
     }
     if (
       EraChara.get(camper).cflag.rest_flag & 1 &&
-      equip_check(camper, 19) > 0
+      equip_check(camper, EQUIP_EFFECT.INVASION_DOWN) > 0
     ) {
       EraChara.get(camper).cflag.rest_flag -= 1;
     }
