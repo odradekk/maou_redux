@@ -84,6 +84,7 @@ const { juel_settled } = require('#/utils/train-settle');
 const { NBSP, pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { LIGHT_SALMON } = require('#/data/page-const');
 const { PALAMLV } = require('#/data/palam-level-const');
+const { SETTING_BIT } = require('#/data/setting-const');
 
 /**
  * ABLUPxx 是 run_juel_check 输入分发的全部目标。ABLUP_IDS 是
@@ -413,7 +414,7 @@ async function run_juel_check() {
     // 自动升级点数（FLAG:5 位 35 置位时）：不进交互，直接收尾；
     // 三次 auto_ablup（目标 / 助手 assi>0 / 魔王）自 #467 起调真身
     // （ere/system/train/ablup.js 的 auto_ablup）
-    if (getbit(era_flag.game_settings, 35)) {
+    if (getbit(era_flag.game_settings, SETTING_BIT.AUTO_PROMOTE)) {
       // auto_ablup 三连：目标 → 助手（仅 assi > 0）→ 魔王
       await auto_ablup();
       if ((era_flag.assi || 0) > 0) {

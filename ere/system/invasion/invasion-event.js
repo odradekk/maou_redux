@@ -19,6 +19,7 @@ const { print_progress_line } = require('#/system/invasion/invasion-progress');
 const { MAX_CHARANUM } = require('#/event/enter-enemy');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /**
  * invasion_event：侵略中途事件的 RAND:10 分发。
@@ -61,7 +62,7 @@ async function invasion_event(
 
 /** FLAG:5 位 7（128）：狂王俘虏线的开关（`FLAG:5 & 128`，31 位内位运算直接可用） */
 function captive_route() {
-  return (era_flag.game_settings & 128) !== 0;
+  return (era_flag.game_settings & SETTING_MASK.NTR) !== 0;
 }
 
 /**

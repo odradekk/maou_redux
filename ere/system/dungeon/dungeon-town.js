@@ -53,6 +53,7 @@ const {
 // 'TOWN' 档随 H16 #185 齐备）。经模块对象引用，测试可替换导出。
 const bitch_mod = require('#/kojo/kojo-dungeon-bitch');
 const { default_rand } = require('#/utils/numeric');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /** 名字承载（#5 决议；savestr 通道不存在，dungeon.js 先例） */
 function name_of(cid) {
@@ -142,7 +143,7 @@ async function dungeon_town(arg0, rand = default_rand) {
 async function town_pt_rest(pm0, pm1, pm2, rand_n) {
   void rand_n;
   const pm = [pm0, pm1, pm2];
-  if (era_flag.game_settings & 32) {
+  if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
     era.print(
       `${name_of(pm[0])}的队伍在旅馆里进行了修整，恢复着冒险的疲惫……（HP、气力全恢复）`,
     ); // （%SAVESTR:PM% = 队长名）
@@ -174,7 +175,7 @@ async function town_pt_funding(pm0, pm1, pm2, rand_n) {
   const pm = [pm0, pm1, pm2];
   // 仕送り（援助金合算）
   const local = fi_pt_funding(pm[0], pm[1], pm[2]);
-  if (era_flag.game_settings & 32) {
+  if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
     // PRINTFORM…PRINTV…PRINTFORML 三段拼一行（文件头：彩色数值段归并）
     era.print(
       `${name_of(pm[0])}的队伍接受了故乡的支持者的援助，每人获得了${local}点资金。`,
@@ -283,7 +284,7 @@ function town_sell(arg) {
   if (!loot) {
     return;
   }
-  if (era_flag.game_settings & 32) {
+  if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
     era.print(`${name_of(arg)}把战利品换成了钱，获得了${loot}点资金。`);
   }
   EraChara.get(arg).cflag.money += loot; // CFLAG:580 += CFLAG:581
@@ -304,7 +305,7 @@ async function town_hoshounin(arg) {
     return;
   }
   const local = EraChara.get(0).cflag.level * 8 + 500; // （CFLAG:0:9 = 魔王等级）
-  if (era_flag.game_settings & 32) {
+  if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
     era.print(`作为担保人的${name_of(arg)}又去借钱了，债务增加了${local}点……`);
   }
   EraChara.get(arg).cflag.debt -= local; // CFLAG:582 -= LOCAL（patch 门面）
@@ -385,7 +386,7 @@ async function town_hensai(arg) {
     Math.trunc(cash / 2),
   );
 
-  if (era_flag.game_settings & 32) {
+  if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
     era.print(
       `${name_of(arg)}将总计${EraChara.get(arg).cflag.debt}的债务归还了${local}点。`,
     );
@@ -407,14 +408,14 @@ async function town_loan(arg, rand_n) {
   }
   if (EraChara.get(arg).cflag.debt < -50000) {
     // 负债累累（打印有 FLAG:5&32 检查，数值分支无检查）
-    if (era_flag.game_settings & 32) {
+    if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
       era.print(`${name_of(arg)}负债累累，再也没人愿意借钱给她了……`);
     }
     return;
   }
   // 借款判定（RAND:(260 + CFLAG:151) < 50——此处善恶值显式带 ARG）
   if (rand_n(260 + EraChara.get(arg).cflag.karma) < 50) {
-    if (era_flag.game_settings & 32) {
+    if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
       era.print(`${name_of(arg)}借了1000点资金。`);
     }
     EraChara.get(arg).cflag.debt -= 1000; // CFLAG:582 -= 1000
@@ -430,7 +431,7 @@ async function town_loan(arg, rand_n) {
  */
 async function town_pt_shopping(pm0, pm1, pm2, rand_n = default_rand) {
   const pm = [pm0, pm1, pm2];
-  if (era_flag.game_settings & 32) {
+  if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
     era.print(`${name_of(pm[0])}的队伍在道具店进行了攻略的准备工作…`);
   }
   for (let lcount = 0; lcount < 3; lcount += 1) {
@@ -491,7 +492,7 @@ async function town_pt_planning(pm0, pm1, pm2, rand_n) {
     EraChara.get(pm[0]).talent.calm ||
     EraChara.get(pm[0]).talent.evil_woman;
   if (hero_or_die) {
-    if (era_flag.game_settings & 32) {
+    if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
       era.print(`满腔热血的${name_of(pm[0])}的队伍决定向地下城的最深处进发。`);
     }
     for (const cid of pm) {
@@ -502,7 +503,7 @@ async function town_pt_planning(pm0, pm1, pm2, rand_n) {
     return 0; // A = PM:0; RETURN 0
   }
 
-  if (era_flag.game_settings & 32) {
+  if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
     era.print(`${name_of(pm[0])}的队伍制定了新的冒险计划。`);
   }
 
@@ -562,7 +563,7 @@ async function town_pt_planning(pm0, pm1, pm2, rand_n) {
   }
 
   // —— 進行処理（GOTO INTO_DEEPER 经闭包实现）——
-  const show = (era_flag.game_settings & 32) !== 0;
+  const show = (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
   let goal = 0; // GOAL（#DIM 初值 0）
   let start_floor = 0; // START_FLOOR
   const into_deeper = () => {
@@ -687,7 +688,7 @@ async function town_pt_party(pm0, pm1, pm2, rand_n) {
   // おかねがある / お流れ
   const total = cost[0] + cost[1] + cost[2];
   if (total !== 0) {
-    if (era_flag.game_settings & 32) {
+    if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
       era.print(`${name_of(pm[0])}的队伍进行了丰盛的晚宴，预祝冒险的成功……`);
     }
     for (let lcount = 0; lcount < 3; lcount += 1) {

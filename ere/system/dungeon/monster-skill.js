@@ -18,9 +18,10 @@ const { battle_column } = require('#/system/dungeon/battle-state');
 const { monstername } = require('#/system/dungeon/monster-data');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 async function print_battle_line(text) {
-  if ((era_flag.game_settings & 32) !== 0) {
+  if ((era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     await era.printAndWait(text);
   }
 }

@@ -37,6 +37,7 @@ const { get_enemy } = require('#/event/enter-enemy');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { print_button_grid } = require('#/utils/button-grid');
 const { default_rand } = require('#/utils/numeric');
+const { SETTING_BIT } = require('#/data/setting-const');
 
 /**
  * RESTART 语义的 ere 侧信号（control-flow.md:376-377「回到当前函数开头重新
@@ -291,7 +292,7 @@ function raid_rejected(cid) {
   // 配置页的 [10] 开关）
   if (
     EraChara.get(cid).talent.pregnant === 1 &&
-    getbit(era_flag.game_settings, 10) === 0
+    getbit(era_flag.game_settings, SETTING_BIT.PREGNANCY_INTERCEPT) === 0
   ) {
     return true;
   }
@@ -327,7 +328,7 @@ function brute_rejected(cid) {
   // 孕妇（TALENT:153）且未开「怀孕时的迎击・临月调教」位（FLAG:5 位 10）
   if (
     EraChara.get(cid).talent.pregnant === 1 &&
-    getbit(era_flag.game_settings, 10) === 0
+    getbit(era_flag.game_settings, SETTING_BIT.PREGNANCY_INTERCEPT) === 0
   ) {
     return true;
   }

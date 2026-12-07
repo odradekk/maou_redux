@@ -54,6 +54,7 @@ const { char_body_generate_wapped } = require('#/system/chara/chara-body'); // #
 const { show_chara_info } = require('#/page/page-chara-info-show'); // #390 起真身
 const { enterenemy_koujo } = require('#/kojo/kojo-system');
 const { MAX_CHARANUM } = require('#/data/chara-const');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /**
  * GETCHARA(n) 单参形式的等价物（event-endcheck.js 同款扁平化）：
@@ -205,7 +206,7 @@ async function enter_enemy(arg0 = 0, rand) {
     await era.waitAnyKey(); // WAIT
 
     // 勇者LVUP（FLAG:5 & 2：勇者基础等级校正开关）
-    if ((settings & 2) !== 0) {
+    if ((settings & SETTING_MASK.HERO_ENHANCE) !== 0) {
       // FLAG:60 勇者基礎レベル補正（event 域内直写）
       era_flag.add(60, 1);
       era.print(

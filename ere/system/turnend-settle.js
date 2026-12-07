@@ -65,6 +65,7 @@ const { dungeon_after } = require('#/system/dungeon/dungeon-after');
 const { marriage_day } = require('#/system/dungeon/marriage-day');
 const { auto_execution } = require('#/event/event-execution-batch');
 const { EQUIP_EFFECT } = require('#/data/equip-const');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /** RAND:N（0..N-1）的等价物 */
 function rand(n) {
@@ -574,12 +575,12 @@ async function settle_in_train_window(target_pool) {
   // 的调教窗口内，口上/装备通道的调教域表都在）。EXECUTION_MINI 只出现在
   // 注释里、不是调用点，不进批处理清单。FLAG:5 的位 3 开局为 0
   //（EVENTFIRST 开局置 17179934119）
-  if ((era_flag.game_settings || 0) & 8) {
+  if ((era_flag.game_settings || 0) & SETTING_MASK.HERO_AUTO_EXECUTION) {
     await auto_execution();
   }
 
   // 「战斗日志 SKIP 中断」开关（FLAG:5 位 9）开着则强制等键
-  if (((era_flag.game_settings || 0) >> 9) & 1) {
+  if (((era_flag.game_settings || 0) & SETTING_MASK.BATTLE_LOG_SKIP) !== 0) {
     await era.waitAnyKey(true); // FORCEWAIT
   } else {
     await era.waitAnyKey(); // WAIT

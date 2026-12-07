@@ -37,6 +37,7 @@ const { weapon_restore } = require('#/system/equip/weapon-restore');
 // 模块对象引用（dungeon-battle.test.js / dungeon-magic.test.js 先例）：
 // duel_attack / speed_plus2 在测试里整体可替换
 const battle2 = require('#/system/dungeon/dungeon-battle2');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /** 名字承载（#5 决议：SAVESTR:x ↔ callname:x:-1，随 dungeon-battle2 复用） */
 const { name_of } = battle2;
@@ -69,7 +70,7 @@ async function death_check4(atker, defer) {
   }
 
   // 魔王側の生き残りを判定（狂王線：退场状态 9）
-  const crazy = era_flag.game_settings & 128;
+  const crazy = era_flag.game_settings & SETTING_MASK.NTR;
   if (EraChara.get(atker).base.stamina <= 0 && crazy) {
     era.print(`${name_of(atker)}在圣灵骑士前力竭倒下了。`);
     era.print(`${name_of(defer)}把她抱起来并带回了狂王的城堡。`);
@@ -128,7 +129,7 @@ async function arcana_battle(atker, defer, rand, move_ctx = {}) {
   const settings = era_flag.game_settings;
 
   // 開場演出（FLAG:5 位 5 详细战斗显示）
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print('* 一对一单挑！*');
     await era.waitAnyKey();
     era.drawLine();
@@ -152,7 +153,7 @@ async function arcana_battle(atker, defer, rand, move_ctx = {}) {
   for (let turn = 0; turn < 20; turn += 1) {
     // 時間切れ（TURN > 15）
     if (turn > 15) {
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print(`${name_of(atker)}逃跑了………`);
       }
       EraChara.get(atker).base.willpower -= rand(30);
@@ -161,7 +162,7 @@ async function arcana_battle(atker, defer, rand, move_ctx = {}) {
 
     // パラメータ表示。BARL（HP/气力条，宽 50）无 era API 通道，
     // 跳过（dungeon.js 的 BARL 先例）；其余 PRINT 段一一对应。
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print(name_of(atker));
       era.print('HP');
       era.print('气力');
@@ -180,7 +181,7 @@ async function arcana_battle(atker, defer, rand, move_ctx = {}) {
     }
 
     // 先制（旧処理の場所）——只剩显示检查内的一条 DRAWLINE
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.drawLine();
     }
 
@@ -202,7 +203,7 @@ async function arcana_battle(atker, defer, rand, move_ctx = {}) {
         result = await battle2.duel_attack(defer, 1, atker, 2, rand, move_ctx);
       }
       // RESULT == 999：BREAK 嵌在 IF FLAG:5 & 32 内（文件头）
-      if (result === 999 && (settings & 32) !== 0) {
+      if (result === 999 && (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print('战斗中断了');
         break;
       }
@@ -221,7 +222,7 @@ async function arcana_battle(atker, defer, rand, move_ctx = {}) {
         result = await battle2.duel_attack(atker, 1, defer, 3, rand, move_ctx);
       }
       // 同构段
-      if (result === 999 && (settings & 32) !== 0) {
+      if (result === 999 && (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print('战斗中断了');
         break;
       }

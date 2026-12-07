@@ -45,6 +45,7 @@ const battle = require('#/system/dungeon/dungeon-battle');
 const { party_del } = require('#/system/dungeon/dungeon-party');
 const { default_rand } = require('#/utils/numeric');
 const { EQUIP_EFFECT } = require('#/data/equip-const');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 /** 名字承载（#5 决议） */
 function name_of(cid) {
@@ -216,7 +217,7 @@ function attack_chara_extra_dmg_battle2(
     hit += 15;
   }
   if (rand(100) - hit < 0) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print(`${atktitle}的攻击落空了……`);
     }
     return 0;
@@ -253,7 +254,7 @@ function attack_chara_extra_dmg_battle2(
   } else if (w.弹尽行为 === 1) {
     dmg = Math.floor(dmg / 2);
   } else if (w.弹尽行为 === 2) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print('弹药用尽，只能干瞪眼！');
     }
     return 0;
@@ -266,7 +267,7 @@ function attack_chara_extra_dmg_battle2(
 
   // 連続攻撃処理（W:13）
   if (rand(100) - w.连击率 < 0) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print(`${atktitle}发出了迅捷的2连击！！`);
     }
     dmg *= 2;
@@ -277,7 +278,7 @@ function attack_chara_extra_dmg_battle2(
   // 先手かつ奇襲なら防御値減少（漏译「奇襲成功！！」，
   // 按 #60 归一简体，文件头）
   if (arg1 === 0 && EraChara.get(arg0).talent.surprise_attack === 1) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print('奇袭成功！！');
     }
     EraChara.get(arg2).cflag.defense = Math.floor(
@@ -288,12 +289,12 @@ function attack_chara_extra_dmg_battle2(
   // 追加効果（毒：W:6 位 0 且 RAND:2 → CFLAG:503 位 4）
   if (w.特殊 & 1 && rand(2)) {
     if (EraChara.get(arg2).cflag.rest_flag & 16) {
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print('毒素不断侵蚀！！');
       }
       dmg *= 2;
     } else {
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print('毒素增加了！！');
       }
       EraChara.get(arg2).cflag.rest_flag += 16;
@@ -366,14 +367,14 @@ async function duel_attack(arg0, arg1, arg2, arg3, rand, move_ctx = {}) {
   const skill_tag = battle.skill_extra_bonus(arg0, rand);
 
   // セリフ（口上走 dungeon-battle.js 的 attack_koujo，单点实现）
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     await battle.attack_koujo(arg0);
   }
 
   // 先手かつ奇袭：相手の防御値半減（行内 PRINT）
   let surprise_tag = '';
   if (arg1 === 0 && EraChara.get(arg0).talent.surprise_attack === 1) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       surprise_tag = '偷袭成功！！';
     }
     EraChara.get(arg2).cflag.defense = Math.floor(
@@ -392,7 +393,7 @@ async function duel_attack(arg0, arg1, arg2, arg3, rand, move_ctx = {}) {
   // 自行从 W:0 解码前缀/识别号/強度——此处
   // equip_database 尚未执行、w 三段还是 undefined，按同一解码取值
   const show = decode_equip_no(w.存储编号);
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print(
       `${skill_tag}${atktitle}${punct}${name_of(arg0)}使用${
         [
@@ -439,7 +440,7 @@ async function duel_attack(arg0, arg1, arg2, arg3, rand, move_ctx = {}) {
     const roll = rand(3);
     if (roll === 0) {
       // 1/3で攻撃失敗
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         const lines = [
           '的攻击落空了…………',
           '不知何故停下了攻击的手！',
@@ -481,25 +482,25 @@ async function duel_attack(arg0, arg1, arg2, arg3, rand, move_ctx = {}) {
   dmg = battle.defence_chara_extra_dmg(arg2, dmg, rand);
 
   if (dmg > 0) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print(
         `${surprise_tag}${atktitle}${punct}${name_of(arg0)}的攻击令${name_of(arg2)}受到${dmg}点伤害！`,
       );
     }
     // 経験値
     EraChara.get(arg0).exp.battle_exp += EraChara.get(arg2).cflag.level;
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       await era.waitAnyKey();
     }
     return 0;
   }
 
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print(
       `${name_of(arg2)}拼命忍受着${atktitle}${punct}${name_of(arg0)}的攻击………`,
     );
   }
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     await era.waitAnyKey();
   }
   return 0;
@@ -530,7 +531,7 @@ async function slave_monster_attack_to_enemy(arg0, arg1) {
   }
 
   // 演出
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print(
       `服从于奴隶的${era.get(`itemname:${minion.id}`) ?? ''}发动了攻击！！`,
     );
@@ -542,18 +543,18 @@ async function slave_monster_attack_to_enemy(arg0, arg1) {
     EraChara.get(arg1).cflag.defense = Math.floor(
       Math.floor(EraChara.get(arg1).cflag.defense / 3) * 2,
     );
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print(`怪物的攻击使勇者${name_of(arg1)}受到${damage}伤害！`);
     }
     EraChara.get(arg1).base.stamina -= damage;
     EraChara.get(arg1).base.willpower -= damage;
     EraChara.get(arg0).exp.battle_exp += EraChara.get(arg1).cflag.level;
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       await era.waitAnyKey();
     }
     return 0;
   }
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print(`勇者${name_of(arg1)}拼命忍受着怪物的攻击………`);
   }
 
@@ -562,7 +563,7 @@ async function slave_monster_attack_to_enemy(arg0, arg1) {
     Math.floor(EraChara.get(arg1).cflag.defense / 3) * 2,
   );
 
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     await era.waitAnyKey();
   }
   return 0;
@@ -592,7 +593,7 @@ async function slave_monster_attack_to_slave(arg0, arg1) {
   }
 
   // 演出
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print(
       `服从于勇者的${era.get(`itemname:${minion.id}`) ?? ''}发动了攻击！！`,
     );
@@ -604,18 +605,18 @@ async function slave_monster_attack_to_slave(arg0, arg1) {
     EraChara.get(arg0).cflag.defense = Math.floor(
       Math.floor(EraChara.get(arg0).cflag.defense / 3) * 2,
     );
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print(`怪物的攻击使${name_of(arg0)}受到${damage}点伤害！`);
     }
     EraChara.get(arg0).base.stamina -= damage;
     EraChara.get(arg0).base.willpower -= damage;
     EraChara.get(arg1).exp.battle_exp += EraChara.get(arg0).cflag.level;
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       await era.waitAnyKey();
     }
     return 0;
   }
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print(`${name_of(arg0)}拼命忍受着怪物的攻击………`);
   }
 
@@ -624,7 +625,7 @@ async function slave_monster_attack_to_slave(arg0, arg1) {
     Math.floor(EraChara.get(arg0).cflag.defense / 3) * 2,
   );
 
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     await era.waitAnyKey();
   }
   return 0;
@@ -655,7 +656,7 @@ function death_check2(arg0, arg1) {
   }
 
   // 魔王側（狂王线 FLAG:5 & 128：退场状态 9 = 成为狂王的东西）
-  const crazy = era_flag.game_settings & 128;
+  const crazy = era_flag.game_settings & SETTING_MASK.NTR;
   if (EraChara.get(arg0).base.stamina <= 0 && crazy) {
     era.print(`${name_of(arg0)}最终在潮湿的地下城中用尽了最后的气力。`);
     EraChara.get(arg0).cflag.state = 9;
@@ -725,7 +726,7 @@ async function spy_battle(arg0, arg1, rand) {
 
   if (rand(3) === 0) {
     // 謎の薬投与
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print(`${name_of(arg0)}对${name_of(arg1)}谎称说有去除疲劳的药，`);
       era.print(`给${battle.she(arg1)}煎服了桃色的草……`);
       era.print(`${name_of(arg1)}并不知这其实是一种媚药……`);
@@ -740,7 +741,7 @@ async function spy_battle(arg0, arg1, rand) {
     const bi =
       EraChara.get(arg1).talent.bisexual !== 0 ||
       EraChara.get(arg1).abl.lesbian_temper > 0; // 双性恋·百合气质
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print(`${name_of(arg0)}帮${name_of(arg1)}做了按摩，`);
       era.print('妖艳的手爱抚着胸部和下腹……');
       if (bi) {
@@ -766,7 +767,7 @@ async function spy_battle(arg0, arg1, rand) {
     }
   } else {
     // 下剤投与
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print(`${name_of(arg0)}在${name_of(arg1)}的饭菜里下了泻药，`);
       era.print(`${name_of(arg1)}吃坏了肚子，蹲在地下城的角落里额头冒汗……`);
     }
@@ -785,7 +786,7 @@ async function spy_battle(arg0, arg1, rand) {
   // 善恶值を負の値にする
   kdmg *= -1;
 
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print(`${name_of(arg1)}因为疲劳，HP${hdmg}、气力${mdmg}下降了。`);
     era.print(`（善良值减少了:${kdmg}）`);
   }
@@ -797,7 +798,7 @@ async function spy_battle(arg0, arg1, rand) {
   // CALL karma, ARG:1, KDMG
   karma(arg1, kdmg);
 
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.println();
   }
 }
@@ -821,7 +822,7 @@ async function dungeon_spy(arg0, rand) {
   }
 
   // 開場演出（コンフィグ「戦闘ログでのSKIP中断」位 9）
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.drawLine();
     era.print('*魔爪悄悄地伸向了勇者的队伍……*');
     await era.waitAnyKey(true);
@@ -1058,7 +1059,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
 
   // === 対象選択失敗時 ===
   if (enemy === 0) {
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       if (EraChara.get(arg0).cflag.returned_to_town === 1) {
         era.print(`${name_of(arg0)}专心恢复体力`);
       } else {
@@ -1089,7 +1090,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
     battle_column(turn).count = 1;
   }
 
-  if ((settings & 32) !== 0) {
+  if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print('*发生了战斗！*');
     await era.waitAnyKey();
     era.drawLine();
@@ -1130,7 +1131,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
       EraChara.get(atker).cflag.rest_flag & 32
     ) {
       // 先制不可
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print('因为障碍物的阻挡未能先发制人……');
       }
     } else if (EraChara.get(atker).talent.initiative === 1) {
@@ -1160,7 +1161,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
       EraChara.get(defer).talent.initiative === 1 &&
       EraChara.get(defer).cflag.rest_flag & 32
     ) {
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print('因为障碍物的阻挡未能先发制人……');
       }
     } else if (EraChara.get(defer).talent.initiative === 1) {
@@ -1173,7 +1174,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
   for (let turn = 0; turn < 20; turn += 1) {
     // 時間切れ
     if (turn > 15) {
-      if ((settings & 32) !== 0) {
+      if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
         era.print(`${name_of(arg0)}逃跑了………`);
       }
       EraChara.get(arg0).base.willpower -= rand_n(30);
@@ -1181,7 +1182,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
     }
 
     // パラメータ表示（FLAG:5 & 32，近似同 dungeon-battle 版）
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.drawLine();
       era.print(` ${name_of(arg0)}`);
       era.print(
@@ -1258,7 +1259,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
         }
       }
       if (interrupted) {
-        if ((settings & 32) !== 0) {
+        if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
           era.print('战斗中断');
         }
         break;
@@ -1267,7 +1268,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
       // ATKER = DEFER = 勇者 / ARG:0 = 奴隶
       const dc = death_check2(arg0, atker);
       if (dc === 2) {
-        if ((settings & 1) !== 0) {
+        if ((settings & SETTING_MASK.HERO_CONCEDED_LEWD) !== 0) {
           await pc_ryou(arg0, atker, rand_n);
         }
         break;
@@ -1302,7 +1303,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
       await slave_monster_attack_to_slave(atker, defer);
     }
 
-    if ((settings & 32) !== 0) {
+    if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.drawLine();
     }
 
@@ -1314,7 +1315,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
       await duel_attack(atker, 0, defer, 1, rand_n, move_ctx);
       const dc = death_check2(atker, defer);
       if (dc === 2) {
-        if ((settings & 1) !== 0) {
+        if ((settings & SETTING_MASK.HERO_CONCEDED_LEWD) !== 0) {
           await pc_ryou(atker, defer, rand_n);
         }
         break;
@@ -1329,7 +1330,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
         }
       }
       if (interrupted) {
-        if ((settings & 32) !== 0) {
+        if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
           era.print('战斗中断');
         }
         break;
@@ -1339,7 +1340,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
       await duel_attack(defer, 0, atker, 0, rand_n, move_ctx);
       const dc = death_check2(atker, defer);
       if (dc === 2) {
-        if ((settings & 1) !== 0) {
+        if ((settings & SETTING_MASK.HERO_CONCEDED_LEWD) !== 0) {
           await pc_ryou(atker, defer, rand_n);
         }
         break;
@@ -1354,7 +1355,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
         }
       }
       if (interrupted) {
-        if ((settings & 32) !== 0) {
+        if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
           era.print('战斗中断');
         }
         break;
@@ -1364,7 +1365,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
     // 循环尾的再判定
     const dc = death_check2(atker, defer);
     if (dc === 2) {
-      if ((settings & 1) !== 0) {
+      if ((settings & SETTING_MASK.HERO_CONCEDED_LEWD) !== 0) {
         await pc_ryou(atker, defer, rand_n);
       }
       break;

@@ -26,15 +26,15 @@ export default [
   make(
     8036,
     '身体生成的阻断性检查位 12 认成 13（位 12 开也不再生成）',
-    'if (((settings >> 12) & 1) === 0 && ((settings >> 15) & 1) === 0) return;',
-    'if (((settings >> 13) & 1) === 0 && ((settings >> 15) & 1) === 0) return;',
+    '  if (\n    (settings & SETTING_MASK.SHOW_AGE) === 0 &&\n    (settings & SETTING_MASK.SHOW_SIZE) === 0\n  )\n    return;',
+    '  if (\n    (settings & SETTING_MASK.RACE_AGE) === 0 &&\n    (settings & SETTING_MASK.SHOW_SIZE) === 0\n  )\n    return;',
     'FLAG:5 位 12/15 是开关',
   ),
   make(
     8037,
     '身体生成的阻断性检查位 15 认成 14（位 15 开也不再生成）',
-    'if (((settings >> 12) & 1) === 0 && ((settings >> 15) & 1) === 0) return;',
-    'if (((settings >> 12) & 1) === 0 && ((settings >> 14) & 1) === 0) return;',
+    '  if (\n    (settings & SETTING_MASK.SHOW_AGE) === 0 &&\n    (settings & SETTING_MASK.SHOW_SIZE) === 0\n  )\n    return;',
+    '  if (\n    (settings & SETTING_MASK.SHOW_AGE) === 0 &&\n    (settings & SETTING_MASK.SHOW_HUMAN_AGE) === 0\n  )\n    return;',
     'FLAG:5 位 12/15 是开关',
   ),
   make(
@@ -393,8 +393,8 @@ export default [
   make(
     9475,
     '三围显示的阻断性检查位 15 认成 14（位 15 开也不再重掷）',
-    '  if (((settings >> 15) & 1) === 0) return;',
-    '  if (((settings >> 14) & 1) === 0) return;',
+    '  if ((settings & SETTING_MASK.SHOW_SIZE) === 0) return;',
+    '  if ((settings & SETTING_MASK.SHOW_HUMAN_AGE) === 0) return;',
     'FLAG:5 位 15 关闭时整体不动',
   ),
   make(

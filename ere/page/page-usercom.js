@@ -65,6 +65,7 @@ const { condom_settings } = require('#/system/train/com-condom');
 const { print_button_grid } = require('#/utils/button-grid');
 const { MASTER } = require('#/utils/master');
 const { train_command_name } = require('#/data/train-command-const');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 // 64 号指令名的复合动作分隔（lang-table.js 整串豁免本字面量：・ 是既有
 // 指令名的分隔样式，归一成 · 会对不上指令名）
@@ -78,7 +79,7 @@ const COMPOUND_SEP = '・';
  */
 function show_advanced_names() {
   const settings = era_flag.game_settings || 0;
-  return Math.floor(settings / 2 ** 34) % 2 === 1;
+  return Math.floor(settings / SETTING_MASK.SHOW_ADVANCED_TRAIN) % 2 === 1;
 }
 
 /**

@@ -114,8 +114,8 @@ export default [
     8708,
     'SHOW_INFO_TITLE：年龄的开启位由 12 改成 13',
     SHOW,
-    'const BIT_AGE = 12; // 显示角色的年龄',
-    'const BIT_AGE = 13; // 显示角色的年龄',
+    '  if (getbit(SETTING_BIT.SHOW_AGE) && cid !== 0) {',
+    '  if (getbit(SETTING_BIT.RACE_AGE) && cid !== 0) {',
     'show_info_title：等号线 + 四格标题行（编号/名字/爱慕标/年龄）',
   ),
   make(
@@ -130,8 +130,8 @@ export default [
     8710,
     'show_block：三围行的条件位由 15 改成 12',
     SHOW,
-    '  const show_size = getbit(BIT_SIZE) && is_not_master;',
-    '  const show_size = getbit(BIT_AGE) && is_not_master;',
+    '  const show_size = getbit(SETTING_BIT.SHOW_SIZE) && is_not_master;',
+    '  const show_size = getbit(SETTING_BIT.SHOW_AGE) && is_not_master;',
     'show_block：三处收行只结束所在行，全程零空行（#596）',
   ),
   make(

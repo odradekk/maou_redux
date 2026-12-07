@@ -36,16 +36,12 @@ const { NBSP, pad_display, pad_left } = require('#/utils/display-width');
 const { default_rand } = require('#/utils/numeric');
 const { print_cell_grid } = require('#/utils/text-grid');
 const { TALENT } = require('#/data/chara-const');
+const { SETTING_BIT } = require('#/data/setting-const');
 
 // 素质编号（yml/Talent.yml 的名字表；本项目用编号 + 行尾注释寻址）
 const TALENT_MAOU_SHADOW = 292; // 魔王之影（寿命倒计时的显示位）
 
 /** FLAG:5 开局设置位图的分位（设置页对应开关的标签见各常量行尾注释） */
-const BIT_AGE = 12; // 显示角色的年龄
-const BIT_RACE_AGE = 13; // 使用不同种族的年龄设定
-const BIT_HUMAN_AGE = 14; // 显示换算成人类的年龄
-const BIT_SIZE = 15; // 显示三围数据
-
 /** `SETCOLOR 255,100,100`（爱慕/淫乱标）→ 渲染层 CSS 色串 */
 const ENAMORED_COLOR = '#ff6464';
 
@@ -119,17 +115,17 @@ function show_info_title(cid, rand = default_rand) {
 
   // 年龄串（三段依次叠加；位 12 未开时为空串）
   let age_str = '';
-  if (getbit(BIT_AGE) && cid !== 0) {
+  if (getbit(SETTING_BIT.SHOW_AGE) && cid !== 0) {
     // 身体数据尚未生成时现生成（生成后 CFLAG:451 非 0）
     if ((EraChara.get(cid).cflag.get(451) || 0) === 0) {
       char_body_generate_wapped(cid, rand);
     }
-    age_str = getbit(BIT_RACE_AGE)
+    age_str = getbit(SETTING_BIT.RACE_AGE)
       ? `${EraChara.get(cid).cflag.get(452) || 0} 岁` // 种族年龄
       : `${EraChara.get(cid).cflag.get(451) || 0} 岁`; // 人类年龄
     if (
-      getbit(BIT_RACE_AGE) &&
-      getbit(BIT_HUMAN_AGE) &&
+      getbit(SETTING_BIT.RACE_AGE) &&
+      getbit(SETTING_BIT.SHOW_HUMAN_AGE) &&
       (EraChara.get(cid).cflag.get(451) || 0) !==
         (EraChara.get(cid).cflag.get(452) || 0)
     ) {
@@ -186,7 +182,7 @@ async function show_block(cid) {
   // 非魔王判断（化简见文件头）。三围行要用它；收行不镜像（#596 起——
   // ere 的 print 自成一行，收行由引擎负责）
   const is_not_master = cid !== 0;
-  const show_size = getbit(BIT_SIZE) && is_not_master;
+  const show_size = getbit(SETTING_BIT.SHOW_SIZE) && is_not_master;
 
   if (is_not_master) {
     // 一人称行：左对齐宽 26

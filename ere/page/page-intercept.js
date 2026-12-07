@@ -49,6 +49,7 @@ const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 const { getbit } = require('#/kojo/kojo-dungeon-bitch-log');
 const { print_button_grid } = require('#/utils/button-grid');
+const { SETTING_BIT } = require('#/data/setting-const');
 
 /** 每页行数（`#DIM NUM_PAGE = 26`） */
 const NUM_PAGE = 26;
@@ -129,7 +130,10 @@ function reject_reason(cid) {
   if (cid === 0) return 'MASTER';
   if (cflag(cid, 1) !== 0) return 'BUSY';
   if (cflag(cid, 0) === 0 && talent(cid, 254) === 0) return 'UNTAMED';
-  if (talent(cid, 153) === 1 && getbit(era_flag.game_settings || 0, 10) === 0) {
+  if (
+    talent(cid, 153) === 1 &&
+    getbit(era_flag.game_settings || 0, SETTING_BIT.PREGNANCY_INTERCEPT) === 0
+  ) {
     return 'PREGNANT';
   }
   if (ex_talent(cid, 1) !== 0 && ex_talent(cid, 2) === 0) return 'GUARD';

@@ -1646,8 +1646,14 @@ export default [
   {
     desc: 'M8271 char_gift 种族年龄：FLAG:5 的检查位 12 误写成位 14（位 12 不再触发）',
     file: 'ere/system/ending/ending-screen.js',
-    find: `    if (((settings >> 12) & 1) !== 0 || ((settings >> 13) & 1) !== 0) {`,
-    replace: `    if (((settings >> 14) & 1) !== 0 || ((settings >> 13) & 1) !== 0) {`,
+    find: `    if (
+      (settings & SETTING_MASK.SHOW_AGE) !== 0 ||
+      (settings & SETTING_MASK.RACE_AGE) !== 0
+    ) {`,
+    replace: `    if (
+      (settings & SETTING_MASK.SHOW_HUMAN_AGE) !== 0 ||
+      (settings & SETTING_MASK.RACE_AGE) !== 0
+    ) {`,
     tests: ['page-ending'],
     must_mention: '种族年龄支',
   },

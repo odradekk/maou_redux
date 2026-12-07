@@ -31,9 +31,9 @@ const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { ex_talentname } = require('#/system/chara/chara-ex');
 const { TALENT } = require('#/data/chara-const');
+const { SETTING_BIT } = require('#/data/setting-const');
 
 /** FLAG:5 位 8 = 素质分类显示（设置页标签） */
-const BIT_TALENT_GROUP = 8;
 
 /** 每行素质数（源 `U % 8 == 0`） */
 const PER_ROW = 8;
@@ -416,7 +416,7 @@ function show_talent_plain(cid) {
  */
 function show_talent(cid) {
   const grouped =
-    (((era_flag.game_settings || 0) >> BIT_TALENT_GROUP) & 1) !== 0;
+    (((era_flag.game_settings || 0) >> SETTING_BIT.TALENT_GROUP) & 1) !== 0;
   if (grouped) {
     show_talent_grouped(cid);
     return 'grouped';

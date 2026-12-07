@@ -18,6 +18,7 @@ const {
   ABL_C_TIERS_COM0,
   abl_tier,
 } = require('#/data/train-source-const');
+const { SETTING_MASK } = require('#/data/setting-const');
 /** 本文件预留的调用名（空：#467 起 AUTO_ABLUP 已接真身） */
 
 /**
@@ -167,7 +168,10 @@ async function after_autotrain(target) {
 
   // FLAG:5 第 35 位超出 JS 位运算的 32 位范围（1 << 35 回绕成 8、实读第 3
   // 位），按 64 位除法取位；第 35 位 = 设定 [20]「自动提升角色能力」
-  if (Math.floor(era_flag.game_settings / 2 ** 35) % 2 === 1) {
+  if (
+    Math.floor(era_flag.game_settings / SETTING_MASK.AUTO_PROMOTE) % 2 ===
+    1
+  ) {
     await auto_ablup(); // SIF GETBIT(FLAG:5,35) → CALL AUTO_ABLUP
   }
 
@@ -202,7 +206,7 @@ async function autotrain() {
 
     await after_autotrain(target);
 
-    if (era_flag.game_settings & (1 << 9)) {
+    if (era_flag.game_settings & SETTING_MASK.BATTLE_LOG_SKIP) {
       await era.waitAnyKey();
     } else {
       await era.waitAnyKey();

@@ -20,6 +20,7 @@ const { usable_equipment } = require('#/system/equip/equip-usable');
 const { item_detox } = require('#/system/equip/item-detox');
 const { karma } = require('#/system/chara/chara-stats');
 const { default_rand } = require('#/utils/numeric');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 const ITEM_FIRST_SLOT = 560;
 const ITEM_SLOT_COUNT = 5;
@@ -31,7 +32,7 @@ function name_of(cid) {
 }
 
 function show_log() {
-  return (era_flag.game_settings & 32) !== 0;
+  return (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 }
 
 function add_juel(cid, index, delta) {
@@ -651,7 +652,7 @@ async function get_junk_item(cid, rand) {
   if (local < 1) {
     local = 1;
   }
-  if ((era_flag.game_settings & 32) !== 0) {
+  if ((era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.print(`${name_of(cid)}找到了价值${local}的财物。`);
   }
 

@@ -24,6 +24,7 @@ const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
 const { default_rand } = require('#/utils/numeric');
+const { SETTING_MASK } = require('#/data/setting-const');
 
 // ————————————————————————————————————————————————
 // 读数助手（跨域读放行，#70 决议；访问器的动态 get 自带缺省）
@@ -74,7 +75,10 @@ const medal_count = () => exp_of(MASTER, 81);
  */
 function bust_regen_enabled() {
   const settings = settings_bitmap();
-  return ((settings >> 12) & 1) !== 0 || ((settings >> 15) & 1) !== 0;
+  return (
+    (settings & SETTING_MASK.SHOW_AGE) !== 0 ||
+    (settings & SETTING_MASK.SHOW_SIZE) !== 0
+  );
 }
 
 /**

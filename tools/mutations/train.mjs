@@ -301,8 +301,9 @@ export default [
   {
     desc: 'M32 自动升级开关：按位取位的位 35 改 34',
     file: 'ere/system/train/juel-check.js',
-    find: '    if (getbit(era_flag.game_settings, 35)) {',
-    replace: '    if (getbit(era_flag.game_settings, 34)) {',
+    find: '    if (getbit(era_flag.game_settings, SETTING_BIT.AUTO_PROMOTE)) {',
+    replace:
+      '    if (getbit(era_flag.game_settings, SETTING_BIT.SHOW_ADVANCED_TRAIN)) {',
     tests: ['juel-check'],
     must_mention: '自动升级',
   },
@@ -8130,9 +8131,9 @@ export default [
   {
     desc: 'M10519 auto_ablup：位 36 读错位号（36 → 35，与自动化总开关同位）',
     file: 'ere/system/train/ablup.js',
-    find: '    if (count > 15 && auto_getbit(era_flag.game_settings, 36)) break;',
+    find: '    if (\n      count > 15 &&\n      auto_getbit(era_flag.game_settings, SETTING_BIT.AUTO_PROMOTE_MAIN_ONLY)\n    )\n      break;',
     replace:
-      '    if (count > 15 && auto_getbit(era_flag.game_settings, 35)) break;',
+      '    if (\n      count > 15 &&\n      auto_getbit(era_flag.game_settings, SETTING_BIT.AUTO_PROMOTE)\n    )\n      break;',
     tests: ['ablup'],
     must_mention: '循环计数 37 > 15 → 中断，不提升',
   },
@@ -10672,7 +10673,10 @@ export default [
   {
     desc: 'M14365 after_autotrain 的 FLAG:5 第 35 位退回 32 位位运算（实读第 3 位）',
     file: 'ere/system/train/autotrain.js',
-    find: `  if (Math.floor(era_flag.game_settings / 2 ** 35) % 2 === 1) {`,
+    find: `  if (
+    Math.floor(era_flag.game_settings / SETTING_MASK.AUTO_PROMOTE) % 2 ===
+    1
+  ) {`,
     replace: `  if (era_flag.game_settings & (1 << 35)) { // 变异：退回 32 位位运算`,
     tests: ['autotrain'],
     must_mention: '第 35 位为 1 时自动调教后必须执行自动提升',

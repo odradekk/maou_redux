@@ -240,9 +240,9 @@ export default [
   {
     desc: 'M542 陷阱消耗检查改坏（TRAP_NOUSE == 0 → != 0：未作动反消耗）',
     file: 'ere/system/dungeon/dungeon-trap.js',
-    find: '        trap_nouse === 0 &&\n        place === 2\n      ) {',
+    find: '        (era.get(`item:${trap_id}`) || 0) > 0 &&\n        trap_nouse === 0 &&\n        place === 2\n      ) {',
     replace:
-      '        trap_nouse !== 0 &&\n        place === 2\n      ) { // 变异：消耗检查反',
+      '        (era.get(`item:${trap_id}`) || 0) > 0 &&\n        trap_nouse !== 0 &&\n        place === 2\n      ) { // 变异：消耗检查反',
     tests: ['dungeon-trap'],
     must_mention: '作动消耗一个库存',
   },
@@ -2126,7 +2126,7 @@ export default [
   {
     desc: 'M6920 兽类高爱情错误要求同时具备兽奸中毒',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '.get(cid).talent.male || EraChara.get(cid).talent.futanari) {\n    if (EraChara.get(cid).talent.penis_state == 2) {\n      if (\n        marriage_partner_status(cid) == 0 &&\n        rand(10) == 0 &&\n        era_flag.game_settings & 128\n      ) {\n        // CFLAG[603]  = 1（变量语义：CFLAG 族，(cid)[603]）\n        EraChara.get(cid).cflag.spouse_status = 1;\n      } else if (marriage_partner_status(cid) == 1 && rand(10) == 0) {\n        // CFLAG[603]  = 2（变量语义',
+    find: '.get(cid).talent.male || EraChara.get(cid).talent.futanari) {\n    if (EraChara.get(cid).talent.penis_state == 2) {\n      if (\n        marriage_partner_status(cid) == 0 &&\n        rand(10) == 0 &&\n        era_flag.game_settings & SETTING_MASK.NTR\n      ) {\n        // CFLAG[603]  = 1（变量语义：CFLAG 族，(cid)[603]）\n        EraChara.get(cid).cflag.spouse_status = 1;\n      } else if (marriage_partner_status(cid) == 1 && rand(10) == 0) {\n        // CFLAG[603]  = 2（变量语义',
     replace:
       '} else if (EraChara.get(cid).abl.bestiality_addiction >= 1 && EraChara.get(cid).cflag.spousal_love > 40) { // 变异：错用且\n    if (\n      EraChara.get(cid).talent.vagina_seal == 1 ||\n      (EraChara.get(cid).cflag.special_costume_type == 79 &&\n        EraChara.get(cid).cflag.clothing_state & 64 &&\n        era_flag.clothing_system) ||\n      EraChara.get(cid).talent.male == 1\n    ) {\n      await era.printAndWait(\n        `${name_of(cid)}如牝犬一般吐着舌头兴奋地扭动腰肢迎接着${marriage_name(cid)}。`,',
     tests: ['marriage-day'],
