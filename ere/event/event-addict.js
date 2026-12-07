@@ -24,7 +24,7 @@
  *   - CFLAG:1 = 角色状态（0=調教中/默认待机…2=侵攻中，同 event-sabbath.js
  *     文件头证据）；DAY（裸，日循环总天数）落 era_flag.day_count（#5 决议，
  *     flag:10000）；
- *   - SAVESTR:TARGET → chara_callname、CALLNAME:MASTER → chara_nickname(0)
+ *   - SAVESTR:TARGET → chara_name、CALLNAME:MASTER → chara_nickname(0)
  *     （#5 决议，MASTER = 角色 0）。
  */
 
@@ -36,7 +36,7 @@ const era_item = require('#/era-utils/era-item');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { party_del } = require('#/system/dungeon/dungeon-party');
-const { chara_callname, chara_nickname } = require('#/utils/callname-utils');
+const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
 const { default_rand } = require('#/utils/numeric');
 
@@ -87,7 +87,7 @@ async function aphrodisiac_addict(cid, rand = default_rand) {
 
   // 消失判定：残留度归零则消除【媚药中毒】
   if (cflag(cid, 31) === 0 && talent(cid, 46)) {
-    const name = chara_callname(cid);
+    const name = chara_name(cid);
     era.print(`${name}的样子变了……`);
     era.print(`体内的媚药效果被根除，${name}的药瘾消失了。`);
     era.print(`${name}的【${era.get('talentname:46') || ''}】消除了。`);
@@ -102,7 +102,7 @@ async function aphrodisiac_addict(cid, rand = default_rand) {
       (talent(cid, 72) && cflag(cid, 31) >= 9)) &&
     talent(cid, 46) === 0
   ) {
-    const name = chara_callname(cid);
+    const name = chara_name(cid);
     era.print(`${name}的样子有点奇怪……`);
     era.print(`媚药的过量使用，令${name}沾上药瘾了。`);
     era.print(`${name}获得了【${era.get('talentname:46') || ''}】。`);
@@ -119,7 +119,7 @@ async function aphrodisiac_addict(cid, rand = default_rand) {
     (cflag(cid, 31) >= 40 || (talent(cid, 72) && cflag(cid, 31) >= 30)) &&
     talent(cid, 123) === 0
   ) {
-    const name = chara_callname(cid);
+    const name = chara_name(cid);
     era.print(`${name}的样子有点奇怪……`);
     era.print(`${name}随着媚药的过量使用，人也变得暴躁了。`);
     era.print(`${name}获得了【${era.get('talentname:123') || ''}】。`);
@@ -132,7 +132,7 @@ async function aphrodisiac_addict(cid, rand = default_rand) {
     (cflag(cid, 31) >= 100 || (talent(cid, 72) && cflag(cid, 31) >= 75)) &&
     talent(cid, 9) === 0
   ) {
-    const name = chara_callname(cid);
+    const name = chara_name(cid);
     era.print(`${name}的样子有点奇怪……`);
     era.print(`${name}随着媚药的过量使用，完全变成了废人。`);
     era.print(`${name}的精神变成【${era.get('talentname:9') || ''}】了。`);
@@ -152,13 +152,13 @@ async function aphrodisiac_addict(cid, rand = default_rand) {
  * @returns {Promise<number>} 0（约定恒 0，多处提前返回同为 0）
  */
 async function precipitate_withdrawal(cid, rand = default_rand) {
-  era.print(`${chara_callname(cid)}在诉说着自己的身体不适应症状。`);
+  era.print(`${chara_name(cid)}在诉说着自己的身体不适应症状。`);
   era.print('看来，春药中毒的禁断症状出现了……');
   await era.waitAnyKey();
 
   // 持有媚药道具（ITEM:26）时可喂服免除本轮
   if (era_item.aphrodisiac.count) {
-    era.print(`给予${chara_callname(cid)}媚药吗？`);
+    era.print(`给予${chara_name(cid)}媚药吗？`);
     // #710：两枚确认键改成按钮（正文的 `- ` 是既有文案，编号由引擎按
     // showAcc 拼）。此处紧接 input，中间没有等键，按钮点得动；本屏只有
     // 0/1，原先「其余值重问」的回边没有受理面（#953）
@@ -168,7 +168,7 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
     if ((await era.input()) === 0) {
       if (cflag(cid, 1) === 2) {
         // 侵攻中角色：为媚药而诱惑魔王军，直接陷落退出侵攻
-        const name = chara_callname(cid);
+        const name = chara_name(cid);
         await era.printAndWait(`${name}为了获得媚药，诱惑着魔王军上下人众。`);
         await era.printAndWait('流下了贪欲的口水，完全忘记了作为勇者的使命。');
         era.print(`${name}陷落了。`);
@@ -180,7 +180,7 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
         set_cflag(cid, 507, 0);
         party_del(cid);
       }
-      era.print(`${chara_callname(cid)}抢过了装着浓缩媚药的瓶子，`);
+      era.print(`${chara_name(cid)}抢过了装着浓缩媚药的瓶子，`);
       era.print('马上如饥似渴地一饮而尽，放心地叹了一口气。');
       await era.waitAnyKey();
       EraChara.get(cid).cflag.add(31, 1);
@@ -191,7 +191,7 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
 
   // 侵攻中角色：无媚药可用，独自捱过症状后退出本轮
   if (cflag(cid, 1) === 2) {
-    era.print(`数小时后${chara_callname(cid)}身体的颤抖终于停了下来。`);
+    era.print(`数小时后${chara_name(cid)}身体的颤抖终于停了下来。`);
     EraChara.get(cid).base.set(0, EraChara.get(cid).base.get(0) + -300);
     if (EraChara.get(cid).base.get(0) < 1) {
       EraChara.get(cid).base.set(0, 1);
@@ -230,14 +230,14 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
     // 恶化：体力/气力上限各 -50（下限 600/100）、体力 -500，
     // 看护人（[治疗][献身的]持ち优先，其余 1/3 概率）各消耗 200 体力
     await era.printAndWait(
-      `被禁断症状折磨着的${chara_callname(cid)}痛苦地在地上打滚，`,
+      `被禁断症状折磨着的${chara_name(cid)}痛苦地在地上打滚，`,
     );
     era.print(
       '持续数小时的癫狂的行为也终于让她感到累了，症状被平息，终于老实了下来。',
     );
     era.print('不过，不仅是她本人，护理人员也感到筋疲力尽了……');
     await era.waitAnyKey();
-    era.print(`${chara_callname(cid)}的体力和气力衰退了。`);
+    era.print(`${chara_name(cid)}的体力和气力衰退了。`);
 
     EraChara.get(cid).maxbase.add(0, -50);
     if (EraChara.get(cid).base.get(0) > EraChara.get(cid).maxbase.get(0)) {
@@ -275,7 +275,7 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
     }
   } else {
     // 平静：体力 -300，看护人（无待机限定）各消耗 100 体力
-    era.print(`数小时后，${chara_callname(cid)}身体的颤抖终于停止了，`);
+    era.print(`数小时后，${chara_name(cid)}身体的颤抖终于停止了，`);
     era.print('护理人员也辛苦了，');
     era.print('这次总算平安度过了……');
     await era.waitAnyKey();
@@ -330,7 +330,7 @@ const SIMPLE_OUTCOME_TEXT = {
 
 async function simple_withdrawal_outcome(cid, key) {
   const { talent: talent_id, line, gained } = SIMPLE_OUTCOME_TEXT[key];
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   await era.printAndWait(`${name}的样子明显不对头……`);
   await era.printAndWait(`${name}${line}`);
   await era.printAndWait(`${name}获得了【${gained}】。`);
@@ -342,7 +342,7 @@ async function simple_withdrawal_outcome(cid, key) {
  * TALENT:9（与准入条件同序号）。
  */
 async function precipitate_withdrawal_be_a_wreck(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   await era.printAndWait(`${name}的样子明显不对头……`);
   await era.printAndWait(`${name}饱受禁断症状的痛苦，完全变成一个废人了。`);
   await era.printAndWait(`${name}的精神【崩坏】了……`);
@@ -351,7 +351,7 @@ async function precipitate_withdrawal_be_a_wreck(cid) {
 
 /** precipitate_withdrawal_be_a_misanthropist：厌世 + 好感度惩罚 */
 async function precipitate_withdrawal_be_a_misanthropist(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   await era.printAndWait(`${name}的样子明显不对头……`);
   await era.printAndWait(
     `${name}饱受禁断症状的痛苦，被${chara_nickname(MASTER)}嫌弃了。`,
@@ -370,7 +370,7 @@ async function precipitate_withdrawal_be_a_misanthropist(cid) {
 
 /** precipitate_withdrawal_fall_into_disfavor：失宠（保底处理） */
 async function precipitate_withdrawal_fall_into_disfavor(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   await era.printAndWait(`${name}的样子明显不对头……`);
   await era.printAndWait(
     `${name}饱受禁断症状的痛苦，被${chara_nickname(MASTER)}嫌弃了。`,

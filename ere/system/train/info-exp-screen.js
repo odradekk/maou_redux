@@ -16,7 +16,7 @@
 
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { slice_display } = require('#/utils/display-width');
 const {
   CELLS_PER_ITEM,
@@ -109,7 +109,7 @@ function first_experience_bracket(cid) {
   const local = flag - 1;
   if (local === 0) {
     // SAVESTR:0 = 魔王的存档名（#5 决议：callname 承载）
-    return `[初体验对象：${chara_callname(0)}]`;
+    return `[初体验对象：${chara_name(0)}]`;
   }
   return `[初体验对象：${EraChara.get(cid).cstr.get(3) ?? ''}]`;
 }
@@ -165,7 +165,7 @@ function show_info_exp(cid) {
   // （SAVESTR:TARGET = 角色存档名，callname 承载；行首全角空格以
   // \u3000 转义书写，见上方说明）
   era.print(
-    `\u3000${chara_callname(cid)}当前是Lv${lv}，战斗经验值总计${total}点，本级经验：${battle_exp}/${need}`,
+    `\u3000${chara_name(cid)}当前是Lv${lv}，战斗经验值总计${total}点，本级经验：${battle_exp}/${need}`,
   );
 
   // 初吻/初体验括号行。两者皆无时的空行会被整行收回，等价于不输出

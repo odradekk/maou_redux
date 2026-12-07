@@ -11,7 +11,7 @@ const { karma } = require('#/system/chara/chara-stats');
 const { auto_ablup } = require('#/system/train/ablup');
 const { juel_check_main } = require('#/system/train/juel-check');
 const source_check_mod = require('#/system/train/source-check');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { clothtype_text } = require('#/utils/clothtype-utils');
 const {
   ABL_B_TIERS_COM0,
@@ -54,15 +54,6 @@ async function source_check_auto() {
  * @returns {unknown} era.add 的返回值
  */
 const lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);
-
-/**
- * 获取角色称呼（callname:${id}:-1）
- * @param {number} cid
- * @returns {string}
- */
-function chara_name(cid) {
-  return chara_callname(cid);
-}
 
 /**
  * before_autotrain：自动调教前的重置

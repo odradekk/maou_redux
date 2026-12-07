@@ -17,7 +17,7 @@ const { heart, self_call } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
-const { chara_callname, chara_nickname } = require('#/utils/callname-utils');
+const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
@@ -28,7 +28,7 @@ const default_rand = (n) => Math.floor(Math.random() * n);
 // EVENTTRAIN NORMAL 档：调教开始口上。
 async function handle_train() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   const master_name = chara_nickname(0);
   const sc = () => self_call(target);
 
@@ -178,7 +178,7 @@ async function handle_train() {
 // k903_kojo2
 async function k903_kojo2() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   const rand_n = default_rand;
   if (EraChara.get(target).mark.get(3) == 3 && era_flag.kojo_switch == 2) {
     era.drawLine();
@@ -487,8 +487,8 @@ async function eventend_kojo_903() {
 // kojo_message_com_903
 async function kojo_message_com_903(rand = default_rand) {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
+  const target_name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
   const rand_n = rand;
   if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
     return 0;
@@ -4055,7 +4055,7 @@ async function kojo_message_com_903(rand = default_rand) {
 async function dog_kojo_903(rand) {
   const rand_n = rand ?? default_rand;
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   if (era_flag.selectcom == 0) {
     if (EraChara.get(target).cflag.get(301) == 0) {
       if (EraChara.get(target).mark.get(2) >= 2) {
@@ -6045,7 +6045,7 @@ async function kojo_message_markcng_903() {
 async function self_kojo_k903(rand) {
   void rand;
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   const Q = peek_aftertrain_q();
   if (game.train.初吻与自我口上 == 1) {
     if (Q == 1) {
@@ -6762,10 +6762,10 @@ async function dungeon_attack_k903(rand) {
 // colosseum_kojo_903
 async function colosseum_kojo_903() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   const master_name = chara_nickname(0);
   const assi = era_flag.assi;
-  const assi_name = chara_callname(assi);
+  const assi_name = chara_name(assi);
   // 死斗场 SC31/21/27 三处同型的武器名：
   // TALENT:ASSI:121/122 有则「阴茎」，否则持假阳具时补
   // 「假阳具」，两段都不出时为空串。
@@ -7193,7 +7193,7 @@ async function gohoubi_after_koujo_k903(rand, cid, choice) {
   void rand;
   void cid;
   const a = era_flag.target;
-  const target_name = chara_callname(a);
+  const target_name = chara_name(a);
   if (choice == 0) {
     await era.printAndWait(
       `「至少也要给点奖励啊，看在本宫稍微用了点心的份上」`,

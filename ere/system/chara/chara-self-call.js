@@ -65,7 +65,7 @@ const EraChara = require('#/era-utils/era-chara');
 const { nid_get_type } = require('#/system/chara/chara-name');
 const { get_look_info } = require('#/system/chara/look-info');
 
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { input_text } = require('#/utils/input-text');
 const { default_rand } = require('#/utils/numeric');
 
@@ -371,7 +371,7 @@ function set_suit_selfcall(cid, start = -1, rand = default_rand) {
 function set_nick_selfcall(cid, start = -1, rand = default_rand) {
   let local = start;
   for (;;) {
-    let name = chara_callname(cid); // 姓名存于 callname:x:-1（#5 决议）
+    let name = chara_name(cid); // 姓名存于 callname:x:-1（#5 决议）
     const char_count = Array.from(name).length;
     local += 1;
 

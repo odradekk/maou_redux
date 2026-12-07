@@ -16,7 +16,7 @@ const era_flag = require('#/era-utils/era-flag');
 const { karma, chara_lv_check } = require('#/system/chara/chara-stats');
 const { battle_column } = require('#/system/dungeon/battle-state');
 const { monstername } = require('#/system/dungeon/monster-data');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 
 async function print_battle_line(text) {
@@ -106,7 +106,7 @@ async function monster_skill(target, skill, user, rand = default_rand) {
     self.add_defense(5);
   } else if (skill === 8) {
     if (rand(3) === 0) {
-      await print_battle_line(`${chara_callname(target)}迷失了！`);
+      await print_battle_line(`${chara_name(target)}迷失了！`);
       EraChara.get(target).cflag.lost_state = 1; // CFLAG:509 = 迷失标志
     }
   } else if (skill === 9) {
@@ -231,15 +231,7 @@ async function slave_monster_skill(target, cid, rand = default_rand) {
   }
 
   const level = EraChara.get(cid).cflag.level * 3;
-  await use_monster_skill(
-    target,
-    skill,
-    cid,
-    level,
-    2,
-    chara_callname(cid),
-    rand,
-  );
+  await use_monster_skill(target, skill, cid, level, 2, chara_name(cid), rand);
   return 0;
 }
 
@@ -291,7 +283,7 @@ async function use_monster_skill(
     add_defence(5);
   } else if (skill === 8) {
     if (rand(3) === 0) {
-      await print_battle_line(`${chara_callname(target)}迷失了！`);
+      await print_battle_line(`${chara_name(target)}迷失了！`);
       EraChara.get(target).cflag.lost_state = 1; // CFLAG:509 = 迷失标志
     }
   } else if (skill === 9) {

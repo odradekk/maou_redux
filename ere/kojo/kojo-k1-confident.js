@@ -30,7 +30,7 @@ const { gobi_text } = require('#/data/gobi-koujo-const');
 const { game } = require('#/facade/game');
 const { piercing_state } = require('#/system/train/piercing-state');
 const { get_look_info } = require('#/system/chara/look-info');
-const { chara_callname, chara_name } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 
 const MASTER = 0;
@@ -39,8 +39,8 @@ const MASTER = 0;
 async function handle_train(rand) {
   const target = era_flag.target;
   const assi = era_flag.assi;
-  const target_name = chara_callname(target);
-  const assi_name = chara_callname(assi);
+  const target_name = chara_name(target);
+  const assi_name = chara_name(assi);
   const master_name = chara_name(MASTER);
   const sc = () => self_call(target);
   const scf = () => self_call_first(target);
@@ -770,7 +770,7 @@ async function handle_train(rand) {
 async function k1_kojo2(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   const sc = () => self_call(target);
   const scf = () => self_call_first(target);
 
@@ -1075,7 +1075,7 @@ async function k1_kojo2(rand) {
 // EVENTEND NORMAL 档
 async function handle_end() {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   const master_name = chara_name(MASTER);
 
   if (era_flag.kojo_switch <= 0) {
@@ -1203,9 +1203,9 @@ async function kojo_message_com_1(rand) {
   const target = era_flag.target;
   const assi = era_flag.assi;
   const player = era_flag.player;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(player);
-  const assi_name = chara_callname(assi);
+  const target_name = chara_name(target);
+  const player_name = chara_name(player);
+  const assi_name = chara_name(assi);
   const master_name = chara_name(MASTER);
   const sc = () => self_call(target);
   const scf = () => self_call_first(target);
@@ -8084,7 +8084,7 @@ async function kojo_message_com_1(rand) {
 async function dog_kojo_1(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   const master_name = chara_name(MASTER);
   const sc = () => self_call(target);
 
@@ -9083,8 +9083,8 @@ async function dog_kojo_1(rand) {
 async function kojo_message_palamcng_1() {
   const target = era_flag.target;
   const player = era_flag.player;
-  const target_name = chara_callname(target);
-  const player_name = chara_callname(player);
+  const target_name = chara_name(target);
+  const player_name = chara_name(player);
   const sc = () => self_call(target);
   let P = 0;
 
@@ -9394,8 +9394,8 @@ async function self_kojo_k1(rand, q) {
   const target = era_flag.target;
   const assi = era_flag.assi;
   const master = MASTER;
-  const target_name = chara_callname(target);
-  const assi_name = chara_callname(assi);
+  const target_name = chara_name(target);
+  const assi_name = chara_name(assi);
   const master_name = chara_name(MASTER);
   const sc = () => self_call(target);
   const scf = () => self_call_first(target);
@@ -10183,7 +10183,7 @@ async function dungeon_ryouzyoku_after_k1() {
 async function benki_koujo_k1() {
   const target = era_flag.target;
   const a = target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   const sc = () => self_call(target);
 
   if (era_flag.benki_behavior === 0) {
@@ -10428,8 +10428,8 @@ async function dungeon_attack_k1(rand) {
 async function colosseum_kojo_1() {
   const target = era_flag.target;
   const assi = era_flag.assi;
-  const target_name = chara_callname(target);
-  const assi_name = chara_callname(assi);
+  const target_name = chara_name(target);
+  const assi_name = chara_name(assi);
   const master_name = chara_name(MASTER);
   const sc = () => self_call(target);
 
@@ -10584,7 +10584,7 @@ async function colosseum_kojo_1() {
 // ntr_koujo_k1
 async function ntr_koujo_k1(rand, P) {
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   const sc = () => self_call(target);
   P = P ?? 0;
 

@@ -24,7 +24,7 @@ const era_tflag = require('#/era-utils/era-tflag');
 const { on, TIER } = require('#/system/event/registry');
 const { begin, is_state, STATE } = require('#/system/flow/game-state');
 const era_flag = require('#/era-utils/era-flag');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { EVENT } = require('#/data/event-name-const');
 
 // she(cid)：性别代词——TALENT:x:122（男人）→「他」，其余（含 121 扶她）
@@ -45,7 +45,7 @@ async function check_target_vitals() {
     if (EraChara.get(era_flag.target).tequip.get(53)) {
       era_tflag.set(34, 1);
     }
-    era.print(`${chara_callname(era_flag.target)}一动也不动，`);
+    era.print(`${chara_name(era_flag.target)}一动也不动，`);
     era.print(`对${she(era_flag.target)}做什么都不再有反应了……`);
     await era.waitAnyKey(); // WAIT
     return begin(STATE.AFTERTRAIN);
@@ -72,7 +72,7 @@ async function check_assi_vitals() {
     if (EraChara.get(era_flag.target).tequip.get(53)) {
       era_tflag.set(34, 1);
     }
-    era.print(`${chara_callname(era_flag.assi)}一动也不动，`);
+    era.print(`${chara_name(era_flag.assi)}一动也不动，`);
     era.print(`对${she(era_flag.assi)}做什么都不再有反应了……`);
     await era.waitAnyKey(); // WAIT
     return begin(STATE.AFTERTRAIN);

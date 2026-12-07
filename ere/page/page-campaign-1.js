@@ -33,7 +33,7 @@ const {
   campaign_story_family,
   campaign_ending_family,
 } = require('#/system/dungeon/dungeon-campaign');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 
 /** 战役名两段展示文本（FONTBOLD 段 + FONTREGULAR 段） */
@@ -75,7 +75,7 @@ campaign_exist_family.register(1, campaign_exist_1);
  */
 async function campaign_set_1() {
   era_flag.hero_campaign_active = 1; // FLAG:400 = 1
-  const master = chara_callname(0); // %SAVESTR:MASTER%
+  const master = chara_name(0); // %SAVESTR:MASTER%
   const lines = [
     '极东之地、赤蛮咒森。魔王的支配无法触及的诅咒之地',
     `${master}听到了一条有趣的传言`,
@@ -261,7 +261,7 @@ const STORY_LINES_BY_PROGRESS = [
  * @returns {Promise<number>} RETURN 1
  */
 async function campaign_story_1() {
-  const master = chara_callname(0); // %SAVESTR:MASTER%
+  const master = chara_name(0); // %SAVESTR:MASTER%
   const lines = STORY_LINES_BY_PROGRESS[era_flag.campaign_story_progress];
   if (lines) {
     for (const line of lines) {
@@ -288,7 +288,7 @@ const ENDING_LINES = [
  * @returns {Promise<number>} RETURN 1
  */
 async function campaign_ending_1() {
-  const master = chara_callname(0); // %SAVESTR:MASTER%
+  const master = chara_name(0); // %SAVESTR:MASTER%
   for (const line of ENDING_LINES) {
     era.print(line);
     await era.waitAnyKey();

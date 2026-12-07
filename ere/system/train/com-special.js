@@ -48,7 +48,7 @@ const {
   train_message_b_family,
 } = require('#/system/train/train-message');
 const { clothtype_text } = require('#/utils/clothtype-utils');
-const { chara_callname, chara_nickname } = require('#/utils/callname-utils');
+const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
 const { idiv, percent_floor } = require('#/utils/numeric');
 const { EXPLV } = require('#/data/exp-level-const');
@@ -71,7 +71,7 @@ const add_lose = (cid, index, value) =>
   EraChara.get(cid).deltabase.add(index, -value);
 const has_item = (index) =>
   (era.get(`item:${index}`) || 0) > 0 || NOITEM.value !== 0;
-const target_name = () => chara_callname(target_id());
+const target_name = () => chara_name(target_id());
 
 /** 两个角色同为非男人 / 同为男人时的同性经验共通段。 */
 function same_sex_exp(cid, player, gain) {
@@ -925,7 +925,7 @@ train_message_b_family.register(51, async () => {
   } else if (tq(cid, 55)) {
     era.print('媚药的成分、开始渗透到体内了、');
   } else {
-    let line = `${chara_callname(era_flag.player)}抱着${target_name()}`;
+    let line = `${chara_name(era_flag.player)}抱着${target_name()}`;
     if (abl(era_flag.player, 12) >= 3) line += '嘴对嘴';
     if (abl(cid, 10) <= 2) line += '强行';
     era.print(`${line}灌入媚药。`);
@@ -938,7 +938,7 @@ train_message_b_family.register(52, async () => {
   if (tq(cid, 90)) {
     era.print('伸出了极细的触手、把利尿剂直接射到尿道里了…');
   } else {
-    let line = `${chara_callname(era_flag.player)}抱着${target_name()}`;
+    let line = `${chara_name(era_flag.player)}抱着${target_name()}`;
     if (abl(era_flag.player, 12) >= 3) line += '嘴对嘴';
     if (abl(cid, 10) <= 2) line += '强行';
     era.print(`${line}灌入利尿剂。`);
@@ -973,8 +973,8 @@ train_message_b_family.register(54, async () => {
         EraChara.get(assi).cflag.get(index),
     );
     line += same_cloth
-      ? `和${chara_callname(assi)}`
-      : `和${clothtype_text(assi)}的${chara_callname(assi)}`;
+      ? `和${chara_name(assi)}`
+      : `和${clothtype_text(assi)}的${chara_name(assi)}`;
   }
   line +=
     EraChara.get(cid).cflag.get(40) & 64 &&
@@ -985,7 +985,7 @@ train_message_b_family.register(54, async () => {
 });
 
 train_message_b_family.register(56, async () => {
-  era.print(`${chara_callname(era_flag.player)}对${target_name()}说话了…`);
+  era.print(`${chara_name(era_flag.player)}对${target_name()}说话了…`);
 });
 
 train_message_b_family.register(57, async () => {
@@ -1000,8 +1000,8 @@ train_message_b_family.register(57, async () => {
 train_message_b_family.register(58, async () => {
   era.print(
     chara(target_id()).train.浴室PLAY
-      ? `${chara_callname(era_flag.player)}带${target_name()}回了房间…`
-      : `${chara_callname(era_flag.player)}带${target_name()}去了浴室…`,
+      ? `${chara_name(era_flag.player)}带${target_name()}回了房间…`
+      : `${chara_name(era_flag.player)}带${target_name()}去了浴室…`,
   );
 });
 

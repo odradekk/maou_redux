@@ -39,7 +39,7 @@ const era_flag = require('#/era-utils/era-flag');
 const { karma } = require('#/system/chara/chara-stats');
 const { family_print_info } = require('#/system/chara/chara-family');
 const { get_look_info } = require('#/system/chara/look-info');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 const kojo_system = require('#/kojo/kojo-system');
 const { heart, self_call } = require('#/kojo/kojo-text');
@@ -1154,7 +1154,7 @@ async function look_info(cid) {
     if (loc1.length > 0) s.add(`·${loc1}`);
     if (loc2.length > 0) s.add(`·${loc2}`);
     if (cid === 0) s.add('肉体');
-    s.add(`的${chara_callname(cid)}`);
+    s.add(`的${chara_name(cid)}`);
     s.add(await gobi_koujo(gobi_mark));
     s.add('」');
     era.print(s.take());

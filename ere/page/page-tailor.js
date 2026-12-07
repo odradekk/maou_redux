@@ -64,7 +64,7 @@ const {
   equip_ring_spans,
   equip_weapon_spans,
 } = require('#/system/equip/equip-print');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const {
   clothtype_main2_text,
   clothtype_special_text,
@@ -500,7 +500,7 @@ function life_list_tailor() {
     if ((EraChara.get(cid).base.get(0) || 0) < 1) continue; // 臨死中
     if (cflag(cid, 1) !== 0) continue; // 調教中以外は排除
     era_flag.target = cid; // TARGET = COUNT（供 clothtype-utils.js 的文本函数读）
-    const fragments = [{ content: `${chara_callname(cid)} ` }];
+    const fragments = [{ content: `${chara_name(cid)} ` }];
     // 穿着状态：有上衣 → 「/ 穿着 上衣名」；否则内衣；否则全裸
     if (cflag(cid, 41) && (cflag(cid, 45) >= 0 || cflag(cid, 46) >= 0)) {
       fragments.push({ content: `/ 穿着${clothtype_main2_text(cid)}` });
@@ -763,21 +763,19 @@ async function tailor_diaper() {
  * @returns {Promise<object>} A 恒 0——只是演出 + 写 CFLAG:49 = 1
  */
 async function chastity_key() {
-  era.print(`${chara_callname(era_flag.target)}贞操带的钥匙丢掉的话，`);
-  era.print(`就再也无法打开${chara_callname(0)}的贞操带了。`);
+  era.print(`${chara_name(era_flag.target)}贞操带的钥匙丢掉的话，`);
+  era.print(`就再也无法打开${chara_name(0)}的贞操带了。`);
   era.print('丢掉钥匙，而且也没有后备匙，钥匙真的再也找不回来了哦！');
   for (;;) {
     era.print(''); // 空行
-    era.print(
-      `当真当真要把${chara_callname(era_flag.target)}贞操带的钥匙丢掉吗？`,
-    );
+    era.print(`当真当真要把${chara_name(era_flag.target)}贞操带的钥匙丢掉吗？`);
     era.printButton('- 丢掉！', 0);
     era.printButton('- 不丢。', 1);
     const result = await era.input();
     if (result === 0) {
-      era.print(`${chara_callname(era_flag.target)}呆若木鸡地看着前方，`);
+      era.print(`${chara_name(era_flag.target)}呆若木鸡地看着前方，`);
       era.print(
-        `${chara_callname(0)}把贞操带的钥匙，丢到连接地下城迷宫各层的楼梯处。`,
+        `${chara_name(0)}把贞操带的钥匙，丢到连接地下城迷宫各层的楼梯处。`,
       );
       era.print('到底掉到哪层，掉到哪里，再也没人知道了。');
       await wait();
@@ -1165,7 +1163,7 @@ async function apply_purchase(cid, picked) {
 
   // 通常衣類（A <= 9）：换上衣
   if (a <= 9) {
-    era.print(chara_callname(cid));
+    era.print(chara_name(cid));
     if (cflag(cid, 41) && (cflag(cid, 45) === 0 || cflag(cid, 46) === 0)) {
       // %GET_CLOTHTYPE_MAIN2(TARGET,"脱下")%——动词是实参的一部分
       era.print(get_clothtype_main2(cid, '脱下'));
@@ -1176,7 +1174,7 @@ async function apply_purchase(cid, picked) {
     era.print(`${get_clothtype_main2(cid, '换上')}了。`);
   } else if (a === KIND_UNDERWARE) {
     // 内衣：旧内衣卖掉换钱
-    era.print(`为${chara_callname(cid)}买了新内衣。`);
+    era.print(`为${chara_name(cid)}买了新内衣。`);
     if (cflag(cid, 43) >= 0 && cflag(cid, 48) >= 6) {
       await wait();
       let price = 50 * cflag(cid, 48);
@@ -1198,16 +1196,16 @@ async function apply_purchase(cid, picked) {
     EraChara.get(cid).cflag.set(48, 0);
   } else if (a === KIND_DIAPER) {
     // 尿布
-    era.print(`${chara_callname(cid)}在房间的角落穿上了尿布。`);
+    era.print(`${chara_name(cid)}在房间的角落穿上了尿布。`);
     EraChara.get(cid).cflag.set(47, 0);
   } else if (a === KIND_ACCESSORY) {
     // 装备品
     if (cflag(cid, 42) && cflag(cid, 47) === 0) {
-      era.print(`${chara_callname(cid)}将`);
+      era.print(`${chara_name(cid)}将`);
       era.print(clothtype_special_text(cid));
       era.print('脱了下来，');
     } else {
-      era.print(`${chara_callname(cid)}穿上了`);
+      era.print(`${chara_name(cid)}穿上了`);
     }
     EraChara.get(cid).cflag.set(42, r);
     EraChara.get(cid).cflag.set(47, 0);
@@ -1215,7 +1213,7 @@ async function apply_purchase(cid, picked) {
     era.print('穿上了。');
     if (r === 99 || r === 98) {
       era.print('穿衣的时候，因为尚未习惯的尿道导管的插入，');
-      era.print(`${chara_callname(cid)}不自觉的发出了声音，脸上也泛起了红潮。`);
+      era.print(`${chara_name(cid)}不自觉的发出了声音，脸上也泛起了红潮。`);
     }
   }
 
@@ -1224,14 +1222,14 @@ async function apply_purchase(cid, picked) {
     era.print('新买的');
     era.print(clothtype_main2_text(cid));
     era.print('的上半身被撑破了，');
-    era.print(`${chara_callname(cid)}高耸入云的双峰，一览无遗。`);
+    era.print(`${chara_name(cid)}高耸入云的双峰，一览无遗。`);
     EraChara.get(cid).cflag.set(44, -3);
     EraChara.get(cid).cflag.set(45, -3);
   } else if (torn === 2) {
     era.print('新买的');
     era.print(clothtype_main2_text(cid));
     era.print('的下半身被撑破了，');
-    era.print(`${chara_callname(cid)}的屁股暴露人前。`);
+    era.print(`${chara_name(cid)}的屁股暴露人前。`);
     EraChara.get(cid).cflag.set(46, -3);
   }
 
@@ -1257,11 +1255,9 @@ async function tailor_core(arg) {
     await change_screen();
     era.drawLine(); // 分隔线（所持金上方）
     era.print(`所持金：${era_flag.money}点`);
-    era.print(
-      `${chara_callname(arg)}现在${get_clothtype_main2(arg, '身穿')}。`,
-    ); // %GET_CLOTHTYPE_MAIN2(TARGET,"身穿")%
+    era.print(`${chara_name(arg)}现在${get_clothtype_main2(arg, '身穿')}。`); // %GET_CLOTHTYPE_MAIN2(TARGET,"身穿")%
     // 现状行与追问行逐行相邻，中间没有空行
-    era.print(`要让${chara_callname(arg)}穿上什么？`);
+    era.print(`要让${chara_name(arg)}穿上什么？`);
     era.drawLine(); // 分隔线（菜单项上方）
     era.printButton(`- 日常服饰（${CASUAL_PRICE}点）`, 0);
     era.printButton(`- 普通装备（${NORMAL_PRICE}点）`, 1);
@@ -1329,7 +1325,7 @@ async function tailor_core(arg) {
     let torn = 0;
     if (talent(arg, 99) && picked.a === KIND_CHILD) {
       const forced = await confirm_tear(
-        `${chara_callname(arg)}应该是穿不下这衣服。`,
+        `${chara_name(arg)}应该是穿不下这衣服。`,
       );
       if (forced === false) {
         continue;
@@ -1343,7 +1339,7 @@ async function tailor_core(arg) {
       picked.a === KIND_CHILD
     ) {
       const forced = await confirm_tear(
-        `${chara_callname(arg)}应该是穿不下这衣服。`,
+        `${chara_name(arg)}应该是穿不下这衣服。`,
       );
       if (forced === false) {
         continue;

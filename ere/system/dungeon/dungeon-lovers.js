@@ -16,7 +16,7 @@ const era_flag = require('#/era-utils/era-flag');
 
 /** 恋人派遣屏的取消键 */
 const LOVERS_CANCEL_KEY = 999;
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 const { nakadashi_check } = require('#/system/pregnancy');
 const { karma, chara_id_output } = require('#/system/chara/chara-stats');
@@ -24,7 +24,7 @@ const { search_family } = require('#/system/chara/chara-family');
 const { get_look_info } = require('#/system/chara/look-info');
 const { select_yes_no } = require('#/utils/input-yes-no');
 
-const name_of = (cid) => chara_callname(cid);
+const name_of = (cid) => chara_name(cid);
 
 const LOVER_NAMES = new Map([
   [1, '温柔的青年'],

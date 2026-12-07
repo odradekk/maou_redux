@@ -74,7 +74,7 @@ async function gohoubi_after_koujo(cid, choice) {
  * → TRYCALLFORM GOHOUBI_REQUEST_KOUJO_K{LOCAL - 100} → SWAP 还原。
  *
  * **族内实参 = `[cid]`**：K 侧签名逐条核过（#403）——K1/K5/K6/K7 的
- * handler 直接取用 cid（K7 的 `chara_callname(cid)` 与 `CFLAG:cid:504`
+ * handler 直接取用 cid（K7 的 `chara_name(cid)` 与 `CFLAG:cid:504`
  * 没有回落），其余 `(rand)` 签名的实现一律 `void rand`、改读
  * `era_flag.target`（本入口已置好），所以 cid 恒作首参安全。
  *

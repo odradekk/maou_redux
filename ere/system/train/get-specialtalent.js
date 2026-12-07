@@ -35,7 +35,7 @@ const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_tflag = require('#/era-utils/era-tflag');
 const { ex_talentname } = require('#/system/chara/chara-ex');
-const { chara_callname, chara_nickname } = require('#/utils/callname-utils');
+const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
 
 function get(name) {
@@ -81,9 +81,7 @@ function she(cid) {
 /** 通用「素质消失」渲染：PRINTFORMW（等键）+ TALENT:id = 0 */
 async function remove_talent_wait(cid, id) {
   if (talent(cid, id)) {
-    await era.printAndWait(
-      `${chara_callname(cid)}失去了【${talent_name(id)}】。`,
-    );
+    await era.printAndWait(`${chara_name(cid)}失去了【${talent_name(id)}】。`);
     set_talent(cid, id, 0);
   }
 }
@@ -91,7 +89,7 @@ async function remove_talent_wait(cid, id) {
 /** 通用「素质消失」渲染：PRINTFORM（不等键）+ TALENT:id = 0（強化素質段用） */
 function remove_talent_now(cid, id) {
   if (talent(cid, id)) {
-    era.print(`${chara_callname(cid)}失去了【${talent_name(id)}】。`);
+    era.print(`${chara_name(cid)}失去了【${talent_name(id)}】。`);
     set_talent(cid, id, 0);
   }
 }
@@ -102,7 +100,7 @@ function remove_talent_now(cid, id) {
  */
 function remove_dislike_talents_20_21(cid) {
   if (talent(cid, 20) || talent(cid, 21)) {
-    let line = `${chara_callname(cid)}的`;
+    let line = `${chara_name(cid)}的`;
     if (talent(cid, 20)) {
       line += `【${talent_name(20)}】`;
       set_talent(cid, 20, 0);
@@ -124,7 +122,7 @@ function remove_dislike_talents_20_21(cid) {
  */
 function remove_dislike_talents_32_34_84(cid) {
   if (talent(cid, 32) || talent(cid, 34) || talent(cid, 84)) {
-    let line = `${chara_callname(cid)}的`;
+    let line = `${chara_name(cid)}的`;
     if (talent(cid, 32)) {
       line += `【${talent_name(32)}】`;
       set_talent(cid, 32, 0);
@@ -153,7 +151,7 @@ function remove_dislike_talents_32_34_84(cid) {
  * 结构性不可达（结构保留）。
  */
 async function offer_release_seal(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   await era.printAndWait(`${name}的【${talent_name(273)}】的力量消失了……`);
   await era.printAndWait('如果是现在的话，可以解开封印。要解开封印吗？');
   era.println(); // 空行：前一句已收尾，此处落在空行上
@@ -177,7 +175,7 @@ async function check_mao_avatar(cid) {
     // #21：角色号=预设号，NO:TARGET==17 直译为 cid===17
     EraChara.get(cid).ex_talent.set(3, 1);
     await era.printAndWait(
-      `${chara_callname(cid)}一阵眩晕、似乎拥有了【${ex_talentname(3)}】的素质……`,
+      `${chara_name(cid)}一阵眩晕、似乎拥有了【${ex_talentname(3)}】的素质……`,
     );
   }
 }
@@ -187,7 +185,7 @@ async function check_mao_avatar(cid) {
  * 达标时授予【爱慕】，并清理一批互斥/负面素质。
  */
 async function love_awakening(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   await era.printAndWait(`${name}柔情似水地看着你…`);
   era.print(
     `${name}因${chara_nickname(MASTER)}的行为而感到喜悦。想粘着你，想为你分忧，为你做些什么…渴望着你的宠爱。`,
@@ -239,7 +237,7 @@ async function love_awakening(cid) {
  * 授予【淫乱】，并清理一批互斥/负面素质与种族堕落转化。
  */
 async function lewdness_awakening(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   await era.printAndWait(`${name}看你的眼神，好像忘记了你还有上半身…`);
   era.print(`${name}沉迷于${chara_nickname(MASTER)}给予的快感之中了……`);
   await era.printAndWait(`${name}获得了【${talent_name(76)}】。`);
@@ -284,7 +282,7 @@ async function lewdness_awakening(cid) {
 
 /** $STEP1：MARK:3==0（无反抗刻印）时的忠诚度进阶判定 */
 async function step1(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   if (
     cflag(cid, 2) >= 2000 &&
     cflag(cid, 0) < 2 &&
@@ -345,7 +343,7 @@ async function semen_liking(cid) {
   if (talent(cid, 47) !== 0) {
     return;
   }
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   if (
     abl(cid, 12) >= 7 &&
     abl(cid, 13) >= 7 &&
@@ -384,7 +382,7 @@ async function semen_liking(cid) {
 
 /** 特殊技能素质【擅用舌头(52)】 */
 async function skilled_tongue(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   if (talent(cid, 51)) {
     if (
       abl(cid, 12) >= 7 &&
@@ -412,7 +410,7 @@ async function skilled_tongue(cid) {
 
 /** 特殊性癖/性感素质：施虐狂/受虐狂/露出狂/牝犬/主从逆转·异种恋慕 */
 async function fetish_talents(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
 
   if (
     abl(cid, 20) >= 4 &&
@@ -540,7 +538,7 @@ async function arousal_specialty(cid) {
     }
   }
 
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
 
   if (
     abl(cid, 0) >= 4 &&
@@ -642,7 +640,7 @@ async function enhanced_talents(cid) {
   if (get('flag:73') > 0) {
     return;
   }
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   const master = chara_nickname(MASTER);
 
   if (
@@ -740,7 +738,7 @@ async function constant_arousal(cid) {
   if (!(cflag(cid, 81) >= 700 && cflag(cid, 82) >= 2250)) {
     return;
   }
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   await era.printAndWait(`${name}最近总是面带红霞…`);
   era.print(`${name}的`);
   if (talent(cid, 122) || talent(cid, 121)) {
@@ -781,7 +779,7 @@ async function forced_semen_liking(cid, seiin) {
   if (!seiin || !era_tflag.get(110) || talent(cid, 47) !== 0) {
     return;
   }
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   await era.printAndWait(`${name}最近一见到你，就感到舌干唇燥…`);
   era.print('在没有任何性刺激的情况下，也渴望着饮精液了。');
   await era.printAndWait(`${name}获得了【${talent_name(47)}】。`);
@@ -818,7 +816,7 @@ async function negative_talent_removal(cid) {
 async function master_charm() {
   if (era_flag.love_or_lewd_count >= 5 && talent(MASTER, 92) === 0) {
     await era.printAndWait(
-      `${chara_callname(MASTER)}掌握了【${talent_name(92)}】。`,
+      `${chara_name(MASTER)}掌握了【${talent_name(92)}】。`,
     );
     set_talent(MASTER, 92, 1);
   }
@@ -826,7 +824,7 @@ async function master_charm() {
 
 /** 妓女・倾城の修得 */
 async function prostitution_talents(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   if (
     talent(cid, 315) === 5 &&
     exp(cid, 74) >= 80 &&
@@ -873,7 +871,7 @@ async function prostitution_talents(cid) {
 
 /** 妄信の修得 */
 async function blind_faith(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   if (
     talent(cid, 85) &&
     exp(cid, 81) >= 5 &&
@@ -926,7 +924,7 @@ async function step2(cid, seiin) {
 async function check_specialskil_bodyshift(cid) {
   if (exp(cid, 62) >= 20 && talent(cid, 158) === 0) {
     // 异种妊娠经验 20 以上 →【同族妊娠不能】
-    const name = chara_callname(cid);
+    const name = chara_name(cid);
     await era.printAndWait(
       `${name}生育了太多异种的孩子，已经无法为同族生育了。`,
     );

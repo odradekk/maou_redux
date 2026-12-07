@@ -54,7 +54,7 @@ const era_item = require('#/era-utils/era-item');
 const { KIND, get_look_info } = require('#/system/chara/look-info');
 const { monster_name } = require('#/system/dungeon/monster-data');
 const { monsterplay_list } = require('#/system/dungeon/monster-play');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { NBSP } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 
 /** 判定返回值：魔王（你）的职业不可变 */
@@ -317,7 +317,7 @@ async function chara_info_job_change(arg) {
     EraChara.get(arg).base.set(0, max_base); // BASE:0 = MAXBASE:0
     EraChara.get(arg).base.set(1, max_base); // BASE:1 = MAXBASE:1
 
-    era.print(`${chara_callname(arg)}转职为${talentname(local)}了！`);
+    era.print(`${chara_name(arg)}转职为${talentname(local)}了！`);
 
     if (talent(arg, JOB_BENKI_TALENT) === 1) {
       await job_change_benki(arg); // 肉便器：常识改变菜单

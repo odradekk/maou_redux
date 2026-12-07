@@ -52,7 +52,7 @@ const era_flag = require('#/era-utils/era-flag');
 const era_tflag = require('#/era-utils/era-tflag');
 const { DispatchFamily } = require('#/system/dispatch/dispatch-family');
 const { DECLARED_COM_IDS } = require('#/system/train/com-family');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const {
   clothtype_main2_text,
   clothtype_special_text,
@@ -129,7 +129,7 @@ function emit_intercrural_ejaculation() {
   const selectcom = era_flag.selectcom;
   const tflag9 = tflag(9);
   const tflag10 = tflag(10);
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
 
   if (tflag9 === 0) {
     // 对象射精：只在 122/33/62 三支上有输出，且需 TFLAG:10 ≥ 1
@@ -138,15 +138,13 @@ function emit_intercrural_ejaculation() {
     }
     const head = `${target_name}射精出的${tflag10 >= 2 ? '大量' : ''}`;
     if (selectcom === 122) {
-      era.print(
-        `${head}精液、将${chara_callname(player)}的阴茎用精液一吐为快了…`,
-      );
+      era.print(`${head}精液、将${chara_name(player)}的阴茎用精液一吐为快了…`);
       return;
     }
     if (selectcom === 33 || selectcom === 62) {
       // 33 支补「精液、把〈主人〉的」；62 支没有这句
       const line =
-        selectcom === 33 ? `${head}精液、把${chara_callname(player)}的` : head;
+        selectcom === 33 ? `${head}精液、把${chara_name(player)}的` : head;
       const color = skin_color(target);
       if (color === undefined) {
         era.print(line); // 断句残留：色名链无 ELSE
@@ -177,7 +175,7 @@ function emit_intercrural_ejaculation() {
     } else {
       era.print(
         heavy
-          ? `${chara_callname(player)}射出大量的精液、把${target_name}的阴茎搞得黏黏糊糊…`
+          ? `${chara_name(player)}射出大量的精液、把${target_name}的阴茎搞得黏黏糊糊…`
           : `射出的精液、把${target_name}的阴茎弄脏了…`,
       );
     }
@@ -212,7 +210,7 @@ function emit_dog_ejaculation() {
   if (tflag(16) <= 0) {
     return;
   }
-  const target_name = chara_callname(era_flag.target);
+  const target_name = chara_name(era_flag.target);
   const selectcom = era_flag.selectcom;
   if (selectcom === 21 || selectcom === 34) {
     era.print(`${target_name}的私处里、被狗灌入了那又臭又热的精液…`);
@@ -238,8 +236,8 @@ function emit_assistant_ejaculation() {
   if (flag <= 0) {
     return;
   }
-  const target_name = chara_callname(era_flag.target);
-  const assi_name = chara_callname(era_flag.assi);
+  const target_name = chara_name(era_flag.target);
+  const assi_name = chara_name(era_flag.assi);
   if (flag === 1) {
     era.print(`当着${target_name}的面、在${assi_name}的体内深处射出了精液…`);
   }
@@ -270,9 +268,9 @@ function emit_assistant_ejaculation() {
 function emit_mouth_ejaculation(heavy) {
   const target = era_flag.target;
   const selectcom = era_flag.selectcom;
-  const name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
-  const assi_name = chara_callname(era_flag.assi);
+  const name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
+  const assi_name = chara_name(era_flag.assi);
   const addicted = abl(target, 32) >= 3; // 精液中毒
   const devoted = abl(target, 16) >= 3; // 侍奉精神
 
@@ -445,7 +443,7 @@ function emit_mouth_ejaculation(heavy) {
  */
 function emit_hand_ejaculation(heavy) {
   const target = era_flag.target;
-  const name = chara_callname(target);
+  const name = chara_name(target);
   let line = '';
   if (exp(target, 20) === 0 && tflag(899) <= 1) {
     line += '带着惊讶的神情、';
@@ -468,7 +466,7 @@ function emit_hand_ejaculation(heavy) {
  */
 function emit_foot_ejaculation(heavy) {
   const target = era_flag.target;
-  const name = chara_callname(target);
+  const name = chara_name(target);
   let line = name;
   if ((tal(target, 83) || abl(target, 20) > 2) && tal(target, 85) === 0) {
     line += '带着轻蔑的眼神、';
@@ -493,7 +491,7 @@ function emit_idle_play() {
   if (palam(target, 5) < PALAMLV[3]) {
     return;
   }
-  const name = chara_callname(target);
+  const name = chara_name(target);
   let line = `${name}急促的呼吸着`;
   if (palam(target, 5) >= PALAMLV[5]) {
     line += '、用炽热地目光看向你';
@@ -552,8 +550,8 @@ function emit_sex_ejaculation() {
   const target = era_flag.target;
   const player = era_flag.player;
   const selectcom = era_flag.selectcom;
-  const name = chara_callname(target);
-  const player_name = chara_callname(player);
+  const name = chara_name(target);
+  const player_name = chara_name(player);
   const level = tflag(2);
   const milk_inside = EraChara.get(target).cflag.get(113) === 1; // CFLAG:113 乳内
 
@@ -714,7 +712,7 @@ function emit_sex_orgasm_afterglow() {
   const cflag40 = EraChara.get(target).cflag.get(40);
   const uncovered = (cflag40 & 16) === 0 && (cflag40 & 1) === 0;
   const dripping = tflag(19) && (tq(target, 11) || tflag(60)) && uncovered;
-  const name = chara_callname(target);
+  const name = chara_name(target);
   if (orgasms >= 9 && dripping) {
     era.print(`${name}的私处滴出了粘稠的液体、阴户一开一合不停持续着…`);
   } else if (orgasms >= 5 && dripping) {
@@ -746,7 +744,7 @@ function emit_sex_orgasm_afterglow() {
  */
 function emit_incontinence() {
   const target = era_flag.target;
-  const name = chara_callname(target);
+  const name = chara_name(target);
   const orgasms = tflag(29);
   const diuretic = tq(target, 22); // 利尿剂
   const incontinent = tal(target, 57); // 漏尿癖
@@ -865,8 +863,8 @@ const KIN_TITLES = {
  */
 function emit_virginity_and_cleanup() {
   const target = era_flag.target;
-  const name = chara_callname(target);
-  const player_name = chara_callname(era_flag.player);
+  const name = chara_name(target);
+  const player_name = chara_name(era_flag.player);
   const virgin = tflag(3);
 
   if (tflag(15) === 1 && virgin) {
@@ -898,12 +896,12 @@ function emit_virginity_and_cleanup() {
   }
   if (tflag(0) && tflag(6)) {
     era.print(
-      `之后、${name}交替舔着${player_name}和${chara_callname(era_flag.assi)}的阴茎、清洁着上面的污垢…`,
+      `之后、${name}交替舔着${player_name}和${chara_name(era_flag.assi)}的阴茎、清洁着上面的污垢…`,
     );
   } else {
     let line = '之后、';
     if (fellatio >= 2) {
-      line += `${chara_callname(era_flag.assi)}和`;
+      line += `${chara_name(era_flag.assi)}和`;
     }
     line += `${name}把`;
     if (abl(target, 10) >= 3) {
@@ -967,7 +965,7 @@ async function train_message_a() {
   // 触手分支不再落（指令号不在内层三支时无输出）。
   const tflag15 = era_tflag.get(15);
   const tequip55 = EraChara.get(era_flag.target).tequip.get(55);
-  const target_name = chara_callname(era_flag.target);
+  const target_name = chara_name(era_flag.target);
   if (tflag15 === 1 && tequip55 !== 1) {
     era.print(`${target_name}身上的触手、吐出了体液…`);
   }
@@ -1001,7 +999,7 @@ async function train_message_a() {
   const orgasms = era_tflag.get(29);
   const faint = era_tflag.get(899);
   if (orgasms > 0 && faint <= 1) {
-    const target_name = chara_callname(target);
+    const target_name = chara_name(target);
     const ejaculates = era_tflag.get(10);
     const milk = era_tflag.get(11);
     const intersex =
@@ -1068,8 +1066,8 @@ async function train_message_a() {
       } else if (selectcom === 4) {
         era.print(
           ejaculates === 2
-            ? `然后、满溢的精液、灌到了${chara_callname(era_flag.player)}的喉咙里了…`
-            : `然后、精液流到了${chara_callname(era_flag.player)}的嘴里了…`,
+            ? `然后、满溢的精液、灌到了${chara_name(era_flag.player)}的喉咙里了…`
+            : `然后、精液流到了${chara_name(era_flag.player)}的嘴里了…`,
         );
       }
     }

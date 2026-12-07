@@ -52,11 +52,7 @@ const { register_kojo } = require('#/kojo/kojo-factory');
 const { heart } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const { game } = require('#/facade/game');
-const {
-  chara_callname,
-  chara_name,
-  chara_nickname,
-} = require('#/utils/callname-utils');
+const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 const {
   peek_aftertrain_s,
   peek_masturbation_count,
@@ -72,10 +68,10 @@ const { PALAMLV } = require('#/data/palam-level-const');
 // 分支（NO:ASSI 直判 20/21/22）→ 二回目以降调 k10_kojo2。
 async function handle_train() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const assi = era_flag.assi; // NO:ASSI（ere 角色 ID 直接对应）
-  const assi_name = chara_callname(assi); // %SAVESTR:ASSI%
+  const assi_name = chara_name(assi); // %SAVESTR:ASSI%
   const master = 0; // MASTER 恒为角色 0（K1 kojo-k1-confident.js 先例）
   const time_word = era_flag.time == 0 ? '今日' : '今夜'; // 「TIME == 0 ? 今日 # 今夜」三目（K7 先例，page-main-menu.js 的 TIME 惯例）
 
@@ -1043,8 +1039,8 @@ async function handle_train() {
 async function k10_kojo2(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const glasses_word =
     EraChara.get(target).cflag.get(41) == 83 ? '扶了扶眼镜' : '向这边转了过来'; // (CFLAG:42 == 83) ? 扶了扶眼镜 # 向这边转了过来
 
@@ -1403,7 +1399,7 @@ async function k10_kojo2(rand) {
 // 按屈服刻印 Lv0-3、淫乱/爱慕（各含体力高低分档）取首个命中。
 async function handle_end() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
 
   if ((era_flag.kojo_switch || 0) <= 0) {
     return 0;
@@ -1507,8 +1503,8 @@ async function kojo_message_com_10(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
   const player = era_flag.player;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(player); // %SAVESTR:PLAYER%
   const master_name = chara_name(0); // %NAME:MASTER%（MASTER 恒角色 0）
 
   if (era_flag.assi > 0 && era_flag.assiplay) {
@@ -9394,8 +9390,8 @@ async function dog_kojo_10(rand) {
  */
 async function kojo_message_palamcng_10(rand) {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   void rand;
 
   if (era_flag.assi > 0 && era_flag.assiplay) {
@@ -9788,7 +9784,7 @@ async function kojo_message_palamcng_10(rand) {
  */
 async function kojo_message_markcng_10(rand) {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   void rand;
 
   if (era_flag.assi > 0 && era_flag.assiplay) {
@@ -9897,9 +9893,9 @@ async function kojo_message_markcng_10(rand) {
 async function self_kojo_k10(rand, q) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
-  const assi_name = chara_callname(era_flag.assi); // %SAVESTR:ASSI%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
+  const assi_name = chara_name(era_flag.assi); // %SAVESTR:ASSI%
   const master_name = chara_nickname(0); // %CALLNAME:MASTER%（MASTER 恒角色 0）
   let Q = q;
   const s = peek_aftertrain_s(); // SIF s >= 3 需要（跨函数全局 S，K7 kojo-k7-heart.js 先例）
@@ -10594,7 +10590,7 @@ async function self_kojo_k10(rand, q) {
  */
 async function dungeon_ryouzyoku_k10() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
 
   if (EraChara.get(target).talent.get(0) == 1) {
     await era.printAndWait(
@@ -10622,7 +10618,7 @@ async function dungeon_ryouzyoku_k10() {
  */
 async function dungeon_ryouzyoku_after_k10() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
 
   if (EraChara.get(target).talent.get(0) == 1) {
     await era.printAndWait(`「骗人…我竟然还是处女吗………」`);
@@ -10859,9 +10855,9 @@ async function benki_koujo_k10(rand) {
 async function colosseum_kojo_10(rand) {
   void rand;
   const target = era_flag.target;
-  const target_name = chara_callname(target);
+  const target_name = chara_name(target);
   const assi = era_flag.assi;
-  const assi_name = assi >= 0 ? chara_callname(assi) : '';
+  const assi_name = assi >= 0 ? chara_name(assi) : '';
 
   if (era_flag.selectcom == 55) {
     if (EraChara.get(target).base.get(1) <= 0) {
@@ -11036,8 +11032,8 @@ async function colosseum_kojo_10(rand) {
 async function ntr_koujo_k10(rand, P) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   P = P ?? 0;
 
   if (EraChara.get(target).cflag.get(650) == 0) {
@@ -11394,29 +11390,29 @@ async function gohoubi_request_koujo_k10(rand) {
         (reward == 1 ? `犬` : reward == 2 ? `猪` : reward == 3 ? `马` : '') +
         `交尾试试看♪」`,
     );
-    await era.printAndWait(`${chara_callname(a)}提出了想要关爱动物的奖励。`);
+    await era.printAndWait(`${chara_name(a)}提出了想要关爱动物的奖励。`);
   } else if (EraChara.get(a).cflag.get(504) == 4) {
     await era.printAndWait(`「人家想要你的嘴唇、不行吗？」`);
     await era.printAndWait(
-      `${chara_callname(a)}提出了想要与魔王行口舌之争的奖励。`,
+      `${chara_name(a)}提出了想要与魔王行口舌之争的奖励。`,
     );
   } else if (EraChara.get(a).cflag.get(504) == 5) {
     await era.printAndWait(`「回来以后、为了平息发热的身体轻好好地抱我哟」`);
-    await era.printAndWait(`${chara_callname(a)}提出了想要啪啪啪的奖励。`);
+    await era.printAndWait(`${chara_name(a)}提出了想要啪啪啪的奖励。`);
   } else if (EraChara.get(a).cflag.get(504) == 6) {
     await era.printAndWait(`「人家、想要独占你的精液一天呢」`);
-    await era.printAndWait(`${chara_callname(a)}提出了想要魔王汁一杯的奖励。`);
+    await era.printAndWait(`${chara_name(a)}提出了想要魔王汁一杯的奖励。`);
   } else if (EraChara.get(a).cflag.get(504) == 7) {
     await era.printAndWait(
       `「雄性也好雌性也好和大家一起开个热闹的乱交派对吧」`,
     );
-    await era.printAndWait(`${chara_callname(a)}提出了想要海天盛筵的奖励。`);
+    await era.printAndWait(`${chara_name(a)}提出了想要海天盛筵的奖励。`);
   } else if (EraChara.get(a).cflag.get(504) == 8) {
     await era.printAndWait(`「人家想喝魔王大人的小便呢」`);
-    await era.printAndWait(`${chara_callname(a)}提出了饮用圣水的奖励。`);
+    await era.printAndWait(`${chara_name(a)}提出了饮用圣水的奖励。`);
   } else if (EraChara.get(a).cflag.get(504) == 9) {
     await era.printAndWait(`「那么..可以赏给人家几个童贞的孩子嘛？」`);
-    await era.printAndWait(`${chara_callname(a)}提出了童贞狩猎的奖励。`);
+    await era.printAndWait(`${chara_name(a)}提出了童贞狩猎的奖励。`);
   }
 }
 
@@ -11483,7 +11479,7 @@ async function gohoubi_after_koujo_k10(rand, cid, choice) {
       }
     } else if (EraChara.get(a).cflag.get(504) == 6) {
       await era.printAndWait(
-        `「真是的、不要弄在眼镜上不是说好了嘛…咘${heart(1)}」${chara_callname(a)}生气的鼓起了脸颊`,
+        `「真是的、不要弄在眼镜上不是说好了嘛…咘${heart(1)}」${chara_name(a)}生气的鼓起了脸颊`,
       );
     } else if (EraChara.get(a).cflag.get(504) == 7) {
       if (EraChara.get(a).talent.get(0) == 1) {
@@ -11563,7 +11559,7 @@ async function osioki_koujo_k10(rand, cid, choice) {
       EraChara.get(a).talent.get(76) == 1
     ) {
       await era.printAndWait(
-        `「请向肉小便器${chara_callname(a)}更多的赐予宝贵的圣水吧！」`,
+        `「请向肉小便器${chara_name(a)}更多的赐予宝贵的圣水吧！」`,
       );
     } else {
       await era.printAndWait(`「啊呜…呜呜…呜…不要…不要啊…这样子的………」`);

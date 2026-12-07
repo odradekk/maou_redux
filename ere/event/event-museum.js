@@ -19,7 +19,7 @@ const { video_maturo } = require('#/system/stronghold/sell-video');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { search_family } = require('#/system/chara/chara-family');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 
 // 本函数沿各分支密集读取的数字槽：TALENT 11 反抗心、12 刚强、14 文静、
@@ -97,7 +97,7 @@ async function museum(a, rand_n = default_rand) {
       era_flag.fountain_stone_count += 1;
     }
     era_flag.stone_statue_count += 1;
-    era.print(`${chara_callname(a)}被封印了全部的力量，站在邪恶的魔法阵中央。`);
+    era.print(`${chara_name(a)}被封印了全部的力量，站在邪恶的魔法阵中央。`);
     await era.printAndWait(`然后，一束光芒闪过，`);
     line = `${she(a)}的身体变成了`;
     maturo = '';
@@ -122,18 +122,18 @@ async function museum(a, rand_n = default_rand) {
       EraChara.get(a).talent.get(130)
     ) {
       await era.printAndWait(
-        `${chara_callname(0)}为了让${chara_callname(a)}的像喷水而特地亲手改造了魔法阵。`,
+        `${chara_name(0)}为了让${chara_name(a)}的像喷水而特地亲手改造了魔法阵。`,
       );
 
       if (EraChara.get(a).talent.get(121) || EraChara.get(a).talent.get(122)) {
         await era.printAndWait(
-          `${chara_callname(a)}的勃起的男根如预定的那样变换成了喷水装置，前端激烈的喷着水…`,
+          `${chara_name(a)}的勃起的男根如预定的那样变换成了喷水装置，前端激烈的喷着水…`,
         );
         locals = '射精';
 
         if (EraChara.get(a).talent.get(130)) {
           await era.printAndWait(
-            `稍微一碰就会喷出母乳的${chara_callname(a)}的乳首也被变换、从勃起的尖端喷出了水…`,
+            `稍微一碰就会喷出母乳的${chara_name(a)}的乳首也被变换、从勃起的尖端喷出了水…`,
           );
           locals += '喷乳';
         }
@@ -146,7 +146,7 @@ async function museum(a, rand_n = default_rand) {
             EraChara.get(a).talent.get(34))
         ) {
           await era.printAndWait(
-            `${chara_callname(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
+            `${chara_name(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
           );
           await era.printAndWait(
             `但是无力抵抗的${she(a)}只能就这样被变成喷水像、在大众面前露出着难看的姿态…`,
@@ -154,7 +154,7 @@ async function museum(a, rand_n = default_rand) {
           locals += '叛逆';
         } else if (EraChara.get(target).mark.get(3) === 3) {
           await era.printAndWait(
-            `${chara_callname(a)}用严峻的神色瞪着${chara_callname(0)}，一副宁死不屈的姿态。`,
+            `${chara_name(a)}用严峻的神色瞪着${chara_name(0)}，一副宁死不屈的姿态。`,
           );
           await era.printAndWait(
             `不过，无法反抗的${she(a)}最后还是被做成了喷水像，将那美丽的肢体呈现在大众眼前。`,
@@ -162,12 +162,12 @@ async function museum(a, rand_n = default_rand) {
           locals += '抗拒';
         } else if (EraChara.get(a).talent.get(85)) {
           await era.printAndWait(
-            `${chara_callname(a)}虽然被变成了喷水像、但却温和的微笑着…`,
+            `${chara_name(a)}虽然被变成了喷水像、但却温和的微笑着…`,
           );
           locals += '奉献';
         } else if (EraChara.get(a).talent.get(153)) {
           await era.printAndWait(
-            `妊娠的${chara_callname(a)}、就那样以腹部膨胀起来的状态被变成了喷水像装饰了起来…`,
+            `妊娠的${chara_name(a)}、就那样以腹部膨胀起来的状态被变成了喷水像装饰了起来…`,
           );
           locals += '妊娠';
         } else if (
@@ -175,7 +175,7 @@ async function museum(a, rand_n = default_rand) {
           EraChara.get(a).talent.get(80)
         ) {
           await era.printAndWait(
-            `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_callname(a)}就那样带着兴奋的表情被变成了喷水像…`,
+            `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_name(a)}就那样带着兴奋的表情被变成了喷水像…`,
           );
           locals += '倒错';
         } else if (
@@ -183,7 +183,7 @@ async function museum(a, rand_n = default_rand) {
           EraChara.get(a).talent.get(89)
         ) {
           await era.printAndWait(
-            `一直隐藏露出癖的${chara_callname(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
+            `一直隐藏露出癖的${chara_name(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
           );
           locals += '暴露';
         } else if (
@@ -191,12 +191,12 @@ async function museum(a, rand_n = default_rand) {
           EraChara.get(a).talent.get(26)
         ) {
           await era.printAndWait(
-            `${chara_callname(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
+            `${chara_name(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
           );
           locals += '宁静';
         } else if (EraChara.get(a).talent.get(35)) {
           await era.printAndWait(
-            `${chara_callname(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
+            `${chara_name(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
           );
           await era.printAndWait(
             `因为遮挡的途中被石化、手停在了不上不下的位置挡不住关键的部位`,
@@ -207,7 +207,7 @@ async function museum(a, rand_n = default_rand) {
           locals += '羞涩';
         } else if (EraChara.get(a).talent.get(136)) {
           await era.printAndWait(
-            `${chara_callname(a)}大概是因为无意识的想起被当做野兽时的行为、`,
+            `${chara_name(a)}大概是因为无意识的想起被当做野兽时的行为、`,
           );
           await era.printAndWait(
             `四肢着地后、被变成了狗小便那样抬起单腿的姿势的喷水像装饰了起来…`,
@@ -215,22 +215,22 @@ async function museum(a, rand_n = default_rand) {
           locals += '牝犬';
         } else if (EraChara.get(a).talent.get(113)) {
           await era.printAndWait(
-            `变成喷水像的${chara_callname(a)}散发着说不出的美丽…`,
+            `变成喷水像的${chara_name(a)}散发着说不出的美丽…`,
           );
           locals += '魅惑';
         } else {
           await era.printAndWait(
-            `变成喷水像的${chara_callname(a)}被用正在小便的孩子的姿势装饰了起来…`,
+            `变成喷水像的${chara_name(a)}被用正在小便的孩子的姿势装饰了起来…`,
           );
         }
       } else if (EraChara.get(a).talent.get(130)) {
         await era.printAndWait(
-          `时常滴着母乳的${chara_callname(a)}乳首、如${chara_callname(0)}所想的那样变换成了从顶端喷出水的样子…`,
+          `时常滴着母乳的${chara_name(a)}乳首、如${chara_name(0)}所想的那样变换成了从顶端喷出水的样子…`,
         );
         locals = '喷乳';
         if (EraChara.get(a).talent.get(57)) {
           await era.printAndWait(
-            `然后有放尿癖的${chara_callname(a)}、从尿道的地方也断断续续的流出水来…`,
+            `然后有放尿癖的${chara_name(a)}、从尿道的地方也断断续续的流出水来…`,
           );
           locals += '漏尿';
         }
@@ -242,7 +242,7 @@ async function museum(a, rand_n = default_rand) {
             EraChara.get(a).talent.get(34))
         ) {
           await era.printAndWait(
-            `${chara_callname(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
+            `${chara_name(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
           );
           await era.printAndWait(
             `但是无力抵抗的${she(a)}只能就这样被变成喷水像、在大众面前露出着难看的姿态…`,
@@ -250,7 +250,7 @@ async function museum(a, rand_n = default_rand) {
           locals += '叛逆';
         } else if (EraChara.get(target).mark.get(3) === 3) {
           await era.printAndWait(
-            `${chara_callname(a)}用严峻的神色瞪着${chara_callname(0)}，一副宁死不屈的姿态。`,
+            `${chara_name(a)}用严峻的神色瞪着${chara_name(0)}，一副宁死不屈的姿态。`,
           );
           await era.printAndWait(
             `不过，无法反抗的${she(a)}最后还是被做成了喷水像，将那美丽的肢体呈现在大众眼前。`,
@@ -258,12 +258,12 @@ async function museum(a, rand_n = default_rand) {
           locals += '抗拒';
         } else if (EraChara.get(a).talent.get(85)) {
           await era.printAndWait(
-            `${chara_callname(a)}虽然被变成了喷水像、但却温和的微笑着…`,
+            `${chara_name(a)}虽然被变成了喷水像、但却温和的微笑着…`,
           );
           locals += '奉献';
         } else if (EraChara.get(a).talent.get(153)) {
           await era.printAndWait(
-            `妊娠的${chara_callname(a)}、就那样以腹部膨胀起来的状态被变成了喷水像装饰了起来…`,
+            `妊娠的${chara_name(a)}、就那样以腹部膨胀起来的状态被变成了喷水像装饰了起来…`,
           );
           locals += '妊娠';
         } else if (
@@ -271,7 +271,7 @@ async function museum(a, rand_n = default_rand) {
           EraChara.get(a).talent.get(80)
         ) {
           await era.printAndWait(
-            `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_callname(a)}就那样带着兴奋的表情被变成了喷水像…`,
+            `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_name(a)}就那样带着兴奋的表情被变成了喷水像…`,
           );
           locals += '倒错';
         } else if (
@@ -279,7 +279,7 @@ async function museum(a, rand_n = default_rand) {
           EraChara.get(a).talent.get(89)
         ) {
           await era.printAndWait(
-            `一直隐藏露出癖的${chara_callname(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
+            `一直隐藏露出癖的${chara_name(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
           );
           locals += '暴露';
         } else if (
@@ -287,12 +287,12 @@ async function museum(a, rand_n = default_rand) {
           EraChara.get(a).talent.get(26)
         ) {
           await era.printAndWait(
-            `${chara_callname(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
+            `${chara_name(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
           );
           locals += '宁静';
         } else if (EraChara.get(a).talent.get(35)) {
           await era.printAndWait(
-            `${chara_callname(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
+            `${chara_name(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
           );
           await era.printAndWait(
             `因为遮挡的途中被石化、手停在了不上不下的位置挡不住关键的部位`,
@@ -303,7 +303,7 @@ async function museum(a, rand_n = default_rand) {
           locals += '羞涩';
         } else if (EraChara.get(a).talent.get(136)) {
           await era.printAndWait(
-            `${chara_callname(a)}大概是因为无意识的想起被当做野兽时的行为、`,
+            `${chara_name(a)}大概是因为无意识的想起被当做野兽时的行为、`,
           );
           await era.printAndWait(
             `四肢着地后、被变成了狗小便那样抬起单腿的姿势的喷水像装饰了起来…`,
@@ -311,17 +311,17 @@ async function museum(a, rand_n = default_rand) {
           locals += '牝犬';
         } else if (EraChara.get(a).talent.get(113)) {
           await era.printAndWait(
-            `变成喷水像的${chara_callname(a)}散发着说不出的美丽…`,
+            `变成喷水像的${chara_name(a)}散发着说不出的美丽…`,
           );
           locals += '魅惑';
         } else {
           await era.printAndWait(
-            `变成喷水像的${chara_callname(a)}、以用膝盖顶起突出着胸部的姿势被装饰了起来……`,
+            `变成喷水像的${chara_name(a)}、以用膝盖顶起突出着胸部的姿势被装饰了起来……`,
           );
         }
       } else if (EraChara.get(a).talent.get(57)) {
         await era.printAndWait(
-          `尿道宽松的${chara_callname(a)}的尿道的地方变换成了喷水装置、${chara_callname(a)}要在人们面前永远不停地放尿了…`,
+          `尿道宽松的${chara_name(a)}的尿道的地方变换成了喷水装置、${chara_name(a)}要在人们面前永远不停地放尿了…`,
         );
         locals += '漏尿';
         if (
@@ -332,7 +332,7 @@ async function museum(a, rand_n = default_rand) {
             EraChara.get(a).talent.get(34))
         ) {
           await era.printAndWait(
-            `${chara_callname(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
+            `${chara_name(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
           );
           await era.printAndWait(
             `但是无力抵抗的${she(a)}只能就这样被变成喷水像、在大众面前露出着难看的姿态…`,
@@ -340,7 +340,7 @@ async function museum(a, rand_n = default_rand) {
           locals += '叛逆';
         } else if (EraChara.get(target).mark.get(3) === 3) {
           await era.printAndWait(
-            `${chara_callname(a)}用严峻的神色瞪着${chara_callname(0)}，一副宁死不屈的姿态。`,
+            `${chara_name(a)}用严峻的神色瞪着${chara_name(0)}，一副宁死不屈的姿态。`,
           );
           await era.printAndWait(
             `不过，无法反抗的${she(a)}最后还是被做成了喷水像，将那美丽的肢体呈现在大众眼前。`,
@@ -348,12 +348,12 @@ async function museum(a, rand_n = default_rand) {
           locals += '抗拒';
         } else if (EraChara.get(a).talent.get(85)) {
           await era.printAndWait(
-            `${chara_callname(a)}虽然被变成了喷水像、但却温和的微笑着…`,
+            `${chara_name(a)}虽然被变成了喷水像、但却温和的微笑着…`,
           );
           locals += '奉献';
         } else if (EraChara.get(a).talent.get(153)) {
           await era.printAndWait(
-            `妊娠的${chara_callname(a)}、就那样以腹部膨胀起来的状态被变成了喷水像装饰了起来…`,
+            `妊娠的${chara_name(a)}、就那样以腹部膨胀起来的状态被变成了喷水像装饰了起来…`,
           );
           locals += '妊娠';
         } else if (
@@ -361,7 +361,7 @@ async function museum(a, rand_n = default_rand) {
           EraChara.get(a).talent.get(80)
         ) {
           await era.printAndWait(
-            `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_callname(a)}就那样带着兴奋的表情被变成了喷水像…`,
+            `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_name(a)}就那样带着兴奋的表情被变成了喷水像…`,
           );
           locals += '倒错';
         } else if (
@@ -369,7 +369,7 @@ async function museum(a, rand_n = default_rand) {
           EraChara.get(a).talent.get(89)
         ) {
           await era.printAndWait(
-            `一直隐藏露出癖的${chara_callname(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
+            `一直隐藏露出癖的${chara_name(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
           );
           locals += '暴露';
         } else if (
@@ -377,12 +377,12 @@ async function museum(a, rand_n = default_rand) {
           EraChara.get(a).talent.get(26)
         ) {
           await era.printAndWait(
-            `${chara_callname(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
+            `${chara_name(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
           );
           locals += '宁静';
         } else if (EraChara.get(a).talent.get(35)) {
           await era.printAndWait(
-            `${chara_callname(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
+            `${chara_name(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
           );
           await era.printAndWait(
             `因为遮挡的途中被石化、手停在了不上不下的位置挡不住关键的部位`,
@@ -393,7 +393,7 @@ async function museum(a, rand_n = default_rand) {
           locals += '羞涩';
         } else if (EraChara.get(a).talent.get(136)) {
           await era.printAndWait(
-            `${chara_callname(a)}大概是因为无意识的想起被当做野兽时的行为、`,
+            `${chara_name(a)}大概是因为无意识的想起被当做野兽时的行为、`,
           );
           await era.printAndWait(
             `四肢着地后、被变成了狗小便那样抬起单腿的姿势的喷水像装饰了起来…`,
@@ -401,20 +401,20 @@ async function museum(a, rand_n = default_rand) {
           locals += '牝犬';
         } else if (EraChara.get(a).talent.get(113)) {
           await era.printAndWait(
-            `变成喷水像的${chara_callname(a)}散发着说不出的美丽…`,
+            `变成喷水像的${chara_name(a)}散发着说不出的美丽…`,
           );
           locals += '魅惑';
           // 妊娠那一条在链的更前面（TALENT:153）已经判过，这里原有的重复
           // 支判不到，删掉了（#954）
         } else if (rand_n(8) === 0) {
           await era.printAndWait(
-            `变成喷水像的${chara_callname(a)}，不知为何被摆成尿尿小僧的形象。`,
+            `变成喷水像的${chara_name(a)}，不知为何被摆成尿尿小僧的形象。`,
           );
           await era.printAndWait(`一条拱形的水柱，从${she(a)}的下体潺潺而出。`);
           locals += '小便';
         } else {
           await era.printAndWait(
-            `变成喷水像的${chara_callname(a)}，腰和腿摆成大大的Ｍ字形被装饰起来了。`,
+            `变成喷水像的${chara_name(a)}，腰和腿摆成大大的Ｍ字形被装饰起来了。`,
           );
         }
       }
@@ -427,7 +427,7 @@ async function museum(a, rand_n = default_rand) {
           EraChara.get(a).talent.get(34))
       ) {
         await era.printAndWait(
-          `${chara_callname(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
+          `${chara_name(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
         );
         await era.printAndWait(
           `但是无力抵抗的${she(a)}只能就这样被变成石像、在大众面前露出着难看的姿态…`,
@@ -435,7 +435,7 @@ async function museum(a, rand_n = default_rand) {
         locals += '叛逆';
       } else if (EraChara.get(target).mark.get(3) === 3) {
         await era.printAndWait(
-          `${chara_callname(a)}用严峻的神色瞪着${chara_callname(0)}，一副宁死不屈的姿态。`,
+          `${chara_name(a)}用严峻的神色瞪着${chara_name(0)}，一副宁死不屈的姿态。`,
         );
         await era.printAndWait(
           `不过，无法反抗的${she(a)}最后还是被做成了石像，将那美丽的肢体呈现在大众眼前。`,
@@ -443,12 +443,12 @@ async function museum(a, rand_n = default_rand) {
         locals += '抗拒';
       } else if (EraChara.get(a).talent.get(85)) {
         await era.printAndWait(
-          `${chara_callname(a)}虽然被变成了石像、但却温和的微笑着…`,
+          `${chara_name(a)}虽然被变成了石像、但却温和的微笑着…`,
         );
         locals += '奉献';
       } else if (EraChara.get(a).talent.get(153)) {
         await era.printAndWait(
-          `妊娠的${chara_callname(a)}、就那样以腹部膨胀起来的状态被变成了石像装饰了起来…`,
+          `妊娠的${chara_name(a)}、就那样以腹部膨胀起来的状态被变成了石像装饰了起来…`,
         );
         locals += '妊娠';
       } else if (
@@ -456,7 +456,7 @@ async function museum(a, rand_n = default_rand) {
         EraChara.get(a).talent.get(80)
       ) {
         await era.printAndWait(
-          `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_callname(a)}就那样带着兴奋的表情被变成了石像…`,
+          `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_name(a)}就那样带着兴奋的表情被变成了石像…`,
         );
         locals += '倒错';
       } else if (
@@ -464,7 +464,7 @@ async function museum(a, rand_n = default_rand) {
         EraChara.get(a).talent.get(89)
       ) {
         await era.printAndWait(
-          `一直隐藏露出癖的${chara_callname(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
+          `一直隐藏露出癖的${chara_name(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
         );
         locals += '暴露';
       } else if (
@@ -472,12 +472,12 @@ async function museum(a, rand_n = default_rand) {
         EraChara.get(a).talent.get(26)
       ) {
         await era.printAndWait(
-          `${chara_callname(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
+          `${chara_name(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
         );
         locals += '宁静';
       } else if (EraChara.get(a).talent.get(35)) {
         await era.printAndWait(
-          `${chara_callname(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
+          `${chara_name(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
         );
         await era.printAndWait(
           `因为遮挡的途中被石化、手停在了不上不下的位置挡不住关键的部位`,
@@ -488,16 +488,14 @@ async function museum(a, rand_n = default_rand) {
         locals += '羞涩';
       } else if (EraChara.get(a).talent.get(136)) {
         await era.printAndWait(
-          `${chara_callname(a)}大概是因为无意识的想起被当做野兽时的行为、`,
+          `${chara_name(a)}大概是因为无意识的想起被当做野兽时的行为、`,
         );
         await era.printAndWait(
           `以「坐下」的姿势、就那样以等待着下个命令的状态被变成石像装饰了起来…`,
         );
         locals += '牝犬';
       } else if (EraChara.get(a).talent.get(113)) {
-        await era.printAndWait(
-          `变成石像的${chara_callname(a)}散发着说不出的美丽…`,
-        );
+        await era.printAndWait(`变成石像的${chara_name(a)}散发着说不出的美丽…`);
         locals += '魅惑';
       }
     }
@@ -516,9 +514,7 @@ async function museum(a, rand_n = default_rand) {
   } else if (result === 1) {
     era_flag.exhibit_count += 1;
     era_flag.taxidermy_count += 1;
-    era.print(
-      `被从天花板上拉下来的锁链扣着四肢，魔物接近了${chara_callname(a)}。`,
-    );
+    era.print(`被从天花板上拉下来的锁链扣着四肢，魔物接近了${chara_name(a)}。`);
     await era.printAndWait(`用小刀将${she(a)}肢解、放血。`);
     await era.printAndWait(`凄厉的惨叫声回响不已。`);
     await era.printAndWait(`${she(a)}的身体，变成漂亮的标本了。`);
@@ -532,47 +528,45 @@ async function museum(a, rand_n = default_rand) {
         EraChara.get(a).talent.get(34))
     ) {
       await era.printAndWait(
-        `${chara_callname(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
+        `${chara_name(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
       );
       await era.printAndWait(
         `但是无力抵抗的${she(a)}就那样被做成了标本、被当做家具一样装饰在了墙壁上…`,
       );
     } else if (EraChara.get(target).mark.get(3) === 3) {
       await era.printAndWait(
-        `${chara_callname(a)}用严峻的神色瞪着${chara_callname(0)}，一副宁死不屈的姿态。`,
+        `${chara_name(a)}用严峻的神色瞪着${chara_name(0)}，一副宁死不屈的姿态。`,
       );
       await era.printAndWait(
         `不过，无法反抗的${she(a)}最后还是被做成了标本，作为装饰品挂在墙上。`,
       );
     } else if (EraChara.get(a).talent.get(85)) {
-      await era.printAndWait(`被做成标本的${chara_callname(a)}平静的微笑着…`);
+      await era.printAndWait(`被做成标本的${chara_name(a)}平静的微笑着…`);
     } else if (EraChara.get(a).talent.get(35)) {
       await era.printAndWait(
-        `${chara_callname(a)}的标本浮现出满脸通红的困惑表情、被装饰在了墙壁上…`,
+        `${chara_name(a)}的标本浮现出满脸通红的困惑表情、被装饰在了墙壁上…`,
       );
     } else if (
       EraChara.get(a).talent.get(28) ||
       EraChara.get(a).talent.get(89)
     ) {
       await era.printAndWait(
-        `一直隐藏露出癖的${chara_callname(a)}的标本露出恍惚的表情、被装饰在了墙壁上…`,
+        `一直隐藏露出癖的${chara_name(a)}的标本露出恍惚的表情、被装饰在了墙壁上…`,
       );
     } else if (
       EraChara.get(a).talent.get(14) ||
       EraChara.get(a).talent.get(26)
     ) {
       await era.printAndWait(
-        `${chara_callname(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情被装饰在了墙壁上…`,
+        `${chara_name(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情被装饰在了墙壁上…`,
       );
     } else if (EraChara.get(a).talent.get(153)) {
       await era.printAndWait(
-        `妊娠的${chara_callname(a)}、就那样以腹部膨胀起来的状态、被装饰在了墙壁上…`,
+        `妊娠的${chara_name(a)}、就那样以腹部膨胀起来的状态、被装饰在了墙壁上…`,
       );
       locals = '妊娠';
     } else if (EraChara.get(a).talent.get(113)) {
-      await era.printAndWait(
-        `被做成标本的${chara_callname(a)}散发着说不出的美丽…`,
-      );
+      await era.printAndWait(`被做成标本的${chara_name(a)}散发着说不出的美丽…`);
       locals = '魅惑';
     }
     await era.printAndWait(`现在的标本数量…${era_flag.taxidermy_count}个`);
@@ -580,7 +574,7 @@ async function museum(a, rand_n = default_rand) {
   } else if (result === 2) {
     era_flag.exhibit_count += 1;
     era_flag.wax_statue_count += 1;
-    era.print(`${chara_callname(a)}被封印了全部的力量，站在台座上。`);
+    era.print(`${chara_name(a)}被封印了全部的力量，站在台座上。`);
     await era.printAndWait(`属下的魔物收到指示，将大量的蜡倾倒而下。`);
     await era.printAndWait(
       `最初的激烈惨叫声，随着时间和不停倾倒的蜡渐渐变小了。`,
@@ -599,23 +593,23 @@ async function museum(a, rand_n = default_rand) {
         EraChara.get(a).talent.get(34))
     ) {
       await era.printAndWait(
-        `${chara_callname(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
+        `${chara_name(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
       );
       await era.printAndWait(
         `但是无力抵抗的${she(a)}就这样被做成了蜡像、在大众面前露出着难看的姿态…`,
       );
     } else if (EraChara.get(target).mark.get(3) === 3) {
       await era.printAndWait(
-        `${chara_callname(a)}用严峻的神色瞪着${chara_callname(0)}，一副宁死不屈的姿态。`,
+        `${chara_name(a)}用严峻的神色瞪着${chara_name(0)}，一副宁死不屈的姿态。`,
       );
       await era.printAndWait(
         `不过，无法反抗的${she(a)}最后还是被做成了蜡像，将那美丽的肢体呈现在大众眼前。`,
       );
     } else if (EraChara.get(a).talent.get(85)) {
-      await era.printAndWait(`被做成蜡像的${chara_callname(a)}平静的微笑着`);
+      await era.printAndWait(`被做成蜡像的${chara_name(a)}平静的微笑着`);
     } else if (EraChara.get(a).talent.get(35)) {
       await era.printAndWait(
-        `${chara_callname(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
+        `${chara_name(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
       );
       await era.printAndWait(
         `因为遮挡的途中蜡化完成、手停在了不上不下的位置挡不住关键的部位`,
@@ -628,24 +622,22 @@ async function museum(a, rand_n = default_rand) {
       EraChara.get(a).talent.get(89)
     ) {
       await era.printAndWait(
-        `一直隐藏露出癖的${chara_callname(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
+        `一直隐藏露出癖的${chara_name(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
       );
     } else if (
       EraChara.get(a).talent.get(14) ||
       EraChara.get(a).talent.get(26)
     ) {
       await era.printAndWait(
-        `${chara_callname(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
+        `${chara_name(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
       );
     } else if (EraChara.get(a).talent.get(153)) {
       await era.printAndWait(
-        `妊娠的${chara_callname(a)}、就那样以腹部膨胀起来的状态被做成了蜡像装饰了起来…`,
+        `妊娠的${chara_name(a)}、就那样以腹部膨胀起来的状态被做成了蜡像装饰了起来…`,
       );
       locals = '妊娠';
     } else if (EraChara.get(a).talent.get(113)) {
-      await era.printAndWait(
-        `被做成蜡像的${chara_callname(a)}散发着说不出的美丽…`,
-      );
+      await era.printAndWait(`被做成蜡像的${chara_name(a)}散发着说不出的美丽…`);
       locals = '魅惑';
     }
     await era.printAndWait(`现在的蜡像数量…${era_flag.wax_statue_count}个`);
@@ -665,7 +657,7 @@ async function museum(a, rand_n = default_rand) {
       line += '标准体型的';
       maturo = '';
     }
-    line += `${chara_callname(a)}，得到了`;
+    line += `${chara_name(a)}，得到了`;
 
     if (EraChara.get(a).talent.get(312) === 12) {
       line += '突出美乳';
@@ -715,33 +707,33 @@ async function museum(a, rand_n = default_rand) {
     locals = '';
     if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait(
-        `变成人体模型人偶的${chara_callname(a)}，时而会被前来参观的魔物偷走身上的各部件。`,
+        `变成人体模型人偶的${chara_name(a)}，时而会被前来参观的魔物偷走身上的各部件。`,
       );
       await era.printAndWait(
-        `${chara_callname(a)}脖子以上的部件浮现出了好像接受被玩弄似的温和的笑容…`,
+        `${chara_name(a)}脖子以上的部件浮现出了好像接受被玩弄似的温和的笑容…`,
       );
     } else if (
       EraChara.get(a).talent.get(60) ||
       EraChara.get(a).talent.get(80)
     ) {
       await era.printAndWait(
-        `在这种特异的情况下，性兴奋反而战胜了恐怖。${chara_callname(a)}成为了带有兴奋表情的人体模型人偶了……`,
+        `在这种特异的情况下，性兴奋反而战胜了恐怖。${chara_name(a)}成为了带有兴奋表情的人体模型人偶了……`,
       );
     } else if (
       EraChara.get(a).talent.get(28) ||
       EraChara.get(a).talent.get(89)
     ) {
       await era.printAndWait(
-        `一直隐藏露出癖的${chara_callname(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
+        `一直隐藏露出癖的${chara_name(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
       );
     } else if (EraChara.get(a).talent.get(153)) {
       await era.printAndWait(
-        `妊娠的${chara_callname(a)}、就那样以腹部膨胀起来的状态被变成了人体模型人偶装饰了起来…`,
+        `妊娠的${chara_name(a)}、就那样以腹部膨胀起来的状态被变成了人体模型人偶装饰了起来…`,
       );
       locals = '妊娠';
     } else if (EraChara.get(a).talent.get(113)) {
       await era.printAndWait(
-        `变成人体模型人偶的${chara_callname(a)}，酝酿出一种难以言表的美…`,
+        `变成人体模型人偶的${chara_name(a)}，酝酿出一种难以言表的美…`,
       );
       locals = '魅惑';
     }
@@ -751,7 +743,7 @@ async function museum(a, rand_n = default_rand) {
     era_flag.exhibit_count += 1;
     era_flag.doll_ball_joint_count += 1;
     era.print(
-      `被封印全部力量的${chara_callname(a)}身边站满魔物，正在吟唱着奇特的咒语。`,
+      `被封印全部力量的${chara_name(a)}身边站满魔物，正在吟唱着奇特的咒语。`,
     );
     await era.printAndWait(
       `${she(a)}试图逃离这些魔物，却发现自己的动作越来越迟钝了。`,
@@ -773,25 +765,25 @@ async function museum(a, rand_n = default_rand) {
         EraChara.get(a).talent.get(34))
     ) {
       await era.printAndWait(
-        `${chara_callname(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
+        `${chara_name(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
       );
       await era.printAndWait(
         `但是无力抵抗的${she(a)}只能就这样被变成球形关节人偶、在大众面前露出着难看的姿态…`,
       );
     } else if (EraChara.get(target).mark.get(3) === 3) {
       await era.printAndWait(
-        `${chara_callname(a)}用严峻的神色瞪着${chara_callname(0)}，一副宁死不屈的姿态。`,
+        `${chara_name(a)}用严峻的神色瞪着${chara_name(0)}，一副宁死不屈的姿态。`,
       );
       await era.printAndWait(
         `不过，无法反抗的${she(a)}最后还是被做成了球形关节人偶，四肢被摆成了向观众献媚的姿势。`,
       );
     } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait(
-        `${chara_callname(a)}虽然被变成了球形关节人偶、但却温和的微笑着…`,
+        `${chara_name(a)}虽然被变成了球形关节人偶、但却温和的微笑着…`,
       );
     } else if (EraChara.get(a).talent.get(35)) {
       await era.printAndWait(
-        `${chara_callname(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
+        `${chara_name(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
       );
       await era.printAndWait(
         `因为遮挡的途中人形化完成、手停在了不上不下的位置挡不住关键的部位`,
@@ -804,23 +796,23 @@ async function museum(a, rand_n = default_rand) {
       EraChara.get(a).talent.get(89)
     ) {
       await era.printAndWait(
-        `一直隐藏露出癖的${chara_callname(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
+        `一直隐藏露出癖的${chara_name(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
       );
     } else if (
       EraChara.get(a).talent.get(14) ||
       EraChara.get(a).talent.get(26)
     ) {
       await era.printAndWait(
-        `${chara_callname(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
+        `${chara_name(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
       );
     } else if (EraChara.get(a).talent.get(153)) {
       await era.printAndWait(
-        `妊娠的${chara_callname(a)}、就那样以腹部膨胀起来的状态被变成了球形关节人偶装饰了起来…`,
+        `妊娠的${chara_name(a)}、就那样以腹部膨胀起来的状态被变成了球形关节人偶装饰了起来…`,
       );
       locals = '妊娠的';
     } else if (EraChara.get(a).talent.get(113)) {
       await era.printAndWait(
-        `变成球形关节人偶的${chara_callname(a)}散发着说不出的美丽…`,
+        `变成球形关节人偶的${chara_name(a)}散发着说不出的美丽…`,
       );
       locals = '魅惑的';
     }
@@ -839,7 +831,7 @@ async function museum(a, rand_n = default_rand) {
       era_flag.fountain_metal_count += 1;
     }
     era_flag.metal_statue_count += 1;
-    era.print(`${chara_callname(a)}被封印了全部的力量，站在邪恶的魔法阵中央。`);
+    era.print(`${chara_name(a)}被封印了全部的力量，站在邪恶的魔法阵中央。`);
     await era.printAndWait(
       `属下的魔物收到指示，瞬间，耀眼的光芒包围了${she(a)}。`,
     );
@@ -881,17 +873,17 @@ async function museum(a, rand_n = default_rand) {
       EraChara.get(a).talent.get(130)
     ) {
       await era.printAndWait(
-        `${chara_callname(0)}为了让${chara_callname(a)}的像喷水而特地亲手改造了魔法阵。`,
+        `${chara_name(0)}为了让${chara_name(a)}的像喷水而特地亲手改造了魔法阵。`,
       );
 
       if (EraChara.get(a).talent.get(121) || EraChara.get(a).talent.get(122)) {
         await era.printAndWait(
-          `${chara_callname(a)}的勃起的男根如预定的那样变换成了喷水装置，前端激烈的喷着水…`,
+          `${chara_name(a)}的勃起的男根如预定的那样变换成了喷水装置，前端激烈的喷着水…`,
         );
         locals = '射精';
         if (EraChara.get(a).talent.get(130)) {
           await era.printAndWait(
-            `稍微一碰就会喷出母乳的${chara_callname(a)}的乳首也被变换、从勃起的尖端喷出了水…`,
+            `稍微一碰就会喷出母乳的${chara_name(a)}的乳首也被变换、从勃起的尖端喷出了水…`,
           );
           locals += '喷乳';
         }
@@ -904,25 +896,25 @@ async function museum(a, rand_n = default_rand) {
             EraChara.get(a).talent.get(34))
         ) {
           await era.printAndWait(
-            `${chara_callname(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
+            `${chara_name(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
           );
           await era.printAndWait(
             `但是无力抵抗的${she(a)}只能就这样被变成喷水像、在大众面前露出着难看的姿态…`,
           );
         } else if (EraChara.get(target).mark.get(3) === 3) {
           await era.printAndWait(
-            `${chara_callname(a)}用严峻的神色瞪着${chara_callname(0)}，一副宁死不屈的姿态。`,
+            `${chara_name(a)}用严峻的神色瞪着${chara_name(0)}，一副宁死不屈的姿态。`,
           );
           await era.printAndWait(
             `不过，无法反抗的${she(a)}最后还是被做成了喷水像，将那美丽的肢体呈现在大众眼前。`,
           );
         } else if (EraChara.get(a).talent.get(85)) {
           await era.printAndWait(
-            `${chara_callname(a)}虽然被变成了喷水像、但却温和的微笑着…`,
+            `${chara_name(a)}虽然被变成了喷水像、但却温和的微笑着…`,
           );
         } else if (EraChara.get(a).talent.get(153)) {
           await era.printAndWait(
-            `妊娠的${chara_callname(a)}、就那样以腹部膨胀起来的状态被变成了喷水像装饰了起来…`,
+            `妊娠的${chara_name(a)}、就那样以腹部膨胀起来的状态被变成了喷水像装饰了起来…`,
           );
           locals += '妊娠';
         } else if (
@@ -930,25 +922,25 @@ async function museum(a, rand_n = default_rand) {
           EraChara.get(a).talent.get(80)
         ) {
           await era.printAndWait(
-            `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_callname(a)}就那样带着兴奋的表情被变成了喷水像…`,
+            `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_name(a)}就那样带着兴奋的表情被变成了喷水像…`,
           );
         } else if (
           EraChara.get(a).talent.get(28) ||
           EraChara.get(a).talent.get(89)
         ) {
           await era.printAndWait(
-            `一直隐藏露出癖的${chara_callname(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
+            `一直隐藏露出癖的${chara_name(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
           );
         } else if (
           EraChara.get(a).talent.get(14) ||
           EraChara.get(a).talent.get(26)
         ) {
           await era.printAndWait(
-            `${chara_callname(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
+            `${chara_name(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
           );
         } else if (EraChara.get(a).talent.get(35)) {
           await era.printAndWait(
-            `${chara_callname(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
+            `${chara_name(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
           );
           await era.printAndWait(
             `因为遮挡的途中被石化、手停在了不上不下的位置挡不住关键的部位`,
@@ -958,7 +950,7 @@ async function museum(a, rand_n = default_rand) {
           );
         } else if (EraChara.get(a).talent.get(136)) {
           await era.printAndWait(
-            `${chara_callname(a)}大概是因为无意识的想起被当做野兽时的行为、`,
+            `${chara_name(a)}大概是因为无意识的想起被当做野兽时的行为、`,
           );
           await era.printAndWait(
             `四肢着地后、被变成了狗小便那样抬起单腿的姿势的喷水像装饰了起来…`,
@@ -966,22 +958,22 @@ async function museum(a, rand_n = default_rand) {
           locals += '牝犬';
         } else if (EraChara.get(a).talent.get(113)) {
           await era.printAndWait(
-            `变成喷水像的${chara_callname(a)}散发着说不出的美丽…`,
+            `变成喷水像的${chara_name(a)}散发着说不出的美丽…`,
           );
           locals += '魅惑';
         } else {
           await era.printAndWait(
-            `变成喷水像的${chara_callname(a)}被用正在小便的孩子的姿势装饰了起来…`,
+            `变成喷水像的${chara_name(a)}被用正在小便的孩子的姿势装饰了起来…`,
           );
         }
       } else if (EraChara.get(a).talent.get(130)) {
         await era.printAndWait(
-          `时常滴着母乳的${chara_callname(a)}乳首、如${chara_callname(0)}所想的那样变换成了从顶端喷出水的样子…`,
+          `时常滴着母乳的${chara_name(a)}乳首、如${chara_name(0)}所想的那样变换成了从顶端喷出水的样子…`,
         );
         locals = '喷乳';
         if (EraChara.get(a).talent.get(57)) {
           await era.printAndWait(
-            `然后有放尿癖的${chara_callname(a)}、从尿道的地方也断断续续的流出水来…`,
+            `然后有放尿癖的${chara_name(a)}、从尿道的地方也断断续续的流出水来…`,
           );
           locals += '漏尿';
         }
@@ -993,25 +985,25 @@ async function museum(a, rand_n = default_rand) {
             EraChara.get(a).talent.get(34))
         ) {
           await era.printAndWait(
-            `${chara_callname(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
+            `${chara_name(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
           );
           await era.printAndWait(
             `但是无力抵抗的${she(a)}只能就这样被变成喷水像、在大众面前露出着难看的姿态…`,
           );
         } else if (EraChara.get(target).mark.get(3) === 3) {
           await era.printAndWait(
-            `${chara_callname(a)}用严峻的神色瞪着${chara_callname(0)}，一副宁死不屈的姿态。`,
+            `${chara_name(a)}用严峻的神色瞪着${chara_name(0)}，一副宁死不屈的姿态。`,
           );
           await era.printAndWait(
             `不过，无法反抗的${she(a)}最后还是被做成了喷水像，将那美丽的肢体呈现在大众眼前。`,
           );
         } else if (EraChara.get(a).talent.get(85)) {
           await era.printAndWait(
-            `${chara_callname(a)}虽然被变成了喷水像、但却温和的微笑着…`,
+            `${chara_name(a)}虽然被变成了喷水像、但却温和的微笑着…`,
           );
         } else if (EraChara.get(a).talent.get(153)) {
           await era.printAndWait(
-            `妊娠的${chara_callname(a)}、就那样以腹部膨胀起来的状态被变成了喷水像装饰了起来…`,
+            `妊娠的${chara_name(a)}、就那样以腹部膨胀起来的状态被变成了喷水像装饰了起来…`,
           );
           locals += '妊娠';
         } else if (
@@ -1019,25 +1011,25 @@ async function museum(a, rand_n = default_rand) {
           EraChara.get(a).talent.get(80)
         ) {
           await era.printAndWait(
-            `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_callname(a)}就那样带着兴奋的表情被变成了喷水像…`,
+            `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_name(a)}就那样带着兴奋的表情被变成了喷水像…`,
           );
         } else if (
           EraChara.get(a).talent.get(28) ||
           EraChara.get(a).talent.get(89)
         ) {
           await era.printAndWait(
-            `一直隐藏露出癖的${chara_callname(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
+            `一直隐藏露出癖的${chara_name(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
           );
         } else if (
           EraChara.get(a).talent.get(14) ||
           EraChara.get(a).talent.get(26)
         ) {
           await era.printAndWait(
-            `${chara_callname(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
+            `${chara_name(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
           );
         } else if (EraChara.get(a).talent.get(35)) {
           await era.printAndWait(
-            `${chara_callname(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
+            `${chara_name(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
           );
           await era.printAndWait(
             `因为遮挡的途中被金属化、手停在了不上不下的位置挡不住关键的部位`,
@@ -1047,7 +1039,7 @@ async function museum(a, rand_n = default_rand) {
           );
         } else if (EraChara.get(a).talent.get(136)) {
           await era.printAndWait(
-            `${chara_callname(a)}大概是因为无意识的想起被当做野兽时的行为、`,
+            `${chara_name(a)}大概是因为无意识的想起被当做野兽时的行为、`,
           );
           await era.printAndWait(
             `四肢着地后、以露出腹部表达服从的意思的姿势被做成了喷水像装饰了起来…`,
@@ -1055,17 +1047,17 @@ async function museum(a, rand_n = default_rand) {
           locals += '牝犬';
         } else if (EraChara.get(a).talent.get(113)) {
           await era.printAndWait(
-            `变成喷水像的${chara_callname(a)}散发着说不出的美丽…`,
+            `变成喷水像的${chara_name(a)}散发着说不出的美丽…`,
           );
           locals += '魅惑';
         } else {
           await era.printAndWait(
-            `变成喷水像的${chara_callname(a)}、以用膝盖顶起突出着胸部的姿势被装饰了起来…`,
+            `变成喷水像的${chara_name(a)}、以用膝盖顶起突出着胸部的姿势被装饰了起来…`,
           );
         }
       } else if (EraChara.get(a).talent.get(57)) {
         await era.printAndWait(
-          `尿道宽松的${chara_callname(a)}的尿道的地方变换成了喷水装置、${chara_callname(a)}要在人们面前永远不停地放尿了…`,
+          `尿道宽松的${chara_name(a)}的尿道的地方变换成了喷水装置、${chara_name(a)}要在人们面前永远不停地放尿了…`,
         );
         locals += '漏尿';
         if (
@@ -1076,25 +1068,25 @@ async function museum(a, rand_n = default_rand) {
             EraChara.get(a).talent.get(34))
         ) {
           await era.printAndWait(
-            `${chara_callname(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
+            `${chara_name(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
           );
           await era.printAndWait(
             `但是无力抵抗的${she(a)}只能就这样被变成喷水像、在大众面前露出着难看的姿态…`,
           );
         } else if (EraChara.get(target).mark.get(3) === 3) {
           await era.printAndWait(
-            `${chara_callname(a)}用严峻的神色瞪着${chara_callname(0)}，一副宁死不屈的姿态。`,
+            `${chara_name(a)}用严峻的神色瞪着${chara_name(0)}，一副宁死不屈的姿态。`,
           );
           await era.printAndWait(
             `不过，无法反抗的${she(a)}最后还是被做成了喷水像，将那美丽的肢体呈现在大众眼前。`,
           );
         } else if (EraChara.get(a).talent.get(85)) {
           await era.printAndWait(
-            `${chara_callname(a)}虽然被变成了喷水像、但却温和的微笑着…`,
+            `${chara_name(a)}虽然被变成了喷水像、但却温和的微笑着…`,
           );
         } else if (EraChara.get(a).talent.get(153)) {
           await era.printAndWait(
-            `妊娠的${chara_callname(a)}、就那样以腹部膨胀起来的状态被变成了喷水像装饰了起来…`,
+            `妊娠的${chara_name(a)}、就那样以腹部膨胀起来的状态被变成了喷水像装饰了起来…`,
           );
           locals += '妊娠';
         } else if (
@@ -1102,25 +1094,25 @@ async function museum(a, rand_n = default_rand) {
           EraChara.get(a).talent.get(80)
         ) {
           await era.printAndWait(
-            `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_callname(a)}就那样带着兴奋的表情被变成了喷水像…`,
+            `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_name(a)}就那样带着兴奋的表情被变成了喷水像…`,
           );
         } else if (
           EraChara.get(a).talent.get(28) ||
           EraChara.get(a).talent.get(89)
         ) {
           await era.printAndWait(
-            `一直隐藏露出癖的${chara_callname(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
+            `一直隐藏露出癖的${chara_name(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
           );
         } else if (
           EraChara.get(a).talent.get(14) ||
           EraChara.get(a).talent.get(26)
         ) {
           await era.printAndWait(
-            `${chara_callname(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
+            `${chara_name(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
           );
         } else if (EraChara.get(a).talent.get(35)) {
           await era.printAndWait(
-            `${chara_callname(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
+            `${chara_name(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
           );
           await era.printAndWait(
             `因为遮挡的途中被石化、手停在了不上不下的位置挡不住关键的部位`,
@@ -1130,7 +1122,7 @@ async function museum(a, rand_n = default_rand) {
           );
         } else if (EraChara.get(a).talent.get(136)) {
           await era.printAndWait(
-            `${chara_callname(a)}大概是因为无意识的想起被当做野兽时的行为、`,
+            `${chara_name(a)}大概是因为无意识的想起被当做野兽时的行为、`,
           );
           await era.printAndWait(
             `四肢着地后、被变成了狗小便那样抬起单腿的姿势的喷水像装饰了起来…`,
@@ -1138,12 +1130,12 @@ async function museum(a, rand_n = default_rand) {
           locals += '牝犬';
         } else if (EraChara.get(a).talent.get(113)) {
           await era.printAndWait(
-            `变成喷水像的${chara_callname(a)}散发着说不出的美丽…`,
+            `变成喷水像的${chara_name(a)}散发着说不出的美丽…`,
           );
           locals += '魅惑';
         } else {
           await era.printAndWait(
-            `被变成喷水像的${chara_callname(a)}、被以沉下腰，两膝大大的分开的姿势被装饰了起来…`,
+            `被变成喷水像的${chara_name(a)}、被以沉下腰，两膝大大的分开的姿势被装饰了起来…`,
           );
         }
       }
@@ -1156,25 +1148,25 @@ async function museum(a, rand_n = default_rand) {
           EraChara.get(a).talent.get(34))
       ) {
         await era.printAndWait(
-          `${chara_callname(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
+          `${chara_name(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
         );
         await era.printAndWait(
           `但是无力抵抗的${she(a)}只能就这样被变成金属像、在大众面前露出着难看的姿态…`,
         );
       } else if (EraChara.get(target).mark.get(3) === 3) {
         await era.printAndWait(
-          `${chara_callname(a)}用严峻的神色瞪着${chara_callname(0)}，一副宁死不屈的姿态。`,
+          `${chara_name(a)}用严峻的神色瞪着${chara_name(0)}，一副宁死不屈的姿态。`,
         );
         await era.printAndWait(
           `不过，无法反抗的${she(a)}最后还是被做成了金属像，将那美丽的肢体呈现在大众眼前。`,
         );
       } else if (EraChara.get(a).talent.get(85)) {
         await era.printAndWait(
-          `${chara_callname(a)}虽然被变成了金属像、但却温和的微笑着…`,
+          `${chara_name(a)}虽然被变成了金属像、但却温和的微笑着…`,
         );
       } else if (EraChara.get(a).talent.get(153)) {
         await era.printAndWait(
-          `妊娠的${chara_callname(a)}、就那样以腹部膨胀起来的状态被变成了金属像装饰了起来…`,
+          `妊娠的${chara_name(a)}、就那样以腹部膨胀起来的状态被变成了金属像装饰了起来…`,
         );
         locals += '妊娠';
       } else if (
@@ -1182,25 +1174,25 @@ async function museum(a, rand_n = default_rand) {
         EraChara.get(a).talent.get(80)
       ) {
         await era.printAndWait(
-          `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_callname(a)}就那样带着兴奋的表情被变成了金属像…`,
+          `因为处在特殊的状况下、性的兴奋超过了恐怖的${chara_name(a)}就那样带着兴奋的表情被变成了金属像…`,
         );
       } else if (
         EraChara.get(a).talent.get(28) ||
         EraChara.get(a).talent.get(89)
       ) {
         await era.printAndWait(
-          `一直隐藏露出癖的${chara_callname(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
+          `一直隐藏露出癖的${chara_name(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
         );
       } else if (
         EraChara.get(a).talent.get(14) ||
         EraChara.get(a).talent.get(26)
       ) {
         await era.printAndWait(
-          `${chara_callname(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
+          `${chara_name(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
         );
       } else if (EraChara.get(a).talent.get(35)) {
         await era.printAndWait(
-          `${chara_callname(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
+          `${chara_name(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
         );
         await era.printAndWait(
           `因为遮挡的途中被金属化、手停在了不上不下的位置挡不住关键的部位`,
@@ -1210,7 +1202,7 @@ async function museum(a, rand_n = default_rand) {
         );
       } else if (EraChara.get(a).talent.get(136)) {
         await era.printAndWait(
-          `${chara_callname(a)}大概是因为无意识的想起被当做野兽时的行为、`,
+          `${chara_name(a)}大概是因为无意识的想起被当做野兽时的行为、`,
         );
         await era.printAndWait(
           `以「坐下」的姿势、就那样以等待着下个命令的状态被变成金属像装饰了起来…`,
@@ -1218,7 +1210,7 @@ async function museum(a, rand_n = default_rand) {
         locals += '牝犬';
       } else if (EraChara.get(a).talent.get(113)) {
         await era.printAndWait(
-          `变成金属像的${chara_callname(a)}散发着说不出的美丽…`,
+          `变成金属像的${chara_name(a)}散发着说不出的美丽…`,
         );
         locals += '魅惑';
       }
@@ -1240,7 +1232,7 @@ async function museum(a, rand_n = default_rand) {
   } else if (result === 6) {
     era_flag.exhibit_count += 1;
     era_flag.ice_statue_count += 1;
-    era.print(`${chara_callname(a)}被封印了全部的力量，站在巨型的魔法阵中央。`);
+    era.print(`${chara_name(a)}被封印了全部的力量，站在巨型的魔法阵中央。`);
     await era.printAndWait(
       `属下的魔物收到指示，维持魔法阵的全体魔物，一起发出了极端强烈的冷气。`,
     );
@@ -1267,28 +1259,28 @@ async function museum(a, rand_n = default_rand) {
         EraChara.get(a).talent.get(34))
     ) {
       await era.printAndWait(
-        `${chara_callname(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
+        `${chara_name(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
       );
       await era.printAndWait(
         `但是无力抵抗的${she(a)}只能就这样被变成冰雕像、在大众面前露出着难看的姿态…`,
       );
     } else if (EraChara.get(target).mark.get(3) === 3) {
       await era.printAndWait(
-        `${chara_callname(a)}用严峻的神色瞪着${chara_callname(0)}，一副宁死不屈的姿态。`,
+        `${chara_name(a)}用严峻的神色瞪着${chara_name(0)}，一副宁死不屈的姿态。`,
       );
       await era.printAndWait(
         `不过，无法反抗的${she(a)}最后还是被做成了冰雕，将那美丽的肢体呈现在大众眼前。`,
       );
     } else if (EraChara.get(a).talent.get(85)) {
-      await era.printAndWait(`被变成冰雕像的${chara_callname(a)}平静的微笑着`);
+      await era.printAndWait(`被变成冰雕像的${chara_name(a)}平静的微笑着`);
     } else if (EraChara.get(a).talent.get(153)) {
       await era.printAndWait(
-        `妊娠的${chara_callname(a)}、就那样以腹部膨胀起来的状态被变成了冰雕像装饰了起来…`,
+        `妊娠的${chara_name(a)}、就那样以腹部膨胀起来的状态被变成了冰雕像装饰了起来…`,
       );
       locals = '妊娠';
     } else if (EraChara.get(a).talent.get(35)) {
       await era.printAndWait(
-        `${chara_callname(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
+        `${chara_name(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
       );
       await era.printAndWait(
         `因为遮挡的途中被冻结、手停在了不上不下的位置挡不住关键的部位`,
@@ -1301,18 +1293,18 @@ async function museum(a, rand_n = default_rand) {
       EraChara.get(a).talent.get(89)
     ) {
       await era.printAndWait(
-        `一直隐藏露出癖的${chara_callname(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
+        `一直隐藏露出癖的${chara_name(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
       );
     } else if (
       EraChara.get(a).talent.get(14) ||
       EraChara.get(a).talent.get(26)
     ) {
       await era.printAndWait(
-        `${chara_callname(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
+        `${chara_name(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
       );
     } else if (EraChara.get(a).talent.get(113)) {
       await era.printAndWait(
-        `变成冰雕像的${chara_callname(a)}被用正在小便的孩子的姿势装饰了起来…`,
+        `变成冰雕像的${chara_name(a)}被用正在小便的孩子的姿势装饰了起来…`,
       );
       locals = '魅惑';
     }
@@ -1321,7 +1313,7 @@ async function museum(a, rand_n = default_rand) {
   } else if (result === 7) {
     era_flag.exhibit_count += 1;
     era_flag.metal_statue_count_2 += 1;
-    era.print(`${chara_callname(a)}被封印了全部的力量，站在邪恶的魔法阵中央。`);
+    era.print(`${chara_name(a)}被封印了全部的力量，站在邪恶的魔法阵中央。`);
     await era.printAndWait(
       `属下的魔物收到指示，瞬间，耀眼的光芒包围了${she(a)}。`,
     );
@@ -1365,25 +1357,25 @@ async function museum(a, rand_n = default_rand) {
         EraChara.get(a).talent.get(34))
     ) {
       await era.printAndWait(
-        `${chara_callname(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
+        `${chara_name(a)}带着险恶的表情盯着这边，散发出稍有空隙就会马上袭击过来的气氛`,
       );
       await era.printAndWait(
         `但是无力抵抗的${she(a)}只能就这样被变成宝石像、在大众面前露出着难看的姿态…`,
       );
     } else if (EraChara.get(target).mark.get(3) === 3) {
       await era.printAndWait(
-        `${chara_callname(a)}用严峻的神色瞪着${chara_callname(0)}，一副宁死不屈的姿态。`,
+        `${chara_name(a)}用严峻的神色瞪着${chara_name(0)}，一副宁死不屈的姿态。`,
       );
       await era.printAndWait(
         `不过，无法反抗的${she(a)}最后还是被做成了宝石像，将那美丽的肢体呈现在大众眼前。`,
       );
     } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait(
-        `${chara_callname(a)}虽然被变成了宝石像、但却温和的微笑着…`,
+        `${chara_name(a)}虽然被变成了宝石像、但却温和的微笑着…`,
       );
     } else if (EraChara.get(a).talent.get(153)) {
       await era.printAndWait(
-        `妊娠的${chara_callname(a)}、就那样以腹部膨胀起来的状态被变成了宝石像装饰了起来…`,
+        `妊娠的${chara_name(a)}、就那样以腹部膨胀起来的状态被变成了宝石像装饰了起来…`,
       );
       locals = '妊娠';
     } else if (
@@ -1391,25 +1383,25 @@ async function museum(a, rand_n = default_rand) {
       EraChara.get(a).talent.get(80)
     ) {
       await era.printAndWait(
-        `在这种特异的情况下，性兴奋反而战胜了恐怖。${chara_callname(a)}成为了带有兴奋表情的宝石像了……`,
+        `在这种特异的情况下，性兴奋反而战胜了恐怖。${chara_name(a)}成为了带有兴奋表情的宝石像了……`,
       );
     } else if (
       EraChara.get(a).talent.get(28) ||
       EraChara.get(a).talent.get(89)
     ) {
       await era.printAndWait(
-        `一直隐藏露出癖的${chara_callname(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
+        `一直隐藏露出癖的${chara_name(a)}浮现出恍惚的表情、以好像在卖弄自己的身体一样的姿势被装饰在了台座上…`,
       );
     } else if (
       EraChara.get(a).talent.get(14) ||
       EraChara.get(a).talent.get(26)
     ) {
       await era.printAndWait(
-        `${chara_callname(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
+        `${chara_name(a)}好像早早地就接受了自己的状况、带着混入了顿悟和达观的表情静静地伫立在那里…`,
       );
     } else if (EraChara.get(a).talent.get(35)) {
       await era.printAndWait(
-        `${chara_callname(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
+        `${chara_name(a)}因为很害羞、用两手拼命地想遮住自己的身体`,
       );
       await era.printAndWait(
         `因为遮挡的途中被宝石化、手停在了不上不下的位置挡不住关键的部位`,
@@ -1419,16 +1411,14 @@ async function museum(a, rand_n = default_rand) {
       );
     } else if (EraChara.get(a).talent.get(136)) {
       await era.printAndWait(
-        `${chara_callname(a)}大概是因为无意识的想起被当做野兽时的行为、`,
+        `${chara_name(a)}大概是因为无意识的想起被当做野兽时的行为、`,
       );
       await era.printAndWait(
         `以「坐下」的姿势、就那样以等待着下个命令的状态被变成宝石像装饰了起来…`,
       );
       locals = '牝犬';
     } else if (EraChara.get(a).talent.get(113)) {
-      await era.printAndWait(
-        `变成宝石像的${chara_callname(a)}散发着说不出的美丽…`,
-      );
+      await era.printAndWait(`变成宝石像的${chara_name(a)}散发着说不出的美丽…`);
       locals = '魅惑';
     }
     await era.printAndWait(
@@ -1438,7 +1428,7 @@ async function museum(a, rand_n = default_rand) {
   } else if (result === 8) {
     era_flag.exhibit_count += 1;
     era_flag.furniture_count += 1;
-    era.print(`${chara_callname(a)}被封印了全部的力量，站在邪恶的魔法阵中央。`);
+    era.print(`${chara_name(a)}被封印了全部的力量，站在邪恶的魔法阵中央。`);
     await era.printAndWait(
       `属下的魔物收到指示，瞬间，耀眼的光芒包围了${she(a)}。`,
     );
@@ -1449,7 +1439,7 @@ async function museum(a, rand_n = default_rand) {
       `剧烈的痛楚，被魔法转换成了快感，充斥着${she(a)}的身心。`,
     );
     await era.printAndWait(
-      `被无法想象的快感所笼罩，${chara_callname(a)}渐渐地接受了自己被构筑的事实。`,
+      `被无法想象的快感所笼罩，${chara_name(a)}渐渐地接受了自己被构筑的事实。`,
     );
     await era.printAndWait(`不一会儿，光芒消失。`);
     line = `${she(a)}的身体变成了`;
@@ -1474,7 +1464,7 @@ async function museum(a, rand_n = default_rand) {
   } else if (result === 9) {
     era_flag.exhibit_count += 1;
     era_flag.painting_count += 1;
-    era.print(`${chara_callname(a)}被封印了全部的力量，站在邪恶的魔法阵中央。`);
+    era.print(`${chara_name(a)}被封印了全部的力量，站在邪恶的魔法阵中央。`);
     await era.printAndWait(
       `在${she(a)}后面的墙上，用上等画框裱着的纸上面，画着同样的魔法阵。`,
     );
@@ -1560,11 +1550,11 @@ async function museum(a, rand_n = default_rand) {
     }
     await era.printAndWait(`${line}绘画中的一部分。`);
     await era.printAndWait(
-      `${chara_callname(a)}作为画中世界的居民，将永远在画里生活下去。`,
+      `${chara_name(a)}作为画中世界的居民，将永远在画里生活下去。`,
     );
     if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait(
-        `在画里面，${chara_callname(a)}正甜蜜地笑着，小鸟依人地依偎着你。`,
+        `在画里面，${chara_name(a)}正甜蜜地笑着，小鸟依人地依偎着你。`,
       );
     }
     await era.printAndWait(`现在的画像数量…${era_flag.painting_count}幅`);
@@ -1576,7 +1566,7 @@ async function museum(a, rand_n = default_rand) {
     EraChara.get(family_id).cstr.set(5, maturo);
   }
 
-  const archive_title = `${maturo}${chara_callname(a)}`;
+  const archive_title = `${maturo}${chara_name(a)}`;
   // TSTR:30 = VIDEO_MATURO 的一次性标题；SUISEI_STR 是录像书架，槽位取角色
   // 在已加入列表中的位置（event-execution-common.js 的 archive_slot_of）。
   era_tstr.set(30, archive_title);

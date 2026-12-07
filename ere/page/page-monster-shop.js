@@ -53,7 +53,7 @@ const { show_chara_info } = require('#/page/page-chara-info-show');
 const { clear_shop } = require('#/page/page-item-shop');
 const { change_screen } = require('#/utils/screen-change');
 const { print_button_grid } = require('#/utils/button-grid');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { item_of } = require('#/utils/item-of');
 const { pad_display, pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 
@@ -268,12 +268,12 @@ async function monster_shop(rand) {
     }
 
     era.drawLine({ isSolid: true });
-    era.print(`${chara_callname(a)}回应了你的召唤………`);
+    era.print(`${chara_name(a)}回应了你的召唤………`);
     era.drawLine({ isSolid: true });
     await era.waitAnyKey(); // PRINTW
     // CALL SHOW_CHARA_INFO, A, -2（#390 起真身；-2 = 贡品信息页。rand 一路透传：标题的身体数据生成吃随机）
     await show_chara_info(a, -2, rand);
-    era.print(`确定要召唤${chara_callname(a)}么？`);
+    era.print(`确定要召唤${chara_name(a)}么？`);
     era.print('');
     era.print('');
     // [0] 就是 他/她 了  [1] 再换一个（花费1500）→ 按钮（#572）

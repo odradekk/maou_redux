@@ -7,7 +7,7 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { chara } = require('#/facade/chara');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 /**
  * karma：增减善恶值；魂缚角色不变，结果钳在 [-200, 200]。
@@ -59,7 +59,7 @@ async function chara_lv_check(cid) {
   view.chara.基础防御 -= 1; // CFLAG:14 基础防御
 
   if (((era_flag.game_settings || 0) & 32) !== 0) {
-    await era.printAndWait(`${chara_callname(cid)}下降了一级`);
+    await era.printAndWait(`${chara_name(cid)}下降了一级`);
   }
   return 0;
 }

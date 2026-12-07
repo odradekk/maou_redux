@@ -13,7 +13,7 @@
  *     该列由迷宫战斗系统（H5/H6）的战斗状态写入（#883 起是普通对象，
  *     不再是引擎变量表，也没有 `era.get` 通道）；本工单函数以 mon_num 形参
  *     接收该值，由 H13 的分派方读出传入。
- *   - **%SAVESTR:ARG% 经 chara_callname(arg) 承载**（#5 决议：SAVESTR 无
+ *   - **%SAVESTR:ARG% 经 chara_name(arg) 承载**（#5 决议：SAVESTR 无
  *     引擎通道，#171 实测三段完全静默丢弃）：ARG 是参数角色号（被凌辱者），
  *     与口上文件的 TARGET 不同源，本文件用独立的 arg_name 变量。
  *   - **PRINTDATA/PRINTDATAW（DATAFORM 随机数组）**：在块内随机取一
@@ -58,7 +58,7 @@
 
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { gobi_koujo } = require('#/kojo/kojo-system');
 
 /** PRINTDATA/PRINTDATAW 的随机取一条（DATAFORM 数组的等价物） */
@@ -72,7 +72,7 @@ function pick(list, rand_n) {
  * @returns {string}
  */
 function arg_name_of(arg) {
-  return chara_callname(arg);
+  return chara_name(arg);
 }
 
 // orc_ryou_man(arg)

@@ -33,7 +33,7 @@ const {
   train_message_b,
   train_message_b_family,
 } = require('#/system/train/train-message');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { times } = require('#/utils/numeric');
 const { confirm_lost_virgin } = require('#/system/train/com-vaginasex');
 const { EXPLV } = require('#/data/exp-level-const');
@@ -54,8 +54,8 @@ const palam = (cid, i) => EraChara.get(cid).param.get(i);
 const exp = (cid, i) => EraChara.get(cid).exp.get(i);
 const add_lose = (cid, i, v) => EraChara.get(cid).deltabase.add(i, -v);
 const has_item = (i) => (era.get(`item:${i}`) || 0) > 0 || NOITEM.value !== 0;
-const target_name = () => chara_callname(era_flag.target);
-const player_name = () => chara_callname(era_flag.player);
+const target_name = () => chara_name(era_flag.target);
+const player_name = () => chara_name(era_flag.player);
 
 /** 触手回合计数（旧 T:0，flag:10030）；本族切换装备后清零、持续效果中递增。 */
 function reset_tentacle_turn(cid) {

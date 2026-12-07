@@ -35,7 +35,7 @@ const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const monster_play_mod = require('#/system/dungeon/monster-play');
 const { change_screen } = require('#/utils/screen-change');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { print_button_grid } = require('#/utils/button-grid');
 
 /**
@@ -156,7 +156,7 @@ function trainable_row_text(cid) {
   if ((EraChara.get(cid).talent.get(135) || 0) !== 0) {
     tags += '[未]';
   }
-  return `${chara_callname(cid)} ${get_job_name(cid)} LV${level} HP(${cur}/${max}) 调教回数:${train_count} ${tags}`;
+  return `${chara_name(cid)} ${get_job_name(cid)} LV${level} HP(${cur}/${max}) 调教回数:${train_count} ${tags}`;
 }
 
 /**
@@ -188,7 +188,7 @@ function assistable_row_text(cid) {
   if ((EraChara.get(cid).talent.get(93) || 0) !== 0) {
     tags += '[威]';
   }
-  return `${chara_callname(cid)} ${get_job_name(cid)} LV${level} HP(${cur}/${max}) ${tags}`;
+  return `${chara_name(cid)} ${get_job_name(cid)} LV${level} HP(${cur}/${max}) ${tags}`;
 }
 
 /**

@@ -50,7 +50,7 @@ const era_exflag = require('#/era-utils/era-exflag');
 const era_flag = require('#/era-utils/era-flag');
 const era_tflag = require('#/era-utils/era-tflag');
 const { get_clothtype_special } = require('#/system/cloth-lookup');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { clothtype_main2_text } = require('#/utils/clothtype-utils');
 
 // —— 读数缺省处理（未声明下标 undefined → 0，#13；包装层 getter 一律 || 0） ——
@@ -202,7 +202,7 @@ function wearing_cloth_able(cid) {
  */
 async function aftertrain_cloth(cid, soiled_mask = undefined) {
   const in_train = soiled_mask === undefined;
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   const mask = () => (in_train ? era_tflag.get(45) : soiled_mask);
   const set_mask = (v) => {
     if (in_train) {
@@ -421,7 +421,7 @@ async function re_clothed(cid) {
     const before = worn(cid);
     wearing_cloth_able(cid);
     if (worn(cid) > before) {
-      era.print(`（${chara_callname(cid)}把被脱掉的衣服又穿上了）`);
+      era.print(`（${chara_name(cid)}把被脱掉的衣服又穿上了）`);
       await era.waitAnyKey();
     }
   }
@@ -435,7 +435,7 @@ async function re_clothed(cid) {
  * @returns {string} 「…正穿着<类型><裙子/下身>」的前半句
  */
 function soiled_lower_prefix(cid) {
-  let line = `《${chara_callname(cid)}正穿着${clothtype_main2_text(cid)}`;
+  let line = `《${chara_name(cid)}正穿着${clothtype_main2_text(cid)}`;
   if (main_type(cid) >= 1 && main_type(cid) <= 100) {
     line += '的裙子';
   } else if (main_type(cid) <= 200) {
@@ -467,9 +467,7 @@ async function soiling_cloth_no1(cid, { in_train = true } = {}) {
     (worn(cid) & 64) !== 0 &&
     (special_type(cid) <= 50 || special_type(cid) === 69)
   ) {
-    era.print(
-      `《${chara_callname(cid)}的${get_clothtype_special(cid)}沾满了尿》`,
-    );
+    era.print(`《${chara_name(cid)}的${get_clothtype_special(cid)}沾满了尿》`);
     mask = or_tflag45(mask, 16, in_train);
     // オムツ着用中なら他の衣類は無事
     if (special_type(cid) === 69) {
@@ -483,7 +481,7 @@ async function soiling_cloth_no1(cid, { in_train = true } = {}) {
   }
   // 内裤
   if (worn(cid) & 1) {
-    era.print(`《${chara_callname(cid)}的内衣沾满了尿》`);
+    era.print(`《${chara_name(cid)}的内衣沾满了尿》`);
     mask = or_tflag45(mask, 1, in_train);
   }
   return mask;
@@ -509,7 +507,7 @@ async function soiling_cloth_no2(cid, { in_train = true } = {}) {
     (special_type(cid) <= 50 || special_type(cid) === 69)
   ) {
     era.print(
-      `《${chara_callname(cid)}的${get_clothtype_special(cid)}沾满了污物》`,
+      `《${chara_name(cid)}的${get_clothtype_special(cid)}沾满了污物》`,
     ); // 与下装句同形，右书名号闭合
     mask = or_tflag45(mask, 16, in_train);
     mask = or_tflag45(mask, 32, in_train);
@@ -526,7 +524,7 @@ async function soiling_cloth_no2(cid, { in_train = true } = {}) {
   }
   // 内裤
   if (worn(cid) & 1) {
-    era.print(`《${chara_callname(cid)}的内衣沾满了污物》`);
+    era.print(`《${chara_name(cid)}的内衣沾满了污物》`);
     mask = or_tflag45(mask, 1, in_train);
     mask = or_tflag45(mask, 2, in_train);
   }

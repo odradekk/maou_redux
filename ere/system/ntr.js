@@ -9,7 +9,7 @@ const EraChara = require('#/era-utils/era-chara');
 const { ntr_koujo } = require('#/kojo/kojo-system');
 const { chara } = require('#/facade/chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand, times_trunc } = require('#/utils/numeric');
 
 // decide_ablup2/3（ere/system/train/ablup.js）在同一算法中以这组序号切换
@@ -45,7 +45,7 @@ const SENSATION_KIND = Object.freeze({
 });
 
 function name_of(cid) {
-  return chara_callname(cid);
+  return chara_name(cid);
 }
 
 function sensation_cost(level) {
@@ -487,7 +487,7 @@ async function ntr_video(cid, rand = default_rand) {
 /** ntr_child_birth：狂王侧的出产影像。 */
 async function ntr_child_birth(rand = default_rand) {
   const target = era_flag.target;
-  const name = chara_callname(target);
+  const name = chara_name(target);
   era.print('');
   await era.printAndWait('从狂王处收到了水晶球。');
   // TALENT:122 = 男人

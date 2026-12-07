@@ -63,7 +63,7 @@ const {
   train_message_b,
   train_message_b_family,
 } = require('#/system/train/train-message');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { times } = require('#/utils/numeric');
 const { soiling_cloth_no2 } = require('#/system/train/cloth');
 const { clothtype_special_text } = require('#/utils/clothtype-utils');
@@ -781,7 +781,7 @@ async function event_seitsu_ashikoki(com_context) {
   }
   // 提示句保留全角逗号
   era.print(
-    `${chara_callname(player)}的阴茎被践踏着，${chara_callname(target)}开始精通这个了…`,
+    `${chara_name(player)}的阴茎被践踏着，${chara_name(target)}开始精通这个了…`,
   );
   // TALENT:135 = 0（未熟解除；属主 train，域内直写）
   EraChara.get(target).talent.set(135, 0);
@@ -1157,7 +1157,7 @@ async function equip_com47() {
   const assi = era_flag.assi;
 
   // PRINTFORML ＜%SAVESTR:ASSI%束缚衣着装中＞
-  era.print(`＜${chara_callname(assi)}束缚衣着装中＞`);
+  era.print(`＜${chara_name(assi)}束缚衣着装中＞`);
 
   // 抖M气质减免（== 0 / <= 2 / ELSE）
   const m = abl(target, 21);
@@ -1605,7 +1605,7 @@ com_able_family.register(49, async () => {
 // 公共头（省略设定 + 点线）在 train-message.js。
 
 /** 目标名（%SAVESTR:TARGET% → callname，#171 决定） */
-const target_name = () => chara_callname(era_flag.target);
+const target_name = () => chara_name(era_flag.target);
 
 /**
  * B 分支 40-44 的着ぐるみ共形：CFLAG:42 == 11 且特别服装位 → true。分支内
@@ -1616,7 +1616,7 @@ const in_zooko = () => zooko_worn(era_flag.target);
 // 打屁股
 train_message_b_family.register(40, async () => {
   const target = era_flag.target;
-  const player_name = chara_callname(era_flag.player);
+  const player_name = chara_name(era_flag.player);
   const tname = target_name();
 
   // 第一行：%PLAYER%在 +（着ぐるみ → <特别服装>外面、/ 目标名
@@ -1649,7 +1649,7 @@ train_message_b_family.register(40, async () => {
 // 鞭
 train_message_b_family.register(41, async () => {
   const target = era_flag.target;
-  const player_name = chara_callname(era_flag.player);
+  const player_name = chara_name(era_flag.player);
   const tname = target_name();
 
   // 第一行
@@ -1675,7 +1675,7 @@ train_message_b_family.register(41, async () => {
 train_message_b_family.register(42, async () => {
   const target = era_flag.target;
   const tname = target_name();
-  const player_name = chara_callname(era_flag.player);
+  const player_name = chara_name(era_flag.player);
 
   // 第一行（玩偶装分支保留行尾「了、」字面）
   let line = `${player_name}、用针扎`;
@@ -1713,7 +1713,7 @@ train_message_b_family.register(43, async () => {
 train_message_b_family.register(44, async () => {
   const target = era_flag.target;
   const tname = target_name();
-  const player_name = chara_callname(era_flag.player);
+  const player_name = chara_name(era_flag.player);
 
   const who = in_zooko() ? clothtype_special_text(target) : tname;
   era.print(
@@ -1769,9 +1769,9 @@ train_message_b_family.register(46, async () => {
 train_message_b_family.register(47, async () => {
   const assi = era_flag.assi;
   if (tq(era_flag.target, 47)) {
-    era.print(`${chara_callname(assi)}脱掉了拘束衣…`);
+    era.print(`${chara_name(assi)}脱掉了拘束衣…`);
   } else {
-    let line = chara_callname(assi);
+    let line = chara_name(assi);
     if (tal(assi, 244)) {
       line += '蓝色的';
     } else if (tal(assi, 253)) {
@@ -1787,7 +1787,7 @@ train_message_b_family.register(47, async () => {
 train_message_b_family.register(48, async () => {
   const target = era_flag.target;
   const tname = target_name();
-  const player_name = chara_callname(era_flag.player);
+  const player_name = chara_name(era_flag.player);
 
   let line = `${player_name}把${tname}的`;
   if (palam(target, 5) >= PALAMLV[3]) {

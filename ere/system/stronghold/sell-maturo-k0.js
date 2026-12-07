@@ -43,7 +43,7 @@ const { peek_sale_price } = require('#/event/event-aftertrain');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { search_family } = require('#/system/chara/chara-family');
-const { chara_callname, chara_name } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 /** 黑市末路表：k0_route 给出的编号 → 该末路族的买家选择与分派函数。 */
 const K0_ROUTES = {
@@ -176,7 +176,7 @@ function k0_route(cid, price) {
 async function sell_maturo_k0(cid = era_flag.target, { price, rand } = {}) {
   price ??= peek_sale_price() || estimate_chara(cid).price;
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
-  const target_name = chara_callname(cid);
+  const target_name = chara_name(cid);
   const master_name = chara_name(0);
 
   if (await choose_market(cid, price, rand_n)) return 0;

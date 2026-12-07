@@ -67,7 +67,7 @@ const { char_make_inport } = require('#/system/chara/char-make');
 const { rand_chara_make } = require('#/system/chara/chara-make');
 const { life_list_item } = require('#/page/page-life-list');
 const { change_screen } = require('#/utils/screen-change');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { print_button_grid } = require('#/utils/button-grid');
 
 /** 战役槽位号空间：SELECT_CAMPAIGN 的 `FOR LOCAL,1,21`（1-20） */
@@ -246,17 +246,17 @@ async function dispatch_campaign_slave(no_page) {
       continue;
     }
     if (EraChara.get(result).talent.get(292)) {
-      era.print(`由于${chara_callname(result)}是魔王之影而无法派遣`);
+      era.print(`由于${chara_name(result)}是魔王之影而无法派遣`);
       await era.waitAnyKey();
       continue;
     }
     if (EraChara.get(result).cflag.get(1) === 12) {
-      era.print(`${chara_callname(result)}已经被派遣了`);
+      era.print(`${chara_name(result)}已经被派遣了`);
       await era.waitAnyKey();
       continue;
     }
     if (EraChara.get(result).cflag.get(1) !== 0) {
-      era.print(`${chara_callname(result)}当前无法被派遣`);
+      era.print(`${chara_name(result)}当前无法被派遣`);
       await era.waitAnyKey();
       continue;
     }
@@ -266,7 +266,7 @@ async function dispatch_campaign_slave(no_page) {
     EraChara.get(result).cflag.set(507, 0);
     EraChara.get(result).cflag.set(520, 0);
     EraChara.get(result).cflag.set(521, 1);
-    era.print(`派遣了${chara_callname(result)}`);
+    era.print(`派遣了${chara_name(result)}`);
     await era.waitAnyKey();
   }
 }

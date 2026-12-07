@@ -6,18 +6,9 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { clothtype_text } = require('#/utils/clothtype-utils');
 const { wearing_cloth_all } = require('#/system/train/cloth');
-
-/**
- * 获取角色称呼（callname:${id}:-1）
- * @param {number} cid
- * @returns {string}
- */
-function chara_name(cid) {
-  return chara_callname(cid);
-}
 
 /**
  * 第三人称代词（she(TARGET)）

@@ -29,7 +29,7 @@ const { relation_debugprint } = require('#/system/chara/chara-family');
 // SHOW_FLOOR 的怪物行与近卫名单（#548）：怪物名与 %SAVESTR% 的承载
 const { item_name, monstername } = require('#/system/dungeon/monster-data');
 const { change_screen } = require('#/utils/screen-change');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { item_of } = require('#/utils/item-of');
 const { pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { EVENT } = require('#/data/event-name-const');
@@ -60,7 +60,7 @@ function handle_shop() {
 async function show_shop() {
   // SAVESTR:0 = 你（魔王的存档名字串）：#5 决议由内置 callname:0:-1
   // 承载（Chara0.yml 的名前同为「你」）。ere 侧没有它的读者——需要魔王名
-  // 时一律走 name_of(0)/chara_callname，所以这里不做「每轮重写回你」的
+  // 时一律走 name_of(0)/chara_name，所以这里不做「每轮重写回你」的
   // 维护（#548 清单订正：名字按钮 498/499 也不读它）。
 
   // 防御性日期修正：月/日小于 1 时钳成 1。EVENTFIRST 链只初始化
@@ -197,7 +197,7 @@ async function show_floor(arg) {
         (EraChara.get(cid).cflag.get(1) || 0) === 0 &&
         (EraChara.get(cid).ex_talent.get(1) || 0) !== 0
       ) {
-        const fragments = [{ content: `[${chara_callname(cid)}] —— ` }];
+        const fragments = [{ content: `[${chara_name(cid)}] —— ` }];
         // TALENT:200-211 的素质名依次追加
         for (let t = 200; t < 212; t += 1) {
           if (EraChara.get(cid).talent.get(t)) {

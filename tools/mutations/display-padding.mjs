@@ -72,9 +72,9 @@ export default [
   {
     desc: 'M12216 调教表头的「调教中」后 3 格补位退回半角空格（内容的空格是全角）',
     file: TRAIN,
-    find: '    { content: `${chara_callname(target)} 调教中\\u00A0\\u00A0\\u00A0调教者:` },',
+    find: '    { content: `${chara_name(target)} 调教中\\u00A0\\u00A0\\u00A0调教者:` },',
     replace:
-      '    { content: `${chara_callname(target)} 调教中   调教者:` }, // 变异：回退',
+      '    { content: `${chara_name(target)} 调教中   调教者:` }, // 变异：回退',
     tests: ['page-train'],
     must_mention: "startsWith('温妮 调教中",
   },

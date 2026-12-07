@@ -35,7 +35,7 @@ const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo } = require('#/kojo/kojo-factory');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const { game } = require('#/facade/game');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { PALAMLV } = require('#/data/palam-level-const');
 
 // 反复出现的变量语义：TALENT:9/76/85/314 = 崩坏/淫乱/爱慕/魔族种族；
@@ -48,8 +48,8 @@ const { PALAMLV } = require('#/data/palam-level-const');
 // EVENTTRAIN NORMAL 档
 async function handle_train() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const master_name = chara_callname(0); // %SAVESTR:MASTER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const master_name = chara_name(0); // %SAVESTR:MASTER%
   const sc = (cid = target) => self_call(cid);
   if (era_flag.kojo_switch <= 0) {
     return 0;
@@ -398,8 +398,8 @@ async function handle_train() {
 // k19_kojo2
 async function k19_kojo2() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const master_name = chara_callname(0); // %SAVESTR:MASTER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const master_name = chara_name(0); // %SAVESTR:MASTER%
   const sc = (cid = target) => self_call(cid);
   const rand_n = (n) => Math.floor(Math.random() * n);
   if (EraChara.get(target).talent.get(9) == 1 && era_flag.kojo_switch == 2) {
@@ -755,8 +755,8 @@ async function k19_kojo2() {
 // k19_fuku
 async function k19_fuku() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const master_name = chara_callname(0); // %SAVESTR:MASTER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const master_name = chara_name(0); // %SAVESTR:MASTER%
   const sc = (cid = target) => self_call(cid);
   const rand_n = (n) => Math.floor(Math.random() * n);
   if (EraChara.get(target).talent.get(9) == 1 && era_flag.kojo_switch == 2) {
@@ -883,8 +883,8 @@ async function k19_fuku() {
 // EVENTEND NORMAL 档
 async function handle_end() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const master_name = chara_callname(0); // %SAVESTR:MASTER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const master_name = chara_name(0); // %SAVESTR:MASTER%
   const rand_n = (n) => Math.floor(Math.random() * n);
   if (era_flag.kojo_switch <= 0) {
     return 0;
@@ -1011,9 +1011,9 @@ async function handle_end() {
 // kojo_message_com_19
 async function kojo_message_com_19(rand) {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const player_name = chara_callname(era_flag.player); // %SAVESTR:PLAYER%
-  const master_name = chara_callname(0); // %SAVESTR:MASTER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
+  const master_name = chara_name(0); // %SAVESTR:MASTER%
   const sc = (cid = target) => self_call(cid);
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   if (era_flag.assi > 0 && era_flag.assiplay) {
@@ -7190,8 +7190,8 @@ async function kojo_message_com_19(rand) {
 // kojo_message_palamcng_19
 async function kojo_message_palamcng_19() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const master_name = chara_callname(0); // %SAVESTR:MASTER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const master_name = chara_name(0); // %SAVESTR:MASTER%
   const sc = (cid = target) => self_call(cid);
   if (era_flag.assi > 0 && era_flag.assiplay) {
     return 0;
@@ -7588,8 +7588,8 @@ async function kojo_message_palamcng_19() {
 // kojo_message_markcng_19
 async function kojo_message_markcng_19() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const master_name = chara_callname(0); // %SAVESTR:MASTER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const master_name = chara_name(0); // %SAVESTR:MASTER%
   const sc = (cid = target) => self_call(cid);
   if (era_flag.assi > 0 && era_flag.assiplay) {
     return 0;
@@ -7701,9 +7701,9 @@ async function kojo_message_markcng_19() {
 // self_kojo_k19
 async function self_kojo_k19() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const assi_name = chara_callname(era_flag.assi); // %SAVESTR:ASSI%
-  const master_name = chara_callname(0); // %SAVESTR:MASTER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const assi_name = chara_name(era_flag.assi); // %SAVESTR:ASSI%
+  const master_name = chara_name(0); // %SAVESTR:MASTER%
   const sc = (cid = target) => self_call(cid);
   const sale_price = peek_sale_price(); // TFLAG:13 == 6 分支的 S（售价）
   if (game.train.初吻与自我口上 == 1) {
@@ -8337,7 +8337,7 @@ async function self_kojo_k19() {
 // dungeon_ryouzyoku_k19
 async function dungeon_ryouzyoku_k19() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   await era.printAndWait(`「不，不要……好痛……放开我……！」`);
 
   if (EraChara.get(target).talent.get(0) == 1) {
@@ -8358,7 +8358,7 @@ async function dungeon_ryouzyoku_k19() {
 // dungeon_ryouzyoku_after_k19
 async function dungeon_ryouzyoku_after_k19() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   if (EraChara.get(target).talent.get(0) == 1) {
     await era.printAndWait(`「呜呜……这种事……讨厌……」`);
     await era.printAndWait(`虽然还保留着处女，但是仍然被凌辱了一番。`);
@@ -8614,9 +8614,9 @@ async function dungeon_attack_k19(rand) {
 async function colosseum_kojo_19() {
   const target = era_flag.target;
   const assi = era_flag.assi;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const assi_name = chara_callname(era_flag.assi); // %SAVESTR:ASSI%
-  const master_name = chara_callname(0); // %SAVESTR:MASTER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const assi_name = chara_name(era_flag.assi); // %SAVESTR:ASSI%
+  const master_name = chara_name(0); // %SAVESTR:MASTER%
   // 死斗场 SC31/21/27 三处同型的武器名：
   // TALENT:ASSI:121/122 有则「阴茎」/「肉棒」，否则持假阴茎
   // （ITEM:PBAND = ITEM:4）时补「假阴茎」，两段都不出时为空串（#625）
@@ -8749,8 +8749,8 @@ async function colosseum_kojo_19() {
 // ntr_koujo_k19
 async function ntr_koujo_k19(p) {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
-  const master_name = chara_callname(0); // %SAVESTR:MASTER%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
+  const master_name = chara_name(0); // %SAVESTR:MASTER%
   if (EraChara.get(target).cflag.get(650) == 0) {
     EraChara.get(target).cflag.set(650, 1);
   }
@@ -8849,7 +8849,7 @@ async function ntr_koujo_k19(p) {
 // exucution_koujo_k19
 async function exucution_koujo_k19(event_no) {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const sc = (cid = target) => self_call(cid);
   if (event_no == 4) {
     if (EraChara.get(target).talent.get(85)) {
@@ -8879,7 +8879,7 @@ async function exucution_koujo_k19(event_no) {
 // museum_koujo_k19
 async function museum_koujo_k19() {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   if (EraChara.get(target).talent.get(85)) {
     await era.printAndWait(
       `「如，如果这样能取悦魔王大人的话……就算要死也……没，没什么……好，好怕的……呢……」`,
@@ -8895,7 +8895,7 @@ async function museum_koujo_k19() {
 // banishment_koujo_k19
 async function banishment_koujo_k19(event_no) {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const sc = (cid = target) => self_call(cid);
   if (event_no == 0) {
     if (EraChara.get(target).talent.get(85)) {
@@ -8929,7 +8929,7 @@ async function banishment_koujo_k19(event_no) {
 // public_exucution_koujo_k19
 async function public_exucution_koujo_k19(event_no) {
   const target = era_flag.target;
-  const target_name = chara_callname(target); // %SAVESTR:TARGET%
+  const target_name = chara_name(target); // %SAVESTR:TARGET%
   const sc = (cid = target) => self_call(cid);
   if (event_no == 0) {
     if (EraChara.get(target).talent.get(85)) {

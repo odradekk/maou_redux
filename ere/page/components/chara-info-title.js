@@ -31,7 +31,7 @@ const {
 } = require('#/system/chara/chara-body');
 const { life_bar, vital_bar } = require('#/page/components/chara-bars');
 const { self_call } = require('#/kojo/kojo-text');
-const { chara_callname, chara_name } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { NBSP, pad_display, pad_left } = require('#/utils/display-width');
 const { default_rand } = require('#/utils/numeric');
 const { print_cell_grid } = require('#/utils/text-grid');
@@ -77,7 +77,7 @@ function show_info_title(cid, rand = default_rand) {
 
   // 名字：魔王（cid === 0）与其余角色在 ere 侧同源（callname:-1，
   // 见 callname-utils 头注），仍按两个函数取以留住语义分野
-  const name = cid === 0 ? chara_name(cid) : chara_callname(cid);
+  const name = cid === 0 ? chara_name(cid) : chara_name(cid);
   const cells = [
     {
       type: 'text',

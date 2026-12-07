@@ -82,9 +82,9 @@ export default [
   {
     desc: 'M7149 迷失的第二次随机判定改坏',
     file: 'ere/system/dungeon/monster-skill.js',
-    find: '    self.add_defense(5);\n  } else if (skill === 8) {\n    if (rand(3) === 0) {\n      await print_battle_line(`${chara_callname(target)}迷失了！`);',
+    find: '    self.add_defense(5);\n  } else if (skill === 8) {\n    if (rand(3) === 0) {\n      await print_battle_line(`${chara_name(target)}迷失了！`);',
     replace:
-      '    self.add_defense(5);\n  } else if (skill === 8) {\n    if (rand(3) === 2) {\n      await print_battle_line(`${chara_callname(target)}迷失了！`);',
+      '    self.add_defense(5);\n  } else if (skill === 8) {\n    if (rand(3) === 2) {\n      await print_battle_line(`${chara_name(target)}迷失了！`);',
     tests: ['monster-skill'],
     must_mention: '十八种技能逐项',
   },

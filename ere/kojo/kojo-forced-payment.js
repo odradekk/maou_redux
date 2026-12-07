@@ -42,13 +42,13 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const { karma } = require('#/system/chara/chara-stats');
 const { expname, palamname } = require('#/kojo/kojo-dungeon-bitch-log');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 
 /** 默认随机源（[0, n) 整数）；测试注入定值序 */
 const default_rand = (n) => Math.floor(Math.random() * n);
 
 /** 角色的显示名（%SAVESTR:ARG% 的等价物） */
-const name_of = (cid) => chara_callname(cid);
+const name_of = (cid) => chara_name(cid);
 
 /** CFLAG:ARG:582 欠金（负数）的读取口——结算行与片酬行的显示值 */
 const debt_of = (cid) => EraChara.get(cid).cflag.get(582);

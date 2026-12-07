@@ -25,7 +25,7 @@ const {
 const { banishment_koujo } = require('#/kojo/kojo-system');
 const era_flag = require('#/era-utils/era-flag');
 const { search_family } = require('#/system/chara/chara-family');
-const { chara_callname } = require('#/utils/callname-utils');
+const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 
 // 数字槽语义：TALENT:46/85/121/122/204/220 = 药瘾/爱慕/扶她/男人/
@@ -133,7 +133,7 @@ function family_words(bits, kind) {
 }
 
 async function ordinary_fate(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   const man = has(cid, 'talent', 122);
   if ([244, 245, 246, 247].some((id) => has(cid, 'talent', id))) {
     await printw(
@@ -394,7 +394,7 @@ async function ordinary_fate(cid) {
 }
 
 async function narrate_former_life(cid) {
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   const man = has(cid, 'talent', 122);
   switch (EraChara.get(cid).talent.get(315)) {
     case 0:
@@ -596,7 +596,7 @@ async function animal_fate(cid, rand_n) {
   else if (rand_n(8) === 5) selected = animals[5];
   else selected = ['一只猫', '喵~'];
   await era.printAndWait(
-    `随后${chara_callname(0)}将${she(cid)}变成了${selected[0]}的样子。`,
+    `随后${chara_name(0)}将${she(cid)}变成了${selected[0]}的样子。`,
   );
   return selected[1];
 }
@@ -629,9 +629,7 @@ async function banishment(cid, rand_n = default_rand) {
     // 选项 1 只对已是男性（TALENT:122）的角色拒绝——提示语就是「已经是
     // 男性了」，女性应能选择男性化（#650 修复：原先缺条件判断，全部拒绝）
     if (result === 1 && has(cid, 'talent', 122)) {
-      await era.printAndWait(
-        `${chara_callname(cid)}已经是男性了。换个手段吧。`,
-      );
+      await era.printAndWait(`${chara_name(cid)}已经是男性了。换个手段吧。`);
       continue;
     }
     break;
@@ -644,7 +642,7 @@ async function banishment(cid, rand_n = default_rand) {
   // 流放口上（banishment_koujo）：处分号作为实参传入
   await banishment_koujo(cid, result);
 
-  const name = chara_callname(cid);
+  const name = chara_name(cid);
   let fate;
   if (result === 0) {
     era.print(`${name}的力量被封印起来，`);
@@ -701,7 +699,7 @@ async function banishment(cid, rand_n = default_rand) {
     await printw(
       `${name}所有的力量都在烙印被打上的那一瞬间被封印了，女性的肉体被咒语改变成为了男性，不可逆转。`,
     );
-    await printw(`被${chara_callname(0)}男性化的${name}体力耗尽，被放逐了。`);
+    await printw(`被${chara_name(0)}男性化的${name}体力耗尽，被放逐了。`);
     await printw(
       '放逐的过程中也渐渐忘记了自己曾是女性的事实，决定今后将作为男性继续活下去……',
     );
@@ -711,23 +709,21 @@ async function banishment(cid, rand_n = default_rand) {
       `${name}所有的力量都在烙印被打上的那一瞬间被封印了，迄今为止所有的人生记忆也被全部抹去。`,
     );
     await era.printAndWait(
-      `被${chara_callname(0)}抹去记忆的${name}茫然失措，被放逐了`,
+      `被${chara_name(0)}抹去记忆的${name}茫然失措，被放逐了`,
     );
     await era.printAndWait(`${she(cid)}还在彷徨地回想着自己是谁…`);
     fate = '记忆碎片';
   } else if (result === 3) {
     await era.printAndWait(
-      `${name}所有的力量都在被${chara_callname(0)}打上烙印的那一瞬间封印了，`,
+      `${name}所有的力量都在被${chara_name(0)}打上烙印的那一瞬间封印了，`,
     );
     await era.printAndWait(`加上${name}所有关于“自己曾是人类”的记忆都被封锁。`);
     fate = await animal_fate(cid, rand_n);
-    await era.printAndWait(
-      `${chara_callname(0)}将已经变成小动物的${name}放逐了。`,
-    );
+    await era.printAndWait(`${chara_name(0)}将已经变成小动物的${name}放逐了。`);
     await era.printAndWait(`${she(cid)}以后不会记得自己曾经是人类了……`);
   } else if (result === 4) {
     await era.printAndWait(
-      `${name}所有的力量都在被${chara_callname(0)}打上烙印的那一瞬间封印了，`,
+      `${name}所有的力量都在被${chara_name(0)}打上烙印的那一瞬间封印了，`,
     );
     await era.printAndWait('被放逐回成为勇者前的生活');
     // 调用前先清空函数静态 MATURO；JS 中以本次局部 fate 取代该残值。
