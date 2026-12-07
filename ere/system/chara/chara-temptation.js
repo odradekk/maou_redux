@@ -429,7 +429,7 @@ async function sponsor_chances(arg, rand) {
       era.print(
         `*${era.get(`callname:${arg}:-1`) ?? ''}为了钱，成为了债务的担保人了*`,
       );
-      era.print(`屈服点数+${(era.get('cflag:0:9') || 0) * 2}`);
+      era.print(`屈服点数+${(EraChara.get(0).cflag.get(9) || 0) * 2}`);
       add_juel(arg, 6, (EraChara.get(0).cflag.get(9) || 0) * 2);
       add_affection(arg, 50);
       EraChara.get(arg).talent.set(T_SPONSOR, 1);
@@ -454,7 +454,7 @@ async function sponsor_chances(arg, rand) {
       era.print(
         `*${era.get(`callname:${arg}:-1`) ?? ''}为了钱，受到了肉芽的诅咒*`,
       );
-      era.print(`屈服点数+${(era.get('cflag:0:9') || 0) * 2}`);
+      era.print(`屈服点数+${(EraChara.get(0).cflag.get(9) || 0) * 2}`);
       add_juel(arg, 6, (EraChara.get(0).cflag.get(9) || 0) * 2);
       add_affection(arg, 50);
       EraChara.get(arg).talent.set(326, 1);
@@ -474,7 +474,7 @@ async function sponsor_chances(arg, rand) {
       era.print(
         `*${era.get(`callname:${arg}:-1`) ?? ''}还了钱，一种可怜的屈服感油然而生*`,
       );
-      era.print(`屈服点数+${(era.get('cflag:0:9') || 0) * 5}`);
+      era.print(`屈服点数+${(EraChara.get(0).cflag.get(9) || 0) * 5}`);
       add_juel(arg, 6, (EraChara.get(0).cflag.get(9) || 0) * 5);
       add_affection(arg, 80);
       pay_sponsor(); // 只扣双资金，不入目标所持金
@@ -533,8 +533,8 @@ function add_affection(arg, delta) {
 
 /** 屈服/欲情点数写入（JUEL:n） */
 function add_juel(arg, index, delta) {
-  era.set(
-    `juel:${arg}:${index}`,
+  EraChara.get(arg).jewel.set(
+    index,
     (EraChara.get(arg).jewel.get(index) || 0) + delta,
   );
 }

@@ -1587,8 +1587,8 @@ async function cm_cloth(cid, rand_n) {
   }
 
   // 初始装备接頭語
-  era.set(
-    `cflag:${cid}:550`,
+  EraChara.get(cid).cflag.set(
+    550,
     (EraChara.get(cid).cflag.get(550) || 0) + rand_n(10) * 100000,
   );
   EraChara.get(cid).cflag.set(41, r); // CFLAG:41

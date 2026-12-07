@@ -155,8 +155,8 @@ function marriage_state(cid) {
 
 /** 婚姻状态的进位/回落（`+= 20000` / `-= 20000`） */
 function shift_marriage_state(cid, delta) {
-  era.set(
-    `talent:${cid}:320`,
+  EraChara.get(cid).talent.set(
+    320,
     (EraChara.get(cid).talent.get(320) || 0) + delta,
   );
 }
@@ -942,12 +942,12 @@ function resolve_groom(arg, groom_num, groom_type, partner, rand) {
   }
   if (groom_type === 1000) {
     // 奴隷との結婚
-    era.set(
-      `cflag:${partner}:${SPOUSE_NAME_SLOT}`,
+    EraChara.get(partner).cflag.set(
+      SPOUSE_NAME_SLOT,
       EraChara.get(arg).cflag.get(6) || 0,
     );
-    era.set(
-      `cflag:${arg}:${SPOUSE_NAME_SLOT}`,
+    EraChara.get(arg).cflag.set(
+      SPOUSE_NAME_SLOT,
       EraChara.get(partner).cflag.get(6) || 0,
     );
     if (arg === 0) {

@@ -380,7 +380,7 @@ async function char_gift(arg, rand = default_rand) {
     EraChara.get(a).cflag.set(1, 0);
     // 種族年齢再設定（FLAG:5 位 12/13 时；由 #385 落在
     // ere/system/chara/chara-body.js）
-    const settings = era.get('flag:5') || 0;
+    const settings = era_flag.game_settings;
     if (((settings >> 12) & 1) !== 0 || ((settings >> 13) & 1) !== 0) {
       // 種族年齢再設定：race_age_generate(CFLAG:A:451, TALENT:A:314)
       // → CFLAG:A:452 = RESULT。落进 CFLAG:452 的是**函数返回值**（种族年龄），
@@ -389,8 +389,8 @@ async function char_gift(arg, rand = default_rand) {
       EraChara.get(a).cflag.set(
         452,
         race_age_generate(
-          era.get(`cflag:${a}:451`) || 0,
-          era.get(`talent:${a}:314`) || 0,
+          EraChara.get(a).cflag.get(451),
+          EraChara.get(a).talent.get(314),
           rand,
         ),
       );

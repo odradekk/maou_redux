@@ -20,8 +20,8 @@
  *     葵希罗线的定线与清场落 FLAG 侧（era-flag.js 的 route_34，读写同侧
  *     自洽；族 15 无脚本、不进分派，该线值无消费者）。反叛结局的
  *     FLAG:2816 写入同样无消费点（死写入，保留）。
- *   - cflag/talent 的读是跨域读，直读
- *     + || 0 缺省处理（#13：未声明下标读得 undefined）。
+ *   - cflag/talent 等角色表走开发套件的动态访问器：未声明下标按 0 读
+ *     （#13），写入与旧的 era.get / era.set 逐位相同。
  *   - 四条线状态机里的 `SIF` **只护住紧接的下一行**（该语法忽略缩进，
  *     条件语句不形成块）：endcheck_square 里 30-40 档的计数器清零在
  *     分支内无条件执行，不是书写错误，按现状保留，见该函数内注释。
@@ -29,17 +29,13 @@
  */
 
 const era = require('#/era-electron');
-const { is_state } = require('#/system/flow/game-state');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
+const { is_state } = require('#/system/flow/game-state');
 const { END_FAMILY } = require('#/system/ending/ending-family');
 const { ending_n } = require('#/system/ending/ending-screen');
 const { default_rand } = require('#/utils/numeric');
-
-/** 二维表读点：未声明下标读得 undefined（#13），包装层同款 || 0 缺省处理 */
-function get(name) {
-  return era.get(name) || 0;
-}
 
 /** GETCHARA(n) 的等价物：在场返回角色号（= cid，#21 扁平化），不在场 -1 */
 function get_chara(no) {
@@ -130,8 +126,8 @@ function endcheck_main() {
   for (const cid of era.getAddedCharacters()) {
     // CFLAG:x:9 魔力存量；CFLAG:x:1 占用/状态标记（0=空闲）
     if (
-      (era.get(`cflag:${cid}:9`) || 0) >= 5000 &&
-      (era.get(`cflag:${cid}:1`) || 0) === 0
+      EraChara.get(cid).cflag.get(9) >= 5000 &&
+      EraChara.get(cid).cflag.get(1) === 0
     ) {
       era_exflag.runaway_slave_id = cid;
     }
@@ -139,7 +135,7 @@ function endcheck_main() {
 
   // 魔王自己过载（登记号 0 = 角色 0）：CFLAG:0:9 >= 1500 → 置 10，
   // 消费者是 debug_check 的大冲击 GAMEOVER
-  if ((era.get('cflag:0:9') || 0) >= 1500) {
+  if (EraChara.get(0).cflag.get(9) >= 1500) {
     era_exflag.maou_runaway_ending = 10;
   }
 
@@ -175,9 +171,9 @@ async function endcheck_chara() {
       // 线 flag 未起步才定线
       if (starter.holder[starter.name] === 0) {
         // TALENT:85 恋慕 / TALENT:76 淫乱（素质定线，直读子表）
-        if (era.get(`talent:${starter.no}:85`) || 0) {
+        if (EraChara.get(starter.no).talent.get(85)) {
           starter.holder[starter.name] = 10;
-        } else if (era.get(`talent:${starter.no}:76`) || 0) {
+        } else if (EraChara.get(starter.no).talent.get(76)) {
           starter.holder[starter.name] = 20;
         }
       }
@@ -220,8 +216,8 @@ async function endcheck_chara() {
  */
 function endcheck_square(rand = default_rand) {
   const cid = get_chara(22); // GETCHARA(22)：不在场为 -1（读数全 0，调用方已检查）
-  const cflag = (idx) => get(`cflag:${cid}:${idx}`);
-  const talent = (idx) => get(`talent:${cid}:${idx}`);
+  const cflag = (idx) => EraChara.get(cid).cflag.get(idx);
+  const talent = (idx) => EraChara.get(cid).talent.get(idx);
 
   // 通过实验室爱慕淫乱互换将导致剧情线重置
   if (
@@ -230,14 +226,14 @@ function endcheck_square(rand = default_rand) {
     era_exflag.route_22 <= 200
   ) {
     era_exflag.route_22 = 10; // 恋慕线起始 1
-    era.set(`cflag:${cid}:515`, 0);
+    EraChara.get(cid).cflag.set(515, 0);
   } else if (
     talent(76) === 1 &&
     ((era_exflag.route_22 >= 30 && era_exflag.route_22 <= 100) ||
       (era_exflag.route_22 >= 300 && era_exflag.route_22 <= 310))
   ) {
     era_exflag.route_22 = 110; // 淫乱线起始 10
-    era.set(`cflag:${cid}:515`, 0);
+    EraChara.get(cid).cflag.set(515, 0);
   }
 
   // 恋慕线（TALENT:85）阶梯。快照 stage：ELSEIF 链内只有一支命中
@@ -256,39 +252,42 @@ function endcheck_square(rand = default_rand) {
   } else if (stage >= 30 && stage < 40) {
     // SIF 只护住本档的跳档，计数器清零在下一行、分支内
     // 无条件执行（该语法忽略缩进，本文件头注有据）——状态机的既有行为，保留不扩成 SIF 块
-    if (love && get(`abl:${cid}:10`) + get(`abl:${cid}:16`) >= 14) {
+    if (
+      love &&
+      EraChara.get(cid).abl.get(10) + EraChara.get(cid).abl.get(16) >= 14
+    ) {
       era_exflag.route_22 = 40;
     }
-    era.set(`cflag:${cid}:515`, 0);
+    EraChara.get(cid).cflag.set(515, 0);
   } else if (stage >= 40 && stage < 50) {
     if (love && cflag(515) >= 10) {
       era_exflag.route_22 = 50;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage >= 50 && stage < 60) {
     if (love && cflag(515) >= 30) {
       era_exflag.route_22 = 60;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage >= 60 && stage < 70) {
     if (love && cflag(515) >= 60) {
       era_exflag.route_22 = 70;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage >= 70 && stage < 80) {
     if (love && cflag(515) >= 100) {
       era_exflag.route_22 = 80;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage >= 80 && stage < 90) {
     if (love && cflag(515) >= 150) {
       era_exflag.route_22 = 90;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage === 300) {
     // 300 档：1/5 概率推进到 310（无门槛，计数器不动）。
@@ -311,8 +310,8 @@ function endcheck_square(rand = default_rand) {
  */
 async function endcheck_spade(rand = default_rand) {
   const cid = get_chara(21);
-  const cflag = (idx) => get(`cflag:${cid}:${idx}`);
-  const talent = (idx) => get(`talent:${cid}:${idx}`);
+  const cflag = (idx) => EraChara.get(cid).cflag.get(idx);
+  const talent = (idx) => EraChara.get(cid).talent.get(idx);
 
   // 151 档以上：乳业收入 = (线值-140)/10 × (RAND:200 + 200)
   if (era_exflag.route_21 >= 151) {
@@ -331,14 +330,14 @@ async function endcheck_spade(rand = default_rand) {
     era_exflag.route_21 <= 200
   ) {
     era_exflag.route_21 = 30; // 恋慕线起始 3
-    era.set(`cflag:${cid}:515`, 0);
+    EraChara.get(cid).cflag.set(515, 0);
   } else if (
     talent(76) === 1 &&
     era_exflag.route_21 >= 30 &&
     era_exflag.route_21 <= 100
   ) {
     era_exflag.route_21 = 110; // 淫乱线起始 11
-    era.set(`cflag:${cid}:515`, 0);
+    EraChara.get(cid).cflag.set(515, 0);
   }
 
   // 恋慕线（TALENT:85）
@@ -356,45 +355,48 @@ async function endcheck_spade(rand = default_rand) {
     }
   } else if (stage >= 30 && stage < 40) {
     // SIF 只护住跳档那一行，计数器清零在分支内无条件（同 SQUARE）
-    if (love && get(`abl:${cid}:10`) + get(`abl:${cid}:16`) >= 14) {
+    if (
+      love &&
+      EraChara.get(cid).abl.get(10) + EraChara.get(cid).abl.get(16) >= 14
+    ) {
       era_exflag.route_21 = 40;
     }
-    era.set(`cflag:${cid}:515`, 0);
+    EraChara.get(cid).cflag.set(515, 0);
   } else if (stage >= 40 && stage < 50) {
     if (love && cflag(515) >= 10) {
       era_exflag.route_21 = 50;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage >= 50 && stage < 60) {
     if (love && cflag(515) >= 30) {
       era_exflag.route_21 = 60;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage >= 60 && stage < 70) {
     if (love && cflag(515) >= 60) {
       era_exflag.route_21 = 70;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage >= 70 && stage < 80) {
     if (love && cflag(515) >= 100) {
       era_exflag.route_21 = 80;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage >= 80 && stage < 90) {
     if (love && cflag(515) >= 150) {
       era_exflag.route_21 = 90;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage === 300) {
     if (love && cflag(515) >= 10) {
       era_exflag.route_21 = 310;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   }
 
@@ -403,7 +405,7 @@ async function endcheck_spade(rand = default_rand) {
   const lust = talent(76) === 1;
   if (lust && cflag(2) >= 2000 && lust_stage < 10) {
     era_exflag.route_21 = 110; // 起步 11
-    era.set(`cflag:${cid}:515`, 0);
+    EraChara.get(cid).cflag.set(515, 0);
   } else if (lust_stage >= 110 && lust_stage < 120) {
     if (lust && cflag(2) >= 5000) {
       era_exflag.route_21 = 120;
@@ -413,7 +415,7 @@ async function endcheck_spade(rand = default_rand) {
     if (cflag(515) >= 2) {
       era_exflag.route_21 = 130;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (lust_stage >= 130 && lust_stage < 140) {
     if (lust && cflag(2) >= 10000) {
@@ -422,43 +424,43 @@ async function endcheck_spade(rand = default_rand) {
   } else if (lust_stage >= 140 && lust_stage < 150) {
     if (
       lust &&
-      get(`abl:${cid}:1`) === 10 &&
-      get(`abl:${cid}:17`) === 5 &&
-      get(`talent:${cid}:78`) === 1 &&
-      get(`talent:${cid}:0`) === 0
+      EraChara.get(cid).abl.get(1) === 10 &&
+      EraChara.get(cid).abl.get(17) === 5 &&
+      EraChara.get(cid).talent.get(78) === 1 &&
+      EraChara.get(cid).talent.get(0) === 0
     ) {
       era_exflag.route_21 = 150;
-      era.set(`cflag:${cid}:515`, 0);
+      EraChara.get(cid).cflag.set(515, 0);
     }
   } else if (lust_stage >= 150 && lust_stage < 160) {
     if (lust && cflag(515) >= 10) {
       era_exflag.route_21 = 160;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (lust_stage >= 160 && lust_stage < 170) {
     if (lust && cflag(515) >= 30) {
       era_exflag.route_21 = 170;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (lust_stage >= 170 && lust_stage < 180) {
     if (lust && cflag(515) >= 60) {
       era_exflag.route_21 = 180;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (lust_stage >= 180 && lust_stage < 190) {
     if (lust && cflag(515) >= 100) {
       era_exflag.route_21 = 190;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (lust_stage >= 190 && lust_stage < 200) {
     if (lust && cflag(515) >= 150) {
       era_exflag.route_21 = 200;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   }
 }
@@ -472,8 +474,8 @@ async function endcheck_spade(rand = default_rand) {
  */
 function endcheck_princess() {
   const cid = get_chara(35);
-  const cflag = (idx) => get(`cflag:${cid}:${idx}`);
-  const talent = (idx) => get(`talent:${cid}:${idx}`);
+  const cflag = (idx) => EraChara.get(cid).cflag.get(idx);
+  const talent = (idx) => EraChara.get(cid).talent.get(idx);
 
   // 初次会面：在场且线值 0 → 10
   if (get_chara(35) > 0 && era_exflag.route_35 === 0) {
@@ -483,24 +485,25 @@ function endcheck_princess() {
   // 通过实验室爱慕淫乱互换将导致剧情线重置
   if (talent(85) === 1 && era_exflag.route_35 >= 130) {
     era_exflag.route_35 = 30; // 恋慕线起始 3
-    era.set(`cflag:${cid}:515`, 0);
+    EraChara.get(cid).cflag.set(515, 0);
   } else if (
     talent(76) === 1 &&
     era_exflag.route_35 >= 30 &&
     era_exflag.route_35 <= 130
   ) {
     era_exflag.route_35 = 130; // 淫乱线起始 13
-    era.set(`cflag:${cid}:515`, 0);
+    EraChara.get(cid).cflag.set(515, 0);
   }
 
   // 阶梯
   const stage = era_exflag.route_35;
   if (stage >= 10 && stage < 20) {
     // MARK:1/2 == 3 的崩坏判定（TALENT:0 真 = 处女）
-    if (get(`mark:${cid}:1`) === 3 && talent(0)) {
+    if (EraChara.get(cid).mark.get(1) === 3 && talent(0)) {
       era_exflag.route_35 = 20;
     } else if (
-      (get(`mark:${cid}:1`) === 3 || get(`mark:${cid}:2`) === 3) &&
+      (EraChara.get(cid).mark.get(1) === 3 ||
+        EraChara.get(cid).mark.get(2) === 3) &&
       talent(0) === 0
     ) {
       era_exflag.route_35 = -10; // 崩坏态：当天分派 END7_-1（Bad Ending 占位段）
@@ -540,36 +543,36 @@ function endcheck_princess() {
     // 婚礼门槛：CFLAG:601 == 901
     if (cflag(601) === 901) {
       era_exflag.route_35 = 70;
-      era.set(`cflag:${cid}:515`, 0);
+      EraChara.get(cid).cflag.set(515, 0);
     }
   } else if (stage >= 70 && stage < 80) {
     // 计数器爬到 10 跳档
     if (cflag(515) < 10) {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     } else if (cflag(515) === 10) {
       era_exflag.route_35 = 80;
     }
   } else if (stage >= 80 && stage < 90) {
     if (cflag(515) < 30) {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     } else if (cflag(515) === 30) {
       era_exflag.route_35 = 90;
     }
   } else if (stage >= 90 && stage < 100) {
     if (cflag(515) < 60) {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     } else if (cflag(515) === 60) {
       era_exflag.route_35 = 100;
     }
   } else if (stage >= 100 && stage < 110) {
     if (cflag(515) < 100) {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     } else if (cflag(515) === 100) {
       era_exflag.route_35 = 110;
     }
   } else if (stage >= 110 && stage < 120) {
     if (cflag(515) < 150) {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     } else if (cflag(515) === 150) {
       era_exflag.route_35 = 120; // 12 为菲娅恋慕线完结
     }
@@ -577,31 +580,31 @@ function endcheck_princess() {
     // 空分支：该部分判定在 aftertrain（event-aftertrain.js）
   } else if (stage >= 170 && stage < 180) {
     if (cflag(515) < 10) {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     } else if (cflag(515) === 10) {
       era_exflag.route_35 = 180;
     }
   } else if (stage >= 180 && stage < 190) {
     if (cflag(515) < 30) {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     } else if (cflag(515) === 30) {
       era_exflag.route_35 = 190;
     }
   } else if (stage >= 190 && stage < 200) {
     if (cflag(515) < 60) {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     } else if (cflag(515) === 60) {
       era_exflag.route_35 = 200;
     }
   } else if (stage >= 200 && stage < 210) {
     if (cflag(515) < 100) {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     } else if (cflag(515) === 100) {
       era_exflag.route_35 = 210;
     }
   } else if (stage >= 210 && stage < 220) {
     if (cflag(515) < 150) {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     } else if (cflag(515) === 150) {
       era_exflag.route_35 = 220; // 22 为菲娅淫乱线完结
     }
@@ -623,8 +626,8 @@ function endcheck_princess() {
  */
 function endcheck_godness() {
   const cid = get_chara(33);
-  const cflag = (idx) => get(`cflag:${cid}:${idx}`);
-  const talent = (idx) => get(`talent:${cid}:${idx}`);
+  const cflag = (idx) => EraChara.get(cid).cflag.get(idx);
+  const talent = (idx) => EraChara.get(cid).talent.get(idx);
 
   // 通过实验室爱慕淫乱互换将导致剧情线重置
   if (
@@ -633,14 +636,14 @@ function endcheck_godness() {
     era_exflag.route_33 <= 200
   ) {
     era_exflag.route_33 = 10; // 恋慕线起始 1
-    era.set(`cflag:${cid}:515`, 0);
+    EraChara.get(cid).cflag.set(515, 0);
   } else if (
     talent(76) === 1 &&
     ((era_exflag.route_33 >= 30 && era_exflag.route_33 <= 100) ||
       (era_exflag.route_33 >= 300 && era_exflag.route_33 <= 310))
   ) {
     era_exflag.route_33 = 110; // 淫乱线起始 11
-    era.set(`cflag:${cid}:515`, 0);
+    EraChara.get(cid).cflag.set(515, 0);
   }
 
   // 淫乱线（TALENT:76）阶梯。八档都是「门槛满足跳档、否则计数器
@@ -649,25 +652,28 @@ function endcheck_godness() {
   const lust = talent(76) === 1;
   if (lust && cflag(2) >= 2000 && stage < 10) {
     era_exflag.route_33 = 110; // 起步 11
-    era.set(`cflag:${cid}:515`, 0);
+    EraChara.get(cid).cflag.set(515, 0);
   } else if (stage >= 110 && stage < 120) {
     // （门槛：好感 <= 5000 且计数器 >= 70；本档起计数器无条件累加）
     if (lust && cflag(2) <= 5000 && cflag(515) >= 70) {
       era_exflag.route_33 = 120;
     }
-    era.set(`cflag:${cid}:515`, cflag(515) + 1);
+    EraChara.get(cid).cflag.set(515, cflag(515) + 1);
   } else if (stage >= 110 && stage < 130) {
     // （120-129 档：好感 >= 8000）
     if (lust && cflag(2) >= 8000) {
       era_exflag.route_33 = 130;
     }
-    era.set(`cflag:${cid}:515`, cflag(515) + 1);
+    EraChara.get(cid).cflag.set(515, cflag(515) + 1);
   } else if (stage >= 130 && stage < 140) {
     // （攻 + 敏 >= 14）
-    if (lust && get(`abl:${cid}:10`) + get(`abl:${cid}:16`) >= 14) {
+    if (
+      lust &&
+      EraChara.get(cid).abl.get(10) + EraChara.get(cid).abl.get(16) >= 14
+    ) {
       era_exflag.route_33 = 140;
     }
-    era.set(`cflag:${cid}:515`, cflag(515) + 1);
+    EraChara.get(cid).cflag.set(515, cflag(515) + 1);
   } else if (stage >= 140 && stage < 150) {
     // （计数器 >= 150 且 DAY:1 >= 350 且葵希罗在场）
     if (lust && cflag(515) >= 150) {
@@ -675,7 +681,7 @@ function endcheck_godness() {
         era_exflag.route_33 = 150;
       }
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage >= 150 && stage < 160) {
     // （`EX_FLAG:2810 == 560` 与本档区间矛盾 → 恒假，未完成区域的残留条件，保留）
@@ -684,7 +690,7 @@ function endcheck_godness() {
         era_exflag.route_33 = 160;
       }
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage >= 160 && stage < 170) {
     // （嘉德在场）
@@ -693,7 +699,7 @@ function endcheck_godness() {
         era_exflag.route_33 = 170;
       }
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage >= 170 && stage < 180) {
     if (lust && cflag(515) >= 220) {
@@ -701,7 +707,7 @@ function endcheck_godness() {
         era_exflag.route_33 = 180;
       }
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage >= 180 && stage < 190) {
     if (lust && cflag(515) >= 250) {
@@ -709,14 +715,14 @@ function endcheck_godness() {
         era_exflag.route_33 = 190;
       }
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   } else if (stage === 300) {
     // （计数器 >= 300）
     if (lust && cflag(515) >= 300) {
       era_exflag.route_33 = 310;
     } else {
-      era.set(`cflag:${cid}:515`, cflag(515) + 1);
+      EraChara.get(cid).cflag.set(515, cflag(515) + 1);
     }
   }
 }
@@ -764,8 +770,8 @@ async function run_endcheck() {
   // 2801 == 99（Normal End 已定）时整体短路。
   if (era_exflag.first_run_deadline !== 99) {
     for (const family of [7, 10, 11, 14]) {
-      // EX_FLAG:(2800+族号) 是动态下标（拼名寻址的读侧），直读 + || 0
-      const stage = era.get(`exflag:${2800 + family}`) || 0;
+      // EX_FLAG:(2800+族号) 是动态下标，走访问器的通用 get
+      const stage = era_exflag.get(2800 + family);
       if (stage % 10 === 0) {
         // TRYCALLFORM END{族号}_{stage / 10}：整数除法向零截断
         // （Math.trunc）。小节为负合法（菲娅线崩坏态 2807 = -10 →

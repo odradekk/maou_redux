@@ -424,18 +424,18 @@ export default [
     desc: 'M211 endcheck_main 2803 占用检查删除（占用中的奴隶也计入失控号）',
     file: 'ere/system/ending/endcheck.js',
     find: `    if (
-      (era.get(\`cflag:\${cid}:9\`) || 0) >= 5000 &&
-      (era.get(\`cflag:\${cid}:1\`) || 0) === 0
+      EraChara.get(cid).cflag.get(9) >= 5000 &&
+      EraChara.get(cid).cflag.get(1) === 0
     ) {`,
-    replace: `    if ((era.get(\`cflag:\${cid}:9\`) || 0) >= 5000) {`,
+    replace: `    if (EraChara.get(cid).cflag.get(9) >= 5000) {`,
     tests: ['endcheck'],
     must_mention: '占用中的角色不得计入',
   },
   {
     desc: 'M212 endcheck_main 2804 魔王过载阈值边界含等改不含（>= 1500 改 >）',
     file: 'ere/system/ending/endcheck.js',
-    find: "  if ((era.get('cflag:0:9') || 0) >= 1500) {",
-    replace: "  if ((era.get('cflag:0:9') || 0) > 1500) {",
+    find: '  if (EraChara.get(0).cflag.get(9) >= 1500) {',
+    replace: '  if (EraChara.get(0).cflag.get(9) > 1500) {',
     tests: ['endcheck'],
     must_mention: '魔王过载必须置 10',
   },
@@ -990,9 +990,15 @@ export default [
   {
     desc: 'M8197 endcheck_square 30→40 档：ABL 攻+敏门槛 14 误写成 15',
     file: 'ere/system/ending/endcheck.js',
-    find: `    if (love && get(\`abl:\${cid}:10\`) + get(\`abl:\${cid}:16\`) >= 14) {
+    find: `    if (
+      love &&
+      EraChara.get(cid).abl.get(10) + EraChara.get(cid).abl.get(16) >= 14
+    ) {
       era_exflag.route_22 = 40;`,
-    replace: `    if (love && get(\`abl:\${cid}:10\`) + get(\`abl:\${cid}:16\`) >= 15) {
+    replace: `    if (
+      love &&
+      EraChara.get(cid).abl.get(10) + EraChara.get(cid).abl.get(16) >= 15
+    ) {
       era_exflag.route_22 = 40;`,
     tests: ['page-ending'],
     must_mention: '恋慕阶梯',
@@ -1062,8 +1068,8 @@ export default [
   {
     desc: 'M8205 endcheck_spade 淫乱 140 档：ABL:1 == 10 放宽成 >= 10（四条件合取被拆）',
     file: 'ere/system/ending/endcheck.js',
-    find: '      get(`abl:${cid}:1`) === 10 &&',
-    replace: '      get(`abl:${cid}:1`) >= 10 &&',
+    find: '      EraChara.get(cid).abl.get(1) === 10 &&',
+    replace: '      EraChara.get(cid).abl.get(1) >= 10 &&',
     tests: ['page-ending'],
     must_mention: 'ABL:1/17',
   },
@@ -1621,17 +1627,19 @@ export default [
   {
     desc: 'M8269 char_gift 种族年龄：入参取错槽（CFLAG:A:451 → 452）',
     file: 'ere/system/ending/ending-screen.js',
-    find: '      EraChara.get(a).cflag.set(\n        452,\n        race_age_generate(\n          era.get(`cflag:${a}:451`) || 0,',
+    find: '      EraChara.get(a).cflag.set(\n        452,\n        race_age_generate(\n          EraChara.get(a).cflag.get(451),',
     replace:
-      '      EraChara.get(a).cflag.set(\n        452,\n        race_age_generate(\n          era.get(`cflag:${a}:452`) || 0,',
+      '      EraChara.get(a).cflag.set(\n        452,\n        race_age_generate(\n          EraChara.get(a).cflag.get(452),',
     tests: ['page-ending'],
     must_mention: '种族年龄支',
   },
   {
     desc: 'M8270 char_gift 种族年龄：种族编号写死成 1（不读 TALENT:314）',
     file: 'ere/system/ending/ending-screen.js',
-    find: `        era.get(\`talent:\${a}:314\`) || 0,`,
-    replace: `        1,`,
+    find: `          EraChara.get(a).talent.get(314),
+          rand,`,
+    replace: `          1,
+          rand,`,
     tests: ['page-ending'],
     must_mention: '种族年龄支',
   },
@@ -1646,8 +1654,8 @@ export default [
   {
     desc: 'M8272 char_gift 种族年龄：丢掉随机源透传（race_age_generate 落到真随机）',
     file: 'ere/system/ending/ending-screen.js',
-    find: '          era.get(`talent:${a}:314`) || 0,\n          rand,\n        ),\n      );',
-    replace: '          era.get(`talent:${a}:314`) || 0,\n        ),\n      );',
+    find: '          EraChara.get(a).talent.get(314),\n          rand,\n        ),\n      );',
+    replace: '          EraChara.get(a).talent.get(314),\n        ),\n      );',
     tests: ['page-ending'],
     must_mention:
       'char_gift 的种族年龄支：FLAG:5 位 12/13 为真时把 race_age_generate 的返回值写进 CFLAG:452',
@@ -1655,9 +1663,9 @@ export default [
   {
     desc: 'M8273 char_gift 种族年龄：实参顺序颠倒（人类年龄 ↔ 种族编号）',
     file: 'ere/system/ending/ending-screen.js',
-    find: '      EraChara.get(a).cflag.set(\n        452,\n        race_age_generate(\n          era.get(`cflag:${a}:451`) || 0,\n          era.get(`talent:${a}:314`) || 0,',
+    find: '      EraChara.get(a).cflag.set(\n        452,\n        race_age_generate(\n          EraChara.get(a).cflag.get(451),\n          EraChara.get(a).talent.get(314),',
     replace:
-      '      EraChara.get(a).cflag.set(\n        452,\n        race_age_generate(\n          era.get(`talent:${a}:314`) || 0,\n          era.get(`cflag:${a}:451`) || 0,',
+      '      EraChara.get(a).cflag.set(\n        452,\n        race_age_generate(\n          EraChara.get(a).talent.get(314),\n          EraChara.get(a).cflag.get(451),',
     tests: ['page-ending'],
     must_mention: '种族年龄支',
   },

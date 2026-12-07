@@ -26,25 +26,25 @@ const { MASTER } = require('#/utils/master');
 const { default_rand } = require('#/utils/numeric');
 
 // ————————————————————————————————————————————————
-// 读数助手（跨域读放行，#70 决议）
+// 读数助手（跨域读放行，#70 决议；访问器的动态 get 自带缺省）
 // ————————————————————————————————————————————————
 
 /** CFLAG 读数缺省（未声明下标 undefined → 0，#13） */
-const cflag = (cid, idx) => era.get(`cflag:${cid}:${idx}`) || 0;
+const cflag = (cid, idx) => EraChara.get(cid).cflag.get(idx);
 /** TALENT 读数缺省 */
-const talent = (cid, idx) => era.get(`talent:${cid}:${idx}`) || 0;
+const talent = (cid, idx) => EraChara.get(cid).talent.get(idx);
 /** ABL 读数缺省 */
-const abl = (cid, idx) => era.get(`abl:${cid}:${idx}`) || 0;
+const abl = (cid, idx) => EraChara.get(cid).abl.get(idx);
 /** EXP 读数缺省 */
-const exp_of = (cid, idx) => era.get(`exp:${cid}:${idx}`) || 0;
+const exp_of = (cid, idx) => EraChara.get(cid).exp.get(idx);
 /** MARK 读数缺省 */
-const mark = (cid, idx) => era.get(`mark:${cid}:${idx}`) || 0;
+const mark = (cid, idx) => EraChara.get(cid).mark.get(idx);
 /** CSTR 读数缺省（空串） */
-const cstr = (cid, idx) => era.get(`cstr:${cid}:${idx}`) ?? '';
+const cstr = (cid, idx) => EraChara.get(cid).cstr.get(idx);
 /** BASE 读数缺省 */
-const base = (cid, idx) => era.get(`base:${cid}:${idx}`) || 0;
+const base = (cid, idx) => EraChara.get(cid).base.get(idx);
 /** MAXBASE 读数缺省（无属主产物，读写都不经门面） */
-const maxbase = (cid, idx) => era.get(`maxbase:${cid}:${idx}`) || 0;
+const maxbase = (cid, idx) => EraChara.get(cid).maxbase.get(idx);
 /** 角色数（CHARANUM，含魔王） */
 const charanum = () => era.getAddedCharacters().length;
 /** `%TALENTNAME:n%`（引擎静态表 talent 的列名） */
@@ -62,8 +62,8 @@ const savestr = (cid) => chara_name(cid);
 /** `%GET_LOOK_INFO(cid, "头发颜色")%` */
 const hair_color_name = (cid) => get_look_info(cid, KIND.HAIR_COLOR);
 
-/** 开局设置位图（FLAG:5；era-utils 里没有具名读法，既有消费者一律直读） */
-const settings_bitmap = () => era.get('flag:5') || 0;
+/** 开局设置位图（FLAG:5） */
+const settings_bitmap = () => era_flag.game_settings;
 
 /** 魔王持有的勋章数（EXP:MASTER:81） */
 const medal_count = () => exp_of(MASTER, 81);
@@ -276,7 +276,7 @@ const TATOO_NAME = {
  * @returns {string} 要打印的播报行
  */
 function apply_tattoo(cid, part, text) {
-  era.set(`cstr:${cid}:${part}`, text);
+  EraChara.get(cid).cstr.set(part, text);
   if (text !== '') {
     return `《${TATOO_NAME[part]}上雕刻了『${text}』的刺青》`;
   }
@@ -425,16 +425,16 @@ function apply_amnesia_reset(cid) {
 
   // ABL / MARK / JUEL / 特殊性癖（74-78）全清（动态下标，无属主判定）
   for (let local = 0; local < 100; local += 1) {
-    era.set(`abl:${cid}:${local}`, 0); // ABL:D:LOCAL = 0
+    EraChara.get(cid).abl.set(local, 0); // ABL:D:LOCAL = 0
   }
   for (let local = 0; local < 100; local += 1) {
-    era.set(`mark:${cid}:${local}`, 0); // MARK:D:LOCAL = 0
+    EraChara.get(cid).mark.set(local, 0); // MARK:D:LOCAL = 0
   }
   for (let local = 0; local < 100; local += 1) {
-    era.set(`juel:${cid}:${local}`, 0); // JUEL:D:LOCAL = 0
+    EraChara.get(cid).jewel.set(local, 0); // JUEL:D:LOCAL = 0
   }
   for (let local = 74; local < 79; local += 1) {
-    era.set(`talent:${cid}:${local}`, 0); // TALENT:D:LOCAL = 0
+    EraChara.get(cid).talent.set(local, 0); // TALENT:D:LOCAL = 0
   }
 
   // 陥落系素質
@@ -516,11 +516,11 @@ function st_up_allowance(cid, b) {
  */
 function apply_st_up(cid, b, times) {
   if (b === 0) {
-    era.set(`maxbase:${cid}:0`, maxbase(cid, 0) + 10 * times); // （无属主产物）
+    EraChara.get(cid).maxbase.set(0, maxbase(cid, 0) + 10 * times); // （无属主产物）
     return 'HP强化了。';
   }
   if (b === 1) {
-    era.set(`maxbase:${cid}:1`, maxbase(cid, 1) + 10 * times);
+    EraChara.get(cid).maxbase.set(1, maxbase(cid, 1) + 10 * times);
     return '气力强化了。';
   }
   if (b === 2) {
@@ -564,7 +564,7 @@ function washing_guard(cid, b) {
  * @returns {string} 要打印的播报行
  */
 function apply_washing(cid, b) {
-  era.set(`talent:${cid}:${b}`, 1); // TALENT:T:B = 1（参数化下标，直写）
+  EraChara.get(cid).talent.set(b, 1); // TALENT:T:B = 1（参数化下标）
   return `${savestr(cid)}获得【${talentname(b)}】了。`;
 }
 
@@ -639,7 +639,7 @@ function apply_given_life(cid) {
  * @returns {boolean} 是否可苏生
  */
 const can_revive = (cid) =>
-  (era.get(`flag:${cid + 999}`) || 0) <= -2 &&
+  era_flag.get(cid + 999) <= -2 &&
   !era.getAddedCharacters().includes(cid) &&
   era.getAllCharacters().includes(cid);
 
@@ -673,7 +673,7 @@ async function apply_revive(preset) {
   era.addCharacter(preset); // ADDCHARA D
   await add_chara_ex_defined(preset); // CALL ADDCHARA_EX, CHARANUM-1
   normalize_idle_status(preset);
-  era.set(`flag:${preset + 999}`, -1); // FLAG:C = -1（购买标记）
+  era_flag.set(preset + 999, -1); // FLAG:C = -1（购买标记）
   era_flag.target = preset; // TARGET = C
   return `《${savestr(preset)}被从彼岸召唤回来了》`;
 }
@@ -769,7 +769,7 @@ function apply_free_train(cid, text) {
   EraChara.get(cid).cstr.set(7, text); // CSTR:LOCAL:7 = %RESULTS%
   EraChara.get(cid).abl.set(4, 0); // ABL:LOCAL:4 = 0
   EraChara.get(cid).abl.set(40, 0); // ABL:LOCAL:40 = 0
-  era.set(`juel:${cid}:15`, 0); // JUEL:LOCAL:15 = 0（无属主产物，直写）
+  EraChara.get(cid).jewel.set(15, 0); // JUEL:LOCAL:15 = 0（无属主产物）
   if (text === '') {
     return '自由局部调教重置完毕。';
   }
@@ -891,7 +891,7 @@ function demon_type_of(acc) {
  */
 function labo_dr_get_talent(cid, index, message) {
   if (!talent(cid, index)) {
-    era.set(`talent:${cid}:${index}`, 1); // （参数化下标，直写）
+    EraChara.get(cid).talent.set(index, 1); // （参数化下标）
     return ['', `${savestr(cid)}${message}`]; // PRINTL + PRINTFORMW
   }
   return [];
@@ -983,7 +983,7 @@ async function apply_summon(id) {
   EraChara.get(new_cid).cflag.set(1, 11); // CFLAG:(LOCAL:1):1 = 11（召喚酔い）
   EraChara.get(new_cid).cflag.set(420, 1); // CFLAG:(LOCAL:1):420 = 1
   for (let idx = 800; idx < 810; idx += 1) {
-    era.set(`cflag:${new_cid}:${idx}`, 0); // （动态下标，直写）
+    EraChara.get(new_cid).cflag.set(idx, 0); // （动态下标）
   }
   EraChara.get(MASTER).cflag.set(9, cflag(MASTER, 9) - 30); // CFLAG:0:9 -= 30
   era_flag.meat_toilet_count = era_flag.meat_toilet_count - 30; // FLAG:83 -= 30

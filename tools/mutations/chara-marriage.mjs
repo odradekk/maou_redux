@@ -131,9 +131,9 @@ export default [
   {
     desc: 'M8875 名槽互换写反（双方都记自己的名字编号）',
     file: 'ere/system/chara/chara-marriage.js',
-    find: '      `cflag:${partner}:${SPOUSE_NAME_SLOT}`,\n      EraChara.get(arg).cflag.get(6) || 0,',
+    find: '    EraChara.get(partner).cflag.set(\n      SPOUSE_NAME_SLOT,\n      EraChara.get(arg).cflag.get(6) || 0,',
     replace:
-      '      `cflag:${partner}:${SPOUSE_NAME_SLOT}`,\n      EraChara.get(partner).cflag.get(6) || 0,',
+      '    EraChara.get(partner).cflag.set(\n      SPOUSE_NAME_SLOT,\n      EraChara.get(partner).cflag.get(6) || 0,',
     tests: ['chara-marriage'],
     must_mention: '从奴隶中选',
   },

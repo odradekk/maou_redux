@@ -278,8 +278,8 @@ async function transfer_soul(cid, mode = 0, rand = default_rand) {
     const partner = search_family(cid, 'MARRIAGE');
     // partner<0（查无婚姻对象）时跳过，否则执行
     if (partner >= 0) {
-      era.set(
-        `cflag:${partner}:621`,
+      EraChara.get(partner).cflag.set(
+        621,
         EraChara.get(partner).cflag.get(601) || 0,
       );
       EraChara.get(partner).cflag.set(601, 901);
