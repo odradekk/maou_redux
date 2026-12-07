@@ -3348,12 +3348,12 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     must_mention: 'P==1 乳环文案缺失',
   },
   {
-    desc: 'M2219 K9 COLOSSEUM ITEM:4 回退成 ITEM:PBAND 具名寻址（#240；目标改到 #623 提取的 assi_band 条件上）',
+    desc: 'M2219 K9 COLOSSEUM 假阴茎判定换成别的道具（#240；目标改到 #623 提取的 assi_band 条件上）',
     file: 'ere/kojo/kojo-k9-diamond.js',
     find: `        era_item.dildo.count == 1;
       await era.printAndWait(
         \`\${assi_name}看着\${target_name}舔着\` +`,
-    replace: `        era_item.dildo.count == 1; // 变异：回退成具名寻址（不解析）
+    replace: `        era_item.tentacle_creature.count == 1; // 变异：判定换道具
       await era.printAndWait(
         \`\${assi_name}看着\${target_name}舔着\` +`,
     tests: ['kojo-k9-diamond'],
