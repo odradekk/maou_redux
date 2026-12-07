@@ -1693,7 +1693,7 @@ export default [
     file: 'ere/event/event-execution.js',
     find: '  const title = `魔族公厕${chara_callname(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  video_maturo2(cid);',
     replace:
-      '  const title = `魔族公厕${chara_callname(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  era_videoarchive.set(era.getAddedCharacters().indexOf(cid), title);\n  video_maturo2(cid);',
+      '  const title = `魔族公厕${chara_callname(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  era.set(`videoarchive:${era.getAddedCharacters().indexOf(cid)}`, title);\n  video_maturo2(cid);',
     tests: ['event-execution-variant-diff'],
     must_mention: '单选版不写书架',
   },
@@ -1702,7 +1702,7 @@ export default [
     file: 'ere/event/event-execution.js',
     find: '  const title = `魔王傀儡${chara_callname(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  video_maturo2(cid);',
     replace:
-      '  const title = `魔王傀儡${chara_callname(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  era_videoarchive.set(era.getAddedCharacters().indexOf(cid), title);\n  video_maturo2(cid);',
+      '  const title = `魔王傀儡${chara_callname(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  era.set(`videoarchive:${era.getAddedCharacters().indexOf(cid)}`, title);\n  video_maturo2(cid);',
     tests: ['event-execution-variant-diff'],
     must_mention: '单选版不写书架',
   },
@@ -1711,7 +1711,7 @@ export default [
     file: 'ere/event/event-execution.js',
     find: '  const title = `肉便器${name}`;\n  if (family_id >= 0) EraChara.get(family_id).cstr.set(5, title);\n  era_tstr.set(30, title);\n  video_maturo(cid);',
     replace:
-      '  const title = `肉便器${name}`;\n  if (family_id >= 0) EraChara.get(family_id).cstr.set(5, title);\n  era_tstr.set(30, title);\n  era_videoarchive.set(era.getAddedCharacters().indexOf(cid), title);\n  video_maturo(cid);',
+      '  const title = `肉便器${name}`;\n  if (family_id >= 0) EraChara.get(family_id).cstr.set(5, title);\n  era_tstr.set(30, title);\n  era.set(`videoarchive:${era.getAddedCharacters().indexOf(cid)}`, title);\n  video_maturo(cid);',
     tests: ['event-execution-variant-diff'],
     must_mention: '单选版不写书架',
   },
@@ -1737,7 +1737,7 @@ export default [
     file: 'ere/event/event-execution.js',
     find: "era.print('被吸收了全部力量的她，身体变成淫靡的肉块了。');",
     replace:
-      "era.print(`被吸收了全部力量的${get(`talent:${cid}:122`) ? '他' : '她'}，身体变成淫靡的肉块了。`);",
+      "era.print(`被吸收了全部力量的${EraChara.get(cid).talent.get(122) ? '他' : '她'}，身体变成淫靡的肉块了。`);",
     tests: ['event-execution-variant-diff'],
     must_mention: '的融合播报人称',
   },

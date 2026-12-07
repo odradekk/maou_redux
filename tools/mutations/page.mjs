@@ -787,8 +787,7 @@ export default [
     desc: 'M716 避孕套检查回退成二段（tequip:TARGET:35 → tequip:35——检查用例正中此处）',
     file: 'ere/page/page-train.js',
     find: "      suffix: EraChara.get(target).tequip.get(35) ? '避孕套使用中' : '',",
-    replace:
-      "      suffix: EraChara.get(null).tequip.get(35) ? '避孕套使用中' : '',",
+    replace: "      suffix: era.get('tequip:35') ? '避孕套使用中' : '',",
     tests: ['chara-table-addressing'],
     must_mention: '角色表二段寻址',
   },
