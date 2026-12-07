@@ -25617,7 +25617,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12148 K3 录像展示·五段 SIF 后缀拆回七条（#600）',
     file: 'ere/kojo/kojo-k3-noble.js',
-    find: "        era.print(\n          `${'\\u3000'}只要是魔王大人的命令来的话、${sc()}一定会在这里…用这个` +\n            (devoted ? '魔王大人专用' : '') +\n            (lewd ? '淫乱' : '') +\n            (female_dog ? '牝犬' : '') +\n            (greedy ? '贪欲' : '') +\n            (virgin ? '处女' : '') +\n            `小穴来、给今天看到的大家侍奉也说不定呢。`,\n        );",
+    find: "        era.print(\n          `${'\\u3000'}只要是魔王大人的命令来的话、${sc()}一定会在这里…用这个` +\n            (devoted ? '魔王大人专用' : '') +\n            (lewd ? '淫乱' : '') +\n            (female_dog ? '牝犬' : '') +\n            (greedy ? '贪欲' : '') +\n            (is_virgin(target) ? '处女' : '') +\n            `小穴来、给今天看到的大家侍奉也说不定呢。`,\n        );",
     replace:
       '        era.print(\n' +
       "          `${'\\u3000'}只要是魔王大人的命令来的话、${sc()}一定会在这里…用这个`,\n" +
@@ -25626,7 +25626,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '        if (lewd) era.print(`淫乱`); // 变异：拆回\n' +
       '        if (female_dog) era.print(`牝犬`); // 变异：拆回\n' +
       '        if (greedy) era.print(`贪欲`); // 变异：拆回\n' +
-      '        if (virgin) era.print(`处女`); // 变异：拆回\n' +
+      '        if (is_virgin(target)) era.print(`处女`); // 变异：拆回\n' +
       '        era.print(`小穴来、给今天看到的大家侍奉也说不定呢。`); // 变异：拆回',
     tests: ['kojo-k3-noble'],
     must_mention: 'SELECTCOM 7 录像展示',

@@ -3,7 +3,7 @@
 // 分配，只作引用基准，但全表必须唯一（#295；M117 曾被两票撞号，已改正）
 // ——重号由 gate_shape 随 --verify 秒级核对。
 /** 本分片条数（门 1）：增删条目必须同步改它，理由见 tools/mutation-check.mjs 头注 */
-export const COUNT = 27; // #792 新建：17 条守 numeric/master 的三组取整语义、MASTER 取值与唯一性扫描，另 2 条自 train 分片随实现迁来（M1112/M1409）；#839 新增 8 条守搬进 utils/ 的 she / name_of / lose_base / pick 与素质判定三函数
+export const COUNT = 28; // #792 新建：17 条守 numeric/master 的三组取整语义、MASTER 取值与唯一性扫描，另 2 条自 train 分片随实现迁来（M1112/M1409）；#839 新增 9 条守搬进 utils/ 的 she / name_of / lose_base / pick、素质判定三函数与随机数入口唯一性
 
 export default [
   // —— 随实现迁来的条目（#792）——
@@ -235,5 +235,15 @@ export default [
     replace: '  return false; // 变异：处女判定恒假',
     tests: ['kojo-k11-lily'],
     must_mention: 'COM1 初めて：处女 + 非助手玛奥推进到 1',
+  },
+  // —— #839：随机数入口唯一性的扫描面 ——
+  {
+    desc: 'M18636 随机数入口扫描找错符号（本模块外出现 Math.random 也不报）',
+    file: 'test/utils-shared.test.js',
+    find: "    if (code.includes('Math.random')) {",
+    replace:
+      "    if (code.includes('MATH_NEVER_USED')) { // 变异：扫描找错符号",
+    tests: ['utils-shared'],
+    must_mention: '随机数入口唯一',
   },
 ];

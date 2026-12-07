@@ -39,6 +39,7 @@ const kojo_event = require('#/utils/self-kojo-event');
 const { piercing_state } = require('#/system/train/piercing-state');
 const { get_look_info } = require('#/system/chara/look-info');
 const { chara_name } = require('#/utils/callname-utils');
+const { default_rand } = require('#/utils/numeric');
 const { PALAMLV } = require('#/data/palam-level-const');
 
 const MASTER = 0;
@@ -776,7 +777,7 @@ async function handle_train(rand) {
 
 // k1_kojo2
 async function k1_kojo2(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target);
   const sc = () => self_call(target);
@@ -1213,7 +1214,7 @@ async function handle_end() {
  * @returns {object} 各 com 方法解构使用
  */
 function bind_ctx(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const assi = era_flag.assi;
   const player = era_flag.player;
@@ -1239,7 +1240,7 @@ function bind_ctx(rand) {
 
 // dog_kojo_1
 async function dog_kojo_1(rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const target_name = chara_name(target);
   const master_name = chara_name(MASTER);
@@ -2547,7 +2548,7 @@ async function kojo_message_markcng_1() {
 
 // self_kojo_k1
 async function self_kojo_k1(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = era_flag.target;
   const assi = era_flag.assi;
   const master = MASTER;
@@ -3440,7 +3441,7 @@ async function benki_koujo_k1() {
 
 // dungeon_victory_k1
 async function dungeon_victory_k1(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = ctx.target;
   const a = target;
   const sc = () => self_call(target);
@@ -3499,7 +3500,7 @@ async function dungeon_victory_k1(ctx, rand) {
 
 // dungeon_attack_k1
 async function dungeon_attack_k1(ctx, rand) {
-  const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
+  const rand_n = rand ?? default_rand;
   const target = ctx.target;
   const sc = () => self_call(target);
 

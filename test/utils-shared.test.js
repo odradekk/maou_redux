@@ -59,13 +59,13 @@ const SINGLE_DEFINITION = {
   is_virgin: 'utils/chara-utils.js',
 };
 
-function list_js(dir) {
+function list_js(dir, skip_exempt = true) {
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (EXEMPT_DIRS.includes(full)) continue;
-      out.push(...list_js(full));
+      if (skip_exempt && EXEMPT_DIRS.includes(full)) continue;
+      out.push(...list_js(full, skip_exempt));
     } else if (entry.name.endsWith('.js')) {
       out.push(full);
     }
@@ -198,4 +198,22 @@ test('pick：随机源按上界取值，缺省走 default_rand', () => {
   } finally {
     Math.random = real_random;
   }
+});
+
+/** 去掉注释后再找随机源：共享模块的文件头会提到 Math.random 这个词 */
+function strip_comments(src) {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+}
+
+test('随机数入口唯一：Math.random 只出现在 utils/numeric.js', () => {
+  const owners = [];
+  for (const file of list_js(ERE_DIR, false)) {
+    const code = strip_comments(fs.readFileSync(file, 'utf8'));
+    if (code.includes('Math.random')) {
+      owners.push(path.relative(ERE_DIR, file).split(path.sep).join('/'));
+    }
+  }
+  assert.deepEqual(owners, ['utils/numeric.js'], '随机数入口应只剩一份');
 });
