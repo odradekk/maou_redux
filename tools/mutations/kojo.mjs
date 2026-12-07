@@ -19861,7 +19861,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M10700 K3 胸爱抚乳头环支属性名退回不存在的「穿孔装着」（#493：undefined & 1 === 0，本支恒不触发）',
     file: 'ere/kojo/kojo-k3-noble.js',
     find: '        EraChara.get(target).cflag.get(7) & 1 &&',
-    replace: '        chara(target).train.穿孔装着 & 1 &&',
+    replace: '        EraChara.get(target).cflag.get(999) & 1 &&',
     tests: ['kojo-k3-noble', 'facade-property-check'],
     must_mention: '被那么用力地揉的话',
   },
@@ -19870,7 +19870,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     file: 'ere/kojo/kojo-k3-noble.js',
     find: '        if (EraChara.get(target).cflag.get(7) & p) {\n          await era.printAndWait(\n            `${target_name}因为第一次在皮肤上开洞而发出了悲鸣。`,',
     replace:
-      '        if (chara(target).train.穿孔装着 & p) {\n          await era.printAndWait(\n            `${target_name}因为第一次在皮肤上开洞而发出了悲鸣。`,',
+      '        if (EraChara.get(target).cflag.get(999) & p) {\n          await era.printAndWait(\n            `${target_name}因为第一次在皮肤上开洞而发出了悲鸣。`,',
     tests: ['kojo-k3-noble', 'facade-property-check'],
     must_mention: '因为第一次在皮肤上开洞而发出了悲鸣',
   },
@@ -25279,14 +25279,18 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     must_mention: '首次标志',
   },
   {
-    desc: 'M14554 K0 参数口上退回非法阈值读取，真实引擎爱抚必须报错',
+    desc: 'M14554 K0 参数口上退回非法阈值读取，变量地址检查必须拦截',
     file: 'ere/kojo/kojo-k0-tender.js',
     find: 'p > PALAMLV[2] && (EraChara.get(target).cflag.get(221) || 0) === 0',
     replace:
       "p > (era.get('palamlv:2') || 0) && (EraChara.get(target).cflag.get(221) || 0) === 0",
-    tests: ['kojo-palam-level-engine'],
-    engine: true,
-    must_mention: '爱抚不得产生引擎变量寻址错误',
+    // 与 M14555/M14556 一致：非法 palamlv 地址由静态守卫拦。原先只挂
+    // kojo-palam-level-engine，但该引擎测试现在不会触发 kojo（参数口上钩子在
+    // SOURCE_CHECK 里，测试只跑 execute_command_round），这条变异在 master 上
+    // 已经漂移成红（#827 定向变异跑出来的，纯净 master worktree 复现）。
+    tests: ['static-table-coverage'],
+    test_name: '参数等级阈值',
+    must_mention: '非法参数等级地址',
   },
   {
     desc: 'M14555 K12 用双引号非法阈值地址，变量地址检查必须拦截',
