@@ -374,15 +374,15 @@ export default [
   make(
     9447,
     '生命摇篮的勇者数门 60 改 61',
-    '      if (game.event.人间界征服完了 === 0 && charanum() > 60) {',
-    '      if (game.event.人间界征服完了 === 0 && charanum() > 61) {',
+    '      if (era_flag.human_realm_fallen === 0 && charanum() > 60) {',
+    '      if (era_flag.human_realm_fallen === 0 && charanum() > 61) {',
     '角色数 > 60 且人间界未征服 → 勇者数量过多',
   ),
   make(
     9448,
     '生命摇篮的亲卫队砦门 15 改 16',
-    '      } else if (game.invasion.亲卫队砦侵攻度 < 15 && charanum() > 80) {',
-    '      } else if (game.invasion.亲卫队砦侵攻度 < 16 && charanum() > 80) {',
+    '      } else if (era_flag.arcana_fort_stage < 15 && charanum() > 80) {',
+    '      } else if (era_flag.arcana_fort_stage < 16 && charanum() > 80) {',
     'FLAG:92 == 15（不小于 15）时放行',
   ),
   make(
@@ -459,8 +459,8 @@ export default [
   make(
     9459,
     '生命摇篮的 `charanum() > 60` 改 `>=`（恰好 60 人时拦下）',
-    '      if (game.event.人间界征服完了 === 0 && charanum() > 60) {',
-    '      if (game.event.人间界征服完了 === 0 && charanum() >= 60) {',
+    '      if (era_flag.human_realm_fallen === 0 && charanum() > 60) {',
+    '      if (era_flag.human_realm_fallen === 0 && charanum() >= 60) {',
     '角色数 == 60 放行（charanum > 60 的等号侧）',
   ),
   make(
@@ -501,8 +501,8 @@ export default [
   make(
     9465,
     '召唤的肉便器门 `< 30` 改 `<= 30`（恰好 30 个时拒绝）',
-    '  if (game.invasion.肉便器数 < 30) {',
-    '  if (game.invasion.肉便器数 <= 30) {',
+    '  if (era_flag.meat_toilet_count < 30) {',
+    '  if (era_flag.meat_toilet_count <= 30) {',
     'summon_slave：前置与生成流程',
   ),
   make(

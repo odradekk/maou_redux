@@ -43,7 +43,7 @@ export default [
   {
     desc: 'M8505 妊娠：158（同族不育）检查的 kin 闸删掉（非 kin 组也被拦）',
     file: 'ere/system/pregnancy.js',
-    find: '    if (pair.kin && view.event.同族不育) continue;',
+    find: '\n    if (pair.kin && EraChara.get(cid).talent.get(158)) continue;',
     replace: '    if (view.event.同族不育) continue;',
     tests: ['pregnancy'],
     must_mention: '非 kin 组不查 158',
@@ -51,8 +51,7 @@ export default [
   {
     desc: 'M8506 妊娠：IN_VAGINA 侧的 TALENT:153（妊娠中）检查删掉',
     file: 'ere/system/pregnancy.js',
-    find: `    if (view.chara.妊娠) continue;
-    if (pair.kin && view.event.同族不育) continue;`,
+    find: '\n    if (EraChara.get(cid).talent.get(153)) continue;\n    if (pair.kin && EraChara.get(cid).talent.get(158)) continue;',
     replace: '    if (pair.kin && view.event.同族不育) continue;',
     tests: ['pregnancy'],
     must_mention: '已妊娠的主体整组早退',
@@ -60,7 +59,7 @@ export default [
   {
     desc: 'M8507 妊娠：CONCEPTION 侧的妊娠相手码比对改成「大于等于」',
     file: 'ere/system/pregnancy.js',
-    find: '    if (view.event.妊娠相手 !== pair.kind) continue;',
+    find: '\n    if (EraChara.get(cid).cflag.get(102) !== pair.kind) continue;',
     replace: '    if (view.event.妊娠相手 < pair.kind) continue;',
     tests: ['pregnancy'],
     must_mention: '妊娠相手码不符时整组不动作',
@@ -68,7 +67,7 @@ export default [
   {
     desc: 'M8508 妊娠：CONCEPTION 侧的「已有预产日」检查删掉（可重复改写）',
     file: 'ere/system/pregnancy.js',
-    find: '    if (view.event.预产日 !== 0) continue;',
+    find: '\n    if (EraChara.get(cid).cflag.get(110) !== 0) continue;',
     replace: '    // 变异：不再拦已有预产日',
     tests: ['pregnancy'],
     must_mention: '已有预产日或已妊娠时不重复落定',
@@ -76,7 +75,7 @@ export default [
   {
     desc: 'M8509 妊娠：预产日的常数项 10 改成 11',
     file: 'ere/system/pregnancy.js',
-    find: '    view.event.预产日 = era_flag.day_count + 10 + rand(6);',
+    find: '\n\n    EraChara.get(cid).cflag.set(110, era_flag.day_count + 10 + rand(6));',
     replace: '    view.event.预产日 = era_flag.day_count + 11 + rand(6);',
     tests: ['pregnancy'],
     must_mention: '预产日 = DAY + 10 + RAND:6',
@@ -84,7 +83,7 @@ export default [
   {
     desc: 'M8510 妊娠：孩子父亲码的 +1 去掉（NID 原值直写）',
     file: 'ere/system/pregnancy.js',
-    find: '      view.event.孩子父亲 = nid(parent) + 1;',
+    find: '\n      EraChara.get(cid).cflag.set(111, nid(parent) + 1);',
     replace: '      view.event.孩子父亲 = nid(parent);',
     tests: ['pregnancy'],
     must_mention: '孩子父亲码',
@@ -92,7 +91,7 @@ export default [
   {
     desc: 'M8511 妊娠：父亲名字（CSTR:2）不写了',
     file: 'ere/system/pregnancy.js',
-    find: '      view.event.孩子父亲名字 = chara_callname(parent);',
+    find: '\n      EraChara.get(cid).cstr.set(2, chara_callname(parent));',
     replace: '      // 变异：父亲名字不实现',
     tests: ['pregnancy'],
     must_mention: 'NID 码组同步写父亲名字',
@@ -183,7 +182,7 @@ export default [
   {
     desc: 'M8521 妊娠：NAKADASHI_CHECK 的「男生/未熟」早退条件改成 &&',
     file: 'ere/system/pregnancy.js',
-    find: '  if (view.chara.男人 || view.train.未熟) return 0;',
+    find: '\n  if (EraChara.get(cid).talent.get(122) || EraChara.get(cid).talent.get(135))\n    return 0;',
     replace: '  if (view.chara.男人 && view.train.未熟) return 0;',
     tests: ['pregnancy'],
     must_mention: 'in_vagina',
@@ -191,7 +190,7 @@ export default [
   {
     desc: 'M8522 妊娠：兽奸（kind 5）的兽耳检查删掉',
     file: 'ere/system/pregnancy.js',
-    find: '  if (kind === 5 && !view.chara.动物耳朵) return 0;',
+    find: '\n  if (kind === 5 && !EraChara.get(cid).talent.get(124)) return 0;',
     replace: '  // 变异：删掉兽奸的兽耳检查',
     tests: ['pregnancy'],
     must_mention: 'd_to_t',
@@ -207,7 +206,7 @@ export default [
   {
     desc: 'M8524 妊娠：排卵诱发剂的系数 2 改成 1（HAIRANZAI 公式）',
     file: 'ere/system/pregnancy.js',
-    find: '  let ovulation = 3 - view.stronghold.排卵诱发剂 * 2;',
+    find: '\n  let ovulation = 3 - EraChara.get(cid).cflag.get(109) * 2;',
     replace: '  let ovulation = 3 - view.stronghold.排卵诱发剂 * 1;',
     tests: ['pregnancy'],
     must_mention: '掷骰上界',
@@ -215,16 +214,16 @@ export default [
   {
     desc: 'M8525 妊娠：人狼满月档的起始日 14 改成 15',
     file: 'ere/system/pregnancy.js',
-    find: '  if (view.chara.种族 === 2 && era_flag.date >= 14 && era_flag.date <= 16) {',
+    find: '    EraChara.get(cid).talent.get(314) === 2 &&\n    era_flag.date >= 14 &&\n    era_flag.date <= 16',
     replace:
-      '  if (view.chara.种族 === 2 && era_flag.date >= 15 && era_flag.date <= 16) {',
+      '    EraChara.get(cid).talent.get(314) === 2 &&\n    era_flag.date >= 15 &&\n    era_flag.date <= 16',
     tests: ['pregnancy'],
     must_mention: '掷骰上界',
   },
   {
     desc: 'M8526 妊娠：命中条件 `<= success` 改成 `< success`',
     file: 'ere/system/pregnancy.js',
-    find: '  if (rand(upper) <= success) view.event.妊娠相手 = kind;',
+    find: '\n  if (rand(upper) <= success) EraChara.get(cid).cflag.set(102, kind);',
     replace: '  if (rand(upper) < success) view.event.妊娠相手 = kind;',
     tests: ['pregnancy'],
     must_mention: '成功阈值',
@@ -232,8 +231,8 @@ export default [
   {
     desc: 'M8527 妊娠：妊娠系统开关的位从 bit 2 改成 bit 3',
     file: 'ere/system/pregnancy.js',
-    find: "  if (((era.get('flag:5') || 0) & 4) === 0) {",
-    replace: "  if (((era.get('flag:5') || 0) & 8) === 0) {",
+    find: '  if (((era_flag.game_settings || 0) & 4) === 0) {',
+    replace: '  if (((era_flag.game_settings || 0) & 8) === 0) {',
     tests: ['pregnancy'],
     must_mention: '妊娠相手码须为本组的 kind',
   },
@@ -256,18 +255,18 @@ export default [
   {
     desc: 'M8530 妊娠：CHECK_ABLE_TO_CHILD_CARE 的「侵攻中的勇者」档条件改成 3',
     file: 'ere/system/pregnancy.js',
-    find: '  if (chara(arg).invasion.状态 === 2) return 2; // 侵攻中の勇者だ',
+    find: '  if (EraChara.get(arg).cflag.get(1) === 2) return 2; // 侵攻中の勇者だ',
     replace:
-      '  if (chara(arg).invasion.状态 === 3) return 2; // 变异：状态 2 不再判勇者',
+      '  if (EraChara.get(arg).cflag.get(1) === 3) return 2; // 变异：状态 2 不再判勇者',
     tests: ['pregnancy', 'page-chara-info'],
     must_mention: '四档返回值',
   },
   {
     desc: 'M8531 妊娠：CHECK_ABLE_TO_CHILD_CARE 的「不在育儿室」档条件改成 11',
     file: 'ere/system/pregnancy.js',
-    find: '  if (chara(arg).invasion.状态 !== 10) return 3; // 育児室にいない',
+    find: '  if (EraChara.get(arg).cflag.get(1) !== 10) return 3; // 育児室にいない',
     replace:
-      '  if (chara(arg).invasion.状态 !== 11) return 3; // 变异：育儿室档位改成 11',
+      '  if (EraChara.get(arg).cflag.get(1) !== 11) return 3; // 变异：育儿室档位改成 11',
     tests: ['pregnancy', 'page-chara-info'],
     must_mention: '四档返回值',
   },
@@ -365,25 +364,26 @@ export default [
   {
     desc: 'M8543 TURNEND：AUTO_BUYING 润滑液的价格 200 改成 201',
     file: 'ere/event/event-turnend.js',
-    find: '  if ((flags & 1) !== 0 && era_flag.money >= 200 && game.train.润滑液 === 0) {',
+    find: '  if (\n    (flags & 1) !== 0 &&\n    era_flag.money >= 200 &&\n    (era_item.lubricant.count || 0) === 0\n  ) {',
     replace:
-      '  if ((flags & 1) !== 0 && era_flag.money >= 201 && game.train.润滑液 === 0) {',
+      '  if (\n    (flags & 1) !== 0 &&\n    era_flag.money >= 201 &&\n    (era_item.lubricant.count || 0) === 0\n  ) {',
     tests: ['event-turnend'],
     must_mention: 'AUTO_BUYING',
   },
   {
     desc: 'M8544 TURNEND：AUTO_BUYING 的开关位 1 改成位 4（闲置的那一位）',
     file: 'ere/event/event-turnend.js',
-    find: '  if ((flags & 1) !== 0 && era_flag.money >= 200',
-    replace: '  if ((flags & 4) !== 0 && era_flag.money >= 200',
+    find: '    (flags & 1) !== 0 &&\n    era_flag.money >= 200 &&',
+    replace: '    (flags & 4) !== 0 &&\n    era_flag.money >= 200 &&',
     tests: ['event-turnend'],
     must_mention: 'AUTO_BUYING',
   },
   {
     desc: 'M8545 TURNEND：AUTO_BUYING 安全套的库存上限 10 改成 9',
     file: 'ere/event/event-turnend.js',
-    find: '      if (era_flag.money >= 100 && game.train.安全套 < 10) {',
-    replace: '      if (era_flag.money >= 100 && game.train.安全套 < 9) {',
+    find: '      if (era_flag.money >= 100 && (era_item.condom.count || 0) < 10) {',
+    replace:
+      '      if (era_flag.money >= 100 && (era_item.condom.count || 0) < 9) {',
     tests: ['event-turnend'],
     must_mention: '上限 10',
   },
@@ -415,17 +415,17 @@ export default [
   {
     desc: 'M8549 TURNEND：DEBUG_CHECK 的失控阈值 5000 改成 5001',
     file: 'ere/event/event-turnend.js',
-    find: '    if (chara(cid).chara.等级 >= 5000 && chara(cid).invasion.状态 === 0) {',
+    find: '      EraChara.get(cid).cflag.get(9) >= 5000 &&\n      EraChara.get(cid).cflag.get(1) === 0',
     replace:
-      '    if (chara(cid).chara.等级 >= 5001 && chara(cid).invasion.状态 === 0) {',
+      '      EraChara.get(cid).cflag.get(9) >= 5001 &&\n      EraChara.get(cid).cflag.get(1) === 0',
     tests: ['event-turnend'],
     must_mention: '第二段',
   },
   {
     desc: 'M8550 TURNEND：DEBUG_CHECK 的魔王失控检测不置位',
     file: 'ere/event/event-turnend.js',
-    find: '  if (chara(0).chara.等级 >= 5000) {',
-    replace: '  if (false && chara(0).chara.等级 >= 5000) {',
+    find: '  if (EraChara.get(0).cflag.get(9) >= 5000) {',
+    replace: '  if (false && EraChara.get(0).cflag.get(9) >= 5000) {',
     tests: ['event-turnend'],
     must_mention: '第三段',
   },
@@ -475,7 +475,7 @@ export default [
   {
     desc: 'M8556 EVETRAIN：跨域笔里删掉一条（tflag:10 的 system 属主写）',
     file: 'ere/event/event-train-normal.js',
-    find: '  game.system.对象射精 = 0; // tflag:10 对象射精',
+    find: '\n  era_tflag.set(10, 0); // tflag:10 对象射精',
     replace: '  // 变异：跨域那一笔不写',
     tests: ['event-train'],
     must_mention: '201 个下标',

@@ -164,18 +164,18 @@ export default [
   {
     desc: 'M17404 palam_settled 漏加 delta（「结算后的值」退回结算前的值）',
     file: 'ere/data/palam-level-const.js',
-    find: `    (era.get(\`palam:\${cid}:\${index}\`) || 0) +
-    (era.get(\`delta:\${cid}:\${index}\`) || 0)`,
-    replace: `    (era.get(\`palam:\${cid}:\${index}\`) || 0) + 0 // 变异：漏加 delta`,
+    find: '    (EraChara.get(cid).param.get(index) || 0) +\n    (EraChara.get(cid).delta.get(index) || 0)',
+    replace:
+      '    (EraChara.get(cid).param.get(index) || 0) + 0 // 变异：漏加 delta',
     tests: ['palam-engine-settle'],
     must_mention: '未结算时快照把本轮的增量算进去',
   },
   {
     desc: 'M17561 juel_settled 漏加 gotjuel（珠的「结算后的值」退回旧值）',
     file: 'ere/utils/train-settle.js',
-    find: `    (era.get(\`juel:\${cid}:\${index}\`) || 0) +
-    (era.get(\`gotjuel:\${cid}:\${index}\`) || 0)`,
-    replace: `    (era.get(\`juel:\${cid}:\${index}\`) || 0) + 0 // 变异：漏加 gotjuel`,
+    find: '    (EraChara.get(cid).jewel.get(index) || 0) +\n    (EraChara.get(cid).gotjewel.get(index) || 0)',
+    replace:
+      '    (EraChara.get(cid).jewel.get(index) || 0) + 0 // 变异：漏加 gotjuel',
     tests: ['train-engine-settle'],
     must_mention: '结算表 15 行（含抵消列与表头）与改动前逐字一致',
   },

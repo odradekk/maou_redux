@@ -1027,7 +1027,7 @@ export default [
   {
     desc: 'M16300 夹具 raw() 的写路径不落平表（写只活在视图里，era.get 读不到）',
     file: 'test/helpers/era-fixture.js',
-    find: '        store.set(key, value);\n        // 开发套件的具名访问器写的是数据层本身',
+    find: '        store.set(store_key, value);\n        // 开发套件的具名访问器写的是数据层本身',
     replace:
       '        void value; // 变异：写不落平表\n        // 开发套件的具名访问器写的是数据层本身',
     tests: ['fixture-raw'],

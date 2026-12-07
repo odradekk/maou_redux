@@ -938,9 +938,9 @@ export default [
   {
     desc: 'M6836 主菜单误把二级助手资格当作出售按钮门槛',
     file: 'ere/page/page-main-menu.js',
-    find: '    .filter((cid) => cid !== 0 && chara(cid).stronghold.出售与助手资格 > 0)',
+    find: '    .filter((cid) => cid !== 0 && EraChara.get(cid).cflag.get(0) > 0)',
     replace:
-      '    .filter((cid) => cid !== 0 && chara(cid).stronghold.出售与助手资格 > 1)',
+      '    .filter((cid) => cid !== 0 && EraChara.get(cid).cflag.get(0) > 1)',
     tests: ['page-main-menu'],
     must_mention: '[106] 贩卖奴隶',
   },
@@ -1178,16 +1178,16 @@ export default [
   {
     desc: 'M8882 saleitem_check 已持有非消耗品的下架条件取反（== 1 → == 0）',
     file: 'ere/page/page-item-shop.js',
-    find: '    if ((era.get(`item:${i}`) || 0) === 1) {',
-    replace: '    if ((era.get(`item:${i}`) || 0) === 0) {',
+    find: '    if ((item_of(i).count || 0) === 1) {',
+    replace: '    if ((item_of(i).count || 0) === 0) {',
     tests: ['item-shop'],
     must_mention: '已持有一件',
   },
   {
     desc: 'M8883 saleitem_check 消耗品上限的条件松一格（>= 99 → > 99）',
     file: 'ere/page/page-item-shop.js',
-    find: 'if ((era.get(`item:${id}`) || 0) >= STOCK_LIMIT) {',
-    replace: 'if ((era.get(`item:${id}`) || 0) > STOCK_LIMIT) {',
+    find: 'if ((item_of(id).count || 0) >= STOCK_LIMIT) {',
+    replace: 'if ((item_of(id).count || 0) > STOCK_LIMIT) {',
     tests: ['item-shop'],
     must_mention: '99 上限',
   },
@@ -1226,8 +1226,9 @@ export default [
   {
     desc: 'M8888 简单确认支不给货（ITEM += 1 → += 0）',
     file: 'ere/page/page-item-shop.js',
-    find: 'era.add(`item:${bought}`, 1);',
-    replace: 'era.add(`item:${bought}`, 0); // 变异：不给货',
+    find: '  item_of(bought).count = (item_of(bought).count || 0) + 1;',
+    replace:
+      '  item_of(bought).count = (item_of(bought).count || 0) + 0; // 变异：不给货',
     tests: ['item-shop'],
     must_mention: '成交做三件事',
   },
@@ -1589,8 +1590,8 @@ export default [
   {
     desc: 'M9116 戒指槽位的上限宽一格（ITEM:300 > 99 → > 100）',
     file: 'ere/page/page-item-shop.js',
-    find: "    if ((era.get('item:300') || 0) > 99) {",
-    replace: "    if ((era.get('item:300') || 0) > 100) {",
+    find: '    if ((era_item.decorative_ring.count || 0) > 99) {',
+    replace: '    if ((era_item.decorative_ring.count || 0) > 100) {',
     tests: ['item-shop'],
     must_mention: '上限正好卡在',
   },
