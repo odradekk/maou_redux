@@ -16,7 +16,12 @@
  * 注册发生在各口上模块的顶层：模块没装 = 该性格没有口上。
  */
 
+const era_flag = require('#/era-utils/era-flag');
 const { KojoBase } = require('#/kojo/kojo-base');
+const {
+  ADVANCED_COM_IDS,
+  TRAIN_COMMAND_IDS,
+} = require('#/data/train-command-const');
 
 /** 编号 → 口上类 */
 const cons_dict = new Map();
@@ -61,6 +66,37 @@ function get_kojo(id) {
 }
 
 /**
+ * 指令口上的方法名（#861）：SELECTCOM 编号 → 口上类里的方法名。
+ *
+ * 编号域是训练指令枚举的全部编号（`TRAIN_COMMAND` 可直选 + `ADVANCED_TRAIN_COMMAND`
+ * 只能升格抵达，见 `ere/data/train-command-const.js`）；方法名的编号部分与枚举
+ * 同源，不另写数字。方法名保留选择子前缀 `com_`，是因为 `TRAIN_COMMAND` 只有
+ * 玩家可见的中文名、没有英文标识符可用。
+ */
+const SELECT_COM_METHODS = new Map(
+  [...TRAIN_COMMAND_IDS, ...ADVANCED_COM_IDS].map((id) => [id, `com_${id}`]),
+);
+
+/**
+ * 按 SELECTCOM 调口上对象的指令方法（#861）。
+ *
+ * 工厂负责「枚举 → 方法名」的反查，口上类只实现 `com_<编号>` 方法；编号表外
+ * 或该类没有实现该指令时静默返回 0，与拆分前「没有命中分支」一致。
+ *
+ * @param {KojoBase} kojo 口上对象（子类实例）
+ * @param {(n: number) => number} [rand] RAND:N 的随机源
+ * @returns {Promise<number>} 指令口上返回值（0 = 没有说话）
+ */
+async function run_select_com(kojo, rand) {
+  const method = SELECT_COM_METHODS.get(era_flag.selectcom);
+  if (method === undefined) {
+    return 0;
+  }
+  const impl = kojo[method];
+  return typeof impl === 'function' ? impl.call(kojo, rand) : 0;
+}
+
+/**
  * 已注册的编号（升序）。启动装配的核对用它：模块漏被 require 时该号不会出现，
  * 整性格的口上会静默失声。
  * @returns {number[]} 编号数组
@@ -69,4 +105,9 @@ function registered_kojo_ids() {
   return [...cons_dict.keys()].sort((a, b) => a - b);
 }
 
-module.exports = { get_kojo, register_kojo, registered_kojo_ids };
+module.exports = {
+  get_kojo,
+  register_kojo,
+  registered_kojo_ids,
+  run_select_com,
+};
