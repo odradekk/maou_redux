@@ -101,20 +101,23 @@ export default [
   // —— #493：调教域手写区补的两条 palam 访问器（ownership 无 8/10 的测量
   // 事实，生成器发不出来，改从手写区读「当前值」一侧）——
   {
-    desc: 'M10705 chara-train 手写区「耻情」寻址与「恐怖」串位（palam:8 改 10，#493）',
-    file: 'ere/facade/chara-train.js',
-    find: '    return era.get(`palam:${this.cid}:8`) || 0;',
+    // #829 把 K12–K15 口上迁到开发套件后，耻情不再经 chara-train 门面的手写区读取，
+    // 取值点搬到 k14 本体；变异跟着落到新的读取处（同 #493 的「与恐怖串位」语义）。
+    desc: 'M10705 K14 口上的「耻情」寻址与「恐怖」串位（param:8 改 10，#493；#829 起改打口上内取值）',
+    file: 'ere/kojo/kojo-k14-nobleman.js',
+    find: 'EraChara.get(target).param.get(8) + EraChara.get(target).delta.get(8)',
     replace:
-      '    return era.get(`palam:${this.cid}:10`) || 0; // 变异：与恐怖串位',
+      'EraChara.get(target).param.get(10) + EraChara.get(target).delta.get(8)',
     tests: ['kojo-k14-nobleman'],
     must_mention: '首次耻情 Lv2 置 223=1',
   },
   {
-    desc: 'M10706 chara-train 手写区「恐怖」寻址与「耻情」串位（palam:10 改 8，#493）',
-    file: 'ere/facade/chara-train.js',
-    find: '    return era.get(`palam:${this.cid}:10`) || 0;',
+    // 同 M10705：取值点已从门面手写区搬到 k14 本体。
+    desc: 'M10706 K14 口上的「恐怖」寻址与「耻情」串位（param:10 改 8，#493；#829 起改打口上内取值）',
+    file: 'ere/kojo/kojo-k14-nobleman.js',
+    find: 'EraChara.get(target).param.get(10) + EraChara.get(target).delta.get(10)',
     replace:
-      '    return era.get(`palam:${this.cid}:8`) || 0; // 变异：与耻情串位',
+      'EraChara.get(target).param.get(8) + EraChara.get(target).delta.get(10)',
     tests: ['kojo-k14-nobleman'],
     must_mention: '首次恐怖 Lv2 置 224=1',
   },

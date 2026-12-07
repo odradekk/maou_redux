@@ -452,14 +452,18 @@ test('tequip 不进一维门面：JS 侧是三段寻址，按一维切会写错�
 // kojo-k904-fia.js 不在名单里：#858 起它只是 KojoK19 的子类（三处差异），
 // 台词与状态机都在 kojo-k19-fia.js，本检查对它已无可检查的内容。
 //
-// K3/K5 于 #827、K12–K15/K19/K903 于 #829 迁到开发套件：本检查改认访问器形态
-// （角色表动态、flag 具名、tflag 动态），门面调用只剩 game.train 的
-// 初吻与自我口上/近亲与自我口上——它们不是变量门面，是
+// K3/K5（#827）、K12–K15/K19/K903（#829）、K6/K9/K10/K11（#828）迁到开发套件：
+// 本检查改认访问器形态（角色表动态、flag 具名、tflag 动态），门面调用只剩
+// game.train 的初吻与自我口上/近亲与自我口上——它们不是变量门面，是
 // 调教外用调用链内的事件码（见 ere/facade/game-train.js 手写区）。
 test('口上样本里已有门面的读写不再拼 era.get/set 字符串', () => {
   const MIGRATED = new Set([
     'kojo-k3-noble.js',
     'kojo-k5-mao.js',
+    'kojo-k6-wicked.js',
+    'kojo-k9-diamond.js',
+    'kojo-k10-club.js',
+    'kojo-k11-lily.js',
     'kojo-k12-intellectual.js',
     'kojo-k13-protector.js',
     'kojo-k14-nobleman.js',
@@ -490,7 +494,14 @@ test('口上样本里已有门面的读写不再拼 era.get/set 字符串', () =
       assert.ok(text.includes('.cflag.get('), file);
       assert.ok(text.includes('era_flag.kojo_switch'), file);
       assert.ok(text.includes('era_tflag.get('), file);
-      assert.ok(!/era\.(get|set|add)\(/.test(text), file);
+      // 单字母全局 f 没有对应的开发套件静态表，是唯一保留的直接读
+      // （K11 夜袭按 F 选择蜜穴或肛门，见文件内注释）。
+      assert.ok(
+        !/era\.(get|set|add)\(/.test(
+          text.replaceAll("era.get('f:0') || 0", ''),
+        ),
+        file,
+      );
       assert.ok(!text.includes('chara(target).kojo'), file);
       assert.ok(!text.includes('game.kojo.口上开关'), file);
       assert.ok(
