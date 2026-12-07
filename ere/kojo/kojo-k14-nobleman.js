@@ -85,10 +85,11 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_tflag = require('#/era-utils/era-tflag');
 const era_flag = require('#/era-utils/era-flag');
 const { heart, self_call, self_call_first } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
-const { chara } = require('#/facade/chara');
 const { game } = require('#/facade/game');
 const { chara_callname, chara_name } = require('#/utils/callname-utils');
 const { piercing_state } = require('#/system/train/piercing-state');
@@ -125,21 +126,20 @@ async function handle_train() {
   const target = era_flag.target;
   const target_name = chara_callname(target); // %SAVESTR:TARGET%
   const master_name = chara_name(0); // %NAME:MASTER%（MASTER 恒角色 0）
-  const kojo = chara(target).kojo;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
   const scf = () => self_call_first(target); // %SELF_CALL_FIRST(TARGET)%
 
-  if ((game.kojo.口上开关 || 0) <= 0) {
+  if ((era_flag.kojo_switch || 0) <= 0) {
     return 0;
   }
 
-  if (kojo.初调教 == 0) {
+  if (EraChara.get(target).cflag.get(201) == 0) {
     era.drawLine();
 
     // 男魔族
     if (
-      era.get(`talent:${target}:122`) &&
-      era.get(`talent:${target}:314`) == 9
+      EraChara.get(target).talent.get(122) &&
+      EraChara.get(target).talent.get(314) == 9
     ) {
       await era.printAndWait(`经过多次改造后，${target_name}转生成为魔族了。`);
       await era.printAndWait(
@@ -158,13 +158,13 @@ async function handle_train() {
         `但对于魔族之王的你的忠诚已经深刻于心，从心底感觉到无法违抗………`,
       );
       // CFLAG:201  = 1（变量语义：CFLAG 族，201）
-      kojo.初调教 = 1;
+      EraChara.get(target).cflag.set(201, 1);
       // 魔族スイッチ１
-      kojo.魔族化 = 1;
+      EraChara.get(target).cflag.set(370, 1);
     } else if (
-      era.get(`talent:${target}:314`) == 9 &&
-      chara(target).stronghold.已性转 &&
-      era.get(`talent:${target}:122`) == 0
+      EraChara.get(target).talent.get(314) == 9 &&
+      EraChara.get(target).cflag.get(70) &&
+      EraChara.get(target).talent.get(122) == 0
     ) {
       // 魔族（已性转）
       await era.printAndWait(
@@ -189,20 +189,20 @@ async function handle_train() {
         `但对于魔族之王的你的忠诚所带来的愉快感，更胜过想要抵抗的想法………`,
       );
       // CFLAG:201  = 1（变量语义：CFLAG 族，201）
-      kojo.初调教 = 1;
+      EraChara.get(target).cflag.set(201, 1);
       // 魔族スイッチ１
-      kojo.魔族化 = 1;
-    } else if (era.get(`talent:${target}:122`)) {
+      EraChara.get(target).cflag.set(370, 1);
+    } else if (EraChara.get(target).talent.get(122)) {
       // 通常（男）
       await era.printAndWait(
         `「可…可恶啊！！！你这个肮脏的魔王！！我郑重告诉你！${sc()}是绝对不会屈服于你的…！！」`,
       );
       await era.printAndWait(`怒目圆睁的眼睛中，隐约可以窥见他内心的恐惧……`);
       // CFLAG:201  = 1（变量语义：CFLAG 族，201）
-      kojo.初调教 = 1;
+      EraChara.get(target).cflag.set(201, 1);
     } else if (
-      chara(target).stronghold.已性转 &&
-      era.get(`talent:${target}:122`) == 0
+      EraChara.get(target).cflag.get(70) &&
+      EraChara.get(target).talent.get(122) == 0
     ) {
       // 性転換済み（已变性为女性）
       await era.printAndWait(
@@ -227,15 +227,15 @@ async function handle_train() {
         `他、不，她的身心将因被刻上迄今为止从未体会过的快感而顺从吧……`,
       );
       // CFLAG:201  = 1（变量语义：CFLAG 族，201）
-      kojo.初调教 = 1;
+      EraChara.get(target).cflag.set(201, 1);
       return 1;
     }
   } else if (
-    kojo.初调教 < 5 &&
-    kojo.魔族化 == 0 &&
-    era.get(`talent:${target}:314`) == 9 &&
-    era.get(`talent:${target}:85`) == 0 &&
-    era.get(`talent:${target}:76`) == 0
+    EraChara.get(target).cflag.get(201) < 5 &&
+    EraChara.get(target).cflag.get(370) == 0 &&
+    EraChara.get(target).talent.get(314) == 9 &&
+    EraChara.get(target).talent.get(85) == 0 &&
+    EraChara.get(target).talent.get(76) == 0
   ) {
     // 魔族化（1 回のみ）初回調教後魔族化、陥落前
     await era.printAndWait(
@@ -249,42 +249,54 @@ async function handle_train() {
       `成为魔族的${sc()}，已经开始从本能上感觉到无法违抗身为魔族之王的你了………`,
     );
     // 魔族スイッチ２
-    kojo.魔族化 = 2;
+    EraChara.get(target).cflag.set(370, 2);
     return 1;
-  } else if (kojo.初调教 >= 1 && kojo.NTR再捕获 == 1) {
+  } else if (
+    EraChara.get(target).cflag.get(201) >= 1 &&
+    EraChara.get(target).cflag.get(650) == 1
+  ) {
     // NTR 再捕获
-    if (era.get(`talent:${target}:85`) || era.get(`talent:${target}:76`)) {
+    if (
+      EraChara.get(target).talent.get(85) ||
+      EraChara.get(target).talent.get(76)
+    ) {
       // 愛・淫乱
       era.drawLine();
       await era.printAndWait(
         `「还…还真是抱歉呢…，因为${sc()}我…好像有点太容易就败给诱惑了呢…」`,
       );
       // NTR スイッチ解除
-      kojo.NTR再捕获 = 0;
+      EraChara.get(target).cflag.set(650, 0);
     } else {
       era.drawLine();
       await era.printAndWait(`「嗛…怎么又是你啊…！」`);
       // NTR スイッチ解除
-      kojo.NTR再捕获 = 0;
+      EraChara.get(target).cflag.set(650, 0);
     }
     return 1;
-  } else if (kojo.初调教 < 2 && era.get(`mark:${target}:2`) == 1) {
+  } else if (
+    EraChara.get(target).cflag.get(201) < 2 &&
+    EraChara.get(target).mark.get(2) == 1
+  ) {
     // 屈服刻印Lv1
     era.drawLine();
     await era.printAndWait(
       `「可恶的…魔王…！${sc()}是绝对不会输给你的…也不会顺从你的！！」`,
     );
     // CFLAG:201  = 2（变量语义：CFLAG 族，201）
-    kojo.初调教 = 2;
+    EraChara.get(target).cflag.set(201, 2);
     return 1;
-  } else if (kojo.初调教 < 3 && era.get(`mark:${target}:2`) == 2) {
+  } else if (
+    EraChara.get(target).cflag.get(201) < 3 &&
+    EraChara.get(target).mark.get(2) == 2
+  ) {
     // 屈服刻印Lv2
     era.drawLine();
-    if (era.get(`talent:${target}:122`)) {
+    if (EraChara.get(target).talent.get(122)) {
       await era.printAndWait(`「呃…，今天也要继续做那种事情啊…！？」`);
     } else if (
-      chara(target).stronghold.已性转 &&
-      era.get(`talent:${target}:122`) == 0
+      EraChara.get(target).cflag.get(70) &&
+      EraChara.get(target).talent.get(122) == 0
     ) {
       // 性転換済み
       await era.printAndWait(
@@ -292,20 +304,20 @@ async function handle_train() {
       );
     }
     // CFLAG:201  = 3（变量语义：CFLAG 族，201）
-    kojo.初调教 = 3;
+    EraChara.get(target).cflag.set(201, 3);
     return 1;
   } else if (
-    kojo.初调教 < 4 &&
-    era.get(`mark:${target}:2`) == 3 &&
-    era.get(`talent:${target}:85`) == 0
+    EraChara.get(target).cflag.get(201) < 4 &&
+    EraChara.get(target).mark.get(2) == 3 &&
+    EraChara.get(target).talent.get(85) == 0
   ) {
     // 屈服刻印Lv3
     era.drawLine();
-    if (era.get(`talent:${target}:122`)) {
+    if (EraChara.get(target).talent.get(122)) {
       await era.printAndWait(`「抱歉了…大家…，因为${sc()}已经…已经快要…」`);
     } else if (
-      chara(target).stronghold.已性转 &&
-      era.get(`talent:${target}:122`) == 0
+      EraChara.get(target).cflag.get(70) &&
+      EraChara.get(target).talent.get(122) == 0
     ) {
       // 性転換済み
       await era.printAndWait(
@@ -313,23 +325,23 @@ async function handle_train() {
       );
     }
     // CFLAG:201  = 4（变量语义：CFLAG 族，201）
-    kojo.初调教 = 4;
+    EraChara.get(target).cflag.set(201, 4);
     return 1;
   } else if (
-    kojo.初调教 < 5 &&
-    era.get(`talent:${target}:76`) == 1 &&
-    era.get(`talent:${target}:85`) == 0
+    EraChara.get(target).cflag.get(201) < 5 &&
+    EraChara.get(target).talent.get(76) == 1 &&
+    EraChara.get(target).talent.get(85) == 0
   ) {
     // 淫乱
     era.drawLine();
-    if (era.get(`talent:${target}:122`)) {
+    if (EraChara.get(target).talent.get(122)) {
       // 通常
       await era.printAndWait(
         `「啊~，魔王大人~，${sc()}啊…，一直都在这里等待着您的到来呢~」`,
       );
     } else if (
-      chara(target).stronghold.已性转 &&
-      era.get(`talent:${target}:122`) == 0
+      EraChara.get(target).cflag.get(70) &&
+      EraChara.get(target).talent.get(122) == 0
     ) {
       // 性転換済み
       await era.printAndWait(
@@ -337,12 +349,15 @@ async function handle_train() {
       );
     }
     // CFLAG:201  = 5（变量语义：CFLAG 族，201）
-    kojo.初调教 = 5;
+    EraChara.get(target).cflag.set(201, 5);
     return 1;
-  } else if (kojo.初调教 < 6 && era.get(`talent:${target}:85`) == 1) {
+  } else if (
+    EraChara.get(target).cflag.get(201) < 6 &&
+    EraChara.get(target).talent.get(85) == 1
+  ) {
     // 愛
     era.drawLine();
-    if (era.get(`talent:${target}:122`)) {
+    if (EraChara.get(target).talent.get(122)) {
       // 通常
       await era.printAndWait(
         `「魔…魔王大人…，${sc()}…，已经绝对不会再反抗您了。所…所以…」`,
@@ -358,8 +373,8 @@ async function handle_train() {
         `套弄抚摸着${target_name}已经勃起了的阴茎、你脸上浮现了扭曲的笑容…`,
       );
     } else if (
-      chara(target).stronghold.已性转 &&
-      era.get(`talent:${target}:122`) == 0
+      EraChara.get(target).cflag.get(70) &&
+      EraChara.get(target).talent.get(122) == 0
     ) {
       // 性転換済み
       await era.printAndWait(
@@ -375,7 +390,7 @@ async function handle_train() {
         `你听了${target_name}的愿望之后、向他传达了既然如此今后就好好侍奉的意思…`,
       );
       await era.printAndWait(`「好的…如魔王大人所愿${heart(1)}」`);
-      if (era.get(`talent:${target}:0`) == 1) {
+      if (EraChara.get(target).talent.get(0) == 1) {
         await era.printAndWait(
           `「${target_name}的『第一次』、因为想被魔王大人夺走…所以有在好好的为您保存着呢哦…${heart(1)}」`,
         );
@@ -385,19 +400,19 @@ async function handle_train() {
       );
     }
     // CFLAG:201  = 6（变量语义：CFLAG 族，201）
-    kojo.初调教 = 6;
+    EraChara.get(target).cflag.set(201, 6);
     return 1;
   } else if (
-    era.get(`talent:${target}:314`) == 9 &&
-    kojo.初调教 < 8 &&
-    era.get(`talent:${target}:85`) == 1 &&
-    era.get(`talent:${target}:76`) == 0
+    EraChara.get(target).talent.get(314) == 9 &&
+    EraChara.get(target).cflag.get(201) < 8 &&
+    EraChara.get(target).talent.get(85) == 1 &&
+    EraChara.get(target).talent.get(76) == 0
   ) {
     // 愛+魔族化
     era.drawLine();
-    if (era.get(`talent:${target}:122`)) {
+    if (EraChara.get(target).talent.get(122)) {
       // 男
-      if (kojo.魔族化 == 1) {
+      if (EraChara.get(target).cflag.get(370) == 1) {
         // 調教前から魔族
         await era.printAndWait(
           `「啊啊…魔王大人…，之所以把${sc()}转化成了魔族的原因、其实就是为了这个对吧…」`,
@@ -411,7 +426,7 @@ async function handle_train() {
         await era.printAndWait(
           `「所以说不管是什么样的命令…${target_name}全部都会、按照魔王大人所愿去做的…」`,
         );
-        if (era.get(`talent:${target}:77`) == 1) {
+        if (EraChara.get(target).talent.get(77) == 1) {
           await era.printAndWait(
             `「${target_name}已经开发完全的菊穴、也请魔王大人毫不客气的使用吧…${heart(1)}」`,
           );
@@ -423,9 +438,9 @@ async function handle_train() {
           `你抱紧了${target_name}的身体、脸上浮现扭曲的笑容…`,
         );
         // CFLAG:201  = 8（变量语义：CFLAG 族，201）
-        kojo.初调教 = 8;
+        EraChara.get(target).cflag.set(201, 8);
         return 1;
-      } else if (kojo.魔族化 == 2) {
+      } else if (EraChara.get(target).cflag.get(370) == 2) {
         // 調教後に魔族
         await era.printAndWait(
           `「嗯…？啊…！魔…魔王大人…！！${scf()}、${sc()}…」`,
@@ -439,7 +454,7 @@ async function handle_train() {
         await era.printAndWait(
           `「所以…就对${scf()}、对${sc()}…，更加的…更加多的来疼爱我吧…！」`,
         );
-        if (era.get(`talent:${target}:77`) == 1) {
+        if (EraChara.get(target).talent.get(77) == 1) {
           await era.printAndWait(
             `「所以也请魔王大人来更多的使用、${target_name}那已经开发完全的菊穴…！」`,
           );
@@ -451,7 +466,7 @@ async function handle_train() {
           `从调教的结果来看、${target_name}似乎对你产生了爱慕之情…`,
         );
         // CFLAG:201  = 8（变量语义：CFLAG 族，201）
-        kojo.初调教 = 8;
+        EraChara.get(target).cflag.set(201, 8);
         return 1;
       } else {
         // 陥落後に魔族
@@ -470,21 +485,21 @@ async function handle_train() {
         await era.printAndWait(
           `「那么…，从今往后…！${target_name}！！将会作为您身边的奴仆来随时听从着魔王大人号令！！」`,
         );
-        if (era.get(`talent:${target}:77`) == 1) {
+        if (EraChara.get(target).talent.get(77) == 1) {
           await era.printAndWait(
             `「${target_name}开发完全的菊穴、也请魔王大人随意使用吧${heart(1)}」`,
           );
         }
         // CFLAG:201  = 8（变量语义：CFLAG 族，201）
-        kojo.初调教 = 8;
+        EraChara.get(target).cflag.set(201, 8);
         return 1;
       }
     } else if (
-      chara(target).stronghold.已性转 &&
-      era.get(`talent:${target}:122`) == 0
+      EraChara.get(target).cflag.get(70) &&
+      EraChara.get(target).talent.get(122) == 0
     ) {
       // 性転換済み
-      if (kojo.魔族化 == 1) {
+      if (EraChara.get(target).cflag.get(370) == 1) {
         // 調教前から魔族
         await era.printAndWait(
           `「啊啊…魔王大人…，之所以把${sc()}转化成了魔族的原因、其实就是为了这个对吧…」`,
@@ -496,7 +511,7 @@ async function handle_train() {
           `「伟大的魔王大人啊…，${sc()}我…，已经完全的接受了身为魔族的一切了哦…，并且…会永远…与您相伴到最后的…」`,
         );
         await era.printAndWait(`「按照魔王大人所愿去做的…」`);
-        if (era.get(`talent:${target}:0`) == 1) {
+        if (EraChara.get(target).talent.get(0) == 1) {
           await era.printAndWait(
             `「${target_name}的『第一次』、可是为了献给魔王大人…才一直留到现在的哦…${heart(1)}」`,
           );
@@ -508,9 +523,9 @@ async function handle_train() {
           `你抱紧了${target_name}的身体、脸上浮现扭曲的笑容…`,
         );
         // CFLAG:201  = 8（变量语义：CFLAG 族，201）
-        kojo.初调教 = 8;
+        EraChara.get(target).cflag.set(201, 8);
         return 1;
-      } else if (kojo.魔族化 == 2) {
+      } else if (EraChara.get(target).cflag.get(370) == 2) {
         // 調教後に魔族
         await era.printAndWait(
           `「嗯…？啊…！魔…魔王大人…！！${scf()}、${sc()}…」`,
@@ -524,7 +539,7 @@ async function handle_train() {
         await era.printAndWait(
           `「所以…就对${scf()}、对${sc()}…，更加的…更加多的来疼爱我吧…！」`,
         );
-        if (era.get(`talent:${target}:0`) == 1) {
+        if (EraChara.get(target).talent.get(0) == 1) {
           await era.printAndWait(
             `「${target_name}的『第一次』、如果不是魔王大人的话…那可是绝对不允许的哦…！！」`,
           );
@@ -536,7 +551,7 @@ async function handle_train() {
           `从调教的结果来看、${target_name}似乎对你产生了爱慕之情…`,
         );
         // CFLAG:201  = 8（变量语义：CFLAG 族，201）
-        kojo.初调教 = 8;
+        EraChara.get(target).cflag.set(201, 8);
         return 1;
       } else {
         // 陥落後に魔族
@@ -555,13 +570,13 @@ async function handle_train() {
         await era.printAndWait(
           `「那么…，从今往后…！${target_name}！！将会作为您身边的奴仆来随时听从着魔王大人号令！！」`,
         );
-        if (era.get(`talent:${target}:0`) == 1) {
+        if (EraChara.get(target).talent.get(0) == 1) {
           await era.printAndWait(
             `「${target_name}的『第一次』、留了那么久，就是为了让魔王大人来取走的啊…${heart(1)}」`,
           );
         }
         // CFLAG:201  = 8（变量语义：CFLAG 族，201）
-        kojo.初调教 = 8;
+        EraChara.get(target).cflag.set(201, 8);
         return 1;
       }
     }
@@ -589,31 +604,40 @@ async function k14_kojo2(rand) {
   const target = era_flag.target;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
-  if (era.get(`mark:${target}:3`) == 3 && game.kojo.口上开关 == 2) {
+  if (EraChara.get(target).mark.get(3) == 3 && era_flag.kojo_switch == 2) {
     // 反発刻印Lv3
     era.drawLine();
     await era.printAndWait(`「去死一死吧！！你这个又脏又可恶的魔王！！」`);
     return 1;
-  } else if (era.get(`mark:${target}:2`) == 0 && game.kojo.口上开关 == 2) {
+  } else if (
+    EraChara.get(target).mark.get(2) == 0 &&
+    era_flag.kojo_switch == 2
+  ) {
     // 屈服刻印Lv0
     era.drawLine();
     await era.printAndWait(`「不…不要在过来了！！快住手啊！！！」`);
     return 1;
-  } else if (era.get(`mark:${target}:2`) == 1 && game.kojo.口上开关 == 2) {
+  } else if (
+    EraChara.get(target).mark.get(2) == 1 &&
+    era_flag.kojo_switch == 2
+  ) {
     // 屈服刻印Lv1
     era.drawLine();
     await era.printAndWait(
       `「可恶的…魔王…！${sc()}是绝对不会输给你的…也不会顺从你的！！」`,
     );
     return 1;
-  } else if (era.get(`mark:${target}:2`) == 2 && game.kojo.口上开关 == 2) {
+  } else if (
+    EraChara.get(target).mark.get(2) == 2 &&
+    era_flag.kojo_switch == 2
+  ) {
     // 屈服刻印Lv2
     era.drawLine();
-    if (era.get(`talent:${target}:122`)) {
+    if (EraChara.get(target).talent.get(122)) {
       await era.printAndWait(`「呃…，今天也要继续做那种事情啊…！？」`);
     } else if (
-      chara(target).stronghold.已性转 &&
-      era.get(`talent:${target}:122`) == 0
+      EraChara.get(target).cflag.get(70) &&
+      EraChara.get(target).talent.get(122) == 0
     ) {
       // 性転換済み
       await era.printAndWait(
@@ -622,18 +646,18 @@ async function k14_kojo2(rand) {
     }
     return 1;
   } else if (
-    era.get(`mark:${target}:2`) == 3 &&
-    era.get(`talent:${target}:85`) == 0 &&
-    era.get(`talent:${target}:76`) == 0 &&
-    game.kojo.口上开关 == 2
+    EraChara.get(target).mark.get(2) == 3 &&
+    EraChara.get(target).talent.get(85) == 0 &&
+    EraChara.get(target).talent.get(76) == 0 &&
+    era_flag.kojo_switch == 2
   ) {
     // 屈服刻印Lv3＋愛/淫乱無し
     era.drawLine();
-    if (era.get(`talent:${target}:122`)) {
+    if (EraChara.get(target).talent.get(122)) {
       await era.printAndWait(`「我明白了…，那么你想干什么就随你喜欢好了…」`);
     } else if (
-      chara(target).stronghold.已性转 &&
-      era.get(`talent:${target}:122`) == 0
+      EraChara.get(target).cflag.get(70) &&
+      EraChara.get(target).talent.get(122) == 0
     ) {
       // 性転換済み
       await era.printAndWait(
@@ -641,7 +665,10 @@ async function k14_kojo2(rand) {
       );
     }
     return 1;
-  } else if (era.get(`talent:${target}:76`) == 1 && game.kojo.口上开关 == 2) {
+  } else if (
+    EraChara.get(target).talent.get(76) == 1 &&
+    era_flag.kojo_switch == 2
+  ) {
     // 淫乱（ランダムで口上が変化する）
     era.drawLine();
     if (rand_n(3) == 0) {
@@ -656,7 +683,10 @@ async function k14_kojo2(rand) {
       await era.printAndWait(`「嗯…，我已经等您好久了呢~♪」`);
     }
     return 1;
-  } else if (era.get(`talent:${target}:85`) == 1 && game.kojo.口上开关 == 2) {
+  } else if (
+    EraChara.get(target).talent.get(85) == 1 &&
+    era_flag.kojo_switch == 2
+  ) {
     // 愛（ランダムで口上が変化する）
     era.drawLine();
     if (rand_n(3) == 0) {
@@ -685,39 +715,42 @@ async function handle_end() {
   const target = era_flag.target;
   const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
-  if ((game.kojo.口上开关 || 0) <= 0) {
+  if ((era_flag.kojo_switch || 0) <= 0) {
     return 0;
   }
 
-  if (era.get(`base:${target}:0`) <= 0) {
+  if (EraChara.get(target).base.get(0) <= 0) {
     // キャラ死亡時は口上をスキップ
     return 0;
   }
 
-  if (era.get(`mark:${target}:3`) == 3 && era.get(`talent:${target}:85`) == 0) {
+  if (
+    EraChara.get(target).mark.get(3) == 3 &&
+    EraChara.get(target).talent.get(85) == 0
+  ) {
     // 反発刻印Lv3+愛なし
     era.drawLine();
     await era.printAndWait(`「嘁…！给我去死啊…！！！」`);
     return 1;
   } else if (
-    era.get(`mark:${target}:2`) <= 1 &&
-    era.get(`talent:${target}:85`) == 0
+    EraChara.get(target).mark.get(2) <= 1 &&
+    EraChara.get(target).talent.get(85) == 0
   ) {
     // 屈服刻印Lv1以下+愛なし
     era.drawLine();
     await era.printAndWait(`「哼…，总算是结束了呢…」`);
     return 1;
   } else if (
-    era.get(`mark:${target}:2`) == 2 &&
-    era.get(`talent:${target}:85`) == 0
+    EraChara.get(target).mark.get(2) == 2 &&
+    EraChara.get(target).talent.get(85) == 0
   ) {
     // 屈服刻印Lv2+愛なし
     era.drawLine();
-    if (era.get(`talent:${target}:122`)) {
+    if (EraChara.get(target).talent.get(122)) {
       await era.printAndWait(`「哈啊…嗯…，结…结束了么…？」`);
     } else if (
-      chara(target).stronghold.已性转 &&
-      era.get(`talent:${target}:122`) == 0
+      EraChara.get(target).cflag.get(70) &&
+      EraChara.get(target).talent.get(122) == 0
     ) {
       // 性転換済み
       await era.printAndWait(
@@ -726,28 +759,28 @@ async function handle_end() {
     }
     return 1;
   } else if (
-    era.get(`mark:${target}:2`) == 3 &&
-    era.get(`talent:${target}:85`) == 0
+    EraChara.get(target).mark.get(2) == 3 &&
+    EraChara.get(target).talent.get(85) == 0
   ) {
     // 屈服刻印Lv3+愛なし
     era.drawLine();
-    if (era.get(`talent:${target}:122`)) {
+    if (EraChara.get(target).talent.get(122)) {
       await era.printAndWait(`「请…请放过我吧…！！」`);
     } else if (
-      chara(target).stronghold.已性转 &&
-      era.get(`talent:${target}:122`) == 0
+      EraChara.get(target).cflag.get(70) &&
+      EraChara.get(target).talent.get(122) == 0
     ) {
       // 性転換済み
       await era.printAndWait(`「呼啊…啊哈哈…，这种感觉…真的…，好棒呢…哈啊…」`);
     }
     return 1;
   } else if (
-    era.get(`talent:${target}:76`) == 1 &&
-    era.get(`base:${target}:0`) >= 500
+    EraChara.get(target).talent.get(76) == 1 &&
+    EraChara.get(target).base.get(0) >= 500
   ) {
     // 淫乱(体力500以上)
     era.drawLine();
-    if (era.get(`talent:${target}:314`) == 9) {
+    if (EraChara.get(target).talent.get(314) == 9) {
       // 魔族
       await era.printAndWait(
         `「哈…！？只是这样就结束了么…！？喂…，魔王大人啊，不带你这个样子的吧…？」`,
@@ -759,12 +792,12 @@ async function handle_end() {
     }
     return 1;
   } else if (
-    era.get(`talent:${target}:76`) == 1 &&
-    era.get(`base:${target}:0`) <= 500
+    EraChara.get(target).talent.get(76) == 1 &&
+    EraChara.get(target).base.get(0) <= 500
   ) {
     // 淫乱(体力500未満)
     era.drawLine();
-    if (era.get(`talent:${target}:314`) == 9) {
+    if (EraChara.get(target).talent.get(314) == 9) {
       // 魔族
       await era.printAndWait(
         `「啊呜…哈啊…嗯…，${sc()}…，感觉…真的是太满足了呢~」`,
@@ -776,20 +809,20 @@ async function handle_end() {
     }
     return 1;
   } else if (
-    era.get(`talent:${target}:85`) == 1 &&
-    era.get(`base:${target}:0`) >= 500
+    EraChara.get(target).talent.get(85) == 1 &&
+    EraChara.get(target).base.get(0) >= 500
   ) {
     // 愛(体力500以上)
     era.drawLine();
     if (
-      era.get(`talent:${target}:314`) == 9 &&
-      era.get(`talent:${target}:122`) == 1
+      EraChara.get(target).talent.get(314) == 9 &&
+      EraChara.get(target).talent.get(122) == 1
     ) {
       // 魔族（男）
       await era.printAndWait(`「已经结束了么…？啊…我明白了…」`);
-    } else if (era.get(`talent:${target}:122`) == 1) {
+    } else if (EraChara.get(target).talent.get(122) == 1) {
       await era.printAndWait(`「已经结束了么…？啊…我明白了…」`);
-    } else if (era.get(`talent:${target}:314`) == 9) {
+    } else if (EraChara.get(target).talent.get(314) == 9) {
       // 魔族（已性转）
       await era.printAndWait(
         `「已经结束了么…？明明还想要更多的再亲爱一会的说…」`,
@@ -801,24 +834,24 @@ async function handle_end() {
     }
     return 1;
   } else if (
-    era.get(`talent:${target}:85`) == 1 &&
-    era.get(`base:${target}:0`) <= 500
+    EraChara.get(target).talent.get(85) == 1 &&
+    EraChara.get(target).base.get(0) <= 500
   ) {
     // 愛(体力500未満)
     era.drawLine();
     if (
-      era.get(`talent:${target}:314`) == 9 &&
-      era.get(`talent:${target}:122`) == 1
+      EraChara.get(target).talent.get(314) == 9 &&
+      EraChara.get(target).talent.get(122) == 1
     ) {
       // 魔族（男）
       await era.printAndWait(
         `「啊…，今天真的是辛苦您了…，还真的是非常感谢呢~」`,
       );
-    } else if (era.get(`talent:${target}:122`) == 1) {
+    } else if (EraChara.get(target).talent.get(122) == 1) {
       await era.printAndWait(
         `「啊…，今天真的是辛苦您了…，还真的是非常感谢呢~」`,
       );
-    } else if (era.get(`talent:${target}:314`) == 9) {
+    } else if (EraChara.get(target).talent.get(314) == 9) {
       // 魔族（已性转）
       await era.printAndWait(
         `「啊…嗯哼~，像这个样子来疼爱我…还真的是感谢了呢~！那么…明天也要继续来才行哦…！${heart(1)}」`,
@@ -855,196 +888,202 @@ async function handle_end() {
 async function kojo_message_com_14(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const kojo = chara(target).kojo;
 
-  if (era.get(`tequip:${target}:45`) && era_flag.selectcom != 45) {
+  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
     return 0;
   }
 
-  if (game.train.失神) {
+  if (era_tflag.get(899)) {
     return 0;
   }
 
-  if (era.get(`tequip:${target}:89`)) {
+  if (EraChara.get(target).tequip.get(89)) {
     await dog_kojo_14(rand_n); // CALL DOG_KOJO_14
     return 0;
   }
 
-  if (era.get(`tequip:${target}:55`)) {
+  if (EraChara.get(target).tequip.get(55)) {
     await colosseum_kojo_14(rand_n); // CALL COLOSSEUM_KOJO_14
     return 0;
   }
 
   if (era_flag.selectcom == 0) {
-    if (kojo.爱抚 == 0) {
-      if (era.get(`mark:${target}:2`) >= 2) {
+    if (EraChara.get(target).cflag.get(301) == 0) {
+      if (EraChara.get(target).mark.get(2) >= 2) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:301  = 1（变量语义：CFLAG 族，301）
-      kojo.爱抚 = 1;
+      EraChara.get(target).cflag.set(301, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.爱抚 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:301  = 6（变量语义：CFLAG 族，301）
-        kojo.爱抚 = 6;
+        EraChara.get(target).cflag.set(301, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.爱抚 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:301  = 5（变量语义：CFLAG 族，301）
-        kojo.爱抚 = 5;
+        EraChara.get(target).cflag.set(301, 5);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.爱抚 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:301  = 4（变量语义：CFLAG 族，301）
-        kojo.爱抚 = 4;
+        EraChara.get(target).cflag.set(301, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 2 &&
-        (kojo.爱抚 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 2 &&
+        (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:301  = 3（变量语义：CFLAG 族，301）
-        kojo.爱抚 = 3;
+        EraChara.get(target).cflag.set(301, 3);
       } else if (
-        era.get(`mark:${target}:2`) <= 1 &&
-        (kojo.爱抚 <= 1 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) <= 1 &&
+        (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:301  = 2（变量语义：CFLAG 族，301）
-        kojo.爱抚 = 2;
+        EraChara.get(target).cflag.set(301, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 1) {
-    if (kojo.舔阴 == 0) {
-      if (era.get(`talent:${target}:0`) == 1) {
+    if (EraChara.get(target).cflag.get(302) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:302  = 1（变量语义：CFLAG 族，302）
-      kojo.舔阴 = 1;
+      EraChara.get(target).cflag.set(302, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.舔阴 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:302  = 5（变量语义：CFLAG 族，302）
-        kojo.舔阴 = 5;
+        EraChara.get(target).cflag.set(302, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.舔阴 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:302  = 4（变量语义：CFLAG 族，302）
-        kojo.舔阴 = 4;
+        EraChara.get(target).cflag.set(302, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.舔阴 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:302  = 3（变量语义：CFLAG 族，302）
-        kojo.舔阴 = 3;
-      } else if (kojo.舔阴 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(302, 3);
+      } else if (
+        EraChara.get(target).cflag.get(302) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:302  = 2（变量语义：CFLAG 族，302）
-        kojo.舔阴 = 2;
+        EraChara.get(target).cflag.set(302, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 2) {
-    if (kojo.肛门爱抚 == 0) {
+    if (EraChara.get(target).cflag.get(303) == 0) {
       await era.printAndWait('');
       // CFLAG:TARGET:303  = 1（变量语义：CFLAG 族，TARGET:303）
-      kojo.肛门爱抚 = 1;
+      EraChara.get(target).cflag.set(303, 1);
       return 0;
     } else {
       // 赋值 P = PALAM:3 + UP:3
-      const P = chara(target).train.润滑 + chara(target).train.润滑增量;
+      const P =
+        EraChara.get(target).param.get(3) + EraChara.get(target).delta.get(3);
 
       if (
-        era.get(`talent:${target}:76`) == 1 &&
+        EraChara.get(target).talent.get(76) == 1 &&
         P >= PALAMLV[2] &&
-        (kojo.肛门爱抚 <= 6 || game.kojo.口上开关 == 2)
+        (EraChara.get(target).cflag.get(303) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:303  = 7（变量语义：CFLAG 族，303）
-        kojo.肛门爱抚 = 7;
+        EraChara.get(target).cflag.set(303, 7);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
+        EraChara.get(target).talent.get(76) == 1 &&
         P < PALAMLV[2] &&
-        (kojo.肛门爱抚 <= 5 || game.kojo.口上开关 == 2)
+        (EraChara.get(target).cflag.get(303) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:303  = 6（变量语义：CFLAG 族，303）
-        kojo.肛门爱抚 = 6;
+        EraChara.get(target).cflag.set(303, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
+        EraChara.get(target).talent.get(85) == 1 &&
         P >= PALAMLV[2] &&
-        (kojo.肛门爱抚 <= 4 || game.kojo.口上开关 == 2)
+        (EraChara.get(target).cflag.get(303) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:303  = 5（变量语义：CFLAG 族，303）
-        kojo.肛门爱抚 = 5;
+        EraChara.get(target).cflag.set(303, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
+        EraChara.get(target).talent.get(85) == 1 &&
         P < PALAMLV[2] &&
-        (kojo.肛门爱抚 <= 3 || game.kojo.口上开关 == 2)
+        (EraChara.get(target).cflag.get(303) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:303  = 4（变量语义：CFLAG 族，303）
-        kojo.肛门爱抚 = 4;
+        EraChara.get(target).cflag.set(303, 4);
       } else if (
         P >= PALAMLV[2] &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.肛门爱抚 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(303) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:303  = 3（变量语义：CFLAG 族，303）
-        kojo.肛门爱抚 = 3;
-      } else if (kojo.首次耻情Lv2 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(303, 3);
+      } else if (
+        EraChara.get(target).cflag.get(223) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:303  = 2（变量语义：CFLAG 族，303）
-        kojo.肛门爱抚 = 2;
+        EraChara.get(target).cflag.set(303, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 3) {
-    if (kojo.自慰 == 0) {
+    if (EraChara.get(target).cflag.get(304) == 0) {
       await era.printAndWait('');
       // CFLAG:TARGET:304  = 1（变量语义：CFLAG 族，TARGET:304）
-      kojo.自慰 = 1;
+      EraChara.get(target).cflag.set(304, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`talent:${target}:0`) == 1 &&
-        (kojo.自慰 <= 8 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(0) == 1 &&
+        (EraChara.get(target).cflag.get(304) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:304  = 9（变量语义：CFLAG 族，304）
-        kojo.自慰 = 9;
+        EraChara.get(target).cflag.set(304, 9);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:31`) >= 3 &&
-        (kojo.自慰 <= 7 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(31) >= 3 &&
+        (EraChara.get(target).cflag.get(304) <= 7 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait('');
@@ -1054,11 +1093,11 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:304  = 8（变量语义：CFLAG 族，304）
-        kojo.自慰 = 8;
+        EraChara.get(target).cflag.set(304, 8);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:31`) < 3 &&
-        (kojo.自慰 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(31) < 3 &&
+        (EraChara.get(target).cflag.get(304) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -1066,19 +1105,19 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:304  = 7（变量语义：CFLAG 族，304）
-        kojo.自慰 = 7;
+        EraChara.get(target).cflag.set(304, 7);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`talent:${target}:0`) == 1 &&
-        (kojo.自慰 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(0) == 1 &&
+        (EraChara.get(target).cflag.get(304) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:304  = 6（变量语义：CFLAG 族，304）
-        kojo.自慰 = 6;
+        EraChara.get(target).cflag.set(304, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:31`) >= 3 &&
-        (kojo.自慰 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(31) >= 3 &&
+        (EraChara.get(target).cflag.get(304) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait('');
@@ -1088,11 +1127,11 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:304  = 5（变量语义：CFLAG 族，304）
-        kojo.自慰 = 5;
+        EraChara.get(target).cflag.set(304, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:31`) < 3 &&
-        (kojo.自慰 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(31) < 3 &&
+        (EraChara.get(target).cflag.get(304) <= 3 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -1100,11 +1139,11 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:304  = 4（变量语义：CFLAG 族，304）
-        kojo.自慰 = 4;
+        EraChara.get(target).cflag.set(304, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        era.get(`abl:${target}:31`) >= 1 &&
-        (kojo.自慰 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(31) >= 1 &&
+        (EraChara.get(target).cflag.get(304) <= 2 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -1112,743 +1151,806 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:304  = 3（变量语义：CFLAG 族，304）
-        kojo.自慰 = 3;
-      } else if (kojo.自慰 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(304, 3);
+      } else if (
+        EraChara.get(target).cflag.get(304) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
         // CFLAG:304  = 2（变量语义：CFLAG 族，304）
-        kojo.自慰 = 2;
+        EraChara.get(target).cflag.set(304, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 5) {
-    if (kojo.胸爱抚 == 0) {
-      if (era.get(`talent:${target}:85`) == 1) {
+    if (EraChara.get(target).cflag.get(306) == 0) {
+      if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:306  = 1（变量语义：CFLAG 族，TARGET:306）
-      kojo.胸爱抚 = 1;
+      EraChara.get(target).cflag.set(306, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.胸爱抚 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(306) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:306  = 5（变量语义：CFLAG 族，306）
-        kojo.胸爱抚 = 5;
+        EraChara.get(target).cflag.set(306, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.胸爱抚 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(306) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:306  = 4（变量语义：CFLAG 族，306）
-        kojo.胸爱抚 = 4;
+        EraChara.get(target).cflag.set(306, 4);
       } else if (
-        era.get(`abl:${target}:1`) >= 3 &&
-        (kojo.胸爱抚 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(1) >= 3 &&
+        (EraChara.get(target).cflag.get(306) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:306  = 3（变量语义：CFLAG 族，306）
-        kojo.胸爱抚 = 3;
-      } else if (kojo.胸爱抚 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(306, 3);
+      } else if (
+        EraChara.get(target).cflag.get(306) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:306  = 2（变量语义：CFLAG 族，306）
-        kojo.胸爱抚 = 2;
+        EraChara.get(target).cflag.set(306, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 6) {
-    if (kojo.接吻 == 0 && game.train.初吻与自我口上) {
+    if (EraChara.get(target).cflag.get(307) == 0 && game.train.初吻与自我口上) {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
+        EraChara.get(target).talent.get(76) == 1 &&
         era_flag.assiplay == 0 &&
-        era.get(`tequip:${target}:89`) == 0 &&
-        era.get(`tequip:${target}:90`) == 0
+        EraChara.get(target).tequip.get(89) == 0 &&
+        EraChara.get(target).tequip.get(90) == 0
       ) {
         await era.printAndWait('');
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
+        EraChara.get(target).talent.get(85) == 1 &&
         era_flag.assiplay == 0 &&
-        era.get(`tequip:${target}:89`) == 0 &&
-        era.get(`tequip:${target}:90`) == 0
+        EraChara.get(target).tequip.get(89) == 0 &&
+        EraChara.get(target).tequip.get(90) == 0
       ) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:307  = 1（变量语义：CFLAG 族，307）
-      kojo.接吻 = 1;
+      EraChara.get(target).cflag.set(307, 1);
       return 0;
-    } else if (kojo.接吻 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    } else if (EraChara.get(target).cflag.get(307) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:307  = 1（变量语义：CFLAG 族，307）
-      kojo.接吻 = 1;
+      EraChara.get(target).cflag.set(307, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.接吻 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:307  = 5（变量语义：CFLAG 族，307）
-        kojo.接吻 = 5;
+        EraChara.get(target).cflag.set(307, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.接吻 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:307  = 4（变量语义：CFLAG 族，307）
-        kojo.接吻 = 4;
+        EraChara.get(target).cflag.set(307, 4);
       } else if (
-        era.get(`abl:${target}:10`) >= 2 &&
-        (kojo.接吻 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(10) >= 2 &&
+        (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:307  = 3（变量语义：CFLAG 族，307）
-        kojo.接吻 = 3;
-      } else if (kojo.接吻 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(307, 3);
+      } else if (
+        EraChara.get(target).cflag.get(307) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:307  = 2（变量语义：CFLAG 族，307）
-        kojo.接吻 = 2;
+        EraChara.get(target).cflag.set(307, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 7) {
-    if (kojo.自己扒开 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(308) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:308  = 1（变量语义：CFLAG 族，TARGET:308）
-      kojo.自己扒开 = 1;
+      EraChara.get(target).cflag.set(308, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.自己扒开 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(308) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:306  = 5（变量语义：CFLAG 族，306）
-        kojo.胸爱抚 = 5;
+        EraChara.get(target).cflag.set(306, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.自己扒开 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(308) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:306  = 4（变量语义：CFLAG 族，306）
-        kojo.胸爱抚 = 4;
+        EraChara.get(target).cflag.set(306, 4);
       } else if (
-        era.get(`abl:${target}:17`) >= 3 &&
-        (kojo.自己扒开 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(17) >= 3 &&
+        (EraChara.get(target).cflag.get(308) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:306  = 3（变量语义：CFLAG 族，306）
-        kojo.胸爱抚 = 3;
-      } else if (kojo.胸爱抚 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(306, 3);
+      } else if (
+        EraChara.get(target).cflag.get(306) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:306  = 2（变量语义：CFLAG 族，306）
-        kojo.胸爱抚 = 2;
+        EraChara.get(target).cflag.set(306, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 8) {
-    if (kojo.插入手指 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(309) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        era.get(`talent:${target}:85`) == 1
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).talent.get(85) == 1
       ) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:309  = 1（变量语义：CFLAG 族，TARGET:309）
-      kojo.插入手指 = 1;
+      EraChara.get(target).cflag.set(309, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.插入手指 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(309) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:309  = 5（变量语义：CFLAG 族，309）
-        kojo.插入手指 = 5;
+        EraChara.get(target).cflag.set(309, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.插入手指 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(309) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:309  = 4（变量语义：CFLAG 族，309）
-        kojo.插入手指 = 4;
+        EraChara.get(target).cflag.set(309, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.插入手指 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(309) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:309  = 3（变量语义：CFLAG 族，309）
-        kojo.插入手指 = 3;
-      } else if (kojo.插入手指 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(309, 3);
+      } else if (
+        EraChara.get(target).cflag.get(309) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:309  = 2（变量语义：CFLAG 族，309）
-        kojo.插入手指 = 2;
+        EraChara.get(target).cflag.set(309, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 9) {
-    if (kojo.舔肛 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(310) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:310  = 1（变量语义：CFLAG 族，TARGET:310）
-      kojo.舔肛 = 1;
+      EraChara.get(target).cflag.set(310, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.舔肛 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:310  = 5（变量语义：CFLAG 族，310）
-        kojo.舔肛 = 5;
+        EraChara.get(target).cflag.set(310, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.舔肛 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:310  = 4（变量语义：CFLAG 族，310）
-        kojo.舔肛 = 4;
+        EraChara.get(target).cflag.set(310, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.舔肛 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:310  = 3（变量语义：CFLAG 族，310）
-        kojo.舔肛 = 3;
-      } else if (kojo.舔肛 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(310, 3);
+      } else if (
+        EraChara.get(target).cflag.get(310) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:310  = 2（变量语义：CFLAG 族，310）
-        kojo.舔肛 = 2;
+        EraChara.get(target).cflag.set(310, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 10) {
-    if (kojo.振动宝石 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(311) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        era.get(`talent:${target}:85`) == 1
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).talent.get(85) == 1
       ) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:311  = 1（变量语义：CFLAG 族，TARGET:311）
-      kojo.振动宝石 = 1;
+      EraChara.get(target).cflag.set(311, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.振动宝石 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(311) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:311  = 5（变量语义：CFLAG 族，311）
-        kojo.振动宝石 = 5;
+        EraChara.get(target).cflag.set(311, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.振动宝石 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(311) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:311  = 4（变量语义：CFLAG 族，311）
-        kojo.振动宝石 = 4;
+        EraChara.get(target).cflag.set(311, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.振动宝石 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(311) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:311  = 3（变量语义：CFLAG 族，311）
-        kojo.振动宝石 = 3;
-      } else if (kojo.振动宝石 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(311, 3);
+      } else if (
+        EraChara.get(target).cflag.get(311) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:311  = 2（变量语义：CFLAG 族，311）
-        kojo.振动宝石 = 2;
+        EraChara.get(target).cflag.set(311, 2);
       }
       return 0;
     }
   }
 
-  if (era_flag.selectcom == 11 && era.get(`tequip:${target}:11`)) {
-    if (kojo.壶虫 == 0) {
-      if (era.get(`talent:${target}:0`) == 1) {
-        if (era.get(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 11 && EraChara.get(target).tequip.get(11)) {
+    if (EraChara.get(target).cflag.get(312) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       } else {
-        if (era.get(`talent:${target}:76`) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       }
       // CFLAG:312  = 1（变量语义：CFLAG 族，312）
-      kojo.壶虫 = 1;
+      EraChara.get(target).cflag.set(312, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.壶虫 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(312) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:312  = 5（变量语义：CFLAG 族，312）
-        kojo.壶虫 = 5;
+        EraChara.get(target).cflag.set(312, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.壶虫 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(312) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:312  = 4（变量语义：CFLAG 族，312）
-        kojo.壶虫 = 4;
+        EraChara.get(target).cflag.set(312, 4);
       } else if (
-        era.get(`abl:${target}:2`) >= 3 &&
-        (kojo.壶虫 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(312) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:312  = 3（变量语义：CFLAG 族，312）
-        kojo.壶虫 = 3;
-      } else if (kojo.壶虫 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(312, 3);
+      } else if (
+        EraChara.get(target).cflag.get(312) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:312  = 2（变量语义：CFLAG 族，312）
-        kojo.壶虫 = 2;
+        EraChara.get(target).cflag.set(312, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 11 && era.get(`tequip:${target}:11`) == 0) {
+  } else if (
+    era_flag.selectcom == 11 &&
+    EraChara.get(target).tequip.get(11) == 0
+  ) {
     if (
-      era.get(`talent:${target}:76`) == 1 &&
-      (kojo.壶虫着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(372) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:372  = 3（变量语义：CFLAG 族，372）
-      kojo.壶虫着脱 = 3;
+      EraChara.get(target).cflag.set(372, 3);
     } else if (
-      era.get(`talent:${target}:85`) == 1 &&
-      (kojo.壶虫着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(372) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:372  = 2（变量语义：CFLAG 族，372）
-      kojo.壶虫着脱 = 2;
-    } else if (kojo.壶虫着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(372, 2);
+    } else if (
+      EraChara.get(target).cflag.get(372) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait('');
       // CFLAG:372  = 1（变量语义：CFLAG 族，372）
-      kojo.壶虫着脱 = 1;
+      EraChara.get(target).cflag.set(372, 1);
     }
     return 0;
   }
 
   if (era_flag.selectcom == 12) {
-    if (kojo.振动杖 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(313) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:313  = 1（变量语义：CFLAG 族，313）
-      kojo.振动杖 = 1;
+      EraChara.get(target).cflag.set(313, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.振动杖 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(313) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:313  = 5（变量语义：CFLAG 族，313）
-        kojo.振动杖 = 5;
+        EraChara.get(target).cflag.set(313, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.振动杖 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(313) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:313  = 4（变量语义：CFLAG 族，313）
-        kojo.振动杖 = 4;
+        EraChara.get(target).cflag.set(313, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.振动杖 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(313) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:313  = 3（变量语义：CFLAG 族，313）
-        kojo.振动杖 = 3;
-      } else if (kojo.振动杖 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(313, 3);
+      } else if (
+        EraChara.get(target).cflag.get(313) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:313  = 2（变量语义：CFLAG 族，313）
-        kojo.振动杖 = 2;
+        EraChara.get(target).cflag.set(313, 2);
       }
       return 0;
     }
   }
 
-  if (era_flag.selectcom == 13 && era.get(`tequip:${target}:13`)) {
-    if (kojo.肛门虫 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 13 && EraChara.get(target).tequip.get(13)) {
+    if (EraChara.get(target).cflag.get(314) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:314  = 1（变量语义：CFLAG 族，TARGET:314）
-      kojo.肛门虫 = 1;
+      EraChara.get(target).cflag.set(314, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.肛门虫 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(314) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:314  = 6（变量语义：CFLAG 族，314）
-        kojo.肛门虫 = 6;
+        EraChara.get(target).cflag.set(314, 6);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.肛门虫 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(314) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:314  = 6（变量语义：CFLAG 族，314）
-        kojo.肛门虫 = 6;
+        EraChara.get(target).cflag.set(314, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.肛门虫 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(314) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:314  = 5（变量语义：CFLAG 族，314）
-        kojo.肛门虫 = 5;
+        EraChara.get(target).cflag.set(314, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.肛门虫 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(314) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:314  = 4（变量语义：CFLAG 族，314）
-        kojo.肛门虫 = 4;
+        EraChara.get(target).cflag.set(314, 4);
       } else if (
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.肛门虫 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(314) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:314  = 3（变量语义：CFLAG 族，314）
-        kojo.肛门虫 = 3;
-      } else if (kojo.肛门虫 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(314, 3);
+      } else if (
+        EraChara.get(target).cflag.get(314) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:314  = 2（变量语义：CFLAG 族，314）
-        kojo.肛门虫 = 2;
+        EraChara.get(target).cflag.set(314, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 13 && era.get(`tequip:${target}:13`) == 0) {
+  } else if (
+    era_flag.selectcom == 13 &&
+    EraChara.get(target).tequip.get(13) == 0
+  ) {
     if (
-      era.get(`talent:${target}:76`) == 1 &&
-      (kojo.肛门虫着脱 < 4 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(374) < 4 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:374  = 4（变量语义：CFLAG 族，374）
-      kojo.肛门虫着脱 = 4;
+      EraChara.get(target).cflag.set(374, 4);
     } else if (
-      era.get(`talent:${target}:85`) == 1 &&
-      (kojo.肛门虫着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(374) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:374  = 3（变量语义：CFLAG 族，374）
-      kojo.肛门虫着脱 = 3;
+      EraChara.get(target).cflag.set(374, 3);
     } else if (
-      era.get(`abl:${target}:3`) >= 3 &&
-      (kojo.肛门虫着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).abl.get(3) >= 3 &&
+      (EraChara.get(target).cflag.get(374) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:374  = 2（变量语义：CFLAG 族，374）
-      kojo.肛门虫着脱 = 2;
-    } else if (kojo.肛门虫着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(374, 2);
+    } else if (
+      EraChara.get(target).cflag.get(374) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait('');
       // CFLAG:374  = 1（变量语义：CFLAG 族，374）
-      kojo.肛门虫着脱 = 1;
+      EraChara.get(target).cflag.set(374, 1);
     }
     return 0;
   }
 
-  if (era_flag.selectcom == 17 && era.get(`tequip:${target}:17`)) {
-    if (kojo.飞机杯 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 17 && EraChara.get(target).tequip.get(17)) {
+    if (EraChara.get(target).cflag.get(318) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:318  = 1（变量语义：CFLAG 族，318）
-      kojo.飞机杯 = 1;
+      EraChara.get(target).cflag.set(318, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.飞机杯 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(318) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:318  = 4（变量语义：CFLAG 族，318）
-        kojo.飞机杯 = 4;
+        EraChara.get(target).cflag.set(318, 4);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.飞机杯 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(318) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:318  = 3（变量语义：CFLAG 族，318）
-        kojo.飞机杯 = 3;
-      } else if (kojo.飞机杯 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(318, 3);
+      } else if (
+        EraChara.get(target).cflag.get(318) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:318  = 2（变量语义：CFLAG 族，318）
-        kojo.飞机杯 = 2;
+        EraChara.get(target).cflag.set(318, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 17 && era.get(`tequip:${target}:17`) == 0) {
+  } else if (
+    era_flag.selectcom == 17 &&
+    EraChara.get(target).tequip.get(17) == 0
+  ) {
     if (
-      era.get(`talent:${target}:76`) == 1 &&
-      (kojo.飞机杯着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(378) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:378  = 3（变量语义：CFLAG 族，378）
-      kojo.飞机杯着脱 = 3;
+      EraChara.get(target).cflag.set(378, 3);
     } else if (
-      era.get(`talent:${target}:85`) == 1 &&
-      (kojo.飞机杯着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(378) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:378  = 2（变量语义：CFLAG 族，378）
-      kojo.飞机杯着脱 = 2;
-    } else if (kojo.飞机杯着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(378, 2);
+    } else if (
+      EraChara.get(target).cflag.get(378) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait('');
       // CFLAG:378  = 1（变量语义：CFLAG 族，378）
-      kojo.飞机杯着脱 = 1;
+      EraChara.get(target).cflag.set(378, 1);
     }
     return 0;
   }
 
-  if (era_flag.selectcom == 19 && era.get(`tequip:${target}:19`)) {
-    if (kojo.肛珠 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 19 && EraChara.get(target).tequip.get(19)) {
+    if (EraChara.get(target).cflag.get(320) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:320  = 1（变量语义：CFLAG 族，TARGET:320）
-      kojo.肛珠 = 1;
+      EraChara.get(target).cflag.set(320, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.肛珠 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(320) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:320  = 7（变量语义：CFLAG 族，320）
-        kojo.肛珠 = 7;
+        EraChara.get(target).cflag.set(320, 7);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.肛珠 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(320) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:320  = 6（变量语义：CFLAG 族，320）
-        kojo.肛珠 = 6;
+        EraChara.get(target).cflag.set(320, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.肛珠 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(320) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:320  = 5（变量语义：CFLAG 族，320）
-        kojo.肛珠 = 5;
+        EraChara.get(target).cflag.set(320, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.肛珠 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(320) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:320  = 4（变量语义：CFLAG 族，320）
-        kojo.肛珠 = 4;
+        EraChara.get(target).cflag.set(320, 4);
       } else if (
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.肛珠 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(320) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:320  = 3（变量语义：CFLAG 族，320）
-        kojo.肛珠 = 3;
-      } else if (kojo.肛珠 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(320, 3);
+      } else if (
+        EraChara.get(target).cflag.get(320) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:320  = 2（变量语义：CFLAG 族，320）
-        kojo.肛珠 = 2;
+        EraChara.get(target).cflag.set(320, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 19 && era.get(`tequip:${target}:19`) == 0) {
+  } else if (
+    era_flag.selectcom == 19 &&
+    EraChara.get(target).tequip.get(19) == 0
+  ) {
     if (
-      era.get(`talent:${target}:76`) == 1 &&
-      (kojo.肛珠着脱 < 4 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(379) < 4 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:379  = 4（变量语义：CFLAG 族，379）
-      kojo.肛珠着脱 = 4;
+      EraChara.get(target).cflag.set(379, 4);
     } else if (
-      era.get(`talent:${target}:85`) == 1 &&
-      (kojo.肛珠着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(379) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:379  = 3（变量语义：CFLAG 族，379）
-      kojo.肛珠着脱 = 3;
+      EraChara.get(target).cflag.set(379, 3);
     } else if (
-      era.get(`abl:${target}:3`) >= 3 &&
-      (kojo.肛珠着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).abl.get(3) >= 3 &&
+      (EraChara.get(target).cflag.get(379) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:379  = 2（变量语义：CFLAG 族，379）
-      kojo.肛珠着脱 = 2;
-    } else if (kojo.肛珠着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(379, 2);
+    } else if (
+      EraChara.get(target).cflag.get(379) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait('');
       // CFLAG:379  = 1（变量语义：CFLAG 族，379）
-      kojo.肛珠着脱 = 1;
+      EraChara.get(target).cflag.set(379, 1);
     }
     return 0;
   }
 
   if (era_flag.selectcom == 20) {
-    if (kojo.正常位 == 0) {
-      if (era.get(`talent:${target}:0`) == 1) {
-        if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(321) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
         } else if (
-          era.get(`talent:${target}:85`) == 1 &&
-          era.get(`abl:${target}:10`) >= 5
+          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).abl.get(10) >= 5
         ) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       } else {
-        if (era.get(`talent:${target}:76`) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       }
       // CFLAG:321  = 1（变量语义：CFLAG 族，321）
-      kojo.正常位 = 1;
+      EraChara.get(target).cflag.set(321, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.正常位 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(321) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:321  = 6（变量语义：CFLAG 族，321）
-        kojo.正常位 = 6;
+        EraChara.get(target).cflag.set(321, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.正常位 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(321) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:321  = 5（变量语义：CFLAG 族，321）
-        kojo.正常位 = 5;
+        EraChara.get(target).cflag.set(321, 5);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        era.get(`abl:${target}:2`) >= 3 &&
-        (kojo.正常位 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(321) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:321  = 4（变量语义：CFLAG 族，321）
-        kojo.正常位 = 4;
+        EraChara.get(target).cflag.set(321, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.正常位 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(321) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:321  = 3（变量语义：CFLAG 族，321）
-        kojo.正常位 = 3;
-      } else if (kojo.正常位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(321, 3);
+      } else if (
+        EraChara.get(target).cflag.get(321) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:321  = 2（变量语义：CFLAG 族，321）
-        kojo.正常位 = 2;
+        EraChara.get(target).cflag.set(321, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 21) {
-    if (kojo.背后位 == 0) {
-      if (era.get(`talent:${target}:0`) == 1) {
-        if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(322) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       } else {
-        if (era.get(`talent:${target}:76`) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       }
       // CFLAG:322  = 1（变量语义：CFLAG 族，322）
-      kojo.背后位 = 1;
+      EraChara.get(target).cflag.set(322, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.背后位 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait('');
@@ -1858,10 +1960,10 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:322  = 6（变量语义：CFLAG 族，322）
-        kojo.背后位 = 6;
+        EraChara.get(target).cflag.set(322, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.背后位 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait('');
@@ -1871,58 +1973,61 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:322  = 5（变量语义：CFLAG 族，322）
-        kojo.背后位 = 5;
+        EraChara.get(target).cflag.set(322, 5);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        era.get(`abl:${target}:2`) >= 3 &&
-        (kojo.背后位 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:322  = 4（变量语义：CFLAG 族，322）
-        kojo.背后位 = 4;
+        EraChara.get(target).cflag.set(322, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.背后位 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:322  = 3（变量语义：CFLAG 族，322）
-        kojo.背后位 = 3;
-      } else if (kojo.背后位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(322, 3);
+      } else if (
+        EraChara.get(target).cflag.get(322) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
 
         // CFLAG:322  = 2（变量语义：CFLAG 族，322）
-        kojo.背后位 = 2;
+        EraChara.get(target).cflag.set(322, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 22) {
-    if (kojo.对面座位 == 0) {
-      if (era.get(`talent:${target}:0`) == 1) {
-        if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(323) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       } else {
-        if (era.get(`talent:${target}:76`) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       }
       // CFLAG:323  = 1（变量语义：CFLAG 族，323）
-      kojo.对面座位 = 1;
+      EraChara.get(target).cflag.set(323, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.对面座位 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(323) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait('');
@@ -1932,10 +2037,10 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:323  = 6（变量语义：CFLAG 族，323）
-        kojo.对面座位 = 6;
+        EraChara.get(target).cflag.set(323, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.对面座位 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(323) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait('');
@@ -1945,57 +2050,60 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:323  = 5（变量语义：CFLAG 族，323）
-        kojo.对面座位 = 5;
+        EraChara.get(target).cflag.set(323, 5);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        era.get(`abl:${target}:2`) >= 3 &&
-        (kojo.对面座位 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(323) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:323  = 4（变量语义：CFLAG 族，323）
-        kojo.对面座位 = 4;
+        EraChara.get(target).cflag.set(323, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.对面座位 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(323) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:323  = 3（变量语义：CFLAG 族，323）
-        kojo.对面座位 = 3;
-      } else if (kojo.对面座位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(323, 3);
+      } else if (
+        EraChara.get(target).cflag.get(323) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:323  = 2（变量语义：CFLAG 族，323）
-        kojo.对面座位 = 2;
+        EraChara.get(target).cflag.set(323, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 23) {
-    if (kojo.背面座位 == 0) {
-      if (era.get(`talent:${target}:0`) == 1) {
-        if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(324) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       } else {
-        if (era.get(`talent:${target}:76`) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       }
       // CFLAG:324  = 1（变量语义：CFLAG 族，324）
-      kojo.背面座位 = 1;
+      EraChara.get(target).cflag.set(324, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.背面座位 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(324) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait('');
@@ -2005,10 +2113,10 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:324  = 6（变量语义：CFLAG 族，324）
-        kojo.背面座位 = 6;
+        EraChara.get(target).cflag.set(324, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.背面座位 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(324) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait('');
@@ -2018,48 +2126,51 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:324  = 5（变量语义：CFLAG 族，324）
-        kojo.背面座位 = 5;
+        EraChara.get(target).cflag.set(324, 5);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        era.get(`abl:${target}:2`) >= 3 &&
-        (kojo.背面座位 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(324) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:324  = 4（变量语义：CFLAG 族，324）
-        kojo.背面座位 = 4;
+        EraChara.get(target).cflag.set(324, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.背面座位 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(324) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:324  = 3（变量语义：CFLAG 族，324）
-        kojo.背面座位 = 3;
-      } else if (kojo.背面座位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(324, 3);
+      } else if (
+        EraChara.get(target).cflag.get(324) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:324  = 2（变量语义：CFLAG 族，324）
-        kojo.背面座位 = 2;
+        EraChara.get(target).cflag.set(324, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 26) {
-    if (kojo.正常位肛交 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(327) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:327  = 1（变量语义：CFLAG 族，TARGET:327）
-      kojo.正常位肛交 = 1;
+      EraChara.get(target).cflag.set(327, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.正常位肛交 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(327) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait('');
@@ -2069,18 +2180,18 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:327  = 7（变量语义：CFLAG 族，327）
-        kojo.正常位肛交 = 7;
+        EraChara.get(target).cflag.set(327, 7);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.正常位肛交 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(327) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:327  = 6（变量语义：CFLAG 族，327）
-        kojo.正常位肛交 = 6;
+        EraChara.get(target).cflag.set(327, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.正常位肛交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(327) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -2088,47 +2199,50 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:327  = 5（变量语义：CFLAG 族，327）
-        kojo.正常位肛交 = 5;
+        EraChara.get(target).cflag.set(327, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.正常位肛交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(327) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:327  = 4（变量语义：CFLAG 族，327）
-        kojo.正常位肛交 = 4;
+        EraChara.get(target).cflag.set(327, 4);
       } else if (
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.正常位肛交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(327) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:327  = 3（变量语义：CFLAG 族，327）
-        kojo.正常位肛交 = 3;
-      } else if (kojo.正常位肛交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(327, 3);
+      } else if (
+        EraChara.get(target).cflag.get(327) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:327  = 2（变量语义：CFLAG 族，327）
-        kojo.正常位肛交 = 2;
+        EraChara.get(target).cflag.set(327, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 27) {
-    if (kojo.背后位肛交 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(328) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:328  = 1（变量语义：CFLAG 族，TARGET:328）
-      kojo.背后位肛交 = 1;
+      EraChara.get(target).cflag.set(328, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.背后位肛交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -2136,47 +2250,50 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:328  = 5（变量语义：CFLAG 族，328）
-        kojo.背后位肛交 = 5;
+        EraChara.get(target).cflag.set(328, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.背后位肛交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:328  = 4（变量语义：CFLAG 族，328）
-        kojo.背后位肛交 = 4;
+        EraChara.get(target).cflag.set(328, 4);
       } else if (
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.背后位肛交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:328  = 3（变量语义：CFLAG 族，328）
-        kojo.背后位肛交 = 3;
-      } else if (kojo.背后位肛交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(328, 3);
+      } else if (
+        EraChara.get(target).cflag.get(328) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:328  = 2（变量语义：CFLAG 族，328）
-        kojo.背后位肛交 = 2;
+        EraChara.get(target).cflag.set(328, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 28) {
-    if (kojo.对面座位肛交 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(329) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:329  = 1（变量语义：CFLAG 族，TARGET:329）
-      kojo.对面座位肛交 = 1;
+      EraChara.get(target).cflag.set(329, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.对面座位肛交 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(329) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait('');
@@ -2186,18 +2303,18 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:329  = 7（变量语义：CFLAG 族，329）
-        kojo.对面座位肛交 = 7;
+        EraChara.get(target).cflag.set(329, 7);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.对面座位肛交 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(329) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:329  = 6（变量语义：CFLAG 族，329）
-        kojo.对面座位肛交 = 6;
+        EraChara.get(target).cflag.set(329, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.对面座位肛交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(329) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -2205,47 +2322,50 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:329  = 5（变量语义：CFLAG 族，329）
-        kojo.对面座位肛交 = 5;
+        EraChara.get(target).cflag.set(329, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.对面座位肛交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(329) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:329  = 4（变量语义：CFLAG 族，329）
-        kojo.对面座位肛交 = 4;
+        EraChara.get(target).cflag.set(329, 4);
       } else if (
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.对面座位肛交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(329) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:329  = 3（变量语义：CFLAG 族，329）
-        kojo.对面座位肛交 = 3;
-      } else if (kojo.对面座位肛交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(329, 3);
+      } else if (
+        EraChara.get(target).cflag.get(329) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:329  = 2（变量语义：CFLAG 族，329）
-        kojo.对面座位肛交 = 2;
+        EraChara.get(target).cflag.set(329, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 29) {
-    if (kojo.背面座位肛交 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(330) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:330  = 1（变量语义：CFLAG 族，TARGET:330）
-      kojo.背面座位肛交 = 1;
+      EraChara.get(target).cflag.set(330, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.背面座位肛交 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(330) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -2253,18 +2373,18 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:330  = 7（变量语义：CFLAG 族，330）
-        kojo.背面座位肛交 = 7;
+        EraChara.get(target).cflag.set(330, 7);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.背面座位肛交 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(330) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:330  = 6（变量语义：CFLAG 族，330）
-        kojo.背面座位肛交 = 6;
+        EraChara.get(target).cflag.set(330, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.背面座位肛交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(330) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -2272,49 +2392,52 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:330  = 5（变量语义：CFLAG 族，330）
-        kojo.背面座位肛交 = 5;
+        EraChara.get(target).cflag.set(330, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.背面座位肛交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(330) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:330  = 4（变量语义：CFLAG 族，330）
-        kojo.背面座位肛交 = 4;
+        EraChara.get(target).cflag.set(330, 4);
       } else if (
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.背面座位肛交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(330) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:330  = 3（变量语义：CFLAG 族，330）
-        kojo.背面座位肛交 = 3;
-      } else if (kojo.背面座位肛交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(330, 3);
+      } else if (
+        EraChara.get(target).cflag.get(330) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:330  = 2（变量语义：CFLAG 族，330）
-        kojo.背面座位肛交 = 2;
+        EraChara.get(target).cflag.set(330, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 30) {
-    if (kojo.手淫 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(331) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:331  = 1（变量语义：CFLAG 族，TARGET:331）
-      kojo.手淫 = 1;
+      EraChara.get(target).cflag.set(331, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.手淫 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -2322,11 +2445,11 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:331  = 6（变量语义：CFLAG 族，331）
-        kojo.手淫 = 6;
+        EraChara.get(target).cflag.set(331, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.手淫 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -2334,106 +2457,112 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:331  = 5（变量语义：CFLAG 族，331）
-        kojo.手淫 = 5;
+        EraChara.get(target).cflag.set(331, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.手淫 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:331  = 4（变量语义：CFLAG 族，331）
-        kojo.手淫 = 4;
+        EraChara.get(target).cflag.set(331, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.手淫 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:331  = 3（变量语义：CFLAG 族，331）
-        kojo.手淫 = 3;
-      } else if (kojo.手淫 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(331, 3);
+      } else if (
+        EraChara.get(target).cflag.get(331) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:331  = 2（变量语义：CFLAG 族，331）
-        kojo.手淫 = 2;
+        EraChara.get(target).cflag.set(331, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 31) {
-    if (kojo.口交_奴 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(332) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:332  = 1（变量语义：CFLAG 族，TARGET:332）
-      kojo.口交_奴 = 1;
+      EraChara.get(target).cflag.set(332, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.口交_奴 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:332  = 6（变量语义：CFLAG 族，332）
-        kojo.口交_奴 = 6;
+        EraChara.get(target).cflag.set(332, 6);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.口交_奴 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:332  = 5（变量语义：CFLAG 族，332）
-        kojo.口交_奴 = 5;
+        EraChara.get(target).cflag.set(332, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.口交_奴 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.print('');
         await era.printAndWait('');
         // CFLAG:332  = 4（变量语义：CFLAG 族，332）
-        kojo.口交_奴 = 4;
+        EraChara.get(target).cflag.set(332, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.口交_奴 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.print('');
         await era.printAndWait('');
         // CFLAG:332  = 3（变量语义：CFLAG 族，332）
-        kojo.口交_奴 = 3;
-      } else if (kojo.口交_奴 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(332, 3);
+      } else if (
+        EraChara.get(target).cflag.get(332) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:332  = 2（变量语义：CFLAG 族，332）
-        kojo.口交_奴 = 2;
+        EraChara.get(target).cflag.set(332, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 32) {
-    if (kojo.乳交 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(333) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:333  = 1（变量语义：CFLAG 族，TARGET:333）
-      kojo.乳交 = 1;
+      EraChara.get(target).cflag.set(333, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.口交_奴 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(332) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -2441,18 +2570,18 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:333  = 6（变量语义：CFLAG 族，333）
-        kojo.乳交 = 6;
+        EraChara.get(target).cflag.set(333, 6);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.口交_奴 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(332) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:333  = 5（变量语义：CFLAG 族，333）
-        kojo.乳交 = 5;
+        EraChara.get(target).cflag.set(333, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.乳交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(333) <= 3 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -2460,103 +2589,109 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:333  = 4（变量语义：CFLAG 族，333）
-        kojo.乳交 = 4;
+        EraChara.get(target).cflag.set(333, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.乳交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(333) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:333  = 3（变量语义：CFLAG 族，333）
-        kojo.乳交 = 3;
-      } else if (kojo.乳交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(333, 3);
+      } else if (
+        EraChara.get(target).cflag.get(333) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:333  = 2（变量语义：CFLAG 族，333）
-        kojo.乳交 = 2;
+        EraChara.get(target).cflag.set(333, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 33) {
-    if (kojo.股间性交 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(334) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:334  = 1（变量语义：CFLAG 族，TARGET:334）
-      kojo.股间性交 = 1;
+      EraChara.get(target).cflag.set(334, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`talent:${target}:0`) == 1 &&
-        (kojo.股间性交 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(0) == 1 &&
+        (EraChara.get(target).cflag.get(334) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:334  = 6（变量语义：CFLAG 族，334）
-        kojo.股间性交 = 6;
+        EraChara.get(target).cflag.set(334, 6);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.股间性交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(334) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:334  = 5（变量语义：CFLAG 族，334）
-        kojo.股间性交 = 5;
+        EraChara.get(target).cflag.set(334, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`talent:${target}:0`) == 1 &&
-        (kojo.股间性交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(0) == 1 &&
+        (EraChara.get(target).cflag.get(334) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         await era.printAndWait('');
         // CFLAG:334  = 4（变量语义：CFLAG 族，334）
-        kojo.股间性交 = 4;
+        EraChara.get(target).cflag.set(334, 4);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.股间性交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(334) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         await era.printAndWait('');
         // CFLAG:334  = 3（变量语义：CFLAG 族，334）
-        kojo.股间性交 = 3;
-      } else if (kojo.股间性交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(334, 3);
+      } else if (
+        EraChara.get(target).cflag.get(334) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:334  = 2（变量语义：CFLAG 族，334）
-        kojo.股间性交 = 2;
+        EraChara.get(target).cflag.set(334, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 34) {
-    if (kojo.骑乘位 == 0) {
-      if (era.get(`talent:${target}:0`) == 1) {
-        if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(335) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       } else {
-        if (era.get(`talent:${target}:76`) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       }
       // CFLAG:TARGET:335  = 1（变量语义：CFLAG 族，TARGET:335）
-      kojo.骑乘位 = 1;
+      EraChara.get(target).cflag.set(335, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.骑乘位 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
           await era.printAndWait('');
@@ -2568,10 +2703,10 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:335  = 6（变量语义：CFLAG 族，335）
-        kojo.骑乘位 = 6;
+        EraChara.get(target).cflag.set(335, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.骑乘位 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
           await era.print('');
@@ -2583,11 +2718,11 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:335  = 5（变量语义：CFLAG 族，335）
-        kojo.骑乘位 = 5;
+        EraChara.get(target).cflag.set(335, 5);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        era.get(`abl:${target}:2`) >= 3 &&
-        (kojo.骑乘位 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
           await era.printAndWait('');
@@ -2599,84 +2734,90 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:335  = 4（变量语义：CFLAG 族，335）
-        kojo.骑乘位 = 4;
+        EraChara.get(target).cflag.set(335, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.骑乘位 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.print('');
         await era.printAndWait('');
         // CFLAG:335  = 3（变量语义：CFLAG 族，335）
-        kojo.骑乘位 = 3;
-      } else if (kojo.骑乘位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(335, 3);
+      } else if (
+        EraChara.get(target).cflag.get(335) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:335  = 2（变量语义：CFLAG 族，335）
-        kojo.骑乘位 = 2;
+        EraChara.get(target).cflag.set(335, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 35) {
-    if (kojo.全身擦洗 == 0) {
-      if (era.get(`abl:${target}:16`) >= 3) {
+    if (EraChara.get(target).cflag.get(336) == 0) {
+      if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:336  = 1（变量语义：CFLAG 族，TARGET:336）
-      kojo.全身擦洗 = 1;
+      EraChara.get(target).cflag.set(336, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.全身擦洗 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(336) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:336  = 5（变量语义：CFLAG 族，336）
-        kojo.全身擦洗 = 5;
+        EraChara.get(target).cflag.set(336, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.全身擦洗 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(336) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:336  = 4（变量语义：CFLAG 族，336）
-        kojo.全身擦洗 = 4;
+        EraChara.get(target).cflag.set(336, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.全身擦洗 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(336) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:336  = 3（变量语义：CFLAG 族，336）
-        kojo.全身擦洗 = 3;
-      } else if (kojo.全身擦洗 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(336, 3);
+      } else if (
+        EraChara.get(target).cflag.get(336) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:336  = 2（变量语义：CFLAG 族，336）
-        kojo.全身擦洗 = 2;
+        EraChara.get(target).cflag.set(336, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 36) {
-    if (kojo.骑乘位肛交 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(337) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:337  = 1（变量语义：CFLAG 族，TARGET:337）
-      kojo.骑乘位肛交 = 1;
+      EraChara.get(target).cflag.set(337, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.骑乘位肛交 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(337) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -2684,18 +2825,18 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:337  = 7（变量语义：CFLAG 族，337）
-        kojo.骑乘位肛交 = 7;
+        EraChara.get(target).cflag.set(337, 7);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.骑乘位肛交 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(337) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:337  = 6（变量语义：CFLAG 族，337）
-        kojo.骑乘位肛交 = 6;
+        EraChara.get(target).cflag.set(337, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.骑乘位肛交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(337) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -2703,712 +2844,770 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:337  = 5（变量语义：CFLAG 族，337）
-        kojo.骑乘位肛交 = 5;
+        EraChara.get(target).cflag.set(337, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.骑乘位肛交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(337) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:337  = 4（变量语义：CFLAG 族，337）
-        kojo.骑乘位肛交 = 4;
+        EraChara.get(target).cflag.set(337, 4);
       } else if (
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.骑乘位肛交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(337) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:337  = 3（变量语义：CFLAG 族，337）
-        kojo.骑乘位肛交 = 3;
-      } else if (kojo.骑乘位肛交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(337, 3);
+      } else if (
+        EraChara.get(target).cflag.get(337) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:337  = 2（变量语义：CFLAG 族，337）
-        kojo.骑乘位肛交 = 2;
+        EraChara.get(target).cflag.set(337, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 37) {
-    if (kojo.肛门侍奉 == 0) {
-      if (era.get(`abl:${target}:16`) >= 3) {
+    if (EraChara.get(target).cflag.get(338) == 0) {
+      if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:338  = 1（变量语义：CFLAG 族，TARGET:338）
-      kojo.肛门侍奉 = 1;
+      EraChara.get(target).cflag.set(338, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.肛门侍奉 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:338  = 5（变量语义：CFLAG 族，338）
-        kojo.肛门侍奉 = 5;
+        EraChara.get(target).cflag.set(338, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.肛门侍奉 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.print('');
         // CFLAG:338  = 4（变量语义：CFLAG 族，338）
-        kojo.肛门侍奉 = 4;
+        EraChara.get(target).cflag.set(338, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.肛门侍奉 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:338  = 3（变量语义：CFLAG 族，338）
-        kojo.肛门侍奉 = 3;
-      } else if (kojo.肛门侍奉 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(338, 3);
+      } else if (
+        EraChara.get(target).cflag.get(338) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:338  = 2（变量语义：CFLAG 族，338）
-        kojo.肛门侍奉 = 2;
+        EraChara.get(target).cflag.set(338, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 40) {
-    if (kojo.打屁股 == 0) {
+    if (EraChara.get(target).cflag.get(341) == 0) {
       await era.printAndWait('');
       // CFLAG:TARGET:341  = 1（变量语义：CFLAG 族，TARGET:341）
-      kojo.打屁股 = 1;
+      EraChara.get(target).cflag.set(341, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.打屁股 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(341) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:341  = 5（变量语义：CFLAG 族，TARGET:341）
-        kojo.打屁股 = 5;
+        EraChara.get(target).cflag.set(341, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.打屁股 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(341) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:341  = 4（变量语义：CFLAG 族，TARGET:341）
-        kojo.打屁股 = 4;
+        EraChara.get(target).cflag.set(341, 4);
         return 0;
       } else if (
-        era.get(`mark:${target}:0`) == 3 &&
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.打屁股 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(0) == 3 &&
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(341) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:341  = 3（变量语义：CFLAG 族，TARGET:341）
-        kojo.打屁股 = 3;
+        EraChara.get(target).cflag.set(341, 3);
         return 0;
-      } else if (kojo.打屁股 <= 1 && game.kojo.口上开关 == 2) {
+      } else if (
+        EraChara.get(target).cflag.get(341) <= 1 &&
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:TARGET:341  = 2（变量语义：CFLAG 族，TARGET:341）
-        kojo.打屁股 = 2;
+        EraChara.get(target).cflag.set(341, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 41) {
-    if (kojo.鞭 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(342) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:342  = 1（变量语义：CFLAG 族，TARGET:342）
-      kojo.鞭 = 1;
+      EraChara.get(target).cflag.set(342, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:21`) >= 5 &&
-        (kojo.鞭 <= 8 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(342) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:342  = 9（变量语义：CFLAG 族，TARGET:342）
-        kojo.鞭 = 9;
+        EraChara.get(target).cflag.set(342, 9);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.鞭 <= 7 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(342) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:342  = 8（变量语义：CFLAG 族，TARGET:342）
-        kojo.鞭 = 8;
+        EraChara.get(target).cflag.set(342, 8);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.鞭 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(342) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:342  = 7（变量语义：CFLAG 族，TARGET:342）
-        kojo.鞭 = 7;
+        EraChara.get(target).cflag.set(342, 7);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:21`) >= 5 &&
-        (kojo.鞭 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(342) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:342  = 6（变量语义：CFLAG 族，TARGET:342）
-        kojo.鞭 = 6;
+        EraChara.get(target).cflag.set(342, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.鞭 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(342) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:342  = 5（变量语义：CFLAG 族，TARGET:342）
-        kojo.鞭 = 5;
+        EraChara.get(target).cflag.set(342, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.鞭 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(342) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:342  = 4（变量语义：CFLAG 族，TARGET:342）
-        kojo.鞭 = 4;
+        EraChara.get(target).cflag.set(342, 4);
       } else if (
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.鞭 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(342) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:342  = 3（变量语义：CFLAG 族，TARGET:342）
-        kojo.鞭 = 3;
-      } else if (kojo.骑乘位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(342, 3);
+      } else if (
+        EraChara.get(target).cflag.get(335) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:TARGET:342  = 2（变量语义：CFLAG 族，TARGET:342）
-        kojo.鞭 = 2;
+        EraChara.get(target).cflag.set(342, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 42) {
-    if (kojo.针 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(343) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:343  = 1（变量语义：CFLAG 族，TARGET:343）
-      kojo.针 = 1;
+      EraChara.get(target).cflag.set(343, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:21`) >= 5 &&
-        (kojo.针 <= 8 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(343) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:343  = 9（变量语义：CFLAG 族，TARGET:343）
-        kojo.针 = 9;
+        EraChara.get(target).cflag.set(343, 9);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.针 <= 7 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(343) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:343  = 8（变量语义：CFLAG 族，TARGET:343）
-        kojo.针 = 8;
+        EraChara.get(target).cflag.set(343, 8);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.针 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(343) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:343  = 7（变量语义：CFLAG 族，TARGET:343）
-        kojo.针 = 7;
+        EraChara.get(target).cflag.set(343, 7);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:21`) >= 5 &&
-        (kojo.针 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(343) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:343  = 6（变量语义：CFLAG 族，TARGET:343）
-        kojo.针 = 6;
+        EraChara.get(target).cflag.set(343, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.针 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(343) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:343  = 5（变量语义：CFLAG 族，TARGET:343）
-        kojo.针 = 5;
+        EraChara.get(target).cflag.set(343, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.针 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(343) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:343  = 4（变量语义：CFLAG 族，TARGET:343）
-        kojo.针 = 4;
+        EraChara.get(target).cflag.set(343, 4);
       } else if (
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.针 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(343) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:343  = 3（变量语义：CFLAG 族，TARGET:343）
-        kojo.针 = 3;
-      } else if (kojo.针 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(343, 3);
+      } else if (
+        EraChara.get(target).cflag.get(343) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:TARGET:343  = 2（变量语义：CFLAG 族，TARGET:343）
-        kojo.针 = 2;
+        EraChara.get(target).cflag.set(343, 2);
       }
       return 0;
     }
   }
 
-  if (era_flag.selectcom == 43 && era.get(`tequip:${target}:43`)) {
-    if (kojo.眼罩 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 43 && EraChara.get(target).tequip.get(43)) {
+    if (EraChara.get(target).cflag.get(344) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:344  = 1（变量语义：CFLAG 族，TARGET:344）
-      kojo.眼罩 = 1;
+      EraChara.get(target).cflag.set(344, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:21`) >= 5 &&
-        (kojo.眼罩 <= 8 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(344) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 9（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 9;
+        EraChara.get(target).cflag.set(344, 9);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.眼罩 <= 7 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(344) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 8（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 8;
+        EraChara.get(target).cflag.set(344, 8);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.眼罩 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(344) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 7（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 7;
+        EraChara.get(target).cflag.set(344, 7);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:21`) >= 5 &&
-        (kojo.眼罩 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(344) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 6（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 6;
+        EraChara.get(target).cflag.set(344, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.眼罩 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(344) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 5（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 5;
+        EraChara.get(target).cflag.set(344, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.眼罩 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(344) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 4（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 4;
+        EraChara.get(target).cflag.set(344, 4);
       } else if (
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.眼罩 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(344) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 3（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 3;
-      } else if (kojo.眼罩 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(344, 3);
+      } else if (
+        EraChara.get(target).cflag.get(344) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 2（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 2;
+        EraChara.get(target).cflag.set(344, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 43 && era.get(`tequip:${target}:43`) == 0) {
+  } else if (
+    era_flag.selectcom == 43 &&
+    EraChara.get(target).tequip.get(43) == 0
+  ) {
     if (
-      era.get(`talent:${target}:76`) == 1 &&
-      (kojo.眼罩着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(380) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:380  = 3（变量语义：CFLAG 族，380）
-      kojo.眼罩着脱 = 3;
+      EraChara.get(target).cflag.set(380, 3);
     } else if (
-      era.get(`talent:${target}:85`) == 1 &&
-      (kojo.眼罩着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(380) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:380  = 2（变量语义：CFLAG 族，380）
-      kojo.眼罩着脱 = 2;
-    } else if (kojo.眼罩着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(380, 2);
+    } else if (
+      EraChara.get(target).cflag.get(380) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait('');
       // CFLAG:380  = 1（变量语义：CFLAG 族，380）
-      kojo.眼罩着脱 = 1;
+      EraChara.get(target).cflag.set(380, 1);
     }
     return 0;
   }
 
-  if (era_flag.selectcom == 44 && era.get(`tequip:${target}:44`)) {
-    if (kojo.绳子 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 44 && EraChara.get(target).tequip.get(44)) {
+    if (EraChara.get(target).cflag.get(345) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:345  = 1（变量语义：CFLAG 族，TARGET:345）
-      kojo.绳子 = 1;
+      EraChara.get(target).cflag.set(345, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:21`) >= 5 &&
-        (kojo.绳子 <= 8 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(345) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:345  = 9（变量语义：CFLAG 族，TARGET:345）
-        kojo.绳子 = 9;
+        EraChara.get(target).cflag.set(345, 9);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.绳子 <= 7 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(345) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:345  = 8（变量语义：CFLAG 族，TARGET:345）
-        kojo.绳子 = 8;
+        EraChara.get(target).cflag.set(345, 8);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.绳子 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(345) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:345  = 7（变量语义：CFLAG 族，TARGET:345）
-        kojo.绳子 = 7;
+        EraChara.get(target).cflag.set(345, 7);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:21`) >= 5 &&
-        (kojo.绳子 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(345) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:345  = 6（变量语义：CFLAG 族，TARGET:345）
-        kojo.绳子 = 6;
+        EraChara.get(target).cflag.set(345, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.绳子 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(345) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:345  = 5（变量语义：CFLAG 族，TARGET:345）
-        kojo.绳子 = 5;
+        EraChara.get(target).cflag.set(345, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.绳子 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(345) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:345  = 4（变量语义：CFLAG 族，TARGET:345）
-        kojo.绳子 = 4;
+        EraChara.get(target).cflag.set(345, 4);
       } else if (
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.绳子 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(345) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:345  = 3（变量语义：CFLAG 族，TARGET:345）
-        kojo.绳子 = 3;
-      } else if (kojo.绳子 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(345, 3);
+      } else if (
+        EraChara.get(target).cflag.get(345) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:TARGET:345  = 2（变量语义：CFLAG 族，TARGET:345）
-        kojo.绳子 = 2;
+        EraChara.get(target).cflag.set(345, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 44 && era.get(`tequip:${target}:44`) == 0) {
+  } else if (
+    era_flag.selectcom == 44 &&
+    EraChara.get(target).tequip.get(44) == 0
+  ) {
     if (
-      era.get(`talent:${target}:76`) == 1 &&
-      (kojo.绳子着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:385  = 2（变量语义：CFLAG 族，385）
-      kojo.绳子着脱 = 2;
+      EraChara.get(target).cflag.set(385, 2);
     } else if (
-      era.get(`talent:${target}:85`) == 1 &&
-      (kojo.绳子着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:385  = 2（变量语义：CFLAG 族，385）
-      kojo.绳子着脱 = 2;
-    } else if (kojo.绳子着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(385, 2);
+    } else if (
+      EraChara.get(target).cflag.get(385) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait('');
       // CFLAG:385  = 1（变量语义：CFLAG 族，385）
-      kojo.绳子着脱 = 1;
+      EraChara.get(target).cflag.set(385, 1);
     }
     return 0;
   }
 
-  if (era_flag.selectcom == 45 && era.get(`tequip:${target}:45`)) {
-    if (kojo.口塞 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 45 && EraChara.get(target).tequip.get(45)) {
+    if (EraChara.get(target).cflag.get(346) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:346  = 1（变量语义：CFLAG 族，TARGET:346）
-      kojo.口塞 = 1;
+      EraChara.get(target).cflag.set(346, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:21`) >= 5 &&
-        (kojo.口塞 <= 8 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(346) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:346  = 9（变量语义：CFLAG 族，TARGET:346）
-        kojo.口塞 = 9;
+        EraChara.get(target).cflag.set(346, 9);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.口塞 <= 7 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(346) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:346  = 8（变量语义：CFLAG 族，TARGET:346）
-        kojo.口塞 = 8;
+        EraChara.get(target).cflag.set(346, 8);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.口塞 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(346) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:346  = 7（变量语义：CFLAG 族，TARGET:346）
-        kojo.口塞 = 7;
+        EraChara.get(target).cflag.set(346, 7);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:21`) >= 5 &&
-        (kojo.口塞 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(346) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:346  = 6（变量语义：CFLAG 族，TARGET:346）
-        kojo.口塞 = 6;
+        EraChara.get(target).cflag.set(346, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.口塞 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(346) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:346  = 5（变量语义：CFLAG 族，TARGET:346）
-        kojo.口塞 = 5;
+        EraChara.get(target).cflag.set(346, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.口塞 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(346) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:346  = 4（变量语义：CFLAG 族，TARGET:346）
-        kojo.口塞 = 4;
+        EraChara.get(target).cflag.set(346, 4);
       } else if (
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.口塞 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(346) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:346  = 3（变量语义：CFLAG 族，TARGET:346）
-        kojo.口塞 = 3;
-      } else if (kojo.口塞 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(346, 3);
+      } else if (
+        EraChara.get(target).cflag.get(346) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:TARGET:346  = 2（变量语义：CFLAG 族，TARGET:346）
-        kojo.口塞 = 2;
+        EraChara.get(target).cflag.set(346, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 45 && era.get(`tequip:${target}:45`) == 0) {
+  } else if (
+    era_flag.selectcom == 45 &&
+    EraChara.get(target).tequip.get(45) == 0
+  ) {
     if (
-      era.get(`talent:${target}:76`) == 1 &&
-      (kojo.口塞着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(386) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:386  = 3（变量语义：CFLAG 族，386）
-      kojo.口塞着脱 = 3;
+      EraChara.get(target).cflag.set(386, 3);
     } else if (
-      era.get(`talent:${target}:85`) == 1 &&
-      (kojo.口塞着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(386) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:386  = 2（变量语义：CFLAG 族，386）
-      kojo.口塞着脱 = 2;
-    } else if (kojo.口塞着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(386, 2);
+    } else if (
+      EraChara.get(target).cflag.get(386) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait('');
       // CFLAG:386  = 1（变量语义：CFLAG 族，386）
-      kojo.口塞着脱 = 1;
+      EraChara.get(target).cflag.set(386, 1);
     }
     return 0;
   }
 
-  if (era_flag.selectcom == 46 && era.get(`tequip:${target}:46`)) {
-    if (kojo.灌肠肛塞 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 46 && EraChara.get(target).tequip.get(46)) {
+    if (EraChara.get(target).cflag.get(347) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:347  = 1（变量语义：CFLAG 族，TARGET:347）
-      kojo.灌肠肛塞 = 1;
+      EraChara.get(target).cflag.set(347, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.灌肠肛塞 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(347) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:347  = 7（变量语义：CFLAG 族，347）
-        kojo.灌肠肛塞 = 7;
+        EraChara.get(target).cflag.set(347, 7);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.灌肠肛塞 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(347) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:347  = 6（变量语义：CFLAG 族，347）
-        kojo.灌肠肛塞 = 6;
+        EraChara.get(target).cflag.set(347, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.灌肠肛塞 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(347) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:347  = 5（变量语义：CFLAG 族，347）
-        kojo.灌肠肛塞 = 5;
+        EraChara.get(target).cflag.set(347, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.灌肠肛塞 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(347) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:347  = 4（变量语义：CFLAG 族，347）
-        kojo.灌肠肛塞 = 4;
+        EraChara.get(target).cflag.set(347, 4);
       } else if (
-        era.get(`abl:${target}:3`) >= 3 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.灌肠肛塞 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(347) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:347  = 3（变量语义：CFLAG 族，347）
-        kojo.灌肠肛塞 = 3;
-      } else if (kojo.灌肠肛塞 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(347, 3);
+      } else if (
+        EraChara.get(target).cflag.get(347) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:347  = 2（变量语义：CFLAG 族，347）
-        kojo.灌肠肛塞 = 2;
+        EraChara.get(target).cflag.set(347, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 55) {
-    if (kojo.放置PLAY == 0) {
-      if (era.get(`talent:${target}:85`) == 1) {
+    if (EraChara.get(target).cflag.get(356) == 0) {
+      if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:356  = 1（变量语义：CFLAG 族，356）
-      kojo.放置PLAY = 1;
+      EraChara.get(target).cflag.set(356, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`palam:${target}:5`) >= PALAMLV[3] &&
-        (kojo.放置PLAY <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).param.get(5) >= PALAMLV[3] &&
+        (EraChara.get(target).cflag.get(356) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:356  = 4（变量语义：CFLAG 族，356）
-        kojo.放置PLAY = 4;
+        EraChara.get(target).cflag.set(356, 4);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.放置PLAY <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(356) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:356  = 3（变量语义：CFLAG 族，356）
-        kojo.放置PLAY = 3;
-      } else if (kojo.放置PLAY <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(356, 3);
+      } else if (
+        EraChara.get(target).cflag.get(356) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:356  = 2（变量语义：CFLAG 族，356）
-        kojo.放置PLAY = 2;
+        EraChara.get(target).cflag.set(356, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 56) {
-    if (kojo.交谈 == 0) {
-      if (era.get(`tequip:${target}:53`)) {
-        if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(357) == 0) {
+      if (EraChara.get(target).tequip.get(53)) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       } else {
-        if (era.get(`talent:${target}:76`) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       }
       // CFLAG:357  = 1（变量语义：CFLAG 族，357）
-      kojo.交谈 = 1;
+      EraChara.get(target).cflag.set(357, 1);
       return 0;
     } else {
-      if (era.get(`tequip:${target}:53`)) {
+      if (EraChara.get(target).tequip.get(53)) {
         if (
-          era.get(`talent:${target}:76`) == 1 &&
-          (kojo.交谈 <= 3 || game.kojo.口上开关 == 2)
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(357) <= 3 ||
+            era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait('');
           // CFLAG:357  = 4（变量语义：CFLAG 族，357）
-          kojo.交谈 = 4;
+          EraChara.get(target).cflag.set(357, 4);
         } else if (
-          era.get(`talent:${target}:85`) == 1 &&
-          (kojo.交谈 <= 2 || game.kojo.口上开关 == 2)
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(357) <= 2 ||
+            era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait('');
           // CFLAG:357  = 3（变量语义：CFLAG 族，357）
-          kojo.交谈 = 3;
-        } else if (kojo.交谈 <= 1 || game.kojo.口上开关 == 2) {
+          EraChara.get(target).cflag.set(357, 3);
+        } else if (
+          EraChara.get(target).cflag.get(357) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
           await era.printAndWait('');
           // CFLAG:357  = 2（变量语义：CFLAG 族，357）
-          kojo.交谈 = 2;
+          EraChara.get(target).cflag.set(357, 2);
         }
       } else {
         if (
-          era.get(`talent:${target}:76`) == 1 &&
-          (kojo.交谈 <= 3 || game.kojo.口上开关 == 2)
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(357) <= 3 ||
+            era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait('');
           // CFLAG:357  = 4（变量语义：CFLAG 族，357）
-          kojo.交谈 = 4;
+          EraChara.get(target).cflag.set(357, 4);
         } else if (
-          era.get(`talent:${target}:85`) == 1 &&
-          (kojo.交谈 <= 2 || game.kojo.口上开关 == 2)
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(357) <= 2 ||
+            era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait('');
           // CFLAG:357  = 3（变量语义：CFLAG 族，357）
-          kojo.交谈 = 3;
-        } else if (kojo.交谈 <= 1 || game.kojo.口上开关 == 2) {
+          EraChara.get(target).cflag.set(357, 3);
+        } else if (
+          EraChara.get(target).cflag.get(357) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
           await era.printAndWait('');
           // CFLAG:357  = 2（变量语义：CFLAG 族，357）
-          kojo.交谈 = 2;
+          EraChara.get(target).cflag.set(357, 2);
         }
       }
       return 0;
@@ -3416,313 +3615,334 @@ async function kojo_message_com_14(rand) {
   }
 
   if (era_flag.selectcom == 123) {
-    if (kojo.乳夹口交 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(360) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:360  = 1（变量语义：CFLAG 族，TARGET:360）
-      kojo.乳夹口交 = 1;
+      EraChara.get(target).cflag.set(360, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.乳夹口交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(360) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:360  = 5（变量语义：CFLAG 族，360）
-        kojo.乳夹口交 = 5;
+        EraChara.get(target).cflag.set(360, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.乳夹口交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(360) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:360  = 4（变量语义：CFLAG 族，360）
-        kojo.乳夹口交 = 4;
+        EraChara.get(target).cflag.set(360, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.乳夹口交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(360) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:360  = 3（变量语义：CFLAG 族，360）
-        kojo.乳夹口交 = 3;
-      } else if (kojo.乳夹口交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(360, 3);
+      } else if (
+        EraChara.get(target).cflag.get(360) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:360  = 2（变量语义：CFLAG 族，360）
-        kojo.乳夹口交 = 2;
+        EraChara.get(target).cflag.set(360, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 114) {
-    if (kojo.口交时自慰 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(361) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:361  = 1（变量语义：CFLAG 族，TARGET:361）
-      kojo.口交时自慰 = 1;
+      EraChara.get(target).cflag.set(361, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.口交时自慰 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(361) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:361  = 5（变量语义：CFLAG 族，361）
-        kojo.口交时自慰 = 5;
+        EraChara.get(target).cflag.set(361, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.口交时自慰 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(361) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:361  = 4（变量语义：CFLAG 族，361）
-        kojo.口交时自慰 = 4;
+        EraChara.get(target).cflag.set(361, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.口交时自慰 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(361) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:361  = 3（变量语义：CFLAG 族，361）
-        kojo.口交时自慰 = 3;
-      } else if (kojo.口交时自慰 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(361, 3);
+      } else if (
+        EraChara.get(target).cflag.get(361) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:361  = 2（变量语义：CFLAG 族，361）
-        kojo.口交时自慰 = 2;
+        EraChara.get(target).cflag.set(361, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 126) {
-    if (kojo.手搓口交 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(362) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:362  = 1（变量语义：CFLAG 族，TARGET:362）
-      kojo.手搓口交 = 1;
+      EraChara.get(target).cflag.set(362, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.手搓口交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(362) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:362  = 5（变量语义：CFLAG 族，362）
-        kojo.手搓口交 = 5;
+        EraChara.get(target).cflag.set(362, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.手搓口交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(362) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:362  = 4（变量语义：CFLAG 族，362）
-        kojo.手搓口交 = 4;
+        EraChara.get(target).cflag.set(362, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.手搓口交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(362) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:362  = 3（变量语义：CFLAG 族，362）
-        kojo.手搓口交 = 3;
-      } else if (kojo.手搓口交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(362, 3);
+      } else if (
+        EraChara.get(target).cflag.get(362) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:362  = 2（变量语义：CFLAG 族，362）
-        kojo.手搓口交 = 2;
+        EraChara.get(target).cflag.set(362, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 127) {
-    if (kojo.真空口交 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(363) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:363  = 1（变量语义：CFLAG 族，TARGET:363）
-      kojo.真空口交 = 1;
+      EraChara.get(target).cflag.set(363, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.真空口交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(363) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:363  = 5（变量语义：CFLAG 族，363）
-        kojo.真空口交 = 5;
+        EraChara.get(target).cflag.set(363, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.真空口交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(363) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:363  = 4（变量语义：CFLAG 族，363）
-        kojo.真空口交 = 4;
+        EraChara.get(target).cflag.set(363, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.真空口交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(363) <= 2 || era_flag.kojo_switch == 2)
       ) {
         // CFLAG:363  = 3（变量语义：CFLAG 族，363）
-        kojo.真空口交 = 3;
-      } else if (kojo.真空口交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(363, 3);
+      } else if (
+        EraChara.get(target).cflag.get(363) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:363  = 2（变量语义：CFLAG 族，363）
-        kojo.真空口交 = 2;
+        EraChara.get(target).cflag.set(363, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 69) {
-    if (kojo.六九式 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(364) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:364  = 1（变量语义：CFLAG 族，TARGET:364）
-      kojo.六九式 = 1;
+      EraChara.get(target).cflag.set(364, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.六九式 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(364) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:364  = 5（变量语义：CFLAG 族，364）
-        kojo.六九式 = 5;
+        EraChara.get(target).cflag.set(364, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.六九式 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(364) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:364  = 4（变量语义：CFLAG 族，364）
-        kojo.六九式 = 4;
+        EraChara.get(target).cflag.set(364, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.六九式 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(364) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:364  = 3（变量语义：CFLAG 族，364）
-        kojo.六九式 = 3;
-      } else if (kojo.六九式 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(364, 3);
+      } else if (
+        EraChara.get(target).cflag.get(364) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:364  = 2（变量语义：CFLAG 族，364）
-        kojo.六九式 = 2;
+        EraChara.get(target).cflag.set(364, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 124) {
-    if (kojo.深喉 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(365) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:365  = 1（变量语义：CFLAG 族，TARGET:365）
-      kojo.深喉 = 1;
+      EraChara.get(target).cflag.set(365, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.真空口交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(363) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:365  = 5（变量语义：CFLAG 族，365）
-        kojo.深喉 = 5;
+        EraChara.get(target).cflag.set(365, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.真空口交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(363) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:365  = 4（变量语义：CFLAG 族，365）
-        kojo.深喉 = 4;
+        EraChara.get(target).cflag.set(365, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.真空口交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(363) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:365  = 3（变量语义：CFLAG 族，365）
-        kojo.深喉 = 3;
-      } else if (kojo.真空口交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(365, 3);
+      } else if (
+        EraChara.get(target).cflag.get(363) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:365  = 2（变量语义：CFLAG 族，365）
-        kojo.深喉 = 2;
+        EraChara.get(target).cflag.set(365, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 80) {
-    if (kojo.强制口交 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(381) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:381  = 1（变量语义：CFLAG 族，TARGET:381）
-      kojo.强制口交 = 1;
+      EraChara.get(target).cflag.set(381, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.强制口交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(381) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:381  = 5（变量语义：CFLAG 族，381）
-        kojo.强制口交 = 5;
+        EraChara.get(target).cflag.set(381, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.强制口交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(381) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:381  = 4（变量语义：CFLAG 族，381）
-        kojo.强制口交 = 4;
+        EraChara.get(target).cflag.set(381, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.强制口交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(381) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:381  = 3（变量语义：CFLAG 族，381）
-        kojo.强制口交 = 3;
-      } else if (kojo.强制口交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(381, 3);
+      } else if (
+        EraChara.get(target).cflag.get(381) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:381  = 2（变量语义：CFLAG 族，381）
-        kojo.强制口交 = 2;
+        EraChara.get(target).cflag.set(381, 2);
       }
       return 0;
     }
@@ -3731,11 +3951,11 @@ async function kojo_message_com_14(rand) {
   if (era_flag.selectcom == 87) {
     const P = piercing_state.p; // 跨 CALL TRAIN_MESSAGE_B 存活的全局单字母变量 P（com87() 写入，见 piercing-state.js，K7/K10 已有先例）
 
-    if (kojo.穿环 == 0) {
+    if (EraChara.get(target).cflag.get(348) == 0) {
       if (era_flag.assi > 0 && era_flag.assiplay) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:76`) == 1) {
-        if (chara(target).train.穿环状态 & P) {
+      } else if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).cflag.get(7) & P) {
           await era.printAndWait('');
 
           if (P == 1) {
@@ -3746,8 +3966,8 @@ async function kojo_message_com_14(rand) {
             await era.printAndWait('');
           } else if (P == 8) {
             if (
-              era.get(`talent:${target}:121`) ||
-              era.get(`talent:${target}:122`)
+              EraChara.get(target).talent.get(121) ||
+              EraChara.get(target).talent.get(122)
             ) {
               await era.printAndWait('');
             } else {
@@ -3763,8 +3983,8 @@ async function kojo_message_com_14(rand) {
         } else {
           await era.printAndWait('');
         }
-      } else if (era.get(`talent:${target}:85`) == 1) {
-        if (chara(target).train.穿环状态 & P) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
+        if (EraChara.get(target).cflag.get(7) & P) {
           await era.printAndWait('');
 
           if (P == 1) {
@@ -3775,8 +3995,8 @@ async function kojo_message_com_14(rand) {
             await era.printAndWait('');
           } else if (P == 8) {
             if (
-              era.get(`talent:${target}:121`) ||
-              era.get(`talent:${target}:122`)
+              EraChara.get(target).talent.get(121) ||
+              EraChara.get(target).talent.get(122)
             ) {
               await era.printAndWait('');
             } else {
@@ -3793,7 +4013,7 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
       } else {
-        if (chara(target).train.穿环状态 & P) {
+        if (EraChara.get(target).cflag.get(7) & P) {
           await era.printAndWait('');
 
           if (P == 1) {
@@ -3804,8 +4024,8 @@ async function kojo_message_com_14(rand) {
             await era.printAndWait('');
           } else if (P == 8) {
             if (
-              era.get(`talent:${target}:121`) ||
-              era.get(`talent:${target}:122`)
+              EraChara.get(target).talent.get(121) ||
+              EraChara.get(target).talent.get(122)
             ) {
               await era.printAndWait('');
             } else {
@@ -3823,16 +4043,16 @@ async function kojo_message_com_14(rand) {
         }
       }
       // CFLAG:TARGET:348  = 1（变量语义：CFLAG 族，TARGET:348）
-      kojo.穿环 = 1;
+      EraChara.get(target).cflag.set(348, 1);
       return 0;
     } else {
       if (era_flag.assi > 0 && era_flag.assiplay) {
         await era.printAndWait('');
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.穿环 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(348) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        if (chara(target).train.穿环状态 & P) {
+        if (EraChara.get(target).cflag.get(7) & P) {
           if (P == 1) {
             await era.printAndWait('');
           } else if (P == 2) {
@@ -3841,8 +4061,8 @@ async function kojo_message_com_14(rand) {
             await era.printAndWait('');
           } else if (P == 8) {
             if (
-              era.get(`talent:${target}:121`) ||
-              era.get(`talent:${target}:122`)
+              EraChara.get(target).talent.get(121) ||
+              EraChara.get(target).talent.get(122)
             ) {
               await era.printAndWait('');
             } else {
@@ -3859,12 +4079,12 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:348  = 4（变量语义：CFLAG 族，348）
-        kojo.穿环 = 4;
+        EraChara.get(target).cflag.set(348, 4);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.穿环 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(348) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        if (chara(target).train.穿环状态 & P) {
+        if (EraChara.get(target).cflag.get(7) & P) {
           if (P == 1) {
             await era.printAndWait('');
           } else if (P == 2) {
@@ -3873,8 +4093,8 @@ async function kojo_message_com_14(rand) {
             await era.printAndWait('');
           } else if (P == 8) {
             if (
-              era.get(`talent:${target}:121`) ||
-              era.get(`talent:${target}:122`)
+              EraChara.get(target).talent.get(121) ||
+              EraChara.get(target).talent.get(122)
             ) {
               await era.printAndWait('');
             } else {
@@ -3891,9 +4111,12 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:348  = 3（变量语义：CFLAG 族，348）
-        kojo.穿环 = 3;
-      } else if (kojo.穿环 <= 1 || game.kojo.口上开关 == 2) {
-        if (chara(target).train.穿环状态 & P) {
+        EraChara.get(target).cflag.set(348, 3);
+      } else if (
+        EraChara.get(target).cflag.get(348) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
+        if (EraChara.get(target).cflag.get(7) & P) {
           if (P == 1) {
             await era.printAndWait('');
           } else if (P == 2) {
@@ -3902,8 +4125,8 @@ async function kojo_message_com_14(rand) {
             await era.printAndWait('');
           } else if (P == 8) {
             if (
-              era.get(`talent:${target}:121`) ||
-              era.get(`talent:${target}:122`)
+              EraChara.get(target).talent.get(121) ||
+              EraChara.get(target).talent.get(122)
             ) {
               await era.printAndWait('');
             } else {
@@ -3920,7 +4143,7 @@ async function kojo_message_com_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:348  = 2（变量语义：CFLAG 族，348）
-        kojo.穿环 = 2;
+        EraChara.get(target).cflag.set(348, 2);
       }
     }
     return 0;
@@ -3937,309 +4160,320 @@ async function kojo_message_com_14(rand) {
 async function dog_kojo_14(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
-  const kojo = chara(target).kojo;
 
   if (era_flag.selectcom == 0) {
-    if (kojo.爱抚 == 0) {
-      if (era.get(`mark:${target}:2`) >= 2) {
+    if (EraChara.get(target).cflag.get(301) == 0) {
+      if (EraChara.get(target).mark.get(2) >= 2) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:301  = 1（变量语义：CFLAG 族，301）
-      kojo.爱抚 = 1;
+      EraChara.get(target).cflag.set(301, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:136`) == 1 &&
-        (kojo.爱抚 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(301) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:301  = 7（变量语义：CFLAG 族，301）
-        kojo.爱抚 = 7;
+        EraChara.get(target).cflag.set(301, 7);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.爱抚 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:301  = 6（变量语义：CFLAG 族，301）
-        kojo.爱抚 = 6;
+        EraChara.get(target).cflag.set(301, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.爱抚 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:301  = 5（变量语义：CFLAG 族，301）
-        kojo.爱抚 = 5;
+        EraChara.get(target).cflag.set(301, 5);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.爱抚 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:301  = 4（变量语义：CFLAG 族，301）
-        kojo.爱抚 = 4;
+        EraChara.get(target).cflag.set(301, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 2 &&
-        (kojo.爱抚 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 2 &&
+        (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:301  = 3（变量语义：CFLAG 族，301）
-        kojo.爱抚 = 3;
+        EraChara.get(target).cflag.set(301, 3);
       } else if (
-        era.get(`mark:${target}:2`) <= 1 &&
-        (kojo.爱抚 <= 1 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) <= 1 &&
+        (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:301  = 2（变量语义：CFLAG 族，301）
-        kojo.爱抚 = 2;
+        EraChara.get(target).cflag.set(301, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 1) {
-    if (kojo.舔阴 == 0) {
-      if (era.get(`talent:${target}:0`) == 1) {
+    if (EraChara.get(target).cflag.get(302) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:302  = 1（变量语义：CFLAG 族，302）
-      kojo.舔阴 = 1;
+      EraChara.get(target).cflag.set(302, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:136`) == 1 &&
-        (kojo.舔阴 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(302) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:302  = 6（变量语义：CFLAG 族，302）
-        kojo.舔阴 = 6;
+        EraChara.get(target).cflag.set(302, 6);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.舔阴 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:302  = 5（变量语义：CFLAG 族，302）
-        kojo.舔阴 = 5;
+        EraChara.get(target).cflag.set(302, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.舔阴 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:302  = 4（变量语义：CFLAG 族，302）
-        kojo.舔阴 = 4;
+        EraChara.get(target).cflag.set(302, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.舔阴 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:302  = 3（变量语义：CFLAG 族，302）
-        kojo.舔阴 = 3;
-      } else if (kojo.舔阴 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(302, 3);
+      } else if (
+        EraChara.get(target).cflag.get(302) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:302  = 2（变量语义：CFLAG 族，302）
-        kojo.舔阴 = 2;
+        EraChara.get(target).cflag.set(302, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 5) {
-    if (kojo.胸爱抚 == 0) {
-      if (era.get(`talent:${target}:85`) == 1) {
+    if (EraChara.get(target).cflag.get(306) == 0) {
+      if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:306  = 1（变量语义：CFLAG 族，TARGET:306）
-      kojo.胸爱抚 = 1;
+      EraChara.get(target).cflag.set(306, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:136`) == 1 &&
-        (kojo.胸爱抚 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(306) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:306  = 6（变量语义：CFLAG 族，306）
-        kojo.胸爱抚 = 6;
+        EraChara.get(target).cflag.set(306, 6);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.胸爱抚 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(306) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:306  = 5（变量语义：CFLAG 族，306）
-        kojo.胸爱抚 = 5;
+        EraChara.get(target).cflag.set(306, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.胸爱抚 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(306) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:306  = 4（变量语义：CFLAG 族，306）
-        kojo.胸爱抚 = 4;
+        EraChara.get(target).cflag.set(306, 4);
       } else if (
-        era.get(`abl:${target}:1`) >= 3 &&
-        (kojo.胸爱抚 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(1) >= 3 &&
+        (EraChara.get(target).cflag.get(306) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:306  = 3（变量语义：CFLAG 族，306）
-        kojo.胸爱抚 = 3;
-      } else if (kojo.胸爱抚 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(306, 3);
+      } else if (
+        EraChara.get(target).cflag.get(306) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:306  = 2（变量语义：CFLAG 族，306）
-        kojo.胸爱抚 = 2;
+        EraChara.get(target).cflag.set(306, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 6) {
-    if (kojo.接吻 == 0 && game.train.初吻与自我口上) {
-      if (era.get(`talent:${target}:136`) == 1) {
+    if (EraChara.get(target).cflag.get(307) == 0 && game.train.初吻与自我口上) {
+      if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:76`) == 1) {
+      } else if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:307  = 1（变量语义：CFLAG 族，307）
-      kojo.接吻 = 1;
+      EraChara.get(target).cflag.set(307, 1);
       return 0;
-    } else if (kojo.接吻 == 0) {
-      if (era.get(`talent:${target}:136`) == 1) {
+    } else if (EraChara.get(target).cflag.get(307) == 0) {
+      if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:76`) == 1) {
+      } else if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:307  = 1（变量语义：CFLAG 族，307）
-      kojo.接吻 = 1;
+      EraChara.get(target).cflag.set(307, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:136`) == 1 &&
-        (kojo.接吻 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(307) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:307  = 6（变量语义：CFLAG 族，307）
-        kojo.接吻 = 6;
+        EraChara.get(target).cflag.set(307, 6);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.接吻 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:307  = 5（变量语义：CFLAG 族，307）
-        kojo.接吻 = 5;
+        EraChara.get(target).cflag.set(307, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.接吻 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:307  = 4（变量语义：CFLAG 族，307）
-        kojo.接吻 = 4;
+        EraChara.get(target).cflag.set(307, 4);
       } else if (
-        era.get(`abl:${target}:10`) >= 2 &&
-        (kojo.接吻 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(10) >= 2 &&
+        (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:307  = 3（变量语义：CFLAG 族，307）
-        kojo.接吻 = 3;
-      } else if (kojo.接吻 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(307, 3);
+      } else if (
+        EraChara.get(target).cflag.get(307) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:307  = 2（变量语义：CFLAG 族，307）
-        kojo.接吻 = 2;
+        EraChara.get(target).cflag.set(307, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 9) {
-    if (kojo.舔肛 == 0) {
-      if (era.get(`talent:${target}:136`) == 1) {
+    if (EraChara.get(target).cflag.get(310) == 0) {
+      if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:76`) == 1) {
+      } else if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:310  = 1（变量语义：CFLAG 族，TARGET:310）
-      kojo.舔肛 = 1;
+      EraChara.get(target).cflag.set(310, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:136`) == 1 &&
-        (kojo.舔肛 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(310) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:310  = 6（变量语义：CFLAG 族，310）
-        kojo.舔肛 = 6;
+        EraChara.get(target).cflag.set(310, 6);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.舔肛 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:310  = 5（变量语义：CFLAG 族，310）
-        kojo.舔肛 = 5;
+        EraChara.get(target).cflag.set(310, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.舔肛 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:310  = 4（变量语义：CFLAG 族，310）
-        kojo.舔肛 = 4;
+        EraChara.get(target).cflag.set(310, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.舔肛 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:310  = 3（变量语义：CFLAG 族，310）
-        kojo.舔肛 = 3;
-      } else if (kojo.舔肛 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(310, 3);
+      } else if (
+        EraChara.get(target).cflag.get(310) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:310  = 2（变量语义：CFLAG 族，310）
-        kojo.舔肛 = 2;
+        EraChara.get(target).cflag.set(310, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 21) {
-    if (kojo.背后位 == 0) {
-      if (era.get(`talent:${target}:0`) == 1) {
-        if (era.get(`talent:${target}:136`) == 1) {
+    if (EraChara.get(target).cflag.get(322) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(136) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:76`) == 1) {
+        } else if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       } else {
-        if (era.get(`talent:${target}:136`) == 1) {
+        if (EraChara.get(target).talent.get(136) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:76`) == 1) {
+        } else if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       }
       // CFLAG:322  = 1（变量语义：CFLAG 族，322）
-      kojo.背后位 = 1;
+      EraChara.get(target).cflag.set(322, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:136`) == 1 &&
-        (kojo.背后位 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait('');
@@ -4249,10 +4483,10 @@ async function dog_kojo_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:322  = 7（变量语义：CFLAG 族，322）
-        kojo.背后位 = 7;
+        EraChara.get(target).cflag.set(322, 7);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.背后位 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait('');
@@ -4262,10 +4496,10 @@ async function dog_kojo_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:322  = 6（变量语义：CFLAG 族，322）
-        kojo.背后位 = 6;
+        EraChara.get(target).cflag.set(322, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.背后位 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait('');
@@ -4275,51 +4509,54 @@ async function dog_kojo_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:322  = 5（变量语义：CFLAG 族，322）
-        kojo.背后位 = 5;
+        EraChara.get(target).cflag.set(322, 5);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        era.get(`abl:${target}:2`) >= 3 &&
-        (kojo.背后位 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:322  = 4（变量语义：CFLAG 族，322）
-        kojo.背后位 = 4;
+        EraChara.get(target).cflag.set(322, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.背后位 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:322  = 3（变量语义：CFLAG 族，322）
-        kojo.背后位 = 3;
-      } else if (kojo.背后位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(322, 3);
+      } else if (
+        EraChara.get(target).cflag.get(322) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
 
         // CFLAG:322  = 2（变量语义：CFLAG 族，322）
-        kojo.背后位 = 2;
+        EraChara.get(target).cflag.set(322, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 27) {
-    if (kojo.背后位肛交 == 0) {
-      if (era.get(`talent:${target}:136`) == 1) {
+    if (EraChara.get(target).cflag.get(328) == 0) {
+      if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:76`) == 1) {
+      } else if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:328  = 1（变量语义：CFLAG 族，TARGET:328）
-      kojo.背后位肛交 = 1;
+      EraChara.get(target).cflag.set(328, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:136`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.背后位肛交 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -4327,11 +4564,11 @@ async function dog_kojo_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:328  = 7（变量语义：CFLAG 族，328）
-        kojo.背后位肛交 = 7;
+        EraChara.get(target).cflag.set(328, 7);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.背后位肛交 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -4339,11 +4576,11 @@ async function dog_kojo_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:328  = 6（变量语义：CFLAG 族，328）
-        kojo.背后位肛交 = 6;
+        EraChara.get(target).cflag.set(328, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.背后位肛交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -4351,49 +4588,52 @@ async function dog_kojo_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:328  = 5（变量语义：CFLAG 族，328）
-        kojo.背后位肛交 = 5;
+        EraChara.get(target).cflag.set(328, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.背后位肛交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:328  = 4（变量语义：CFLAG 族，328）
-        kojo.背后位肛交 = 4;
+        EraChara.get(target).cflag.set(328, 4);
       } else if (
-        era.get(`abl:${target}:3`) >= 3 &&
-        (kojo.背后位肛交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:328  = 3（变量语义：CFLAG 族，328）
-        kojo.背后位肛交 = 3;
-      } else if (kojo.背后位肛交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(328, 3);
+      } else if (
+        EraChara.get(target).cflag.get(328) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:328  = 2（变量语义：CFLAG 族，328）
-        kojo.背后位肛交 = 2;
+        EraChara.get(target).cflag.set(328, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 30) {
-    if (kojo.手淫 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(331) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:331  = 1（变量语义：CFLAG 族，TARGET:331）
-      kojo.手淫 = 1;
+      EraChara.get(target).cflag.set(331, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:136`) == 1 &&
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.手淫 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -4401,11 +4641,11 @@ async function dog_kojo_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:331  = 7（变量语义：CFLAG 族，331）
-        kojo.手淫 = 7;
+        EraChara.get(target).cflag.set(331, 7);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.手淫 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -4413,11 +4653,11 @@ async function dog_kojo_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:331  = 6（变量语义：CFLAG 族，331）
-        kojo.手淫 = 6;
+        EraChara.get(target).cflag.set(331, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.手淫 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait('');
@@ -4425,125 +4665,131 @@ async function dog_kojo_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:331  = 5（变量语义：CFLAG 族，331）
-        kojo.手淫 = 5;
+        EraChara.get(target).cflag.set(331, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.手淫 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:331  = 4（变量语义：CFLAG 族，331）
-        kojo.手淫 = 4;
+        EraChara.get(target).cflag.set(331, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.手淫 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:331  = 3（变量语义：CFLAG 族，331）
-        kojo.手淫 = 3;
-      } else if (kojo.手淫 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(331, 3);
+      } else if (
+        EraChara.get(target).cflag.get(331) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:331  = 2（变量语义：CFLAG 族，331）
-        kojo.手淫 = 2;
+        EraChara.get(target).cflag.set(331, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 31) {
-    if (kojo.口交_奴 == 0) {
-      if (era.get(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(332) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:332  = 1（变量语义：CFLAG 族，TARGET:332）
-      kojo.口交_奴 = 1;
+      EraChara.get(target).cflag.set(332, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:136`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.口交_奴 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(332) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:332  = 7（变量语义：CFLAG 族，332）
-        kojo.口交_奴 = 7;
+        EraChara.get(target).cflag.set(332, 7);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.口交_奴 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(332) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:332  = 6（变量语义：CFLAG 族，332）
-        kojo.口交_奴 = 6;
+        EraChara.get(target).cflag.set(332, 6);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.口交_奴 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(332) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:332  = 5（变量语义：CFLAG 族，332）
-        kojo.口交_奴 = 5;
+        EraChara.get(target).cflag.set(332, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.口交_奴 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.print('');
         await era.printAndWait('');
         // CFLAG:332  = 4（变量语义：CFLAG 族，332）
-        kojo.口交_奴 = 4;
+        EraChara.get(target).cflag.set(332, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.口交_奴 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.print('');
         await era.printAndWait('');
         // CFLAG:332  = 3（变量语义：CFLAG 族，332）
-        kojo.口交_奴 = 3;
-      } else if (kojo.口交_奴 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(332, 3);
+      } else if (
+        EraChara.get(target).cflag.get(332) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:332  = 2（变量语义：CFLAG 族，332）
-        kojo.口交_奴 = 2;
+        EraChara.get(target).cflag.set(332, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 34) {
-    if (kojo.骑乘位 == 0) {
-      if (era.get(`talent:${target}:0`) == 1) {
-        if (era.get(`talent:${target}:136`) == 1) {
+    if (EraChara.get(target).cflag.get(335) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(136) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:76`) == 1) {
+        } else if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       } else {
-        if (era.get(`talent:${target}:136`) == 1) {
+        if (EraChara.get(target).talent.get(136) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:76`) == 1) {
+        } else if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       }
       // CFLAG:TARGET:335  = 1（变量语义：CFLAG 族，TARGET:335）
-      kojo.骑乘位 = 1;
+      EraChara.get(target).cflag.set(335, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:136`) == 1 &&
-        (kojo.骑乘位 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait('');
@@ -4553,10 +4799,10 @@ async function dog_kojo_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:335  = 7（变量语义：CFLAG 族，335）
-        kojo.骑乘位 = 7;
+        EraChara.get(target).cflag.set(335, 7);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.骑乘位 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
           await era.printAndWait('');
@@ -4568,10 +4814,10 @@ async function dog_kojo_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:335  = 6（变量语义：CFLAG 族，335）
-        kojo.骑乘位 = 6;
+        EraChara.get(target).cflag.set(335, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.骑乘位 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
           await era.print('');
@@ -4583,11 +4829,11 @@ async function dog_kojo_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:335  = 5（变量语义：CFLAG 族，335）
-        kojo.骑乘位 = 5;
+        EraChara.get(target).cflag.set(335, 5);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        era.get(`abl:${target}:2`) >= 3 &&
-        (kojo.骑乘位 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
           await era.printAndWait('');
@@ -4599,230 +4845,251 @@ async function dog_kojo_14(rand) {
           await era.printAndWait('');
         }
         // CFLAG:335  = 4（变量语义：CFLAG 族，335）
-        kojo.骑乘位 = 4;
+        EraChara.get(target).cflag.set(335, 4);
       } else if (
-        era.get(`mark:${target}:2`) == 3 &&
-        (kojo.骑乘位 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.print('');
         await era.printAndWait('');
         // CFLAG:335  = 3（变量语义：CFLAG 族，335）
-        kojo.骑乘位 = 3;
-      } else if (kojo.骑乘位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(335, 3);
+      } else if (
+        EraChara.get(target).cflag.get(335) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:335  = 2（变量语义：CFLAG 族，335）
-        kojo.骑乘位 = 2;
+        EraChara.get(target).cflag.set(335, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 37) {
-    if (kojo.肛门侍奉 == 0) {
-      if (era.get(`abl:${target}:16`) >= 3) {
+    if (EraChara.get(target).cflag.get(338) == 0) {
+      if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:338  = 1（变量语义：CFLAG 族，TARGET:338）
-      kojo.肛门侍奉 = 1;
+      EraChara.get(target).cflag.set(338, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:136`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.肛门侍奉 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(338) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:338  = 6（变量语义：CFLAG 族，338）
-        kojo.肛门侍奉 = 6;
+        EraChara.get(target).cflag.set(338, 6);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.肛门侍奉 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:338  = 5（变量语义：CFLAG 族，338）
-        kojo.肛门侍奉 = 5;
+        EraChara.get(target).cflag.set(338, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:16`) >= 5 &&
-        (kojo.肛门侍奉 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.print('');
         // CFLAG:338  = 4（变量语义：CFLAG 族，338）
-        kojo.肛门侍奉 = 4;
+        EraChara.get(target).cflag.set(338, 4);
       } else if (
-        era.get(`abl:${target}:16`) >= 3 &&
-        (kojo.肛门侍奉 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:338  = 3（变量语义：CFLAG 族，338）
-        kojo.肛门侍奉 = 3;
-      } else if (kojo.肛门侍奉 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(338, 3);
+      } else if (
+        EraChara.get(target).cflag.get(338) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:338  = 2（变量语义：CFLAG 族，338）
-        kojo.肛门侍奉 = 2;
+        EraChara.get(target).cflag.set(338, 2);
       }
       return 0;
     }
   }
 
-  if (era_flag.selectcom == 43 && era.get(`tequip:${target}:43`)) {
-    if (kojo.眼罩 == 0) {
-      if (era.get(`talent:${target}:136`) == 1) {
+  if (era_flag.selectcom == 43 && EraChara.get(target).tequip.get(43)) {
+    if (EraChara.get(target).cflag.get(344) == 0) {
+      if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:76`) == 1) {
+      } else if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:344  = 1（变量语义：CFLAG 族，TARGET:344）
-      kojo.眼罩 = 1;
+      EraChara.get(target).cflag.set(344, 1);
       return 0;
     } else {
       if (
-        era.get(`talent:${target}:136`) == 1 &&
-        (kojo.眼罩 <= 9 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(344) <= 9 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 10（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 10;
+        EraChara.get(target).cflag.set(344, 10);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:21`) >= 5 &&
-        (kojo.眼罩 <= 8 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(344) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 9（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 9;
+        EraChara.get(target).cflag.set(344, 9);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.眼罩 <= 7 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(344) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 8（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 8;
+        EraChara.get(target).cflag.set(344, 8);
       } else if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (kojo.眼罩 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(344) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 7（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 7;
+        EraChara.get(target).cflag.set(344, 7);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:21`) >= 5 &&
-        (kojo.眼罩 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(344) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 6（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 6;
+        EraChara.get(target).cflag.set(344, 6);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.眼罩 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(344) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 5（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 5;
+        EraChara.get(target).cflag.set(344, 5);
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (kojo.眼罩 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(344) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 4（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 4;
+        EraChara.get(target).cflag.set(344, 4);
       } else if (
-        era.get(`abl:${target}:21`) >= 3 &&
-        (kojo.眼罩 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(344) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 3（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 3;
-      } else if (kojo.眼罩 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(344, 3);
+      } else if (
+        EraChara.get(target).cflag.get(344) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 2（变量语义：CFLAG 族，TARGET:344）
-        kojo.眼罩 = 2;
+        EraChara.get(target).cflag.set(344, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 43 && era.get(`tequip:${target}:43`) == 0) {
+  } else if (
+    era_flag.selectcom == 43 &&
+    EraChara.get(target).tequip.get(43) == 0
+  ) {
     if (
-      era.get(`talent:${target}:136`) == 1 &&
-      (kojo.肛门侍奉 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(136) == 1 &&
+      (EraChara.get(target).cflag.get(338) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:444  = 4（变量语义：CFLAG 族，444）
-      kojo.兽奸眼罩 = 4;
+      EraChara.get(target).cflag.set(444, 4);
     } else if (
-      era.get(`talent:${target}:76`) == 1 &&
-      (kojo.肛门侍奉 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(338) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:444  = 3（变量语义：CFLAG 族，444）
-      kojo.兽奸眼罩 = 3;
+      EraChara.get(target).cflag.set(444, 3);
     } else if (
-      era.get(`talent:${target}:85`) == 1 &&
-      (kojo.肛门侍奉 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(338) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:444  = 2（变量语义：CFLAG 族，444）
-      kojo.兽奸眼罩 = 2;
-    } else if (kojo.兽奸眼罩 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(444, 2);
+    } else if (
+      EraChara.get(target).cflag.get(444) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait('');
       // CFLAG:444  = 1（变量语义：CFLAG 族，444）
-      kojo.兽奸眼罩 = 1;
+      EraChara.get(target).cflag.set(444, 1);
     }
     return 0;
   }
 
   if (era_flag.selectcom == 56) {
-    if (kojo.交谈 == 0) {
-      if (era.get(`tequip:${target}:53`)) {
-        if (era.get(`talent:${target}:136`) == 1) {
+    if (EraChara.get(target).cflag.get(357) == 0) {
+      if (EraChara.get(target).tequip.get(53)) {
+        if (EraChara.get(target).talent.get(136) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:76`) == 1) {
+        } else if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era.get(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       }
       // CFLAG:357  = 1（变量语义：CFLAG 族，357）
-      kojo.交谈 = 1;
+      EraChara.get(target).cflag.set(357, 1);
       return 0;
     } else {
-      if (era.get(`tequip:${target}:53`)) {
+      if (EraChara.get(target).tequip.get(53)) {
         if (
-          era.get(`talent:${target}:136`) == 1 &&
-          (kojo.交谈 <= 4 || game.kojo.口上开关 == 2)
+          EraChara.get(target).talent.get(136) == 1 &&
+          (EraChara.get(target).cflag.get(357) <= 4 ||
+            era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait('');
           // CFLAG:357  = 5（变量语义：CFLAG 族，357）
-          kojo.交谈 = 5;
+          EraChara.get(target).cflag.set(357, 5);
         } else if (
-          era.get(`talent:${target}:76`) == 1 &&
-          (kojo.交谈 <= 3 || game.kojo.口上开关 == 2)
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(357) <= 3 ||
+            era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait('');
           // CFLAG:357  = 4（变量语义：CFLAG 族，357）
-          kojo.交谈 = 4;
+          EraChara.get(target).cflag.set(357, 4);
         } else if (
-          era.get(`talent:${target}:85`) == 1 &&
-          (kojo.交谈 <= 2 || game.kojo.口上开关 == 2)
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(357) <= 2 ||
+            era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait('');
           // CFLAG:357  = 3（变量语义：CFLAG 族，357）
-          kojo.交谈 = 3;
-        } else if (kojo.交谈 <= 1 || game.kojo.口上开关 == 2) {
+          EraChara.get(target).cflag.set(357, 3);
+        } else if (
+          EraChara.get(target).cflag.get(357) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
           await era.printAndWait('');
           // CFLAG:357  = 2（变量语义：CFLAG 族，357）
-          kojo.交谈 = 2;
+          EraChara.get(target).cflag.set(357, 2);
         }
       }
       return 0;
@@ -4840,20 +5107,20 @@ async function dog_kojo_14(rand) {
 async function kojo_message_palamcng_14(rand) {
   void rand;
   const target = era_flag.target;
-  const kojo = chara(target).kojo;
 
-  if (era.get(`tequip:${target}:45`)) {
+  if (EraChara.get(target).tequip.get(45)) {
     return 0;
   }
 
-  if (game.train.失神) {
+  if (era_tflag.get(899)) {
     return 0;
   }
 
   // 赋值 P = PALAM:3 + UP:3
-  const P1 = chara(target).train.润滑 + chara(target).train.润滑增量;
-  if (P1 > PALAMLV[2] && kojo.首次润滑Lv2 == 0) {
-    if (era.get(`talent:${target}:85`) == 1) {
+  const P1 =
+    EraChara.get(target).param.get(3) + EraChara.get(target).delta.get(3);
+  if (P1 > PALAMLV[2] && EraChara.get(target).cflag.get(221) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       if (era_flag.selectcom == 50) {
         await era.printAndWait('');
       } else {
@@ -4867,13 +5134,14 @@ async function kojo_message_palamcng_14(rand) {
       }
     }
     // CFLAG:TARGET:221  = 1（变量语义：CFLAG 族，TARGET:221）
-    kojo.首次润滑Lv2 = 1;
+    EraChara.get(target).cflag.set(221, 1);
   }
 
   // 赋值 P1 = PALAM:5 + UP:5
-  const P2 = chara(target).train.欲情 + chara(target).train.欲情增量;
-  if (P2 > PALAMLV[2] && kojo.首次欲情Lv2 == 0) {
-    if (era.get(`talent:${target}:85`) == 1) {
+  const P2 =
+    EraChara.get(target).param.get(5) + EraChara.get(target).delta.get(5);
+  if (P2 > PALAMLV[2] && EraChara.get(target).cflag.get(222) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       if (era_flag.selectcom == 51) {
         await era.printAndWait('');
       } else {
@@ -4887,106 +5155,120 @@ async function kojo_message_palamcng_14(rand) {
       }
     }
     // CFLAG:222  = 1（变量语义：CFLAG 族，222）
-    kojo.首次欲情Lv2 = 1;
+    EraChara.get(target).cflag.set(222, 1);
   }
 
   // 赋值 P2 = PALAM:8 + UP:8
-  const P3 = chara(target).train.耻情 + chara(target).train.耻情增量;
-  if (P3 > PALAMLV[2] && kojo.首次耻情Lv2 == 0) {
-    if (era.get(`talent:${target}:85`) == 1) {
+  const P3 =
+    EraChara.get(target).param.get(8) + EraChara.get(target).delta.get(8);
+  if (P3 > PALAMLV[2] && EraChara.get(target).cflag.get(223) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:223  = 1（变量语义：CFLAG 族，223）
-    kojo.首次耻情Lv2 = 1;
+    EraChara.get(target).cflag.set(223, 1);
   }
 
   // 赋值 P3 = PALAM:10 + UP:10
-  const P4 = chara(target).train.恐怖 + chara(target).train.恐怖增量;
-  if (P4 > PALAMLV[2] && kojo.首次恐怖Lv2 == 0) {
-    if (era.get(`talent:${target}:85`) == 1) {
+  const P4 =
+    EraChara.get(target).param.get(10) + EraChara.get(target).delta.get(10);
+  if (P4 > PALAMLV[2] && EraChara.get(target).cflag.get(224) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:224  = 1（变量语义：CFLAG 族，224）
-    kojo.首次恐怖Lv2 = 1;
+    EraChara.get(target).cflag.set(224, 1);
   }
 
-  if (era.get(`nowex:${target}:0`) > 0 && kojo.首次C绝顶_K14 == 0) {
-    if (era.get(`talent:${target}:85`) == 1) {
+  if (
+    EraChara.get(target).nowex.get(0) > 0 &&
+    EraChara.get(target).cflag.get(214) == 0
+  ) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:214  = 1（变量语义：CFLAG 族，214）
-    kojo.首次C绝顶_K14 = 1;
+    EraChara.get(target).cflag.set(214, 1);
   }
 
-  if (era.get(`nowex:${target}:1`) > 0 && kojo.首次V绝顶 == 0) {
-    if (era.get(`talent:${target}:76`) == 1) {
+  if (
+    EraChara.get(target).nowex.get(1) > 0 &&
+    EraChara.get(target).cflag.get(226) == 0
+  ) {
+    if (EraChara.get(target).talent.get(76) == 1) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${target}:85`) == 1) {
+    } else if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:TARGET:226  = 1（变量语义：CFLAG 族，TARGET:226）
-    kojo.首次V绝顶 = 1;
+    EraChara.get(target).cflag.set(226, 1);
   }
 
-  if (era.get(`nowex:${target}:2`) > 0 && kojo.首次A绝顶 == 0) {
-    if (era.get(`talent:${target}:76`) == 1) {
+  if (
+    EraChara.get(target).nowex.get(2) > 0 &&
+    EraChara.get(target).cflag.get(227) == 0
+  ) {
+    if (EraChara.get(target).talent.get(76) == 1) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${target}:85`) == 1) {
+    } else if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait('');
     } else {
       await era.printAndWait(`「咕……啊啊」`);
     }
     // CFLAG:227  = 1（变量语义：CFLAG 族，227）
-    kojo.首次A绝顶 = 1;
+    EraChara.get(target).cflag.set(227, 1);
   }
 
-  if (era.get(`nowex:${target}:3`) > 0 && kojo.首次B绝顶 == 0) {
-    if (era.get(`talent:${target}:85`) == 1) {
+  if (
+    EraChara.get(target).nowex.get(3) > 0 &&
+    EraChara.get(target).cflag.get(228) == 0
+  ) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:TARGET:228  = 1（变量语义：CFLAG 族，TARGET:228）
-    kojo.首次B绝顶 = 1;
+    EraChara.get(target).cflag.set(228, 1);
   }
 
   // 赋值 A = UP:11 + UP:12
   const A =
-    (era.get(`delta:${target}:11`) || 0) + (era.get(`delta:${target}:12`) || 0);
-  if (game.train.处女丧失 == 1 && kojo.处女丧失 == 0) {
-    if (game.train.主人导致处女丧失 == 1) {
+    EraChara.get(target).delta.get(11) + EraChara.get(target).delta.get(12);
+  if (era_tflag.get(3) == 1 && EraChara.get(target).cflag.get(229) == 0) {
+    if (era_tflag.get(20) == 1) {
       if (
-        era.get(`talent:${target}:76`) == 1 &&
-        (A < 500 || game.system.反抗刻印回避 == 1)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (A < 500 || era_tflag.get(150) == 1)
       ) {
         await era.printAndWait('');
       } else if (
-        era.get(`talent:${target}:85`) == 1 &&
-        (A < 500 || game.system.反抗刻印回避 == 1)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (A < 500 || era_tflag.get(150) == 1)
       ) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
     } else {
-      if (era.get(`talent:${target}:76`) == 1) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era.get(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
     }
     // CFLAG:TARGET:229  = 1（变量语义：CFLAG 族，TARGET:229）
-    kojo.处女丧失 = 1;
+    EraChara.get(target).cflag.set(229, 1);
   }
 }
 
@@ -4997,50 +5279,49 @@ async function kojo_message_palamcng_14(rand) {
 async function kojo_message_markcng_14(rand) {
   void rand;
   const target = era_flag.target;
-  const kojo = chara(target).kojo;
 
-  if (era.get(`tequip:${target}:45`)) {
+  if (EraChara.get(target).tequip.get(45)) {
     return 0;
   }
 
-  if (game.system.苦痛刻印变动 == 3 && kojo.苦痛刻印Lv3 == 0) {
-    if (era.get(`talent:${target}:85`) == 1) {
+  if (era_tflag.get(22) == 3 && EraChara.get(target).cflag.get(297) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:297  = 1（变量语义：CFLAG 族，297）
-    kojo.苦痛刻印Lv3 = 1;
+    EraChara.get(target).cflag.set(297, 1);
   }
 
-  if (game.system.快乐刻印变动 == 3 && kojo.快乐刻印Lv3 == 0) {
-    if (era.get(`talent:${target}:85`) == 1) {
+  if (era_tflag.get(23) == 3 && EraChara.get(target).cflag.get(298) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:298  = 1（变量语义：CFLAG 族，298）
-    kojo.快乐刻印Lv3 = 1;
+    EraChara.get(target).cflag.set(298, 1);
   }
 
-  if (game.system.屈服刻印变动 == 3 && kojo.屈服刻印Lv3 == 0) {
-    if (era.get(`talent:${target}:85`) == 1) {
+  if (era_tflag.get(24) == 3 && EraChara.get(target).cflag.get(299) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:299  = 1（变量语义：CFLAG 族，299）
-    kojo.屈服刻印Lv3 = 1;
+    EraChara.get(target).cflag.set(299, 1);
   }
 
-  if (game.system.反抗刻印变动 == 3 && kojo.反抗刻印Lv3 == 0) {
-    if (era.get(`talent:${target}:85`) == 1) {
+  if (era_tflag.get(21) == 3 && EraChara.get(target).cflag.get(300) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:300  = 1（变量语义：CFLAG 族，300）
-    kojo.反抗刻印Lv3 = 1;
+    EraChara.get(target).cflag.set(300, 1);
   }
 }
 
@@ -5053,11 +5334,10 @@ async function kojo_message_markcng_14(rand) {
 async function self_kojo_k14(rand, q) {
   void rand;
   const target = era_flag.target;
-  const kojo = chara(target).kojo;
   let Q = q;
 
   if (game.train.初吻与自我口上 == 1) {
-    if (era.get(`talent:${target}:9`) == 1) {
+    if (EraChara.get(target).talent.get(9) == 1) {
       await era.printAndWait('');
     } else if (Q == 1) {
       await era.printAndWait('');
@@ -5065,128 +5345,143 @@ async function self_kojo_k14(rand, q) {
       await era.printAndWait('');
     } else {
       if (
-        era.get(`talent:${target}:76`) &&
-        (kojo.调教后自慰 < 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) &&
+        (EraChara.get(target).cflag.get(261) < 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:261  = 4（变量语义：CFLAG 族，261）
-        kojo.调教后自慰 = 4;
+        EraChara.get(target).cflag.set(261, 4);
       } else if (
-        era.get(`talent:${target}:85`) &&
-        (kojo.调教后自慰 < 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) &&
+        (EraChara.get(target).cflag.get(261) < 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:261  = 3（变量语义：CFLAG 族，261）
-        kojo.调教后自慰 = 3;
+        EraChara.get(target).cflag.set(261, 3);
       } else if (
-        era.get(`abl:${target}:31`) >= 3 &&
-        (kojo.调教后自慰 < 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(31) >= 3 &&
+        (EraChara.get(target).cflag.get(261) < 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:261  = 2（变量语义：CFLAG 族，261）
-        kojo.调教后自慰 = 2;
-      } else if (kojo.调教后自慰 < 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(261, 2);
+      } else if (
+        EraChara.get(target).cflag.get(261) < 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:261  = 1（变量语义：CFLAG 族，261）
-        kojo.调教后自慰 = 1;
+        EraChara.get(target).cflag.set(261, 1);
       }
     }
   }
 
   if (game.train.初吻与自我口上 == 2) {
     if (
-      era.get(`talent:${target}:76`) &&
-      (kojo.百合PLAY < 5 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) &&
+      (EraChara.get(target).cflag.get(262) < 5 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:262  = 5（变量语义：CFLAG 族，262）
-      kojo.百合PLAY = 5;
+      EraChara.get(target).cflag.set(262, 5);
     } else if (
-      era.get(`talent:${target}:85`) &&
-      (kojo.百合PLAY < 4 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) &&
+      (EraChara.get(target).cflag.get(262) < 4 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:262  = 4（变量语义：CFLAG 族，262）
-      kojo.百合PLAY = 4;
+      EraChara.get(target).cflag.set(262, 4);
     } else if (
-      era.get(`abl:${target}:33`) >= 3 &&
-      (kojo.百合PLAY < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).abl.get(33) >= 3 &&
+      (EraChara.get(target).cflag.get(262) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:262  = 3（变量语义：CFLAG 族，262）
-      kojo.百合PLAY = 3;
+      EraChara.get(target).cflag.set(262, 3);
     } else if (
-      era.get(`abl:${target}:22`) >= 3 &&
-      (kojo.百合PLAY < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).abl.get(22) >= 3 &&
+      (EraChara.get(target).cflag.get(262) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:262  = 2（变量语义：CFLAG 族，262）
-      kojo.百合PLAY = 2;
-    } else if (kojo.百合PLAY < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(262, 2);
+    } else if (
+      EraChara.get(target).cflag.get(262) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait('');
       // CFLAG:262  = 1（变量语义：CFLAG 族，262）
-      kojo.百合PLAY = 1;
+      EraChara.get(target).cflag.set(262, 1);
     }
   }
 
   if (game.train.初吻与自我口上 == 3) {
     if (
-      era.get(`talent:${target}:76`) == 1 &&
-      (kojo.朝口交 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(263) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:263  = 3（变量语义：CFLAG 族，263）
-      kojo.朝口交 = 3;
+      EraChara.get(target).cflag.set(263, 3);
     } else if (
-      era.get(`talent:${target}:85`) &&
-      (kojo.朝口交 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) &&
+      (EraChara.get(target).cflag.get(263) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:263  = 3（变量语义：CFLAG 族，263）
-      kojo.朝口交 = 3;
+      EraChara.get(target).cflag.set(263, 3);
     } else if (
-      era.get(`abl:${target}:16`) >= 5 &&
-      (kojo.朝口交 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).abl.get(16) >= 5 &&
+      (EraChara.get(target).cflag.get(263) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:263  = 2（变量语义：CFLAG 族，263）
-      kojo.朝口交 = 2;
-    } else if (kojo.朝口交 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(263, 2);
+    } else if (
+      EraChara.get(target).cflag.get(263) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait('');
       // CFLAG:263  = 1（变量语义：CFLAG 族，263）
-      kojo.朝口交 = 1;
+      EraChara.get(target).cflag.set(263, 1);
     }
   }
 
   if (game.train.初吻与自我口上 == 4) {
     if (
-      era.get(`abl:${target}:2`) >= 4 &&
-      (kojo.调教后性交 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).abl.get(2) >= 4 &&
+      (EraChara.get(target).cflag.get(264) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:264  = 2（变量语义：CFLAG 族，264）
-      kojo.调教后性交 = 2;
-    } else if (kojo.调教后性交 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(264, 2);
+    } else if (
+      EraChara.get(target).cflag.get(264) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait('');
       // CFLAG:264  = 1（变量语义：CFLAG 族，264）
-      kojo.调教后性交 = 1;
+      EraChara.get(target).cflag.set(264, 1);
     }
   }
 
   if (game.train.初吻与自我口上 == 5) {
-    if (kojo.夜袭 < 1 || game.kojo.口上开关 == 2) {
+    if (EraChara.get(target).cflag.get(265) < 1 || era_flag.kojo_switch == 2) {
       await era.printAndWait('');
       // CFLAG:265  = 1（变量语义：CFLAG 族，265）
-      kojo.夜袭 = 1;
+      EraChara.get(target).cflag.set(265, 1);
     }
   }
 
   if (game.train.初吻与自我口上 == 6) {
-    if (era.get(`talent:${target}:85`) && era.get(`mark:${target}:3`) < 3) {
+    if (
+      EraChara.get(target).talent.get(85) &&
+      EraChara.get(target).mark.get(3) < 3
+    ) {
       await era.printAndWait('');
-    } else if (era.get(`mark:${target}:3`) == 3) {
+    } else if (EraChara.get(target).mark.get(3) == 3) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${target}:76`)) {
+    } else if (EraChara.get(target).talent.get(76)) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
@@ -5194,61 +5489,61 @@ async function self_kojo_k14(rand, q) {
   }
 
   if (game.train.初吻与自我口上 == 11) {
-    if (kojo.妊娠发觉 >= 1) {
+    if (EraChara.get(target).cflag.get(271) >= 1) {
       return 0;
     }
 
-    if (era.get(`talent:${target}:9`) == 1) {
+    if (EraChara.get(target).talent.get(9) == 1) {
       await era.printAndWait('');
     } else if (
-      era.get(`talent:${target}:85`) &&
-      chara(target).event.妊娠相手 == 1
+      EraChara.get(target).talent.get(85) &&
+      EraChara.get(target).cflag.get(102) == 1
     ) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:271  = 1（变量语义：CFLAG 族，271）
-    kojo.妊娠发觉 = 1;
+    EraChara.get(target).cflag.set(271, 1);
   }
 
   if (game.train.初吻与自我口上 == 12) {
-    if (kojo.生产 >= 1) {
+    if (EraChara.get(target).cflag.get(272) >= 1) {
       return 0;
     }
 
-    if (era.get(`talent:${target}:9`) == 1) {
+    if (EraChara.get(target).talent.get(9) == 1) {
       await era.printAndWait('');
     } else if (
-      era.get(`talent:${target}:85`) &&
-      chara(target).event.妊娠相手 == 1
+      EraChara.get(target).talent.get(85) &&
+      EraChara.get(target).cflag.get(102) == 1
     ) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:272  = 1（变量语义：CFLAG 族，272）
-    kojo.生产 = 1;
+    EraChara.get(target).cflag.set(272, 1);
   }
 
   if (game.train.初吻与自我口上 == 13) {
-    if (era.get(`talent:${target}:153`)) {
+    if (EraChara.get(target).talent.get(153)) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${target}:154`)) {
+    } else if (EraChara.get(target).talent.get(154)) {
       await era.printAndWait('');
     }
     // CFLAG:273  = 1（变量语义：CFLAG 族，273）
-    kojo.育儿室 = 1;
+    EraChara.get(target).cflag.set(273, 1);
   }
 
   if (game.train.初吻与自我口上 == 14) {
     await era.printAndWait('');
     // CFLAG:274  = 1（变量语义：CFLAG 族，274）
-    kojo.亲离 = 1;
+    EraChara.get(target).cflag.set(274, 1);
   }
 
   if (game.train.初吻与自我口上 == 999) {
-    if (era.get(`talent:${target}:85`)) {
+    if (EraChara.get(target).talent.get(85)) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
@@ -5256,7 +5551,7 @@ async function self_kojo_k14(rand, q) {
   }
 
   if (game.train.初吻与自我口上 == 998) {
-    if (era.get(`talent:${target}:85`)) {
+    if (EraChara.get(target).talent.get(85)) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
@@ -5276,44 +5571,44 @@ async function self_kojo_k14(rand, q) {
 async function dungeon_ryouzyoku_k14() {
   const target = era_flag.target;
 
-  if (era.get(`talent:${target}:0`) == 1) {
+  if (EraChara.get(target).talent.get(0) == 1) {
     await era.printAndWait('');
 
     if (
-      era.get(`talent:${target}:21`) == 1 ||
-      era.get(`talent:${target}:22`) == 1
+      EraChara.get(target).talent.get(21) == 1 ||
+      EraChara.get(target).talent.get(22) == 1
     ) {
       await era.printAndWait('');
 
       return 0;
     } else if (
-      era.get(`talent:${target}:17`) == 1 ||
-      era.get(`talent:${target}:31`) == 1 ||
-      era.get(`talent:${target}:36`) == 1
+      EraChara.get(target).talent.get(17) == 1 ||
+      EraChara.get(target).talent.get(31) == 1 ||
+      EraChara.get(target).talent.get(36) == 1
     ) {
       await era.printAndWait('');
 
       if (
-        era.get(`talent:${target}:106`) == 1 ||
-        era.get(`exp:${target}:1`) > 0
+        EraChara.get(target).talent.get(106) == 1 ||
+        EraChara.get(target).exp.get(1) > 0
       ) {
         await era.printAndWait('');
       }
 
-      if (era.get(`exp:${target}:22`) > 0) {
+      if (EraChara.get(target).exp.get(22) > 0) {
         await era.printAndWait('');
       }
     } else if (
-      era.get(`talent:${target}:11`) == 1 ||
-      era.get(`talent:${target}:12`) == 1 ||
-      era.get(`talent:${target}:15`) == 1 ||
-      era.get(`talent:${target}:30`) == 1 ||
-      era.get(`talent:${target}:34`) == 1
+      EraChara.get(target).talent.get(11) == 1 ||
+      EraChara.get(target).talent.get(12) == 1 ||
+      EraChara.get(target).talent.get(15) == 1 ||
+      EraChara.get(target).talent.get(30) == 1 ||
+      EraChara.get(target).talent.get(34) == 1
     ) {
       await era.printAndWait('');
     } else if (
-      era.get(`talent:${target}:10`) == 1 ||
-      era.get(`talent:${target}:26`) == 1
+      EraChara.get(target).talent.get(10) == 1 ||
+      EraChara.get(target).talent.get(26) == 1
     ) {
       await era.printAndWait('');
     } else {
@@ -5323,40 +5618,40 @@ async function dungeon_ryouzyoku_k14() {
     await era.printAndWait('');
 
     if (
-      era.get(`talent:${target}:21`) == 1 ||
-      era.get(`talent:${target}:22`) == 1
+      EraChara.get(target).talent.get(21) == 1 ||
+      EraChara.get(target).talent.get(22) == 1
     ) {
       await era.printAndWait('');
 
       return 0;
     } else if (
-      era.get(`talent:${target}:17`) == 1 ||
-      era.get(`talent:${target}:31`) == 1 ||
-      era.get(`talent:${target}:36`) == 1
+      EraChara.get(target).talent.get(17) == 1 ||
+      EraChara.get(target).talent.get(31) == 1 ||
+      EraChara.get(target).talent.get(36) == 1
     ) {
       await era.printAndWait('');
 
       if (
-        era.get(`talent:${target}:106`) == 1 ||
-        era.get(`exp:${target}:1`) > 0
+        EraChara.get(target).talent.get(106) == 1 ||
+        EraChara.get(target).exp.get(1) > 0
       ) {
         await era.printAndWait('');
       }
 
-      if (era.get(`exp:${target}:22`) > 0) {
+      if (EraChara.get(target).exp.get(22) > 0) {
         await era.printAndWait('');
       }
     } else if (
-      era.get(`talent:${target}:11`) == 1 ||
-      era.get(`talent:${target}:12`) == 1 ||
-      era.get(`talent:${target}:15`) == 1 ||
-      era.get(`talent:${target}:30`) == 1 ||
-      era.get(`talent:${target}:34`) == 1
+      EraChara.get(target).talent.get(11) == 1 ||
+      EraChara.get(target).talent.get(12) == 1 ||
+      EraChara.get(target).talent.get(15) == 1 ||
+      EraChara.get(target).talent.get(30) == 1 ||
+      EraChara.get(target).talent.get(34) == 1
     ) {
       await era.printAndWait('');
     } else if (
-      era.get(`talent:${target}:10`) == 1 ||
-      era.get(`talent:${target}:26`) == 1
+      EraChara.get(target).talent.get(10) == 1 ||
+      EraChara.get(target).talent.get(26) == 1
     ) {
       await era.printAndWait('');
     } else {
@@ -5373,57 +5668,57 @@ async function dungeon_ryouzyoku_k14() {
 async function dungeon_ryouzyoku_after_k14() {
   const target = era_flag.target;
 
-  if (era.get(`talent:${target}:0`) == 1) {
+  if (EraChara.get(target).talent.get(0) == 1) {
     await era.printAndWait('');
 
     if (
-      era.get(`talent:${target}:21`) == 1 ||
-      era.get(`talent:${target}:22`) == 1
+      EraChara.get(target).talent.get(21) == 1 ||
+      EraChara.get(target).talent.get(22) == 1
     ) {
       await era.printAndWait('');
 
       return 0;
     }
 
-    if (era.get(`exp:${target}:1`) > 20) {
+    if (EraChara.get(target).exp.get(1) > 20) {
       await era.printAndWait('');
       await era.printAndWait('');
     }
 
-    if (era.get(`exp:${target}:22`) > 20) {
+    if (EraChara.get(target).exp.get(22) > 20) {
       await era.printAndWait('');
     }
 
-    if (era.get(`exp:${target}:20`) > 20) {
+    if (EraChara.get(target).exp.get(20) > 20) {
       await era.printAndWait('');
     }
   } else {
     await era.printAndWait('');
 
     if (
-      era.get(`talent:${target}:21`) == 1 ||
-      era.get(`talent:${target}:22`) == 1
+      EraChara.get(target).talent.get(21) == 1 ||
+      EraChara.get(target).talent.get(22) == 1
     ) {
       await era.printAndWait('');
 
       return 0;
     }
 
-    if (era.get(`exp:${target}:0`) > 20) {
+    if (EraChara.get(target).exp.get(0) > 20) {
       await era.printAndWait('');
       await era.printAndWait('');
     }
 
-    if (era.get(`exp:${target}:1`) > 20) {
+    if (EraChara.get(target).exp.get(1) > 20) {
       await era.printAndWait('');
       await era.printAndWait('');
     }
 
-    if (era.get(`exp:${target}:22`) > 20) {
+    if (EraChara.get(target).exp.get(22) > 20) {
       await era.printAndWait('');
     }
 
-    if (era.get(`exp:${target}:20`) > 20) {
+    if (EraChara.get(target).exp.get(20) > 20) {
       await era.printAndWait('');
     }
   }
@@ -5443,134 +5738,134 @@ async function benki_koujo_k14(rand) {
   const target_name = chara_callname(target); // %SAVESTR:TARGET%（A）
   const sc = () => self_call(a); // ${sc()}
 
-  if (game.train.肉便器行动 == 0) {
-    if (game.dungeon.肉便器常识改写 == 1) {
+  if (era_flag.benki_behavior == 0) {
+    if (era_flag.benki_common_sense == 1) {
       await era.printAndWait('');
     } else if (
-      era.get(`talent:${target}:122`) &&
-      game.dungeon.肉便器常识改写 == 1
+      EraChara.get(target).talent.get(122) &&
+      era_flag.benki_common_sense == 1
     ) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:76`) == 1) {
+    } else if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait('');
-    } else if (era.get(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
-  } else if (game.train.肉便器行动 == 1) {
-    if (game.dungeon.肉便器常识改写 == 1) {
+  } else if (era_flag.benki_behavior == 1) {
+    if (era_flag.benki_common_sense == 1) {
       await era.printAndWait('');
     } else if (
-      era.get(`talent:${target}:122`) &&
-      game.dungeon.肉便器常识改写 == 1
+      EraChara.get(target).talent.get(122) &&
+      era_flag.benki_common_sense == 1
     ) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:76`) == 1) {
+    } else if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait('');
-    } else if (era.get(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
-  } else if (game.train.肉便器行动 == 2) {
-    if (game.dungeon.肉便器常识改写 == 1) {
+  } else if (era_flag.benki_behavior == 2) {
+    if (era_flag.benki_common_sense == 1) {
       await era.printAndWait('');
     } else if (
-      era.get(`talent:${target}:122`) &&
-      game.dungeon.肉便器常识改写 == 1
+      EraChara.get(target).talent.get(122) &&
+      era_flag.benki_common_sense == 1
     ) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:76`) == 1) {
+    } else if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait('');
-    } else if (era.get(`abl:${a}:16`) >= 5) {
-      await era.printAndWait('');
-    } else {
-      await era.printAndWait('');
-    }
-  } else if (game.train.肉便器行动 == 3) {
-    if (game.dungeon.肉便器常识改写 == 1) {
-      await era.printAndWait('');
-    } else if (era.get(`talent:${a}:76`) == 1) {
-      await era.printAndWait('');
-    } else if (era.get(`talent:${a}:85`)) {
-      await era.printAndWait('');
-    } else if (era.get(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
-  } else if (game.train.肉便器行动 == 4) {
-    if (game.dungeon.肉便器常识改写 == 1) {
+  } else if (era_flag.benki_behavior == 3) {
+    if (era_flag.benki_common_sense == 1) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:76`) == 1) {
+    } else if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait('');
-    } else if (era.get(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
-  } else if (game.train.肉便器行动 == 5) {
-    if (game.dungeon.肉便器常识改写 == 1) {
+  } else if (era_flag.benki_behavior == 4) {
+    if (era_flag.benki_common_sense == 1) {
+      await era.printAndWait('');
+    } else if (EraChara.get(a).talent.get(76) == 1) {
+      await era.printAndWait('');
+    } else if (EraChara.get(a).talent.get(85)) {
+      await era.printAndWait('');
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
+      await era.printAndWait('');
+    } else {
+      await era.printAndWait('');
+    }
+  } else if (era_flag.benki_behavior == 5) {
+    if (era_flag.benki_common_sense == 1) {
       await era.printAndWait('');
     } else if (
-      era.get(`talent:${target}:122`) &&
-      game.dungeon.肉便器常识改写 == 1
+      EraChara.get(target).talent.get(122) &&
+      era_flag.benki_common_sense == 1
     ) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:76`) == 1) {
+    } else if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait('');
-    } else if (era.get(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
-  } else if (game.train.肉便器行动 == 6) {
-    if (game.dungeon.肉便器常识改写 == 1) {
+  } else if (era_flag.benki_behavior == 6) {
+    if (era_flag.benki_common_sense == 1) {
       await era.print('');
     } else if (
-      era.get(`talent:${target}:122`) &&
-      game.dungeon.肉便器常识改写 == 1
+      EraChara.get(target).talent.get(122) &&
+      era_flag.benki_common_sense == 1
     ) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:76`) == 1) {
+    } else if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait('');
-    } else if (era.get(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
-  } else if (game.train.肉便器行动 == 7) {
-    if (game.dungeon.肉便器常识改写 == 1) {
+  } else if (era_flag.benki_behavior == 7) {
+    if (era_flag.benki_common_sense == 1) {
       await era.printAndWait('');
     } else if (
-      era.get(`talent:${target}:122`) &&
-      game.dungeon.肉便器常识改写 == 1
+      EraChara.get(target).talent.get(122) &&
+      era_flag.benki_common_sense == 1
     ) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:76`) == 1) {
+    } else if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait('');
-    } else if (era.get(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
-  } else if (game.train.肉便器行动 == 9) {
-    if (game.dungeon.肉便器常识改写 == 1) {
+  } else if (era_flag.benki_behavior == 9) {
+    if (era_flag.benki_common_sense == 1) {
       await era.printAndWait(`「啊、那个…元冒险者的${target_name}、来着」`);
       await era.printAndWait(
         `「${sc()}败给了伟大的魔王大人…虽然身心都被彻底的玩弄了、但不会就此屈服的！」`,
@@ -5582,8 +5877,8 @@ async function benki_koujo_k14(rand) {
         `「虽然看『男人的身体』也没啥意思啦…但是${sc()}会竭尽全力的、请好好看着咯♪」`,
       );
     } else if (
-      era.get(`talent:${target}:122`) &&
-      game.dungeon.肉便器常识改写 == 1
+      EraChara.get(target).talent.get(122) &&
+      era_flag.benki_common_sense == 1
     ) {
       await era.printAndWait(`「啊、那个…元冒险者的${target_name}、来着」`);
       await era.printAndWait(
@@ -5595,28 +5890,28 @@ async function benki_koujo_k14(rand) {
       await era.printAndWait(
         `「虽然看『男人的身体』也没啥意思啦…但是${sc()}会竭尽全力的、请好好看着咯♪」`,
       );
-    } else if (era.get(`talent:${a}:76`) == 1) {
+    } else if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait('');
-    } else if (era.get(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
-  } else if (game.train.肉便器行动 == 12) {
-    if (game.dungeon.肉便器常识改写 == 1) {
+  } else if (era_flag.benki_behavior == 12) {
+    if (era_flag.benki_common_sense == 1) {
       await era.printAndWait('');
     } else if (
-      era.get(`talent:${target}:122`) &&
-      game.dungeon.肉便器常识改写 == 1
+      EraChara.get(target).talent.get(122) &&
+      era_flag.benki_common_sense == 1
     ) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:76`) == 1) {
+    } else if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait('');
-    } else if (era.get(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait('');
-    } else if (era.get(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
@@ -5639,18 +5934,18 @@ async function dungeon_victory_k14(rand) {
   await era.printAndWait('');
 
   if (
-    era.get(`talent:${target}:21`) == 1 ||
-    era.get(`talent:${target}:22`) == 1
+    EraChara.get(target).talent.get(21) == 1 ||
+    EraChara.get(target).talent.get(22) == 1
   ) {
     await era.printAndWait(`「……哈」`);
 
     return 0;
   } else if (
-    era.get(`talent:${target}:11`) == 1 ||
-    era.get(`talent:${target}:12`) == 1 ||
-    era.get(`talent:${target}:15`) == 1 ||
-    era.get(`talent:${target}:30`) == 1 ||
-    era.get(`talent:${target}:34`) == 1
+    EraChara.get(target).talent.get(11) == 1 ||
+    EraChara.get(target).talent.get(12) == 1 ||
+    EraChara.get(target).talent.get(15) == 1 ||
+    EraChara.get(target).talent.get(30) == 1 ||
+    EraChara.get(target).talent.get(34) == 1
   ) {
     if (rand_n(3) == 0) {
       await era.printAndWait(`「……真是污秽」`);
@@ -5660,8 +5955,8 @@ async function dungeon_victory_k14(rand) {
       await era.printAndWait(`「消灭了吗」`);
     }
   } else if (
-    era.get(`talent:${target}:10`) == 1 ||
-    era.get(`talent:${target}:26`) == 1
+    EraChara.get(target).talent.get(10) == 1 ||
+    EraChara.get(target).talent.get(26) == 1
   ) {
     await era.printAndWait(`「魔的力量、居然强大到了这种地步……」`);
 
@@ -5677,8 +5972,8 @@ async function dungeon_victory_k14(rand) {
   }
 
   if (
-    (era.get(`base:${a}:0`) * 100) / era.get(`maxbase:${a}:0`) < 50 ||
-    (era.get(`base:${a}:1`) * 100) / era.get(`maxbase:${a}:1`) < 50
+    (EraChara.get(a).base.get(0) * 100) / EraChara.get(a).maxbase.get(0) < 50 ||
+    (EraChara.get(a).base.get(1) * 100) / EraChara.get(a).maxbase.get(1) < 50
   ) {
     await era.printAndWait(`（果不其然，真是强大……）`);
   } else {
@@ -5696,20 +5991,20 @@ async function dungeon_attack_k14(rand) {
   const rand_n = rand ?? ((n) => Math.floor(Math.random() * n));
   const target = era_flag.target;
 
-  if (chara(target).invasion.状态 == 2) {
+  if (EraChara.get(target).cflag.get(1) == 2) {
     if (
-      era.get(`talent:${target}:21`) == 1 ||
-      era.get(`talent:${target}:22`) == 1
+      EraChara.get(target).talent.get(21) == 1 ||
+      EraChara.get(target).talent.get(22) == 1
     ) {
       await era.printAndWait(`「……准备咯」`);
 
       return 0;
     } else if (
-      era.get(`talent:${target}:11`) == 1 ||
-      era.get(`talent:${target}:12`) == 1 ||
-      era.get(`talent:${target}:15`) == 1 ||
-      era.get(`talent:${target}:30`) == 1 ||
-      era.get(`talent:${target}:34`) == 1
+      EraChara.get(target).talent.get(11) == 1 ||
+      EraChara.get(target).talent.get(12) == 1 ||
+      EraChara.get(target).talent.get(15) == 1 ||
+      EraChara.get(target).talent.get(30) == 1 ||
+      EraChara.get(target).talent.get(34) == 1
     ) {
       if (rand_n(3) == 0) {
         await era.printAndWait(`「怪物！」`);
@@ -5719,8 +6014,8 @@ async function dungeon_attack_k14(rand) {
         await era.printAndWait(`「……消失吧！」`);
       }
     } else if (
-      era.get(`talent:${target}:10`) == 1 ||
-      era.get(`talent:${target}:26`) == 1
+      EraChara.get(target).talent.get(10) == 1 ||
+      EraChara.get(target).talent.get(26) == 1
     ) {
       await era.printAndWait(`「切，不净之物……」`);
 
@@ -5736,18 +6031,18 @@ async function dungeon_attack_k14(rand) {
     }
   } else {
     if (
-      era.get(`talent:${target}:21`) == 1 ||
-      era.get(`talent:${target}:22`) == 1
+      EraChara.get(target).talent.get(21) == 1 ||
+      EraChara.get(target).talent.get(22) == 1
     ) {
       await era.printAndWait(`「……准备咯♪」`);
 
       return 0;
     } else if (
-      era.get(`talent:${target}:11`) == 1 ||
-      era.get(`talent:${target}:12`) == 1 ||
-      era.get(`talent:${target}:15`) == 1 ||
-      era.get(`talent:${target}:30`) == 1 ||
-      era.get(`talent:${target}:34`) == 1
+      EraChara.get(target).talent.get(11) == 1 ||
+      EraChara.get(target).talent.get(12) == 1 ||
+      EraChara.get(target).talent.get(15) == 1 ||
+      EraChara.get(target).talent.get(30) == 1 ||
+      EraChara.get(target).talent.get(34) == 1
     ) {
       if (rand_n(3) == 0) {
         await era.printAndWait(`「这就是魔力吗！」`);
@@ -5757,8 +6052,8 @@ async function dungeon_attack_k14(rand) {
         await era.printAndWait(`「好强……竟可以强成这样，魔力真是……」`);
       }
     } else if (
-      era.get(`talent:${target}:10`) == 1 ||
-      era.get(`talent:${target}:26`) == 1
+      EraChara.get(target).talent.get(10) == 1 ||
+      EraChara.get(target).talent.get(26) == 1
     ) {
       await era.printAndWait(`「切，魔力开始侵蚀了吗……」`);
 
@@ -5787,7 +6082,7 @@ async function colosseum_kojo_14(rand) {
   const target = era_flag.target;
 
   if (era_flag.selectcom == 55) {
-    if (era.get(`base:${target}:1`) <= 0) {
+    if (EraChara.get(target).base.get(1) <= 0) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
@@ -5796,7 +6091,7 @@ async function colosseum_kojo_14(rand) {
   }
 
   if (era_flag.selectcom == 56) {
-    if (era.get(`base:${target}:1`) <= 0) {
+    if (EraChara.get(target).base.get(1) <= 0) {
       if (era_flag.assi > 0 && era_flag.assiplay) {
         await era.printAndWait('');
       } else {
@@ -5833,7 +6128,7 @@ async function colosseum_kojo_14(rand) {
   if (era_flag.selectcom == 21) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await era.printAndWait('');
-    } else if (game.train.死斗场敌种 == 206) {
+    } else if (era_tflag.get(400) == 206) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
@@ -5844,7 +6139,7 @@ async function colosseum_kojo_14(rand) {
   if (era_flag.selectcom == 27) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await era.printAndWait('');
-    } else if (game.train.死斗场敌种 == 206) {
+    } else if (era_tflag.get(400) == 206) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
@@ -5868,71 +6163,94 @@ async function colosseum_kojo_14(rand) {
 async function ntr_koujo_k14(rand, P) {
   void rand;
   const target = era_flag.target;
-  const kojo = chara(target).kojo;
 
-  if (kojo.NTR再捕获 == 0) {
+  if (EraChara.get(target).cflag.get(650) == 0) {
     // CFLAG:650  = 1（变量语义：CFLAG 族，650）
-    kojo.NTR再捕获 = 1;
+    EraChara.get(target).cflag.set(650, 1);
   }
 
   if (P == 1) {
-    if (era.get(`talent:${target}:76`) || era.get(`talent:${target}:85`)) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:651  = 1（变量语义：CFLAG 族，651）
-    kojo.NTR_651 = 1;
+    EraChara.get(target).cflag.set(651, 1);
   } else if (P == 2) {
-    if (era.get(`talent:${target}:76`) || era.get(`talent:${target}:85`)) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:652  = 1（变量语义：CFLAG 族，652）
-    kojo.NTR_652 = 1;
+    EraChara.get(target).cflag.set(652, 1);
   } else if (P == 3) {
-    if (era.get(`talent:${target}:76`) || era.get(`talent:${target}:85`)) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:653  = 1（变量语义：CFLAG 族，653）
-    kojo.NTR_653 = 1;
+    EraChara.get(target).cflag.set(653, 1);
   } else if (P == 4) {
-    if (era.get(`talent:${target}:76`) || era.get(`talent:${target}:85`)) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:654  = 1（变量语义：CFLAG 族，654）
-    kojo.NTR_654 = 1;
+    EraChara.get(target).cflag.set(654, 1);
   } else if (P == 5) {
-    if (era.get(`talent:${target}:76`) || era.get(`talent:${target}:85`)) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:655  = 1（变量语义：CFLAG 族，655）
-    kojo.NTR_655 = 1;
+    EraChara.get(target).cflag.set(655, 1);
   } else if (P == 6) {
-    if (era.get(`talent:${target}:76`) || era.get(`talent:${target}:85`)) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:656  = 1（变量语义：CFLAG 族，656）
-    kojo.NTR_656 = 1;
+    EraChara.get(target).cflag.set(656, 1);
   } else if (P == 7) {
-    if (era.get(`talent:${target}:76`) || era.get(`talent:${target}:85`)) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:657  = 1（变量语义：CFLAG 族，657）
-    kojo.NTR_657 = 1;
+    EraChara.get(target).cflag.set(657, 1);
   } else if (P == 20) {
-    if (era.get(`talent:${target}:76`) || era.get(`talent:${target}:85`)) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
@@ -6044,17 +6362,23 @@ async function enterenemy_koujo_k14(rand) {
   void rand;
   const a = era_flag.target;
 
-  if (era.get(`talent:${a}:21`) == 1 || era.get(`talent:${a}:22`) == 1) {
+  if (
+    EraChara.get(a).talent.get(21) == 1 ||
+    EraChara.get(a).talent.get(22) == 1
+  ) {
     await era.printAndWait(`「魔王……」`);
   } else if (
-    era.get(`talent:${a}:11`) == 1 ||
-    era.get(`talent:${a}:12`) == 1 ||
-    era.get(`talent:${a}:15`) == 1 ||
-    era.get(`talent:${a}:30`) == 1 ||
-    era.get(`talent:${a}:34`) == 1
+    EraChara.get(a).talent.get(11) == 1 ||
+    EraChara.get(a).talent.get(12) == 1 ||
+    EraChara.get(a).talent.get(15) == 1 ||
+    EraChara.get(a).talent.get(30) == 1 ||
+    EraChara.get(a).talent.get(34) == 1
   ) {
     await era.printAndWait(`「魔王！　不可原谅！」`);
-  } else if (era.get(`talent:${a}:10`) == 1 || era.get(`talent:${a}:26`) == 1) {
+  } else if (
+    EraChara.get(a).talent.get(10) == 1 ||
+    EraChara.get(a).talent.get(26) == 1
+  ) {
     await era.printAndWait(`「不可原谅啊，魔王……」`);
   } else {
     await era.printAndWait(`「打个魔王来看看！」`);
@@ -6069,38 +6393,38 @@ async function gohoubi_request_koujo_k14(rand) {
   void rand;
   const a = era_flag.target;
 
-  if (chara(a).stronghold.要求奖赏 == 0) {
+  if (EraChara.get(a).cflag.get(504) == 0) {
     await era.printAndWait(`${chara_callname(a)}提出了想要钱当报酬。`);
   } else if (
-    chara(a).stronghold.要求奖赏 == 1 ||
-    chara(a).stronghold.要求奖赏 == 2 ||
-    chara(a).stronghold.要求奖赏 == 3
+    EraChara.get(a).cflag.get(504) == 1 ||
+    EraChara.get(a).cflag.get(504) == 2 ||
+    EraChara.get(a).cflag.get(504) == 3
   ) {
     // 同一行输出：无后缀 PRINTFORM/PRINT 连续
     // 不换行，末行 PRINTFORMW 才收行。兽名三档的条件提到
     // 语句外当取值、文本留在输出语句里（一条输出语句对应一整行台词，#625）
     const beast_word =
-      chara(a).stronghold.要求奖赏 == 1
+      EraChara.get(a).cflag.get(504) == 1
         ? '狗'
-        : chara(a).stronghold.要求奖赏 == 2
+        : EraChara.get(a).cflag.get(504) == 2
           ? '猪'
           : '马';
     await era.printAndWait(
       `${chara_callname(a)}提出了想要和` + beast_word + `进行交配的奖励。`,
     );
-  } else if (chara(a).stronghold.要求奖赏 == 4) {
+  } else if (EraChara.get(a).cflag.get(504) == 4) {
     await era.printAndWait(
       `${chara_callname(a)}提出了回来之后想与你接吻的奖励。`,
     );
-  } else if (chara(a).stronghold.要求奖赏 == 5) {
+  } else if (EraChara.get(a).cflag.get(504) == 5) {
     await era.printAndWait(`${chara_callname(a)}提出了想与你做爱的奖励。`);
-  } else if (chara(a).stronghold.要求奖赏 == 6) {
+  } else if (EraChara.get(a).cflag.get(504) == 6) {
     await era.printAndWait(`${chara_callname(a)}提出了想要精液的奖励。`);
-  } else if (chara(a).stronghold.要求奖赏 == 7) {
+  } else if (EraChara.get(a).cflag.get(504) == 7) {
     await era.printAndWait(`${chara_callname(a)}提出了想要海天盛筵的奖励。`);
-  } else if (chara(a).stronghold.要求奖赏 == 8) {
+  } else if (EraChara.get(a).cflag.get(504) == 8) {
     await era.printAndWait(`${chara_callname(a)}提出了饮用圣水的奖励。`);
-  } else if (chara(a).stronghold.要求奖赏 == 9) {
+  } else if (EraChara.get(a).cflag.get(504) == 9) {
     await era.printAndWait(`${chara_callname(a)}提出了童贞狩猎的奖励。`);
   }
 }
@@ -6116,53 +6440,53 @@ async function gohoubi_after_koujo_k14(rand, cid, choice) {
   void choice;
   const a = era_flag.target;
 
-  if (game.dungeon.足交射精或处遇口上 == 0) {
+  if (era_tflag.get(18) == 0) {
     await era.printAndWait('');
     return 0;
-  } else if (game.dungeon.足交射精或处遇口上 == 1) {
+  } else if (era_tflag.get(18) == 1) {
     await era.printAndWait('');
     return 0;
-  } else if (game.dungeon.足交射精或处遇口上 == 2) {
-    if (chara(a).stronghold.要求奖赏 == 0) {
+  } else if (era_tflag.get(18) == 2) {
+    if (EraChara.get(a).cflag.get(504) == 0) {
       await era.printAndWait('');
-    } else if (chara(a).stronghold.要求奖赏 == 1) {
-      if (era.get(`talent:${a}:0`) == 1) {
+    } else if (EraChara.get(a).cflag.get(504) == 1) {
+      if (EraChara.get(a).talent.get(0) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
-    } else if (chara(a).stronghold.要求奖赏 == 2) {
-      if (era.get(`talent:${a}:0`) == 1) {
+    } else if (EraChara.get(a).cflag.get(504) == 2) {
+      if (EraChara.get(a).talent.get(0) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
-    } else if (chara(a).stronghold.要求奖赏 == 3) {
-      if (era.get(`talent:${a}:0`) == 1) {
+    } else if (EraChara.get(a).cflag.get(504) == 3) {
+      if (EraChara.get(a).talent.get(0) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
-    } else if (chara(a).stronghold.要求奖赏 == 4) {
+    } else if (EraChara.get(a).cflag.get(504) == 4) {
       await era.printAndWait('');
-    } else if (chara(a).stronghold.要求奖赏 == 5) {
-      if (era.get(`abl:${a}:2`) > era.get(`abl:${a}:3`)) {
+    } else if (EraChara.get(a).cflag.get(504) == 5) {
+      if (EraChara.get(a).abl.get(2) > EraChara.get(a).abl.get(3)) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
-    } else if (chara(a).stronghold.要求奖赏 == 6) {
+    } else if (EraChara.get(a).cflag.get(504) == 6) {
       await era.printAndWait('');
-    } else if (chara(a).stronghold.要求奖赏 == 7) {
-      if (era.get(`talent:${a}:0`) == 1) {
+    } else if (EraChara.get(a).cflag.get(504) == 7) {
+      if (EraChara.get(a).talent.get(0) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
-    } else if (chara(a).stronghold.要求奖赏 == 8) {
+    } else if (EraChara.get(a).cflag.get(504) == 8) {
       await era.printAndWait('');
-    } else if (chara(a).stronghold.要求奖赏 == 9) {
-      if (era.get(`abl:${a}:2`) > era.get(`abl:${a}:3`)) {
+    } else if (EraChara.get(a).cflag.get(504) == 9) {
+      if (EraChara.get(a).abl.get(2) > EraChara.get(a).abl.get(3)) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
@@ -6181,45 +6505,48 @@ async function osioski_koujo_k14(rand, cid, choice) {
   void choice;
   const a = era_flag.target;
 
-  if (game.dungeon.足交射精或处遇口上 == 0) {
+  if (era_tflag.get(18) == 0) {
     await era.printAndWait('');
-  } else if (game.dungeon.足交射精或处遇口上 == 1) {
-    if (era.get(`abl:${a}:21`) >= 3) {
+  } else if (era_tflag.get(18) == 1) {
+    if (EraChara.get(a).abl.get(21) >= 3) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
-  } else if (game.dungeon.足交射精或处遇口上 == 2) {
-    if (era.get(`abl:${a}:17`) >= 4) {
+  } else if (era_tflag.get(18) == 2) {
+    if (EraChara.get(a).abl.get(17) >= 4) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
-  } else if (game.dungeon.足交射精或处遇口上 == 3) {
-    if (era.get(`abl:${a}:17`) >= 6) {
+  } else if (era_tflag.get(18) == 3) {
+    if (EraChara.get(a).abl.get(17) >= 6) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
-  } else if (game.dungeon.足交射精或处遇口上 == 4) {
-    if (era.get(`abl:${a}:21`) >= 3) {
+  } else if (era_tflag.get(18) == 4) {
+    if (EraChara.get(a).abl.get(21) >= 3) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
-  } else if (game.dungeon.足交射精或处遇口上 == 5) {
-    if (era.get(`talent:${a}:88`) == 1 || era.get(`talent:${a}:76`) == 1) {
+  } else if (era_tflag.get(18) == 5) {
+    if (
+      EraChara.get(a).talent.get(88) == 1 ||
+      EraChara.get(a).talent.get(76) == 1
+    ) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
-  } else if (game.dungeon.足交射精或处遇口上 == 6) {
+  } else if (era_tflag.get(18) == 6) {
     await era.print('');
-  } else if (game.dungeon.足交射精或处遇口上 == 7) {
+  } else if (era_tflag.get(18) == 7) {
     await era.print('');
-  } else if (game.dungeon.足交射精或处遇口上 == 8) {
+  } else if (era_tflag.get(18) == 8) {
     await era.printAndWait('');
-  } else if (game.dungeon.足交射精或处遇口上 == 9) {
+  } else if (era_tflag.get(18) == 9) {
     await era.printAndWait('');
   }
 }
