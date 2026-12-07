@@ -45,6 +45,7 @@
 
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
+const { is_male } = require('#/utils/chara-utils');
 
 /** 语言中立的回退字串 'ERROR'：未登记的 kind 与各 CASEELSE 的默认值 */
 const ERROR = 'ERROR';
@@ -569,14 +570,13 @@ function get_look_info(cid, kind) {
     case KIND.PREV_JOB: {
       // ：四档按性别分叉（男人走前一列）
       const v = talent(cid, T_成为勇者前的生活);
-      const male = talent(cid, T_男人) !== 0;
       for (const [code, male_word, female_word] of [
         PREV_JOB_SISTER,
         PREV_JOB_MIKO,
         PREV_JOB_SAINT,
         PREV_JOB_HOUSEWIFE,
       ]) {
-        if (v === code) return male ? male_word : female_word;
+        if (v === code) return is_male(cid) ? male_word : female_word;
       }
       return PREV_JOB_MAP[v] ?? ERROR;
     }

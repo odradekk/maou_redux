@@ -54,6 +54,9 @@ const SINGLE_DEFINITION = {
   lose_base: 'utils/deltabase-utils.js',
   name_of: 'utils/name-of.js',
   she: 'utils/chara-utils.js',
+  is_male: 'utils/chara-utils.js',
+  is_futa: 'utils/chara-utils.js',
+  is_virgin: 'utils/chara-utils.js',
 };
 
 function list_js(dir) {
@@ -138,6 +141,20 @@ test('she：TALENT:122 为真取「他」，否则取「她」', () => {
   fixture.era.set('talent:2:122', 0);
   assert.equal(utils.she(1), '他');
   assert.equal(utils.she(2), '她');
+});
+
+test('素质判定：is_male / is_futa / is_virgin 读 Talent 表，缺省算「非」', () => {
+  const { fixture, utils } = load('utils/chara-utils');
+  fixture.era.set('talent:1:122', 1); // 男人
+  fixture.era.set('talent:1:121', 1); // 扶她
+  fixture.era.set('talent:1:0', 1); // 处女
+  assert.equal(utils.is_male(1), true);
+  assert.equal(utils.is_futa(1), true);
+  assert.equal(utils.is_virgin(1), true);
+  // 未设置的素质读成 undefined，判定为「非」
+  assert.equal(utils.is_male(2), false);
+  assert.equal(utils.is_futa(2), false);
+  assert.equal(utils.is_virgin(2), false);
 });
 
 test('name_of：按序号读名字表，读不到时取空串', () => {

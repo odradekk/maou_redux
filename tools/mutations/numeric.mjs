@@ -3,7 +3,7 @@
 // 分配，只作引用基准，但全表必须唯一（#295；M117 曾被两票撞号，已改正）
 // ——重号由 gate_shape 随 --verify 秒级核对。
 /** 本分片条数（门 1）：增删条目必须同步改它，理由见 tools/mutation-check.mjs 头注 */
-export const COUNT = 24; // #792 新建：17 条守 numeric/master 的三组取整语义、MASTER 取值与唯一性扫描，另 2 条自 train 分片随实现迁来（M1112/M1409）；#839 新增 5 条守搬进 utils/ 的 she / name_of / lose_base / pick
+export const COUNT = 27; // #792 新建：17 条守 numeric/master 的三组取整语义、MASTER 取值与唯一性扫描，另 2 条自 train 分片随实现迁来（M1112/M1409）；#839 新增 8 条守搬进 utils/ 的 she / name_of / lose_base / pick 与素质判定三函数
 
 export default [
   // —— 随实现迁来的条目（#792）——
@@ -173,9 +173,8 @@ export default [
   {
     desc: 'M18628 she 的代词取反（男人也说「她」）',
     file: 'ere/utils/chara-utils.js',
-    find: "  return EraChara.get(cid).talent.male ? '他' : '她';",
-    replace:
-      "  return EraChara.get(cid).talent.male ? '她' : '他'; // 变异：代词取反",
+    find: "  return is_male(cid) ? '他' : '她';",
+    replace: "  return is_male(cid) ? '她' : '他'; // 变异：代词取反",
     tests: ['utils-shared'],
     must_mention: 'she：TALENT:122 为真取「他」',
   },
@@ -211,5 +210,30 @@ export default [
       'function pick(list, rand = () => 1) { // 变异：缺省随机源不走 default_rand',
     tests: ['utils-shared'],
     must_mention: 'pick：随机源按上界取值',
+  },
+  // —— #839 阶段③：素质判定收进 utils/chara-utils.js ——
+  {
+    desc: 'M18633 is_male 恒假（男人也按女性分支）',
+    file: 'ere/utils/chara-utils.js',
+    find: '  return !!EraChara.get(cid).talent.get(122);',
+    replace: '  return false; // 变异：男素质判定恒假',
+    tests: ['chara-first-exp'],
+    must_mention: '职业段按性别选表',
+  },
+  {
+    desc: 'M18634 is_futa 恒假（扶她按非扶她分支）',
+    file: 'ere/utils/chara-utils.js',
+    find: '  return !!EraChara.get(cid).talent.get(121);',
+    replace: '  return false; // 变异：扶她判定恒假',
+    tests: ['chara-first-exp'],
+    must_mention: 'RAND:10 命中',
+  },
+  {
+    desc: 'M18635 is_virgin 恒假（处女按非处女分支）',
+    file: 'ere/utils/chara-utils.js',
+    find: '  return !!EraChara.get(cid).talent.get(0);',
+    replace: '  return false; // 变异：处女判定恒假',
+    tests: ['kojo-k11-lily'],
+    must_mention: 'COM1 初めて：处女 + 非助手玛奥推进到 1',
   },
 ];

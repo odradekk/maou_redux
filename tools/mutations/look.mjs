@@ -243,8 +243,8 @@ export default [
   ),
   make(
     8330,
-    '男性也显示发型（`!male` 检查拆掉）',
-    "      if (!male) {\n        s.add(`][发型：${get_look_info(cid, '发型')}`);",
+    '男性也显示发型（`!is_male` 检查拆掉）',
+    "      if (!is_male(cid)) {\n        s.add(`][发型：${get_look_info(cid, '发型')}`);",
     "      if (true) {\n        s.add(`][发型：${get_look_info(cid, '发型')}`);",
     '男性不显示发型',
   ),

@@ -3021,12 +3021,19 @@ export default [
   {
     desc: 'M1274 AFTERTRAIN: self_check 派发优先——男人不再恒走肛门（#218）',
     file: 'ere/event/event-aftertrain.js',
-    find: `  if (is_male || (!is_male && abl2 < abl3) || (is_virgin && abl3 >= 3)) {
+    find: `  if (
+    is_male(target) ||
+    (!is_male(target) && abl2 < abl3) ||
+    (is_virgin(target) && abl3 >= 3)
+  ) {
     s = await aftertrain_analsex_check();
   } else {
     s = await aftertrain_sex_check();
   }`,
-    replace: `  if ((!is_male && abl2 < abl3) || (is_virgin && abl3 >= 3)) {
+    replace: `  if (
+    (!is_male(target) && abl2 < abl3) ||
+    (is_virgin(target) && abl3 >= 3)
+  ) {
     s = await aftertrain_analsex_check();
   } else {
     s = await aftertrain_sex_check();
@@ -3037,12 +3044,20 @@ export default [
   {
     desc: 'M1275 AFTERTRAIN: self_check 派发——处女且 A≥3 不再恒走肛门（#218）',
     file: 'ere/event/event-aftertrain.js',
-    find: `  if (is_male || (!is_male && abl2 < abl3) || (is_virgin && abl3 >= 3)) {
+    find: `  if (
+    is_male(target) ||
+    (!is_male(target) && abl2 < abl3) ||
+    (is_virgin(target) && abl3 >= 3)
+  ) {
     s = await aftertrain_analsex_check();
   } else {
     s = await aftertrain_sex_check();
   }`,
-    replace: `  if (is_male || (!is_male && abl2 < abl3) || false) {
+    replace: `  if (
+    is_male(target) ||
+    (!is_male(target) && abl2 < abl3) ||
+    false
+  ) {
     s = await aftertrain_analsex_check();
   } else {
     s = await aftertrain_sex_check();

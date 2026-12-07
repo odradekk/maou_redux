@@ -28,6 +28,7 @@ const { self_kojo } = require('#/kojo/kojo-system');
 const { self_call } = require('#/kojo/kojo-text');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
+const { is_male, is_virgin } = require('#/utils/chara-utils');
 const { palam_settled } = require('#/data/palam-level-const');
 const { CLOTH_BIT } = require('#/data/chara-const');
 
@@ -847,10 +848,12 @@ async function self_check(rand) {
   let s = 0;
   const abl2 = EraChara.get(target).abl.get(2) || 0; // V感觉
   const abl3 = EraChara.get(target).abl.get(3) || 0; // A感觉
-  const is_male = EraChara.get(target).talent.get(122);
-  const is_virgin = EraChara.get(target).talent.get(0);
 
-  if (is_male || (!is_male && abl2 < abl3) || (is_virgin && abl3 >= 3)) {
+  if (
+    is_male(target) ||
+    (!is_male(target) && abl2 < abl3) ||
+    (is_virgin(target) && abl3 >= 3)
+  ) {
     s = await aftertrain_analsex_check();
   } else {
     s = await aftertrain_sex_check();

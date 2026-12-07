@@ -41,6 +41,7 @@ const { family_print_info } = require('#/system/chara/chara-family');
 const { get_look_info } = require('#/system/chara/look-info');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
+const { is_male } = require('#/utils/chara-utils');
 const kojo_system = require('#/kojo/kojo-system');
 const { heart, self_call } = require('#/kojo/kojo-text');
 const { LOVER_NAMES } = require('#/system/dungeon/dungeon-lovers');
@@ -1207,12 +1208,11 @@ async function look_info(cid) {
   // 头发长度・カット・髪型
   if (t(cid, T_头发长度) && t(cid, T_头发修剪方式) && t(cid, T_发型)) {
     const s = new Spans();
-    const male = t(cid, T_男人) !== 0;
     if (kojo) {
       s.add('「留着').hl(get_look_info(cid, '头发长度')).add('头发，');
       s.hl(get_look_info(cid, '头发修剪方式')).add('式的');
       // 男性去除髮型顯示（口上视角同样只跳过名字本身）
-      if (!male) {
+      if (!is_male(cid)) {
         s.hl(get_look_info(cid, '发型'));
       }
       s.add(await gobi_koujo(0));
@@ -1220,7 +1220,7 @@ async function look_info(cid) {
     } else {
       s.add(`[头发长度：${get_look_info(cid, '头发长度')}`);
       s.add(`][修剪：${get_look_info(cid, '头发修剪方式')}`);
-      if (!male) {
+      if (!is_male(cid)) {
         s.add(`][发型：${get_look_info(cid, '发型')}`);
       }
       s.add(']');

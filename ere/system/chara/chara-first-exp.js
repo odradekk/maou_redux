@@ -41,6 +41,7 @@
 
 const EraChara = require('#/era-utils/era-chara');
 const { default_rand } = require('#/utils/numeric');
+const { is_male, is_futa } = require('#/utils/chara-utils');
 
 /**
  * 婚姻段的配偶称呼与性别。
@@ -469,10 +470,8 @@ function chara_first_exp(cid, rand = default_rand) {
   }
 
   // 「キスしたかもしれない職業」：按性别选表、按职业选候选对象
-  const is_male = t(122) !== 0;
-  const is_futa = t(121) !== 0;
   const job_table =
-    is_male || is_futa ? JOB_PARTNER_MALE_LIKE : JOB_PARTNER_FEMALE;
+    is_male(cid) || is_futa(cid) ? JOB_PARTNER_MALE_LIKE : JOB_PARTNER_FEMALE;
   const job_case = job_table.cases.get(t(315));
   if (job_case) {
     candidate = resolve_case_label(job_case, candidate, rand);
@@ -495,7 +494,7 @@ function chara_first_exp(cid, rand = default_rand) {
 
   // 不幸なキス：男／扶她与女各一组三选项（rand(3)），并预约部位
   const unlucky =
-    is_male || is_futa
+    is_male(cid) || is_futa(cid)
       ? {
           gender: 2,
           options: ['狩猎少年的痴女', '淫乱女家教', '女暴露狂'],
@@ -533,7 +532,7 @@ function chara_first_exp(cid, rand = default_rand) {
 
   // 誰にでもあるキス：同款三选项，但不预约部位
   const any_kiss =
-    is_male || is_futa
+    is_male(cid) || is_futa(cid)
       ? { gender: 2, options: ['青梅竹马', '女朋友', '初恋'] }
       : { gender: 1, options: ['青梅竹马', '男朋友', '初恋'] };
   candidate = pick_three(any_kiss.options, rand);
@@ -555,17 +554,17 @@ function chara_first_exp(cid, rand = default_rand) {
 
   // 性别待定（4 = 故郷の恋人）时按持有性征掷出具体性别
   if (matched_gender === 4) {
-    if (rand(10) === 0 && is_futa) {
+    if (rand(10) === 0 && is_futa(cid)) {
       matched_gender = 2; // 扶她的恋人
-    } else if (rand(2) === 0 && is_futa) {
+    } else if (rand(2) === 0 && is_futa(cid)) {
       matched_gender = 3;
-    } else if (is_futa) {
+    } else if (is_futa(cid)) {
       matched_gender = 1;
-    } else if (rand(20) === 0 && is_male) {
+    } else if (rand(20) === 0 && is_male(cid)) {
       matched_gender = 1;
-    } else if (rand(8) === 0 && is_male) {
+    } else if (rand(8) === 0 && is_male(cid)) {
       matched_gender = 3;
-    } else if (is_male) {
+    } else if (is_male(cid)) {
       matched_gender = 1;
     } else if (rand(20) === 0) {
       matched_gender = 2;

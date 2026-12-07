@@ -26,7 +26,7 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const { print_cell_grid } = require('#/utils/text-grid');
 const { TALENT } = require('#/data/chara-const');
-
+const { is_male } = require('#/utils/chara-utils');
 /** 能力编号（yml/Abl.yml） */
 const ABL_CLITORIS = 0; // 阴蒂感觉（男体显示为阴茎感觉）
 const ABL_VAGINA = 2; // 私处感觉
@@ -88,8 +88,7 @@ function bar_text(cur, max, len) {
  */
 function show_info_abl(cid) {
   const t = (index) => EraChara.get(cid).talent.get(index) || 0;
-  const male = t(TALENT.MALE) !== 0;
-  const penis = male || t(TALENT.FUTANARI) !== 0;
+  const penis = is_male(cid) || t(TALENT.FUTANARI) !== 0;
   const cells = [];
 
   for (let abl = 0; abl < 41; abl += 1) {
@@ -105,12 +104,12 @@ function show_info_abl(cid) {
     }
     // 性别过滤：男无 私处感觉/百合气质/百合中毒，女无 断背气质/断背中毒
     if (
-      male &&
+      is_male(cid) &&
       (abl === ABL_VAGINA || abl === ABL_LESBIAN || abl === ABL_LESBIAN_ADDICT)
     ) {
       continue;
     }
-    if (!male && (abl === ABL_HOMO || abl === ABL_HOMO_ADDICT)) {
+    if (!is_male(cid) && (abl === ABL_HOMO || abl === ABL_HOMO_ADDICT)) {
       continue;
     }
     const level = EraChara.get(cid).abl.get(abl) || 0;

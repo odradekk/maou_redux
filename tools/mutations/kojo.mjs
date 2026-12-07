@@ -3234,9 +3234,13 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M2390 COM1 初めて处女条件错格（==1 改 ==0，#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
     find: `  if (era_flag.selectcom === 1) {
-    const virgin = EraChara.get(target).talent.get(0) === 1;`,
+    // 初めて（CFLAG:302 == 0）
+    if (EraChara.get(target).cflag.get(302) === 0) {
+      if (is_virgin(target)) {`,
     replace: `  if (era_flag.selectcom === 1) {
-    const virgin = EraChara.get(target).talent.get(0) === 0; // 变异：处女条件错格`,
+    // 初めて（CFLAG:302 == 0）
+    if (EraChara.get(target).cflag.get(302) === 0) {
+      if (!is_virgin(target)) { // 变异：处女条件错格`,
     tests: ['kojo-k11-lily'],
     must_mention: 'COM1 初めて：处女 + 非助手玛奥推进到 1',
   },
@@ -4513,9 +4517,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: `        await era.printAndWait(
           \`\${target_name}扬起眉毛，献媚般地向\${player_name}展示着自己的蜜穴深处。\`,
         );
-        if (virgin) {`,
-    replace:
-      '        await era.printAndWait(\n          `${target_name}扬起眉毛，献媚般地向${player_name}展示着自己的蜜穴深处。`,\n        );\n        if (!virgin) {',
+        if (is_virgin(target)) {`,
+    replace: `        await era.printAndWait(
+          \`\${target_name}扬起眉毛，献媚般地向\${player_name}展示着自己的蜜穴深处。\`,
+        );
+        if (!is_virgin(target)) {`,
     tests: ['kojo-k11-lily'],
     must_mention: 'COM7 初めて：非助手玛奥 + 淫乱 + 处女',
   },
@@ -4535,13 +4541,13 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         (EraChara.get(target).cflag.get(308) <= 4 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
-        if (virgin) {`,
+        if (is_virgin(target)) {`,
     replace: `      if (
         EraChara.get(target).talent.get(85) === 1 && // 变异：条件错格
         (EraChara.get(target).cflag.get(308) <= 4 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
-        if (virgin) {`,
+        if (is_virgin(target)) {`,
     tests: ['kojo-k11-lily'],
     must_mention: 'COM7 二回目：助手玛奥 + 淫乱 + 处女推进到 5',
   },
@@ -4720,10 +4726,14 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2851 COM7 处女条件错格（==1 改 ==0，#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `  if (era_flag.selectcom === 7) {
-    const virgin = EraChara.get(target).talent.get(0) === 1;`,
-    replace: `  if (era_flag.selectcom === 7) {
-    const virgin = EraChara.get(target).talent.get(0) === 0; // 变异：处女条件错格`,
+    find: `        await era.printAndWait(
+          \`\${target_name}边害羞地微微喘息着、边向\${player_name}展示着自己的蜜穴及更深处。\`,
+        );
+        if (is_virgin(target)) {`,
+    replace: `        await era.printAndWait(
+          \`\${target_name}边害羞地微微喘息着、边向\${player_name}展示着自己的蜜穴及更深处。\`,
+        );
+        if (!is_virgin(target)) { // 变异：处女条件错格`,
     tests: ['kojo-k11-lily'],
     must_mention: 'COM7 初めて：非助手玛奥 + 淫乱 + 处女',
   },
@@ -5451,10 +5461,16 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M4003 COM11 初めて 处女条件错格（TALENT:0 == 1 改 == 0，#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `  if (era_flag.selectcom === 11) {
-    const virgin = EraChara.get(target).talent.get(0) === 1;`,
-    replace: `  if (era_flag.selectcom === 11) {
-    const virgin = EraChara.get(target).talent.get(0) === 0; // 变异：条件错格`,
+    find: `    if (EraChara.get(target).tequip.get(11)) {
+      // 初めて（CFLAG:312 == 0，开始时）
+      if (EraChara.get(target).cflag.get(312) === 0) {
+        if (is_virgin(target)) {
+          // 处女`,
+    replace: `    if (EraChara.get(target).tequip.get(11)) {
+      // 初めて（CFLAG:312 == 0，开始时）
+      if (EraChara.get(target).cflag.get(312) === 0) {
+        if (!is_virgin(target)) { // 变异：条件错格
+          // 处女`,
     tests: ['kojo-k11-lily'],
     must_mention: 'COM11 初めて（TEQUIP:11）：处女 + 助手玛奥 + 淫乱',
   },
@@ -7740,10 +7756,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     file: 'ere/kojo/kojo-k11-lily.js',
     find: `    if (EraChara.get(target).cflag.get(321) === 0) {
       // 初めて
-      const virgin = EraChara.get(target).talent.get(0) === 1;`,
+      if (is_virgin(target)) {`,
     replace: `    if (EraChara.get(target).cflag.get(321) === 0) {
       // 初めて
-      const virgin = EraChara.get(target).talent.get(0) === 0;`,
+      if (!is_virgin(target)) {`,
     tests: ['kojo-k11-lily'],
     must_mention: 'COM20 初めて：处女 + 助手玛奥 + 淫乱',
   },
@@ -8014,10 +8030,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     file: 'ere/kojo/kojo-k11-lily.js',
     find: `    if (EraChara.get(target).cflag.get(322) === 0) {
       // 初めて
-      const virgin = EraChara.get(target).talent.get(0) === 1;`,
+      if (is_virgin(target)) {`,
     replace: `    if (EraChara.get(target).cflag.get(322) === 0) {
       // 初めて
-      const virgin = EraChara.get(target).talent.get(0) === 0;`,
+      if (!is_virgin(target)) {`,
     tests: ['kojo-k11-lily'],
     must_mention:
       'COM21 初めて：处女 + 助手玛奥 + 淫乱，weapon_doggy 三目震动假阳具支',
@@ -8306,10 +8322,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     file: 'ere/kojo/kojo-k11-lily.js',
     find: `    if (EraChara.get(target).cflag.get(323) === 0) {
       // 初めて
-      const virgin = EraChara.get(target).talent.get(0) === 1;`,
+      if (is_virgin(target)) {`,
     replace: `    if (EraChara.get(target).cflag.get(323) === 0) {
       // 初めて
-      const virgin = EraChara.get(target).talent.get(0) === 0;`,
+      if (!is_virgin(target)) {`,
     tests: ['kojo-k11-lily'],
     must_mention: 'COM22 初めて：非处女 + 助手玛奥 + 淫乱',
   },
@@ -8634,10 +8650,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     file: 'ere/kojo/kojo-k11-lily.js',
     find: `    if (EraChara.get(target).cflag.get(324) === 0) {
       // 初めて
-      const virgin = EraChara.get(target).talent.get(0) === 1;`,
+      if (is_virgin(target)) {`,
     replace: `    if (EraChara.get(target).cflag.get(324) === 0) {
       // 初めて
-      const virgin = EraChara.get(target).talent.get(0) === 0;`,
+      if (!is_virgin(target)) {`,
     tests: ['kojo-k11-lily'],
     must_mention: 'COM23 初めて：非处女 + 助手玛奥 + 淫乱',
   },
@@ -27291,12 +27307,12 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     file: 'ere/kojo/kojo-dungeon-ravish.js',
     find: `    await era.printAndWait(
       \`\${arg_name}的身上，被写着\` +
-        (virgin ? '【处女开通纪念】' : '【最喜欢阴茎】') +
+        (is_virgin(arg) ? '【处女开通纪念】' : '【最喜欢阴茎】') +
 `,
-    replace:
-      '    await era.print(`${arg_name}的身上，被写着`); // 变异：拆回\n' +
-      '    await era.printAndWait(\n' +
-      "      (virgin ? '【处女开通纪念】' : '【最喜欢阴茎】') +\n",
+    replace: `    await era.print(\`\${arg_name}的身上，被写着\`); // 变异：拆回
+    await era.printAndWait(
+      (is_virgin(arg) ? '【处女开通纪念】' : '【最喜欢阴茎】') +
+`,
     tests: ['kojo-dungeon-ravish'],
     must_mention: '整行「冒险者的身上，被写着',
   },

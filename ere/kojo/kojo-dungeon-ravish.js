@@ -126,7 +126,7 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_name } = require('#/utils/callname-utils');
-const { she } = require('#/utils/chara-utils');
+const { is_male, is_virgin, she } = require('#/utils/chara-utils');
 const { pick } = require('#/utils/list-utils');
 const { default_rand } = require('#/utils/numeric');
 const { show_data } = require('#/system/chara/chara-data-screen'); // #390 起真身
@@ -273,12 +273,11 @@ async function ryouzyoku(arg, rand) {
 
     const type = row.rape_type; // 凌辱类型 1-12
     const mon_num = row.count; // 该列怪物数量
-    const is_male = EraChara.get(arg).talent.get(122) !== 0; // TALENT:ARG:122
 
     // 按凌辱类型分派（男人 → H14 *_RYOU男，否则 → 本文件 *_RYOU）
     if (type === 1) {
       // カタコト（兽人）
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.orc_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -286,7 +285,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 2) {
       // 史莱姆
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.slime_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -294,7 +293,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 3) {
       // 昆虫
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.insect_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -302,7 +301,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 4) {
       // 蔦触手
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.ivy_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -310,7 +309,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 5) {
       // 触手
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.syokusyu_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -318,7 +317,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 6) {
       // 妖精
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.faily_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -326,7 +325,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 7) {
       // 巨人
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.giant_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -334,7 +333,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 8) {
       // 男
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.man_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -345,7 +344,7 @@ async function ryouzyoku(arg, rand) {
       await girl_ryou(arg, mon_num, rand_n);
     } else if (type === 10) {
       // 獣
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.beast_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -353,7 +352,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 11) {
       // 脑奸
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.brain_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -361,7 +360,7 @@ async function ryouzyoku(arg, rand) {
       }
     } else if (type === 12) {
       // 馬
-      if (is_male) {
+      if (is_male(arg)) {
         const man = ravish_man_mod;
         await man.horse_ryou_man(arg, mon_num, rand_n);
       } else {
@@ -2302,10 +2301,9 @@ async function man_ryou(arg, mon_num, rand) {
       EraChara.get(arg).talent.get(119);
     const has_penis =
       EraChara.get(arg).talent.get(121) || EraChara.get(arg).talent.get(122);
-    const virgin = EraChara.get(arg).talent.get(0);
     await era.printAndWait(
       `${arg_name}的身上，被写着` +
-        (virgin ? '【处女开通纪念】' : '【最喜欢阴茎】') +
+        (is_virgin(arg) ? '【处女开通纪念】' : '【最喜欢阴茎】') +
         (dull ? '【性冷淡便器】' : '') +
         (modest ? '【千金小姐便器出道】' : '') +
         (wet ? '【又粘又湿】' : '') +

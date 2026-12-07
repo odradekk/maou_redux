@@ -68,6 +68,7 @@ const { get_look_info } = require('#/system/chara/look-info');
 const { chara_name } = require('#/utils/callname-utils');
 const { input_text } = require('#/utils/input-text');
 const { default_rand } = require('#/utils/numeric');
+const { is_male } = require('#/utils/chara-utils');
 
 /** 洋名昵称表 case 3/4 的首字白名单 */
 const WEST_NICK_FIRST_CHARS = new Set([
@@ -287,7 +288,6 @@ function calc_selfcall_factor(cid, rand = default_rand) {
  */
 function set_suit_selfcall(cid, start = -1, rand = default_rand) {
   const [edu, attitude, openness] = calc_selfcall_factor(cid, rand);
-  const male = (EraChara.get(cid).talent.get(122) || 0) !== 0; // TALENT:122 男人
 
   for (let local = start + 1; ; local += 1) {
     switch (local) {
@@ -298,7 +298,7 @@ function set_suit_selfcall(cid, start = -1, rand = default_rand) {
             word = rand(2) ? '吾辈' : '老身';
           } else {
             word = attitude < -3 ? '奴家' : '妾身';
-            if (male) {
+            if (is_male(cid)) {
               word = attitude < -3 ? '在下' : '鄙人';
             }
           }
@@ -311,7 +311,7 @@ function set_suit_selfcall(cid, start = -1, rand = default_rand) {
         if (edu < -2) {
           let word = '俺';
           if (attitude >= 5) {
-            word = male ? '老子' : '老娘';
+            word = is_male(cid) ? '老子' : '老娘';
           }
           EraChara.get(cid).cstr.set(60, word);
           return local;
@@ -324,9 +324,9 @@ function set_suit_selfcall(cid, start = -1, rand = default_rand) {
           if (attitude >= 5) {
             word = '本宫';
           } else if (attitude > 2) {
-            word = male ? '本少爷' : '本小姐';
+            word = is_male(cid) ? '本少爷' : '本小姐';
           } else if (attitude < -2) {
-            word = male ? '小人' : '小女子';
+            word = is_male(cid) ? '小人' : '小女子';
           } else if (attitude <= -5) {
             // 可达性存疑的既有分支：上一支 `attitude < -2` 已把这个区间
             // 拦下，保持既有判断条件
@@ -348,7 +348,7 @@ function set_suit_selfcall(cid, start = -1, rand = default_rand) {
           openness >= -2 &&
           openness <= 2
         ) {
-          EraChara.get(cid).cstr.set(60, male ? '鄙人' : '人家');
+          EraChara.get(cid).cstr.set(60, is_male(cid) ? '鄙人' : '人家');
           return local;
         }
         break;
