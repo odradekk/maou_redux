@@ -24,7 +24,7 @@
  */
 
 const era = require('#/era-electron');
-const { chara } = require('#/facade/chara');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { human_age_generate } = require('#/system/chara/chara-body'); // #385 起真身
 
@@ -60,11 +60,11 @@ async function run_event_nextmonth() {
       if (cid === 0) {
         continue; // 年龄增长循环跳过 0 号位（魔王不涨年龄）
       }
-      chara(cid).chara.种族年龄 += 1; // CFLAG:452 += 1
+      EraChara.get(cid).cflag.set(452, EraChara.get(cid).cflag.get(452) + 1); // CFLAG:452 += 1
       // human_age_generate：CFLAG:452 → CFLAG:451
-      chara(cid).chara.年龄 = human_age_generate(
-        chara(cid).chara.种族年龄,
-        cid,
+      EraChara.get(cid).cflag.set(
+        451,
+        human_age_generate(EraChara.get(cid).cflag.get(452), cid),
       );
     }
   }

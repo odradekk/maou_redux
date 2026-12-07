@@ -51,15 +51,11 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
 const { char_body_generate_wapped } = require('#/system/chara/chara-body'); // #385 起真身
 const { party_char_del } = require('#/system/dungeon/dungeon-party');
 const { st_up } = require('#/system/dungeon/dungeon-lvup');
-const { game } = require('#/facade/game');
-const { chara } = require('#/facade/chara');
-
-function get(name) {
-  return era.get(name) || 0;
-}
 
 // VARSIZE("<表>") 的 ere 等价物：旧引擎按 CSV 声明容量枚举，ere 没有「表
 // 容量」查询（issue #5 决议：稀疏声明，不追求容量对齐）。容量按实测的
@@ -77,11 +73,25 @@ const WALK_BOUND = {
   cstr: 20,
 };
 
+// 表名是运行期参数，套件没有「按表名取表」入口，只能表驱动
+const TABLE_VIEW = {
+  abl: (cid) => EraChara.get(cid).abl,
+  base: (cid) => EraChara.get(cid).base,
+  cflag: (cid) => EraChara.get(cid).cflag,
+  exp: (cid) => EraChara.get(cid).exp,
+  equip: (cid) => EraChara.get(cid).equip,
+  juel: (cid) => EraChara.get(cid).jewel,
+  talent: (cid) => EraChara.get(cid).talent,
+  mark: (cid) => EraChara.get(cid).mark,
+  maxbase: (cid) => EraChara.get(cid).maxbase,
+  cstr: (cid) => EraChara.get(cid).cstr,
+};
+
 /** 某个二维表的非零/非空条目编码为 "序号,值/序号,值/…"（LEAVE 用） */
 function encode_table(cid, table, bound, is_string = false) {
   const parts = [];
   for (let idx = 0; idx < bound; idx += 1) {
-    const value = get(`${table}:${cid}:${idx}`);
+    const value = TABLE_VIEW[table](cid).get(idx);
     const present = is_string ? String(value ?? '').length > 0 : Boolean(value);
     if (present) {
       parts.push(`${idx},${value}`);
@@ -98,8 +108,8 @@ function decode_table(cid, table, segment, is_string = false) {
   for (const piece of segment.split('/')) {
     const [idx_text, value_text] = piece.split(',');
     const idx = Number(idx_text);
-    era.set(
-      `${table}:${cid}:${idx}`,
+    TABLE_VIEW[table](cid).set(
+      idx,
       is_string ? value_text : Number(value_text),
     );
   }
@@ -118,8 +128,8 @@ function decode_table(cid, table, segment, is_string = false) {
 // eslint-disable-next-line no-unused-vars -- arg 仅为调用点签名占位，见文件头一
 function event_chara_leave(arg, cid) {
   // NO_等级_呼び名 前缀（#21：角色号本就是预设号，NO:CHARA = cid）
-  const level = get(`cflag:${cid}:9`);
-  const nickname = era.get(`callname:${cid}:-2`) ?? '';
+  const level = EraChara.get(cid).cflag.get(9);
+  const nickname = EraChara.get(cid).callname ?? '';
 
   // 十张二维表按非零/非空条目归档
   const descriptor = [
@@ -140,11 +150,11 @@ function event_chara_leave(arg, cid) {
 
   // 前回の助手・調教対象だった場合はフラグを空に（第二次「减算」
   // 调整是删除重排残留，按 dungeon-party.js 先例不移植，见文件头四）
-  if (get('flag:1') === cid) {
-    game.event.上次调教对象 = -1;
+  if (era_flag.last_train_target === cid) {
+    era_flag.last_train_target = -1;
   }
-  if (get('flag:2') === cid) {
-    game.event.上次助手 = -1;
+  if (era_flag.last_assistant === cid) {
+    era_flag.last_assistant = -1;
   }
 
   // 队伍/据点引用清理（party_char_del 已实现，issue #172）
@@ -180,8 +190,8 @@ function event_chara_return(descriptor, setlv = 0, rand) {
   era.addCharacter(cid);
 
   // 名前の設定（名字与称呼同值，#5 决议统一落 callname 表的 -1/-2 两槽）
-  era.set(`callname:${cid}:-1`, nickname);
-  era.set(`callname:${cid}:-2`, nickname);
+  EraChara.get(cid).name = nickname;
+  EraChara.get(cid).callname = nickname;
 
   // 十张二维表回填（CFLAG:9 等级另议，见下方 archived_level 注释）
   decode_table(cid, 'abl', parts[3]);
@@ -196,16 +206,16 @@ function event_chara_return(descriptor, setlv = 0, rand) {
   decode_table(cid, 'cstr', parts[12], true);
   // 无对应行——等级段从未被读回，本移植按 event_chara_leave
   // 实际写出位置补上，见文件头三
-  chara(cid).chara.等级 = archived_level;
+  EraChara.get(cid).cflag.set(9, archived_level);
 
   // 侵入階層/侵攻度/侵攻中設定リセット（前两个各归属 dungeon/
   // event 域，走门面已有具名字段；CFLAG:1 角色状态同样走门面具名字段）
-  chara(cid).dungeon.侵攻阶层 = 0;
-  chara(cid).event.侵攻度 = 0;
-  chara(cid).invasion.状态 = 0;
+  EraChara.get(cid).cflag.set(501, 0);
+  EraChara.get(cid).cflag.set(502, 0);
+  EraChara.get(cid).cflag.set(1, 0);
 
   // SETLV に届かない場合はその差分だけ ST_UP
-  const level = get(`cflag:${cid}:9`);
+  const level = EraChara.get(cid).cflag.get(9);
   if (level < setlv) {
     const times = setlv - level;
     for (let i = 0; i < times; i += 1) {
@@ -214,12 +224,12 @@ function event_chara_return(descriptor, setlv = 0, rand) {
   }
 
   // HP/気力を上限まで回復
-  chara(cid).dungeon.体力 = get(`maxbase:${cid}:0`);
-  chara(cid).dungeon.气力 = get(`maxbase:${cid}:1`);
+  EraChara.get(cid).base.set(0, EraChara.get(cid).maxbase.get(0));
+  EraChara.get(cid).base.set(1, EraChara.get(cid).maxbase.get(1));
 
   // 身体データ未生成なら生成（#385 起真身；此处只判年龄，
   // FLAG:5 位 12/15 的闸门在函数内部）
-  if (get(`cflag:${cid}:451`) === 0) {
+  if (EraChara.get(cid).cflag.get(451) === 0) {
     char_body_generate_wapped(cid, rand);
   }
 

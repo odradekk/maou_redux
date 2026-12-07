@@ -30,6 +30,8 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_item = require('#/era-utils/era-item');
 const { on, TIER } = require('#/system/event/registry');
 const { begin, is_state, STATE } = require('#/system/flow/game-state');
 const { check_sellassiable } = require('#/system/stronghold/sale');
@@ -41,8 +43,6 @@ const { run_event_nextmonth } = require('#/event/event-nextmonth');
 // enter_enemy 导出，解构会把函数固化进本闭包、替换不可达——两个写法的
 // 游戏行为完全等价，差别只在导出表的属性查找发生在调用时
 const enter_enemy_mod = require('#/event/enter-enemy');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const era_modsave = require('#/era-utils/era-modsave');
@@ -94,12 +94,12 @@ function random_chara(added, rand) {
  */
 function erase_chara(cid) {
   // 前回の調教対象だった場合はフラグを空に
-  if (game.event.上次调教对象 === cid) game.event.上次调教对象 = -1;
+  if (era_flag.last_train_target === cid) era_flag.last_train_target = -1;
   // 前回の助手だった場合も同様
-  if (game.event.上次助手 === cid) game.event.上次助手 = -1;
+  if (era_flag.last_assistant === cid) era_flag.last_assistant = -1;
   // TARGET / ASSI 跟着前回值走
-  era_flag.target = game.event.上次调教对象;
-  era_flag.assi = game.event.上次助手;
+  era_flag.target = era_flag.last_train_target;
+  era_flag.assi = era_flag.last_assistant;
   party_char_del(cid); // 队伍与据点引用清理
   era.removeCharacter(cid); // 除名
   name_reset(); // 名字表重建
@@ -121,11 +121,15 @@ function erase_chara(cid) {
  * @returns {Promise<number>} 恒 0
  */
 async function auto_buying() {
-  const flags = era.get('flag:34') || 0;
+  const flags = era_flag.auto_buying_settings || 0;
 
   // 润滑液（ITEM:25，200 点，最多一个）
-  if ((flags & 1) !== 0 && era_flag.money >= 200 && game.train.润滑液 === 0) {
-    game.train.润滑液 += 1;
+  if (
+    (flags & 1) !== 0 &&
+    era_flag.money >= 200 &&
+    (era_item.lubricant.count || 0) === 0
+  ) {
+    era_item.lubricant.count = (era_item.lubricant.count || 0) + 1;
     era_flag.money -= 200;
     era_exflag.legit_money -= 200;
   }
@@ -135,10 +139,11 @@ async function auto_buying() {
   if (
     (flags & 2) !== 0 &&
     era_flag.money >= 500 &&
-    (era.get('item:6') || 0) !== 0 &&
-    game.train.水晶球魔力源 === 0
+    (era_item.crystal_ball.count || 0) !== 0 &&
+    (era_item.crystal_ball_mana.count || 0) === 0
   ) {
-    game.train.水晶球魔力源 += 1;
+    era_item.crystal_ball_mana.count =
+      (era_item.crystal_ball_mana.count || 0) + 1;
     era_flag.money -= 500;
     era_exflag.legit_money -= 500;
   }
@@ -147,8 +152,8 @@ async function auto_buying() {
   // 钱不够或到上限即停（不是一次买十个）
   if ((flags & 8) !== 0) {
     for (let i = 0; i < 10; i += 1) {
-      if (era_flag.money >= 100 && game.train.安全套 < 10) {
-        game.train.安全套 += 1;
+      if (era_flag.money >= 100 && (era_item.condom.count || 0) < 10) {
+        era_item.condom.count = (era_item.condom.count || 0) + 1;
         era_flag.money -= 100;
         era_exflag.legit_money -= 100;
       }
@@ -214,13 +219,16 @@ async function debug_check(rand = default_rand) {
   // 全角色扫描（条件逐次覆盖，循环结束后留的是最后一个命中的
   // 角色）：等级 >= 5000 且状态位 0 的角色 → EX_FLAG:2803（失控奴隶号）
   for (const cid of added) {
-    if (chara(cid).chara.等级 >= 5000 && chara(cid).invasion.状态 === 0) {
+    if (
+      EraChara.get(cid).cflag.get(9) >= 5000 &&
+      EraChara.get(cid).cflag.get(1) === 0
+    ) {
       era_exflag.runaway_slave_id = cid;
     }
   }
 
   // 魔王本人（角色 0）等级 >= 5000 → EX_FLAG:2804（魔王失控结局）
-  if (chara(0).chara.等级 >= 5000) {
+  if (EraChara.get(0).cflag.get(9) >= 5000) {
     era_exflag.maou_runaway_ending = 1;
   }
 
@@ -253,7 +261,11 @@ async function debug_check(rand = default_rand) {
     while (victim >= 0) {
       victim = random_chara(added, rand);
       attempts += 1;
-      if (victim > 0 && attempts < 5000 && chara(victim).invasion.状态 === 0) {
+      if (
+        victim > 0 &&
+        attempts < 5000 &&
+        EraChara.get(victim).cflag.get(1) === 0
+      ) {
         await era.printAndWait(
           `${chara_callname(victim)}的房间，刚好在宝库的正上方。`,
         );
@@ -305,7 +317,7 @@ async function debug_check(rand = default_rand) {
         neighbour > 0 &&
         neighbour !== runaway &&
         attempts < 5000 &&
-        chara(neighbour).invasion.状态 === 0
+        EraChara.get(neighbour).cflag.get(1) === 0
       ) {
         await era.printAndWait(
           `${chara_callname(neighbour)}因为房间就在${runaway_name}的旁边，也被她暴走的魔力波及了。`,
@@ -378,7 +390,7 @@ async function handle_turnend_pri() {
   // 完全死亡角色的删除段：整段被注释掉，保持不实现。
 
   // 休憩标志外す（flag:0 = 休息，EVENTSHOP 的休息置位、此处复位）
-  era.set('flag:0', 0);
+  era_flag.rest = 0;
 
   // 午后（TIME==1）则进次日、午前（TIME==0）则进午后
   if (era_flag.time === 1) {

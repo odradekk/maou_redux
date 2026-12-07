@@ -39,23 +39,22 @@
  * 属 event 域但有域外写者）。这是本文件逐条写入的独立佐证。
  */
 
-const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_tflag = require('#/era-utils/era-tflag');
 const { on } = require('#/system/event/registry');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
 const { EVENT } = require('#/data/event-name-const');
 
 // EVENTTRAIN（无属性档——on 的缺省档即 TIER.NORMAL）
 async function handle_train() {
   // 主人公の射精を0に（BASE:2 = 射精槽，属主 train → 门面）
-  chara(0).train.射精槽 = 0;
+  EraChara.get(0).base.set(2, 0);
 
   // いちおう調教対象と助手も
-  chara(era_flag.target).train.射精槽 = 0;
+  EraChara.get(era_flag.target).base.set(2, 0);
   // ASSI >= 0 才写
   if (era_flag.assi >= 0) {
-    chara(era_flag.assi).train.射精槽 = 0;
+    EraChara.get(era_flag.assi).base.set(2, 0);
   }
 
   // TFLAG 201 个下标逐条清 0（起始 0、结束 201 不含）。分域落法见文件头
@@ -63,57 +62,57 @@ async function handle_train() {
   // —— 跨域 47 条：走属主域门面 setter（逐条核对过：
   //    train 31 / system 12 / dungeon 1 / kojo 1 / stronghold 2）——
   // train（31 条）
-  game.train.口中射精 = 0; // tflag:0 口中射精
-  game.train.手中射精 = 0; // tflag:1 手中射精
-  game.train.性交射精 = 0; // tflag:2 性交射精
-  game.train.处女丧失 = 0; // tflag:3 处女丧失
-  game.train.接吻射精 = 0; // tflag:4 接吻射精
-  game.train.舔阴射精 = 0; // tflag:5 舔阴射精
-  game.train.助手射精 = 0; // tflag:6 助手射精
-  game.train.主人犯助手射精 = 0; // tflag:7 主人犯助手射精
-  game.train.口交射精后 = 0; // tflag:8 口交射精后
-  game.train.股间射精 = 0; // tflag:9 股间射精
-  game.train.逆强奸射精 = 0; // tflag:12 逆强奸射精
-  game.train.初吻与自我口上 = 0; // tflag:13 初吻与自我口上
-  game.train.近亲与自我口上 = 0; // tflag:14 近亲与自我口上
-  game.train.怪物射精或购入金 = 0; // tflag:15 怪物射精或购入金
-  game.train.童贞丧失_未使用 = 0; // tflag:17 童贞丧失_未使用
-  game.train.伴V经验指令 = 0; // tflag:19 伴V经验指令
-  game.train.主人导致处女丧失 = 0; // tflag:20 主人导致处女丧失
-  game.train.压抑抵抗消灭 = 0; // tflag:25 压抑抵抗消灭
-  game.train.侍奉快乐经验 = 0; // tflag:26 侍奉快乐经验
-  game.train.被虐快乐经验 = 0; // tflag:27 被虐快乐经验
-  game.train.A快乐经验 = 0; // tflag:28 A快乐经验
-  game.train.主人经验 = 0; // tflag:30 主人经验
-  game.train.死亡时在录像 = 0; // tflag:34 死亡时在录像
-  game.train.对象膣内射精 = 0; // tflag:38 对象膣内射精
-  game.train.三人PLAY主人部位 = 0; // tflag:40 三人PLAY主人部位
-  game.train.三人PLAY助手部位 = 0; // tflag:41 三人PLAY助手部位
-  game.train.三人PLAY持续 = 0; // tflag:42 三人PLAY持续
-  game.train.下装穿不上 = 0; // tflag:45 下装穿不上
-  game.train.珠结算_7 = 0; // tflag:58 珠结算_7
-  game.train.快乐经验 = 0; // tflag:100 快乐经验
-  game.train.屈服刻印结算 = 0; // tflag:200 屈服刻印结算
+  era_tflag.set(0, 0); // tflag:0 口中射精
+  era_tflag.set(1, 0); // tflag:1 手中射精
+  era_tflag.set(2, 0); // tflag:2 性交射精
+  era_tflag.set(3, 0); // tflag:3 处女丧失
+  era_tflag.set(4, 0); // tflag:4 接吻射精
+  era_tflag.set(5, 0); // tflag:5 舔阴射精
+  era_tflag.set(6, 0); // tflag:6 助手射精
+  era_tflag.set(7, 0); // tflag:7 主人犯助手射精
+  era_tflag.set(8, 0); // tflag:8 口交射精后
+  era_tflag.set(9, 0); // tflag:9 股间射精
+  era_tflag.set(12, 0); // tflag:12 逆强奸射精
+  era_tflag.set(13, 0); // tflag:13 初吻与自我口上
+  era_tflag.set(14, 0); // tflag:14 近亲与自我口上
+  era_tflag.set(15, 0); // tflag:15 怪物射精或购入金
+  era_tflag.set(17, 0); // tflag:17 童贞丧失_未使用
+  era_tflag.set(19, 0); // tflag:19 伴V经验指令
+  era_tflag.set(20, 0); // tflag:20 主人导致处女丧失
+  era_tflag.set(25, 0); // tflag:25 压抑抵抗消灭
+  era_tflag.set(26, 0); // tflag:26 侍奉快乐经验
+  era_tflag.set(27, 0); // tflag:27 被虐快乐经验
+  era_tflag.set(28, 0); // tflag:28 A快乐经验
+  era_tflag.set(30, 0); // tflag:30 主人经验
+  era_tflag.set(34, 0); // tflag:34 死亡时在录像
+  era_tflag.set(38, 0); // tflag:38 对象膣内射精
+  era_tflag.set(40, 0); // tflag:40 三人PLAY主人部位
+  era_tflag.set(41, 0); // tflag:41 三人PLAY助手部位
+  era_tflag.set(42, 0); // tflag:42 三人PLAY持续
+  era_tflag.set(45, 0); // tflag:45 下装穿不上
+  era_tflag.set(58, 0); // tflag:58 珠结算_7
+  era_tflag.set(100, 0); // tflag:100 快乐经验
+  era_tflag.set(200, 0); // tflag:200 屈服刻印结算
   // system（12 条）
-  game.system.对象射精 = 0; // tflag:10 对象射精
-  game.system.对象喷乳 = 0; // tflag:11 对象喷乳
-  game.system.反抗刻印变动 = 0; // tflag:21 反抗刻印变动
-  game.system.苦痛刻印变动 = 0; // tflag:22 苦痛刻印变动
-  game.system.快乐刻印变动 = 0; // tflag:23 快乐刻印变动
-  game.system.屈服刻印变动 = 0; // tflag:24 屈服刻印变动
-  game.system.绝顶强度 = 0; // tflag:29 绝顶强度
-  game.system.榨乳中 = 0; // tflag:35 榨乳中
-  game.system.上次调教者是助手 = 0; // tflag:50 上次调教者是助手
-  game.system.V虫产卵 = 0; // tflag:120 V虫产卵
-  game.system.A虫产卵 = 0; // tflag:121 A虫产卵
-  game.system.反抗刻印回避 = 0; // tflag:150 反抗刻印回避
+  era_tflag.set(10, 0); // tflag:10 对象射精
+  era_tflag.set(11, 0); // tflag:11 对象喷乳
+  era_tflag.set(21, 0); // tflag:21 反抗刻印变动
+  era_tflag.set(22, 0); // tflag:22 苦痛刻印变动
+  era_tflag.set(23, 0); // tflag:23 快乐刻印变动
+  era_tflag.set(24, 0); // tflag:24 屈服刻印变动
+  era_tflag.set(29, 0); // tflag:29 绝顶强度
+  era_tflag.set(35, 0); // tflag:35 榨乳中
+  era_tflag.set(50, 0); // tflag:50 上次调教者是助手
+  era_tflag.set(120, 0); // tflag:120 V虫产卵
+  era_tflag.set(121, 0); // tflag:121 A虫产卵
+  era_tflag.set(150, 0); // tflag:150 反抗刻印回避
   // dungeon（1 条）
-  game.dungeon.足交射精或处遇口上 = 0; // tflag:18 足交射精或处遇口上
+  era_tflag.set(18, 0); // tflag:18 足交射精或处遇口上
   // kojo（1 条）
-  game.kojo.录像内容 = 0; // tflag:32 录像内容
+  era_tflag.set(32, 0); // tflag:32 录像内容
   // stronghold（2 条）
-  game.stronghold.召唤暂存_1 = 0; // tflag:101 召唤暂存_1
-  game.stronghold.召唤暂存_2 = 0; // tflag:102 召唤暂存_2
+  era_tflag.set(101, 0); // tflag:101 召唤暂存_1
+  era_tflag.set(102, 0); // tflag:102 召唤暂存_2
   // —— 同域 154 条（属主 event）：本文件在 ere/event/，裸寻址合规。
   //    下标集合逐字列出（源语句是一条、敲成一条，但集合必须可审——
   //    动态 i 循环会同时绕过静态核对与人的复核）——
@@ -129,7 +128,7 @@ async function handle_train() {
     179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193,
     194, 195, 196, 197, 198, 199,
   ]) {
-    era.set(`tflag:${index}`, 0);
+    era_tflag.set(index, 0);
   }
 
   // 調教者は誰か（ASSIPLAY 是调教域槽位，经包装层读写）

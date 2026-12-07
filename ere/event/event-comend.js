@@ -19,6 +19,8 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_tflag = require('#/era-utils/era-tflag');
 const { on, TIER } = require('#/system/event/registry');
 const { begin, is_state, STATE } = require('#/system/flow/game-state');
 const era_flag = require('#/era-utils/era-flag');
@@ -28,20 +30,20 @@ const { EVENT } = require('#/data/event-name-const');
 // she(cid)：性别代词——TALENT:x:122（男人）→「他」，其余（含 121 扶她）
 // →「她」。代词全集的逐字核对归输出比对票（#48）。
 function she(cid) {
-  return era.get(`talent:${cid}:122`) ? '他' : '她';
+  return EraChara.get(cid).talent.get(122) ? '他' : '她';
 }
 
 // 目标侧判定
 async function check_target_vitals() {
   // BASE:0 = 目标的体力（Base.yml id 0）；FLAG:35 读未声明得 undefined → || 0
-  const stamina = era.get(`base:${era_flag.target}:0`) || 0;
-  const auto_end_flag = era.get('flag:35') || 0;
+  const stamina = EraChara.get(era_flag.target).base.get(0) || 0;
+  const auto_end_flag = era_flag.auto_end_train_when_dying || 0;
   if (stamina <= 0 && auto_end_flag === 0) {
     // 死亡
     era.drawLine();
     // 死亡時にビデオを使用していた？→ TFLAG:34 = 1
-    if (era.get(`tequip:${era_flag.target}:53`)) {
-      era.set('tflag:34', 1);
+    if (EraChara.get(era_flag.target).tequip.get(53)) {
+      era_tflag.set(34, 1);
     }
     era.print(`${chara_callname(era_flag.target)}一动也不动，`);
     era.print(`对${she(era_flag.target)}做什么都不再有反应了……`);
@@ -61,14 +63,14 @@ async function check_assi_vitals() {
   if (era_flag.assi <= 0) {
     return; // IF ASSI > 0
   }
-  const stamina = era.get(`base:${era_flag.assi}:0`) || 0;
+  const stamina = EraChara.get(era_flag.assi).base.get(0) || 0;
   if (stamina <= 0) {
     // 死亡。录像标志读目标的 TEQUIP:53：录像状态存在目标侧（助手没有
     // 该装备位），助手死亡时问的是「本场调教是否在录像」；消息代词取
     // 助手侧（#650 修复：原先误用目标代词）
     era.drawLine();
-    if (era.get(`tequip:${era_flag.target}:53`)) {
-      era.set('tflag:34', 1);
+    if (EraChara.get(era_flag.target).tequip.get(53)) {
+      era_tflag.set(34, 1);
     }
     era.print(`${chara_callname(era_flag.assi)}一动也不动，`);
     era.print(`对${she(era_flag.assi)}做什么都不再有反应了……`);

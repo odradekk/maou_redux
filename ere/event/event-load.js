@@ -42,6 +42,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { begin, is_state, STATE } = require('#/system/flow/game-state');
 const era_flag = require('#/era-utils/era-flag');
 const { normalize_idle_status } = require('#/system/chara/chara-init');
@@ -105,15 +106,15 @@ async function handle_load() {
     // 预设把这一格填成 1（#834），这一行是同一结果的保底重放
     if (cid === 0) {
       // EX_TALENT:200 = 魔王（高贵标识）
-      era.set('ex_talent:0:200', 1);
+      EraChara.get(0).ex_talent.set(200, 1);
     }
     // MAXBASE:0 = 体力上限、MAXBASE:1 = 气力上限（yml/Base.yml 的列名）。
     // || 0 防 undefined（#13：读未声明序号得 undefined）
-    if ((era.get(`maxbase:${cid}:0`) || 0) < 600) {
-      era.set(`maxbase:${cid}:0`, 600);
+    if ((EraChara.get(cid).maxbase.get(0) || 0) < 600) {
+      EraChara.get(cid).maxbase.set(0, 600);
     }
-    if ((era.get(`maxbase:${cid}:1`) || 0) < 100) {
-      era.set(`maxbase:${cid}:1`, 100);
+    if ((EraChara.get(cid).maxbase.get(1) || 0) < 100) {
+      EraChara.get(cid).maxbase.set(1, 100);
     }
   }
 }

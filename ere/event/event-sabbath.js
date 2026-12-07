@@ -28,28 +28,26 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_item = require('#/era-utils/era-item');
 const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
 const { chara_callname } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 
-function get(name) {
-  return era.get(name) || 0;
-}
 function talent(cid, n) {
-  return get(`talent:${cid}:${n}`);
+  return EraChara.get(cid).talent.get(n);
 }
 function abl(cid, n) {
-  return get(`abl:${cid}:${n}`);
+  return EraChara.get(cid).abl.get(n);
 }
 function cflag(cid, n) {
-  return get(`cflag:${cid}:${n}`);
+  return EraChara.get(cid).cflag.get(n);
 }
 function add_exp(cid, n, v) {
-  era.add(`exp:${cid}:${n}`, v);
+  EraChara.get(cid).exp.add(n, v);
 }
 function add_juel(cid, n, v) {
-  era.add(`juel:${cid}:${n}`, v);
+  EraChara.get(cid).jewel.add(n, v);
 }
 
 /** 随机取一条（DATAFORM 数组的等价物） */
@@ -153,7 +151,7 @@ async function sabbath(cid, rand = default_rand) {
   } else if (
     cflag(cid, 42) === 79 &&
     (cflag(cid, 40) & 64) !== 0 &&
-    get('flag:37')
+    era_flag.clothing_system
   ) {
     // 贞操带（装备 79，装饰位 40 第 64 位，FLAG:37 贞操带系统开关）
     era.print(`${name}因为带着贞操带，`);
@@ -256,7 +254,7 @@ async function sabbath(cid, rand = default_rand) {
   // 童贞丧失（男性初次同性仪式的副作用，随开场分支可能已非处）
   if (talent(cid, 1)) {
     era.print('【童贞丧失】');
-    chara(cid).train.童贞 = 0;
+    EraChara.get(cid).talent.set(1, 0);
   }
 
   await era.waitAnyKey();
@@ -298,7 +296,7 @@ async function sabbath_day(cid, rand = default_rand) {
   // （#597；空源码行不产生输出）
   era.print(`${name}参与了献给无名的淫荡女神的仪式，`);
 
-  if (user === 0 && get('item:22')) {
+  if (user === 0 && era_item.stray_dog.count) {
     // 兽奸仪式（需持有「野良犬」道具 22）
     await era.printAndWait(
       pick(
