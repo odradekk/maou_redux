@@ -9867,7 +9867,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4278 COM28 非助手淫乱＋A感覚 CFLAG:329 写错（7 改 6，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(329, 7);
-      } else if (`,
+    } else if (`,
       replace: `      EraChara.get(target).cflag.set(329, 6) ;
     } else if (`,
       tests: ['kojo-k11-lily'],
@@ -9877,7 +9877,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4279 COM28 非助手淫乱 CFLAG:329 写错（6 改 5，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(329, 6);
-      } else if (`,
+    } else if (`,
       replace: `      EraChara.get(target).cflag.set(329, 5) ;
     } else if (`,
       tests: ['kojo-k11-lily'],
@@ -9887,7 +9887,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4280 COM28 非助手爱慕＋A感覚 CFLAG:329 写错（5 改 4，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(329, 5);
-      } else if (`,
+    } else if (`,
       replace: `      EraChara.get(target).cflag.set(329, 4) ;
     } else if (`,
       tests: ['kojo-k11-lily'],
@@ -9897,7 +9897,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4281 COM28 非助手爱慕 CFLAG:329 写错（4 改 3，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(329, 4);
-      } else if (`,
+    } else if (`,
       replace: `      EraChara.get(target).cflag.set(329, 3) ;
     } else if (`,
       tests: ['kojo-k11-lily'],
@@ -9907,10 +9907,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4282 COM28 非助手A感覚 CFLAG:329 写错（3 改 2，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(329, 3);
-      } else if (
-        EraChara.get(target).cflag.get(329) <= 1 ||
-        era_flag.kojo_switch === 2
-      ) {`,
+    } else if (
+      EraChara.get(target).cflag.get(329) <= 1 ||
+      era_flag.kojo_switch === 2
+    ) {`,
       replace: `      EraChara.get(target).cflag.set(329, 2) ;
     } else if (EraChara.get(target).cflag.get(329) <= 1 || era_flag.kojo_switch === 2) {`,
       tests: ['kojo-k11-lily'],
@@ -9920,7 +9920,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4283 COM28 非助手それ以外 CFLAG:329 写错（2 改 1，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(329, 2);
-      }`,
+    }`,
       replace: `      EraChara.get(target).cflag.set(329, 1) ;
     }`,
       tests: ['kojo-k11-lily'],
@@ -12281,11 +12281,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M4731 K11 ENTERENEMY 淫乱条件错位（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `  if (era_flag.benki_behavior === 0) {
-    if (EraChara.get(a).talent.get(76) === 1) {
+    find: `  const a = era_flag.target;
+  if (EraChara.get(a).talent.get(76) === 1) {
 `,
-    replace: `  if (era_flag.benki_behavior === 0) {
-      if (EraChara.get(a).talent.get(76) === 9) { // 变异
+    replace: `  const a = era_flag.target;
+    if (EraChara.get(a).talent.get(76) === 9) { // 变异
 `,
     tests: ['kojo-k11-lily'],
     must_mention: 'ENTERENEMY：淫乱、爱慕与寻妹三档',
@@ -12561,9 +12561,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M4287 COM28 非助手爱慕＋A感覚门槛 >=3 改 >=4（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
     find: `EraChara.get(target).cflag.set(329, 6);
-      } else if (
-        EraChara.get(target).talent.get(85) === 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&`,
+    } else if (
+      EraChara.get(target).talent.get(85) === 1 &&
+      EraChara.get(target).abl.get(3) >= 3 &&`,
     replace: `      EraChara.get(target).cflag.set(329, 6) ;
     } else if (
       EraChara.get(target).talent.get(85) === 1 &&
@@ -12984,11 +12984,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     {
       desc: 'M4316 COM30 非助手それ以外 CFLAG:331 写错（2 改 1，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
-      find: `          await era.printAndWait(\`「呜呜呜……」\`);
+      find: `          );
           // CFLAG:331  = 2（变量语义：CFLAG 族，331）
           EraChara.get(target).cflag.set(331, 2);
 `,
-      replace: `          await era.printAndWait(\`「呜呜呜……」\`          );
+      replace: `                    );
           // CFLAG:331  = 2（变量语义：CFLAG 族，331）
           EraChara.get(target).cflag.set(331, 1) ;
 `,
@@ -13379,7 +13379,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4351 COM32 非助手淫乱 CFLAG:333 写错（5 改 4，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(333, 5);
-      } else if (`,
+    } else if (`,
       replace: `      EraChara.get(target).cflag.set(333, 4) ;
     } else if (`,
       tests: ['kojo-k11-lily'],
@@ -13389,7 +13389,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4352 COM32 非助手爱慕 CFLAG:333 写错（4 改 3，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(333, 4);
-      } else if (`,
+    } else if (`,
       replace: `      EraChara.get(target).cflag.set(333, 3) ;
     } else if (`,
       tests: ['kojo-k11-lily'],
@@ -13399,10 +13399,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4353 COM32 非助手奉仕 CFLAG:333 写错（3 改 2，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(333, 3);
-      } else if (
-        EraChara.get(target).cflag.get(333) <= 1 ||
-        era_flag.kojo_switch === 2
-      ) {`,
+    } else if (
+      EraChara.get(target).cflag.get(333) <= 1 ||
+      era_flag.kojo_switch === 2
+    ) {`,
       replace: `      EraChara.get(target).cflag.set(333, 2) ;
     } else if (EraChara.get(target).cflag.get(333) <= 1 || era_flag.kojo_switch === 2) {`,
       tests: ['kojo-k11-lily'],
@@ -13412,7 +13412,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4354 COM32 非助手其余 CFLAG:333 写错（2 改 1，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(333, 2);
-      }`,
+    }`,
       replace: `      EraChara.get(target).cflag.set(333, 1) ;
     }`,
       tests: ['kojo-k11-lily'],
@@ -13492,7 +13492,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4364 COM33 非助手淫乱处女 CFLAG:334 写错（6 改 5，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(334, 6);
-      } else if (`,
+    } else if (`,
       replace: `      EraChara.get(target).cflag.set(334, 5) ;
     } else if (`,
       tests: ['kojo-k11-lily'],
@@ -13502,7 +13502,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4365 COM33 非助手淫乱 CFLAG:334 写错（5 改 4，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(334, 5);
-      } else if (`,
+    } else if (`,
       replace: `      EraChara.get(target).cflag.set(334, 4) ;
     } else if (`,
       tests: ['kojo-k11-lily'],
@@ -13512,7 +13512,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4366 COM33 非助手爱慕处女 CFLAG:334 写错（4 改 3，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(334, 4);
-      } else if (`,
+    } else if (`,
       replace: `      EraChara.get(target).cflag.set(334, 3) ;
     } else if (`,
       tests: ['kojo-k11-lily'],
@@ -13522,10 +13522,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4367 COM33 非助手爱慕 CFLAG:334 写错（3 改 2，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(334, 3);
-      } else if (
-        EraChara.get(target).cflag.get(334) <= 1 ||
-        era_flag.kojo_switch === 2
-      ) {`,
+    } else if (
+      EraChara.get(target).cflag.get(334) <= 1 ||
+      era_flag.kojo_switch === 2
+    ) {`,
       replace: `      EraChara.get(target).cflag.set(334, 2) ;
     } else if (EraChara.get(target).cflag.get(334) <= 1 || era_flag.kojo_switch === 2) {`,
       tests: ['kojo-k11-lily'],
@@ -13535,7 +13535,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       desc: 'M4368 COM33 非助手其余 CFLAG:334 写错（2 改 1，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
       find: `EraChara.get(target).cflag.set(334, 2);
-      }`,
+    }`,
       replace: `      EraChara.get(target).cflag.set(334, 1) ;
     }`,
       tests: ['kojo-k11-lily'],
@@ -13850,11 +13850,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     {
       desc: 'M4390 COM35 非助手爱慕＋奉仕精神 CFLAG:336 写错（4 改 3，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
-      find: `          await era.printAndWait(\`「好好洗澡啦！不要乱摸啊\${heart(1)}」\`);
+      find: `          );
           // CFLAG:336  = 4（变量语义：CFLAG 族，336）
           EraChara.get(target).cflag.set(336, 4);
 `,
-      replace: `          await era.printAndWait(\`「好好洗澡啦！不要乱摸啊\${heart(1)}」\`          );
+      replace: `                    );
           // CFLAG:336  = 4（变量语义：CFLAG 族，336）
           EraChara.get(target).cflag.set(336, 3) ;
 `,
@@ -13881,11 +13881,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     {
       desc: 'M4392 COM35 非助手其余 CFLAG:336 写错（2 改 1，#242）',
       file: 'ere/kojo/kojo-k11-lily.js',
-      find: `          await era.printAndWait(\`「不，不要恶作剧啦！」\`);
+      find: `          );
           // CFLAG:336  = 2（变量语义：CFLAG 族，336）
           EraChara.get(target).cflag.set(336, 2);
 `,
-      replace: `          await era.printAndWait(\`「不，不要恶作剧啦！」\`          );
+      replace: `                    );
           // CFLAG:336  = 2（变量语义：CFLAG 族，336）
           EraChara.get(target).cflag.set(336, 1) ;
 `,
@@ -24129,7 +24129,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M10702 K11 妊娠发觉野良犬支域写错（invasion 改 kojo，#493：undefined !== 9 恒真）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `          \`「好，好像怀孕了……应该是\${cstr2}的孩子呢，怀上了女人的孩子……感觉好奇怪……」\`,
+    find: `\`「好，好像怀孕了……应该是\${cstr2}的孩子呢，怀上了女人的孩子……感觉好奇怪……」\`,
         );
         await era.printAndWait(
           \`\${target_name}将自己怀孕的事报告了\${master_name}……\`,
@@ -24147,7 +24147,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       } else if (
         EraChara.get(target).cflag.get(102) === 5 &&
         EraChara.get(target).talent.get(136) &&
-        chara(target).kojo.状态 !== 9
+        undefined !== 9
       ) {`,
     tests: ['kojo-k11-lily', 'facade-property-check'],
     must_mention: '被侵犯得怀孕了',
@@ -24173,18 +24173,20 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M10709 K9 对面座位爱慕支的初吻条件域写错（train 改别名上的 kojo，#493 复核发现的第 14 处：undefined >= 0 恒假，亲吻句恒不出）',
     file: 'ere/kojo/kojo-k9-diamond.js',
-    find: `          );
+    find: `);
           if (EraChara.get(target).cflag.get(16) >= 0) {`,
-    replace: '          );\n          if (kojo.初吻对象 >= 0) {',
+    replace: `          );
+          if (undefined >= 0) {`,
     tests: ['kojo-k9-diamond', 'facade-property-check'],
     must_mention: '湿润的舌头就立马从缝隙中钻进来',
   },
   {
     desc: 'M10711 K9 对面座位爱慕支 RAND:2 分支的同一处初吻条件退回（第 14 处第二站点）',
     file: 'ere/kojo/kojo-k9-diamond.js',
-    find: `          }
+    find: `}
           if (EraChara.get(target).cflag.get(16) >= 0) {`,
-    replace: '          }\n          if (kojo.初吻对象 >= 0) {',
+    replace: `          }
+          if (undefined >= 0) {`,
     tests: ['kojo-k9-diamond'],
     must_mention: '贪婪地亲吻着',
   },
@@ -31131,21 +31133,20 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: "M15409 K7 录像自我介绍「初回・本名」支退回 era.set('tflag:32 |', 2)（初回）",
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: `              (recall_dirty ? \`、甚至连自慰时妄想的内容都\` : '') +
+    find: `(recall_dirty ? \`、甚至连自慰时妄想的内容都\` : '') +
               \`高兴地讲了出来……\`,
           );
           await era.print(
             \`一想到这个水晶球很快就会送往狂王大人的身边股间就湿了……\`,
           );
-          era_tflag.set(32, era_tflag.get(32) | 2);
-`,
+          era_tflag.set(32, era_tflag.get(32) | 2);`,
     replace: `              (recall_dirty ? \`、甚至连自慰时妄想的内容都\` : '') +
               \`高兴地讲了出来……\`,
           );
           await era.print(
             \`一想到这个水晶球很快就会送往狂王大人的身边股间就湿了……\`,
           );
-          era_tflag.set(32 |, 2); // 变异：写到键「32 |」上
+          era.set('tflag:32 |', 2); // 变异：写到键「32 |」上
 `,
     tests: ['kojo-k7-heart'],
     must_mention: '初回・本名',
@@ -31153,7 +31154,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: "M15410 K7 录像自我介绍「初回・下流的话」支退回 era.set('tflag:32 |', 2)（初回）",
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: `          await era.print(\`\${target_name}向着水晶球开始说出了下流的话\`);
+    find: `await era.print(\`\${target_name}向着水晶球开始说出了下流的话\`);
           era_tflag.set(32, era_tflag.get(32) | 2);
         } else if (
           EraChara.get(target).talent.get(85) ||
@@ -31169,15 +31170,15 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       } else {
         // 同一行输出：无后缀 PRINTFORM 不换行，各支的`,
     replace: `          await era.print(\`\${target_name}向着水晶球开始说出了下流的话\`);
-          era_tflag.set(32 |, 2); // 变异：写到键「32 |」上
+          era.set('tflag:32 |', 2); // 变异：写到键「32 |」上
         } else if (
-          EraChara.get(target).talent.get(85) ||
-          EraChara.get(target).abl.get(10) >= 3 ||
-          EraChara.get(target).abl.get(11) >= 4 ||
-          EraChara.get(target).abl.get(17) >= 2
+          era0(\`talent:\${target}:85\`) ||
+          era0(\`abl:\${target}:10\`) >= 3 ||
+          era0(\`abl:\${target}:11\`) >= 4 ||
+          era0(\`abl:\${target}:17\`) >= 2
         ) {
           await era.print(\`\${target_name}向着水晶球做了自我介绍\`);
-          era_tflag.set(32, era_tflag.get(32) | 2);
+          game.kojo.录像内容 |= 2;
         } else {
           await era.print(\`\${target_name}头扭向一边什么都不说\`);
         }
@@ -31189,7 +31190,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: "M15411 K7 录像自我介绍「初回・自我介绍」支退回 era.set('tflag:32 |', 2)（初回）",
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: `          await era.print(\`\${target_name}向着水晶球做了自我介绍\`);
+    find: `await era.print(\`\${target_name}向着水晶球做了自我介绍\`);
           era_tflag.set(32, era_tflag.get(32) | 2);
         } else {
           await era.print(\`\${target_name}头扭向一边什么都不说\`);
@@ -31197,7 +31198,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       } else {
         // 同一行输出：无后缀 PRINTFORM 不换行，各支的`,
     replace: `          await era.print(\`\${target_name}向着水晶球做了自我介绍\`);
-          era_tflag.set(32 |, 2); // 变异：写到键「32 |」上
+          era.set('tflag:32 |', 2); // 变异：写到键「32 |」上
         } else {
           await era.print(\`\${target_name}头扭向一边什么都不说\`);
         }
@@ -31209,21 +31210,20 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: "M15412 K7 录像自我介绍「二回目・本名」支退回 era.set('tflag:32 |', 2)（二回目）",
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: `              (recall_dirty_5470 ? \`、甚至连自慰时妄想的内容都\` : '') +
+    find: `(recall_dirty_5470 ? \`、甚至连自慰时妄想的内容都\` : '') +
               \`高兴地讲了出来……\`,
           );
           await era.print(
             \`一想到这个水晶球很快就会送往狂王大人的身边股间就湿了……\`,
           );
-          era_tflag.set(32, era_tflag.get(32) | 2);
-`,
+          era_tflag.set(32, era_tflag.get(32) | 2);`,
     replace: `              (recall_dirty_5470 ? \`、甚至连自慰时妄想的内容都\` : '') +
               \`高兴地讲了出来……\`,
           );
           await era.print(
             \`一想到这个水晶球很快就会送往狂王大人的身边股间就湿了……\`,
           );
-          era_tflag.set(32 |, 2); // 变异：写到键「32 |」上
+          era.set('tflag:32 |', 2); // 变异：写到键「32 |」上
 `,
     tests: ['kojo-k7-heart'],
     must_mention: '二回目・本名',
@@ -31231,11 +31231,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: "M15413 K7 录像自我介绍「二回目・爱的话语」支退回 era.set('tflag:32 |', 2)（二回目）",
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: `          await era.print(\`\${target_name}一边扭着腰一边向水晶球说着爱的话语\`);
-          era_tflag.set(32, era_tflag.get(32) | 2);
-`,
+    find: `await era.print(\`\${target_name}一边扭着腰一边向水晶球说着爱的话语\`);
+          era_tflag.set(32, era_tflag.get(32) | 2);`,
     replace: `          await era.print(\`\${target_name}一边扭着腰一边向水晶球说着爱的话语\`);
-          era_tflag.set(32 |, 2); // 变异：写到键「32 |」上
+          era.set('tflag:32 |', 2); // 变异：写到键「32 |」上
 `,
     tests: ['kojo-k7-heart'],
     must_mention: '二回目・爱的话语',
@@ -31243,13 +31242,12 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: "M15414 K7 录像自我介绍「二回目・下流的词语」支退回 era.set('tflag:32 |', 2)（二回目）",
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: `            \`\${target_name}一边扭着腰一边向水晶球喊出了下流的词语\`,
+    find: `\`\${target_name}一边扭着腰一边向水晶球喊出了下流的词语\`,
           );
-          era_tflag.set(32, era_tflag.get(32) | 2);
-`,
+          era_tflag.set(32, era_tflag.get(32) | 2);`,
     replace: `            \`\${target_name}一边扭着腰一边向水晶球喊出了下流的词语\`,
           );
-          era_tflag.set(32 |, 2); // 变异：写到键「32 |」上
+          era.set('tflag:32 |', 2); // 变异：写到键「32 |」上
 `,
     tests: ['kojo-k7-heart'],
     must_mention: '二回目・下流的词语',
@@ -31257,7 +31255,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: "M15415 K7 录像自我介绍「二回目・下流的话」支退回 era.set('tflag:32 |', 2)（二回目）",
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: `          await era.print(\`\${target_name}向着水晶球开始说出了下流的话\`);
+    find: `await era.print(\`\${target_name}向着水晶球开始说出了下流的话\`);
           era_tflag.set(32, era_tflag.get(32) | 2);
         } else if (
           EraChara.get(target).talent.get(85) ||
@@ -31273,15 +31271,15 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       } else {
         // 同一行：前缀提到语句外共用，`,
     replace: `          await era.print(\`\${target_name}向着水晶球开始说出了下流的话\`);
-          era_tflag.set(32 |, 2); // 变异：写到键「32 |」上
+          era.set('tflag:32 |', 2); // 变异：写到键「32 |」上
         } else if (
-          EraChara.get(target).talent.get(85) ||
-          EraChara.get(target).abl.get(10) >= 3 ||
-          EraChara.get(target).abl.get(11) >= 4 ||
-          EraChara.get(target).abl.get(17) >= 2
+          era0(\`talent:\${target}:85\`) ||
+          era0(\`abl:\${target}:10\`) >= 3 ||
+          era0(\`abl:\${target}:11\`) >= 4 ||
+          era0(\`abl:\${target}:17\`) >= 2
         ) {
           await era.print(\`\${target_name}向着水晶球做了自我介绍\`);
-          era_tflag.set(32, era_tflag.get(32) | 2);
+          game.kojo.录像内容 |= 2;
         } else {
           await era.print(\`\${target_name}头扭向一边什么都不说\`);
         }
