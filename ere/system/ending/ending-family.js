@@ -32,7 +32,7 @@ const { party_char_del } = require('#/system/dungeon/dungeon-party');
 const { event_chara_leave } = require('#/event/event-chara-leave');
 const { inconseq_select } = require('#/system/ending/ending-screen');
 const { item_of } = require('#/utils/item-of');
-const { END_SCRIPTS } = require('#/data/ending-scripts');
+const { END_SCRIPTS } = require('#/data/ending-scripts-const');
 
 /**
  * END 族分发注册表：TRYCALLFORM END{族号}_{小节} 的等价物（#7 分发族）。

@@ -98,7 +98,7 @@ function show_button_equip(num, cid) {
  * 素质强化，再逐条 SIF 输出。
  *
  * W 列的 ere 等价物是按次新建的装备记录（equip-lookup.js 文件头），列名
- * 见 ere/data/equip-database.js：诅咒/特殊/伤害强化/失手率/气力回复/
+ * 见 ere/data/equip-database-const.js：诅咒/特殊/伤害强化/失手率/气力回复/
  * 连击率/防御伤害/气力伤害。
  *
  * @param {number} cid 角色 ID

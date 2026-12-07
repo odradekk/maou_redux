@@ -129,7 +129,7 @@ function assert_has_line(texts, expected, message) {
  *
  * 默认世界＝亚人档（种族 1）：精英怪 202（Chara202 的 319 = 1，与 yml 同值）
  * 在售、价格 15；祭品侧的怪物 101（monster_data 的基础等级 1 + 4 = 5、
- * 凌辱类型 1 —— 与 yml 同值，见 ere/data/monster-database.js）。
+ * 凌辱类型 1 —— 与 yml 同值，见 ere/data/monster-database-const.js）。
  */
 function monster_world(seed = {}) {
   const fixture = create_era_fixture();

@@ -17,7 +17,7 @@
 
 'use strict';
 
-const { EQUIP_DATABASE, EQUIP_ENCHANT } = require('#/data/equip-database');
+const { EQUIP_DATABASE, EQUIP_ENCHANT } = require('#/data/equip-database-const');
 const era = require('#/era-electron');
 
 /**

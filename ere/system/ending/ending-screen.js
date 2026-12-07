@@ -647,7 +647,7 @@ async function ending_input(arg) {
  * （点头/摇头、好吃/不好吃、喝不喝魔药）的后果文本。只有 arg == 7 一档有
  * 内容，其余静默。
  *
- * 调用点：菲娅线数据段 2 / 5 / 22（ere/data/ending-scripts.js）。
+ * 调用点：菲娅线数据段 2 / 5 / 22（ere/data/ending-scripts-const.js）。
  * @param {number} arg 后果档（只认 7）
  * @returns {Promise<void>}
  */

@@ -4,7 +4,7 @@
  *
  *   1. 分发层：三列各抽一个怪物（X = (RAND:9+1)*10+100+RAND:5）、
  *      monster_data 写列、按凌辱类型（E:列头+7）调旁白、每列末尾一行空行。
- *      怪物 110 = 兽人（凌辱类型 1，ere/data/monster-database.js 的 110 号条目），
+ *      怪物 110 = 兽人（凌辱类型 1，ere/data/monster-database-const.js 的 110 号条目），
  *      用 knob 把 X 定到 110、item:110 置 1 只，即可让三列都走 orc_inv。
  *   2. 旁白层：12 个函数各自「战场表 5 档 + ELSE」× 「随机分支 × 侵攻点
  *      门槛」。战场表用 ELSE 分支的探针行逐个断言（area 1-5 与 6 的回落），

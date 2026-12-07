@@ -1,7 +1,7 @@
 /**
  * 装备数据表的形状锁与逐分支等价（issue #174 验收清单第 2、3、4 条）。
  *
- *  - 形状锁：ere/data/equip-database.js 无逻辑、无 require、无条件分支、
+ *  - 形状锁：ere/data/equip-database-const.js 无逻辑、无 require、无条件分支、
 
  *    只含原始值（结论 6 的交付形式，用源码扫描守住）；
 
@@ -22,10 +22,10 @@ const DATA_FILE = path.resolve(
   '..',
   'ere',
   'data',
-  'equip-database.js',
+  'equip-database-const.js',
 );
 
-test('形状锁：equip-database.js 无逻辑、无 require、无条件分支，只含原始值', () => {
+test('形状锁：equip-database-const.js 无逻辑、无 require、无条件分支，只含原始值', () => {
   const text = fs.readFileSync(DATA_FILE, 'utf8');
   // 剥注释再扫（注释里的「无逻辑」等说明文字不算逻辑）。顺序必须先块后行：
   // 先按行滤 `*` 会打散块注释边界，块注释正则会连数据表一起吞掉。本文件
@@ -59,7 +59,7 @@ test('形状锁：equip-database.js 无逻辑、无 require、无条件分支，
   assert(code.includes('module.exports'), '只许一处 module.exports 导出常量表');
 
   // 递归校验：叶子值只能是 number/string（不许函数、不许深层嵌套）
-  const data = require('../ere/data/equip-database');
+  const data = require('../ere/data/equip-database-const');
   const check_primitive = (node, where, depth) => {
     for (const [key, value] of Object.entries(node)) {
       const t = typeof value;

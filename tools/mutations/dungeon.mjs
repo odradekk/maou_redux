@@ -190,7 +190,7 @@ export default [
   },
   {
     desc: 'M484 monster-database 一条数据改坏（狗头人等级 1 → 9）',
-    file: 'ere/data/monster-database.js',
+    file: 'ere/data/monster-database-const.js',
     find: `  100: {
     番号: 100,
     等级: 1,`,

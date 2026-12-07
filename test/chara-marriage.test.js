@@ -337,7 +337,7 @@ test('marriage_you / marriage_lovers / slave_marriage：三支特殊典礼的正
 
 /** 已持有的一只怪物：100 号（凌辱类型 1 = 亚人/半兽人，走 orc_marriage） */
 const MONSTER = 100;
-/** 怪物识别号 → 它触发的种族典礼（凌辱类型取自 ere/data/monster-database.js） */
+/** 怪物识别号 → 它触发的种族典礼（凌辱类型取自 ere/data/monster-database-const.js） */
 const RITUAL_BY_MONSTER = [
   [100, 'orc', '角色1全身赤裸，被涂满了赤黑色的泥一样的东西作为化妆。'],
   [102, 'slime', '瓶子和角色1被锁链锁在一起了。'],

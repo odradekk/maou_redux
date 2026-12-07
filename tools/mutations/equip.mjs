@@ -1,4 +1,4 @@
-// 变异条目表切片：ere/system/equip/ 与 ere/data/equip-database.js（装备系统，#174/H5——九个装备函数 + USEABLE_EQUIPMENT + WEAPON_RESTORE + 存根接入）。
+// 变异条目表切片：ere/system/equip/ 与 ere/data/equip-database-const.js（装备系统，#174/H5——九个装备函数 + USEABLE_EQUIPMENT + WEAPON_RESTORE + 存根接入）。
 // 字段与运行方式见 tools/mutation-check.mjs 头注释。desc 里的 M 编号不人工
 // 分配，只作引用基准，但全表必须唯一（#295；M117 曾被两票撞号，已改正）
 // ——重号由 gate_shape 随 --verify 秒级核对。
@@ -8,7 +8,7 @@ export const COUNT = 32; // #174 建表 19 条；#546 +13（M11520-M11531、M115
 export default [
   {
     desc: 'M330 装备数据表数值改坏（成长戒指价格 70000 → 70001——行为用例红）',
-    file: 'ere/data/equip-database.js',
+    file: 'ere/data/equip-database-const.js',
     find: '  10: { 效果: 10, 价格: 70000, 诅咒: 0, 特殊: 0, 部位: 1 },',
     replace: '  10: { 效果: 10, 价格: 70001, 诅咒: 0, 特殊: 0, 部位: 1 },',
     tests: ['equip-system'],
@@ -16,7 +16,7 @@ export default [
   },
   {
     desc: 'M331 装备数据表删分支（洗脑戒指 15 号整行删——洗脑陷落接入用例红）',
-    file: 'ere/data/equip-database.js',
+    file: 'ere/data/equip-database-const.js',
     find: '  15: { 效果: 15, 价格: 1000, 诅咒: 1, 特殊: 0, 部位: 1 },',
     replace: '  // 变异：15 号分支删除',
     tests: ['event-execution-batch'],
@@ -24,7 +24,7 @@ export default [
   },
   {
     desc: 'M332 附魔增量改坏（巨人伤害强化 30 → 31——行为用例红）',
-    file: 'ere/data/equip-database.js',
+    file: 'ere/data/equip-database-const.js',
     find: '  1: { 伤害强化: 30, 失手率: 20 },',
     replace: '  1: { 伤害强化: 31, 失手率: 20 },',
     tests: ['equip-system'],
@@ -32,7 +32,7 @@ export default [
   },
   {
     desc: 'M333 数据表混入条件分支（装饰戒指行裹三元——形状锁红，结论 6 的交付形式）',
-    file: 'ere/data/equip-database.js',
+    file: 'ere/data/equip-database-const.js',
     find: '  0: { 效果: 0, 价格: 100, 诅咒: 0, 特殊: 0, 部位: 1 },',
     replace:
       '  0: true ? { 效果: 0, 价格: 100, 诅咒: 0, 特殊: 0, 部位: 1 } : null,',
@@ -49,7 +49,7 @@ export default [
   },
   {
     desc: 'M335 戒指名 ELSE 分支改坏（暗黑戒指 → 黑戒指——装备名打印用例红）',
-    file: 'ere/data/equip-database.js',
+    file: 'ere/data/equip-database-const.js',
     find: "const EQUIP_RING_FALLBACK = '暗黑戒指';",
     replace: "const EQUIP_RING_FALLBACK = '黑戒指';",
     tests: ['equip-system'],

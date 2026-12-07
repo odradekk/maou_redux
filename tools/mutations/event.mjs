@@ -1299,7 +1299,7 @@ export default [
   },
   {
     desc: 'M8235 数据表 END7_1 首行文本：改写一个字（文本逐字对照）',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: "          '菲娅在床上迷糊的看着四周……似乎还没有对自己身上发生的事情有所认知……',",
     replace:
       "          '菲娅在床上迷糊的看着周围……似乎还没有对自己身上发生的事情有所认知……',",
@@ -1308,7 +1308,7 @@ export default [
   },
   {
     desc: 'M8236 数据表 END10_12 的 after 条件：CFLAG 下界 3000 误写成 3001',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: "                    ['cflag_between', 33, 2, 3000, 5000],",
     replace: "                    ['cflag_between', 33, 2, 3001, 5000],",
     tests: ['page-ending'],
@@ -1316,7 +1316,7 @@ export default [
   },
   {
     desc: 'M8237 数据表 END10_54 的对齐步：CENTER 误写成 LEFT',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: "        ['align', 'center'],",
     replace: "        ['align', 'left'],",
     tests: ['page-ending'],
@@ -1324,7 +1324,7 @@ export default [
   },
   {
     desc: 'M8238 数据表 END14_1 的收尾：EX_FLAG:2814 += 1 误写成 += 2',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `        ['w', '看来真正信任她的日子并不像%SAVESTR:MASTER%想象的那么遥远'],
         ['exflag', 2814, 1],`,
     replace: `        ['w', '看来真正信任她的日子并不像%SAVESTR:MASTER%想象的那么遥远'],
@@ -3424,7 +3424,7 @@ export default [
   },
   {
     desc: "M13052 数据表 END713 的节号键回挪 '713'（#649 挪正的回退）",
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `    13: {
       steps: [],
     },`,
@@ -3472,7 +3472,7 @@ export default [
   },
   {
     desc: 'M13056 菲娅线 Bad Ending 占位段的收尾 += 1 被拆（-10 重播检查消失）',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `    '-1': {
       steps: [
         ['d'],
@@ -3533,7 +3533,7 @@ export default [
   },
   {
     desc: 'M13062 数据表 END7_-1 的占位标题被改写',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: "        ['w', '菲娅线 Bad Ending'],",
     replace: "        ['w', '菲娅线 坏结局'],",
     tests: ['endcheck'],
@@ -3541,7 +3541,7 @@ export default [
   },
   {
     desc: "M13063 数据表 END7_-1 的节号键被挪走（'-1' → '-2'，分派查不到）",
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: "    '-1': {",
     replace: "    '-2': {",
     tests: ['endcheck'],
@@ -3699,7 +3699,7 @@ export default [
   },
   {
     desc: 'M14302 END7_2 的点头/摇头选项退回纯文本（按钮变回手写编号行）',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `        [
           'btn',
           [
@@ -3713,7 +3713,7 @@ export default [
   },
   {
     desc: 'M14303 END7_2 的按钮之后夹一次 FORCEWAIT（白名单被清空）',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `        [
           'btn',
           [
@@ -3736,7 +3736,7 @@ export default [
   },
   {
     desc: 'M14304 END7_12 的进入结局询问退回纯文本（按钮变回手写编号行）',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `              ['l', '可以达成菲娅的魔界公主end，想要进入这个结局吗？'],
               [
                 'btn',
@@ -3753,7 +3753,7 @@ export default [
   },
   {
     desc: 'M14305 END7_12 的询问按钮之后夹一次 FORCEWAIT（白名单被清空）',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `              ['l', '可以达成菲娅的魔界公主end，想要进入这个结局吗？'],
               [
                 'btn',
@@ -3780,7 +3780,7 @@ export default [
   },
   {
     desc: 'M14306 END7_5 的按钮正文补上手写 [3] 前缀（显示成 [3] [3] 好吃！）',
-    file: 'ere/data/ending-scripts.js',
+    file: 'ere/data/ending-scripts-const.js',
     find: `            [3, '好吃！'],
             [4, '不怎么好吃'],`,
     replace: `            [3, '[3] 好吃！'],

@@ -2315,7 +2315,7 @@ test('endcheck_godness_sky_temple：500/520/530 三档空转；540 档的 560 �
 // leave / rampage / inconseq 四个具名步各有用例。
 test('END 族分派：65 段全部注册进 END_FAMILY，线值个位为 0 时按族号 + 小节命中', async () => {
   const fixture = create_era_fixture();
-  const { END_SCRIPTS } = fixture.load_module('data/ending-scripts');
+  const { END_SCRIPTS } = fixture.load_module('data/ending-scripts-const');
   const { END_FAMILY } = fixture.load_module('system/ending/ending-family');
   for (const family of [7, 10, 11, 14]) {
     assert.ok(END_FAMILY.has(family), `族 ${family} 必须已注册`);

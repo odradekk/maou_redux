@@ -1,7 +1,7 @@
 /**
  * @file 装备名称显示：print_equiptype_weapon、print_equiptype_ring。
  *
- * 名称与色彩是数据（ere/data/equip-database.js 的名称表），本文件只承载
+ * 名称与色彩是数据（ere/data/equip-database-const.js 的名称表），本文件只承载
  * 「拆码 → 前缀 + 名 + +强度」的显示行为。SETCOLORBYNAME LightSalmon …
  * RESETCOLOR 的 ere 等价物 = 片段自带 color（CSS 色名直通渲染层，
  * page-main-menu.js 的 yellow 先例）。
@@ -22,7 +22,7 @@ const {
   EQUIP_WEAPON_FALLBACK,
   EQUIP_RING_NAMES,
   EQUIP_RING_FALLBACK,
-} = require('#/data/equip-database');
+} = require('#/data/equip-database-const');
 const { decode_equip_no } = require('#/system/equip/equip-lookup');
 
 /** SETCOLORBYNAME LightSalmon 的 ere 等价物 */

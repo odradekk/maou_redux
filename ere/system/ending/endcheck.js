@@ -775,7 +775,7 @@ async function run_endcheck() {
       if (stage % 10 === 0) {
         // TRYCALLFORM END{族号}_{stage / 10}：整数除法向零截断
         // （Math.trunc）。小节为负合法（菲娅线崩坏态 2807 = -10 →
-        // END7_-1，Bad Ending 占位段，见 ending-scripts.js）。空小节
+        // END7_-1，Bad Ending 占位段，见 ending-scripts-const.js）。空小节
         // whenMissing 0 = TRYCALL 落空
         // RESULT = 0 的缺省
         await END_FAMILY.call(family, {
