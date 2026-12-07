@@ -299,17 +299,22 @@ export default [
     // #182：逃脱分支救援成功条件改坏（回城标志不写）
     desc: 'M491 H13 逃脱救援：回城标志 507 写入删（救援成功不立回城）',
     file: 'ere/kojo/kojo-dungeon-ravish.js',
-    find: `          await era.print(\`终于寻到机会将\${arg_name}救下并逃出了地下城\`);
-          const leader = EraChara.get(arg).cflag.get(533);
-          EraChara.get(leader).cflag.set(507, 1);
-          EraChara.get(arg).base.set(0, EraChara.get(arg).base.get(0) + 100);
-          EraChara.get(arg).base.set(1, EraChara.get(arg).base.get(1) + 100);
-`,
-    replace: `          await era.print(\`终于寻到机会将\${arg_name}救下并逃出了地下城\`);
-          const leader = EraChara.get(arg).cflag.get(533);
-                // 变异：救援成功不立回城标志
+    find: `  } else {
+    // 畏怖 <= 3：直接伺机救援
+    if (rand_n(fear) === 0) {
+      await era.printAndWait(\`终于寻到机会将\${arg_name}救下并逃出了地下城\`);
+      const leader = EraChara.get(arg).cflag.get(533);
+      EraChara.get(leader).cflag.set(507, 1);
       EraChara.get(arg).base.set(0, EraChara.get(arg).base.get(0) + 100);
-          EraChara.get(arg).base.set(1, EraChara.get(arg).base.get(1) + 100);
+      EraChara.get(arg).base.set(1, EraChara.get(arg).base.get(1) + 100);
+`,
+    replace: `  } else {
+    // 畏怖 <= 3：直接伺机救援
+    if (rand_n(fear) === 0) {
+      await era.printAndWait(\`终于寻到机会将\${arg_name}救下并逃出了地下城\`);
+      const leader = EraChara.get(arg).cflag.get(533);
+      EraChara.get(arg).base.set(0, EraChara.get(arg).base.get(0) + 100);
+      EraChara.get(arg).base.set(1, EraChara.get(arg).base.get(1) + 100);
 `,
     tests: ['kojo-dungeon-ravish'],
     must_mention: '救援成功：回城标志 507 写入',
@@ -17520,14 +17525,14 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3523 K15 舔阴首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `        await era.printAndWait(\`\${target_name}厌恶地怒吼着……\`);
+    find: `        );
       }
       EraChara.get(target).cflag.set(302, 1);
-`,
-    replace: `        await era.printAndWait(\`\${target_name}厌恶地怒吼着……\`        );
+      return 0;`,
+    replace: `        );
       }
-      EraChara.get(target).cflag.set(302, 2) ;
-`,
+      EraChara.get(target).cflag.set(302, 2);
+      return 0;`,
     tests: ['kojo-k15-clever'],
     must_mention: '舔阴初回推进到 1',
   },
@@ -17550,14 +17555,14 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3526 K15 胸爱抚首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `        await era.printAndWait(\`「别……别碰那里！……走开啊！」\`);
+    find: `        );
       }
       EraChara.get(target).cflag.set(306, 1);
-`,
-    replace: `        await era.printAndWait(\`「别……别碰那里！……走开啊！」\`        );
+      return 0;`,
+    replace: `        );
       }
-      EraChara.get(target).cflag.set(306, 2) ;
-`,
+      EraChara.get(target).cflag.set(306, 2);
+      return 0;`,
     tests: ['kojo-k15-clever'],
     must_mention: '胸爱抚初回推进到 1',
   },
@@ -17688,28 +17693,28 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3541 K15 手淫首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `        await era.printAndWait('');
+    find: `        );
       }
       EraChara.get(target).cflag.set(331, 1);
-`,
-    replace: `        await era.printAndWait(''        );
+      return 0;`,
+    replace: `        );
       }
-      EraChara.get(target).cflag.set(331, 2) ;
-`,
+      EraChara.get(target).cflag.set(331, 2);
+      return 0;`,
     tests: ['kojo-k15-clever'],
     must_mention: '手淫初回 → 1',
   },
   {
     desc: 'M3542 K15 口交_奴首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `        await era.printAndWait('');
+    find: `        );
       }
       EraChara.get(target).cflag.set(332, 1);
-`,
-    replace: `        await era.printAndWait(''        );
+      return 0;`,
+    replace: `        );
       }
-      EraChara.get(target).cflag.set(332, 2) ;
-`,
+      EraChara.get(target).cflag.set(332, 2);
+      return 0;`,
     tests: ['kojo-k15-clever'],
     must_mention: '口交初回 → 1',
   },
@@ -17732,16 +17737,18 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3545 K15 骑乘位首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `          await era.printAndWait('');
+    find: `          );
         }
       }
       EraChara.get(target).cflag.set(335, 1);
-`,
-    replace: `          await era.printAndWait(''          );
+      return 0;
+    } else {`,
+    replace: `          );
         }
       }
-      EraChara.get(target).cflag.set(335, 2) ;
-`,
+      EraChara.get(target).cflag.set(335, 2);
+      return 0;
+    } else {`,
     tests: ['kojo-k15-clever'],
     must_mention: '骑乘位 / 骑乘位肛交：初回それ以外 + 二回目淫乱',
   },
@@ -18340,32 +18347,28 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3218 K12 DOG 爱抚初次状态推进写错',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `        await era.printAndWait(\`「哼、真无聊呢。跟教科书一样的步骤呢」\`);
+    find: `        await era.printAndWait(\`「讨厌！　不要啊！　住手～！！」\`);
       }
       EraChara.get(target).cflag.set(301, 1);
-      return 0;
-`,
-    replace: `        await era.printAndWait(\`「哼、真无聊呢。跟教科书一样的步骤呢」\`);
+      return 0;`,
+    replace: `        await era.printAndWait(\`「讨厌！　不要啊！　住手～！！」\`);
       }
-            EraChara.get(target).cflag.set(301, 2) ; // （变异）
-      return 0;
-`,
+      EraChara.get(target).cflag.set(301, 2);
+      return 0;`,
     tests: ['kojo-k12-intellectual'],
     must_mention: 'dog_kojo_12 SELECTCOM 0 二回目',
   },
   {
     desc: 'M3219 K12 DOG 舔阴初次状态推进写错',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `        );
+    find: `        await era.printAndWait(\`「呜呜……这么敏感的地方被舔着」\`);
       }
       EraChara.get(target).cflag.set(302, 1);
-      return 0;
-`,
-    replace: `        );
+      return 0;`,
+    replace: `        await era.printAndWait(\`「呜呜……这么敏感的地方被舔着」\`);
       }
-            EraChara.get(target).cflag.set(302, 2) ; // （变异）
-      return 0;
-`,
+      EraChara.get(target).cflag.set(302, 2);
+      return 0;`,
     tests: ['kojo-k12-intellectual'],
     must_mention: 'dog_kojo_12 SELECTCOM 1（舔阴）初回',
   },
