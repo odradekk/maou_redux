@@ -33,6 +33,7 @@ const { chara_name } = require('#/utils/callname-utils');
 const { item_of } = require('#/utils/item-of');
 const { pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { EVENT } = require('#/data/event-name-const');
+const { FACILITY_NAME } = require('#/data/facility-const');
 
 /**
  * EVENTSHOP 链的普通档处理器：每次进入 SHOP 状态时执行一次。
@@ -153,19 +154,9 @@ async function show_floor(arg) {
   if (arg <= 9) {
     // 楼层头与设施后缀合行（无对应设施则不带后缀）
     const facility = era_flag.get(arg + 349) || 0;
-    const facility_names = {
-      500: '商店街\u3000',
-      501: '沼泽\u3000\u3000',
-      502: '人类牧场',
-      503: '冰室\u3000\u3000',
-      504: '热砂\u3000\u3000',
-      505: '迷宫\u3000\u3000',
-      506: '博物馆\u3000',
-      507: '娼馆街\u3000',
-    };
     era.print(
-      facility in facility_names
-        ? `第${arg}阶层 - ${facility_names[facility]}`
+      facility in FACILITY_NAME
+        ? `第${arg}阶层 - ${FACILITY_NAME[facility]}`
         : `第${arg}阶层`,
     );
     era.drawLine();

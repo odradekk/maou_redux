@@ -3439,8 +3439,8 @@ export default [
   },
   {
     desc: 'M11482 SHOW_FLOOR 设施名表错（500 商店街的全角尾随空格去掉：合行文本对不上）',
-    file: 'ere/page/page-shop.js',
-    find: "      500: '商店街\\u3000',",
+    file: 'ere/data/facility-const.js',
+    find: "  500: '商店街\\u3000',",
     replace: "      500: '商店街', // 变异：尾随全角空格删",
     tests: ['page-shop-floor'],
     must_mention: '楼层头与设施后缀合一行',

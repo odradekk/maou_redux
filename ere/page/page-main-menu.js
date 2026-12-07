@@ -56,6 +56,10 @@ const { print_button_grid } = require('#/utils/button-grid');
 const { item_of } = require('#/utils/item-of');
 const { FULL_WIDTH_SPACE } = require('#/data/page-const');
 const { MAX_CHARANUM } = require('#/data/chara-const');
+const {
+  FACILITY_NAME,
+  FACILITY_NAME_FALLBACK,
+} = require('#/data/facility-const');
 
 /** FLAG:36 → 子面板绘制函数（其余值回落物品/技能；#395 四支全部真身） */
 function draw_panel(active_panel) {
@@ -837,20 +841,10 @@ function draw_dungeon_overview() {
           ...(interceptor_count >= 1 ? { color: '#64a0ff' } : {}),
         },
       ];
-      // 设施名（FLAG:(层+349)，500-507 的映射表）
+      // 设施名（FLAG:(层+349)，映射表在 data/facility-const.js）
       const facility = era_flag.get(floor + 349) || 0;
-      const facility_names = {
-        500: '商店街\u3000',
-        501: '沼泽\u3000\u3000',
-        502: '人类牧场',
-        503: '冰室\u3000\u3000',
-        504: '热砂\u3000\u3000',
-        505: '迷宫\u3000\u3000',
-        506: '博物馆\u3000',
-        507: '娼馆街\u3000',
-      };
       fragments.push({
-        content: `设施：${facility_names[facility] ?? '无\u3000\u3000\u3000'}`,
+        content: `设施：${FACILITY_NAME[facility] ?? FACILITY_NAME_FALLBACK}`,
       });
       era.print(fragments);
     } else {
