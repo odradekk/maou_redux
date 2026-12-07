@@ -34,7 +34,7 @@
  *     分发点以 args: [rand] 透传；handler 内部自取缺省（K3 先例）；
  *   - 返回值恒 0（TRYCALLFORM 不读返回值；契约测试锁定）；
  *   - 读取面：era_flag 的 target/player/assi/assiplay/selectcom 与
- *     era 表——**只读游戏状态**，跨域写一律走门面（#71）；
+ *     EraChara / era_tflag 的开发套件访问器——只读游戏状态；
  *   - 输出面：台词用 era.printAndWait；除此之外不得有任何输出或等待；
  *   - **七道头部检查先于任何 SELECTCOM 分支**（K3/K5 实测——检查集相同、
  *     顺序按各 handler
@@ -53,8 +53,8 @@
  * LOCAL 1002，再分发到 K902。
  */
 
-const era = require('#/era-electron');
-const { game } = require('#/facade/game');
+const EraChara = require('#/era-utils/era-chara');
+const era_tflag = require('#/era-utils/era-tflag');
 const { get_kojo } = require('#/kojo/kojo-factory');
 const { on, TIER } = require('#/system/event/registry');
 const era_flag = require('#/era-utils/era-flag');
@@ -64,9 +64,9 @@ const { EVENT } = require('#/data/event-name-const');
 // 口上总开关默认开。SIF FLAG:7 == 0 只补 0——玩家关掉（-1）不自开，
 // 1（少量模式）不改。EVENTSHOP 与 EVENTTRAIN #PRI 两处同款（原版两处各写一遍）
 function default_kojo_switch_on() {
-  if ((era.get('flag:7') || 0) === 0) {
+  if ((era_flag.kojo_switch || 0) === 0) {
     // FLAG:7 = 2（口上总开关：2=默认全量、1=每阶段一次、<=0=关）
-    era.set('flag:7', 2);
+    era_flag.kojo_switch = 2;
   }
 }
 
@@ -344,7 +344,7 @@ function get_kojo_num(arg = -1) {
   const cid = arg < 0 ? era_flag.target : arg;
   let local = get_ex_kojo_num(cid); // EX 口上先判，普通素质后写覆盖
   for (let count = 160; count < 180; count += 1) {
-    if (era.get(`talent:${cid}:${count}`)) {
+    if (EraChara.get(cid).talent.get(count)) {
       local = count - 60;
     }
   }
@@ -382,7 +382,7 @@ async function self_kojo(rand, q, outside_train = false) {
     flag_guard: true,
     when_disabled: () => {
       if (!outside_train) {
-        game.train.怪物射精或购入金 = 0;
+        era_tflag.set(15, 0);
       }
     },
   });
@@ -416,7 +416,7 @@ async function run_kojo(hook, options = {}) {
   const { cid = -1, args = [], flag_guard = false, when_disabled } = options;
 
   // 总开关：FLAG:7 <= 0 是玩家关掉了口上（默认 2 = 全量，1 = 每阶段一次）
-  if (flag_guard && (era.get('flag:7') || 0) <= 0) {
+  if (flag_guard && (era_flag.kojo_switch || 0) <= 0) {
     if (when_disabled !== undefined) {
       await when_disabled();
     }
@@ -515,7 +515,7 @@ async function attack_koujo_b(cid, rand) {
  * TARGET），所以本分发体不碰它。
  *
  * 钩子实参一个：事件编号（处刑方式号 / 展品号 / 处分号）。旧引擎把这几个
- * 值写在 TFLAG:16/500/510/520/530 里，口上按性格直接读或在门面上读；
+ * 值写在 TFLAG:16/500/510/520/530 里，口上按性格直接读；
  * 批量处刑为让这几个槽可寻址曾整段打开调教窗口。现在由调用点作为参数
  * 传进来，五处的实参一致，K0 不再需要单独的旧签名分档。
  *

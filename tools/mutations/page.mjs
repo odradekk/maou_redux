@@ -83,18 +83,15 @@ export default [
   {
     desc: 'M9 SELECT_TARGET 选中：漏写 FLAG:1（前回调教目标）',
     file: 'ere/page/page-select-target.js',
-    find: `      era_flag.target = result;
-      era.set('flag:1', result);
-      return 1;`,
-    replace: `      era_flag.target = result;
-      return 1;`,
+    find: '      era_flag.target = result;\n      era_flag.last_train_target = result;\n      return 1;',
+    replace: '      era_flag.target = result;\n      return 1;',
     tests: ['page-select-target'],
     must_mention: 'FLAG:1',
   },
   {
     desc: 'M10 is_trainable：删掉占用条件（CFLAG:x:1）',
     file: 'ere/page/page-select-target.js',
-    find: '  // 占用中（CFLAG:x:1 != 0）→ 2\n  if ((era.get(`cflag:${cid}:1`) || 0) !== 0) {\n    return 2;\n  }',
+    find: '  // 占用中（CFLAG:x:1 != 0）→ 2\n  if ((EraChara.get(cid).cflag.get(1) || 0) !== 0) {\n    return 2;\n  }',
     replace: '  // 变异：删掉占用条件',
     tests: ['page-select-target'],
     must_mention: 'is_trainable',
@@ -129,8 +126,8 @@ export default [
   {
     desc: 'M18 100 分支检查：育儿室条件取反（10 改 11，检查永不成立）',
     file: 'ere/page/page-main-menu.js',
-    find: "  if ((era.get('cflag:0:1') || 0) === 10) {",
-    replace: "  if ((era.get('cflag:0:1') || 0) === 11) {",
+    find: '  if ((EraChara.get(0).cflag.get(1) || 0) === 10) {',
+    replace: '  if ((EraChara.get(0).cflag.get(1) || 0) === 11) {',
     tests: ['page-shop'],
     must_mention: '育儿室',
   },
@@ -463,9 +460,9 @@ export default [
   {
     desc: 'M225 故事命名截断放宽（32 → 33 字符）',
     file: 'ere/page/page-save-load.js',
-    find: '    chara(0).system.故事名 = name.substring(0, 32);',
+    find: '\n    EraChara.get(0).cstr.set(99, name.substring(0, 32));',
     replace:
-      '    chara(0).system.故事名 = name.substring(0, 33); // 变异：上限改坏',
+      '    EraChara.get(0).cstr.set(99,  name.substring(0, 33)); // 变异：上限改坏',
     tests: ['page-save-load'],
     must_mention: 'CSTR:MASTER:99 只存前 32 字符',
   },
@@ -498,12 +495,8 @@ export default [
   {
     desc: 'M229 LASTSAVE_NO 压栈不滑动（ARRAYSHIFT 退化为只写 [0]）',
     file: 'ere/page/page-save-load.js',
-    find: `  for (let i = 9; i > 0; i -= 1) {
-    era.set(\`flag:\${10019 + i}\`, era.get(\`flag:\${10019 + i - 1}\`) ?? -1);
-  }
-  era_flag.last_save_no = idx;`,
-    replace: `  // 变异：不滑动历史元素
-  era_flag.last_save_no = idx;`,
+    find: '  for (let i = 9; i > 0; i -= 1) {\n    era_flag.set(10019 + i, era_flag.get(10019 + i - 1) ?? -1);\n  }\n  era_flag.last_save_no = idx;',
+    replace: '  // 变异：不滑动历史元素\n  era_flag.last_save_no = idx;',
     tests: ['page-save-load'],
     must_mention: '旧 [0] 移到 [1]',
   },
@@ -530,10 +523,8 @@ export default [
   {
     desc: 'M233 存读档指针初始化被删（EVENTFIRST 不再写 -1，#136 返工——fillData 补 0 会冒充 0 号槽）',
     file: 'ere/event/event-first.js',
-    find: `  for (let i = 10018; i <= 10028; i += 1) {
-    era.set(\`flag:\${i}\`, -1);
-  }`,
-    replace: `  // 变异：11 槽初值写入被删`,
+    find: '  for (let i = 10018; i <= 10028; i += 1) {\n    era_flag.set(i, -1);\n  }',
+    replace: '  // 变异：11 槽初值写入被删',
     tests: ['event-first'],
     must_mention: '必须初始化为 -1',
   },
@@ -689,11 +680,9 @@ export default [
   {
     desc: 'M567 OVERVIEW「迷宫外」判定改坏（501 <= 1 且 502 == 0 → 502 条件删）',
     file: 'ere/page/page-main-menu.js',
-    find: `        if (floor <= 1 && (era.get(\`cflag:\${cid}:502\`) || 0) === 0) {
-          temp[10] += 1;`,
-    replace: `        if (floor <= 1) {
-          // 变异：漏判攻略度 0
-          temp[10] += 1;`,
+    find: '        if (floor <= 1 && (EraChara.get(cid).cflag.get(502) || 0) === 0) {\n          temp[10] += 1;',
+    replace:
+      '        if (floor <= 1) {\n          // 变异：漏判攻略度 0\n          temp[10] += 1;',
     tests: ['page-dungeon-info'],
     must_mention: '迷宫外恰 1 人（勇者甲）',
   },
@@ -710,9 +699,9 @@ export default [
   {
     desc: 'M569 主菜单 [102] 地下城按钮删除（实机可达性——#129 型缺口的防复发钉）',
     file: 'ere/page/page-main-menu.js',
-    find: "    label: () => ((era.get('flag:502') || 0) === 0 ? '地下城' : '场子'),",
-    replace: `    place: 'hidden', // 变异：不渲染 [102] 按钮
-    label: () => ((era.get('flag:502') || 0) === 0 ? '地下城' : '场子'),`,
+    find: "    label: () => ((era_flag.map_2d_mode || 0) === 0 ? '地下城' : '场子'),",
+    replace:
+      "    place: 'hidden', // 变异：不渲染 [102] 按钮\n    label: () => ((era_flag.map_2d_mode || 0) === 0 ? '地下城' : '场子'),",
     tests: ['page-dungeon-info'],
     must_mention: '[102] 恰一枚',
   },
@@ -761,51 +750,43 @@ export default [
   {
     desc: 'M709 主人射精档的 135 检查补上 >=2000 分支（三处检查差异抹平）',
     file: 'ere/page/page-train.js',
-    find: `    (era.get('talent:0:121') || era.get('talent:0:122')) &&
-    !era.get('talent:0:135') &&
-    target !== 0`,
-    replace: `    (era.get('talent:0:121') || era.get('talent:0:122')) &&
-    (!era.get('talent:0:135') || (era.get('base:0:2') || 0) >= 2000) &&
-    target !== 0`,
+    find: '    (EraChara.get(0).talent.get(121) || EraChara.get(0).talent.get(122)) &&\n    !EraChara.get(0).talent.get(135) &&\n    target !== 0',
+    replace:
+      '    (EraChara.get(0).talent.get(121) || EraChara.get(0).talent.get(122)) &&\n    (!EraChara.get(0).talent.get(135) || (EraChara.get(0).base.get(2) || 0) >= 2000) &&\n    target !== 0',
     tests: ['page-train'],
     must_mention: '主人档 TALENT:135 置位即不显示',
   },
   {
     desc: 'M710 目标射精档的 135 >=2000 分支删（检查差异反向抹平）',
     file: 'ere/page/page-train.js',
-    find: `    (era.get(\`talent:\${target}:121\`) || era.get(\`talent:\${target}:122\`)) &&
-    (!era.get(\`talent:\${target}:135\`) ||
-      (era.get(\`base:\${target}:2\`) || 0) >= 2000)`,
-    replace: `    (era.get(\`talent:\${target}:121\`) || era.get(\`talent:\${target}:122\`)) &&
-    !era.get(\`talent:\${target}:135\`)`,
+    find: '\n    (EraChara.get(target).talent.get(121) ||\n      EraChara.get(target).talent.get(122)) &&\n    (!EraChara.get(target).talent.get(135) ||\n      (EraChara.get(target).base.get(2) || 0) >= 2000)',
+    replace:
+      '    (EraChara.get(target).talent.get(121) || EraChara.get(target).talent.get(122)) &&\n    !EraChara.get(target).talent.get(135)',
     tests: ['page-train'],
     must_mention: '135 置位但 BASE >= 2000 → 显示',
   },
   {
     desc: 'M711 母乳（目标）MAXBASE:3 缺省补 10000 删（缺省时的条件写入）',
     file: 'ere/page/page-train.js',
-    find: `  if (era.get(\`talent:\${target}:130\`)) {
-    if (!(era.get(\`maxbase:\${target}:3\`) > 0)) {
-      era.set(\`maxbase:\${target}:3\`, 10000);
-    }`,
-    replace: `  if (era.get(\`talent:\${target}:130\`)) {
-    // 变异：MAXBASE:3 缺省不补`,
+    find: '  if (EraChara.get(target).talent.get(130)) {\n    if (!(EraChara.get(target).maxbase.get(3) > 0)) {\n      EraChara.get(target).maxbase.set(3, 10000);\n    }',
+    replace:
+      '  if (EraChara.get(target).talent.get(130)) {\n    // 变异：MAXBASE:3 缺省不补',
     tests: ['page-train'],
     must_mention: '母乳条必须读 MAXBASE:3 的缺省补值',
   },
   {
     desc: 'M712 主人避孕套槽位 35 改 36（TEQUIP 位错）',
     file: 'ere/page/page-train.js',
-    find: "      suffix: era.get(`tequip:${target}:35`) ? '避孕套使用中' : '',",
+    find: "      suffix: EraChara.get(target).tequip.get(35) ? '避孕套使用中' : '',",
     replace:
-      "      suffix: era.get(`tequip:${target}:36`) ? '避孕套使用中' : '',",
+      "      suffix: EraChara.get(target).tequip.get(36) ? '避孕套使用中' : '',",
     tests: ['page-train'],
     must_mention: '(2500/10000)避孕套使用中',
   },
   {
     desc: 'M716 避孕套检查回退成二段（tequip:TARGET:35 → tequip:35——检查用例正中此处）',
     file: 'ere/page/page-train.js',
-    find: "      suffix: era.get(`tequip:${target}:35`) ? '避孕套使用中' : '',",
+    find: "      suffix: EraChara.get(target).tequip.get(35) ? '避孕套使用中' : '',",
     replace: "      suffix: era.get('tequip:35') ? '避孕套使用中' : '',",
     tests: ['chara-table-addressing'],
     must_mention: '角色表二段寻址',
@@ -813,10 +794,8 @@ export default [
   {
     desc: 'M713 主人档的 TARGET != MASTER 条件删（自调教双条）',
     file: 'ere/page/page-train.js',
-    find: `    !era.get('talent:0:135') &&
-    target !== 0`,
-    replace: `    !era.get('talent:0:135') &&
-    true`,
+    find: '    !EraChara.get(0).talent.get(135) &&\n    target !== 0',
+    replace: '    !EraChara.get(0).talent.get(135) &&\n    true',
     tests: ['page-train'],
     must_mention: '恰一条',
   },
@@ -894,20 +873,18 @@ export default [
   {
     desc: 'M7888 199 休息：FLAG:9 税金增量算错（+5 改 +4）',
     file: 'ere/page/page-main-menu.js',
-    find: `      era.print('你专心于内政，稍作了休息……（税金+5%）');
-      game.stronghold.税金修正 += 5;`,
-    replace: `      era.print('你专心于内政，稍作了休息……（税金+5%）');
-      game.stronghold.税金修正 += 4; // 变异：税金少算 1`,
+    find: "      era.print('你专心于内政，稍作了休息……（税金+5%）');\n      era_flag.tax_surcharge += 5;",
+    replace:
+      "      era.print('你专心于内政，稍作了休息……（税金+5%）');\n      era_flag.tax_surcharge += 4; // 变异：税金少算 1",
     tests: ['page-shop'],
     must_mention: '199 休息：内联文本 + FLAG:9 += 5 + TURNEND 转场',
   },
   {
     desc: 'M7889 199 休息：TURNEND 转场删（回合推不动，这张工单的到站标记失守）',
     file: 'ere/page/page-main-menu.js',
-    find: `      game.stronghold.税金修正 += 5;
-      return begin(STATE.TURNEND);`,
-    replace: `      game.stronghold.税金修正 += 5;
-      // 变异：TURNEND 转场删`,
+    find: '      era_flag.tax_surcharge += 5;\n      return begin(STATE.TURNEND);',
+    replace:
+      '      era_flag.tax_surcharge += 5;\n      // 变异：TURNEND 转场删',
     tests: ['page-shop'],
     must_mention: '199 休息：内联文本 + FLAG:9 += 5 + TURNEND 转场',
   },
@@ -1019,10 +996,9 @@ export default [
   {
     desc: 'M17611 简单确认支先给货、后扣钱（顺序颠倒）',
     file: 'ere/page/page-item-shop.js',
-    find: `  era_flag.money -= item_price(bought);
-  era.add(\`item:\${bought}\`, 1);`,
-    replace: `  era.add(\`item:\${bought}\`, 1); // 变异：先给货
-  era_flag.money -= item_price(bought);`,
+    find: '  era_flag.money -= item_price(bought);\n  item_of(bought).count = (item_of(bought).count || 0) + 1;',
+    replace:
+      '  item_of(bought).count = (item_of(bought).count || 0) + 1; // 变异：先给货\n  era_flag.money -= item_price(bought);',
     tests: ['page-shop-loop'],
     must_mention: '扣钱必须先于给货',
   },
@@ -1042,10 +1018,9 @@ export default [
   {
     desc: 'M17613 复数购买先给货、后扣钱（顺序颠倒）',
     file: 'ere/page/page-item-shop.js',
-    find: `    era_flag.money -= a * result;
-    era.add(\`item:\${bought}\`, result);`,
-    replace: `    era.add(\`item:\${bought}\`, result); // 变异：先给货
-    era_flag.money -= a * result;`,
+    find: '    era_flag.money -= a * result;\n    item_of(bought).count = (item_of(bought).count || 0) + result;',
+    replace:
+      '    item_of(bought).count = (item_of(bought).count || 0) + result; // 变异：先给货\n    era_flag.money -= a * result;',
     tests: ['page-shop-loop'],
     must_mention: '扣钱必须先于给货',
   },
@@ -1083,11 +1058,9 @@ export default [
   {
     desc: 'M7893 select_assi [1002]：ASSI 复位删（旧指针残留）',
     file: 'ere/page/page-select-target.js',
-    find: `      era_flag.assi = -1;
-      game.event.上次助手 = -1;
-      return 0;`,
-    replace: `      game.event.上次助手 = -1;
-      return 0; // 变异：ASSI 未复位`,
+    find: '      era_flag.assi = -1;\n      era_flag.last_assistant = -1;\n      return 0;',
+    replace:
+      '      era_flag.last_assistant = -1;\n      return 0; // 变异：ASSI 未复位',
     tests: ['page-select-target'],
     must_mention:
       'select_assi 我自己上阵（1002）：显式置 ASSI = -1，返回 0（不是取消）',
@@ -1095,10 +1068,9 @@ export default [
   {
     desc: 'M7894 select_assi [1002]：FLAG:2 写错值（0 代替 -1）',
     file: 'ere/page/page-select-target.js',
-    find: `      era_flag.assi = -1;
-      game.event.上次助手 = -1;`,
-    replace: `      era_flag.assi = -1;
-      game.event.上次助手 = 0; // 变异：写错值`,
+    find: '      era_flag.assi = -1;\n      era_flag.last_assistant = -1;',
+    replace:
+      '      era_flag.assi = -1;\n      era_flag.last_assistant = 0; // 变异：写错值',
     tests: ['page-select-target'],
     must_mention:
       'select_assi 我自己上阵（1002）：显式置 ASSI = -1，返回 0（不是取消）',
@@ -1106,16 +1078,9 @@ export default [
   {
     desc: 'M7895 select_assi [1002]：返回值改 2（误判为取消，与 999 混淆）',
     file: 'ere/page/page-select-target.js',
-    find: `      era_flag.assi = -1;
-      game.event.上次助手 = -1;
-      return 0;
-    }
-    if (result === BACK_KEY) {`,
-    replace: `      era_flag.assi = -1;
-      game.event.上次助手 = -1;
-      return 2; // 变异：误判为取消
-    }
-    if (result === BACK_KEY) {`,
+    find: '      era_flag.assi = -1;\n      era_flag.last_assistant = -1;\n      return 0;\n    }\n    if (result === BACK_KEY) {',
+    replace:
+      '      era_flag.assi = -1;\n      era_flag.last_assistant = -1;\n      return 2; // 变异：误判为取消\n    }\n    if (result === BACK_KEY) {',
     tests: ['page-select-target'],
     must_mention:
       'select_assi 我自己上阵（1002）：显式置 ASSI = -1，返回 0（不是取消）',
@@ -1133,26 +1098,18 @@ export default [
   {
     desc: 'M7897 select_assi 正常选中：ASSI 未写（选中的人选丢失）',
     file: 'ere/page/page-select-target.js',
-    find: `      era_flag.assi = result;
-      game.event.上次助手 = result;
-      return 1;`,
-    replace: `      game.event.上次助手 = result;
-      return 1; // 变异：ASSI 未写`,
+    find: '    if (result === BACK_KEY) {\n      // 我先想想… → 返回 2（取消，与 select_target 的 999 不同码）\n      return 2;\n    }\n    if (is_assistable(result) === 0) {\n      // 可助手对象 → 置 ASSI 与 FLAG:2，返回 1\n      era_flag.assi = result;\n      era_flag.last_assistant = result;\n      return 1;',
+    replace:
+      '    if (result === BACK_KEY) {\n      // 我先想想… → 返回 2（取消，与 select_target 的 999 不同码）\n      return 2;\n    }\n    if (is_assistable(result) === 0) {\n      // 可助手对象 → 置 ASSI 与 FLAG:2，返回 1\n      era_flag.last_assistant = result;\n      return 1; // 变异：ASSI 未写',
     tests: ['page-select-target'],
     must_mention: 'select_assi 选中：输入角色 ID → 置 ASSI 与 FLAG:2，返回 1',
   },
   {
     desc: 'M7898 select_assi 正常选中：FLAG:2（上次助手）未写',
     file: 'ere/page/page-select-target.js',
-    find: `      era_flag.assi = result;
-      game.event.上次助手 = result;
-      return 1;
-    }
-    if (result === PAGE_PREV_KEY) {`,
-    replace: `      era_flag.assi = result;
-      return 1; // 变异：FLAG:2 未写
-    }
-    if (result === PAGE_PREV_KEY) {`,
+    find: '    if (result === BACK_KEY) {\n      // 我先想想… → 返回 2（取消，与 select_target 的 999 不同码）\n      return 2;\n    }\n    if (is_assistable(result) === 0) {\n      // 可助手对象 → 置 ASSI 与 FLAG:2，返回 1\n      era_flag.assi = result;\n      era_flag.last_assistant = result;\n      return 1;\n    }\n    if (result === PAGE_PREV_KEY) {',
+    replace:
+      '    if (result === BACK_KEY) {\n      // 我先想想… → 返回 2（取消，与 select_target 的 999 不同码）\n      return 2;\n    }\n    if (is_assistable(result) === 0) {\n      // 可助手对象 → 置 ASSI 与 FLAG:2，返回 1\n      era_flag.assi = result;\n      return 1; // 变异：FLAG:2 未写\n    }\n    if (result === PAGE_PREV_KEY) {',
     tests: ['page-select-target'],
     must_mention: 'select_assi 选中：输入角色 ID → 置 ASSI 与 FLAG:2，返回 1',
   },
@@ -1193,9 +1150,9 @@ export default [
   {
     desc: 'M7902 [108] 换装：FLAG:37 == 1 检查取反',
     file: 'ere/page/page-main-menu.js',
-    find: "      count_selectable_slaves() > 0 && (era.get('flag:37') || 0) === 1,",
+    find: '      count_selectable_slaves() > 0 && (era_flag.clothing_system || 0) === 1,',
     replace:
-      "      count_selectable_slaves() > 0 && (era.get('flag:37') || 0) === 0,",
+      '      count_selectable_slaves() > 0 && (era_flag.clothing_system || 0) === 0,',
     tests: ['page-main-menu'],
     must_mention:
       '[108] 换装：A > 0 且 FLAG:37 == 1 才渲染（未落表前恒不成立）',
@@ -1203,8 +1160,8 @@ export default [
   {
     desc: 'M7903 [110] 实验室：TALENT:0:325 == 1 检查取反',
     file: 'ere/page/page-main-menu.js',
-    find: "    enabled: () => (era.get('talent:0:325') || 0) === 1,",
-    replace: "    enabled: () => (era.get('talent:0:325') || 0) === 0,",
+    find: '    enabled: () => (EraChara.get(0).talent.get(325) || 0) === 1,',
+    replace: '    enabled: () => (EraChara.get(0).talent.get(325) || 0) === 0,',
     tests: ['page-main-menu'],
     must_mention: '[110] 实验室：TALENT:0:325 == 1（魔王的魔界知识）才渲染',
   },
@@ -1319,16 +1276,17 @@ export default [
   {
     desc: 'M8110 SALEITEM_CHECK_TRAP 魔虫知识分支反转（== 0 改 == 1）',
     file: 'ere/page/page-shop-trap.js',
-    find: "  if ((era.get('talent:0:328') || 0) === 0) {",
-    replace: "  if ((era.get('talent:0:328') || 0) === 1) {",
+    find: '  if ((EraChara.get(0).talent.get(328) || 0) === 0) {',
+    replace: '  if ((EraChara.get(0).talent.get(328) || 0) === 1) {',
     tests: ['shop-trap'],
     must_mention: '三个条件的八种组合整表驱动',
   },
   {
     desc: 'M8111 saleitem_check_trap 陷阱等级条件错一格（< 改 <=）',
     file: 'ere/page/page-shop-trap.js',
-    find: "  if (game.stronghold.陷阱等级 < (era.get('cflag:0:9') || 0)) {",
-    replace: "  if (game.stronghold.陷阱等级 <= (era.get('cflag:0:9') || 0)) {",
+    find: '  if (era_flag.trap_level < (EraChara.get(0).cflag.get(9) || 0)) {',
+    replace:
+      '  if (era_flag.trap_level <= (EraChara.get(0).cflag.get(9) || 0)) {',
     tests: ['shop-trap'],
     must_mention: '陷阱等级条件是严格小于',
   },
@@ -1528,7 +1486,7 @@ export default [
   {
     desc: 'M8416 PAGE-TAILOR 装备入库时漏掉跨域消费（exflag:4444）',
     file: 'ere/page/page-tailor.js',
-    find: "  era.set('exflag:4444', (era.get('exflag:4444') || 0) - amount * ENHANCE_UNIT);\n  const w = { 备注: item_no }; // W:8 = Y:1",
+    find: '\n  era_exflag.legit_money =\n    (era_exflag.legit_money || 0) - amount * ENHANCE_UNIT;\n  const w = { 备注: item_no }; // W:8 = Y:1',
     replace: '  const w = { 备注: item_no }; // W:8 = Y:1',
     tests: ['page-tailor'],
     must_mention: '跨域消费同步扣',
@@ -1536,23 +1494,23 @@ export default [
   {
     desc: 'M8420 PAGE-TAILOR 戒指强化漏掉跨域消费',
     file: 'ere/page/page-tailor.js',
-    find: "      era.set(\n        'exflag:4444',\n        (era.get('exflag:4444') || 0) - pay * ENHANCE_UNIT,\n      );\n      era.set(`cflag:${cid}:${slot}`, value);",
-    replace: '      era.set(`cflag:${cid}:${slot}`, value);',
+    find: '      era_exflag.legit_money =\n        (era_exflag.legit_money || 0) - pay * ENHANCE_UNIT;\n      EraChara.get(cid).cflag.set(slot, value);',
+    replace: '      EraChara.get(cid).cflag.set(slot, value);',
     tests: ['page-tailor'],
     must_mention: '跨域消费',
   },
   {
     desc: 'M8421 PAGE-TAILOR 武器强化漏掉跨域消费',
     file: 'ere/page/page-tailor.js',
-    find: "      era.set(\n        'exflag:4444',\n        (era.get('exflag:4444') || 0) - pay * ENHANCE_UNIT,\n      );\n      era.set(`cflag:${cid}:${SLOT_WEAPON}`, value);",
-    replace: '      era.set(`cflag:${cid}:${SLOT_WEAPON}`, value);',
+    find: '      era_exflag.legit_money =\n        (era_exflag.legit_money || 0) - pay * ENHANCE_UNIT;\n      EraChara.get(cid).cflag.set(SLOT_WEAPON, value);',
+    replace: '      EraChara.get(cid).cflag.set(SLOT_WEAPON, value);',
     tests: ['page-tailor'],
     must_mention: '跨域消费',
   },
   {
     desc: 'M8426 PAGE-TAILOR 旧内衣变卖漏掉跨域进账',
     file: 'ere/page/page-tailor.js',
-    find: "      era.set('exflag:4444', (era.get('exflag:4444') || 0) + price);",
+    find: '      era_exflag.legit_money = (era_exflag.legit_money || 0) + price;',
     replace: '      // 变异：漏掉变卖的跨域进账',
     tests: ['page-tailor'],
     must_mention: '同步进账',
@@ -1560,7 +1518,7 @@ export default [
   {
     desc: 'M8429 PAGE-TAILOR 买入漏掉跨域扣款',
     file: 'ere/page/page-tailor.js',
-    find: "  era.set('exflag:4444', (era.get('exflag:4444') || 0) - c);",
+    find: '  era_exflag.legit_money = (era_exflag.legit_money || 0) - c;',
     replace: '  // 变异：漏掉买入的跨域扣款',
     tests: ['page-tailor'],
     must_mention: '跨域消费同步扣',
@@ -1576,8 +1534,8 @@ export default [
   {
     desc: 'M8435 PAGE-TAILOR 持有品过滤放宽（item > 0 → >= 0）',
     file: 'ere/page/page-tailor.js',
-    find: '      if ((era.get(`item:${item_no}`) || 0) > 0) {',
-    replace: '      if ((era.get(`item:${item_no}`) || 0) >= 0) {',
+    find: '      if ((item_of(item_no).count || 0) > 0) {',
+    replace: '      if ((item_of(item_no).count || 0) >= 0) {',
     tests: ['page-tailor'],
     must_mention: '不列该行',
   },
@@ -1725,17 +1683,17 @@ export default [
   {
     desc: 'M8423 INTERCEPT 孕妇出征位错一位（位 10 → 位 11）',
     file: 'ere/page/page-intercept.js',
-    find: "  if (talent(cid, 153) === 1 && getbit(era.get('flag:5') || 0, 10) === 0) {",
+    find: '  if (talent(cid, 153) === 1 && getbit(era_flag.game_settings || 0, 10) === 0) {',
     replace:
-      "  if (talent(cid, 153) === 1 && getbit(era.get('flag:5') || 0, 11) === 0) {",
+      '  if (talent(cid, 153) === 1 && getbit(era_flag.game_settings || 0, 11) === 0) {',
     tests: ['page-intercept'],
     must_mention: '派遣判断 reject_reason',
   },
   {
     desc: 'M8424 INTERCEPT 后代出征位错一位（位 1 → 位 2）',
     file: 'ere/page/page-intercept.js',
-    find: "    getbit(era.get('exflag:9000') || 0, 1) === 0",
-    replace: "    getbit(era.get('exflag:9000') || 0, 2) === 0",
+    find: '    getbit(era_exflag.mod_switch_bits || 0, 1) === 0',
+    replace: '    getbit(era_exflag.mod_switch_bits || 0, 2) === 0',
     tests: ['page-intercept'],
     must_mention: '派遣判断 reject_reason',
   },
@@ -1933,9 +1891,9 @@ export default [
   {
     desc: 'M9725 天神宫状态条优先级改成和按钮一样（返工#2 P2）',
     file: 'ere/page/page-invasion.js',
-    find: "  if (route_33_open) {\n    print_progress_line('天神宫侵攻度', era.get('flag:101') || 0, 10000);\n  } else if (era_exflag.shrine_stage >= 4) {\n    print_progress_line(\n      '淫乱意志的神宫侵攻度',\n      era.get('flag:101') || 0,\n      10000,\n    );\n  }",
+    find: "  if (route_33_open) {\n    print_progress_line('天神宫侵攻度', era_flag.kojo_exists_1 || 0, 10000);\n  } else if (era_exflag.shrine_stage >= 4) {\n    print_progress_line(\n      '淫乱意志的神宫侵攻度',\n      era_flag.kojo_exists_1 || 0,\n      10000,\n    );\n  }",
     replace:
-      "  if (era_exflag.shrine_stage >= 4) {\n    print_progress_line(\n      '淫乱意志的神宫侵攻度',\n      era.get('flag:101') || 0,\n      10000,\n    );\n  } else if (route_33_open) {\n    print_progress_line('天神宫侵攻度', era.get('flag:101') || 0, 10000); // 变异：优先级颠倒\n  }",
+      "  if (era_exflag.shrine_stage >= 4) {\n    print_progress_line(\n      '淫乱意志的神宫侵攻度',\n      era_flag.kojo_exists_1 || 0,\n      10000,\n    );\n  } else if (route_33_open) {\n    print_progress_line('天神宫侵攻度', era_flag.kojo_exists_1 || 0, 10000); // 变异：优先级颠倒\n  }",
     tests: ['page-invasion'],
     must_mention: '进度条应渲染',
   },
@@ -1960,16 +1918,9 @@ export default [
   {
     desc: 'M10100 招募：气力不足检查失效（<100 改 <0，#469）',
     file: 'ere/page/page-campaign.js',
-    find: `  if (chara(0).dungeon.气力 < 100) {
-    era.print('*气力不足！*');
-    await era.waitAnyKey();
-    return;
-  }`,
-    replace: `  if (chara(0).dungeon.气力 < 0) {
-    era.print('*气力不足！*');
-    await era.waitAnyKey();
-    return;
-  }`,
+    find: "  if (EraChara.get(0).base.get(1) < 100) {\n    era.print('*气力不足！*');\n    await era.waitAnyKey();\n    return;\n  }",
+    replace:
+      "  if (EraChara.get(0).base.get(1) < 0) {\n    era.print('*气力不足！*');\n    await era.waitAnyKey();\n    return;\n  }",
     tests: ['page-campaign'],
     must_mention: '气力不足（BASE:MASTER:1 < 100）拒绝',
   },
@@ -1984,71 +1935,52 @@ export default [
   {
     desc: 'M10102 招募：素质位计算漏加战役号偏移（+360 删掉，#469）',
     file: 'ere/page/page-campaign.js',
-    find: `  const talent_slot = era_flag.hero_campaign_active + 360; // LOCAL = FLAG:400 + 360
-  era.set(\`talent:\${recruited}:\${talent_slot}\`, 1);`,
-    replace: `  const talent_slot = era_flag.hero_campaign_active; // 变异：漏加 360
-  era.set(\`talent:\${recruited}:\${talent_slot}\`, 1);`,
+    find: '  const talent_slot = era_flag.hero_campaign_active + 360; // LOCAL = FLAG:400 + 360\n  EraChara.get(recruited).talent.set(talent_slot, 1);',
+    replace:
+      '  const talent_slot = era_flag.hero_campaign_active; // 变异：漏加 360\n  EraChara.get(recruited).talent.set(talent_slot, 1);',
     tests: ['page-campaign'],
     must_mention: 'TALENT:(400+360)=361 点亮',
   },
   {
     desc: 'M10103 派遣：临死中角色排除检查失效（<1 改 <0，#469）',
     file: 'ere/page/page-campaign.js',
-    find: '    if (chara(result).dungeon.体力 < 1) {\n      continue; // 临死中的角色排除\n    }',
+    find: '    if (EraChara.get(result).base.get(0) < 1) {\n      continue; // 临死中的角色排除\n    }',
     replace:
-      '    if (chara(result).dungeon.体力 < 0) {\n      continue; // 变异：临死检查失效\n    }',
+      '    if (EraChara.get(result).base.get(0) < 0) {\n      continue; // 变异：临死检查失效\n    }',
     tests: ['page-campaign'],
     must_mention: '临死中（BASE:0 < 1）',
   },
   {
     desc: 'M10104 派遣：魔王之影检查删除（#469）',
     file: 'ere/page/page-campaign.js',
-    find: `    if (chara(result).stronghold.魔王之影) {
-      era.print(\`由于\${chara_callname(result)}是魔王之影而无法派遣\`);
-      await era.waitAnyKey();
-      continue;
-    }`,
-    replace: `    // 变异：魔王之影检查删除`,
+    find: '    if (EraChara.get(result).talent.get(292)) {\n      era.print(`由于${chara_callname(result)}是魔王之影而无法派遣`);\n      await era.waitAnyKey();\n      continue;\n    }',
+    replace: '    // 变异：魔王之影检查删除',
     tests: ['page-campaign'],
     must_mention: '魔王之影',
   },
   {
     desc: 'M10105 派遣：已派遣检查失效（=== 12 改 === 120，#469）',
     file: 'ere/page/page-campaign.js',
-    find: `    if (chara(result).invasion.状态 === 12) {
-      era.print(\`\${chara_callname(result)}已经被派遣了\`);
-      await era.waitAnyKey();
-      continue;
-    }`,
-    replace: `    if (chara(result).invasion.状态 === 120) {
-      era.print(\`\${chara_callname(result)}已经被派遣了\`); // 变异：条件失效
-      await era.waitAnyKey();
-      continue;
-    }`,
+    find: '    if (EraChara.get(result).cflag.get(1) === 12) {\n      era.print(`${chara_callname(result)}已经被派遣了`);\n      await era.waitAnyKey();\n      continue;\n    }',
+    replace:
+      '    if (EraChara.get(result).cflag.get(1) === 120) {\n      era.print(`${chara_callname(result)}已经被派遣了`); // 变异：条件失效\n      await era.waitAnyKey();\n      continue;\n    }',
     tests: ['page-campaign'],
     must_mention: '已经被派遣了',
   },
   {
     desc: 'M10106 派遣：其他状态检查反转（!== 0 改 === 0，把待机者误挡、其他状态放行，#469）',
     file: 'ere/page/page-campaign.js',
-    find: `    if (chara(result).invasion.状态 !== 0) {
-      era.print(\`\${chara_callname(result)}当前无法被派遣\`);
-      await era.waitAnyKey();
-      continue;
-    }`,
-    replace: `    if (chara(result).invasion.状态 === 0) {
-      era.print(\`\${chara_callname(result)}当前无法被派遣\`); // 变异：条件反转
-      await era.waitAnyKey();
-      continue;
-    }`,
+    find: '    if (EraChara.get(result).cflag.get(1) !== 0) {\n      era.print(`${chara_callname(result)}当前无法被派遣`);\n      await era.waitAnyKey();\n      continue;\n    }',
+    replace:
+      '    if (EraChara.get(result).cflag.get(1) === 0) {\n      era.print(`${chara_callname(result)}当前无法被派遣`); // 变异：条件反转\n      await era.waitAnyKey();\n      continue;\n    }',
     tests: ['page-campaign'],
     must_mention: '其他状态（CFLAG:1 == 2，侵攻中）',
   },
   {
     desc: 'M10107 派遣：目标阶层重置漏归零（0 改 1，#469）',
     file: 'ere/page/page-campaign.js',
-    find: `    chara(result).dungeon.目标阶层 = 0;`,
-    replace: `    chara(result).dungeon.目标阶层 = 1; // 变异：应归 0`,
+    find: '\n    EraChara.get(result).cflag.set(520, 0);',
+    replace: '    EraChara.get(result).cflag.set(520,  1); // 变异：应归 0',
     tests: ['page-campaign'],
     must_mention: '目标阶层重置',
   },
@@ -2181,8 +2113,8 @@ export default [
   {
     desc: 'M10202 PAGE-CONFIG 阴茎的状态写入值偏移（result → result+1）',
     file: 'ere/page/page-config.js',
-    find: 'chara(0).chara.阴茎的状态 = result;',
-    replace: 'chara(0).chara.阴茎的状态 = result + 1;',
+    find: 'EraChara.get(0).talent.set(318, result);',
+    replace: 'EraChara.get(0).talent.set(318,  result + 1);',
     tests: ['page-config'],
     must_mention: '并回显名称',
   },
@@ -3515,8 +3447,8 @@ export default [
   {
     desc: 'M11483 show_floor 近卫护卫条件取反（EX_TALENT:x:1 非 0 改成 == 0：名单整段空）',
     file: 'ere/page/page-shop.js',
-    find: '        (era.get(`ex_talent:${cid}:1`) || 0) !== 0',
-    replace: '        (era.get(`ex_talent:${cid}:1`) || 0) === 0',
+    find: '        (EraChara.get(cid).ex_talent.get(1) || 0) !== 0',
+    replace: '        (EraChara.get(cid).ex_talent.get(1) || 0) === 0',
     tests: ['page-shop-floor'],
     must_mention: '护卫行：[名] ——',
   },
@@ -3567,10 +3499,9 @@ export default [
   {
     desc: 'M11551 CONFIG_AGE_SETTING [0]-[3] 翻错位（12+result → result，#547）',
     file: 'ere/page/page-config-age.js',
-    find: `    if (result >= 0 && result <= 3) {
-      game.dungeon.游戏设定 = invertbit(v, 12 + result);`,
-    replace: `    if (result >= 0 && result <= 3) {
-      game.dungeon.游戏设定 = invertbit(v, result); // 变异：翻错位`,
+    find: '    if (result >= 0 && result <= 3) {\n      era_flag.game_settings = invertbit(v, 12 + result);',
+    replace:
+      '    if (result >= 0 && result <= 3) {\n      era_flag.game_settings = invertbit(v, result); // 变异：翻错位',
     tests: ['page-config-age'],
     must_mention: '分别翻 FLAG:5 位 12/13/14/15',
     test_name:
@@ -3579,9 +3510,9 @@ export default [
   {
     desc: 'M11552 CONFIG_AGE_SETTING 退出块的触发门 || 写成 &&（位 12/15 只开其一时不再重算，#547）',
     file: 'ere/page/page-config-age.js',
-    find: '  // 退出块（DO…LOOP 的 BREAK 之后）\n  const v = game.dungeon.游戏设定;\n  if (getbit(v, 12) || getbit(v, 15)) {',
+    find: '  // 退出块（DO…LOOP 的 BREAK 之后）\n  const v = era_flag.game_settings;\n  if (getbit(v, 12) || getbit(v, 15)) {',
     replace:
-      '  // 退出块（DO…LOOP 的 BREAK 之后）\n  const v = game.dungeon.游戏设定;\n  if (getbit(v, 12) && getbit(v, 15)) { // 变异：门写反',
+      '  // 退出块（DO…LOOP 的 BREAK 之后）\n  const v = era_flag.game_settings;\n  if (getbit(v, 12) && getbit(v, 15)) { // 变异：门写反',
     tests: ['page-config-age'],
     must_mention: '村娘Ｂ 年龄 = RAND:5 + 14',
   },
@@ -3608,10 +3539,9 @@ export default [
   {
     desc: 'M11555 CONFIG_AGE_SETTING 退出块「已生成的跳过」检查取反（CFLAG:451 ≠ 0 才重算，#547）',
     file: 'ere/page/page-config-age.js',
-    find: '      if (chara(cid).chara.年龄 !== 0) {\n        continue; // 已生成的跳过\n      }',
-    replace: `      if (chara(cid).chara.年龄 === 0) {
-        continue; // 变异：检查取反
-      }`,
+    find: '      if (EraChara.get(cid).cflag.get(451) !== 0) {\n        continue; // 已生成的跳过\n      }',
+    replace:
+      '      if (EraChara.get(cid).cflag.get(451) === 0) {\n        continue; // 变异：检查取反\n      }',
     tests: ['page-config-age'],
     must_mention: 'CFLAG:451≠0 跳过',
   },
@@ -3651,17 +3581,9 @@ export default [
   {
     desc: 'M11559 RACE_CONFIG [99] 的打包挪进确认之后（打包先于确认：取消也写回编辑态，#547）',
     file: 'ere/page/page-config-age.js',
-    find: "    } else if (result === AGE_RESEED_KEY || result === AGE_BACK_KEY) {\n      // 打包写回（[99]/[100] 共用，先于 [99] 的确认 INPUT）\n      game.chara.种族年龄设定_0 = cla\n        .slice(0, 6)\n        .map((c, i) => c * 100 + deg[i] * 10 + num[i]);\n      game.chara.种族年龄设定_1 = [6, 7].map(\n        (i) => cla[i] * 100 + deg[i] * 10 + num[i],\n      );\n      if (result === AGE_RESEED_KEY) {\n        if (await confirm_reset('全种族的年龄按现在的设定重新计算。')) {",
-    replace: `    } else if (result === AGE_RESEED_KEY || result === AGE_BACK_KEY) {
-      // 变异：打包挪进确认之后
-      if (result === AGE_RESEED_KEY) {
-        if (await confirm_reset('全种族的年龄按现在的设定重新计算。')) {
-          game.chara.种族年龄设定_0 = cla
-            .slice(0, 6)
-            .map((c, i) => c * 100 + deg[i] * 10 + num[i]);
-          game.chara.种族年龄设定_1 = [6, 7].map(
-            (i) => cla[i] * 100 + deg[i] * 10 + num[i],
-          );`,
+    find: "    } else if (result === AGE_RESEED_KEY || result === AGE_BACK_KEY) {\n      // 打包写回（[99]/[100] 共用，先于 [99] 的确认 INPUT）\n      era_flag.race_age_setting_0 = cla\n        .slice(0, 6)\n        .map((c, i) => c * 100 + deg[i] * 10 + num[i]);\n      era_flag.race_age_setting_1 = [6, 7].map(\n        (i) => cla[i] * 100 + deg[i] * 10 + num[i],\n      );\n      if (result === AGE_RESEED_KEY) {\n        if (await confirm_reset('全种族的年龄按现在的设定重新计算。')) {",
+    replace:
+      "    } else if (result === AGE_RESEED_KEY || result === AGE_BACK_KEY) {\n      // 变异：打包挪进确认之后\n      if (result === AGE_RESEED_KEY) {\n        if (await confirm_reset('全种族的年龄按现在的设定重新计算。')) {\n          era_flag.race_age_setting_0 = cla\n            .slice(0, 6)\n            .map((c, i) => c * 100 + deg[i] * 10 + num[i]);\n          era_flag.race_age_setting_1 = [6, 7].map(\n            (i) => cla[i] * 100 + deg[i] * 10 + num[i],\n          );",
     tests: ['page-config-age'],
     must_mention: '表已打包（打包先于确认）',
   },
@@ -4378,18 +4300,18 @@ export default [
     // （武器页），各恰好命中 1 次
     desc: 'M12312 戒指页的持有装备行丢掉「- 」',
     file: 'ere/page/page-tailor.js',
-    find: "        era.printButton(\n          `- ${era.get(`itemname:${item_no}`) ?? ''} (${era.get(`item:${item_no}`)})`,\n          item_no,\n        );\n      }\n    }\n    // 强化 / 取下",
+    find: "        era.printButton(\n          `- ${era.get(`itemname:${item_no}`) ?? ''} (${item_of(item_no).count})`,\n          item_no,\n        );\n      }\n    }\n    // 强化 / 取下",
     replace:
-      "        era.printButton(\n          `${era.get(`itemname:${item_no}`) ?? ''} (${era.get(`item:${item_no}`)})`,\n          item_no,\n        );\n      }\n    }\n    // 强化 / 取下",
+      "        era.printButton(\n          `${era.get(`itemname:${item_no}`) ?? ''} (${item_of(item_no).count})`,\n          item_no,\n        );\n      }\n    }\n    // 强化 / 取下",
     tests: ['page-tailor'],
     must_mention: 'equip_magic_item',
   },
   {
     desc: 'M12313 武器页的持有装备行丢掉「- 」',
     file: 'ere/page/page-tailor.js',
-    find: "        era.printButton(\n          `- ${era.get(`itemname:${item_no}`) ?? ''} (${era.get(`item:${item_no}`)})`,\n          item_no,\n        );\n      }\n    }\n    if ((era.get(`item:${WEAPON_TENTACLE_ITEM}`) || 0) > 0) {",
+    find: "        era.printButton(\n          `- ${era.get(`itemname:${item_no}`) ?? ''} (${item_of(item_no).count})`,\n          item_no,\n        );\n      }\n    }\n    if ((item_of(WEAPON_TENTACLE_ITEM).count || 0) > 0) {",
     replace:
-      "        era.printButton(\n          `${era.get(`itemname:${item_no}`) ?? ''} (${era.get(`item:${item_no}`)})`,\n          item_no,\n        );\n      }\n    }\n    if ((era.get(`item:${WEAPON_TENTACLE_ITEM}`) || 0) > 0) {",
+      "        era.printButton(\n          `${era.get(`itemname:${item_no}`) ?? ''} (${item_of(item_no).count})`,\n          item_no,\n        );\n      }\n    }\n    if ((item_of(WEAPON_TENTACLE_ITEM).count || 0) > 0) {",
     tests: ['page-tailor'],
     must_mention: 'equip_magic_weapon',
   },
@@ -4756,7 +4678,7 @@ export default [
   {
     desc: 'M13208 征服后菜单的天神宫侵攻度条读回 EX_FLAG:101（#652 统一的 FLAG:101 读点被拆）',
     file: 'ere/page/page-invasion.js',
-    find: "    print_progress_line('天神宫侵攻度', era.get('flag:101') || 0, 10000);",
+    find: "    print_progress_line('天神宫侵攻度', era_flag.kojo_exists_1 || 0, 10000);",
     replace:
       "    print_progress_line('天神宫侵攻度', era_exflag.shrine_invasion, 10000); // 变异：读回 EX_FLAG 侧",
     tests: ['page-invasion'],
@@ -5020,11 +4942,8 @@ export default [
   {
     desc: 'M14451 指令过滤子菜单每轮换屏调用删除',
     file: 'ere/page/page-config.js',
-    find: `  for (;;) {
-    await change_screen();
-    const v = game.train.指令过滤;`,
-    replace: `  for (;;) {
-    const v = game.train.指令过滤;`,
+    find: '  for (;;) {\n    await change_screen();\n    const v = era_flag.order_filter;',
+    replace: '  for (;;) {\n    const v = era_flag.order_filter;',
     tests: ['page-config', 'subpage-clear-screen'],
     must_mention:
       '设定页换屏：过滤开关子菜单连续切换，各轮菜单行数相同（#724）',
@@ -5033,11 +4952,9 @@ export default [
   {
     desc: 'M14452 年龄设定每轮换屏调用删除',
     file: 'ere/page/page-config-age.js',
-    find: `    // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
-    await change_screen();
-    const v = game.dungeon.游戏设定;`,
-    replace: `    // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
-    const v = game.dungeon.游戏设定;`,
+    find: '    // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）\n    await change_screen();\n    const v = era_flag.game_settings;',
+    replace:
+      '    // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）\n    const v = era_flag.game_settings;',
     tests: ['page-config-age', 'subpage-clear-screen'],
     must_mention: '设定页换屏：年龄设定连续切换，各轮菜单行数相同（#724）',
   },
@@ -5530,9 +5447,9 @@ export default [
   {
     desc: 'M15300 投放前的检查恢复旧条件（恰好相等的数量进了没有按钮的犒赏段）',
     file: 'ere/page/page-invasion.js',
-    find: '          count >= chara(0).event.勋章经验 &&\n          count * 5000 >= era_flag.money',
+    find: '          count >= EraChara.get(0).exp.get(81) &&\n          count * 5000 >= era_flag.money',
     replace:
-      '          count > chara(0).event.勋章经验 && // 变异：旧条件\n          count * 5000 > era_flag.money',
+      '          count > EraChara.get(0).exp.get(81) && // 变异：旧条件\n          count * 5000 > era_flag.money',
     tests: ['page-invasion'],
     must_mention: '预置输入已耗尽',
   },
@@ -5547,17 +5464,18 @@ export default [
   {
     desc: 'M15302 投放前的勋章检查改成严格大于（数量 = 勋章数时卡死）',
     file: 'ere/page/page-invasion.js',
-    find: '          count >= chara(0).event.勋章经验 &&',
+    find: '          count >= EraChara.get(0).exp.get(81) &&',
     replace:
-      '          count > chara(0).event.勋章经验 && // 变异：勋章侧取等放行',
+      '          count > EraChara.get(0).exp.get(81) && // 变异：勋章侧取等放行',
     tests: ['page-invasion'],
     must_mention: '预置输入已耗尽',
   },
   {
     desc: 'M15303 投放前的检查把「且」写成「或」（只付得起一种酬劳也被拒）',
     file: 'ere/page/page-invasion.js',
-    find: '          count >= chara(0).event.勋章经验 &&',
-    replace: '          count >= chara(0).event.勋章经验 || // 变异：且写成或',
+    find: '          count >= EraChara.get(0).exp.get(81) &&',
+    replace:
+      '          count >= EraChara.get(0).exp.get(81) || // 变异：且写成或',
     tests: ['page-invasion'],
     must_mention: '预置输入已耗尽',
   },
@@ -5724,18 +5642,18 @@ export default [
   {
     desc: 'M16708 SAVEINFO 回补位（第 与日数之间又补一格，列宽由网格定不管用）',
     file: 'ere/page/page-save-load.js',
-    find: "  let text = `第${era_flag.day_count + 1}日${day_half} LV${era.get('cflag:0:9') || 0}`;",
+    find: '  let text = `第${era_flag.day_count + 1}日${day_half} LV${EraChara.get(0).cflag.get(9) || 0}`;',
     replace:
-      "  let text = `第 ${era_flag.day_count + 1}日${day_half} LV${era.get('cflag:0:9') || 0}`; // 变异：补位回潮",
+      '  let text = `第 ${era_flag.day_count + 1}日${day_half} LV${EraChara.get(0).cflag.get(9) || 0}`; // 变异：补位回潮',
     tests: ['page-save-load'],
     must_mention: '字段之间只有分隔用的单空格',
   },
   {
     desc: 'M16709 SAVEINFO 的 TARGET/ASSI 改写副作用回潮（保存顺手改游戏状态）',
     file: 'ere/page/page-save-load.js',
-    find: '  const story = chara(0).system.故事名;\n  if (story.length > 0) {\n    text += ` 『${story}』`;',
+    find: '  const story = EraChara.get(0).cstr.get(99);\n  if (story.length > 0) {\n    text += ` 『${story}』`;',
     replace:
-      "  era_flag.target = era.get('flag:1') || 0; // 变异：副作用回潮\n  era_flag.assi = era.get('flag:2') || 0;\n  const story = chara(0).system.故事名;\n  if (story.length > 0) {\n    text += ` 『${story}』`;",
+      '  era_flag.target = era_flag.last_train_target || 0; // 变异：副作用回潮\n  era_flag.assi = era_flag.last_assistant || 0;\n  const story = EraChara.get(0).cstr.get(99);\n  if (story.length > 0) {\n    text += ` 『${story}』`;',
     tests: ['page-save-load'],
     must_mention: 'TARGET 保持调用前的值',
   },

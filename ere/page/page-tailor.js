@@ -56,8 +56,9 @@
 /* eslint-disable no-irregular-whitespace -- 装备槽与装备名后的全角空格（`装饰A　:` / `武器　:`，原文标点保留） */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_exflag = require('#/era-utils/era-exflag');
 const era_flag = require('#/era-utils/era-flag');
-const { chara } = require('#/facade/chara');
 const { equip_get, get_equip_num } = require('#/system/equip/equip-lookup');
 const {
   equip_ring_spans,
@@ -73,6 +74,7 @@ const { print_row } = require('#/page/page-life-list');
 const { change_screen } = require('#/utils/screen-change');
 const { wearing_cloth_able } = require('#/system/train/cloth');
 const { print_button_grid } = require('#/utils/button-grid');
+const { item_of } = require('#/utils/item-of');
 
 /** 服装种类的编号（A = 购入品种） */
 const KIND_CLOTHES = 1; // 1-9：通常衣類（A <= 9 走应用支）
@@ -131,17 +133,17 @@ const GRAY = '#505050';
 
 /** CFLAG 读数缺省处理（#13） */
 function cflag(cid, idx) {
-  return era.get(`cflag:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).cflag.get(idx) || 0;
 }
 
 /** TALENT 读数缺省处理 */
 function talent(cid, idx) {
-  return era.get(`talent:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).talent.get(idx) || 0;
 }
 
 /** ABL 读数缺省处理 */
 function abl(cid, idx) {
-  return era.get(`abl:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).abl.get(idx) || 0;
 }
 
 /** 纯等待（没有要补的输出时只等任意键） */
@@ -495,7 +497,7 @@ const WEAPON_PREFIXES = [
 function life_list_tailor() {
   for (const cid of era.getAddedCharacters()) {
     if (cid === 0) continue; // 主人公は排除
-    if ((era.get(`base:${cid}:0`) || 0) < 1) continue; // 臨死中
+    if ((EraChara.get(cid).base.get(0) || 0) < 1) continue; // 臨死中
     if (cflag(cid, 1) !== 0) continue; // 調教中以外は排除
     era_flag.target = cid; // TARGET = COUNT（供 clothtype-utils.js 的文本函数读）
     const fragments = [{ content: `${chara_callname(cid)} ` }];
@@ -779,7 +781,7 @@ async function chastity_key() {
       );
       era.print('到底掉到哪层，掉到哪里，再也没人知道了。');
       await wait();
-      chara(era_flag.target).stronghold.贞操带钥匙已丢弃 = 1; // CFLAG:49 = 1
+      EraChara.get(era_flag.target).cflag.set(49, 1); // CFLAG:49 = 1
       return { a: 0, c: 0, r: 0, s: 0 };
     }
     if (result !== 1) {
@@ -872,13 +874,14 @@ async function pick_weapon_prefix() {
 function install_equip(cid, slot, item_no, amount, prefix) {
   const old = { 存储编号: cflag(cid, slot) };
   equip_get(old); // 旧装备回包
-  era.set(`item:${item_no}`, (era.get(`item:${item_no}`) || 0) - 1);
+  item_of(item_no).count = (item_of(item_no).count || 0) - 1;
   era_flag.money -= amount * ENHANCE_UNIT;
-  era.set('exflag:4444', (era.get('exflag:4444') || 0) - amount * ENHANCE_UNIT);
+  era_exflag.legit_money =
+    (era_exflag.legit_money || 0) - amount * ENHANCE_UNIT;
   const w = { 备注: item_no }; // W:8 = Y:1
   get_equip_num(w); // （编号 → 识别号）
-  era.set(
-    `cflag:${cid}:${slot}`,
+  EraChara.get(cid).cflag.set(
+    slot,
     w.存储编号 +
       ENHANCE_SCALE * amount +
       (prefix === 0 ? 0 : WEAPON_PREFIX_SCALE * prefix),
@@ -939,11 +942,11 @@ async function pick_ring(cid, slot) {
     // 列出持有的装备品（编号 300-319）
     for (let index = 0; index < EQUIP_ITEM_COUNT; index += 1) {
       const item_no = EQUIP_ITEM_BASE + index; // X = COUNT + 300
-      if ((era.get(`item:${item_no}`) || 0) > 0) {
+      if ((item_of(item_no).count || 0) > 0) {
         // 正文不写 [编号]：引擎 showAcc 自动拼 `[300] …`（PR #30，AGENTS.md）；
         // `- ` 保留（正文是 `- 名字 (持有数)`）
         era.printButton(
-          `- ${era.get(`itemname:${item_no}`) ?? ''} (${era.get(`item:${item_no}`)})`,
+          `- ${era.get(`itemname:${item_no}`) ?? ''} (${item_of(item_no).count})`,
           item_no,
         );
       }
@@ -977,7 +980,7 @@ async function pick_ring(cid, slot) {
       // 取下：装备回包、槽置 -1
       const w = { 存储编号: cflag(cid, slot) };
       equip_get(w);
-      era.set(`cflag:${cid}:${slot}`, -1);
+      EraChara.get(cid).cflag.set(slot, -1);
       continue;
     } else if (result >= EQUIP_ITEM_BASE) {
       item_no = result; // Y:1 = RESULT
@@ -1001,11 +1004,9 @@ async function pick_ring(cid, slot) {
       // 强化
       const { value, pay } = enhanced_value(cflag(cid, slot), amount);
       era_flag.money -= pay * ENHANCE_UNIT;
-      era.set(
-        'exflag:4444',
-        (era.get('exflag:4444') || 0) - pay * ENHANCE_UNIT,
-      );
-      era.set(`cflag:${cid}:${slot}`, value);
+      era_exflag.legit_money =
+        (era_exflag.legit_money || 0) - pay * ENHANCE_UNIT;
+      EraChara.get(cid).cflag.set(slot, value);
       continue;
     }
 
@@ -1034,18 +1035,18 @@ async function equip_magic_weapon(cid) {
       const item_no = WEAPON_ITEM_START + index; // X = COUNT + 341
       if (
         era.get('itemkeys').includes(item_no) &&
-        (era.get(`item:${item_no}`) || 0) > 0 &&
+        (item_of(item_no).count || 0) > 0 &&
         item_no !== WEAPON_TENTACLE_ID
       ) {
         // 正文不写 [编号]：引擎 showAcc 自动拼 `[300] …`（PR #30，AGENTS.md）；
         // `- ` 保留（正文是 `- 名字 (持有数)`）
         era.printButton(
-          `- ${era.get(`itemname:${item_no}`) ?? ''} (${era.get(`item:${item_no}`)})`,
+          `- ${era.get(`itemname:${item_no}`) ?? ''} (${item_of(item_no).count})`,
           item_no,
         );
       }
     }
-    if ((era.get(`item:${WEAPON_TENTACLE_ITEM}`) || 0) > 0) {
+    if ((item_of(WEAPON_TENTACLE_ITEM).count || 0) > 0) {
       era.printButton('- 武器化触手', WEAPON_TENTACLE_RESULT); // （[990]）
     }
     if (cflag(0, 9) < ENHANCE_LEVEL) {
@@ -1080,7 +1081,7 @@ async function equip_magic_weapon(cid) {
       // 取下
       const w = { 存储编号: cflag(cid, SLOT_WEAPON) };
       equip_get(w);
-      era.set(`cflag:${cid}:${SLOT_WEAPON}`, -1);
+      EraChara.get(cid).cflag.set(SLOT_WEAPON, -1);
       continue;
     } else if (result < EQUIP_ITEM_BASE) {
       continue;
@@ -1102,11 +1103,9 @@ async function equip_magic_weapon(cid) {
       // 强化
       const { value, pay } = enhanced_value(cflag(cid, SLOT_WEAPON), amount);
       era_flag.money -= pay * ENHANCE_UNIT;
-      era.set(
-        'exflag:4444',
-        (era.get('exflag:4444') || 0) - pay * ENHANCE_UNIT,
-      );
-      era.set(`cflag:${cid}:${SLOT_WEAPON}`, value);
+      era_exflag.legit_money =
+        (era_exflag.legit_money || 0) - pay * ENHANCE_UNIT;
+      EraChara.get(cid).cflag.set(SLOT_WEAPON, value);
       continue;
     }
 
@@ -1171,9 +1170,9 @@ async function apply_purchase(cid, picked) {
       // %GET_CLOTHTYPE_MAIN2(TARGET,"脱下")%——动词是实参的一部分
       era.print(get_clothtype_main2(cid, '脱下'));
     }
-    chara(cid).train.上衣类型 = r;
-    chara(cid).train.上衣上状态 = 0;
-    chara(cid).train.上衣下状态 = 0;
+    EraChara.get(cid).cflag.set(41, r);
+    EraChara.get(cid).cflag.set(45, 0);
+    EraChara.get(cid).cflag.set(46, 0);
     era.print(`${get_clothtype_main2(cid, '换上')}了。`);
   } else if (a === KIND_UNDERWARE) {
     // 内衣：旧内衣卖掉换钱
@@ -1186,21 +1185,21 @@ async function apply_purchase(cid, picked) {
       if (talent(cid, 126)) price = Math.trunc(price * 1.5); // 高人气
       era.print(`穿过的内裤被卖掉挣了${price}点钱。`);
       era_flag.money += price;
-      era.set('exflag:4444', (era.get('exflag:4444') || 0) + price);
+      era_exflag.legit_money = (era_exflag.legit_money || 0) + price;
     }
     if (cflag(cid, 41) === 0) {
-      chara(cid).train.上衣类型 = 1;
-      chara(cid).train.上衣上状态 = -3;
-      chara(cid).train.上衣下状态 = -3;
+      EraChara.get(cid).cflag.set(41, 1);
+      EraChara.get(cid).cflag.set(45, -3);
+      EraChara.get(cid).cflag.set(46, -3);
     }
-    chara(cid).train.着衣状态 = 3;
-    chara(cid).train.内裤状态 = 0;
-    chara(cid).stronghold.胸罩状态 = 0;
-    chara(cid).train.内裤穿着期间 = 0;
+    EraChara.get(cid).cflag.set(40, 3);
+    EraChara.get(cid).cflag.set(43, 0);
+    EraChara.get(cid).cflag.set(44, 0);
+    EraChara.get(cid).cflag.set(48, 0);
   } else if (a === KIND_DIAPER) {
     // 尿布
     era.print(`${chara_callname(cid)}在房间的角落穿上了尿布。`);
-    chara(cid).train.特别服装状态 = 0;
+    EraChara.get(cid).cflag.set(47, 0);
   } else if (a === KIND_ACCESSORY) {
     // 装备品
     if (cflag(cid, 42) && cflag(cid, 47) === 0) {
@@ -1210,8 +1209,8 @@ async function apply_purchase(cid, picked) {
     } else {
       era.print(`${chara_callname(cid)}穿上了`);
     }
-    chara(cid).chara.特别服装类型 = r;
-    chara(cid).train.特别服装状态 = 0;
+    EraChara.get(cid).cflag.set(42, r);
+    EraChara.get(cid).cflag.set(47, 0);
     era.print(clothtype_special_text(cid));
     era.print('穿上了。');
     if (r === 99 || r === 98) {
@@ -1226,20 +1225,20 @@ async function apply_purchase(cid, picked) {
     era.print(clothtype_main2_text(cid));
     era.print('的上半身被撑破了，');
     era.print(`${chara_callname(cid)}高耸入云的双峰，一览无遗。`);
-    chara(cid).stronghold.胸罩状态 = -3;
-    chara(cid).train.上衣上状态 = -3;
+    EraChara.get(cid).cflag.set(44, -3);
+    EraChara.get(cid).cflag.set(45, -3);
   } else if (torn === 2) {
     era.print('新买的');
     era.print(clothtype_main2_text(cid));
     era.print('的下半身被撑破了，');
     era.print(`${chara_callname(cid)}的屁股暴露人前。`);
-    chara(cid).train.上衣下状态 = -3;
+    EraChara.get(cid).cflag.set(46, -3);
   }
 
   wearing_cloth_able(cid); // 着衣重算（#215 真身）
   era_flag.target = -1; // TARGET = -1
   era_flag.money -= c; // MONEY -= C
-  era.set('exflag:4444', (era.get('exflag:4444') || 0) - c);
+  era_exflag.legit_money = (era_exflag.legit_money || 0) - c;
   await wait(); // WAIT
 }
 
@@ -1412,7 +1411,7 @@ async function tailor_main() {
     if (result < 1 || !era.getAddedCharacters().includes(result)) {
       continue;
     }
-    if ((era.get(`base:${result}:0`) || 0) < 1) {
+    if ((EraChara.get(result).base.get(0) || 0) < 1) {
       continue;
     }
     if (cflag(result, 1) !== 0) {

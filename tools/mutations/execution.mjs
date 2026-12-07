@@ -68,7 +68,7 @@ export default [
   {
     desc: 'M7269 处刑选择：收藏角色保护失效',
     file: 'ere/event/event-execution.js',
-    find: '      if (result <= 4 && get(`cflag:${cid}:700`)) {',
+    find: '      if (result <= 4 && EraChara.get(cid).cflag.get(700)) {',
     replace: '      if (false) {',
     tests: ['event-execution'],
     must_mention: '收藏角色不能走除士兵化外的处刑方式',
@@ -76,8 +76,8 @@ export default [
   {
     desc: 'M7270 固定示众：状态未切到 8',
     file: 'ere/event/event-execution.js',
-    find: '  chara(cid).invasion.状态 = 8;',
-    replace: '  chara(cid).invasion.状态 = 7;',
+    find: '\n  EraChara.get(cid).cflag.set(1, 8);',
+    replace: '  EraChara.get(cid).cflag.set(1,  7);',
     tests: ['event-execution'],
     must_mention: '路由到固定示众',
   },
@@ -92,8 +92,9 @@ export default [
   {
     desc: 'M7272 设施：牧场开关错移一位',
     file: 'ere/page/page-infrastructure.js',
-    find: "      era.set('flag:614', get('flag:614') ^ (1 << (result - 1)));",
-    replace: "      era.set('flag:614', get('flag:614') ^ (1 << result));",
+    find: '      era_flag.ranch_display_settings =\n        era_flag.ranch_display_settings ^ (1 << (result - 1));',
+    replace:
+      '      era_flag.ranch_display_settings =\n        era_flag.ranch_display_settings ^ (1 << result);',
     tests: ['event-execution'],
     must_mention: '记录与出售开关',
   },
@@ -132,7 +133,7 @@ export default [
   {
     desc: 'M7276 苗床妊娠：短孕期错误多一天',
     file: 'ere/system/pregnancy.js',
-    find: '    view.event.预产日 = era_flag.day_count + 10 + rand(6);',
+    find: '\n\n    EraChara.get(cid).cflag.set(110, era_flag.day_count + 10 + rand(6));',
     replace: '    view.event.预产日 = era_flag.day_count + 11 + rand(6);',
     tests: ['event-execution'],
     must_mention: '怪物精液判定成功后写短孕期与特殊父亲',
@@ -177,17 +178,17 @@ export default [
   {
     desc: 'M7281 流放：肉体改造末路条件错位',
     file: 'ere/event/event-banishment.js',
-    find: '    if (get(`talent:${cid}:317`) === 13) {',
-    replace: '    if (get(`talent:${cid}:317`) === 14) {',
+    find: '    if (EraChara.get(cid).talent.get(317) === 13) {',
+    replace: '    if (EraChara.get(cid).talent.get(317) === 14) {',
     tests: ['event-execution'],
     must_mention: '肉便器旧业的末路优先级',
   },
   {
     desc: 'M7282 流放：守墓人标题重复追加职业名',
     file: 'ere/event/event-banishment-fate.js',
-    find: "      return `${get(`abl:${cid}:17`) > 0 || has(cid, 'talent', 28) ? '露出狂' : ''}守墓人`;",
+    find: "      return `${EraChara.get(cid).abl.get(17) > 0 || has(cid, 'talent', 28) ? '露出狂' : ''}守墓人`;",
     replace:
-      "      return `${get(`abl:${cid}:17`) > 0 || has(cid, 'talent', 28) ? '露出狂' : ''}守墓人守墓人`;",
+      "      return `${EraChara.get(cid).abl.get(17) > 0 || has(cid, 'talent', 28) ? '露出狂' : ''}守墓人守墓人`;",
     tests: ['event-execution'],
     must_mention: '守墓人标题逐支落盘',
   },
@@ -202,20 +203,16 @@ export default [
   {
     desc: 'M7284 肉便器处刑：录像关闭仍绕过 VIDEO_MATURO 写书架',
     file: 'ere/event/event-execution.js',
-    find: `  era.set('tstr:30', title);
-  video_maturo(cid);
-  return dispose_character(cid, {`,
-    replace: `  era.set('tstr:30', title);
-  era.set(\`videoarchive:\${cid}\`, title);
-  video_maturo(cid);
-  return dispose_character(cid, {`,
+    find: '  era_tstr.set(30, title);\n  video_maturo(cid);\n  return dispose_character(cid, {',
+    replace:
+      '  era_tstr.set(30, title);\n  era_videoarchive.set(cid, title);\n  video_maturo(cid);\n  return dispose_character(cid, {',
     tests: ['event-execution'],
     must_mention: '录像开关关闭时不额外写书架',
   },
   {
     desc: 'M7285 猎奇处刑：爱慕专属结尾被跳过',
     file: 'ere/event/event-grotesque.js',
-    find: '  if (get(`talent:${cid}:85`) && beloved) {',
+    find: '  if (EraChara.get(cid).talent.get(85) && beloved) {',
     replace: '  if (false) {',
     tests: ['event-execution'],
     must_mention: '爱慕的食肉刑只打印一次烙印并保留专属结尾',
@@ -249,8 +246,7 @@ export default [
   {
     desc: 'M7289 据点菜单：漏画设施可达入口',
     file: 'ere/page/page-main-menu.js',
-    find: `    enabled: () =>
-      (era.get('flag:83') || 0) !== 0 || (era.get('flag:84') || 0) !== 0,`,
+    find: '\n    enabled: () =>\n      (era_flag.meat_toilet_count || 0) !== 0 ||\n      (era_flag.exhibit_count || 0) !== 0,',
     replace: '    enabled: () => false, // 变异：设施入口永不可用',
     tests: ['page-main-menu'],
     must_mention: '肉便器或展品存在时才渲染可点按钮',
@@ -321,17 +317,17 @@ export default [
   {
     desc: 'M7297 人类牧场：俘虏中年与少年说明互换',
     file: 'ere/page/page-infrastructure.js',
-    find: "  if (get('flag:613') === 1) {",
-    replace: "  if (get('flag:613') === 2) {",
+    find: '  if (era_flag.ranch_stud === 1) {',
+    replace: '  if (era_flag.ranch_stud === 2) {',
     tests: ['event-execution'],
     must_mention: '牧场四种播种者分别显示对应使用者与说明',
   },
   {
     desc: 'M7298 前世农民：兽奸经验门槛从 5 抬到 50',
     file: 'ere/event/event-banishment-fate.js',
-    find: "${get(`exp:${cid}:56`) >= 5 ? '兽奸的' : ''}${man ? '农民' : '农妇'}`;",
+    find: "      return `${has(cid, 'talent', 13) ? '种田的' : ''}${EraChara.get(cid).exp.get(56) >= 5 ? '兽奸的' : ''}${man ? '农民' : '农妇'}`;",
     replace:
-      "${get(`exp:${cid}:56`) >= 50 ? '兽奸的' : ''}${man ? '农民' : '农妇'}`;",
+      "      return `${has(cid, 'talent', 13) ? '种田的' : ''}${EraChara.get(cid).exp.get(56) >= 50 ? '兽奸的' : ''}${man ? '农民' : '农妇'}`;",
     tests: ['event-execution'],
     must_mention: '前世末路覆盖全部职业与每路素质开关两侧',
   },
@@ -364,8 +360,9 @@ export default [
   {
     desc: 'M7302 普通流放：巨根扶她错判为短小',
     file: 'ere/event/event-banishment.js',
-    find: "has(cid, 'talent', 121) && get(`talent:${cid}:318`) === 1",
-    replace: "has(cid, 'talent', 121) && get(`talent:${cid}:318`) === 2",
+    find: "    if (has(cid, 'talent', 121) && EraChara.get(cid).talent.get(318) === 1) {",
+    replace:
+      "    if (has(cid, 'talent', 121) && EraChara.get(cid).talent.get(318) === 2) {",
     tests: ['event-execution'],
     must_mention: '普通流放末路覆盖完整优先链与嵌套开关',
   },
@@ -388,16 +385,16 @@ export default [
   {
     desc: 'M7305 普通流放：原贵族前世错判编号',
     file: 'ere/event/event-banishment.js',
-    find: '  if (get(`talent:${cid}:315`) === 8) {',
-    replace: '  if (get(`talent:${cid}:315`) === 9) {',
+    find: '  if (EraChara.get(cid).talent.get(315) === 8) {',
+    replace: '  if (EraChara.get(cid).talent.get(315) === 9) {',
     tests: ['event-execution'],
     must_mention: '普通流放末路覆盖完整优先链与嵌套开关',
   },
   {
     desc: 'M7306 普通流放：家庭喜好错判编号',
     file: 'ere/event/event-banishment.js',
-    find: '  if (get(`talent:${cid}:317`) === 8) {',
-    replace: '  if (get(`talent:${cid}:317`) === 9) {',
+    find: '  if (EraChara.get(cid).talent.get(317) === 8) {',
+    replace: '  if (EraChara.get(cid).talent.get(317) === 9) {',
     tests: ['event-execution'],
     must_mention: '普通流放末路覆盖完整优先链与嵌套开关',
   },
@@ -413,9 +410,9 @@ export default [
   {
     desc: 'M7308 回归前世：农民兽奸经验门槛从 5 抬到 50',
     file: 'ere/event/event-banishment.js',
-    find: '      if (get(`exp:${cid}:56`) >= 5)\n        await printw(\n          `似乎${name}无法忘却那些交尾的经验，他们家农耕用的家畜似乎都很活跃呢……`,',
+    find: '      if (EraChara.get(cid).exp.get(56) >= 5)\n        await printw(\n          `似乎${name}无法忘却那些交尾的经验，他们家农耕用的家畜似乎都很活跃呢……`,',
     replace:
-      '      if (get(`exp:${cid}:56`) >= 50)\n        await printw(\n          `似乎${name}无法忘却那些交尾的经验，他们家农耕用的家畜似乎都很活跃呢……`,',
+      '      if (EraChara.get(cid).exp.get(56) >= 50)\n        await printw(\n          `似乎${name}无法忘却那些交尾的经验，他们家农耕用的家畜似乎都很活跃呢……`,',
     tests: ['event-execution'],
     must_mention: '回归前世叙述覆盖全部职业与可选句开关',
   },
@@ -470,8 +467,8 @@ export default [
   {
     desc: 'M7315 人类牧场：扶她淫魔说明被跳过',
     file: 'ere/page/page-infrastructure.js',
-    find: "  } else if (get('flag:613') === 3) {",
-    replace: "  } else if (get('flag:613') === 4) {",
+    find: '  } else if (era_flag.ranch_stud === 3) {',
+    replace: '  } else if (era_flag.ranch_stud === 4) {',
     tests: ['event-execution'],
     must_mention: '牧场四种播种者分别显示对应使用者与说明',
   },
@@ -526,9 +523,9 @@ export default [
   {
     desc: 'M7322 回归前世：主妇兽奸经验门槛从 5 抬到 50',
     file: 'ere/event/event-banishment.js',
-    find: '      if (get(`exp:${cid}:56`) >= 5)\n        await printw(\n          `${name}最近新买了一只宠物犬。',
+    find: '      if (EraChara.get(cid).exp.get(56) >= 5)\n        await printw(\n          `${name}最近新买了一只宠物犬。',
     replace:
-      '      if (get(`exp:${cid}:56`) >= 50)\n        await printw(\n          `${name}最近新买了一只宠物犬。',
+      '      if (EraChara.get(cid).exp.get(56) >= 50)\n        await printw(\n          `${name}最近新买了一只宠物犬。',
     tests: ['event-execution'],
     must_mention: '回归前世叙述覆盖全部职业与可选句开关',
   },
@@ -676,7 +673,7 @@ export default [
   {
     desc: 'M11340 收藏剃除扫描：示众台角色不再跳过',
     file: 'ere/event/event-execution-batch.js',
-    find: '        if (chara(cid).invasion.状态 === 8) continue;',
+    find: '        if (EraChara.get(cid).cflag.get(1) === 8) continue;',
     replace: '        if (false) continue;',
     tests: ['event-execution-batch'],
     must_mention: '复选标签：按钮切换 777 位，收藏目标被自动剃除并重启界面',
@@ -700,24 +697,25 @@ export default [
   {
     desc: 'M11343 批量处刑列表：EX_FLAG:9000 位号取成位 2',
     file: 'ere/event/event-execution-batch.js',
-    find: '      (get(`ex_talent:${cid}:2`) && (era_exflag.mod_switch_bits & 2) !== 0))',
+    find: '      (EraChara.get(cid).ex_talent.get(2) &&\n        (era_exflag.mod_switch_bits & 2) !== 0))',
     replace:
-      '      (get(`ex_talent:${cid}:2`) && (era_exflag.mod_switch_bits & 4) !== 0))',
+      '      (EraChara.get(cid).ex_talent.get(2) &&\n        (era_exflag.mod_switch_bits & 4) !== 0))',
     tests: ['event-execution-batch'],
     must_mention: '列表显示条件：状态、EX 素质与 EX_FLAG:9000 位 1 的七种组合',
   },
   {
     desc: 'M11344 批量处刑列表：[售] 门槛从 > 0 抬到 > 1',
     file: 'ere/event/event-execution-batch.js',
-    find: "  if (get(`cflag:${cid}:0`) > 0 && cid !== 0) row += ' [售]';",
-    replace: "  if (get(`cflag:${cid}:0`) > 1 && cid !== 0) row += ' [售]';",
+    find: "  if (EraChara.get(cid).cflag.get(0) > 0 && cid !== 0) row += ' [售]';",
+    replace:
+      "  if (EraChara.get(cid).cflag.get(0) > 1 && cid !== 0) row += ' [售]';",
     tests: ['event-execution-batch'],
     must_mention: '批量处刑列表：过滤魔王与示众台',
   },
   {
     desc: 'M11345 批量处刑列表：漏 [兵] 标签',
     file: 'ere/event/event-execution-batch.js',
-    find: "  if (get(`talent:${cid}:254`)) row += ' [兵]';",
+    find: "  if (EraChara.get(cid).talent.get(254)) row += ' [兵]';",
     replace: '  // 变异：漏 [兵] 标签',
     tests: ['event-execution-batch'],
     must_mention: '批量处刑列表：过滤魔王与示众台',
@@ -725,7 +723,7 @@ export default [
   {
     desc: 'M11346 批量处刑列表：漏【处刑认可】标签',
     file: 'ere/event/event-execution-batch.js',
-    find: "  if (chara(cid).patch.待处刑标签) row += ' 【处刑认可】';",
+    find: "  if (EraChara.get(cid).cflag.get(777)) row += ' 【处刑认可】';",
     replace: '  // 变异：漏【处刑认可】标签',
     tests: ['event-execution-batch'],
     must_mention: '批量处刑列表：过滤魔王与示众台',
@@ -733,9 +731,9 @@ export default [
   {
     desc: 'M11347 sp：漏 EX_TALENT:4',
     file: 'ere/event/event-execution-batch.js',
-    find: '    [4, 101, 102, 103, 104].some((id) => get(`ex_talent:${cid}:${id}`))',
+    find: '    [4, 101, 102, 103, 104].some((id) => EraChara.get(cid).ex_talent.get(id))',
     replace:
-      '    [101, 102, 103, 104].some((id) => get(`ex_talent:${cid}:${id}`))',
+      '    [101, 102, 103, 104].some((id) => EraChara.get(cid).ex_talent.get(id))',
     tests: ['event-execution-batch'],
     must_mention: '列表标签：[SP] 覆盖性格素质与 EX 素质两侧',
   },
@@ -750,24 +748,25 @@ export default [
   {
     desc: 'M11349 提醒行：【造型王】实绩条件取反',
     file: 'ere/event/event-execution-batch.js',
-    find: "        !get('talent:0:329') // TALENT:MASTER:329【造型王】",
-    replace: "        get('talent:0:329') // TALENT:MASTER:329【造型王】",
+    find: '        !EraChara.get(0).talent.get(329) // TALENT:MASTER:329【造型王】',
+    replace:
+      '        EraChara.get(0).talent.get(329) // TALENT:MASTER:329【造型王】',
     tests: ['event-execution-batch'],
     must_mention: '批量处刑列表：【造型王】实绩达成后不再显示提醒行',
   },
   {
     desc: 'M11350 提醒行：展品上限从 20 抬到 21',
     file: 'ere/event/event-execution-batch.js',
-    find: '        game.event.装饰品数 < 20 && // FLAG:84',
-    replace: '        game.event.装饰品数 < 21 && // FLAG:84',
+    find: '        era_flag.exhibit_count < 20 && // FLAG:84',
+    replace: '        era_flag.exhibit_count < 21 && // FLAG:84',
     tests: ['event-execution-batch'],
     must_mention: '提醒行边界：DAY 59/60 与展品 19/20 两侧',
   },
   {
     desc: 'M11351 收藏剃除：剃除后不重启界面',
     file: 'ere/event/event-execution-batch.js',
-    find: '          chara(cid).patch.待处刑标签 = 0;\n          continue restart;',
-    replace: '          era.set(`cflag:${cid}:777`, 0);',
+    find: '\n          EraChara.get(cid).cflag.set(777, 0);\n          continue restart;',
+    replace: '          EraChara.get(cid).cflag.set(777, 0);',
     tests: ['event-execution-batch'],
     must_mention: '复选标签：按钮切换 777 位，收藏目标被自动剃除并重启界面',
   },
@@ -815,9 +814,9 @@ export default [
   {
     desc: 'M11356 复选切换：标签位反向',
     file: 'ere/event/event-execution-batch.js',
-    find: '        chara(result).patch.待处刑标签 = chara(result).patch.待处刑标签 ? 0 : 1;',
+    find: '        EraChara.get(result).cflag.set(\n          777,\n          EraChara.get(result).cflag.get(777) ? 0 : 1,\n        );',
     replace:
-      '        chara(result).patch.待处刑标签 = chara(result).patch.待处刑标签 ? 1 : 0;',
+      '        EraChara.get(result).cflag.set(\n          777,\n          EraChara.get(result).cflag.get(777) ? 1 : 0,\n        );',
     tests: ['event-execution-batch'],
     must_mention: '复选标签：按钮切换 777 位',
   },
@@ -851,15 +850,15 @@ export default [
   {
     desc: 'M11360 士兵化受限段：已士兵化条件反向',
     file: 'ere/event/event-execution-batch.js',
-    find: '      const soldiered = get(`talent:${cid}:254`) !== 0;',
-    replace: '      const soldiered = get(`talent:${cid}:254`) === 0;',
+    find: '      const soldiered = EraChara.get(cid).talent.get(254) !== 0;',
+    replace: '      const soldiered = EraChara.get(cid).talent.get(254) === 0;',
     tests: ['event-execution-batch'],
     must_mention: '方法 5 士兵化：战力减半、刻印与称号',
   },
   {
     desc: 'M11361 肉便器：漏计肉便器数',
     file: 'ere/event/event-execution-batch.js',
-    find: '  game.invasion.肉便器数 += 1; // FLAG:83',
+    find: '  era_flag.meat_toilet_count += 1; // FLAG:83',
     replace: '  // 变异：漏计肉便器数',
     tests: ['event-execution-batch'],
     must_mention: '方法 4 做成肉便器：计数、威望、录像归档、除名与经验',
@@ -883,7 +882,7 @@ export default [
   {
     desc: 'M11364 肉便器 C 敏感：扶她/男人分支失效',
     file: 'ere/event/event-execution-batch.js',
-    find: '    if (get(`talent:${cid}:121`) || get(`talent:${cid}:122`)) {',
+    find: '    if (\n      EraChara.get(cid).talent.get(121) ||\n      EraChara.get(cid).talent.get(122)\n    ) {',
     replace: '    if (false) {',
     tests: ['event-execution-batch'],
     must_mention: '方法 4 肉便器：素质条件句逐条触发',
@@ -899,16 +898,16 @@ export default [
   {
     desc: 'M11366 士兵化：攻击减半的除数错',
     file: 'ere/event/event-execution-batch.js',
-    find: '  chara(cid).chara.基础攻击 = Math.trunc(chara(cid).chara.基础攻击 / 2);',
+    find: '  EraChara.get(cid).cflag.set(\n    13,\n    Math.trunc(EraChara.get(cid).cflag.get(13) / 2),\n  );',
     replace:
-      '  chara(cid).chara.基础攻击 = Math.trunc(chara(cid).chara.基础攻击 / 3);',
+      '  EraChara.get(cid).cflag.set(\n    13,\n    Math.trunc(EraChara.get(cid).cflag.get(13) / 3),\n  );',
     tests: ['event-execution-batch'],
     must_mention: '方法 5 士兵化：战力减半、刻印与称号',
   },
   {
     desc: 'M11367 士兵化：防御漏减半',
     file: 'ere/event/event-execution-batch.js',
-    find: '  chara(cid).chara.基础防御 = Math.trunc(chara(cid).chara.基础防御 / 2);',
+    find: '  EraChara.get(cid).cflag.set(\n    14,\n    Math.trunc(EraChara.get(cid).cflag.get(14) / 2),\n  );',
     replace: '  // 变异：防御漏减半',
     tests: ['event-execution-batch'],
     must_mention: '方法 5 士兵化：战力减半、刻印与称号',
@@ -940,33 +939,33 @@ export default [
   {
     desc: 'M11371 释放：善恶值下限错',
     file: 'ere/event/event-execution-batch.js',
-    find: '  if (chara(cid).chara.善恶值 < -50) chara(cid).chara.善恶值 = -50;',
+    find: '\n  if (EraChara.get(cid).cflag.get(151) < -50)\n    EraChara.get(cid).cflag.set(151, -50);',
     replace:
-      '  if (chara(cid).chara.善恶值 < -50) chara(cid).chara.善恶值 = -51;',
+      '  if (EraChara.get(cid).cflag.get(151) < -50) EraChara.get(cid).cflag.set(151,  -51);',
     tests: ['event-execution-batch'],
     must_mention: '方法 7 释放：没收所持金、复位状态、夹持善恶与好感并清标签',
   },
   {
     desc: 'M11372 释放：好感夹持方向反',
     file: 'ere/event/event-execution-batch.js',
-    find: '  if (chara(cid).chara.好感度 > 20) chara(cid).chara.好感度 = 20;',
+    find: '\n  if (EraChara.get(cid).cflag.get(2) > 20) EraChara.get(cid).cflag.set(2, 20);',
     replace:
-      '  if (chara(cid).chara.好感度 < 20) chara(cid).chara.好感度 = 20;',
+      '  if (EraChara.get(cid).cflag.get(2) < 20) EraChara.get(cid).cflag.set(2,  20);',
     tests: ['event-execution-batch'],
     must_mention: '方法 7 释放：没收所持金、复位状态、夹持善恶与好感并清标签',
   },
   {
     desc: 'M11373 释放：侵入阶层复位值错',
     file: 'ere/event/event-execution-batch.js',
-    find: '  chara(cid).dungeon.侵攻阶层 = 1;',
-    replace: '  chara(cid).dungeon.侵攻阶层 = 2;',
+    find: '\n  EraChara.get(cid).cflag.set(501, 1);',
+    replace: '  EraChara.get(cid).cflag.set(501,  2);',
     tests: ['event-execution-batch'],
     must_mention: '方法 7 释放：没收所持金、复位状态、夹持善恶与好感并清标签',
   },
   {
     desc: 'M11374 释放：漏清所持金',
     file: 'ere/event/event-execution-batch.js',
-    find: '  chara(cid).dungeon.所持金 = 0;',
+    find: '\n  EraChara.get(cid).cflag.set(580, 0);',
     replace: '  // 变异：漏清所持金',
     tests: ['event-execution-batch'],
     must_mention: '方法 7 释放：没收所持金、复位状态、夹持善恶与好感并清标签',
@@ -990,16 +989,16 @@ export default [
   {
     desc: 'M11377 自动处刑：顺从门槛从 2 抬到 3',
     file: 'ere/event/event-execution-batch.js',
-    find: '        chara(cid).system.顺从 < 2 &&',
-    replace: '        chara(cid).system.顺从 < 3 &&',
+    find: '        EraChara.get(cid).abl.get(10) < 2 &&',
+    replace: '        EraChara.get(cid).abl.get(10) < 3 &&',
     tests: ['event-execution-batch'],
     must_mention: '自動處刑：新人×顺从×收藏三岔',
   },
   {
     desc: 'M11378 自动处刑：收藏豁免失效',
     file: 'ere/event/event-execution-batch.js',
-    find: '        !get(`cflag:${cid}:700`)\n      ) {',
-    replace: '        true\n      ) {',
+    find: '      if (\n        EraChara.get(cid).cflag.get(506) === 1 &&\n        EraChara.get(cid).abl.get(10) < 2 &&\n        !EraChara.get(cid).cflag.get(700)\n      ) {',
+    replace: '      if (true) {',
     tests: ['event-execution-batch'],
     must_mention: '自動處刑：新人×顺从×收藏三岔',
   },
@@ -1049,8 +1048,8 @@ export default [
   {
     desc: 'M11384 回合结算：自动处刑开关位取错',
     file: 'ere/system/turnend-settle.js',
-    find: "  if ((era.get('flag:5') || 0) & 8) {",
-    replace: "  if ((era.get('flag:5') || 0) & 4) {",
+    find: '  if ((era_flag.game_settings || 0) & 8) {',
+    replace: '  if ((era_flag.game_settings || 0) & 4) {',
     tests: ['event-execution-batch'],
     must_mention:
       'EVENTTURNEND 接入：FLAG:5 位 3 开启时洗脑陷落的勇者被自动处刑',
@@ -1069,7 +1068,7 @@ export default [
   {
     desc: 'M11386 固定示众：崩坏分支被跳过（文案回落到缺省支）',
     file: 'ere/event/event-execution-batch.js',
-    find: '  if (get(`talent:${cid}:9`) === 1) {',
+    find: '  if (EraChara.get(cid).talent.get(9) === 1) {',
     replace: '  if (false) {',
     tests: ['event-execution-batch'],
     must_mention: '示众文案分支：被玩坏了的奴隶',
@@ -1122,7 +1121,7 @@ export default [
   {
     desc: 'M11392 肉便器：漏写家族档（CSTR:(FAMILY:2):5）',
     file: 'ere/event/event-execution-batch.js',
-    find: '  if (family_id >= 0) era.set(`cstr:${family_id}:5`, title);',
+    find: '  if (family_id >= 0) EraChara.get(family_id).cstr.set(5, title);',
     replace: '  // 变异：漏写家族档',
     tests: ['event-execution-batch'],
     must_mention: '家族档归档（CSTR:(FAMILY:2):5）',
@@ -1133,8 +1132,8 @@ export default [
   {
     desc: 'M11393 列表行：LV 后的冒号丢失（既有写法是 LV:）',
     file: 'ere/event/event-execution-batch.js',
-    find: ' LV:${get(`cflag:${cid}:9`)}`;',
-    replace: ' LV${get(`cflag:${cid}:9`)}`;',
+    find: ' LV:${EraChara.get(cid).cflag.get(9)}`;',
+    replace: ' LV${EraChara.get(cid).cflag.get(9)}`;',
     tests: ['event-execution-batch'],
     must_mention:
       '等级前缀是「LV:」——page-select-target 没有冒号是它自己原文如此',
@@ -1179,9 +1178,9 @@ export default [
   {
     desc: 'M11428 剃除收藏目标后不重启界面（JUMP 当 GOTO：可处刑不复位，[121] 仍显示）',
     file: 'ere/event/event-execution-batch.js',
-    find: '          chara(cid).patch.待处刑标签 = 0;\n          continue restart;',
+    find: '\n          EraChara.get(cid).cflag.set(777, 0);\n          continue restart;',
     replace:
-      '          chara(cid).patch.待处刑标签 = 0;\n          continue screen; // 变异：JUMP 当 GOTO',
+      '          EraChara.get(cid).cflag.set(777,  0);\n          continue screen; // 变异：JUMP 当 GOTO',
     tests: ['event-execution-batch'],
     must_mention: 'JUMP 批量处刑 之后 可处刑 已复位，不再显示 [121]',
   },
@@ -1222,9 +1221,9 @@ export default [
   {
     desc: 'M11784 肉便器归档槽位回退成角色 ID',
     file: 'ere/event/event-execution-batch.js',
-    find: "  const title = `肉便器${name}`;\n  if (family_id >= 0) era.set(`cstr:${family_id}:5`, title);\n  era.set('tstr:30', title);\n  era.set(`videoarchive:${archive_slot_of(cid)}`, title); // SUISEI_STR:A",
+    find: '  const title = `肉便器${name}`;\n  if (family_id >= 0) EraChara.get(family_id).cstr.set(5, title);\n  era_tstr.set(30, title);\n  era_videoarchive.set(archive_slot_of(cid), title); // SUISEI_STR:A',
     replace:
-      "  const title = `肉便器${name}`;\n  if (family_id >= 0) era.set(`cstr:${family_id}:5`, title);\n  era.set('tstr:30', title);\n  era.set(`videoarchive:${cid}`, title); // 变异：槽位回退成角色 ID",
+      '  const title = `肉便器${name}`;\n  if (family_id >= 0) EraChara.get(family_id).cstr.set(5, title);\n  era_tstr.set(30, title);\n  era_videoarchive.set(cid, title); // 变异：槽位回退成角色 ID',
     tests: ['event-execution-batch'],
     must_mention:
       'SUISEI_STR 的槽位 = 角色在已加入列表中的位置（A = 角色下标）',
@@ -1232,9 +1231,9 @@ export default [
   {
     desc: 'M11785 士兵化归档槽位回退成角色 ID',
     file: 'ere/event/event-execution-batch.js',
-    find: "  era.set(`cstr:${cid}:30`, title); // CSTR:30（无下标 = TARGET）\n  era.set('tstr:30', title);\n  era.set(`videoarchive:${archive_slot_of(cid)}`, title); // SUISEI_STR:A",
+    find: '  EraChara.get(cid).cstr.set(30, title); // CSTR:30（无下标 = TARGET）\n  era_tstr.set(30, title);\n  era_videoarchive.set(archive_slot_of(cid), title); // SUISEI_STR:A',
     replace:
-      "  era.set(`cstr:${cid}:30`, title); // CSTR:30（无下标 = TARGET）\n  era.set('tstr:30', title);\n  era.set(`videoarchive:${cid}`, title); // 变异：槽位回退成角色 ID",
+      '  EraChara.get(cid).cstr.set(30, title); // CSTR:30（无下标 = TARGET）\n  era_tstr.set(30, title);\n  era_videoarchive.set(cid, title); // 变异：槽位回退成角色 ID',
     tests: ['event-execution-batch'],
     test_name: '方法 5 士兵化',
     must_mention: 'SUISEI_STR 槽位 = 角色在已加入列表中的位置（#561）',
@@ -1242,9 +1241,9 @@ export default [
   {
     desc: 'M11786 固定示众归档槽位回退成角色 ID',
     file: 'ere/event/event-execution-batch.js',
-    find: "  const title = `魔族公厕${name}`;\n  era.set(`cstr:${cid}:30`, title);\n  era.set('tstr:30', title);\n  era.set(`videoarchive:${archive_slot_of(cid)}`, title); // SUISEI_STR:A",
+    find: '  const title = `魔族公厕${name}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  era_videoarchive.set(archive_slot_of(cid), title); // SUISEI_STR:A',
     replace:
-      "  const title = `魔族公厕${name}`;\n  era.set(`cstr:${cid}:30`, title);\n  era.set('tstr:30', title);\n  era.set(`videoarchive:${cid}`, title); // 变异：槽位回退成角色 ID",
+      '  const title = `魔族公厕${name}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  era_videoarchive.set(cid, title); // 变异：槽位回退成角色 ID',
     tests: ['event-execution-batch'],
     test_name: '方法 6 固定示众：状态切 8',
     must_mention: 'SUISEI_STR 槽位 = 角色在已加入列表中的位置（#561）',
@@ -1252,8 +1251,8 @@ export default [
   {
     desc: 'M11787 博物馆归档槽位回退成角色 ID',
     file: 'ere/event/event-museum.js',
-    find: '  era.set(`videoarchive:${archive_slot_of(a)}`, archive_title);',
-    replace: '  era.set(`videoarchive:${a}`, archive_title);',
+    find: '  era_videoarchive.set(archive_slot_of(a), archive_title);',
+    replace: '  era_videoarchive.set(a, archive_title);',
     tests: ['event-museum'],
     must_mention: 'SUISEI_STR:A 保存展品名与角色名',
   },
@@ -1411,9 +1410,9 @@ export default [
   {
     desc: 'M12124 魂粉碎支补回空行（把前两支的空行挪回共用尾部＝旧形式）',
     file: 'ere/event/event-public-execution.js',
-    find: '  chara(0).event.勋章经验 += 1;\n',
+    find: '\n\n  EraChara.get(0).exp.set(81, EraChara.get(0).exp.get(81) + 1);\n  ',
     replace:
-      '  chara(0).event.勋章经验 += 1;\n  era.println(); // 变异：共用尾部补回空行\n',
+      '  EraChara.get(0).exp.set(81, EraChara.get(0).exp.get(81) + ( 1));\n  era.println(); // 变异：共用尾部补回空行\n',
     tests: ['event-execution'],
     must_mention: '魂粉碎支：这一支不该有空行',
   },
@@ -1508,24 +1507,25 @@ export default [
   {
     desc: 'M15111 上次调教对象的判等清空取反，被删者残留、旁观者误清',
     file: 'ere/system/chara-removal.js',
-    find: '  if (game.event.上次调教对象 === cid) game.event.上次调教对象 = -1;',
+    find: '  if (era_flag.last_train_target === cid) era_flag.last_train_target = -1;',
     replace:
-      '  if (game.event.上次调教对象 !== cid) game.event.上次调教对象 = -1;',
+      '  if (era_flag.last_train_target !== cid) era_flag.last_train_target = -1;',
     tests: ['chara-removal'],
     must_mention: '除名：上次调教对象指向被删者时置 -1',
   },
   {
     desc: 'M15112 上次助手的判等清空取反，被删者残留、旁观者误清',
     file: 'ere/system/chara-removal.js',
-    find: '  if (game.event.上次助手 === cid) game.event.上次助手 = -1;',
-    replace: '  if (game.event.上次助手 !== cid) game.event.上次助手 = -1;',
+    find: '  if (era_flag.last_assistant === cid) era_flag.last_assistant = -1;',
+    replace:
+      '  if (era_flag.last_assistant !== cid) era_flag.last_assistant = -1;',
     tests: ['chara-removal'],
     must_mention: '除名：上次助手指向旁观者时保留',
   },
   {
     desc: 'M15113 TARGET 不再同步为清过的持久指针',
     file: 'ere/system/chara-removal.js',
-    find: '  era_flag.target = game.event.上次调教对象;\n',
+    find: '  era_flag.target = era_flag.last_train_target;\n',
     replace: '',
     tests: ['chara-removal'],
     must_mention: '除名：TARGET 同步为清过的持久指针',
@@ -1533,7 +1533,7 @@ export default [
   {
     desc: 'M15114 ASSI 不再同步为清过的持久指针',
     file: 'ere/system/chara-removal.js',
-    find: '  era_flag.assi = game.event.上次助手;\n',
+    find: '  era_flag.assi = era_flag.last_assistant;\n',
     replace: '',
     tests: ['chara-removal'],
     must_mention: '除名：ASSI 同步为清过的持久指针',
@@ -1583,32 +1583,35 @@ export default [
   {
     desc: 'M15119 处刑勇者数重复累加',
     file: 'ere/event/event-execution-common.js',
-    find: '  game.event.处刑勇者数 += 1;',
-    replace: '  game.event.处刑勇者数 += 2;',
+    find: '  era_flag.executed_hero_count += 1;',
+    replace: '  era_flag.executed_hero_count += 2;',
     tests: ['event-execution'],
     must_mention: '回收装备、除名角色并结算处刑与勋章经验',
   },
   {
     desc: 'M15120 处刑战斗经验双倍入账',
     file: 'ere/event/event-execution-common.js',
-    find: '  chara(0).dungeon.战斗经验 += experience;',
-    replace: '  chara(0).dungeon.战斗经验 += experience * 2;',
+    find: '\n  EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + experience);',
+    replace:
+      '  EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + ( experience * 2));',
     tests: ['event-execution'],
     must_mention: '回收装备、除名角色并结算处刑与勋章经验',
   },
   {
     desc: 'M15121 处刑勋章经验重复累加',
     file: 'ere/event/event-execution-common.js',
-    find: '    chara(0).event.勋章经验 += 1;',
-    replace: '    chara(0).event.勋章经验 += 2;',
+    find: '\n    EraChara.get(0).exp.set(81, EraChara.get(0).exp.get(81) + 1);',
+    replace:
+      '    EraChara.get(0).exp.set(81, EraChara.get(0).exp.get(81) + ( 2));',
     tests: ['event-execution'],
     must_mention: '回收装备、除名角色并结算处刑与勋章经验',
   },
   {
     desc: 'M15122 博物馆战斗经验双倍入账',
     file: 'ere/event/event-museum.js',
-    find: '  chara(0).dungeon.战斗经验 += lv;',
-    replace: '  chara(0).dungeon.战斗经验 += lv * 2;',
+    find: '\n  EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + lv);',
+    replace:
+      '  EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + ( lv * 2));',
     tests: ['event-museum'],
     must_mention: '等级 4 → (4 + 1) × 50',
   },
@@ -1618,27 +1621,27 @@ export default [
   {
     desc: 'M13811 单选版释放分支照批量版没收所持金',
     file: 'ere/event/event-execution.js',
-    find: '  chara(cid).chara.好感度 = 20;\n}',
+    find: '\n  EraChara.get(cid).cflag.set(2, 20);\n}',
     replace:
-      '  era_flag.money += chara(cid).dungeon.所持金;\n  chara(cid).chara.好感度 = 20;\n}',
+      '  era_flag.money += EraChara.get(cid).cflag.get(580);\n  EraChara.get(cid).cflag.set(2,  20);\n}',
     tests: ['event-execution-variant-diff'],
     must_mention: '释放分支的 MONEY',
   },
   {
     desc: 'M13827 单选版释放分支的善恶下限阈值放宽松',
     file: 'ere/event/event-execution.js',
-    find: '  if (chara(cid).chara.善恶值 < -50) chara(cid).chara.善恶值 = -50;',
+    find: '\n  if (EraChara.get(cid).cflag.get(151) < -50)\n    EraChara.get(cid).cflag.set(151, -50);',
     replace:
-      '  if (chara(cid).chara.善恶值 < -60) chara(cid).chara.善恶值 = -50;',
+      '  if (EraChara.get(cid).cflag.get(151) < -60) EraChara.get(cid).cflag.set(151,  -50);',
     tests: ['event-execution-variant-diff'],
     must_mention: '善恶值下限 -50',
   },
   {
     desc: 'M13812 单选版释放分支的好感度改成夹上限',
     file: 'ere/event/event-execution.js',
-    find: '  chara(cid).chara.好感度 = 20;',
+    find: '\n  EraChara.get(cid).cflag.set(2, 20);',
     replace:
-      '  if (chara(cid).chara.好感度 > 20) chara(cid).chara.好感度 = 20;',
+      '  if (EraChara.get(cid).cflag.get(2) > 20) EraChara.get(cid).cflag.set(2,  20);',
     tests: ['event-execution-variant-diff'],
     must_mention: '好感度 10（低于上限）',
   },
@@ -1653,62 +1656,62 @@ export default [
   {
     desc: 'M13814 批量版释放分支的好感度改成直接赋 20',
     file: 'ere/event/event-execution-batch.js',
-    find: '  if (chara(cid).chara.好感度 > 20) chara(cid).chara.好感度 = 20;',
-    replace: '  chara(cid).chara.好感度 = 20;',
+    find: '\n  if (EraChara.get(cid).cflag.get(2) > 20) EraChara.get(cid).cflag.set(2, 20);',
+    replace: '  EraChara.get(cid).cflag.set(2,  20);',
     tests: ['event-execution-variant-diff'],
     must_mention: '好感度 10（低于上限）',
   },
   {
     desc: 'M13815 批量版肉便器支不再写录像书架槽位',
     file: 'ere/event/event-execution-batch.js',
-    find: "  const title = `肉便器${name}`;\n  if (family_id >= 0) era.set(`cstr:${family_id}:5`, title);\n  era.set('tstr:30', title);\n  era.set(`videoarchive:${archive_slot_of(cid)}`, title); // SUISEI_STR:A\n",
+    find: '  const title = `肉便器${name}`;\n  if (family_id >= 0) EraChara.get(family_id).cstr.set(5, title);\n  era_tstr.set(30, title);\n  era_videoarchive.set(archive_slot_of(cid), title); // SUISEI_STR:A\n',
     replace:
-      "  const title = `肉便器${name}`;\n  if (family_id >= 0) era.set(`cstr:${family_id}:5`, title);\n  era.set('tstr:30', title);\n",
+      '  const title = `肉便器${name}`;\n  if (family_id >= 0) EraChara.get(family_id).cstr.set(5, title);\n  era_tstr.set(30, title);\n',
     tests: ['event-execution-variant-diff'],
     must_mention: '批量版写书架',
   },
   {
     desc: 'M13816 批量版士兵化支不再写录像书架槽位',
     file: 'ere/event/event-execution-batch.js',
-    find: "  const title = `魔王傀儡${name}`;\n  era.set(`cstr:${cid}:30`, title); // CSTR:30（无下标 = TARGET）\n  era.set('tstr:30', title);\n  era.set(`videoarchive:${archive_slot_of(cid)}`, title); // SUISEI_STR:A\n",
+    find: '  const title = `魔王傀儡${name}`;\n  EraChara.get(cid).cstr.set(30, title); // CSTR:30（无下标 = TARGET）\n  era_tstr.set(30, title);\n  era_videoarchive.set(archive_slot_of(cid), title); // SUISEI_STR:A\n',
     replace:
-      "  const title = `魔王傀儡${name}`;\n  era.set(`cstr:${cid}:30`, title); // CSTR:30（无下标 = TARGET）\n  era.set('tstr:30', title);\n",
+      '  const title = `魔王傀儡${name}`;\n  EraChara.get(cid).cstr.set(30, title); // CSTR:30（无下标 = TARGET）\n  era_tstr.set(30, title);\n',
     tests: ['event-execution-variant-diff'],
     must_mention: '批量版写书架',
   },
   {
     desc: 'M13817 批量版固定示众支不再写录像书架槽位',
     file: 'ere/event/event-execution-batch.js',
-    find: "  const title = `魔族公厕${name}`;\n  era.set(`cstr:${cid}:30`, title);\n  era.set('tstr:30', title);\n  era.set(`videoarchive:${archive_slot_of(cid)}`, title); // SUISEI_STR:A\n",
+    find: '  const title = `魔族公厕${name}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  era_videoarchive.set(archive_slot_of(cid), title); // SUISEI_STR:A\n',
     replace:
-      "  const title = `魔族公厕${name}`;\n  era.set(`cstr:${cid}:30`, title);\n  era.set('tstr:30', title);\n",
+      '  const title = `魔族公厕${name}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n',
     tests: ['event-execution-variant-diff'],
     must_mention: '批量版写书架',
   },
   {
     desc: 'M13818 单选版固定示众支照批量版写录像书架槽位',
     file: 'ere/event/event-execution.js',
-    find: "  const title = `魔族公厕${chara_callname(cid)}`;\n  era.set(`cstr:${cid}:30`, title);\n  era.set('tstr:30', title);\n  video_maturo2(cid);",
+    find: '  const title = `魔族公厕${chara_callname(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  video_maturo2(cid);',
     replace:
-      "  const title = `魔族公厕${chara_callname(cid)}`;\n  era.set(`cstr:${cid}:30`, title);\n  era.set('tstr:30', title);\n  era.set(`videoarchive:${era.getAddedCharacters().indexOf(cid)}`, title);\n  video_maturo2(cid);",
+      '  const title = `魔族公厕${chara_callname(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  era.set(`videoarchive:${era.getAddedCharacters().indexOf(cid)}`, title);\n  video_maturo2(cid);',
     tests: ['event-execution-variant-diff'],
     must_mention: '单选版不写书架',
   },
   {
     desc: 'M13819 单选版士兵化支照批量版写录像书架槽位',
     file: 'ere/event/event-execution.js',
-    find: "  const title = `魔王傀儡${chara_callname(cid)}`;\n  era.set(`cstr:${cid}:30`, title);\n  era.set('tstr:30', title);\n  video_maturo2(cid);",
+    find: '  const title = `魔王傀儡${chara_callname(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  video_maturo2(cid);',
     replace:
-      "  const title = `魔王傀儡${chara_callname(cid)}`;\n  era.set(`cstr:${cid}:30`, title);\n  era.set('tstr:30', title);\n  era.set(`videoarchive:${era.getAddedCharacters().indexOf(cid)}`, title);\n  video_maturo2(cid);",
+      '  const title = `魔王傀儡${chara_callname(cid)}`;\n  EraChara.get(cid).cstr.set(30, title);\n  era_tstr.set(30, title);\n  era.set(`videoarchive:${era.getAddedCharacters().indexOf(cid)}`, title);\n  video_maturo2(cid);',
     tests: ['event-execution-variant-diff'],
     must_mention: '单选版不写书架',
   },
   {
     desc: 'M13820 单选版肉便器支照批量版写录像书架槽位',
     file: 'ere/event/event-execution.js',
-    find: "  const title = `肉便器${name}`;\n  if (family_id >= 0) era.set(`cstr:${family_id}:5`, title);\n  era.set('tstr:30', title);\n  video_maturo(cid);",
+    find: '  const title = `肉便器${name}`;\n  if (family_id >= 0) EraChara.get(family_id).cstr.set(5, title);\n  era_tstr.set(30, title);\n  video_maturo(cid);',
     replace:
-      "  const title = `肉便器${name}`;\n  if (family_id >= 0) era.set(`cstr:${family_id}:5`, title);\n  era.set('tstr:30', title);\n  era.set(`videoarchive:${era.getAddedCharacters().indexOf(cid)}`, title);\n  video_maturo(cid);",
+      '  const title = `肉便器${name}`;\n  if (family_id >= 0) EraChara.get(family_id).cstr.set(5, title);\n  era_tstr.set(30, title);\n  era.set(`videoarchive:${era.getAddedCharacters().indexOf(cid)}`, title);\n  video_maturo(cid);',
     tests: ['event-execution-variant-diff'],
     must_mention: '单选版不写书架',
   },
@@ -1724,7 +1727,7 @@ export default [
   {
     desc: 'M13822 批量版肉便器段取消扶她/男人分流',
     file: 'ere/event/event-execution-batch.js',
-    find: '    if (get(`talent:${cid}:121`) || get(`talent:${cid}:122`)) {',
+    find: '    if (\n      EraChara.get(cid).talent.get(121) ||\n      EraChara.get(cid).talent.get(122)\n    ) {',
     replace: '    if (false) {',
     tests: ['event-execution-variant-diff'],
     must_mention: '走阴茎文案',
@@ -1734,7 +1737,7 @@ export default [
     file: 'ere/event/event-execution.js',
     find: "era.print('被吸收了全部力量的她，身体变成淫靡的肉块了。');",
     replace:
-      "era.print(`被吸收了全部力量的${get(`talent:${cid}:122`) ? '他' : '她'}，身体变成淫靡的肉块了。`);",
+      "era.print(`被吸收了全部力量的${EraChara.get(cid).talent.get(122) ? '他' : '她'}，身体变成淫靡的肉块了。`);",
     tests: ['event-execution-variant-diff'],
     must_mention: '的融合播报人称',
   },

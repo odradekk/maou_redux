@@ -43,6 +43,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 // WEARING_CLOTH_ABLE 自 #215（J5）起为真身（ere/system/train/cloth.js）
 const { wearing_cloth_able } = require('#/system/train/cloth');
@@ -50,7 +51,6 @@ const { char_make, char_make_inport } = require('#/system/chara/char-make');
 const { add_chara_ex } = require('#/system/chara/chara-ex');
 const { family_register } = require('#/system/chara/chara-family');
 const { char_body_generate_wapped } = require('#/system/chara/chara-body'); // #385 起真身
-const { chara } = require('#/facade/chara');
 const { show_chara_info } = require('#/page/page-chara-info-show'); // #390 起真身
 const { enterenemy_koujo } = require('#/kojo/kojo-system');
 
@@ -77,7 +77,7 @@ function get_chara(no) {
  */
 function chara_cap_reached() {
   const charanum = era.getAddedCharacters().length;
-  const f = (n) => era.get(`flag:${n}`) || 0;
+  const f = (n) => era_flag.get(n) || 0;
   if (f(82) === 0 && charanum > 60) {
     return true;
   }
@@ -143,7 +143,7 @@ async function enter_enemy(arg0 = 0, rand) {
 
   // 莉莉出現（ARG:0 == 0 的通常来袭，或对方持 TALENT:村娘Ａ）
   // TALENT:村娘Ａ = talent:165（yml/Talent.yml id 165）
-  if (arg0 === 0 || (era.get(`talent:${arg0}:165`) || 0) !== 0) {
+  if (arg0 === 0 || (EraChara.get(arg0).talent.get(165) || 0) !== 0) {
     await k_11_lily(rand_n);
   }
 
@@ -161,7 +161,7 @@ async function enter_enemy(arg0 = 0, rand) {
   // キャラのNOを選定——值域 [1,17) = 1..16（文件头）
   const chara_id = 1 + rand_n(16);
 
-  const settings = era.get('flag:5') || 0; // FLAG:5 开局设置位图
+  const settings = era_flag.game_settings || 0; // FLAG:5 开局设置位图
   // LOCAL / RESULT 跨段存活（A = RESULT 在 ENDIF 后），
   // 声明随之外提
   let foreign;
@@ -198,7 +198,8 @@ async function enter_enemy(arg0 = 0, rand) {
     // 前缀只有「异国的」一种：TALENT:1000 在素质表里没有条目、全库也没有写点，
     // 那个「异界的」判断从未成立过（ADR-0008：从未生效的分支不恢复）。
     // 冒险者（TALENT:RESULT:122 男人位非 0）/ 勇者
-    head += (era.get(`talent:${result}:122`) || 0) !== 0 ? '冒险者' : '勇者';
+    head +=
+      (EraChara.get(result).talent.get(122) || 0) !== 0 ? '冒险者' : '勇者';
     // 角色名读 callname:-1（#5 决议，文件头）
     const name = era.get(`callname:${result}:-1`) ?? '';
     era.print(`${head}${name}开始了地下城的攻略！`);
@@ -208,8 +209,10 @@ async function enter_enemy(arg0 = 0, rand) {
     // 勇者LVUP（FLAG:5 & 2：勇者基础等级校正开关）
     if ((settings & 2) !== 0) {
       // FLAG:60 勇者基礎レベル補正（event 域内直写）
-      era.add('flag:60', 1);
-      era.print(`勇者基础等级校正后现在是等级${era.get('flag:60') || 0}`);
+      era_flag.add(60, 1);
+      era.print(
+        `勇者基础等级校正后现在是等级${era_flag.hero_base_level_bonus || 0}`,
+      );
       await era.waitAnyKey();
     }
   } else {
@@ -225,15 +228,15 @@ async function enter_enemy(arg0 = 0, rand) {
   const a = result;
 
   // 善悪値調整（下限 -100）
-  if (chara(a).chara.善恶值 < -100) {
-    chara(a).chara.善恶值 = -100;
+  if (EraChara.get(a).cflag.get(151) < -100) {
+    EraChara.get(a).cflag.set(151, -100);
   }
 
   // 来袭口上（向 21 个口上文件的 ENTERENEMY_KOUJO_K<n> 分派）
   await enterenemy_koujo(a);
   // 初期金钱（七条修正 + 等级补正 + 下限）
   let money = 0; // LOCAL = 0
-  const tv = (n) => era.get(`talent:${a}:${n}`) || 0;
+  const tv = (n) => EraChara.get(a).talent.get(n) || 0;
   if (tv(126) !== 0) {
     money += 1000; // 高人气ボーナス
   }
@@ -249,19 +252,19 @@ async function enter_enemy(arg0 = 0, rand) {
   if (tv(316) === 9 || tv(316) === 13) {
     money += 500; // 国に命じられて・命令されては多い
   }
-  money += era.get(`cflag:${a}:9`) || 0; // レベル補正（CHAR_MAKE 置 1）
+  money += EraChara.get(a).cflag.get(9) || 0; // レベル補正（CHAR_MAKE 置 1）
   if (money <= 0) {
     money = 0; // 对于不受欢迎的勇者（本次赠与额下限 0）
   }
-  chara(a).dungeon.所持金 += money; // CFLAG:A:580 += LOCAL
+  EraChara.get(a).cflag.set(580, EraChara.get(a).cflag.get(580) + money); // CFLAG:A:580 += LOCAL
 
   // 初期座標（死变量保留，文件头）
   const [pos_x, pos_y] = roll_initial_position(rand_n);
-  era.set(`cflag:${a}:510`, pos_x); // event 域内直写
-  era.set(`cflag:${a}:511`, pos_y);
+  EraChara.get(a).cflag.set(510, pos_x); // event 域内直写
+  EraChara.get(a).cflag.set(511, pos_y);
 
   // GETBIT(FLAG:8,1) 时显示角色信息（FLAG:8 = 开局设置位图 2）
-  const settings2 = era.get('flag:8') || 0;
+  const settings2 = era_flag.adventurer_flags || 0;
   if (((settings2 >> 1) & 1) !== 0) {
     era.println(); // 空行：信息展示前隔一行
     await show_chara_info(a, -1, rand); // （#390 真身）目标 = 刚来袭的新勇者
@@ -283,7 +286,7 @@ async function enter_enemy(arg0 = 0, rand) {
 async function k_11_lily(rand_n = (n) => Math.floor(Math.random() * n)) {
   // エントリーフラグが立っていると出ない（FLAG:223 莉莉登场済，
   // event 域内直写）
-  if ((era.get('flag:223') || 0) === 1) {
+  if ((era_flag.hero_entry_23 || 0) === 1) {
     return 0;
   }
   // 200 日未満、玛奥不在场、莉莉已在场则不出
@@ -296,33 +299,33 @@ async function k_11_lily(rand_n = (n) => Math.floor(Math.random() * n)) {
   }
   // 玛奥に爱（TALENT:85）も淫乱（TALENT:76）もないと出ない
   if (
-    (era.get(`talent:${local}:85`) || 0) === 0 &&
-    (era.get(`talent:${local}:76`) || 0) === 0
+    (EraChara.get(local).talent.get(85) || 0) === 0 &&
+    (EraChara.get(local).talent.get(76) || 0) === 0
   ) {
     return 0;
   }
   // 玛奥が待機中（CFLAG:LOCAL:1 == 0）じゃないと出ない
-  if (chara(local).invasion.状态 !== 0) {
+  if (EraChara.get(local).cflag.get(1) !== 0) {
     return 0;
   }
 
   era.addCharacter(24);
   await add_chara_ex(24);
   // エントリーフラグを使用（登场済标志，防重复登场）
-  era.set('flag:223', 1);
+  era_flag.hero_entry_23 = 1;
   const a = 24; // A = CHARANUM-1（扁平化：刚加入的 24）
   // SAVESTR:A = %NAME:A% → callname:-1 承载（文件头，写入 no-op）
   const name = era.get(`callname:${a}:-1`) ?? '';
-  chara(a).chara.加入时名字 = name; // CSTR:A:1
-  chara(a).chara.武装 = 40; // 初期装備：剑（CFLAG:A:550）
+  EraChara.get(a).cstr.set(1, name); // CSTR:A:1
+  EraChara.get(a).cflag.set(550, 40); // 初期装備：剑（CFLAG:A:550）
   era_flag.target = a; // 着替え装着
   wearing_cloth_able(a); // —— #215（J5）真身
   char_body_generate_wapped(a, rand_n); // —— #385 起真身
   family_register(a, rand_n);
   era_flag.target = 0; // TARGET = FLAG:1（MASTER 恒角色 0，CONTEXT.md）
-  chara(a).dungeon.侵攻阶层 = 1; // CFLAG:A:501
-  chara(a).event.侵攻度 = 0; // CFLAG:A:502
-  chara(a).invasion.状态 = 2; // CFLAG:A:1 侵攻中
+  EraChara.get(a).cflag.set(501, 1); // CFLAG:A:501
+  EraChara.get(a).cflag.set(502, 0); // CFLAG:A:502
+  EraChara.get(a).cflag.set(1, 2); // CFLAG:A:1 侵攻中
   era.println();
   era.drawLine({ isSolid: true });
   era.print(
@@ -369,17 +372,17 @@ async function k_34_crazylord(rand_n) {
   }
   // 金红桃必须已获得【爱】（TALENT:85）或【淫乱】（TALENT:76）
   if (
-    (era.get(`talent:${local}:85`) || 0) === 0 &&
-    (era.get(`talent:${local}:76`) || 0) === 0
+    (EraChara.get(local).talent.get(85) || 0) === 0 &&
+    (EraChara.get(local).talent.get(76) || 0) === 0
   ) {
     return 0;
   }
   // 金红桃调教中（CFLAG:LOCAL:1 != 0）则返回
-  if (chara(local).invasion.状态 !== 0) {
+  if (EraChara.get(local).cflag.get(1) !== 0) {
     return 0;
   }
   // 四方堡垒全陷落才行（FLAG:92 == 15）
-  if ((era.get('flag:92') || 0) !== 15) {
+  if ((era_flag.arcana_fort_stage || 0) !== 15) {
     return 0;
   }
 
@@ -391,17 +394,17 @@ async function k_34_crazylord(rand_n) {
   const a = 34; // A = CHARANUM-1（扁平化：刚加入的 34）
   // SAVESTR:A = %NAME:A% → callname:-1 承载（文件头，写入 no-op）
   const name = era.get(`callname:${a}:-1`) ?? '';
-  chara(a).chara.加入时名字 = name; // CSTR:A:1
+  EraChara.get(a).cstr.set(1, name); // CSTR:A:1
 
   // 性别设定（FLAG:500 狂王性别：1 女性 / 0·2 扶她；IF 无 else，其他值
   // 不写）
-  const gender = era.get('flag:500') || 0; // FLAG:500 狂王性别
+  const gender = era_flag.crazylord_gender || 0; // FLAG:500 狂王性别
   if (gender === 1) {
-    chara(a).chara.扶她 = 0; // TALENT:A:121
-    chara(a).chara.男人 = 0; // TALENT:A:122
+    EraChara.get(a).talent.set(121, 0); // TALENT:A:121
+    EraChara.get(a).talent.set(122, 0); // TALENT:A:122
   } else if (gender === 0 || gender === 2) {
-    chara(a).chara.扶她 = 1;
-    chara(a).chara.男人 = 0;
+    EraChara.get(a).talent.set(121, 1);
+    EraChara.get(a).talent.set(122, 0);
   }
 
   era_flag.target = a; // 着替え装着
@@ -436,18 +439,18 @@ async function k_34_crazylord(rand_n) {
   await era.input();
 
   // 侵入階層・侵攻度・侵攻中・再起点設定
-  chara(a).dungeon.侵攻阶层 = 1;
-  chara(a).event.侵攻度 = 0;
-  chara(a).invasion.状态 = 2;
-  chara(a).dungeon.再起点 = 3;
+  EraChara.get(a).cflag.set(501, 1);
+  EraChara.get(a).cflag.set(502, 0);
+  EraChara.get(a).cflag.set(1, 2);
+  EraChara.get(a).cflag.set(508, 3);
 
   // ランダム名前決定（CFLAG:A:6）
-  chara(a).chara.随机名编号 = roll(80);
+  EraChara.get(a).cflag.set(6, roll(80));
 
   // 初期座標（死变量保留，文件头）
   const [pos_x, pos_y] = roll_initial_position(roll);
-  era.set(`cflag:${a}:510`, pos_x);
-  era.set(`cflag:${a}:511`, pos_y);
+  EraChara.get(a).cflag.set(510, pos_x);
+  EraChara.get(a).cflag.set(511, pos_y);
 
   return 1;
 }
@@ -501,7 +504,7 @@ async function get_enemy(rand) {
     head += '异国的'; // 异国路径
   }
   // 同本文件上段：TALENT:1000 无条目、无写点，「异界的」从未出现过。
-  head += (era.get(`talent:${result}:122`) || 0) !== 0 ? '冒险者' : '勇者';
+  head += (EraChara.get(result).talent.get(122) || 0) !== 0 ? '冒险者' : '勇者';
   const name = era.get(`callname:${result}:-1`) ?? ''; // 角色名
   era.print(`${head}${name}被俘虏了！`);
   era.drawLine({ isSolid: true });
@@ -512,20 +515,20 @@ async function get_enemy(rand) {
   const a = result;
 
   // カルマ調整（下限 -100）
-  if (chara(a).chara.善恶值 < -100) {
-    chara(a).chara.善恶值 = -100;
+  if (EraChara.get(a).cflag.get(151) < -100) {
+    EraChara.get(a).cflag.set(151, -100);
   }
 
   // 侵入階層・侵攻度・侵攻中・再起ポイント設定（1 = 俘虏不侵攻）
-  chara(a).dungeon.侵攻阶层 = 1;
-  chara(a).event.侵攻度 = 0;
-  chara(a).invasion.状态 = 0; // CFLAG:A:1 = 0（与主体的 2 相对）
-  chara(a).dungeon.再起点 = 3;
+  EraChara.get(a).cflag.set(501, 1);
+  EraChara.get(a).cflag.set(502, 0);
+  EraChara.get(a).cflag.set(1, 0); // CFLAG:A:1 = 0（与主体的 2 相对）
+  EraChara.get(a).cflag.set(508, 3);
 
   // 初期座標（死变量保留，文件头）
   const [pos_x, pos_y] = roll_initial_position(rand_n);
-  era.set(`cflag:${a}:510`, pos_x);
-  era.set(`cflag:${a}:511`, pos_y);
+  EraChara.get(a).cflag.set(510, pos_x);
+  EraChara.get(a).cflag.set(511, pos_y);
 
   return a;
 }

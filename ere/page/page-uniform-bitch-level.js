@@ -19,7 +19,7 @@
  */
 
 const era = require('#/era-electron');
-const { chara } = require('#/facade/chara');
+const EraChara = require('#/era-utils/era-chara');
 
 /**
  * 本屏的四个范围键：全侵攻中 [2000]、全迎击中 [2001]、两者 [2002]、
@@ -102,9 +102,9 @@ async function uniform_bitch_level() {
   // 魔王（角色 ID 0）跳过；状态条件命中的角色才写卖春积极性
   for (const cid of era.getAddedCharacters()) {
     if (cid === 0) continue;
-    const state = chara(cid).invasion.状态;
+    const state = EraChara.get(cid).cflag.get(1);
     if (scope.states.includes(state)) {
-      chara(cid).patch.卖春积极性 = level;
+      EraChara.get(cid).cflag.set(120, level);
     }
   }
   await era.printAndWait(

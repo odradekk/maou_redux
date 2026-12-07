@@ -7,7 +7,7 @@
 
 'use strict';
 
-const { chara } = require('#/facade/chara');
+const EraChara = require('#/era-utils/era-chara');
 
 function ikai_undou_bonus() {}
 function ikai_kansei_bonus() {}
@@ -20,7 +20,7 @@ function ikai_sentou_bonus() {}
  *   临时数组 Y:0..5 的六项倍率
  */
 function ikai_source_check(cid) {
-  const level = chara(cid).train.异界综合征;
+  const level = EraChara.get(cid).mark.get(10);
   if (level <= 0) return undefined;
   const overall = { 1: 95, 2: 90, 3: 80, 4: 70, 5: 60 }[level] ?? 0;
   const factors = [100, 100, 100, 100, 100, 100];

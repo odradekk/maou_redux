@@ -80,6 +80,7 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { get_look_info } = require('#/system/chara/look-info'); // #389 起的全量真身
 const { chara_callname } = require('#/utils/callname-utils');
 const {
@@ -105,12 +106,12 @@ function slave_ids() {
 
 /** CFLAG 读数的缺省处理（未声明下标 undefined → 0，#13） */
 function cflag(cid, idx) {
-  return era.get(`cflag:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).cflag.get(idx) || 0;
 }
 
 /** TALENT 读数的缺省处理 */
 function talent(cid, idx) {
-  return era.get(`talent:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).talent.get(idx) || 0;
 }
 
 /**
@@ -217,7 +218,7 @@ function tail_fragments(
     cflag(cid, 1) === 0 &&
     cflag(cid, 0) > 0 &&
     cid !== 0 &&
-    (era.get(`base:${cid}:0`) || 0) > 0
+    (EraChara.get(cid).base.get(0) || 0) > 0
   ) {
     fragments.push({ content: '[可被卖]' });
   }
@@ -226,7 +227,7 @@ function tail_fragments(
     cflag(cid, 1) === 0 &&
     cflag(cid, 0) === 2 &&
     cid !== 0 &&
-    (era.get(`base:${cid}:0`) || 0) > 0
+    (EraChara.get(cid).base.get(0) || 0) > 0
   ) {
     fragments.push({ content: '[可作为助手]' });
   }
@@ -413,7 +414,7 @@ function is_enemy(cid) {
   return (
     cflag(cid, 1) === 2 && // 侵攻中
     cid !== 0 && // 魔王不算勇者
-    (era.get(`base:${cid}:0`) || 0) > 0 // 濒死不列
+    (EraChara.get(cid).base.get(0) || 0) > 0 // 濒死不列
   );
 }
 
@@ -427,7 +428,7 @@ function is_salave(cid) {
   return (
     [0, 3, 5, 6, 7, 10].includes(cflag(cid, 1)) && // 六种状态
     cid !== 0 && // 魔王排除
-    (era.get(`base:${cid}:0`) || 0) > 0 // 濒死不列
+    (EraChara.get(cid).base.get(0) || 0) > 0 // 濒死不列
   );
 }
 

@@ -46,6 +46,8 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_item = require('#/era-utils/era-item');
 const era_flag = require('#/era-utils/era-flag');
 const { equip_get } = require('#/system/equip/equip-lookup');
 const { template_no_of } = require('#/system/chara/chara-pregnancy');
@@ -71,8 +73,6 @@ const {
 } = require('#/page/components/chara-appearance');
 const { show_talent_condition } = require('#/page/page-chara-talent-condition');
 const { get_job_name } = require('#/page/page-select-target');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const { chara_callname } = require('#/utils/callname-utils');
 const { NBSP, pad_display, pad_left } = require('#/utils/display-width');
 const { default_rand } = require('#/utils/numeric');
@@ -190,7 +190,7 @@ function color_judgment_wor_b(dec) {
 }
 
 function cflag(cid, index) {
-  return era.get(`cflag:${cid}:${index}`) || 0;
+  return EraChara.get(cid).cflag.get(index) || 0;
 }
 
 /** 六个分项之和 */
@@ -258,9 +258,9 @@ async function sacrifice_flow(cid, background) {
     era.setColor(); // 复原颜色
     // 三处跨域写一律走属主域门面（#71 决定；属主见 ownership/cflag-ownership.yml
     // "1"（invasion）/"700"（chara）/"820"（chara）与 flag-ownership.yml "80"）
-    chara(shadow).invasion.状态 = 0;
-    chara(shadow).chara.收藏 = 1;
-    chara(shadow).chara.寿命 = 666666;
+    EraChara.get(shadow).cflag.set(1, 0);
+    EraChara.get(shadow).cflag.set(700, 1);
+    EraChara.get(shadow).cflag.set(820, 666666);
     await era.waitAnyKey(); // 等键（三处赋值已在上方三行各自标注）
     era.println(); // 第一个 \n
     era.println(); // 第二个 \n
@@ -392,26 +392,26 @@ async function sacrifice_flow(cid, background) {
  * @param {number} page 当前条件下标（用来累加 CFLAG:shadow:(800+page)）
  */
 function sacrifice_chara(shadow, target_id, page) {
-  chara(target_id).invasion.状态 = 0; // （跨域写走属主域门面）
-  era.set(`cflag:${shadow}:${800 + page}`, cflag(shadow, 800 + page) + 100);
+  EraChara.get(target_id).cflag.set(1, 0); // （跨域写走属主域门面）
+  EraChara.get(shadow).cflag.set(800 + page, cflag(shadow, 800 + page) + 100);
   // 序号世界的下标前移（编号小于 shadow 时 shadow--）；ID 世界不适用，
   //   见文件头「序号世界改角色 ID 世界」
   era_flag.target = target_id; // 记下被献祭者（name_reset 等按 TARGET 取人）
   for (const slot of [550, 551, 552]) {
     // 三件装备回收（读 CFLAG:slot、equip_get 回收、槽位置 -1）
     equip_get({ 存储编号: cflag(target_id, slot) });
-    era.set(`cflag:${target_id}:${slot}`, -1);
+    EraChara.get(target_id).cflag.set(slot, -1);
   }
   era_flag.mark_hero_removed(template_no_of(target_id));
   // 前回目标/助手（FLAG:1/FLAG:2）的下标前移——ID 世界不适用
-  era_flag.target = era.get('flag:1') || 0; // TARGET = FLAG:1
+  era_flag.target = era_flag.last_train_target || 0; // TARGET = FLAG:1
   party_char_del(target_id); // 队伍移除
   era.removeCharacter(target_id); // 删除角色
   // name_reset（读 TARGET）。**惰性 require**：char-make.js 是
   // rand_chara_make 的宿主，它 require 本模块（形象确认段），顶层再 require
   // 回去会成环——只有献祭分支用得到，就在用到处取。
   require('#/system/chara/char-make').name_reset();
-  game.event.处刑勇者数 += 1; // （跨域写走属主域门面）
+  era_flag.executed_hero_count += 1; // （跨域写走属主域门面）
 }
 
 /**
@@ -490,9 +490,9 @@ async function show_chara_info_body(cid, page, rand, background) {
         await era.waitAnyKey(); // 等键
         show_talent_condition(cid);
         era.drawLine();
-        if (era.get('item:37') && cid !== 0) {
+        if (era_item.affection_meter.count && cid !== 0) {
           era.print(
-            `总计调教${era.get(`cflag:${cid}:10`) || 0}次，好感度: ${Math.trunc((era.get(`cflag:${cid}:2`) || 0) / 10)}％`,
+            `总计调教${EraChara.get(cid).cflag.get(10) || 0}次，好感度: ${Math.trunc((EraChara.get(cid).cflag.get(2) || 0) / 10)}％`,
           );
           era.drawLine();
         }
@@ -516,9 +516,9 @@ async function show_chara_info_body(cid, page, rand, background) {
         era.drawLine();
         show_info_exp(cid);
         era.drawLine();
-        if (cid !== 0 && era.get('item:37')) {
+        if (cid !== 0 && era_item.affection_meter.count) {
           era.print(
-            `总计调教${era.get(`cflag:${cid}:10`) || 0}次，好感度: ${Math.trunc((era.get(`cflag:${cid}:2`) || 0) / 10)}％`,
+            `总计调教${EraChara.get(cid).cflag.get(10) || 0}次，好感度: ${Math.trunc((EraChara.get(cid).cflag.get(2) || 0) / 10)}％`,
           );
           era.drawLine();
         }

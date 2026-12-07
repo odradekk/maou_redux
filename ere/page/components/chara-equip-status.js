@@ -14,6 +14,8 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_tflag = require('#/era-utils/era-tflag');
 const era_flag = require('#/era-utils/era-flag');
 const { monster_name } = require('#/system/dungeon/monster-data');
 const {
@@ -39,7 +41,7 @@ function minion_id() {
  * @param {number} cid 角色 ID
  */
 function show_equip_2(cid) {
-  const t = (index) => era.get(`tequip:${cid}:${index}`) || 0;
+  const t = (index) => EraChara.get(cid).tequip.get(index) || 0;
   const line = [];
   const push = (text) => line.push({ content: text, color: EQUIP_COLOR });
 
@@ -47,8 +49,8 @@ function show_equip_2(cid) {
     // 剩余次数 = 10 + 4 * CFLAG:499 - CFLAG:491 + 1
     const remaining =
       10 +
-      4 * (era.get(`cflag:${cid}:499`) || 0) -
-      (era.get(`cflag:${cid}:491`) || 0) +
+      4 * (EraChara.get(cid).cflag.get(499) || 0) -
+      (EraChara.get(cid).cflag.get(491) || 0) +
       1;
     push(`[摄影中(剩${remaining}次)]`);
   }
@@ -112,8 +114,8 @@ const EQUIP_1_TAIL_SINGLES = [
  * @param {number} cid 角色 ID
  */
 function show_equip_1(cid) {
-  const t = (index) => era.get(`tequip:${cid}:${index}`) || 0;
-  const tflag = (index) => era.get(`tflag:${index}`) || 0;
+  const t = (index) => EraChara.get(cid).tequip.get(index) || 0;
+  const tflag = (index) => era_tflag.get(index) || 0;
   const active =
     EQUIP_1_HEAD_BITS.some((bit) => t(bit) !== 0) ||
     tflag(60) !== 0 ||

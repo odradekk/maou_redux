@@ -17,6 +17,8 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_tstr = require('#/era-utils/era-tstr');
 
 /** 处刑介面两键：停止 [100]、水晶球记录 [101] */
 const EXECUTION_STOP_KEY = 100;
@@ -26,8 +28,6 @@ const {
   video_maturo,
   video_maturo2,
 } = require('#/system/stronghold/sell-video');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const era_exflag = require('#/era-utils/era-exflag');
 const era_flag = require('#/era-utils/era-flag');
 const { search_family } = require('#/system/chara/chara-family');
@@ -37,7 +37,6 @@ const { banishment } = require('#/event/event-banishment');
 const {
   apply_prestige,
   dispose_character,
-  get,
   release_equipment,
 } = require('#/event/event-execution-common');
 const { grotesque } = require('#/event/event-grotesque');
@@ -51,12 +50,13 @@ const { public_execution } = require('#/event/event-public-execution');
 // 私处感觉/肛门感觉/侍奉精神/露出癖/抖M/百合/精液中毒/百合中毒。
 function execution_candidates() {
   return era.getAddedCharacters().filter((cid) => {
-    const state = get(`cflag:${cid}:1`);
+    const state = EraChara.get(cid).cflag.get(1);
     return (
       cid !== 0 &&
       (state === 0 || state === 7) &&
-      (!get(`ex_talent:${cid}:1`) ||
-        (get(`ex_talent:${cid}:2`) && (era_exflag.mod_switch_bits & 2) !== 0))
+      (!EraChara.get(cid).ex_talent.get(1) ||
+        (EraChara.get(cid).ex_talent.get(2) &&
+          (era_exflag.mod_switch_bits & 2) !== 0))
     );
   });
 }
@@ -69,7 +69,7 @@ function job_name(cid) {
     '盗贼',
     '肉便器',
     '骑士',
-    get(`talent:${cid}:122`) ? '巫者' : '巫女',
+    EraChara.get(cid).talent.get(122) ? '巫者' : '巫女',
     '忍者',
     '弓手',
     '苗床',
@@ -78,7 +78,7 @@ function job_name(cid) {
     '魔物使',
   ];
   const index = jobs.findIndex((_, offset) =>
-    get(`talent:${cid}:${200 + offset}`),
+    EraChara.get(cid).talent.get(200 + offset),
   );
   return index < 0 ? ' ' : jobs[index];
 }
@@ -86,9 +86,9 @@ function job_name(cid) {
 function print_candidates(candidates) {
   era.drawLine();
   era.print('请选择处刑对象');
-  if (game.event.装饰品数 < 20 && era_flag.day_count < 60) {
+  if (era_flag.exhibit_count < 20 && era_flag.day_count < 60) {
     era.print(
-      `<${60 - era_flag.day_count}天以内再展出${20 - game.event.装饰品数}名勇者到博物馆将解锁实绩！>`,
+      `<${60 - era_flag.day_count}天以内再展出${20 - era_flag.exhibit_count}名勇者到博物馆将解锁实绩！>`,
     );
   } else {
     // IF/ELSE 两分支：ELSE 支原本只换行结束「请选择处刑对象」那一行
@@ -103,9 +103,9 @@ function print_candidates(candidates) {
   // 按钮正文里的列补位会被引擎折叠（连续空白合成一个空格），原文本行的
   // 对齐规格随文本行一起去，正文只留「名字 职业 LV 等级」与两个标记。
   candidates.forEach((cid, index) => {
-    let line = `${chara_callname(cid)} ${job_name(cid)} LV ${get(`cflag:${cid}:9`)}`;
-    if (get(`cflag:${cid}:700`)) line += ' [☆]';
-    if (get(`cflag:${cid}:0`) > 0) line += ' [可卖掉]';
+    let line = `${chara_callname(cid)} ${job_name(cid)} LV ${EraChara.get(cid).cflag.get(9)}`;
+    if (EraChara.get(cid).cflag.get(700)) line += ' [☆]';
+    if (EraChara.get(cid).cflag.get(0) > 0) line += ' [可卖掉]';
     era.printButton(line, index);
   });
 }
@@ -127,7 +127,7 @@ function print_methods(cid) {
     '固定示众',
     '消除记忆后释放',
   ].forEach((label, index) => {
-    if (index <= 4 && get(`cflag:${cid}:700`)) {
+    if (index <= 4 && EraChara.get(cid).cflag.get(700)) {
       era.printButton(label, index, { color: '#646464' });
     } else {
       era.printButton(label, index);
@@ -151,33 +151,39 @@ async function call_execution_kojo(cid, result) {
 
 async function keep_as_soldier(cid) {
   // TALENT:254 = 魔之刻印（士兵化完成标记）。
-  chara(cid).chara.魔之刻印 = 1;
+  EraChara.get(cid).talent.set(254, 1);
   era.print(`在${chara_callname(cid)}的身体上刻上了服从的刻印，`);
   await era.printAndWait('只残留一点点的意识和记忆，');
   await era.printAndWait('命令其现在就去把勇者杀光。');
-  chara(cid).chara.基础攻击 = Math.trunc(chara(cid).chara.基础攻击 / 2);
-  chara(cid).chara.基础防御 = Math.trunc(chara(cid).chara.基础防御 / 2);
+  EraChara.get(cid).cflag.set(
+    13,
+    Math.trunc(EraChara.get(cid).cflag.get(13) / 2),
+  );
+  EraChara.get(cid).cflag.set(
+    14,
+    Math.trunc(EraChara.get(cid).cflag.get(14) / 2),
+  );
   await era.printAndWait('*法术的副作用导致其战斗力下降了*');
   const title = `魔王傀儡${chara_callname(cid)}`;
-  era.set(`cstr:${cid}:30`, title);
-  era.set('tstr:30', title);
+  EraChara.get(cid).cstr.set(30, title);
+  era_tstr.set(30, title);
   video_maturo2(cid);
 }
 
 async function keep_on_display(cid) {
-  chara(cid).invasion.状态 = 8;
+  EraChara.get(cid).cflag.set(1, 8);
   era.print(`把${chara_callname(cid)}的屁股抬高，扣在固定的枷锁上，`);
   await era.printAndWait('任由怪物们发泄性欲，');
-  if (get(`talent:${cid}:9`) === 1) {
+  if (EraChara.get(cid).talent.get(9) === 1) {
     await era.printAndWait('被玩坏了的奴隶，什么都意识不到，在痴笑着。');
-  } else if (get(`talent:${cid}:76`) === 1) {
+  } else if (EraChara.get(cid).talent.get(76) === 1) {
     await era.printAndWait('淫乱的奴隶，不如说，正在享受现在的样子。');
   } else {
     await era.printAndWait('悲哀的奴隶，对今后将发生的制裁害怕极了。');
   }
   const title = `魔族公厕${chara_callname(cid)}`;
-  era.set(`cstr:${cid}:30`, title);
-  era.set('tstr:30', title);
+  EraChara.get(cid).cstr.set(30, title);
+  era_tstr.set(30, title);
   video_maturo2(cid);
 }
 
@@ -186,20 +192,21 @@ function release_without_memory(cid) {
     `${chara_callname(cid)}被清除了关于地下城的所有记忆，被丢到地下城外了。`,
   );
   era.print(`${chara_callname(cid)}再次开始了冒险……`);
-  chara(cid).dungeon.侵攻阶层 = 1;
-  era.set(`cflag:${cid}:502`, 0);
-  chara(cid).invasion.状态 = 2;
-  chara(cid).dungeon.再起点 = 3;
-  if (chara(cid).chara.善恶值 < -50) chara(cid).chara.善恶值 = -50;
-  chara(cid).chara.好感度 = 20;
+  EraChara.get(cid).cflag.set(501, 1);
+  EraChara.get(cid).cflag.set(502, 0);
+  EraChara.get(cid).cflag.set(1, 2);
+  EraChara.get(cid).cflag.set(508, 3);
+  if (EraChara.get(cid).cflag.get(151) < -50)
+    EraChara.get(cid).cflag.set(151, -50);
+  EraChara.get(cid).cflag.set(2, 20);
 }
 
 async function make_toilet(cid) {
-  game.invasion.肉便器数 += 1;
+  era_flag.meat_toilet_count += 1;
   apply_prestige(cid);
   const family_id = search_family(cid);
   const name = chara_callname(cid);
-  const prelude = get(`talent:${cid}:85`)
+  const prelude = EraChara.get(cid).talent.get(85)
     ? `${name}不知道自己为什么要被做成肉便器，不停地高叫着你的名字，请求饶恕。`
     : '';
   // 肉便器段的四条输出语句里，前三条不等待（合成本轮输出），只有收尾一条
@@ -211,79 +218,82 @@ async function make_toilet(cid) {
   era.print('作为地下城里怪物的慰问品被使用着，');
   await era.printAndWait('今后别说重新当勇者，就连看一眼阳光也不可能了吧。');
 
-  if (get(`talent:${cid}:原种族`) === 1) {
+  if (EraChara.get(cid).talent.get('原种族') === 1) {
     await era.printAndWait(`精灵族的${name}在丑陋的兽人中广受好评。`);
   }
-  if (get(`abl:${cid}:32`) > 0 || get(`talent:${cid}:擅用舌头`)) {
+  if (
+    EraChara.get(cid).abl.get(32) > 0 ||
+    EraChara.get(cid).talent.get('擅用舌头')
+  ) {
     await era.printAndWait(
       `${name}作为精液便器，每天都心怀欢喜地把精液喝光了。`,
     );
   }
-  if (get(`abl:${cid}:33`) > 0 || get(`abl:${cid}:22`) > 2) {
+  if (EraChara.get(cid).abl.get(33) > 0 || EraChara.get(cid).abl.get(22) > 2) {
     await era.printAndWait(
       `作为女子便器的${name}获得了很高的评价。阴部、肛门有污垢也毫不在意，老老实实地把她们舔高潮了。`,
     );
   }
-  if (get(`abl:${cid}:21`) > 0) {
+  if (EraChara.get(cid).abl.get(21) > 0) {
     await era.printAndWait(
       `沐浴在骂声中的${name}腿间开始湿润，脸上浮现起恍惚的笑容。`,
     );
   }
-  if (get(`abl:${cid}:17`) > 0) {
+  if (EraChara.get(cid).abl.get(17) > 0) {
     await era.printAndWait(
       `${name}在地下城的大街上展露痴态。不管是不是怪物，对所有路过的客人，均热情献媚。`,
     );
   }
-  if (get(`abl:${cid}:16`) > 0) {
+  if (EraChara.get(cid).abl.get(16) > 0) {
     await era.printAndWait(
       `完全崩坏了的${name}连自我都失去了，只有在侍奉肉棒时能感觉到喜悦。`,
     );
   }
-  if (get(`abl:${cid}:2`) > 3) {
+  if (EraChara.get(cid).abl.get(2) > 3) {
     await era.printAndWait(
       `被数之不尽的阴茎抽插，${name}的私处完全扩张，失去弹性了。最近的对象，全是巨魔和马这样有巨根的。`,
     );
   }
-  if (get(`abl:${cid}:3`) > 3) {
+  if (EraChara.get(cid).abl.get(3) > 3) {
     await era.printAndWait(
       `已经算不上是性器官，${name}的肛门，被极限扩张，关都关不上了。可是哪怕这样，只要有肉棒在直肠射精，她还是兴奋得快疯了似得。`,
     );
   }
-  if (get(`talent:${cid}:85`)) {
+  if (EraChara.get(cid).talent.get(85)) {
     await era.printAndWait(`${name}把所有的阴茎都幻想成深爱的你的阴茎的模样。`);
   }
-  if (get(`talent:${cid}:104`) || get(`talent:${cid}:232`)) {
+  if (EraChara.get(cid).talent.get(104) || EraChara.get(cid).talent.get(232)) {
     await era.printAndWait(
       `${name}对被什么东西插入并不在意，用卑微的话语哀求着打种。`,
     );
   }
-  if (get(`talent:${cid}:106`) || get(`talent:${cid}:233`)) {
+  if (EraChara.get(cid).talent.get(106) || EraChara.get(cid).talent.get(233)) {
     await era.printAndWait(
       `${name}的肛门特别有感觉，恶魔们特意把她的肛门改造成能怀孕的样子。`,
     );
   }
-  if (get(`talent:${cid}:102`) || get(`talent:${cid}:230`)) {
+  if (EraChara.get(cid).talent.get(102) || EraChara.get(cid).talent.get(230)) {
     await era.printAndWait(
       `${name}的阴蒂又大又肿，一鞭子下去，她就爱液四射，口水横流地绝顶了。`,
     );
   }
-  if (get(`talent:${cid}:108`) || get(`talent:${cid}:231`)) {
+  if (EraChara.get(cid).talent.get(108) || EraChara.get(cid).talent.get(231)) {
     await era.printAndWait(
       `${name}的乳头被恶魔们改造过，现在可以插入乳头里性交了。`,
     );
   }
-  if (get(`talent:${cid}:241`) || get(`talent:${cid}:250`)) {
+  if (EraChara.get(cid).talent.get(241) || EraChara.get(cid).talent.get(250)) {
     await era.printAndWait(
       `有魔力的${name}，头部完全被头罩包裹，强制地被削弱了魔力。`,
     );
   }
-  if (get(`talent:${cid}:242`)) {
+  if (EraChara.get(cid).talent.get(242)) {
     await era.printAndWait(
       `有神圣之力的${name}，被恶魔们强制肛交了无数次，完全堕落为恶魔的力量了。`,
     );
   }
-  if (get(`talent:${cid}:121`) && game.invasion.肉便器数 >= 2) {
-    const penis = get(`talent:${cid}:318`);
+  if (EraChara.get(cid).talent.get(121) && era_flag.meat_toilet_count >= 2) {
+    const penis = EraChara.get(cid).talent.get(318);
     if (penis === 1) {
       era.print(`扶她巨根的${name}被改造成更大的阴茎，`);
       await era.printAndWait('奉命去侵犯其它的肉便器了。');
@@ -298,7 +308,7 @@ async function make_toilet(cid) {
       await era.printAndWait('巨大的阴囊生产了大量的精液，射到周围都是。');
     }
   }
-  const charm = get(`talent:${cid}:312`);
+  const charm = EraChara.get(cid).talent.get(312);
   const charm_lines = {
     12: '作为魅力点的美乳，现在变成一堆丑陋膨胀的肉块了。',
     14: '作为魅力点的臀部曲线，现在变成一团下流膨胀的肉块了。',
@@ -307,16 +317,19 @@ async function make_toilet(cid) {
     23: '作为魅力点的大屁股，现在变成了充满下流气息的成熟桃子。',
   };
   if (charm_lines[charm]) await era.printAndWait(charm_lines[charm]);
-  if (get(`talent:${cid}:317`) === 4 || get(`talent:${cid}:317`) === 11) {
+  if (
+    EraChara.get(cid).talent.get(317) === 4 ||
+    EraChara.get(cid).talent.get(317) === 11
+  ) {
     await era.printAndWait(
       `${name}双眼空虚，在重复着谁的名字。也许正在妄想和爱人拥抱吧。`,
     );
   }
   // 这一行等待确认；#561 第 3 条（event-execution-batch.js 的同名一行同款）
-  await era.printAndWait(`现在的肉便器数量：${game.invasion.肉便器数}`);
+  await era.printAndWait(`现在的肉便器数量：${era_flag.meat_toilet_count}`);
   const title = `肉便器${name}`;
-  if (family_id >= 0) era.set(`cstr:${family_id}:5`, title);
-  era.set('tstr:30', title);
+  if (family_id >= 0) EraChara.get(family_id).cstr.set(5, title);
+  era_tstr.set(30, title);
   video_maturo(cid);
   return dispose_character(cid, {
     experience_message: (experience) =>
@@ -328,7 +341,7 @@ async function execution(rand_n = default_rand) {
   for (;;) {
     const candidates = execution_candidates();
     const unstarred_count = candidates.filter(
-      (cid) => !get(`cflag:${cid}:700`),
+      (cid) => !EraChara.get(cid).cflag.get(700),
     ).length;
     print_candidates(candidates);
     if (candidates.length === 0) return 0;
@@ -358,10 +371,10 @@ async function execution(rand_n = default_rand) {
         continue;
       }
       if (result === EXECUTION_STOP_KEY) {
-        era_flag.target = game.event.上次调教对象;
+        era_flag.target = era_flag.last_train_target;
         return 0;
       }
-      if (result <= 4 && get(`cflag:${cid}:700`)) {
+      if (result <= 4 && EraChara.get(cid).cflag.get(700)) {
         await era.printAndWait(
           `${chara_callname(cid)}在收藏列表之中，不能被处刑。`,
         );
@@ -407,8 +420,8 @@ async function execution(rand_n = default_rand) {
       if (result === 5) await keep_as_soldier(cid);
       else if (result === 6) await keep_on_display(cid);
       else release_without_memory(cid);
-      era_flag.target = game.event.上次调教对象;
-      era_flag.assi = game.event.上次助手;
+      era_flag.target = era_flag.last_train_target;
+      era_flag.assi = era_flag.last_assistant;
       return 0;
     }
   }

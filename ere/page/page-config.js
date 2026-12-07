@@ -14,14 +14,13 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_global = require('#/era-utils/era-global');
 const era_modsave = require('#/era-utils/era-modsave');
 const { get_look_info, KIND } = require('#/system/chara/look-info');
 const { change_screen } = require('#/utils/screen-change');
 const { config_age_setting } = require('#/page/page-config-age');
-const { game } = require('#/facade/game');
-const { chara } = require('#/facade/chara');
 const { print_button_grid } = require('#/utils/button-grid');
 
 /** GETBIT(X, n)：FLAG:5 用到位 32-36，位运算在 JS 里按 32 位截断会溢出，改算术运算 */
@@ -98,7 +97,7 @@ const PENIS_BACK_KEY = 999;
 async function config_filter_setting() {
   for (;;) {
     await change_screen();
-    const v = game.train.指令过滤;
+    const v = era_flag.order_filter;
     for (let i = 0; i < FILTER_LABELS.length; i++) {
       config_row(FILTER_LABELS[i], `现在：${getbit(v, i) ? 'ON' : 'OFF'}`, i);
     }
@@ -109,7 +108,7 @@ async function config_filter_setting() {
       return 0;
     }
     if (result >= 0 && result <= 4) {
-      game.train.指令过滤 = invertbit(v, result);
+      era_flag.order_filter = invertbit(v, result);
     }
   }
 }
@@ -119,7 +118,7 @@ async function config_filter_setting() {
  * 「设置项按网格排」），本函数是唯一文本载体，颜色不镜像（改〇/× 文字标记）。
  */
 function filter_status_text() {
-  const v = game.train.指令过滤;
+  const v = era_flag.order_filter;
   const SHORT_LABELS = ['爱抚', '器具', '私处类', '肛门类', 'SM系'];
   return SHORT_LABELS.map(
     (label, i) => label + (getbit(v, i) ? '×' : '〇') + '　',
@@ -206,7 +205,7 @@ async function config_penis_you_setting() {
     // 「打印 + 等键」是一条显示行（printAndWait = print + 等键），
     // 正文不带尾换行（#615）
     await era.printAndWait(`你的鸡鸡状态：${PENIS_LABELS[result]}`);
-    chara(0).chara.阴茎的状态 = result;
+    EraChara.get(0).talent.set(318, result);
   }
   return 0;
 }
@@ -254,7 +253,7 @@ function prostitution_effect_status_text() {
 
 function draw_config_page(page) {
   era.drawLine();
-  const v5 = game.dungeon.游戏设定;
+  const v5 = era_flag.game_settings;
   if (page === 0) {
     config_row(
       '勇者投降后的凌辱',
@@ -287,10 +286,14 @@ function draw_config_page(page) {
       `现在：${getbit(v5, 10) ? '许可' : '禁止'}`,
       10,
     );
-    config_row('服装系统', `现在：${game.system.着衣系统 ? 'ON' : 'OFF'}`, 11);
+    config_row(
+      '服装系统',
+      `现在：${era_flag.clothing_system ? 'ON' : 'OFF'}`,
+      11,
+    );
     config_row(
       '濒死时自动结束调教',
-      `现在：${game.system.濒死自动结束调教 ? 'ON' : 'OFF'}`,
+      `现在：${era_flag.auto_end_train_when_dying ? 'ON' : 'OFF'}`,
       12,
     );
     config_row('调教时的过滤', `现在：${filter_status_text()}`, 13);
@@ -387,27 +390,29 @@ async function dispatch_config(local, page) {
   } else if (local === CONFIG_NEXT_PAGE_KEY || local === CONFIG_PREV_PAGE_KEY) {
     return (page + 1) % 2;
   } else if (local >= 0 && local <= 10) {
-    game.dungeon.游戏设定 = invertbit(game.dungeon.游戏设定, local);
+    era_flag.game_settings = invertbit(era_flag.game_settings, local);
   } else if (local === 11) {
-    game.system.着衣系统 = game.system.着衣系统 ? 0 : 1;
+    era_flag.clothing_system = era_flag.clothing_system ? 0 : 1;
   } else if (local === 12) {
-    game.system.濒死自动结束调教 = game.system.濒死自动结束调教 ? 0 : 1;
+    era_flag.auto_end_train_when_dying = era_flag.auto_end_train_when_dying
+      ? 0
+      : 1;
   } else if (local === 13) {
     await config_filter_setting();
   } else if (local === 14) {
-    game.dungeon.游戏设定 = invertbit(game.dungeon.游戏设定, 11);
+    era_flag.game_settings = invertbit(era_flag.game_settings, 11);
   } else if (local === 15) {
     await config_age_setting();
   } else if (local === 16) {
-    game.dungeon.游戏设定 = invertbit(game.dungeon.游戏设定, 32);
+    era_flag.game_settings = invertbit(era_flag.game_settings, 32);
   } else if (local === 17) {
-    game.dungeon.游戏设定 = invertbit(game.dungeon.游戏设定, 33);
+    era_flag.game_settings = invertbit(era_flag.game_settings, 33);
   } else if (local === 18) {
-    game.dungeon.游戏设定 = invertbit(game.dungeon.游戏设定, 34);
+    era_flag.game_settings = invertbit(era_flag.game_settings, 34);
   } else if (local === 19) {
     await config_penis_you_setting();
   } else if (local === 20) {
-    let v = game.dungeon.游戏设定;
+    let v = era_flag.game_settings;
     if (!getbit(v, 35)) {
       v = invertbit(v, 35);
     } else if (!getbit(v, 36)) {
@@ -415,7 +420,7 @@ async function dispatch_config(local, page) {
     } else {
       v = v - 2 ** 35 - 2 ** 36;
     }
-    game.dungeon.游戏设定 = v;
+    era_flag.game_settings = v;
   } else if (local === 21) {
     await config_virgin_conceded_setting();
   } else if (local >= 22 && local <= 25) {

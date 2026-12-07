@@ -2842,7 +2842,7 @@ export default [
   {
     desc: 'M1051 AFTERTRAIN: 淫乱加成错位（talent:76 漏加）',
     file: 'ere/event/event-aftertrain.js',
-    find: '  if (era.get(`talent:${target}:76`)) s += 1; // 淫乱',
+    find: '  if (EraChara.get(target).talent.get(76)) s += 1; // 淫乱',
     replace: '  // 变异：淫乱漏加',
     tests: ['event-aftertrain'],
     must_mention: 'aftertrain_sex_check',
@@ -2850,15 +2850,9 @@ export default [
   {
     desc: 'M1052 AFTERTRAIN: 自慰判定忽略欲望门槛（abl:11 < 2 漏判）',
     file: 'ere/event/event-aftertrain.js',
-    find: `  if (
-    (era.get(\`abl:\${target}:0\`) || 0) < 3 ||
-    (era.get(\`abl:\${target}:11\`) || 0) < 2
-  )
-    return 0;`,
-    replace: `  if (
-    (era.get(\`abl:\${target}:0\`) || 0) < 3
-  )
-    return 0;`,
+    find: '  if (\n    (EraChara.get(target).abl.get(0) || 0) < 3 ||\n    (EraChara.get(target).abl.get(11) || 0) < 2\n  )\n    return 0;',
+    replace:
+      '  if (\n    (EraChara.get(target).abl.get(0) || 0) < 3\n  )\n    return 0;',
     tests: ['event-aftertrain'],
     must_mention: 'aftertrain_masturbation_check 自慰检查',
   },
@@ -2914,7 +2908,7 @@ export default [
   {
     desc: 'M1058 E2E: 回路第 4 环破环——回合推进切断（调教前不累加调教回数 CFLAG:10）',
     file: 'ere/event/event-beforetrain.js',
-    find: '  chara(target).stronghold.调教回数 += 1;',
+    find: '\n  EraChara.get(target).cflag.set(10, EraChara.get(target).cflag.get(10) + 1);',
     replace: '  // 变异：调教回数不加',
     tests: ['event-corrupt-e2e', 'event-beforetrain'],
     must_mention: '角色堕落长跑',
@@ -3012,51 +3006,35 @@ export default [
   {
     desc: 'M1270 AFTERTRAIN: self_check 失神检查失效（tflag:899 不再拦截）（#218）',
     file: 'ere/event/event-aftertrain.js',
-    find: `  // 失神中に調教終了したらスルー
-  if ((era.get('tflag:899') || 0) >= 1) {
-    return 0;
-  }`,
-    replace: `  // 变异：失神检查删除
-  if (false) {
-    return 0;
-  }`,
+    find: '  // 失神中に調教終了したらスルー\n  if ((era_tflag.get(899) || 0) >= 1) {\n    return 0;\n  }',
+    replace: '  // 变异：失神检查删除\n  if (false) {\n    return 0;\n  }',
     tests: ['event-aftertrain'],
     must_mention: '失神跳过检查',
   },
   {
     desc: 'M1271 AFTERTRAIN: sex_check 未成熟闸失效（TALENT:135 放行）（#218）',
     file: 'ere/event/event-aftertrain.js',
-    find: `  if (era.get(\`talent:\${target}:135\`)) return 0; // 未成熟
-  if (!era.get(\`talent:\${target}:85\`) && !era.get(\`talent:\${target}:76\`))
-    return 0; // 爱慕 / 淫乱`,
-    replace: `  // 变异：未成熟闸删除
-  if (!era.get(\`talent:\${target}:85\`) && !era.get(\`talent:\${target}:76\`))
-    return 0; // 爱慕 / 淫乱`,
+    find: 'async function aftertrain_sex_check() {\n  leftover_s = 0;\n  const target = era_flag.target;\n  if (target < 0) return 0;\n  if (EraChara.get(target).talent.get(135)) return 0; // 未成熟',
+    replace:
+      'async function aftertrain_sex_check() {\n  leftover_s = 0;\n  const target = era_flag.target;\n  if (target < 0) return 0;',
     tests: ['event-aftertrain'],
     must_mention: '未成熟',
   },
   {
     desc: 'M1272 AFTERTRAIN: sex_check 处女/男人闸失效（TALENT:0/122 放行）（#218）',
     file: 'ere/event/event-aftertrain.js',
-    find: `  if (era.get(\`talent:\${target}:0\`) || era.get(\`talent:\${target}:122\`))
-    return 0; // 处女 / 男性
-
-  // 贞操带 / 贞操封印`,
-    replace: `  // 变异：处女/男人闸删除
-
-  // 贞操带 / 贞操封印`,
+    find: '  if ((EraChara.get(target).exp.get(5) || 0) < 30) return 0; // 性交经验 >= 30\n  if (\n    EraChara.get(target).talent.get(0) ||\n    EraChara.get(target).talent.get(122)\n  )\n    return 0; // 处女 / 男性\n',
+    replace:
+      '  if ((EraChara.get(target).exp.get(5) || 0) < 30) return 0; // 性交经验 >= 30\n',
     tests: ['event-aftertrain'],
     must_mention: '处女',
   },
   {
     desc: 'M1273 AFTERTRAIN: sex_check 濒死闸失效（BASE<500 放行）（#218）',
     file: 'ere/event/event-aftertrain.js',
-    find: `  // 主人为男性或扶她
-  if (!era.get('talent:0:122') && !era.get('talent:0:121')) return 0;
-  if ((era.get(\`base:\${target}:0\`) || 0) < 500) return 0; // 濒死`,
-    replace: `  // 主人为男性或扶她
-  if (!era.get('talent:0:122') && !era.get('talent:0:121')) return 0;
-  // 变异：濒死闸删除`,
+    find: '\n\n  // 主人为男性或扶她\n  if (!EraChara.get(0).talent.get(122) && !EraChara.get(0).talent.get(121))\n    return 0;\n  if ((EraChara.get(target).base.get(0) || 0) < 500) return 0; // 濒死',
+    replace:
+      '  // 主人为男性或扶她\n  if (!EraChara.get(0).talent.get(122) && !EraChara.get(0).talent.get(121)) return 0;\n  // 变异：濒死闸删除',
     tests: ['event-aftertrain'],
     must_mention: '濒死',
   },
@@ -3103,55 +3081,42 @@ export default [
   {
     desc: 'M1277 AFTERTRAIN: masturbation 从不自慰闸失效（TALENT:150 放行）（#218）',
     file: 'ere/event/event-aftertrain.js',
-    find: `  if (era.get(\`talent:\${target}:150\`)) return 0; // 从不自慰`,
-    replace: `  // 变异：从不自慰闸删除`,
+    find: '  if (EraChara.get(target).talent.get(150)) return 0; // 从不自慰',
+    replace: '  // 变异：从不自慰闸删除',
     tests: ['event-aftertrain'],
     must_mention: '从不自慰',
   },
   {
     desc: 'M1278 AFTERTRAIN: beast 无野狗闸失效（ITEM:22==0 放行）（#218）',
     file: 'ere/event/event-aftertrain.js',
-    find: `  if ((era.get('item:22') || 0) === 0) return 0;`,
-    replace: `  // 变异：无野狗闸删除`,
+    find: '  if ((era_item.stray_dog.count || 0) === 0) return 0;',
+    replace: '  // 变异：无野狗闸删除',
     tests: ['event-aftertrain'],
     must_mention: '无野狗',
   },
   {
     desc: 'M1279 BEFORETRAIN: 省略设定早退失效（FLAG:6&1 不再返回 0）（#218）',
     file: 'ere/event/event-beforetrain.js',
-    find: `  // 調教テキスト省略設定の場合 (FLAG:6 & 1)
-  if ((era.get('flag:6') || 0) & 1) {
-    era.print(\`\${target_name}的第\${train_count}次调教开始了。\`);
-    await era.waitAnyKey();
-    return 0;
-  }`,
-    replace: `  // 变异：省略设定不早退
-  if ((era.get('flag:6') || 0) & 1) {
-    era.print(\`\${target_name}的第\${train_count}次调教开始了。\`);
-    await era.waitAnyKey();
-  }`,
+    find: '  // 調教テキスト省略設定の場合 (FLAG:6 & 1)\n  if ((era_flag.train_text_omitted || 0) & 1) {\n    era.print(`${target_name}的第${train_count}次调教开始了。`);\n    await era.waitAnyKey();\n    return 0;\n  }',
+    replace:
+      '  // 变异：省略设定不早退\n  if ((era_flag.train_text_omitted || 0) & 1) {\n    era.print(`${target_name}的第${train_count}次调教开始了。`);\n    await era.waitAnyKey();\n  }',
     tests: ['event-beforetrain'],
     must_mention: '省略设定（FLAG:6 & 1）只输出一句并返回 0',
   },
   {
     desc: 'M1280 BEFORETRAIN: 第N次调教崩坏分支失效（TALENT:9 不再特殊叙述）（#218）',
     file: 'ere/event/event-beforetrain.js',
-    find: `  // 崩坏している場合
-  if (era.get(\`talent:\${target}:9\`)) {`,
-    replace: `  // 变异：崩坏分支删除
-  if (false) {`,
+    find: '  // 崩坏している場合\n  if (EraChara.get(target).talent.get(9)) {',
+    replace: '  // 变异：崩坏分支删除\n  if (false) {',
     tests: ['event-beforetrain'],
     must_mention: '第 N 次调教——崩坏分支',
   },
   {
     desc: 'M1281 BEFORETRAIN: noclothes 反抗心分支失效（TALENT:11 落保底处理）（#218）',
     file: 'ere/event/event-beforetrain.js',
-    find: `  } else if (era.get(\`talent:\${target}:11\`)) {
-    // 反抗心
-    era.print(\`\${master_name}伸手粗暴地将\${name}剥光。\`);`,
-    replace: `  } else if (false) {
-    // 变异：反抗心分支删除
-    era.print(\`\${master_name}伸手粗暴地将\${name}剥光。\`);`,
+    find: '  } else if (EraChara.get(target).talent.get(11)) {\n    // 反抗心\n    era.print(`${master_name}伸手粗暴地将${name}剥光。`);',
+    replace:
+      '  } else if (false) {\n    // 变异：反抗心分支删除\n    era.print(`${master_name}伸手粗暴地将${name}剥光。`);',
     tests: ['event-beforetrain'],
     must_mention: '伸手粗暴地将玛奥剥光',
   },
@@ -3677,42 +3642,36 @@ export default [
   {
     desc: 'M1310 AFTERTRAIN: sex_check 经验落点改回肛门（exp:0 → exp:1）（#270）',
     file: 'ere/event/event-aftertrain.js',
-    find: '  chara(target).dungeon.私处经验 += s;',
-    replace: '  chara(target).dungeon.肛门经验 += s; // 变异：落点改回肛门',
+    find: '\n\n  EraChara.get(target).exp.set(0, EraChara.get(target).exp.get(0) + s);',
+    replace:
+      '  EraChara.get(target).exp.set(1, EraChara.get(target).exp.get(1) + ( s)); // 变异：落点改回肛门',
     tests: ['event-aftertrain'],
     must_mention: 'aftertrain_sex_check 通常性交与 ABL 判定',
   },
   {
     desc: 'M1311 AFTERTRAIN: sex_check 缺 TFLAG:13=4 与 SELF_KOJO（#270）',
     file: 'ere/event/event-aftertrain.js',
-    find: `  // 口上事件码 TFLAG:13 = 4 后调 SELF_KOJO（在私处经验播报之前）
-  leftover_s = s;
-  game.train.初吻与自我口上 = 4;
-  await self_kojo();`,
-    replace: `  leftover_s = s;
-  // 变异：性交分支不设 tflag:13、不调 self_kojo`,
+    find: '\n\n  // 口上事件码 TFLAG:13 = 4 后调 SELF_KOJO（在私处经验播报之前）\n  leftover_s = s;\n  era_tflag.set(13, 4);\n  await self_kojo();',
+    replace:
+      '  leftover_s = s;\n  // 变异：性交分支不设 tflag:13、不调 self_kojo',
     tests: ['event-aftertrain'],
     must_mention: 'aftertrain_sex_check 通常性交与 ABL 判定',
   },
   {
     desc: 'M1312 AFTERTRAIN: lesbian 分支漏设 tflag:13=2（#270）',
     file: 'ere/event/event-aftertrain.js',
-    find: `  // TFLAG:13 = 2; CALL SELF_KOJO
-  game.train.初吻与自我口上 = 2;`,
-    replace: `  // 变异：百合分支不设 tflag:13
-  // game.train.初吻与自我口上 = 2;`,
+    find: '\n\n  // TFLAG:13 = 2; CALL SELF_KOJO\n  era_tflag.set(13, 2);',
+    replace:
+      '  // 变异：百合分支不设 tflag:13\n  // game.train.初吻与自我口上 = 2;',
     tests: ['event-aftertrain'],
     must_mention: 'aftertrain_lesbiansex_check 百合性交',
   },
   {
     desc: 'M1313 AFTERTRAIN: masturbation 分支漏设 tflag:13=1（#270）',
     file: 'ere/event/event-aftertrain.js',
-    find: `  // TFLAG:13 = 1; CALL SELF_KOJO
-  leftover_q = q;
-  game.train.初吻与自我口上 = 1;`,
-    replace: `  // 变异：自慰分支不设 tflag:13
-  leftover_q = q;
-  // game.train.初吻与自我口上 = 1;`,
+    find: '\n  // TFLAG:13 = 1; CALL SELF_KOJO\n  leftover_q = q;\n  era_tflag.set(13, 1);',
+    replace:
+      '  // 变异：自慰分支不设 tflag:13\n  leftover_q = q;\n  // game.train.初吻与自我口上 = 1;',
     tests: ['event-aftertrain'],
     must_mention: 'aftertrain_masturbation_check 自慰检查',
   },
@@ -10559,12 +10518,9 @@ export default [
   {
     desc: 'M13100 AFTERTRAIN：兽奸报告二次累加改成 B*300（显示与实得再次不符）',
     file: 'ere/event/event-aftertrain.js',
-    find: `    era.print(\`耻情点数＋\${b * 200}\`);
-    // 二次累加与显示同按兽奸回数 B（#270：曾用自慰回数残留，显示与实得不符）
-    era.add(\`juel:\${target}:8\`, b * 200);`,
-    replace: `    era.print(\`耻情点数＋\${b * 200}\`);
-    // 二次累加与显示同按兽奸回数 B（#270：曾用自慰回数残留，显示与实得不符）
-    era.add(\`juel:\${target}:8\`, b * 300);`,
+    find: '    era.print(`耻情点数＋${b * 200}`);\n    // 二次累加与显示同按兽奸回数 B（#270：曾用自慰回数残留，显示与实得不符）\n    EraChara.get(target).jewel.add(8, b * 200);',
+    replace:
+      '    era.print(`耻情点数＋${b * 200}`);\n    // 二次累加与显示同按兽奸回数 B（#270：曾用自慰回数残留，显示与实得不符）\n    EraChara.get(target).jewel.add(8, b * 300);',
     tests: ['event-aftertrain'],
     must_mention: '兽奸报告二次累加按兽奸回数结算',
   },

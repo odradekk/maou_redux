@@ -81,7 +81,7 @@ export default [
   {
     desc: 'M6 EVENTTRAIN 全量：删掉一笔直线赋值（BASE:MASTER:4 = 0）',
     file: 'ere/event/event-train.js',
-    find: "  // BASE:MASTER:4 = 0（触手射精槽）\n  era.set('base:0:4', 0);",
+    find: '  // BASE:MASTER:4 = 0（触手射精槽）\n  EraChara.get(0).base.set(4, 0);',
     replace: '  // BASE:MASTER:4 = 0（触手射精槽）——变异：删除',
     tests: ['event-train'],
     must_mention: '全量断言',
@@ -236,7 +236,7 @@ export default [
   {
     desc: 'M187 迷宫检查恒放行（CFLAG:1 判断条件删掉——阶段 3 接入点失守）',
     file: 'ere/system/turnend-settle.js',
-    find: "    if ((place === 2 || place === 3) && (era.get('flag:502') || 0) === 0) {",
+    find: '    if ((place === 2 || place === 3) && (era_flag.map_2d_mode || 0) === 0) {',
     replace: '    if (true) {',
     tests: ['event-turnend'],
     must_mention: 'CFLAG:1 检查：不在 2/3/12 时 DUNGEON 一次都不调',
@@ -317,7 +317,7 @@ export default [
   {
     desc: 'M195 跨年年龄增长漏 +1（种族年龄不推进）',
     file: 'ere/event/event-nextmonth.js',
-    find: '      chara(cid).chara.种族年龄 += 1; // CFLAG:452 += 1',
+    find: '\n      EraChara.get(cid).cflag.set(452, EraChara.get(cid).cflag.get(452) + 1); // CFLAG:452 += 1',
     replace: '      // 变异：种族年龄不推进',
     tests: ['event-nextday'],
     must_mention: '种族年龄应 +1',
@@ -485,15 +485,15 @@ export default [
   {
     desc: 'M242 FLAG:26 数组槽序颠倒（低位在前改高位在前——var_writes 全量断言红，#138 的数组承载）',
     file: 'ere/event/event-first.js',
-    find: '  game.chara.种族年龄设定_0 = [11, 115, 431, 325, 15, 232];',
-    replace: '  game.chara.种族年龄设定_0 = [232, 15, 325, 431, 115, 11];',
+    find: '  era_flag.race_age_setting_0 = [11, 115, 431, 325, 15, 232];',
+    replace: '  era_flag.race_age_setting_0 = [232, 15, 325, 431, 115, 11];',
     tests: ['event-first'],
     must_mention: 'flag:26',
   },
   {
     desc: 'M254 钩子的 EX_TALENT:MASTER:200 写入被拆（历史补丁三行之一，魔王高贵标识）',
     file: 'ere/event/event-load.js',
-    find: "    if (cid === 0) {\n      // EX_TALENT:200 = 魔王（高贵标识）\n      era.set('ex_talent:0:200', 1);\n    }",
+    find: '    if (cid === 0) {\n      // EX_TALENT:200 = 魔王（高贵标识）\n      EraChara.get(0).ex_talent.set(200, 1);\n    }',
     replace: '    // 变异：魔王标识写入被拆',
     tests: ['event-load', 'page-save-load'],
     must_mention: 'EX_TALENT:MASTER:200 = 1（魔王高贵标识）',
@@ -501,7 +501,7 @@ export default [
   {
     desc: 'M255 钩子的 MAXBASE 下限钳制被拆（历史补丁三行之二与三——读入存档的低上限不被兜回）',
     file: 'ere/event/event-load.js',
-    find: '    if ((era.get(`maxbase:${cid}:0`) || 0) < 600) {\n      era.set(`maxbase:${cid}:0`, 600);\n    }\n    if ((era.get(`maxbase:${cid}:1`) || 0) < 100) {\n      era.set(`maxbase:${cid}:1`, 100);\n    }',
+    find: '    if ((EraChara.get(cid).maxbase.get(0) || 0) < 600) {\n      EraChara.get(cid).maxbase.set(0, 600);\n    }\n    if ((EraChara.get(cid).maxbase.get(1) || 0) < 100) {\n      EraChara.get(cid).maxbase.set(1, 100);\n    }',
     replace: '    // 变异：MAXBASE 钳制被拆',
     tests: ['event-load', 'page-save-load'],
     must_mention: '体力上限 < 600 → 600',
@@ -584,9 +584,7 @@ export default [
   {
     desc: 'M353 初期座標写入删（死变量也照常写入——结论 5 的 H12 前置）',
     file: 'ere/event/enter-enemy.js',
-    find: `  const [pos_x, pos_y] = roll_initial_position(rand_n);
-  era.set(\`cflag:\${a}:510\`, pos_x); // event 域内直写
-  era.set(\`cflag:\${a}:511\`, pos_y);`,
+    find: '  const [pos_x, pos_y] = roll_initial_position(rand_n);\n  EraChara.get(a).cflag.set(510, pos_x); // event 域内直写\n  EraChara.get(a).cflag.set(511, pos_y);',
     replace: '  // 变异：座標写入删',
     tests: ['enter-enemy'],
     must_mention: 'CFLAG:A:510 座標 X',
@@ -594,17 +592,17 @@ export default [
   {
     desc: 'M354 K_34 的 CFLAG:A:1 = 2 改 0（替身不侵攻）',
     file: 'ere/event/enter-enemy.js',
-    find: '  chara(a).invasion.状态 = 2;\n  chara(a).dungeon.再起点 = 3;',
+    find: '\n  EraChara.get(a).cflag.set(1, 2);\n  EraChara.get(a).cflag.set(508, 3);',
     replace:
-      '  chara(a).invasion.状态 = 0; // 变异：不侵攻\n  chara(a).dungeon.再起点 = 3;',
+      '  EraChara.get(a).cflag.set(1,  0); // 变异：不侵攻\n  EraChara.get(a).cflag.set(508,  3);',
     tests: ['enter-enemy'],
     must_mention: 'CFLAG:A:1 = 2',
   },
   {
     desc: 'M355 GET_ENEMY 的 CFLAG:A:1 = 0 改 2（俘虏变侵攻中）',
     file: 'ere/event/enter-enemy.js',
-    find: '  chara(a).invasion.状态 = 0; // CFLAG:A:1 = 0（与主体的 2 相对）',
-    replace: '  chara(a).invasion.状态 = 2; // 变异：俘虏变侵攻',
+    find: '\n  EraChara.get(a).cflag.set(1, 0); // CFLAG:A:1 = 0（与主体的 2 相对）',
+    replace: '  EraChara.get(a).cflag.set(1,  2); // 变异：俘虏变侵攻',
     tests: ['enter-enemy'],
     must_mention: 'CFLAG:A:1 = 0——俘虏不侵攻',
   },
@@ -712,16 +710,16 @@ export default [
   {
     desc: 'M6943 MUSEUM 家具分类：FLAG:608 错记到画像计数',
     file: 'ere/event/event-museum.js',
-    find: '    game.event.家具数 += 1;',
-    replace: '    game.event.绘画数 += 1;',
+    find: '    era_flag.furniture_count += 1;',
+    replace: '    era_flag.painting_count += 1;',
     tests: ['event-museum'],
     must_mention: '十类展品各写正确名称与分类计数',
   },
   {
     desc: 'M6944 MUSEUM 录像标题：SUISEI_STR:A 丢失展品名',
     file: 'ere/event/event-museum.js',
-    find: '  era.set(`videoarchive:${archive_slot_of(a)}`, archive_title);',
-    replace: "  era.set(`videoarchive:${archive_slot_of(a)}`, '');",
+    find: '  era_videoarchive.set(archive_slot_of(a), archive_title);',
+    replace: "  era_videoarchive.set(archive_slot_of(a), '');",
     tests: ['event-museum'],
     must_mention: '家具化后记录展品',
   },
@@ -748,7 +746,7 @@ export default [
   {
     desc: 'M6947 MUSEUM 经验结算：漏加魔王战斗经验',
     file: 'ere/event/event-museum.js',
-    find: '  chara(0).dungeon.战斗经验 += lv;',
+    find: '\n  EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + lv);',
     replace: '  // 变异：漏加战斗经验',
     tests: ['event-museum'],
     must_mention: '家具化后记录展品',
@@ -788,9 +786,8 @@ export default [
   {
     desc: 'M6953 MUSEUM 宝石支：错误清空函数静态 LOCALS',
     file: 'ere/event/event-museum.js',
-    find: '    game.event.金属像数_2 += 1;',
-    replace: `    game.event.金属像数_2 += 1;
-    locals = '';`,
+    find: '    era_flag.metal_statue_count_2 += 1;',
+    replace: "    era_flag.metal_statue_count_2 += 1;\n    locals = '';",
     tests: ['event-museum'],
     must_mention: '保留 LOCALS 跨调用残值',
   },
@@ -842,48 +839,26 @@ export default [
   {
     desc: 'M6959 共享装备回收：漏掉第二装饰槽（博物馆链验证）',
     file: 'ere/event/event-execution-common.js',
-    find: "    [target_chara.event, '装饰2'],",
-    replace: '    // 变异：漏回收 CFLAG:552 装饰2',
+    find: '  for (const slot of [550, 551, 552]) {',
+    replace: '  for (const slot of [550, 551]) {',
     tests: ['event-museum'],
     must_mention: '装饰2退回库存',
   },
   {
     desc: 'M6961 MUSEUM 反抗口上：反抗刻印 Lv3 错判为 Lv2',
     file: 'ere/event/event-museum.js',
-    find: `        locals = '射精';
-
-        if (get(\`talent:\${a}:130\`)) {
-          await era.printAndWait(
-            \`稍微一碰就会喷出母乳的\${chara_callname(a)}的乳首也被变换、从勃起的尖端喷出了水…\`,
-          );
-          locals += '喷乳';
-        }
-
-        if (
-          get(\`mark:\${target}:3\`) === 3 &&
-          (get(\`talent:\${a}:11\`) ||`,
-    replace: `        locals = '射精';
-
-        if (get(\`talent:\${a}:130\`)) {
-          await era.printAndWait(
-            \`稍微一碰就会喷出母乳的\${chara_callname(a)}的乳首也被变换、从勃起的尖端喷出了水…\`,
-          );
-          locals += '喷乳';
-        }
-
-        if (
-          get(\`mark:\${target}:3\`) === 2 &&
-          (get(\`talent:\${a}:11\`) ||`,
+    find: "        locals = '射精';\n\n        if (EraChara.get(a).talent.get(130)) {\n          await era.printAndWait(\n            `稍微一碰就会喷出母乳的${chara_callname(a)}的乳首也被变换、从勃起的尖端喷出了水…`,\n          );\n          locals += '喷乳';\n        }\n\n        if (\n          EraChara.get(target).mark.get(3) === 3 &&",
+    replace:
+      "        locals = '射精';\n\n        if (EraChara.get(a).talent.get(130)) {\n          await era.printAndWait(\n            `稍微一碰就会喷出母乳的${chara_callname(a)}的乳首也被变换、从勃起的尖端喷出了水…`,\n          );\n          locals += '喷乳';\n        }\n\n        if (\n          EraChara.get(target).mark.get(3) === 2 &&",
     tests: ['event-museum'],
     must_mention: '反抗刻印 3 与反抗素质进入叛逆口上',
   },
   {
     desc: 'M6962 MUSEUM 金属像：漏加装饰品总数',
     file: 'ere/event/event-museum.js',
-    find: `  } else if (result === 7) {
-    game.event.装饰品数 += 1;`,
-    replace: `  } else if (game.event.博物馆口上 === 7) {
-    game.event.装饰品数 += 0;`,
+    find: '  } else if (result === 7) {\n    era_flag.exhibit_count += 1;',
+    replace:
+      '  } else if (era_tflag.get(500) === 7) {\n    era_flag.exhibit_count += 0;',
     tests: ['event-museum'],
     must_mention: '金属像分支增加装饰品总数',
   },
@@ -914,8 +889,8 @@ export default [
   {
     desc: 'M7931 EVENT_CHARA_LEAVE：清空上次调教对象引用的条件被拆（FLAG:1 恒不清）',
     file: 'ere/event/event-chara-leave.js',
-    find: "  if (get('flag:1') === cid) {",
-    replace: "  if (get('flag:1') === -cid) {",
+    find: '  if (era_flag.last_train_target === cid) {',
+    replace: '  if (era_flag.last_train_target === -cid) {',
     tests: ['event-chara-leave'],
     must_mention: '清空上次调教对象',
   },
@@ -930,8 +905,8 @@ export default [
   {
     desc: 'M7933 EVENT_CHARA_RETURN：身体数据生成存根检查条件取反',
     file: 'ere/event/event-chara-leave.js',
-    find: '  if (get(`cflag:${cid}:451`) === 0) {',
-    replace: '  if (get(`cflag:${cid}:451`) === 1) {',
+    find: '  if (EraChara.get(cid).cflag.get(451) === 0) {',
+    replace: '  if (EraChara.get(cid).cflag.get(451) === 1) {',
     tests: ['event-chara-leave'],
     must_mention:
       'EVENT_CHARA_RETURN：身体数据未生成（CFLAG:451==0）时调真身生成（#385）',
@@ -1696,23 +1671,23 @@ export default [
   {
     desc: 'M8441 FUTA_F 接受支：不清【肉芽诅咒】（TALENT:326 该清而不清）',
     file: 'ere/event/event-nextday.js',
-    find: '    chara(cid).stronghold.肉芽诅咒 = 0;\n    chara(cid).chara.扶她 = 1;',
-    replace: '      chara(cid).chara.扶她 = 1;',
+    find: '\n    EraChara.get(cid).talent.set(326, 0);\n    EraChara.get(cid).talent.set(121, 1);',
+    replace: '      EraChara.get(cid).talent.set(121,  1);',
     tests: ['event-nextday'],
     must_mention: '【肉芽诅咒】清零',
   },
   {
     desc: 'M8442 FUTA_F 接受支：不给【扶她】（TALENT:121 该给而不给）',
     file: 'ere/event/event-nextday.js',
-    find: '    chara(cid).chara.扶她 = 1;\n    chara(cid).train.童贞 = 1;',
-    replace: '      chara(cid).train.童贞 = 1;',
+    find: '\n    EraChara.get(cid).talent.set(121, 1);\n    EraChara.get(cid).talent.set(1, 1);',
+    replace: '      EraChara.get(cid).talent.set(1,  1);',
     tests: ['event-nextday'],
     must_mention: '获得【扶她】',
   },
   {
     desc: 'M8443 FUTA_F 拒绝支：不清【肉芽诅咒】（选 [1] 后 326 该清而不清）',
     file: 'ere/event/event-nextday.js',
-    find: '    era.print(`${name}失去了【${talent_name(326)}】。`);\n    chara(cid).stronghold.肉芽诅咒 = 0;',
+    find: '\n    era.print(`${name}失去了【${talent_name(326)}】。`);\n    EraChara.get(cid).talent.set(326, 0);',
     replace: '    era.print(`${name}失去了【${talent_name(326)}】。`);',
     tests: ['event-nextday'],
     must_mention: '【肉芽诅咒】清零',
@@ -1723,16 +1698,17 @@ export default [
   {
     desc: 'M8445 MORASI：【漏尿癖】写成 0（该给 1）',
     file: 'ere/event/event-nextday.js',
-    find: '  era.set(`talent:${cid}:57`, 1);\n  await era.waitAnyKey();',
-    replace: '  era.set(`talent:${cid}:57`, 0);\n  await era.waitAnyKey();',
+    find: '  EraChara.get(cid).talent.set(57, 1);\n  await era.waitAnyKey();',
+    replace:
+      '  EraChara.get(cid).talent.set(57, 0);\n  await era.waitAnyKey();',
     tests: ['event-nextday'],
     must_mention: '尿床',
   },
   {
     desc: 'M8446 YOUJI：【幼儿退行】写成 0（该给 1）',
     file: 'ere/event/event-nextday.js',
-    find: '  era.set(`talent:${cid}:131`, 1);',
-    replace: '  era.set(`talent:${cid}:131`, 0);',
+    find: '  EraChara.get(cid).talent.set(131, 1);',
+    replace: '  EraChara.get(cid).talent.set(131, 0);',
     tests: ['event-nextday'],
     must_mention: '获得【幼儿退行】',
   },
@@ -1763,27 +1739,26 @@ export default [
   {
     desc: 'M8449 YOUJI：【漏尿癖】的检查取反（已持有也重写并播报）',
     file: 'ere/event/event-nextday.js',
-    find: '  if (!(era.get(`talent:${cid}:57`) || 0)) {\n    era.set(`talent:${cid}:57`, 1);',
+    find: '  if (!(EraChara.get(cid).talent.get(57) || 0)) {\n    EraChara.get(cid).talent.set(57, 1);',
     replace:
-      '  if (era.get(`talent:${cid}:57`) || 0) {\n    era.set(`talent:${cid}:57`, 1);',
+      '  if (EraChara.get(cid).talent.get(57) || 0) {\n    EraChara.get(cid).talent.set(57, 1);',
     tests: ['event-nextday'],
     must_mention: '已持有【漏尿癖】时不重复给也不播报',
   },
   {
     desc: 'M8450 YOUJI：【反抗刻印】清零写成 1（MARK:3 = 0 的目标）',
     file: 'ere/event/event-nextday.js',
-    find: '  chara(cid).system.反抗刻印 = 0;',
-    replace: '  chara(cid).system.反抗刻印 = 1;',
+    find: '\n\n  EraChara.get(cid).mark.set(3, 0);',
+    replace: '  EraChara.get(cid).mark.set(3,  1);',
     tests: ['event-nextday'],
     must_mention: '【反抗刻印】清零',
   },
   {
     desc: 'M8451 NEXTDAY 接入：放尿经验门槛 15 抬到 16（幼稚支不再触发）',
     file: 'ere/event/event-nextday.js',
-    find: `        era.get(\`talent:\${cid}:132\`) &&
-        (era.get(\`exp:\${cid}:31\`) || 0) >= 15`,
-    replace: `        era.get(\`talent:\${cid}:132\`) &&
-        (era.get(\`exp:\${cid}:31\`) || 0) >= 16`,
+    find: '        EraChara.get(cid).talent.get(132) &&\n        (EraChara.get(cid).exp.get(31) || 0) >= 15',
+    replace:
+      '        EraChara.get(cid).talent.get(132) &&\n        (EraChara.get(cid).exp.get(31) || 0) >= 16',
     tests: ['event-nextday'],
     must_mention: '素质变化三事件接入',
   },
@@ -1791,48 +1766,48 @@ export default [
   {
     desc: 'M8452 MAZOKU：【魂缚】的早退检查去掉（被缚者也改造）',
     file: 'ere/event/event-nextday.js',
-    find: '  if (era.get(`talent:${cid}:274`)) {\n    return; // SIF TALENT:魂缚 / RETURN\n  }',
-    replace: `  // 变异：去掉魂缚检查`,
+    find: '  if (EraChara.get(cid).talent.get(274)) {\n    return; // SIF TALENT:魂缚 / RETURN\n  }',
+    replace: '  // 变异：去掉魂缚检查',
     tests: ['event-nextday'],
     must_mention: '持有【魂缚】时不改造也不播报',
   },
   {
     desc: 'M8453 MAZOKU：原种族写成了改造后的种族（321 该取改造前的 314）',
     file: 'ere/event/event-nextday.js',
-    find: '  chara(cid).chara.原种族 = era.get(`talent:${cid}:314`) || 0;',
-    replace: '  chara(cid).chara.原种族 = 9;',
+    find: '\n  EraChara.get(cid).talent.set(321, EraChara.get(cid).talent.get(314) || 0);',
+    replace: '  EraChara.get(cid).talent.set(321,  9);',
     tests: ['event-nextday'],
     must_mention: '原种族 = 改造前的种族',
   },
   {
     desc: 'M8454 MAZOKU：欲望门槛 3 抬到 4（3 档误落小恶魔支）',
     file: 'ere/event/event-nextday.js',
-    find: `  if ((era.get(\`abl:\${cid}:11\`) || 0) >= 3) {`,
-    replace: `  if ((era.get(\`abl:\${cid}:11\`) || 0) >= 4) {`,
+    find: '  if ((EraChara.get(cid).abl.get(11) || 0) >= 3) {',
+    replace: '  if ((EraChara.get(cid).abl.get(11) || 0) >= 4) {',
     tests: ['event-nextday'],
     must_mention: '的现种族',
   },
   {
     desc: 'M8455 MAZOKU：【淫乱】的选择取反（魅魔 ↔ 小恶魔）',
     file: 'ere/event/event-nextday.js',
-    find: `    const race = era.get(\`talent:\${cid}:76\`) ? 152 : 132;`,
-    replace: `    const race = era.get(\`talent:\${cid}:76\`) ? 132 : 152;`,
+    find: '    const race = EraChara.get(cid).talent.get(76) ? 152 : 132;',
+    replace: '    const race = EraChara.get(cid).talent.get(76) ? 132 : 152;',
     tests: ['event-nextday'],
     must_mention: '的现种族',
   },
   {
     desc: 'M8456 MAZOKU：低欲望支的现种族 140 改成 141（表外种族）',
     file: 'ere/event/event-nextday.js',
-    find: '    chara(cid).chara.现种族 = 140; // インプ',
-    replace: '    chara(cid).chara.现种族 = 141; // インプ',
+    find: '\n    EraChara.get(cid).talent.set(322, 140); // インプ',
+    replace: '    EraChara.get(cid).talent.set(322,  141); // インプ',
     tests: ['event-nextday'],
     must_mention: '的现种族',
   },
   {
     desc: 'M8457 MAZOKU：高欲望支的【诱惑】（481）写成了【混乱】（482）',
     file: 'ere/event/event-nextday.js',
-    find: '    chara(cid).chara.诱惑 = 1;',
-    replace: '    era.set(`talent:${cid}:482`, 1);',
+    find: '\n    EraChara.get(cid).talent.set(481, 1);',
+    replace: '    EraChara.get(cid).talent.set(482, 1);',
     tests: ['event-nextday'],
     must_mention: '诱惑',
   },
@@ -1864,8 +1839,9 @@ export default [
   {
     desc: 'M8461 RUNNING_COST：警备员的位 64 写成 32（与浴室位相撞）',
     file: 'ere/event/event-nextday.js',
-    find: "  if (facilities & 64) cost += (era.get('flag:40') || 0) * 500;",
-    replace: "  if (facilities & 32) cost += (era.get('flag:40') || 0) * 500;",
+    find: '  if (facilities & 64) cost += (era_flag.facility_headcount || 0) * 500;',
+    replace:
+      '  if (facilities & 32) cost += (era_flag.facility_headcount || 0) * 500;',
     tests: ['event-nextday'],
     must_mention: '六位设施额',
   },
@@ -1938,20 +1914,18 @@ export default [
   {
     desc: 'M8472 偶尔归来：体力复位写成 MAXBASE:0 / 5（十分之一改成五分之一）',
     file: 'ere/event/event-nextday.js',
-    find: `      chara(cid).dungeon.体力 = Math.floor(
-        (era.get(\`maxbase:\${cid}:0\`) || 0) / 10,
-      );`,
-    replace: `      chara(cid).dungeon.体力 = Math.floor(
-        (era.get(\`maxbase:\${cid}:0\`) || 0) / 5,
-      );`,
+    find: '      EraChara.get(cid).base.set(\n        0,\n        Math.floor((EraChara.get(cid).maxbase.get(0) || 0) / 10),\n      );',
+    replace:
+      '      EraChara.get(cid).base.set(\n        0,\n        Math.floor((EraChara.get(cid).maxbase.get(0) || 0) / 5),\n      );',
     tests: ['event-nextday'],
     must_mention: '体力 = MAXBASE:0 / 10',
   },
   {
     desc: 'M8473 偶尔归来：气力错取 MAXBASE:0（该取 MAXBASE:1）',
     file: 'ere/event/event-nextday.js',
-    find: `      chara(cid).dungeon.气力 = era.get(\`maxbase:\${cid}:1\`) || 0;`,
-    replace: `      chara(cid).dungeon.气力 = era.get(\`maxbase:\${cid}:0\`) || 0;`,
+    find: '\n      EraChara.get(cid).base.set(1, EraChara.get(cid).maxbase.get(1) || 0);',
+    replace:
+      '      EraChara.get(cid).base.set(1,  EraChara.get(cid).maxbase.get(0) || 0);',
     tests: ['event-nextday'],
     must_mention: '气力 = MAXBASE:1',
   },
@@ -1976,17 +1950,18 @@ export default [
   {
     desc: 'M8477 MAOU_KOUHO：第一个候补即收手（条件改成先到先得）',
     file: 'ere/event/event-nextday.js',
-    find: '    if (era.get(`ex_talent:${cid}:3`)) {\n      temp = cid;\n    }',
+    find: '    if (EraChara.get(cid).ex_talent.get(3)) {\n      temp = cid;\n    }',
     replace:
-      '    if (era.get(`ex_talent:${cid}:3`)) {\n      temp = cid;\n      break; // 变异：先到先得\n    }',
+      '    if (EraChara.get(cid).ex_talent.get(3)) {\n      temp = cid;\n      break; // 变异：先到先得\n    }',
     tests: ['event-nextday'],
     must_mention: '最后一名持有 EX_TALENT:3',
   },
   {
     desc: 'M8478 MAOU_TENSHIN 直接继位支：潜力转移 1/3 改成 1/2',
     file: 'ere/event/event-nextday.js',
-    find: '      `maxbase:${candidate}:0`,',
-    replace: '      `maxbase:${candidate}:1`,',
+    find: '    EraChara.get(candidate).maxbase.add(\n      0,\n      Math.floor((EraChara.get(0).maxbase.get(0) || 0) / 3),\n    );',
+    replace:
+      '    EraChara.get(candidate).maxbase.add(\n      1,\n      Math.floor((EraChara.get(0).maxbase.get(0) || 0) / 3),\n    );',
     tests: ['event-nextday'],
     must_mention: '90 + 300/3',
   },
@@ -2001,8 +1976,8 @@ export default [
   {
     desc: 'M8480 MAOU_TENSHIN 直接继位支：魔王标记写到候补标记位（200 → 3）',
     file: 'ere/event/event-nextday.js',
-    find: "    era.set('ex_talent:0:200', 1); // 新魔王的【魔王】标记",
-    replace: "    era.set('ex_talent:0:3', 1); // 新魔王的【魔王】标记",
+    find: '    EraChara.get(0).ex_talent.set(200, 1); // 新魔王的【魔王】标记',
+    replace: '    EraChara.get(0).ex_talent.set(3, 1); // 新魔王的【魔王】标记',
     tests: ['event-nextday'],
     must_mention: '新魔王带【魔王】标记',
   },
@@ -2042,12 +2017,9 @@ export default [
   {
     desc: 'M8485 MAOU_TENSHIN 直接继位支：【爱慕】的清理检查取反（只清没有的人）',
     file: 'ere/event/event-nextday.js',
-    find: `      if (era.get(\`talent:\${cid}:85\`)) {
-        chara(cid).stronghold.爱慕 = 0;
-      }`,
-    replace: `      if (!era.get(\`talent:\${cid}:85\`)) {
-        chara(cid).stronghold.爱慕 = 0;
-      }`,
+    find: '\n      if (EraChara.get(cid).talent.get(85)) {\n        EraChara.get(cid).talent.set(85, 0);\n      }',
+    replace:
+      '      if (!EraChara.get(cid).talent.get(85)) {\n        EraChara.get(cid).talent.set(85,  0);\n      }',
     tests: ['event-nextday'],
     must_mention: '【爱慕】清零',
   },
@@ -2107,36 +2079,33 @@ export default [
   {
     desc: 'M8492 ONESHO 准入掷：`RAND:12 <= 门槛` 改成 `<`（压线不再触发）',
     file: 'ere/event/event-nextday.js',
-    find: `      rand(12) >
-        Math.floor((era.get(\`exp:\${cid}:31\`) || 0) / 10) +`,
-    replace: `      rand(12) >=
-        Math.floor((era.get(\`exp:\${cid}:31\`) || 0) / 10) +`,
+    find: '      rand(12) >\n        Math.floor((EraChara.get(cid).exp.get(31) || 0) / 10) +',
+    replace:
+      '      rand(12) >=\n        Math.floor((EraChara.get(cid).exp.get(31) || 0) / 10) +',
     tests: ['event-nextday'],
     must_mention: '刚好压线（3 <= 3）',
   },
   {
     desc: 'M8493 ONESHO 准入掷：【幼稚】的倍率 2 改成 1',
     file: 'ere/event/event-nextday.js',
-    find: `          (era.get(\`talent:\${cid}:132\`) || 0) * 2
-    ) {`,
-    replace: `          (era.get(\`talent:\${cid}:132\`) || 0) * 1
-    ) {`,
+    find: '          (EraChara.get(cid).talent.get(132) || 0) * 2\n    ) {',
+    replace: '          (EraChara.get(cid).talent.get(132) || 0) * 1\n    ) {',
     tests: ['event-nextday'],
     must_mention: '幼稚×2 抬到 5',
   },
   {
     desc: 'M8494 ONESHO 准入掷：放尿经验除以 10 改成除以 5',
     file: 'ere/event/event-nextday.js',
-    find: `        Math.floor((era.get(\`exp:\${cid}:31\`) || 0) / 10) +`,
-    replace: `        Math.floor((era.get(\`exp:\${cid}:31\`) || 0) / 5) +`,
+    find: '        Math.floor((EraChara.get(cid).exp.get(31) || 0) / 10) +',
+    replace: '        Math.floor((EraChara.get(cid).exp.get(31) || 0) / 5) +',
     tests: ['event-nextday'],
     must_mention: '超一线（4 > 3）',
   },
   {
     desc: 'M8495 ONESHO：死者的检查去掉（体力 0 也走尿床）',
     file: 'ere/event/event-nextday.js',
-    find: '    if ((era.get(`base:${cid}:0`) || 0) <= 0) {\n      continue; // 死んでたらダメ\n    }',
-    replace: `    // 变异：死者也参与`,
+    find: '    if ((EraChara.get(cid).base.get(0) || 0) <= 0) {\n      continue; // 死んでたらダメ\n    }',
+    replace: '    // 变异：死者也参与',
     tests: ['event-nextday'],
     must_mention: '已死者不参与',
   },
@@ -2151,17 +2120,17 @@ export default [
   {
     desc: 'M8497 ONESHO 导管判定：CFLAG:40 的位 64 改成位 32',
     file: 'ere/event/event-nextday.js',
-    find: '      (special === 99 || special === 98) &&\n      ((era.get(`cflag:${cid}:40`) || 0) & 64) !== 0 &&',
+    find: '      (special === 99 || special === 98) &&\n      ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&',
     replace:
-      '      (special === 99 || special === 98) &&\n      ((era.get(`cflag:${cid}:40`) || 0) & 32) !== 0 &&',
+      '      (special === 99 || special === 98) &&\n      ((EraChara.get(cid).cflag.get(40) || 0) & 32) !== 0 &&',
     tests: ['event-nextday'],
     must_mention: '服装 99 + 位 64 + 着衣开',
   },
   {
     desc: 'M8498 ONESHO 导管判定：角色状态门槛 < 2 抬成 < 3',
     file: 'ere/event/event-nextday.js',
-    find: '      (era.get(`cflag:${cid}:1`) || 0) < 2;',
-    replace: '      (era.get(`cflag:${cid}:1`) || 0) < 3;',
+    find: '      (EraChara.get(cid).cflag.get(1) || 0) < 2;',
+    replace: '      (EraChara.get(cid).cflag.get(1) || 0) < 3;',
     tests: ['event-nextday'],
     must_mention: '角色状态 ≥ 2',
   },
@@ -2184,78 +2153,77 @@ export default [
   {
     desc: 'M8601 ONESHO 一档 RAND:4：第 1 档的珠值 20 写成 10（与第 0 档同值）',
     file: 'ere/event/event-nextday.js',
-    find: "          case 1:\n            era.print(`${palam(8)}点数＋20`);\n            era.add('juel:0:8', 20);",
+    find: '          case 1:\n            era.print(`${palam(8)}点数＋20`);\n            EraChara.get(0).jewel.add(8, 20);',
     replace:
-      "          case 1:\n            era.print(`${palam(8)}点数＋20`);\n            era.add('juel:0:8', 10);",
+      '          case 1:\n            era.print(`${palam(8)}点数＋20`);\n            EraChara.get(0).jewel.add(8, 10);',
     tests: ['event-nextday'],
     must_mention: 'RAND:4 = 1',
   },
   {
     desc: 'M8602 ONESHO 一档 RAND:4：第 2 档写成苦痛 20（与第 3 档同值）',
     file: 'ere/event/event-nextday.js',
-    find: `            era.add('juel:0:9', 10);
-            break;`,
-    replace: `            era.add('juel:0:9', 20);
-            break;`,
+    find: '            EraChara.get(0).jewel.add(9, 10);\n            break;',
+    replace:
+      '            EraChara.get(0).jewel.add(9, 20);\n            break;',
     tests: ['event-nextday'],
     must_mention: 'RAND:4 = 2',
   },
   {
     desc: 'M8603 ONESHO 三档追加素质表：漏掉【露出狂】（89）',
     file: 'ere/event/event-nextday.js',
-    find: `          (era.get(\`talent:\${cid}:88\`) || 0) === 1 ||
-          (era.get(\`talent:\${cid}:89\`) || 0) === 1`,
-    replace: `          (era.get(\`talent:\${cid}:88\`) || 0) === 1`,
+    find: '          (EraChara.get(cid).talent.get(88) || 0) === 1 ||\n          (EraChara.get(cid).talent.get(89) || 0) === 1',
+    replace: '          (EraChara.get(cid).talent.get(88) || 0) === 1',
     tests: ['event-nextday'],
     must_mention: '追加素质取【露出狂】',
   },
   {
     desc: 'M8604 ONESHO 三档：【容易自慰】的判定 60 写成 61',
     file: 'ere/event/event-nextday.js',
-    find: `          if ((era.get(\`talent:\${cid}:60\`) || 0) === 1) {`,
-    replace: `          if ((era.get(\`talent:\${cid}:61\`) || 0) === 1) {`,
+    find: '          if ((EraChara.get(cid).talent.get(60) || 0) === 1) {',
+    replace: '          if ((EraChara.get(cid).talent.get(61) || 0) === 1) {',
     tests: ['event-nextday'],
     must_mention: '追加素质 + 【容易自慰】',
   },
   {
     desc: 'M8605 ONESHO 三档：自慰经验的珠值 800 写成 80',
     file: 'ere/event/event-nextday.js',
-    find: '            era.add(`juel:${cid}:5`, 800);',
-    replace: '            era.add(`juel:${cid}:5`, 80);',
+    find: '            EraChara.get(cid).jewel.add(5, 800);',
+    replace: '            EraChara.get(cid).jewel.add(5, 80);',
     tests: ['event-nextday'],
     must_mention: '追加素质 + 【容易自慰】',
   },
   {
     desc: 'M8606 ONESHO 三档 RAND:3：第 1 档 20 写成 10',
     file: 'ere/event/event-nextday.js',
-    find: "          case 1:\n            era.print(`${palam(4)}点数＋20`);\n            era.add('juel:0:4', 20);",
+    find: '          case 1:\n            era.print(`${palam(4)}点数＋20`);\n            EraChara.get(0).jewel.add(4, 20);',
     replace:
-      "          case 1:\n            era.print(`${palam(4)}点数＋20`);\n            era.add('juel:0:4', 10);",
+      '          case 1:\n            era.print(`${palam(4)}点数＋20`);\n            EraChara.get(0).jewel.add(4, 10);',
     tests: ['event-nextday'],
     must_mention: 'RAND:3 = 1',
   },
   {
     desc: 'M8607 ONESHO 三档 RAND:3：第 2 档 30 写成 20',
     file: 'ere/event/event-nextday.js',
-    find: `            era.add('juel:0:4', 30);`,
-    replace: `            era.add('juel:0:4', 20);`,
+    find: '            EraChara.get(0).jewel.add(4, 30);',
+    replace: '            EraChara.get(0).jewel.add(4, 20);',
     tests: ['event-nextday'],
     must_mention: 'RAND:3 = 2',
   },
   {
     desc: 'M8608 ONESHO 无导管支：放尿经验 +1 改成 +2',
     file: 'ere/event/event-nextday.js',
-    find: '      chara(cid).system.放尿经验 += 1; // EXP:COUNT:31 += 1',
-    replace: '      chara(cid).system.放尿经验 += 2; // EXP:COUNT:31 += 1',
+    find: '\n      EraChara.get(cid).exp.set(31, EraChara.get(cid).exp.get(31) + 1); // EXP:COUNT:31 += 1',
+    replace:
+      '      EraChara.get(cid).exp.set(31, EraChara.get(cid).exp.get(31) + ( 2)); // EXP:COUNT:31 += 1',
     tests: ['event-nextday'],
     must_mention: 'EXP:31 += 1',
   },
   {
     desc: 'M8609 ONESHO 无导管支：报告门槛「露 + 抖M ≥ 8」抬成 ≥ 9',
     file: 'ere/event/event-nextday.js',
-    find: '        (era.get(`abl:${cid}:17`) || 0) + (era.get(`abl:${cid}:21`) || 0) >=\n        8 // 露出 + 抖M气质',
+    find: '\n        (EraChara.get(cid).abl.get(17) || 0) +\n          (EraChara.get(cid).abl.get(21) || 0) >=\n        8 // 露出 + 抖M气质',
     replace:
-      '        (era.get(`abl:${cid}:17`) || 0) + (era.get(`abl:${cid}:21`) || 0) >=\n        9 // 露出 + 抖M气质',
+      '        (EraChara.get(cid).abl.get(17) || 0) + (EraChara.get(cid).abl.get(21) || 0) >=\n        9 // 露出 + 抖M气质',
     tests: ['event-nextday'],
     must_mention: '露+抖M = 8',
   },
@@ -2270,16 +2238,16 @@ export default [
   {
     desc: 'M8611 ONESHO 无导管支：报告的珠值 1000 写成 100',
     file: 'ere/event/event-nextday.js',
-    find: '        era.add(`juel:${cid}:8`, 1000);',
-    replace: '        era.add(`juel:${cid}:8`, 100);',
+    find: '        EraChara.get(cid).jewel.add(8, 1000);',
+    replace: '        EraChara.get(cid).jewel.add(8, 100);',
     tests: ['event-nextday'],
     must_mention: '时的 JUEL:8',
   },
   {
     desc: 'M8612 ONESHO 无导管支：不在魔王房间的 continue 去掉',
     file: 'ere/event/event-nextday.js',
-    find: '      if ((era.get(`cflag:${cid}:1`) || 0) !== 0) {\n        continue; // 魔王部屋にいないとダメ\n      }',
-    replace: `      // 变异：不检查是否在魔王房间`,
+    find: '      if ((EraChara.get(cid).cflag.get(1) || 0) !== 0) {\n        continue; // 魔王部屋にいないとダメ\n      }',
+    replace: '      // 变异：不检查是否在魔王房间',
     tests: ['event-nextday'],
     must_mention: '不在魔王房间时不得出现报告支',
   },
@@ -2305,8 +2273,8 @@ export default [
   {
     desc: 'M8615 DOG_WALK：持有检查丢掉 NOITEM 支（只认 ITEM:22）',
     file: 'ere/event/event-nextday.js',
-    find: `  return (era.get(\`item:\${i}\`) || 0) > 0 || NOITEM.value !== 0;`,
-    replace: `  return (era.get(\`item:\${i}\`) || 0) > 0;`,
+    find: '  return (item_of(i).count || 0) > 0 || NOITEM.value !== 0;',
+    replace: '  return (item_of(i).count || 0) > 0;',
     tests: ['event-nextday'],
     must_mention: 'NOITEM 非 0 时不再早退',
   },
@@ -2322,35 +2290,34 @@ export default [
   {
     desc: 'M8617 DOG_WALK：调整检查的并集改成交集（未陷落不再退回魔王）',
     file: 'ere/event/event-nextday.js',
-    find: `    ((era.get(\`cflag:\${picked()}:1\`) || 0) !== 0 ||
-      (era.get(\`cflag:\${picked()}:0\`) || 0) === 0)`,
-    replace: `    ((era.get(\`cflag:\${picked()}:1\`) || 0) !== 0 &&
-      (era.get(\`cflag:\${picked()}:0\`) || 0) === 0)`,
+    find: '    ((EraChara.get(picked()).cflag.get(1) || 0) !== 0 ||\n      (EraChara.get(picked()).cflag.get(0) || 0) === 0)',
+    replace:
+      '    ((EraChara.get(picked()).cflag.get(1) || 0) !== 0 &&\n      (EraChara.get(picked()).cflag.get(0) || 0) === 0)',
     tests: ['event-nextday'],
     must_mention: '未陷落（CFLAG:0 = 0）退回魔王',
   },
   {
     desc: 'M8618 DOG_WALK：牝犬的兴奋加成 2 改成 1',
     file: 'ere/event/event-nextday.js',
-    find: '  if (era.get(`talent:${cid}:136`)) play += 2; // 牝犬',
-    replace: '  if (era.get(`talent:${cid}:136`)) play += 1; // 牝犬',
+    find: '  if (EraChara.get(cid).talent.get(136)) play += 2; // 牝犬',
+    replace: '  if (EraChara.get(cid).talent.get(136)) play += 1; // 牝犬',
     tests: ['event-nextday'],
     must_mention: 'JUEL:0 += 5*PLAY',
   },
   {
     desc: 'M8619 DOG_WALK：动物耳的 PLAY > 0 前置检查去掉',
     file: 'ere/event/event-nextday.js',
-    find: '  if (era.get(`talent:${cid}:124`) && play > 0) play += 1; // 動物耳',
-    replace: '  if (era.get(`talent:${cid}:124`)) play += 1; // 動物耳',
+    find: '  if (EraChara.get(cid).talent.get(124) && play > 0) play += 1; // 動物耳',
+    replace: '  if (EraChara.get(cid).talent.get(124)) play += 1; // 動物耳',
     tests: ['event-nextday'],
     must_mention: '只持动物耳',
   },
   {
     desc: 'M8620 DOG_WALK：【喜欢的东西】的判定 12 改成 13',
     file: 'ere/event/event-nextday.js',
-    find: '  if ((era.get(`talent:${cid}:317`) || 0) === 12 && play > 0) play += 1;',
+    find: '  if ((EraChara.get(cid).talent.get(317) || 0) === 12 && play > 0) play += 1;',
     replace:
-      '  if ((era.get(`talent:${cid}:317`) || 0) === 13 && play > 0) play += 1;',
+      '  if ((EraChara.get(cid).talent.get(317) || 0) === 13 && play > 0) play += 1;',
     tests: ['event-nextday'],
     must_mention: 'JUEL:0 += 5*PLAY',
   },
@@ -2365,54 +2332,52 @@ export default [
   {
     desc: 'M8622 DOG_WALK：露出狂的判定 89 改成 88',
     file: 'ere/event/event-nextday.js',
-    find: '  if (era.get(`talent:${cid}:89`)) open += 1; // 露出狂',
-    replace: '  if (era.get(`talent:${cid}:88`)) open += 1; // 露出狂',
+    find: '  if (EraChara.get(cid).talent.get(89)) open += 1; // 露出狂',
+    replace: '  if (EraChara.get(cid).talent.get(88)) open += 1; // 露出狂',
     tests: ['event-nextday'],
     must_mention: '露出癖 2 + 露出狂',
   },
   {
     desc: 'M8623 DOG_WALK：目立ちたがり的判定 28 改成 27',
     file: 'ere/event/event-nextday.js',
-    find: '  if (era.get(`talent:${cid}:28`)) open += 1; // 目立ちたがり',
-    replace: '  if (era.get(`talent:${cid}:27`)) open += 1; // 目立ちたがり',
+    find: '  if (EraChara.get(cid).talent.get(28)) open += 1; // 目立ちたがり',
+    replace:
+      '  if (EraChara.get(cid).talent.get(27)) open += 1; // 目立ちたがり',
     tests: ['event-nextday'],
     must_mention: '露出癖 2 + 爱表现',
   },
   {
     desc: 'M8624 DOG_WALK：NO_SEX 的处女判定取成【童贞】（0 改成 1）',
     file: 'ere/event/event-nextday.js',
-    find: '  if (era.get(`talent:${cid}:0`)) {\n    no_sex = 1; // 処女\n  }',
+    find: '  if (EraChara.get(cid).talent.get(0)) {\n    no_sex = 1; // 処女\n  }',
     replace:
-      '  if (era.get(`talent:${cid}:1`)) {\n    no_sex = 1; // 処女\n  }',
+      '  if (EraChara.get(cid).talent.get(1)) {\n    no_sex = 1; // 処女\n  }',
     tests: ['event-nextday'],
     must_mention: '处女：口交经验 +1',
   },
   {
     desc: 'M8625 DOG_WALK：貞操帯的服装编号 79 改成 78',
     file: 'ere/event/event-nextday.js',
-    find: `    (era.get(\`cflag:\${cid}:42\`) || 0) === 79 &&
-    ((era.get(\`cflag:\${cid}:40\`) || 0) & 64) !== 0 &&
-    era.get('flag:37')`,
-    replace: `    (era.get(\`cflag:\${cid}:42\`) || 0) === 78 &&
-    ((era.get(\`cflag:\${cid}:40\`) || 0) & 64) !== 0 &&
-    era.get('flag:37')`,
+    find: '    (EraChara.get(cid).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&\n    era_flag.clothing_system',
+    replace:
+      '    (EraChara.get(cid).cflag.get(42) || 0) === 78 &&\n    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&\n    era_flag.clothing_system',
     tests: ['event-nextday'],
     must_mention: '贞操带（42 == 79 且位 64 且着衣开）',
   },
   {
     desc: 'M8626 DOG_WALK 交尾支：私处珠的 4*PLAY 改成 5*PLAY',
     file: 'ere/event/event-nextday.js',
-    find: '    era.add(`juel:${cid}:1`, 4 * play);',
-    replace: '    era.add(`juel:${cid}:1`, 5 * play);',
+    find: '    EraChara.get(cid).jewel.add(1, 4 * play);',
+    replace: '    EraChara.get(cid).jewel.add(1, 5 * play);',
     tests: ['event-nextday'],
     must_mention: 'JUEL:1 += 4*PLAY',
   },
   {
     desc: 'M8627 DOG_WALK 口交支：侍奉快乐的 5*PLAY 改成 4*PLAY',
     file: 'ere/event/event-nextday.js',
-    find: "    era.add(`juel:${cid}:5`, 5 * play);\n    era.print(`${era.get('expname:22') ?? ''}+1`);",
+    find: "    EraChara.get(cid).jewel.add(5, 5 * play);\n    era.print(`${era.get('expname:22') ?? ''}+1`);",
     replace:
-      "    era.add(`juel:${cid}:5`, 4 * play);\n    era.print(`${era.get('expname:22') ?? ''}+1`);",
+      "    EraChara.get(cid).jewel.add(5, 4 * play);\n    era.print(`${era.get('expname:22') ?? ''}+1`);",
     tests: ['event-nextday'],
     must_mention: '：JUEL:5 += 5*PLAY',
   },
@@ -2446,38 +2411,35 @@ export default [
   {
     desc: 'M8631 处女献上准入：禁止判定 `FLAG:38 <= -1` 抬成 `<= 0`',
     file: 'ere/event/event-nextday.js',
-    find: "  if ((era.get('flag:38') || 0) <= -1) return true; // 処女献上禁止",
+    find: '  if ((era_flag.virgin_conceded_mode || 0) <= -1) return true; // 処女献上禁止',
     replace:
-      "  if ((era.get('flag:38') || 0) <= 0) return true; // 処女献上禁止",
+      '  if ((era_flag.virgin_conceded_mode || 0) <= 0) return true; // 処女献上禁止',
     tests: ['event-nextday'],
     must_mention: '顺+欲+侍奉的门槛',
   },
   {
     desc: 'M8632 处女献上准入：非处女判定取反（`=== 0` 改成 `=== 1`）',
     file: 'ere/event/event-nextday.js',
-    find: 'if ((era.get(`talent:${cid}:0`) || 0) === 0 || era.get(`talent:${cid}:122`)) {',
+    find: '  if (\n    (EraChara.get(cid).talent.get(0) || 0) === 0 ||\n    EraChara.get(cid).talent.get(122)\n  ) {',
     replace:
-      'if ((era.get(`talent:${cid}:0`) || 0) === 1 || era.get(`talent:${cid}:122`)) {',
+      '  if (\n    (EraChara.get(cid).talent.get(0) || 0) === 1 ||\n    EraChara.get(cid).talent.get(122)\n  ) {',
     tests: ['event-nextday'],
     must_mention: '十条准入检查逐条挡住',
   },
   {
     desc: 'M8633 处女献上准入：顺+欲+侍奉的门槛 10 抬成 11',
     file: 'ere/event/event-nextday.js',
-    find: `      (era.get(\`abl:\${cid}:16\`) || 0) <=
-    10`,
-    replace: `      (era.get(\`abl:\${cid}:16\`) || 0) <=
-    11`,
+    find: '      (EraChara.get(cid).abl.get(16) || 0) <=\n    10',
+    replace: '      (EraChara.get(cid).abl.get(16) || 0) <=\n    11',
     tests: ['event-nextday'],
     must_mention: '顺+欲+侍奉的门槛',
   },
   {
     desc: 'M8634 处女献上准入：贞操带的服装编号 79 改成 78',
     file: 'ere/event/event-nextday.js',
-    find: `    (era.get(\`cflag:\${cid}:42\`) || 0) === 79 &&
-    ((era.get(\`cflag:\${cid}:49\`) || 0) === 0 ||`,
-    replace: `    (era.get(\`cflag:\${cid}:42\`) || 0) === 78 &&
-    ((era.get(\`cflag:\${cid}:49\`) || 0) === 0 ||`,
+    find: '    (EraChara.get(cid).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(cid).cflag.get(49) || 0) === 0 ||',
+    replace:
+      '    (EraChara.get(cid).cflag.get(42) || 0) === 78 &&\n    ((EraChara.get(cid).cflag.get(49) || 0) === 0 ||',
     tests: ['event-nextday'],
     must_mention: '十条准入检查逐条挡住',
   },
@@ -2524,56 +2486,58 @@ export default [
   {
     desc: 'M8639 判定变量 S：否定快感 -2 改成 -1',
     file: 'ere/event/event-nextday.js',
-    find: '  else if (era.get(`talent:${cid}:71`)) s -= 2; // 否定快感',
-    replace: '  else if (era.get(`talent:${cid}:71`)) s -= 1; // 否定快感',
+    find: '  else if (EraChara.get(cid).talent.get(71)) s -= 2; // 否定快感',
+    replace: '  else if (EraChara.get(cid).talent.get(71)) s -= 1; // 否定快感',
     tests: ['event-nextday'],
     must_mention: '否定快感 -2 → S = 0 早退',
   },
   {
     desc: 'M8640 判定变量 S：看重贞操 -2 改成 -1',
     file: 'ere/event/event-nextday.js',
-    find: '  if (era.get(`talent:${cid}:30`))',
-    replace: '  if (!era.get(`talent:${cid}:30`))',
+    find: '  if (EraChara.get(cid).talent.get(30))',
+    replace: '  if (!EraChara.get(cid).talent.get(30))',
     tests: ['event-nextday'],
     must_mention: '看重贞操 -2 → S = 0 早退',
   },
   {
     desc: 'M8641 拒绝支：顺从扣减 -2 改成 -1',
     file: 'ere/event/event-nextday.js',
-    find: '    chara(cid).system.顺从 -= 2; // ABL:10 -= 2',
-    replace: '    chara(cid).system.顺从 -= 1; // ABL:10 -= 2',
+    find: '    EraChara.get(cid).abl.set(10, EraChara.get(cid).abl.get(10) + -2); // ABL:10 -= 2',
+    replace:
+      '    EraChara.get(cid).abl.set(10, EraChara.get(cid).abl.get(10) + -1); // ABL:10 -= 2',
     tests: ['event-nextday'],
     must_mention: '常规扣 2',
   },
   {
     desc: 'M8642 拒绝支：一次限定的发生済标记写成 0（下次还能再来）',
     file: 'ere/event/event-nextday.js',
-    find: '      era.set(`cflag:${cid}:62`, 1); // 発生済フラグ',
-    replace: '      era.set(`cflag:${cid}:62`, 0); // 発生済フラグ',
+    find: '      EraChara.get(cid).cflag.set(62, 1); // 発生済フラグ',
+    replace: '      EraChara.get(cid).cflag.set(62, 0); // 発生済フラグ',
     tests: ['event-nextday'],
     must_mention: '一次性标记',
   },
   {
     desc: 'M8643 安全套二问：道具编号 24 改成 25（问错道具）',
     file: 'ere/event/event-nextday.js',
-    find: '  if (era.get(`item:24`)) {\n    // 安全套二问',
-    replace: '  if (era.get(`item:25`)) {\n    // 安全套二问',
+    find: '  if (era_item.condom.count) {\n    // 安全套二问',
+    replace: '  if (era_item.lubricant.count) {\n    // 安全套二问',
     tests: ['event-nextday'],
     must_mention: '持有道具才问',
   },
   {
     desc: 'M8644 破处支：私处经验 +2 改成 +1',
     file: 'ere/event/event-nextday.js',
-    find: '  chara(cid).dungeon.私处经验 += 2;',
-    replace: '  chara(cid).dungeon.私处经验 += 1;',
+    find: '\n  EraChara.get(cid).exp.set(0, EraChara.get(cid).exp.get(0) + 2);',
+    replace:
+      '  EraChara.get(cid).exp.set(0, EraChara.get(cid).exp.get(0) + ( 1));',
     tests: ['event-nextday'],
     must_mention: 'EXP:0 += 2',
   },
   {
     desc: 'M8645 破处支：JUEL:1 的 S*400 改成 S*500',
     file: 'ere/event/event-nextday.js',
-    find: '  era.add(`juel:${cid}:1`, s * 400);',
-    replace: '  era.add(`juel:${cid}:1`, s * 500);',
+    find: '  EraChara.get(cid).jewel.add(1, s * 400);',
+    replace: '  EraChara.get(cid).jewel.add(1, s * 500);',
     tests: ['event-nextday'],
     must_mention: 'JUEL:1 += S*400',
   },
@@ -2596,8 +2560,8 @@ export default [
   {
     desc: 'M8648 破处支：膣内射精的 CFLAG:101 写成 20（该 30）',
     file: 'ere/event/event-nextday.js',
-    find: '    chara(cid).system.主人膣内射精 = 30; // CFLAG:101 = 30',
-    replace: '    chara(cid).system.主人膣内射精 = 20; // CFLAG:101 = 30',
+    find: '\n    EraChara.get(cid).cflag.set(101, 30); // CFLAG:101 = 30',
+    replace: '    EraChara.get(cid).cflag.set(101,  20); // CFLAG:101 = 30',
     tests: ['event-nextday'],
     must_mention:
       'NAKADASHI_CHECK 算掷骰上界时看到的 CFLAG:101 必须是写入的 30',
@@ -2605,8 +2569,9 @@ export default [
   {
     desc: 'M8649 破处支尾部：着衣状态的位 64 扣减写成位 32',
     file: 'ere/event/event-nextday.js',
-    find: '    chara(cid).train.着衣状态 -= 64; // CFLAG:40 -= 64',
-    replace: '    chara(cid).train.着衣状态 -= 32; // CFLAG:40 -= 64',
+    find: '    EraChara.get(cid).cflag.set(40, EraChara.get(cid).cflag.get(40) + -64); // CFLAG:40 -= 64',
+    replace:
+      '    EraChara.get(cid).cflag.set(40, EraChara.get(cid).cflag.get(40) + -32); // CFLAG:40 -= 64',
     tests: ['event-nextday'],
     must_mention: '尾部清掉贞操带的位 64',
   },
@@ -2623,26 +2588,27 @@ export default [
   {
     desc: 'M8651 夜这い准入：欲望门槛 4 抬成 5',
     file: 'ere/event/event-nextday.js',
-    find: `    (era.get(\`abl:\${cid}:11\`) || 0) < 4 || // 欲望
-    (era.get(\`abl:\${cid}:30\`) || 0) < 1 // 性交中毒`,
-    replace: `    (era.get(\`abl:\${cid}:11\`) || 0) < 5 || // 欲望
-    (era.get(\`abl:\${cid}:30\`) || 0) < 1 // 性交中毒`,
+    find: '    (EraChara.get(cid).abl.get(11) || 0) < 4 || // 欲望\n    (EraChara.get(cid).abl.get(30) || 0) < 1 // 性交中毒',
+    replace:
+      '    (EraChara.get(cid).abl.get(11) || 0) < 5 || // 欲望\n    (EraChara.get(cid).abl.get(30) || 0) < 1 // 性交中毒',
     tests: ['event-nextday'],
     must_mention: '十条排除检查逐条挡住',
   },
   {
     desc: 'M8652 夜这い准入：男人支的门槛 12 抬成 13',
     file: 'ere/event/event-nextday.js',
-    find: `  if (era.get(\`talent:\${cid}:122\`) && sum(3) <= 12) return null;`,
-    replace: `  if (era.get(\`talent:\${cid}:122\`) && sum(3) <= 13) return null;`,
+    find: '  if (EraChara.get(cid).talent.get(122) && sum(3) <= 12) return null;',
+    replace:
+      '  if (EraChara.get(cid).talent.get(122) && sum(3) <= 13) return null;',
     tests: ['event-nextday'],
     must_mention: '男人：顺+欲+肛感 13 过线',
   },
   {
     desc: 'M8653 夜这い准入：处女支的门槛 14 抬成 15',
     file: 'ere/event/event-nextday.js',
-    find: `  if (era.get(\`talent:\${cid}:0\`) && sum(3) <= 14) return null;`,
-    replace: `  if (era.get(\`talent:\${cid}:0\`) && sum(3) <= 15) return null;`,
+    find: '  if (EraChara.get(cid).talent.get(0) && sum(3) <= 14) return null;',
+    replace:
+      '  if (EraChara.get(cid).talent.get(0) && sum(3) <= 15) return null;',
     tests: ['event-nextday'],
     must_mention: '处女：顺+欲+肛感 15 过线',
   },
@@ -2657,61 +2623,51 @@ export default [
   {
     desc: 'M8655 夜这い准入：贞操带支的门槛 14 抬成 15',
     file: 'ere/event/event-nextday.js',
-    find: `    ((era.get(\`cflag:\${cid}:40\`) || 0) & 64) !== 0 &&
-    sum(3) <= 14`,
-    replace: `    ((era.get(\`cflag:\${cid}:40\`) || 0) & 64) !== 0 &&
-    sum(3) <= 15`,
+    find: '    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&\n    sum(3) <= 14',
+    replace:
+      '    ((EraChara.get(cid).cflag.get(40) || 0) & 64) !== 0 &&\n    sum(3) <= 15',
     tests: ['event-nextday'],
     must_mention: '15 过线',
   },
   {
     desc: 'M8656 OK_FLAG：克制 −2 改成 −1',
     file: 'ere/event/event-nextday.js',
-    find: '  if (era.get(`talent:${cid}:20`)) ok -= 2; // 克制',
-    replace: '  if (era.get(`talent:${cid}:20`)) ok -= 1; // 克制',
+    find: '  if (EraChara.get(cid).talent.get(20)) ok -= 2; // 克制',
+    replace: '  if (EraChara.get(cid).talent.get(20)) ok -= 1; // 克制',
     tests: ['event-nextday'],
     must_mention: '开放 +1 与克制 −2',
   },
   {
     desc: 'M8657 OK_FLAG：开放 +1 漏掉',
     file: 'ere/event/event-nextday.js',
-    find: '  if (era.get(`talent:${cid}:33`)) ok += 1; // 开放',
-    replace: `  // 变异：开放不加值`,
+    find: '  if (EraChara.get(cid).talent.get(33)) ok += 1; // 开放',
+    replace: '  // 变异：开放不加值',
     tests: ['event-nextday'],
     must_mention: '抵掉克制',
   },
   {
     desc: 'M8658 OK_FLAG：【性爱狂】的处女检查反了（处女才加）',
     file: 'ere/event/event-nextday.js',
-    find: `    (era.get(\`talent:\${cid}:0\`) || 0) === 0 &&
-    (era.get(\`abl:\${cid}:2\`) || 0) >= (era.get(\`abl:\${cid}:3\`) || 0)`,
-    replace: `    (era.get(\`talent:\${cid}:0\`) || 0) === 1 &&
-    (era.get(\`abl:\${cid}:2\`) || 0) >= (era.get(\`abl:\${cid}:3\`) || 0)`,
+    find: '    (EraChara.get(cid).talent.get(0) || 0) === 0 &&\n    (EraChara.get(cid).abl.get(2) || 0) >= (EraChara.get(cid).abl.get(3) || 0)',
+    replace:
+      '    (EraChara.get(cid).talent.get(0) || 0) === 1 &&\n    (EraChara.get(cid).abl.get(2) || 0) >= (EraChara.get(cid).abl.get(3) || 0)',
     tests: ['event-nextday'],
     must_mention: '性爱狂 +1 把 0 抬过线',
   },
   {
     desc: 'M8659 OK_FLAG：尻穴狂的条件丢掉「A > V」一支',
     file: 'ere/event/event-nextday.js',
-    find: `    (era.get(\`talent:\${cid}:0\`) ||
-      (era.get(\`abl:\${cid}:3\`) || 0) > (era.get(\`abl:\${cid}:2\`) || 0))`,
-    replace: `    era.get(\`talent:\${cid}:0\`)`,
+    find: '    (EraChara.get(cid).talent.get(0) ||\n      (EraChara.get(cid).abl.get(3) || 0) > (EraChara.get(cid).abl.get(2) || 0))',
+    replace: '    EraChara.get(cid).talent.get(0)',
     tests: ['event-nextday'],
     must_mention: '尻穴狂 +1 把 0 抬过线',
   },
   {
     desc: 'M8660 夜这い：V 使用标志的贞操带支漏判',
     file: 'ere/event/event-nextday.js',
-    find: `    (era.get(\`cflag:\${target}:42\`) || 0) === 79 &&
-    ((era.get(\`cflag:\${target}:40\`) || 0) & 64) !== 0
-  ) {
-    use_v = 0;
-  }`,
-    replace: `    (era.get(\`cflag:\${target}:42\`) || 0) === 79 &&
-    ((era.get(\`cflag:\${target}:40\`) || 0) & 64) !== 0
-  ) {
-    use_v = 1;
-  }`,
+    find: '    (EraChara.get(target).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(target).cflag.get(40) || 0) & 64) !== 0\n  ) {\n    use_v = 0;\n  }',
+    replace:
+      '    (EraChara.get(target).cflag.get(42) || 0) === 79 &&\n    ((EraChara.get(target).cflag.get(40) || 0) & 64) !== 0\n  ) {\n    use_v = 1;\n  }',
     tests: ['event-nextday'],
     must_mention: '贞操带：肛门经验 += PLAY',
   },
@@ -2734,16 +2690,16 @@ export default [
   {
     desc: 'M8663 夜这い V 支：PALAM:1 的 PLAY*400 改成 PLAY*300',
     file: 'ere/event/event-nextday.js',
-    find: '    era.add(`juel:${target}:1`, play * 400);',
-    replace: '    era.add(`juel:${target}:1`, play * 300);',
+    find: '    EraChara.get(target).jewel.add(1, play * 400);',
+    replace: '    EraChara.get(target).jewel.add(1, play * 300);',
     tests: ['event-nextday'],
     must_mention: 'JUEL:1 += PLAY*400',
   },
   {
     desc: 'M8664 夜这い 肛门支：JUEL:2 的 PLAY*400 改成 PLAY*250',
     file: 'ere/event/event-nextday.js',
-    find: '    era.add(`juel:${target}:2`, play * 400);',
-    replace: '    era.add(`juel:${target}:2`, play * 250);',
+    find: '    EraChara.get(target).jewel.add(2, play * 400);',
+    replace: '    EraChara.get(target).jewel.add(2, play * 250);',
     tests: ['event-nextday'],
     must_mention: 'JUEL:2 += PLAY*400',
   },
@@ -2760,8 +2716,8 @@ export default [
   {
     desc: 'M8666 示众台：状态门 8 改成 7（非示众台也走）',
     file: 'ere/event/event-nextday-pillory.js',
-    find: '  if ((era.get(`cflag:${cid}:1`) || 0) !== 8) {',
-    replace: '  if ((era.get(`cflag:${cid}:1`) || 0) !== 7) {',
+    find: '  if ((EraChara.get(cid).cflag.get(1) || 0) !== 8) {',
+    replace: '  if ((EraChara.get(cid).cflag.get(1) || 0) !== 7) {',
     tests: ['event-nextday'],
     must_mention: '非示众台状态整场早退',
   },
@@ -2817,9 +2773,9 @@ export default [
   {
     desc: 'M8673 示众台：CFLAG:665 的算式漏掉 COUNT_V',
     file: 'ere/event/event-nextday-pillory.js',
-    find: '  era.add(`cflag:${cid}:665`, count_s - count_v - count_a - count_f - count_b);',
+    find: '  EraChara.get(cid).cflag.add(\n    665,\n    count_s - count_v - count_a - count_f - count_b,\n  );',
     replace:
-      '  era.add(`cflag:${cid}:665`, count_s - count_a - count_f - count_b);',
+      '  EraChara.get(cid).cflag.add(\n    665,\n    count_s - count_a - count_f - count_b,\n  );',
     tests: ['event-nextday'],
     must_mention: '使用次数掷的五支与结算数值',
   },
@@ -2850,16 +2806,16 @@ export default [
   {
     desc: 'M8677 示众台：解放后的状态写回 8（没真正解放）',
     file: 'ere/event/event-nextday-pillory.js',
-    find: '    chara(cid).invasion.状态 = 0; // CFLAG:1 = 0',
-    replace: '    chara(cid).invasion.状态 = 8; // CFLAG:1 = 0',
+    find: '\n    EraChara.get(cid).cflag.set(1, 0); // CFLAG:1 = 0',
+    replace: '    EraChara.get(cid).cflag.set(1,  8); // CFLAG:1 = 0',
     tests: ['event-nextday'],
     must_mention: '状态归 0',
   },
   {
     desc: 'M8679 示众台：肛门珠写成私处珠（JUEL:2 → JUEL:1）',
     file: 'ere/event/event-nextday-pillory.js',
-    find: 'era.add(`juel:${cid}:2`, count_a);',
-    replace: 'era.add(`juel:${cid}:1`, count_a);',
+    find: 'EraChara.get(cid).jewel.add(2, count_a);',
+    replace: 'EraChara.get(cid).jewel.add(1, count_a);',
     tests: ['event-nextday'],
     must_mention: 'JUEL:2 += COUNT_A',
   },
@@ -2994,50 +2950,51 @@ export default [
   {
     desc: 'M10210 FIRST-SETTING 魔王性别男性支：童贞写入错位（1 → 0）',
     file: 'ere/page/page-first-setting.js',
-    find: 'if (result === 0) {\n      chara(0).train.童贞 = 1;',
-    replace: 'if (result === 0) {\n      chara(0).train.童贞 = 0;',
+    find: 'if (result === 0) {\n      EraChara.get(0).talent.set(1, 1);',
+    replace: 'if (result === 0) {\n      EraChara.get(0).talent.set(1,  0);',
     tests: ['event-first'],
     must_mention: '四个分支各自的 TALENT/CFLAG 写入',
   },
   {
     desc: 'M10211 FIRST-SETTING 魔王性别女性支：男人写入错位（0 → 1）',
     file: 'ere/page/page-first-setting.js',
-    find: '} else if (result === 1) {\n      chara(0).train.童贞 = 0;\n      chara(0).chara.男人 = 0;',
+    find: '} else if (result === 1) {\n      EraChara.get(0).talent.set(1, 0);\n      EraChara.get(0).talent.set(122, 0);',
     replace:
-      '} else if (result === 1) {\n      chara(0).train.童贞 = 0;\n      chara(0).chara.男人 = 1;',
+      '} else if (result === 1) {\n      EraChara.get(0).talent.set(1,  0);\n      EraChara.get(0).talent.set(122,  1);',
     tests: ['event-first'],
     must_mention: '四个分支各自的 TALENT/CFLAG 写入',
   },
   {
     desc: 'M10212 FIRST-SETTING 魔王性别扶她支：扶她写入错位（1 → 0）',
     file: 'ere/page/page-first-setting.js',
-    find: '} else if (result === 2) {\n      chara(0).train.童贞 = 1;\n      chara(0).chara.男人 = 0;\n      chara(0).chara.扶她 = 1;',
+    find: '} else if (result === 2) {\n      EraChara.get(0).talent.set(1, 1);\n      EraChara.get(0).talent.set(122, 0);\n      EraChara.get(0).talent.set(121, 1);',
     replace:
-      '} else if (result === 2) {\n      chara(0).train.童贞 = 1;\n      chara(0).chara.男人 = 0;\n      chara(0).chara.扶她 = 0;',
+      '} else if (result === 2) {\n      EraChara.get(0).talent.set(1,  1);\n      EraChara.get(0).talent.set(122,  0);\n      EraChara.get(0).talent.set(121,  0);',
     tests: ['event-first'],
     must_mention: '四个分支各自的 TALENT/CFLAG 写入',
   },
   {
     desc: 'M10213 FIRST-SETTING 魔王性别少年支：未熟写入错位（1 → 0）',
     file: 'ere/page/page-first-setting.js',
-    find: 'chara(0).train.未熟 = 1;',
-    replace: 'chara(0).train.未熟 = 0;',
+    find: 'EraChara.get(0).talent.set(135, 1);',
+    replace: 'EraChara.get(0).talent.set(135,  0);',
     tests: ['event-first'],
     must_mention: '四个分支各自的 TALENT/CFLAG 写入',
   },
   {
     desc: 'M10214 FIRST-SETTING 肉棒尺寸写入偏移（result → result+1）',
     file: 'ere/page/page-first-setting.js',
-    find: 'chara(0).chara.阴茎的状态 = result;\n      return result;',
-    replace: 'chara(0).chara.阴茎的状态 = result + 1;\n      return result;',
+    find: 'EraChara.get(0).talent.set(318, result);\n      return result;',
+    replace:
+      'EraChara.get(0).talent.set(318,  result + 1);\n      return result;',
     tests: ['event-first'],
     must_mention: 'ask_penis_size 写 chara(0).chara.阴茎的状态',
   },
   {
     desc: 'M10215 FIRST-SETTING 狂王性别写入偏移（result → result+1）',
     file: 'ere/page/page-first-setting.js',
-    find: 'game.system.狂王性别 = result;',
-    replace: 'game.system.狂王性别 = result + 1;',
+    find: 'era_flag.crazylord_gender = result;',
+    replace: 'era_flag.crazylord_gender = result + 1;',
     tests: ['event-first'],
     must_mention: 'ask_kuangwang_sex 写 game.system.狂王性别',
   },
@@ -3052,8 +3009,8 @@ export default [
   {
     desc: 'M10217 FIRST-SETTING 初吻对象初值写反（-1 → 1）',
     file: 'ere/page/page-first-setting.js',
-    find: 'chara(0).train.初吻对象 = -1;',
-    replace: 'chara(0).train.初吻对象 = 1;',
+    find: 'EraChara.get(0).cflag.set(16, -1);',
+    replace: 'EraChara.get(0).cflag.set(16,  1);',
     tests: ['event-first'],
     must_mention: '开局直线赋值逐项一致',
   },
@@ -3128,17 +3085,17 @@ export default [
   {
     desc: 'M11470 CHARADEAD_CHECK 存活条件取反（BASE:0 > 0 改成 >= 0：体力 0 也算存活，死亡判定整段不可达）',
     file: 'ere/event/event-aftertrain.js',
-    find: '  if ((era.get(`base:${target}:0`) || 0) > 0) {\n    return 0;\n  }',
+    find: '  if ((EraChara.get(target).base.get(0) || 0) > 0) {\n    return 0;\n  }',
     replace:
-      '  if ((era.get(`base:${target}:0`) || 0) >= 0) { // 变异：0 也算存活\n    return 0;\n  }',
+      '  if ((EraChara.get(target).base.get(0) || 0) >= 0) { // 变异：0 也算存活\n    return 0;\n  }',
     tests: ['event-charadead'],
     must_mention: '奴隶死亡',
   },
   {
     desc: 'M11471 CHARADEAD_CHECK 濒死自动结束的钳值 1 改成 2（FLAG:35 开关下体力应钳到 1）',
     file: 'ere/event/event-aftertrain.js',
-    find: '      chara(target).dungeon.体力 = 1;',
-    replace: '      chara(target).dungeon.体力 = 2; // 变异：钳值错',
+    find: '\n      EraChara.get(target).base.set(0, 1);',
+    replace: '      EraChara.get(target).base.set(0,  2); // 变异：钳值错',
     tests: ['event-charadead'],
     must_mention: '钳到 1',
   },
@@ -3154,23 +3111,24 @@ export default [
   {
     desc: 'M11473 CHARADEAD_CHECK 死亡旗写错段（FLAG:(NO+999) 改成 NO+199——与 eventend 的删除旗撞段）',
     file: 'ere/event/event-aftertrain.js',
-    find: '    era.set(`flag:${target + 999}`, -2);',
-    replace: '    era.set(`flag:${target + 199}`, -2); // 变异：段错',
+    find: '    era_flag.set(target + 999, -2);',
+    replace: '    era_flag.set(target + 199, -2); // 变异：段错',
     tests: ['event-charadead'],
     must_mention: 'FLAG:(31+999)',
   },
   {
     desc: 'M11474 CHARADEAD_CHECK 威压感门槛 >= 3 改成 >= 4（杀害数 3 不再授予）',
     file: 'ere/event/event-aftertrain.js',
-    find: "  if (game.event.杀死人数 >= 3 && !era.get('talent:0:93')) {",
-    replace: "  if (game.event.杀死人数 >= 4 && !era.get('talent:0:93')) {",
+    find: '  if (era_flag.kill_count >= 3 && !EraChara.get(0).talent.get(93)) {',
+    replace:
+      '  if (era_flag.kill_count >= 4 && !EraChara.get(0).talent.get(93)) {',
     tests: ['event-charadead'],
     must_mention: '威压感',
   },
   {
     desc: 'M11475 CHARADEAD_CHECK 威压感只播报不落素质（漏写 TALENT:MASTER:93 = 1）',
     file: 'ere/event/event-aftertrain.js',
-    find: "    era.set('talent:0:93', 1);",
+    find: '    EraChara.get(0).talent.set(93, 1);',
     replace: '    // 变异：漏写威压感素质',
     tests: ['event-charadead'],
     must_mention: '威压感：杀害数累计到 3',
@@ -3630,10 +3588,9 @@ export default [
   {
     desc: 'M13106 MUSEUM：造型王双倍回退成只翻显示值（实际入账不计双倍）',
     file: 'ere/event/event-museum.js',
-    find: `  if (get('talent:0:329')) lv *= 2;
-  chara(0).dungeon.战斗经验 += lv;`,
-    replace: `  chara(0).dungeon.战斗经验 += lv;
-  if (get('talent:0:329')) lv *= 2;`,
+    find: '  if (EraChara.get(0).talent.get(329)) lv *= 2;\n  EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + lv);',
+    replace:
+      '  EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + lv);\n  if (EraChara.get(0).talent.get(329)) lv *= 2;',
     tests: ['event-museum'],
     must_mention: '已有造型王双倍加成计入实际入账与显示',
   },
@@ -3930,9 +3887,9 @@ export default [
   {
     desc: 'M14604 苏生登记误用后代模板号（后代死亡变成模板预设可苏生）',
     file: 'ere/event/event-aftertrain.js',
-    find: '  if (target >= 1 && target <= 100) {\n    era.set(`flag:${target + 999}`, -2);\n  }',
+    find: '  if (target >= 1 && target <= 100) {\n    era_flag.set(target + 999, -2);\n  }',
     replace:
-      "  const death_id = require('#/system/chara/chara-pregnancy').template_no_of(target);\n  if (death_id >= 1 && death_id <= 100) {\n    era.set(`flag:${death_id + 999}`, -2);\n  }",
+      "  const death_id = require('#/system/chara/chara-pregnancy').template_no_of(target);\n  if (death_id >= 1 && death_id <= 100) {\n    era_flag.set(death_id + 999, -2);\n  }",
     tests: ['event-charadead'],
     must_mention: '苏生登记范围',
   },
@@ -4318,65 +4275,9 @@ export default [
   {
     desc: 'M15953 关窗挪到尾段之后（自动存档跑在调教窗口里）',
     file: 'ere/system/turnend-settle.js',
-    find: `    save_train_desire();
-    era.endTrain();
-  }
-
-  // 窗口深处的结局回了标题（#852）：调教窗口已由 finally 关掉，转场目标
-  // 原样上抛——尾部的 BEGIN SHOP 不再执行（世界已经结束）
-  if (is_state(settled)) {
-    return settled;
-  }
-
-  // 队伍结成——#172 起真身（ere/system/dungeon/；内含 PARTY_UNITE 复调）
-  await party_join();
-
-  // 2D 模式（FLAG:502 == 1）的地图重绘（#181 起真身，
-  // ere/system/dungeon/labo-map.js 的 geo_output_2）
-  if ((era.get('flag:502') || 0) === 1) {
-    await geo_output_2();
-  }
-
-  // 翌朝的事件（日推进回合 TIME==0 时；#115 真身——影寿命段 +
-  // 晨间三事件真身 + 每日一次的 run_endcheck 调用点）。Normal End 选
-  // 「结束游戏」时它是回标题的转场目标（#852）：原样上抛，尾部不再执行
-  if (era_flag.time === 0) {
-    const newday = await run_event_newday();
-    if (is_state(newday)) {
-      return newday;
-    }
-  }
-`,
-    replace: `    // 变异：关窗挪到尾段之后
-  }
-
-  // 窗口深处的结局回了标题（#852）：调教窗口已由 finally 关掉，转场目标
-  // 原样上抛——尾部的 BEGIN SHOP 不再执行（世界已经结束）
-  if (is_state(settled)) {
-    return settled;
-  }
-
-  // 队伍结成——#172 起真身（ere/system/dungeon/；内含 PARTY_UNITE 复调）
-  await party_join();
-
-  // 2D 模式（FLAG:502 == 1）的地图重绘（#181 起真身，
-  // ere/system/dungeon/labo-map.js 的 geo_output_2）
-  if ((era.get('flag:502') || 0) === 1) {
-    await geo_output_2();
-  }
-
-  // 翌朝的事件（日推进回合 TIME==0 时；#115 真身——影寿命段 +
-  // 晨间三事件真身 + 每日一次的 run_endcheck 调用点）。Normal End 选
-  // 「结束游戏」时它是回标题的转场目标（#852）：原样上抛，尾部不再执行
-  if (era_flag.time === 0) {
-    const newday = await run_event_newday();
-    if (is_state(newday)) {
-      return newday;
-    }
-  }
-  save_train_desire();
-  era.endTrain(); // 变异：自动存档之后才关窗
-`,
+    find: '    save_train_desire();\n    era.endTrain();\n  }\n\n  // 窗口深处的结局回了标题（#852）：调教窗口已由 finally 关掉，转场目标\n  // 原样上抛——尾部的 BEGIN SHOP 不再执行（世界已经结束）\n  if (is_state(settled)) {\n    return settled;\n  }\n\n  // 队伍结成——#172 起真身（ere/system/dungeon/；内含 PARTY_UNITE 复调）\n  await party_join();\n\n  // 2D 模式（FLAG:502 == 1）的地图重绘（#181 起真身，\n  // ere/system/dungeon/labo-map.js 的 geo_output_2）\n  if ((era_flag.map_2d_mode || 0) === 1) {\n    await geo_output_2();\n  }\n\n  // 翌朝的事件（日推进回合 TIME==0 时；#115 真身——影寿命段 +\n  // 晨间三事件真身 + 每日一次的 run_endcheck 调用点）。Normal End 选\n  // 「结束游戏」时它是回标题的转场目标（#852）：原样上抛，尾部不再执行\n  if (era_flag.time === 0) {\n    const newday = await run_event_newday();\n    if (is_state(newday)) {\n      return newday;\n    }\n  }\n',
+    replace:
+      '    // 变异：关窗挪到尾段之后\n  }\n\n  // 窗口深处的结局回了标题（#852）：调教窗口已由 finally 关掉，转场目标\n  // 原样上抛——尾部的 BEGIN SHOP 不再执行（世界已经结束）\n  if (is_state(settled)) {\n    return settled;\n  }\n\n  // 队伍结成——#172 起真身（ere/system/dungeon/；内含 PARTY_UNITE 复调）\n  await party_join();\n\n  // 2D 模式（FLAG:502 == 1）的地图重绘（#181 起真身，\n  // ere/system/dungeon/labo-map.js 的 geo_output_2）\n  if ((era_flag.map_2d_mode || 0) === 1) {\n    await geo_output_2();\n  }\n\n  // 翌朝的事件（日推进回合 TIME==0 时；#115 真身——影寿命段 +\n  // 晨间三事件真身 + 每日一次的 run_endcheck 调用点）。Normal End 选\n  // 「结束游戏」时它是回标题的转场目标（#852）：原样上抛，尾部不再执行\n  if (era_flag.time === 0) {\n    const newday = await run_event_newday();\n    if (is_state(newday)) {\n      return newday;\n    }\n  }\n  save_train_desire();\n  era.endTrain(); // 变异：自动存档之后才关窗\n',
     tests: ['event-turnend'],
     must_mention: '自动存档在关窗之后（调教域表不进存档，存了也不该留旧值）',
   },
@@ -4394,24 +4295,18 @@ export default [
   {
     desc: 'M16202 次日评分的高档欲情读回 PALAM（调教外读不到，该档恒不命中）',
     file: 'ere/event/event-nextday.js',
-    find: `    (era.get(\`abl:\${cid}:11\`) || 0) >= 5 &&
-    (era.get(\`abl:\${cid}:16\`) || 0) >= 5 &&
-    chara(cid).train.调教后欲情 >= PALAMLV[4]`,
-    replace: `    (era.get(\`abl:\${cid}:11\`) || 0) >= 5 &&
-    (era.get(\`abl:\${cid}:16\`) || 0) >= 5 &&
-    (era.get(\`palam:\${cid}:5\`) || 0) >= PALAMLV[4]`,
+    find: '    (EraChara.get(cid).abl.get(11) || 0) >= 5 &&\n    (EraChara.get(cid).abl.get(16) || 0) >= 5 &&\n    EraChara.get(cid).cflag.get(668) >= PALAMLV[4]',
+    replace:
+      '    (EraChara.get(cid).abl.get(11) || 0) >= 5 &&\n    (EraChara.get(cid).abl.get(16) || 0) >= 5 &&\n    (EraChara.get(cid).param.get(5) || 0) >= PALAMLV[4]',
     tests: ['event-nextday'],
     must_mention: '欲情满档且欲望/侍奉 5 档',
   },
   {
     desc: 'M16203 次日评分的低档欲情读回 PALAM（调教外读不到，该档恒不命中）',
     file: 'ere/event/event-nextday.js',
-    find: `    (era.get(\`abl:\${cid}:11\`) || 0) >= 4 &&
-    (era.get(\`abl:\${cid}:16\`) || 0) >= 4 &&
-    chara(cid).train.调教后欲情 >= PALAMLV[4]`,
-    replace: `    (era.get(\`abl:\${cid}:11\`) || 0) >= 4 &&
-    (era.get(\`abl:\${cid}:16\`) || 0) >= 4 &&
-    (era.get(\`palam:\${cid}:5\`) || 0) >= PALAMLV[4]`,
+    find: '    (EraChara.get(cid).abl.get(11) || 0) >= 4 &&\n    (EraChara.get(cid).abl.get(16) || 0) >= 4 &&\n    EraChara.get(cid).cflag.get(668) >= PALAMLV[4]',
+    replace:
+      '    (EraChara.get(cid).abl.get(11) || 0) >= 4 &&\n    (EraChara.get(cid).abl.get(16) || 0) >= 4 &&\n    (EraChara.get(cid).param.get(5) || 0) >= PALAMLV[4]',
     tests: ['event-nextday'],
     must_mention: '欲情满档、欲望/侍奉 4 档',
   },
@@ -4495,9 +4390,9 @@ export default [
   {
     desc: 'M18505 RUNNING_COST 把人气乘率复辟（EXP:MASTER:91 ≥ 50 就 ×1.1；那一格全库无写点，从未生效）（#991）',
     file: 'ere/event/event-nextday.js',
-    find: "  if (facilities & 64) cost += (era.get('flag:40') || 0) * 500;",
+    find: '  if (facilities & 64) cost += (era_flag.facility_headcount || 0) * 500;',
     replace:
-      "  if (facilities & 64) cost += (era.get('flag:40') || 0) * 500;\n  if ((era.get('exp:0:91') || 0) >= 50) cost = times(cost, 1.1);",
+      '  if (facilities & 64) cost += (era_flag.facility_headcount || 0) * 500;\n  if ((EraChara.get(0).exp.get(91) || 0) >= 50) cost = times(cost, 1.1);',
     tests: ['event-nextday'],
     must_mention: '不再影响金额',
   },

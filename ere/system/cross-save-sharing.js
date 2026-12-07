@@ -9,10 +9,9 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { is_state } = require('#/system/flow/game-state');
 const { handle_load } = require('#/event/event-load');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
 const era_global = require('#/era-utils/era-global');
 const { chara_callname } = require('#/utils/callname-utils');
@@ -42,17 +41,19 @@ const SHARE_SLOT_LAST = 1019;
 const EXPORT_DECIDE = 998;
 const EXPORT_CANCEL = 999;
 
+// 序列化面：按表给逐角色读取器与扫描上界。开发套件没有「按表名取表」的
+// 入口，表名是运行期参数，只能用逐个访问器组成的表驱动。
 const TABLE_SIZES = [
-  ['abl', 110],
-  ['base', 100],
-  ['maxbase', 100],
-  ['cflag', 1000],
-  ['exp', 100],
-  ['equip', 100],
-  ['juel', 100],
-  ['talent', 10000],
-  ['mark', 100],
-  ['cstr', 100],
+  [110, (cid) => EraChara.get(cid).abl],
+  [100, (cid) => EraChara.get(cid).base],
+  [100, (cid) => EraChara.get(cid).maxbase],
+  [1000, (cid) => EraChara.get(cid).cflag],
+  [100, (cid) => EraChara.get(cid).exp],
+  [100, (cid) => EraChara.get(cid).equip],
+  [100, (cid) => EraChara.get(cid).jewel],
+  [10000, (cid) => EraChara.get(cid).talent],
+  [100, (cid) => EraChara.get(cid).mark],
+  [100, (cid) => EraChara.get(cid).cstr],
 ];
 
 function get_roster() {
@@ -82,27 +83,27 @@ async function load_special_save(slot) {
   return is_state(next) ? next : true;
 }
 
-function sparse_values(cid, table, size) {
-  // inport_b 按表名与动态下标扫描全部序列化面，无法换成
-  // 单个具名字段；表名与上界由 TABLE_SIZES 集中限定。
+function sparse_values(cid, view_of, size) {
+  // inport_b 按表扫描全部序列化面，无法换成单个具名字段；读取器与上界由
+  // TABLE_SIZES 集中限定。
+  const view = view_of(cid);
   let result = '';
   for (let index = 0; index < size; index += 1) {
-    const value = era.get(`${table}:${cid}:${index}`);
+    const value = view.get(index);
     if (value) result += `${index},${value}/`;
   }
   return result;
 }
 
 function serialize_character(cid) {
-  const current = chara(cid);
   const fields = [
-    current.system.通信勇者唯一标记,
+    EraChara.get(cid).cflag.get(190),
     cid, // NO:CHARA；ere 的角色 ID 即预设编号
-    current.chara.等级,
+    EraChara.get(cid).cflag.get(9),
     chara_callname(cid), // NICKNAME 的等价名字载体
   ];
-  for (const [table, size] of TABLE_SIZES) {
-    fields.push(sparse_values(cid, table, size));
+  for (const [size, view_of] of TABLE_SIZES) {
+    fields.push(sparse_values(cid, view_of, size));
   }
   return fields.join('_');
 }
@@ -123,7 +124,7 @@ async function inport_b() {
       await era.printAndWait('从别处来的勇者已经满员，无法追加！');
       break;
     }
-    const unique = String(chara(cid).system.通信勇者唯一标记);
+    const unique = String(EraChara.get(cid).cflag.get(190));
     if (known.has(unique)) continue;
     records.push(serialize_character(cid));
     known.add(unique);
@@ -153,7 +154,7 @@ async function export_characters(selected, team_name, now = Date.now) {
   const stamp = now();
   for (const cid of all) {
     if (chosen.includes(cid)) {
-      chara(cid).system.通信勇者唯一标记 = stamp + cid;
+      EraChara.get(cid).cflag.set(190, stamp + cid);
     } else {
       era.removeCharacter(cid);
     }
@@ -174,10 +175,9 @@ async function export_menu() {
   const anchor = era.getLineCount();
   for (;;) {
     for (const cid of era.getAddedCharacters()) {
-      if (cid === 0 || chara(cid).invasion.状态 !== 0) continue;
-      const current = chara(cid);
+      if (cid === 0 || EraChara.get(cid).cflag.get(1) !== 0) continue;
       era.printButton(
-        `${chara_callname(cid)} LV${current.chara.等级}\u3000HP ${current.dungeon.体力}／${current.dungeon.体力上限} 调教次数 ${current.stronghold.调教回数}`,
+        `${chara_callname(cid)} LV${EraChara.get(cid).cflag.get(9)}\u3000HP ${EraChara.get(cid).base.get(0)}／${EraChara.get(cid).maxbase.get(0)} 调教次数 ${EraChara.get(cid).cflag.get(10)}`,
         cid,
         selected.includes(cid) ? { color: '#66ffff' } : undefined,
       );
@@ -215,7 +215,7 @@ async function export_menu() {
     } else if (
       era.getAddedCharacters().includes(result) &&
       result !== 0 &&
-      chara(result).invasion.状态 === 0
+      EraChara.get(result).cflag.get(1) === 0
     ) {
       const index = selected.indexOf(result);
       if (index >= 0) selected.splice(index, 1);
@@ -269,7 +269,7 @@ async function maounet() {
     era.printButton('从其他存档共享勇者', 1);
     era.printButton('去除从其他存档共享的勇者', 2);
     era.printButton(
-      `设定通信勇者的等级上限(现在:Lv${game.system.外来勇者等级上限})`,
+      `设定通信勇者的等级上限(现在:Lv${era_flag.foreign_hero_level_cap})`,
       3,
     );
     era.printButton(
@@ -297,8 +297,8 @@ async function maounet() {
       era.print('请输入允许从其他存档来袭的勇者的等级上限');
       era.print('如果输入小于0的数值，则不会从其他存档共享勇者');
       // 负数有意义（关闭共享），所以 rule 收可选的负号；非数字由引擎在
-      // 输入框里拦下，不会以字符串落进 game.system（见 utils/input-rule.js）
-      game.system.外来勇者等级上限 = await era.input({ rule: '-?[0-9]+' });
+      // 输入框里拦下，不会以字符串落进 flag 表（见 utils/input-rule.js）
+      era_flag.foreign_hero_level_cap = await era.input({ rule: '-?[0-9]+' });
     } else if (result === 4) {
       era_flag.communication_hero_level_one ^= 1;
     }

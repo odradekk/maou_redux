@@ -14,6 +14,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 
 const { is_state } = require('#/system/flow/game-state');
 const { on, emit, TIER } = require('#/system/event/registry');
@@ -29,6 +30,7 @@ const { relation_debugprint } = require('#/system/chara/chara-family');
 const { item_name, monstername } = require('#/system/dungeon/monster-data');
 const { change_screen } = require('#/utils/screen-change');
 const { chara_callname } = require('#/utils/callname-utils');
+const { item_of } = require('#/utils/item-of');
 const { pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { EVENT } = require('#/data/event-name-const');
 
@@ -48,7 +50,7 @@ function handle_shop() {
   // item* 寻址的直接崩溃支（PR #34）已消除；注意清零范围 0..99 覆盖开局
   // EVENTFIRST 链置 1 的 53 号——先清干净，在售位随后由商店侧重新点亮。
   for (let i = 0; i < 100; i += 1) {
-    era.set(`itemsales:${i}`, 0);
+    item_of(i).sales = 0;
   }
 }
 
@@ -150,7 +152,7 @@ async function show_floor(arg) {
   era.drawLine();
   if (arg <= 9) {
     // 楼层头与设施后缀合行（无对应设施则不带后缀）
-    const facility = era.get(`flag:${arg + 349}`) || 0;
+    const facility = era_flag.get(arg + 349) || 0;
     const facility_names = {
       500: '商店街\u3000',
       501: '沼泽\u3000\u3000',
@@ -171,8 +173,8 @@ async function show_floor(arg) {
     const install_fragments = [];
     for (const slot of [0, 10, 20, 40]) {
       // 槽位上的道具号；有库存才显示
-      const item = era.get(`flag:${299 + arg + slot}`) || 0;
-      if (item > 0 && (era.get(`item:${item}`) || 0) > 0) {
+      const item = era_flag.get(299 + arg + slot) || 0;
+      if (item > 0 && (item_of(item).count || 0) > 0) {
         install_fragments.push(`[${item_name(item)}]`);
       }
     }
@@ -192,13 +194,13 @@ async function show_floor(arg) {
       // 遍历已加入角色：未在勇者阵营（CFLAG:1 状态 0）但是近卫
       // （EX_TALENT:1）
       if (
-        (era.get(`cflag:${cid}:1`) || 0) === 0 &&
-        (era.get(`ex_talent:${cid}:1`) || 0) !== 0
+        (EraChara.get(cid).cflag.get(1) || 0) === 0 &&
+        (EraChara.get(cid).ex_talent.get(1) || 0) !== 0
       ) {
         const fragments = [{ content: `[${chara_callname(cid)}] —— ` }];
         // TALENT:200-211 的素质名依次追加
         for (let t = 200; t < 212; t += 1) {
-          if (era.get(`talent:${cid}:${t}`)) {
+          if (EraChara.get(cid).talent.get(t)) {
             fragments.push({
               content: String(era.get(`talentname:${t}`) ?? ''),
             });
@@ -212,7 +214,7 @@ async function show_floor(arg) {
   // 该层怪物库存十格（槽 = (arg-1)*10+100）
   const base_slot = (arg - 1) * 10 + 100;
   for (let i = 0; i < 10; i += 1) {
-    const count = era.get(`item:${base_slot + i}`) || 0;
+    const count = item_of(base_slot + i).count || 0;
     // 暴走结算可能留下未声明编号的库存，读取名字前必须检查声明。
     if (count > 0 && era.get('itemkeys').includes(base_slot + i)) {
       era.print(

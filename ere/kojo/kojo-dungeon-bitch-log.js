@@ -29,6 +29,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { get_look_info } = require('#/system/chara/look-info'); // #389 起真身（本文件曾是它的子集实现）
 const { chara_callname } = require('#/utils/callname-utils');
 
@@ -174,72 +175,78 @@ function fs_bitch(type, arg, rand = default_rand) {
           locals = text;
         }
       };
-      overwrite(t(arg, 253), '小麦色的');
-      overwrite(t(arg, 255), '白皙的');
-      overwrite(t(arg, 244), '青色的');
-      overwrite(t(arg, 310) === 1, '白虎的');
-      overwrite(t(arg, 310) > 150, '阴毛浓密的');
-      overwrite(t(arg, 313) === 7, '毛躁的');
-      overwrite(t(arg, 313) === 9, '翻白眼');
-      overwrite(t(arg, 313) === 10, '歪头');
-      overwrite(t(arg, 313) === 11, '忧郁的样子');
-      overwrite(t(arg, 313) === 14, '鼓腮的');
-      overwrite(t(arg, 313) === 18, '慵懒的');
-      overwrite(t(arg, 313) === 19, '不高兴的');
-      overwrite(t(arg, 305) === 7, '严厉的眼神');
-      overwrite(t(arg, 312) === 10, '手指漂亮的');
-      overwrite(t(arg, 312) === 13, '腰身纤细的');
-      overwrite(t(arg, 312) === 14, '臀部美形的');
-      overwrite(t(arg, 312) === 15, '双腿修长的');
-      overwrite(t(arg, 312) === 22, '艳丽头发的');
-      overwrite(t(arg, 312) === 23, '臀部丰满的');
-      overwrite(t(arg, 312) === 25, '虎牙可爱的');
-      overwrite(t(arg, 315) === 8, '元贵族');
-      overwrite(t(arg, 315) === 12, '元圣女');
-      overwrite(t(arg, 204), '肉便器');
-      overwrite(t(arg, 99), '高大的');
-      overwrite(t(arg, 100), '矮小的');
-      overwrite(t(arg, 256), '脸色不好的');
-      overwrite(t(arg, 21) || t(arg, 22), '假正经的');
-      overwrite(t(arg, 35), '害羞的');
-      overwrite(t(arg, 15) || t(arg, 16), '任性的');
-      overwrite(t(arg, 17), '笑容卑屈的');
-      overwrite(t(arg, 12), '笑容灿烂的');
-      overwrite(t(arg, 10) || t(arg, 26), '要哭了似的');
-      overwrite(t(arg, 23) || t(arg, 25), '开朗的');
-      overwrite(t(arg, 73), '水性杨花的');
+      overwrite(EraChara.get(arg).talent.get(253), '小麦色的');
+      overwrite(EraChara.get(arg).talent.get(255), '白皙的');
+      overwrite(EraChara.get(arg).talent.get(244), '青色的');
+      overwrite(EraChara.get(arg).talent.get(310) === 1, '白虎的');
+      overwrite(EraChara.get(arg).talent.get(310) > 150, '阴毛浓密的');
+      overwrite(EraChara.get(arg).talent.get(313) === 7, '毛躁的');
+      overwrite(EraChara.get(arg).talent.get(313) === 9, '翻白眼');
+      overwrite(EraChara.get(arg).talent.get(313) === 10, '歪头');
+      overwrite(EraChara.get(arg).talent.get(313) === 11, '忧郁的样子');
+      overwrite(EraChara.get(arg).talent.get(313) === 14, '鼓腮的');
+      overwrite(EraChara.get(arg).talent.get(313) === 18, '慵懒的');
+      overwrite(EraChara.get(arg).talent.get(313) === 19, '不高兴的');
+      overwrite(EraChara.get(arg).talent.get(305) === 7, '严厉的眼神');
+      overwrite(EraChara.get(arg).talent.get(312) === 10, '手指漂亮的');
+      overwrite(EraChara.get(arg).talent.get(312) === 13, '腰身纤细的');
+      overwrite(EraChara.get(arg).talent.get(312) === 14, '臀部美形的');
+      overwrite(EraChara.get(arg).talent.get(312) === 15, '双腿修长的');
+      overwrite(EraChara.get(arg).talent.get(312) === 22, '艳丽头发的');
+      overwrite(EraChara.get(arg).talent.get(312) === 23, '臀部丰满的');
+      overwrite(EraChara.get(arg).talent.get(312) === 25, '虎牙可爱的');
+      overwrite(EraChara.get(arg).talent.get(315) === 8, '元贵族');
+      overwrite(EraChara.get(arg).talent.get(315) === 12, '元圣女');
+      overwrite(EraChara.get(arg).talent.get(204), '肉便器');
+      overwrite(EraChara.get(arg).talent.get(99), '高大的');
+      overwrite(EraChara.get(arg).talent.get(100), '矮小的');
+      overwrite(EraChara.get(arg).talent.get(256), '脸色不好的');
+      overwrite(
+        EraChara.get(arg).talent.get(21) || EraChara.get(arg).talent.get(22),
+        '假正经的',
+      );
+      overwrite(EraChara.get(arg).talent.get(35), '害羞的');
+      overwrite(
+        EraChara.get(arg).talent.get(15) || EraChara.get(arg).talent.get(16),
+        '任性的',
+      );
+      overwrite(EraChara.get(arg).talent.get(17), '笑容卑屈的');
+      overwrite(EraChara.get(arg).talent.get(12), '笑容灿烂的');
+      overwrite(
+        EraChara.get(arg).talent.get(10) || EraChara.get(arg).talent.get(26),
+        '要哭了似的',
+      );
+      overwrite(
+        EraChara.get(arg).talent.get(23) || EraChara.get(arg).talent.get(25),
+        '开朗的',
+      );
+      overwrite(EraChara.get(arg).talent.get(73), '水性杨花的');
       // `SIF CFLAG:ARG:509 == 1`——**CFLAG 不是 TALENT**。#389 返工勘误：
       // 这里原先读 `t(arg, 509)`（talent），而 509 在 yml/Talent.yml 里不存在、
       // 全库无人写，这一行因此永不触发；真身是 dungeon-room.js 写入的
       // 「迷惑状態」（下轮 WALK 归零）
-      overwrite((era.get(`cflag:${arg}:509`) || 0) === 1, '迷路的');
+      overwrite(EraChara.get(arg).cflag.get(509) === 1, '迷路的');
       // INRANGE(ABL:ARG:37, 1, 3)
       overwrite(
-        (era.get(`abl:${arg}:37`) || 0) >= 1 &&
-          (era.get(`abl:${arg}:37`) || 0) <= 3,
+        EraChara.get(arg).abl.get(37) >= 1 &&
+          EraChara.get(arg).abl.get(37) <= 3,
         '卖身寻欢的',
       );
       overwrite(
-        (era.get(`abl:${arg}:30`) || 0) === 10,
+        EraChara.get(arg).abl.get(30) === 10,
         '无法想象没有肉棒的生活的',
       );
+      overwrite(EraChara.get(arg).abl.get(31) === 10, '一有空就不自觉地自慰的');
+      overwrite(EraChara.get(arg).abl.get(32) === 10, '变得非常喜欢腥臭精液的');
+      overwrite(EraChara.get(arg).abl.get(33) === 10, '渴望侵犯女性的');
       overwrite(
-        (era.get(`abl:${arg}:31`) || 0) === 10,
-        '一有空就不自觉地自慰的',
-      );
-      overwrite(
-        (era.get(`abl:${arg}:32`) || 0) === 10,
-        '变得非常喜欢腥臭精液的',
-      );
-      overwrite((era.get(`abl:${arg}:33`) || 0) === 10, '渴望侵犯女性的');
-      overwrite(
-        (era.get(`abl:${arg}:37`) || 0) === 10,
+        EraChara.get(arg).abl.get(37) === 10,
         '随时随地的渴望着Sexy，变成了欲望的俘虏',
       );
       // 陥落済みである
-      if (t(arg, 76)) {
+      if (EraChara.get(arg).talent.get(76)) {
         locals += '好色的';
-      } else if (t(arg, 85)) {
+      } else if (EraChara.get(arg).talent.get(85)) {
         locals += '背叛的';
       }
       // %GET_LOOK_INFO(ARG, "种族")%的%SAVESTR:ARG%
@@ -249,11 +256,6 @@ function fs_bitch(type, arg, rand = default_rand) {
     default:
       throw new Error(`未知的TYPE${type}`); // THROW 未知的TYPE%TYPE%
   }
-}
-
-/** FS_BITCH 里 LOOKS 用的素质读取助手（带 || 0 缺省处理） */
-function t(cid, idx) {
-  return era.get(`talent:${cid}:${idx}`) || 0;
 }
 
 /**
@@ -315,21 +317,21 @@ async function log_try_bitch(arg, place) {
   // 各分支都是这一行上的片段——DUNGEON 的侵入中链（侵攻中的勇者、
   // 卖春指示）与 TOWN 的卖淫中毒か淫乱——条件提到语句外当取值、
   // 片段文本留在输出语句里。
-  const cflag1 = era.get(`cflag:${arg}:1`) || 0;
+  const cflag1 = EraChara.get(arg).cflag.get(1);
   const horny =
-    (era.get(`abl:${arg}:37`) || 0) >= 1 ||
-    (era.get(`talent:${arg}:76`) || 0) !== 0;
+    EraChara.get(arg).abl.get(37) >= 1 ||
+    EraChara.get(arg).talent.get(76) !== 0;
   const in_debt =
-    (era.get(`cflag:${arg}:580`) || 0) +
-      (era.get(`cflag:${arg}:581`) || 0) +
-      (era.get(`cflag:${arg}:582`) || 0) <
+    EraChara.get(arg).cflag.get(580) +
+      EraChara.get(arg).cflag.get(581) +
+      EraChara.get(arg).cflag.get(582) <
     -5000;
-  const sneaking = cflag1 === 3 && (era.get(`cflag:${arg}:533`) || 0) > 1;
-  const ordered = (era.get(`cflag:${arg}:500`) || 0) === 1;
+  const sneaking = cflag1 === 3 && EraChara.get(arg).cflag.get(533) > 1;
+  const ordered = EraChara.get(arg).cflag.get(500) === 1;
   const in_dungeon = place === 'DUNGEON';
   const forced =
-    (era.get(`talent:${arg}:85`) || 0) !== 0 &&
-    !(era.get(`talent:${arg}:180`) || era.get(`talent:${arg}:181`));
+    EraChara.get(arg).talent.get(85) !== 0 &&
+    !(EraChara.get(arg).talent.get(180) || EraChara.get(arg).talent.get(181));
   await era.printAndWait(
     `${fs_bitch('LOOKS', arg)}` +
       (in_dungeon
@@ -443,7 +445,7 @@ async function log_bitch_hand(arg, place, kyaku, rand = default_rand) {
   // （SELECTCASE + 无后缀 PRINTFORM）
   // 都不换行，到末段的 PRINTFORMW 才收行。档位条件提到语句外当取值、
   // 片段文本留在输出语句里。
-  const abl13 = era.get(`abl:${arg}:13`) || 0;
+  const abl13 = EraChara.get(arg).abl.get(13);
   await era.printAndWait(
     `${name_of(arg)}` +
       (abl13 === 0
@@ -494,18 +496,17 @@ async function log_bitch_hand(arg, place, kyaku, rand = default_rand) {
     };
     if (kyaku === 5) {
       // 妖精商人按性格分档
-      const t = (i) => era.get(`talent:${arg}:${i}`) || 0;
-      const lines = t(160)
+      const lines = EraChara.get(arg).talent.get(160)
         ? ['「这是一双温婉的手……」']
-        : t(161)
+        : EraChara.get(arg).talent.get(161)
           ? ['「表情不错啊」']
-          : t(162)
+          : EraChara.get(arg).talent.get(162)
             ? ['「握得用力点啊」']
-            : t(163)
+            : EraChara.get(arg).talent.get(163)
               ? ['「小姐你很熟练嘛」']
-              : t(164)
+              : EraChara.get(arg).talent.get(164)
                 ? ['「表情好恐怖哦」']
-                : t(166)
+                : EraChara.get(arg).talent.get(166)
                   ? ['「要仔细闻哦…」']
                   : ['「睾丸也要弄哦」'];
       await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
@@ -535,18 +536,17 @@ async function log_bitch_hand(arg, place, kyaku, rand = default_rand) {
       5: null,
     };
     if (kyaku === 5) {
-      const t = (i) => era.get(`talent:${arg}:${i}`) || 0;
-      const lines = t(160)
+      const lines = EraChara.get(arg).talent.get(160)
         ? ['「嘿嘿……好温柔啊」']
-        : t(161)
+        : EraChara.get(arg).talent.get(161)
           ? ['「握紧点啊」']
-          : t(162)
+          : EraChara.get(arg).talent.get(162)
             ? ['「那眼神啥意思啊」']
-            : t(163)
+            : EraChara.get(arg).talent.get(163)
               ? ['「一副大小姐模样……还挺行的嘛」']
-              : t(164)
+              : EraChara.get(arg).talent.get(164)
                 ? ['「还会抵触嘛」']
-                : t(166)
+                : EraChara.get(arg).talent.get(166)
                   ? ['「好好看着肉棒啊」']
                   : ['「不错不错」'];
       await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
@@ -579,7 +579,7 @@ async function log_bitch_oral(arg, place, kyaku, rand = default_rand) {
   const rand_n = rand;
   // 拼成一行：开场的 `%SAVESTR:ARG%` 与口交经验分档文案
   // 都不换行，到末段的 PRINTFORMW 才收行。
-  const abl32 = era.get(`abl:${arg}:32`) || 0;
+  const abl32 = EraChara.get(arg).abl.get(32);
   await era.printAndWait(
     `${name_of(arg)}` +
       (abl32 === 0
@@ -618,18 +618,17 @@ async function log_bitch_oral(arg, place, kyaku, rand = default_rand) {
       5: null,
     };
     if (kyaku === 5) {
-      const t = (i) => era.get(`talent:${arg}:${i}`) || 0;
-      const lines = t(160)
+      const lines = EraChara.get(arg).talent.get(160)
         ? ['「舌头用得真温柔啊……嘿嘿」']
-        : t(161)
+        : EraChara.get(arg).talent.get(161)
           ? ['「好好看这边啊」']
-          : t(162)
+          : EraChara.get(arg).talent.get(162)
             ? ['「不敢直视的样子也很可爱呢」']
-            : t(163)
+            : EraChara.get(arg).talent.get(163)
               ? ['「真是一张，可以回味一辈子的脸呢」']
-              : t(164)
+              : EraChara.get(arg).talent.get(164)
                 ? ['「眼神不错呢」']
-                : t(166)
+                : EraChara.get(arg).talent.get(166)
                   ? ['「别用上牙来咬啊」']
                   : ['「哦哦……感觉不错呢」'];
       await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
@@ -656,18 +655,17 @@ async function log_bitch_oral(arg, place, kyaku, rand = default_rand) {
       5: null,
     };
     if (kyaku === 5) {
-      const t = (i) => era.get(`talent:${arg}:${i}`) || 0;
-      const lines = t(160)
+      const lines = EraChara.get(arg).talent.get(160)
         ? ['「眼神看起来很温柔嘛」']
-        : t(161)
+        : EraChara.get(arg).talent.get(161)
           ? ['「吸得很带劲啊……」']
-          : t(162)
+          : EraChara.get(arg).talent.get(162)
             ? ['「别这么害怕嘛」']
-            : t(163)
+            : EraChara.get(arg).talent.get(163)
               ? ['「摆出一幅高贵的姿态做这种事什么的……」']
-              : t(164)
+              : EraChara.get(arg).talent.get(164)
                 ? ['「还摆着一副冰冷的模样呢」']
-                : t(166)
+                : EraChara.get(arg).talent.get(166)
                   ? ['「哦吼，好怕怕哦」']
                   : ['「这不是很熟练么」'];
       await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
@@ -701,7 +699,7 @@ async function log_bitch_les(arg, place, kyaku, rand = default_rand) {
   const rand_n = rand;
   // 拼成一行：开场的 `%SAVESTR:ARG%` 与百合经验分档文案
   // 都不换行，到末段的 PRINTFORMW 才收行。
-  const abl33 = era.get(`abl:${arg}:33`) || 0;
+  const abl33 = EraChara.get(arg).abl.get(33);
   await era.printAndWait(
     `${name_of(arg)}` +
       (abl33 === 0
@@ -778,43 +776,42 @@ async function log_bitch_les(arg, place, kyaku, rand = default_rand) {
       5: null,
     };
     if (kyaku === 5) {
-      const t = (i) => era.get(`talent:${arg}:${i}`) || 0;
-      const lines = t(160)
+      const lines = EraChara.get(arg).talent.get(160)
         ? [
             '「一起相爱吧」',
             '「来接吻吧，请温柔的」',
             '「好想像这样一直抱着……」',
             '「快乐就是我们的教义呢」',
           ]
-        : t(161)
+        : EraChara.get(arg).talent.get(161)
           ? [
               '「再来！再来！越粗暴越好！」',
               '「啊，乳头……再用力地捏……」',
               '「再打我的屁股……打得通红也可以」',
               '「堕落就是我们的教义呐」',
             ]
-          : t(162)
+          : EraChara.get(arg).talent.get(162)
             ? [
                 '「更认真地舔吧……」',
                 '「要好好舔，一直舔到屁股啊」',
                 '「啊！表情不错，再呻吟得更大声吧……」',
                 '「献媚就是我们的教义哦」',
               ]
-            : t(163)
+            : EraChara.get(arg).talent.get(163)
               ? [
                   '「结束了之后，一起去茶会吧」',
                   '「请在这张床上入眠吧」',
                   '「啊，请把尿喝光……」',
                   '「淫荡是我们的教义呢」',
                 ]
-              : t(164)
+              : EraChara.get(arg).talent.get(164)
                 ? [
                     '「若无其事的神色，真漂亮」',
                     '「比起挥剑，你还是卖淫比较有才能呢」',
                     '「啊～腋下～是弱点啦～」',
                     '「暴力是我们的教义」',
                   ]
-                : t(166)
+                : EraChara.get(arg).talent.get(166)
                   ? [
                       '「这次不来我们的神殿吗？」',
                       '「肌肤真不错……」',
@@ -848,18 +845,17 @@ async function log_bitch_les(arg, place, kyaku, rand = default_rand) {
       5: null,
     };
     if (kyaku === 5) {
-      const t = (i) => era.get(`talent:${arg}:${i}`) || 0;
-      const lines = t(160)
+      const lines = EraChara.get(arg).talent.get(160)
         ? ['「真是温柔的手法呢」']
-        : t(161)
+        : EraChara.get(arg).talent.get(161)
           ? ['「就喜欢帅气的人」']
-          : t(162)
+          : EraChara.get(arg).talent.get(162)
             ? ['「我来引领你吧」']
-            : t(163)
+            : EraChara.get(arg).talent.get(163)
               ? ['「这么矜持却很有感觉嘛～」']
-              : t(164)
+              : EraChara.get(arg).talent.get(164)
                 ? ['「挺顽固的嘛～」']
-                : t(166)
+                : EraChara.get(arg).talent.get(166)
                   ? ['「请骂我吧！」']
                   : ['「可以喜欢我吗？」'];
       await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
@@ -886,7 +882,7 @@ async function log_bitch_anal(arg, place, kyaku, rand = default_rand) {
   const rand_n = rand;
   // 拼成一行：开场的 `%SAVESTR:ARG%` 与肛门经验分档文案
   // 都不换行，到末段的 PRINTFORMW 才收行。
-  const abl3 = era.get(`abl:${arg}:3`) || 0;
+  const abl3 = EraChara.get(arg).abl.get(3);
   await era.printAndWait(
     `${name_of(arg)}` +
       (abl3 === 0
@@ -975,49 +971,48 @@ async function log_bitch_anal(arg, place, kyaku, rand = default_rand) {
     };
     if (kyaku === 5) {
       // 妖精商人：先判娼妇のドレス，再按性格分档
-      const t = (i) => era.get(`talent:${arg}:${i}`) || 0;
       if (
-        (era.get(`cflag:${arg}:40`) || 0) & 28 &&
-        (era.get(`cflag:${arg}:41`) || 0) === 203
+        EraChara.get(arg).cflag.get(40) & 28 &&
+        EraChara.get(arg).cflag.get(41) === 203
       ) {
         era.print('「这么H的衣服~」');
       }
-      const lines = t(160)
+      const lines = EraChara.get(arg).talent.get(160)
         ? [
             '「喜欢用肛门表达爱意？」',
             '「把整个肛塞都吞入了」',
             '「什么都可以放进肛门去是吧？」',
             '「用这种地方表达爱意吗？」',
           ]
-        : t(161)
+        : EraChara.get(arg).talent.get(161)
           ? [
               '「肛塞对你来说太弱了吧。」',
               '「看！又放进一个了哦！」',
               '「越是看起来强悍的人，肛门越弱。原来是真的啊！」',
               '「像要把手指吸进去一样！」',
             ]
-          : t(162)
+          : EraChara.get(arg).talent.get(162)
             ? [
                 '「肛门里放入振动宝石……再用力拔出来」',
                 '「嘴巴上说着不要，菊花却自己把它吸进去了」',
                 '「肛门也一样舒服呢」',
                 '「把屁股再抬高一点……全部都看见了哦！」',
               ]
-            : t(163)
+            : EraChara.get(arg).talent.get(163)
               ? [
                   '「哪怕摆出一幅高贵的姿态，菊花也是一样的脏啊」',
                   '「被爆菊感到羞耻了么……记住这份屈辱吧！」',
                   '「肛门张开了～」',
                   '「连振动杖都能塞入了……真是了不起的菊穴啊」',
                 ]
-              : t(164)
+              : EraChara.get(arg).talent.get(164)
                 ? [
                     '「即使是肛交也感不到羞耻么」',
                     '「菊穴真的这么好么……？你看」',
                     '「看来肛门很喜欢振动宝石嘛」',
                     '「哈哈，肛门变得黏黏糊糊的了」',
                   ]
-                : t(166)
+                : EraChara.get(arg).talent.get(166)
                   ? [
                       '「性格那么差的女人菊花也是一样的脏呢」',
                       '「勇者大人，菊花被干得舒服吗？」',
@@ -1051,18 +1046,17 @@ async function log_bitch_anal(arg, place, kyaku, rand = default_rand) {
       5: null,
     };
     if (kyaku === 5) {
-      const t = (i) => era.get(`talent:${arg}:${i}`) || 0;
-      const lines = t(160)
+      const lines = EraChara.get(arg).talent.get(160)
         ? ['「我就来施舍一下你吧！」']
-        : t(161)
+        : EraChara.get(arg).talent.get(161)
           ? ['「这样的家伙，菊花反而是弱点啊！」']
-          : t(162)
+          : EraChara.get(arg).talent.get(162)
             ? ['「再把屁股抬高点啊！」']
-            : t(163)
+            : EraChara.get(arg).talent.get(163)
               ? ['「就算这么高傲，果然还是用菊花来做的嘛……」']
-              : t(164)
+              : EraChara.get(arg).talent.get(164)
                 ? ['「那种眼神……是菊花很弱的眼神啊」']
-                : t(166)
+                : EraChara.get(arg).talent.get(166)
                   ? ['「随便你怎么哭喊也可以哦！」']
                   : ['「哈哈，多多关照！」'];
       await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
@@ -1105,8 +1099,8 @@ async function log_bitch_sex(arg, place, kyaku, rand = default_rand) {
   // 都不换行，到末段的 PRINTFORMW 才收行。
   // 档内 IF 的 `RAND:2` 有状态、只在命中该档时才抽取，所以留在档位条件里
   // 惰性求值；ABL:14 是纯读，提到语句外当取值。
-  const abl2 = era.get(`abl:${arg}:2`) || 0;
-  const abl14 = era.get(`abl:${arg}:14`) || 0;
+  const abl2 = EraChara.get(arg).abl.get(2);
+  const abl14 = EraChara.get(arg).abl.get(14);
   await era.printAndWait(
     `${name_of(arg)}` +
       (abl2 === 0
@@ -1212,49 +1206,48 @@ async function log_bitch_sex(arg, place, kyaku, rand = default_rand) {
     };
     if (kyaku === 5) {
       // 妖精商人：先判娼妇のドレス，再按性格分档
-      const t = (i) => era.get(`talent:${arg}:${i}`) || 0;
       if (
-        (era.get(`cflag:${arg}:40`) || 0) & 28 &&
-        (era.get(`cflag:${arg}:41`) || 0) === 203
+        EraChara.get(arg).cflag.get(40) & 28 &&
+        EraChara.get(arg).cflag.get(41) === 203
       ) {
         era.print('「这么H的衣服~」');
       }
-      const lines = t(160)
+      const lines = EraChara.get(arg).talent.get(160)
         ? [
             '「快来爱我啊~」',
             '「爱意满满地来侍奉吧」',
             '「让我好好地来侍奉大人您的阴茎吧！」',
             '「这样下贱的我……也能得到爱吗？」',
           ]
-        : t(161)
+        : EraChara.get(arg).talent.get(161)
           ? [
               '「勇者大人，变得这么温顺」',
               '「对自己的性技有自信吗？」',
               '「对这种事很擅长吧！」',
               '「淫乱地更彻底吧。」',
             ]
-          : t(162)
+          : EraChara.get(arg).talent.get(162)
             ? [
                 '「过来，好好吸它！」',
                 '「把腿打开！快点」',
                 '「在做什么呢！给我吞进去！」',
                 '「笨手笨脚的……把屁股抬起来就行啦！」',
               ]
-            : t(163)
+            : EraChara.get(arg).talent.get(163)
               ? [
                   '「习惯肉棒的味道了吗？」',
                   '「好好地侍奉吧！」',
                   '「这么温柔的手法……鸡鸡快爆炸了」',
                   '「居然还有这么淫乱的大小姐。」',
                 ]
-              : t(164)
+              : EraChara.get(arg).talent.get(164)
                 ? [
                     '「不错呢，这冰冷的眼神！」',
                     '「这也是工作吧？」',
                     '「这么冰冷的表情可赚不到钱哦！」',
                     '「完全不会笑的么？YEAH～YEAH！这样」',
                   ]
-                : t(166)
+                : EraChara.get(arg).talent.get(166)
                   ? [
                       '「终于在肉棒前变得温顺了吗？」',
                       '「那个性格恶劣的勇者大人已经成为肉棒的俘虏了？」',
@@ -1288,18 +1281,17 @@ async function log_bitch_sex(arg, place, kyaku, rand = default_rand) {
       5: null,
     };
     if (kyaku === 5) {
-      const t = (i) => era.get(`talent:${arg}:${i}`) || 0;
-      const lines = t(160)
+      const lines = EraChara.get(arg).talent.get(160)
         ? ['「真漂亮啊……」']
-        : t(161)
+        : EraChara.get(arg).talent.get(161)
           ? ['「屁股抬高点啊！」']
-          : t(162)
+          : EraChara.get(arg).talent.get(162)
             ? ['「喘息像在悲鸣似的」']
-            : t(163)
+            : EraChara.get(arg).talent.get(163)
               ? ['「好好接受下贱的种子吧！」']
-              : t(164)
+              : EraChara.get(arg).talent.get(164)
                 ? ['「再缠得紧密点啊……」']
-                : t(166)
+                : EraChara.get(arg).talent.get(166)
                   ? ['「真是难以抗拒你的诱惑啊～」']
                   : ['「挣了多少钱啊？　嗯？」'];
       await era.print(lines[rand_n(lines.length)]); // PRINTDATAL

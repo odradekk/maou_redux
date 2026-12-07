@@ -36,12 +36,13 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { on } = require('#/system/event/registry');
 const { begin, is_state, STATE } = require('#/system/flow/game-state');
 const { kyoten_event } = require('#/system/invasion/invasion-kyoten');
-const { chara } = require('#/facade/chara');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_callname } = require('#/utils/callname-utils');
+const { item_of } = require('#/utils/item-of');
 const { EVENT } = require('#/data/event-name-const');
 const { run_event_newday } = require('#/event/event-nextday');
 const { equip_check } = require('#/system/equip/equip-check');
@@ -143,7 +144,7 @@ async function handle_turnend() {
 
   // 2D 模式（FLAG:502 == 1）的地图重绘（#181 起真身，
   // ere/system/dungeon/labo-map.js 的 geo_output_2）
-  if ((era.get('flag:502') || 0) === 1) {
+  if ((era_flag.map_2d_mode || 0) === 1) {
     await geo_output_2();
   }
 
@@ -158,8 +159,8 @@ async function handle_turnend() {
   }
 
   // 还原前次的调教对象与助手（FLAG:1/FLAG:2，EVENTEND 链记录）
-  era_flag.target = era.get('flag:1') || 0;
-  era_flag.assi = era.get('flag:2') || 0;
+  era_flag.target = era_flag.last_train_target || 0;
+  era_flag.assi = era_flag.last_assistant || 0;
 
   // BEGIN SHOP——覆盖 #PRI 档的暂存值（后写胜出，#6 语义）
   return begin(STATE.SHOP);
@@ -178,8 +179,8 @@ async function settle_in_train_window(target_pool) {
     // 先把 target 指到当前角色——format_autotrain 读的就是它
     era_flag.target = cid;
     autotrain_mod.format_autotrain(); // （#508 真身）
-    chara(cid).invasion.新人 = 0; // CFLAG:506 = 0
-    chara(cid).train.自动调教 = 0; // CFLAG:666 = 0
+    EraChara.get(cid).cflag.set(506, 0); // CFLAG:506 = 0
+    EraChara.get(cid).cflag.set(666, 0); // CFLAG:666 = 0
   }
   // 循环末位不把 target 留在最后一名角色上（本处理器按角色 ID 直迭、不读
   // 该指针；后续模块按既有约定读 target_pool）
@@ -191,7 +192,7 @@ async function settle_in_train_window(target_pool) {
   // 全角色：装备复原；战役中（CFLAG:1 == 12）的角色推进迷宫攻略
   for (const cid of era.getAddedCharacters()) {
     weapon_restore(cid); // #174 起真身
-    if (chara(cid).invasion.状态 === 12) {
+    if (EraChara.get(cid).cflag.get(1) === 12) {
       // 阶段 3 的接入点之一（勇者战役）——#172 起真身。
       // 迷宫深处可能走到结局回标题（#852）：转场目标原样上抛，
       // 结算的其余段落不再执行
@@ -210,17 +211,20 @@ async function settle_in_train_window(target_pool) {
     }
 
     // 战役结束后的复位
-    if ((era.get('flag:400') || 0) === 0 && chara(cid).invasion.状态 === 12) {
-      chara(cid).invasion.状态 = 0;
-      chara(cid).dungeon.已接任务 = 0;
+    if (
+      (era_flag.hero_campaign_active || 0) === 0 &&
+      EraChara.get(cid).cflag.get(1) === 12
+    ) {
+      EraChara.get(cid).cflag.set(1, 0);
+      EraChara.get(cid).cflag.set(534, 0);
     }
 
     // 迷宫攻略分档——阶段 3 的接入点之二：勇者探索中（2）或
     // 迎击中（3）且非 2D 模式（FLAG:502 == 0）走迷宫本体（#172 起真身，
     // H1 的勇者生成让这个检查第一次可达）；2D 模式走地图（#181 起真身，
     // ere/system/dungeon/labo-dungeon-map.js，缺省随机源走 Math.random）。
-    const place = chara(cid).invasion.状态;
-    if ((place === 2 || place === 3) && (era.get('flag:502') || 0) === 0) {
+    const place = EraChara.get(cid).cflag.get(1);
+    if ((place === 2 || place === 3) && (era_flag.map_2d_mode || 0) === 0) {
       // 迷宫深处可能走到结局回标题（#852）：同上一段，转场上抛
       const over = await run_dungeon(cid);
       if (is_state(over)) {
@@ -246,10 +250,10 @@ async function settle_in_train_window(target_pool) {
 
     // 体力回复。此处 TIME 已被 #PRI 档翻转：午后结算（TIME==1，
     // 调教后的夜休）回 MAX/2，午前结算（日推进回合）回 MAX/10
-    if (chara(cid).dungeon.体力 < 1) {
-      chara(cid).dungeon.体力 = 1;
+    if (EraChara.get(cid).base.get(0) < 1) {
+      EraChara.get(cid).base.set(0, 1);
     }
-    const max_hp = era.get(`maxbase:${cid}:0`) || 0;
+    const max_hp = EraChara.get(cid).maxbase.get(0) || 0;
     let heal =
       era_flag.time === 1 ? Math.floor(max_hp / 10) : Math.floor(max_hp / 2);
 
@@ -259,7 +263,7 @@ async function settle_in_train_window(target_pool) {
     heal = Math.floor(heal / (equip_check(cid, 13) + 1));
 
     // 吸血鬼（TALENT:314 == 3）回复三倍
-    if ((era.get(`talent:${cid}:314`) || 0) === 3) {
+    if ((EraChara.get(cid).talent.get(314) || 0) === 3) {
       heal *= 3;
     }
 
@@ -269,47 +273,50 @@ async function settle_in_train_window(target_pool) {
     }
 
     // 休憩标志（CFLAG:503 & 1）：回复翻倍、消费掉一位
-    if (chara(cid).dungeon.休憩 & 1) {
+    if (EraChara.get(cid).cflag.get(503) & 1) {
       heal *= 2;
-      chara(cid).dungeon.休憩 -= 1;
+      EraChara.get(cid).cflag.set(503, EraChara.get(cid).cflag.get(503) + -1);
     }
-    chara(cid).train.灌肠经验 = 0; // CFLAG:A:4 = 0
+    EraChara.get(cid).cflag.set(4, 0); // CFLAG:A:4 = 0
 
     // 快速回复（TALENT:111）×2 / 回复缓慢（112）、虚弱（256）÷2
-    if (era.get(`talent:${cid}:111`)) {
+    if (EraChara.get(cid).talent.get(111)) {
       heal *= 2;
-    } else if (era.get(`talent:${cid}:112`) || era.get(`talent:${cid}:256`)) {
+    } else if (
+      EraChara.get(cid).talent.get(112) ||
+      EraChara.get(cid).talent.get(256)
+    ) {
       heal = Math.floor(heal / 2);
     }
 
-    chara(cid).dungeon.体力 += heal;
-    if (chara(cid).dungeon.体力 > max_hp) {
-      chara(cid).dungeon.体力 = max_hp;
+    EraChara.get(cid).base.set(0, EraChara.get(cid).base.get(0) + heal);
+    if (EraChara.get(cid).base.get(0) > max_hp) {
+      EraChara.get(cid).base.set(0, max_hp);
     }
 
     // 气力回复：侵攻中的勇者按上限/40 缓回（装备 W:8 = 5/13 与
     // 刚强/胆怯修正在内），其余直接回满
     if (place === 2) {
-      const max_wp = era.get(`maxbase:${cid}:1`) || 0;
+      const max_wp = EraChara.get(cid).maxbase.get(1) || 0;
       let mheal = Math.floor(max_wp / 40);
       mheal *= equip_check(cid, 5) + 1;
       mheal = Math.floor(mheal / (equip_check(cid, 13) + 1));
-      if (era.get(`talent:${cid}:12`)) {
+      if (EraChara.get(cid).talent.get(12)) {
         mheal *= 2; // 刚强
-      } else if (era.get(`talent:${cid}:10`)) {
+      } else if (EraChara.get(cid).talent.get(10)) {
         mheal = Math.floor(mheal / 2); // 胆怯
       }
-      chara(cid).dungeon.气力 += mheal;
-      if (chara(cid).dungeon.气力 > max_wp) {
-        chara(cid).dungeon.气力 = max_wp;
+      EraChara.get(cid).base.set(1, EraChara.get(cid).base.get(1) + mheal);
+      if (EraChara.get(cid).base.get(1) > max_wp) {
+        EraChara.get(cid).base.set(1, max_wp);
       }
     } else {
-      chara(cid).dungeon.气力 = era.get(`maxbase:${cid}:1`) || 0;
+      EraChara.get(cid).base.set(1, EraChara.get(cid).maxbase.get(1) || 0);
     }
 
     // 场所复位（不在 2/3/7/8/9/10/11/12 任一特殊状态则归 0）
-    if (![2, 3, 7, 8, 9, 10, 11, 12].includes(chara(cid).invasion.状态)) {
-      chara(cid).invasion.状态 = 0;
+    if (![2, 3, 7, 8, 9, 10, 11, 12].includes(EraChara.get(cid).cflag.get(1))) {
+      EraChara.get(cid).cflag.set(1, 0);
     }
 
     // 容易陷落戒指（W:8 = 6）。RESULT 按佩戴效果取值（#174 起真身）
@@ -317,33 +324,33 @@ async function settle_in_train_window(target_pool) {
     era.println(); // PRINTFORML
     if (
       fall_ring > 0 &&
-      !era.get(`talent:${cid}:69`) &&
-      !era.get(`talent:${cid}:73`)
+      !EraChara.get(cid).talent.get(69) &&
+      !EraChara.get(cid).talent.get(73)
     ) {
       const name = era.get(`callname:${cid}:-1`) ?? '';
       era.print(`${name}手上的粉红色戒指发出诡异的粉色光芒`);
       era.print(`戒指的魔力永久地改变了${name}的身体和心灵`);
       era.print(`${name}身体变得敏感，心中充满了欲望。`);
       await era.waitAnyKey();
-      chara(cid).chara.容易陷落 = 1; // TALENT:A:73 = 1
-      if ((era.get(`juel:${cid}:5`) || 0) < 10000) {
-        era.add(`juel:${cid}:5`, Math.floor(fall_ring / 2)); // 按等级欲情
+      EraChara.get(cid).talent.set(73, 1); // TALENT:A:73 = 1
+      if ((EraChara.get(cid).jewel.get(5) || 0) < 10000) {
+        EraChara.get(cid).jewel.add(5, Math.floor(fall_ring / 2)); // 按等级欲情
       }
     } else if (
       fall_ring > 0 &&
-      !era.get(`talent:${cid}:69`) &&
-      era.get(`talent:${cid}:73`) &&
-      (era.get(`juel:${cid}:5`) || 0) < 10000 &&
+      !EraChara.get(cid).talent.get(69) &&
+      EraChara.get(cid).talent.get(73) &&
+      (EraChara.get(cid).jewel.get(5) || 0) < 10000 &&
       Math.floor(fall_ring / 2) > 0
     ) {
       const name = era.get(`callname:${cid}:-1`) ?? '';
       era.print(`${name}手上的粉红色戒指发出诡异的粉色光芒`);
       era.print(`${name}对情欲的渴求变的更强了。`);
       await era.waitAnyKey();
-      if ((era.get(`juel:${cid}:5`) || 0) < 10000) {
-        era.add(`juel:${cid}:5`, Math.floor(fall_ring / 2));
+      if ((EraChara.get(cid).jewel.get(5) || 0) < 10000) {
+        EraChara.get(cid).jewel.add(5, Math.floor(fall_ring / 2));
       }
-    } else if (fall_ring > 0 && era.get(`talent:${cid}:69`)) {
+    } else if (fall_ring > 0 && EraChara.get(cid).talent.get(69)) {
       const name = era.get(`callname:${cid}:-1`) ?? '';
       era.print(`${name}手上的粉红色戒指发出诡异的粉色光芒`);
       era.print(`然而戒指的魔力对${name}完全没有产生任何效果`);
@@ -358,7 +365,10 @@ async function settle_in_train_window(target_pool) {
     {
       const exp_up = equip_check(cid, 10);
       if (exp_up > 0) {
-        chara(cid).dungeon.战斗经验 += exp_up * 10;
+        EraChara.get(cid).exp.set(
+          80,
+          EraChara.get(cid).exp.get(80) + exp_up * 10,
+        );
       }
     }
 
@@ -366,13 +376,13 @@ async function settle_in_train_window(target_pool) {
     {
       const down = equip_check(cid, 14);
       if (down > 0) {
-        chara(cid).chara.基础攻击 = Math.max(
-          chara(cid).chara.基础攻击 - down,
-          15,
+        EraChara.get(cid).cflag.set(
+          13,
+          Math.max(EraChara.get(cid).cflag.get(13) - down, 15),
         );
-        chara(cid).chara.基础防御 = Math.max(
-          chara(cid).chara.基础防御 - down,
-          15,
+        EraChara.get(cid).cflag.set(
+          14,
+          Math.max(EraChara.get(cid).cflag.get(14) - down, 15),
         );
       }
     }
@@ -380,33 +390,33 @@ async function settle_in_train_window(target_pool) {
     // 支配（W:8 = 9）与异种婚姻/使役的伙伴决定
     {
       const dominate = equip_check(cid, 9);
-      if (era.get(`talent:${cid}:159`)) {
+      if (EraChara.get(cid).talent.get(159)) {
         // 异种婚姻：结婚对象必定使役（CFLAG:601 是对象 NO，100-199 段之外无效）
-        let partner = era.get(`cflag:${cid}:601`) || 0;
+        let partner = EraChara.get(cid).cflag.get(601) || 0;
         if (partner < 100 || partner >= 200) {
           partner = 0;
         }
-        chara(cid).system.从属怪物 = partner;
+        EraChara.get(cid).cflag.set(570, partner);
         if (partner === 0) {
           // 初始化的情况下失去异种婚姻
-          chara(cid).chara.异种婚姻 = 0;
+          EraChara.get(cid).talent.set(159, 0);
         }
-      } else if (dominate > 0 && chara(cid).invasion.状态 === 3) {
+      } else if (dominate > 0 && EraChara.get(cid).cflag.get(1) === 3) {
         // 迎击中的勇者按阶层（CFLAG:501）分配从属怪物：阶层越高怪物号越大；
         // 8 层以上有一成概率换成稀有怪物（191-193），前提是魔王持有该怪物
-        let partner = (era.get(`cflag:${cid}:501`) || 0) - 1;
+        let partner = (EraChara.get(cid).cflag.get(501) || 0) - 1;
         partner *= 10;
         partner += 100 + rand(5);
-        if ((era.get(`cflag:${cid}:501`) || 0) >= 8 && rand(10) === 0) {
+        if ((EraChara.get(cid).cflag.get(501) || 0) >= 8 && rand(10) === 0) {
           const rare = 191 + rand(3);
-          if ((era.get(`item:${rare}`) || 0) > 0) {
+          if ((item_of(rare).count || 0) > 0) {
             partner = rare;
           }
         }
-        chara(cid).system.从属怪物 = partner;
-      } else if (era.get(`talent:${cid}:265`)) {
+        EraChara.get(cid).cflag.set(570, partner);
+      } else if (EraChara.get(cid).talent.get(265)) {
         // 使役：无伙伴时随机取得（阶层越低概率越高；极稀有超强使役）
-        if (chara(cid).system.从属怪物 === 0) {
+        if (EraChara.get(cid).cflag.get(570) === 0) {
           let x = 0;
           for (x = 0; x < 9; x += 1) {
             if (rand(3) === 0) {
@@ -421,10 +431,10 @@ async function settle_in_train_window(target_pool) {
           if (rand(50) === 0) {
             x = 191 + rand(3);
           }
-          chara(cid).system.从属怪物 = x;
+          EraChara.get(cid).cflag.set(570, x);
         }
       } else {
-        chara(cid).system.从属怪物 = 0;
+        EraChara.get(cid).cflag.set(570, 0);
       }
     }
 
@@ -432,7 +442,7 @@ async function settle_in_train_window(target_pool) {
     {
       const brainwash = equip_check(cid, 15);
       era.println(); // PRINTFORML
-      if (brainwash > 0 && era.get(`talent:${cid}:152`)) {
+      if (brainwash > 0 && EraChara.get(cid).talent.get(152)) {
         const name = era.get(`callname:${cid}:-1`) ?? '';
         era.print(`${name}手上的灰色戒指发出奇异的魔法波动`);
         era.print(`一个声音在${name}的脑内不断重复，服从……服从……服从……`);
@@ -443,11 +453,11 @@ async function settle_in_train_window(target_pool) {
         await era.waitAnyKey();
       } else if (
         brainwash > 0 &&
-        chara(cid).invasion.状态 === 2 &&
-        !era.get(`talent:${cid}:152`)
+        EraChara.get(cid).cflag.get(1) === 2 &&
+        !EraChara.get(cid).talent.get(152)
       ) {
         const name = era.get(`callname:${cid}:-1`) ?? '';
-        chara(cid).invasion.状态 = 0;
+        EraChara.get(cid).cflag.set(1, 0);
         era.print(`${name}手上的灰色戒指发出奇异的魔法波动`);
         era.print(`一个声音在${name}的脑内不断重复，服从……服从……服从……`);
         era.print(
@@ -455,25 +465,25 @@ async function settle_in_train_window(target_pool) {
         );
         era.print(`${name}成了魔王的俘虏。`);
         await era.waitAnyKey();
-        chara(cid).invasion.新人 = 1; // CFLAG:506 = 1
-        chara(cid).invasion.回城标志 = 0; // CFLAG:507 = 0
+        EraChara.get(cid).cflag.set(506, 1); // CFLAG:506 = 1
+        EraChara.get(cid).cflag.set(507, 0); // CFLAG:507 = 0
         party_del(cid); // #172 起真身
-        chara(cid).system.顺从 += 1; // ABL:A:10 += 1
+        EraChara.get(cid).abl.set(10, EraChara.get(cid).abl.get(10) + 1); // ABL:A:10 += 1
       } else if (
         brainwash > 0 &&
-        chara(cid).system.顺从 < brainwash &&
-        !era.get(`talent:${cid}:152`)
+        EraChara.get(cid).abl.get(10) < brainwash &&
+        !EraChara.get(cid).talent.get(152)
       ) {
         const name = era.get(`callname:${cid}:-1`) ?? '';
         era.print(`${name}手上的灰色戒指发出奇异的魔法波动`);
         era.print(`一个声音在${name}的脑内不断重复，服从……服从……服从……`);
         era.print(`${name}对魔王的顺从程度增加了`);
         await era.waitAnyKey();
-        chara(cid).system.顺从 += 1; // ABL:A:10 += 1
+        EraChara.get(cid).abl.set(10, EraChara.get(cid).abl.get(10) + 1); // ABL:A:10 += 1
       } else if (
         brainwash > 0 &&
-        chara(cid).system.顺从 >= brainwash &&
-        !era.get(`talent:${cid}:152`)
+        EraChara.get(cid).abl.get(10) >= brainwash &&
+        !EraChara.get(cid).talent.get(152)
       ) {
         const name = era.get(`callname:${cid}:-1`) ?? '';
         era.print(`${name}手上的灰色戒指发出奇异的魔法波动`);
@@ -483,20 +493,26 @@ async function settle_in_train_window(target_pool) {
     }
 
     // 好感度减少（侵攻中的勇者，好感 > 100 时每日衰减 RAND:100）
-    if (chara(cid).invasion.状态 === 2 && chara(cid).chara.好感度 > 100) {
-      chara(cid).chara.好感度 -= rand(100);
+    if (
+      EraChara.get(cid).cflag.get(1) === 2 &&
+      EraChara.get(cid).cflag.get(2) > 100
+    ) {
+      EraChara.get(cid).cflag.set(
+        2,
+        EraChara.get(cid).cflag.get(2) + -rand(100),
+      );
     }
 
     // 头发生长（eraWIZ 流用改変）：长到 51/201 时播报。发色一段调
     // get_look_info(cid, '发色(颜色)')（#565 起真身，形容词表的「红色」形），
     // 「的」随之补回——整句拼成一行输出
-    if ((era.get(`talent:${cid}:302`) || 0) <= 201) {
-      chara(cid).chara.头发长度 += 1;
-      const hair = chara(cid).chara.头发长度;
+    if ((EraChara.get(cid).talent.get(302) || 0) <= 201) {
+      EraChara.get(cid).talent.set(302, EraChara.get(cid).talent.get(302) + 1);
+      const hair = EraChara.get(cid).talent.get(302);
       if (hair === 51 || hair === 201) {
         const name = era.get(`callname:${cid}:-1`) ?? '';
         const beauty =
-          (era.get(`talent:${cid}:312`) || 0) === 22 ? '美丽的' : '';
+          (EraChara.get(cid).talent.get(312) || 0) === 22 ? '美丽的' : '';
         era.print(
           `${name}${beauty}${get_look_info(cid, '发色(颜色)')}的${
             hair === 51 ? '头发半长，到肩膀了。' : '头发很长，长发及腰。'
@@ -507,13 +523,13 @@ async function settle_in_train_window(target_pool) {
 
     // 阴毛生长：TALENT:310 追上 311 停止（125 是「不生长」素质）
     if (
-      (era.get(`talent:${cid}:310`) || 0) <
-        (era.get(`talent:${cid}:311`) || 0) &&
-      !era.get(`talent:${cid}:125`) &&
-      (era.get(`talent:${cid}:310`) || 0) <= 200
+      (EraChara.get(cid).talent.get(310) || 0) <
+        (EraChara.get(cid).talent.get(311) || 0) &&
+      !EraChara.get(cid).talent.get(125) &&
+      (EraChara.get(cid).talent.get(310) || 0) <= 200
     ) {
-      chara(cid).chara.阴毛状态 += 1;
-      const growth = chara(cid).chara.阴毛状态;
+      EraChara.get(cid).talent.set(310, EraChara.get(cid).talent.get(310) + 1);
+      const growth = EraChara.get(cid).talent.get(310);
       if ([2, 21, 51, 101, 151, 201].includes(growth)) {
         const name = era.get(`callname:${cid}:-1`) ?? '';
         const charm = {
@@ -521,7 +537,7 @@ async function settle_in_train_window(target_pool) {
           14: '臀部阴影中',
           15: '美丽大腿根',
           22: '艳丽',
-        }[era.get(`talent:${cid}:312`) || 0];
+        }[EraChara.get(cid).talent.get(312) || 0];
         const state_word = {
           2: '汗毛长出来了。',
           21: '汗毛长满了。',
@@ -534,9 +550,15 @@ async function settle_in_train_window(target_pool) {
         era.print(
           `${name}${charm ?? ''}的阴阜上，${get_look_info(cid, '发色(颜色)')}的${state_word}`,
         );
-        if (chara(cid).chara.阴毛状态 >= (era.get(`talent:${cid}:311`) || 0)) {
+        if (
+          EraChara.get(cid).talent.get(310) >=
+          (EraChara.get(cid).talent.get(311) || 0)
+        ) {
           // 长满即钳到目标值
-          chara(cid).chara.阴毛状态 = era.get(`talent:${cid}:311`) || 0;
+          EraChara.get(cid).talent.set(
+            310,
+            EraChara.get(cid).talent.get(311) || 0,
+          );
         }
       }
     }
@@ -547,12 +569,12 @@ async function settle_in_train_window(target_pool) {
   // 的调教窗口内，口上/装备通道的调教域表都在）。EXECUTION_MINI 只出现在
   // 注释里、不是调用点，不进批处理清单。FLAG:5 的位 3 开局为 0
   //（EVENTFIRST 开局置 17179934119）
-  if ((era.get('flag:5') || 0) & 8) {
+  if ((era_flag.game_settings || 0) & 8) {
     await auto_execution();
   }
 
   // 「战斗日志 SKIP 中断」开关（FLAG:5 位 9）开着则强制等键
-  if (((era.get('flag:5') || 0) >> 9) & 1) {
+  if (((era_flag.game_settings || 0) >> 9) & 1) {
     await era.waitAnyKey(true); // FORCEWAIT
   } else {
     await era.waitAnyKey(); // WAIT
@@ -569,9 +591,9 @@ async function settle_in_train_window(target_pool) {
   // 衰减后各领域按领域号调 kyoten_event（本体在侵略域的同目录
   // invasion-kyoten.js，不再反向引用画面）
   await decay_invasion_degree(1, {
-    conquered: era.get('flag:82') || 0, // 人间界征服完了
-    degree: () => era.get('flag:81') || 0, // 人间界侵攻度
-    write: (v) => era.set('flag:81', v),
+    conquered: era_flag.human_realm_fallen || 0, // 人间界征服完了
+    degree: () => era_flag.human_realm_invasion || 0, // 人间界侵攻度
+    write: (v) => (era_flag.human_realm_invasion = v),
     resist_text: '人间界的军队反抗着魔王军的侵略………',
     lost_text: '*人间界的侵略度减少了*',
     reconquer_resist_text: '人间界的军队为了夺回领地、反抗着魔王军………',
@@ -579,9 +601,9 @@ async function settle_in_train_window(target_pool) {
     reconquer_rand: 6,
   });
   await decay_invasion_degree(2, {
-    conquered: era.get('flag:87') || 0, // 精灵领域征服完了
-    degree: () => era.get('flag:86') || 0, // 精灵领域侵攻度
-    write: (v) => era.set('flag:86', v),
+    conquered: era_flag.elf_realm_conquered || 0, // 精灵领域征服完了
+    degree: () => era_flag.elf_realm_invasion || 0, // 精灵领域侵攻度
+    write: (v) => (era_flag.elf_realm_invasion = v),
     resist_text: '精灵族的抵抗组织反抗着魔王军………',
     lost_text: '*精灵领域的侵略度减少了*',
     reconquer_resist_text: '精灵族的抵抗组织为了夺回领地、反抗着魔王军………',
@@ -589,9 +611,9 @@ async function settle_in_train_window(target_pool) {
     reconquer_rand: 5,
   });
   await decay_invasion_degree(3, {
-    conquered: era.get('flag:89') || 0, // 龙山征服完了
-    degree: () => era.get('flag:88') || 0, // 龙山侵攻度
-    write: (v) => era.set('flag:88', v),
+    conquered: era_flag.dragon_realm_conquered || 0, // 龙山征服完了
+    degree: () => era_flag.dragon_realm_invasion || 0, // 龙山侵攻度
+    write: (v) => (era_flag.dragon_realm_invasion = v),
     resist_text: '成群的龙抵抗着魔王的军队………',
     lost_text: '*龙之山脉的侵略度减少了*',
     reconquer_resist_text: '成群的龙为了夺回领地、反抗着魔王军………',
@@ -599,9 +621,9 @@ async function settle_in_train_window(target_pool) {
     reconquer_rand: 4,
   });
   await decay_invasion_degree(4, {
-    conquered: era.get('flag:91') || 0, // 天界征服完了
-    degree: () => era.get('flag:90') || 0, // 天界侵攻度
-    write: (v) => era.set('flag:90', v),
+    conquered: era_flag.heaven_conquered || 0, // 天界征服完了
+    degree: () => era_flag.heaven_invasion || 0, // 天界侵攻度
+    write: (v) => (era_flag.heaven_invasion = v),
     resist_text: '天界的军队抵抗着魔王军………',
     lost_text: '*天界的侵略度减少了*',
     reconquer_resist_text: '天界的军队为了夺回领地、反抗着魔王军………',
@@ -618,33 +640,34 @@ async function settle_in_train_window(target_pool) {
   // 魔王的回复：午前结算（TIME==0，日推进的回合）+1400，午后结算
   // +1000；战役中（FLAG:400 > 0）气力改为 -10。TIME 已被 #PRI 翻转
   const maou_heal = era_flag.time === 0 ? 1400 : 1000;
-  chara(0).dungeon.体力 += maou_heal;
-  const maou_max_hp = era.get('maxbase:0:0') || 0;
-  if (chara(0).dungeon.体力 > maou_max_hp) {
-    chara(0).dungeon.体力 = maou_max_hp;
+  EraChara.get(0).base.set(0, EraChara.get(0).base.get(0) + maou_heal);
+  const maou_max_hp = EraChara.get(0).maxbase.get(0) || 0;
+  if (EraChara.get(0).base.get(0) > maou_max_hp) {
+    EraChara.get(0).base.set(0, maou_max_hp);
   }
-  const maou_wp_heal = (era.get('flag:400') || 0) > 0 ? -10 : maou_heal;
-  chara(0).dungeon.气力 += maou_wp_heal;
-  const maou_max_wp = era.get('maxbase:0:1') || 0;
-  if (chara(0).dungeon.气力 > maou_max_wp) {
-    chara(0).dungeon.气力 = maou_max_wp;
+  const maou_wp_heal =
+    (era_flag.hero_campaign_active || 0) > 0 ? -10 : maou_heal;
+  EraChara.get(0).base.set(1, EraChara.get(0).base.get(1) + maou_wp_heal);
+  const maou_max_wp = EraChara.get(0).maxbase.get(1) || 0;
+  if (EraChara.get(0).base.get(1) > maou_max_wp) {
+    EraChara.get(0).base.set(1, maou_max_wp);
   }
 
   // 战役败北检查（#469 起真身）：气力刚被本函数扣到 <= 0（战役中每回合
   // -10）即战役失败。播报文案写「体力耗尽」，判定用的是气力（BASE:MASTER:1）
   // ——文案与判定变量的这一不一致按现状保留。
-  if (era_flag.hero_campaign_active >= 1 && chara(0).dungeon.气力 <= 0) {
+  if (era_flag.hero_campaign_active >= 1 && EraChara.get(0).base.get(1) <= 0) {
     era.print(`***${chara_callname(0)}的体力耗尽了***`);
     await era.waitAnyKey();
     era.print('战役结束了');
     await era.waitAnyKey();
     era_flag.hero_campaign_active = 0;
-    chara(0).dungeon.气力 = 1;
+    EraChara.get(0).base.set(1, 1);
     for (const cid of era.getAddedCharacters()) {
-      if (chara(cid).invasion.状态 === 12) {
+      if (EraChara.get(cid).cflag.get(1) === 12) {
         party_del(cid);
-        chara(cid).invasion.状态 = 0;
-        chara(cid).invasion.回城标志 = 0;
+        EraChara.get(cid).cflag.set(1, 0);
+        EraChara.get(cid).cflag.set(507, 0);
       }
     }
   }
@@ -663,9 +686,12 @@ async function settle_in_train_window(target_pool) {
     // 连目标都不返回），婚后事件跑完即顺接后文。若把它的返回值当出口上抛，
     // 主循环会拿到同状态的 TURNEND 并无限重进本状态。
     await marriage_day(cid, undefined, false);
-    if ((era.get('flag:400') || 0) === 0 && chara(cid).invasion.状态 === 12) {
-      chara(cid).invasion.状态 = 0;
-      chara(cid).dungeon.已接任务 = 0;
+    if (
+      (era_flag.hero_campaign_active || 0) === 0 &&
+      EraChara.get(cid).cflag.get(1) === 12
+    ) {
+      EraChara.get(cid).cflag.set(1, 0);
+      EraChara.get(cid).cflag.set(534, 0);
     }
   }
 

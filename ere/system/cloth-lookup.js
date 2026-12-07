@@ -25,16 +25,16 @@
 
 'use strict';
 
-const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 
 /** CFLAG:41（上衣类型）的读数缺省处理（未声明下标 undefined → 0，#13） */
 function cloth_main_type(cid) {
-  return era.get(`cflag:${cid}:41`) || 0;
+  return EraChara.get(cid).cflag.get(41) || 0;
 }
 
 /** CFLAG:42（特别服装类型）的读数缺省处理 */
 function cloth_special_type(cid) {
-  return era.get(`cflag:${cid}:42`) || 0;
+  return EraChara.get(cid).cflag.get(42) || 0;
 }
 
 /**

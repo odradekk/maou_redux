@@ -102,6 +102,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { arcana_fort } = require('#/system/invasion/invasion-arcana-fort');
@@ -114,7 +115,6 @@ const {
 const { print_progress_line } = require('#/system/invasion/invasion-progress');
 const { campaign_menu } = require('#/page/page-campaign');
 const { change_screen } = require('#/utils/screen-change');
-const { chara } = require('#/facade/chara');
 const { pad_left } = require('#/utils/display-width');
 const { COUNT_RULE } = require('#/utils/input-rule');
 // sengen_video 与 sengen_video_bonus 的十二处 ×小数 用 times 而非 times_exact：
@@ -350,7 +350,7 @@ async function sengen_video(rand = default_rand) {
         }
         // 两种酬劳都付不起：重问（与犒赏按钮的显示条件互补，见函数 JSDoc）
         if (
-          count >= chara(0).event.勋章经验 &&
+          count >= EraChara.get(0).exp.get(81) &&
           count * 5000 >= era_flag.money
         ) {
           era.print('没有足够的奖赏来打动奸商');
@@ -371,7 +371,7 @@ async function sengen_video(rand = default_rand) {
         if (base * 5000 < era_flag.money) {
           era.printButton('犒赏金币', 1);
         }
-        if (base < chara(0).event.勋章经验) {
+        if (base < EraChara.get(0).exp.get(81)) {
           era.printButton('犒赏勋章', 2);
         }
         // $INPUT_LOOP_TMP2（无效输入重问；投放前的检查保证至少有一枚按钮）
@@ -383,9 +383,9 @@ async function sengen_video(rand = default_rand) {
             era_exflag.legit_money -= base * 5000; // EX_FLAG:4444 -=
             break;
           }
-          if (pay === 2 && base < chara(0).event.勋章经验) {
+          if (pay === 2 && base < EraChara.get(0).exp.get(81)) {
             era.print(`犒赏了奸商${base}枚勋章`);
-            chara(0).event.勋章经验 -= base; // EXP:0:81 -= M
+            EraChara.get(0).exp.set(81, EraChara.get(0).exp.get(81) - base); // EXP:0:81 -= M
             break;
           }
           // ELSE → GOTO INPUT_LOOP_TMP2
@@ -409,7 +409,7 @@ async function sengen_video(rand = default_rand) {
       if (era_flag.money > 50000) {
         era.printButton('支付金币', 1);
       }
-      if (chara(0).event.勋章经验 > 5) {
+      if (EraChara.get(0).exp.get(81) > 5) {
         era.printButton('支付勋章', 2);
       }
       era.printButton('离开', SENGEN_LEAVE_KEY);
@@ -422,9 +422,9 @@ async function sengen_video(rand = default_rand) {
           era_exflag.legit_money -= 50000;
           break;
         }
-        if (pay === 2 && chara(0).event.勋章经验 > 5) {
+        if (pay === 2 && EraChara.get(0).exp.get(81) > 5) {
           era.print('犒赏了奸商5枚勋章');
-          chara(0).event.勋章经验 -= 5;
+          EraChara.get(0).exp.set(81, EraChara.get(0).exp.get(81) - 5);
           break;
         }
         if (pay === SENGEN_LEAVE_KEY) {
@@ -571,11 +571,11 @@ async function post_conquest_menu(rand = default_rand) {
     (era_exflag.route_33 >= 501 && era_exflag.route_33 < 540) ||
     (era_exflag.route_33 >= 541 && era_exflag.route_33 < 560);
   if (route_33_open) {
-    print_progress_line('天神宫侵攻度', era.get('flag:101') || 0, 10000);
+    print_progress_line('天神宫侵攻度', era_flag.kojo_exists_1 || 0, 10000);
   } else if (era_exflag.shrine_stage >= 4) {
     print_progress_line(
       '淫乱意志的神宫侵攻度',
-      era.get('flag:101') || 0,
+      era_flag.kojo_exists_1 || 0,
       10000,
     );
   }

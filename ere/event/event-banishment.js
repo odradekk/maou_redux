@@ -11,6 +11,7 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const {
   family_bits,
   former_life_fate,
@@ -19,11 +20,9 @@ const {
   apply_prestige,
   archive_fate,
   dispose_character,
-  get,
   she,
 } = require('#/event/event-execution-common');
 const { banishment_koujo } = require('#/kojo/kojo-system');
-const { chara } = require('#/facade/chara');
 const era_flag = require('#/era-utils/era-flag');
 const { search_family } = require('#/system/chara/chara-family');
 const { chara_callname } = require('#/utils/callname-utils');
@@ -34,8 +33,15 @@ const { default_rand } = require('#/utils/numeric');
 // 契机、喜好、阴茎状态及家族构成。ABL:3/11/13/17/21/22/32/39 = 肛门
 // 感觉/欲望/侍奉技术/露出癖/抖M/百合/精液中毒/兽奸中毒；EXP:56/70/74
 // = 兽奸/拍摄/卖淫经验。其余 TALENT 数字是分支条件直接判定的素质位。
+// 族名是运行期参数，套件没有「按表名取表」入口，只能表驱动
+const FAMILY_VIEW = {
+  abl: (cid) => EraChara.get(cid).abl,
+  talent: (cid) => EraChara.get(cid).talent,
+  exp: (cid) => EraChara.get(cid).exp,
+};
+
 function has(cid, family, index) {
-  return get(`${family}:${cid}:${index}`) !== 0;
+  return FAMILY_VIEW[family](cid).get(index) !== 0;
 }
 
 async function printw(text) {
@@ -148,19 +154,19 @@ async function ordinary_fate(cid) {
       );
       return has(cid, 'talent', 122) ? '性爱变态' : '淫娃荡妇';
     }
-    if (has(cid, 'abl', 39) || get(`talent:${cid}:317`) === 12) {
+    if (has(cid, 'abl', 39) || EraChara.get(cid).talent.get(317) === 12) {
       await printw(
         `由于只拍摄兽奸视频，${name}“只艹动物”的名头已经变得非常响亮了呢……`,
       );
       return '动物爱好者';
     }
-    if (has(cid, 'talent', 121) && get(`talent:${cid}:318`) === 1) {
+    if (has(cid, 'talent', 121) && EraChara.get(cid).talent.get(318) === 1) {
       await printw(
         `${name}作为扶她女优，却总是喜欢在视频中炫耀自己巨大阴茎。不过这种行为也让她变得非常出名。`,
       );
       return '行行行，你JB大你先射';
     }
-    if (has(cid, 'talent', 121) && get(`talent:${cid}:318`) === 2) {
+    if (has(cid, 'talent', 121) && EraChara.get(cid).talent.get(318) === 2) {
       await printw(
         `扶她化的${name}非常出名，因为总是在水晶球视频中露出自己的短小包茎还总是射得一塌糊涂。`,
       );
@@ -203,11 +209,11 @@ async function ordinary_fate(cid) {
       );
       return has(cid, 'talent', 122) ? '乳头开发男优' : '乳头开发女优';
     }
-    if (get(`abl:${cid}:17`) > 0) {
+    if (EraChara.get(cid).abl.get(17) > 0) {
       await printw(`${name}因为热衷于野外暴露下体的性爱视频而远近闻名……`);
       return '野战';
     }
-    if (get(`abl:${cid}:21`) > 0) {
+    if (EraChara.get(cid).abl.get(21) > 0) {
       await printw(
         `因为嗜好被各种调教的被虐狂，${name}在水晶球前的奴隶姿态成为了热议话题。`,
       );
@@ -219,7 +225,7 @@ async function ordinary_fate(cid) {
       );
       return has(cid, 'talent', 122) ? '自慰男优' : '自慰女优';
     }
-    if (get(`talent:${cid}:317`) === 13) {
+    if (EraChara.get(cid).talent.get(317) === 13) {
       await printw(
         `由于${name}热衷于在各种性器官上穿环的变态行为，成为了知名的肉体改造发烧友。`,
       );
@@ -237,7 +243,7 @@ async function ordinary_fate(cid) {
       );
       return man ? '眼镜男优' : '眼镜女优';
     }
-    if (get(`talent:${cid}:314`) === 1) {
+    if (EraChara.get(cid).talent.get(314) === 1) {
       await printw(`${name}作为“那个在视频里总是喜欢艹橡树的变态精灵”出名了。`);
       return man ? '恋物癖男优' : '恋物癖女优';
     }
@@ -261,61 +267,61 @@ async function ordinary_fate(cid) {
     );
     return '药物中毒的娼妓';
   }
-  if ([3, 18].includes(get(`talent:${cid}:316`))) {
+  if ([3, 18].includes(EraChara.get(cid).talent.get(316))) {
     await printw(
       `曾经的信仰被唾弃，${name}开始寻找新的精神寄托。终于，在新兴宗教信徒的淫乱性爱派对中，${she(cid)}似乎找到了归宿……`,
     );
     return '新兴宗教的信者';
   }
-  if ([4, 11].includes(get(`talent:${cid}:317`))) {
+  if ([4, 11].includes(EraChara.get(cid).talent.get(317))) {
     await printw(
       `${name}经历了漫长的旅途后终于回到了故乡。看着曾经的爱人与其伴侣相对微笑的场景，${she(cid)}又默默地消失在黑暗中……`,
     );
     return '下落不明';
   }
-  if (get(`talent:${cid}:316`) === 7) {
+  if (EraChara.get(cid).talent.get(316) === 7) {
     await printw(
       `当初为了拯救大家的${name}回到故乡，看着已经荒芜落败的村庄，被已经成为奴隶的原村人捕获，成为大家公用的泄欲肉便器，还被迫挂着一块木牌，上面刻着“对不起”……`,
     );
     return '慰安用肉便器';
   }
-  if (get(`talent:${cid}:315`) === 8) {
+  if (EraChara.get(cid).talent.get(315) === 8) {
     const bits = family_bits(cid);
     await printw(
       `身为原贵族的${name}回到家乡后得知，自己的家族早已没落。${bits.sister && bits.younger_sister ? `${name}原本身为美丽贵妇的姐妹们、如今只能在妓院卖淫为生。` : bits.sister ? `${name}原本身为美丽贵妇的姐姐、如今只能在妓院卖淫为生。` : bits.younger_sister ? `${name}原本身为美丽贵妇的妹妹、如今只能在妓院卖淫为生。` : ''}而成为娼妓的${name}如今，被当初自己所看不起的低等市民日夜奸淫着……`,
     );
     return '高级娼妓';
   }
-  if (get(`talent:${cid}:316`) === 2) {
+  if (EraChara.get(cid).talent.get(316) === 2) {
     await printw(
       `曾经身为勇者的${name}当初为了冒险，欠下了一大笔债。如今被债务人找上，为了还清债务舍弃了最后的尊严开始工作；如今身为变态性癖富豪的玩物，只要主人命令，连大便都要含笑吞下呢……`,
     );
     return '下等娼妓';
   }
-  if (get(`talent:${cid}:317`) === 8) {
+  if (EraChara.get(cid).talent.get(317) === 8) {
     const bits = family_bits(cid);
     await printw(
       `${family_words(bits, 'loved')}${name}回到家乡，发现自己的家庭早已债台高筑、支离破碎。${name}的${family_words(bits, 'all')}为了偿还欠债，出演了一部${family_words(bits, 'theme')}水晶球色情视频，${name}自己也加入了进去，${family_words(bits, 'act')}感觉自己所有关于家庭的美好回忆都崩坏了……`,
     );
     return man ? '乱伦男忧' : '乱伦女忧';
   }
-  if (get(`abl:${cid}:39`) > 0) {
+  if (EraChara.get(cid).abl.get(39) > 0) {
     await printw(`没多久，${name}在草丛中和流浪野狗交尾的身姿被人发现……`);
     return has(cid, 'talent', 122) ? '兽奸变态' : '变态兽奸女';
   }
-  if (get(`abl:${cid}:32`) > 0) {
+  if (EraChara.get(cid).abl.get(32) > 0) {
     await printw(
       `没多久，某处公共厕所里五花八门的涂鸦中，混杂着出现了${name}的名字和联系方式。「好想喝乳白色的“果汁”。等你联络哟？？」`,
     );
     return '精液便器';
   }
-  if (get(`abl:${cid}:17`) > 0) {
+  if (EraChara.get(cid).abl.get(17) > 0) {
     await printw(
       `一段时间后，有人发现了${name}趁着夜色在街道上全裸自慰的身影，成为了这条街上有名的痴${man ? '汉' : '女'}。`,
     );
     return '露出狂';
   }
-  if (get(`abl:${cid}:21`) > 0) {
+  if (EraChara.get(cid).abl.get(21) > 0) {
     await printw(
       `一段时间后，${name}以大众情妇的身份出现在盗贼团中，被当成受虐母猪一样对待依然乐此不疲……`,
     );
@@ -327,7 +333,7 @@ async function ordinary_fate(cid) {
     );
     return '自慰狂';
   }
-  if (has(cid, 'talent', 121) && get(`talent:${cid}:318`) === 2) {
+  if (has(cid, 'talent', 121) && EraChara.get(cid).talent.get(318) === 2) {
     await printw(
       `身为扶她的${name}因为自己的短小包茎无法满足女性，只能靠看水晶球里的色情影片来发泄因为扶她化而产生的、对女性肉体的饥渴……`,
     );
@@ -345,7 +351,7 @@ async function ordinary_fate(cid) {
     );
     return '肮脏的屁眼交易';
   }
-  const favorite = get(`talent:${cid}:317`);
+  const favorite = EraChara.get(cid).talent.get(317);
   if (favorite === 3) {
     await printw(
       `喜欢唱歌的${name}决定以歌手的身份工作养活自己。可是没人喜欢${name}的歌，最近已经沦为便宜画家的裸体模特……`,
@@ -370,7 +376,7 @@ async function ordinary_fate(cid) {
     );
     return '不入流的小说家';
   }
-  const former = get(`talent:${cid}:315`);
+  const former = EraChara.get(cid).talent.get(315);
   if (former === 5) {
     await printw(`${name}又回到了过去卖淫的生活中，站在街头招揽生意……`);
     return '娼妓';
@@ -390,7 +396,7 @@ async function ordinary_fate(cid) {
 async function narrate_former_life(cid) {
   const name = chara_callname(cid);
   const man = has(cid, 'talent', 122);
-  switch (get(`talent:${cid}:315`)) {
+  switch (EraChara.get(cid).talent.get(315)) {
     case 0:
       await printw(`之后，${name}的下落不明……`);
       return;
@@ -404,11 +410,11 @@ async function narrate_former_life(cid) {
       await printw(`总之，${name}以学生的身份，尽情“享受”着生活。`);
       return;
     case 2:
-      if (get(`abl:${cid}:13`) > 0 || has(cid, 'talent', 52))
+      if (EraChara.get(cid).abl.get(13) > 0 || has(cid, 'talent', 52))
         await printw(
           `${name}十分享受被舔弄阴茎时少年神官那愉悦和苦闷并存的神情。`,
         );
-      if (get(`abl:${cid}:3`) > 0 || has(cid, 'talent', 106))
+      if (EraChara.get(cid).abl.get(3) > 0 || has(cid, 'talent', 106))
         await printw(
           `${name}因为无法抗拒尻穴性交的背德感，偷偷地进行着尻穴买春的行为。`,
         );
@@ -419,7 +425,7 @@ async function narrate_former_life(cid) {
         await printw(
           `${name}坦然面对自己的过去，与同样职业的农民结婚后，每日下地辛勤地耕作。`,
         );
-      if (get(`exp:${cid}:56`) >= 5)
+      if (EraChara.get(cid).exp.get(56) >= 5)
         await printw(
           `似乎${name}无法忘却那些交尾的经验，他们家农耕用的家畜似乎都很活跃呢……`,
         );
@@ -430,16 +436,16 @@ async function narrate_former_life(cid) {
         await printw(
           `${name}坦然面对自己的过去，努力工作，修补渔网的工作越来越得心应手。`,
         );
-      if (get(`exp:${cid}:74`) >= 5)
+      if (EraChara.get(cid).exp.get(74) >= 5)
         await printw(
           `偶尔有商船停泊${name}所在的渔村时，${she(cid)}也会张开双腿挣点外快。`,
         );
       await printw(`总之，${name}成为了一名渔夫，过着平凡的生活。`);
       return;
     case 5:
-      if (get(`abl:${cid}:21`) > 0)
+      if (EraChara.get(cid).abl.get(21) > 0)
         await printw(`身为抖M的${name}手活不错，在店里很受欢迎。`);
-      if (get(`abl:${cid}:17`) > 0 || has(cid, 'talent', 28))
+      if (EraChara.get(cid).abl.get(17) > 0 || has(cid, 'talent', 28))
         await printw(
           `${name}喜欢在公开场合卖淫做爱取乐，反而要向围观群众收票钱……`,
         );
@@ -447,7 +453,7 @@ async function narrate_former_life(cid) {
       return;
     case 6:
       if (
-        get(`abl:${cid}:22`) > 0 ||
+        EraChara.get(cid).abl.get(22) > 0 ||
         has(cid, 'talent', 81) ||
         has(cid, 'talent', 82)
       )
@@ -466,7 +472,7 @@ async function narrate_former_life(cid) {
     case 8:
       await printw(`身为原贵族的${name}回到家族，过着和之前一样的生活。`);
       if (
-        get(`abl:${cid}:11`) > 0 ||
+        EraChara.get(cid).abl.get(11) > 0 ||
         has(cid, 'talent', 102) ||
         has(cid, 'talent', 60)
       )
@@ -476,21 +482,21 @@ async function narrate_former_life(cid) {
       await printw(`总之，${name}又回到了贵族社交圈之中。`);
       return;
     case 9:
-      if (get(`exp:${cid}:70`) >= 5)
+      if (EraChara.get(cid).exp.get(70) >= 5)
         await printw(
           `因为曾经拍摄的水晶球视频流出，${name}回到贫民区后，邻居的男性都蜂拥而至……`,
         );
       await printw(`总之，${name}回到了贫民的生活中。`);
       return;
     case 10:
-      if (get(`abl:${cid}:17`) > 0 || has(cid, 'talent', 28))
+      if (EraChara.get(cid).abl.get(17) > 0 || has(cid, 'talent', 28))
         await printw(
           `${name}十分享受那些躲在周围阴暗处偷窥的淫秽目光，毕竟“全裸的守墓人”听上去就很刺激啊……`,
         );
       await printw(`总之，${name}继续${she(cid)}守墓人的生涯。`);
       return;
     case 11:
-      if (get(`abl:${cid}:3`) > 0 || has(cid, 'talent', 106))
+      if (EraChara.get(cid).abl.get(3) > 0 || has(cid, 'talent', 106))
         await printw(
           `回到神殿的${name}难以抵抗自己的欲望，偷偷进行着肛交卖淫的事业，明知这是肮脏的背德交易，却依旧乐此不疲……`,
         );
@@ -498,14 +504,14 @@ async function narrate_former_life(cid) {
       return;
     case 12:
     case 13:
-      if (get(`abl:${cid}:13`) > 0 || has(cid, 'talent', 52))
+      if (EraChara.get(cid).abl.get(13) > 0 || has(cid, 'talent', 52))
         await printw(
           `回到神殿的${name}很是享受自己的日常生活，尤其是舔弄那些少年神官的肉棒时，他们脸上苦闷和愉悦混杂的表情。`,
         );
       await printw(`总之，${name}开始继续着神殿的日常工作了。`);
       return;
     case 14:
-      if (get(`abl:${cid}:11`) > 0 || has(cid, 'talent', 36))
+      if (EraChara.get(cid).abl.get(11) > 0 || has(cid, 'talent', 36))
         await printw(
           `被放逐的${name}回到故地，继续${she(cid)}的占卜事业，并在其中加入了性骚扰的元素，时常让前来占卜的顾客面红耳赤……`,
         );
@@ -521,14 +527,14 @@ async function narrate_former_life(cid) {
       );
       return;
     case 16:
-      if (get(`abl:${cid}:17`) > 0 || has(cid, 'talent', 28))
+      if (EraChara.get(cid).abl.get(17) > 0 || has(cid, 'talent', 28))
         await printw(
           `回到曾经居住的村庄后，${name}喜欢独自一人时在森林中脱光衣服，享受着森林浴带来的奇妙感觉……`,
         );
       await printw(`看来${name}打算在那个寂静的村庄中渡过余生。`);
       return;
     case 17:
-      if (get(`abl:${cid}:17`) > 0 || has(cid, 'talent', 28))
+      if (EraChara.get(cid).abl.get(17) > 0 || has(cid, 'talent', 28))
         await printw(
           `虽然${name}依旧不常露面，但是市面上${she(cid)}主演的水晶球视频却偷偷发售了……`,
         );
@@ -544,7 +550,7 @@ async function narrate_former_life(cid) {
       );
       return;
     case 19:
-      if (get(`exp:${cid}:70`) >= 5)
+      if (EraChara.get(cid).exp.get(70) >= 5)
         await printw(
           `然而在军队内部，${name}的水晶球视频已经流传甚广，军营中已经开始出现奇怪的流言……`,
         );
@@ -558,7 +564,7 @@ async function narrate_former_life(cid) {
       await printw(`被放逐的${name}又回到了之前的奴隶生涯。`);
       return;
     case 21:
-      if (get(`exp:${cid}:56`) >= 5)
+      if (EraChara.get(cid).exp.get(56) >= 5)
         await printw(
           `${name}最近新买了一只宠物犬。只是每次${name}看着狗狗的眼神中总是充满了情欲。`,
         );
@@ -655,8 +661,8 @@ async function banishment(cid, rand_n = default_rand) {
     }
     fate = await ordinary_fate(cid);
     if (has(cid, 'talent', 204)) {
-      const favorite = get(`talent:${cid}:317`);
-      const former = get(`talent:${cid}:315`);
+      const favorite = EraChara.get(cid).talent.get(317);
+      const former = EraChara.get(cid).talent.get(315);
       if ([4, 11].includes(favorite)) {
         await printw(
           `昔日的恋人费尽周折打听${name}的消息，却只得到一个水晶球；看着${name}已经面目全非的淫秽表演，他一边哭泣着一边自慰起来……`,
@@ -732,12 +738,12 @@ async function banishment(cid, rand_n = default_rand) {
 
   // 回归旧生活支（处分号 4）是唯一不发勋章的分支，照源保留。
   if (result !== 4) {
-    chara(0).event.勋章经验 += 1;
+    EraChara.get(0).exp.set(81, EraChara.get(0).exp.get(81) + 1);
     era.println();
     era.print('得到了象征勇者之力的勋章');
     era.print('勋章经验+1');
   }
-  if (family_id >= 0) era.set(`cstr:${family_id}:5`, `${fate}${name}`);
+  if (family_id >= 0) EraChara.get(family_id).cstr.set(5, `${fate}${name}`);
   archive_fate(cid, fate);
   return dispose_character(cid, {
     experience_message: (experience) =>

@@ -6,25 +6,27 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
+const era_tstr = require('#/era-utils/era-tstr');
+const era_videoarchive = require('#/era-utils/era-videoarchive');
 const { equip_get } = require('#/system/equip/equip-lookup');
 const { video_maturo } = require('#/system/stronghold/sell-video');
 const { remove_character } = require('#/system/chara-removal');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const era_exflag = require('#/era-utils/era-exflag');
 const { chara_callname } = require('#/utils/callname-utils');
 
-function get(name) {
-  return era.get(name) || 0;
+function talent(cid, id) {
+  return EraChara.get(cid).talent.get(id);
 }
 
 function she(cid) {
-  return get(`talent:${cid}:122`) ? '他' : '她';
+  return talent(cid, 122) ? '他' : '她';
 }
 
 function apply_prestige(cid) {
   // TALENT:220 = 精英；EX_TALENT:1 = 扣威望的特殊角色。
-  if (!get(`talent:${cid}:220`) && !get(`ex_talent:${cid}:1`)) {
+  if (!talent(cid, 220) && !EraChara.get(cid).ex_talent.get(1)) {
     era_exflag.prestige += 2;
     era.print('威望值增加');
   } else {
@@ -60,20 +62,17 @@ function archive_fate(cid, fate) {
   const title = `${fate}${chara_callname(cid)}`;
   // TSTR:30 = VIDEO_MATURO 的一次性标题；SUISEI_STR 是录像书架，槽位取角色
   // 在已加入列表中的位置（archive_slot_of 的注释）。
-  era.set('tstr:30', title);
-  era.set(`videoarchive:${archive_slot_of(cid)}`, title);
+  era_tstr.set(30, title);
+  era_videoarchive.set(archive_slot_of(cid), title);
   video_maturo(cid);
 }
 
 function release_equipment(cid) {
-  const target_chara = chara(cid);
-  for (const [owner, field] of [
-    [target_chara.chara, '武装'],
-    [target_chara.event, '装饰'],
-    [target_chara.event, '装饰2'],
-  ]) {
-    equip_get({ 存储编号: owner[field] });
-    owner[field] = -1;
+  // 装备槽位（卸下时把存储编号交还装备库，槽位清 -1）：武装 = CFLAG:550、
+  // 装饰 = CFLAG:551、装饰2 = CFLAG:552
+  for (const slot of [550, 551, 552]) {
+    equip_get({ 存储编号: EraChara.get(cid).cflag.get(slot) });
+    EraChara.get(cid).cflag.set(slot, -1);
   }
 }
 
@@ -91,14 +90,14 @@ async function dispose_character(
 
   // 等级在除名之前读——引擎删除被删者整行数据表（remove_character 的
   // 协议注释），机械除名步骤统一由 chara-removal 模块持有
-  const level = chara(cid).chara.等级;
+  const level = EraChara.get(cid).cflag.get(9);
   remove_character(cid, { reset_names });
 
-  game.event.处刑勇者数 += 1;
+  era_flag.executed_hero_count += 1;
   const experience = (level + 1) * 50;
-  chara(0).dungeon.战斗经验 += experience;
+  EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + experience);
   if (medal) {
-    chara(0).event.勋章经验 += 1;
+    EraChara.get(0).exp.set(81, EraChara.get(0).exp.get(81) + 1);
     era.println(); // 空行：勋章播报与前一行隔开
     era.print('得到了用勇者力量形成的勋章');
     era.print('勋章经验+1');
@@ -117,7 +116,6 @@ module.exports = {
   archive_fate,
   archive_slot_of,
   dispose_character,
-  get,
   release_equipment,
   she,
 };

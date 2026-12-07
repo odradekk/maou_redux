@@ -11,7 +11,6 @@
 'use strict';
 
 const era = require('#/era-electron');
-const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
 const { name_reset } = require('#/system/chara/char-make');
 const { template_no_of } = require('#/system/chara/chara-pregnancy');
@@ -45,12 +44,12 @@ function remove_character(cid, { reset_names = true } = {}) {
   }
   // FLAG:200–299 = 预设 1–100 的除名标记；后代与范围外模板不落标记
   era_flag.mark_hero_removed(template_no_of(cid));
-  // 指针按 ID 判等：只清真正指向被除名者的引用。flag:1/2 属 event 域，
-  // 跨域写经其具名门面（#71）
-  if (game.event.上次调教对象 === cid) game.event.上次调教对象 = -1;
-  if (game.event.上次助手 === cid) game.event.上次助手 = -1;
-  era_flag.target = game.event.上次调教对象;
-  era_flag.assi = game.event.上次助手;
+  // 指针按 ID 判等：只清真正指向被除名者的引用。FLAG:1/2 是持久的两枚
+  // 「上次调教对象/助手」指针
+  if (era_flag.last_train_target === cid) era_flag.last_train_target = -1;
+  if (era_flag.last_assistant === cid) era_flag.last_assistant = -1;
+  era_flag.target = era_flag.last_train_target;
+  era_flag.assi = era_flag.last_assistant;
   party_char_del(cid);
   era.removeCharacter(cid);
   // 称呼重建按现存角色进行，被除名者不在重建范围；reset_names 关闭时

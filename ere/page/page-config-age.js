@@ -39,15 +39,15 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
 const {
   char_size_generate,
   race_age_generate,
   race_config_value,
   unpack_race_config,
 } = require('#/system/chara/chara-body');
-const { game } = require('#/facade/game');
 const { change_screen } = require('#/utils/screen-change');
-const { chara } = require('#/facade/chara');
 const { pad_display, pad_left } = require('#/utils/display-width');
 const { default_rand } = require('#/utils/numeric');
 
@@ -108,13 +108,13 @@ const AGE_EDIT_DECIDE = 999;
 
 /** `IF FLAG:26 == 0` 的未设哨兵：数组承载下未设 = getter 缺值按 0 */
 function race_table_unset() {
-  return game.chara.种族年龄设定_0 === 0;
+  return era_flag.race_age_setting_0 === 0;
 }
 
 /** 播种默认表（三处同款） */
 function seed_race_defaults() {
-  game.chara.种族年龄设定_0 = [...RACE_DEFAULT_0];
-  game.chara.种族年龄设定_1 = [...RACE_DEFAULT_1];
+  era_flag.race_age_setting_0 = [...RACE_DEFAULT_0];
+  era_flag.race_age_setting_1 = [...RACE_DEFAULT_1];
 }
 
 /**
@@ -223,7 +223,7 @@ async function config_age_setting(rand = default_rand) {
   for (;;) {
     // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
     await change_screen();
-    const v = game.dungeon.游戏设定;
+    const v = era_flag.game_settings;
     // 字符串用 + 拼接而非模板串：全角空格填充避开 no-irregular-whitespace
     // 对模板字面量的差异（同 page-config.js）
     era.printButton(
@@ -253,7 +253,7 @@ async function config_age_setting(rand = default_rand) {
       break;
     }
     if (result >= 0 && result <= 3) {
-      game.dungeon.游戏设定 = invertbit(v, 12 + result);
+      era_flag.game_settings = invertbit(v, 12 + result);
     } else if (result === AGE_DETAIL_KEY) {
       // 表未设时先播种默认，再进详细设定
       if (race_table_unset()) {
@@ -264,7 +264,7 @@ async function config_age_setting(rand = default_rand) {
   }
 
   // 退出块（DO…LOOP 的 BREAK 之后）
-  const v = game.dungeon.游戏设定;
+  const v = era_flag.game_settings;
   if (getbit(v, 12) || getbit(v, 15)) {
     if (race_table_unset()) {
       seed_race_defaults();
@@ -273,10 +273,10 @@ async function config_age_setting(rand = default_rand) {
       if (cid === 0) {
         continue; // 魔王跳过
       }
-      if (chara(cid).chara.年龄 !== 0) {
+      if (EraChara.get(cid).cflag.get(451) !== 0) {
         continue; // 已生成的跳过
       }
-      const talent = (id) => era.get(`talent:${cid}:${id}`) || 0;
+      const talent = (id) => EraChara.get(cid).talent.get(id) || 0;
       // 村娘Ａ/Ｂ 指定年龄区间，其余交回年龄生成（age 0）
       let age = 0;
       if (talent(165)) {
@@ -286,13 +286,13 @@ async function config_age_setting(rand = default_rand) {
       }
       const body = char_size_generate(cid, age, 0, rand);
       // CFLAG:451-457 = RESULT:0-6（门面写：page 是伪域）
-      chara(cid).chara.年龄 = body[0];
-      chara(cid).chara.种族年龄 = body[1];
-      chara(cid).chara.身高 = body[2];
-      chara(cid).chara.体重 = body[3];
-      chara(cid).chara.胸围 = body[4];
-      chara(cid).chara.腰围 = body[5];
-      chara(cid).chara.臀围 = body[6];
+      EraChara.get(cid).cflag.set(451, body[0]);
+      EraChara.get(cid).cflag.set(452, body[1]);
+      EraChara.get(cid).cflag.set(453, body[2]);
+      EraChara.get(cid).cflag.set(454, body[3]);
+      EraChara.get(cid).cflag.set(455, body[4]);
+      EraChara.get(cid).cflag.set(456, body[5]);
+      EraChara.get(cid).cflag.set(457, body[6]);
     }
   }
   return 0;
@@ -512,10 +512,10 @@ async function race_config(rand = default_rand) {
       }
     } else if (result === AGE_RESEED_KEY || result === AGE_BACK_KEY) {
       // 打包写回（[99]/[100] 共用，先于 [99] 的确认 INPUT）
-      game.chara.种族年龄设定_0 = cla
+      era_flag.race_age_setting_0 = cla
         .slice(0, 6)
         .map((c, i) => c * 100 + deg[i] * 10 + num[i]);
-      game.chara.种族年龄设定_1 = [6, 7].map(
+      era_flag.race_age_setting_1 = [6, 7].map(
         (i) => cla[i] * 100 + deg[i] * 10 + num[i],
       );
       if (result === AGE_RESEED_KEY) {
@@ -523,10 +523,13 @@ async function race_config(rand = default_rand) {
           // 按新表重算全体（魔王除外）的种族年龄（CFLAG:452）
           for (const cid of era.getAllCharacters()) {
             if (cid === 0) continue;
-            chara(cid).chara.种族年龄 = race_age_generate(
-              chara(cid).chara.年龄,
-              era.get(`talent:${cid}:314`) || 0,
-              rand,
+            EraChara.get(cid).cflag.set(
+              452,
+              race_age_generate(
+                EraChara.get(cid).cflag.get(451),
+                EraChara.get(cid).talent.get(314) || 0,
+                rand,
+              ),
             );
           }
         }

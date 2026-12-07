@@ -746,7 +746,7 @@ export default [
     find: '"人类牧场设定":\n  id: 614\n  name: "ranch_display_settings"\n  type: "number"\n',
     replace: '',
     tests: ['train-table-names'],
-    must_mention: 'flag:614（Flag.yml 无此序号',
+    must_mention: 'FLAG:614 人类牧场设定',
   },
   {
     desc: 'M18402 Flag.yml 的「勇者基础等级修正」序号改成 62（flag 侧唯一的 add 落回未登记的 60，NaN 又回来）（#830）',

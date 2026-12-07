@@ -20,19 +20,18 @@ export default [
   {
     desc: 'M375 迷宫接入点·探索分支检查改坏（place 2/3 判定恒假——勇者进不了迷宫）',
     file: 'ere/system/turnend-settle.js',
-    find: "    if ((place === 2 || place === 3) && (era.get('flag:502') || 0) === 0) {",
+    find: '    if ((place === 2 || place === 3) && (era_flag.map_2d_mode || 0) === 0) {',
     replace:
-      "    if (false && (place === 2 || place === 3) && (era.get('flag:502') || 0) === 0) {",
+      '    if (false && (place === 2 || place === 3) && (era_flag.map_2d_mode || 0) === 0) {',
     tests: ['event-turnend'],
     must_mention: '状态 2 且 FLAG:502 == 0 应走迷宫本体',
   },
   {
     desc: 'M376 迷宫接入点·战役分支检查改坏（CFLAG:1 == 12 判定恒假）',
     file: 'ere/system/turnend-settle.js',
-    find: `    weapon_restore(cid); // #174 起真身
-    if (chara(cid).invasion.状态 === 12) {`,
-    replace: `    weapon_restore(cid); // #174 起真身
-    if (chara(cid).invasion.状态 === 1200) {`,
+    find: '    weapon_restore(cid); // #174 起真身\n    if (EraChara.get(cid).cflag.get(1) === 12) {',
+    replace:
+      '    weapon_restore(cid); // #174 起真身\n    if (EraChara.get(cid).cflag.get(1) === 1200) {',
     tests: ['event-turnend'],
     must_mention: '状态 12 恰好一次 DUNGEON',
   },
@@ -418,7 +417,7 @@ export default [
   {
     desc: 'M587 first_setting 地下城模式一问的置位蒸发（FLAG:502 恒 0——2D 模式不可达）',
     file: 'ere/page/page-first-setting.js',
-    find: '      game.dungeon.迷宫模式 = result; // FLAG:502 = RESULT',
+    find: '      era_flag.map_2d_mode = result; // FLAG:502 = RESULT',
     replace:
       '      // game.dungeon.迷宫模式 = result; // 变异：置位蒸发（FLAG:502 恒 0）',
     tests: ['dungeon-labo', 'event-ending2-2d-e2e'],
@@ -513,9 +512,9 @@ export default [
   {
     desc: 'M630 奴隶日常池的爱慕素质（TALENT:85）漏扫',
     file: 'ere/page/page-dungeon-daily.js',
-    find: '      if (\n        (era.get(`talent:${cid}:76`) || 0) === 1 ||\n        (era.get(`talent:${cid}:85`) || 0) === 1\n      ) {',
+    find: '      if (\n        (EraChara.get(cid).talent.get(76) || 0) === 1 ||\n        (EraChara.get(cid).talent.get(85) || 0) === 1\n      ) {',
     replace:
-      '      if ((era.get(`talent:${cid}:76`) || 0) === 1) { // 变异：爱慕漏扫',
+      '      if ((EraChara.get(cid).talent.get(76) || 0) === 1) { // 变异：爱慕漏扫',
     tests: ['page-dungeon-daily'],
     must_mention: '占位头 + 计数 2',
   },
