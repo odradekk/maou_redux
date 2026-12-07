@@ -8,11 +8,13 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_tflag = require('#/era-utils/era-tflag');
+const era_item = require('#/era-utils/era-item');
 const { sell_maturo_k0 } = require('#/system/stronghold/sell-maturo-k0');
 const { peek_aftertrain_q } = require('#/event/event-aftertrain');
 const { heart, self_call } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
-const { chara } = require('#/facade/chara');
 const { game } = require('#/facade/game');
 const era_flag = require('#/era-utils/era-flag');
 const { chara_callname, chara_nickname } = require('#/utils/callname-utils');
@@ -22,7 +24,6 @@ const { register_kojo } = require('#/kojo/kojo-factory');
 
 const default_rand = (n) => Math.floor(Math.random() * n);
 // 旧引擎数值变量未声明时为 0；EraElectron 原始 API 返回 undefined（#13）。
-const era0 = (key) => era.get(key) || 0;
 
 // EVENTTRAIN NORMAL 档：调教开始口上。
 async function handle_train() {
@@ -30,13 +31,12 @@ async function handle_train() {
   const target_name = chara_callname(target);
   const master_name = chara_nickname(0);
   const sc = () => self_call(target);
-  const kojo = chara(target).kojo;
 
-  if (game.kojo.口上开关 <= 0) {
+  if (era_flag.kojo_switch <= 0) {
     return 0;
   }
 
-  if (kojo.初调教 == 0) {
+  if (EraChara.get(target).cflag.get(201) == 0) {
     era.drawLine();
     await era.printAndWait(`第一次调教${target_name}的时候，其实你有点害怕。`);
     await era.printAndWait(
@@ -63,13 +63,16 @@ async function handle_train() {
     );
     await era.printAndWait(`来吧！！哪怕是神！我也要把你操翻！！`);
     // CFLAG:201  = 1（变量语义：CFLAG 族，201）
-    kojo.初调教 = 1;
+    EraChara.get(target).cflag.set(201, 1);
     return 1;
   } else if (
-    chara(target).kojo.初调教 >= 1 &&
-    chara(target).kojo.NTR再捕获 == 1
+    EraChara.get(target).cflag.get(201) >= 1 &&
+    EraChara.get(target).cflag.get(650) == 1
   ) {
-    if (era0(`talent:${target}:85`) || era0(`talent:${target}:76`)) {
+    if (
+      EraChara.get(target).talent.get(85) ||
+      EraChara.get(target).talent.get(76)
+    ) {
       era.drawLine();
       await era.printAndWait(
         `将看了那水晶球的事告诉了${target_name}之后，她反而向你生气。`,
@@ -88,7 +91,7 @@ async function handle_train() {
       );
 
       // CFLAG:650  = 0（变量语义：CFLAG 族，650）
-      kojo.NTR再捕获 = 0;
+      EraChara.get(target).cflag.set(650, 0);
     } else {
       era.drawLine();
       await era.printAndWait(
@@ -97,37 +100,43 @@ async function handle_train() {
       await era.printAndWait(`「本宫居然被两个人类当猴耍……」她忿忿不平道。`);
 
       // CFLAG:650  = 0（变量语义：CFLAG 族，650）
-      kojo.NTR再捕获 = 0;
+      EraChara.get(target).cflag.set(650, 0);
     }
     return 1;
-  } else if (chara(target).kojo.初调教 < 2 && era0(`mark:${target}:2`) == 1) {
+  } else if (
+    EraChara.get(target).cflag.get(201) < 2 &&
+    EraChara.get(target).mark.get(2) == 1
+  ) {
     era.drawLine();
     await era.printAndWait(`「哼……才不会对你屈服呢！」`);
     // CFLAG:201  = 2（变量语义：CFLAG 族，201）
-    kojo.初调教 = 2;
+    EraChara.get(target).cflag.set(201, 2);
     return 1;
-  } else if (chara(target).kojo.初调教 < 3 && era0(`mark:${target}:2`) == 2) {
+  } else if (
+    EraChara.get(target).cflag.get(201) < 3 &&
+    EraChara.get(target).mark.get(2) == 2
+  ) {
     era.drawLine();
     await era.printAndWait(`「本宫才不会佩服强者！因为本宫自己就是强者！」`);
     // CFLAG:201  = 3（变量语义：CFLAG 族，201）
-    kojo.初调教 = 3;
+    EraChara.get(target).cflag.set(201, 3);
     return 1;
   } else if (
-    chara(target).kojo.初调教 < 4 &&
-    era0(`mark:${target}:2`) == 3 &&
-    era0(`talent:${target}:85`) == 0
+    EraChara.get(target).cflag.get(201) < 4 &&
+    EraChara.get(target).mark.get(2) == 3 &&
+    EraChara.get(target).talent.get(85) == 0
   ) {
     era.drawLine();
     await era.printAndWait(
       `「这可不是对你屈服！只是觉得偶尔听你的也不错罢了～！」`,
     );
     // CFLAG:201  = 4（变量语义：CFLAG 族，201）
-    kojo.初调教 = 4;
+    EraChara.get(target).cflag.set(201, 4);
     return 1;
   } else if (
-    chara(target).kojo.初调教 < 5 &&
-    era0(`talent:${target}:76`) == 1 &&
-    era0(`talent:${target}:85`) == 0
+    EraChara.get(target).cflag.get(201) < 5 &&
+    EraChara.get(target).talent.get(76) == 1 &&
+    EraChara.get(target).talent.get(85) == 0
   ) {
     era.drawLine();
     await era.printAndWait(`${target_name}最近总是露出诡异的笑容，`);
@@ -142,11 +151,11 @@ async function handle_train() {
       `在否定了你的几个答案后，她用香舌轻舔着嘴唇说：「你今晚过来不就知道了？」`,
     );
     // CFLAG:201  = 5（变量语义：CFLAG 族，201）
-    kojo.初调教 = 5;
+    EraChara.get(target).cflag.set(201, 5);
     return 1;
   } else if (
-    chara(target).kojo.初调教 < 6 &&
-    era0(`talent:${target}:85`) == 1
+    EraChara.get(target).cflag.get(201) < 6 &&
+    EraChara.get(target).talent.get(85) == 1
   ) {
     era.drawLine();
     await era.printAndWait(
@@ -165,7 +174,7 @@ async function handle_train() {
       `但在她消失在转弯处之后，你好像听到了一句轻飘飘的话，「魔王大人也是${sc()}的东西！永远都是！！」`,
     );
     // CFLAG:201  = 6（变量语义：CFLAG 族，201）
-    kojo.初调教 = 6;
+    EraChara.get(target).cflag.set(201, 6);
     return 1;
   } else if (era_flag.assi < 0) {
     return k903_kojo2();
@@ -179,7 +188,7 @@ async function k903_kojo2() {
   const target = era_flag.target;
   const target_name = chara_callname(target);
   const rand_n = default_rand;
-  if (era0(`mark:${target}:3`) == 3 && game.kojo.口上开关 == 2) {
+  if (EraChara.get(target).mark.get(3) == 3 && era_flag.kojo_switch == 2) {
     era.drawLine();
     await era.printAndWait(`「之前的封印，真是便宜你了……」`);
     await era.printAndWait(
@@ -192,7 +201,10 @@ async function k903_kojo2() {
       `你无视了她徒劳的反抗，走进了${target_name}的房间……`,
     );
     return 1;
-  } else if (era0(`mark:${target}:2`) == 0 && game.kojo.口上开关 == 2) {
+  } else if (
+    EraChara.get(target).mark.get(2) == 0 &&
+    era_flag.kojo_switch == 2
+  ) {
     era.drawLine();
     await era.printAndWait(`「别逗本宫笑了，就凭你是无法得到本宫的心的！」`);
     await era.printAndWait(
@@ -200,13 +212,16 @@ async function k903_kojo2() {
     );
     await era.printAndWait(`躲闪着你靠近的身影，${target_name}如此威胁道……`);
     return 1;
-  } else if (era0(`mark:${target}:2`) == 1 && game.kojo.口上开关 == 2) {
+  } else if (
+    EraChara.get(target).mark.get(2) == 1 &&
+    era_flag.kojo_switch == 2
+  ) {
     era.drawLine();
 
     if (
-      era0(`talent:${target}:11`) ||
-      era0(`talent:${target}:12`) ||
-      era0(`talent:${target}:16`)
+      EraChara.get(target).talent.get(11) ||
+      EraChara.get(target).talent.get(12) ||
+      EraChara.get(target).talent.get(16)
     ) {
       await era.printAndWait(
         `「要……要不是有封印在，你……你已经被切成数千块作为生祭给那个老糊涂了的神了哦！」`,
@@ -219,18 +234,24 @@ async function k903_kojo2() {
     }
 
     return 1;
-  } else if (era0(`mark:${target}:2`) == 2 && game.kojo.口上开关 == 2) {
+  } else if (
+    EraChara.get(target).mark.get(2) == 2 &&
+    era_flag.kojo_switch == 2
+  ) {
     era.drawLine();
 
     if (
-      era0(`talent:${target}:11`) ||
-      era0(`talent:${target}:12`) ||
-      era0(`talent:${target}:16`)
+      EraChara.get(target).talent.get(11) ||
+      EraChara.get(target).talent.get(12) ||
+      EraChara.get(target).talent.get(16)
     ) {
       await era.printAndWait(
         `「本宫绝对不会这么简单就听你做这做那的，等……等本宫恢复了力量……」`,
       );
-    } else if (era0(`talent:${target}:13`) || era0(`talent:${target}:14`)) {
+    } else if (
+      EraChara.get(target).talent.get(13) ||
+      EraChara.get(target).talent.get(14)
+    ) {
       await era.printAndWait(
         `${target_name}像是习惯了你的到来一样，没说什么多余的话就静静坐了下来。`,
       );
@@ -246,17 +267,17 @@ async function k903_kojo2() {
 
     return 1;
   } else if (
-    era0(`mark:${target}:2`) == 3 &&
-    era0(`talent:${target}:85`) == 0 &&
-    era0(`talent:${target}:76`) == 0 &&
-    game.kojo.口上开关 == 2
+    EraChara.get(target).mark.get(2) == 3 &&
+    EraChara.get(target).talent.get(85) == 0 &&
+    EraChara.get(target).talent.get(76) == 0 &&
+    era_flag.kojo_switch == 2
   ) {
     era.drawLine();
 
     if (
-      era0(`talent:${target}:11`) ||
-      era0(`talent:${target}:12`) ||
-      era0(`talent:${target}:16`)
+      EraChara.get(target).talent.get(11) ||
+      EraChara.get(target).talent.get(12) ||
+      EraChara.get(target).talent.get(16)
     ) {
       await era.printAndWait(
         `「哼……你高兴就好……不要对本宫太过分，不然……不然…………」`,
@@ -266,7 +287,10 @@ async function k903_kojo2() {
     }
 
     return 1;
-  } else if (era0(`talent:${target}:76`) == 1 && game.kojo.口上开关 == 2) {
+  } else if (
+    EraChara.get(target).talent.get(76) == 1 &&
+    era_flag.kojo_switch == 2
+  ) {
     era.drawLine();
 
     if (rand_n(3) == 0) {
@@ -289,22 +313,22 @@ async function k903_kojo2() {
       await era.printAndWait(`「…………生为女人最棒的美梦哦～♪」`);
     }
 
-    if (era0(`talent:${target}:74`)) {
+    if (EraChara.get(target).talent.get(74)) {
       await era.printAndWait(
         `「没想到自己竟然会爱上这种事呢，自己把自己弄得奇怪什么的……♪」`,
       );
       await era.printAndWait(`「总之不要让本宫再等了啦！」`);
-    } else if (era0(`talent:${target}:77`)) {
+    } else if (EraChara.get(target).talent.get(77)) {
       await era.printAndWait(
         `「…………本宫并不是喜欢什么的……但是屁股……那个……你能再继续……♪」`,
       );
       await era.printAndWait(`「……继续从后面进来吗？」`);
       await era.printAndWait(`看来下了很大的决心后，${target_name}补充道。`);
-    } else if (era0(`talent:${target}:78`)) {
+    } else if (EraChara.get(target).talent.get(78)) {
       await era.printAndWait(`「本宫的乳头，已经完全勃起了啦……♪」`);
     }
 
-    if (era0(`talent:${target}:83`)) {
+    if (EraChara.get(target).talent.get(83)) {
       await era.printAndWait(`「来吧，来这里躺好哦～♪」`);
       await era.printAndWait(
         `「本宫啊，会让你～♪……体验到人～间～极～乐～的哟～♪」`,
@@ -313,7 +337,7 @@ async function k903_kojo2() {
       await era.printAndWait(
         `${target_name}眼睛里闪烁着危险的光芒，你不禁开始仔细考虑来找${target_name}的这个决定……`,
       );
-    } else if (era0(`talent:${target}:88`)) {
+    } else if (EraChara.get(target).talent.get(88)) {
       await era.printAndWait(
         `「没……没办法呢……本……本宫才不是喜欢魔……魔王大人的欺……欺凌……」`,
       );
@@ -322,13 +346,13 @@ async function k903_kojo2() {
       );
     }
 
-    if (era0(`talent:${target}:89`)) {
+    if (EraChara.get(target).talent.get(89)) {
       await era.printAndWait(
         `「那个，能早点去外面吗？本宫好闷的啊……在房间里不够刺激啦～」`,
       );
     }
 
-    if (era0(`talent:${target}:136`)) {
+    if (EraChara.get(target).talent.get(136)) {
       await era.printAndWait(`「什么时候，让本宫再见到小狗狗呢♪」`);
       await era.printAndWait(
         `${target_name}的目光迷离，似乎已经陷入了某种回忆`,
@@ -351,14 +375,17 @@ async function k903_kojo2() {
       );
     }
 
-    if (era0(`talent:${target}:204`)) {
+    if (EraChara.get(target).talent.get(204)) {
       await era.printAndWait(
         `「肉……肉便器什么的……随你喜欢就叫吧……能让本宫开心……嗯……开心就好了啊～」`,
       );
     }
 
     return 1;
-  } else if (era0(`talent:${target}:85`) == 1 && game.kojo.口上开关 == 2) {
+  } else if (
+    EraChara.get(target).talent.get(85) == 1 &&
+    era_flag.kojo_switch == 2
+  ) {
     era.drawLine();
 
     if (rand_n(3) == 0) {
@@ -393,19 +420,19 @@ async function k903_kojo2() {
       );
     }
 
-    if (era0(`talent:${target}:74`)) {
+    if (EraChara.get(target).talent.get(74)) {
       await era.printAndWait(
         `「没想到自己竟然会爱上这种事呢，自己把自己弄得奇怪什么的……♪」`,
       );
-    } else if (era0(`talent:${target}:77`)) {
+    } else if (EraChara.get(target).talent.get(77)) {
       await era.printAndWait(
         `「本宫后面的小穴，那个……已经想你想得……有点发疼了……♪」`,
       );
-    } else if (era0(`talent:${target}:78`)) {
+    } else if (EraChara.get(target).talent.get(78)) {
       await era.printAndWait(`「本宫的胸部，很棒对吧……♪」`);
     }
 
-    if (era0(`talent:${target}:83`)) {
+    if (EraChara.get(target).talent.get(83)) {
       await era.printAndWait(`「来吧，来这里躺好哦～♪」`);
       await era.printAndWait(
         `「本宫啊，会让魔王你～♪……体验到人间极~~~~乐的哟♪」`,
@@ -414,7 +441,7 @@ async function k903_kojo2() {
       await era.printAndWait(
         `${target_name}眼睛里闪烁着危险的光芒，你不禁开始仔细考虑来找${target_name}的这个决定……`,
       );
-    } else if (era0(`talent:${target}:88`)) {
+    } else if (EraChara.get(target).talent.get(88)) {
       await era.printAndWait(
         `「没……没办法呢，本，本宫才不是喜欢魔……魔王大人的欺……欺凌……」`,
       );
@@ -424,11 +451,11 @@ async function k903_kojo2() {
       );
     }
 
-    if (era0(`talent:${target}:89`)) {
+    if (EraChara.get(target).talent.get(89)) {
       await era.printAndWait(`「今天会带本宫去哪里玩么……？」`);
     }
 
-    if (era0(`talent:${target}:136`)) {
+    if (EraChara.get(target).talent.get(136)) {
       await era.printAndWait(`「啊魔王大人，今天也能让本宫和小狗狗一起玩吗♪」`);
       await era.printAndWait(`${target_name}面带微笑的看着你，眼中写满了期待`);
       await era.printAndWait(`「好想它呢，本宫的…野狗丈夫～♪」`);
@@ -453,11 +480,11 @@ async function k903_kojo2() {
 async function eventend_kojo_903() {
   const target = era_flag.target;
 
-  if (game.kojo.口上开关 <= 0) {
+  if (era_flag.kojo_switch <= 0) {
     return 0;
   }
 
-  if (era0(`base:${target}:0`) <= 0) {
+  if (EraChara.get(target).base.get(0) <= 0) {
     // SIF 只约束下一条 PRINTFORMW。
     await era.printAndWait(`「明明……明明……马上就要取代那个老糊涂的……」`);
   }
@@ -471,31 +498,31 @@ async function kojo_message_com_903(rand = default_rand) {
   const target_name = chara_callname(target);
   const player_name = chara_callname(era_flag.player);
   const rand_n = rand;
-  if (era0(`tequip:${target}:45`) && era_flag.selectcom != 45) {
+  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
     return 0;
   }
 
-  if (game.train.失神) {
+  if (era_tflag.get(899)) {
     return 0;
   }
 
-  if (era0(`tequip:${target}:89`)) {
+  if (EraChara.get(target).tequip.get(89)) {
     await dog_kojo_903(rand);
     return 0;
   }
 
-  if (era0(`tequip:${target}:90`)) {
+  if (EraChara.get(target).tequip.get(90)) {
     return 0;
   }
 
-  if (era0(`tequip:${target}:55`)) {
+  if (EraChara.get(target).tequip.get(55)) {
     await colosseum_kojo_903(rand);
     return 0;
   }
 
   if (era_flag.selectcom == 0) {
-    if (chara(target).kojo.爱抚 == 0) {
-      if (era0(`mark:${target}:2`) >= 2) {
+    if (EraChara.get(target).cflag.get(301) == 0) {
+      if (EraChara.get(target).mark.get(2) >= 2) {
         await era.printAndWait(
           `「只……只是轻轻摸一下的话……本宫啊……并……并没有期待什么！」`,
         );
@@ -505,60 +532,60 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:301  = 1（变量语义：CFLAG 族，301）
-      chara(target).kojo.爱抚 = 1;
+      EraChara.get(target).cflag.set(301, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.爱抚 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「只……只是被你简单地碰到就～啊～再努力一点啊，怎么可能这么简单就满足本宫呢～～」`,
         );
         // CFLAG:301  = 6（变量语义：CFLAG 族，301）
-        chara(target).kojo.爱抚 = 6;
+        EraChara.get(target).cflag.set(301, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.爱抚 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「魔王大人的手法……只是碰到……本宫，就……啊！……噢～啊啊！……有，有感觉了～～…」`,
         );
         // CFLAG:301  = 5（变量语义：CFLAG 族，301）
-        chara(target).kojo.爱抚 = 5;
+        EraChara.get(target).cflag.set(301, 5);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.爱抚 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「嘛……只是稍微碰一碰的话……」`);
         // CFLAG:301  = 4（变量语义：CFLAG 族，301）
-        chara(target).kojo.爱抚 = 4;
+        EraChara.get(target).cflag.set(301, 4);
       } else if (
-        era0(`mark:${target}:2`) == 2 &&
-        (chara(target).kojo.爱抚 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 2 &&
+        (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「果然，果然还是算了！……你…你的脏手还是拿开吧…本宫……本宫会…」`,
         );
         // CFLAG:301  = 3（变量语义：CFLAG 族，301）
-        chara(target).kojo.爱抚 = 3;
+        EraChara.get(target).cflag.set(301, 3);
       } else if (
-        era0(`mark:${target}:2`) <= 1 &&
-        (chara(target).kojo.爱抚 <= 1 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) <= 1 &&
+        (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「不要再拿你的脏手碰本宫了，当真不怕降下神罚吗！」她努力抵抗着你的双手。`,
         );
         // CFLAG:301  = 2（变量语义：CFLAG 族，301）
-        chara(target).kojo.爱抚 = 2;
+        EraChara.get(target).cflag.set(301, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 1) {
-    if (chara(target).kojo.舔阴 == 0) {
-      if (era0(`talent:${target}:0`) == 1) {
+    if (EraChara.get(target).cflag.get(302) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
         await era.printAndWait(
           `「停下！！快住手！！重……重要的地方被……啊啊啊……湿湿的……好难受…………」`,
         );
@@ -566,115 +593,122 @@ async function kojo_message_com_903(rand = default_rand) {
         await era.printAndWait(`「那，那样的地方都舔！这个……大变态！」`);
       }
       // CFLAG:302  = 1（变量语义：CFLAG 族，302）
-      chara(target).kojo.舔阴 = 1;
+      EraChara.get(target).cflag.set(302, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.舔阴 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「啊啊啊啊！好～好啊～♪继续啊……本宫还没允许你停下呢！再用力地吸～………唔喔，爱液要出来了～！！…」`,
         );
         // CFLAG:302  = 5（变量语义：CFLAG 族，302）
-        chara(target).kojo.舔阴 = 5;
+        EraChara.get(target).cflag.set(302, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.舔阴 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「才……才没有喜欢什么的……魔王大人这样弄的话……总觉得好害羞啊……啊～啊啊」`,
         );
         // CFLAG:302  = 4（变量语义：CFLAG 族，302）
-        chara(target).kojo.舔阴 = 4;
+        EraChara.get(target).cflag.set(302, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.舔阴 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「随，随你喜欢弄了！…呃～啊啊啊啊啊！」`);
         // CFLAG:302  = 3（变量语义：CFLAG 族，302）
-        chara(target).kojo.舔阴 = 3;
-      } else if (chara(target).kojo.舔阴 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(302, 3);
+      } else if (
+        EraChara.get(target).cflag.get(302) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「果然你们这些下界的人…………真恶心…………」`);
         // CFLAG:302  = 2（变量语义：CFLAG 族，302）
-        chara(target).kojo.舔阴 = 2;
+        EraChara.get(target).cflag.set(302, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 2) {
-    if (chara(target).kojo.肛门爱抚 == 0) {
+    if (EraChara.get(target).cflag.get(303) == 0) {
       await era.printAndWait(`「屁……屁股？居然要对本宫的那种地方下手么！？」`);
       await era.printAndWait(`「等……等一下……啊！……啊啊啊！！！……」`);
       // CFLAG:TARGET:303  = 1（变量语义：CFLAG 族，TARGET:303）
-      chara(target).kojo.肛门爱抚 = 1;
+      EraChara.get(target).cflag.set(303, 1);
       return 0;
     } else {
       const p =
-        (era0(`palam:${target}:3`) || 0) + (era0(`delta:${target}:3`) || 0); // P = PALAM:3 + UP:3
+        (EraChara.get(target).param.get(3) || 0) +
+        (EraChara.get(target).delta.get(3) || 0); // P = PALAM:3 + UP:3
 
       if (
-        era0(`talent:${target}:76`) == 1 &&
+        EraChara.get(target).talent.get(76) == 1 &&
         p >= PALAMLV[2] &&
-        (chara(target).kojo.肛门爱抚 <= 6 || game.kojo.口上开关 == 2)
+        (EraChara.get(target).cflag.get(303) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「意外地喜欢本宫的后面呢……嘛，本宫也被你弄得很舒……舒服呢……」`,
         );
         // CFLAG:303  = 7（变量语义：CFLAG 族，303）
-        chara(target).kojo.肛门爱抚 = 7;
+        EraChara.get(target).cflag.set(303, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
+        EraChara.get(target).talent.get(76) == 1 &&
         p < PALAMLV[2] &&
-        (chara(target).kojo.肛门爱抚 <= 5 || game.kojo.口上开关 == 2)
+        (EraChara.get(target).cflag.get(303) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「意外地喜欢本宫的后面啊……不过这样子本宫不是很舒服呢，你这变态稍微考虑些办法，让本宫别这么痛好吗！」`,
         );
         // CFLAG:303  = 6（变量语义：CFLAG 族，303）
-        chara(target).kojo.肛门爱抚 = 6;
+        EraChara.get(target).cflag.set(303, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
+        EraChara.get(target).talent.get(85) == 1 &&
         p >= PALAMLV[2] &&
-        (chara(target).kojo.肛门爱抚 <= 4 || game.kojo.口上开关 == 2)
+        (EraChara.get(target).cflag.get(303) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「居然从后面……唔……本……本宫啊……并不是……啊……啊啊啊～」`,
         );
         // CFLAG:303  = 5（变量语义：CFLAG 族，303）
-        chara(target).kojo.肛门爱抚 = 5;
+        EraChara.get(target).cflag.set(303, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
+        EraChara.get(target).talent.get(85) == 1 &&
         p < PALAMLV[2] &&
-        (chara(target).kojo.肛门爱抚 <= 3 || game.kojo.口上开关 == 2)
+        (EraChara.get(target).cflag.get(303) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「啊呜～！再把本宫弄湿一些………有点痛呢………」`);
         // CFLAG:303  = 4（变量语义：CFLAG 族，303）
-        chara(target).kojo.肛门爱抚 = 4;
+        EraChara.get(target).cflag.set(303, 4);
       } else if (
         p >= PALAMLV[2] &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.肛门爱抚 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(303) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「不，不行了！！……屁股……本宫的屁股……屁股居然…这么有感觉……你这个变…变态呢…」`,
         );
         // CFLAG:303  = 3（变量语义：CFLAG 族，303）
-        chara(target).kojo.肛门爱抚 = 3;
-      } else if (chara(target).kojo.肛门爱抚 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(303, 3);
+      } else if (
+        EraChara.get(target).cflag.get(303) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「从后面玩弄本宫什么的……绝对不可原谅啊……啊啊……住手啊，本宫叫你住手啊！」`,
         );
         // CFLAG:303  = 2（变量语义：CFLAG 族，303）
-        chara(target).kojo.肛门爱抚 = 2;
+        EraChara.get(target).cflag.set(303, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 3) {
-    if (chara(target).kojo.自慰 == 0) {
+    if (EraChara.get(target).cflag.get(304) == 0) {
       await era.printAndWait(`「什么？让本宫在你面前……自……自……」`);
       await era.printAndWait(
         `${target_name}意识到你命令的含义，脸瞬间红了起来。`,
@@ -683,13 +717,13 @@ async function kojo_message_com_903(rand = default_rand) {
         `「让女孩子在别人面前做这种事……你真的是……恶魔呢……」`,
       );
       // CFLAG:TARGET:304  = 1（变量语义：CFLAG 族，TARGET:304）
-      chara(target).kojo.自慰 = 1;
+      EraChara.get(target).cflag.set(304, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`talent:${target}:0`) == 1 &&
-        (chara(target).kojo.自慰 <= 8 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(0) == 1 &&
+        (EraChara.get(target).cflag.get(304) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「一直看本宫自己玩有什么意思，魔王大人你也一起……一起……嗯……来嘛～」`,
@@ -698,11 +732,11 @@ async function kojo_message_com_903(rand = default_rand) {
           `「那个……本宫的小穴还没有用过……你不想试试吗？」`,
         );
         // CFLAG:304  = 9（变量语义：CFLAG 族，304）
-        chara(target).kojo.自慰 = 9;
+        EraChara.get(target).cflag.set(304, 9);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:31`) >= 3 &&
-        (chara(target).kojo.自慰 <= 7 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(31) >= 3 &&
+        (EraChara.get(target).cflag.get(304) <= 7 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait(
@@ -716,11 +750,11 @@ async function kojo_message_com_903(rand = default_rand) {
           );
         }
         // CFLAG:304  = 8（变量语义：CFLAG 族，304）
-        chara(target).kojo.自慰 = 8;
+        EraChara.get(target).cflag.set(304, 8);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:31`) < 3 &&
-        (chara(target).kojo.自慰 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(31) < 3 &&
+        (EraChara.get(target).cflag.get(304) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(
@@ -731,21 +765,21 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`${target_name}更加向你靠近了一些。`);
         }
         // CFLAG:304  = 7（变量语义：CFLAG 族，304）
-        chara(target).kojo.自慰 = 7;
+        EraChara.get(target).cflag.set(304, 7);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`talent:${target}:0`) == 1 &&
-        (chara(target).kojo.自慰 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(0) == 1 &&
+        (EraChara.get(target).cflag.get(304) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「要看着魔王大人来自慰？……虽然不是不可以啦，但是总感觉…好害羞啊……」`,
         );
         // CFLAG:304  = 6（变量语义：CFLAG 族，304）
-        chara(target).kojo.自慰 = 6;
+        EraChara.get(target).cflag.set(304, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:31`) >= 3 &&
-        (chara(target).kojo.自慰 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(31) >= 3 &&
+        (EraChara.get(target).cflag.get(304) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait(
@@ -761,11 +795,11 @@ async function kojo_message_com_903(rand = default_rand) {
           );
         }
         // CFLAG:304  = 5（变量语义：CFLAG 族，304）
-        chara(target).kojo.自慰 = 5;
+        EraChara.get(target).cflag.set(304, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:31`) < 3 &&
-        (chara(target).kojo.自慰 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(31) < 3 &&
+        (EraChara.get(target).cflag.get(304) <= 3 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(`「…魔王大人，难道，讨厌和本宫一起…吗…」`);
@@ -773,11 +807,11 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「为什么…魔王大人不自己来碰人家呢………」`);
         }
         // CFLAG:304  = 4（变量语义：CFLAG 族，304）
-        chara(target).kojo.自慰 = 4;
+        EraChara.get(target).cflag.set(304, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        era0(`abl:${target}:31`) >= 1 &&
-        (chara(target).kojo.自慰 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(31) >= 1 &&
+        (EraChara.get(target).cflag.get(304) <= 2 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(
@@ -790,8 +824,11 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`（本宫怎么…变成这样………）`);
         }
         // CFLAG:304  = 3（变量语义：CFLAG 族，304）
-        chara(target).kojo.自慰 = 3;
-      } else if (chara(target).kojo.自慰 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(304, 3);
+      } else if (
+        EraChara.get(target).cflag.get(304) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(
             `「你这变态魔王！这种事让本宫做一次也就够了吧！！真是……羞死人了啊啊啊啊啊啊！」`,
@@ -802,15 +839,15 @@ async function kojo_message_com_903(rand = default_rand) {
           );
         }
         // CFLAG:304  = 2（变量语义：CFLAG 族，304）
-        chara(target).kojo.自慰 = 2;
+        EraChara.get(target).cflag.set(304, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 5) {
-    if (chara(target).kojo.胸爱抚 == 0) {
-      if (era0(`talent:${target}:85`) == 1) {
+    if (EraChara.get(target).cflag.get(306) == 0) {
+      if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「本宫的胸部什么的……魔王大人你……喜欢吗？那个……让你稍微……稍微弄一下也不是不可以呢」`,
         );
@@ -825,21 +862,21 @@ async function kojo_message_com_903(rand = default_rand) {
         await era.printAndWait(`当然，你肯定是不会收手的咯……`);
       }
       // CFLAG:TARGET:306  = 1（变量语义：CFLAG 族，TARGET:306）
-      chara(target).kojo.胸爱抚 = 1;
+      EraChara.get(target).cflag.set(306, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.胸爱抚 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(306) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「哈……本宫的胸部都要融化了……嘛你可以再刺激一点点的哦…♪ 哦！嗯嗯嗯……」`,
         );
         // CFLAG:306  = 5（变量语义：CFLAG 族，306）
-        chara(target).kojo.胸爱抚 = 5;
+        EraChara.get(target).cflag.set(306, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.胸爱抚 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(306) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「魔王大人你这么喜欢本宫的胸部么～……嘻嘻～…………呃…………呃………………噢～………………」`,
@@ -848,41 +885,44 @@ async function kojo_message_com_903(rand = default_rand) {
           `${target_name}陶醉地闭上双眼，夸张地昂首挺胸，胸部不断起伏配合着你的手，发出了让人血脉偾张的可爱呻吟。`,
         );
         // CFLAG:306  = 4（变量语义：CFLAG 族，306）
-        chara(target).kojo.胸爱抚 = 4;
+        EraChara.get(target).cflag.set(306, 4);
       } else if (
-        era0(`abl:${target}:1`) >= 3 &&
-        (chara(target).kojo.胸爱抚 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(1) >= 3 &&
+        (EraChara.get(target).cflag.get(306) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「啊啊……胸部……有感觉了……？」`);
         // CFLAG:306  = 3（变量语义：CFLAG 族，306）
-        chara(target).kojo.胸爱抚 = 3;
-      } else if (chara(target).kojo.胸爱抚 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(306, 3);
+      } else if (
+        EraChara.get(target).cflag.get(306) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「哼……哈！区区揉胸什么的，本宫怎么可能会有感觉的啦！」`,
         );
         // CFLAG:306  = 2（变量语义：CFLAG 族，306）
-        chara(target).kojo.胸爱抚 = 2;
+        EraChara.get(target).cflag.set(306, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 6) {
-    if (chara(target).kojo.接吻 == 0 && game.train.初吻与自我口上) {
+    if (EraChara.get(target).cflag.get(307) == 0 && game.train.初吻与自我口上) {
       if (
-        era0(`talent:${target}:76`) == 1 &&
+        EraChara.get(target).talent.get(76) == 1 &&
         era_flag.assiplay == 0 &&
-        era0(`tequip:${target}:89`) == 0 &&
-        era0(`tequip:${target}:90`) == 0
+        EraChara.get(target).tequip.get(89) == 0 &&
+        EraChara.get(target).tequip.get(90) == 0
       ) {
         await era.printAndWait(
           `「这可是，本宫的初吻哦！魔王大人可千万要记好哦♪……亲亲～！」`,
         );
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
+        EraChara.get(target).talent.get(85) == 1 &&
         era_flag.assiplay == 0 &&
-        era0(`tequip:${target}:89`) == 0 &&
-        era0(`tequip:${target}:90`) == 0
+        EraChara.get(target).tequip.get(89) == 0 &&
+        EraChara.get(target).tequip.get(90) == 0
       ) {
         await era.printAndWait(
           `「魔王大人啊……那个……本宫，${target_name}，下任主神的初吻给的是你，本宫啊，真是太幸福了……♪」`,
@@ -893,12 +933,12 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:307  = 1（变量语义：CFLAG 族，307）
-      chara(target).kojo.接吻 = 1;
+      EraChara.get(target).cflag.set(307, 1);
       return 0;
-    } else if (chara(target).kojo.接吻 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    } else if (EraChara.get(target).cflag.get(307) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「啊……要接吻吗？好啊～感觉上很浪漫呢～……♪」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(`「魔王大人……啊啊……kiss什么的相当喜欢哦！……♪」`);
       } else {
         await era.printAndWait(
@@ -906,52 +946,55 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:307  = 1（变量语义：CFLAG 族，307）
-      chara(target).kojo.接吻 = 1;
+      EraChara.get(target).cflag.set(307, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.接吻 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「唔……唔唔……喔～……呼呼～不知道咬一下你的舌头你会是什么反应呢」`,
         );
         // CFLAG:307  = 5（变量语义：CFLAG 族，307）
-        chara(target).kojo.接吻 = 5;
+        EraChara.get(target).cflag.set(307, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.接吻 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「啊～魔王大人的吻～……唔……唔唔～……喔～」`);
         await era.printAndWait(
           `「小心，不要让本宫从你的嘴唇上尝出别人的味道哦～～」`,
         );
         // CFLAG:307  = 4（变量语义：CFLAG 族，307）
-        chara(target).kojo.接吻 = 4;
+        EraChara.get(target).cflag.set(307, 4);
       } else if (
-        era0(`abl:${target}:10`) >= 2 &&
-        (chara(target).kojo.接吻 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(10) >= 2 &&
+        (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「只，只是嘴唇的话，就可以……」`);
         // CFLAG:307  = 3（变量语义：CFLAG 族，307）
-        chara(target).kojo.接吻 = 3;
-      } else if (chara(target).kojo.接吻 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(307, 3);
+      } else if (
+        EraChara.get(target).cflag.get(307) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「哼！那么喜欢用接吻来假装本宫已经是你的所有物了吗！！」`,
         );
         await era.printAndWait(`「抱歉哦，那只是你猥琐的幻想罢了！！」`);
         // CFLAG:307  = 2（变量语义：CFLAG 族，307）
-        chara(target).kojo.接吻 = 2;
+        EraChara.get(target).cflag.set(307, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 7) {
-    if (chara(target).kojo.自己扒开 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(308) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「把那里扒开，所以呢？所以快点插进来啊～～」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「好……好害羞啊……而且……只，只想给你……一个人看……」`,
         );
@@ -961,48 +1004,51 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:TARGET:308  = 1（变量语义：CFLAG 族，TARGET:308）
-      chara(target).kojo.自己扒开 = 1;
+      EraChara.get(target).cflag.set(308, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.自己扒开 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(308) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「不要只是看看啦～～～所以快点插进来啊～～」`);
         // CFLAG:308  = 5（变量语义：CFLAG 族，308）
-        chara(target).kojo.自己扒开 = 5;
+        EraChara.get(target).cflag.set(308, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.自己扒开 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(308) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「这，这……是只为你敞开的地方………」`);
         // CFLAG:308  = 4（变量语义：CFLAG 族，308）
-        chara(target).kojo.自己扒开 = 4;
+        EraChara.get(target).cflag.set(308, 4);
       } else if (
-        era0(`abl:${target}:17`) >= 3 &&
-        (chara(target).kojo.自己扒开 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(17) >= 3 &&
+        (EraChara.get(target).cflag.get(308) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「啊……被看见了吗？……虽然好害羞啊…但是居然会有点开心呢…本宫，本宫变得奇怪了…………」`,
         );
         // CFLAG:308  = 3（变量语义：CFLAG 族，308）
-        chara(target).kojo.自己扒开 = 3;
-      } else if (chara(target).kojo.自己扒开 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(308, 3);
+      } else if (
+        EraChara.get(target).cflag.get(308) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「喜欢摆出这种样子的本宫么……你这变态……」`);
         // CFLAG:308  = 2（变量语义：CFLAG 族，308）
-        chara(target).kojo.自己扒开 = 2;
+        EraChara.get(target).cflag.set(308, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 8) {
-    if (chara(target).kojo.插入手指 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(309) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「啊啊，魔王大人的手指！喔～伸进来了！！」`);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        era0(`talent:${target}:85`) == 1
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).talent.get(85) == 1
       ) {
         await era.printAndWait(`「啊……魔王大人的手指……噢哦～」`);
       } else {
@@ -1011,52 +1057,55 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:TARGET:309  = 1（变量语义：CFLAG 族，TARGET:309）
-      chara(target).kojo.插入手指 = 1;
+      EraChara.get(target).cflag.set(309, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.插入手指 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(309) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「啊啊……再继续搅动啊～♪求你！」`);
         // CFLAG:309  = 5（变量语义：CFLAG 族，309）
-        chara(target).kojo.插入手指 = 5;
+        EraChara.get(target).cflag.set(309, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.插入手指 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(309) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「好厉害～……魔王大人的手指……哦哦哦！♪」`);
         await era.printAndWait(
           `${target_name}浑身发烫，双腿直抖，软倒在你的怀里。`,
         );
         // CFLAG:309  = 4（变量语义：CFLAG 族，309）
-        chara(target).kojo.插入手指 = 4;
+        EraChara.get(target).cflag.set(309, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.插入手指 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(309) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「啊啊……手指什么的……怎么可能会舒…舒服呢…嗯嗯啊♪」`,
         );
         // CFLAG:309  = 3（变量语义：CFLAG 族，309）
-        chara(target).kojo.插入手指 = 3;
-      } else if (chara(target).kojo.插入手指 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(309, 3);
+      } else if (
+        EraChara.get(target).cflag.get(309) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「住手！这……讨厌的手指！你以为仅仅这样本宫就会妥协一点么！你也太小瞧本宫了！」`,
         );
         // CFLAG:309  = 2（变量语义：CFLAG 族，309）
-        chara(target).kojo.插入手指 = 2;
+        EraChara.get(target).cflag.set(309, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 9) {
-    if (chara(target).kojo.舔肛 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(310) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「哦啊～黏糊糊的……好棒♪」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「不，不要嘛～舔那种地方…本，本宫不是很喜欢呢…！」`,
         );
@@ -1066,54 +1115,57 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:TARGET:310  = 1（变量语义：CFLAG 族，TARGET:310）
-      chara(target).kojo.舔肛 = 1;
+      EraChara.get(target).cflag.set(310, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.舔肛 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「唔哦！再拿舌头伸进去吧～魔王的舌头 很温柔呢♪」`,
         );
         // CFLAG:310  = 5（变量语义：CFLAG 族，310）
-        chara(target).kojo.舔肛 = 5;
+        EraChara.get(target).cflag.set(310, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.舔肛 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「被舔那里的话……受不了的……♪」`);
         // CFLAG:310  = 4（变量语义：CFLAG 族，310）
-        chara(target).kojo.舔肛 = 4;
+        EraChara.get(target).cflag.set(310, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.舔肛 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「喜，喜欢的话……不，下次果然还是算了吧，好难为情……」`,
         );
         // CFLAG:310  = 3（变量语义：CFLAG 族，310）
-        chara(target).kojo.舔肛 = 3;
-      } else if (chara(target).kojo.舔肛 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(310, 3);
+      } else if (
+        EraChara.get(target).cflag.get(310) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「不要舔……奇怪的地方啦！你这变态！连本宫的屁股都要尝一尝！啊♪」`,
         );
         // CFLAG:310  = 2（变量语义：CFLAG 族，310）
-        chara(target).kojo.舔肛 = 2;
+        EraChara.get(target).cflag.set(310, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 10) {
-    if (chara(target).kojo.振动宝石 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(311) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「噢哦喔，这是什么啊……唔！啊啊啊！…本宫没见过的新玩具呢♪♪♪」`,
         );
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        era0(`talent:${target}:85`) == 1
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).talent.get(85) == 1
       ) {
         await era.printAndWait(
           `「欸？这个石头？本宫还没………啊啊啊………那里发…发麻了啦……噢啊♪」`,
@@ -1124,50 +1176,53 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:TARGET:311  = 1（变量语义：CFLAG 族，TARGET:311）
-      chara(target).kojo.振动宝石 = 1;
+      EraChara.get(target).cflag.set(311, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.振动宝石 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(311) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「啊啊喔～再用力按压……唔唔啊啊♪ 这玩具好棒呜呜呜…」`,
         );
         // CFLAG:311  = 5（变量语义：CFLAG 族，311）
-        chara(target).kojo.振动宝石 = 5;
+        EraChara.get(target).cflag.set(311, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.振动宝石 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(311) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「被魔王大人的道具玩弄了……啊啊～♪ 有……有点舒服呢……」`,
         );
         // CFLAG:311  = 4（变量语义：CFLAG 族，311）
-        chara(target).kojo.振动宝石 = 4;
+        EraChara.get(target).cflag.set(311, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.振动宝石 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(311) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「这样的小石子……呜呜……让本宫有感觉了……」`);
         // CFLAG:311  = 3（变量语义：CFLAG 族，311）
-        chara(target).kojo.振动宝石 = 3;
-      } else if (chara(target).kojo.振动宝石 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(311, 3);
+      } else if (
+        EraChara.get(target).cflag.get(311) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「快住手！不要把奇怪的东西……放到本宫身上来！！哈……哈啊…」`,
         );
         // CFLAG:311  = 2（变量语义：CFLAG 族，311）
-        chara(target).kojo.振动宝石 = 2;
+        EraChara.get(target).cflag.set(311, 2);
       }
       return 0;
     }
   }
 
-  if (era_flag.selectcom == 11 && era0(`tequip:${target}:11`)) {
-    if (chara(target).kojo.壶虫 == 0) {
-      if (era0(`talent:${target}:0`) == 1) {
-        if (era0(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 11 && EraChara.get(target).tequip.get(11)) {
+    if (EraChara.get(target).cflag.get(312) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(
             `「欸？这是什么？这个，怎么看都只是一条肥肥的虫子吧」`,
           );
@@ -1179,7 +1234,7 @@ async function kojo_message_com_903(rand = default_rand) {
             `「什么嘛竟然把那个虫……虫子放进去……哈啊……你就这么讨厌本宫的小穴吗？」`,
           );
           await era.printAndWait(`「本来……还想让第一次……更盛大一点呢……」`);
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(
             `「欸？这是什么？这个，怎么看都只是一条肥肥的虫子吧」`,
           );
@@ -1201,9 +1256,9 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「被下流的生物用……下流的生物……玷污了呢……」`);
         }
       } else {
-        if (era0(`talent:${target}:76`) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(`「把这个放进小穴？可能是很有趣的玩法呢……」`);
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(`「令人讨厌的东西……真的要放进去吗……」`);
         } else {
           await era.printAndWait(
@@ -1212,74 +1267,83 @@ async function kojo_message_com_903(rand = default_rand) {
         }
       }
       // CFLAG:312  = 1（变量语义：CFLAG 族，312）
-      chara(target).kojo.壶虫 = 1;
+      EraChara.get(target).cflag.set(312, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.壶虫 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(312) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「可以哟，本宫允许你把它放进来哟……♪」`);
         // CFLAG:312  = 5（变量语义：CFLAG 族，312）
-        chara(target).kojo.壶虫 = 5;
+        EraChara.get(target).cflag.set(312, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.壶虫 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(312) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「哈……虽然不是很喜欢……但是魔王大人你喜欢就好了……呢……♪」`,
         );
         // CFLAG:312  = 4（变量语义：CFLAG 族，312）
-        chara(target).kojo.壶虫 = 4;
+        EraChara.get(target).cflag.set(312, 4);
       } else if (
-        era0(`abl:${target}:2`) >= 3 &&
-        (chara(target).kojo.壶虫 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(312) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「呃……来了……本宫居然被这么恶心的东西……弄出感觉……哈………」`,
         );
         // CFLAG:312  = 3（变量语义：CFLAG 族，312）
-        chara(target).kojo.壶虫 = 3;
-      } else if (chara(target).kojo.壶虫 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(312, 3);
+      } else if (
+        EraChara.get(target).cflag.get(312) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「不要，不要啊！！……这么恶心的生物……别！！！……」`,
         );
         await era.printAndWait(`「堂堂本宫…居然要被虫子…」`);
         // CFLAG:312  = 2（变量语义：CFLAG 族，312）
-        chara(target).kojo.壶虫 = 2;
+        EraChara.get(target).cflag.set(312, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 11 && era0(`tequip:${target}:11`) == 0) {
+  } else if (
+    era_flag.selectcom == 11 &&
+    EraChara.get(target).tequip.get(11) == 0
+  ) {
     if (
-      era0(`talent:${target}:76`) == 1 &&
-      (chara(target).kojo.壶虫着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(372) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「啊啊……被拿出来了啊……一直插着也没关系哟」`);
       // CFLAG:372  = 3（变量语义：CFLAG 族，372）
-      chara(target).kojo.壶虫着脱 = 3;
+      EraChara.get(target).cflag.set(372, 3);
     } else if (
-      era0(`talent:${target}:85`) == 1 &&
-      (chara(target).kojo.壶虫着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(372) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「呼～」`);
       // CFLAG:372  = 2（变量语义：CFLAG 族，372）
-      chara(target).kojo.壶虫着脱 = 2;
-    } else if (chara(target).kojo.壶虫着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(372, 2);
+    } else if (
+      EraChara.get(target).cflag.get(372) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait(`「呼呼……终于……结束了」`);
       // CFLAG:372  = 1（变量语义：CFLAG 族，372）
-      chara(target).kojo.壶虫着脱 = 1;
+      EraChara.get(target).cflag.set(372, 1);
     }
     return 0;
   }
 
   if (era_flag.selectcom == 12) {
-    if (chara(target).kojo.振动杖 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(313) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「嘻嘻……什么嘛这个小手杖？看来是个很有趣的玩具呢……」`,
         );
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「咦？保健器具么？……肩膀是有些酸痛了。魔王大人，辛苦了呢……」`,
         );
@@ -1291,50 +1355,53 @@ async function kojo_message_com_903(rand = default_rand) {
         await era.printAndWait(`「欸？唔唔唔唔？！！～」`);
       }
       // CFLAG:313  = 1（变量语义：CFLAG 族，313）
-      chara(target).kojo.振动杖 = 1;
+      EraChara.get(target).cflag.set(313, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.振动杖 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(313) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「唔……哦！这个令人发麻的快感……呜……不行啦……啊啊！～♪」`,
         );
         // CFLAG:313  = 5（变量语义：CFLAG 族，313）
-        chara(target).kojo.振动杖 = 5;
+        EraChara.get(target).cflag.set(313, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.振动杖 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(313) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「啊啊啊……有，有，有感觉了……被这根杖……♪」`);
         // CFLAG:313  = 4（变量语义：CFLAG 族，313）
-        chara(target).kojo.振动杖 = 4;
+        EraChara.get(target).cflag.set(313, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.振动杖 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(313) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「呜呜呜……这，这个……本宫…有点……哈啊啊啊…」`);
         // CFLAG:313  = 3（变量语义：CFLAG 族，313）
-        chara(target).kojo.振动杖 = 3;
-      } else if (chara(target).kojo.振动杖 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(313, 3);
+      } else if (
+        EraChara.get(target).cflag.get(313) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「呃……呜……住手！……不要再弄啦！……啊！呜呜呜，怎么会，本宫怎么会被这种东西……弄得……」`,
         );
         // CFLAG:313  = 2（变量语义：CFLAG 族，313）
-        chara(target).kojo.振动杖 = 2;
+        EraChara.get(target).cflag.set(313, 2);
       }
       return 0;
     }
   }
 
-  if (era_flag.selectcom == 13 && era0(`tequip:${target}:13`)) {
-    if (chara(target).kojo.肛门虫 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 13 && EraChara.get(target).tequip.get(13)) {
+    if (EraChara.get(target).cflag.get(314) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「就是这个要放到后面的穴么？又是一种新玩法呢……♪」`,
         );
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「魔王大人…怎么净喜欢这样胡来的玩法…本宫还是更喜欢……正常一点的啦～♪」`,
         );
@@ -1343,13 +1410,13 @@ async function kojo_message_com_903(rand = default_rand) {
         await era.printAndWait(`「不……不要再往后面塞……塞了啊……这种……这种……」`);
       }
       // CFLAG:TARGET:314  = 1（变量语义：CFLAG 族，TARGET:314）
-      chara(target).kojo.肛门虫 = 1;
+      EraChara.get(target).cflag.set(314, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.肛门虫 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(314) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「唔哦……在里面……不停搅动着……好厉害，太厉害啦～哦哦！♪」`,
@@ -1359,90 +1426,99 @@ async function kojo_message_com_903(rand = default_rand) {
         );
         await era.printAndWait(`「还有什么新鲜的玩法可以拿出来吗？♪」`);
         // CFLAG:314  = 7（变量语义：CFLAG 族，314）
-        chara(target).kojo.肛门虫 = 7;
+        EraChara.get(target).cflag.set(314, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.肛门虫 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(314) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「嘻嘻，好啊～再深入本宫的洞里……♪再让本宫更兴奋吧♪」`,
         );
         // CFLAG:314  = 5（变量语义：CFLAG 族，314）
-        chara(target).kojo.肛门虫 = 5;
+        EraChara.get(target).cflag.set(314, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.肛门虫 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(314) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「啊，屁股里………喔喔喔～！♪」`);
         await era.printAndWait(
           `${target_name}被肛门虫蹂躏着尻穴，变得心荡神驰了。`,
         );
         // CFLAG:314  = 5（变量语义：CFLAG 族，314）
-        chara(target).kojo.肛门虫 = 5;
+        EraChara.get(target).cflag.set(314, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.肛门虫 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(314) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「嘛…你喜欢就好哦，本宫的屁股吗……把这东西放进去吧……♪」`,
         );
         // CFLAG:314  = 4（变量语义：CFLAG 族，314）
-        chara(target).kojo.肛门虫 = 4;
+        EraChara.get(target).cflag.set(314, 4);
       } else if (
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.肛门虫 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(314) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「呃呃……不行！感觉到了……被这种卑劣的生物……」`);
         // CFLAG:314  = 3（变量语义：CFLAG 族，314）
-        chara(target).kojo.肛门虫 = 3;
-      } else if (chara(target).kojo.肛门虫 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(314, 3);
+      } else if (
+        EraChara.get(target).cflag.get(314) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「不！！这种卑劣的东西……不要再拿过来了！！！」`,
         );
         await era.printAndWait(`「本宫求……不，本宫命令你！！！！停手！！！」`);
         // CFLAG:314  = 2（变量语义：CFLAG 族，314）
-        chara(target).kojo.肛门虫 = 2;
+        EraChara.get(target).cflag.set(314, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 13 && era0(`tequip:${target}:13`) == 0) {
+  } else if (
+    era_flag.selectcom == 13 &&
+    EraChara.get(target).tequip.get(13) == 0
+  ) {
     if (
-      era0(`talent:${target}:76`) == 1 &&
-      (chara(target).kojo.肛门虫着脱 < 4 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(374) < 4 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「哈哈哈……好厉害……」`);
       // CFLAG:374  = 4（变量语义：CFLAG 族，374）
-      chara(target).kojo.肛门虫着脱 = 4;
+      EraChara.get(target).cflag.set(374, 4);
     } else if (
-      era0(`talent:${target}:85`) == 1 &&
-      (chara(target).kojo.肛门虫着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(374) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「意外可爱的小东西呢～♪」`);
       // CFLAG:374  = 3（变量语义：CFLAG 族，374）
-      chara(target).kojo.肛门虫着脱 = 3;
+      EraChara.get(target).cflag.set(374, 3);
     } else if (
-      era0(`abl:${target}:3`) >= 3 &&
-      (chara(target).kojo.肛门虫着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).abl.get(3) >= 3 &&
+      (EraChara.get(target).cflag.get(374) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「呼……呼……呃……请温柔一点拔出来……」`);
       // CFLAG:374  = 2（变量语义：CFLAG 族，374）
-      chara(target).kojo.肛门虫着脱 = 2;
-    } else if (chara(target).kojo.肛门虫着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(374, 2);
+    } else if (
+      EraChara.get(target).cflag.get(374) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait(`「哈，哈……终于结束了……本宫被这种家伙………」`);
       // CFLAG:374  = 1（变量语义：CFLAG 族，374）
-      chara(target).kojo.肛门虫着脱 = 1;
+      EraChara.get(target).cflag.set(374, 1);
     }
     return 0;
   }
 
-  if (era_flag.selectcom == 14 && era0(`tequip:${target}:14`)) {
-    if (chara(target).kojo.阴蒂夹 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 14 && EraChara.get(target).tequip.get(14)) {
+    if (EraChara.get(target).cflag.get(315) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「哦哦哦这样子夹住看起来会相当有趣呢～真不愧是魔王大人～！～♪」`,
         );
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「会振动的吗？魔王大人不要对本宫弄什么太激烈的东西啊……本宫……那个……很敏感的……」`,
         );
@@ -1455,66 +1531,75 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:315  = 1（变量语义：CFLAG 族，315）
-      chara(target).kojo.阴蒂夹 = 1;
+      EraChara.get(target).cflag.set(315, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.阴蒂夹 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(315) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「啊～久违的夹子～快！这个东西本宫很是钟意呢！」`,
         );
         // CFLAG:315  = 4（变量语义：CFLAG 族，315）
-        chara(target).kojo.阴蒂夹 = 4;
+        EraChara.get(target).cflag.set(315, 4);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.阴蒂夹 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(315) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「嘛……只要能令你高兴，本宫……其实无所谓的哦……来吧……」`,
         );
         // CFLAG:315  = 3（变量语义：CFLAG 族，315）
-        chara(target).kojo.阴蒂夹 = 3;
-      } else if (chara(target).kojo.阴蒂夹 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(315, 3);
+      } else if (
+        EraChara.get(target).cflag.get(315) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「什么啊这夹子………唔唔……虽然…很痛………但是………」`);
         // CFLAG:315  = 2（变量语义：CFLAG 族，315）
-        chara(target).kojo.阴蒂夹 = 2;
+        EraChara.get(target).cflag.set(315, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 14 && era0(`tequip:${target}:14`) == 0) {
+  } else if (
+    era_flag.selectcom == 14 &&
+    EraChara.get(target).tequip.get(14) == 0
+  ) {
     if (
-      era0(`talent:${target}:76`) == 1 &&
-      (chara(target).kojo.阴蒂夹着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(375) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(
         `「呃～啊！！那里已经红肿得发疼了！你喜欢的话继……继续弄那……里，也没关系哦！」`,
       );
       // CFLAG:375  = 3（变量语义：CFLAG 族，375）
-      chara(target).kojo.阴蒂夹着脱 = 3;
+      EraChara.get(target).cflag.set(375, 3);
     } else if (
-      era0(`talent:${target}:85`) == 1 &&
-      (chara(target).kojo.阴蒂夹着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(375) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「呃～嗯！！魔……魔王大人……尽兴了吗？」`);
       // CFLAG:375  = 2（变量语义：CFLAG 族，375）
-      chara(target).kojo.阴蒂夹着脱 = 2;
-    } else if (chara(target).kojo.阴蒂夹着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(375, 2);
+    } else if (
+      EraChara.get(target).cflag.get(375) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait(`「哎………唔唔……呵…总有一天……本宫会报仇的…」`);
       // CFLAG:375  = 1（变量语义：CFLAG 族，375）
-      chara(target).kojo.阴蒂夹着脱 = 1;
+      EraChara.get(target).cflag.set(375, 1);
     }
     return 0;
   }
 
-  if (era_flag.selectcom == 15 && era0(`tequip:${target}:15`)) {
-    if (chara(target).kojo.乳头夹 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 15 && EraChara.get(target).tequip.get(15)) {
+    if (EraChara.get(target).cflag.get(316) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「新玩具呢～这个，看起来很有趣的嘛～魔王大人～大～♪变～♪态～♪」`,
         );
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「本宫的胸部啊，就是为了侍奉魔王大人而存在的～不要……太过分哦～♪」`,
         );
@@ -1522,68 +1607,77 @@ async function kojo_message_com_903(rand = default_rand) {
         await era.printAndWait(`「连乳头也不放过么？！！真是过分的家伙呢……」`);
       }
       // CFLAG:316  = 1（变量语义：CFLAG 族，316）
-      chara(target).kojo.乳头夹 = 1;
+      EraChara.get(target).cflag.set(316, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.乳头夹 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(316) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「乳……乳头已经完全硬起来了～拿那个夹起来吧！本宫很喜欢的哟～！」`,
         );
         // CFLAG:316  = 4（变量语义：CFLAG 族，316）
-        chara(target).kojo.乳头夹 = 4;
+        EraChara.get(target).cflag.set(316, 4);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.乳头夹 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(316) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「给本宫夹上也不是不愿意啦……不知道本宫把这个给魔王大人夹上会是什么感觉呢♪」`,
         );
         // CFLAG:316  = 3（变量语义：CFLAG 族，316）
-        chara(target).kojo.乳头夹 = 3;
-      } else if (chara(target).kojo.乳头夹 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(316, 3);
+      } else if (
+        EraChara.get(target).cflag.get(316) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「乳……乳头夹什么的…………啊…只知道用道具的变态啊，总有一天会反过来用这些东西把你弄得求生不得求死不能的…！」`,
         );
         // CFLAG:316  = 2（变量语义：CFLAG 族，316）
-        chara(target).kojo.乳头夹 = 2;
+        EraChara.get(target).cflag.set(316, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 15 && era0(`tequip:${target}:15`) == 0) {
+  } else if (
+    era_flag.selectcom == 15 &&
+    EraChara.get(target).tequip.get(15) == 0
+  ) {
     if (
-      era0(`talent:${target}:76`) == 1 &&
-      (chara(target).kojo.乳头夹着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(376) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(
         `「哈啊！本宫的乳头，已经被这个完全弄麻掉了呢，下次再装上吧～！」`,
       );
       // CFLAG:376  = 3（变量语义：CFLAG 族，376）
-      chara(target).kojo.乳头夹着脱 = 3;
+      EraChara.get(target).cflag.set(376, 3);
     } else if (
-      era0(`talent:${target}:85`) == 1 &&
-      (chara(target).kojo.乳头夹着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(376) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「啊啊！胸部……快要……」`);
       // CFLAG:376  = 2（变量语义：CFLAG 族，376）
-      chara(target).kojo.乳头夹着脱 = 2;
-    } else if (chara(target).kojo.乳头夹着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(376, 2);
+    } else if (
+      EraChara.get(target).cflag.get(376) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait(`「哈啊……哈啊……乳……乳头……好像要坏掉了……」`);
       // CFLAG:376  = 1（变量语义：CFLAG 族，376）
-      chara(target).kojo.乳头夹着脱 = 1;
+      EraChara.get(target).cflag.set(376, 1);
     }
     return 0;
   }
 
-  if (era_flag.selectcom == 16 && era0(`tequip:${target}:16`)) {
-    if (chara(target).kojo.榨乳器 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 16 && EraChara.get(target).tequip.get(16)) {
+    if (EraChara.get(target).cflag.get(317) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「啊！啊！啊！～～～这个玩具这么用力吸的话……会…………会………喷出来的吧………」`,
         );
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「哦～哦～麻麻的……快要流出来了……好想……不知道被婴儿…吸的话…会是什么感觉呢………」`,
         );
@@ -1593,66 +1687,75 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:317  = 1（变量语义：CFLAG 族，317）
-      chara(target).kojo.榨乳器 = 1;
+      EraChara.get(target).cflag.set(317, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.榨乳器 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(317) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「啊！啊！啊！～～～太～太舒服了！！再吸！再用力吸………」`,
         );
         // CFLAG:317  = 4（变量语义：CFLAG 族，317）
-        chara(target).kojo.榨乳器 = 4;
+        EraChara.get(target).cflag.set(317, 4);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.榨乳器 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(317) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「唔～哦哦！～～～感觉胸中满满的……爱意……和奶水一起……被吸出来了！……本宫的爱啊………」`,
         );
         // CFLAG:317  = 3（变量语义：CFLAG 族，317）
-        chara(target).kojo.榨乳器 = 3;
-      } else if (chara(target).kojo.榨乳器 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(317, 3);
+      } else if (
+        EraChara.get(target).cflag.get(317) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「呃……啊！！啊………已…已经够了吧……把本宫如此对待的话…的话…………」`,
         );
         // CFLAG:317  = 2（变量语义：CFLAG 族，317）
-        chara(target).kojo.榨乳器 = 2;
+        EraChara.get(target).cflag.set(317, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 16 && era0(`tequip:${target}:16`) == 0) {
+  } else if (
+    era_flag.selectcom == 16 &&
+    EraChara.get(target).tequip.get(16) == 0
+  ) {
     if (
-      era0(`talent:${target}:76`) == 1 &&
-      (chara(target).kojo.榨乳器着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(377) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「本宫的母乳～不知道味道如何呢………」`);
       // CFLAG:377  = 3（变量语义：CFLAG 族，377）
-      chara(target).kojo.榨乳器着脱 = 3;
+      EraChara.get(target).cflag.set(377, 3);
     } else if (
-      era0(`talent:${target}:85`) == 1 &&
-      (chara(target).kojo.榨乳器着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(377) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「有这些……的话……魔王大人已经满意了吧？」`);
       // CFLAG:377  = 2（变量语义：CFLAG 族，377）
-      chara(target).kojo.榨乳器着脱 = 2;
-    } else if (chara(target).kojo.榨乳器着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(377, 2);
+    } else if (
+      EraChara.get(target).cflag.get(377) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait(`「呼……呼呼…………本宫不会忘记的………」`);
       // CFLAG:377  = 1（变量语义：CFLAG 族，377）
-      chara(target).kojo.榨乳器着脱 = 1;
+      EraChara.get(target).cflag.set(377, 1);
     }
     return 0;
   }
 
-  if (era_flag.selectcom == 19 && era0(`tequip:${target}:19`)) {
-    if (chara(target).kojo.肛珠 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 19 && EraChara.get(target).tequip.get(19)) {
+    if (EraChara.get(target).cflag.get(320) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「又是什么新鲜的玩具呢？欸？是用在后面的啊～……♪」`,
         );
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「啊？这个，要放到屁股里么……？只……只要能令你高兴的话……本宫其实……♪」`,
         );
@@ -1662,101 +1765,110 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:TARGET:320  = 1（变量语义：CFLAG 族，TARGET:320）
-      chara(target).kojo.肛珠 = 1;
+      EraChara.get(target).cflag.set(320, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.肛珠 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(320) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「噢～后面……被塞满了……呵呵～全部放进去了没？」`,
         );
         // CFLAG:320  = 7（变量语义：CFLAG 族，320）
-        chara(target).kojo.肛珠 = 7;
+        EraChara.get(target).cflag.set(320, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.肛珠 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(320) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「呃～～好痛……魔王大人！这个玩法…有点太激烈了啊……♪」`,
         );
         // CFLAG:320  = 6（变量语义：CFLAG 族，320）
-        chara(target).kojo.肛珠 = 6;
+        EraChara.get(target).cflag.set(320, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.肛珠 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(320) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「好热，屁股好热……继续，继续放进去吧……♪」`);
         // CFLAG:320  = 5（变量语义：CFLAG 族，320）
-        chara(target).kojo.肛珠 = 5;
+        EraChara.get(target).cflag.set(320, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.肛珠 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(320) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「呃！！屁股里……痛…痛…痛……啊！可以的话还请魔王大人轻一点啊……」`,
         );
         // CFLAG:320  = 4（变量语义：CFLAG 族，320）
-        chara(target).kojo.肛珠 = 4;
+        EraChara.get(target).cflag.set(320, 4);
       } else if (
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.肛珠 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(320) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「可恶，本宫居……居然有感觉了……被这种玩具……弄后面…………」`,
         );
         // CFLAG:320  = 3（变量语义：CFLAG 族，320）
-        chara(target).kojo.肛珠 = 3;
-      } else if (chara(target).kojo.肛珠 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(320, 3);
+      } else if (
+        EraChara.get(target).cflag.get(320) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「痛！啊！！好痛啊！！停手！！停手！！不要再放进去啦！」`,
         );
         // CFLAG:320  = 2（变量语义：CFLAG 族，320）
-        chara(target).kojo.肛珠 = 2;
+        EraChara.get(target).cflag.set(320, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 19 && era0(`tequip:${target}:19`) == 0) {
+  } else if (
+    era_flag.selectcom == 19 &&
+    EraChara.get(target).tequip.get(19) == 0
+  ) {
     if (
-      era0(`talent:${target}:76`) == 1 &&
-      (chara(target).kojo.肛珠着脱 < 4 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(379) < 4 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「一下子，一下子拔出来吧！♪」`);
       // CFLAG:379  = 4（变量语义：CFLAG 族，379）
-      chara(target).kojo.肛珠着脱 = 4;
+      EraChara.get(target).cflag.set(379, 4);
     } else if (
-      era0(`talent:${target}:85`) == 1 &&
-      (chara(target).kojo.肛珠着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(379) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「请，请温柔点，慢慢拔……太……激烈的话……」`);
       // CFLAG:379  = 3（变量语义：CFLAG 族，379）
-      chara(target).kojo.肛珠着脱 = 3;
+      EraChara.get(target).cflag.set(379, 3);
     } else if (
-      era0(`abl:${target}:3`) >= 3 &&
-      (chara(target).kojo.肛珠着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).abl.get(3) >= 3 &&
+      (EraChara.get(target).cflag.get(379) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(
         `「呃……唔……哦哦～啊……这一串珠……珠子……啊啊啊受不了了啊！！……」`,
       );
       // CFLAG:379  = 2（变量语义：CFLAG 族，379）
-      chara(target).kojo.肛珠着脱 = 2;
-    } else if (chara(target).kojo.肛珠着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(379, 2);
+    } else if (
+      EraChara.get(target).cflag.get(379) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait(
         `「好痛啊！！给本宫慢慢地，慢慢地拔啊！……屁股…屁股怎么能受得了啊…呜～……」`,
       );
       // CFLAG:379  = 1（变量语义：CFLAG 族，379）
-      chara(target).kojo.肛珠着脱 = 1;
+      EraChara.get(target).cflag.set(379, 1);
     }
     return 0;
   }
 
   if (era_flag.selectcom == 20) {
-    if (chara(target).kojo.正常位 == 0) {
-      if (era0(`talent:${target}:0`) == 1) {
-        if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(321) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(
             `「终于决定要从正面把本宫的第一次拿走了么？……♪」`,
           );
@@ -1770,8 +1882,8 @@ async function kojo_message_com_903(rand = default_rand) {
             `「不然的话，本宫大概要把你做成专供本宫使用的人偶呢♪」`,
           );
         } else if (
-          era0(`talent:${target}:85`) == 1 &&
-          era0(`abl:${target}:10`) >= 5
+          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).abl.get(10) >= 5
         ) {
           await era.printAndWait(`「那个……魔王大人……♪」`);
           await era.printAndWait(
@@ -1807,10 +1919,10 @@ async function kojo_message_com_903(rand = default_rand) {
           );
         }
       } else {
-        if (era0(`talent:${target}:76`) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(`「让本宫看着你的脸～……♪」`);
           await era.printAndWait(`「不让本宫舒服的话，可是会咬你的哦～……♪」`);
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(
             `「啊～魔王大人！这样盯着本宫的脸看……本宫……本……宫…………」`,
           );
@@ -1821,20 +1933,20 @@ async function kojo_message_com_903(rand = default_rand) {
         }
       }
       // CFLAG:321  = 1（变量语义：CFLAG 族，321）
-      chara(target).kojo.正常位 = 1;
+      EraChara.get(target).cflag.set(321, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.正常位 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(321) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「让本宫看着你的脸～……♪」`);
         await era.printAndWait(`「不让本宫舒服的话，可是会咬你的哦～……♪」`);
         // CFLAG:321  = 6（变量语义：CFLAG 族，321）
-        chara(target).kojo.正常位 = 6;
+        EraChara.get(target).cflag.set(321, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.正常位 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(321) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait(
@@ -1850,40 +1962,43 @@ async function kojo_message_com_903(rand = default_rand) {
           );
         }
         // CFLAG:321  = 5（变量语义：CFLAG 族，321）
-        chara(target).kojo.正常位 = 5;
+        EraChara.get(target).cflag.set(321, 5);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        era0(`abl:${target}:2`) >= 3 &&
-        (chara(target).kojo.正常位 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(321) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「唔、唔……喔……虽然讨厌这种感觉…但是…本宫…………」`,
         );
         // CFLAG:321  = 4（变量语义：CFLAG 族，321）
-        chara(target).kojo.正常位 = 4;
+        EraChara.get(target).cflag.set(321, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.正常位 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(321) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「随你……喜欢……吧……哈……哈……」`);
         // CFLAG:321  = 3（变量语义：CFLAG 族，321）
-        chara(target).kojo.正常位 = 3;
-      } else if (chara(target).kojo.正常位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(321, 3);
+      } else if (
+        EraChara.get(target).cflag.get(321) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「可恶！不要啊！从本宫身上滚开啊啊啊啊啊！！」`,
         );
         await era.printAndWait(`${target_name}流下了屈辱的泪水。`);
         // CFLAG:321  = 2（变量语义：CFLAG 族，321）
-        chara(target).kojo.正常位 = 2;
+        EraChara.get(target).cflag.set(321, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 21) {
-    if (chara(target).kojo.背后位 == 0) {
-      if (era0(`talent:${target}:0`) == 1) {
-        if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(322) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(`「终于决定要把本宫的第一次拿走了么？……♪」`);
           await era.printAndWait(
             `「可以哟，本宫就特许你这下界生物得到天使的第一次吧……♪」`,
@@ -1897,7 +2012,7 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(
             `「不然的话，本宫一定要因为强迫本宫用这样下贱的姿势，把你做成专供本宫使用的人偶呢，做好觉悟吧～～♪」`,
           );
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(`「那个…魔王大人…♪」`);
           await era.printAndWait(
             `「本宫的第一次呢…作为天使，为了亲爱的人，一直保留着……♪」`,
@@ -1937,9 +2052,9 @@ async function kojo_message_com_903(rand = default_rand) {
           );
         }
       } else {
-        if (era0(`talent:${target}:76`) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(`「什么姿势也没关系哟！让本宫快乐起来吧♪」`);
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(`「这样的姿势…果然还是不要了吧…♪」`);
           await era.printAndWait(`「欸……你坚持的话……」`);
         } else {
@@ -1954,12 +2069,12 @@ async function kojo_message_com_903(rand = default_rand) {
         }
       }
       // CFLAG:322  = 1（变量语义：CFLAG 族，322）
-      chara(target).kojo.背后位 = 1;
+      EraChara.get(target).cflag.set(322, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.背后位 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait(
@@ -1973,10 +2088,10 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「唔啊啊啊啊啊啊！！」`);
         }
         // CFLAG:322  = 6（变量语义：CFLAG 族，322）
-        chara(target).kojo.背后位 = 6;
+        EraChara.get(target).cflag.set(322, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.背后位 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait(
@@ -1990,41 +2105,44 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「…………魔王大人你很喜欢这样的姿势吗？」`);
         }
         // CFLAG:322  = 5（变量语义：CFLAG 族，322）
-        chara(target).kojo.背后位 = 5;
+        EraChara.get(target).cflag.set(322, 5);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        era0(`abl:${target}:2`) >= 3 &&
-        (chara(target).kojo.背后位 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「这种姿势……像野兽一样…………但是……有感觉…………本宫一定……哪里坏掉了啊啊啊……」`,
         );
         // CFLAG:322  = 4（变量语义：CFLAG 族，322）
-        chara(target).kojo.背后位 = 4;
+        EraChara.get(target).cflag.set(322, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.背后位 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「这种姿势被你…………怎么想也太过分了啊！！去死吧蛆虫！」`,
         );
         // CFLAG:322  = 3（变量语义：CFLAG 族，322）
-        chara(target).kojo.背后位 = 3;
-      } else if (chara(target).kojo.背后位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(322, 3);
+      } else if (
+        EraChara.get(target).cflag.get(322) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「放开……放开本宫！！……」`);
         await era.printAndWait(`但是对你来说抵抗没有意义呢`);
         await era.printAndWait(`「像………像狗一样………呜……」`);
         // CFLAG:322  = 2（变量语义：CFLAG 族，322）
-        chara(target).kojo.背后位 = 2;
+        EraChara.get(target).cflag.set(322, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 22) {
-    if (chara(target).kojo.对面座位 == 0) {
-      if (era0(`talent:${target}:0`) == 1) {
-        if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(323) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(`「终于决定要把本宫的第一次拿走了么？……♪」`);
           await era.printAndWait(`「这样抱着本宫的话，大概会很舒服呢♪」`);
           await era.printAndWait(
@@ -2036,7 +2154,7 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(
             `「不然的话，本宫大概要把你做成专供本宫使用的人偶呢♪」`,
           );
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(`你抱起${target_name}坐到你的身上……`);
           await era.printAndWait(`「那个…魔王大人…♪」`);
           await era.printAndWait(
@@ -2071,10 +2189,10 @@ async function kojo_message_com_903(rand = default_rand) {
           );
         }
       } else {
-        if (era0(`talent:${target}:76`) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(`「让本宫看着你的脸～……♪」`);
           await era.printAndWait(`「不让本宫舒服的话，可是会咬你的哦～……♪」`);
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(
             `「啊～魔王大人！那个……这样坐着……好像比较……舒服来的……♪」`,
           );
@@ -2085,21 +2203,21 @@ async function kojo_message_com_903(rand = default_rand) {
         }
       }
       // CFLAG:323  = 1（变量语义：CFLAG 族，323）
-      chara(target).kojo.对面座位 = 1;
+      EraChara.get(target).cflag.set(323, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.对面座位 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(323) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「来亲亲吧～……噢……啊啊～♪好深，好深啊！……♪」`);
         await era.printAndWait(`「本宫要受……受不了了呢……♪」`);
         await era.printAndWait(`「哈……已经完全被……快感俘虏了呢♪」`);
         // CFLAG:323  = 6（变量语义：CFLAG 族，323）
-        chara(target).kojo.对面座位 = 6;
+        EraChara.get(target).cflag.set(323, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.对面座位 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(323) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait(
@@ -2115,42 +2233,45 @@ async function kojo_message_com_903(rand = default_rand) {
           );
         }
         // CFLAG:323  = 5（变量语义：CFLAG 族，323）
-        chara(target).kojo.对面座位 = 5;
+        EraChara.get(target).cflag.set(323, 5);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        era0(`abl:${target}:2`) >= 3 &&
-        (chara(target).kojo.对面座位 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(323) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「哈……不喜欢也……没办法了……」`);
         await era.printAndWait(`「这样稍稍舒服一点对待本宫的话……」`);
         await era.printAndWait(`「嗯……也可以稍稍……原谅你这家伙一点了吧……」`);
         await era.printAndWait(`(舒服什么的…怎么说得出口啊……)`);
         // CFLAG:323  = 4（变量语义：CFLAG 族，323）
-        chara(target).kojo.对面座位 = 4;
+        EraChara.get(target).cflag.set(323, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.对面座位 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(323) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「坐……坐在你身上还要插进来什么的……」`);
         await era.printAndWait(`「对本宫来说，很过分呢……」`);
         // CFLAG:323  = 3（变量语义：CFLAG 族，323）
-        chara(target).kojo.对面座位 = 3;
-      } else if (chara(target).kojo.对面座位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(323, 3);
+      } else if (
+        EraChara.get(target).cflag.get(323) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「可恶！不要啊！把本宫放下去！放下去啊啊啊！」`,
         );
         await era.printAndWait(`${target_name}流下了屈辱的泪水`);
         // CFLAG:323  = 2（变量语义：CFLAG 族，323）
-        chara(target).kojo.对面座位 = 2;
+        EraChara.get(target).cflag.set(323, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 23) {
-    if (chara(target).kojo.背面座位 == 0) {
-      if (era0(`talent:${target}:0`) == 1) {
-        if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(324) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(`「终于决定要把本宫的第一次拿走了么？……♪」`);
           await era.printAndWait(
             `「可以哟，本宫就特许你这普通的人类得到天使的第一次吧……♪」`,
@@ -2164,7 +2285,7 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(
             `「不然的话，回过头就把你做成专供本宫使用的人偶呢～～♪」`,
           );
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(`「那个…魔王大人…♪」`);
           await era.printAndWait(
             `「本宫的第一次呢…作为天使，为了亲爱的人，一直保留着……♪」`,
@@ -2198,11 +2319,11 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「放开……放……哈……啊！！啊啊啊啊啊啊啊……」`);
         }
       } else {
-        if (era0(`talent:${target}:76`) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(
             `「从后面来啊……也许有一种意外和未知的感觉，本宫会更兴奋呢……」`,
           );
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(`「不能看着魔王大人了么……」`);
         } else {
           await era.printAndWait(
@@ -2211,12 +2332,12 @@ async function kojo_message_com_903(rand = default_rand) {
         }
       }
       // CFLAG:324  = 1（变量语义：CFLAG 族，324）
-      chara(target).kojo.背面座位 = 1;
+      EraChara.get(target).cflag.set(324, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.背面座位 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(324) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait(`「揉，揉胸的时候从后面…………！！♪」`);
@@ -2228,10 +2349,10 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「好……唔唔唔……啊……噢！！～好棒啊～♪」`);
         }
         // CFLAG:324  = 6（变量语义：CFLAG 族，324）
-        chara(target).kojo.背面座位 = 6;
+        EraChara.get(target).cflag.set(324, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.背面座位 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(324) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait(
@@ -2247,55 +2368,58 @@ async function kojo_message_com_903(rand = default_rand) {
           );
         }
         // CFLAG:324  = 5（变量语义：CFLAG 族，324）
-        chara(target).kojo.背面座位 = 5;
+        EraChara.get(target).cflag.set(324, 5);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        era0(`abl:${target}:2`) >= 3 &&
-        (chara(target).kojo.背面座位 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(324) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「真……真是卑鄙呢……把本宫这样放在你的身上……就……抵……………唔……啊……啊……哦哦哦！！」`,
         );
         // CFLAG:324  = 4（变量语义：CFLAG 族，324）
-        chara(target).kojo.背面座位 = 4;
+        EraChara.get(target).cflag.set(324, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.背面座位 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(324) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「脖……脖子后面……」`);
         await era.printAndWait(`「本宫命令你停止呼吸！！……好……好痒……」`);
         // CFLAG:324  = 3（变量语义：CFLAG 族，324）
-        chara(target).kojo.背面座位 = 3;
-      } else if (chara(target).kojo.背面座位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(324, 3);
+      } else if (
+        EraChara.get(target).cflag.get(324) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「可恶！不要啊！把本宫放下去！放下去啊啊啊！」`,
         );
         await era.printAndWait(`${target_name}流下了屈辱的泪水`);
         await era.printAndWait(`当然你是不会罢手的`);
         // CFLAG:324  = 2（变量语义：CFLAG 族，324）
-        chara(target).kojo.背面座位 = 2;
+        EraChara.get(target).cflag.set(324, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 26) {
-    if (chara(target).kojo.正常位肛交 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(327) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「哈哈，喜欢走后门吗～好哦……来吧！」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(`「喜欢这种地方吗……？大～变～态～」`);
       } else {
         await era.printAndWait(`「停、停下啊！在想什么哪！」`);
       }
       // CFLAG:TARGET:327  = 1（变量语义：CFLAG 族，TARGET:327）
-      chara(target).kojo.正常位肛交 = 1;
+      EraChara.get(target).cflag.set(327, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.正常位肛交 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(327) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait(`「唔～哦哦～♪菊穴，感觉太强烈了～♪」`);
@@ -2305,20 +2429,20 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「呃～后面的洞～哦！哦哦～♪」`);
         }
         // CFLAG:327  = 7（变量语义：CFLAG 族，327）
-        chara(target).kojo.正常位肛交 = 7;
+        EraChara.get(target).cflag.set(327, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.正常位肛交 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(327) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「痛～好痛……没事～♪没关系的，马上就会习惯的啦～」`,
         );
         // CFLAG:327  = 6（变量语义：CFLAG 族，327）
-        chara(target).kojo.正常位肛交 = 6;
+        EraChara.get(target).cflag.set(327, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.正常位肛交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(327) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(`「屁股……啊～感觉到了～噢～♪」`);
@@ -2326,52 +2450,52 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「屁股……屁股好热～好烫啊～♪」`);
         }
         // CFLAG:327  = 5（变量语义：CFLAG 族，327）
-        chara(target).kojo.正常位肛交 = 5;
+        EraChara.get(target).cflag.set(327, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.正常位肛交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(327) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「呃！啊！痛！～人家，人家会努力提高屁股的感觉……没关系，很、很舒服」`,
         );
         // CFLAG:327  = 4（变量语义：CFLAG 族，327）
-        chara(target).kojo.正常位肛交 = 4;
+        EraChara.get(target).cflag.set(327, 4);
       } else if (
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.正常位肛交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(327) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「唔哦……啊～♪！感、感觉到了～……」`);
         // CFLAG:327  = 3（变量语义：CFLAG 族，327）
-        chara(target).kojo.正常位肛交 = 3;
+        EraChara.get(target).cflag.set(327, 3);
       } else if (
-        chara(target).kojo.正常位肛交 <= 1 ||
-        game.kojo.口上开关 == 2
+        EraChara.get(target).cflag.get(327) <= 1 ||
+        era_flag.kojo_switch == 2
       ) {
         await era.printAndWait(`「要用这种地方……」`);
         // CFLAG:327  = 2（变量语义：CFLAG 族，327）
-        chara(target).kojo.正常位肛交 = 2;
+        EraChara.get(target).cflag.set(327, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 27) {
-    if (chara(target).kojo.背后位肛交 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(328) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「终……终于…要用肉棒插本宫了吗！等好久了……」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(`「这，这么脏的地方……会弄脏你的棒棒的……」`);
       } else {
         await era.printAndWait(`「你这人，整天在想些什么啊！这个……变态狂！」`);
       }
       // CFLAG:TARGET:328  = 1（变量语义：CFLAG 族，TARGET:328）
-      chara(target).kojo.背后位肛交 = 1;
+      EraChara.get(target).cflag.set(328, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.背后位肛交 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(
@@ -2383,18 +2507,18 @@ async function kojo_message_com_903(rand = default_rand) {
           );
         }
         // CFLAG:328  = 7（变量语义：CFLAG 族，328）
-        chara(target).kojo.背后位肛交 = 7;
+        EraChara.get(target).cflag.set(328, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.背后位肛交 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「啊……好、好哦……再、再来……」`);
         // CFLAG:328  = 6（变量语义：CFLAG 族，328）
-        chara(target).kojo.背后位肛交 = 6;
+        EraChara.get(target).cflag.set(328, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.背后位肛交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(
@@ -2404,50 +2528,50 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「屁股…好舒服啊～…已经、已经回不去了………」`);
         }
         // CFLAG:328  = 5（变量语义：CFLAG 族，328）
-        chara(target).kojo.背后位肛交 = 5;
+        EraChara.get(target).cflag.set(328, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.背后位肛交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「这，这种姿势插这样的洞洞……好像野兽一样……」`);
         // CFLAG:328  = 4（变量语义：CFLAG 族，328）
-        chara(target).kojo.背后位肛交 = 4;
+        EraChara.get(target).cflag.set(328, 4);
       } else if (
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.背后位肛交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「这、这样的洞，本宫……本宫居然……有感觉了……」`);
         // CFLAG:328  = 3（变量语义：CFLAG 族，328）
-        chara(target).kojo.背后位肛交 = 3;
+        EraChara.get(target).cflag.set(328, 3);
       } else if (
-        chara(target).kojo.背后位肛交 <= 1 ||
-        game.kojo.口上开关 == 2
+        EraChara.get(target).cflag.get(328) <= 1 ||
+        era_flag.kojo_switch == 2
       ) {
         await era.printAndWait(`「好、好脏……不要弄那里！」`);
         // CFLAG:328  = 2（变量语义：CFLAG 族，328）
-        chara(target).kojo.背后位肛交 = 2;
+        EraChara.get(target).cflag.set(328, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 28) {
-    if (chara(target).kojo.对面座位肛交 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(329) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「啊……这样面对面地欺负人家的屁眼啊～……♪」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(`「这样的地方……嘻嘻，真变态！」`);
       } else {
         await era.printAndWait(`「哼……不想见到你这家伙的脸……」`);
       }
       // CFLAG:TARGET:329  = 1（变量语义：CFLAG 族，TARGET:329）
-      chara(target).kojo.对面座位肛交 = 1;
+      EraChara.get(target).cflag.set(329, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.对面座位肛交 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(329) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait(`「啊……要融化了……再用力抱本宫啊～」`);
@@ -2457,18 +2581,18 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「菊穴要融化了……多么美妙啊……♪」`);
         }
         // CFLAG:329  = 7（变量语义：CFLAG 族，329）
-        chara(target).kojo.对面座位肛交 = 7;
+        EraChara.get(target).cflag.set(329, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.对面座位肛交 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(329) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「呵呵……来得好……感觉到了……」`);
         // CFLAG:329  = 6（变量语义：CFLAG 族，329）
-        chara(target).kojo.对面座位肛交 = 6;
+        EraChara.get(target).cflag.set(329, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.对面座位肛交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(329) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(`「啊……好棒……哦～♪」`);
@@ -2476,53 +2600,53 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「再继续弄屁股……往里面去～……♪」`);
         }
         // CFLAG:329  = 5（变量语义：CFLAG 族，329）
-        chara(target).kojo.对面座位肛交 = 5;
+        EraChara.get(target).cflag.set(329, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.对面座位肛交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(329) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「会，会努力的……为了让魔王大人高兴……会让这里也很有感觉……」`,
         );
         // CFLAG:329  = 4（变量语义：CFLAG 族，329）
-        chara(target).kojo.对面座位肛交 = 4;
+        EraChara.get(target).cflag.set(329, 4);
       } else if (
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.对面座位肛交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(329) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「呃……这种……地方……居然有感觉了……」`);
         // CFLAG:329  = 3（变量语义：CFLAG 族，329）
-        chara(target).kojo.对面座位肛交 = 3;
+        EraChara.get(target).cflag.set(329, 3);
       } else if (
-        chara(target).kojo.对面座位肛交 <= 1 ||
-        game.kojo.口上开关 == 2
+        EraChara.get(target).cflag.get(329) <= 1 ||
+        era_flag.kojo_switch == 2
       ) {
         await era.printAndWait(`「好痛……痛死了！一点都不舒服！快停啊！！」`);
         // CFLAG:329  = 2（变量语义：CFLAG 族，329）
-        chara(target).kojo.对面座位肛交 = 2;
+        EraChara.get(target).cflag.set(329, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 29) {
-    if (chara(target).kojo.背面座位肛交 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(330) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「呵呵……来吧～……♪」`);
         await era.printAndWait(`${target_name}扭动着腰，诱惑着你。`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(`「请通过屁股……疼爱本宫吧……♪」`);
       } else {
         await era.printAndWait(`「你……你这家伙，居然从后面……！」`);
       }
       // CFLAG:TARGET:330  = 1（变量语义：CFLAG 族，TARGET:330）
-      chara(target).kojo.背面座位肛交 = 1;
+      EraChara.get(target).cflag.set(330, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.背面座位肛交 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(330) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(`「啊……被从后……贯穿啦～♪」`);
@@ -2530,18 +2654,18 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「好棒……好棒……便便的洞，还能这么用～♪」`);
         }
         // CFLAG:330  = 7（变量语义：CFLAG 族，330）
-        chara(target).kojo.背面座位肛交 = 7;
+        EraChara.get(target).cflag.set(330, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.背面座位肛交 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(330) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「嘻嘻……菊花也是好东西呢～」`);
         // CFLAG:330  = 6（变量语义：CFLAG 族，330）
-        chara(target).kojo.背面座位肛交 = 6;
+        EraChara.get(target).cflag.set(330, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.背面座位肛交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(330) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(`「啊……好有快感……用这样的地方……」`);
@@ -2551,36 +2675,36 @@ async function kojo_message_com_903(rand = default_rand) {
           );
         }
         // CFLAG:330  = 5（变量语义：CFLAG 族，330）
-        chara(target).kojo.背面座位肛交 = 5;
+        EraChara.get(target).cflag.set(330, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.背面座位肛交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(330) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「还是有点痛……会习惯的……」`);
         // CFLAG:330  = 4（变量语义：CFLAG 族，330）
-        chara(target).kojo.背面座位肛交 = 4;
+        EraChara.get(target).cflag.set(330, 4);
       } else if (
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.背面座位肛交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(330) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「被弄这地方……居然有快感了……」`);
         // CFLAG:330  = 3（变量语义：CFLAG 族，330）
-        chara(target).kojo.背面座位肛交 = 3;
+        EraChara.get(target).cflag.set(330, 3);
       } else if (
-        chara(target).kojo.背面座位肛交 <= 1 ||
-        game.kojo.口上开关 == 2
+        EraChara.get(target).cflag.get(330) <= 1 ||
+        era_flag.kojo_switch == 2
       ) {
         await era.printAndWait(`「呃啊！……真的只有痛楚啦……！」`);
         // CFLAG:330  = 2（变量语义：CFLAG 族，330）
-        chara(target).kojo.背面座位肛交 = 2;
+        EraChara.get(target).cflag.set(330, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 30) {
-    if (chara(target).kojo.手淫 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(331) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「这样一直用手搓，真的会有奶油溢出来的么♪」`);
         await era.printAndWait(
           `「哈啊，让本宫这么为你侍奉，以前的话可是直接会被献祭掉的哟～♪」`,
@@ -2588,11 +2712,11 @@ async function kojo_message_com_903(rand = default_rand) {
         await era.printAndWait(
           `「嘛无所谓啦，比起这个，只打算让自己一个人舒服的么…………♪」`,
         );
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「这个……就是叫做“手交”的吧……能让魔王大人您开心，本宫可以的哟！♪」`,
         );
-      } else if (era0(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait(
           `「只……只是用手套弄一下的话……本宫……也……不是不可以……」`,
         );
@@ -2602,13 +2726,13 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:TARGET:331  = 1（变量语义：CFLAG 族，TARGET:331）
-      chara(target).kojo.手淫 = 1;
+      EraChara.get(target).cflag.set(331, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:16`) >= 3 &&
-        (chara(target).kojo.手淫 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(
@@ -2618,11 +2742,11 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「在为放到本宫的身体里做准备吗？～♪」`);
         }
         // CFLAG:331  = 6（变量语义：CFLAG 族，331）
-        chara(target).kojo.手淫 = 6;
+        EraChara.get(target).cflag.set(331, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:16`) == 5 &&
-        (chara(target).kojo.手淫 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) == 5 &&
+        (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(
@@ -2632,47 +2756,50 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「还……舒服……么……？」`);
         }
         // CFLAG:331  = 5（变量语义：CFLAG 族，331）
-        chara(target).kojo.手淫 = 5;
+        EraChara.get(target).cflag.set(331, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:16`) >= 3 &&
-        (chara(target).kojo.手淫 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「哈啊……虽然本宫是说过为了魔王大人什么都可以做来着……」`,
         );
         // CFLAG:331  = 4（变量语义：CFLAG 族，331）
-        chara(target).kojo.手淫 = 4;
+        EraChara.get(target).cflag.set(331, 4);
       } else if (
-        era0(`abl:${target}:16`) >= 3 &&
-        (chara(target).kojo.手淫 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「本宫……知道了啊……稍微弄一下也不是不可以……为什么会要本宫做这种事……切」`,
         );
         // CFLAG:331  = 3（变量语义：CFLAG 族，331）
-        chara(target).kojo.手淫 = 3;
-      } else if (chara(target).kojo.手淫 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(331, 3);
+      } else if (
+        EraChara.get(target).cflag.get(331) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「真的会掰断的！！你……你不要太过分了！！」`);
         // CFLAG:331  = 2（变量语义：CFLAG 族，331）
-        chara(target).kojo.手淫 = 2;
+        EraChara.get(target).cflag.set(331, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 31) {
-    if (chara(target).kojo.口交_奴 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(332) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「以为是什么好玩的事情……只是让本宫吸那里而已的吗？」`,
         );
         await era.printAndWait(`「快点让本宫也…………」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「唔……魔王大人喜欢就好……明明这里味道很糟糕呢……但是为了魔王大人……本宫……稍微……试一下也不是不可以……」`,
         );
-      } else if (era0(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait(
           `「只，只是舔一下的话……但是让本宫做这种事……实在是，过分呢……」`,
         );
@@ -2682,31 +2809,31 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:TARGET:332  = 1（变量语义：CFLAG 族，TARGET:332）
-      chara(target).kojo.口交_奴 = 1;
+      EraChara.get(target).cflag.set(332, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:16`) >= 5 &&
-        (chara(target).kojo.口交_奴 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「只要魔王大人喜欢，本宫怎～～～么样都没有问题的哦～」`,
         );
         await era.print(`「今天的牛奶，会是什么味道的呢～～」`);
         // CFLAG:332  = 6（变量语义：CFLAG 族，332）
-        chara(target).kojo.口交_奴 = 6;
+        EraChara.get(target).cflag.set(332, 6);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.口交_奴 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「不要光是让你舒服～也让本宫开心一下嘛～～」`);
         // CFLAG:332  = 5（变量语义：CFLAG 族，332）
-        chara(target).kojo.口交_奴 = 5;
+        EraChara.get(target).cflag.set(332, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:16`) == 5 &&
-        (chara(target).kojo.口交_奴 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) == 5 &&
+        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「魔王大人……想射的时候，随时可以射出来哦～本宫会好好地接住的！」`,
@@ -2715,34 +2842,37 @@ async function kojo_message_com_903(rand = default_rand) {
           `${target_name}充满爱意地将阴茎含入嘴里，头部有节奏地运动着。`,
         );
         // CFLAG:332  = 4（变量语义：CFLAG 族，332）
-        chara(target).kojo.口交_奴 = 4;
+        EraChara.get(target).cflag.set(332, 4);
       } else if (
-        era0(`abl:${target}:16`) >= 3 &&
-        (chara(target).kojo.口交_奴 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「哈……这个东西的味道本宫不很喜欢的啦……乱动的话随时会咬到的哦……」`,
         );
         // CFLAG:332  = 3（变量语义：CFLAG 族，332）
-        chara(target).kojo.口交_奴 = 3;
-      } else if (chara(target).kojo.口交_奴 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(332, 3);
+      } else if (
+        EraChara.get(target).cflag.get(332) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「真……讨厌……好臭…………」`);
         await era.printAndWait(`「让本宫…………做这种……………」`);
         // CFLAG:332  = 2（变量语义：CFLAG 族，332）
-        chara(target).kojo.口交_奴 = 2;
+        EraChara.get(target).cflag.set(332, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 32) {
-    if (chara(target).kojo.乳交 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(333) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「啊～本宫的胸部～也相当敏感的哟～～♪」`);
         await era.printAndWait(`「这样的话能让两个人……一起……有趣的玩法呢♪」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(`「这……这不是胸部的本职工作啦～♪」`);
-      } else if (era0(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait(
           `「哈……不知羞耻呢……居然让本宫用胸部……帮你按摩……」`,
         );
@@ -2755,13 +2885,13 @@ async function kojo_message_com_903(rand = default_rand) {
         await era.printAndWait(`「生祭！生祭！！！」`);
       }
       // CFLAG:TARGET:333  = 1（变量语义：CFLAG 族，TARGET:333）
-      chara(target).kojo.乳交 = 1;
+      EraChara.get(target).cflag.set(333, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:16`) >= 5 &&
-        (chara(target).kojo.口交_奴 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(332) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(
@@ -2773,18 +2903,18 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「本宫的胸部可是……很舒服呢～～～」`);
         }
         // CFLAG:333  = 6（变量语义：CFLAG 族，333）
-        chara(target).kojo.乳交 = 6;
+        EraChara.get(target).cflag.set(333, 6);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.乳交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(333) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「喜欢用胸部啊……？感觉也不坏啦～～～」`);
         // CFLAG:333  = 5（变量语义：CFLAG 族，333）
-        chara(target).kojo.乳交 = 5;
+        EraChara.get(target).cflag.set(333, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:16`) == 5 &&
-        (chara(target).kojo.乳交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) == 5 &&
+        (EraChara.get(target).cflag.get(333) <= 3 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(
@@ -2797,32 +2927,35 @@ async function kojo_message_com_903(rand = default_rand) {
           );
         }
         // CFLAG:333  = 4（变量语义：CFLAG 族，333）
-        chara(target).kojo.乳交 = 4;
+        EraChara.get(target).cflag.set(333, 4);
       } else if (
-        era0(`abl:${target}:16`) >= 3 &&
-        (chara(target).kojo.乳交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(333) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「只是夹着就好了……哈，被那个东西凑得这么近呢……」`,
         );
         // CFLAG:333  = 3（变量语义：CFLAG 族，333）
-        chara(target).kojo.乳交 = 3;
-      } else if (chara(target).kojo.乳交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(333, 3);
+      } else if (
+        EraChara.get(target).cflag.get(333) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「用胸部摩擦……还把那个东西凑得这么近……」`);
         await era.printAndWait(`「为什么本宫要做这种事……」`);
         await era.printAndWait(`${target_name}的眼眶有些湿润`);
         // CFLAG:333  = 2（变量语义：CFLAG 族，333）
-        chara(target).kojo.乳交 = 2;
+        EraChara.get(target).cflag.set(333, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 33) {
-    if (chara(target).kojo.股间性交 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(334) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「哦！还有这种玩法啊……！」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(`「哈啊……好奇怪的姿势呢～」`);
         await era.printAndWait(`「魔王大人喜欢的话……本宫倒也……」`);
         await era.printAndWait(`「但是真的好害羞啊……」`);
@@ -2832,31 +2965,31 @@ async function kojo_message_com_903(rand = default_rand) {
         await era.printAndWait(`「放开本宫啊！放手！」`);
       }
       // CFLAG:TARGET:334  = 1（变量语义：CFLAG 族，TARGET:334）
-      chara(target).kojo.股间性交 = 1;
+      EraChara.get(target).cflag.set(334, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`talent:${target}:0`) == 1 &&
-        (chara(target).kojo.股间性交 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(0) == 1 &&
+        (EraChara.get(target).cflag.get(334) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「只是用这里摩擦就满足了吗？明明还可以有更深入的玩法的说～！」`,
         );
         // CFLAG:334  = 6（变量语义：CFLAG 族，334）
-        chara(target).kojo.股间性交 = 6;
+        EraChara.get(target).cflag.set(334, 6);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.股间性交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(334) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「摩擦摩擦～……真舒服～♪」`);
         await era.printAndWait(`「插进来也可以的哟～～」`);
         // CFLAG:334  = 5（变量语义：CFLAG 族，334）
-        chara(target).kojo.股间性交 = 5;
+        EraChara.get(target).cflag.set(334, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`talent:${target}:0`) == 1 &&
-        (chara(target).kojo.股间性交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(0) == 1 &&
+        (EraChara.get(target).cflag.get(334) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「本宫……还一直没有过第一次……不过是魔王大人的话，大概，也没问题的吧～」`,
@@ -2865,29 +2998,32 @@ async function kojo_message_com_903(rand = default_rand) {
           `「真的只是让本宫这样擦一擦就好了么？魔王大人真是有点奇怪的人呢」`,
         );
         // CFLAG:334  = 4（变量语义：CFLAG 族，334）
-        chara(target).kojo.股间性交 = 4;
+        EraChara.get(target).cflag.set(334, 4);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.股间性交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(334) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「魔王大人你喜欢的话……怎样都好啦……」`);
         // CFLAG:334  = 3（变量语义：CFLAG 族，334）
-        chara(target).kojo.股间性交 = 3;
-      } else if (chara(target).kojo.股间性交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(334, 3);
+      } else if (
+        EraChara.get(target).cflag.get(334) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「如果……不捅进来的话……」`);
         await era.printAndWait(`「……即使不捅进来！这样的行为也……」`);
         await era.printAndWait(`「总有一天你会被本宫碎尸万段的！」`);
         // CFLAG:334  = 2（变量语义：CFLAG 族，334）
-        chara(target).kojo.股间性交 = 2;
+        EraChara.get(target).cflag.set(334, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 34) {
-    if (chara(target).kojo.骑乘位 == 0) {
-      if (era0(`talent:${target}:0`) == 1) {
-        if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(335) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(
             `「让未经人事的本宫自己坐上来把第一次给你啊……」`,
           );
@@ -2902,7 +3038,7 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(
             `「就把你保持这样的姿势做成本宫专用的玩具哦～～～哼哼呵～」`,
           );
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(
             `「让未经人事的本宫自己坐上来把第一次给你啊……」`,
           );
@@ -2946,11 +3082,11 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「……好……不甘心…………」泪水夺眶而出`);
         }
       } else {
-        if (era0(`talent:${target}:76`) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(`「让本宫自己坐上来啊～」`);
           await era.printAndWait(`「太激烈了不要怪本宫哦～」`);
           await era.printAndWait(`${target_name}迫不及待地沉下了腰……`);
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(`「喜欢这样子吗～」`);
           await era.printAndWait(`「知道了，本宫会照顾好魔王大人的呢～」`);
         } else {
@@ -2967,12 +3103,12 @@ async function kojo_message_com_903(rand = default_rand) {
         }
       }
       // CFLAG:TARGET:335  = 1（变量语义：CFLAG 族，TARGET:335）
-      chara(target).kojo.骑乘位 = 1;
+      EraChara.get(target).cflag.set(335, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.骑乘位 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
           await era.printAndWait(`「魔王大人只是躺着而已，这么轻松啊～」`);
@@ -2987,10 +3123,10 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「躺好不要乱动啦，本宫知道怎么做的啦～」`);
         }
         // CFLAG:335  = 6（变量语义：CFLAG 族，335）
-        chara(target).kojo.骑乘位 = 6;
+        EraChara.get(target).cflag.set(335, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.骑乘位 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
           await era.print(`「魔王大人……请躺好吧～本宫…可以做好的！～」`);
@@ -3008,11 +3144,11 @@ async function kojo_message_com_903(rand = default_rand) {
           );
         }
         // CFLAG:335  = 5（变量语义：CFLAG 族，335）
-        chara(target).kojo.骑乘位 = 5;
+        EraChara.get(target).cflag.set(335, 5);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        era0(`abl:${target}:2`) >= 3 &&
-        (chara(target).kojo.骑乘位 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
           await era.printAndWait(`「呃～啊～！……腰、腰自己动起来了……」`);
@@ -3026,10 +3162,10 @@ async function kojo_message_com_903(rand = default_rand) {
           );
         }
         // CFLAG:335  = 4（变量语义：CFLAG 族，335）
-        chara(target).kojo.骑乘位 = 4;
+        EraChara.get(target).cflag.set(335, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.骑乘位 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.print(
           `${target_name}遵从着命令，跨坐在${player_name}的身上，把阴茎吞入体内了。`,
@@ -3038,8 +3174,11 @@ async function kojo_message_com_903(rand = default_rand) {
           `「又让本宫自己坐上来呢……好想趁这机会掐死你呢……」`,
         );
         // CFLAG:335  = 3（变量语义：CFLAG 族，335）
-        chara(target).kojo.骑乘位 = 3;
-      } else if (chara(target).kojo.骑乘位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(335, 3);
+      } else if (
+        EraChara.get(target).cflag.get(335) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「哈啊……让本宫自己坐上去……绝对……绝对不可能的！！！」`,
         );
@@ -3048,15 +3187,15 @@ async function kojo_message_com_903(rand = default_rand) {
         );
 
         // CFLAG:335  = 2（变量语义：CFLAG 族，335）
-        chara(target).kojo.骑乘位 = 2;
+        EraChara.get(target).cflag.set(335, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 35) {
-    if (chara(target).kojo.全身擦洗 == 0) {
-      if (era0(`abl:${target}:16`) >= 3) {
+    if (EraChara.get(target).cflag.get(336) == 0) {
+      if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait(
           `「没办法呢……如果只是帮你……擦擦身而已…本宫也不是不能做…」`,
         );
@@ -3069,23 +3208,23 @@ async function kojo_message_com_903(rand = default_rand) {
         await era.printAndWait(`「啊啊啊啊知道了啊，只是擦一下的话……」`);
       }
       // CFLAG:TARGET:336  = 1（变量语义：CFLAG 族，TARGET:336）
-      chara(target).kojo.全身擦洗 = 1;
+      EraChara.get(target).cflag.set(336, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:16`) == 5 &&
-        (chara(target).kojo.全身擦洗 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) == 5 &&
+        (EraChara.get(target).cflag.get(336) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「帮魔王大人你洗干净了呢，之后和本宫一起好～好玩一下吧～～～」`,
         );
         // CFLAG:336  = 5（变量语义：CFLAG 族，336）
-        chara(target).kojo.全身擦洗 = 5;
+        EraChara.get(target).cflag.set(336, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:16`) == 5 &&
-        (chara(target).kojo.全身擦洗 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) == 5 &&
+        (EraChara.get(target).cflag.get(336) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「只是擦洗一下就好了么？魔王大人这么辛苦，这样怎么够呢，交给本宫吧～」`,
@@ -3098,34 +3237,37 @@ async function kojo_message_com_903(rand = default_rand) {
         );
         await era.printAndWait(`不知怎的，你感觉一股寒气在身上游走`);
         // CFLAG:336  = 4（变量语义：CFLAG 族，336）
-        chara(target).kojo.全身擦洗 = 4;
+        EraChara.get(target).cflag.set(336, 4);
       } else if (
-        era0(`abl:${target}:16`) >= 3 &&
-        (chara(target).kojo.全身擦洗 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(336) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「为什么非要让本宫做这种事……你这下贱的魔族用不起女仆，连自己做清洁都做不到么」`,
         );
         // CFLAG:336  = 3（变量语义：CFLAG 族，336）
-        chara(target).kojo.全身擦洗 = 3;
-      } else if (chara(target).kojo.全身擦洗 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(336, 3);
+      } else if (
+        EraChara.get(target).cflag.get(336) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「……把这层皮下面的肉都搓掉的话，不要怪本宫没有警告过……!」`,
         );
         // CFLAG:336  = 2（变量语义：CFLAG 族，336）
-        chara(target).kojo.全身擦洗 = 2;
+        EraChara.get(target).cflag.set(336, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 36) {
-    if (chara(target).kojo.骑乘位肛交 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(337) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「哦哦哦魔王大人，躺下吧……让本宫来！！」`);
         await era.printAndWait(`「本宫用菊花慢慢把那里吞进去了哦～……♪」`);
         await era.printAndWait(`${target_name}慢慢用温柔的方式沉下了腰……`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「${target_name}啊……是魔王大人的呢……你喜欢的话……这里当然也是……」`,
         );
@@ -3144,13 +3286,13 @@ async function kojo_message_com_903(rand = default_rand) {
         await era.printAndWait(`她略带哭腔地抱怨着`);
       }
       // CFLAG:TARGET:337  = 1（变量语义：CFLAG 族，TARGET:337）
-      chara(target).kojo.骑乘位肛交 = 1;
+      EraChara.get(target).cflag.set(337, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.骑乘位肛交 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(337) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(`「看哦！整根插进去啦哦……！」`);
@@ -3163,21 +3305,21 @@ async function kojo_message_com_903(rand = default_rand) {
           `尻穴持续地侍奉着阴茎，${target_name}跨坐在${player_name}的身上，腰身扭动出淫秽的舞蹈。`,
         );
         // CFLAG:337  = 7（变量语义：CFLAG 族，337）
-        chara(target).kojo.骑乘位肛交 = 7;
+        EraChara.get(target).cflag.set(337, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.骑乘位肛交 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(337) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「呃～……本宫～还不是很习惯拿这里玩呢………」`);
         await era.printAndWait(
           `尻穴持续地侍奉着阴茎，${target_name}有节奏地起伏着身体。`,
         );
         // CFLAG:337  = 6（变量语义：CFLAG 族，337）
-        chara(target).kojo.骑乘位肛交 = 6;
+        EraChara.get(target).cflag.set(337, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.骑乘位肛交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(337) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(`「魔王大人……本宫的菊穴，舒服吗……？」`);
@@ -3192,10 +3334,10 @@ async function kojo_message_com_903(rand = default_rand) {
           `尻穴持续地侍奉着阴茎，${target_name}跨坐在${player_name}的身上，用力夹紧，不停抽动着。`,
         );
         // CFLAG:337  = 5（变量语义：CFLAG 族，337）
-        chara(target).kojo.骑乘位肛交 = 5;
+        EraChara.get(target).cflag.set(337, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.骑乘位肛交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(337) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「再用力地夹紧会更好些吗……还不是………很习惯从这里……」`,
@@ -3204,10 +3346,10 @@ async function kojo_message_com_903(rand = default_rand) {
           `尻穴持续地侍奉着阴茎，${target_name}有节奏地起伏着身体。`,
         );
         // CFLAG:337  = 4（变量语义：CFLAG 族，337）
-        chara(target).kojo.骑乘位肛交 = 4;
+        EraChara.get(target).cflag.set(337, 4);
       } else if (
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.骑乘位肛交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(337) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「明明很讨厌这样的……为什么本宫现在……啊……啊啊♪」`,
@@ -3216,22 +3358,22 @@ async function kojo_message_com_903(rand = default_rand) {
           `尻穴持续地侍奉着阴茎，${target_name}扭动着腰肢，追求着快感。`,
         );
         // CFLAG:337  = 3（变量语义：CFLAG 族，337）
-        chara(target).kojo.骑乘位肛交 = 3;
+        EraChara.get(target).cflag.set(337, 3);
       } else if (
-        chara(target).kojo.骑乘位肛交 <= 1 ||
-        game.kojo.口上开关 == 2
+        EraChara.get(target).cflag.get(337) <= 1 ||
+        era_flag.kojo_switch == 2
       ) {
         await era.printAndWait(`「明明……不是拿来做这种事的啊！！！！」`);
         // CFLAG:337  = 2（变量语义：CFLAG 族，337）
-        chara(target).kojo.骑乘位肛交 = 2;
+        EraChara.get(target).cflag.set(337, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 37) {
-    if (chara(target).kojo.肛门侍奉 == 0) {
-      if (era0(`abl:${target}:16`) >= 3) {
+    if (EraChara.get(target).cflag.get(338) == 0) {
+      if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait(`「为什么要让本宫干这种！…………………」`);
         await era.printAndWait(`「啊啊啊啊知道了啊啊啊啊啊！！」`);
       } else {
@@ -3244,56 +3386,59 @@ async function kojo_message_com_903(rand = default_rand) {
         await era.printAndWait(`「…………杀了你………」`);
       }
       // CFLAG:TARGET:338  = 1（变量语义：CFLAG 族，TARGET:338）
-      chara(target).kojo.肛门侍奉 = 1;
+      EraChara.get(target).cflag.set(338, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:16`) == 5 &&
-        (chara(target).kojo.肛门侍奉 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) == 5 &&
+        (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「嘻嘻，舒服么？舌头，要往里伸进去了哦……！这种玩法好像也挺有趣来着」`,
         );
         // CFLAG:338  = 5（变量语义：CFLAG 族，338）
-        chara(target).kojo.肛门侍奉 = 5;
+        EraChara.get(target).cflag.set(338, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:16`) == 5 &&
-        (chara(target).kojo.肛门侍奉 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) == 5 &&
+        (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.print(`「会帮魔王大人……那个……清洁一下的…………」`);
         // CFLAG:338  = 4（变量语义：CFLAG 族，338）
-        chara(target).kojo.肛门侍奉 = 4;
+        EraChara.get(target).cflag.set(338, 4);
       } else if (
-        era0(`abl:${target}:16`) >= 3 &&
-        (chara(target).kojo.肛门侍奉 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「好吧……不过……还是挺……你真恶心呢」`);
         // CFLAG:338  = 3（变量语义：CFLAG 族，338）
-        chara(target).kojo.肛门侍奉 = 3;
-      } else if (chara(target).kojo.肛门侍奉 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(338, 3);
+      } else if (
+        EraChara.get(target).cflag.get(338) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「可恶……这种事……不做也没关系吧……」`);
         // CFLAG:338  = 2（变量语义：CFLAG 族，338）
-        chara(target).kojo.肛门侍奉 = 2;
+        EraChara.get(target).cflag.set(338, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 40) {
-    if (chara(target).kojo.打屁股 == 0) {
+    if (EraChara.get(target).cflag.get(341) == 0) {
       await era.printAndWait(
         `「停！停手！本宫很痛啊！快停手！啊啊啊！哈……啊啊！」`,
       );
       // CFLAG:TARGET:341  = 1（变量语义：CFLAG 族，TARGET:341）
-      chara(target).kojo.打屁股 = 1;
+      EraChara.get(target).cflag.set(341, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.打屁股 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(341) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「啊～！啊～！这样玩意外的有感觉呢！！再，再更用力地打本宫吧！还……完全不够啊～♪」`,
@@ -3302,11 +3447,11 @@ async function kojo_message_com_903(rand = default_rand) {
           `${target_name}流着口水，屁股不安分地扭来扭去。`,
         );
         // CFLAG:TARGET:341  = 5（变量语义：CFLAG 族，TARGET:341）
-        chara(target).kojo.打屁股 = 5;
+        EraChara.get(target).cflag.set(341, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.打屁股 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(341) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「本宫是不是又做错什么了呢……！哈……但是明明很痛……却好开心～啊……魔王大人♪」`,
@@ -3315,39 +3460,42 @@ async function kojo_message_com_903(rand = default_rand) {
           `${target_name}满脸红晕，屁股不安分地扭来扭去。`,
         );
         // CFLAG:TARGET:341  = 4（变量语义：CFLAG 族，TARGET:341）
-        chara(target).kojo.打屁股 = 4;
+        EraChara.get(target).cflag.set(341, 4);
         return 0;
       } else if (
-        era0(`mark:${target}:0`) == 3 &&
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.打屁股 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(0) == 3 &&
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(341) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「哼…只是这点小痛罢了呢…本宫……还远远没到极限呢…哈啊!…」`,
         );
         // CFLAG:TARGET:341  = 3（变量语义：CFLAG 族，TARGET:341）
-        chara(target).kojo.打屁股 = 3;
+        EraChara.get(target).cflag.set(341, 3);
         return 0;
-      } else if (chara(target).kojo.打屁股 <= 1 || game.kojo.口上开关 == 2) {
+      } else if (
+        EraChara.get(target).cflag.get(341) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「停……停手啊啊！啊……这种屈辱……这种疼痛……啊！……总有一天要让你加倍奉还的啊啊啊！……痛啊！……快住手啊……」`,
         );
         // CFLAG:TARGET:341  = 2（变量语义：CFLAG 族，TARGET:341）
-        chara(target).kojo.打屁股 = 2;
+        EraChara.get(target).cflag.set(341, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 41) {
-    if (chara(target).kojo.鞭 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(342) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「欸？鞭打？皮肉之苦什么的……本宫如果能少受一点……」`,
         );
         await era.printAndWait(`「会很有快感？好吧，既然你这样说了……」`);
         await era.printAndWait(`「轻一点哦，骗本宫的话会有惩罚的哦～」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「欸？鞭打？为什么……本宫明明已经是魔王大人的了……」`,
         );
@@ -3359,89 +3507,92 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:TARGET:342  = 1（变量语义：CFLAG 族，TARGET:342）
-      chara(target).kojo.鞭 = 1;
+      EraChara.get(target).cflag.set(342, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:21`) >= 5 &&
-        (chara(target).kojo.鞭 <= 8 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(342) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「好痛！好爽！～继续！继续啊～！！」`);
         // CFLAG:TARGET:342  = 9（变量语义：CFLAG 族，TARGET:342）
-        chara(target).kojo.鞭 = 9;
+        EraChara.get(target).cflag.set(342, 9);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.鞭 <= 7 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(342) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「虽然很痛！但是鞭子打到的地方麻麻的！啊啊啊感觉整个人都要烧起来了啊啊啊好舒服！……啊！」`,
         );
         // CFLAG:TARGET:342  = 8（变量语义：CFLAG 族，TARGET:342）
-        chara(target).kojo.鞭 = 8;
+        EraChara.get(target).cflag.set(342, 8);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.鞭 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(342) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「啊～这真的，非常……痛啊……你真的……没有骗本宫…的吗？……」`,
         );
         // CFLAG:TARGET:342  = 7（变量语义：CFLAG 族，TARGET:342）
-        chara(target).kojo.鞭 = 7;
+        EraChara.get(target).cflag.set(342, 7);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:21`) >= 5 &&
-        (chara(target).kojo.鞭 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(342) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「啊！啊！！好痛！…………本宫…喜欢…魔王大人！……连这鞭打也……喜欢！！…啊啊啊！！…喜欢！！」`,
         );
         // CFLAG:TARGET:342  = 6（变量语义：CFLAG 族，TARGET:342）
-        chara(target).kojo.鞭 = 6;
+        EraChara.get(target).cflag.set(342, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.鞭 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(342) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「明明这么痛……却渐渐有感觉了……这就是…爱的吗？……」`,
         );
         // CFLAG:TARGET:342  = 5（变量语义：CFLAG 族，TARGET:342）
-        chara(target).kojo.鞭 = 5;
+        EraChara.get(target).cflag.set(342, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.鞭 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(342) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「啊！！……为了魔王大人，本宫……会忍耐的……」`);
         // CFLAG:TARGET:342  = 4（变量语义：CFLAG 族，TARGET:342）
-        chara(target).kojo.鞭 = 4;
+        EraChara.get(target).cflag.set(342, 4);
       } else if (
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.鞭 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(342) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「啊！！啊！！……被这么虐待……本宫居然……开始……」`,
         );
         await era.printAndWait(`「好不甘心啊啊啊啊啊啊！！…」`);
         // CFLAG:TARGET:342  = 3（变量语义：CFLAG 族，TARGET:342）
-        chara(target).kojo.鞭 = 3;
-      } else if (chara(target).kojo.鞭 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(342, 3);
+      } else if (
+        EraChara.get(target).cflag.get(342) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「没……没用的！……只是…这种…程度…罢…罢了！……啊！！」`,
         );
         // CFLAG:TARGET:342  = 2（变量语义：CFLAG 族，TARGET:342）
-        chara(target).kojo.鞭 = 2;
+        EraChara.get(target).cflag.set(342, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 42) {
-    if (chara(target).kojo.针 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(343) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「欸？针……的吗？…这个大概只会痛的吧…」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「呜呜……这都是为了魔王大人……这都是为了魔王大人………但是请…下手轻一点好吗……」`,
         );
@@ -3449,92 +3600,95 @@ async function kojo_message_com_903(rand = default_rand) {
         await era.printAndWait(`「哈……没！没用的！！你已经……丧心病狂了啊……」`);
       }
       // CFLAG:TARGET:343  = 1（变量语义：CFLAG 族，TARGET:343）
-      chara(target).kojo.针 = 1;
+      EraChara.get(target).cflag.set(343, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:21`) >= 5 &&
-        (chara(target).kojo.针 <= 8 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(343) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「啊～这令人上瘾的刺痛……本宫要疯掉了！！扎深一点！！继续！！」`,
         );
         // CFLAG:TARGET:343  = 9（变量语义：CFLAG 族，TARGET:343）
-        chara(target).kojo.针 = 9;
+        EraChara.get(target).cflag.set(343, 9);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.针 <= 7 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(343) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「痛……！！身上的针眼越来越多了呢……但是…有点…上瘾了呢……这痛感……」`,
         );
         // CFLAG:TARGET:343  = 8（变量语义：CFLAG 族，TARGET:343）
-        chara(target).kojo.针 = 8;
+        EraChara.get(target).cflag.set(343, 8);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.针 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(343) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「真的，会有快感的吗？说谎的话就请把这些针吃下去吧…本宫真的很痛的啊…」`,
         );
         // CFLAG:TARGET:343  = 7（变量语义：CFLAG 族，TARGET:343）
-        chara(target).kojo.针 = 7;
+        EraChara.get(target).cflag.set(343, 7);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:21`) >= 5 &&
-        (chara(target).kojo.针 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(343) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「魔王大人的爱……也蕴藏在这一根根的针里……的吗？……虽然很痛，但是…………好…………好开心…………」`,
         );
         // CFLAG:TARGET:343  = 6（变量语义：CFLAG 族，TARGET:343）
-        chara(target).kojo.针 = 6;
+        EraChara.get(target).cflag.set(343, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.针 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(343) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「痛！！！！……但是……竟然……会感觉很舒服？？？？」`,
         );
         // CFLAG:TARGET:343  = 5（变量语义：CFLAG 族，TARGET:343）
-        chara(target).kojo.针 = 5;
+        EraChara.get(target).cflag.set(343, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.针 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(343) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「好痛啊啊啊！本宫不太明白啊啊！为什么！魔王大人的爱要用这样激烈的方式来表达啊啊！」`,
         );
         // CFLAG:TARGET:343  = 4（变量语义：CFLAG 族，TARGET:343）
-        chara(target).kojo.针 = 4;
+        EraChara.get(target).cflag.set(343, 4);
       } else if (
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.针 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(343) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「明明这么痛……心里却在欢迎……天啊……本宫…究竟………」`,
         );
         // CFLAG:TARGET:343  = 3（变量语义：CFLAG 族，TARGET:343）
-        chara(target).kojo.针 = 3;
-      } else if (chara(target).kojo.针 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(343, 3);
+      } else if (
+        EraChara.get(target).cflag.get(343) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「住手啊啊！！血！血流出来了啊啊！」`);
         // CFLAG:TARGET:343  = 2（变量语义：CFLAG 族，TARGET:343）
-        chara(target).kojo.针 = 2;
+        EraChara.get(target).cflag.set(343, 2);
       }
       return 0;
     }
   }
 
-  if (era_flag.selectcom == 43 && era0(`tequip:${target}:43`)) {
-    if (chara(target).kojo.眼罩 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 43 && EraChara.get(target).tequip.get(43)) {
+    if (EraChara.get(target).cflag.get(344) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「欸？把本宫的眼睛蒙上想要做些什么激烈的事吗？～」`,
         );
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「欸？把本宫的眼睛盖住……难道是要去找别的女孩子了么？真的么！！！？？」`,
         );
@@ -3547,111 +3701,120 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:TARGET:344  = 1（变量语义：CFLAG 族，TARGET:344）
-      chara(target).kojo.眼罩 = 1;
+      EraChara.get(target).cflag.set(344, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:21`) >= 5 &&
-        (chara(target).kojo.眼罩 <= 8 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(344) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「只是…被强行盖住眼睛…本宫就开始想着各种各样的玩法…开始兴奋了呢…♪」`,
         );
         // CFLAG:TARGET:344  = 9（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 9;
+        EraChara.get(target).cflag.set(344, 9);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.眼罩 <= 7 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(344) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「就连眼睛看不见的恐惧感，也转化成了快感的一部分了呢…………」`,
         );
         // CFLAG:TARGET:344  = 8（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 8;
+        EraChara.get(target).cflag.set(344, 8);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.眼罩 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(344) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「不让本宫看也可以哟，但是一～定要让本宫舒服！非常舒服才可以哟♪」`,
         );
         // CFLAG:TARGET:344  = 7（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 7;
+        EraChara.get(target).cflag.set(344, 7);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:21`) >= 5 &&
-        (chara(target).kojo.眼罩 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(344) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「本宫眼睛看不见……的话……就没办法抵抗了呢……啊啊又要被魔王大人弄得乱七八糟了……只……只要想到这些……」`,
         );
         // CFLAG:TARGET:344  = 6（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 6;
+        EraChara.get(target).cflag.set(344, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.眼罩 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(344) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「魔……魔王大人？在哪里？戴上眼罩果然还是会害怕呢……」`,
         );
         // CFLAG:TARGET:344  = 5（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 5;
+        EraChara.get(target).cflag.set(344, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.眼罩 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(344) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「为……为什么要让本宫闭上眼睛……」`);
         // CFLAG:TARGET:344  = 4（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 4;
+        EraChara.get(target).cflag.set(344, 4);
       } else if (
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.眼罩 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(344) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「接下来……接下来又会被…………」`);
         // CFLAG:TARGET:344  = 3（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 3;
-      } else if (chara(target).kojo.眼罩 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(344, 3);
+      } else if (
+        EraChara.get(target).cflag.get(344) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「难道你以为不被本宫看着，就不会被降罪了么！真是……天真！天真啊！」`,
         );
         // CFLAG:TARGET:344  = 2（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 2;
+        EraChara.get(target).cflag.set(344, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 43 && era0(`tequip:${target}:43`) == 0) {
+  } else if (
+    era_flag.selectcom == 43 &&
+    EraChara.get(target).tequip.get(43) == 0
+  ) {
     if (
-      era0(`talent:${target}:76`) == 1 &&
-      (chara(target).kojo.眼罩着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(380) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「诶呀，本宫还意犹未尽呢～……♪」`);
       // CFLAG:380  = 3（变量语义：CFLAG 族，380）
-      chara(target).kojo.眼罩着脱 = 3;
+      EraChara.get(target).cflag.set(380, 3);
     } else if (
-      era0(`talent:${target}:85`) == 1 &&
-      (chara(target).kojo.眼罩着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(380) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「光……还有……魔王大人……」`);
       // CFLAG:380  = 2（变量语义：CFLAG 族，380）
-      chara(target).kojo.眼罩着脱 = 2;
-    } else if (chara(target).kojo.眼罩着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(380, 2);
+    } else if (
+      EraChara.get(target).cflag.get(380) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait(`「这……这种程度……没什么大不了的……！」`);
       // CFLAG:380  = 1（变量语义：CFLAG 族，380）
-      chara(target).kojo.眼罩着脱 = 1;
+      EraChara.get(target).cflag.set(380, 1);
     }
     return 0;
   }
 
-  if (era_flag.selectcom == 44 && era0(`tequip:${target}:44`)) {
-    if (chara(target).kojo.绳子 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 44 && EraChara.get(target).tequip.get(44)) {
+    if (EraChara.get(target).cflag.get(345) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「哦哦哦这种玩法本宫听说过呢！虽然被束缚的话有点不舒服……本宫还是更喜欢自主一些的类型呢」`,
         );
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(`「本宫……难道又做错了什么要被绑起来……」`);
         await era.printAndWait(`「不要……溜到别的狐狸精那里去！」`);
       } else {
@@ -3660,207 +3823,225 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:TARGET:345  = 1（变量语义：CFLAG 族，TARGET:345）
-      chara(target).kojo.绳子 = 1;
+      EraChara.get(target).cflag.set(345, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:21`) >= 5 &&
-        (chara(target).kojo.绳子 <= 8 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(345) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「只是被绑起来，就已经无法抑制地开始……有感觉了呢……」`,
         );
         // CFLAG:TARGET:345  = 9（变量语义：CFLAG 族，TARGET:345）
-        chara(target).kojo.绳子 = 9;
+        EraChara.get(target).cflag.set(345, 9);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.绳子 <= 7 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(345) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「好兴奋啊……啊……被这么绑着……本宫浑身都开始发烫了……」`,
         );
         // CFLAG:TARGET:345  = 8（变量语义：CFLAG 族，TARGET:345）
-        chara(target).kojo.绳子 = 8;
+        EraChara.get(target).cflag.set(345, 8);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.绳子 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(345) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「偶尔这么玩也不错呢～」`);
         // CFLAG:TARGET:345  = 7（变量语义：CFLAG 族，TARGET:345）
-        chara(target).kojo.绳子 = 7;
+        EraChara.get(target).cflag.set(345, 7);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:21`) >= 5 &&
-        (chara(target).kojo.绳子 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(345) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「只是被绑起来，就已经无法抑制地开始……有感觉了呢……」`,
         );
         // CFLAG:TARGET:345  = 6（变量语义：CFLAG 族，TARGET:345）
-        chara(target).kojo.绳子 = 6;
+        EraChara.get(target).cflag.set(345, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.绳子 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(345) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「啊……绳子……深深地勒进肉里了……虽然痛……」`);
         // CFLAG:TARGET:345  = 5（变量语义：CFLAG 族，TARGET:345）
-        chara(target).kojo.绳子 = 5;
+        EraChara.get(target).cflag.set(345, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.绳子 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(345) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「为什么，非要把本宫……绑起来呢」`);
         // CFLAG:TARGET:345  = 4（变量语义：CFLAG 族，TARGET:345）
-        chara(target).kojo.绳子 = 4;
+        EraChara.get(target).cflag.set(345, 4);
       } else if (
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.绳子 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(345) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「唔……呃……啊～…………这……这种……屈辱…………居……然……有……感觉了…………」`,
         );
         // CFLAG:TARGET:345  = 3（变量语义：CFLAG 族，TARGET:345）
-        chara(target).kojo.绳子 = 3;
-      } else if (chara(target).kojo.绳子 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(345, 3);
+      } else if (
+        EraChara.get(target).cflag.get(345) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「有没有这绳子，又有何异。」`);
         // CFLAG:TARGET:345  = 2（变量语义：CFLAG 族，TARGET:345）
-        chara(target).kojo.绳子 = 2;
+        EraChara.get(target).cflag.set(345, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 44 && era0(`tequip:${target}:44`) == 0) {
+  } else if (
+    era_flag.selectcom == 44 &&
+    EraChara.get(target).tequip.get(44) == 0
+  ) {
     if (
-      era0(`talent:${target}:76`) == 1 &&
-      (chara(target).kojo.绳子着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「下次继续哦！」`);
       // CFLAG:385  = 2（变量语义：CFLAG 族，385）
-      chara(target).kojo.绳子着脱 = 2;
+      EraChara.get(target).cflag.set(385, 2);
     } else if (
-      era0(`talent:${target}:85`) == 1 &&
-      (chara(target).kojo.绳子着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(
         `「终于放开本宫了……被绑着怎么说也不是很舒服呢……」`,
       );
       // CFLAG:385  = 2（变量语义：CFLAG 族，385）
-      chara(target).kojo.绳子着脱 = 2;
-    } else if (chara(target).kojo.绳子着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(385, 2);
+    } else if (
+      EraChara.get(target).cflag.get(385) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait(`「…………」`);
       // CFLAG:385  = 1（变量语义：CFLAG 族，385）
-      chara(target).kojo.绳子着脱 = 1;
+      EraChara.get(target).cflag.set(385, 1);
     }
     return 0;
   }
 
-  if (era_flag.selectcom == 45 && era0(`tequip:${target}:45`)) {
-    if (chara(target).kojo.口塞 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 45 && EraChara.get(target).tequip.get(45)) {
+    if (EraChara.get(target).cflag.get(346) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「防止本宫叫得太大声么？……唔……唔……唔唔…………」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(`「呜呜……不喜欢……唔唔……唔」`);
       } else {
         await era.printAndWait(`「什么啊！什…………呜呜……唔唔唔……唔！！！！」`);
       }
       // CFLAG:TARGET:346  = 1（变量语义：CFLAG 族，TARGET:346）
-      chara(target).kojo.口塞 = 1;
+      EraChara.get(target).cflag.set(346, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:21`) >= 5 &&
-        (chara(target).kojo.口塞 <= 8 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(346) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「啊啊又是这个……唔……」`);
         // CFLAG:TARGET:346  = 9（变量语义：CFLAG 族，TARGET:346）
-        chara(target).kojo.口塞 = 9;
+        EraChara.get(target).cflag.set(346, 9);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.口塞 <= 7 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(346) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「没办法，毕竟魔王大人要本宫戴上嘛……呜」`);
         // CFLAG:TARGET:346  = 8（变量语义：CFLAG 族，TARGET:346）
-        chara(target).kojo.口塞 = 8;
+        EraChara.get(target).cflag.set(346, 8);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.口塞 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(346) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「为什么又～」`);
         // CFLAG:TARGET:346  = 7（变量语义：CFLAG 族，TARGET:346）
-        chara(target).kojo.口塞 = 7;
+        EraChara.get(target).cflag.set(346, 7);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:21`) >= 5 &&
-        (chara(target).kojo.口塞 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(346) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「不……不太喜欢这样……」`);
         // CFLAG:TARGET:346  = 6（变量语义：CFLAG 族，TARGET:346）
-        chara(target).kojo.口塞 = 6;
+        EraChara.get(target).cflag.set(346, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.口塞 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(346) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「啊……又是这个么……呜，唔唔唔……」`);
         // CFLAG:TARGET:346  = 5（变量语义：CFLAG 族，TARGET:346）
-        chara(target).kojo.口塞 = 5;
+        EraChara.get(target).cflag.set(346, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.口塞 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(346) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「等……等下……呜……」`);
         // CFLAG:TARGET:346  = 4（变量语义：CFLAG 族，TARGET:346）
-        chara(target).kojo.口塞 = 4;
+        EraChara.get(target).cflag.set(346, 4);
       } else if (
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.口塞 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(346) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「没用的呜…唔唔唔…呜」`);
         // CFLAG:TARGET:346  = 3（变量语义：CFLAG 族，TARGET:346）
-        chara(target).kojo.口塞 = 3;
-      } else if (chara(target).kojo.口塞 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(346, 3);
+      } else if (
+        EraChara.get(target).cflag.get(346) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「本宫才不会张嘴让你塞！…………唔！！……咳？！！…………咯………唔！唔唔！！………」`,
         );
         // CFLAG:TARGET:346  = 2（变量语义：CFLAG 族，TARGET:346）
-        chara(target).kojo.口塞 = 2;
+        EraChara.get(target).cflag.set(346, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 45 && era0(`tequip:${target}:45`) == 0) {
+  } else if (
+    era_flag.selectcom == 45 &&
+    EraChara.get(target).tequip.get(45) == 0
+  ) {
     if (
-      era0(`talent:${target}:76`) == 1 &&
-      (chara(target).kojo.口塞着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(386) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「啊啊早点取下来嘛～……」`);
       // CFLAG:386  = 3（变量语义：CFLAG 族，386）
-      chara(target).kojo.口塞着脱 = 3;
+      EraChara.get(target).cflag.set(386, 3);
     } else if (
-      era0(`talent:${target}:85`) == 1 &&
-      (chara(target).kojo.口塞着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(386) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「下次不要用这个了好吗……本宫……真的不喜欢……」`);
       // CFLAG:386  = 2（变量语义：CFLAG 族，386）
-      chara(target).kojo.口塞着脱 = 2;
-    } else if (chara(target).kojo.口塞着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(386, 2);
+    } else if (
+      EraChara.get(target).cflag.get(386) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait(`「咳……咳……咳…………只是这种程度…」`);
       // CFLAG:386  = 1（变量语义：CFLAG 族，386）
-      chara(target).kojo.口塞着脱 = 1;
+      EraChara.get(target).cflag.set(386, 1);
     }
     return 0;
   }
 
-  if (era_flag.selectcom == 46 && era0(`tequip:${target}:46`)) {
-    if (chara(target).kojo.灌肠肛塞 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+  if (era_flag.selectcom == 46 && EraChara.get(target).tequip.get(46)) {
+    if (EraChara.get(target).cflag.get(347) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「呃……这个……灌进去的话……感觉不是很…舒服呢…真的要弄的吗……？」`,
         );
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「呃……这个……灌进去的话……大概会很糟糕呢…真的要弄的吗……？」`,
         );
@@ -3874,86 +4055,89 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:TARGET:347  = 1（变量语义：CFLAG 族，TARGET:347）
-      chara(target).kojo.灌肠肛塞 = 1;
+      EraChara.get(target).cflag.set(347, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.灌肠肛塞 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(347) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「啊……这迷人的触感……凉凉的……灌进来了～」`);
         // CFLAG:347  = 7（变量语义：CFLAG 族，347）
-        chara(target).kojo.灌肠肛塞 = 7;
+        EraChara.get(target).cflag.set(347, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.灌肠肛塞 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(347) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「唔～唔～感觉到肚子在叫了…………」`);
         // CFLAG:347  = 6（变量语义：CFLAG 族，347）
-        chara(target).kojo.灌肠肛塞 = 6;
+        EraChara.get(target).cflag.set(347, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.灌肠肛塞 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(347) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「噫……肚子……好涨……但是……有感觉了……」`);
         // CFLAG:347  = 5（变量语义：CFLAG 族，347）
-        chara(target).kojo.灌肠肛塞 = 5;
+        EraChara.get(target).cflag.set(347, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.灌肠肛塞 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(347) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「噫！噫噫！……肚子……涨起来了……不要这样弄本宫啊……会坏掉的！噫！」`,
         );
         // CFLAG:347  = 4（变量语义：CFLAG 族，347）
-        chara(target).kojo.灌肠肛塞 = 4;
+        EraChara.get(target).cflag.set(347, 4);
       } else if (
-        era0(`abl:${target}:3`) >= 3 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.灌肠肛塞 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(347) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「啊～啊～啊～！肠道里面……要疯了～！本宫要疯啦……！！～」`,
         );
         // CFLAG:347  = 3（变量语义：CFLAG 族，347）
-        chara(target).kojo.灌肠肛塞 = 3;
-      } else if (chara(target).kojo.灌肠肛塞 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(347, 3);
+      } else if (
+        EraChara.get(target).cflag.get(347) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「噫！……为什么要这样…噫！！…好难受！！！」`);
         // CFLAG:347  = 2（变量语义：CFLAG 族，347）
-        chara(target).kojo.灌肠肛塞 = 2;
+        EraChara.get(target).cflag.set(347, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 55) {
-    if (chara(target).kojo.放置PLAY == 0) {
-      if (era0(`talent:${target}:85`) == 1) {
+    if (EraChara.get(target).cflag.get(356) == 0) {
+      if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(`「被魔王大人这么看着……好害羞…………」`);
       } else {
         await era.printAndWait(`「……在想什么？」`);
       }
       // CFLAG:356  = 1（变量语义：CFLAG 族，356）
-      chara(target).kojo.放置PLAY = 1;
+      EraChara.get(target).cflag.set(356, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`palam:${target}:5`) >= PALAMLV[3] &&
-        (chara(target).kojo.放置PLAY <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).param.get(5) >= PALAMLV[3] &&
+        (EraChara.get(target).cflag.get(356) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「魔王大人……不介意的话……不要把本宫一直放在一边……」`,
         );
         // CFLAG:356  = 4（变量语义：CFLAG 族，356）
-        chara(target).kojo.放置PLAY = 4;
+        EraChara.get(target).cflag.set(356, 4);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.放置PLAY <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(356) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「这样的静谧…有时也很不错呢…」`);
         await era.printAndWait(
@@ -3962,20 +4146,23 @@ async function kojo_message_com_903(rand = default_rand) {
         await era.printAndWait(`${target_name}红着脸小声说道`);
         await era.printAndWait(`「有魔王大人你呢……」`);
         // CFLAG:356  = 3（变量语义：CFLAG 族，356）
-        chara(target).kojo.放置PLAY = 3;
-      } else if (chara(target).kojo.放置PLAY <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(356, 3);
+      } else if (
+        EraChara.get(target).cflag.get(356) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「哼……无聊……」`);
         // CFLAG:356  = 2（变量语义：CFLAG 族，356）
-        chara(target).kojo.放置PLAY = 2;
+        EraChara.get(target).cflag.set(356, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 56) {
-    if (chara(target).kojo.交谈 == 0) {
-      if (era0(`tequip:${target}:53`)) {
-        if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(357) == 0) {
+      if (EraChara.get(target).tequip.get(53)) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(
             `「呃……本宫叫${target_name}……曾经是天使。不过现在已经放弃了自己的使命，彻底地对阴茎上瘾了。」`,
           );
@@ -3988,7 +4175,7 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(
             `「好了！那，接下来，还要说什么？……哎～不废话了！赶紧来做爱做的事吧！……嘻嘻～」`,
           );
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(
             `「呃……本宫叫${target_name}……曾经……是………下任主神……的候补…………」`,
           );
@@ -4005,11 +4192,11 @@ async function kojo_message_com_903(rand = default_rand) {
           await era.printAndWait(`「别！别拍本宫！！」`);
         }
       } else {
-        if (era0(`talent:${target}:76`) == 1) {
+        if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(
             `「嘻嘻～……闲聊的时候，突然抓人家来爱爱……爱爱的时候，又突然抓人家来闲聊……真是顽皮的魔王大人呢～」`,
           );
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(
             `「是……是的……能被魔王大人宠幸……本宫觉得非常的幸福～」`,
           );
@@ -4018,13 +4205,14 @@ async function kojo_message_com_903(rand = default_rand) {
         }
       }
       // CFLAG:357  = 1（变量语义：CFLAG 族，357）
-      chara(target).kojo.交谈 = 1;
+      EraChara.get(target).cflag.set(357, 1);
       return 0;
     } else {
-      if (era0(`tequip:${target}:53`)) {
+      if (EraChara.get(target).tequip.get(53)) {
         if (
-          era0(`talent:${target}:76`) == 1 &&
-          (chara(target).kojo.交谈 <= 3 || game.kojo.口上开关 == 2)
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(357) <= 3 ||
+            era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait(
             `「呃……本宫叫${target_name}……曾经是天使。不过现在已经放弃了自己的使命，彻底地对阴茎上瘾了。」`,
@@ -4039,10 +4227,11 @@ async function kojo_message_com_903(rand = default_rand) {
             `「那，接下来，让本宫们一起做很多舒服的事，尽情地射精吧！……嘻嘻～」`,
           );
           // CFLAG:357  = 4（变量语义：CFLAG 族，357）
-          chara(target).kojo.交谈 = 4;
+          EraChara.get(target).cflag.set(357, 4);
         } else if (
-          era0(`talent:${target}:85`) == 1 &&
-          (chara(target).kojo.交谈 <= 2 || game.kojo.口上开关 == 2)
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(357) <= 2 ||
+            era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait(
             `「呃……本宫叫${target_name}……本来是要成为新一任的主神，但现在却没能拯救这个世界，对不起呢～」`,
@@ -4057,25 +4246,30 @@ async function kojo_message_com_903(rand = default_rand) {
             `「在不知不觉中，身心都被魔王大人夺走了……现在也是，遵循着魔王大人的命令来拍这个…请大家好好地看着本宫吧！嘻嘻～」`,
           );
           // CFLAG:357  = 3（变量语义：CFLAG 族，357）
-          chara(target).kojo.交谈 = 3;
-        } else if (chara(target).kojo.交谈 <= 1 || game.kojo.口上开关 == 2) {
+          EraChara.get(target).cflag.set(357, 3);
+        } else if (
+          EraChara.get(target).cflag.get(357) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
           await era.printAndWait(`「本宫……本宫……叫${target_name}……呜呜…………」`);
           // CFLAG:357  = 2（变量语义：CFLAG 族，357）
-          chara(target).kojo.交谈 = 2;
+          EraChara.get(target).cflag.set(357, 2);
         }
       } else {
         if (
-          era0(`talent:${target}:76`) == 1 &&
-          (chara(target).kojo.交谈 <= 3 || game.kojo.口上开关 == 2)
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(357) <= 3 ||
+            era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait(
             `「关于那一次……呃……呃！……是啊！……嘻嘻～……所以下次这么弄的时候，就可以再用力些嘛～呵呵～～」`,
           );
           // CFLAG:357  = 4（变量语义：CFLAG 族，357）
-          chara(target).kojo.交谈 = 4;
+          EraChara.get(target).cflag.set(357, 4);
         } else if (
-          era0(`talent:${target}:85`) == 1 &&
-          (chara(target).kojo.交谈 <= 2 || game.kojo.口上开关 == 2)
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(357) <= 2 ||
+            era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait(
             `「魔……魔王……大人……你……喜、喜、喜……喜欢本宫……么？」`,
@@ -4084,11 +4278,14 @@ async function kojo_message_com_903(rand = default_rand) {
             `${target_name}脸红耳赤，低眉螓首地用几不可闻的声音轻轻说到。`,
           );
           // CFLAG:357  = 3（变量语义：CFLAG 族，357）
-          chara(target).kojo.交谈 = 3;
-        } else if (chara(target).kojo.交谈 <= 1 || game.kojo.口上开关 == 2) {
+          EraChara.get(target).cflag.set(357, 3);
+        } else if (
+          EraChara.get(target).cflag.get(357) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
           await era.printAndWait(`「既然落入你手，本宫还能怎样呢……」`);
           // CFLAG:357  = 2（变量语义：CFLAG 族，357）
-          chara(target).kojo.交谈 = 2;
+          EraChara.get(target).cflag.set(357, 2);
         }
       }
       return 0;
@@ -4096,12 +4293,12 @@ async function kojo_message_com_903(rand = default_rand) {
   }
 
   if (era_flag.selectcom == 80) {
-    if (chara(target).kojo.强制口交 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(381) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「咳……咳……咳…………啊～魔王大人……太用力了啊……唔！～…本宫…咳……咳……咳…………」`,
         );
-      } else if (era0(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait(
           `「咳……咳……咳…………等…等下…唔！～…喘不过气…咳……咳……咳…………」`,
         );
@@ -4111,43 +4308,46 @@ async function kojo_message_com_903(rand = default_rand) {
         );
       }
       // CFLAG:TARGET:381  = 1（变量语义：CFLAG 族，TARGET:381）
-      chara(target).kojo.强制口交 = 1;
+      EraChara.get(target).cflag.set(381, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.强制口交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(381) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「咳……唔……唔…………呼～还可以再深些哦…………唔！～……咳……呃……呃…………」`,
         );
         // CFLAG:381  = 5（变量语义：CFLAG 族，381）
-        chara(target).kojo.强制口交 = 5;
+        EraChara.get(target).cflag.set(381, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:16`) >= 5 &&
-        (chara(target).kojo.强制口交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(381) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「咳……唔……唔…不要太用力…往喉咙……里…面…去…………唔！～……咳……呃……呃…………」`,
         );
         // CFLAG:381  = 4（变量语义：CFLAG 族，381）
-        chara(target).kojo.强制口交 = 4;
+        EraChara.get(target).cflag.set(381, 4);
       } else if (
-        era0(`abl:${target}:16`) >= 3 &&
-        (chara(target).kojo.强制口交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(381) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「咳……咳……咳…………唔～唔～哦！……差点被口水呛到…………唔！～……咳……咳……咳…………」`,
         );
         // CFLAG:381  = 3（变量语义：CFLAG 族，381）
-        chara(target).kojo.强制口交 = 3;
-      } else if (chara(target).kojo.强制口交 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(381, 3);
+      } else if (
+        EraChara.get(target).cflag.get(381) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「咳……咳……咳…………慢！慢些！……要窒息了……！……唔！～……咳……咳……咳…………」`,
         );
         // CFLAG:381  = 2（变量语义：CFLAG 族，381）
-        chara(target).kojo.强制口交 = 2;
+        EraChara.get(target).cflag.set(381, 2);
       }
       return 0;
     }
@@ -4160,8 +4360,8 @@ async function dog_kojo_903(rand) {
   const target = era_flag.target;
   const target_name = chara_callname(target);
   if (era_flag.selectcom == 0) {
-    if (chara(target).kojo.爱抚 == 0) {
-      if (era0(`mark:${target}:2`) >= 2) {
+    if (EraChara.get(target).cflag.get(301) == 0) {
+      if (EraChara.get(target).mark.get(2) >= 2) {
         await era.printAndWait(
           `「堂堂本宫，居然要被这类下等生物舔舐……真是奇耻大辱……」`,
         );
@@ -4175,12 +4375,12 @@ async function dog_kojo_903(rand) {
         );
       }
       // CFLAG:301  = 1（变量语义：CFLAG 族，301）
-      chara(target).kojo.爱抚 = 1;
+      EraChara.get(target).cflag.set(301, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:136`) == 1 &&
-        (chara(target).kojo.爱抚 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(301) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait(
@@ -4232,43 +4432,43 @@ async function dog_kojo_903(rand) {
           );
         }
         // CFLAG:301  = 7（变量语义：CFLAG 族，301）
-        chara(target).kojo.爱抚 = 7;
+        EraChara.get(target).cflag.set(301, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.爱抚 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「这样的事情请不要再做了好吗魔王大人，被这样的下等生物舔来舔去什么的……好不舒服啊…………」`,
         );
         // CFLAG:301  = 6（变量语义：CFLAG 族，301）
-        chara(target).kojo.爱抚 = 6;
+        EraChara.get(target).cflag.set(301, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.爱抚 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「这样的事情请不要再做了好吗魔王大人，被这样的下等生物舔来舔去什么的……好不舒服啊…………」`,
         );
         // CFLAG:301  = 5（变量语义：CFLAG 族，301）
-        chara(target).kojo.爱抚 = 5;
+        EraChara.get(target).cflag.set(301, 5);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.爱抚 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「本宫竟然……只能任由这等牲畜玩弄……」`);
         // CFLAG:301  = 4（变量语义：CFLAG 族，301）
-        chara(target).kojo.爱抚 = 4;
+        EraChara.get(target).cflag.set(301, 4);
       } else if (
-        era0(`mark:${target}:2`) == 2 &&
-        (chara(target).kojo.爱抚 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 2 &&
+        (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「本宫竟然……只能任由这等牲畜玩弄……」`);
         await era.printAndWait(`「……来日定报此仇……」`);
         // CFLAG:301  = 3（变量语义：CFLAG 族，301）
-        chara(target).kojo.爱抚 = 3;
+        EraChara.get(target).cflag.set(301, 3);
       } else if (
-        era0(`mark:${target}:2`) <= 1 &&
-        (chara(target).kojo.爱抚 <= 1 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) <= 1 &&
+        (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「被这样的牲畜……用舌头……啊啊啊！粘粘的好难受啊啊啊！」`,
@@ -4280,15 +4480,15 @@ async function dog_kojo_903(rand) {
           `${target_name}的眼里，同时存在着愤怒的火焰和屈辱的泪水，毕竟堂堂天使竟被野狗玩弄了，这种心灵冲击想必非常剧烈的吧`,
         );
         // CFLAG:301  = 2（变量语义：CFLAG 族，301）
-        chara(target).kojo.爱抚 = 2;
+        EraChara.get(target).cflag.set(301, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 1) {
-    if (chara(target).kojo.舔阴 == 0) {
-      if (era0(`talent:${target}:0`) == 1) {
+    if (EraChara.get(target).cflag.get(302) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
         await era.printAndWait(
           `${target_name}未经人事的阴部被野狗粗暴地舔舐了起来`,
         );
@@ -4307,12 +4507,12 @@ async function dog_kojo_903(rand) {
         await era.printAndWait(`「快！快停手！！」`);
       }
       // CFLAG:302  = 1（变量语义：CFLAG 族，302）
-      chara(target).kojo.舔阴 = 1;
+      EraChara.get(target).cflag.set(302, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:136`) == 1 &&
-        (chara(target).kojo.舔阴 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(302) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait(
@@ -4365,34 +4565,37 @@ async function dog_kojo_903(rand) {
           );
         }
         // CFLAG:302  = 6（变量语义：CFLAG 族，302）
-        chara(target).kojo.舔阴 = 6;
+        EraChara.get(target).cflag.set(302, 6);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.舔阴 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「竟然……被这样的下等生物……舔舐着……还有感觉了……」`,
         );
         // CFLAG:302  = 5（变量语义：CFLAG 族，302）
-        chara(target).kojo.舔阴 = 5;
+        EraChara.get(target).cflag.set(302, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.舔阴 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「救命！……魔王大人！……把这狗弄走啊！！本宫不想……被野狗……」`,
         );
         await era.printAndWait(`${target_name}的眼中泛出泪花`);
         // CFLAG:302  = 4（变量语义：CFLAG 族，302）
-        chara(target).kojo.舔阴 = 4;
+        EraChara.get(target).cflag.set(302, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.舔阴 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「本宫竟然……只能任由这等牲畜玩弄……」`);
         // CFLAG:302  = 3（变量语义：CFLAG 族，302）
-        chara(target).kojo.舔阴 = 3;
-      } else if (chara(target).kojo.舔阴 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(302, 3);
+      } else if (
+        EraChara.get(target).cflag.get(302) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「被这样的牲畜……用舌头……啊啊啊！那里……粘粘的好难受啊啊啊！」`,
         );
@@ -4406,15 +4609,15 @@ async function dog_kojo_903(rand) {
           `${target_name}的眼里，同时存在着愤怒的火焰和屈辱的泪水，毕竟堂堂天使最重要的地方竟被野狗玩弄了，这种心灵冲击想必非常剧烈的吧`,
         );
         // CFLAG:302  = 2（变量语义：CFLAG 族，302）
-        chara(target).kojo.舔阴 = 2;
+        EraChara.get(target).cflag.set(302, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 5) {
-    if (chara(target).kojo.胸爱抚 == 0) {
-      if (era0(`talent:${target}:85`) == 1) {
+    if (EraChara.get(target).cflag.get(306) == 0) {
+      if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「明明是为了侍奉魔王大人而存在的胸部……竟然被……野狗……」`,
         );
@@ -4424,12 +4627,12 @@ async function dog_kojo_903(rand) {
         await era.printAndWait(`「本宫的……胸……岂是……呜呜呜呜！……」`);
       }
       // CFLAG:TARGET:306  = 1（变量语义：CFLAG 族，TARGET:306）
-      chara(target).kojo.胸爱抚 = 1;
+      EraChara.get(target).cflag.set(306, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:136`) == 1 &&
-        (chara(target).kojo.胸爱抚 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(306) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.print(
@@ -4451,36 +4654,39 @@ async function dog_kojo_903(rand) {
           );
         }
         // CFLAG:306  = 6（变量语义：CFLAG 族，306）
-        chara(target).kojo.胸爱抚 = 6;
+        EraChara.get(target).cflag.set(306, 6);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.胸爱抚 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(306) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「……被这样的下等生物……舔……本宫的胸……好不爽……」`,
         );
         // CFLAG:306  = 5（变量语义：CFLAG 族，306）
-        chara(target).kojo.胸爱抚 = 5;
+        EraChara.get(target).cflag.set(306, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.胸爱抚 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(306) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「这样的事情请不要再做了好吗魔王大人，被这样的下等生物舔来舔去什么的……好不舒服啊…………」`,
         );
         // CFLAG:306  = 4（变量语义：CFLAG 族，306）
-        chara(target).kojo.胸爱抚 = 4;
+        EraChara.get(target).cflag.set(306, 4);
       } else if (
-        era0(`abl:${target}:1`) >= 3 &&
-        (chara(target).kojo.胸爱抚 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(1) >= 3 &&
+        (EraChara.get(target).cflag.get(306) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「竟然被野狗的舌头……弄得舒服了……怎……怎么可能！！」`,
         );
         await era.printAndWait(`${target_name}眼中泛起泪花`);
         // CFLAG:306  = 3（变量语义：CFLAG 族，306）
-        chara(target).kojo.胸爱抚 = 3;
-      } else if (chara(target).kojo.胸爱抚 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(306, 3);
+      } else if (
+        EraChara.get(target).cflag.get(306) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「被这样的牲畜……用舌头……啊啊啊！粘粘的好难受啊啊啊！」`,
         );
@@ -4491,15 +4697,15 @@ async function dog_kojo_903(rand) {
           `${target_name}的眼里，同时存在着愤怒的火焰和屈辱的泪水，毕竟堂堂天使竟被野狗玩弄了，这种心灵冲击想必非常剧烈的吧`,
         );
         // CFLAG:306  = 2（变量语义：CFLAG 族，306）
-        chara(target).kojo.胸爱抚 = 2;
+        EraChara.get(target).cflag.set(306, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 6) {
-    if (chara(target).kojo.接吻 == 0 && game.train.初吻与自我口上) {
-      if (era0(`talent:${target}:136`) == 1) {
+    if (EraChara.get(target).cflag.get(307) == 0 && game.train.初吻与自我口上) {
+      if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait(
           `「嗯唔…啾…嗯……哈…这可是…咕啾……本宫的初吻哦…咕唔…♪」`,
         );
@@ -4533,11 +4739,11 @@ async function dog_kojo_903(rand) {
           `抱住野狗不安分的脑袋，${target_name}将野狗的舌头含进了嘴里吮吸起来，全然不见最初的抵抗模样`,
         );
         await era.printAndWait(`「初吻……哈啊…能留给你…真是太棒了……咕滋……」`);
-      } else if (era0(`talent:${target}:76`) == 1) {
+      } else if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「停！唔唔唔！停下！！本……本宫的初吻！！！啊啊啊！！！」`,
         );
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「停！唔唔唔！停下！！本……本宫的初吻！！明明……是属于魔王大人的啊！啊啊啊！！魔王大人……救命……！」`,
         );
@@ -4555,10 +4761,10 @@ async function dog_kojo_903(rand) {
         );
       }
       // CFLAG:307  = 1（变量语义：CFLAG 族，307）
-      chara(target).kojo.接吻 = 1;
+      EraChara.get(target).cflag.set(307, 1);
       return 0;
-    } else if (chara(target).kojo.接吻 == 0) {
-      if (era0(`talent:${target}:136`) == 1) {
+    } else if (EraChara.get(target).cflag.get(307) == 0) {
+      if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait(
           `「嗯唔…啾…嗯……哈…没想到…咕啾……和野狗接吻这么舒服…咕唔…♪」`,
         );
@@ -4590,11 +4796,11 @@ async function dog_kojo_903(rand) {
           `抱住野狗不安分的脑袋，${target_name}将野狗的舌头含进了嘴里吮吸起来`,
         );
         await era.printAndWait(`「野兽的舌头……哈啊…真是太棒了……咕滋……」`);
-      } else if (era0(`talent:${target}:76`) == 1) {
+      } else if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「停！唔唔唔！停下！！本……本宫的初吻！！！啊啊啊！！！」`,
         );
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「停！唔唔唔！停下！！本……本宫的初吻！！明明……是属于魔王大人的啊！啊啊啊！！魔王大人……救命……！」`,
         );
@@ -4612,12 +4818,12 @@ async function dog_kojo_903(rand) {
         );
       }
       // CFLAG:307  = 1（变量语义：CFLAG 族，307）
-      chara(target).kojo.接吻 = 1;
+      EraChara.get(target).cflag.set(307, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:136`) == 1 &&
-        (chara(target).kojo.接吻 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(307) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.print(
@@ -4664,33 +4870,36 @@ async function dog_kojo_903(rand) {
           );
         }
         // CFLAG:307  = 6（变量语义：CFLAG 族，307）
-        chara(target).kojo.接吻 = 6;
+        EraChara.get(target).cflag.set(307, 6);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.接吻 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「要本宫和狗亲吻什么的…魔王大人，不要这样了……好吗……真的不舒服啊！～」`,
         );
         // CFLAG:307  = 5（变量语义：CFLAG 族，307）
-        chara(target).kojo.接吻 = 5;
+        EraChara.get(target).cflag.set(307, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.接吻 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「魔王大人刚才说什么？本宫听不懂～不理解！不理解啊啊！…呜呜………唔唔唔…呜…」`,
         );
         // CFLAG:307  = 4（变量语义：CFLAG 族，307）
-        chara(target).kojo.接吻 = 4;
+        EraChara.get(target).cflag.set(307, 4);
       } else if (
-        era0(`abl:${target}:10`) >= 2 &&
-        (chara(target).kojo.接吻 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(10) >= 2 &&
+        (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「不！本宫拒绝！不！呜！唔唔唔！呜…………」`);
         // CFLAG:307  = 3（变量语义：CFLAG 族，307）
-        chara(target).kojo.接吻 = 3;
-      } else if (chara(target).kojo.接吻 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(307, 3);
+      } else if (
+        EraChara.get(target).cflag.get(307) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「和这样的牲畜……接吻……」`);
         await era.printAndWait(
           `「滚开啊！本宫叫你滚开啊啊啊！住手啊啊啊啊啊啊！！！」`,
@@ -4700,15 +4909,15 @@ async function dog_kojo_903(rand) {
           `${target_name}的眼里，同时存在着愤怒的火焰和屈辱的泪水，毕竟堂堂天使竟被野狗亲吻了，这种心灵冲击想必非常剧烈的吧`,
         );
         // CFLAG:307  = 2（变量语义：CFLAG 族，307）
-        chara(target).kojo.接吻 = 2;
+        EraChara.get(target).cflag.set(307, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 9) {
-    if (chara(target).kojo.舔肛 == 0) {
-      if (era0(`talent:${target}:136`) == 1) {
+    if (EraChara.get(target).cflag.get(310) == 0) {
+      if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait(
           `「哈嗯…为什么喜欢这里呢…真让人不好意思呢…小狗狗～」`,
         );
@@ -4719,9 +4928,9 @@ async function dog_kojo_903(rand) {
         await era.printAndWait(
           `似乎有点不习惯肛门被野兽舔舐的感觉，${target_name}的呻吟中还夹杂着些许不安`,
         );
-      } else if (era0(`talent:${target}:76`) == 1) {
+      } else if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「唯独这种玩法……本宫真的很讨厌啊」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「呃……狗什么的……粘粘的好难受…魔王大人你………为什么……」`,
         );
@@ -4729,12 +4938,12 @@ async function dog_kojo_903(rand) {
         await era.printAndWait(`「不，不要啊！！在舔哪里啊！！」`);
       }
       // CFLAG:TARGET:310  = 1（变量语义：CFLAG 族，TARGET:310）
-      chara(target).kojo.舔肛 = 1;
+      EraChara.get(target).cflag.set(310, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:136`) == 1 &&
-        (chara(target).kojo.舔肛 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(310) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.print(`${target_name}用手扒开屁股，接受着野狗的舌头`);
@@ -4771,33 +4980,36 @@ async function dog_kojo_903(rand) {
           );
         }
         // CFLAG:310  = 6（变量语义：CFLAG 族，310）
-        chara(target).kojo.舔肛 = 6;
+        EraChara.get(target).cflag.set(310, 6);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.舔肛 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「被狗这么舔…好奇怪啊……魔王大人…快把狗牵走吧…」`,
         );
         // CFLAG:310  = 5（变量语义：CFLAG 族，310）
-        chara(target).kojo.舔肛 = 5;
+        EraChara.get(target).cflag.set(310, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.舔肛 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「这到底怎么回事…这样的……魔王大人……你究竟…想要本宫怎样啊………野狗……好讨厌………」`,
         );
         // CFLAG:310  = 4（变量语义：CFLAG 族，310）
-        chara(target).kojo.舔肛 = 4;
+        EraChara.get(target).cflag.set(310, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.舔肛 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「本宫竟然……只能任由这等牲畜玩弄……」`);
         // CFLAG:310  = 3（变量语义：CFLAG 族，310）
-        chara(target).kojo.舔肛 = 3;
-      } else if (chara(target).kojo.舔肛 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(310, 3);
+      } else if (
+        EraChara.get(target).cflag.get(310) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(
           `「被这样的牲畜……用舌头……啊啊啊！屁股……粘粘的好难受啊啊啊！」`,
         );
@@ -4811,16 +5023,16 @@ async function dog_kojo_903(rand) {
           `${target_name}的眼里，同时存在着愤怒的火焰和屈辱的泪水，毕竟堂堂天使竟被野狗玩弄了，这种心灵冲击想必非常剧烈的吧`,
         );
         // CFLAG:310  = 2（变量语义：CFLAG 族，310）
-        chara(target).kojo.舔肛 = 2;
+        EraChara.get(target).cflag.set(310, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 21) {
-    if (chara(target).kojo.背后位 == 0) {
-      if (era0(`talent:${target}:0`) == 1) {
-        if (era0(`talent:${target}:136`) == 1) {
+    if (EraChara.get(target).cflag.get(322) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(136) == 1) {
           await era.print(`${target_name}四肢着地趴在地上，摇动屁股引诱着野狗`);
           await era.print(`「这可是本宫的第一次哟，亲爱的小狗狗～♪」`);
           await era.printAndWait(
@@ -4860,13 +5072,13 @@ async function dog_kojo_903(rand) {
           await era.printAndWait(
             `双腿缠上野狗的腰，引导着狗根进入自己的小穴，${target_name}边亲吻着边又和野狗做了起来`,
           );
-        } else if (era0(`talent:${target}:76`) == 1) {
+        } else if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(`「欸？等等……等下！为什么要让本宫被野狗……」`);
           await era.printAndWait(
             `「魔王大人你也要适可而止啊！！这一点也不好玩啊！」`,
           );
           await era.printAndWait(`「停……不要……不要啊啊啊啊啊！」`);
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(
             `「欸？等等……等下！魔王大人，为什么要让本宫被野狗……」`,
           );
@@ -4893,7 +5105,7 @@ async function dog_kojo_903(rand) {
           await era.printAndWait(`不过失去的纯洁再也……`);
         }
       } else {
-        if (era0(`talent:${target}:136`) == 1) {
+        if (EraChara.get(target).talent.get(136) == 1) {
           await era.print(
             `${target_name}四肢着地趴在地上，发情地摇动着屁股引诱着野狗`,
           );
@@ -4923,9 +5135,9 @@ async function dog_kojo_903(rand) {
           await era.printAndWait(
             `「要到了…！射在里面……狗的精子…都射到子宫里……嗯唔唔唔唔！！」`,
           );
-        } else if (era0(`talent:${target}:76`) == 1) {
+        } else if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(`「为什么一定要让本宫和野狗……」`);
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(
             `「这样很难受啊啊啊啊！如果是惩罚本宫的话……至少能不能换成别的惩罚啊啊啊……多么严厉……都可以啊……至少不要让本宫和野狗……呜……啊啊啊！」`,
           );
@@ -4934,12 +5146,12 @@ async function dog_kojo_903(rand) {
         }
       }
       // CFLAG:322  = 1（变量语义：CFLAG 族，322）
-      chara(target).kojo.背后位 = 1;
+      EraChara.get(target).cflag.set(322, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:136`) == 1 &&
-        (chara(target).kojo.背后位 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.print(
@@ -4996,53 +5208,56 @@ async function dog_kojo_903(rand) {
           );
         }
         // CFLAG:322  = 7（变量语义：CFLAG 族，322）
-        chara(target).kojo.背后位 = 7;
+        EraChara.get(target).cflag.set(322, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.背后位 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「为什么一定要让本宫和野狗……」`);
         // CFLAG:322  = 6（变量语义：CFLAG 族，322）
-        chara(target).kojo.背后位 = 6;
+        EraChara.get(target).cflag.set(322, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.背后位 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「这样很难受啊啊啊啊！如果是惩罚本宫的话……至少能不能换成别的惩罚啊啊啊……多么严厉……都可以啊……至少不要让本宫和野狗……呜……啊啊啊！」`,
         );
         // CFLAG:322  = 5（变量语义：CFLAG 族，322）
-        chara(target).kojo.背后位 = 5;
+        EraChara.get(target).cflag.set(322, 5);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        era0(`abl:${target}:2`) >= 3 &&
-        (chara(target).kojo.背后位 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「无法原谅…无法原谅…哈♪啊啊啊♪」`);
         // CFLAG:322  = 4（变量语义：CFLAG 族，322）
-        chara(target).kojo.背后位 = 4;
+        EraChara.get(target).cflag.set(322, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.背后位 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「无法原谅……要和狗………无法原谅啊啊……」`);
         // CFLAG:322  = 3（变量语义：CFLAG 族，322）
-        chara(target).kojo.背后位 = 3;
-      } else if (chara(target).kojo.背后位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(322, 3);
+      } else if (
+        EraChara.get(target).cflag.get(322) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「一个不剩…………统统杀光…………」`);
         await era.printAndWait(
           `${target_name}的眼里闪露着凌厉的光芒，已经不对背后活动着的野狗做什么反应了`,
         );
         // CFLAG:322  = 2（变量语义：CFLAG 族，322）
-        chara(target).kojo.背后位 = 2;
+        EraChara.get(target).cflag.set(322, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 27) {
-    if (chara(target).kojo.背后位肛交 == 0) {
-      if (era0(`talent:${target}:136`) == 1) {
+    if (EraChara.get(target).cflag.get(328) == 0) {
+      if (EraChara.get(target).talent.get(136) == 1) {
         await era.print(`「啊啊～♪本宫竟然…因为肛穴被小狗狗侵犯而高兴…♪」`);
         await era.printAndWait(
           `${target_name}娇声呻吟着，淫乱的肛门黏膜伸展着咬住了野狗的阴茎`,
@@ -5053,21 +5268,21 @@ async function dog_kojo_903(rand) {
         await era.printAndWait(
           `被野狗从背后贯穿，${target_name}仰起头一副沉醉其中的模样`,
         );
-      } else if (era0(`talent:${target}:76`) == 1) {
+      } else if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「要让狗狗从后面………吗？」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(`「呜……要和狗肛交………」`);
       } else {
         await era.printAndWait(`「什么…这……是骗本宫的……对吧…？」`);
       }
       // CFLAG:TARGET:328  = 1（变量语义：CFLAG 族，TARGET:328）
-      chara(target).kojo.背后位肛交 = 1;
+      EraChara.get(target).cflag.set(328, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:136`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.背后位肛交 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.print(
@@ -5096,70 +5311,70 @@ async function dog_kojo_903(rand) {
           );
         }
         // CFLAG:328  = 7（变量语义：CFLAG 族，328）
-        chara(target).kojo.背后位肛交 = 7;
+        EraChara.get(target).cflag.set(328, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.背后位肛交 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「和狗…也挺舒服的……」`);
         // CFLAG:328  = 6（变量语义：CFLAG 族，328）
-        chara(target).kojo.背后位肛交 = 6;
+        EraChara.get(target).cflag.set(328, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.背后位肛交 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「如果是和魔王大人的话…就更好了………」`);
         // CFLAG:328  = 5（变量语义：CFLAG 族，328）
-        chara(target).kojo.背后位肛交 = 5;
+        EraChara.get(target).cflag.set(328, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.背后位肛交 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「魔王大人…为什么啊………」`);
         // CFLAG:328  = 4（变量语义：CFLAG 族，328）
-        chara(target).kojo.背后位肛交 = 4;
+        EraChara.get(target).cflag.set(328, 4);
       } else if (
-        era0(`abl:${target}:3`) >= 3 &&
-        (chara(target).kojo.背后位肛交 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(3) >= 3 &&
+        (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「屁股…和狗…呜呜…………」`);
         // CFLAG:328  = 3（变量语义：CFLAG 族，328）
-        chara(target).kojo.背后位肛交 = 3;
+        EraChara.get(target).cflag.set(328, 3);
       } else if (
-        chara(target).kojo.背后位肛交 <= 1 ||
-        game.kojo.口上开关 == 2
+        EraChara.get(target).cflag.get(328) <= 1 ||
+        era_flag.kojo_switch == 2
       ) {
         await era.printAndWait(`「你这疯子！！……」`);
         // CFLAG:328  = 2（变量语义：CFLAG 族，328）
-        chara(target).kojo.背后位肛交 = 2;
+        EraChara.get(target).cflag.set(328, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 30) {
-    if (chara(target).kojo.手淫 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(331) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「为什么本宫一定要给这种下等生物……」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「魔王大人……还是不要让本宫……本宫……真的很讨厌这种感觉呢……」`,
         );
-      } else if (era0(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait(`「狗的臭味……满手都是……」`);
       } else {
         await era.printAndWait(`「呕…………好脏……这种东西…………」`);
       }
       // CFLAG:TARGET:331  = 1（变量语义：CFLAG 族，TARGET:331）
-      chara(target).kojo.手淫 = 1;
+      EraChara.get(target).cflag.set(331, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:136`) == 1 &&
-        era0(`abl:${target}:16`) >= 3 &&
-        (chara(target).kojo.手淫 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(`「小狗狗～舒服么？嘻嘻！不停地脉动着呢！」`);
@@ -5193,19 +5408,19 @@ async function dog_kojo_903(rand) {
           await era.printAndWait(`「哈啊……好想和小狗狗一起去…♪」`);
         }
         // CFLAG:331  = 7（变量语义：CFLAG 族，331）
-        chara(target).kojo.手淫 = 7;
+        EraChara.get(target).cflag.set(331, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:16`) >= 3 &&
-        (chara(target).kojo.手淫 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「好恶心的感觉……」`);
         // CFLAG:331  = 6（变量语义：CFLAG 族，331）
-        chara(target).kojo.手淫 = 6;
+        EraChara.get(target).cflag.set(331, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:16`) == 5 &&
-        (chara(target).kojo.手淫 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) == 5 &&
+        (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.printAndWait(`「真的很讨厌啊……魔王大人……让本宫走吧……」`);
@@ -5213,41 +5428,44 @@ async function dog_kojo_903(rand) {
           await era.printAndWait(`「呜呜呜好难受……做这种事真的好难受……」`);
         }
         // CFLAG:331  = 5（变量语义：CFLAG 族，331）
-        chara(target).kojo.手淫 = 5;
+        EraChara.get(target).cflag.set(331, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:16`) >= 3 &&
-        (chara(target).kojo.手淫 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「呜呜呜好难受……做这种事真的好难受……」`);
         // CFLAG:331  = 4（变量语义：CFLAG 族，331）
-        chara(target).kojo.手淫 = 4;
+        EraChara.get(target).cflag.set(331, 4);
       } else if (
-        era0(`abl:${target}:16`) >= 3 &&
-        (chara(target).kojo.手淫 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「为什么要强迫本宫……做这种肮脏的事情！」`);
         await era.printAndWait(`「还是……给野狗………………」`);
         // CFLAG:331  = 3（变量语义：CFLAG 族，331）
-        chara(target).kojo.手淫 = 3;
-      } else if (chara(target).kojo.手淫 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(331, 3);
+      } else if (
+        EraChara.get(target).cflag.get(331) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「咦……好臭……这种……脏东西…………」`);
         // CFLAG:331  = 2（变量语义：CFLAG 族，331）
-        chara(target).kojo.手淫 = 2;
+        EraChara.get(target).cflag.set(331, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 31) {
-    if (chara(target).kojo.口交_奴 == 0) {
-      if (era0(`talent:${target}:76`) == 1) {
+    if (EraChara.get(target).cflag.get(332) == 0) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(`「原来如此，狗的小鸡鸡，是这个味道啊～♪」`);
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(
           `「人家不想舔这种东西！……但是……如果……是魔王大人的爱好……的话……」`,
         );
-      } else if (era0(`abl:${target}:16`) >= 3) {
+      } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait(`「知……知道了………只是吸一下哦！」`);
       } else {
         await era.printAndWait(
@@ -5255,13 +5473,13 @@ async function dog_kojo_903(rand) {
         );
       }
       // CFLAG:TARGET:332  = 1（变量语义：CFLAG 族，TARGET:332）
-      chara(target).kojo.口交_奴 = 1;
+      EraChara.get(target).cflag.set(332, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:136`) == 1 &&
-        era0(`abl:${target}:16`) >= 5 &&
-        (chara(target).kojo.口交_奴 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(332) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.print(`${target_name}小心翼翼地用嘴唇轻触着野狗的阴茎`);
@@ -5294,57 +5512,60 @@ async function dog_kojo_903(rand) {
           await era.print(`${target_name}一副陶醉的模样，尽力地侍奉着野狗`);
         }
         // CFLAG:332  = 7（变量语义：CFLAG 族，332）
-        chara(target).kojo.口交_奴 = 7;
+        EraChara.get(target).cflag.set(332, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:16`) >= 5 &&
-        (chara(target).kojo.口交_奴 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) >= 5 &&
+        (EraChara.get(target).cflag.get(332) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「哪怕是狗！本宫都能用嘴搞定～♪」`);
         // CFLAG:332  = 6（变量语义：CFLAG 族，332）
-        chara(target).kojo.口交_奴 = 6;
+        EraChara.get(target).cflag.set(332, 6);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.口交_奴 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(332) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「臭臭的……不过，并不讨厌……」`);
         // CFLAG:332  = 5（变量语义：CFLAG 族，332）
-        chara(target).kojo.口交_奴 = 5;
+        EraChara.get(target).cflag.set(332, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:16`) == 5 &&
-        (chara(target).kojo.口交_奴 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) == 5 &&
+        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「是命令的话……不管是狗还是什么，本宫都会尽心地服侍好的……！」`,
         );
         // CFLAG:332  = 4（变量语义：CFLAG 族，332）
-        chara(target).kojo.口交_奴 = 4;
+        EraChara.get(target).cflag.set(332, 4);
       } else if (
-        era0(`abl:${target}:16`) >= 3 &&
-        (chara(target).kojo.口交_奴 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「知……知道啦……偶尔要也侍奉人以外的东西吗…………」`,
         );
         // CFLAG:332  = 3（变量语义：CFLAG 族，332）
-        chara(target).kojo.口交_奴 = 3;
-      } else if (chara(target).kojo.口交_奴 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(332, 3);
+      } else if (
+        EraChara.get(target).cflag.get(332) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「讨！讨厌！呕…………臭死了……这野兽！」`);
         await era.printAndWait(
           `被迫为野狗侍奉的${target_name}眼中燃烧着屈辱和愤怒的火焰`,
         );
         // CFLAG:332  = 2（变量语义：CFLAG 族，332）
-        chara(target).kojo.口交_奴 = 2;
+        EraChara.get(target).cflag.set(332, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 34) {
-    if (chara(target).kojo.骑乘位 == 0) {
-      if (era0(`talent:${target}:0`) == 1) {
-        if (era0(`talent:${target}:136`) == 1) {
+    if (EraChara.get(target).cflag.get(335) == 0) {
+      if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(136) == 1) {
           await era.printAndWait(
             `跪坐在地上的${target_name}兴奋地舔着唇，把手撑在地上减去重量，就这么骑在了野狗身上`,
           );
@@ -5387,15 +5608,15 @@ async function dog_kojo_903(rand) {
           await era.printAndWait(
             `${target_name}配合着娇喘声伸展着翅膀，但那副姿态已经完全失去了天使的高贵和荣耀`,
           );
-        } else if (era0(`talent:${target}:76`) == 1) {
+        } else if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       } else {
-        if (era0(`talent:${target}:136`) == 1) {
+        if (EraChara.get(target).talent.get(136) == 1) {
           await era.printAndWait(
             `跪坐在地上的${target_name}兴奋地舔着唇，把手撑在地上减去重量，就这么骑在了野狗身上`,
           );
@@ -5438,21 +5659,21 @@ async function dog_kojo_903(rand) {
           await era.printAndWait(
             `${target_name}配合着娇喘声伸展着翅膀，但那副姿态已经完全失去了天使的高贵和荣耀`,
           );
-        } else if (era0(`talent:${target}:76`) == 1) {
+        } else if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait('');
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       }
       // CFLAG:TARGET:335  = 1（变量语义：CFLAG 族，TARGET:335）
-      chara(target).kojo.骑乘位 = 1;
+      EraChara.get(target).cflag.set(335, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:136`) == 1 &&
-        (chara(target).kojo.骑乘位 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 6 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(3) == 0) {
           await era.printAndWait(`「小狗狗，你知道的吧～快翻过来♪」`);
@@ -5531,10 +5752,10 @@ async function dog_kojo_903(rand) {
           );
         }
         // CFLAG:335  = 7（变量语义：CFLAG 族，335）
-        chara(target).kojo.骑乘位 = 7;
+        EraChara.get(target).cflag.set(335, 7);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.骑乘位 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
           await era.printAndWait('');
@@ -5546,10 +5767,10 @@ async function dog_kojo_903(rand) {
           await era.printAndWait('');
         }
         // CFLAG:335  = 6（变量语义：CFLAG 族，335）
-        chara(target).kojo.骑乘位 = 6;
+        EraChara.get(target).cflag.set(335, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.骑乘位 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
           await era.print('');
@@ -5561,11 +5782,11 @@ async function dog_kojo_903(rand) {
           await era.printAndWait('');
         }
         // CFLAG:335  = 5（变量语义：CFLAG 族，335）
-        chara(target).kojo.骑乘位 = 5;
+        EraChara.get(target).cflag.set(335, 5);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        era0(`abl:${target}:2`) >= 3 &&
-        (chara(target).kojo.骑乘位 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).abl.get(2) >= 3 &&
+        (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
           await era.printAndWait('');
@@ -5577,39 +5798,42 @@ async function dog_kojo_903(rand) {
           await era.printAndWait('');
         }
         // CFLAG:335  = 4（变量语义：CFLAG 族，335）
-        chara(target).kojo.骑乘位 = 4;
+        EraChara.get(target).cflag.set(335, 4);
       } else if (
-        era0(`mark:${target}:2`) == 3 &&
-        (chara(target).kojo.骑乘位 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).mark.get(2) == 3 &&
+        (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.print('');
         await era.printAndWait('');
         // CFLAG:335  = 3（变量语义：CFLAG 族，335）
-        chara(target).kojo.骑乘位 = 3;
-      } else if (chara(target).kojo.骑乘位 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(335, 3);
+      } else if (
+        EraChara.get(target).cflag.get(335) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:335  = 2（变量语义：CFLAG 族，335）
-        chara(target).kojo.骑乘位 = 2;
+        EraChara.get(target).cflag.set(335, 2);
       }
       return 0;
     }
   }
 
   if (era_flag.selectcom == 37) {
-    if (chara(target).kojo.肛门侍奉 == 0) {
-      if (era0(`abl:${target}:16`) >= 3) {
+    if (EraChara.get(target).cflag.get(338) == 0) {
+      if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait(`「为什么…要给狗……」`);
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:338  = 1（变量语义：CFLAG 族，TARGET:338）
-      chara(target).kojo.肛门侍奉 = 1;
+      EraChara.get(target).cflag.set(338, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:136`) == 1 &&
-        era0(`abl:${target}:16`) == 5 &&
-        (chara(target).kojo.肛门侍奉 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        EraChara.get(target).abl.get(16) == 5 &&
+        (EraChara.get(target).cflag.get(338) <= 5 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(2) == 0) {
           await era.print(`「小狗狗想要的话……也是没办法的呢～♪」`);
@@ -5641,42 +5865,45 @@ async function dog_kojo_903(rand) {
           );
         }
         // CFLAG:338  = 6（变量语义：CFLAG 族，338）
-        chara(target).kojo.肛门侍奉 = 6;
+        EraChara.get(target).cflag.set(338, 6);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:16`) == 5 &&
-        (chara(target).kojo.肛门侍奉 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(16) == 5 &&
+        (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:338  = 5（变量语义：CFLAG 族，338）
-        chara(target).kojo.肛门侍奉 = 5;
+        EraChara.get(target).cflag.set(338, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:16`) == 5 &&
-        (chara(target).kojo.肛门侍奉 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(16) == 5 &&
+        (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.print('');
         // CFLAG:338  = 4（变量语义：CFLAG 族，338）
-        chara(target).kojo.肛门侍奉 = 4;
+        EraChara.get(target).cflag.set(338, 4);
       } else if (
-        era0(`abl:${target}:16`) >= 3 &&
-        (chara(target).kojo.肛门侍奉 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(16) >= 3 &&
+        (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:338  = 3（变量语义：CFLAG 族，338）
-        chara(target).kojo.肛门侍奉 = 3;
-      } else if (chara(target).kojo.肛门侍奉 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(338, 3);
+      } else if (
+        EraChara.get(target).cflag.get(338) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:338  = 2（变量语义：CFLAG 族，338）
-        chara(target).kojo.肛门侍奉 = 2;
+        EraChara.get(target).cflag.set(338, 2);
       }
       return 0;
     }
   }
 
-  if (era_flag.selectcom == 43 && era0(`tequip:${target}:43`)) {
-    if (chara(target).kojo.眼罩 == 0) {
-      if (era0(`talent:${target}:136`) == 1) {
+  if (era_flag.selectcom == 43 && EraChara.get(target).tequip.get(43)) {
+    if (EraChara.get(target).cflag.get(344) == 0) {
+      if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait(
           `「究竟要带本宫去什么地方？嗯…？这个声音，是小狗狗吗？」`,
         );
@@ -5690,20 +5917,20 @@ async function dog_kojo_903(rand) {
         await era.printAndWait(
           `蹲下身抱住身旁的野狗，${target_name}又变得理直气壮起来`,
         );
-      } else if (era0(`talent:${target}:76`) == 1) {
+      } else if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait('');
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       // CFLAG:TARGET:344  = 1（变量语义：CFLAG 族，TARGET:344）
-      chara(target).kojo.眼罩 = 1;
+      EraChara.get(target).cflag.set(344, 1);
       return 0;
     } else {
       if (
-        era0(`talent:${target}:136`) == 1 &&
-        (chara(target).kojo.眼罩 <= 9 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(136) == 1 &&
+        (EraChara.get(target).cflag.get(344) <= 9 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「又要带本宫去哪里？小狗狗…？你在这啊。」`);
         await era.printAndWait(
@@ -5714,71 +5941,77 @@ async function dog_kojo_903(rand) {
         );
         await era.printAndWait(`「只……只要想到这些…快点开始吧～♪」`);
         // CFLAG:TARGET:344  = 10（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 10;
+        EraChara.get(target).cflag.set(344, 10);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:21`) >= 5 &&
-        (chara(target).kojo.眼罩 <= 8 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(344) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 9（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 9;
+        EraChara.get(target).cflag.set(344, 9);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.眼罩 <= 7 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(344) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 8（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 8;
+        EraChara.get(target).cflag.set(344, 8);
       } else if (
-        era0(`talent:${target}:76`) == 1 &&
-        (chara(target).kojo.眼罩 <= 6 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (EraChara.get(target).cflag.get(344) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 7（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 7;
+        EraChara.get(target).cflag.set(344, 7);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:21`) >= 5 &&
-        (chara(target).kojo.眼罩 <= 5 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 5 &&
+        (EraChara.get(target).cflag.get(344) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 6（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 6;
+        EraChara.get(target).cflag.set(344, 6);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.眼罩 <= 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(344) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 5（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 5;
+        EraChara.get(target).cflag.set(344, 5);
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (chara(target).kojo.眼罩 <= 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (EraChara.get(target).cflag.get(344) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 4（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 4;
+        EraChara.get(target).cflag.set(344, 4);
       } else if (
-        era0(`abl:${target}:21`) >= 3 &&
-        (chara(target).kojo.眼罩 <= 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(21) >= 3 &&
+        (EraChara.get(target).cflag.get(344) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 3（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 3;
-      } else if (chara(target).kojo.眼罩 <= 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(344, 3);
+      } else if (
+        EraChara.get(target).cflag.get(344) <= 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait('');
         // CFLAG:TARGET:344  = 2（变量语义：CFLAG 族，TARGET:344）
-        chara(target).kojo.眼罩 = 2;
+        EraChara.get(target).cflag.set(344, 2);
       }
       return 0;
     }
-  } else if (era_flag.selectcom == 43 && era0(`tequip:${target}:43`) == 0) {
+  } else if (
+    era_flag.selectcom == 43 &&
+    EraChara.get(target).tequip.get(43) == 0
+  ) {
     if (
-      era0(`talent:${target}:136`) == 1 &&
-      (chara(target).kojo.眼罩着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(136) == 1 &&
+      (EraChara.get(target).cflag.get(380) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「真舍不得你啊小狗狗……」`);
       await era.printAndWait(
@@ -5786,33 +6019,36 @@ async function dog_kojo_903(rand) {
       );
       await era.printAndWait(`「啾……嗯…临别的吻……让本宫再享受一下吧……♪」`);
       // CFLAG:380  = 4（变量语义：CFLAG 族，380）
-      chara(target).kojo.眼罩着脱 = 4;
+      EraChara.get(target).cflag.set(380, 4);
     } else if (
-      era0(`talent:${target}:76`) == 1 &&
-      (chara(target).kojo.眼罩着脱 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(380) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:380  = 3（变量语义：CFLAG 族，380）
-      chara(target).kojo.眼罩着脱 = 3;
+      EraChara.get(target).cflag.set(380, 3);
     } else if (
-      era0(`talent:${target}:85`) == 1 &&
-      (chara(target).kojo.眼罩着脱 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) == 1 &&
+      (EraChara.get(target).cflag.get(380) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
       // CFLAG:380  = 2（变量语义：CFLAG 族，380）
-      chara(target).kojo.眼罩着脱 = 2;
-    } else if (chara(target).kojo.眼罩着脱 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(380, 2);
+    } else if (
+      EraChara.get(target).cflag.get(380) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait('');
       // CFLAG:380  = 1（变量语义：CFLAG 族，380）
-      chara(target).kojo.眼罩着脱 = 1;
+      EraChara.get(target).cflag.set(380, 1);
     }
     return 0;
   }
 
   if (era_flag.selectcom == 56) {
-    if (chara(target).kojo.交谈 == 0) {
-      if (era0(`tequip:${target}:53`)) {
-        if (era0(`talent:${target}:136`) == 1) {
+    if (EraChara.get(target).cflag.get(357) == 0) {
+      if (EraChara.get(target).tequip.get(53)) {
+        if (EraChara.get(target).talent.get(136) == 1) {
           await era.printAndWait(
             `「本宫是${target_name}……原来是个天使……但本宫现在已经不当天使，改当小狗狗的雌犬了♪」`,
           );
@@ -5835,7 +6071,7 @@ async function dog_kojo_903(rand) {
           await era.printAndWait(
             `「那么现在，就让本宫和老公一起，做许许多多舒服的事情吧♪」`,
           );
-        } else if (era0(`talent:${target}:76`) == 1) {
+        } else if (EraChara.get(target).talent.get(76) == 1) {
           await era.printAndWait(
             `「呃……本宫叫${target_name}……原来是个天使……但本宫现在已经不当天使，成为魔王大人的牝奴隶了。」`,
           );
@@ -5848,7 +6084,7 @@ async function dog_kojo_903(rand) {
           await era.printAndWait(
             `「现在，就让本宫们围绕小鸡鸡，做许许多多舒服的事情吧！嘻嘻～」`,
           );
-        } else if (era0(`talent:${target}:85`) == 1) {
+        } else if (EraChara.get(target).talent.get(85) == 1) {
           await era.printAndWait(
             `「呃……本宫叫${target_name}……原来是个天使……但本宫现在已经不当天使，成为魔王大人的奴隶了。」`,
           );
@@ -5868,13 +6104,14 @@ async function dog_kojo_903(rand) {
         }
       }
       // CFLAG:357  = 1（变量语义：CFLAG 族，357）
-      chara(target).kojo.交谈 = 1;
+      EraChara.get(target).cflag.set(357, 1);
       return 0;
     } else {
-      if (era0(`tequip:${target}:53`)) {
+      if (EraChara.get(target).tequip.get(53)) {
         if (
-          era0(`talent:${target}:136`) == 1 &&
-          (chara(target).kojo.交谈 <= 4 || game.kojo.口上开关 == 2)
+          EraChara.get(target).talent.get(136) == 1 &&
+          (EraChara.get(target).cflag.get(357) <= 4 ||
+            era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait(
             `「啊……本宫是${target_name}……大家对本宫的上一部作品感觉如何呢？」`,
@@ -5890,10 +6127,11 @@ async function dog_kojo_903(rand) {
           );
           await era.printAndWait(`「本宫的野狗老公……是世界上最棒的丈夫了♪」`);
           // CFLAG:357  = 5（变量语义：CFLAG 族，357）
-          chara(target).kojo.交谈 = 5;
+          EraChara.get(target).cflag.set(357, 5);
         } else if (
-          era0(`talent:${target}:76`) == 1 &&
-          (chara(target).kojo.交谈 <= 3 || game.kojo.口上开关 == 2)
+          EraChara.get(target).talent.get(76) == 1 &&
+          (EraChara.get(target).cflag.get(357) <= 3 ||
+            era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait(
             `「呃……本宫叫${target_name}……大家对本宫的上一部的兽交作品感觉如何呢？」`,
@@ -5908,10 +6146,11 @@ async function dog_kojo_903(rand) {
             `「现在，就让本宫们围绕小鸡鸡，做许许多多舒服的事情吧！嘻嘻～」`,
           );
           // CFLAG:357  = 4（变量语义：CFLAG 族，357）
-          chara(target).kojo.交谈 = 4;
+          EraChara.get(target).cflag.set(357, 4);
         } else if (
-          era0(`talent:${target}:85`) == 1 &&
-          (chara(target).kojo.交谈 <= 2 || game.kojo.口上开关 == 2)
+          EraChara.get(target).talent.get(85) == 1 &&
+          (EraChara.get(target).cflag.get(357) <= 2 ||
+            era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait(
             `「呃……本宫叫${target_name}……大家对本宫的上一次的交配感觉如何呢？」`,
@@ -5926,11 +6165,14 @@ async function dog_kojo_903(rand) {
             `「现在，就让本宫们围绕小鸡鸡，做许许多多舒服的事情吧！嘻嘻～」`,
           );
           // CFLAG:357  = 3（变量语义：CFLAG 族，357）
-          chara(target).kojo.交谈 = 3;
-        } else if (chara(target).kojo.交谈 <= 1 || game.kojo.口上开关 == 2) {
+          EraChara.get(target).cflag.set(357, 3);
+        } else if (
+          EraChara.get(target).cflag.get(357) <= 1 ||
+          era_flag.kojo_switch == 2
+        ) {
           await era.printAndWait('');
           // CFLAG:357  = 2（变量语义：CFLAG 族，357）
-          chara(target).kojo.交谈 = 2;
+          EraChara.get(target).cflag.set(357, 2);
         }
       }
       return 0;
@@ -5943,23 +6185,23 @@ async function dog_kojo_903(rand) {
 // kojo_message_palamcng_903
 async function kojo_message_palamcng_903() {
   const target = era_flag.target;
-  const kojo = chara(target).kojo;
-  if (era0(`tequip:${target}:45`)) {
+  if (EraChara.get(target).tequip.get(45)) {
     return 0;
   }
 
-  if (game.train.失神) {
+  if (era_tflag.get(899)) {
     return 0;
   }
 
-  if (era0(`tequip:${target}:55`)) {
+  if (EraChara.get(target).tequip.get(55)) {
     return 0;
   }
 
   const p_lube =
-    (era0(`palam:${target}:3`) || 0) + (era0(`delta:${target}:3`) || 0); // P = PALAM:3 + UP:3
-  if (p_lube > PALAMLV[2] && kojo.首次润滑Lv2 == 0) {
-    if (era0(`talent:${target}:85`) == 1) {
+    (EraChara.get(target).param.get(3) || 0) +
+    (EraChara.get(target).delta.get(3) || 0); // P = PALAM:3 + UP:3
+  if (p_lube > PALAMLV[2] && EraChara.get(target).cflag.get(221) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       if (era_flag.selectcom == 50) {
         await era.printAndWait(`「黏黏的……有点凉……」`);
         await era.printAndWait(
@@ -5979,13 +6221,14 @@ async function kojo_message_palamcng_903() {
       }
     }
     // CFLAG:TARGET:221  = 1（变量语义：CFLAG 族，TARGET:221）
-    chara(target).kojo.首次润滑Lv2 = 1;
+    EraChara.get(target).cflag.set(221, 1);
   }
 
   const p_lust =
-    (era0(`palam:${target}:5`) || 0) + (era0(`delta:${target}:5`) || 0); // P = PALAM:5 + UP:5
-  if (p_lust > PALAMLV[2] && kojo.首次欲情Lv2 == 0) {
-    if (era0(`talent:${target}:85`) == 1) {
+    (EraChara.get(target).param.get(5) || 0) +
+    (EraChara.get(target).delta.get(5) || 0); // P = PALAM:5 + UP:5
+  if (p_lust > PALAMLV[2] && EraChara.get(target).cflag.get(222) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       if (era_flag.selectcom == 51) {
         await era.printAndWait(`「啊～五彩缤纷的！好棒～好棒啊！…」`);
       } else {
@@ -5999,26 +6242,28 @@ async function kojo_message_palamcng_903() {
       }
     }
     // CFLAG:222  = 1（变量语义：CFLAG 族，222）
-    chara(target).kojo.首次欲情Lv2 = 1;
+    EraChara.get(target).cflag.set(222, 1);
   }
 
   const p_shame =
-    (era0(`palam:${target}:8`) || 0) + (era0(`delta:${target}:8`) || 0); // P = PALAM:8 + UP:8
-  if (p_shame > PALAMLV[2] && kojo.首次耻情Lv2 == 0) {
-    if (era0(`talent:${target}:85`) == 1) {
+    (EraChara.get(target).param.get(8) || 0) +
+    (EraChara.get(target).delta.get(8) || 0); // P = PALAM:8 + UP:8
+  if (p_shame > PALAMLV[2] && EraChara.get(target).cflag.get(223) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait(`「魔王大人！…本宫……本宫现在好害羞啊………」`);
     } else {
       await era.printAndWait(`「哈…只是这种……这种程度的羞耻感……」`);
       await era.printAndWait(`但是嘉德已经涨红了脸，害羞得不得了了`);
     }
     // CFLAG:223  = 1（变量语义：CFLAG 族，223）
-    chara(target).kojo.首次耻情Lv2 = 1;
+    EraChara.get(target).cflag.set(223, 1);
   }
 
   const p_fear =
-    (era0(`palam:${target}:10`) || 0) + (era0(`delta:${target}:10`) || 0); // P = PALAM:10 + UP:10
-  if (p_fear > PALAMLV[2] && kojo.首次恐怖Lv2 == 0) {
-    if (era0(`talent:${target}:85`) == 1) {
+    (EraChara.get(target).param.get(10) || 0) +
+    (EraChara.get(target).delta.get(10) || 0); // P = PALAM:10 + UP:10
+  if (p_fear > PALAMLV[2] && EraChara.get(target).cflag.get(224) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait(
         `「魔王……大人……本宫…还不是很害怕……还可以坚持…………」`,
       );
@@ -6030,11 +6275,14 @@ async function kojo_message_palamcng_903() {
       await era.printAndWait(`话虽如此，但她的身体却开始发抖了…………`);
     }
     // CFLAG:224  = 1（变量语义：CFLAG 族，224）
-    chara(target).kojo.首次恐怖Lv2 = 1;
+    EraChara.get(target).cflag.set(224, 1);
   }
 
-  if (era0(`nowex:${target}:0`) > 0 && kojo.首次C绝顶 == 0) {
-    if (era0(`talent:${target}:85`) == 1) {
+  if (
+    EraChara.get(target).nowex.get(0) > 0 &&
+    EraChara.get(target).cflag.get(225) == 0
+  ) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait(
         `「魔……魔王……大人……要去了！！小豆豆被玩弄着就！！……啊哈哈啊啊啊～！！」`,
       );
@@ -6044,15 +6292,18 @@ async function kojo_message_palamcng_903() {
       );
     }
     // CFLAG:225  = 1（变量语义：CFLAG 族，225）
-    chara(target).kojo.首次C绝顶 = 1;
+    EraChara.get(target).cflag.set(225, 1);
   }
 
-  if (era0(`nowex:${target}:1`) > 0 && kojo.首次V绝顶 == 0) {
-    if (era0(`talent:${target}:76`) == 1) {
+  if (
+    EraChara.get(target).nowex.get(1) > 0 &&
+    EraChara.get(target).cflag.get(226) == 0
+  ) {
+    if (EraChara.get(target).talent.get(76) == 1) {
       await era.printAndWait(
         `「啊啊啊！小穴！小穴要去了！！好棒！这感觉好棒～！再继续对本宫～～做更多～～！」`,
       );
-    } else if (era0(`talent:${target}:85`) == 1) {
+    } else if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait(
         `「啊啊啊！里面…有什么…这…………？！……唔……哦哦哦哦哦！…！」`,
       );
@@ -6062,15 +6313,18 @@ async function kojo_message_palamcng_903() {
       );
     }
     // CFLAG:TARGET:226  = 1（变量语义：CFLAG 族，TARGET:226）
-    chara(target).kojo.首次V绝顶 = 1;
+    EraChara.get(target).cflag.set(226, 1);
   }
 
-  if (era0(`nowex:${target}:2`) > 0 && kojo.首次A绝顶 == 0) {
-    if (era0(`talent:${target}:76`) == 1) {
+  if (
+    EraChara.get(target).nowex.get(2) > 0 &&
+    EraChara.get(target).cflag.get(227) == 0
+  ) {
+    if (EraChara.get(target).talent.get(76) == 1) {
       await era.printAndWait(
         `「啊哈！好！好棒！第一次……第一次用菊花高潮了！！」`,
       );
-    } else if (era0(`talent:${target}:85`) == 1) {
+    } else if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait(
         `「原来……这里……也可以有这么强烈的～呜～啊啊好害羞啊啊！！」`,
       );
@@ -6080,11 +6334,14 @@ async function kojo_message_palamcng_903() {
       );
     }
     // CFLAG:227  = 1（变量语义：CFLAG 族，227）
-    chara(target).kojo.首次A绝顶 = 1;
+    EraChara.get(target).cflag.set(227, 1);
   }
 
-  if (era0(`nowex:${target}:3`) > 0 && kojo.首次B绝顶 == 0) {
-    if (era0(`talent:${target}:85`) == 1) {
+  if (
+    EraChara.get(target).nowex.get(3) > 0 &&
+    EraChara.get(target).cflag.get(228) == 0
+  ) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait(`「胸部…好幸福………啊啊！去了！要去了啦！！！」`);
     } else {
       await era.printAndWait(
@@ -6092,23 +6349,24 @@ async function kojo_message_palamcng_903() {
       );
     }
     // CFLAG:TARGET:228  = 1（变量语义：CFLAG 族，TARGET:228）
-    chara(target).kojo.首次B绝顶 = 1;
+    EraChara.get(target).cflag.set(228, 1);
   }
 
   const a =
-    (era0(`delta:${target}:11`) || 0) + (era0(`delta:${target}:12`) || 0); // A = UP:11 + UP:12
-  if (game.train.处女丧失 == 1 && chara(target).kojo.处女丧失 == 0) {
-    if (game.train.主人导致处女丧失 == 1) {
+    (EraChara.get(target).delta.get(11) || 0) +
+    (EraChara.get(target).delta.get(12) || 0); // A = UP:11 + UP:12
+  if (era_tflag.get(3) == 1 && EraChara.get(target).cflag.get(229) == 0) {
+    if (era_tflag.get(20) == 1) {
       if (
-        era0(`talent:${target}:76`) == 1 &&
-        (a < 500 || game.system.反抗刻印回避 == 1)
+        EraChara.get(target).talent.get(76) == 1 &&
+        (a < 500 || era_tflag.get(150) == 1)
       ) {
         await era.printAndWait(
           `「啊～第一次就这样……唔虽然有点痛……但是……还不错呢……」`,
         );
       } else if (
-        era0(`talent:${target}:85`) == 1 &&
-        (a < 500 || game.system.反抗刻印回避 == 1)
+        EraChara.get(target).talent.get(85) == 1 &&
+        (a < 500 || era_tflag.get(150) == 1)
       ) {
         await era.printAndWait(
           `「第……第一次做这种事……就是和魔王大人……虽然很痛……但是……本宫……很幸福……」`,
@@ -6117,30 +6375,30 @@ async function kojo_message_palamcng_903() {
         await era.printAndWait(`「被……你这种家伙……玷污了呢……」`);
       }
     } else {
-      if (era0(`talent:${target}:76`) == 1) {
+      if (EraChara.get(target).talent.get(76) == 1) {
         await era.printAndWait(
           `「果然还是魔王大人亲自来……会比较好吗？……好痛……」`,
         );
-      } else if (era0(`talent:${target}:85`) == 1) {
+      } else if (EraChara.get(target).talent.get(85) == 1) {
         await era.printAndWait(`「属于魔王大人的身体……被……玷污了……」`);
       } else {
         await era.printAndWait(`「居然……就这样……呜……」`);
       }
     }
     // CFLAG:TARGET:229  = 1（变量语义：CFLAG 族，TARGET:229）
-    chara(target).kojo.处女丧失 = 1;
+    EraChara.get(target).cflag.set(229, 1);
   }
 }
 
 // kojo_message_markcng_903
 async function kojo_message_markcng_903() {
   const target = era_flag.target;
-  if (era0(`tequip:${target}:45`)) {
+  if (EraChara.get(target).tequip.get(45)) {
     return 0;
   }
 
-  if (game.system.苦痛刻印变动 == 3 && chara(target).kojo.苦痛刻印Lv3 == 0) {
-    if (era0(`talent:${target}:85`) == 1) {
+  if (era_tflag.get(22) == 3 && EraChara.get(target).cflag.get(297) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait(`「感觉好痛苦……这难道……也是……爱的滋味吗？……」`);
     } else {
       await era.printAndWait(`「疼、疼痛感……啊…啊啊……」`);
@@ -6149,11 +6407,11 @@ async function kojo_message_markcng_903() {
       );
     }
     // CFLAG:297  = 1（变量语义：CFLAG 族，297）
-    chara(target).kojo.苦痛刻印Lv3 = 1;
+    EraChara.get(target).cflag.set(297, 1);
   }
 
-  if (game.system.快乐刻印变动 == 3 && chara(target).kojo.快乐刻印Lv3 == 0) {
-    if (era0(`talent:${target}:85`) == 1) {
+  if (era_tflag.get(23) == 3 && EraChara.get(target).cflag.get(298) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait(
         `「有、有感觉了…………魔王大人……魔王大人哦！！……本宫也开始……感到那种快感了！！」`,
       );
@@ -6163,21 +6421,21 @@ async function kojo_message_markcng_903() {
       );
     }
     // CFLAG:298  = 1（变量语义：CFLAG 族，298）
-    chara(target).kojo.快乐刻印Lv3 = 1;
+    EraChara.get(target).cflag.set(298, 1);
   }
 
-  if (game.system.屈服刻印变动 == 3 && chara(target).kojo.屈服刻印Lv3 == 0) {
-    if (era0(`talent:${target}:85`) == 1) {
+  if (era_tflag.get(24) == 3 && EraChara.get(target).cflag.get(299) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait(`「本宫…是魔王大人的……永远……永远都是！」`);
     } else {
       await era.printAndWait(`「好、好吧……本宫…稍微……听一下你的意见……也……」`);
     }
     // CFLAG:299  = 1（变量语义：CFLAG 族，299）
-    chara(target).kojo.屈服刻印Lv3 = 1;
+    EraChara.get(target).cflag.set(299, 1);
   }
 
-  if (game.system.反抗刻印变动 == 3 && chara(target).kojo.反抗刻印Lv3 == 0) {
-    if (era0(`talent:${target}:85`) == 1) {
+  if (era_tflag.get(21) == 3 && EraChara.get(target).cflag.get(300) == 0) {
+    if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait(
         `「魔王大人！……竟然对本宫！！做这样的事！！可恶……可恶啊啊啊啊啊！！！」`,
       );
@@ -6187,7 +6445,7 @@ async function kojo_message_markcng_903() {
       );
     }
     // CFLAG:300  = 1（变量语义：CFLAG 族，300）
-    chara(target).kojo.反抗刻印Lv3 = 1;
+    EraChara.get(target).cflag.set(300, 1);
   }
 }
 
@@ -6215,82 +6473,88 @@ async function self_kojo_k903(rand) {
       await era.printAndWait(`「唔…小狗狗………」`);
     } else {
       if (
-        era0(`talent:${target}:76`) &&
-        (chara(target).kojo.调教后自慰 < 4 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(76) &&
+        (EraChara.get(target).cflag.get(261) < 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「啊……这种作为女人的快感…本宫…还没享受够呢…………呜哈啊啊啊……哈……」`,
         );
         // CFLAG:261  = 4（变量语义：CFLAG 族，261）
-        chara(target).kojo.调教后自慰 = 4;
+        EraChara.get(target).cflag.set(261, 4);
       } else if (
-        era0(`talent:${target}:85`) &&
-        (chara(target).kojo.调教后自慰 < 3 || game.kojo.口上开关 == 2)
+        EraChara.get(target).talent.get(85) &&
+        (EraChara.get(target).cflag.get(261) < 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(
           `「魔王大人………魔王大人啊……嗯唔唔……只是想着你，本宫的手就～」`,
         );
         // CFLAG:261  = 3（变量语义：CFLAG 族，261）
-        chara(target).kojo.调教后自慰 = 3;
+        EraChara.get(target).cflag.set(261, 3);
       } else if (
-        era0(`abl:${target}:31`) >= 3 &&
-        (chara(target).kojo.调教后自慰 < 2 || game.kojo.口上开关 == 2)
+        EraChara.get(target).abl.get(31) >= 3 &&
+        (EraChara.get(target).cflag.get(261) < 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait(`「停不下来…停不下来啦～…变得……奇怪了！…」`);
         // CFLAG:261  = 2（变量语义：CFLAG 族，261）
-        chara(target).kojo.调教后自慰 = 2;
-      } else if (chara(target).kojo.调教后自慰 < 1 || game.kojo.口上开关 == 2) {
+        EraChara.get(target).cflag.set(261, 2);
+      } else if (
+        EraChara.get(target).cflag.get(261) < 1 ||
+        era_flag.kojo_switch == 2
+      ) {
         await era.printAndWait(`「唔……呃……哦！～………啊啊啊！」`);
         // CFLAG:261  = 1（变量语义：CFLAG 族，261）
-        chara(target).kojo.调教后自慰 = 1;
+        EraChara.get(target).cflag.set(261, 1);
       }
     }
   }
 
   if (game.train.初吻与自我口上 == 2) {
     if (
-      era0(`talent:${target}:76`) &&
-      (chara(target).kojo.百合PLAY < 5 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) &&
+      (EraChara.get(target).cflag.get(262) < 5 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(
         `「女人的身体…真是好东西啊…唔哦！！……再更加……再更加粗暴地对待本宫吧！…」`,
       );
       // CFLAG:262  = 5（变量语义：CFLAG 族，262）
-      chara(target).kojo.百合PLAY = 5;
+      EraChara.get(target).cflag.set(262, 5);
     } else if (
-      era0(`talent:${target}:85`) &&
-      (chara(target).kojo.百合PLAY < 4 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) &&
+      (EraChara.get(target).cflag.get(262) < 4 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(
         `「女人的身体…真是好东西啊…嘻嘻！……再更加抱紧本宫吧！…」`,
       );
       // CFLAG:262  = 4（变量语义：CFLAG 族，262）
-      chara(target).kojo.百合PLAY = 4;
+      EraChara.get(target).cflag.set(262, 4);
     } else if (
-      era0(`abl:${target}:33`) >= 3 &&
-      (chara(target).kojo.百合PLAY < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).abl.get(33) >= 3 &&
+      (EraChara.get(target).cflag.get(262) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「没有女人的话…本宫可能活不下去了………」`);
       // CFLAG:262  = 3（变量语义：CFLAG 族，262）
-      chara(target).kojo.百合PLAY = 3;
+      EraChara.get(target).cflag.set(262, 3);
     } else if (
-      era0(`abl:${target}:22`) >= 3 &&
-      (chara(target).kojo.百合PLAY < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).abl.get(22) >= 3 &&
+      (EraChara.get(target).cflag.get(262) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「明明本宫也是女人………可是………好棒啊…………」`);
       // CFLAG:262  = 2（变量语义：CFLAG 族，262）
-      chara(target).kojo.百合PLAY = 2;
-    } else if (chara(target).kojo.百合PLAY < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(262, 2);
+    } else if (
+      EraChara.get(target).cflag.get(262) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait(`「本宫居然…对…女人………」`);
       // CFLAG:262  = 1（变量语义：CFLAG 族，262）
-      chara(target).kojo.百合PLAY = 1;
+      EraChara.get(target).cflag.set(262, 1);
     }
   }
 
   if (game.train.初吻与自我口上 == 3) {
     if (
-      era0(`talent:${target}:76`) == 1 &&
-      (chara(target).kojo.朝口交 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(76) == 1 &&
+      (EraChara.get(target).cflag.get(263) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「魔王大人～～早安～～」`);
       await era.printAndWait(`「今天也来和本宫一起玩吧～～！」`);
@@ -6298,10 +6562,10 @@ async function self_kojo_k903(rand) {
         `${target_name}伸出舌头，把嘴里滴落的精液舔干净了。`,
       );
       // CFLAG:263  = 3（变量语义：CFLAG 族，263）
-      chara(target).kojo.朝口交 = 3;
+      EraChara.get(target).cflag.set(263, 3);
     } else if (
-      era0(`talent:${target}:85`) &&
-      (chara(target).kojo.朝口交 < 3 || game.kojo.口上开关 == 2)
+      EraChara.get(target).talent.get(85) &&
+      (EraChara.get(target).cflag.get(263) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「早安，魔王君～♪」`);
       await era.printAndWait(
@@ -6311,88 +6575,97 @@ async function self_kojo_k903(rand) {
       await era.printAndWait(`${target_name}羞涩地说着。`);
       await era.printAndWait(`「不要去找别的狐狸精啊～～」`);
       // CFLAG:263  = 3（变量语义：CFLAG 族，263）
-      chara(target).kojo.朝口交 = 3;
+      EraChara.get(target).cflag.set(263, 3);
     } else if (
-      era0(`abl:${target}:16`) >= 5 &&
-      (chara(target).kojo.朝口交 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).abl.get(16) >= 5 &&
+      (EraChara.get(target).cflag.get(263) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(`「…………只是为了叫你起床罢了，不要误会。」`);
       // CFLAG:263  = 2（变量语义：CFLAG 族，263）
-      chara(target).kojo.朝口交 = 2;
-    } else if (chara(target).kojo.朝口交 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(263, 2);
+    } else if (
+      EraChara.get(target).cflag.get(263) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait(
         `「唔……为什么本宫必须要这样把你弄醒啊……好恶心……」`,
       );
       // CFLAG:263  = 1（变量语义：CFLAG 族，263）
-      chara(target).kojo.朝口交 = 1;
+      EraChara.get(target).cflag.set(263, 1);
     }
   }
 
   if (game.train.初吻与自我口上 == 4) {
     if (
-      era0(`abl:${target}:2`) >= 4 &&
-      (chara(target).kojo.调教后性交 < 2 || game.kojo.口上开关 == 2)
+      EraChara.get(target).abl.get(2) >= 4 &&
+      (EraChara.get(target).cflag.get(264) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait(
         `「唔～哦哦哦哦！……又……啊～又这么有感觉……啊啊啊啊啊！～♪」`,
       );
       // CFLAG:264  = 2（变量语义：CFLAG 族，264）
-      chara(target).kojo.调教后性交 = 2;
-    } else if (chara(target).kojo.调教后性交 < 1 || game.kojo.口上开关 == 2) {
+      EraChara.get(target).cflag.set(264, 2);
+    } else if (
+      EraChara.get(target).cflag.get(264) < 1 ||
+      era_flag.kojo_switch == 2
+    ) {
       await era.printAndWait(`「哈……只是……一些余兴活动～♪」`);
       // CFLAG:264  = 1（变量语义：CFLAG 族，264）
-      chara(target).kojo.调教后性交 = 1;
+      EraChara.get(target).cflag.set(264, 1);
     }
   }
 
   if (game.train.初吻与自我口上 == 5) {
-    if (chara(target).kojo.夜袭 < 1 || game.kojo.口上开关 == 2) {
+    if (EraChara.get(target).cflag.get(265) < 1 || era_flag.kojo_switch == 2) {
       await era.printAndWait(`「本宫晚上……稍微有点睡不着呢……想，想看着你……」`);
       // CFLAG:265  = 1（变量语义：CFLAG 族，265）
-      chara(target).kojo.夜袭 = 1;
+      EraChara.get(target).cflag.set(265, 1);
     }
   }
 
   if (game.train.初吻与自我口上 == 6) {
-    if (era0(`talent:${target}:85`) && era0(`mark:${target}:3`) < 3) {
+    if (
+      EraChara.get(target).talent.get(85) &&
+      EraChara.get(target).mark.get(3) < 3
+    ) {
       await era.printAndWait('');
-    } else if (era0(`mark:${target}:3`) == 3) {
+    } else if (EraChara.get(target).mark.get(3) == 3) {
       await era.printAndWait('');
-    } else if (era0(`talent:${target}:76`)) {
+    } else if (EraChara.get(target).talent.get(76)) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     await era.print('');
-    if (era0(`talent:${target}:122`) != 1) {
+    if (EraChara.get(target).talent.get(122) != 1) {
       await sell_maturo_k0(target, { rand }); // CALL SELL_MATURO_K0
     }
   }
 
   if (game.train.初吻与自我口上 == 11) {
-    if (chara(target).kojo.妊娠发觉 >= 1) {
+    if (EraChara.get(target).cflag.get(271) >= 1) {
       return 0;
     }
 
-    if (era0(`talent:${target}:9`) == 1) {
+    if (EraChara.get(target).talent.get(9) == 1) {
       await era.printAndWait(`「啊，哈，呼呼，呵呵呵呵，嘿嘿～～」`);
     } else if (
-      era0(`talent:${target}:85`) &&
-      chara(target).event.妊娠相手 == 1
+      EraChara.get(target).talent.get(85) &&
+      EraChara.get(target).cflag.get(102) == 1
     ) {
       await era.printAndWait(
         `「呜……被魔王大人射了那么多进去……怀孕了也没办法呢……魔王大人你可一定要对本宫负起责任来哦～」`,
       );
-    } else if (chara(target).event.妊娠相手 == 2) {
+    } else if (EraChara.get(target).cflag.get(102) == 2) {
       await era.printAndWait(
         `「说……说了不要再本宫肚子里面乱来了啊……这……这下子怎么办啊」`,
       );
-    } else if (chara(target).event.妊娠相手 == 3) {
+    } else if (EraChara.get(target).cflag.get(102) == 3) {
       await era.printAndWait(
         `「说……说了不要再本宫肚子里面乱来了啊……这……这下子怎么办啊」`,
       );
-    } else if (chara(target).event.妊娠相手 == 5) {
-      if (era0(`talent:${target}:136`) == 1) {
+    } else if (EraChara.get(target).cflag.get(102) == 5) {
+      if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait(
           `「欸？这也是没办法的呢……毕竟被小狗狗射了这么多～♪」`,
         );
@@ -6405,8 +6678,8 @@ async function self_kojo_k903(rand) {
       } else {
         await era.printAndWait('');
       }
-    } else if (chara(target).event.妊娠相手 == 6) {
-      if (era0(`talent:${target}:136`) == 1) {
+    } else if (EraChara.get(target).cflag.get(102) == 6) {
+      if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait(
           `「欸？怀孕……也没办法啊，毕竟被那些怪物们内射了这么多～♪」`,
         );
@@ -6417,33 +6690,33 @@ async function self_kojo_k903(rand) {
       } else {
         await era.printAndWait('');
       }
-    } else if (chara(target).event.妊娠相手 == 7) {
+    } else if (EraChara.get(target).cflag.get(102) == 7) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:271  = 1（变量语义：CFLAG 族，271）
-    chara(target).kojo.妊娠发觉 = 1;
+    EraChara.get(target).cflag.set(271, 1);
   }
 
   if (game.train.初吻与自我口上 == 12) {
-    if (chara(target).kojo.生产 >= 1) {
+    if (EraChara.get(target).cflag.get(272) >= 1) {
       return 0;
     }
 
-    if (era0(`talent:${target}:9`) == 1) {
+    if (EraChara.get(target).talent.get(9) == 1) {
       await era.printAndWait(`「嘻嘻……嘿嘿～…………嘿嘿嘿嘿～…………」`);
     } else if (
-      era0(`talent:${target}:85`) &&
-      chara(target).event.妊娠相手 == 1
+      EraChara.get(target).talent.get(85) &&
+      EraChara.get(target).cflag.get(102) == 1
     ) {
       await era.printAndWait('');
-    } else if (chara(target).event.妊娠相手 == 2) {
+    } else if (EraChara.get(target).cflag.get(102) == 2) {
       await era.printAndWait('');
-    } else if (chara(target).event.妊娠相手 == 3) {
+    } else if (EraChara.get(target).cflag.get(102) == 3) {
       await era.printAndWait('');
-    } else if (chara(target).event.妊娠相手 == 5) {
-      if (era0(`talent:${target}:136`) == 1) {
+    } else if (EraChara.get(target).cflag.get(102) == 5) {
+      if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait(`「平安的出生了呢……真是可爱的小狗崽……♪」`);
         await era.printAndWait(
           `刚生产完还十分虚弱的${target_name}抚摸着小狗崽的皮毛，脸上洋溢着母性的笑容`,
@@ -6457,8 +6730,8 @@ async function self_kojo_k903(rand) {
       } else {
         await era.printAndWait('');
       }
-    } else if (chara(target).event.妊娠相手 == 6) {
-      if (era0(`talent:${target}:136`) == 1) {
+    } else if (EraChara.get(target).cflag.get(102) == 6) {
+      if (EraChara.get(target).talent.get(136) == 1) {
         await era.printAndWait(`「顺利生下了呢～」`);
         await era.printAndWait(
           `${target_name}摸了摸小怪物的脑袋，脸上洋溢着母性的笑容`,
@@ -6470,37 +6743,43 @@ async function self_kojo_k903(rand) {
       } else {
         await era.printAndWait('');
       }
-    } else if (chara(target).event.妊娠相手 == 7) {
+    } else if (EraChara.get(target).cflag.get(102) == 7) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
     }
     // CFLAG:272  = 1（变量语义：CFLAG 族，272）
-    chara(target).kojo.生产 = 1;
+    EraChara.get(target).cflag.set(272, 1);
   }
 
   if (game.train.初吻与自我口上 == 13) {
-    if (era0(`talent:${target}:85`) || era0(`talent:${target}:76`)) {
-      if (era0(`talent:${target}:153`)) {
+    if (
+      EraChara.get(target).talent.get(85) ||
+      EraChara.get(target).talent.get(76)
+    ) {
+      if (EraChara.get(target).talent.get(153)) {
         await era.printAndWait('');
-      } else if (era0(`talent:${target}:154`)) {
+      } else if (EraChara.get(target).talent.get(154)) {
         await era.printAndWait('');
       }
     }
     // CFLAG:273  = 1（变量语义：CFLAG 族，273）
-    chara(target).kojo.育儿室 = 1;
+    EraChara.get(target).cflag.set(273, 1);
   }
 
   if (game.train.初吻与自我口上 == 14) {
-    if (era0(`talent:${target}:85`) || era0(`talent:${target}:76`)) {
+    if (
+      EraChara.get(target).talent.get(85) ||
+      EraChara.get(target).talent.get(76)
+    ) {
       await era.printAndWait('');
     }
     // CFLAG:274  = 1（变量语义：CFLAG 族，274）
-    chara(target).kojo.亲离 = 1;
+    EraChara.get(target).cflag.set(274, 1);
   }
 
   if (game.train.初吻与自我口上 == 999) {
-    if (era0(`talent:${target}:85`)) {
+    if (EraChara.get(target).talent.get(85)) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
@@ -6508,7 +6787,7 @@ async function self_kojo_k903(rand) {
   }
 
   if (game.train.初吻与自我口上 == 998) {
-    if (era0(`talent:${target}:85`)) {
+    if (EraChara.get(target).talent.get(85)) {
       await era.printAndWait('');
     } else {
       await era.printAndWait('');
@@ -6524,44 +6803,50 @@ async function self_kojo_k903(rand) {
 // dungeon_ryouzyoku_k903
 async function dungeon_ryouzyoku_k903() {
   const target = era_flag.target;
-  if (era0(`talent:${target}:0`) == 1) {
+  if (EraChara.get(target).talent.get(0) == 1) {
     await era.printAndWait(`「放开本宫！！这些！这些下贱的生物！！！」`);
 
-    if (era0(`talent:${target}:21`) == 1 || era0(`talent:${target}:22`) == 1) {
+    if (
+      EraChara.get(target).talent.get(21) == 1 ||
+      EraChara.get(target).talent.get(22) == 1
+    ) {
       await era.printAndWait(`「可恶！」`);
 
       return 0;
     } else if (
-      era0(`talent:${target}:17`) == 1 ||
-      era0(`talent:${target}:31`) == 1 ||
-      era0(`talent:${target}:36`) == 1
+      EraChara.get(target).talent.get(17) == 1 ||
+      EraChara.get(target).talent.get(31) == 1 ||
+      EraChara.get(target).talent.get(36) == 1
     ) {
       await era.printAndWait(
         `「求你们！放过本宫………这种事，要和喜欢的人做………」`,
       );
 
-      if (era0(`talent:${target}:106`) == 1 || era0(`exp:${target}:1`) > 0) {
+      if (
+        EraChara.get(target).talent.get(106) == 1 ||
+        EraChara.get(target).exp.get(1) > 0
+      ) {
         await era.printAndWait(
           `「用……用后面吧！！虽然有点脏…不过本宫不介意的…………」`,
         );
       }
 
-      if (era0(`exp:${target}:22`) > 0) {
+      if (EraChara.get(target).exp.get(22) > 0) {
         await era.printAndWait(`「呜……本宫用嘴！……本宫用嘴可以么？…」`);
       }
     } else if (
-      era0(`talent:${target}:11`) == 1 ||
-      era0(`talent:${target}:12`) == 1 ||
-      era0(`talent:${target}:15`) == 1 ||
-      era0(`talent:${target}:30`) == 1 ||
-      era0(`talent:${target}:34`) == 1
+      EraChara.get(target).talent.get(11) == 1 ||
+      EraChara.get(target).talent.get(12) == 1 ||
+      EraChara.get(target).talent.get(15) == 1 ||
+      EraChara.get(target).talent.get(30) == 1 ||
+      EraChara.get(target).talent.get(34) == 1
     ) {
       await era.printAndWait(
         `「放开本宫！！不要拿你们的脏手碰本宫！想要被轰成碎屑吗！！」`,
       );
     } else if (
-      era0(`talent:${target}:10`) == 1 ||
-      era0(`talent:${target}:26`) == 1
+      EraChara.get(target).talent.get(10) == 1 ||
+      EraChara.get(target).talent.get(26) == 1
     ) {
       await era.printAndWait(`「这……莫非就是本宫的命运………」`);
     } else {
@@ -6570,39 +6855,45 @@ async function dungeon_ryouzyoku_k903() {
   } else {
     await era.printAndWait(`（她早就把处女用掉了！）`);
 
-    if (era0(`talent:${target}:21`) == 1 || era0(`talent:${target}:22`) == 1) {
+    if (
+      EraChara.get(target).talent.get(21) == 1 ||
+      EraChara.get(target).talent.get(22) == 1
+    ) {
       await era.printAndWait(`「唉…………」`);
 
       return 0;
     } else if (
-      era0(`talent:${target}:17`) == 1 ||
-      era0(`talent:${target}:31`) == 1 ||
-      era0(`talent:${target}:36`) == 1
+      EraChara.get(target).talent.get(17) == 1 ||
+      EraChara.get(target).talent.get(31) == 1 ||
+      EraChara.get(target).talent.get(36) == 1
     ) {
       await era.printAndWait(`「把本宫救出去吧？本宫再好好地报答你们？」`);
 
-      if (era0(`talent:${target}:106`) == 1 || era0(`exp:${target}:1`) > 0) {
+      if (
+        EraChara.get(target).talent.get(106) == 1 ||
+        EraChara.get(target).exp.get(1) > 0
+      ) {
         await era.printAndWait(`「用后面……用后面的话……就随你们弄………」`);
       }
 
-      if (era0(`exp:${target}:22`) > 0) {
+      if (EraChara.get(target).exp.get(22) > 0) {
         await era.printAndWait(
           `「其它放过本宫！本宫用嘴！本宫用嘴尽力地满足你们…」`,
         );
       }
     } else if (
-      era0(`talent:${target}:11`) == 1 ||
-      era0(`talent:${target}:12`) == 1 ||
-      era0(`talent:${target}:15`) == 1 ||
-      era0(`talent:${target}:30`) == 1 ||
-      era0(`talent:${target}:34`) == 1
+      EraChara.get(target).talent.get(11) == 1 ||
+      EraChara.get(target).talent.get(12) == 1 ||
+      EraChara.get(target).talent.get(15) == 1 ||
+      EraChara.get(target).talent.get(30) == 1 ||
+      EraChara.get(target).talent.get(34) == 1
     ) {
       await era.printAndWait(
         `「放开本宫！！不要拿你们的脏手碰本宫！想要被轰成碎屑吗！！」`,
       );
     } else if (
-      era0(`talent:${target}:10`) == 1 ||
-      era0(`talent:${target}:26`) == 1
+      EraChara.get(target).talent.get(10) == 1 ||
+      EraChara.get(target).talent.get(26) == 1
     ) {
       await era.printAndWait(`「本宫……要完蛋了吗………」`);
     } else {
@@ -6616,51 +6907,57 @@ async function dungeon_ryouzyoku_k903() {
 // dungeon_ryouzyoku_after_k903
 async function dungeon_ryouzyoku_after_k903() {
   const target = era_flag.target;
-  if (era0(`talent:${target}:0`) == 1) {
+  if (EraChara.get(target).talent.get(0) == 1) {
     await era.printAndWait(`「呼………没事…没事呢……」`);
 
-    if (era0(`talent:${target}:21`) == 1 || era0(`talent:${target}:22`) == 1) {
+    if (
+      EraChara.get(target).talent.get(21) == 1 ||
+      EraChara.get(target).talent.get(22) == 1
+    ) {
       await era.printAndWait(`「哼！」`);
 
       return 0;
     }
 
-    if (era0(`exp:${target}:1`) > 20) {
+    if (EraChara.get(target).exp.get(1) > 20) {
       await era.printAndWait(`「屁股……好痛苦………」`);
       await era.printAndWait(`「如此地……粗暴………」`);
     }
 
-    if (era0(`exp:${target}:22`) > 20) {
+    if (EraChara.get(target).exp.get(22) > 20) {
       await era.printAndWait(`「这么舔……还是……第一次………」`);
     }
 
-    if (era0(`exp:${target}:20`) > 20) {
+    if (EraChara.get(target).exp.get(20) > 20) {
       await era.printAndWait(`「射了……好多………」`);
     }
   } else {
     await era.printAndWait(`「终于……结束了吗……？」`);
 
-    if (era0(`talent:${target}:21`) == 1 || era0(`talent:${target}:22`) == 1) {
+    if (
+      EraChara.get(target).talent.get(21) == 1 ||
+      EraChara.get(target).talent.get(22) == 1
+    ) {
       await era.printAndWait(`「…………」`);
 
       return 0;
     }
 
-    if (era0(`exp:${target}:0`) > 20) {
+    if (EraChara.get(target).exp.get(0) > 20) {
       await era.printAndWait(`「里面……要被弄坏了啦………」`);
       await era.printAndWait(`「好过分………」`);
     }
 
-    if (era0(`exp:${target}:1`) > 20) {
+    if (EraChara.get(target).exp.get(1) > 20) {
       await era.printAndWait(`「屁股……已经没有感觉了………」`);
       await era.printAndWait(`「真糟糕………」`);
     }
 
-    if (era0(`exp:${target}:22`) > 20) {
+    if (EraChara.get(target).exp.get(22) > 20) {
       await era.printAndWait(`「好…恶心…」`);
     }
 
-    if (era0(`exp:${target}:20`) > 20) {
+    if (EraChara.get(target).exp.get(20) > 20) {
       await era.printAndWait(`「射了……好多………」`);
     }
   }
@@ -6672,68 +6969,68 @@ async function dungeon_ryouzyoku_after_k903() {
 async function benki_koujo_k903(rand) {
   void rand;
   const a = era_flag.target;
-  if (game.train.肉便器行动 == 0) {
-    if (era0(`talent:${a}:76`) == 1) {
+  if (era_flag.benki_behavior == 0) {
+    if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait(
         `「呵……能有幸得见本宫的身体，你们也应该死而无憾了吧！」`,
       );
-    } else if (era0(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait(`「魔王大人…………救命…………」`);
-    } else if (era0(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait(`「恶……恶心……」`);
     } else {
       await era.printAndWait(`「失去了力量的本宫……难道只能……呃……」`);
     }
-  } else if (game.train.肉便器行动 == 1) {
-    if (era0(`talent:${a}:76`) == 1) {
+  } else if (era_flag.benki_behavior == 1) {
+    if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait(`「唔，这样的吗，偶尔试下这种风味也……」`);
-    } else if (era0(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait(`「魔王大人…………救命…………」`);
-    } else if (era0(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait(`「恶……恶心……」`);
     } else {
       await era.printAndWait(`「失去了力量的本宫……难道只能……呃……」`);
     }
-  } else if (game.train.肉便器行动 == 2) {
-    if (era0(`talent:${a}:76`) == 1) {
+  } else if (era_flag.benki_behavior == 2) {
+    if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait(
         `「看着本宫吧！本宫是个喜欢和动物做爱的变态！～♪」`,
       );
-    } else if (era0(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait(`「唔唔～动物的臭味～♪」`);
-    } else if (era0(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait(`「好……好的……现在去抱动物………」`);
     } else {
       await era.printAndWait(`「再……再来………」`);
     }
-  } else if (game.train.肉便器行动 == 3) {
-    if (era0(`talent:${a}:76`) == 1) {
+  } else if (era_flag.benki_behavior == 3) {
+    if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait(`「不管前面也好，后面也好……请把本宫塞满吧！～♪」`);
-    } else if (era0(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait(`「那里……和屁股………都……哦～啊啊啊啊！～♪」`);
-    } else if (era0(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait(`「请，请用光本宫所有的穴吧………」`);
     } else {
       await era.printAndWait(`「双管齐下什么的………！」`);
     }
-  } else if (game.train.肉便器行动 == 4) {
-    if (era0(`talent:${a}:76`) == 1) {
+  } else if (era_flag.benki_behavior == 4) {
+    if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait(`「本宫的小穴，舒服么？随你喜欢来用哦～…♪」`);
-    } else if (era0(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait(`「把安全套拿走吧！」`);
-    } else if (era0(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait(`「请……随意使用本宫的小穴……」`);
     } else {
       await era.printAndWait(`「那里………啊！」`);
     }
-  } else if (game.train.肉便器行动 == 5) {
-    if (era0(`talent:${a}:76`) == 1) {
+  } else if (era_flag.benki_behavior == 5) {
+    if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait(
         `「啊～本宫是菊穴也很有感觉的尻穴奴隶！…～♪再来！…啊啊～！啊～」`,
       );
-    } else if (era0(`talent:${a}:85`)) {
+    } else if (EraChara.get(a).talent.get(85)) {
       await era.printAndWait(`「屁股…好厉害…啊！！噢～～」`);
-    } else if (era0(`abl:${a}:16`) >= 5) {
+    } else if (EraChara.get(a).abl.get(16) >= 5) {
       await era.printAndWait(`「屁，屁股………♪」`);
     } else {
       await era.printAndWait(`「啊～！……那里是………」`);
@@ -6750,16 +7047,19 @@ async function dungeon_victory_k903(rand) {
   const a = target;
   await era.printAndWait(`「被本宫净化掉，也是你们这些虫子的荣幸吧～」`);
 
-  if (era0(`talent:${target}:21`) == 1 || era0(`talent:${target}:22`) == 1) {
+  if (
+    EraChara.get(target).talent.get(21) == 1 ||
+    EraChara.get(target).talent.get(22) == 1
+  ) {
     await era.printAndWait(`「……」`);
 
     return 0;
   } else if (
-    era0(`talent:${target}:11`) == 1 ||
-    era0(`talent:${target}:12`) == 1 ||
-    era0(`talent:${target}:15`) == 1 ||
-    era0(`talent:${target}:30`) == 1 ||
-    era0(`talent:${target}:34`) == 1
+    EraChara.get(target).talent.get(11) == 1 ||
+    EraChara.get(target).talent.get(12) == 1 ||
+    EraChara.get(target).talent.get(15) == 1 ||
+    EraChara.get(target).talent.get(30) == 1 ||
+    EraChara.get(target).talent.get(34) == 1
   ) {
     if (rand_n(3) == 0) {
       await era.printAndWait(`「别做无谓的抵抗啦…」`);
@@ -6769,8 +7069,8 @@ async function dungeon_victory_k903(rand) {
       await era.printAndWait(`「真难看啊…」`);
     }
   } else if (
-    era0(`talent:${target}:10`) == 1 ||
-    era0(`talent:${target}:26`) == 1
+    EraChara.get(target).talent.get(10) == 1 ||
+    EraChara.get(target).talent.get(26) == 1
   ) {
     await era.printAndWait(`「呼……真惊险…哈哈！」`);
 
@@ -6786,8 +7086,8 @@ async function dungeon_victory_k903(rand) {
   }
 
   if (
-    (era0(`base:${a}:0`) * 100) / era0(`maxbase:${a}:0`) < 50 ||
-    (era0(`base:${a}:1`) * 100) / era0(`maxbase:${a}:1`) < 50
+    (EraChara.get(a).base.get(0) * 100) / EraChara.get(a).maxbase.get(0) < 50 ||
+    (EraChara.get(a).base.get(1) * 100) / EraChara.get(a).maxbase.get(1) < 50
   ) {
     await era.printAndWait(`「呜…居然能蹭到本宫的衣服………」`);
   } else {
@@ -6801,17 +7101,20 @@ async function dungeon_victory_k903(rand) {
 async function dungeon_attack_k903(rand) {
   const rand_n = rand ?? default_rand;
   const target = era_flag.target;
-  if (chara(target).invasion.状态 == 2) {
-    if (era0(`talent:${target}:21`) == 1 || era0(`talent:${target}:22`) == 1) {
+  if (EraChara.get(target).cflag.get(1) == 2) {
+    if (
+      EraChara.get(target).talent.get(21) == 1 ||
+      EraChara.get(target).talent.get(22) == 1
+    ) {
       await era.printAndWait(`「……」`);
 
       return 0;
     } else if (
-      era0(`talent:${target}:11`) == 1 ||
-      era0(`talent:${target}:12`) == 1 ||
-      era0(`talent:${target}:15`) == 1 ||
-      era0(`talent:${target}:30`) == 1 ||
-      era0(`talent:${target}:34`) == 1
+      EraChara.get(target).talent.get(11) == 1 ||
+      EraChara.get(target).talent.get(12) == 1 ||
+      EraChara.get(target).talent.get(15) == 1 ||
+      EraChara.get(target).talent.get(30) == 1 ||
+      EraChara.get(target).talent.get(34) == 1
     ) {
       if (rand_n(3) == 0) {
         await era.printAndWait(`「又是这种无聊的战斗呢。」`);
@@ -6823,8 +7126,8 @@ async function dungeon_attack_k903(rand) {
         );
       }
     } else if (
-      era0(`talent:${target}:10`) == 1 ||
-      era0(`talent:${target}:26`) == 1
+      EraChara.get(target).talent.get(10) == 1 ||
+      EraChara.get(target).talent.get(26) == 1
     ) {
       await era.printAndWait(`「呜……要一直战斗下去么……？」`);
 
@@ -6839,16 +7142,19 @@ async function dungeon_attack_k903(rand) {
       }
     }
   } else {
-    if (era0(`talent:${target}:21`) == 1 || era0(`talent:${target}:22`) == 1) {
+    if (
+      EraChara.get(target).talent.get(21) == 1 ||
+      EraChara.get(target).talent.get(22) == 1
+    ) {
       await era.printAndWait(`「……」`);
 
       return 0;
     } else if (
-      era0(`talent:${target}:11`) == 1 ||
-      era0(`talent:${target}:12`) == 1 ||
-      era0(`talent:${target}:15`) == 1 ||
-      era0(`talent:${target}:30`) == 1 ||
-      era0(`talent:${target}:34`) == 1
+      EraChara.get(target).talent.get(11) == 1 ||
+      EraChara.get(target).talent.get(12) == 1 ||
+      EraChara.get(target).talent.get(15) == 1 ||
+      EraChara.get(target).talent.get(30) == 1 ||
+      EraChara.get(target).talent.get(34) == 1
     ) {
       if (rand_n(3) == 0) {
         await era.printAndWait(
@@ -6860,8 +7166,8 @@ async function dungeon_attack_k903(rand) {
         await era.printAndWait(`「呐呐，早点投降的话，后面会轻松一些的哟」`);
       }
     } else if (
-      era0(`talent:${target}:10`) == 1 ||
-      era0(`talent:${target}:26`) == 1
+      EraChara.get(target).talent.get(10) == 1 ||
+      EraChara.get(target).talent.get(26) == 1
     ) {
       await era.printAndWait(`「再……再给本宫力量……！」`);
 
@@ -6894,10 +7200,11 @@ async function colosseum_kojo_903() {
   // 「假阳具」，两段都不出时为空串。
   // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）
   const assi_has_penis =
-    era0(`talent:${assi}:121`) == 1 || era0(`talent:${assi}:122`) == 1;
-  const assi_has_toy = era0('item:4') == 1;
+    EraChara.get(assi).talent.get(121) == 1 ||
+    EraChara.get(assi).talent.get(122) == 1;
+  const assi_has_toy = (era_item.dildo.count || 0) == 1;
   if (era_flag.selectcom == 55) {
-    if (era0(`base:${target}:1`) <= 0) {
+    if (EraChara.get(target).base.get(1) <= 0) {
       await era.printAndWait(`${target_name}连站都站不稳了……`);
     } else {
       await era.printAndWait(
@@ -6908,7 +7215,7 @@ async function colosseum_kojo_903() {
   }
 
   if (era_flag.selectcom == 56) {
-    if (era0(`base:${target}:1`) <= 0) {
+    if (EraChara.get(target).base.get(1) <= 0) {
       if (era_flag.assi > 0 && era_flag.assiplay) {
         await era.printAndWait(`「才…才不会输给${assi_name}呢！……」`);
         await era.printAndWait(`筋疲力尽的${target_name}屁股向后跌坐在地上……`);
@@ -6982,7 +7289,7 @@ async function colosseum_kojo_903() {
           (assi_has_penis ? '阴茎' : assi_has_toy ? '假阳具' : '') +
           `毫不留情地蹂躏着${target_name}的私处……`,
       );
-    } else if (game.train.死斗场敌种 == 206) {
+    } else if (era_tflag.get(400) == 206) {
       await era.printAndWait(`「死………死………要…死掉了……」`);
       await era.printAndWait(
         `可怜的${target_name}断断续续地发出崩溃的声音，承受着巨魔的糟蹋。`,
@@ -7003,7 +7310,7 @@ async function colosseum_kojo_903() {
           (assi_has_penis ? '阴茎' : assi_has_toy ? '假阳具' : '') +
           `毫不留情地蹂躏着${target_name}的肛门……`,
       );
-    } else if (game.train.死斗场敌种 == 206) {
+    } else if (era_tflag.get(400) == 206) {
       await era.printAndWait(`「死………死………要…死掉了……」`);
       await era.printAndWait(
         `可怜的${target_name}断断续续地发出崩溃的声音，承受着巨魔的糟蹋。`,
@@ -7032,13 +7339,16 @@ async function ntr_koujo_k903(rand, P) {
   void rand;
   const target = era_flag.target;
   P = P ?? 0;
-  if (chara(target).kojo.NTR再捕获 == 0) {
+  if (EraChara.get(target).cflag.get(650) == 0) {
     // CFLAG:650  = 1（变量语义：CFLAG 族，650）
-    chara(target).kojo.NTR再捕获 = 1;
+    EraChara.get(target).cflag.set(650, 1);
   }
 
   if (P == 1) {
-    if (era0(`talent:${target}:76`) || era0(`talent:${target}:85`)) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait(`「想不到……本宫的第一次……竟然是被狂王……呜……」`);
     } else {
       await era.printAndWait(
@@ -7046,9 +7356,12 @@ async function ntr_koujo_k903(rand, P) {
       );
     }
     // CFLAG:651  = 1（变量语义：CFLAG 族，651）
-    chara(target).kojo.NTR_651 = 1;
+    EraChara.get(target).cflag.set(651, 1);
   } else if (P == 2) {
-    if (era0(`talent:${target}:76`) || era0(`talent:${target}:85`)) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait(
         `「啊啊…啊…啊啊！…不……不要再来了………屁股………唔……哦哦哦哦！」`,
       );
@@ -7058,13 +7371,16 @@ async function ntr_koujo_k903(rand, P) {
       );
     }
     // CFLAG:652  = 1（变量语义：CFLAG 族，652）
-    chara(target).kojo.NTR_652 = 1;
+    EraChara.get(target).cflag.set(652, 1);
   } else if (P == 3) {
-    if (era0(`talent:${target}:136`)) {
+    if (EraChara.get(target).talent.get(136)) {
       await era.printAndWait(
         `「唔哦…～啊啊！ 要坏掉了……要被狗玩坏掉啦！～${heart(1)}」`,
       );
-    } else if (era0(`talent:${target}:76`) || era0(`talent:${target}:85`)) {
+    } else if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait(
         `「啊…啊………讨厌………被看着……被看着啦………呜呜…唔！…噢…啊啊啊啊！」`,
       );
@@ -7074,9 +7390,12 @@ async function ntr_koujo_k903(rand, P) {
       );
     }
     // CFLAG:653  = 1（变量语义：CFLAG 族，653）
-    chara(target).kojo.NTR_653 = 1;
+    EraChara.get(target).cflag.set(653, 1);
   } else if (P == 4) {
-    if (era0(`talent:${target}:76`) || era0(`talent:${target}:85`)) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait(
         `「唔～…啊啊！…本…本……本宫是狂王大人…的…东西…再来…再来…再操本宫吧！${heart(1)}」`,
       );
@@ -7086,9 +7405,12 @@ async function ntr_koujo_k903(rand, P) {
       );
     }
     // CFLAG:654  = 1（变量语义：CFLAG 族，654）
-    chara(target).kojo.NTR_654 = 1;
+    EraChara.get(target).cflag.set(654, 1);
   } else if (P == 5) {
-    if (era0(`talent:${target}:76`) || era0(`talent:${target}:85`)) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait(
         `「看啊…小穴也好，尻穴也好，都塞进了你们的小鸡鸡哦～${heart(1)} 嘻嘻～啊！同时被插入太舒服啦！${heart(1)}」`,
       );
@@ -7096,9 +7418,12 @@ async function ntr_koujo_k903(rand, P) {
       await era.printAndWait(`「呵呵…正面上本宫啊！………♪」`);
     }
     // CFLAG:655  = 1（变量语义：CFLAG 族，655）
-    chara(target).kojo.NTR_655 = 1;
+    EraChara.get(target).cflag.set(655, 1);
   } else if (P == 6) {
-    if (era0(`talent:${target}:76`) || era0(`talent:${target}:85`)) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait(
         `「啊…再来…再狠狠地弄本宫…噢…已经……回不去那人的身边了………操本宫！…弄本宫！…把本宫操坏吧！～${heart(1)}」`,
       );
@@ -7108,9 +7433,12 @@ async function ntr_koujo_k903(rand, P) {
       );
     }
     // CFLAG:656  = 1（变量语义：CFLAG 族，656）
-    chara(target).kojo.NTR_656 = 1;
+    EraChara.get(target).cflag.set(656, 1);
   } else if (P == 7) {
-    if (era0(`talent:${target}:76`) || era0(`talent:${target}:85`)) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
       await era.printAndWait(
         `「狂王大人…啊啊…好舒服……请……请继续…使用本宫吧…」`,
       );
@@ -7118,10 +7446,13 @@ async function ntr_koujo_k903(rand, P) {
       await era.printAndWait(`「啊啊…会……会继续…侍奉您的………」`);
     }
     // CFLAG:657  = 1（变量语义：CFLAG 族，657）
-    chara(target).kojo.NTR_657 = 1;
+    EraChara.get(target).cflag.set(657, 1);
   } else if (P == 20) {
-    if (era0(`talent:${target}:76`) || era0(`talent:${target}:85`)) {
-      if (chara(target).event.妊娠相手 == 1) {
+    if (
+      EraChara.get(target).talent.get(76) ||
+      EraChara.get(target).talent.get(85)
+    ) {
+      if (EraChara.get(target).cflag.get(102) == 1) {
         await era.printAndWait(
           `「还……还给本宫！…那……那是……本宫和魔王大人的孩子啊！…」`,
         );
@@ -7228,17 +7559,23 @@ async function grotesque_koujo_k903(event_no) {
 async function enterenemy_koujo_k903(rand) {
   void rand;
   const a = era_flag.target;
-  if (era0(`talent:${a}:21`) == 1 || era0(`talent:${a}:22`) == 1) {
+  if (
+    EraChara.get(a).talent.get(21) == 1 ||
+    EraChara.get(a).talent.get(22) == 1
+  ) {
     await era.printAndWait(`「………呃……魔王……吗………」`);
   } else if (
-    era0(`talent:${a}:11`) == 1 ||
-    era0(`talent:${a}:12`) == 1 ||
-    era0(`talent:${a}:15`) == 1 ||
-    era0(`talent:${a}:30`) == 1 ||
-    era0(`talent:${a}:34`) == 1
+    EraChara.get(a).talent.get(11) == 1 ||
+    EraChara.get(a).talent.get(12) == 1 ||
+    EraChara.get(a).talent.get(15) == 1 ||
+    EraChara.get(a).talent.get(30) == 1 ||
+    EraChara.get(a).talent.get(34) == 1
   ) {
     await era.printAndWait(`「就让本宫来干掉魔王吧！」`);
-  } else if (era0(`talent:${a}:10`) == 1 || era0(`talent:${a}:26`) == 1) {
+  } else if (
+    EraChara.get(a).talent.get(10) == 1 ||
+    EraChara.get(a).talent.get(26) == 1
+  ) {
     await era.printAndWait(`「本宫，应该能干掉魔王吧………？」`);
   } else {
     await era.printAndWait(`「遇到魔王的话，就干掉他！！」`);
@@ -7251,19 +7588,19 @@ async function gohoubi_request_koujo_k903(rand) {
   const a = era_flag.target;
   // 从未赋值的 public static Y，清洁调用时其值为 0。
   const y = 0;
-  if (chara(a).stronghold.要求奖赏 == 0) {
+  if (EraChara.get(a).cflag.get(504) == 0) {
     await era.printAndWait(`「钱钱钱！嘻嘻嘻～」`);
   } else if (
-    chara(a).stronghold.要求奖赏 == 1 ||
-    chara(a).stronghold.要求奖赏 == 2 ||
-    chara(a).stronghold.要求奖赏 == 3
+    EraChara.get(a).cflag.get(504) == 1 ||
+    EraChara.get(a).cflag.get(504) == 2 ||
+    EraChara.get(a).cflag.get(504) == 3
   ) {
     // 同一行输出：无后缀 PRINTFORM/PRINT 连续
     // 不换行，末行 PRINTFORMW 才收行。兽名三档里后两档读
     // 的是从未赋值的 Y（= 0，缺陷按原样保留）——条件提到语句外当取值、文本留在
     // 输出语句里（#625）
     const beast_word =
-      chara(a).stronghold.要求奖赏 == 1
+      EraChara.get(a).cflag.get(504) == 1
         ? '狗狗'
         : y == 2
           ? '公猪'
@@ -7273,17 +7610,17 @@ async function gohoubi_request_koujo_k903(rand) {
     await era.printAndWait(
       `「魔王大人，你懂得的吧…让本宫和` + beast_word + `好好地玩・一・玩吧♪」`,
     );
-  } else if (chara(a).stronghold.要求奖赏 == 4) {
+  } else if (EraChara.get(a).cflag.get(504) == 4) {
     await era.printAndWait(`「嘻嘻！…魔王大人要和本宫来个很长很长的湿吻哦～」`);
-  } else if (chara(a).stronghold.要求奖赏 == 5) {
+  } else if (EraChara.get(a).cflag.get(504) == 5) {
     await era.printAndWait(`「…本宫回来的时候，想被魔王大人温情地抱一阵子。」`);
-  } else if (chara(a).stronghold.要求奖赏 == 6) {
+  } else if (EraChara.get(a).cflag.get(504) == 6) {
     await era.printAndWait(`「嘻嘻！魔王大人先把精液存着！等本宫回来拿～」`);
-  } else if (chara(a).stronghold.要求奖赏 == 7) {
+  } else if (EraChara.get(a).cflag.get(504) == 7) {
     await era.printAndWait(`「想进行一场了不得的乱交呢！…都是你害得啦！…」`);
-  } else if (chara(a).stronghold.要求奖赏 == 8) {
+  } else if (EraChara.get(a).cflag.get(504) == 8) {
     await era.printAndWait(`「回来之后…想喝魔王大人的尿………可以么？」`);
-  } else if (chara(a).stronghold.要求奖赏 == 9) {
+  } else if (EraChara.get(a).cflag.get(504) == 9) {
     await era.printAndWait(`「嘻嘻！想收一个童贞啊！」`);
   }
 }
@@ -7303,10 +7640,10 @@ async function gohoubi_after_koujo_k903(rand, cid, choice) {
       `「勋章？荣誉的吗？嘛虽然对本宫来说这没什么大不了的……」`,
     );
   } else if (choice == 2) {
-    if (chara(a).stronghold.要求奖赏 == 0) {
+    if (EraChara.get(a).cflag.get(504) == 0) {
       await era.printAndWait(`「唉，然而对本宫来说根本没有什么用啊」`);
-    } else if (chara(a).stronghold.要求奖赏 == 1) {
-      if (era0(`talent:${a}:0`) == 1) {
+    } else if (EraChara.get(a).cflag.get(504) == 1) {
+      if (EraChara.get(a).talent.get(0) == 1) {
         await era.printAndWait(
           `作为得胜归来的奖励，${target_name}被带到了地狱犬的犬舍中挑选心仪的初夜对象`,
         );
@@ -7438,8 +7775,8 @@ async function gohoubi_after_koujo_k903(rand, cid, choice) {
         );
         await era.printAndWait(`看来这场天使和魔兽的盛宴还会持续很久……`);
       }
-    } else if (chara(a).stronghold.要求奖赏 == 2) {
-      if (era0(`talent:${a}:0`) == 1) {
+    } else if (EraChara.get(a).cflag.get(504) == 2) {
+      if (EraChara.get(a).talent.get(0) == 1) {
         await era.printAndWait(
           `作为得胜归来的奖励，${target_name}被带到了猪舍任其随意挑选心仪的初夜对象`,
         );
@@ -7562,8 +7899,8 @@ async function gohoubi_after_koujo_k903(rand, cid, choice) {
           `脸上满是痴迷的神情，${target_name}承受种猪持续不断的大量射精，完全沉浸在被授种的喜悦之中……`,
         );
       }
-    } else if (chara(a).stronghold.要求奖赏 == 3) {
-      if (era0(`talent:${a}:0`) == 1) {
+    } else if (EraChara.get(a).cflag.get(504) == 3) {
+      if (EraChara.get(a).talent.get(0) == 1) {
         await era.printAndWait(
           `作为得胜归来的奖励，${target_name}被带到了梦魇马群的领地，挑选最强壮的梦魇作为初夜对象`,
         );
@@ -7662,10 +7999,10 @@ async function gohoubi_after_koujo_k903(rand, cid, choice) {
           `「啊啊~♪野兽的种子灌进了子宫……♪哈…让本宫为你怀孕吧♪」`,
         );
       }
-    } else if (chara(a).stronghold.要求奖赏 == 4) {
+    } else if (EraChara.get(a).cflag.get(504) == 4) {
       await era.printAndWait(`「嗯……魔王大人的……爱情之吻……」`);
-    } else if (chara(a).stronghold.要求奖赏 == 5) {
-      if (era0(`abl:${a}:2`) > era0(`abl:${a}:3`)) {
+    } else if (EraChara.get(a).cflag.get(504) == 5) {
+      if (EraChara.get(a).abl.get(2) > EraChara.get(a).abl.get(3)) {
         await era.printAndWait(
           `「啊！魔王大人……请～请继续侵犯本宫吧！～噢哦～…♪」`,
         );
@@ -7674,20 +8011,20 @@ async function gohoubi_after_koujo_k903(rand, cid, choice) {
           `「啊！魔王大人……请～请继续侵犯本宫吧！～噢哦～…♪」`,
         );
       }
-    } else if (chara(a).stronghold.要求奖赏 == 6) {
+    } else if (EraChara.get(a).cflag.get(504) == 6) {
       await era.printAndWait(`「精……精液什么的……呜……嘛……♪」`);
-    } else if (chara(a).stronghold.要求奖赏 == 7) {
-      if (era0(`talent:${a}:0`) == 1) {
+    } else if (EraChara.get(a).cflag.get(504) == 7) {
+      if (EraChara.get(a).talent.get(0) == 1) {
         await era.printAndWait(`「啊…第一次就这么结束了么…还想继续啊～♪」`);
       } else {
         await era.printAndWait(`「啊…结束了么…还想继续啊～♪」`);
       }
-    } else if (chara(a).stronghold.要求奖赏 == 8) {
+    } else if (EraChara.get(a).cflag.get(504) == 8) {
       await era.printAndWait(
         `「嘻嘻～为了喝魔王大人的尿尿，本宫活着回来啦！～♪」`,
       );
-    } else if (chara(a).stronghold.要求奖赏 == 9) {
-      if (era0(`abl:${a}:2`) > era0(`abl:${a}:3`)) {
+    } else if (EraChara.get(a).cflag.get(504) == 9) {
+      if (EraChara.get(a).abl.get(2) > EraChara.get(a).abl.get(3)) {
         await era.printAndWait(
           `「呵呵呵，童贞的感觉就是不一样呢～本宫的那里，舒服么？${heart(1)}」`,
         );
@@ -7708,13 +8045,13 @@ async function osioki_koujo_k903(rand, cid, choice) {
   if (choice == 0) {
     await era.printAndWait(`「只……只是没看见人罢了！」`);
   } else if (choice == 1) {
-    if (era0(`abl:${a}:21`) >= 3) {
+    if (EraChara.get(a).abl.get(21) >= 3) {
       await era.printAndWait(`「哦…电击…还可以………强一点………～♪」`);
     } else {
       await era.printAndWait(`「啊！…停！停手啊啊啊啊！！」`);
     }
   } else if (choice == 2) {
-    if (era0(`abl:${a}:17`) >= 4) {
+    if (EraChara.get(a).abl.get(17) >= 4) {
       await era.printAndWait(`「再怎么说，当众自慰也有点……」`);
     } else {
       await era.printAndWait(
@@ -7722,13 +8059,13 @@ async function osioki_koujo_k903(rand, cid, choice) {
       );
     }
   } else if (choice == 3) {
-    if (era0(`abl:${a}:17`) >= 6) {
+    if (EraChara.get(a).abl.get(17) >= 6) {
       await era.printAndWait(`「来！来看吧！……这种风景可不多见哟……！」`);
     } else {
       await era.printAndWait(`「呜呜…唔………呜呜呜」`);
     }
   } else if (choice == 4) {
-    if (era0(`abl:${a}:21`) >= 3) {
+    if (EraChara.get(a).abl.get(21) >= 3) {
       await era.printAndWait(
         `「啊！！魔王大人的鞭子！！最棒了！再……再用力！」`,
       );
@@ -7736,7 +8073,10 @@ async function osioki_koujo_k903(rand, cid, choice) {
       await era.printAndWait(`「呜！……啊？！…………唔哦！！」`);
     }
   } else if (choice == 5) {
-    if (era0(`talent:${a}:88`) == 1 || era0(`talent:${a}:76`) == 1) {
+    if (
+      EraChara.get(a).talent.get(88) == 1 ||
+      EraChara.get(a).talent.get(76) == 1
+    ) {
       await era.printAndWait(`「果然还是魔王大人的尿味道更好啊………」`);
     } else {
       await era.printAndWait(`「这……这……好难受…」`);

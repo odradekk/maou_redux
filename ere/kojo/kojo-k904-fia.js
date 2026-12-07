@@ -17,7 +17,7 @@
 
 'use strict';
 
-const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { KojoK19 } = require('#/kojo/kojo-k19-fia');
 const { register_kojo } = require('#/kojo/kojo-factory');
 const { gobi_text } = require('#/data/gobi-koujo-const');
@@ -35,7 +35,7 @@ class KojoK904 extends KojoK19 {
    * @returns {boolean} true = 这套口上归目标角色
    */
   is_own_kojo(target) {
-    return (era.get(`ex_talent:${target}:104`) || 0) == 1;
+    return EraChara.get(target).ex_talent.get(104) == 1;
   }
 
   /** 语尾取自常量表的 904 号行（K19 用 19 号行；两行文字当前逐字相同） */
