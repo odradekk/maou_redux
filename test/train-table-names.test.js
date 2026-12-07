@@ -129,6 +129,22 @@ function literal_addresses() {
         found[table].set(index, `${where}:${line}`);
       }
     }
+    // 开发套件的动态访问器：#826 之后 `era_tflag.get(899)` /
+    // `EraChara.get(cid).tequip.get(53)` / `.cstr.set(30, …)` 与手写地址
+    // 是同一个槽，扫描面要一起覆盖，否则迁移后这批序号从防线里消失。
+    for (const match of body.matchAll(
+      /(?:era_tflag|\.(?:tflag|tequip|stain|cstr))\.(?:get|set|add)\(\s*(-?\d+)/g,
+    )) {
+      const table = match[0].startsWith('era_tflag')
+        ? 'tflag'
+        : /^\.([a-z_]+)\./.exec(match[0])[1];
+      const index = Number(match[1]);
+      if (!(table in found) || found[table].has(index)) {
+        continue;
+      }
+      const line = body.slice(0, match.index).split('\n').length;
+      found[table].set(index, `${where}:${line}`);
+    }
   }
   return found;
 }

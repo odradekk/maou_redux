@@ -182,6 +182,39 @@ function declaration_table_of(table) {
   return ALIAS.get(table) ?? table;
 }
 
+/**
+ * 开发套件的动态访问器属性名 → 地址里的表名。
+ *
+ * `EraChara.get(cid).cflag.get(504)` 与 `era.get('cflag:cid:504')` 是同一个槽
+ * （wrapper 内部就是这么拼地址的），#826 迁移后这类写法占了多数，扫描面必须
+ * 同时覆盖，否则「序号在声明集内」的防线会在迁移后悄悄失效。
+ */
+const ACCESSOR_TABLE = new Map([
+  ['abl', 'abl'],
+  ['base', 'base'],
+  ['maxbase', 'maxbase'],
+  ['cflag', 'cflag'],
+  ['c_relation', 'c_relation'],
+  ['c_relation_sub', 'c_relation_sub'],
+  ['cstr', 'cstr'],
+  ['delta', 'delta'],
+  ['deltabase', 'deltabase'],
+  ['equip', 'equip'],
+  ['ex', 'ex'],
+  ['ex_talent', 'ex_talent'],
+  ['exp', 'exp'],
+  ['gotjewel', 'gotjuel'],
+  ['jewel', 'juel'],
+  ['mark', 'mark'],
+  ['nowex', 'nowex'],
+  ['param', 'param'],
+  ['portcflag', 'portcflag'],
+  ['source', 'source'],
+  ['stain', 'stain'],
+  ['talent', 'talent'],
+  ['tequip', 'tequip'],
+]);
+
 /** 把序号集合写成 `0-15,100` 这样的紧凑区间 */
 function format_ids(ids) {
   const sorted = [...ids].sort((a, b) => a - b);
@@ -280,6 +313,29 @@ function scan_source(source, file_name) {
         index: Number(index),
         declared,
       });
+    }
+  }
+  // 开发套件的动态访问器：`EraChara.get(cid).cflag.get(504)`、`target.tequip.get(53)`
+  // 一类，序号是字面量时与手写地址同一条判据。
+  for (const match of blankComments(source).matchAll(
+    /\.([a-z_]+)\.(?:get|set|add)\(\s*(-?\d+)\b/g,
+  )) {
+    const table = ACCESSOR_TABLE.get(match[1]);
+    if (!table) {
+      continue;
+    }
+    addresses += 1;
+    const index = Number(match[2]);
+    const where = `${file_name}:${line_of(match.index)}`;
+    const key = declaration_table_of(table);
+    const declared = declaration_sets().get(key);
+    if (!declared) {
+      no_declaration.set(table, (no_declaration.get(table) ?? 0) + 1);
+      continue;
+    }
+    checked.set(key, (checked.get(key) ?? 0) + 1);
+    if (!declared.ids.has(index)) {
+      violations.push({ where, table, index, declared });
     }
   }
   return { violations, dynamic, addresses, no_declaration, checked };
