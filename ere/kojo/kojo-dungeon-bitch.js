@@ -36,12 +36,13 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_item = require('#/era-utils/era-item');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { karma } = require('#/system/chara/chara-stats');
 const { print_button_grid } = require('#/utils/button-grid');
 const { chara_callname } = require('#/utils/callname-utils');
-const { chara } = require('#/facade/chara');
 const { forced_payment } = require('#/kojo/kojo-forced-payment');
 const {
   expname,
@@ -77,7 +78,10 @@ async function dungeon_bitch(arg, rand = default_rand) {
   const rand_n = rand;
 
   // 体力/气力门槛（调教对象空/濒死早退）
-  if (era.get(`base:${arg}:0`) < 300 || era.get(`base:${arg}:1`) < 100) {
+  if (
+    EraChara.get(arg).base.get(0) < 300 ||
+    EraChara.get(arg).base.get(1) < 100
+  ) {
     return 0;
   }
 
@@ -86,8 +90,8 @@ async function dungeon_bitch(arg, rand = default_rand) {
   const sippai = fi_culc_bitch(arg, 'SIPPAI', 'DUNGEON', rand);
 
   // 勇者用（CFLAG:1 == 2）：卖淫经验必须非零、且成功率 > 100
-  if (era.get(`cflag:${arg}:1`) === 2) {
-    if (!era.get(`exp:${arg}:74`)) {
+  if (EraChara.get(arg).cflag.get(1) === 2) {
+    if (!EraChara.get(arg).exp.get(74)) {
       return 0;
     }
     if (seikou <= 100) {
@@ -96,7 +100,7 @@ async function dungeon_bitch(arg, rand = default_rand) {
   }
 
   // 卖春处理（CFLAG:120 卖春积极性 > 0 时进入）
-  if (era.get(`cflag:${arg}:120`)) {
+  if (EraChara.get(arg).cflag.get(120)) {
     // 成败判定：RAND:(SEIKOU + SIPPAI) < SEIKOU
     if (rand_n(seikou + sippai) < seikou) {
       await log_try_bitch(arg, 'DUNGEON'); // CALL LOG_TRY_BITCH(ARG, "DUNGEON")
@@ -105,7 +109,7 @@ async function dungeon_bitch(arg, rand = default_rand) {
   }
 
   // 兽（RAND(1,16) < ABL:39 且 ABLE）
-  if (1 + rand_n(16 - 1) < era.get(`abl:${arg}:39`)) {
+  if (1 + rand_n(16 - 1) < EraChara.get(arg).abl.get(39)) {
     if (fi_culc_bitch(arg, 'ABLE', 'ANIMAL', rand)) {
       await dungeon_animal(arg, rand); // CALL DUNGEON_ANIMAL
     }
@@ -114,9 +118,9 @@ async function dungeon_bitch(arg, rand = default_rand) {
   // 自慰（RAND:36 <= ABL:11 + ABL:31 + TALENT:60*10 且 ABLE）
   if (
     rand_n(36) <=
-    era.get(`abl:${arg}:11`) +
-      era.get(`abl:${arg}:31`) +
-      era.get(`talent:${arg}:60`) * 10
+    EraChara.get(arg).abl.get(11) +
+      EraChara.get(arg).abl.get(31) +
+      EraChara.get(arg).talent.get(60) * 10
   ) {
     if (fi_culc_bitch(arg, 'ABLE', 'SELF', rand)) {
       await self_bitch(arg, 'DUNGEON', rand); // CALL SELF_BITCH
@@ -124,7 +128,10 @@ async function dungeon_bitch(arg, rand = default_rand) {
   }
 
   // 内职（CFLAG:500 == 0 && CFLAG:1 == 3 潜入中）
-  if (era.get(`cflag:${arg}:500`) === 0 && era.get(`cflag:${arg}:1`) === 3) {
+  if (
+    EraChara.get(arg).cflag.get(500) === 0 &&
+    EraChara.get(arg).cflag.get(1) === 3
+  ) {
     await dungeon_work(arg); // CALL DUNGEON_WORK
   }
 
@@ -145,7 +152,10 @@ async function heroine_bitch(arg, rand = default_rand) {
   const rand_n = rand;
 
   // 体力/气力门槛
-  if (era.get(`base:${arg}:0`) < 300 || era.get(`base:${arg}:1`) < 100) {
+  if (
+    EraChara.get(arg).base.get(0) < 300 ||
+    EraChara.get(arg).base.get(1) < 100
+  ) {
     return 0;
   }
 
@@ -154,7 +164,7 @@ async function heroine_bitch(arg, rand = default_rand) {
   const sippai = fi_culc_bitch(arg, 'SIPPAI', 'TOWN', rand);
 
   // 卖春处理（CFLAG:120 > 0 且 SEIKOU > 100 且成败判定）
-  if (era.get(`cflag:${arg}:120`)) {
+  if (EraChara.get(arg).cflag.get(120)) {
     if (seikou > 100 && rand_n(seikou + sippai) < seikou) {
       await log_try_bitch(arg, 'TOWN'); // CALL LOG_TRY_BITCH(ARG, "TOWN")
       await sell_bitch(arg, 'TOWN', rand); // CALL SELL_BITCH
@@ -163,8 +173,8 @@ async function heroine_bitch(arg, rand = default_rand) {
 
   // 债务过高 1/3 机率触发强制卖春（限非处女）
   if (
-    era.get(`cflag:${arg}:582`) < -10000 &&
-    !era.get(`talent:${arg}:0`) &&
+    EraChara.get(arg).cflag.get(582) < -10000 &&
+    !EraChara.get(arg).talent.get(0) &&
     !rand_n(3)
   ) {
     // CALL 强制肉偿(ARG)
@@ -174,9 +184,9 @@ async function heroine_bitch(arg, rand = default_rand) {
   // 自慰（RAND:36 <= ... 且 ABLE）
   if (
     rand_n(36) <=
-    era.get(`abl:${arg}:11`) +
-      era.get(`abl:${arg}:31`) +
-      era.get(`talent:${arg}:60`) * 10
+    EraChara.get(arg).abl.get(11) +
+      EraChara.get(arg).abl.get(31) +
+      EraChara.get(arg).talent.get(60) * 10
   ) {
     if (fi_culc_bitch(arg, 'ABLE', 'SELF', rand)) {
       await self_bitch(arg, 'TOWN', rand); // CALL SELF_BITCH
@@ -232,24 +242,24 @@ async function sell_bitch(arg, place, rand = default_rand) {
 
     // 卖春前快照：EXP/JUEL（ARRAYCOPY 不可用于角色变量，逐格拷贝）
     for (lcount = 0; lcount < 100; lcount += 1) {
-      prev_exp[lcount] = era.get(`exp:${arg}:${lcount}`) || 0;
+      prev_exp[lcount] = EraChara.get(arg).exp.get(lcount);
     }
     for (lcount = 0; lcount < 20; lcount += 1) {
-      prev_juel[lcount] = era.get(`juel:${arg}:${lcount}`) || 0;
+      prev_juel[lcount] = EraChara.get(arg).jewel.get(lcount);
     }
-    prev_karma = era.get(`cflag:${arg}:151`) || 0;
+    prev_karma = EraChara.get(arg).cflag.get(151);
 
     // 场所/身份的金钱快照：DUNGEON 中侵攻勇者（CFLAG:1 == 2）
     // 的所持金走 CFLAG:580；否则走全局 MONEY
     if (place === 'DUNGEON') {
       check |= 1; // SETBIT CHECK, 0
-      if (era.get(`cflag:${arg}:1`) === 2) {
-        prev_money = era.get(`cflag:${arg}:580`) || 0;
+      if (EraChara.get(arg).cflag.get(1) === 2) {
+        prev_money = EraChara.get(arg).cflag.get(580);
       } else {
         prev_money = era_flag.money;
       }
     } else {
-      prev_money = era.get(`cflag:${arg}:580`) || 0;
+      prev_money = EraChara.get(arg).cflag.get(580);
     }
 
     // 客循环（每次循环内 KARMA 不下调——注释：下调会让判定越来越松）
@@ -423,7 +433,7 @@ async function sell_bitch(arg, place, rand = default_rand) {
       // 经验与点数变化显示（与快照比对）
       await era.print('～经验与点数变化～');
       for (lcount = 0; lcount < 100; lcount += 1) {
-        const now_exp = era.get(`exp:${arg}:${lcount}`) || 0;
+        const now_exp = EraChara.get(arg).exp.get(lcount);
         if (prev_exp[lcount] === now_exp) {
           continue;
         }
@@ -432,7 +442,7 @@ async function sell_bitch(arg, place, rand = default_rand) {
         );
       }
       for (lcount = 0; lcount < 20; lcount += 1) {
-        const now_juel = era.get(`juel:${arg}:${lcount}`) || 0;
+        const now_juel = EraChara.get(arg).jewel.get(lcount);
         if (prev_juel[lcount] === now_juel) {
           continue;
         }
@@ -445,25 +455,25 @@ async function sell_bitch(arg, place, rand = default_rand) {
       // 经验/金钱入账（场所分档）
       if (place === 'DUNGEON') {
         // 经验（魔王 0 与奴隶都加）
-        chara(0).dungeon.战斗经验 += play[0]; // EXP:0:80 += PLAY
-        chara(arg).dungeon.战斗经验 += play[0];
+        EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + play[0]); // EXP:0:80 += PLAY
+        EraChara.get(arg).exp.set(80, EraChara.get(arg).exp.get(80) + play[0]);
         await era.printAndWait(
           `${name_of(arg)}淫荡行为成为了魔王和奴隶们的力量（经验值＋${play[0]}）`,
         );
 
-        if (era.get(`cflag:${arg}:1`) === 2) {
+        if (EraChara.get(arg).cflag.get(1) === 2) {
           // 侵攻中的勇者：所持金变化
-          local = (era.get(`cflag:${arg}:580`) || 0) - prev_money;
+          local = EraChara.get(arg).cflag.get(580) - prev_money;
           await era.printAndWait(`${name_of(arg)}获得了${local}数量的金币`);
         } else {
           // 奴隶：收入按好感度分成上交
           local = era_flag.money - prev_money;
-          if (era.get(`cflag:${arg}:2`) >= 5000) {
+          if (EraChara.get(arg).cflag.get(2) >= 5000) {
             local = Math.floor((local / 10) * 9); // LOCAL/10*9
             await era.printAndWait(
               `基于对魔王的爱意，${name_of(arg)}将卖得收入的九成都上交了。献上了${local}点资金。`,
             );
-          } else if (era.get(`cflag:${arg}:2`) >= 3000) {
+          } else if (EraChara.get(arg).cflag.get(2) >= 3000) {
             local = Math.floor((local / 10) * 9); // LOCAL/10*9
             await era.printAndWait(
               `基于对魔王的感情，${name_of(arg)}将卖得收入的七成都上交了。献上了${local}点资金。`,
@@ -483,19 +493,22 @@ async function sell_bitch(arg, place, rand = default_rand) {
           }
           era_flag.money -= local; // MONEY -= LOCAL
           era_exflag.legit_money -= local; // EX_FLAG:4444 -= LOCAL
-          chara(arg).dungeon.所持金 += local; // CFLAG:ARG:580 += LOCAL
+          EraChara.get(arg).cflag.set(
+            580,
+            EraChara.get(arg).cflag.get(580) + local,
+          ); // CFLAG:ARG:580 += LOCAL
         }
       } else {
         // 街中：所持金变化即经验
-        local = (era.get(`cflag:${arg}:580`) || 0) - prev_money;
-        chara(arg).dungeon.战斗经验 += local; // EXP:ARG:80 += LOCAL
+        local = EraChara.get(arg).cflag.get(580) - prev_money;
+        EraChara.get(arg).exp.set(80, EraChara.get(arg).exp.get(80) + local); // EXP:ARG:80 += LOCAL
         await era.printAndWait(
           `获得了${name_of(arg)}${local}点的金钱以及经验值。`,
         );
       }
 
       // 善恶值减少显示
-      local = prev_karma - (era.get(`cflag:${arg}:151`) || 0);
+      local = prev_karma - EraChara.get(arg).cflag.get(151);
       if (local) {
         await era.printAndWait(`然后，善恶值减少了${Math.abs(local)}。`);
       }
@@ -520,13 +533,16 @@ async function sell_bitch(arg, place, rand = default_rand) {
  * @returns {Promise<void>}
  */
 async function fail_message(arg, kyaku, has_kyaku, no_kyaku) {
-  if (!era.get(`exp:${arg}:74`) && era.get(`cflag:${arg}:151`) > 100) {
+  if (
+    !EraChara.get(arg).exp.get(74) &&
+    EraChara.get(arg).cflag.get(151) > 100
+  ) {
     await era.printAndWait(
       `${name_of(arg)}醒来后，将不知羞耻的想法从脑袋里赶走了。`,
     );
-  } else if (era.get(`cflag:${arg}:151`) > 50) {
+  } else if (EraChara.get(arg).cflag.get(151) > 50) {
     await era.printAndWait('在下不定决心而烦恼的时候，时间不断地流失掉了...');
-  } else if (era.get(`cflag:${arg}:151`) > 0) {
+  } else if (EraChara.get(arg).cflag.get(151) > 0) {
     await era.printAndWait(
       '然而，根本没有勇气发出声音，说自己在卖春的这种事情。',
     );
@@ -555,100 +571,160 @@ function exp_bitch(arg, place, type, play) {
   switch (type) {
     // HAND 手淫奉侍
     case 'HAND':
-      chara(arg).dungeon.精液经验 += play; // EXP:ARG:20 += PLAY（精液经验）
-      chara(arg).dungeon.卖淫经验 += play; // 卖淫经验
+      EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + play); // EXP:ARG:20 += PLAY（精液经验）
+      EraChara.get(arg).exp.set(74, EraChara.get(arg).exp.get(74) + play); // 卖淫经验
       if (place === 'DUNGEON') {
-        era.add(`juel:${arg}:7`, play * 5);
+        EraChara.get(arg).jewel.set(
+          7,
+          EraChara.get(arg).jewel.get(7) + play * 5,
+        );
       } else {
-        era.add(`juel:${arg}:7`, play);
+        EraChara.get(arg).jewel.set(7, EraChara.get(arg).jewel.get(7) + play);
       }
-      if (era.get(`talent:${arg}:62`)) {
-        era.add(`juel:${arg}:9`, play);
+      if (EraChara.get(arg).talent.get(62)) {
+        EraChara.get(arg).jewel.set(9, EraChara.get(arg).jewel.get(9) + play);
       }
-      if (era.get(`talent:${arg}:47`)) {
-        era.add(`juel:${arg}:5`, play * 5);
+      if (EraChara.get(arg).talent.get(47)) {
+        EraChara.get(arg).jewel.set(
+          5,
+          EraChara.get(arg).jewel.get(5) + play * 5,
+        );
       }
       break;
 
     // ORAL 口交奉侍
     case 'ORAL':
-      chara(arg).dungeon.口交经验 += play; // 口交经验
-      chara(arg).dungeon.精液经验 += play; // 精液经验
-      chara(arg).dungeon.卖淫经验 += play; // 卖淫经验
+      EraChara.get(arg).exp.set(22, EraChara.get(arg).exp.get(22) + play); // 口交经验
+      EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + play); // 精液经验
+      EraChara.get(arg).exp.set(74, EraChara.get(arg).exp.get(74) + play); // 卖淫经验
       if (place === 'DUNGEON') {
-        era.add(`juel:${arg}:7`, play * 10);
+        EraChara.get(arg).jewel.set(
+          7,
+          EraChara.get(arg).jewel.get(7) + play * 10,
+        );
       } else {
-        era.add(`juel:${arg}:7`, play);
+        EraChara.get(arg).jewel.set(7, EraChara.get(arg).jewel.get(7) + play);
       }
-      if (era.get(`talent:${arg}:62`)) {
-        era.add(`juel:${arg}:9`, play);
+      if (EraChara.get(arg).talent.get(62)) {
+        EraChara.get(arg).jewel.set(9, EraChara.get(arg).jewel.get(9) + play);
       }
-      if (era.get(`talent:${arg}:47`)) {
-        chara(arg).dungeon.精饮绝顶经验 += play; // EXP:8 += PLAY（精饮绝顶经验）
-        era.add(`juel:${arg}:5`, play * 10);
+      if (EraChara.get(arg).talent.get(47)) {
+        EraChara.get(arg).exp.set(8, EraChara.get(arg).exp.get(8) + play); // EXP:8 += PLAY（精饮绝顶经验）
+        EraChara.get(arg).jewel.set(
+          5,
+          EraChara.get(arg).jewel.get(5) + play * 10,
+        );
       }
       break;
 
     // LES 百合奉侍
     case 'LES':
-      chara(arg).train.百合经验 += play; // 百合经验
-      chara(arg).dungeon.卖淫经验 += play; // 卖淫经验
+      EraChara.get(arg).exp.set(40, EraChara.get(arg).exp.get(40) + play); // 百合经验
+      EraChara.get(arg).exp.set(74, EraChara.get(arg).exp.get(74) + play); // 卖淫经验
       if (place === 'DUNGEON') {
-        chara(arg).dungeon.绝顶经验 += Math.floor(
-          (play * (1 + (era.get(`abl:${arg}:10`) || 0))) / 5,
+        EraChara.get(arg).exp.set(
+          2,
+          EraChara.get(arg).exp.get(2) +
+            Math.floor((play * (1 + EraChara.get(arg).abl.get(10))) / 5),
         );
-        era.add(
-          `juel:${arg}:0`,
-          play * 100 * (1 + (era.get(`abl:${arg}:10`) || 0)),
+        EraChara.get(arg).jewel.set(
+          0,
+          EraChara.get(arg).jewel.get(0) +
+            play * 100 * (1 + EraChara.get(arg).abl.get(10)),
         );
-        era.add(`juel:${arg}:5`, play * 200);
+        EraChara.get(arg).jewel.set(
+          5,
+          EraChara.get(arg).jewel.get(5) + play * 200,
+        );
       } else {
-        chara(arg).dungeon.绝顶经验 += Math.floor(
-          (play * (1 + (era.get(`abl:${arg}:10`) || 0))) / 10,
+        EraChara.get(arg).exp.set(
+          2,
+          EraChara.get(arg).exp.get(2) +
+            Math.floor((play * (1 + EraChara.get(arg).abl.get(10))) / 10),
         );
-        era.add(`juel:${arg}:0`, play * 10 * (era.get(`abl:${arg}:10`) || 0));
-        era.add(`juel:${arg}:5`, play * 15);
+        EraChara.get(arg).jewel.set(
+          0,
+          EraChara.get(arg).jewel.get(0) +
+            play * 10 * EraChara.get(arg).abl.get(10),
+        );
+        EraChara.get(arg).jewel.set(
+          5,
+          EraChara.get(arg).jewel.get(5) + play * 15,
+        );
       }
       break;
 
     // ANAL 肛交奉侍
     case 'ANAL':
-      chara(arg).dungeon.肛门经验 += play; // 肛门经验
-      chara(arg).dungeon.性交经验 += play; // 性交经验
-      chara(arg).dungeon.卖淫经验 += play; // 卖淫经验
+      EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + play); // 肛门经验
+      EraChara.get(arg).exp.set(5, EraChara.get(arg).exp.get(5) + play); // 性交经验
+      EraChara.get(arg).exp.set(74, EraChara.get(arg).exp.get(74) + play); // 卖淫经验
       if (place === 'DUNGEON') {
-        era.add(`juel:${arg}:2`, play * 200);
-        era.add(`juel:${arg}:5`, play * 250);
+        EraChara.get(arg).jewel.set(
+          2,
+          EraChara.get(arg).jewel.get(2) + play * 200,
+        );
+        EraChara.get(arg).jewel.set(
+          5,
+          EraChara.get(arg).jewel.get(5) + play * 250,
+        );
       } else {
-        era.add(`juel:${arg}:2`, play * 10);
-        era.add(`juel:${arg}:5`, play * 15);
+        EraChara.get(arg).jewel.set(
+          2,
+          EraChara.get(arg).jewel.get(2) + play * 10,
+        );
+        EraChara.get(arg).jewel.set(
+          5,
+          EraChara.get(arg).jewel.get(5) + play * 15,
+        );
       }
       break;
 
     // SEX 性交奉侍
     case 'SEX':
-      chara(arg).dungeon.私处经验 += play; // 私处经验
-      chara(arg).dungeon.性交经验 += play; // 性交经验
-      chara(arg).dungeon.卖淫经验 += play; // 卖淫经验
+      EraChara.get(arg).exp.set(0, EraChara.get(arg).exp.get(0) + play); // 私处经验
+      EraChara.get(arg).exp.set(5, EraChara.get(arg).exp.get(5) + play); // 性交经验
+      EraChara.get(arg).exp.set(74, EraChara.get(arg).exp.get(74) + play); // 卖淫经验
       if (place === 'DUNGEON') {
-        era.add(`juel:${arg}:1`, play * 200);
-        era.add(`juel:${arg}:5`, play * 250);
+        EraChara.get(arg).jewel.set(
+          1,
+          EraChara.get(arg).jewel.get(1) + play * 200,
+        );
+        EraChara.get(arg).jewel.set(
+          5,
+          EraChara.get(arg).jewel.get(5) + play * 250,
+        );
       } else {
-        era.add(`juel:${arg}:1`, play * 10);
-        era.add(`juel:${arg}:5`, play * 15);
+        EraChara.get(arg).jewel.set(
+          1,
+          EraChara.get(arg).jewel.get(1) + play * 10,
+        );
+        EraChara.get(arg).jewel.set(
+          5,
+          EraChara.get(arg).jewel.get(5) + play * 15,
+        );
       }
       break;
 
     // ANIMAL 兽交奉侍（各场所的描写相同）
     case 'ANIMAL':
-      chara(arg).dungeon.兽奸经验 += play; // EXP:56 += PLAY（兽奸经验）
-      chara(arg).dungeon.私处经验 += play; // EXP:0 += PLAY
-      chara(arg).dungeon.性交经验 += play; // EXP:5 += PLAY
+      EraChara.get(arg).exp.set(56, EraChara.get(arg).exp.get(56) + play); // EXP:56 += PLAY（兽奸经验）
+      EraChara.get(arg).exp.set(0, EraChara.get(arg).exp.get(0) + play); // EXP:0 += PLAY
+      EraChara.get(arg).exp.set(5, EraChara.get(arg).exp.get(5) + play); // EXP:5 += PLAY
       // （#212 返工修正：旧引擎 JUEL:N 省略位 == TARGET，此处即 arg——首版
       // 写成二段，era.add 打在「角色 1 的整行对象」上，加算从未生效）
-      era.add(`juel:${arg}:1`, play * 200); // JUEL:1 += PLAY * 200
-      era.add(`juel:${arg}:6`, play * 300); // JUEL:6 += PLAY * 300
-      era.add(`juel:${arg}:8`, play * 200); // JUEL:8 += PLAY * 200
+      EraChara.get(arg).jewel.set(
+        1,
+        EraChara.get(arg).jewel.get(1) + play * 200,
+      ); // JUEL:1 += PLAY * 200
+      EraChara.get(arg).jewel.set(
+        6,
+        EraChara.get(arg).jewel.get(6) + play * 300,
+      ); // JUEL:6 += PLAY * 300
+      EraChara.get(arg).jewel.set(
+        8,
+        EraChara.get(arg).jewel.get(8) + play * 200,
+      ); // JUEL:8 += PLAY * 200
       break;
 
     default:
@@ -677,11 +753,10 @@ function profit_bitch(arg, place, type, play, rand = default_rand) {
 
   // 基本料金（场所/身份/费率）
   if (place === 'DUNGEON') {
-    if (era.get(`cflag:${arg}:1`) === 2) {
+    if (EraChara.get(arg).cflag.get(1) === 2) {
       // 勇者：费率 + 侵攻阶层
       pay = Math.floor(
-        ((fi_culc_bitch(arg, 'RATE', type) +
-          (era.get(`cflag:${arg}:501`) || 0)) *
+        ((fi_culc_bitch(arg, 'RATE', type) + EraChara.get(arg).cflag.get(501)) *
           fi_culc_bitch(arg, 'RATE', 'KARMA')) /
           5,
       );
@@ -690,7 +765,7 @@ function profit_bitch(arg, place, type, play, rand = default_rand) {
       pay =
         5 *
         (1 +
-          (era.get(`cflag:${arg}:501`) || 0) +
+          EraChara.get(arg).cflag.get(501) +
           fi_culc_bitch(arg, 'RATE', type));
     }
   } else {
@@ -734,11 +809,11 @@ function profit_bitch(arg, place, type, play, rand = default_rand) {
   }
 
   // 卖淫经验为零 → 溢价 +10
-  if (!era.get(`exp:${arg}:74`)) {
+  if (!EraChara.get(arg).exp.get(74)) {
     pay += 10;
   }
   // 处女 → +5
-  if (era.get(`talent:${arg}:0`)) {
+  if (EraChara.get(arg).talent.get(0)) {
     pay += 5;
   }
 
@@ -747,14 +822,14 @@ function profit_bitch(arg, place, type, play, rand = default_rand) {
 
   // 付款（场所/身份分档）
   if (place === 'DUNGEON') {
-    if (era.get(`cflag:${arg}:1`) === 2) {
-      chara(arg).dungeon.所持金 += pay; // 侵攻勇者所持金
+    if (EraChara.get(arg).cflag.get(1) === 2) {
+      EraChara.get(arg).cflag.set(580, EraChara.get(arg).cflag.get(580) + pay); // 侵攻勇者所持金
     } else {
       era_flag.money += pay; // MONEY += PAY
       era_exflag.legit_money += pay; // EX_FLAG:4444 += PAY
     }
   } else {
-    chara(arg).dungeon.所持金 += pay; // 勇者所持金
+    EraChara.get(arg).cflag.set(580, EraChara.get(arg).cflag.get(580) + pay); // 勇者所持金
   }
 
   // 返回值（客种类, 客号）
@@ -779,13 +854,13 @@ function profit_bitch(arg, place, type, play, rand = default_rand) {
  */
 async function dungeon_work(arg, rand = default_rand) {
   // 收入 = CFLAG:9 * 20 + 100
-  let local = (era.get(`cflag:${arg}:9`) || 0) * 20 + 100;
+  let local = EraChara.get(arg).cflag.get(9) * 20 + 100;
   // 潜入中（CFLAG:0 == 0）收入 ÷10
-  if (era.get(`cflag:${arg}:0`) === 0) {
+  if (EraChara.get(arg).cflag.get(0) === 0) {
     local = Math.floor(local / 10);
   }
   // 调试位（FLAG:5 & 32）显示随机副业名
-  if (era.get('flag:5') & 32) {
+  if (era_flag.game_settings & 32) {
     // PRINTDATA 随机选一（提到语句外当取值）
     const jobs = ['研磨宝石的', '制作工艺品的', '抄写书籍的', '制作手工的'];
     const job = jobs[rand(jobs.length)]; // PRINTDATA
@@ -832,25 +907,25 @@ async function dungeon_animal(arg, rand = default_rand) {
   await era.print(`${expname(56)}＋${play}`);
   await era.print(`${expname(0)}＋${play}`);
   await era.print(`${expname(5)}＋${play}`);
-  chara(arg).dungeon.兽奸经验 += play;
-  chara(arg).dungeon.私处经验 += play;
-  chara(arg).dungeon.性交经验 += play;
+  EraChara.get(arg).exp.set(56, EraChara.get(arg).exp.get(56) + play);
+  EraChara.get(arg).exp.set(0, EraChara.get(arg).exp.get(0) + play);
+  EraChara.get(arg).exp.set(5, EraChara.get(arg).exp.get(5) + play);
 
   // 珠（点数）经验
   await era.print(`${palamname(1)}点数＋${play * 200}`);
   await era.print(`${palamname(6)}点数＋${play * 300}`);
   await era.printAndWait(`${palamname(8)}点数＋${play * 200}`);
-  era.add(`juel:${arg}:1`, play * 200);
-  era.add(`juel:${arg}:6`, play * 300);
-  era.add(`juel:${arg}:8`, play * 200);
+  EraChara.get(arg).jewel.set(1, EraChara.get(arg).jewel.get(1) + play * 200);
+  EraChara.get(arg).jewel.set(6, EraChara.get(arg).jewel.get(6) + play * 300);
+  EraChara.get(arg).jewel.set(8, EraChara.get(arg).jewel.get(8) + play * 200);
 
   // 魔王和奴隶们的力量（经验值）
   // PRINTFORMW %SAVESTR:ARG%的淫荡行为成为了魔王和奴隶们的力量…
   await era.printAndWait(
     `${name_of(arg)}的淫荡行为成为了魔王和奴隶们的力量（经验值＋${play}）`,
   );
-  chara(0).dungeon.战斗经验 += play; // EXP:0:80 += PLAY
-  chara(arg).dungeon.战斗经验 += play;
+  EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + play); // EXP:0:80 += PLAY
+  EraChara.get(arg).exp.set(80, EraChara.get(arg).exp.get(80) + play);
 
   // 善恶值减少
   const local = -1 * play;
@@ -881,21 +956,24 @@ async function self_bitch(arg, place, rand = default_rand) {
   // PRINTDATA 的随机词条提到语句外当取值，RAND 抽数在条件与语句内惰性消费（#624）
   let branch = 0;
   let dream = '';
-  if (!era.get(`talent:${arg}:85`) && era.get(`abl:${arg}:22`) > rand(5)) {
+  if (
+    !EraChara.get(arg).talent.get(85) &&
+    EraChara.get(arg).abl.get(22) > rand(5)
+  ) {
     branch = 1;
     local = 1;
   } else if (
     // 兽（无爱慕、有野狗道具、兽奸中毒 > RAND:5）
-    era.get('item:22') &&
-    !era.get(`talent:${arg}:85`) &&
-    era.get(`abl:${arg}:39`) > rand(5)
+    (era_item.stray_dog.count || 0) &&
+    !EraChara.get(arg).talent.get(85) &&
+    EraChara.get(arg).abl.get(39) > rand(5)
   ) {
     branch = 2;
     local = 2;
   } else if (
     // ダンジョン限定で主人（调教次数依赖：20 回 50%、40 回必中）
     place === 'DUNGEON' &&
-    rand(40) < (era.get(`cflag:${arg}:10`) || 0)
+    rand(40) < EraChara.get(arg).cflag.get(10)
   ) {
     const dreams = [
       `想起${name_of(0)}的事`, // %CALLNAME:MASTER% —— 魔王名
@@ -907,7 +985,7 @@ async function self_bitch(arg, place, rand = default_rand) {
     local = 3;
   } else if (
     // 梦中（自慰中毒依赖，5 以上必中）
-    rand(5) < (era.get(`abl:${arg}:31`) || 0)
+    rand(5) < EraChara.get(arg).abl.get(31)
   ) {
     const dreams = [
       '如饥似渴，一副十分想要的样子',
@@ -956,9 +1034,9 @@ async function self_bitch(arg, place, rand = default_rand) {
   // 拼成一行：分档文本（或 PRINTDATA 词条）
   // + 扶她/男人追加 + PRINTFORMW 收行。
   const has_cock =
-    era.get(`talent:${arg}:121`) === 1 ||
-    era.get(`talent:${arg}:122`) === 1 ||
-    era.get(`talent:${arg}:326`) === 1;
+    EraChara.get(arg).talent.get(121) === 1 ||
+    EraChara.get(arg).talent.get(122) === 1 ||
+    EraChara.get(arg).talent.get(326) === 1;
   await era.printAndWait(
     (branch === 1
       ? '想象着跟女人的交合'
@@ -975,30 +1053,30 @@ async function self_bitch(arg, place, rand = default_rand) {
 
   // 自慰经验
   await era.print(`${expname(10)}＋${play}`);
-  chara(arg).dungeon.自慰经验 += play;
+  EraChara.get(arg).exp.set(10, EraChara.get(arg).exp.get(10) + play);
 
   // 珠（点数）经验
-  if (era.get(`talent:${arg}:121`) || era.get(`talent:${arg}:122`)) {
+  if (EraChara.get(arg).talent.get(121) || EraChara.get(arg).talent.get(122)) {
     await era.print(`阴茎点数＋${play * 500}`);
   } else {
     await era.print(`${palamname(0)}点数＋${play * 500}`);
   }
   await era.print(`${palamname(4)}点数＋${play * 100}`);
   await era.printAndWait(`${palamname(5)}点数＋${play * 250}`);
-  era.add(`juel:${arg}:0`, play * 500);
-  era.add(`juel:${arg}:4`, play * 100);
-  era.add(`juel:${arg}:5`, play * 250);
+  EraChara.get(arg).jewel.set(0, EraChara.get(arg).jewel.get(0) + play * 500);
+  EraChara.get(arg).jewel.set(4, EraChara.get(arg).jewel.get(4) + play * 100);
+  EraChara.get(arg).jewel.set(5, EraChara.get(arg).jewel.get(5) + play * 250);
 
   // 经验（场所分档）
   if (place === 'DUNGEON') {
-    chara(arg).dungeon.战斗经验 += play;
-    chara(0).dungeon.战斗经验 += play; // EXP:0:80 += PLAY
+    EraChara.get(arg).exp.set(80, EraChara.get(arg).exp.get(80) + play);
+    EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + play); // EXP:0:80 += PLAY
     // PRINTFORMW %SAVESTR:ARG%的淫荡行为成为了魔王和奴隶们的力量…
     await era.printAndWait(
       `${name_of(arg)}的淫荡行为成为了魔王和奴隶们的力量（经验值＋${play}）`,
     );
   } else {
-    chara(arg).dungeon.战斗经验 += play;
+    EraChara.get(arg).exp.set(80, EraChara.get(arg).exp.get(80) + play);
     await era.printAndWait(`${name_of(arg)}获得了${play}点经验值。`);
   }
 }
@@ -1049,10 +1127,10 @@ function fi_try_bitch(arg, place, rand = default_rand) {
     }
     play[0] = play.slice(1).reduce((a, b) => a + b, 0); // SUMARRAY(PLAY)
     // 指示分岐（卖春指示 CFLAG:500 == 1 时失败率分摊）
-    if (era.get(`cflag:${arg}:500`) === 1) {
+    if (EraChara.get(arg).cflag.get(500) === 1) {
       play[0] += Math.floor(
         fi_culc_bitch(arg, 'SIPPAI', 'DUNGEON', rand) /
-          Math.max(1, era.get(`abl:${arg}:10`) || 0),
+          Math.max(1, EraChara.get(arg).abl.get(10)),
       );
     } else {
       play[0] += fi_culc_bitch(arg, 'SIPPAI', 'DUNGEON', rand);
@@ -1094,26 +1172,26 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
     case 'SIPPAI': {
       // 失败率＝250±善恶值（50～450）
       if (args1 === 'TOWN') {
-        local = 250 + (era.get(`cflag:${arg}:151`) || 0);
+        local = 250 + EraChara.get(arg).cflag.get(151);
       } else if (args1 === 'DUNGEON') {
-        local = 250 + (era.get(`cflag:${arg}:151`) || 0);
+        local = 250 + EraChara.get(arg).cflag.get(151);
       } else {
         throw new Error(`未知的文字${args1}`);
       }
       // 卖春中毒补正
-      local = Math.floor(local / (1 + (era.get(`abl:${arg}:37`) || 0)));
+      local = Math.floor(local / (1 + EraChara.get(arg).abl.get(37)));
       // 淫乱
-      if (era.get(`talent:${arg}:76`)) {
+      if (EraChara.get(arg).talent.get(76)) {
         local = Math.floor(local * 0.7);
       }
       // 娼妇与倾城
-      if (era.get(`talent:${arg}:181`)) {
+      if (EraChara.get(arg).talent.get(181)) {
         local = Math.floor(local * 0.5);
-      } else if (era.get(`talent:${arg}:180`)) {
+      } else if (EraChara.get(arg).talent.get(180)) {
         local = Math.floor(local * 0.7);
       }
       // 卖春禁止（CFLAG:120 == 0）
-      if (era.get(`cflag:${arg}:120`) === 0) {
+      if (EraChara.get(arg).cflag.get(120) === 0) {
         local += 999;
       }
       // 不为 0
@@ -1123,29 +1201,29 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
 
     // SEIKOU 卖春基本成功率
     case 'SEIKOU': {
-      local = (era.get(`abl:${arg}:37`) || 0) * 5;
-      if (era.get(`exp:${arg}:74`)) {
+      local = EraChara.get(arg).abl.get(37) * 5;
+      if (EraChara.get(arg).exp.get(74)) {
         local += 1;
       }
-      if ((era.get(`cflag:${arg}:151`) || 0) < -100) {
+      if (EraChara.get(arg).cflag.get(151) < -100) {
         local += 1;
       }
-      if (era.get(`talent:${arg}:204`)) {
+      if (EraChara.get(arg).talent.get(204)) {
         local += 100; // 肉便器
       }
       // 淫乱・娼妇・倾城
       local +=
-        ((era.get(`talent:${arg}:76`) ? 1 : 0) +
-          (era.get(`talent:${arg}:180`) ? 1 : 0) +
-          (era.get(`talent:${arg}:181`) ? 1 : 0)) *
+        ((EraChara.get(arg).talent.get(76) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(180) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(181) ? 1 : 0)) *
         30;
 
       if (args1 === 'TOWN') {
         // 基本成功率所持金依存（债务越多越容易卖春）
         const money =
-          (era.get(`cflag:${arg}:580`) || 0) +
-          (era.get(`cflag:${arg}:581`) || 0) +
-          (era.get(`cflag:${arg}:582`) || 0);
+          EraChara.get(arg).cflag.get(580) +
+          EraChara.get(arg).cflag.get(581) +
+          EraChara.get(arg).cflag.get(582);
         if (money < -40000) {
           local += 2000;
         } else if (money < -20000) {
@@ -1164,12 +1242,12 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
           local += 5;
         }
       } else if (args1 === 'DUNGEON') {
-        if (era.get(`cflag:${arg}:1`) === 2) {
+        if (EraChara.get(arg).cflag.get(1) === 2) {
           // 勇者：同样所持金依存
           const money =
-            (era.get(`cflag:${arg}:580`) || 0) +
-            (era.get(`cflag:${arg}:581`) || 0) +
-            (era.get(`cflag:${arg}:582`) || 0);
+            EraChara.get(arg).cflag.get(580) +
+            EraChara.get(arg).cflag.get(581) +
+            EraChara.get(arg).cflag.get(582);
           if (money < -40000) {
             local += 2000;
           } else if (money < -20000) {
@@ -1192,19 +1270,19 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
           local += Math.floor(
             1500 /
               (25 -
-                (era.get(`abl:${arg}:11`) || 0) -
-                (era.get(`abl:${arg}:37`) || 0)),
+                EraChara.get(arg).abl.get(11) -
+                EraChara.get(arg).abl.get(37)),
           );
           // 潜入中（CFLAG:1 == 3 && CFLAG:533 > 1）
           if (
-            era.get(`cflag:${arg}:1`) === 3 &&
-            (era.get(`cflag:${arg}:533`) || 0) > 1
+            EraChara.get(arg).cflag.get(1) === 3 &&
+            EraChara.get(arg).cflag.get(533) > 1
           ) {
             local = Math.floor(local * 0.75);
-          } else if (era.get(`cflag:${arg}:500`) === 1) {
+          } else if (EraChara.get(arg).cflag.get(500) === 1) {
             // 卖春指示を受けた奴隷
             local = Math.floor(
-              (local * (10 + (era.get(`abl:${arg}:10`) || 0) * 2)) / 10,
+              (local * (10 + EraChara.get(arg).abl.get(10) * 2)) / 10,
             );
           } else {
             // それ以外
@@ -1216,8 +1294,8 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
       }
 
       // 卖春积极性（CFLAG:120 > 0 时 +；否则 1）
-      if (era.get(`cflag:${arg}:120`) > 0) {
-        local += era.get(`cflag:${arg}:120`) * 100 - 5;
+      if (EraChara.get(arg).cflag.get(120) > 0) {
+        local += EraChara.get(arg).cflag.get(120) * 100 - 5;
       } else {
         local = 1;
       }
@@ -1231,7 +1309,7 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
     case 'KYAKU': {
       local = rand(6); // LOCAL = RAND:6（0-5 基础）
       // 善恶值补正
-      const karma_val = era.get(`cflag:${arg}:151`) || 0;
+      const karma_val = EraChara.get(arg).cflag.get(151);
       if (karma_val > 180) {
         local -= 3;
       } else if (karma_val > 130) {
@@ -1251,7 +1329,7 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
       }
 
       // 出身补正（TALENT:315）
-      const origin = era.get(`talent:${arg}:315`) || 0;
+      const origin = EraChara.get(arg).talent.get(315);
       if (origin === 5) {
         local += 2; // 元娼妇
       } else if (origin === 7) {
@@ -1262,65 +1340,68 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
 
       // 素质累计
       local += Math.floor(
-        ((era.get(`abl:${arg}:15`) || 0) +
-          (era.get(`abl:${arg}:17`) || 0) +
-          (era.get(`abl:${arg}:37`) || 0)) /
+        (EraChara.get(arg).abl.get(15) +
+          EraChara.get(arg).abl.get(17) +
+          EraChara.get(arg).abl.get(37)) /
           6,
       );
       local +=
-        (era.get(`talent:${arg}:23`) ? 1 : 0) +
-        (era.get(`talent:${arg}:28`) ? 1 : 0) +
-        (era.get(`talent:${arg}:31`) ? 1 : 0) +
-        (era.get(`talent:${arg}:33`) ? 1 : 0);
+        (EraChara.get(arg).talent.get(23) ? 1 : 0) +
+        (EraChara.get(arg).talent.get(28) ? 1 : 0) +
+        (EraChara.get(arg).talent.get(31) ? 1 : 0) +
+        (EraChara.get(arg).talent.get(33) ? 1 : 0);
       local -=
-        (era.get(`talent:${arg}:21`) ? 1 : 0) +
-        (era.get(`talent:${arg}:22`) ? 1 : 0) +
-        (era.get(`talent:${arg}:24`) ? 1 : 0) +
-        (era.get(`talent:${arg}:27`) ? 1 : 0) +
-        (era.get(`talent:${arg}:30`) ? 1 : 0);
+        (EraChara.get(arg).talent.get(21) ? 1 : 0) +
+        (EraChara.get(arg).talent.get(22) ? 1 : 0) +
+        (EraChara.get(arg).talent.get(24) ? 1 : 0) +
+        (EraChara.get(arg).talent.get(27) ? 1 : 0) +
+        (EraChara.get(arg).talent.get(30) ? 1 : 0);
       local +=
-        (era.get(`talent:${arg}:91`) ? 1 : 0) +
-        (era.get(`talent:${arg}:92`) ? 1 : 0) +
-        (era.get(`talent:${arg}:113`) ? 1 : 0);
+        (EraChara.get(arg).talent.get(91) ? 1 : 0) +
+        (EraChara.get(arg).talent.get(92) ? 1 : 0) +
+        (EraChara.get(arg).talent.get(113) ? 1 : 0);
       local +=
-        (era.get(`talent:${arg}:83`) ? 1 : 0) +
-        (era.get(`talent:${arg}:87`) ? 1 : 0) +
-        (era.get(`talent:${arg}:88`) ? 1 : 0);
-      if (era.get(`talent:${arg}:110`)) {
+        (EraChara.get(arg).talent.get(83) ? 1 : 0) +
+        (EraChara.get(arg).talent.get(87) ? 1 : 0) +
+        (EraChara.get(arg).talent.get(88) ? 1 : 0);
+      if (EraChara.get(arg).talent.get(110)) {
         local += 1;
       }
-      if (era.get(`talent:${arg}:114`)) {
+      if (EraChara.get(arg).talent.get(114)) {
         local += 2;
       }
-      if (era.get(`talent:${arg}:100`)) {
-        if (era.get(`talent:${arg}:10`)) {
+      if (EraChara.get(arg).talent.get(100)) {
+        if (EraChara.get(arg).talent.get(10)) {
           local += 1;
         }
-        if (era.get(`talent:${arg}:109`)) {
+        if (EraChara.get(arg).talent.get(109)) {
           local += 1;
         }
-        if (era.get(`talent:${arg}:116`)) {
+        if (EraChara.get(arg).talent.get(116)) {
           local += 2;
         }
       }
-      if (era.get(`talent:${arg}:99`) && era.get(`talent:${arg}:248`)) {
+      if (
+        EraChara.get(arg).talent.get(99) &&
+        EraChara.get(arg).talent.get(248)
+      ) {
         local += 1;
       }
 
       if (args1 === 'TOWN') {
         // 特殊容姿（人间相手マイナス、魔族相手プラス）
         local -=
-          (era.get(`talent:${arg}:244`) ? 1 : 0) +
-          (era.get(`talent:${arg}:245`) ? 1 : 0) +
-          (era.get(`talent:${arg}:246`) ? 1 : 0) +
-          (era.get(`talent:${arg}:247`) ? 1 : 0) +
-          (era.get(`talent:${arg}:259`) ? 1 : 0) +
-          (era.get(`talent:${arg}:260`) ? 1 : 0);
+          (EraChara.get(arg).talent.get(244) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(245) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(246) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(247) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(259) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(260) ? 1 : 0);
         // 所持金补正
         const money =
-          (era.get(`cflag:${arg}:580`) || 0) +
-          (era.get(`cflag:${arg}:581`) || 0) +
-          (era.get(`cflag:${arg}:582`) || 0);
+          EraChara.get(arg).cflag.get(580) +
+          EraChara.get(arg).cflag.get(581) +
+          EraChara.get(arg).cflag.get(582);
         if (money < -40000) {
           local += 5;
         } else if (money < -20000) {
@@ -1341,19 +1422,19 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
       } else if (args1 === 'DUNGEON') {
         // 特殊容姿（魔族相手プラス）
         local +=
-          (era.get(`talent:${arg}:244`) ? 1 : 0) +
-          (era.get(`talent:${arg}:245`) ? 1 : 0) +
-          (era.get(`talent:${arg}:246`) ? 1 : 0) +
-          (era.get(`talent:${arg}:247`) ? 1 : 0) +
-          (era.get(`talent:${arg}:259`) ? 1 : 0) +
-          (era.get(`talent:${arg}:260`) ? 1 : 0);
+          (EraChara.get(arg).talent.get(244) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(245) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(246) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(247) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(259) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(260) ? 1 : 0);
         // 指示の有無
-        if (era.get(`cflag:${arg}:500`) === 1) {
+        if (EraChara.get(arg).cflag.get(500) === 1) {
           local = Math.floor(
-            (local * (10 + (era.get(`abl:${arg}:10`) || 0))) / 10,
+            (local * (10 + EraChara.get(arg).abl.get(10))) / 10,
           );
         } else {
-          if (era.get(`talent:${arg}:85`)) {
+          if (EraChara.get(arg).talent.get(85)) {
             local = Math.floor(local * 0.5);
           }
         }
@@ -1362,7 +1443,7 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
       }
 
       // 肉便器补正
-      if (era.get(`talent:${arg}:204`)) {
+      if (EraChara.get(arg).talent.get(204)) {
         local = Math.floor(local * 1.5);
       }
       // 可以到 0
@@ -1376,7 +1457,7 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
       if (arg < 0) {
         return 0;
       }
-      if (era.get(`base:${arg}:0`) < 500) {
+      if (EraChara.get(arg).base.get(0) < 500) {
         return 0;
       }
 
@@ -1386,20 +1467,20 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
         case 'HAND': // 手コキコース
           break;
         case 'ORAL': // おフェラコース（接吻未経験则拒绝）
-          if (era.get(`cflag:${arg}:16`) === -1) {
+          if (EraChara.get(arg).cflag.get(16) === -1) {
             return 0;
           }
           break;
         case 'LES': // レズプレイ（百合气质/快感/欲望/技巧门槛）
           if (
-            (era.get(`abl:${arg}:22`) || 0) < 2 ||
-            (era.get(`abl:${arg}:0`) || 0) < 3 ||
-            (era.get(`abl:${arg}:10`) || 0) < 2 ||
-            (era.get(`abl:${arg}:11`) || 0) < 2
+            EraChara.get(arg).abl.get(22) < 2 ||
+            EraChara.get(arg).abl.get(0) < 3 ||
+            EraChara.get(arg).abl.get(10) < 2 ||
+            EraChara.get(arg).abl.get(11) < 2
           ) {
             return 0;
           }
-          if ((era.get(`abl:${arg}:33`) || 0) === 0) {
+          if (EraChara.get(arg).abl.get(33) === 0) {
             return 0; // 百合中毒必要
           }
           break;
@@ -1407,38 +1488,38 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
           break;
         case 'SEX': // 本番コース（处女/男人不可，贞操带/封印不可）
           if (
-            era.get(`talent:${arg}:0`) ||
-            era.get(`talent:${arg}:122`) === 1
+            EraChara.get(arg).talent.get(0) ||
+            EraChara.get(arg).talent.get(122) === 1
           ) {
             return 0;
           }
           if (
-            era.get(`cflag:${arg}:42`) === 79 &&
-            (era.get(`cflag:${arg}:40`) || 0) & 64
+            EraChara.get(arg).cflag.get(42) === 79 &&
+            EraChara.get(arg).cflag.get(40) & 64
           ) {
             return 0; // 贞操带
           }
-          if (era.get(`talent:${arg}:273`)) {
+          if (EraChara.get(arg).talent.get(273)) {
             return 0; // 贞操封印
           }
           break;
         case 'ANIMAL': // どうぶつコース（野狗道具/处女/贞操带/封印）
-          if ((era.get('item:22') || 0) === 0) {
+          if ((era_item.stray_dog.count || 0) === 0) {
             return 0; // 野狗道具
           }
           if (
-            era.get(`talent:${arg}:0`) ||
-            era.get(`talent:${arg}:122`) === 1
+            EraChara.get(arg).talent.get(0) ||
+            EraChara.get(arg).talent.get(122) === 1
           ) {
             return 0;
           }
           if (
-            era.get(`cflag:${arg}:42`) === 79 &&
-            (era.get(`cflag:${arg}:40`) || 0) & 64
+            EraChara.get(arg).cflag.get(42) === 79 &&
+            EraChara.get(arg).cflag.get(40) & 64
           ) {
             return 0;
           }
-          if (era.get(`talent:${arg}:273`)) {
+          if (EraChara.get(arg).talent.get(273)) {
             return 0;
           }
           break;
@@ -1453,20 +1534,20 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
       if (args1 === 'SELF') {
         // SELF 自慰次数（先单独处理——非卖春行为）
         local =
-          (era.get(`abl:${arg}:31`) || 0) +
-          rand((era.get(`abl:${arg}:11`) || 0) + 1);
+          EraChara.get(arg).abl.get(31) +
+          rand(EraChara.get(arg).abl.get(11) + 1);
         local = Math.floor(local / 3);
         local +=
-          (era.get(`talent:${arg}:60`) ? 1 : 0) +
-          (era.get(`talent:${arg}:74`) ? 1 : 0) +
-          (era.get(`talent:${arg}:272`) ? 1 : 0);
-        if (era.get(`talent:${arg}:74`)) {
+          (EraChara.get(arg).talent.get(60) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(74) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(272) ? 1 : 0);
+        if (EraChara.get(arg).talent.get(74)) {
           local = Math.floor(local * 1.5); // 自慰狂
         }
         if (
-          era.get(`talent:${arg}:121`) ||
-          era.get(`talent:${arg}:122`) ||
-          era.get(`talent:${arg}:326`)
+          EraChara.get(arg).talent.get(121) ||
+          EraChara.get(arg).talent.get(122) ||
+          EraChara.get(arg).talent.get(326)
         ) {
           local = Math.floor(local * 1.2); // 扶她/男人/肉芽
         }
@@ -1477,80 +1558,72 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
       // 卖春玩法次数
       local = 1 + rand(3); // LOCAL = 1 + RAND:3
       local +=
-        (era.get(`talent:${arg}:63`) ? 1 : 0) +
-        (era.get(`talent:${arg}:64`) ? 1 : 0);
+        (EraChara.get(arg).talent.get(63) ? 1 : 0) +
+        (EraChara.get(arg).talent.get(64) ? 1 : 0);
       local +=
-        ((era.get(`talent:${arg}:76`) ? 1 : 0) +
-          (era.get(`talent:${arg}:272`) ? 1 : 0)) *
+        ((EraChara.get(arg).talent.get(76) ? 1 : 0) +
+          (EraChara.get(arg).talent.get(272) ? 1 : 0)) *
         2;
       local += Math.floor(
-        ((era.get(`abl:${arg}:16`) || 0) + (era.get(`abl:${arg}:37`) || 0)) / 3,
+        (EraChara.get(arg).abl.get(16) + EraChara.get(arg).abl.get(37)) / 3,
       );
 
       // 场所：娼馆街（FLAG:(CFLAG:501 + 349) == 507）
-      if (
-        (era.get(`flag:${(era.get(`cflag:${arg}:501`) || 0) + 349}`) || 0) ===
-        507
-      ) {
+      if (era_flag.get(EraChara.get(arg).cflag.get(501) + 349) === 507) {
         local = Math.floor(local * 1.2);
       }
 
       switch (args1) {
         case 'HAND': // 手コキ
-          local += Math.floor((era.get(`abl:${arg}:32`) || 0) / 3);
+          local += Math.floor(EraChara.get(arg).abl.get(32) / 3);
           break;
         case 'ORAL': // おフェラ
-          local += Math.floor((era.get(`abl:${arg}:32`) || 0) / 2);
-          if (era.get(`exp:${arg}:22`)) {
+          local += Math.floor(EraChara.get(arg).abl.get(32) / 2);
+          if (EraChara.get(arg).exp.get(22)) {
             local += 1;
           }
-          if (era.get(`talent:${arg}:52`)) {
+          if (EraChara.get(arg).talent.get(52)) {
             local += 1;
           }
-          if (era.get(`talent:${arg}:47`)) {
+          if (EraChara.get(arg).talent.get(47)) {
             local = Math.floor(local * 1.5); // 精爱味觉
           }
           break;
         case 'LES': // びあん
           local += Math.floor(
-            ((era.get(`abl:${arg}:0`) || 0) + (era.get(`abl:${arg}:22`) || 0)) /
-              3,
+            (EraChara.get(arg).abl.get(0) + EraChara.get(arg).abl.get(22)) / 3,
           );
           local +=
-            (era.get(`talent:${arg}:81`) ? 1 : 0) +
-            (era.get(`talent:${arg}:82`) ? 1 : 0);
+            (EraChara.get(arg).talent.get(81) ? 1 : 0) +
+            (EraChara.get(arg).talent.get(82) ? 1 : 0);
           local = Math.floor(
-            (local * (10 + (era.get(`abl:${arg}:33`) || 0))) / 10,
+            (local * (10 + EraChara.get(arg).abl.get(33))) / 10,
           );
           break;
         case 'ANAL': // おしり
           local += Math.floor(
-            ((era.get(`abl:${arg}:3`) || 0) + (era.get(`abl:${arg}:30`) || 0)) /
-              3,
+            (EraChara.get(arg).abl.get(3) + EraChara.get(arg).abl.get(30)) / 3,
           );
-          if (era.get(`talent:${arg}:77`)) {
+          if (EraChara.get(arg).talent.get(77)) {
             local = Math.floor(local * 1.5); // 尻穴狂
           }
           break;
         case 'SEX': // 本番
           local += Math.floor(
-            ((era.get(`abl:${arg}:2`) || 0) + (era.get(`abl:${arg}:30`) || 0)) /
-              3,
+            (EraChara.get(arg).abl.get(2) + EraChara.get(arg).abl.get(30)) / 3,
           );
-          if (era.get(`talent:${arg}:75`)) {
+          if (EraChara.get(arg).talent.get(75)) {
             local = Math.floor(local * 1.5); // セックス狂
           }
           break;
         case 'ANIMAL': // どうぶつ
           local += Math.floor(
-            ((era.get(`abl:${arg}:30`) || 0) +
-              (era.get(`abl:${arg}:39`) || 0)) /
-              3,
+            (EraChara.get(arg).abl.get(30) + EraChara.get(arg).abl.get(39)) / 3,
           );
           local +=
-            (era.get(`talent:${arg}:124`) ? 1 : 0) +
-            (era.get(`talent:${arg}:317`) === 12 ? 1 : 0);
-          if (era.get(`talent:${arg}:136`)) {
+            (EraChara.get(arg).talent.get(124) ? 1 : 0) +
+            (EraChara.get(arg).talent.get(317) === 12 ? 1 : 0);
+          if (EraChara.get(arg).talent.get(136)) {
             local = Math.floor(local * 1.5); // 牝犬
           }
           break;
@@ -1559,7 +1632,7 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
       }
 
       // 卖淫经验为零 → 减 5
-      if (!era.get(`exp:${arg}:74`)) {
+      if (!EraChara.get(arg).exp.get(74)) {
         local -= 5;
       }
       // 不为 0
@@ -1572,48 +1645,48 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
       local = 1 + rand(3); // LOCAL = 1 + RAND:3
       switch (args1) {
         case 'HAND': // 手コキ
-          local += (era.get(`abl:${arg}:32`) || 0) + 4;
+          local += EraChara.get(arg).abl.get(32) + 4;
           if (
-            era.get(`talent:${arg}:85`) &&
-            !(era.get(`talent:${arg}:180`) || era.get(`talent:${arg}:181`))
+            EraChara.get(arg).talent.get(85) &&
+            !(
+              EraChara.get(arg).talent.get(180) ||
+              EraChara.get(arg).talent.get(181)
+            )
           ) {
             local = Math.floor(local * 1.5); // 爱且非娼妇/倾城
           }
           break;
         case 'ORAL': // おフェラ
-          local += (era.get(`abl:${arg}:32`) || 0) + 3;
-          if (era.get(`talent:${arg}:52`)) {
+          local += EraChara.get(arg).abl.get(32) + 3;
+          if (EraChara.get(arg).talent.get(52)) {
             local += 3;
           }
-          if (era.get(`talent:${arg}:47`)) {
+          if (EraChara.get(arg).talent.get(47)) {
             local = Math.floor(local * 2.0); // 精爱味觉
           }
           break;
         case 'LES': // びあん
-          local +=
-            (era.get(`abl:${arg}:0`) || 0) + (era.get(`abl:${arg}:22`) || 0);
+          local += EraChara.get(arg).abl.get(0) + EraChara.get(arg).abl.get(22);
           local = Math.floor(
-            (local * (10 + (era.get(`abl:${arg}:33`) || 0))) / 10,
+            (local * (10 + EraChara.get(arg).abl.get(33))) / 10,
           );
           break;
         case 'ANAL': // おしり
-          local +=
-            (era.get(`abl:${arg}:3`) || 0) + (era.get(`abl:${arg}:30`) || 0);
-          if (era.get(`talent:${arg}:77`)) {
+          local += EraChara.get(arg).abl.get(3) + EraChara.get(arg).abl.get(30);
+          if (EraChara.get(arg).talent.get(77)) {
             local = Math.floor(local * 2.0); // 尻穴狂
           }
           break;
         case 'SEX': // 本番
-          local +=
-            (era.get(`abl:${arg}:2`) || 0) + (era.get(`abl:${arg}:30`) || 0);
-          if (era.get(`talent:${arg}:75`)) {
+          local += EraChara.get(arg).abl.get(2) + EraChara.get(arg).abl.get(30);
+          if (EraChara.get(arg).talent.get(75)) {
             local = Math.floor(local * 2.0); // セックス狂
           }
           break;
         case 'ANIMAL': // どうぶつ
           local +=
-            (era.get(`abl:${arg}:30`) || 0) + (era.get(`abl:${arg}:39`) || 0);
-          if (era.get(`talent:${arg}:136`)) {
+            EraChara.get(arg).abl.get(30) + EraChara.get(arg).abl.get(39);
+          if (EraChara.get(arg).talent.get(136)) {
             local = Math.floor(local * 2.0); // 牝犬
           }
           break;
@@ -1630,7 +1703,7 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
     case 'RATE': {
       switch (args1) {
         case 'KARMA':
-          return 250 + (era.get(`cflag:${arg}:151`) || 0); // 基本料金是善恶值依赖
+          return 250 + EraChara.get(arg).cflag.get(151); // 基本料金是善恶值依赖
         case 'HAND':
           return 1;
         case 'ORAL':
@@ -1663,7 +1736,7 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
  * @returns {string}
  */
 function bich_level_text(arg) {
-  const level = era.get(`cflag:${arg}:120`) || 0;
+  const level = EraChara.get(arg).cflag.get(120);
   if (level === 0) {
     return '没有';
   }
@@ -1698,7 +1771,7 @@ async function set_bich_level(arg) {
     return 0;
   }
 
-  chara(arg).patch.卖春积极性 = result;
+  EraChara.get(arg).cflag.set(120, result);
 
   if (result === 0) {
     await era.printAndWait('卖春积极性变成没有了');

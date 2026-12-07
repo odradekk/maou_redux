@@ -53,8 +53,8 @@
  * LOCAL 1002，再分发到 K902。
  */
 
-const era = require('#/era-electron');
-const { game } = require('#/facade/game');
+const EraChara = require('#/era-utils/era-chara');
+const era_tflag = require('#/era-utils/era-tflag');
 const { get_kojo } = require('#/kojo/kojo-factory');
 const { on, TIER } = require('#/system/event/registry');
 const era_flag = require('#/era-utils/era-flag');
@@ -64,9 +64,9 @@ const { EVENT } = require('#/data/event-name-const');
 // 口上总开关默认开。SIF FLAG:7 == 0 只补 0——玩家关掉（-1）不自开，
 // 1（少量模式）不改。EVENTSHOP 与 EVENTTRAIN #PRI 两处同款（原版两处各写一遍）
 function default_kojo_switch_on() {
-  if ((era.get('flag:7') || 0) === 0) {
+  if ((era_flag.kojo_switch || 0) === 0) {
     // FLAG:7 = 2（口上总开关：2=默认全量、1=每阶段一次、<=0=关）
-    era.set('flag:7', 2);
+    era_flag.kojo_switch = 2;
   }
 }
 
@@ -344,7 +344,7 @@ function get_kojo_num(arg = -1) {
   const cid = arg < 0 ? era_flag.target : arg;
   let local = get_ex_kojo_num(cid); // EX 口上先判，普通素质后写覆盖
   for (let count = 160; count < 180; count += 1) {
-    if (era.get(`talent:${cid}:${count}`)) {
+    if (EraChara.get(cid).talent.get(count)) {
       local = count - 60;
     }
   }
@@ -382,7 +382,7 @@ async function self_kojo(rand, q, outside_train = false) {
     flag_guard: true,
     when_disabled: () => {
       if (!outside_train) {
-        game.train.怪物射精或购入金 = 0;
+        era_tflag.set(15, 0);
       }
     },
   });
@@ -416,7 +416,7 @@ async function run_kojo(hook, options = {}) {
   const { cid = -1, args = [], flag_guard = false, when_disabled } = options;
 
   // 总开关：FLAG:7 <= 0 是玩家关掉了口上（默认 2 = 全量，1 = 每阶段一次）
-  if (flag_guard && (era.get('flag:7') || 0) <= 0) {
+  if (flag_guard && (era_flag.kojo_switch || 0) <= 0) {
     if (when_disabled !== undefined) {
       await when_disabled();
     }
