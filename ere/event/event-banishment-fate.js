@@ -6,19 +6,13 @@
 'use strict';
 
 const EraChara = require('#/era-utils/era-chara');
+const { FAMILY_VIEW } = require('#/data/event-const');
 
 // TALENT:13/28/36/48/52/60/81/82/102/106/121/122/143/180/204 = 慈爱、
 // 露出狂、迷信、眼镜、口交狂、自慰狂、喜欢女人、讨厌男人、阴蒂肥大、
 // 肛门狂、扶她、男人、孩子气、卖淫、肉便器；315/320 = 前生活/家族构成。
 // ABL:3/11/13/17/21/22 = 肛门感觉、欲望、侍奉技术、露出癖、抖M、百合；
 // EXP:56/70/74 = 兽奸、拍摄、卖淫经验。
-// 族名是运行期参数，套件没有「按表名取表」入口，只能表驱动
-const FAMILY_VIEW = {
-  abl: (cid) => EraChara.get(cid).abl,
-  talent: (cid) => EraChara.get(cid).talent,
-  exp: (cid) => EraChara.get(cid).exp,
-};
-
 function has(cid, family, index) {
   return FAMILY_VIEW[family](cid).get(index) !== 0;
 }
