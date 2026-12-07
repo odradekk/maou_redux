@@ -43,6 +43,8 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_tstr = require('#/era-utils/era-tstr');
 const era_flag = require('#/era-utils/era-flag');
 const game_train = require('#/facade/game-train');
 const { begin, STATE } = require('#/system/flow/game-state');
@@ -76,7 +78,7 @@ const COMPOUND_SEP = '・';
  * @returns {boolean}
  */
 function show_advanced_names() {
-  const settings = era.get('flag:5') || 0;
+  const settings = era_flag.game_settings || 0;
   return Math.floor(settings / 2 ** 34) % 2 === 1;
 }
 
@@ -99,7 +101,7 @@ function p_c() {
   if (name.length < 1) {
     name = '　';
   }
-  era.set('tstr:90', name);
+  era_tstr.set(90, name);
 }
 
 /**
@@ -202,14 +204,14 @@ const FILTER_BUTTONS = [
  * @returns {{can_handover: boolean, can_swap: boolean}}
  */
 function handover_guard_ok() {
-  const assi_record = era.get('flag:10013') || 0;
+  const assi_record = era_flag.assi_record || 0;
   return {
     // ASSI > 0 && ASSI:1 > 0
     can_handover: era_flag.assi > 0 && assi_record > 0,
     // (TARGET == MASTER || CFLAG:0 >= 2) && ASSI:1 > 0
     can_swap:
       (era_flag.target === MASTER ||
-        (era.get(`cflag:${era_flag.target}:0`) || 0) >= 2) &&
+        (EraChara.get(era_flag.target).cflag.get(0) || 0) >= 2) &&
       assi_record > 0,
   };
 }
@@ -274,7 +276,7 @@ async function handle_show_usercom(usable = []) {
   // （名字来自 TSTR:90：静态名 → 定制名 → 全角空格的三级回落，见 p_c）
   if (era_flag.prevcom > -1) {
     p_c();
-    era.print(`＜上次的调教指令：${era.get('tstr:90') ?? ''}＞`);
+    era.print(`＜上次的调教指令：${era_tstr.get(90) ?? ''}＞`);
   }
 }
 
@@ -294,8 +296,8 @@ async function handle_usercom(result) {
   if (result === HANDOVER_KEY && guards.can_handover) {
     // 交代助手：视角/助手按 TARGET 归属三态切换
     const target = era_flag.target;
-    const target_record = era.get('flag:10012') || 0; // TARGET:1
-    const assi_record = era.get('flag:10013') || 0; // ASSI:1
+    const target_record = era_flag.target_record || 0; // TARGET:1
+    const assi_record = era_flag.assi_record || 0; // ASSI:1
     if (target === MASTER) {
       // PLAYER = PLAYER==TARGET:1 ? ASSI:1 : TARGET:1，ASSI = PLAYER
       era_flag.player =
@@ -317,8 +319,8 @@ async function handle_usercom(result) {
   if (result === SWAP_TRAIN_KEY && guards.can_swap) {
     // 对换调教：TARGET ↔ PLAYER 对调，换入视角是记录者时助手归位
     const target = era_flag.target;
-    const target_record = era.get('flag:10012') || 0;
-    const assi_record = era.get('flag:10013') || 0;
+    const target_record = era_flag.target_record || 0;
+    const assi_record = era_flag.assi_record || 0;
     era_flag.target = era_flag.player;
     era_flag.player = target; // SWAP TARGET, PLAYER
     if (era_flag.player === assi_record || era_flag.player === target_record) {

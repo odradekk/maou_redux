@@ -38,12 +38,12 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { char_make, name_reset } = require('#/system/chara/char-make');
 const { add_chara_ex } = require('#/system/chara/chara-ex');
 const { party_char_del } = require('#/system/dungeon/dungeon-party');
-const { chara } = require('#/facade/chara');
 const { monster_data } = require('#/system/dungeon/monster-data');
 const {
   BATTLE_COLUMN,
@@ -54,6 +54,7 @@ const { clear_shop } = require('#/page/page-item-shop');
 const { change_screen } = require('#/utils/screen-change');
 const { print_button_grid } = require('#/utils/button-grid');
 const { chara_callname } = require('#/utils/callname-utils');
+const { item_of } = require('#/utils/item-of');
 const { pad_display, pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 
 /**
@@ -93,7 +94,7 @@ const shop_state = { race: 0, race2: 0, chosen: 0 };
 
 /** TALENT 读数缺省处理（#13：未声明下标读回 undefined，按 0 处理） */
 function talent(cid, idx) {
-  return era.get(`talent:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).talent.get(idx) || 0;
 }
 
 /** %ITEMNAME:id%（Item.yml 登记名） */
@@ -103,7 +104,7 @@ function item_name(id) {
 
 /** %ITEMPRICE:id%（Item.yml 的 price，缺号回落 0——`SIF ITEMPRICE:LCOUNT == 0` 的条件） */
 function item_price(id) {
-  return era.get(`itemprice:${id}`) || 0;
+  return item_of(id).price || 0;
 }
 
 /**
@@ -254,16 +255,16 @@ async function monster_shop(rand) {
     await add_chara_ex(chara_id); // CALL ADDCHARA_EX, CHARANUM-1（扁平化直传）
     const a = chara_id; // A = CHARANUM - 1（ere 侧角色号 = 预设号，#21）
     if (sex_coin === 1) {
-      chara(a).chara.男人 = 1; // 男性
+      EraChara.get(a).talent.set(122, 1); // 男性
     }
     if (sex_coin === 3) {
-      chara(a).chara.扶她 = 1; // 扶她
+      EraChara.get(a).talent.set(121, 1); // 扶她
     }
     await char_make(a, 0, 0, rand); // CALL CHAR_MAKE; A = RESULT
-    chara(a).invasion.状态 = 0; // CFLAG:A:1 = 0
+    EraChara.get(a).cflag.set(1, 0); // CFLAG:A:1 = 0
     // 善良値調整
-    if ((era.get(`cflag:${a}:151`) || 0) < -100) {
-      chara(a).chara.善恶值 = -100;
+    if ((EraChara.get(a).cflag.get(151) || 0) < -100) {
+      EraChara.get(a).cflag.set(151, -100);
     }
 
     era.drawLine({ isSolid: true });
@@ -350,7 +351,7 @@ async function select_follower({ arg0, show, rand }) {
         continue;
       }
       items.push([id, `${item_name(id)} 最低等级：${item_price(id)}`]);
-      era.set(`itemsales:${id}`, 1); // 購入可能フラグ
+      item_of(id).sales = 1; // 購入可能フラグ
       shown += 1;
     }
     print_button_grid(items, COLUMNS);
@@ -368,7 +369,7 @@ async function select_follower({ arg0, show, rand }) {
     if (result < MONSTER_IDS.start || result > MONSTER_IDS.end) {
       continue;
     }
-    if ((era.get(`itemsales:${result}`) || 0) === 0) {
+    if ((item_of(result).sales || 0) === 0) {
       continue;
     }
     // 钱不够则重问（两条检查的条件逐字相同，第二条恒不达——
@@ -420,14 +421,14 @@ async function buy_follower({ show, rand }) {
     const data = read_monster(id, rand);
     if (
       (data.race2 === shop_state.race || data.race2 === shop_state.race2) &&
-      (era.get(`item:${id}`) || 0) > 0
+      (item_of(id).count || 0) > 0
     ) {
       offering.set(id, {
         level: data.level,
-        stock: era.get(`item:${id}`) || 0,
+        stock: item_of(id).count || 0,
         picked: 0,
       });
-      total_level += (era.get(`item:${id}`) || 0) * data.level;
+      total_level += (item_of(id).count || 0) * data.level;
     }
   }
 
@@ -483,7 +484,7 @@ async function buy_follower({ show, rand }) {
         if (info.picked === 0) {
           continue;
         }
-        era.set(`item:${id}`, (era.get(`item:${id}`) || 0) - info.picked);
+        item_of(id).count = (item_of(id).count || 0) - info.picked;
       }
       return 1;
     }

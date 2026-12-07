@@ -80,6 +80,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { search_family } = require('#/system/chara/chara-family');
 const { random_self_call } = require('#/system/chara/chara-self-call');
@@ -131,8 +132,6 @@ const {
   child_care_chara,
   show_button_child_care,
 } = require('#/system/pregnancy');
-const { chara } = require('#/facade/chara');
-const { game } = require('#/facade/game');
 const { show_chara_info } = require('#/page/page-chara-info-show');
 const { print_button_grid } = require('#/utils/button-grid');
 const NUM_PAGE = 24;
@@ -149,8 +148,8 @@ function name_of(cid) {
  * @returns {{content: string, color?: string}}
  */
 function show_chara_act(cid) {
-  const state = era.get(`cflag:${cid}:1`) || 0;
-  const floor = era.get(`cflag:${cid}:501`) || 0;
+  const state = EraChara.get(cid).cflag.get(1) || 0;
+  const floor = EraChara.get(cid).cflag.get(501) || 0;
   if (state === 2) return { content: `${floor}F侵攻中`, color: '#ff6464' };
   if (state === 3) return { content: `${floor}F迎击中`, color: '#64ffff' };
   if (state === 0) return { content: '[可调教]', color: '#6464ff' };
@@ -173,8 +172,8 @@ function show_chara_act(cid) {
  */
 function compare_chara_act(a, b, act = 2) {
   if (a === b) return 0;
-  const state_a = era.get(`cflag:${a}:1`) || 0;
-  const state_b = era.get(`cflag:${b}:1`) || 0;
+  const state_a = EraChara.get(a).cflag.get(1) || 0;
+  const state_b = EraChara.get(b).cflag.get(1) || 0;
   const rank_a = (state_a + 11 - act) % 11;
   const rank_b = (state_b + 11 - act) % 11;
   if (rank_a !== rank_b) return rank_a < rank_b ? -1 : 1;
@@ -183,10 +182,11 @@ function compare_chara_act(a, b, act = 2) {
   // 落到末行的 `a < b ? -1 : 1`（#517）。
   if (
     (state_a === 2 || state_a === 3) &&
-    (era.get(`cflag:${a}:501`) || 0) !== (era.get(`cflag:${b}:501`) || 0)
+    (EraChara.get(a).cflag.get(501) || 0) !==
+      (EraChara.get(b).cflag.get(501) || 0)
   ) {
-    const floor_a = era.get(`cflag:${a}:501`) || 0;
-    const floor_b = era.get(`cflag:${b}:501`) || 0;
+    const floor_a = EraChara.get(a).cflag.get(501) || 0;
+    const floor_b = EraChara.get(b).cflag.get(501) || 0;
     return floor_a < floor_b ? -1 : 1;
   }
   return a < b ? -1 : 1;
@@ -204,7 +204,7 @@ function compare_chara_act(a, b, act = 2) {
  * @returns {string}
  */
 function chara_marriage_before(cid) {
-  const code = era.get(`talent:${cid}:320`) || 0;
+  const code = EraChara.get(cid).talent.get(320) || 0;
   if (code % 10 === 0) return '无';
   const local1 = code % 100000;
   const local2 = code % 10000000000;
@@ -225,20 +225,24 @@ function chara_marriage_before(cid) {
  * @returns {string}
  */
 function marriage_bracket_text(cid) {
-  const spouse = era.get(`cflag:${cid}:601`) || 0;
+  const spouse = EraChara.get(cid).cflag.get(601) || 0;
   if (spouse === 900) return '野狗';
   if (spouse === 901) return name_of(0);
   if (spouse === 0) return chara_marriage_before(cid);
   if (spouse === 902) {
     // 情人（CFLAG:606）：读同一张登记表取裸文本（整行打印的场合另有
     // 14 格填充，此处拼进行内片段）
-    return LOVER_NAMES.get(era.get(`cflag:${cid}:606`) || 0) ?? '';
+    return LOVER_NAMES.get(EraChara.get(cid).cflag.get(606) || 0) ?? '';
   }
   // 其余配偶值：内部两支 `cflag:601==0` 条件在此处恒假
   // （外层已排除 spouse==0），无输出，只实现其余可达分支
   const partner = search_family(cid, 'MARRIAGE');
-  if ((era.get(`ex_talent:${cid}:2`) || 0) !== 0 && partner < 0) return '无';
-  if ((era.get('cflag:0:601') || 0) === (era.get(`cflag:${cid}:6`) || 0)) {
+  if ((EraChara.get(cid).ex_talent.get(2) || 0) !== 0 && partner < 0)
+    return '无';
+  if (
+    (EraChara.get(0).cflag.get(601) || 0) ===
+    (EraChara.get(cid).cflag.get(6) || 0)
+  ) {
     return name_of(0);
   }
   if (spouse % 10 === 9) {
@@ -277,16 +281,16 @@ function print_master_header() {
       // 4 个全角空格 + 1 个半角空格＝9 格：与角色行的「徽章 8 格 + 空格」对齐。
       // 引擎不对文本格折叠空白（#535 验收实测：5 个全角空格显示为 10 格），
       // 这一个半角空格自成一段、前后都不是空白，折叠规则也吃不掉它
-      content: `\u3000\u3000\u3000\u3000 ${name_of(0)} LV${era.get('cflag:0:9') || 0}`,
+      content: `\u3000\u3000\u3000\u3000 ${name_of(0)} LV${EraChara.get(0).cflag.get(9) || 0}`,
       config: { align: 'left', width: 13 },
     },
   ]);
 }
 
 function atk_def_fragment(cid) {
-  const atk = era.get(`cflag:${cid}:13`) || 0;
-  const def = era.get(`cflag:${cid}:14`) || 0;
-  const align = era.get(`cflag:${cid}:151`) || 0;
+  const atk = EraChara.get(cid).cflag.get(13) || 0;
+  const def = EraChara.get(cid).cflag.get(14) || 0;
+  const align = EraChara.get(cid).cflag.get(151) || 0;
   return { content: ` 攻击${atk}/防御${def} 善恶值${align}` };
 }
 
@@ -297,24 +301,24 @@ function race_mind_fragment(cid) {
 }
 
 function love_lewd_fragment(cid) {
-  if (era.get(`talent:${cid}:85`))
+  if (EraChara.get(cid).talent.get(85))
     return { content: '<爱慕>', color: '#ff6464' };
-  if (era.get(`talent:${cid}:76`))
+  if (EraChara.get(cid).talent.get(76))
     return { content: '<淫乱>', color: '#ff6464' };
   return { content: '<未陷落>', color: '#646464' };
 }
 
 function favorite_fragment(cid) {
   return {
-    content: (era.get(`cflag:${cid}:700`) || 0) !== 0 ? '[\u2606]' : '',
+    content: (EraChara.get(cid).cflag.get(700) || 0) !== 0 ? '[\u2606]' : '',
   };
 }
 
 function team_fragment(cid) {
-  const state = era.get(`cflag:${cid}:1`) || 0;
-  const leader = era.get(`cflag:${cid}:533`) || 0;
-  const member1 = era.get(`cflag:${cid}:531`) || 0;
-  const member2 = era.get(`cflag:${cid}:532`) || 0;
+  const state = EraChara.get(cid).cflag.get(1) || 0;
+  const leader = EraChara.get(cid).cflag.get(533) || 0;
+  const member1 = EraChara.get(cid).cflag.get(531) || 0;
+  const member2 = EraChara.get(cid).cflag.get(532) || 0;
   let content = '';
   if (leader > 0 && member1 === 0 && member2 === 0 && leader !== cid) {
     content = `队员<${leader}>`;
@@ -326,7 +330,7 @@ function team_fragment(cid) {
 }
 
 function return_flag_fragment(cid) {
-  return (era.get(`cflag:${cid}:507`) || 0) === 1
+  return (EraChara.get(cid).cflag.get(507) || 0) === 1
     ? { content: '<归还中>', color: '#c8c864' }
     : { content: '' };
 }
@@ -352,10 +356,10 @@ function common_suffix_fragments(cid) {
  */
 function print_chara_row(cid, middle_fragment, suffix_fragments) {
   const badge = show_chara_act(cid);
-  const hp = era.get(`base:${cid}:0`) || 0;
-  const max_hp = era.get(`maxbase:${cid}:0`) || 0;
-  const mp = era.get(`base:${cid}:1`) || 0;
-  const max_mp = era.get(`maxbase:${cid}:1`) || 0;
+  const hp = EraChara.get(cid).base.get(0) || 0;
+  const max_hp = EraChara.get(cid).maxbase.get(0) || 0;
+  const mp = EraChara.get(cid).base.get(1) || 0;
+  const max_mp = EraChara.get(cid).maxbase.get(1) || 0;
   era.printMultiColumns([
     {
       type: 'button',
@@ -367,7 +371,9 @@ function print_chara_row(cid, middle_fragment, suffix_fragments) {
       type: 'text',
       content: [
         badge,
-        { content: ` ${name_of(cid)} LV${era.get(`cflag:${cid}:9`) || 0}` },
+        {
+          content: ` ${name_of(cid)} LV${EraChara.get(cid).cflag.get(9) || 0}`,
+        },
         middle_fragment,
       ],
       config: { align: 'left', width: 13 },
@@ -439,8 +445,8 @@ function build_act_sort_order(act) {
     let inserted = false;
     for (let pos = 0; pos < sort.length; pos += 1) {
       const other = sort[pos];
-      const other_state = era.get(`cflag:${other}:1`) || 0;
-      const count_state = era.get(`cflag:${count}:1`) || 0;
+      const other_state = EraChara.get(other).cflag.get(1) || 0;
+      const count_state = EraChara.get(count).cflag.get(1) || 0;
       let cmp;
       if (act === 0) {
         cmp = compare_chara_act(count, other, 2);
@@ -492,12 +498,13 @@ function show_chara_act_list(no_page, act) {
 function show_chara_money_list(no_page) {
   const order = added_chara_ids().sort(
     (a, b) =>
-      (era.get(`cflag:${b}:580`) || 0) - (era.get(`cflag:${a}:580`) || 0),
+      (EraChara.get(b).cflag.get(580) || 0) -
+      (EraChara.get(a).cflag.get(580) || 0),
   );
   print_master_header();
   for (const cid of page_slice(order, no_page)) {
     print_chara_row(cid, race_mind_fragment(cid), [
-      { content: ` 所持金:${era.get(`cflag:${cid}:580`) || 0} ` },
+      { content: ` 所持金:${EraChara.get(cid).cflag.get(580) || 0} ` },
       ...common_suffix_fragments(cid),
     ]);
   }
@@ -515,11 +522,12 @@ function show_chara_money_list(no_page) {
 function show_chara_debt_list(no_page) {
   const order = added_chara_ids().sort(
     (a, b) =>
-      (era.get(`cflag:${a}:582`) || 0) - (era.get(`cflag:${b}:582`) || 0),
+      (EraChara.get(a).cflag.get(582) || 0) -
+      (EraChara.get(b).cflag.get(582) || 0),
   );
   print_master_header();
   for (const cid of page_slice(order, no_page)) {
-    const debt = era.get(`cflag:${cid}:582`) || 0;
+    const debt = EraChara.get(cid).cflag.get(582) || 0;
     print_chara_row(cid, race_mind_fragment(cid), [
       { content: `\u3000借金:${0 - debt} ` },
       ...common_suffix_fragments(cid),
@@ -721,11 +729,11 @@ async function chara_info_individual(arg, chara_sort) {
     // #390 起正文换真身（sub_page 0-4 五页；正文的当前角色由显式 cid 承载）
     await show_chara_info(current, sub_page);
 
-    const state = era.get(`cflag:${current}:1`) || 0;
-    const hp = era.get(`base:${current}:0`) || 0;
-    const max_hp = era.get(`maxbase:${current}:0`) || 0;
-    const mp = era.get(`base:${current}:1`) || 0;
-    const max_mp = era.get(`maxbase:${current}:1`) || 0;
+    const state = EraChara.get(current).cflag.get(1) || 0;
+    const hp = EraChara.get(current).base.get(0) || 0;
+    const max_hp = EraChara.get(current).maxbase.get(0) || 0;
+    const mp = EraChara.get(current).base.get(1) || 0;
+    const max_mp = EraChara.get(current).maxbase.get(1) || 0;
 
     // 操作按钮块：sub_page 0-2 各按条件出一批按钮、sub_page 3 零按钮。
     // 记下行数差判断这一轮有没有打过按钮（块内只有 printButton，见 #596）
@@ -743,7 +751,7 @@ async function chara_info_individual(arg, chara_sort) {
       if (is_able_to_ability_up(current)) era.printButton('提升能力', 10);
       if (current !== 0) {
         era.printButton(
-          era.get(`cflag:${current}:700`) || 0 ? '取消收藏' : '收藏',
+          EraChara.get(current).cflag.get(700) || 0 ? '取消收藏' : '收藏',
           9,
         );
       }
@@ -825,14 +833,14 @@ async function chara_info_individual(arg, chara_sort) {
       case 6:
         if (is_trainable(current) === 0) {
           era_flag.target = current;
-          game.event.上次调教对象 = current;
+          era_flag.last_train_target = current;
           await era.printAndWait(`${name_of(current)}成为了调教对象……`);
         }
         continue;
       case 7:
         if (is_assistable(current) === 0) {
           era_flag.assi = current;
-          game.event.上次助手 = current;
+          era_flag.last_assistant = current;
           await era.printAndWait(`${name_of(current)}成为了助手……`);
         }
         continue;
@@ -852,9 +860,9 @@ async function chara_info_individual(arg, chara_sort) {
         // 拘束台解放：此后直接走「返回名册」出口，
         // 不留在页内重画——与 case 13 同款
         if (state === 8) {
-          chara(current).invasion.状态 = 0;
-          if (era.get(`cflag:${current}:77`))
-            chara(current).patch.待处刑标签 = 0;
+          EraChara.get(current).cflag.set(1, 0);
+          if (EraChara.get(current).cflag.get(77))
+            EraChara.get(current).cflag.set(777, 0);
           return 0;
         }
         continue;
@@ -926,7 +934,10 @@ async function chara_info_individual(arg, chara_sort) {
         continue;
       case 9:
         if (current !== 0) {
-          chara(current).chara.收藏 = chara(current).chara.收藏 ? 0 : 1;
+          EraChara.get(current).cflag.set(
+            700,
+            EraChara.get(current).cflag.get(700) ? 0 : 1,
+          );
         }
         continue;
       case 16:

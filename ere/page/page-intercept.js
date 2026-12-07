@@ -38,9 +38,9 @@
 /* eslint-disable no-irregular-whitespace -- 迎击设定的三行按钮正文里的全角空格对齐（`[0] 出发阶层　　　-` 等，全角空格是文案的一部分） */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
-const { chara } = require('#/facade/chara');
 const { gohoubi_request } = require('#/system/stronghold/gohoubi-request');
 const { add_ex_item } = require('#/system/dungeon/ex-item');
 const { life_list_item } = require('#/page/page-life-list');
@@ -99,17 +99,17 @@ const DARK_SEA_GREEN = '#8fbc8f';
 
 /** CFLAG 读数缺省处理（#13） */
 function cflag(cid, idx) {
-  return era.get(`cflag:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).cflag.get(idx) || 0;
 }
 
 /** TALENT 读数缺省处理 */
 function talent(cid, idx) {
-  return era.get(`talent:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).talent.get(idx) || 0;
 }
 
 /** EX_TALENT 读数缺省处理 */
 function ex_talent(cid, idx) {
-  return era.get(`ex_talent:${cid}:${idx}`) || 0;
+  return EraChara.get(cid).ex_talent.get(idx) || 0;
 }
 
 /**
@@ -125,18 +125,18 @@ function ex_talent(cid, idx) {
  *   'PREGNANT'/'GUARD'/'CHILD'）
  */
 function reject_reason(cid) {
-  if ((era.get(`base:${cid}:0`) || 0) < 1) return 'BASE';
+  if ((EraChara.get(cid).base.get(0) || 0) < 1) return 'BASE';
   if (cid === 0) return 'MASTER';
   if (cflag(cid, 1) !== 0) return 'BUSY';
   if (cflag(cid, 0) === 0 && talent(cid, 254) === 0) return 'UNTAMED';
-  if (talent(cid, 153) === 1 && getbit(era.get('flag:5') || 0, 10) === 0) {
+  if (talent(cid, 153) === 1 && getbit(era_flag.game_settings || 0, 10) === 0) {
     return 'PREGNANT';
   }
   if (ex_talent(cid, 1) !== 0 && ex_talent(cid, 2) === 0) return 'GUARD';
   if (
     ex_talent(cid, 1) !== 0 &&
     ex_talent(cid, 2) !== 0 &&
-    getbit(era.get('exflag:9000') || 0, 1) === 0
+    getbit(era_exflag.mod_switch_bits || 0, 1) === 0
   ) {
     return 'CHILD';
   }
@@ -223,15 +223,14 @@ async function pick_floor(select) {
  * @returns {Promise<boolean>} true = 可扩张；false = 已回退（调用方回迎击设定）
  */
 async function facility_expandable(floor) {
-  const room = era.get(`flag:${floor + ROOM_ID_BASE}`) || 0;
+  const room = era_flag.get(floor + ROOM_ID_BASE) || 0;
   if (room === 0) {
     era.print(`${floor}层没有任何设施`);
     // 提示后等键再回迎击设定（ADR-0009：换屏前的输出先经按键确认）
     await era.waitAnyKey();
     return false;
   }
-  const level =
-    era.get(`flag:${floor + ROOM_ID_BASE + ROOM_LEVEL_OFFSET}`) || 0;
+  const level = era_flag.get(floor + ROOM_ID_BASE + ROOM_LEVEL_OFFSET) || 0;
   if (level === ROOM_LEVEL_MAX) {
     era.print(
       `${floor}层的${era.get(`itemname:${room}`) ?? ''}已经扩张到极限了。`,
@@ -284,7 +283,7 @@ async function pick_action(select, floor) {
         return 0; // GOTO INPUT_LOOP_MAIN——回迎击设定，WORK 不变
       }
       await print_wait(
-        `${floor}层的${era.get(`itemname:${era.get(`flag:${floor + ROOM_ID_BASE}`) ?? 0}`) ?? ''}扩张需要${EQUIP_COST}资金。`,
+        `${floor}层的${era.get(`itemname:${era_flag.get(floor + ROOM_ID_BASE) ?? 0}`) ?? ''}扩张需要${EQUIP_COST}资金。`,
       );
       if (era_flag.money < EQUIP_COST) {
         await print_wait('* 魔王大人，你怎么这么穷 *');
@@ -457,11 +456,11 @@ async function intercept(rand = default_rand) {
 
       // 出撃決定
       // 跨域写走属主域门面（#71/#90 结论；下表同）
-      chara(select).invasion.状态 = 3; // CFLAG:SELECT:1 = 3（迎击中）
-      chara(select).stronghold.迷宫内行动 = work; // CFLAG:500
-      chara(select).dungeon.侵攻阶层 = floor; // CFLAG:501
-      chara(select).event.侵攻度 = DISPATCH_DURATION; // CFLAG:502 = 90
-      chara(select).dungeon.勇者击破数 = 0; // CFLAG:505 = 0
+      EraChara.get(select).cflag.set(1, 3); // CFLAG:SELECT:1 = 3（迎击中）
+      EraChara.get(select).cflag.set(500, work); // CFLAG:500
+      EraChara.get(select).cflag.set(501, floor); // CFLAG:501
+      EraChara.get(select).cflag.set(502, DISPATCH_DURATION); // CFLAG:502 = 90
+      EraChara.get(select).cflag.set(505, 0); // CFLAG:505 = 0
       if (cflag(select, 0) === 0) {
         // 付费派遣（可被卖状态免 COST）
         era_flag.money -= DISPATCH_COST;

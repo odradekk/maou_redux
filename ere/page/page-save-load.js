@@ -93,9 +93,9 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { begin, STATE } = require('#/system/flow/game-state');
 const { handle_load } = require('#/event/event-load');
-const { chara } = require('#/facade/chara');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { input_text } = require('#/utils/input-text');
@@ -271,7 +271,7 @@ function push_last_save_no(idx) {
   // [1..9] 的历史元素直写（↔ LASTSAVE_NO:1..9，随存档保存；包装层只暴露
   // [0]——唯一被消费的元素）
   for (let i = 9; i > 0; i -= 1) {
-    era.set(`flag:${10019 + i}`, era.get(`flag:${10019 + i - 1}`) ?? -1);
+    era_flag.set(10019 + i, era_flag.get(10019 + i - 1) ?? -1);
   }
   era_flag.last_save_no = idx;
 }
@@ -313,14 +313,14 @@ async function delete_save(slot) {
  */
 function build_save_info() {
   const day_half = era_flag.time === 0 ? '午前' : '午后';
-  let text = `第${era_flag.day_count + 1}日${day_half} LV${era.get('cflag:0:9') || 0}`;
+  let text = `第${era_flag.day_count + 1}日${day_half} LV${EraChara.get(0).cflag.get(9) || 0}`;
   // TARGET >= 1 → 正在调教段（SAVESTR:TARGET）
   if (era_flag.target >= 1) {
     // SAVESTR:TARGET → callname 的 -1 下标（#5 决议；引擎里 callname:<号> 不
     // 带下标读到的是整个名字表对象——必须用 chara_callname 读 -1）
     text += ` 正在调教:${chara_callname(era_flag.target)}`;
   }
-  const story = chara(0).system.故事名;
+  const story = EraChara.get(0).cstr.get(99);
   if (story.length > 0) {
     text += ` 『${story}』`;
   }
@@ -341,7 +341,7 @@ async function set_story_name(anchor) {
   era.drawLine();
   // PRINTFORM 请输入一个名称故事：（提示语即此语序）
   era.print('请输入一个名称故事：');
-  const current = chara(0).system.故事名;
+  const current = EraChara.get(0).cstr.get(99);
   if (current.length > 0) {
     // 现名提示。PRINTBUTTON（现名）点击可预填输入框；ere 无
     // 该能力（引擎渲染层无此变换），降为纯文本提示
@@ -355,16 +355,16 @@ async function set_story_name(anchor) {
   if (name.length > 32) {
     // 存储截断到 32 字符，**显示原串**（CSTR 存
     // SUBSTRING(RESULTS,0,32)，PRINTFORMW 打印的是未截断的 RESULTS）
-    chara(0).system.故事名 = name.substring(0, 32);
+    EraChara.get(0).cstr.set(99, name.substring(0, 32));
     era.print(`将故事命名为『${name}』`);
     await era.waitAnyKey();
   } else if (name.length > 0) {
-    chara(0).system.故事名 = name;
+    EraChara.get(0).cstr.set(99, name);
     era.print(`将故事命名为『${name}』`);
     await era.waitAnyKey();
   } else {
     // 空输入 = 消名
-    chara(0).system.故事名 = '';
+    EraChara.get(0).cstr.set(99, '');
     era.print('消去了故事的名字');
     await era.waitAnyKey();
   }
@@ -479,7 +479,7 @@ async function save_game() {
     // print 独占一行，一次拼完再输出，两行布局等效）。标题 PRINT 的
     // 「【保存存档】」前缀首版漏抄，#161 范围 B 实证后已补——读取画面同款
     // 前缀本就在，此处与其对齐
-    const story = chara(0).system.故事名;
+    const story = EraChara.get(0).cstr.get(99);
     if (story.length > 0) {
       era.print(
         `【保存存档】当前的故事名为『${story}』，要保存到以下哪个存档？`,

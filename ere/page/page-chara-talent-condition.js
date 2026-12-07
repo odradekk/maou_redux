@@ -24,6 +24,8 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
 const {
   NBSP,
   display_width,
@@ -131,15 +133,15 @@ function end_row(row) {
 }
 
 function talent_of(cid, index) {
-  return era.get(`talent:${cid}:${index}`) || 0;
+  return EraChara.get(cid).talent.get(index) || 0;
 }
 
 function abl_of(cid, index) {
-  return era.get(`abl:${cid}:${index}`) || 0;
+  return EraChara.get(cid).abl.get(index) || 0;
 }
 
 function exp_of(cid, index) {
-  return era.get(`exp:${cid}:${index}`) || 0;
+  return EraChara.get(cid).exp.get(index) || 0;
 }
 
 /** 名字 8 字节截断（`%SUBSTRING(EXPNAME:N,0,8)%`） */
@@ -224,7 +226,7 @@ function stc_say_exp(row, cid, id, need) {
  * @param {number} [need] 要求等级
  */
 function stc_say_mark(row, cid, id, need = 0) {
-  const value = era.get(`mark:${cid}:${id}`) || 0;
+  const value = EraChara.get(cid).mark.get(id) || 0;
   const color = value >= need ? COLOR.true : COLOR.false;
   const name = pad_display(era.get(`markname:${id}`) ?? '', 6);
   stc_printc(row, `[${name} Lv${need}]`, color);
@@ -252,7 +254,7 @@ function stc_say_tal(row, cid, id) {
  * @param {number} [limit] 上限
  */
 function stc_sayno_mark(row, cid, id, limit = 0) {
-  const value = era.get(`mark:${cid}:${id}`) || 0;
+  const value = EraChara.get(cid).mark.get(id) || 0;
   const color = value <= limit ? COLOR.right : COLOR.alert;
   stc_printc(row, `[${era.get(`markname:${id}`) ?? ''}]`, color, 12);
 }
@@ -372,7 +374,7 @@ function cover_white(row) {
 function show_talent_condition(cid) {
   const t = (index) => talent_of(cid, index);
   const row = new_row();
-  const affection = era.get(`cflag:${cid}:2`) || 0; // CFLAG:2 好感度
+  const affection = EraChara.get(cid).cflag.get(2) || 0; // CFLAG:2 好感度
   const man = t(TALENT_MAN) !== 0;
 
   // —— 助手条件（有 爱慕 或 淫乱 时才有这一行）——
@@ -506,7 +508,7 @@ function show_talent_condition(cid) {
   } else if (man && sexskill_count === 0) {
     // 男体：乳房点数（JUEL:14）替代喷奶经验
     stc_say_abl(row, cid, 1, 4);
-    const juels = era.get(`juel:${cid}:14`) || 0;
+    const juels = EraChara.get(cid).jewel.get(14) || 0;
     stc_printc(
       row,
       `[胸部点数${pad_left('100', 4)}]`,
@@ -517,7 +519,7 @@ function show_talent_condition(cid) {
   } else if (t(T_BREAST_PLAY) === 0 && sexskill_count > 0 && man) {
     // 男体且四枚已有得
     stc_say_abl(row, cid, 1, 5);
-    const juels = era.get(`juel:${cid}:14`) || 0;
+    const juels = EraChara.get(cid).jewel.get(14) || 0;
     stc_printc(
       row,
       `[胸部点数${pad_left(String(sexskill_1), 4)}]`,
@@ -571,7 +573,7 @@ function show_talent_condition(cid) {
   }
 
   // —— 四枚强化素质（FLAG:73 关闭时才有这一组）——
-  if ((era.get('flag:73') || 0) <= 0) {
+  if ((era_flag.super_talent_disabled || 0) <= 0) {
     stc_lab_tal(row, cid, T_SUPER_CLIT);
     stc_say_abl(row, cid, 0, 5);
     stc_say_exp(row, cid, 11, 100);
@@ -605,17 +607,17 @@ function show_talent_condition(cid) {
   }
 
   // —— 时常发情（FLAG:75 关闭时才有）——
-  if ((era.get('flag:75') || 0) <= 0) {
+  if ((era_flag.always_aroused_disabled || 0) <= 0) {
     stc_lab_tal(row, cid, T_AROUSED_ALWAYS);
     stc_printc(
       row,
       '[润滑积蓄 700]',
-      (era.get(`cflag:${cid}:81`) || 0) >= 700 ? COLOR.true : COLOR.false,
+      (EraChara.get(cid).cflag.get(81) || 0) >= 700 ? COLOR.true : COLOR.false,
     );
     stc_printc(
       row,
       '[欲情积蓄2250]',
-      (era.get(`cflag:${cid}:82`) || 0) >= 2250 ? COLOR.true : COLOR.false,
+      (EraChara.get(cid).cflag.get(82) || 0) >= 2250 ? COLOR.true : COLOR.false,
     );
     end_row(row);
   }

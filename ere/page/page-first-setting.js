@@ -21,8 +21,8 @@
  */
 
 const era = require('#/era-electron');
-const { game } = require('#/facade/game');
-const { chara } = require('#/facade/chara');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
 
 /**
  * que2mk：恒定函数，非占位——真实翻译源码。
@@ -48,26 +48,26 @@ async function ask_maou_sex() {
     era.printButton('少年', 3);
     const result = await era.input();
     if (result === 0) {
-      chara(0).train.童贞 = 1;
-      chara(0).chara.男人 = 1;
-      chara(0).chara.扶她 = 0;
-      chara(0).chara.娇小 = 0;
+      EraChara.get(0).talent.set(1, 1);
+      EraChara.get(0).talent.set(122, 1);
+      EraChara.get(0).talent.set(121, 0);
+      EraChara.get(0).talent.set(100, 0);
     } else if (result === 1) {
-      chara(0).train.童贞 = 0;
-      chara(0).chara.男人 = 0;
-      chara(0).chara.扶她 = 0;
-      chara(0).chara.娇小 = 0;
+      EraChara.get(0).talent.set(1, 0);
+      EraChara.get(0).talent.set(122, 0);
+      EraChara.get(0).talent.set(121, 0);
+      EraChara.get(0).talent.set(100, 0);
     } else if (result === 2) {
-      chara(0).train.童贞 = 1;
-      chara(0).chara.男人 = 0;
-      chara(0).chara.扶她 = 1;
-      chara(0).chara.娇小 = 0;
+      EraChara.get(0).talent.set(1, 1);
+      EraChara.get(0).talent.set(122, 0);
+      EraChara.get(0).talent.set(121, 1);
+      EraChara.get(0).talent.set(100, 0);
     } else if (result === 3) {
-      chara(0).train.童贞 = 1;
-      chara(0).chara.男人 = 1;
-      chara(0).chara.扶她 = 0;
-      chara(0).chara.娇小 = 1;
-      chara(0).train.未熟 = 1;
+      EraChara.get(0).talent.set(1, 1);
+      EraChara.get(0).talent.set(122, 1);
+      EraChara.get(0).talent.set(121, 0);
+      EraChara.get(0).talent.set(100, 1);
+      EraChara.get(0).talent.set(135, 1);
     } else {
       continue;
     }
@@ -93,7 +93,7 @@ async function ask_penis_size() {
     era.printButton('马阴茎', 4);
     const result = await era.input();
     if (result >= 0 && result <= 4) {
-      chara(0).chara.阴茎的状态 = result;
+      EraChara.get(0).talent.set(318, result);
       return result;
     }
   }
@@ -118,7 +118,7 @@ async function ask_kuangwang_sex() {
     era.printButton('扶她 [默认]', 2);
     const result = await era.input();
     if (result >= 0 && result <= 2) {
-      game.system.狂王性别 = result;
+      era_flag.crazylord_gender = result;
       return result;
     }
   }
@@ -147,7 +147,7 @@ async function ask_initial_slave() {
     era.printButton('村娘', 1);
     const result = await era.input();
     if (result === 0 || result === 1) {
-      era.set('flag:501', result);
+      era_flag.initial_slave_type = result;
       return result;
     }
   }
@@ -172,7 +172,7 @@ async function ask_dungeon_mode() {
     era.printButton('2D', 1);
     const result = await era.input();
     if (result === 0 || result === 1) {
-      game.dungeon.迷宫模式 = result; // FLAG:502 = RESULT
+      era_flag.map_2d_mode = result; // FLAG:502 = RESULT
       return result;
     }
   }
@@ -183,7 +183,7 @@ async function ask_dungeon_mode() {
  * 菜单，本切片按固定顺序强制逐问作答一次（偏离依据见文件头）。
  */
 async function first_setting() {
-  chara(0).train.初吻对象 = -1; // ，四个魔王性别分支写的都是同一个值
+  EraChara.get(0).cflag.set(16, -1); // ，四个魔王性别分支写的都是同一个值
   que2mk(); // CALL QUE2MK，恒 0——IF !RESULT 恒真，其后的 ELSEIF 支不可达
   const maou_sex = await ask_maou_sex();
   if (maou_sex !== 1) {

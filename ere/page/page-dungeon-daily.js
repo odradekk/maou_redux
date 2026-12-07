@@ -48,7 +48,7 @@
 'use strict';
 
 const era = require('#/era-electron');
-const { chara } = require('#/facade/chara');
+const EraChara = require('#/era-utils/era-chara');
 const era_exflag = require('#/era-utils/era-exflag');
 const { ex_talentname } = require('#/system/chara/chara-ex');
 const { default_rand } = require('#/utils/numeric');
@@ -81,10 +81,10 @@ function display_dungeon_daily(rand = default_rand) {
   // STORAGE:0 = 0；奴隶日常扫描：空闲且爱慕（85）/淫乱（76）
   const storage = [];
   for (const cid of added) {
-    if (chara(cid).invasion.状态 === 0) {
+    if (EraChara.get(cid).cflag.get(1) === 0) {
       if (
-        (era.get(`talent:${cid}:76`) || 0) === 1 ||
-        (era.get(`talent:${cid}:85`) || 0) === 1
+        (EraChara.get(cid).talent.get(76) || 0) === 1 ||
+        (EraChara.get(cid).talent.get(85) || 0) === 1
       ) {
         storage.push(cid);
       }
@@ -117,16 +117,16 @@ function display_dungeon_daily(rand = default_rand) {
   // → 命中即跳；否则性格素质 160-180（FOR 含头含尾 160..180，最后命中者
   // 胜——无 BREAK）→ EX_TALENT 101-199（FOR 101,200 含头不含尾）
   let locals = '';
-  if ((era.get(`ex_talent:${daily_target}:2`) || 0) !== 0) {
+  if ((EraChara.get(daily_target).ex_talent.get(2) || 0) !== 0) {
     locals = '女儿';
   }
-  if ((era.get(`talent:${daily_target}:220`) || 0) !== 0) {
+  if ((EraChara.get(daily_target).talent.get(220) || 0) !== 0) {
     locals = '魔物娘';
   }
   // STRLENS(LOCALS) > 1 → GOTO DAILYTYPE
   if (locals.length <= 1) {
     for (let count = 160; count <= 180; count += 1) {
-      if (era.get(`talent:${daily_target}:${count}`)) {
+      if (EraChara.get(daily_target).talent.get(count)) {
         // TALENTNAME:COUNT（Talent.yml 名字表）
         locals = String(era.get(`talentname:${count}`) ?? '');
       }
@@ -134,7 +134,7 @@ function display_dungeon_daily(rand = default_rand) {
     // 再判一次
     if (locals.length <= 1) {
       for (let count = 101; count < 200; count += 1) {
-        if (era.get(`ex_talent:${daily_target}:${count}`)) {
+        if (EraChara.get(daily_target).ex_talent.get(count)) {
           // EX_TALENTNAME:COUNT——chara-ex.js 的非存档运行时名字表
           locals = ex_talentname(count);
         }
@@ -144,9 +144,9 @@ function display_dungeon_daily(rand = default_rand) {
   // $DAILYTYPE: DISPLAYCHARA += LOCALS
   display += locals;
   // 日常类型（爱慕优先于淫乱，ELSEIF）
-  if (era.get(`talent:${daily_target}:85`)) {
+  if (EraChara.get(daily_target).talent.get(85)) {
     display += '爱慕日常';
-  } else if (era.get(`talent:${daily_target}:76`)) {
+  } else if (EraChara.get(daily_target).talent.get(76)) {
     display += '淫乱日常';
   }
   // PRINTFORML %DISPLAYCHARA%；LOCALS 清空（局部变量，无动作）

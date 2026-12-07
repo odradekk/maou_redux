@@ -25,6 +25,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 
 // 条宽（纯表现；< 24 的硬约束见文件头，与 page-train 参数条同取 16）
@@ -67,12 +68,12 @@ function print_base_bar(
  * @param {number} cid 角色 ID
  */
 function life_bar(cid) {
-  const max = era.get(`maxbase:${cid}:0`) || 0;
+  const max = EraChara.get(cid).maxbase.get(0) || 0;
   // MAXBASE:0 <= 0 → 无输出直接返回
   if (max <= 0) {
     return;
   }
-  const cur = era.get(`base:${cid}:0`) || 0;
+  const cur = EraChara.get(cid).base.get(0) || 0;
   // 死亡/濒死标（缀在数值后）
   let suffix = '';
   if (cur < 0) {
@@ -90,11 +91,11 @@ function life_bar(cid) {
  * @param {number} cid 角色 ID
  */
 function vital_bar(cid) {
-  const max = era.get(`maxbase:${cid}:1`) || 0;
+  const max = EraChara.get(cid).maxbase.get(1) || 0;
   if (max <= 0) {
     return;
   }
-  const cur = era.get(`base:${cid}:1`) || 0;
+  const cur = EraChara.get(cid).base.get(1) || 0;
   print_base_bar('气力', cur, max, {
     value_width: 4,
     suffix: cur <= 0 ? '★气力０★' : '',

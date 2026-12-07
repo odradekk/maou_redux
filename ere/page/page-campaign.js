@@ -60,13 +60,13 @@
 'use strict';
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
 const { DispatchFamily } = require('#/system/dispatch/dispatch-family');
 const { char_make_inport } = require('#/system/chara/char-make');
 const { rand_chara_make } = require('#/system/chara/chara-make');
 const { life_list_item } = require('#/page/page-life-list');
 const { change_screen } = require('#/utils/screen-change');
-const { chara } = require('#/facade/chara');
 const { chara_callname } = require('#/utils/callname-utils');
 const { print_button_grid } = require('#/utils/button-grid');
 
@@ -160,7 +160,7 @@ function render_dispatch_page(no_page, candidate_ids) {
  */
 async function recruit_campaign_slave(rand) {
   // 前置校验
-  if (chara(0).dungeon.气力 < 100) {
+  if (EraChara.get(0).base.get(1) < 100) {
     era.print('*气力不足！*');
     await era.waitAnyKey();
     return;
@@ -191,9 +191,9 @@ async function recruit_campaign_slave(rand) {
   }
   // 招募成功：扣气力、点亮本战役对应的招募素质位
   era.print('消耗了100点气力……');
-  chara(0).dungeon.气力 -= 100;
+  EraChara.get(0).base.set(1, EraChara.get(0).base.get(1) - 100);
   const talent_slot = era_flag.hero_campaign_active + 360; // LOCAL = FLAG:400 + 360
-  era.set(`talent:${recruited}:${talent_slot}`, 1);
+  EraChara.get(recruited).talent.set(talent_slot, 1);
   // 招募播报在回战役菜单换屏前经按键确认（ADR-0009）
   await era.waitAnyKey();
 }
@@ -236,36 +236,36 @@ async function dispatch_campaign_slave(no_page) {
     // （page-life-list.js print_row，非序号），按 CHARANUM 做的上界比较在
     // ere 侧对应「是否在本页候选集内」；候选列表每轮重画、每颗按钮都来自
     // candidate_ids，因此这座检查没有受理面，已随 #953 删除
-    if (chara(result).dungeon.体力 < 1) {
+    if (EraChara.get(result).base.get(0) < 1) {
       continue; // 临死中的角色排除
     }
-    if ((era.get(`talent:${result}:${talent_slot}`) || 0) === 0) {
+    if ((EraChara.get(result).talent.get(talent_slot) || 0) === 0) {
       const slot_name = era.get(`talentname:${talent_slot}`) || '';
       era.print(`无法派遣没有【${slot_name}】的奴隶`);
       await era.waitAnyKey();
       continue;
     }
-    if (chara(result).stronghold.魔王之影) {
+    if (EraChara.get(result).talent.get(292)) {
       era.print(`由于${chara_callname(result)}是魔王之影而无法派遣`);
       await era.waitAnyKey();
       continue;
     }
-    if (chara(result).invasion.状态 === 12) {
+    if (EraChara.get(result).cflag.get(1) === 12) {
       era.print(`${chara_callname(result)}已经被派遣了`);
       await era.waitAnyKey();
       continue;
     }
-    if (chara(result).invasion.状态 !== 0) {
+    if (EraChara.get(result).cflag.get(1) !== 0) {
       era.print(`${chara_callname(result)}当前无法被派遣`);
       await era.waitAnyKey();
       continue;
     }
     // 派遣：状态位 + 楼层/进度四个 CFLAG 重置
-    chara(result).invasion.状态 = 12;
-    chara(result).dungeon.侵攻阶层 = 1;
-    chara(result).invasion.回城标志 = 0;
-    chara(result).dungeon.目标阶层 = 0;
-    chara(result).invasion.存档点 = 1;
+    EraChara.get(result).cflag.set(1, 12);
+    EraChara.get(result).cflag.set(501, 1);
+    EraChara.get(result).cflag.set(507, 0);
+    EraChara.get(result).cflag.set(520, 0);
+    EraChara.get(result).cflag.set(521, 1);
     era.print(`派遣了${chara_callname(result)}`);
     await era.waitAnyKey();
   }

@@ -27,6 +27,8 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
+const era_flag = require('#/era-utils/era-flag');
 const { ex_talentname } = require('#/system/chara/chara-ex');
 
 /** FLAG:5 位 8 = 素质分类显示（设置页标签） */
@@ -266,7 +268,7 @@ function talent_label(cid, id, mode) {
   }
   let label = talent_name(id);
   // 男体：三个素质换用阴茎侧的名字
-  if ((era.get(`talent:${cid}:${TALENT_MAN}`) || 0) !== 0) {
+  if ((EraChara.get(cid).talent.get(TALENT_MAN) || 0) !== 0) {
     if (id === 101) label = '阴茎钝感';
     else if (id === 102) label = '阴茎敏感';
     else if (id === 230) label = '绝伦';
@@ -275,7 +277,7 @@ function talent_label(cid, id, mode) {
   if (mode === 1) {
     if (id === 101) {
       label =
-        (era.get(`talent:${cid}:${TALENT_MAN}`) || 0) !== 0
+        (EraChara.get(cid).talent.get(TALENT_MAN) || 0) !== 0
           ? '阴茎感觉封锁'
           : '阴核感觉封锁';
     } else if (id === 103) label = '私处感觉封锁';
@@ -342,7 +344,7 @@ function show_talent_group(line, cid, id, mode = 0) {
  * @param {number} cid 角色 ID
  */
 function show_talent_grouped(cid) {
-  const t = (index) => era.get(`talent:${cid}:${index}`) || 0;
+  const t = (index) => EraChara.get(cid).talent.get(index) || 0;
 
   // 性別行：性别标 +（男/扶她时）阴茎状态标 + 三个素质标
   const gender = [{ content: '　性别：' }];
@@ -367,7 +369,7 @@ function show_talent_grouped(cid) {
     line.count = 0; // 等处的 U = 0
     for (const entry of section.entries) {
       const read = entry.ex
-        ? (index) => era.get(`ex_talent:${cid}:${index}`) || 0
+        ? (index) => EraChara.get(cid).ex_talent.get(index) || 0
         : t;
       const value = read(entry.id);
       const ok = entry.guard !== undefined ? entry.guard(t) : value !== 0;
@@ -387,7 +389,7 @@ function show_talent_grouped(cid) {
  * @param {number} cid 角色 ID
  */
 function show_talent_plain(cid) {
-  const t = (index) => era.get(`talent:${cid}:${index}`) || 0;
+  const t = (index) => EraChara.get(cid).talent.get(index) || 0;
   const line = new_line(undefined, PLAIN_START_U); // U = 6
   for (let count = 0; count < PLAIN_LIMIT; count += 1) {
     if (count >= PLAIN_SKIP_FROM && count < PLAIN_SKIP_TO) continue;
@@ -413,7 +415,8 @@ function show_talent_plain(cid) {
  * @returns {string} 本路径用的分组标签（'grouped' / 'plain'，便于用例定位）
  */
 function show_talent(cid) {
-  const grouped = (((era.get('flag:5') || 0) >> BIT_TALENT_GROUP) & 1) !== 0;
+  const grouped =
+    (((era_flag.game_settings || 0) >> BIT_TALENT_GROUP) & 1) !== 0;
   if (grouped) {
     show_talent_grouped(cid);
     return 'grouped';

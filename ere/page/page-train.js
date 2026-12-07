@@ -21,6 +21,7 @@
  */
 
 const era = require('#/era-electron');
+const EraChara = require('#/era-utils/era-chara');
 const { change_screen } = require('#/utils/screen-change');
 const {
   life_bar,
@@ -77,7 +78,7 @@ function print_palam(cid) {
   }
 
   const cells = names.map((name, index) => {
-    const value = era.get(`palam:${cid}:${index}`) || 0;
+    const value = EraChara.get(cid).param.get(index) || 0;
     const level = palam_level(value);
     const next_threshold = PALAMLV[level + 1];
     const percentage =
@@ -101,13 +102,13 @@ function print_ex_counters(cid) {
   // 未声明读值 undefined → || 0（#13）；EX 全零（零指令空转）时整段静默
   const ex = Array.from(
     { length: 6 },
-    (_, i) => era.get(`ex:${cid}:${i}`) || 0,
+    (_, i) => EraChara.get(cid).ex.get(i) || 0,
   );
   const parts = [];
   // EX:0：阴茎（TALENT:121 扶她 / 122 男人）或阴蒂
   if (ex[0] > 0) {
     const organ =
-      era.get(`talent:${cid}:122`) || era.get(`talent:${cid}:121`)
+      EraChara.get(cid).talent.get(122) || EraChara.get(cid).talent.get(121)
         ? '阴茎'
         : '阴蒂';
     parts.push(`[${organ}绝顶：${ex[0]}次]\u00A0\u00A0`);
@@ -127,15 +128,18 @@ function print_ex_counters(cid) {
   // EX:4（%CSTR:7% = 癖好名，未落表读空）
   if (ex[4] > 0) {
     parts.push(
-      `[${era.get(`cstr:${cid}:7`) ?? ''}绝顶：${ex[4]}次]\u00A0\u00A0`,
+      `[${EraChara.get(cid).cstr.get(7) ?? ''}绝顶：${ex[4]}次]\u00A0\u00A0`,
     );
   }
   // EX:5：阴茎侧「射精（喷乳）」（TALENT:130 母乳体质）/「射精」，
   // 否则「喷乳」
   if (ex[5] > 0) {
-    if (era.get(`talent:${cid}:122`) || era.get(`talent:${cid}:121`)) {
+    if (
+      EraChara.get(cid).talent.get(122) ||
+      EraChara.get(cid).talent.get(121)
+    ) {
       parts.push(
-        era.get(`talent:${cid}:130`)
+        EraChara.get(cid).talent.get(130)
           ? `[射精(喷乳)：${ex[5]}次]\u00A0\u00A0`
           : `[射精：${ex[5]}次]\u00A0\u00A0`,
       );
@@ -154,11 +158,14 @@ function print_ex_counters(cid) {
 // （助手档是 ELSEIF MAXBASE:2 != 0 && TALENT:133，与另两处的 != 5000 不同，
 // 三处检查的写法差异是既有行为）
 function fix_maxbase(cid, assi_variant = false) {
-  const gauge = era.get(`maxbase:${cid}:2`) || 0;
+  const gauge = EraChara.get(cid).maxbase.get(2) || 0;
   if (gauge === 0) {
-    era.set(`maxbase:${cid}:2`, 10000);
-  } else if ((assi_variant || gauge !== 5000) && era.get(`talent:${cid}:133`)) {
-    era.set(`maxbase:${cid}:2`, 5000);
+    EraChara.get(cid).maxbase.set(2, 10000);
+  } else if (
+    (assi_variant || gauge !== 5000) &&
+    EraChara.get(cid).talent.get(133)
+  ) {
+    EraChara.get(cid).maxbase.set(2, 5000);
   }
 }
 
@@ -241,16 +248,16 @@ async function draw_status_screen(target) {
 
   // 射精（主人）：TARGET != MASTER（自调教不显示）
   if (
-    (era.get('talent:0:121') || era.get('talent:0:122')) &&
-    !era.get('talent:0:135') &&
+    (EraChara.get(0).talent.get(121) || EraChara.get(0).talent.get(122)) &&
+    !EraChara.get(0).talent.get(135) &&
     target !== 0
   ) {
     print_base_bar(
       `射精（${chara_name(0)}）`,
-      era.get('base:0:2') || 0,
-      era.get('maxbase:0:2') || 0,
+      EraChara.get(0).base.get(2) || 0,
+      EraChara.get(0).maxbase.get(2) || 0,
       {
-        suffix: era.get(`tequip:${target}:35`) ? '避孕套使用中' : '',
+        suffix: EraChara.get(target).tequip.get(35) ? '避孕套使用中' : '',
       },
     );
   }
@@ -258,103 +265,104 @@ async function draw_status_screen(target) {
   // 射精（助手）：仅助手调教时（IF ASSIPLAY）
   if (
     era_flag.assiplay !== 0 &&
-    (era.get(`talent:${era_flag.assi}:121`) ||
-      era.get(`talent:${era_flag.assi}:122`)) &&
-    (!era.get(`talent:${era_flag.assi}:135`) ||
-      (era.get(`base:${era_flag.assi}:2`) || 0) >= 2000)
+    (EraChara.get(era_flag.assi).talent.get(121) ||
+      EraChara.get(era_flag.assi).talent.get(122)) &&
+    (!EraChara.get(era_flag.assi).talent.get(135) ||
+      (EraChara.get(era_flag.assi).base.get(2) || 0) >= 2000)
   ) {
     print_base_bar(
       `射精（${chara_callname(era_flag.assi)}）`,
-      era.get(`base:${era_flag.assi}:2`) || 0,
-      era.get(`maxbase:${era_flag.assi}:2`) || 0,
-      { suffix: era.get(`tequip:${target}:36`) ? '避孕套使用中' : '' },
+      EraChara.get(era_flag.assi).base.get(2) || 0,
+      EraChara.get(era_flag.assi).maxbase.get(2) || 0,
+      { suffix: EraChara.get(target).tequip.get(36) ? '避孕套使用中' : '' },
     );
   }
 
   // 射精（目标）
   if (
-    (era.get(`talent:${target}:121`) || era.get(`talent:${target}:122`)) &&
-    (!era.get(`talent:${target}:135`) ||
-      (era.get(`base:${target}:2`) || 0) >= 2000)
+    (EraChara.get(target).talent.get(121) ||
+      EraChara.get(target).talent.get(122)) &&
+    (!EraChara.get(target).talent.get(135) ||
+      (EraChara.get(target).base.get(2) || 0) >= 2000)
   ) {
     print_base_bar(
       `射精（${chara_callname(target)}）`,
-      era.get(`base:${target}:2`) || 0,
-      era.get(`maxbase:${target}:2`) || 0,
-      { suffix: era.get(`tequip:${target}:37`) ? '避孕套使用中' : '' },
+      EraChara.get(target).base.get(2) || 0,
+      EraChara.get(target).maxbase.get(2) || 0,
+      { suffix: EraChara.get(target).tequip.get(37) ? '避孕套使用中' : '' },
     );
   }
 
   // 母乳（主人，TALENT:130 母乳体质）：MAXBASE:3 缺省补 10000
-  if (era.get('talent:0:130')) {
-    if (!(era.get('maxbase:0:3') > 0)) {
-      era.set('maxbase:0:3', 10000);
+  if (EraChara.get(0).talent.get(130)) {
+    if (!(EraChara.get(0).maxbase.get(3) > 0)) {
+      EraChara.get(0).maxbase.set(3, 10000);
     }
     print_base_bar(
       `母乳（${chara_callname(0)}）`,
-      era.get('base:0:3') || 0,
-      era.get('maxbase:0:3') || 0,
+      EraChara.get(0).base.get(3) || 0,
+      EraChara.get(0).maxbase.get(3) || 0,
     );
   }
 
   // 母乳（助手）：检查 IF ASSI > 0（注意与射精段的 ASSI >= 0 不同，
   // 两处检查写法不一致是既有行为）
-  if (era_flag.assi > 0 && era.get(`talent:${era_flag.assi}:130`)) {
-    if (!(era.get(`maxbase:${era_flag.assi}:3`) > 0)) {
-      era.set(`maxbase:${era_flag.assi}:3`, 10000);
+  if (era_flag.assi > 0 && EraChara.get(era_flag.assi).talent.get(130)) {
+    if (!(EraChara.get(era_flag.assi).maxbase.get(3) > 0)) {
+      EraChara.get(era_flag.assi).maxbase.set(3, 10000);
     }
     print_base_bar(
       `母乳（${chara_callname(era_flag.assi)}）`,
-      era.get(`base:${era_flag.assi}:3`) || 0,
-      era.get(`maxbase:${era_flag.assi}:3`) || 0,
+      EraChara.get(era_flag.assi).base.get(3) || 0,
+      EraChara.get(era_flag.assi).maxbase.get(3) || 0,
     );
   }
 
   // 母乳（目标）
-  if (era.get(`talent:${target}:130`)) {
-    if (!(era.get(`maxbase:${target}:3`) > 0)) {
-      era.set(`maxbase:${target}:3`, 10000);
+  if (EraChara.get(target).talent.get(130)) {
+    if (!(EraChara.get(target).maxbase.get(3) > 0)) {
+      EraChara.get(target).maxbase.set(3, 10000);
     }
     print_base_bar(
       `母乳（${chara_callname(target)}）`,
-      era.get(`base:${target}:3`) || 0,
-      era.get(`maxbase:${target}:3`) || 0,
+      EraChara.get(target).base.get(3) || 0,
+      EraChara.get(target).maxbase.get(3) || 0,
     );
   }
 
   // 射精（犬）（TEQUIP:89 兽奸 PLAY）：BASE:MASTER:4 槽，缺省补 10000
-  if (era.get(`tequip:${target}:89`)) {
-    if (!(era.get('maxbase:0:4') > 0)) {
-      era.set('maxbase:0:4', 10000);
+  if (EraChara.get(target).tequip.get(89)) {
+    if (!(EraChara.get(0).maxbase.get(4) > 0)) {
+      EraChara.get(0).maxbase.set(4, 10000);
     }
     print_base_bar(
       '射精（犬）',
-      era.get('base:0:4') || 0,
-      era.get('maxbase:0:4') || 0,
+      EraChara.get(0).base.get(4) || 0,
+      EraChara.get(0).maxbase.get(4) || 0,
     );
   }
 
   // 射精（触手）（TEQUIP:90）
-  if (era.get(`tequip:${target}:90`)) {
-    if (!(era.get('maxbase:0:4') > 0)) {
-      era.set('maxbase:0:4', 10000);
+  if (EraChara.get(target).tequip.get(90)) {
+    if (!(EraChara.get(0).maxbase.get(4) > 0)) {
+      EraChara.get(0).maxbase.set(4, 10000);
     }
     print_base_bar(
       '射精（触手）',
-      era.get('base:0:4') || 0,
-      era.get('maxbase:0:4') || 0,
+      EraChara.get(0).base.get(4) || 0,
+      EraChara.get(0).maxbase.get(4) || 0,
     );
   }
 
   // 射精（死斗场・怪物）（TEQUIP:55）
-  if (era.get(`tequip:${target}:55`)) {
-    if (!(era.get('maxbase:0:4') > 0)) {
-      era.set('maxbase:0:4', 10000);
+  if (EraChara.get(target).tequip.get(55)) {
+    if (!(EraChara.get(0).maxbase.get(4) > 0)) {
+      EraChara.get(0).maxbase.set(4, 10000);
     }
     print_base_bar(
       '射精（死斗场・怪物）',
-      era.get('base:0:4') || 0,
-      era.get('maxbase:0:4') || 0,
+      EraChara.get(0).base.get(4) || 0,
+      EraChara.get(0).maxbase.get(4) || 0,
     );
   }
 
