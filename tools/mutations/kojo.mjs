@@ -27601,7 +27601,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       "          await era.print(girl[0] && man[0] ? '于是' : chara_name(arg)); // 变异：拆回\n" +
       '          await era.print(`以${locals}为对手`); // 变异：拆回',
     tests: ['kojo-dungeon-bitch'],
-    must_mention: '前缀并进那一条',
+    must_mention: '名字前缀并进「以 LOCALS 为对手」那条',
   },
   {
     desc: 'M12749 K0 奖励请求·动物名拆回多条（#624）',
