@@ -2476,12 +2476,12 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     must_mention: '苦痛刻印Lv3',
   },
   {
-    desc: 'M2031 K7 SELF_KOJO 跨模块全局 S 阈值错（s >= 3 改 s >= 9，#238）',
+    desc: 'M2031 K7 SELF_KOJO 参数对象 S 阈值错（s >= 3 改 s >= 9，#238）',
     file: 'ere/kojo/kojo-k7-heart.js',
     find: `if (s >= 3) {`,
     replace: `if (s >= 9) {  // 变异：peek_aftertrain_s 阈值错格`,
     tests: ['kojo-k7-heart'],
-    must_mention: 'peek_aftertrain_s',
+    must_mention: 's 读参数对象的加做次数',
   },
   {
     desc: 'M2032 K7 DUNGEON_VICTORY 体力过半追加台词阈值错（50 改 5，#238）',
@@ -12250,7 +12250,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: '      if (s >= 3) {',
     replace: '      if (s >= 4) {\n        // 变异',
     tests: ['kojo-k11-lily'],
-    must_mention: '调教后性交读取 aftertrain 的 S',
+    must_mention: '调教后性交读取参数对象的 S',
   },
   {
     desc: 'M4713 SELF_KOJO_K11 结束不清 TFLAG:13（#242）',
