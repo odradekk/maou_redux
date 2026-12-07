@@ -86,15 +86,10 @@ const { random_self_call } = require('#/system/chara/chara-self-call');
 const { chara_name } = require('#/utils/callname-utils');
 const { input_text } = require('#/utils/input-text');
 const { default_rand } = require('#/utils/numeric');
-
-/** `SETCOLORBYNAME GRAY`（page-ablup.js 同值） */
-const GRAY = '#808080';
+const { GRID_COLUMNS, GRAY } = require('#/data/page-const');
 
 /** 素质格每行的格数（`LOCAL % 6`） */
 const TALENT_COLUMNS = 6;
-
-/** 栅格满行宽度（引擎 24 列） */
-const GRID_COLUMNS = 24;
 
 /** 页面总数（`<{L_PAGE+1}/5>` 的 5） */
 const PAGE_COUNT = 5;

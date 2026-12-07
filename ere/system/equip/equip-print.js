@@ -24,9 +24,7 @@ const {
   EQUIP_RING_FALLBACK,
 } = require('#/data/equip-database-const');
 const { decode_equip_no } = require('#/system/equip/equip-lookup');
-
-/** SETCOLORBYNAME LightSalmon 的 ere 等价物 */
-const LIGHT_SALMON = 'LightSalmon';
+const { LIGHT_SALMON } = require('#/data/page-const');
 
 /**
  * equip_weapon_spans 的片段构造：前缀 + 武器名 + 强度后缀。

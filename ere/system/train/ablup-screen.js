@@ -26,13 +26,11 @@ const {
   name_value_cells,
   print_cell_grid,
 } = require('#/utils/text-grid');
+const { GRAY } = require('#/data/page-const');
 
 // 感觉缺失（[―] 灰显）的判定：能力 0-3 → TALENT:101/107/103/105 的第 1
 // 位（& 2）。名字：阴蒂/乳房/私处/肛门钝感（yml/Talent.yml）
 const DULL_TALENT = { 0: 101, 1: 107, 2: 103, 3: 105 };
-
-// 灰显色
-const GRAY = '#808080';
 
 /**
  * 能力值提高画面（show_ablup_select）的结束键。

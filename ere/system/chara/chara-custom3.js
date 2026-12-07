@@ -37,18 +37,13 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-
-/** `SETCOLORBYNAME GRAY` 的十六进制（page-ablup.js 同值） */
-const GRAY = '#808080';
+const { GRID_COLUMNS, GRAY } = require('#/data/page-const');
 
 /** `L_LEN >= 80` 的换行阈值 */
 const WRAP_WIDTH = 80;
 
 /** `L_EXCEED > 10` 的早退阈值 */
 const MAX_BLANKS = 10;
-
-/** 栅格的满行宽度（引擎 24 列，夹具 make_grid_entry 的 `?? 24`） */
-const GRID_COLUMNS = 24;
 
 // —— 外观看板的字面量表 ——
 

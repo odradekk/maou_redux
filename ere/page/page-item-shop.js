@@ -55,6 +55,7 @@ const { chara_name } = require('#/utils/callname-utils');
 const { pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { print_button_grid } = require('#/utils/button-grid');
 const { item_of } = require('#/utils/item-of');
+const { LIGHT_SALMON } = require('#/data/page-const');
 
 /**
  * 金额单位：价格与状态行按「数值 + pts.」显示（位置在后，如
@@ -62,9 +63,6 @@ const { item_of } = require('#/utils/item-of');
  * 字面量「点」，与本常数无关。
  */
 const MONEY_UNIT = 'pts.';
-
-/** 标签行染色的颜色名 */
-const LIGHT_SALMON = 'LightSalmon';
 
 /**
  * 道具店页脚两键：切去陷阱店（[998]）与离开商店（[999]）。
@@ -321,19 +319,19 @@ function item_grid_rows(start, end, text, width, skip = []) {
     }
     row += `[${pad_display(text(id), width)}]`;
     column += 1;
-    if (column % GRID_COLUMNS === 0) {
+    if (column % ITEMS_PER_ROW === 0) {
       rows.push(row);
       row = '';
     }
   }
-  if (column % GRID_COLUMNS > 0) {
+  if (column % ITEMS_PER_ROW > 0) {
     rows.push(row);
   }
   return rows;
 }
 
 /** 每行几格 */
-const GRID_COLUMNS = 5;
+const ITEMS_PER_ROW = 5;
 
 /** 第一段的格子宽度（10 字符左对齐） */
 const FIRST_GRID_WIDTH = 10;

@@ -82,6 +82,7 @@ const EraChara = require('#/era-utils/era-chara');
 const era_tflag = require('#/era-utils/era-tflag');
 const { juel_settled } = require('#/utils/train-settle');
 const { NBSP, pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
+const { LIGHT_SALMON } = require('#/data/page-const');
 
 /**
  * ABLUPxx 是 run_juel_check 输入分发的全部目标。ABLUP_IDS 是
@@ -156,7 +157,6 @@ const GAIN_MAX = 12000;
 // 色名 → CSS hex（颜色片段直通渲染层，page-train 的
 // #ff1493/#87cefa 先例）：SkyBlue → 三个读数列，LightSalmon → 抵消列
 const SKY_BLUE = '#87cefa';
-const LIGHT_SALMON = '#ffa07a';
 
 /**
  * figure_indent：数字的 8 位右对齐缩进——按数量级逐档补空格

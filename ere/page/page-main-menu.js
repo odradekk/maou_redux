@@ -54,14 +54,10 @@ const era_exflag = require('#/era-utils/era-exflag');
 const { NBSP, pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
 const { print_button_grid } = require('#/utils/button-grid');
 const { item_of } = require('#/utils/item-of');
+const { FULL_WIDTH_SPACE } = require('#/data/page-const');
 
 /** 已加入角色数上限（[120] 召唤的满员门槛） */
 const MAX_CHARANUM = 90;
-
-// 原文排版里的全角空格（UNICODE 0x3000）。以转义书写并集中定义：ESLint
-// 的 no-irregular-whitespace 拦裸写，prettier 会把字符串里的裸全角空格当
-// 可删空白吃掉。
-const FULL_WIDTH_SPACE = '\u3000';
 
 /** FLAG:36 → 子面板绘制函数（其余值回落物品/技能；#395 四支全部真身） */
 function draw_panel(active_panel) {
