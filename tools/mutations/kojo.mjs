@@ -3,7 +3,7 @@
 // 分配，只作引用基准点，但全表必须唯一（#295；M117 曾被两票撞号，已改正）
 // ——重号由 gate_shape 随 --verify 秒级核对。
 /** 本分片条数（门 1）：增删条目必须同步改它，理由见 tools/mutation-check.mjs 头注 */
-export const COUNT = 2703; // #864 +8（M18670-M18677：K12/K13/K14 各一条指令方法名写错、各一条头部检查不接线，K12/K13/K14 的 select_com 不转交；K12/K13/K14 的 COM 头部检查条目与 K12 的 select_com 条目改挂新结构） // #862 +10（M18650-M18659：K4-K7 各一条指令方法名写错、各一条头部检查不接线、K6/K7 的 select_com 不转交；K4/K5 的 select_com 条目原地改写） // #861 +9（M18619-M18627：指令口上按训练指令枚举拆成 com_<编号> 方法——方法名前缀写错、高级 COM 漏枚举、反查偏移一格、反查一律早退、K0/K1/K2/K3 各一条方法名写错、K0 头部检查不接线） // #860 +9（M18610-M18618：口上调用不再临时改写 TARGET + 调教后遗留变量参数化） // #857 +14（M15577-M15590：K12/K13/K15/K903/K11/K14 的口上子类——不进工厂、族注册直挂本体、select_com 不转交、奖赏结算钩子丢实参适配、零参钩子丢适配、COM 钩子改指别的本体） // #858：-11（删 17 条 K904 复制品的条目、加 6 条 M18517-M18522：K19 迁口上子类、K904 改为继承——不进工厂、素质错格、指令分支与语尾钩子不转交、EVENTEND #LATER 漏接线、K904 注册时退回父类；另 M6072/M6500/M6502 各合并两条、M6505 改锚点） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35 // 此前：#856 +7（M15570-M15576：K6/K7/K8/K9/K10 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、裸注册号写错、子类未导出、实参适配丢失） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35；#832 -4（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：删除门面/生成器/命名表/属性检查与随之失效的断言）；#832 改锚 8 条（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：门面访问器写法改为开发套件访问器，语义不变）
+export const COUNT = 2705; // #864 +10（M18670-M18679：K12/K13/K14/K15 各一条指令方法名写错、各一条头部检查不接线，K12/K13/K14 的 select_com 不转交；K12-K15 的 COM 头部检查条目与 K12/K15 的 select_com 条目改挂新结构） // #862 +10（M18650-M18659：K4-K7 各一条指令方法名写错、各一条头部检查不接线、K6/K7 的 select_com 不转交；K4/K5 的 select_com 条目原地改写） // #861 +9（M18619-M18627：指令口上按训练指令枚举拆成 com_<编号> 方法——方法名前缀写错、高级 COM 漏枚举、反查偏移一格、反查一律早退、K0/K1/K2/K3 各一条方法名写错、K0 头部检查不接线） // #860 +9（M18610-M18618：口上调用不再临时改写 TARGET + 调教后遗留变量参数化） // #857 +14（M15577-M15590：K12/K13/K15/K903/K11/K14 的口上子类——不进工厂、族注册直挂本体、select_com 不转交、奖赏结算钩子丢实参适配、零参钩子丢适配、COM 钩子改指别的本体） // #858：-11（删 17 条 K904 复制品的条目、加 6 条 M18517-M18522：K19 迁口上子类、K904 改为继承——不进工厂、素质错格、指令分支与语尾钩子不转交、EVENTEND #LATER 漏接线、K904 注册时退回父类；另 M6072/M6500/M6502 各合并两条、M6505 改锚点） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35 // 此前：#856 +7（M15570-M15576：K6/K7/K8/K9/K10 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、裸注册号写错、子类未导出、实参适配丢失） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35；#832 -4（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：删除门面/生成器/命名表/属性检查与随之失效的断言）；#832 改锚 8 条（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：门面访问器写法改为开发套件访问器，语义不变）
 
 export default [
   {
@@ -21337,93 +21337,87 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3514 K15 COM 头部检查①TEQUIP:45 条件改错（#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
-    return 0;
-  }`,
-    replace: `  if (EraChara.get(target).tequip.get(46) && era_flag.selectcom != 45) {  // 变异
-    return 0;
-  }`,
+    find: `    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
+      return false;
+    }`,
+    replace: `    if (EraChara.get(target).tequip.get(46) && era_flag.selectcom != 45) {  // 变异
+      return false;
+    }`,
     tests: ['kojo-k15-clever'],
     must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
   },
   {
     desc: 'M3515 K15 COM 头部检查②失神条件反转（#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `  if (era_tflag.get(899)) {
-    // TFLAG:899（失神）
-    return 0;
-  }`,
-    replace: `  if (!era_tflag.get(899)) {  // 变异
-    // TFLAG:899（失神）
-    return 0;
-  }`,
+    find: `    if (era_tflag.get(899)) {
+      // TFLAG:899（失神）
+      return false;
+    }`,
+    replace: `    if (!era_tflag.get(899)) {  // 变异
+      // TFLAG:899（失神）
+      return false;
+    }`,
     tests: ['kojo-k15-clever'],
     must_mention: '失神检查跳过',
   },
   {
     desc: 'M3516 K15 COM 头部检查③TEQUIP:89 分发对象改错（DOG 改 COLOSSEUM，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: '    await dog_kojo_15(rand_n); // CALL DOG_KOJO_15',
-    replace: `    await colosseum_kojo_15(rand_n); // 变异：调用对象改错`,
+    find: '      await this.dog_kojo(rand_n); // CALL DOG_KOJO_15',
+    replace: `      await this.colosseum_kojo(rand_n); // 变异：调用对象改错`,
     tests: ['kojo-k15-clever'],
     must_mention: '兽奸（TEQUIP:89）：岔进本文件真身 DOG_KOJO_15',
   },
   {
     desc: 'M3517 K15 COM 头部检查④TEQUIP:55 分发对象改错（COLOSSEUM 改 DOG，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: '    await colosseum_kojo_15(rand_n); // CALL COLOSSEUM_KOJO_15',
-    replace: `    await dog_kojo_15(rand_n); // 变异：调用对象改错`,
+    find: '      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_15',
+    replace: `      await this.dog_kojo(rand_n); // 变异：调用对象改错`,
     tests: ['kojo-k15-clever'],
     must_mention: '死斗场（TEQUIP:55）：岔进本文件真身 COLOSSEUM_KOJO_15',
   },
   {
     desc: 'M3518 K15 COM 头部被插入 ASSI 检查（整行注释，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `
-  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {`,
-    replace: `
-  if (era_flag.assi > 0 && era_flag.assiplay) {
-    return 0; // 变异：插入 ASSI 检查
-  }
-  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {`,
+    find: `    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {`,
+    replace: `    if (era_flag.assi > 0 && era_flag.assiplay) {
+      return false; // 变异：插入 ASSI 检查
+    }
+    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {`,
     tests: ['kojo-k15-clever'],
     must_mention: 'K15 无 ASSI 检查，助手调教也出声',
   },
   {
     desc: 'M3519 K15 COM 头部被插入 TALENT:9 检查（源无此道，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `    await colosseum_kojo_15(rand_n); // CALL COLOSSEUM_KOJO_15
-    return 0;
-  }
-
-  if (era_flag.selectcom == 0) {`,
-    replace: `    await colosseum_kojo_15(rand_n); // CALL COLOSSEUM_KOJO_15
-    return 0;
-  }
-  if (EraChara.get(target).talent.get(9) == 1) {
-    return 0; // 变异：插入 TALENT:9 检查
-  }
-
-  if (era_flag.selectcom == 0) {`,
+    find: `      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_15
+      return false;
+    }`,
+    replace: `      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_15
+      return false;
+    }
+    if (EraChara.get(target).talent.get(9) == 1) {
+      return false; // 变异：插入 TALENT:9 检查
+    }`,
     tests: ['kojo-k15-clever'],
     must_mention: 'K15 无 TALENT:9 检查',
   },
   {
     desc: 'M3520 K15 COM 头部被插入 TEQUIP:90 检查（源无此道，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `  if (era_tflag.get(899)) {
-    // TFLAG:899（失神）
-    return 0;
-  }
-  if (EraChara.get(target).tequip.get(89)) {`,
-    replace: `  if (era_tflag.get(899)) {
-    // TFLAG:899（失神）
-    return 0;
-  }
-  if (EraChara.get(target).tequip.get(90)) {
-    return 0; // 变异：插入 TEQUIP:90 检查
-  }
-  if (EraChara.get(target).tequip.get(89)) {`,
+    find: `    if (era_tflag.get(899)) {
+      // TFLAG:899（失神）
+      return false;
+    }
+    if (EraChara.get(target).tequip.get(89)) {`,
+    replace: `    if (era_tflag.get(899)) {
+      // TFLAG:899（失神）
+      return false;
+    }
+    if (EraChara.get(target).tequip.get(90)) {
+      return false; // 变异：插入 TEQUIP:90 检查
+    }
+    if (EraChara.get(target).tequip.get(89)) {`,
     tests: ['kojo-k15-clever'],
     must_mention: 'K15 无 TEQUIP:90 检查',
   },
@@ -21732,15 +21726,15 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M3552 K15 眼罩开始首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
     find: `EraChara.get(target).cflag.set(344, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&`,
-    replace: `      EraChara.get(target).cflag.set(344, 2) ;
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&`,
+        return 0;
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&`,
+    replace: `        EraChara.get(target).cflag.set(344, 2) ;
+        return 0;
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&`,
     tests: ['kojo-k15-clever'],
     must_mention: '眼罩开始初回 → 1',
   },
@@ -31900,11 +31894,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M15584 K15 的指令分支钩子转交到迁移前的 COM 本体失败（改指别的本体）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `  async select_com(...args) {
-    return kojo_message_com_15(...args);
+    find: `  async select_com(rand) {
+    return run_select_com(this, rand);
   }`,
     replace:
-      '  async select_com(...args) {\n    return k15_kojo2(...args); // 变异：改指别的本体\n  }',
+      '  async select_com(rand) {\n    return k15_kojo2(rand); // 变异：改指别的本体\n  }',
     tests: ['kojo-k15-clever'],
     must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
   },
@@ -32565,5 +32559,21 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   }`,
     tests: ['kojo-k13-protector'],
     must_mention: '爱抚初回（CFLAG:301==0 且 MARK:2<2）：拒绝 + 推进到 1',
+  },
+  {
+    desc: 'M18678 K15 指令方法名写错（com_0 改 com_99，爱抚静默）（#864）',
+    file: 'ere/kojo/kojo-k15-clever.js',
+    find: '  async com_0(rand) {',
+    replace: '  async com_99(rand) { // 变异：方法名错',
+    tests: ['kojo-k15-clever'],
+    must_mention: '爱抚初回（CFLAG:301==0 且 MARK:2<2）：嫌弃 + 推进到 1',
+  },
+  {
+    desc: 'M18679 K15 头部检查不接线（header_checks 改名，跳过判定全部失守）（#864）',
+    file: 'ere/kojo/kojo-k15-clever.js',
+    find: '  async header_checks(rand) {',
+    replace: '  async header_check(rand) { // 变异：检查不接线',
+    tests: ['kojo-k15-clever'],
+    must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
   },
 ];
