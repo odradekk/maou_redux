@@ -746,7 +746,7 @@ export default [
     find: '"人类牧场设定":\n  id: 614\n  name: "ranch_display_settings"\n  type: "number"\n',
     replace: '',
     tests: ['train-table-names'],
-    must_mention: 'flag:614（Flag.yml 无此序号',
+    must_mention: 'FLAG:614 人类牧场设定',
   },
   {
     desc: 'M18402 Flag.yml 的「勇者基础等级修正」序号改成 62（flag 侧唯一的 add 落回未登记的 60，NaN 又回来）（#830）',
@@ -910,7 +910,8 @@ export default [
     desc: 'M18421 序号插值的地址不再计入「动态地址」（跳过数归零，「全跳过也算绿」失去可见性）（#970）',
     file: 'test/static-address-declared.test.js',
     find: '    const index = parts[parts.length - 1];\n    if (!/^-?\\d+$/.test(index)) {\n      addresses += 1;\n      dynamic += 1;\n      continue;\n    }',
-    replace: '    if (!/^-?\\d+$/.test(index)) {\n      continue;\n    }',
+    replace:
+      '    const index = parts[parts.length - 1];\n    if (!/^-?\\d+$/.test(index)) {\n      continue;\n    }',
     tests: ['static-address-declared'],
     must_mention: '处动态地址',
   },
