@@ -304,8 +304,8 @@ export default [
   make(
     8338,
     'LOOKS 表「阴毛浓密」的阈值 150 收到 140（验收探针：表本身零断言）',
-    "      overwrite(t(arg, 310) > 150, '阴毛浓密的');",
-    "      overwrite(t(arg, 310) > 140, '阴毛浓密的');",
+    "      overwrite(EraChara.get(arg).talent.get(310) > 150, '阴毛浓密的');",
+    "      overwrite(EraChara.get(arg).talent.get(310) > 140, '阴毛浓密的');",
     '阴毛浓密的',
     {
       file: 'ere/kojo/kojo-dungeon-bitch-log.js',
@@ -315,8 +315,8 @@ export default [
   make(
     8339,
     'LOOKS 表「忧郁的样子」的癖档位 11 改成 12',
-    "      overwrite(t(arg, 313) === 11, '忧郁的样子');",
-    "      overwrite(t(arg, 313) === 12, '忧郁的样子');",
+    "      overwrite(EraChara.get(arg).talent.get(313) === 11, '忧郁的样子');",
+    "      overwrite(EraChara.get(arg).talent.get(313) === 12, '忧郁的样子');",
     '忧郁的样子',
     {
       file: 'ere/kojo/kojo-dungeon-bitch-log.js',
@@ -326,8 +326,8 @@ export default [
   make(
     8340,
     'LOOKS 表「迷路的」读回 TALENT 族（返工修掉的族错：源是 CFLAG:ARG:509）',
-    "      overwrite((era.get(`cflag:${arg}:509`) || 0) === 1, '迷路的');",
-    "      overwrite(t(arg, 509) === 1, '迷路的');",
+    "      overwrite(EraChara.get(arg).cflag.get(509) === 1, '迷路的');",
+    "      overwrite(EraChara.get(arg).talent.get(509) === 1, '迷路的');",
     '迷路的',
     {
       file: 'ere/kojo/kojo-dungeon-bitch-log.js',
