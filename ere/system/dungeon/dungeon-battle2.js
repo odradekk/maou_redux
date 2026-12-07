@@ -47,7 +47,7 @@ const { default_rand } = require('#/utils/numeric');
 const { EQUIP_EFFECT } = require('#/data/equip-const');
 const { SETTING_MASK } = require('#/data/setting-const');
 const { chara_name } = require('#/utils/callname-utils');
-const { she } = require('#/utils/chara-utils');
+
 /** 名字承载（#5 决议） */
 
 /** 阴核(ARG) 称呼（已内联） */
@@ -725,7 +725,9 @@ async function spy_battle(arg0, arg1, rand) {
   if (rand(3) === 0) {
     // 謎の薬投与
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-      era.print(`${chara_name(arg0)}对${chara_name(arg1)}谎称说有去除疲劳的药，`);
+      era.print(
+        `${chara_name(arg0)}对${chara_name(arg1)}谎称说有去除疲劳的药，`,
+      );
       era.print(`给${battle.she(arg1)}煎服了桃色的草……`);
       era.print(`${chara_name(arg1)}并不知这其实是一种媚药……`);
       era.print(`欲情点数+${10 + technique * 8}`);

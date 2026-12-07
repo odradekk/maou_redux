@@ -303,7 +303,9 @@ async function town_hoshounin(arg) {
   }
   const local = EraChara.get(0).cflag.level * 8 + 500; // （CFLAG:0:9 = 魔王等级）
   if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
-    era.print(`作为担保人的${chara_name(arg)}又去借钱了，债务增加了${local}点……`);
+    era.print(
+      `作为担保人的${chara_name(arg)}又去借钱了，债务增加了${local}点……`,
+    );
   }
   EraChara.get(arg).cflag.debt -= local; // CFLAG:582 -= LOCAL（patch 门面）
 }
@@ -490,7 +492,9 @@ async function town_pt_planning(pm0, pm1, pm2, rand_n) {
     EraChara.get(pm[0]).talent.evil_woman;
   if (hero_or_die) {
     if (era_flag.game_settings & SETTING_MASK.SHOW_BATTLE_LOG) {
-      era.print(`满腔热血的${chara_name(pm[0])}的队伍决定向地下城的最深处进发。`);
+      era.print(
+        `满腔热血的${chara_name(pm[0])}的队伍决定向地下城的最深处进发。`,
+      );
     }
     for (const cid of pm) {
       if (cid > 0) {
