@@ -16,11 +16,11 @@
  * 路径 → 检查」的端到端证明（test/passout.test.js）。
  *
  * 实现说明（有意偏离，均注明依据）：
- *   - G / X / Y（passout_message 尾部写给 passout_palam_up 读的三个
- *     跨函数值）不落表，模块级承载（#214 A/S 同款结论：跨函数
- *     显式传递的结构，此处跨的是 message → palam_up 的调用间隙，且
- *     CFLAG:99 剪裁路径会跳过 message——跳过时残留旧值，模块级
- *     let 恰好同构）。
+ *   - G / X / Y（passout_message 尾部算给 passout_palam_up 读的三个
+ *     计数和）由 passout_message 作为返回值交出，passout_text 原样传给
+ *     调用方，source-check 再交给 passout_palam_up——不再落模块级让。
+ *     CFLAG:99 剪裁路径跳过 message 时没有值可交（全库零写点，见文件尾），
+ *     passout_palam_up 按全 0 处理。
  *   - passout_text 恢复分支里一段被注释掉的调用（设 TFLAG:200 = 12 后
  *     调 self_kojo；注记理由「TFLAG:200 が中身違うのでスルー」＝此处
  *     TFLAG:200 内容不同，跳过）维持不启用——self_kojo 的分发族
@@ -50,10 +50,7 @@ const up = (id, i) => EraChara.get(id).delta.get(i);
 const add_up = (id, i, v) => EraChara.get(id).delta.add(i, v);
 const zero_up = (id, i) => EraChara.get(id).delta.set(i, 0);
 
-// G/X/Y：passout_message 尾写、passout_palam_up 读（头注——不落表）
-let G = 0; // 精液系计数和（868+869+870+874+875+876）
-let X = 0; // 装备系计数和（取负，867+877+878+866+879+864+865+880+881）
-let Y = 0; // 膣内/肛内精液计数和（871+872）
+// G/X/Y：passout_message 尾算、经返回值交给 passout_palam_up（头注）
 
 /**
  * passout_check：失神判定。
@@ -150,13 +147,16 @@ async function passout_check(rand) {
  * passout_text：失神瞬间的清零 + 每回合的精液/装备计数 +
  * 装备快照（初回）/ 变化检测（次回起，未失神回合同样跑 else 分支）+
  * 失神文案（895 分档 / 恢复 / 依然未醒）。
- * @returns {Promise<void>}
+ * @returns {Promise<{g: number, x: number, y: number}|undefined>} 恢复分支
+ *   跑了 passout_message 时是它交出的 G/X/Y 计数和，否则 undefined
  */
 async function passout_text() {
   const cid = era_flag.target;
   const com = era_flag.selectcom || 0;
   const cflag74 = () => EraChara.get(cid).cflag.get(74);
   const condom = () => EraChara.get(cid).tequip.get(35); // TEQUIP:35（属主 event）
+  /** 恢复分支交给 passout_palam_up 的 G/X/Y（未跑 message 时 undefined） */
+  let passout_accum;
 
   // 失神瞬间：864-894 全清（REPEAT 31）
   if (tflag(895) > 0) {
@@ -372,7 +372,7 @@ async function passout_text() {
       era.print(`${chara_name(cid)}恢复了意识。`);
       await era.waitAnyKey();
       if (EraChara.get(cid).cflag.get(99) === 0) {
-        await passout_message();
+        passout_accum = await passout_message();
       }
       // 此处原样保留被注释掉的 TFLAG:200 = 12 / 调 SELF_KOJO——头注
     } else {
@@ -381,15 +381,16 @@ async function passout_text() {
       era.print(`${chara_name(cid)}依然未醒来。`);
     }
   }
+  return passout_accum;
 }
 
 /**
  * passout_message：恢复时的大段地の文章。
  * 按 TFLAG:868-882 的计数与 -1 标记选支，从上到下优先：挿しっぱ无 →
  * 处女丧失 → 膣内精液 → 肛内精液 → 触手污液 → 全身精液 → 插入系装备 →
- * 装具 → 被虐具 → 媚药利尿 → 情景 → 触手。尾段写 G/X/Y 给
+ * 装具 → 被虐具 → 媚药利尿 → 情景 → 触手。尾段把 G/X/Y 算成返回值交给
  * passout_palam_up（头注）。
- * @returns {Promise<void>}
+ * @returns {Promise<{g: number, x: number, y: number}>} G/X/Y 计数和
  */
 async function passout_message() {
   const cid = era_flag.target;
@@ -634,10 +635,10 @@ async function passout_message() {
     await era.waitAnyKey();
   }
 
-  // G/X/Y 结算（passout_palam_up 读，头注）
-  G =
+  // G/X/Y 结算：作为返回值交给 passout_palam_up（头注）
+  const g =
     tflag(868) + tflag(869) + tflag(870) + tflag(874) + tflag(875) + tflag(876);
-  X =
+  const x =
     tflag(867) +
     tflag(877) +
     tflag(878) +
@@ -647,8 +648,8 @@ async function passout_message() {
     tflag(865) +
     tflag(880) +
     tflag(881);
-  Y = tflag(871) + tflag(872);
-  X = -X; // 取负
+  const y = tflag(871) + tflag(872);
+  return { g, x: -x, y }; // X 取负
 }
 
 /**
@@ -685,11 +686,14 @@ function passout_palam_check() {
  * 暂存按 (12 - TFLAG:899) 与 (TFLAG:899 - 2) 折算后放大返还
  * （G/X/Y 的乘算、处女丧失 873 的翻倍、刻印/顺从/爱慕的 Z 折扣），
  * 尾段把 896-899 复位。
+ * @param {{g: number, x: number, y: number}} [passout] passout_text（或
+ *   passout_message）交出的 G/X/Y 计数和；缺省全 0（CFLAG:99 剪裁路径）
  * @returns {void}
  */
-function passout_palam_up() {
+function passout_palam_up(passout = { g: 0, x: 0, y: 0 }) {
   const cid = era_flag.target;
   const t899 = tflag(899);
+  const { g: G, x: X, y: Y } = passout;
   let a = tflag(883) * (12 - t899);
   let b = tflag(884) * (12 - t899);
   let c = tflag(885) * (12 - t899);

@@ -3526,7 +3526,7 @@ async function handle_source_check(auto = false) {
     // 失神文本（J6 真身）。两分支（TFLAG:899 < 1 与 ≥ 1）都调
     // PASSOUT_TEXT——未失神回合跑快照 else 段（装备变化的 -1 标记），失神
     // 中另按相位调参数暂存（== 2）/ 回流（== 3，含刻印复查与口上）
-    await passout_text();
+    const passout_accum = await passout_text();
     if (
       era_tflag.get(896) === 2 ||
       era_tflag.get(897) === 2 ||
@@ -3539,7 +3539,7 @@ async function handle_source_check(auto = false) {
       era_tflag.get(897) === 3 ||
       era_tflag.get(898) === 3
     ) {
-      passout_palam_up();
+      passout_palam_up(passout_accum);
       mark_got_check();
       await kojo_message_markcng();
     }
