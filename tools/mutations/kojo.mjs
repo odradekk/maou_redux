@@ -376,6 +376,7 @@ export default [
       return false;
     }`,
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
   },
   {
@@ -396,6 +397,7 @@ export default [
       return false;
     }`,
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '失神（TFLAG:899）：静默跳过',
   },
   {
@@ -409,6 +411,7 @@ export default [
       return false;
     }`,
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '兽奸（TEQUIP:89）：岔进本文件真身 DOG_KOJO_4',
   },
   {
@@ -421,6 +424,7 @@ export default [
       return false;
     }`,
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '触手（TEQUIP:90）：静默跳过',
   },
   {
@@ -434,70 +438,85 @@ export default [
       return false;
     }`,
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '死斗场（TEQUIP:55）：岔进本文件真身 COLOSSEUM_KOJO_4',
   },
   {
     desc: 'M1755 K4 爱撫初回刻印分档删（MARK:2 >= 2 分支丢失，#235）',
     file: 'ere/kojo/kojo-k4-stoic.js',
-    find: '      if (EraChara.get(target).mark.get(2) >= 2) {\n        await era.printAndWait(`「唔～唔……」「哼，这不挺配合的嘛！」`);\n      } else {',
+    find: "      if (EraChara.get(target).mark.get(2) >= 2) {\n        await k4_com_kojo['com-0-1']();\n      } else {",
     replace:
-      '      if (EraChara.get(target).mark.get(2) >= 3) {\n        await era.printAndWait(`「唔～唔……」「哼，这不挺配合的嘛！」`); // 变异\n      } else {',
+      "      if (EraChara.get(target).mark.get(2) >= 3) {\n        await k4_com_kojo['com-0-1']();\n      } else {",
+
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '爱撫初回的刻印分档（MARK:2 >= 2）：配合台词',
   },
   {
     desc: 'M1756 K4 爱撫初回推进写错（CFLAG:301 = 1 改 2，#235）',
     file: 'ere/kojo/kojo-k4-stoic.js',
-    find: '        await era.printAndWait(`「讨厌！这变态！」`);\n      }\n      EraChara.get(target).cflag.set(301, 1);\n      return 0;',
+    find: "        await k4_com_kojo['com-0-2']();\n      }\n      EraChara.get(target).cflag.set(301, 1);\n      return 0;",
     replace:
-      '        await era.printAndWait(`「讨厌！这变态！」`);\n      }\n      EraChara.get(target).cflag.set(301, 2);\n      return 0;',
+      "        await k4_com_kojo['com-0-2']();\n      }\n      EraChara.get(target).cflag.set(301, 2);\n      return 0;",
+
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention:
       '爱撫初回（CFLAG:301 == 0 且 MARK:2 < 2）：一句拒绝 + 推进到 1',
   },
   {
     desc: 'M1757 K4 爱撫淫乱档推进写错（CFLAG:301 = 6 改 5，#235）',
     file: 'ere/kojo/kojo-k4-stoic.js',
-    find: '          `「唔…噢～…再弄，再弄我……胸，胸部也好……那里！……还有屁股，再揉啊～～…」`,\n        );\n        EraChara.get(target).cflag.set(301, 6);',
+    find: "        await k4_com_kojo['com-0-3']();\n        EraChara.get(target).cflag.set(301, 6);",
     replace:
-      '          `「唔…噢～…再弄，再弄我……胸，胸部也好……那里！……还有屁股，再揉啊～～…」`,\n        );\n        EraChara.get(target).cflag.set(301, 5);',
+      "        await k4_com_kojo['com-0-3']();\n        EraChara.get(target).cflag.set(301, 5);",
+
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '淫乱 TALENT:76 → CFLAG:301 = 6',
   },
   {
     desc: 'M1758 K4 爱撫爱慕档推进写错（CFLAG:301 = 5 改 4，#235）',
     file: 'ere/kojo/kojo-k4-stoic.js',
-    find: '          `「那么细腻，温柔的手法……人家会……啊！……噢～啊啊！……有，有感觉了～～…」`,\n        );\n        EraChara.get(target).cflag.set(301, 5);',
+    find: "        await k4_com_kojo['com-0-4']();\n        EraChara.get(target).cflag.set(301, 5);",
     replace:
-      '          `「那么细腻，温柔的手法……人家会……啊！……噢～啊啊！……有，有感觉了～～…」`,\n        );\n        EraChara.get(target).cflag.set(301, 4);',
+      "        await k4_com_kojo['com-0-4']();\n        EraChara.get(target).cflag.set(301, 4);",
+
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '爱慕 TALENT:85 → CFLAG:301 = 5',
   },
   {
     desc: 'M1759 K4 爱撫屈服Lv3档推进写错（CFLAG:301 = 4 改 3，#235）',
     file: 'ere/kojo/kojo-k4-stoic.js',
-    find: '        await era.printAndWait(`「啊…好…那里……」`);\n        EraChara.get(target).cflag.set(301, 4);',
+    find: "        await k4_com_kojo['com-0-5']();\n        EraChara.get(target).cflag.set(301, 4);",
     replace:
-      '        await era.printAndWait(`「啊…好…那里……」`);\n        EraChara.get(target).cflag.set(301, 3);',
+      "        await k4_com_kojo['com-0-5']();\n        EraChara.get(target).cflag.set(301, 3);",
+
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '屈服刻印Lv3 → 4',
   },
   {
     desc: 'M1760 K4 爱撫屈服Lv2档推进写错（CFLAG:301 = 3 改 2，#235）',
     file: 'ere/kojo/kojo-k4-stoic.js',
-    find: '        await era.printAndWait(`「快住手啊……再这样摸的话……我会………」`);\n        EraChara.get(target).cflag.set(301, 3);',
+    find: "        await k4_com_kojo['com-0-6']();\n        EraChara.get(target).cflag.set(301, 3);",
     replace:
-      '        await era.printAndWait(`「快住手啊……再这样摸的话……我会………」`);\n        EraChara.get(target).cflag.set(301, 2);',
+      "        await k4_com_kojo['com-0-6']();\n        EraChara.get(target).cflag.set(301, 2);",
+
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '屈服刻印Lv2 → 3',
   },
   {
     desc: 'M1761 K4 爱撫それ以外档推进写错（CFLAG:301 = 2 改 1，#235）',
     file: 'ere/kojo/kojo-k4-stoic.js',
-    find: '        await era.printAndWait(`「变态！！…完全不舒服，不要再摸了！」`);\n        EraChara.get(target).cflag.set(301, 2);',
+    find: "        await k4_com_kojo['com-0-7']();\n        EraChara.get(target).cflag.set(301, 2);",
     replace:
-      '        await era.printAndWait(`「变态！！…完全不舒服，不要再摸了！」`);\n        EraChara.get(target).cflag.set(301, 1);',
+      "        await k4_com_kojo['com-0-7']();\n        EraChara.get(target).cflag.set(301, 1);",
+
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: 'それ以外（MARK:2 <= 1）→ 2',
   },
   {
@@ -512,15 +531,18 @@ export default [
         (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 1)
       ) {`,
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '阶段耗尽后（FLAG:7 == 1）静默',
   },
   {
     desc: 'M1763 K4 DOG_KOJO 初回推进写错（CFLAG:301 = 1 改 0，#235）',
     file: 'ere/kojo/kojo-k4-stoic.js',
-    find: '        await era.printAndWait(`「讨，讨厌！别舔啊！」`);\n      }\n      EraChara.get(target).cflag.set(301, 1);\n      return 0;',
+    find: "        await k4_dog_kojo['dog-2']();\n      }\n      EraChara.get(target).cflag.set(301, 1);\n      return 0;",
     replace:
-      '        await era.printAndWait(`「讨，讨厌！别舔啊！」`);\n      }\n      EraChara.get(target).cflag.set(301, 0);\n      return 0;',
+      "        await k4_dog_kojo['dog-2']();\n      }\n      EraChara.get(target).cflag.set(301, 0);\n      return 0;",
+
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '兽奸爱撫初回（DOG_KOJO_4 CFLAG:301 == 0 且 MARK:2 < 2）',
   },
   {
@@ -532,6 +554,7 @@ export default [
     replace: `  const A =
     (EraChara.get(target).delta.get(11) || 0);`,
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '处女丧失 A >= 500 落それ以外档（UP:12 参与加算）',
   },
   {
@@ -540,6 +563,7 @@ export default [
     find: '    EraChara.get(target).cflag.set(297, 1);',
     replace: '    EraChara.get(target).cflag.set(297, 0);',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '苦痛刻印Lv3 CFLAG:297 = 1',
   },
   {
@@ -548,6 +572,7 @@ export default [
     find: '    EraChara.get(target).cflag.set(298, 1);',
     replace: '    EraChara.get(target).cflag.set(298, 0);',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '快乐刻印Lv3 CFLAG:298 = 1',
   },
   {
@@ -556,6 +581,7 @@ export default [
     find: '    EraChara.get(target).cflag.set(299, 1);',
     replace: '    EraChara.get(target).cflag.set(299, 0);',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '屈服刻印Lv3 CFLAG:299 = 1',
   },
   {
@@ -564,6 +590,7 @@ export default [
     find: '    EraChara.get(target).cflag.set(300, 1);',
     replace: '    EraChara.get(target).cflag.set(300, 0);',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '反抗刻印Lv3',
   },
   {
@@ -572,6 +599,7 @@ export default [
     find: '      EraChara.get(target).cflag.set(261, 1);',
     replace: '      EraChara.get(target).cflag.set(261, 0);',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '调教后自慰（TFLAG:13 == 1）：それ以外初回 → CFLAG:261 = 1',
   },
   {
@@ -589,6 +617,7 @@ export default [
     find: '    EraChara.get(target).cflag.set(651, 1);',
     replace: '    // 变异：cflag:651 推进丢',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: 'NTR_KOUJO P == 1（处女丧失）',
   },
   {
@@ -598,6 +627,7 @@ export default [
     replace:
       "  4: {\n    tiers: ['哦！', '哦！', '啦……。', '吧……算是……。', '什么的……。'], // 变异",
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: 'GOBI_KOUJO ARG:0 == 1-5 各支与 0 随机三选一',
   },
   {
@@ -610,11 +640,12 @@ export default [
   },
   {
     desc: 'M1774 K4 插值槽位错配（CALLNAME:MASTER 与 NAME:MASTER 混，#235 保真；#640 起由行为断言守）',
-    file: 'ere/kojo/kojo-k4-stoic.js',
-    find: '      `四脚爬爬，扭动着腰，用炽热的视线仰视着${master_name}。`,\n    );',
-    replace:
-      '      `四脚爬爬，扭动着腰，用炽热的视线仰视着${target_name}。`,\n    ); // 变异：填错孔',
+    file: 'ere/kojo/kojo-k4-stoic/event-train.kojo',
+    find: '- 四脚爬爬，扭动着腰，用炽热的视线仰视着%MASTER%。',
+    replace: '- 四脚爬爬，扭动着腰，用炽热的视线仰视着%TARGET%。',
+
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '仰视着你',
   },
 
@@ -20731,6 +20762,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     return 0;
   }`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '自身检查①口上开关',
   },
 
@@ -20740,6 +20772,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(201, 1);',
     replace: '    EraChara.get(target).cflag.set(201, 2) ; // （变异）',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '初调教推进到 1',
   },
   {
@@ -20750,6 +20783,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `      EraChara.get(target).cflag.set(650, 1) ; // （变异）
     } else {`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'NTR 开关解除',
   },
   {
@@ -20758,6 +20792,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(201, 2);',
     replace: '    EraChara.get(target).cflag.set(201, 3) ; // （变异）',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '屈服Lv1 推进到 2',
   },
   {
@@ -20766,6 +20801,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(201, 3);',
     replace: '    EraChara.get(target).cflag.set(201, 4) ; // （变异）',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '屈服Lv2 推进到 3',
   },
   {
@@ -20774,6 +20810,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(201, 4);',
     replace: '    EraChara.get(target).cflag.set(201, 5) ; // （变异）',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '屈服Lv3 推进到 4',
   },
   {
@@ -20782,6 +20819,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(201, 5);',
     replace: '    EraChara.get(target).cflag.set(201, 6) ; // （变异）',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '淫乱推进到 5',
   },
   {
@@ -20790,31 +20828,18 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(201, 6);',
     replace: '    EraChara.get(target).cflag.set(201, 7) ; // （变异）',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '爱慕推进到 6',
   },
   {
     desc: 'M3312 K13 屈服Lv2 的 &&/|| 混写按 C 式读错（157 被提到整个 || 之前，#244/#517）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `} else if (
-    EraChara.get(target).cflag.get(201) < 3 &&
-    EraChara.get(target).mark.get(2) == 2
-  ) {
-    era.drawLine();
-    if (
-      (EraChara.get(target).talent.get(157) &&
-        EraChara.get(target).talent.get(110)) ||
-      EraChara.get(target).talent.get(114) ||
-      EraChara.get(target).talent.get(119)
-    ) {`,
-    replace: `  } else if (EraChara.get(target).cflag.get(201) < 3 && EraChara.get(target).mark.get(2) == 2) {
-    era.drawLine();
-    if (
-      EraChara.get(target).talent.get(157) &&
-      (EraChara.get(target).talent.get(110) ||
-        EraChara.get(target).talent.get(114) ||
-        EraChara.get(target).talent.get(119))
-    ) {`,
+    find: "  } else if (\n    EraChara.get(target).cflag.get(201) < 3 &&\n    EraChara.get(target).mark.get(2) == 2\n  ) {\n    await k13_event_train_kojo['event-train-23']();\n    if (\n      (EraChara.get(target).talent.get(157) &&\n        EraChara.get(target).talent.get(110)) ||\n      EraChara.get(target).talent.get(114) ||\n      EraChara.get(target).talent.get(119)\n    ) {",
+    replace:
+      "  } else if (\n    EraChara.get(target).cflag.get(201) < 3 &&\n    EraChara.get(target).mark.get(2) == 2\n  ) {\n    await k13_event_train_kojo['event-train-23']();\n    if (\n      EraChara.get(target).talent.get(157) &&\n      (EraChara.get(target).talent.get(110) ||\n        EraChara.get(target).talent.get(114) ||\n        EraChara.get(target).talent.get(119))\n    ) {",
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention:
       '157 && 110 || 114 || 119：同层 && … ||，左结合与 C 式同值，非缺陷',
   },
@@ -20824,6 +20849,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: `  if (EraChara.get(target).mark.get(3) == 3 && era_flag.kojo_switch == 2) {`,
     replace: `  if (EraChara.get(target).mark.get(3) == 2 && era_flag.kojo_switch == 2) { // 变异`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'K13_KOJO2 反抗刻印Lv3',
   },
   {
@@ -20834,6 +20860,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   }`,
     replace: '  if (false) { // 变异\n    return 0;\n  }',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'EVENTEND BASE:0<=0（角色死亡）静默跳过',
   },
   {
@@ -20846,6 +20873,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       return false;
     }`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
   },
   {
@@ -20858,6 +20886,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       return false;
     }`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '失神（TFLAG:899）：静默跳过',
   },
   {
@@ -20868,6 +20897,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `      // 变异：不调 DOG_KOJO_13
       return false;`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '兽奸（TEQUIP:89）：岔进本文件真身 DOG_KOJO_13',
   },
   {
@@ -20878,6 +20908,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `      // 变异：不调 COLOSSEUM_KOJO_13
       return false;`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '死斗场（TEQUIP:55）：岔进本文件真身 COLOSSEUM_KOJO_13',
   },
   {
@@ -20890,38 +20921,40 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       }
       EraChara.get(target).cflag.set(301, 2) ; // （变异）`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '爱抚初回推进到 1',
   },
   {
     desc: 'M3321 K13 爱抚初回刻印分档删（MARK:2>=2 改 >=3，#244）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `      if (EraChara.get(target).mark.get(2) >= 2) {
-        await era.printAndWait(\`「噫、再这样摸下去的话……不行了！」\`);`,
-    replace: `      if (EraChara.get(target).mark.get(2) >= 3) { // 变异
-        await era.printAndWait(\`「噫、再这样摸下去的话……不行了！」\`);`,
+    find: "      if (EraChara.get(target).mark.get(2) >= 2) {\n        await k13_com_kojo['com-0-2']();",
+    replace:
+      "      if (EraChara.get(target).mark.get(2) >= 3) {\n        await k13_com_kojo['com-0-2']();",
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '爱抚初回刻印推进到 1',
   },
   {
     desc: 'M3322 K13 爱抚淫乱档推进写错（CFLAG:301=6 改 5，#244）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `await era.printAndWait(\`「啊、啊……快点让\${sc()}的身子燃烧起来吧……♪」\`);
-        EraChara.get(target).cflag.set(301, 6);`,
-    replace: `        await era.printAndWait(\`「啊、啊……快点让\${sc()}的身子燃烧起来吧……♪」\`);
-        EraChara.get(target).cflag.set(301, 5) ; // （变异）`,
+    find: "        await k13_com_kojo['com-0-5']({ SELF: sc() });\n        EraChara.get(target).cflag.set(301, 6);",
+    replace:
+      "        await k13_com_kojo['com-0-5']({ SELF: sc() });\n        EraChara.get(target).cflag.set(301, 5);",
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '淫乱分支推进到 6',
   },
   {
     desc: 'M3323 K13 爱抚爱慕档推进写错（CFLAG:301=5 改 4，#244）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `await era.printAndWait(\`「请用力地抚弄\${sc()}……还要……♪」\`);
+    find: "        await k13_com_kojo['com-0-6']({ SELF: sc() });\n\n        EraChara.get(target).cflag.set(301, 5);",
+    replace:
+      "        await k13_com_kojo['com-0-6']({ SELF: sc() });\n\n        EraChara.get(target).cflag.set(301, 4);",
 
-        EraChara.get(target).cflag.set(301, 5);`,
-    replace: `        await era.printAndWait(\`「请用力地抚弄\${sc()}……还要……♪」\`);
-
-        EraChara.get(target).cflag.set(301, 4) ; // （变异）`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '爱慕分支推进到 5',
   },
   {
@@ -20932,42 +20965,40 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `        }
         EraChara.get(target).cflag.set(301, 3) ; // （变异）`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '屈服Lv3 分支推进到 4',
   },
   {
     desc: 'M3325 K13 爱抚屈服Lv2 档推进写错（CFLAG:301=3 改 2，#244）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `await era.printAndWait(\`「手法还挺……熟练的嘛？」\`);
-        EraChara.get(target).cflag.set(301, 3);`,
-    replace: `        await era.printAndWait(\`「手法还挺……熟练的嘛？」\`);
-        EraChara.get(target).cflag.set(301, 2) ; // （变异）`,
+    find: "        await k13_com_kojo['com-0-9']();\n        EraChara.get(target).cflag.set(301, 3);",
+    replace:
+      "        await k13_com_kojo['com-0-9']();\n        EraChara.get(target).cflag.set(301, 2);",
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '屈服Lv2 分支推进到 3',
   },
   {
     desc: 'M3326 K13 爱抚それ以外推进写错（CFLAG:301=2 改 1，#244）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `        );
-        EraChara.get(target).cflag.set(301, 2);
-`,
-    replace: `                );
-        EraChara.get(target).cflag.set(301, 1) ; // （变异）
-`,
+    find: "        await k13_com_kojo['com-0-10']();\n        EraChara.get(target).cflag.set(301, 2);",
+    replace:
+      "        await k13_com_kojo['com-0-10']();\n        EraChara.get(target).cflag.set(301, 1);",
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'それ以外推进到 2',
   },
   {
     desc: 'M3327 K13 阈值闸旁路删松（FLAG:7==2 改恒 false，#244）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(\`「啊、啊……快点让\${sc()}的身子燃烧起来吧……♪」\`);`,
-    replace: `        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(301) <= 5 || false)
-      ) {
-        await era.printAndWait(\`「啊、啊……快点让\${sc()}的身子燃烧起来吧……♪」\`);`,
+    find: "        EraChara.get(target).talent.get(76) == 1 &&\n        (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)\n      ) {\n        await k13_com_kojo['com-0-5']({ SELF: sc() });",
+    replace:
+      "        EraChara.get(target).talent.get(76) == 1 &&\n        (EraChara.get(target).cflag.get(301) <= 5 || false)\n      ) {\n        await k13_com_kojo['com-0-5']({ SELF: sc() });",
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '阈值闸 FLAG:7==2 旁路重出声',
   },
   {
@@ -20992,6 +21023,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
 
   if (era_tflag.get(899)) {`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'PALAMCNG 口塞检查',
   },
   {
@@ -21000,6 +21032,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(221, 1);',
     replace: '    EraChara.get(target).cflag.set(221, 2) ; // （变异）',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'PALAMCNG 首次润滑Lv2 推进到 1',
   },
   {
@@ -21008,6 +21041,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(225, 1);',
     replace: '    EraChara.get(target).cflag.set(225, 2) ; // （变异）',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'PALAMCNG 首次C绝顶推进到 1',
   },
   {
@@ -21016,6 +21050,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(297, 1);',
     replace: '    EraChara.get(target).cflag.set(297, 2) ; // （变异）',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'MARKCNG 苦痛刻印Lv3 推进到 1',
   },
   {
@@ -21024,6 +21059,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(321, 1);',
     replace: '      EraChara.get(target).cflag.set(321, 2) ; // （变异）',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '正常位初回推进到 1',
   },
   {
@@ -21044,6 +21080,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: `    (EraChara.get(a).base.get(0) * 100) / EraChara.get(a).maxbase.get(0) < 50 ||`,
     replace: `    (EraChara.get(a).base.get(0) * 100) / EraChara.get(a).maxbase.get(0) < 0 ||`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'DUNGEON_VICTORY 低体力追加',
   },
   {
@@ -21052,14 +21089,17 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: `  if (EraChara.get(target).cflag.get(1) == 2) {`,
     replace: `  if (EraChara.get(target).cflag.get(1) == 1) { // 变异`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'DUNGEON_ATTACK 侵略状态==2',
   },
   {
     desc: 'M3338 K13 GOHOUBI_AFTER choice==0 台词改错（#244）',
-    file: 'ere/kojo/kojo-k13-protector.js',
-    find: '    await era.printAndWait(`「这样啊……真失望」`);',
-    replace: '    await era.printAndWait(`「这样啊……真高兴」`); // （变异）',
+    file: 'ere/kojo/kojo-k13-protector/gohoubi-after.kojo',
+    find: '- 「这样啊……真失望」',
+    replace: '- 「这样啊……真高兴」',
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'GOHOUBI_AFTER choice==0',
   },
   {
@@ -21068,6 +21108,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(650, 1);',
     replace: '    EraChara.get(target).cflag.set(650, 0) ; // （变异）',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'NTR 开关 CFLAG:650',
   },
   {
@@ -21077,59 +21118,67 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace:
       "    tiers: ['哦！', '哦！', '是的……。', '……。', '就是这样……。'], // 变异",
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'GOBI ARG:0==1',
   },
   {
     desc: 'M3341 K13 ENTERENEMY 默认档台词改错（#244）',
-    file: 'ere/kojo/kojo-k13-protector.js',
-    find: '    await era.printAndWait(`「呵呵、${self_call(a)}、会努力的♪」`);',
-    replace:
-      '    await era.printAndWait(`「呵呵、${self_call(a)}不会努力的♪」`); // （变异）',
+    file: 'ere/kojo/kojo-k13-protector/enterenemy.kojo',
+    find: '- 「呵呵、%SELF%、会努力的♪」',
+    replace: '- 「呵呵、%SELF%、不会努力的♪」',
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'ENTERENEMY 默认档',
   },
   {
     desc: 'M3342 K13 EXUCUTION 档4 台词改错（#244）',
-    file: 'ere/kojo/kojo-k13-protector.js',
-    find: '    await era.printAndWait(`「噫、有谁……可以救救我」`);',
-    replace:
-      '    await era.printAndWait(`「噫、没人……可以救救我」`); // （变异）',
+    file: 'ere/kojo/kojo-k13-protector/execution.kojo',
+    find: '- 「噫、有谁……可以救救我」',
+    replace: '- 「噫、没人……可以救救我」',
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'EXUCUTION 档 4',
   },
   {
     desc: 'M3343 K13 MUSEUM 档3 台词改错（#244）',
-    file: 'ere/kojo/kojo-k13-protector.js',
-    find: `      \`「啊啦啊啦、\${sc()}的这副样子被看到的话…真是很困扰呢」\`,`,
-    replace: `      \`「啊啦啊啦、\${sc()}的这副样子被看到的话…真是很开心呢」\`,`,
+    file: 'ere/kojo/kojo-k13-protector/museum.kojo',
+    find: '- 「啊啦啊啦、%SELF%的这副样子被看到的话…真是很困扰呢」',
+    replace: '- 「啊啦啊啦、%SELF%的这副样子被看到的话…真是很开心呢」',
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'MUSEUM 档 3',
   },
   {
     desc: 'M3344 K13 DUNGEON_RYOUZYOKU 处女默认档台词改错（#244）',
-    file: 'ere/kojo/kojo-k13-protector.js',
-    find: '    await era.printAndWait(`「怎么会这样……${sc()}的……第一次……」`);',
-    replace:
-      '    await era.printAndWait(`「怎么会这样……${sc()}的……第二次……」`); // （变异）',
+    file: 'ere/kojo/kojo-k13-protector/dungeon-ryouzyoku.kojo',
+    find: '- 「怎么会这样……%SELF%的……第一次……」',
+    replace: '- 「怎么会这样……%SELF%的……第二次……」',
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'DUNGEON_RYOUZYOKU 处女默认档',
   },
   {
     desc: 'M3345 K13 BENKI 肉便器行动==0 默认档台词改错（#244）',
-    file: 'ere/kojo/kojo-k13-protector.js',
-    find: '      await era.printAndWait(`「好的……会尽全力服侍的……」`);',
-    replace:
-      '      await era.printAndWait(`「好的……不会服侍的……」`); // （变异）',
+    file: 'ere/kojo/kojo-k13-protector/benki.kojo',
+    find: '- 「好的……会尽全力服侍的……」',
+    replace: '- 「好的……不会服侍的……」',
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'BENKI 肉便器行动==0',
   },
   {
     desc: 'M3346 K13 GOHOUBI_REQUEST 金钱台词改错（#244）',
-    file: 'ere/kojo/kojo-k13-protector.js',
-    find: 'await era.printAndWait(`「等${sc()}存够了钱、我们一起出去旅游吧♪　呵呵」`);',
-    replace:
-      'await era.printAndWait(`「等${sc()}存够了钱、我们一起出去不旅游吧♪　呵呵」`);',
+    file: 'ere/kojo/kojo-k13-protector/gohoubi-request.kojo',
+    find: '- 「等%SELF%存够了钱、我们一起出去旅游吧♪　呵呵」',
+    replace: '- 「等%SELF%存够了钱、我们一起出去不旅游吧♪　呵呵」',
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: 'GOHOUBI_REQUEST 金钱',
   },
 
@@ -22307,17 +22356,12 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3200 K12 爱抚初次状态推进写错（=1 改 2）',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `        await era.printAndWait(\`「哼、真无聊呢。跟教科书一样的步骤呢」\`);
-      }
-      EraChara.get(target).cflag.set(301, 1);
-      return 0;
-`,
-    replace: `        await era.printAndWait(\`「哼、真无聊呢。跟教科书一样的步骤呢」\`);
-      }
-            EraChara.get(target).cflag.set(301, 2) ; // （变异）
-      return 0;
-`,
+    find: "        await k12_com_kojo['com-0-2']();\n      }\n      EraChara.get(target).cflag.set(301, 1);\n      return 0;",
+    replace:
+      "        await k12_com_kojo['com-0-2']();\n      }\n      EraChara.get(target).cflag.set(301, 2);\n      return 0;",
+
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '初回',
   },
   {
@@ -22326,33 +22370,29 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(304, 8);',
     replace: '      EraChara.get(target).cflag.set(304, 9) ; // （变异）',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '自慰）淫乱+自慰中毒Lv3',
   },
   {
     desc: 'M3202 K12 胸爱抚二回目 B感覚写错（CFLAG:306 = 3 改 4）',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `EraChara.get(target).cflag.set(306, 3);
-      } else if (
-        EraChara.get(target).cflag.get(306) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(\`「果然呢、胸部一点感觉都没有」\`);`,
-    replace: `        EraChara.get(target).cflag.set(306, 4) ; // （变异）
-      } else if (EraChara.get(target).cflag.get(306) <= 1 || era_flag.kojo_switch == 2) {
-        await era.printAndWait(\`「果然呢、胸部一点感觉都没有」\`);`,
+    find: "        await k12_com_kojo['com-5-7']();\n        EraChara.get(target).cflag.set(306, 3);\n      } else if (\n        EraChara.get(target).cflag.get(306) <= 1 ||\n        era_flag.kojo_switch == 2\n      ) {\n        await k12_com_kojo['com-5-8']();",
+    replace:
+      "        await k12_com_kojo['com-5-7']();\n        EraChara.get(target).cflag.set(306, 4);\n      } else if (\n        EraChara.get(target).cflag.get(306) <= 1 ||\n        era_flag.kojo_switch == 2\n      ) {\n        await k12_com_kojo['com-5-8']();",
+
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '胸爱抚）二回目 B感覚',
   },
   {
     desc: 'M3203 K12 接吻初次状态推进写错',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `await era.printAndWait(\`「初吻什么的、带上感情是无意义的」\`);
-      }
-      EraChara.get(target).cflag.set(307, 1);`,
-    replace: `        await era.printAndWait(\`「初吻什么的、带上感情是无意义的」\`);
-      }
-      EraChara.get(target).cflag.set(307, 2) ; // （变异）`,
+    find: "      EraChara.get(target).cflag.set(307, 1);\n      return 0;\n    } else if (EraChara.get(target).cflag.get(307) == 0) {\n      if (EraChara.get(target).talent.get(76) == 1) {\n        await k12_com_kojo['com-6-4']();",
+    replace:
+      "      EraChara.get(target).cflag.set(307, 2);\n      return 0;\n    } else if (EraChara.get(target).cflag.get(307) == 0) {\n      if (EraChara.get(target).talent.get(76) == 1) {\n        await k12_com_kojo['com-6-4']();",
+
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '接吻）初吻',
   },
   {
@@ -22361,6 +22401,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(308, 1);',
     replace: 'EraChara.get(target).cflag.set(308, 2) ; // （变异）',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '自己扒开）初回',
   },
   {
@@ -22369,6 +22410,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(309, 1);',
     replace: 'EraChara.get(target).cflag.set(309, 2) ; // （变异）',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '插入手指）初回',
   },
   {
@@ -22377,6 +22419,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(311, 3);',
     replace: '        EraChara.get(target).cflag.set(311, 4) ; // （变异）',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '振动宝石）二回目屈服刻印Lv3',
   },
   {
@@ -22385,6 +22428,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(312, 1);',
     replace: 'EraChara.get(target).cflag.set(312, 2) ; // （变异）',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '壶虫）装着初回',
   },
   {
@@ -22393,6 +22437,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(313, 3);',
     replace: '        EraChara.get(target).cflag.set(313, 4) ; // （变异）',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '振动杖）二回目屈服刻印Lv3',
   },
   {
@@ -22401,34 +22446,29 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(321, 1);',
     replace: 'EraChara.get(target).cflag.set(321, 2) ; // （变异）',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '正常位）初回',
   },
   {
     desc: 'M3210 K12 背后位妊娠分支写错（CFLAG:322 = 6 改 5）',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `\`\${target_name}完全抛弃了狼人的的自尊心、沦为一头纯粹的母兽了。\`,
-          );
-        }
-        EraChara.get(target).cflag.set(322, 6);`,
-    replace: `            \`\${target_name}完全抛弃了狼人的的自尊心、沦为一头纯粹的母兽了。\`,
-          );
-        }
-        EraChara.get(target).cflag.set(322, 5) ; // （变异）`,
+    find: "        if (EraChara.get(target).talent.get('种族') == 2) {\n          await k12_com_kojo['com-21-12']({ TARGET: target_name });\n        }\n        EraChara.get(target).cflag.set(322, 6);",
+    replace:
+      "        if (EraChara.get(target).talent.get('种族') == 2) {\n          await k12_com_kojo['com-21-12']({ TARGET: target_name });\n        }\n        EraChara.get(target).cflag.set(322, 5);",
+
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '背后位）妊娠淫乱',
   },
   {
     desc: 'M3214 K12 骑乘位初次状态推进写错',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `await era.printAndWait(\`「让我自己来……可恶」\`);
-        }
-      }
-      EraChara.get(target).cflag.set(335, 1);`,
-    replace: `          await era.printAndWait(\`「让我自己来……可恶」\`);
-        }
-      }
-      EraChara.get(target).cflag.set(335, 2) ; // （变异）`,
+    find: "          await k12_com_kojo['com-34-6']();\n        }\n      }\n      EraChara.get(target).cflag.set(335, 1);",
+    replace:
+      "          await k12_com_kojo['com-34-6']();\n        }\n      }\n      EraChara.get(target).cflag.set(335, 2);",
+
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '骑乘位）初回',
   },
   {
@@ -22437,6 +22477,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(341, 1);',
     replace: 'EraChara.get(target).cflag.set(341, 2) ; // （变异）',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '打屁股）初回',
   },
   {
@@ -22445,6 +22486,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(342, 1);',
     replace: 'EraChara.get(target).cflag.set(342, 2) ; // （变异）',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '鞭）初回',
   },
   {
@@ -22453,34 +22495,29 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(348, 1);',
     replace: 'EraChara.get(target).cflag.set(348, 2) ; // （变异）',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '穿环）读 piercing_state',
   },
   {
     desc: 'M3218 K12 DOG 爱抚初次状态推进写错',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `        await era.printAndWait(\`「讨厌！　不要啊！　住手～！！」\`);
-      }
-      EraChara.get(target).cflag.set(301, 1);
-      return 0;`,
-    replace: `        await era.printAndWait(\`「讨厌！　不要啊！　住手～！！」\`);
-      }
-      EraChara.get(target).cflag.set(301, 2);
-      return 0;`,
+    find: "        await k12_dog_kojo['dog-1']();\n      } else {\n        await k12_dog_kojo['dog-2']();\n      }\n      EraChara.get(target).cflag.set(301, 1);\n      return 0;",
+    replace:
+      "        await k12_dog_kojo['dog-1']();\n      } else {\n        await k12_dog_kojo['dog-2']();\n      }\n      EraChara.get(target).cflag.set(301, 2);\n      return 0;",
+
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: 'dog_kojo_12 SELECTCOM 0 二回目',
   },
   {
     desc: 'M3219 K12 DOG 舔阴初次状态推进写错',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `        await era.printAndWait(\`「呜呜……这么敏感的地方被舔着」\`);
-      }
-      EraChara.get(target).cflag.set(302, 1);
-      return 0;`,
-    replace: `        await era.printAndWait(\`「呜呜……这么敏感的地方被舔着」\`);
-      }
-      EraChara.get(target).cflag.set(302, 2);
-      return 0;`,
+    find: "        await k12_dog_kojo['dog-9']();\n      } else {\n        await k12_dog_kojo['dog-10']();\n      }\n      EraChara.get(target).cflag.set(302, 1);",
+    replace:
+      "        await k12_dog_kojo['dog-9']();\n      } else {\n        await k12_dog_kojo['dog-10']();\n      }\n      EraChara.get(target).cflag.set(302, 2);",
+
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: 'dog_kojo_12 SELECTCOM 1（舔阴）初回',
   },
   {
@@ -22489,6 +22526,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(306, 6);',
     replace: '        EraChara.get(target).cflag.set(306, 5) ; // （变异）',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: 'dog_kojo_12 SELECTCOM 5 二回目牝犬',
   },
   {
@@ -22497,6 +22535,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {',
     replace: 'if (false) { // 变异：口塞检查删松',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '头部检查① TEQUIP:45（口塞）',
   },
   {
@@ -22509,6 +22548,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       return false;
     }`,
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '失神）跳过',
   },
   {
@@ -22517,6 +22557,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: '  kojo_event.first_kiss_event = 0;',
     replace: '  // 变异：TFLAG:13 归零删除',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: 'self_kojo_k12 TFLAG:13==1',
   },
   {
@@ -22525,6 +22566,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'if (P1 > PALAMLV[2] && EraChara.get(target).cflag.get(221) == 0) {',
     replace: 'if (false) { // 变异：首次润滑 Lv2 删松',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '首超润滑 Lv2',
   },
   {
@@ -22533,6 +22575,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'EraChara.get(target).cflag.set(650, 1);',
     replace: '    // 变异：CFLAG:650 记位删除',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: 'ntr_koujo_k12 P=1（处女献出）',
   },
   {
@@ -22541,6 +22584,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: '  if (era_flag.benki_behavior == 0) {',
     replace: '  if (false) { // 变异：肉便器行动分档删松',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: 'benki_koujo_k12 FLAG:62==0（最下层奉仕）淫乱',
   },
   {
@@ -22549,6 +22593,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: '  if (EraChara.get(target).tequip.get(89)) {',
     replace: '  if (false) { // 变异：兽奸岔入检查删松',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '头部检查③ TEQUIP:89（兽奸）岔去 dog_kojo_12 真身',
   },
   {
@@ -22557,6 +22602,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: '  if (EraChara.get(target).tequip.get(55)) {',
     replace: '  if (false) { // 变异：死斗场岔入检查删松',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '头部检查④ TEQUIP:55（死斗场）岔去 colosseum_kojo_12 真身',
   },
   {
@@ -22565,6 +22611,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: '  if (era_tflag.get(22) == 3 && EraChara.get(target).cflag.get(297) == 0) {',
     replace: '  if (false) { // 变异：苦痛刻印首超条件删松',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: 'kojo_message_markcng_12 苦痛刻印Lv3 取得',
   },
 
@@ -24087,8 +24134,8 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M6207 get_ex_kojo_num 映射偏移 +900 改 +901（#248）',
     file: 'ere/system/chara/chara-ex.js',
-    find: '      get_ex_kojo_num_local = count + 900;',
-    replace: '      get_ex_kojo_num_local = count + 901;',
+    find: '      ex_kojo_num = count + 900;',
+    replace: '      ex_kojo_num = count + 901;',
     tests: ['kojo-system'],
     must_mention: 'EX_TALENT:102 → 口上编号 1002',
   },
@@ -24756,6 +24803,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     EraChara.get(assi).talent.get(121) == 1 || EraChara.get(assi).talent.get(122) == 1;
   const assi_has_toy = era.get('item:PBAND') == 1; // 变异：回退字符串具名寻址（#552）`,
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '武器名与前后文落在同一行',
   },
   {
@@ -25179,6 +25227,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace:
       "      const hero_word = ''; // 变异：丢勇者/冒险者段\n      await era.printAndWait(\n        hero_word +\n          `${target_name}哟♪」「${sc(a)}败给了伟大的魔王大人之后…毫无抵抗地被洗脑成牝犬家畜肉便器啦♪」`,\n      );",
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '段必须与后句同一行',
   },
   {
@@ -25255,6 +25304,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
           \`\${target_name}哟♪」「\${sc(a)}败给了伟大的魔王大人之后…毫无抵抗地被洗脑成牝犬家畜肉便器啦♪」\`,
       );`,
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '段必须与后句同一行',
   },
   {
@@ -25354,14 +25404,12 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M12135 K12 交配实验续行名字删除（与 K0 同型的丢名字）（#599）',
-    file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `      await era.printAndWait(\`「多亏\`);
-      await era.printAndWait(
-        \`\${benki_player_name()}的帮助、使用肛门和性器的『交配实验』得以进行咯♪」\`,
-      );`,
-    replace:
-      '      await era.printAndWait(`「多亏`);\n      await era.printAndWait(\n        `的帮助、使用肛门和性器的『交配实验』得以进行咯♪」`,\n      ); // （变异：丢名字）',
+    file: 'ere/kojo/kojo-k12-intellectual/benki.kojo',
+    find: "- 「多亏\n- '%BENKI_PLAYER%的帮助、使用肛门和性器的『交配实验』得以进行咯♪」'",
+    replace: "- 「多亏\n- '的帮助、使用肛门和性器的『交配实验』得以进行咯♪'",
+
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention:
       '#599 benki_koujo_k12：行动 3/4/5/6 的首句在名字位置插 FLAG:64 的对象名',
   },
@@ -25379,14 +25427,13 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   // M12138（文本锁上方记号行检查）随文本锁删除（#640）。
   {
     desc: 'M12139 K12 两行并回一行（前缀行被吞——行为断言的整行输出对账抓）（#599；#640 起由 kojo-k12-intellectual 守）',
-    file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `      await era.printAndWait(\`「多亏\`);
-      await era.printAndWait(
-        \`\${benki_player_name()}的阴茎的帮助、几乎让下巴脱臼的『实验』得以进行咯♪」\`,
-      );`,
+    file: 'ere/kojo/kojo-k12-intellectual/benki.kojo',
+    find: "- 「多亏\n- '%BENKI_PLAYER%的阴茎的帮助、几乎让下巴脱臼的『实验』得以进行咯♪」'",
     replace:
-      '      await era.printAndWait(\n        `「多亏${benki_player_name()}的阴茎的帮助、几乎让下巴脱臼的『实验』得以进行咯♪」`,\n      ); // （变异：两行并一行，前缀行被吞）',
+      "- '「多亏%BENKI_PLAYER%的阴茎的帮助、几乎让下巴脱臼的『实验』得以进行咯♪」'",
+
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '多亏',
   },
 
@@ -25464,6 +25511,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       "        (king_has_penis ? '胯下的巨根' : '极粗的假阳具') +\n" +
       '        `刺穿了` + `\\n`; // 变异：拆回',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '前缀段与收行同属一行',
   },
   {
@@ -29316,6 +29364,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '    await era.print(beast_word); // 变异：拆回\n' +
       '    await era.printAndWait(`交尾的要求`); // 变异：拆回',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '兽名与前后文落在同一行',
   },
   {
@@ -29462,6 +29511,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '    }\n' +
       '    await era.printAndWait(`的目光异常冰冷…`); // 变异：拆回',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '眼镜段与后半句落在同一行',
   },
   {
@@ -29479,6 +29529,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '        `粗暴地塞入${target_name}的嘴里，露出了心满意足的神情……`,\n' +
       '      ); // 变异：拆回',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '武器名与前后文落在同一行',
   },
   {
@@ -29494,6 +29545,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      }\n' +
       '      await era.printAndWait(`毫不留情地蹂躏着${target_name}的私处……`); // 变异：拆回',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '武器名与前后文落在同一行',
   },
   {
@@ -29509,6 +29561,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      }\n' +
       '      await era.printAndWait(`毫不留情地蹂躏着${target_name}的肛门……`); // 变异：拆回',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '武器名与前后文落在同一行',
   },
   {
@@ -29520,6 +29573,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '    await era.print(beast_word); // 变异：拆回\n' +
       '    await era.printAndWait(`交配吧……！」`); // 变异：拆回',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '兽名与前后文落在同一行',
   },
   {
@@ -29818,6 +29872,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '            }\n' +
       '            await era.printAndWait(`${heart(3)}」`); // 变异：拆回',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '恳求段与收行落在同一行',
   },
   {
@@ -29842,6 +29897,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '              ); // 变异：拆回\n' +
       '              await era.printAndWait(`${heart(3)}」`); // 变异：拆回',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: ':1675 组必须出声',
   },
   {
@@ -29867,6 +29923,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '            }\n' +
       '            await era.printAndWait(`${heart(3)}」`); // 变异：拆回',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '恳求段与收行落在同一行',
   },
   {
@@ -29886,6 +29943,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '        ); // 变异：拆回\n' +
       '        await era.printAndWait(`由魔王再生的处女膜。`); // 变异：拆回',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '前缀段与收行同属一行',
   },
   {
@@ -29901,6 +29959,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      await era.print(king_has_penis ? `胯下的巨根` : `取出的极粗假阳具`); // 变异：拆回\n' +
       '      await era.print(`一口气刺穿了`); // 变异：拆回',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: ':5547 组是一行',
   },
   {
@@ -29919,6 +29978,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      ); // 变异：拆回\n' +
       '      await era.print(`纯洁的赤印将地板染红了。`); // 变异：拆回',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: ':5557 组是一行',
   },
   {
@@ -29936,6 +29996,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      await era.print(king_has_penis ? `腰` : `极粗假阳具`); // 变异：拆回\n' +
       '      await era.printAndWait(`与${a_name}亲密接触的模样记录在了水晶球中。`); // 变异：拆回',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: ':5563 组是一行',
   },
   {
@@ -29951,6 +30012,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       "      await era.print(has_hymen ? `比那个人、` : ''); // 变异：拆回\n" +
       '      await era.print(`比魔王大人${heart(3)}」`); // 变异：拆回',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: ':5593 组是一行',
   },
   {
@@ -29962,6 +30024,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '    await era.print(beast_word); // 变异：拆回\n' +
       '    await era.printAndWait(`交尾`); // 变异：拆回',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '兽名与前后文落在同一行',
   },
   {
@@ -30135,16 +30198,17 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '                await era.print(`……`); // 变异：拆回\n' +
       '                await era.printAndWait(`再激烈一点…才好啊${heart(3)}」`); // 变异：拆回',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '前缀与整段落在同一行',
   },
   {
     desc: 'M12864 K13 有感觉了什么的拆回两条（#625：前缀又单独占一行）',
-    file: 'ere/kojo/kojo-k13-protector.js',
-    find: '            await era.printAndWait(`「有感觉了什么的……」`);',
-    replace:
-      '            await era.print(moan_front_1709); // 变异：拆回\n' +
-      '            await era.printAndWait(`」`); // 变异：拆回',
+    file: 'ere/kojo/kojo-k13-protector/com.kojo',
+    find: '- 「有感觉了什么的……」',
+    replace: '- 「有感觉了什么的……\n- 」',
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '前缀与收行落在同一行',
   },
   {
@@ -30160,6 +30224,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '          await era.print(`好羞耻……`); // 变异：拆回\n' +
       '          await era.printAndWait(shame_heart ? `啊啊${heart(3)}」` : `」`); // 变异：拆回',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '头部与收尾落在同一行',
   },
   {
@@ -30501,6 +30566,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace:
       '        EraChara.get(target).cflag.set(306, 5) ; // 变异：回退误写 306',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '条件与写入都是 CFLAG:308',
   },
   {
@@ -30513,6 +30579,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(327) <= 6 || era_flag.kojo_switch == 2) // 变异：回退误读 327`,
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '条件与写入都是 CFLAG:328',
   },
   {
@@ -30525,6 +30592,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(332) <= 5 || era_flag.kojo_switch == 2) // 变异：回退误读 332`,
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '条件读 CFLAG:333',
   },
   {
@@ -31129,29 +31197,12 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M13664 K12 SELECTCOM:30 手淫侍奉精神档回退加回 TALENT:85（#688）',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `} else if (
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(\`「我知道了、用手来辅助自慰行为就行了是吧」\`);
-        EraChara.get(target).cflag.set(331, 3);
-      } else if (
-        EraChara.get(target).cflag.get(331) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(\`「呜呜、热热的……好恶心……」\`);
-        EraChara.get(target).cflag.set(331, 2);`,
-    replace: `      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(\`「我知道了、用手来辅助自慰行为就行了是吧」\`);
-        EraChara.get(target).cflag.set(331, 3) ;
-      } else if (EraChara.get(target).cflag.get(331) <= 1 || era_flag.kojo_switch == 2) {
-        await era.printAndWait(\`「呜呜、热热的……好恶心……」\`);
-        EraChara.get(target).cflag.set(331, 2) ;`,
+    find: "      } else if (\n        EraChara.get(target).abl.get(16) >= 3 &&\n        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)\n      ) {\n        await k12_com_kojo['com-30-14']();\n        EraChara.get(target).cflag.set(331, 3);\n      } else if (\n        EraChara.get(target).cflag.get(331) <= 1 ||\n        era_flag.kojo_switch == 2\n      ) {\n        await k12_com_kojo['com-30-15']();",
+    replace:
+      "      } else if (\n        EraChara.get(target).talent.get(85) == 1 &&\n        EraChara.get(target).abl.get(16) >= 3 &&\n        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)\n      ) {\n        await k12_com_kojo['com-30-14']();\n        EraChara.get(target).cflag.set(331, 3);\n      } else if (\n        EraChara.get(target).cflag.get(331) <= 1 ||\n        era_flag.kojo_switch == 2\n      ) {\n        await k12_com_kojo['com-30-15']();",
+
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '侍奉精神Lv3以上档不再要求爱慕',
   },
   {
@@ -31169,34 +31220,18 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)`,
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '侍奉精神Lv3以上档不再要求爱慕',
   },
   {
     desc: 'M13666 K13 SELECTCOM:30 手淫侍奉精神档回退加回 TALENT:85（#688）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `} else if (
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(\`「舒服吗？加油。……」\`);
-        EraChara.get(target).cflag.set(331, 3);
-      } else if (
-        EraChara.get(target).cflag.get(331) <= 1 ||
-        era_flag.kojo_switch == 2
-      ) {
-        await era.printAndWait(\`「哎呀…被你吓到了呢……」\`);
-        EraChara.get(target).cflag.set(331, 2);`,
-    replace: `      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
-      ) {
-        await era.printAndWait(\`「舒服吗？加油。……」\`);
-        EraChara.get(target).cflag.set(331, 3) ;
-      } else if (EraChara.get(target).cflag.get(331) <= 1 || era_flag.kojo_switch == 2) {
-        await era.printAndWait(\`「哎呀…被你吓到了呢……」\`);
-        EraChara.get(target).cflag.set(331, 2) ;`,
+    find: "      } else if (\n        EraChara.get(target).abl.get(16) >= 3 &&\n        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)\n      ) {\n        await k13_com_kojo['com-30-10']();\n        EraChara.get(target).cflag.set(331, 3);\n      } else if (\n        EraChara.get(target).cflag.get(331) <= 1 ||\n        era_flag.kojo_switch == 2\n      ) {\n        await k13_com_kojo['com-30-11']();",
+    replace:
+      "      } else if (\n        EraChara.get(target).talent.get(85) == 1 &&\n        EraChara.get(target).abl.get(16) >= 3 &&\n        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)\n      ) {\n        await k13_com_kojo['com-30-10']();\n        EraChara.get(target).cflag.set(331, 3);\n      } else if (\n        EraChara.get(target).cflag.get(331) <= 1 ||\n        era_flag.kojo_switch == 2\n      ) {\n        await k13_com_kojo['com-30-11']();",
+
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '侍奉精神Lv3以上档不再要求爱慕',
   },
   {
@@ -31214,6 +31249,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '侍奉精神Lv3以上档不再要求爱慕',
   },
   {
@@ -31390,6 +31426,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
           (EraChara.get(target).cflag.get(357) <= 3 || era_flag.kojo_switch == 2)
         ) {`,
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: '首档回正为淫乱',
   },
   {
@@ -31407,6 +31444,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
           (EraChara.get(target).cflag.get(357) <= 3 || era_flag.kojo_switch == 2)
         ) {`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '首档回正为淫乱',
   },
   {
@@ -32011,6 +32049,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     }`,
     replace: '    // 变异：跳过头部检查',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
   },
 
@@ -32024,6 +32063,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     return 0; // 变异：不转交
   }`,
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention:
       '爱撫初回（CFLAG:301 == 0 且 MARK:2 < 2）：一句拒绝 + 推进到 1',
   },
@@ -32033,6 +32073,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'register_kojo(4, KojoK4);',
     replace: '// 变异：K4 不进工厂',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '初調教（CFLAG:201 == 0）：种族分档 + 眼鏡附注 + 推进到 1',
   },
 
@@ -32127,6 +32168,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'register_kojo(12, KojoK12);',
     replace: '// 变异：K12 不进工厂',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention:
       '初调教（CFLAG:201==0）人狼分档（TALENT:种族==2）：CFLAG:201=1',
   },
@@ -32141,6 +32183,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     return 0; // 变异：不转交
   }`,
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: 'SELECTCOM==0（爱抚）初回：MARK:2>=2 分档，推进到 1',
   },
   {
@@ -32208,6 +32251,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: 'register_kojo(13, KojoK13);',
     replace: '// 变异：K13 不进工厂',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '初調教（CFLAG:201==0）非人妻：三句警告 + 推进到 1',
   },
 
@@ -32215,9 +32259,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M16009 K4 处刑口上：处分方式分档错位（6 → 4）',
     file: 'ere/kojo/kojo-k4-stoic.js',
-    find: '  } else if (event_no == 6) {\n    await era.printAndWait(`「混蛋！给我记住！！………」`);',
+    find: "  } else if (event_no == 6) {\n    await k4_execution_kojo['execution-3']();",
     replace:
-      '  } else if (event_no == 4) {\n    await era.printAndWait(`「混蛋！给我记住！！………」`);',
+      "  } else if (event_no == 4) {\n    await k4_execution_kojo['execution-3']();",
+
     tests: ['execution-params'],
     must_mention: 'K4 处刑 6',
   },
@@ -32576,6 +32621,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: '  async com_0(rand) {',
     replace: '  async com_99(rand) { // 变异：方法名错',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention:
       '爱撫初回（CFLAG:301 == 0 且 MARK:2 < 2）：一句拒绝 + 推进到 1',
   },
@@ -32612,6 +32658,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: '  async header_checks() {',
     replace: '  async header_check() { // 变异：检查不接线',
     tests: ['kojo-k4-stoic'],
+    engine: true,
     must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
   },
   {
@@ -32791,6 +32838,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: '  async com_0(rand) {',
     replace: '  async com_99(rand) { // 变异：方法名错',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention: 'SELECTCOM==0（爱抚）初回：MARK:2>=2 分档，推进到 1',
   },
   {
@@ -32799,6 +32847,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: '  async header_checks(rand) {',
     replace: '  async header_check(rand) { // 变异：检查不接线',
     tests: ['kojo-k12-intellectual'],
+    engine: true,
     must_mention:
       'KOJO_MESSAGE_COM_12 头部检查① TEQUIP:45（口塞）且 SELECTCOM!=45 跳过',
   },
@@ -32808,6 +32857,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: '  async com_0(rand) {',
     replace: '  async com_99(rand) { // 变异：方法名错',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '爱抚初回（CFLAG:301==0 且 MARK:2<2）：拒绝 + 推进到 1',
   },
   {
@@ -32816,6 +32866,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     find: '  async header_checks(rand) {',
     replace: '  async header_check(rand) { // 变异：检查不接线',
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
   },
   {
@@ -32828,6 +32879,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     return 0; // 变异：不转交
   }`,
     tests: ['kojo-k13-protector'],
+    engine: true,
     must_mention: '爱抚初回（CFLAG:301==0 且 MARK:2<2）：拒绝 + 推进到 1',
   },
   {

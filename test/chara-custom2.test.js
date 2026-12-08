@@ -678,12 +678,13 @@ test('print_single_talent：无名素质不占格（空名早退）', () => {
   fixture.store.set('talentname:0', '有名字');
   fixture.store.set('talentname:1', ''); // 无名（早退）
   fixture.store.set('talentname:2', '也有名字');
-  const { print_single_talent } = load(fixture);
+  const { print_single_talent, new_talent_row } = load(fixture);
+  const row = new_talent_row();
 
-  print_single_talent(0, 1);
-  print_single_talent(1, 1);
-  print_single_talent(2, 1);
-  print_single_talent(-1, 1);
+  print_single_talent(row, 0, 1);
+  print_single_talent(row, 1, 1);
+  print_single_talent(row, 2, 1);
+  print_single_talent(row, -1, 1);
   assert.deepEqual(
     button_rows(fixture).flat(),
     [0, 2],
@@ -701,12 +702,13 @@ test('print_single_talent：返回累计格数，哨兵分支归零', () => {
   for (let index = 0; index < 10; index += 1) {
     fixture.store.set(`talentname:${index}`, `T${index}`);
   }
-  const { print_single_talent } = load(fixture);
-  assert.equal(print_single_talent(0, 1), 1);
-  assert.equal(print_single_talent(1, 1), 2);
-  assert.equal(print_single_talent(-1, 1), 0);
-  assert.equal(print_single_talent(2, 1), 1, '归零后从 1 重新数');
-  print_single_talent(-1, 1);
+  const { print_single_talent, new_talent_row } = load(fixture);
+  const row = new_talent_row();
+  assert.equal(print_single_talent(row, 0, 1), 1);
+  assert.equal(print_single_talent(row, 1, 1), 2);
+  assert.equal(print_single_talent(row, -1, 1), 0);
+  assert.equal(print_single_talent(row, 2, 1), 1, '归零后从 1 重新数');
+  print_single_talent(row, -1, 1);
   assert.deepEqual(
     width_rows(fixture),
     [
@@ -719,10 +721,11 @@ test('print_single_talent：返回累计格数，哨兵分支归零', () => {
 
 test('print_single_talent：空缓冲的冲行不产出 Row（flush 的 length 检查）', () => {
   const fixture = setup();
-  const { print_single_talent } = load(fixture);
+  const { print_single_talent, new_talent_row } = load(fixture);
+  const row = new_talent_row();
   const before = fixture.era.getLineCount();
 
-  assert.equal(print_single_talent(-1, 1), 0);
+  assert.equal(print_single_talent(row, -1, 1), 0);
   assert.equal(
     fixture.era.getLineCount(),
     before,
@@ -735,10 +738,11 @@ test('print_single_talent：已设素质不灰、未设为灰', () => {
   fixture.store.set('talentname:0', '甲');
   fixture.store.set('talentname:1', '乙');
   fixture.store.set('talent:1:1', 1);
-  const { print_single_talent } = load(fixture);
-  print_single_talent(0, 1);
-  print_single_talent(1, 1);
-  print_single_talent(-1, 1);
+  const { print_single_talent, new_talent_row } = load(fixture);
+  const row = new_talent_row();
+  print_single_talent(row, 0, 1);
+  print_single_talent(row, 1, 1);
+  print_single_talent(row, -1, 1);
 
   const colors = fixture.lines
     .filter((line) => line.type === 'button')

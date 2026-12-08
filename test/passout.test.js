@@ -16,8 +16,10 @@
  *     （#213 七道检查此前无真实置位者——这张工单的位置，验收项）。
  *
  * 契约（调用方 = ere/system/train/source-check.js）：
- *   passout_check(rand) / passout_text() / passout_outdoor() → Promise；
- *   passout_palam_check() / passout_palam_up() → 同步。rand = (n) => [0, n)。
+ *   passout_check(rand) / passout_outdoor() → Promise；
+ *   passout_text() → Promise<{g,x,y}|undefined>（恢复分支交出 G/X/Y）；
+ *   passout_palam_check() → 同步；passout_palam_up(state) → 同步（state 由
+ *   passout_text 的返回值传入）。rand = (n) => [0, n)。
  */
 
 const assert = require('node:assert/strict');
@@ -425,12 +427,12 @@ async function recover_with(fixture, passout, seed) {
   fixture.store.set('tflag:898', 3);
   fixture.store.set('tflag:899', 2);
   seed?.(fixture);
-  await passout.passout_text();
+  return passout.passout_text();
 }
 
 test('MESSAGE：处女丧失支（873 ≥ 1）——血 + 精液混合文案与 G/Y 结算', async () => {
   const { fixture, passout } = seed_world();
-  await recover_with(fixture, passout, (f) => {
+  const passout_state = await recover_with(fixture, passout, (f) => {
     f.store.set('tflag:873', 1);
     f.store.set('tflag:871', 1);
     f.store.set('tflag:868', 1);
@@ -438,8 +440,8 @@ test('MESSAGE：处女丧失支（873 ≥ 1）——血 + 精液混合文案与 
   const lines = fixture.text_lines();
   assert.ok(lines.includes('从私处里流出了血，'));
   assert.ok(lines.includes('混合着精液，'));
-  // G = 868+869+870+874+875+876 = 1、Y = 871+872 = 1（模块内，经 passout_palam_up 验证）
-  await passout.passout_palam_up();
+  // G = 868+869+870+874+875+876 = 1、Y = 871+872 = 1（经返回值交给 passout_palam_up）
+  await passout.passout_palam_up(passout_state);
   assert.equal(fixture.store.get('tflag:899'), 0, 'PALAM_UP 尾段复位 899');
 });
 
@@ -556,9 +558,11 @@ test('PALAM_UP：Y 乘算与精液中毒的 UP:5 加成（abl:32 = 4 → +1500�
   fixture.store.set('tflag:883', 60); // a = 60 × (12-2) / 600 = 1
   fixture.store.set('abl:31:32', 4);
   fixture.store.set('abl:31:10', 10); // Z = 50 → 快乐路折半可见
-  // Y = 1 经真实路径：恢复 + MESSAGE 结算 871（模块态，直接播种无效）
-  await recover_with(fixture, passout, (f) => f.store.set('tflag:871', 1));
-  passout.passout_palam_up();
+  // Y = 1 经真实路径：恢复 + MESSAGE 结算 871（返回值里的 Y，直接播种无效）
+  const passout_state = await recover_with(fixture, passout, (f) =>
+    f.store.set('tflag:871', 1),
+  );
+  passout.passout_palam_up(passout_state);
   assert.equal(
     fixture.store.get('delta:31:7'),
     1,

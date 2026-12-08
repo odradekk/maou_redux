@@ -33,22 +33,22 @@ const DECLARED_CHARA_IDS = [
 
 const chara_ex = new DispatchFamily('CHARA_EX', DECLARED_CHARA_IDS);
 
-let get_ex_kojo_num_local = 0;
-
 /**
  * get_ex_kojo_num：扫描 EX 素质 101..800，最后一格
- * 命中者映射到扩展口上编号。函数开头不清静态局部，因此无命中时
- * 会残留上一次结果；这里保留该缺陷。
+ * 命中者映射到扩展口上编号。每次调用都从 0 起算——扫描无命中时返回
+ * 0，不把上一次调用留下的编号带出来（#881 修正的真缺陷：原实现把
+ * 「无命中」误当成「沿用静态局部的既有值」，角色会拿到别人的口上）。
  * @param {number} cid 角色 ID
- * @returns {number} 扩展口上编号（1001..1700），或静态局部的既有值
+ * @returns {number} 扩展口上编号（1001..1700）；无命中返回 0
  */
 function get_ex_kojo_num(cid) {
+  let ex_kojo_num = 0;
   for (let count = 101; count < 801; count += 1) {
     if (EraChara.get(cid).ex_talent.get(count)) {
-      get_ex_kojo_num_local = count + 900;
+      ex_kojo_num = count + 900;
     }
   }
-  return get_ex_kojo_num_local;
+  return ex_kojo_num;
 }
 
 /**

@@ -1697,22 +1697,23 @@ function pick_free_hero_slot(rand_n) {
  * @param {boolean} [campaign_slave] 赤森奴隶：招募战役
  *   奴隶时为真，由调用点（page/page-campaign.js 的招募分支）显式传入；
  *   缺省 false 即现有行为（普通开局勇者招募）
+ * @param {{character: number, haircolor: number}} [appearance] 形象确认
+ *   状态，由调用方持有：character = 上一次的性格档（-1 = 未定义）、
+ *   haircolor = 上一次的发色档（0 = 未选）。同一次游玩的下一次招募沿用
+ *   上一次的选择（character !== -1 → set_charasteristic、haircolor > 0 →
+ *   set_haircolor）；本函数就地回写这两个字段，调用方下一次把同一个对象
+ *   传回来即可（战役招募在 campaign_menu 的会话内保留；#881 之前是模块级
+ *   静态量，模块加载即初值 0）。xingge 是本函数内的临时值，不跨调用
  * @returns {Promise<number>} 新角色的角色号；
  *   16 位占满与「算了，不选了」给 0——战役招募下
  *   16 位全满同样落前者（候选表为空，见 pick_free_hero_slot）
  */
-
-/**
- * rand_chara_make 的三个模块级静态量（haircolor / character / xingge），
- * 跨调用保留：同一次游玩的下一次招募沿用上一次的选择（character != -1 →
- * set_charasteristic、haircolor > 0 → set_haircolor）。读档或回标题不清
- * 模块级静态量——按 #565 的处理：模块加载即初值 0，同一次进程内行为一致。
- */
-let haircolor = 0; // 上一次的发色档（形象确认段回写）
-let character = 0; // 上一次的性格档（-1 = 未定义）
-let xingge = 0; // 性格设定值（查 GENERAL_CHARASTERISTICS 表写入，调 chara_make 时传入）
-
-async function rand_chara_make(rand, char_make_inport, campaign_slave = false) {
+async function rand_chara_make(
+  rand,
+  char_make_inport,
+  campaign_slave = false,
+  appearance = { character: 0, haircolor: 0 },
+) {
   const rand_n = rand ?? default_rand;
   const inport_check = char_make_inport ?? (() => Promise.resolve(0));
   // 换人重挑的循环入口
@@ -1757,18 +1758,21 @@ async function rand_chara_make(rand, char_make_inport, campaign_slave = false) {
         newchara = chara_id; // 新角色的角色号
 
         // 性格与发色的**预设写入**（两个条件沿用既有写法，见下方注释）
-        // character != -1 —— 初值 0，故首轮恒进；第二轮起
+        // appearance.character != -1 —— 初值 0，故首轮恒进；第二轮起
         //     它可能是回写的 -1（未定义），那一轮就跳过
-        if (character !== -1) {
-          set_charasteristic(newchara, character); // 落上一次选定的性格
+        if (appearance.character !== -1) {
+          set_charasteristic(newchara, appearance.character); // 落上一次选定的性格
         }
-        // haircolor > 0 —— 初值 0，首轮不进；第二轮起可能进
-        if (haircolor > 0) {
-          set_haircolor(newchara, haircolor); // 落上一次选定的发色
+        // appearance.haircolor > 0 —— 初值 0，首轮不进；第二轮起可能进
+        if (appearance.haircolor > 0) {
+          set_haircolor(newchara, appearance.haircolor); // 落上一次选定的发色
         }
 
         // 形象确认循环（改性格 / 改发色 / 继续）
         // 性格与发色的显示段两段同构，显示/设置/选择自 #392 起是真身。
+        /** 本次确认选定的性格设定值（查 GENERAL_CHARASTERISTICS 表，调
+         * chara_make 时传入；循环内逐轮覆盖，break 后取最后一轮） */
+        let xingge = 0;
         for (;;) {
           // 赤森奴隶按招募场景切换文案
           if (campaign_slave) {
@@ -1788,16 +1792,18 @@ async function rand_chara_make(rand, char_make_inport, campaign_slave = false) {
             set_random_charasteristic(newchara, rand_n);
             shown = charasteristic_index(newchara);
           }
-          character = shown;
+          appearance.character = shown;
           // xingge 查 GENERAL_CHARASTERISTICS 表——表在
-          // ere/system/chara/chara-and-hair.js；character 为 -1
+          // ere/system/chara/chara-and-hair.js；appearance.character 为 -1
           // （表外）时按「无指定」处理
           xingge =
-            character >= 0 ? (GENERAL_CHARASTERISTICS[character] ?? -1) : -1;
+            appearance.character >= 0
+              ? (GENERAL_CHARASTERISTICS[appearance.character] ?? -1)
+              : -1;
           era.printButton(
             `印象 ： ${
-              character >= 0
-                ? talentname(GENERAL_CHARASTERISTICS[character])
+              appearance.character >= 0
+                ? talentname(GENERAL_CHARASTERISTICS[appearance.character])
                 : ''
             }`,
             0,
@@ -1809,8 +1815,11 @@ async function rand_chara_make(rand, char_make_inport, campaign_slave = false) {
             // 未定义（0 号空串）则随机补设
             set_random_haircolor(newchara, rand_n);
           }
-          haircolor = talent(newchara, 300); // 回写当前发色
-          era.printButton(`发色 ： ${ARR_HAIRCOLOR[haircolor] ?? ''}`, 1);
+          appearance.haircolor = talent(newchara, 300); // 回写当前发色
+          era.printButton(
+            `发色 ： ${ARR_HAIRCOLOR[appearance.haircolor] ?? ''}`,
+            1,
+          );
 
           // 分隔线 + 魔王真眼，[100] 同为按钮（三个输入面一个不缺）。
           // 正文不写 [100] 前缀，引擎按 showAcc 自拼。此前版本只有 [100]

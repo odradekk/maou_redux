@@ -36,8 +36,9 @@ test('defer_train_death：机械清理立即就位，角色保留到冲账', () 
   fixture.store.set('cflag:31:530', 1); // 已行动
   fixture.store.set('cflag:31:533', 31); // 队长记忆
   const { defer_train_death } = fixture.load_module('system/train/train-end');
+  const settlement = { pending_removal: -1 };
 
-  defer_train_death(31);
+  defer_train_death(settlement, 31);
 
   assert.equal(flags.target, -1, '目标指针清空');
   assert.equal(fixture.store.get('flag:1'), -1, '前回调教对象记录同步清空');
@@ -62,8 +63,8 @@ test('run_aftertrain：链内登记，除名在 endTrain 之后冲账', async ()
   const { defer_train_death, run_aftertrain } = fixture.load_module(
     'system/train/train-end',
   );
-  on('EVENTEND', () => {
-    defer_train_death(31);
+  on('EVENTEND', (settlement) => {
+    defer_train_death(settlement, 31);
   });
 
   await run_aftertrain();
@@ -79,9 +80,10 @@ test('run_aftertrain：链内登记，除名在 endTrain 之后冲账', async ()
 test('defer_train_death 拒绝非正角色号（0 是魔王、负数是未选中）', () => {
   const { fixture, flags } = seed_world();
   const { defer_train_death } = fixture.load_module('system/train/train-end');
+  const settlement = { pending_removal: -1 };
 
-  assert.throws(() => defer_train_death(0), TypeError);
-  assert.throws(() => defer_train_death(-1), TypeError);
+  assert.throws(() => defer_train_death(settlement, 0), TypeError);
+  assert.throws(() => defer_train_death(settlement, -1), TypeError);
   assert.equal(flags.target, 31, '拒绝时不做任何机械清理');
   assert.ok(fixture.era.getAddedCharacters().includes(31));
 });

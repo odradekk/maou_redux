@@ -42,11 +42,12 @@ const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
 const { load_engine_bundle } = require('./helpers/engine-bundle');
+const { preset_gamebase } = require('./helpers/gamebase');
 
-// 部分用例会执行 K0/K1/K2 口上；正文在 .kojo，没有引擎解析器就在用例内跳过
+// 这条路径的 TURNEND 会走到 K4 冷徹与 K0/K1/K2 的 ENTERENEMY 口上，正文已搬进
+// .kojo（#893/#895），执行它要用引擎自己的解析器；无引擎环境在用例内跳过
 // （跳过数进 test/engine-skip-baseline.txt）。
 const engine = load_engine_bundle();
-const { preset_gamebase } = require('./helpers/gamebase');
 
 /** 断言的通关天数区间（依据见文件头；实测值由用例运行时打印） */
 const DAY_MIN = 10;
@@ -132,7 +133,9 @@ async function expect_state(promise, state, what) {
 
 test('端到端：新档从标题走到 ENDING_2（回标题 + 演出齐全 + 压住侵攻度）', async (t) => {
   if (!engine) {
-    t.skip('无引擎：K0/K1/K2 口上正文在 .kojo，执行它需要引擎解析器');
+    t.skip(
+      '无引擎：ENTERENEMY 的 K0/K1/K2/K4 口上正文在 .kojo，执行它需要引擎解析器',
+    );
     return;
   }
   const fixture = create_era_fixture();

@@ -136,7 +136,7 @@
 # train-static-tables/variable-yml 的逐字段比对用例）与新增 chara-load 的 8 个
 # 引擎门控用例对冲后，现为 70（6923 = 6853 过 + 70 跳过 + 0 挂，
 # ERE_ENGINE_ASAR=none 实测）。
-481
+652
 # #835（四张表移出静态数据）复测：−5（chara-name-list.test.js 的六个引擎门控
 # 用例里留 1 个）——固定的 3,264 条固定名搬成 ere/data/chara-name-const.js 的
 # 常量表后，「NameList.yml 装载零告警」「引擎真寻址读出真名字」「三种范围各
@@ -233,15 +233,26 @@
 # 其余「只加载/注册 main-loop」的测试不受影响：夹具在没有引擎解析器时把
 # .kojo 模块换成惰性模块（装载只登记路径，第一次取用篇目才编译并报错），
 # 引擎依赖收敛到真正执行口上的那一下。147 + 1 = 148。
-# #895（K0/K1/K2 口上正文推广迁进 .kojo）：+333，148 + 333 = 481。
-#   - kojo-k0-tender.test.js 整文件引擎门控 +236、kojo-k1-confident +57、
-#     kojo-k2-timid +34：三个口上模块的正文全在 .kojo 篇目里，装载要走引擎
-#     自己的解析器（#891 的 compile_kojo 链路）；无引擎环境全部跳过，有引擎
-#     环境一条不少跑，所以 present 基线仍是 0。
-#   - 另有 5 个文件里「会真的执行这几个口上」的用例各加用例内 t.skip：
-#     cross-stubs +2（慈爱来袭 SEARCH_FAMILY、NTR_KOUJO K2 与 K4）、
-#     event-corrupt-e2e +1（堕落出售全链）、event-ending2-e2e +1（新档到
-#     ENDING_2）、kojo-system +1（七道头部检查逐条跳过）、sell-maturo +1
-#     （14 个活动口上的成熟出售）＝ +6。
-#   合计 +327 + 6 = +333；数字 481 由 ERE_ENGINE_ASAR=none npm test 实测
-#   `# skipped` 核对（有引擎的 present 基线仍为 0）。
+# #893（K4 冷徹口上正文迁进 .kojo）：+33（kojo-k4-stoic.test.js 整文件引擎门控——正文在
+# .kojo 篇目里，装载要走引擎自己的解析器（#891 的 compile_kojo 链路）；无引擎环境
+# 33 条全部跳过，有引擎环境照常一条不少跑）。148 + 33 = 181。
+# #893（K12 智慧口上正文迁进 .kojo）：+76（kojo-k12-intellectual.test.js 整文件引擎门控——正文在
+# .kojo 篇目里，装载要走引擎自己的解析器（#891 的 compile_kojo 链路）；无引擎环境
+# 76 条全部跳过，有引擎环境照常一条不少跑）。181 + 76 = 257。
+# #893（K13 庇護者口上正文迁进 .kojo）：+53（kojo-k13-protector.test.js 整文件引擎门控——正文在
+# .kojo 篇目里，装载要走引擎自己的解析器（#891 的 compile_kojo 链路）；无引擎环境
+# 53 条全部跳过，有引擎环境照常一条不少跑）。257 + 53 = 310。
+# #893 补 +11：另有三个夹具测试会真正执行 K4 的口上正文，正文进 .kojo 后也要引擎
+# 解析器——cross-stubs 的「NTR_KOUJO：K2 与 K4 真身…」1 条；execution-params 的
+# 「五个处刑钩子…」1 条与「输出对照：K4 方法 4-7 single/batch 版逐字不变」8 条
+# （K7 照常跑）；event-ending2-e2e 的「新档从标题走到 ENDING_2」1 条（TURNEND
+# 走到 ENTERENEMY 的 K4 口上）。只跳这些用例，文件里其余用例照常。
+# 310 + 11 = 321。
+
+# #895（K0/K1/K2 口上正文推广迁进 .kojo）：合并 #893（K4/K12/K13 三个测试文件
+# 整文件门控）后按 ERE_ENGINE_ASAR=none npm test 实测 # skipped：321 -> 652
+# （+331）。构成：kojo-k0-tender +236、kojo-k1-confident +57、kojo-k2-timid +34，
+# 另 cross-stubs +1（慈爱来袭 SEARCH_FAMILY）、event-corrupt-e2e +1（堕落出售
+# 全链）、sell-maturo +1（14 个活动口上的成熟出售），以及 kojo-system #213
+# 那条 +1；event-ending2-e2e 的对应用例与 NTR_KOUJO 那条已由 #893 的 K4 门控
+# 覆盖，不重复计。有引擎 present 基线仍为 0。

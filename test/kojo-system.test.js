@@ -135,8 +135,8 @@ test('GET_KOJO_NUM：扩展素质 102 映射到 K902', async () => {
   assert.equal(get_kojo_num(17), 1002, 'EX_TALENT:102 → 口上编号 1002');
   assert.equal(
     get_kojo_num(18),
-    1002,
-    'GET_EX_KOJO_NUM 的 public static LOCAL 保留上次命中',
+    0,
+    '无 EX 素质的角色不沿用上一次的命中（#881 修正的残留缺陷）',
   );
   await kojo_message_com();
   assert.deepEqual(fixture.text_lines(), ['K902 扩展口上']);

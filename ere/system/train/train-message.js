@@ -922,9 +922,12 @@ function emit_virginity_and_cleanup() {
  * train_message_b。公共头（省略设定 + 点线）后按指令号分发；
  * 缺失分支零输出（无分支的号什么都不打印），空间外显式抛错（见文件头「分发表」）。
  *
+ * @param {object} [order] 指令判定段要交给 B 分支的累计值（B 分支 3 读
+ *   `{a, v}`：com3 判定段的累计值/门槛）。经分发族作为第二个实参透传，
+ *   不落模块级；不传时 B3 按 0/0 处理
  * @returns {Promise<void>}
  */
-async function train_message_b() {
+async function train_message_b(order) {
   // 調教テキスト省略設定（FLAG:6 & 1）→ 直接返回
   if (era_flag.train_text_omitted & 1) {
     return;
@@ -936,7 +939,7 @@ async function train_message_b() {
   // #402 收尾后声明空间全数有主（实现或显式无操作），族内缺失不再可能
   // 发生；即使发生，无分支的号也是零输出，这里不落占位行（#565）。
   await train_message_b_family.call(era_flag.selectcom, {
-    args: [rand_source()],
+    args: [rand_source(), order],
   });
   // TFLAG:31 = 本次调教处女丧失：连续插入分支临时置 2，公共尾部归一回
   // 1；其余遗留值清零。FLAG:6 的早退在函数开头，不能越过它执行本段。

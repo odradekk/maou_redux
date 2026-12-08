@@ -432,6 +432,103 @@ test('派遣：成功派遣写入状态位与四个楼层/进度 CFLAG', async (
   assert.ok(texts(fixture.lines_history).some((t) => t.includes('派遣了')));
 });
 
+test('招募：同一菜单会话内连续两次招募，第二次沿用第一次的形象确认（#881）', async () => {
+  // appearance 由 campaign_menu 持有（#881 起不再是 chara-make 的模块级
+  // 静态量）：同一会话的第一次招募把性格改成表内 2，第二次招募一进形象确认
+  // 就该看到表内 2 的按钮，而不是从 0 起算。
+  const fixture = create_era_fixture();
+  add_chara(fixture, 0, '魔王');
+  fixture.store.set('base:0:1', 400); // 两次招募各扣 100
+  fixture.store.set('flag:400', 1);
+  for (const cid of [1, 2]) {
+    fixture.seed_chara(cid, {
+      id: cid,
+      name: `勇者${cid}`,
+      callname: `勇者${cid}`,
+    });
+    fixture.store.set(`cflag:${cid}:6`, 99); // 名字编号：避让随机命名重掷
+  }
+  fixture.store.set('talentname:160', '慈爱');
+  fixture.store.set('talentname:162', '测试性格162');
+  const { campaign_menu } = load(fixture);
+  // 第一次：招募 [1] → 改印象 [0]、选表内序号 2 → 進む [100] → 收下 [2]；
+  // 第二次：招募 [1] → 直接進む [100] → 收下 [2]；[999] 退出
+  fixture.set_inputs(1, 0, 2, 100, 2, 1, 100, 2, 999);
+  await campaign_menu(() => 0);
+  assert.equal(
+    fixture.store.get('talent:1:162') ?? 0,
+    1,
+    '第一次招募：改印象真的落到表内 2（TALENT:162）',
+  );
+  const impressions = fixture.lines_history
+    .filter(
+      (l) =>
+        l.type === 'button' &&
+        l.accelerator === 0 &&
+        l.rendered.startsWith('[0] 印象 ： '),
+    )
+    .map((l) => l.rendered);
+  assert.deepEqual(
+    impressions,
+    [
+      '[0] 印象 ： 慈爱', // 第一次：初值表内 0
+      '[0] 印象 ： 测试性格162', // 第一次：改印象回循环
+      '[0] 印象 ： 测试性格162', // 第二次：沿用上一次的选择
+    ],
+    '第二次招募一进形象确认就带第一次选定的性格',
+  );
+  assert.equal(
+    fixture.store.get('talent:2:162') ?? 0,
+    1,
+    '第二次招募沿用上一次的形象确认（预设写入 TALENT:162）',
+  );
+});
+
+test('招募：退出战役菜单再进入，形象确认从 0 起算（保留只在本会话内，#881）', async () => {
+  // 反面对拍：appearance 的生命周期是 campaign_menu 一次会话，不是进程。
+  // 第一次会话把性格改成表内 2 后退出，第二次会话的第一次形象确认应回到
+  // 表内 0，而不是沿用上一个会话。
+  const fixture = create_era_fixture();
+  add_chara(fixture, 0, '魔王');
+  fixture.store.set('base:0:1', 400);
+  fixture.store.set('flag:400', 1);
+  for (const cid of [1, 2]) {
+    fixture.seed_chara(cid, {
+      id: cid,
+      name: `勇者${cid}`,
+      callname: `勇者${cid}`,
+    });
+    fixture.store.set(`cflag:${cid}:6`, 99);
+  }
+  fixture.store.set('talentname:160', '慈爱');
+  fixture.store.set('talentname:162', '测试性格162');
+  const { campaign_menu } = load(fixture);
+  // 第一次会话：改印象 → 收下 → 退出
+  fixture.set_inputs(1, 0, 2, 100, 2, 999);
+  await campaign_menu(() => 0);
+  // 第二次会话（重新调用 campaign_menu）：直接進む → 收下 → 退出
+  fixture.set_inputs(1, 100, 2, 999);
+  await campaign_menu(() => 0);
+  const impressions = fixture.lines_history
+    .filter(
+      (l) =>
+        l.type === 'button' &&
+        l.accelerator === 0 &&
+        l.rendered.startsWith('[0] 印象 ： '),
+    )
+    .map((l) => l.rendered);
+  assert.equal(
+    impressions.at(-1),
+    '[0] 印象 ： 慈爱',
+    '新会话的形象确认从表内 0 起算',
+  );
+  assert.equal(
+    fixture.store.get('talent:2:162') ?? 0,
+    0,
+    '新会话不沿用上一个会话改过的性格',
+  );
+});
+
 test('招募不动 FLAG:1/FLAG:2（恒空操作，#565 返工第 3 条）', async () => {
   const fixture = create_era_fixture();
   add_chara(fixture, 0, '魔王');

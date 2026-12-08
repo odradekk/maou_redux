@@ -157,9 +157,12 @@ function render_dispatch_page(no_page, candidate_ids) {
  * 招募分支：奴隷選別。
  * @param {(n: number) => number} [rand] RAND:N 的随机源，透传给
  *   rand_chara_make 与异国勇者判定（缺省均匀随机，
+ * @param {{character: number, haircolor: number}} [appearance] 形象确认
+ *   状态（上一次选定的性格/发色），由 campaign_menu 持有并在本会话内
+ *   回传——同一次招募会话的下一次招募沿用上一次的选择
  * @returns {Promise<void>}
  */
-async function recruit_campaign_slave(rand) {
+async function recruit_campaign_slave(rand, appearance) {
   // 前置校验
   if (EraChara.get(0).base.get(1) < 100) {
     era.print('*气力不足！*');
@@ -186,6 +189,7 @@ async function recruit_campaign_slave(rand) {
     rand_n,
     () => char_make_inport(1, rand_n),
     true,
+    appearance,
   );
   if (recruited === 0) {
     return;
@@ -280,6 +284,9 @@ async function dispatch_campaign_slave(no_page) {
 async function campaign_menu(rand) {
   // #DIM NO_PAGE = 0——函数级，跨派遣子菜单的反复进出保留页码
   let dispatch_page = 0;
+  // 形象确认的上一次选择（#881：原为 chara-make 的模块级静态量）；
+  // 招募会话内跨多次招募保留，离开战役菜单即结束（每次进入从 0 起算）
+  const appearance = { character: 0, haircolor: 0 };
   for (;;) {
     // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
     await change_screen();
@@ -313,7 +320,7 @@ async function campaign_menu(rand) {
       continue;
     }
     if (result === 1) {
-      await recruit_campaign_slave(rand);
+      await recruit_campaign_slave(rand, appearance);
     } else if (result === 2) {
       dispatch_page = await dispatch_campaign_slave(dispatch_page);
     }
