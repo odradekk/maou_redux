@@ -16,7 +16,8 @@
 #   status        头部状态标签：birth / late / pregnant / virgin / sealed / plain
 #   belly         围观姿态：late / empty / few / red / dying / full
 #   noble/haughty/roll      反抗叙述的三支与掷点
-#   graffiti      late / pregnant / plain；g_roll 是该支的掷点
+#   graffiti      late / pregnant / plain；g_roll 是该支的掷点（plain 掷到 5
+#                 时只有非男人打印，male 为真则该项不输出）
 #   标签组（各支独立判断）：t15 t21or22 t24or30or163 t42 t61 t70or73 t82 t100
 #     t109or116 t110or114or119 t121 t122 t248 t140 t141 t142 t143 t153 male
 #     掷点：r15 r24 r61 r82 r100 r109 r110 r122 r140 r141 r142 r143 r153
@@ -100,9 +101,8 @@ graffiti:
     content: 『性处理用便器』
   - if: "d.graffiti === 'plain' && d.g_roll === 4"
     content: 『男厕所』
-# 迁移前普通涂鸦表还有两项没有搬：第 5 项是 null（条件不成立时不打印，与上
-# 面「掷到 5 就不打印」等价），第 6 项『最爱鸡鸡的婊子便器女』——RAND:6 只
-# 掷 0..5，它本来就取不到。行为逐字不变，但这两项的去留另开票处理。
+  - if: "d.graffiti === 'plain' && d.g_roll === 5 && !d.male"
+    content: 『最爱鸡鸡的婊子便器女』
 
 tags:
   sync: true
