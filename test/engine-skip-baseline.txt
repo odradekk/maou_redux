@@ -278,7 +278,7 @@
 # 上下文取得出售事件码」，K7 的调教后口上正文在 .kojo 里）。有引擎 present
 # 基线仍为 0。计数依据：ERE_ENGINE_ASAR=none npm test 实测
 # 7319 = 6161 过 + 1158 跳过 + 0 挂。
-1294
+1293
 # #896（K3/K5/K6 口上正文迁进 .kojo）：+128（kojo-k3-noble.test.js 53 /
 # kojo-k5-mao.test.js 38 / kojo-k6-wicked.test.js 37 整文件引擎门控——正文在
 # .kojo 篇目里，装载要走引擎自己的解析器（#891 的 compile_kojo 链路）；
