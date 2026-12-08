@@ -592,26 +592,11 @@ async function com2({ target, player }) {
  */
 const order_state = { a: 0, v: 0, y: 0 };
 
-/** 判定行助手：把「= A … 实行值 V」的收尾段拼进 parts。 */
-function push_judge_tail(parts, a, v) {
-  parts.push(` = ${a}`); // 累计值
-  parts.push(a < v ? ' < ' : a === v ? ' = ' : ' > '); // 三段分别追加，保证输出仍在同一行
-  parts.push(`实行值${v}`); // 实行值
-}
-
 /**
- * com3：自慰。
- * @returns {Promise<number>} 返回 1；判定不过返回 0
+ * com3 的指令名行：装备前缀 + 手淫/自慰拼成一行。
+ * @param {number} target 调教对象
  */
-async function com3(com_context) {
-  // 头部升格跳转（LOCAL = 3 → CASE 3：自慰 → 口交时自慰 → 125）
-  const jumped = await jump_advanced(3, com_context);
-  if (jumped !== false) {
-    return jumped;
-  }
-
-  const { target, player } = com_context;
-
+function print_com3_title(target) {
   // 指令名行（装备前缀 + 手淫/自慰拼成一行）
   let title = '';
   if (tequip(target, 53)) {
@@ -640,14 +625,16 @@ async function com3(com_context) {
         ? '手淫'
         : '自慰'),
   );
+}
 
-  // —— 执行判定：com_order 的共通段 + 本指令贡献（#880，action-check） ——
+/**
+ * com3 的执行判定：打印明细行并等待确认。
+ * @param {{target: number}} com_context 指令上下文
+ * @returns {Promise<{a: number, v: number}|0>} 通过返回累计值/门槛，未通过返回 0
+ */
+async function com3_judge({ target }) {
   const { a: order_a, s: order_s, parts } = await com_order(0, 0);
   const state = { a: order_a, s: order_s };
-
-  const abl = (i) => Math.floor(EraChara.get(target).abl.get(i));
-  const talent = (i) => EraChara.get(target).talent.get(i);
-  const palam5 = EraChara.get(target).param.get(5); // 源计算段的欲情系数
 
   add_abl_check(parts, state, target, 11, 3); // 欲望
   add_abl_check(parts, state, target, 17, 4); // 露出癖
@@ -681,15 +668,18 @@ async function com3(com_context) {
   era.print(parts.join(''));
   await era.waitAnyKey(); // 等待确认
 
-  // 不可执行
-  if (state.a < v) {
-    return 0;
-  }
-  order_state.a = state.a; // train_message_b_3 读 A/V
-  order_state.v = v;
+  if (state.a < v) return 0; // 不可执行
 
-  await train_message_b();
+  return { a: state.a, v };
+}
 
+/**
+ * com3 的源计算（判定通过、B 文之后）：按 ABL/装备分档写 SOURCE 与系数。
+ * @param {{target: number}} com_context 指令上下文
+ */
+function com3_sources({ target }) {
+  const abl = (i) => Math.floor(EraChara.get(target).abl.get(i));
+  const palam5 = EraChara.get(target).param.get(5);
   const { src, set } = make_src_helpers(target);
   lose(target, 0, 5);
   lose(target, 1, 50);
@@ -992,6 +982,25 @@ async function com3(com_context) {
       Math.floor(EraChara.get(target).param.get(3) / 2),
     );
   }
+}
+
+async function com3(com_context) {
+  // 头部升格跳转（LOCAL = 3 → CASE 3：自慰 → 口交时自慰 → 125）
+  const jumped = await jump_advanced(3, com_context);
+  if (jumped !== false) {
+    return jumped;
+  }
+
+  const { target, player } = com_context;
+  print_com3_title(target);
+
+  const judged = await com3_judge(com_context);
+  if (!judged) return 0;
+  order_state.a = judged.a; // train_message_b_3 读 A/V
+  order_state.v = judged.v;
+
+  await train_message_b();
+  com3_sources(com_context);
 
   // 经验增加（录像/野外 +2、通常 +1；首次 + 异常经验）
   if (tequip(target, 53) || tequip(target, 54)) {
@@ -1019,9 +1028,7 @@ async function com3(com_context) {
   era_tflag.set(200, 2); // 相当于屈服刻印 2
 
   return 1;
-}
-
-/**
+} /**
  * com4：口交(主)。
  * @returns {Promise<number>} 返回 1（升格跳转时为跳转目标的返回值）
  */
@@ -1283,7 +1290,6 @@ async function com6(com_context) {
   const { src, set } = make_src_helpers(target);
   const abl = (i) => Math.floor(EraChara.get(target).abl.get(i));
   const talent = (i) => EraChara.get(target).talent.get(i);
-  const palam5 = EraChara.get(target).param.get(5);
 
   // 头部升格跳转（LOCAL = 6 → CASE 6：正常位系 → 128 / 背后位系 → 133）
   const jumped = await jump_advanced(6, com_context);
@@ -1443,7 +1449,6 @@ async function com7({ target, player }) {
   const { src, set } = make_src_helpers(target);
   const abl = (i) => Math.floor(EraChara.get(target).abl.get(i));
   const talent = (i) => EraChara.get(target).talent.get(i);
-  const palam5 = EraChara.get(target).param.get(5);
 
   // 指令名行（公开前缀）
   era.print(`${tequip(target, 53) ? '公开' : ''}自己扒开`);
