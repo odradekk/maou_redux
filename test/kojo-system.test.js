@@ -386,7 +386,7 @@ const KOJO_GUARD_STATES = [
 
 test('#213 契约：七道头部检查对已注册的全部 handler 逐条跳过（检查命中不得出台词；K2/K3/K5 死斗场走真身，K3 兽奸走真身）', async (t) => {
   if (!engine) {
-
+    t.skip('无引擎：K0/K1/K2/K3/K5 的口上在 .kojo，执行它需要引擎解析器');
     return;
   }
   // 对 family 里已注册的每个 handler × 每道检查：置位 → 直调 → 返回 0。

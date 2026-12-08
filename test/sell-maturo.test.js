@@ -19,10 +19,6 @@ const { load_engine_bundle } = require('./helpers/engine-bundle');
 const engine = load_engine_bundle();
 const { join_slave_chara } = require('./helpers/chara');
 
-
-// 口上正文已搬进 .kojo（#896）：执行 K3/K5 的台词要用引擎自己的解析器，
-// 无引擎环境这些用例按跳过放行（跳过数进 test/engine-skip-baseline.txt）。
-
 function seq(values) {
   let index = 0;
   return (n) => {
