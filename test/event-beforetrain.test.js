@@ -388,6 +388,12 @@ test('BEFORETRAIN: 第 N 次调教——胸部真空与乳房穿孔', async () =
     assert.ok(
       fixture.text_lines().some((l) => l.includes('两个乳环也随之起舞')),
     );
+    // 上装遮住胸口的「隔着衣服……浮现」一支条件恒假、从未输出过，按
+    // ADR-0008 已删除；把它当缺陷「修」回来会让本断言变红。
+    assert.ok(
+      !fixture.text_lines().some((l) => l.includes('隔着衣服')),
+      '不再有「隔着衣服」一支',
+    );
   }
 });
 

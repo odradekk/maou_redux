@@ -175,11 +175,13 @@ async function pillory(rand = default_rand) {
   era.print(''); // （非高贵/非保守时的 PRINTL + 空行）
 
   // 落書き（%SAVESTR% 只在偶数 CASE 出现，n 即目标名）；随机选择留在 JS：
-  // 迁移前临月/怀孕支掷 RAND:3、普通支掷 RAND:6，掷点经字典交给篇目分档
+  // 临月/怀孕支掷 RAND:3、普通支掷 RAND:6，掷点经字典交给篇目分档。普通支的
+  // 第 5 号是「非男人限定」，篇目按 male 排除男人。
   const graffiti = due ? 'late' : talent(153) ? 'pregnant' : 'plain';
   pillory_kojo.graffiti({
     ...dict,
     graffiti,
+    male: Boolean(talent(122)),
     g_roll: rand(graffiti === 'plain' ? 6 : 3),
   });
 

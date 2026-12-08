@@ -250,13 +250,12 @@ async function pritrain_message() {
   }
 
   // 乳房穿孔
+  // 这里曾按「上装遮住胸口」分出一支描述乳环隔着衣服浮现，但那一支的判定
+  // 条件恒假、从未输出过，按 ADR-0008「从未生效的功能不恢复」删掉，只留下
+  // 未遮挡时的描述（无胸罩时才走到这里）。
   const cflag7 = EraChara.get(target).cflag.get(7) || 0;
   if (cflag7 & 1 && (old_cflag40 & CLOTH_BIT.BRA) === 0) {
-    if ((old_cflag40 & CLOTH_BIT.UPPER) === 1) {
-      era.print(`隔着衣服，${target_name}乳头及上面的乳环浮现了出来。`);
-    } else {
-      era.print(`随着${target_name}身体的运动，两个乳环也随之起舞。`);
-    }
+    era.print(`随着${target_name}身体的运动，两个乳环也随之起舞。`);
   }
 
   // 无内裤穿下装且露出癖<3
