@@ -3,15 +3,15 @@
 // 分配，只作引用基准，但全表必须唯一（#295；M117 曾被两票撞号，已改正）
 // ——重号由 gate_shape 随 --verify 秒级核对。
 /** 本分片条数（门 1）：增删条目必须同步改它，理由见 tools/mutation-check.mjs 头注 */
-export const COUNT = 1178; // #967 +7（M18510-M18516：com63_auto 的两条气力损耗同槽、达成感/屈从乘数、技巧不参与乘算、com3_auto 的私处/肛门快感恒 0）； #990 +1（M18422：精饮绝顶又把未登记的 EX:13 写回去——add 在 undefined 上加出 NaN，落档成 null）； #835 净 -1：+2（M18310/M18311：触手回合计数读到/写到退役槽 10029）、-1（M15711 旧档别名迁移随表删除）； #980 +4（M18306-M18309：5 号只写 NOWEX、EX:5 由结算折入——两处直写回潮、com-vaginasex 直写回潮、NOWEX 改成覆盖） // #973 +1（M18304：通常の射精不写 6 号 NOWEX——未登记序号在结算时加出 NaN） // #815 +3（M18300/M18302/M18303：回合开始的 NOWEX 清零——固定清 0 号、改读 Exp 名字表、指令之后重复清零） // #923 +9（M18200-M18208：com-caress 删掉 D 段后，自慰文案的 E 只由 A/B/C 合计——漏加 UP:2、五道档位边界、把 UP:17 / PALAM:17 加回来、UP:2 读错序号） // #876 净 +4：+6（M18102-M18107：自动调教复用手动调教——情爱漏加 B 档增量、取错列、取错表、AUTO_NUM_CHECK 不执行、自动路径退回手动全序、共用处理器默认开关），-2（M41/M42 改挂 ere/data/train-source-const.js，随表移入 data 分片）；#959 +2（M17956/M17957：相殺抽池的候选集、缺省随机源的折算基准） // #853 +3（M17810-M17812：直接调用的三个钩子调用点） // #875 净 +10：+11（M17550-M17560：结算交还引擎——当场写 base、损耗条读裸 base、AUTO 当场结算、当场加 juel、抵消写 juel、抵消行取错增量、窗口内外写错珠表、否定减半读裸 juel、结算表两处读裸 juel），-1（M24 删：结算尾部不再清零 gotjuel，双重结算由 M17553 守；M23 改指 GOTJUEL:3 死存储的写入守卫，M28/M29/M30 与 M9662/M9669/M13871/M9786 随代码改写重锚，条数不变）；#874 +6（M17400-M17403/M17405/M17407：结算交还引擎——当场写 palam、DOWN 折进 delta（完整版与静默版）、欲情快照、时常发情蓄积、参数状态短语）；#906 +2（M16200/M16204：调教结束前的欲情快照、快照名单按参与调教的角色）；#904 -1（M995 删：它守的是「CFLAG:44 经 stronghold 门面写」这条域检查要求，域检查已随 ADR-0010 删除，门面写与裸写落点相同，com-cloth 的落点断言两边都过）；#822 +4（M15706/M15707/M15710/M15711：指令名与能力名的显示文案、旧档别名迁移；M15705 随 #836 删——别名播种表改由指令常量派生，播种表不再另存一份名字）；#836：删 M15124（单一来源后跨表一致性不复存在）、增 7 条指令常量守护（M15650-M15656）、M703/M775 改挂常量写法；界面流程缺陷 +4（M15306–M15309：紧凑序号跳过调教画面子菜单号），M740/M741 改挂新写法，M1044 改由可用性表拦截；数据地址缺陷修复 +3（M15418-M15420：初体验对象改用角色 ID）；#792 净 -2（M1112/M1409 随 times 实现移到 ere/utils/numeric.js，改挂 numeric 分片）；#789 追补 +2（M13706/M13707：编号空间的守卫）；#789 +1（M13703：GET 版特别服装名的未知编号哨兵）；收尾生命周期收拢：新增 2 条登记冲账守护（M15100 重锚为 settle 形状、M15103；M15104 随入口清残留删除）；#782：新增 3 条调教死亡收尾守护（M15100-M15102）；#777：新增 12 条助手射精经验守护（M15047-M15058）；此前沿革见 git 历史。；#832 改锚 6 条（M765/M766/M769/M773/M1209/M1072：门面访问器写法改为开发套件访问器，语义不变）
+export const COUNT = 1177; // #881 -1（M9785 删：DOWN 累加器随结算上下文每次新建，不再有跨回合残留的载体，旧变异无从复辟） // #967 +7（M18510-M18516：com63_auto 的两条气力损耗同槽、达成感/屈从乘数、技巧不参与乘算、com3_auto 的私处/肛门快感恒 0）； #990 +1（M18422：精饮绝顶又把未登记的 EX:13 写回去——add 在 undefined 上加出 NaN，落档成 null）； #835 净 -1：+2（M18310/M18311：触手回合计数读到/写到退役槽 10029）、-1（M15711 旧档别名迁移随表删除）； #980 +4（M18306-M18309：5 号只写 NOWEX、EX:5 由结算折入——两处直写回潮、com-vaginasex 直写回潮、NOWEX 改成覆盖） // #973 +1（M18304：通常の射精不写 6 号 NOWEX——未登记序号在结算时加出 NaN） // #815 +3（M18300/M18302/M18303：回合开始的 NOWEX 清零——固定清 0 号、改读 Exp 名字表、指令之后重复清零） // #923 +9（M18200-M18208：com-caress 删掉 D 段后，自慰文案的 E 只由 A/B/C 合计——漏加 UP:2、五道档位边界、把 UP:17 / PALAM:17 加回来、UP:2 读错序号） // #876 净 +4：+6（M18102-M18107：自动调教复用手动调教——情爱漏加 B 档增量、取错列、取错表、AUTO_NUM_CHECK 不执行、自动路径退回手动全序、共用处理器默认开关），-2（M41/M42 改挂 ere/data/train-source-const.js，随表移入 data 分片）；#959 +2（M17956/M17957：相殺抽池的候选集、缺省随机源的折算基准） // #853 +3（M17810-M17812：直接调用的三个钩子调用点） // #875 净 +10：+11（M17550-M17560：结算交还引擎——当场写 base、损耗条读裸 base、AUTO 当场结算、当场加 juel、抵消写 juel、抵消行取错增量、窗口内外写错珠表、否定减半读裸 juel、结算表两处读裸 juel），-1（M24 删：结算尾部不再清零 gotjuel，双重结算由 M17553 守；M23 改指 GOTJUEL:3 死存储的写入守卫，M28/M29/M30 与 M9662/M9669/M13871/M9786 随代码改写重锚，条数不变）；#874 +6（M17400-M17403/M17405/M17407：结算交还引擎——当场写 palam、DOWN 折进 delta（完整版与静默版）、欲情快照、时常发情蓄积、参数状态短语）；#906 +2（M16200/M16204：调教结束前的欲情快照、快照名单按参与调教的角色）；#904 -1（M995 删：它守的是「CFLAG:44 经 stronghold 门面写」这条域检查要求，域检查已随 ADR-0010 删除，门面写与裸写落点相同，com-cloth 的落点断言两边都过）；#822 +4（M15706/M15707/M15710/M15711：指令名与能力名的显示文案、旧档别名迁移；M15705 随 #836 删——别名播种表改由指令常量派生，播种表不再另存一份名字）；#836：删 M15124（单一来源后跨表一致性不复存在）、增 7 条指令常量守护（M15650-M15656）、M703/M775 改挂常量写法；界面流程缺陷 +4（M15306–M15309：紧凑序号跳过调教画面子菜单号），M740/M741 改挂新写法，M1044 改由可用性表拦截；数据地址缺陷修复 +3（M15418-M15420：初体验对象改用角色 ID）；#792 净 -2（M1112/M1409 随 times 实现移到 ere/utils/numeric.js，改挂 numeric 分片）；#789 追补 +2（M13706/M13707：编号空间的守卫）；#789 +1（M13703：GET 版特别服装名的未知编号哨兵）；收尾生命周期收拢：新增 2 条登记冲账守护（M15100 重锚为 settle 形状、M15103；M15104 随入口清残留删除）；#782：新增 3 条调教死亡收尾守护（M15100-M15102）；#777：新增 12 条助手射精经验守护（M15047-M15058）；此前沿革见 git 历史。；#832 改锚 6 条（M765/M766/M769/M773/M1209/M1072：门面访问器写法改为开发套件访问器，语义不变）
 
 export default [
   {
     desc: 'M15100 死亡目标在 endTrain 之前除名（重现引擎珠表崩溃）',
     file: 'ere/system/train/train-end.js',
     find: `  era.endTrain();
-  await settle_train_death();`,
-    replace: `  await settle_train_death();
+  await settle_train_death(settlement);`,
+    replace: `  await settle_train_death(settlement);
   era.endTrain();`,
     tests: ['train-end-engine'],
     engine: true,
@@ -31,9 +31,9 @@ export default [
   {
     desc: 'M15102 死亡登记读记录目标而非事件恢复的目标',
     file: 'ere/event/event-end.js',
-    find: '    defer_train_death(target);',
+    find: '    defer_train_death(settlement, target);',
     replace:
-      '    defer_train_death(era_flag.target_record); // 变异：登记错对象',
+      '    defer_train_death(settlement, era_flag.target_record); // 变异：登记错对象',
     tests: ['train-end-engine'],
     engine: true,
     must_mention: '死亡目标必须除名',
@@ -41,7 +41,7 @@ export default [
   {
     desc: 'M15103 死亡机械清理照做但漏登记（收尾无人除名）',
     file: 'ere/system/train/train-end.js',
-    find: '  pending_removal = cid;',
+    find: '  settlement.pending_removal = cid;',
     replace: '  // 变异：漏登记',
     tests: ['train-end-engine'],
     engine: true,
@@ -181,12 +181,12 @@ export default [
   {
     desc: 'M15 AFTERTRAIN 收尾：endTrain 挪到 EVENTEND 链之前',
     file: 'ere/system/train/train-end.js',
-    find: `  const pending = await emit(EVENT.END);
+    find: `  const pending = await emit(EVENT.END, settlement);
   save_train_desire();
   era.endTrain();`,
     replace: `  save_train_desire();
   era.endTrain();
-  const pending = await emit(EVENT.END);`,
+  const pending = await emit(EVENT.END, settlement);`,
     tests: ['train-loop'],
     must_mention: 'run_aftertrain',
   },
@@ -568,10 +568,10 @@ export default [
     desc: 'M751 train_message_b 的缺号回落复辟占位行（#565 起缺号 = 零输出）',
     file: 'ere/system/train/train-message.js',
     find: `  await train_message_b_family.call(era_flag.selectcom, {
-    args: [rand_source()],
+    args: [rand_source(), order],
   });`,
     replace: `  const branch = await train_message_b_family.call(era_flag.selectcom, {
-    args: [rand_source()],
+    args: [rand_source(), order],
   });
   if (branch === 0) {
     // 变异：占位行复辟（缺号的 whenMissing 缺省值是 0）
@@ -1693,9 +1693,8 @@ export default [
   {
     desc: 'M906 LOST_VIRGIN_CHECK 早退检查的 TFLAG:19 条件删（恒早退）',
     file: 'ere/system/train/source-check.js',
-    find: 'function lost_virgin_check() {\n  if (!tal(0) || tflag(19) === 0) {\n    return;\n  }',
-    replace: `function lost_virgin_check() {
-  if (!tal(0)) {
+    find: '  if (!tal(0) || tflag(19) === 0) {\n    return;\n  }',
+    replace: `  if (!tal(0)) {
     return; // 变异：TFLAG:19 条件删（恒早退）
   }`,
     tests: ['source-check'],
@@ -2796,9 +2795,9 @@ export default [
   {
     desc: 'M920 B 分发的 rand 注入改恒 0（rand(3) === 0 永真）',
     file: 'ere/system/train/train-message.js',
-    find: '  await train_message_b_family.call(era_flag.selectcom, {\n    args: [rand_source()],\n  });',
+    find: '  await train_message_b_family.call(era_flag.selectcom, {\n    args: [rand_source(), order],\n  });',
     replace:
-      '  await train_message_b_family.call(era_flag.selectcom, {\n    args: [() => 0],\n  });',
+      '  await train_message_b_family.call(era_flag.selectcom, {\n    args: [() => 0, order],\n  });',
     tests: ['com-caress'],
     must_mention: 'rand(3)==0 走阴茎支',
   },
@@ -5122,12 +5121,10 @@ export default [
   {
     desc: 'M9589 TARGET_EJAC_CHECK 早退检查的 TALENT:122 条件删（只剩 121）',
     file: 'ere/system/train/source-check.js',
-    find: `function target_ejac_check() {
-  if (!tal(121) && !tal(122)) {
+    find: `  if (!tal(121) && !tal(122)) {
     return;
   }`,
-    replace: `function target_ejac_check() {
-  if (!tal(121)) {
+    replace: `  if (!tal(121)) {
     return; // 变异：TALENT:122 条件删
   }`,
     tests: ['source-check'],
@@ -5439,12 +5436,10 @@ export default [
   {
     desc: 'M9603 TARGET_WORMBABY_CHECK 早退检查的 TALENT:191 条件删（只剩 190）',
     file: 'ere/system/train/source-check.js',
-    find: `async function target_wormbaby_check() {
-  if (!tal(190) && !tal(191)) {
+    find: `  if (!tal(190) && !tal(191)) {
     return;
   }`,
-    replace: `async function target_wormbaby_check() {
-  if (!tal(190)) {
+    replace: `  if (!tal(190)) {
     return; // 变异：TALENT:191 条件删
   }`,
     tests: ['source-check'],
@@ -6873,11 +6868,13 @@ export default [
   {
     desc: 'M9836 SOKUOCHI_CHECK 早退检查删除（TALENT:73=0 时也会执行 12 组升级）',
     file: 'ere/system/train/source-check.js',
-    find: `function sokuochi_check() {
+    find: `function sokuochi_check(ctx) {
+  const { cid, tal, up } = ctx;
   if (!tal(73)) {
     return;
   }`,
-    replace: `function sokuochi_check() {
+    replace: `function sokuochi_check(ctx) {
+  const { cid, tal, up } = ctx;
   // 变异：容易陷落检查被删
   if (false) {
     return;
@@ -7002,12 +6999,10 @@ export default [
   {
     desc: 'M9849 TARGET_MILK_CHECK 早退检查删除（TALENT:130=0 时也会执行喷乳结算）',
     file: 'ere/system/train/source-check.js',
-    find: `function target_milk_check() {
-  if (!EraChara.get(cid).talent.get(130)) {
+    find: `  if (!EraChara.get(cid).talent.get(130)) {
     return;
   }`,
-    replace: `function target_milk_check() {
-  // 变异：容易陷落式检查被删
+    replace: `  // 变异：容易陷落式检查被删
   if (false) {
     return;
   }`,
@@ -7305,9 +7300,9 @@ export default [
   {
     desc: 'M9769 AUTO ANTI/LIKE 门槛：source_check_up_anti() 调用删（专属门槛失去 ANTI 分支）',
     file: 'ere/system/train/source-check.js',
-    find: `      source_check_up_anti();
-      source_check_up_like();`,
-    replace: `      source_check_up_like();`,
+    find: `      source_check_up_anti(ctx);
+      source_check_up_like(ctx);`,
+    replace: `      source_check_up_like(ctx);`,
     tests: ['source-check'],
     must_mention: 'AUTO 专属门槛',
   },
@@ -7422,20 +7417,14 @@ export default [
   {
     desc: 'M9784 PALAM_UP_CHECK_MINI：ORDER 删 UPID 14（乳房绝顶的 DOWN 不再折进 delta）',
     file: 'ere/system/train/source-check.js',
-    find: `function palam_up_check_mini() {
+    find: `function palam_up_check_mini(ctx) {
+  const { up, down } = ctx;
   const ORDER = [0, 1, 2, 14, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15];`,
-    replace: `function palam_up_check_mini() {
+    replace: `function palam_up_check_mini(ctx) {
+  const { up, down } = ctx;
   const ORDER = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15];`,
     tests: ['source-check'],
     must_mention: '乳房绝顶的回落：10000 + 312 - 9000',
-  },
-  {
-    desc: 'M9785 SOURCE_CHECK：down_map.clear() 删（DOWN 跨回合残留）',
-    file: 'ere/system/train/source-check.js',
-    find: '  down_map.clear();\n\n  if (!auto) {',
-    replace: '  if (!auto) {',
-    tests: ['source-check'],
-    must_mention: '不跨回合残留 DOWN',
   },
   {
     desc: 'M9786 AUTO handler：气力０的损耗漏掉 +80（损耗当场生效但少了固定一档）',
@@ -7454,9 +7443,11 @@ export default [
   {
     desc: 'M9787 PALAM_UP_CHECK_MINI：ORDER 末位 15 删（局部绝顶的 DOWN 不再折进 delta）',
     file: 'ere/system/train/source-check.js',
-    find: `function palam_up_check_mini() {
+    find: `function palam_up_check_mini(ctx) {
+  const { up, down } = ctx;
   const ORDER = [0, 1, 2, 14, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15];`,
-    replace: `function palam_up_check_mini() {
+    replace: `function palam_up_check_mini(ctx) {
+  const { up, down } = ctx;
   const ORDER = [0, 1, 2, 14, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];`,
     tests: ['source-check'],
     must_mention: '局部绝顶的回落：10000 + 1000 - 9000',
@@ -10522,9 +10513,11 @@ export default [
   {
     desc: 'M13101 PALAM_UP_CHECK_MINI：ORDER 回退成缺 15 重复 14（重复的 14 二次折减、15 的 DOWN 丢失）',
     file: 'ere/system/train/source-check.js',
-    find: `function palam_up_check_mini() {
+    find: `function palam_up_check_mini(ctx) {
+  const { up, down } = ctx;
   const ORDER = [0, 1, 2, 14, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15];`,
-    replace: `function palam_up_check_mini() {
+    replace: `function palam_up_check_mini(ctx) {
+  const { up, down } = ctx;
   const ORDER = [0, 1, 2, 14, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];`,
     tests: ['source-check'],
     must_mention: '乳房绝顶的回落：10000 + 312 - 9000',
@@ -11393,13 +11386,13 @@ export default [
   {
     desc: 'M16200 关窗前的欲情快照调用删除（次日评分读到的槽恒为 0）',
     file: 'ere/system/train/train-end.js',
-    find: `  const pending = await emit(EVENT.END);
+    find: `  const pending = await emit(EVENT.END, settlement);
   save_train_desire();
   era.endTrain();
-  await settle_train_death();`,
-    replace: `  const pending = await emit(EVENT.END);
+  await settle_train_death(settlement);`,
+    replace: `  const pending = await emit(EVENT.END, settlement);
   era.endTrain();
-  await settle_train_death();`,
+  await settle_train_death(settlement);`,
     tests: ['train-end', 'event-nextday'],
     must_mention: '目标（参与者）',
   },
@@ -11447,13 +11440,13 @@ export default [
     file: 'ere/system/train/source-check.js',
     find: `  for (const upid of ORDER) {
     if (down(upid) > 0) {
-      fold_down(upid);
+      fold_down(ctx, upid);
     }
   }
 }`,
     replace: `  for (const upid of ORDER) {
     if (down(upid) > 0) {
-      fold_down(upid);
+      fold_down(ctx, upid);
     }
   }
   // 变异：当场结算（引擎再累加一次 = 双重结算）
@@ -11478,7 +11471,7 @@ export default [
     file: 'ere/system/train/source-check.js',
     find: `  for (const upid of ORDER) {
     if (up(upid) > 0 || down(upid) > 0) {
-      fold_down(upid);
+      fold_down(ctx, upid);
     }
   }
 }`,

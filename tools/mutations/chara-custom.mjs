@@ -510,8 +510,8 @@ export default [
   {
     desc: 'M9001 素质格的栅格宽 24 改 23（6 格行的每格宽度 4 → 3）',
     file: 'ere/system/chara/chara-custom2.js',
-    find: '      Math.floor(GRID_COLUMNS / pending_talents.length),',
-    replace: '      Math.floor((GRID_COLUMNS - 1) / pending_talents.length),',
+    find: 'Math.floor(GRID_COLUMNS / row.cells.length)',
+    replace: 'Math.floor((GRID_COLUMNS - 1) / row.cells.length)',
     tests: ['chara-custom2'],
     must_mention: '每行格数与每格宽度',
   },
@@ -534,8 +534,8 @@ export default [
   {
     desc: 'M9004 素质格宽度按固定 6 格算（残行的宽度全错）',
     file: 'ere/system/chara/chara-custom2.js',
-    find: '      Math.floor(GRID_COLUMNS / pending_talents.length),',
-    replace: '      Math.floor(GRID_COLUMNS / TALENT_COLUMNS),',
+    find: 'Math.floor(GRID_COLUMNS / row.cells.length)',
+    replace: 'Math.floor(GRID_COLUMNS / TALENT_COLUMNS)',
     tests: ['chara-custom2'],
     must_mention: '每格宽度',
   },

@@ -3851,8 +3851,8 @@ export default [
   {
     desc: 'M14371 SOURCE_CHECK 结算展示收尾等键删除（源一览/损耗条/参数变动未读即被下一轮换屏清掉）',
     file: 'ere/system/train/source-check.js',
-    find: '  palam_up_check();\n\n  // 结算展示收尾等键（ADR-0009）：源一览、损耗条与参数变动行在上方\n  // 「‥×39」的读键之后打印，本回合的输出必须全部被玩家按键确认过，\n  // 下一轮换屏才会清掉它们——漏掉这一键，调教循环回到指令菜单的换屏\n  // 会抹掉玩家还没读的结算结果。\n  await era.waitAnyKey();\n}',
-    replace: '  palam_up_check(); // 变异：收尾等键删除\n}',
+    find: '  palam_up_check(ctx);\n\n  // 结算展示收尾等键（ADR-0009）：源一览、损耗条与参数变动行在上方\n  // 「‥×39」的读键之后打印，本回合的输出必须全部被玩家按键确认过，\n  // 下一轮换屏才会清掉它们——漏掉这一键，调教循环回到指令菜单的换屏\n  // 会抹掉玩家还没读的结算结果。\n  await era.waitAnyKey();\n}',
+    replace: '  palam_up_check(ctx); // 变异：收尾等键删除\n}',
     tests: ['train-clear-screen-e2e'],
     must_mention: '整屏清空抹掉了未读输出',
   },

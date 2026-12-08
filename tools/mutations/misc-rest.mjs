@@ -8,8 +8,7 @@ const make = (id, desc, file, find, replace, must_mention) => ({
   must_mention,
 });
 
-const ex =
-  'chara_ex：扩展口上编号取最后命中项并保留静态局部，EX 素质名取自 yml 名字表';
+const ex = 'chara_ex：扩展口上编号取最后命中项，EX 素质名取自 yml 名字表';
 const tatoo = 'TATOO：只收集 10..19 的非空刺青';
 const menu_button = 'MENU_BUTTON：前缀、快捷键与明暗参数原样交给引擎';
 const ikai = 'IKAI_BONUS：异界综合征只生成临时倍率';
@@ -70,16 +69,16 @@ export default [
     7222,
     'EX 口上编号偏移量改错',
     'ere/system/chara/chara-ex.js',
-    'get_ex_kojo_num_local = count + 900;',
-    'get_ex_kojo_num_local = count + 899;',
+    'ex_kojo_num = count + 900;',
+    'ex_kojo_num = count + 899;',
     ex,
   ),
   make(
     7223,
-    'EX 口上无命中时丢失静态局部',
+    'EX 口上无命中时不再从 0 起算（返回 undefined）',
     'ere/system/chara/chara-ex.js',
-    'function get_ex_kojo_num(cid) {',
-    'function get_ex_kojo_num(cid) {\n  get_ex_kojo_num_local = 0;',
+    '  let ex_kojo_num = 0;',
+    '  let ex_kojo_num;',
     ex,
   ),
 
