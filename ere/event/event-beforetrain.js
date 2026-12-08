@@ -288,13 +288,14 @@ async function pritrain_message() {
   // `((CFLAG:7 & 4) || (CFLAG:7 & 8)) && 无内裤 && 非裤装`——注入位两分支同吃
   // 后两项合取（#517）。
   // 下半身穿孔无内裤非裤装
+  // 这里曾按「下装是裙子」分出一支「从裙子里看到的」，但那一支的判定条件
+  // 恒假、从未输出过，按 ADR-0008「从未生效的功能不恢复」删掉，只留下
+  // 未遮挡时的描述。
   if (
     (cflag7 & 4 || cflag7 & 8) &&
     (old_cflag40 & CLOTH_BIT.PANTY) === 0 &&
     (old_cflag40 & CLOTH_BIT.TROUSERS) === 0
   ) {
-    const loc =
-      (old_cflag40 & CLOTH_BIT.SKIRT) === 1 ? '从裙子里看到的' : '裸露着的';
     let organ = '';
     if (
       EraChara.get(target).talent.get(122) ||
@@ -314,7 +315,7 @@ async function pritrain_message() {
       }
       organ = `阴唇${parts}`;
     }
-    era.print(`${loc}${organ}穿了环，映射出金属的光芒……`);
+    era.print(`裸露着的${organ}穿了环，映射出金属的光芒……`);
   }
 
   await era.waitAnyKey();
