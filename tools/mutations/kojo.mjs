@@ -20943,42 +20943,40 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3402 K14 EVENTTRAIN 初调教通常男档写回值改错（初调教=1 改 2，#245）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `EraChara.get(target).cflag.set(201, 1);
-    } else if (`,
-    replace: `      EraChara.get(target).cflag.set(201, 2) ; // （变异）
-    } else if (`,
+    find: "      await k14_event_train_kojo['first-male'](dict);\n      chara.cflag.set(201, 1);",
+    replace:
+      "      await k14_event_train_kojo['first-male'](dict);\n      chara.cflag.set(201, 2) ; // （变异）",
     tests: ['kojo-k14-nobleman'],
     must_mention: '通常男（TALENT:122）',
+    engine: true,
   },
   {
     desc: 'M3403 K14 EVENTTRAIN 男魔族档写回值改错（初调教=1 改 2，#245）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `\`但对于魔族之王的你的忠诚已经深刻于心，从心底感觉到无法违抗………\`,
-      );
-      EraChara.get(target).cflag.set(201, 1);`,
-    replace: `        \`但对于魔族之王的你的忠诚已经深刻于心，从心底感觉到无法违抗………\`,
-      );
-      EraChara.get(target).cflag.set(201, 2) ; // （变异）`,
+    find: "      await k14_event_train_kojo['first-male-demon'](dict);\n      chara.cflag.set(201, 1);",
+    replace:
+      "      await k14_event_train_kojo['first-male-demon'](dict);\n      chara.cflag.set(201, 2) ; // （变异）",
     tests: ['kojo-k14-nobleman'],
     must_mention: '男魔族（TALENT:122 && 314==9）',
+    engine: true,
   },
   {
     desc: 'M3404 K14 EVENTTRAIN 魔族化仅一次写回值改错（魔族化=2 改 1，#245）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: 'EraChara.get(target).cflag.set(370, 2);',
-    replace: 'EraChara.get(target).cflag.set(370, 1) ; // （变异）',
+    find: 'chara.cflag.set(370, 2);',
+    replace: 'chara.cflag.set(370, 1) ; // （变异）',
     tests: ['kojo-k14-nobleman'],
     must_mention: '魔族化仅一次',
+    engine: true,
   },
   {
     desc: 'M3405 K14 EVENTTRAIN NTR 再捕获清除值改错（NTR再捕获=0 改 1，#245）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `EraChara.get(target).cflag.set(650, 0);
-    } else {`,
-    replace: `      EraChara.get(target).cflag.set(650, 1) ; // （变异）
-    } else {`,
+    find: '    chara.cflag.set(650, 0);\n    return 1;',
+    replace: '    chara.cflag.set(650, 1) ; // （变异）\n    return 1;',
     tests: ['kojo-k14-nobleman'],
     must_mention: 'NTR 再捕获（201>=1',
+    engine: true,
   },
   {
     desc: 'M3406 K14 COM 爱抚初回写回值改错（爱抚=1 改 2，#245）',
@@ -20995,6 +20993,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         EraChara.get(target).talent.get(76) == 1 &&`,
     tests: ['kojo-k14-nobleman'],
     must_mention: '爱抚初回：置 CFLAG:301 = 1',
+    engine: true,
   },
   {
     desc: 'M3407 K14 COM 爱抚二回目淫乱写回值改错（爱抚=6 改 5，#245）',
@@ -21015,6 +21014,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
 `,
     tests: ['kojo-k14-nobleman'],
     must_mention: '爱抚二回目 淫乱',
+    engine: true,
   },
   {
     desc: 'M3408 K14 COM 肛门爱抚二回目「それ以外」写回值改错（肛门爱抚=2 改 3，#245）',
@@ -21023,6 +21023,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(303, 3) ; // （变异）',
     tests: ['kojo-k14-nobleman'],
     must_mention: '肛门爱抚二回目 润滑',
+    engine: true,
   },
   {
     desc: 'M3409 K14 PALAMCNG 首次润滑 Lv2 写回删除（#245）',
@@ -21031,6 +21032,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `// 变异：删除写回`,
     tests: ['kojo-k14-nobleman'],
     must_mention: '首次润滑超Lv2',
+    engine: true,
   },
   {
     desc: 'M3410 K14 MARKCNG 苦痛刻印 Lv3 初回写回删除（#245）',
@@ -21039,6 +21041,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `// 变异：删除写回`,
     tests: ['kojo-k14-nobleman'],
     must_mention: '苦痛刻印 Lv3 初回',
+    engine: true,
   },
   {
     desc: 'M3411 K14 SELF 调教后性交写回删除（#245）',
@@ -21047,6 +21050,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `// 变异：删除写回`,
     tests: ['kojo-k14-nobleman'],
     must_mention: '调教后性交（TFLAG:13==4）',
+    engine: true,
   },
   {
     desc: 'M3412 K14 NTR 场景 1 写回删除（#245）',
@@ -21055,81 +21059,73 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `// 变异：删除写回`,
     tests: ['kojo-k14-nobleman'],
     must_mention: 'NTR 再捕获（P==1',
+    engine: true,
   },
   {
     desc: 'M3413 K14 EVENTEND 反発刻印Lv3+愛なし台词改字（#245）',
-    file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: 'await era.printAndWait(`「嘁…！给我去死啊…！！！」`);',
-    replace:
-      'await era.printAndWait(`「嘁…！给我去死啊…改字…！！！」`); // （变异）',
+    file: 'ere/kojo/kojo-k14-nobleman/event-end.kojo',
+    find: '  - 「嘁…！给我去死啊…！！！」',
+    replace: '  - 「嘁…！给我去死啊…改字…！！！」',
     tests: ['kojo-k14-nobleman'],
     must_mention: '反発刻印Lv3+愛なし：去死台词',
+    engine: true,
   },
   {
     desc: 'M3414 K14 EVENTEND 愛(体力500未満)男档感谢台词改字（#245）',
-    file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `        \`「啊…，今天真的是辛苦您了…，还真的是非常感谢呢~」\`,
-      );
-    } else if (EraChara.get(target).talent.get(314) == 9) {`,
-    replace: `        \`「啊…，今天真的是辛苦您了…，还真的是非常感谢呢~（变异）」\`,
-      );
-    } else if (EraChara.get(target).talent.get(314) == 9) {`,
+    file: 'ere/kojo/kojo-k14-nobleman/event-end.kojo',
+    find: '                  content: 「啊…，今天真的是辛苦您了…，还真的是非常感谢呢~」',
+    replace:
+      '                  content: 「啊…，今天真的是辛苦您了…，还真的是非常感谢呢~（变异）」',
     tests: ['kojo-k14-nobleman'],
     must_mention: '爱（85）体力 500 未満',
+    engine: true,
   },
   {
     desc: 'M3415 K14 初调教通常男台词改字（#245）',
-    file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `await era.printAndWait(
-        \`「可…可恶啊！！！你这个肮脏的魔王！！我郑重告诉你！\${sc()}是绝对不会屈服于你的…！！」\`,
-      );`,
+    file: 'ere/kojo/kojo-k14-nobleman/event-train.kojo',
+    find: '- 「可…可恶啊！！！你这个肮脏的魔王！！我郑重告诉你！%SELF%是绝对不会屈服于你的…！！」',
     replace:
-      'await era.printAndWait(\n        `「可…可恶啊！！！你这个肮脏的魔王！！我郑重告诉你！${sc()}是绝对不会屈服于你的…！！（改）」`,\n      ); // （变异）',
+      '- 「可…可恶啊！！！你这个肮脏的魔王！！我郑重告诉你！%SELF%是绝对不会屈服于你的…！！（改）」',
     tests: ['kojo-k14-nobleman'],
     must_mention: '通常男（TALENT:122）',
+    engine: true,
   },
   {
     desc: 'M3416 K14 K14_KOJO2 反抗刻印Lv3台词改字（#245）',
-    file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: 'await era.printAndWait(`「去死一死吧！！你这个又脏又可恶的魔王！！」`);',
-    replace:
-      'await era.printAndWait(`「去死一死吧！！你这个又脏又可恶的魔王！！（改）」`); // （变异）',
+    file: 'ere/kojo/kojo-k14-nobleman/event-train.kojo',
+    find: '  - 「去死一死吧！！你这个又脏又可恶的魔王！！」',
+    replace: '  - 「去死一死吧！！你这个又脏又可恶的魔王！！（改）」',
     tests: ['kojo-k14-nobleman'],
     must_mention: '反抗刻印Lv3 分档台词',
+    engine: true,
   },
   {
     desc: 'M3417 K14 DUNGEON_VICTORY 臆病档台词改回日文残留（#245）',
-    file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: 'await era.printAndWait(`「魔的力量、居然强大到了这种地步……」`);',
-    replace:
-      'await era.printAndWait(`「魔の力、これほどとは……」`); // （变异）',
+    file: 'ere/kojo/kojo-k14-nobleman/dungeon-victory.kojo',
+    find: '      content: 「魔的力量、居然强大到了这种地步……」',
+    replace: '      content: 「魔の力、これほどとは……」',
     tests: ['kojo-k14-nobleman'],
     must_mention: '臆病（TALENT:10）',
+    engine: true,
   },
   {
     desc: 'M3418 K14 BENKI 野外露出配信 %SELF_CALL(A)% 改回字面量（#245）',
-    file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `    if (era_flag.benki_common_sense == 1) {
-      await era.printAndWait(\`「啊、那个…元冒险者的\${target_name}、来着」\`);
-      await era.printAndWait(
-        \`「\${sc()}败给了伟大的魔王大人…虽然身心都被彻底的玩弄了、但不会就此屈服的！」\`,
-      );`,
-    replace: `    if (era_flag.benki_common_sense == 1) {
-      await era.printAndWait(\`「啊、那个…元冒险者的\${target_name}、来着」\`);
-      await era.printAndWait(
-        \`「%SELF_CALL(A)%败给了伟大的魔王大人…虽然身心都被彻底的玩弄了、但不会就此屈服的！」\`,
-      ); // （变异）`,
+    file: 'ere/kojo/kojo-k14-nobleman/benki.kojo',
+    find: '- 「%SELF%败给了伟大的魔王大人…虽然身心都被彻底的玩弄了、但不会就此屈服的！」',
+    replace:
+      '- 「%SELF_CALL(A)%败给了伟大的魔王大人…虽然身心都被彻底的玩弄了、但不会就此屈服的！」',
     tests: ['kojo-k14-nobleman'],
     must_mention: '野外露出配信',
+    engine: true,
   },
   {
     desc: 'M3419 K14 GOHOUBI_REQUEST 接吻(4)档台词改字（#245）',
-    file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: '    await era.printAndWait(`${chara_name(a)}提出了回来之后想与你接吻的奖励。`);',
-    replace:
-      '    await era.printAndWait(`${chara_name(a)}提出了回来之后想与你接吻的奖励。（变异）`);',
+    file: 'ere/kojo/kojo-k14-nobleman/gohoubi-request.kojo',
+    find: '  content: %TARGET%提出了回来之后想与你接吻的奖励。',
+    replace: '  content: %TARGET%提出了回来之后想与你接吻的奖励。（变异）',
     tests: ['kojo-k14-nobleman'],
     must_mention: 'GOHOUBI_REQUEST CFLAG:504==4',
+    engine: true,
   },
   {
     desc: 'M3420 K14 GOBI 语尾得意档改字（#245）',
@@ -21139,6 +21135,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       "    tiers: ['哦～♪', '哦！', '啦……。', '什么的……。', '什么啊……。'], // 变异",
     tests: ['kojo-k14-nobleman'],
     must_mention: 'GOBI 语尾 ARG:0==1',
+    engine: true,
   },
   {
     desc: 'M3421 K14 GOBI 语尾默认档随机首支改字（#245）',
@@ -21147,20 +21144,17 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: "    fallback: ['啦～。', '嘛。', '的啦。'], // 变异",
     tests: ['kojo-k14-nobleman'],
     must_mention: 'GOBI 语尾 ARG:0==0',
+    engine: true,
   },
   {
     desc: 'M3422 K14 EVENTTRAIN 检查①口上开关条件反转（<=0 改 >0，#245）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `  const scf = () => self_call_first(target); // %SELF_CALL_FIRST(TARGET)%
-
-  if ((era_flag.kojo_switch || 0) <= 0) {
-    return 0;`,
-    replace: `  const scf = () => self_call_first(target); // %SELF_CALL_FIRST(TARGET)%
-
-  if ((era_flag.kojo_switch || 0) > 0) {
-    return 0;`,
+    find: '  if ((era_flag.kojo_switch || 0) <= 0) {\n    return 0;\n  }\n\n  if (chara.cflag.get(201) == 0) {',
+    replace:
+      '  if ((era_flag.kojo_switch || 0) > 0) {\n    return 0;\n  }\n\n  if (chara.cflag.get(201) == 0) {',
     tests: ['kojo-k14-nobleman'],
     must_mention: '口上开关<0（玩家显式关掉）',
+    engine: true,
   },
   {
     desc: 'M3423 K14 COM 检查①口塞条件删除（#245）',
@@ -21169,6 +21163,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    if (false) { // 变异：口塞检查删除',
     tests: ['kojo-k14-nobleman'],
     must_mention: '口塞（TEQUIP:45',
+    engine: true,
   },
   {
     desc: 'M3424 K14 COM 检查②失神条件删除（#245）',
@@ -21181,6 +21176,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     }`,
     tests: ['kojo-k14-nobleman'],
     must_mention: '失神（TFLAG:899）',
+    engine: true,
   },
   {
     desc: 'M3425 K14 COM 兽奸检查岔路丢失（TEQUIP:89 不再调 dog，#245）',
@@ -21191,6 +21187,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       // 变异：不调 DOG`,
     tests: ['kojo-k14-nobleman'],
     must_mention: '兽奸检查（TEQUIP:89）',
+    engine: true,
   },
   {
     desc: 'M3426 K14 COM 死斗场检查岔路丢失（TEQUIP:55 不再调 colosseum，#245）',
@@ -21201,6 +21198,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       // 变异：不调 COLOSSEUM`,
     tests: ['kojo-k14-nobleman'],
     must_mention: '死斗场检查（TEQUIP:55）',
+    engine: true,
   },
   {
     desc: 'M3427 K14 DOG 兽奸爱抚初回写回值改错（爱抚=1 改 2，#245）',
@@ -21217,6 +21215,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         EraChara.get(target).talent.get(136) == 1 &&`,
     tests: ['kojo-k14-nobleman'],
     must_mention: 'CALL DOG：走兽奸计数器',
+    engine: true,
   },
   {
     desc: 'M3428 K14 COM 穿环初回写回删除（kojo.穿环=1 删，#245）',
@@ -21225,15 +21224,16 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `      // 变异：删除写回`,
     tests: ['kojo-k14-nobleman'],
     must_mention: '穿环初回',
+    engine: true,
   },
   {
     desc: 'M3429 K14 ENTERENEMY 反抗的（TALENT:11）台词改字（#245）',
-    file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: '    await era.printAndWait(`「魔王！　不可原谅！」`);',
-    replace:
-      '    await era.printAndWait(`「魔王！　绝不原谅！」`); // （变异）',
+    file: 'ere/kojo/kojo-k14-nobleman/enterenemy.kojo',
+    find: '    content: 「魔王！　不可原谅！」',
+    replace: '    content: 「魔王！　不可原谅！（变异）」',
     tests: ['kojo-k14-nobleman'],
     must_mention: 'ENTERENEMY 反抗的',
+    engine: true,
   },
 
   {
@@ -24240,6 +24240,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '  const P3 = EraChara.get(target).delta.get(8) + EraChara.get(target).delta.get(8);',
     tests: ['kojo-k14-nobleman'],
     must_mention: '首次耻情 Lv2 置 223=1',
+    engine: true,
   },
   {
     desc: 'M10704 K14 PALAMCNG 恐怖读成增量一侧（#493：同上，两块恒不成立）',
@@ -24250,6 +24251,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '  const P4 = EraChara.get(target).delta.get(10) + EraChara.get(target).delta.get(10);',
     tests: ['kojo-k14-nobleman'],
     must_mention: '首次恐怖 Lv2 置 224=1',
+    engine: true,
   },
   {
     desc: 'M10711 K9 对面座位爱慕支 RAND:2 分支的同一处初吻条件退回（第 14 处第二站点）',
@@ -29080,16 +29082,13 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M12801 K14 褒美请求·兽名拆回三条（#625：兽名与前后文又各占一行）',
-    file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `    await era.printAndWait(
-      \`\${chara_name(a)}提出了想要和\` + beast_word + \`进行交配的奖励。\`,
-    );`,
+    file: 'ere/kojo/kojo-k14-nobleman/gohoubi-request.kojo',
+    find: "  - if: 'd.request === 1'\n    content: %TARGET%提出了想要和狗进行交配的奖励。",
     replace:
-      '    await era.print(`${chara_name(a)}提出了想要和`); // 变异：拆回\n' +
-      '    await era.print(beast_word); // 变异：拆回\n' +
-      '    await era.printAndWait(`进行交配的奖励。`); // 变异：拆回',
+      "  - if: 'd.request === 1'\n    lines:\n    - content: %TARGET%提出了想要和\n    - content: 狗进行交配的奖励。",
     tests: ['kojo-k14-nobleman'],
     must_mention: '兽名与前后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M12802 K15 接吻初吻·擦嘴段拆回三条（#625：擦嘴段又占一行）',
@@ -31052,6 +31051,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
 `,
     tests: ['kojo-k14-nobleman'],
     must_mention: '侍奉精神Lv3以上档不再要求爱慕',
+    engine: true,
   },
   {
     desc: 'M13669 K14 DOG_KOJO_14 SC30 手淫侍奉精神档回退加回 TALENT:85（#688）',
@@ -31123,6 +31123,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)`,
     tests: ['kojo-k14-nobleman'],
     must_mention: '侍奉精神Lv3以上档不再要求爱慕',
+    engine: true,
   },
   {
     desc: 'M13670 K15 DOG_KOJO_15 SC30 手淫侍奉精神档回退加回 TALENT:85（#688）',
@@ -31187,6 +31188,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         ) {`,
     tests: ['kojo-k14-nobleman'],
     must_mention: '首档回正为淫乱',
+    engine: true,
   },
   {
     desc: 'M13674 K1 SELECTCOM:30 手淫侍奉精神档回退加回 TALENT:85（#688 补查）',
@@ -31943,6 +31945,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     tests: ['kojo-k14-nobleman'],
     must_mention:
       '初调教（CFLAG:201==0）通常男（TALENT:122）：置 201=1，无 RETURN 1',
+    engine: true,
   },
 
   {
@@ -32500,6 +32503,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '  async com_99(rand) { // 变异：方法名错',
     tests: ['kojo-k14-nobleman'],
     must_mention: 'COM 爱抚初回：置 CFLAG:301 = 1 并出空行',
+    engine: true,
   },
   {
     desc: 'M18671 K14 头部检查不接线（header_checks 改名，跳过判定全部失守）（#864）',
@@ -32508,6 +32512,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '  async header_check(rand) { // 变异：检查不接线',
     tests: ['kojo-k14-nobleman'],
     must_mention: 'COM 检查①口塞（TEQUIP:45 && SELECTCOM!=45）return 0',
+    engine: true,
   },
   {
     desc: 'M18672 K14 的 select_com 不转交本体（指令口上集体失声）（#864）',
@@ -32520,6 +32525,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   }`,
     tests: ['kojo-k14-nobleman'],
     must_mention: 'COM 爱抚初回：置 CFLAG:301 = 1 并出空行',
+    engine: true,
   },
   {
     desc: 'M18673 K12 指令方法名写错（com_0 改 com_99，爱抚静默）（#864）',

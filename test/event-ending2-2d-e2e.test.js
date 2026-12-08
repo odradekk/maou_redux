@@ -45,6 +45,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
+const { load_engine_bundle } = require('./helpers/engine-bundle');
 const { create_era_fixture } = require('./helpers/era-fixture');
 const { preset_gamebase } = require('./helpers/gamebase');
 
@@ -56,6 +57,11 @@ const { preset_gamebase } = require('./helpers/gamebase');
  * 改坏）。ENDING_1 封顶轮的变化（侵略速度随工单变化）会移动两段切换点、
  * 岔开游走剧本，±40 日都在区间内。
  */
+// 这条 e2e 会走到 ENTERENEMY 的貴公子口上（K14 正文已搬进 .kojo，#892）：
+// 没有引擎解析器就没法执行那段口上，缺引擎时在用例内 t.skip（跳过数进
+// test/engine-skip-baseline.txt）。
+const engine = load_engine_bundle();
+
 const DAY_MIN = 50;
 const DAY_MAX = 175;
 /** 驱动上限（半天轮）：区间上界 175 日 = 350 轮，上限给到 380 轮兜死循环 */
@@ -105,7 +111,11 @@ async function expect_state(promise, state, what) {
   );
 }
 
-test('端到端：2D 模式新档从标题走到 ENDING_2（LABO_DUNGEON_MAP:175 的 JUMP 可达）', async () => {
+test('端到端：2D 模式新档从标题走到 ENDING_2（LABO_DUNGEON_MAP:175 的 JUMP 可达）', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：貴公子口上在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   const fixture = create_era_fixture();
   preset_gamebase(fixture);
   // 角色预设：0 魔王（标题新游戏加入）、17 玛奥（村娘线）、1-16 勇者池

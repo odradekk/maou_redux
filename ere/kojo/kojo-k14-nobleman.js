@@ -99,7 +99,7 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_tflag = require('#/era-utils/era-tflag');
 const era_flag = require('#/era-utils/era-flag');
-const { heart, self_call, self_call_first } = require('#/kojo/kojo-text');
+const { self_call, self_call_first } = require('#/kojo/kojo-text');
 const { gobi_text } = require('#/data/gobi-koujo-const');
 const kojo_event = require('#/utils/self-kojo-event');
 const { chara_name } = require('#/utils/callname-utils');
@@ -108,6 +108,31 @@ const { piercing_state } = require('#/system/train/piercing-state');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { KojoBase } = require('#/kojo/kojo-base');
 const { register_kojo, run_select_com } = require('#/kojo/kojo-factory');
+const k14_enterenemy_kojo = require('#/kojo/kojo-k14-nobleman/enterenemy.kojo');
+const k14_event_end_kojo = require('#/kojo/kojo-k14-nobleman/event-end.kojo');
+const k14_event_train_kojo = require('#/kojo/kojo-k14-nobleman/event-train.kojo');
+const k14_dungeon_victory_kojo = require('#/kojo/kojo-k14-nobleman/dungeon-victory.kojo');
+const k14_dungeon_attack_kojo = require('#/kojo/kojo-k14-nobleman/dungeon-attack.kojo');
+const k14_benki_kojo = require('#/kojo/kojo-k14-nobleman/benki.kojo');
+const k14_gohoubi_request_kojo = require('#/kojo/kojo-k14-nobleman/gohoubi-request.kojo');
+const k14_palamcng_kojo = require('#/kojo/kojo-k14-nobleman/palamcng.kojo');
+
+/**
+ * 口上字典的四个文本替换键（#892）。取值与迁移前模板串里的插值逐字同源：
+ * %TARGET% = chara_name(target)、%SELF% = self_call(target)、
+ * %SELF_FIRST% = self_call_first(target)、%MASTER% = chara_name(0)。
+ * 条件分档用的键由各方法另加到同一个字典对象上（数字/布尔值，不进 %替换%）。
+ * @param {number} target 目标角色号
+ * @returns {{TARGET: string, SELF: string, SELF_FIRST: string, MASTER: string}}
+ */
+function kojo_dict(target) {
+  return {
+    TARGET: chara_name(target),
+    SELF: self_call(target),
+    SELF_FIRST: self_call_first(target),
+    MASTER: chara_name(0),
+  };
+}
 
 /**
  * EVENTTRAIN NORMAL 档：调教开始时的口上。
@@ -136,447 +161,119 @@ const { register_kojo, run_select_com } = require('#/kojo/kojo-factory');
  */
 async function handle_train() {
   const target = era_flag.target;
-  const target_name = chara_name(target); // %SAVESTR:TARGET%
-  const master_name = chara_name(0); // %NAME:MASTER%（MASTER 恒角色 0）
-  const sc = () => self_call(target); // %SELF_CALL(TARGET)%
-  const scf = () => self_call_first(target); // %SELF_CALL_FIRST(TARGET)%
+  const chara = EraChara.get(target);
+  const dict = {
+    ...kojo_dict(target),
+    male: chara.talent.get(122),
+    demon: chara.talent.get(314) == 9,
+    transformed: Boolean(chara.cflag.get(70) && chara.talent.get(122) == 0),
+    demon_switch: chara.cflag.get(370),
+    virgin: chara.talent.get(0) == 1,
+    anal: chara.talent.get(77) == 1,
+    love: chara.talent.get(85) == 1,
+    lust: chara.talent.get(76) == 1,
+  };
 
   if ((era_flag.kojo_switch || 0) <= 0) {
     return 0;
   }
 
-  if (EraChara.get(target).cflag.get(201) == 0) {
-    era.drawLine();
-
+  if (chara.cflag.get(201) == 0) {
     // 男魔族
-    if (
-      EraChara.get(target).talent.get(122) &&
-      EraChara.get(target).talent.get(314) == 9
-    ) {
-      await era.printAndWait(`经过多次改造后，${target_name}转生成为魔族了。`);
-      await era.printAndWait(
-        `${master_name}前来看看情况，就看到${target_name}一脸焦虑地烦恼着发生在自己身上的事。`,
-      );
-      await era.printAndWait(
-        `（这种不可言喻的感觉…，啊！！这…这难道就是…暗之魔力…吗！！？）`,
-      );
-      await era.printAndWait(
-        `「啊…魔、魔王大人…，嗯唔…！？魔…魔王…！！！不…！${sc()}是不会对你…！？啊…这…这绝对不可能…，我竟然会对你…！」`,
-      );
-      await era.printAndWait(
-        `成为魔族了的${target_name}，想要发泄对于转生成魔族的怨恨。`,
-      );
-      await era.printAndWait(
-        `但对于魔族之王的你的忠诚已经深刻于心，从心底感觉到无法违抗………`,
-      );
-      EraChara.get(target).cflag.set(201, 1);
+    if (chara.talent.get(122) && chara.talent.get(314) == 9) {
+      await k14_event_train_kojo['first-male-demon'](dict);
+      chara.cflag.set(201, 1);
       // 魔族スイッチ１
-      EraChara.get(target).cflag.set(370, 1);
+      chara.cflag.set(370, 1);
     } else if (
-      EraChara.get(target).talent.get(314) == 9 &&
-      EraChara.get(target).cflag.get(70) &&
-      EraChara.get(target).talent.get(122) == 0
+      chara.talent.get(314) == 9 &&
+      chara.cflag.get(70) &&
+      chara.talent.get(122) == 0
     ) {
       // 魔族（已性转）
-      await era.printAndWait(
-        `${target_name}经过多次改造的过程中变成了女性，之后更是转生成为了魔族。`,
-      );
-      await era.printAndWait(
-        `${master_name}前来看看情况，就看到${target_name}一脸焦虑地烦恼着发生在自己身上的事。`,
-      );
-      await era.printAndWait(
-        `（像这样畅快的感觉…而且总感觉…，身体里面…好像有一种奇怪的冲动…${heart(1)}）`,
-      );
-      await era.printAndWait(
-        `「难道是受到了魔王植入的魔力所影响的么…？还是说…」`,
-      );
-      await era.printAndWait(
-        `「啊…魔、魔王大人…，嗯唔…！？魔…魔王…！！！不…！${sc()}是不会对你…！？啊…这…这绝对不可能…，我竟然会对你…！」`,
-      );
-      await era.printAndWait(
-        `成为魔族了的${target_name}，想要发泄对于自己完全发生转变的怨恨。`,
-      );
-      await era.printAndWait(
-        `但对于魔族之王的你的忠诚所带来的愉快感，更胜过想要抵抗的想法………`,
-      );
-      EraChara.get(target).cflag.set(201, 1);
+      await k14_event_train_kojo['first-transformed-demon'](dict);
+      chara.cflag.set(201, 1);
       // 魔族スイッチ１
-      EraChara.get(target).cflag.set(370, 1);
-    } else if (EraChara.get(target).talent.get(122)) {
+      chara.cflag.set(370, 1);
+    } else if (chara.talent.get(122)) {
       // 通常（男）
-      await era.printAndWait(
-        `「可…可恶啊！！！你这个肮脏的魔王！！我郑重告诉你！${sc()}是绝对不会屈服于你的…！！」`,
-      );
-      await era.printAndWait(`怒目圆睁的眼睛中，隐约可以窥见他内心的恐惧……`);
-      EraChara.get(target).cflag.set(201, 1);
-    } else if (
-      EraChara.get(target).cflag.get(70) &&
-      EraChara.get(target).talent.get(122) == 0
-    ) {
+      await k14_event_train_kojo['first-male'](dict);
+      chara.cflag.set(201, 1);
+    } else if (chara.cflag.get(70) && chara.talent.get(122) == 0) {
       // 性転換済み（已变性为女性）
-      await era.printAndWait(
-        `在${master_name}的戏弄下、${target_name}被改造成了女性的肉体了。`,
-      );
-      await era.printAndWait(
-        `「你这个可恶的魔王…！！赶快把${sc()}的身体变回原来的样子啊！」`,
-      );
-      await era.printAndWait(
-        `${master_name}来到了房间，${target_name}就瞪了过来并大声抗议了起来。`,
-      );
-      await era.printAndWait(
-        `「${sc()}可是个男人啊！才不是一个女人啊！！喂…！！你这家伙有在听我说话吗！？」`,
-      );
-      await era.printAndWait(
-        `这么呼喊着的${target_name}，被${master_name}按倒在了床上。`,
-      );
-      await era.printAndWait(
-        `「啊…喂！！你…你这家伙…！想要对${sc()}做什么…！赶快放开你的手啊…！你这个肮脏的家伙…！」`,
-      );
-      await era.printAndWait(
-        `他、不，她的身心将因被刻上迄今为止从未体会过的快感而顺从吧……`,
-      );
-      EraChara.get(target).cflag.set(201, 1);
+      await k14_event_train_kojo['first-transformed'](dict);
+      chara.cflag.set(201, 1);
       return 1;
+    } else {
+      // 四档都不命中时原作也只画一条分割线（自然女性身的貴公子）
+      await k14_event_train_kojo['first-divider'](dict);
     }
   } else if (
-    EraChara.get(target).cflag.get(201) < 5 &&
-    EraChara.get(target).cflag.get(370) == 0 &&
-    EraChara.get(target).talent.get(314) == 9 &&
-    EraChara.get(target).talent.get(85) == 0 &&
-    EraChara.get(target).talent.get(76) == 0
+    chara.cflag.get(201) < 5 &&
+    chara.cflag.get(370) == 0 &&
+    chara.talent.get(314) == 9 &&
+    chara.talent.get(85) == 0 &&
+    chara.talent.get(76) == 0
   ) {
     // 魔族化（1 回のみ）初回調教後魔族化、陥落前
-    await era.printAndWait(
-      `经过多次改造后完全成为魔族的${target_name}对自己的模样感到绝望…`,
-    );
-    await era.printAndWait(`注意到来到房间了的你，不知所措地看着你。`);
-    await era.printAndWait(
-      `「可恶的…魔王…！！赶快把${sc()}的身体…，彻彻底底的变回去…！」`,
-    );
-    await era.printAndWait(
-      `成为魔族的${sc()}，已经开始从本能上感觉到无法违抗身为魔族之王的你了………`,
-    );
+    await k14_event_train_kojo['demonize-once'](dict);
     // 魔族スイッチ２
-    EraChara.get(target).cflag.set(370, 2);
+    chara.cflag.set(370, 2);
     return 1;
-  } else if (
-    EraChara.get(target).cflag.get(201) >= 1 &&
-    EraChara.get(target).cflag.get(650) == 1
-  ) {
-    // NTR 再捕获
-    if (
-      EraChara.get(target).talent.get(85) ||
-      EraChara.get(target).talent.get(76)
-    ) {
-      // 愛・淫乱
-      era.drawLine();
-      await era.printAndWait(
-        `「还…还真是抱歉呢…，因为${sc()}我…好像有点太容易就败给诱惑了呢…」`,
-      );
-      // NTR スイッチ解除
-      EraChara.get(target).cflag.set(650, 0);
-    } else {
-      era.drawLine();
-      await era.printAndWait(`「嗛…怎么又是你啊…！」`);
-      // NTR スイッチ解除
-      EraChara.get(target).cflag.set(650, 0);
-    }
+  } else if (chara.cflag.get(201) >= 1 && chara.cflag.get(650) == 1) {
+    // NTR 再捕获：NTR スイッチ解除
+    await k14_event_train_kojo['ntr-recapture'](dict);
+    chara.cflag.set(650, 0);
     return 1;
-  } else if (
-    EraChara.get(target).cflag.get(201) < 2 &&
-    EraChara.get(target).mark.get(2) == 1
-  ) {
+  } else if (chara.cflag.get(201) < 2 && chara.mark.get(2) == 1) {
     // 屈服刻印Lv1
-    era.drawLine();
-    await era.printAndWait(
-      `「可恶的…魔王…！${sc()}是绝对不会输给你的…也不会顺从你的！！」`,
-    );
-    EraChara.get(target).cflag.set(201, 2);
+    await k14_event_train_kojo['yield-lv1'](dict);
+    chara.cflag.set(201, 2);
     return 1;
-  } else if (
-    EraChara.get(target).cflag.get(201) < 3 &&
-    EraChara.get(target).mark.get(2) == 2
-  ) {
+  } else if (chara.cflag.get(201) < 3 && chara.mark.get(2) == 2) {
     // 屈服刻印Lv2
-    era.drawLine();
-    if (EraChara.get(target).talent.get(122)) {
-      await era.printAndWait(`「呃…，今天也要继续做那种事情啊…！？」`);
-    } else if (
-      EraChara.get(target).cflag.get(70) &&
-      EraChara.get(target).talent.get(122) == 0
-    ) {
-      // 性転換済み
-      await era.printAndWait(
-        `「啊…，这种快乐而且微妙的感觉…真的是好棒啊…，但…但是…」`,
-      );
-    }
-    EraChara.get(target).cflag.set(201, 3);
+    await k14_event_train_kojo['yield-lv2'](dict);
+    chara.cflag.set(201, 3);
     return 1;
   } else if (
-    EraChara.get(target).cflag.get(201) < 4 &&
-    EraChara.get(target).mark.get(2) == 3 &&
-    EraChara.get(target).talent.get(85) == 0
+    chara.cflag.get(201) < 4 &&
+    chara.mark.get(2) == 3 &&
+    chara.talent.get(85) == 0
   ) {
     // 屈服刻印Lv3
-    era.drawLine();
-    if (EraChara.get(target).talent.get(122)) {
-      await era.printAndWait(`「抱歉了…大家…，因为${sc()}已经…已经快要…」`);
-    } else if (
-      EraChara.get(target).cflag.get(70) &&
-      EraChara.get(target).talent.get(122) == 0
-    ) {
-      // 性転換済み
-      await era.printAndWait(
-        `「像这种舒适的快感…，${sc()}感觉到…好像已经、已经完全的要沦陷成为真正的女人了啊…」`,
-      );
-    }
-    EraChara.get(target).cflag.set(201, 4);
+    await k14_event_train_kojo['yield-lv3'](dict);
+    chara.cflag.set(201, 4);
     return 1;
   } else if (
-    EraChara.get(target).cflag.get(201) < 5 &&
-    EraChara.get(target).talent.get(76) == 1 &&
-    EraChara.get(target).talent.get(85) == 0
+    chara.cflag.get(201) < 5 &&
+    chara.talent.get(76) == 1 &&
+    chara.talent.get(85) == 0
   ) {
     // 淫乱
-    era.drawLine();
-    if (EraChara.get(target).talent.get(122)) {
-      // 通常
-      await era.printAndWait(
-        `「啊~，魔王大人~，${sc()}啊…，一直都在这里等待着您的到来呢~」`,
-      );
-    } else if (
-      EraChara.get(target).cflag.get(70) &&
-      EraChara.get(target).talent.get(122) == 0
-    ) {
-      // 性転換済み
-      await era.printAndWait(
-        `「啊~，魔王大人~，${sc()}啊…，一直都在这里等待着您的到来呢~」`,
-      );
-    }
-    EraChara.get(target).cflag.set(201, 5);
+    await k14_event_train_kojo['lust'](dict);
+    chara.cflag.set(201, 5);
     return 1;
-  } else if (
-    EraChara.get(target).cflag.get(201) < 6 &&
-    EraChara.get(target).talent.get(85) == 1
-  ) {
+  } else if (chara.cflag.get(201) < 6 && chara.talent.get(85) == 1) {
     // 愛
-    era.drawLine();
-    if (EraChara.get(target).talent.get(122)) {
-      // 通常
-      await era.printAndWait(
-        `「魔…魔王大人…，${sc()}…，已经绝对不会再反抗您了。所…所以…」`,
-      );
-      await era.printAndWait(
-        `「${sc()}、想要尽可能的帮上魔王大人的忙…想要在呆我所尊敬的魔王大人身边、支持着您…可以吗…！？」`,
-      );
-      await era.printAndWait(
-        `你听了${target_name}的愿望之后、向他传达了既然如此今后就好好侍奉的意思…`,
-      );
-      await era.printAndWait(`「好的…，那么就如魔王大人所愿。。。」`);
-      await era.printAndWait(
-        `套弄抚摸着${target_name}已经勃起了的阴茎、你脸上浮现了扭曲的笑容…`,
-      );
-    } else if (
-      EraChara.get(target).cflag.get(70) &&
-      EraChara.get(target).talent.get(122) == 0
-    ) {
-      // 性転換済み
-      await era.printAndWait(
-        `「魔…魔王大人…，${sc()}…，已经绝对不会再反抗您了。所…所以…」`,
-      );
-      await era.printAndWait(
-        `「${sc()}、想要尽自己全部的能力帮助魔王大人…，所以…我为了尊敬的魔王大人、不管是什么事情我都愿意去做！」`,
-      );
-      await era.printAndWait(
-        `「就连这副身体…也请随便使用吧…、啊…！但是…像${sc()}这样原来是男人的女人…真的能接受么…？」`,
-      );
-      await era.printAndWait(
-        `你听了${target_name}的愿望之后、向他传达了既然如此今后就好好侍奉的意思…`,
-      );
-      await era.printAndWait(`「好的…如魔王大人所愿${heart(1)}」`);
-      if (EraChara.get(target).talent.get(0) == 1) {
-        await era.printAndWait(
-          `「${target_name}的『第一次』、因为想被魔王大人夺走…所以有在好好的为您保存着呢哦…${heart(1)}」`,
-        );
-      }
-      await era.printAndWait(
-        `爱抚着满心欢喜的${target_name}的雌性身体、你脸上浮现了扭曲的笑容…`,
-      );
-    }
-    EraChara.get(target).cflag.set(201, 6);
+    await k14_event_train_kojo['love'](dict);
+    chara.cflag.set(201, 6);
     return 1;
   } else if (
-    EraChara.get(target).talent.get(314) == 9 &&
-    EraChara.get(target).cflag.get(201) < 8 &&
-    EraChara.get(target).talent.get(85) == 1 &&
-    EraChara.get(target).talent.get(76) == 0
+    chara.talent.get(314) == 9 &&
+    chara.cflag.get(201) < 8 &&
+    chara.talent.get(85) == 1 &&
+    chara.talent.get(76) == 0
   ) {
-    // 愛+魔族化
-    era.drawLine();
-    if (EraChara.get(target).talent.get(122)) {
-      // 男
-      if (EraChara.get(target).cflag.get(370) == 1) {
-        // 調教前から魔族
-        await era.printAndWait(
-          `「啊啊…魔王大人…，之所以把${sc()}转化成了魔族的原因、其实就是为了这个对吧…」`,
-        );
-        await era.printAndWait(
-          `你进入房间的时候、${target_name}正带着温柔的表情跪在地上迎接你的到来。`,
-        );
-        await era.printAndWait(
-          `「伟大的魔王大人啊…，${sc()}我…，已经完全的接受了身为魔族的一切了哦…，并且…会永远…与您相伴到最后的…」`,
-        );
-        await era.printAndWait(
-          `「所以说不管是什么样的命令…${target_name}全部都会、按照魔王大人所愿去做的…」`,
-        );
-        if (EraChara.get(target).talent.get(77) == 1) {
-          await era.printAndWait(
-            `「${target_name}已经开发完全的菊穴、也请魔王大人毫不客气的使用吧…${heart(1)}」`,
-          );
-        }
-        await era.printAndWait(
-          `不久前还叫嚣着要讨灭你的男冒险者、现在完全转生成了誓死效忠你的魔族了。`,
-        );
-        await era.printAndWait(
-          `你抱紧了${target_name}的身体、脸上浮现扭曲的笑容…`,
-        );
-        EraChara.get(target).cflag.set(201, 8);
-        return 1;
-      } else if (EraChara.get(target).cflag.get(370) == 2) {
-        // 調教後に魔族
-        await era.printAndWait(
-          `「嗯…？啊…！魔…魔王大人…！！${scf()}、${sc()}…」`,
-        );
-        await era.printAndWait(
-          `你进入房间的时候、${target_name}虽然还有点迷茫、但还是跪在地上迎接你的到来。`,
-        );
-        await era.printAndWait(
-          `「嗯…，伟大的魔王大人啊…${sc()}从现在开始再也不会迷茫了…因为我已经完全的接受了身为魔族的一切了、所以我愿时刻陪伴在您左右」`,
-        );
-        await era.printAndWait(
-          `「所以…就对${scf()}、对${sc()}…，更加的…更加多的来疼爱我吧…！」`,
-        );
-        if (EraChara.get(target).talent.get(77) == 1) {
-          await era.printAndWait(
-            `「所以也请魔王大人来更多的使用、${target_name}那已经开发完全的菊穴…！」`,
-          );
-        }
-        await era.printAndWait(
-          `你、轻轻地抱住了几乎要哭出来的${target_name}。`,
-        );
-        await era.printAndWait(
-          `从调教的结果来看、${target_name}似乎对你产生了爱慕之情…`,
-        );
-        EraChara.get(target).cflag.set(201, 8);
-        return 1;
-      } else {
-        // 陥落後に魔族
-        await era.printAndWait(
-          `「哦…魔王大人…，能将${sc()}彻底改造成了魔族、这还真的是万分感激呢…」`,
-        );
-        await era.printAndWait(
-          `你进入房间的时候、${target_name}正带着温柔的表情跪在地上迎接你的到来。`,
-        );
-        await era.printAndWait(
-          `「那么这样一来…，${sc()}也就和您一样都是魔族了啊…♪」`,
-        );
-        await era.printAndWait(
-          `${target_name}端详了自己已经成为魔族的身体、再次跪了下来。`,
-        );
-        await era.printAndWait(
-          `「那么…，从今往后…！${target_name}！！将会作为您身边的奴仆来随时听从着魔王大人号令！！」`,
-        );
-        if (EraChara.get(target).talent.get(77) == 1) {
-          await era.printAndWait(
-            `「${target_name}开发完全的菊穴、也请魔王大人随意使用吧${heart(1)}」`,
-          );
-        }
-        EraChara.get(target).cflag.set(201, 8);
-        return 1;
-      }
-    } else if (
-      EraChara.get(target).cflag.get(70) &&
-      EraChara.get(target).talent.get(122) == 0
+    // 愛+魔族化（原作只有男/已性转两支写 201=8；自然女性身两支都不命中，
+    // 只画分割线、不推进计数器）
+    await k14_event_train_kojo['love-demon'](dict);
+    if (
+      chara.talent.get(122) ||
+      (chara.cflag.get(70) && chara.talent.get(122) == 0)
     ) {
-      // 性転換済み
-      if (EraChara.get(target).cflag.get(370) == 1) {
-        // 調教前から魔族
-        await era.printAndWait(
-          `「啊啊…魔王大人…，之所以把${sc()}转化成了魔族的原因、其实就是为了这个对吧…」`,
-        );
-        await era.printAndWait(
-          `你进入房间的时候、${target_name}正带着温柔的表情跪在地上迎接你的到来。`,
-        );
-        await era.printAndWait(
-          `「伟大的魔王大人啊…，${sc()}我…，已经完全的接受了身为魔族的一切了哦…，并且…会永远…与您相伴到最后的…」`,
-        );
-        await era.printAndWait(`「按照魔王大人所愿去做的…」`);
-        if (EraChara.get(target).talent.get(0) == 1) {
-          await era.printAndWait(
-            `「${target_name}的『第一次』、可是为了献给魔王大人…才一直留到现在的哦…${heart(1)}」`,
-          );
-        }
-        await era.printAndWait(
-          `没有人会想到，眼前这位带着恍惚表情跪下的女性，直到不久前还是那个举刀想要讨伐你的男性勇者吧。`,
-        );
-        await era.printAndWait(
-          `你抱紧了${target_name}的身体、脸上浮现扭曲的笑容…`,
-        );
-        EraChara.get(target).cflag.set(201, 8);
-        return 1;
-      } else if (EraChara.get(target).cflag.get(370) == 2) {
-        // 調教後に魔族
-        await era.printAndWait(
-          `「嗯…？啊…！魔…魔王大人…！！${scf()}、${sc()}…」`,
-        );
-        await era.printAndWait(
-          `你进入房间的时候、${target_name}虽然还有点迷茫、但还是跪在地上迎接你的到来。`,
-        );
-        await era.printAndWait(
-          `「嗯…，伟大的魔王大人啊…${sc()}从现在开始再也不会迷茫了…因为我已经完全的接受了身为魔族的一切了、所以我愿时刻陪伴在您左右」`,
-        );
-        await era.printAndWait(
-          `「所以…就对${scf()}、对${sc()}…，更加的…更加多的来疼爱我吧…！」`,
-        );
-        if (EraChara.get(target).talent.get(0) == 1) {
-          await era.printAndWait(
-            `「${target_name}的『第一次』、如果不是魔王大人的话…那可是绝对不允许的哦…！！」`,
-          );
-        }
-        await era.printAndWait(
-          `你、轻轻地抱住了几乎要哭出来的${target_name}。`,
-        );
-        await era.printAndWait(
-          `从调教的结果来看、${target_name}似乎对你产生了爱慕之情…`,
-        );
-        EraChara.get(target).cflag.set(201, 8);
-        return 1;
-      } else {
-        // 陥落後に魔族
-        await era.printAndWait(
-          `「哦…魔王大人…，能将${sc()}彻底改造成了魔族、这还真的是万分感激呢…」`,
-        );
-        await era.printAndWait(
-          `你进入房间的时候、${target_name}正带着温柔的表情跪在地上迎接你的到来。`,
-        );
-        await era.printAndWait(
-          `「那么这样一来…，${sc()}也就和您一样都是魔族了啊…♪」`,
-        );
-        await era.printAndWait(
-          `${target_name}端详了自己已经成为魔族的身体、再次跪了下来。`,
-        );
-        await era.printAndWait(
-          `「那么…，从今往后…！${target_name}！！将会作为您身边的奴仆来随时听从着魔王大人号令！！」`,
-        );
-        if (EraChara.get(target).talent.get(0) == 1) {
-          await era.printAndWait(
-            `「${target_name}的『第一次』、留了那么久，就是为了让魔王大人来取走的啊…${heart(1)}」`,
-          );
-        }
-        EraChara.get(target).cflag.set(201, 8);
-        return 1;
-      }
+      chara.cflag.set(201, 8);
     }
+    return 1;
   } else if (era_flag.assi < 0) {
     // 助手がいない場合は二回目以降へ
     await k14_kojo2(); // CALL K14_KOJO2
@@ -597,107 +294,25 @@ async function handle_train() {
  * @returns {Promise<number>} 0（TRYCALLFORM 不读返回值）
  */
 async function k14_kojo2(rand) {
-  const rand_n = rand ?? default_rand;
+  void rand;
   const target = era_flag.target;
-  const sc = () => self_call(target); // %SELF_CALL(TARGET)%
 
-  if (EraChara.get(target).mark.get(3) == 3 && era_flag.kojo_switch == 2) {
-    // 反発刻印Lv3
-    era.drawLine();
-    await era.printAndWait(`「去死一死吧！！你这个又脏又可恶的魔王！！」`);
-    return 1;
-  } else if (
-    EraChara.get(target).mark.get(2) == 0 &&
-    era_flag.kojo_switch == 2
-  ) {
-    // 屈服刻印Lv0
-    era.drawLine();
-    await era.printAndWait(`「不…不要在过来了！！快住手啊！！！」`);
-    return 1;
-  } else if (
-    EraChara.get(target).mark.get(2) == 1 &&
-    era_flag.kojo_switch == 2
-  ) {
-    // 屈服刻印Lv1
-    era.drawLine();
-    await era.printAndWait(
-      `「可恶的…魔王…！${sc()}是绝对不会输给你的…也不会顺从你的！！」`,
-    );
-    return 1;
-  } else if (
-    EraChara.get(target).mark.get(2) == 2 &&
-    era_flag.kojo_switch == 2
-  ) {
-    // 屈服刻印Lv2
-    era.drawLine();
-    if (EraChara.get(target).talent.get(122)) {
-      await era.printAndWait(`「呃…，今天也要继续做那种事情啊…！？」`);
-    } else if (
-      EraChara.get(target).cflag.get(70) &&
-      EraChara.get(target).talent.get(122) == 0
-    ) {
-      // 性転換済み
-      await era.printAndWait(
-        `「咕呜…！我…我是不可能就这么轻易的输给快感的…！但…但是…」`,
-      );
-    }
-    return 1;
-  } else if (
-    EraChara.get(target).mark.get(2) == 3 &&
-    EraChara.get(target).talent.get(85) == 0 &&
-    EraChara.get(target).talent.get(76) == 0 &&
-    era_flag.kojo_switch == 2
-  ) {
-    // 屈服刻印Lv3＋愛/淫乱無し
-    era.drawLine();
-    if (EraChara.get(target).talent.get(122)) {
-      await era.printAndWait(`「我明白了…，那么你想干什么就随你喜欢好了…」`);
-    } else if (
-      EraChara.get(target).cflag.get(70) &&
-      EraChara.get(target).talent.get(122) == 0
-    ) {
-      // 性転換済み
-      await era.printAndWait(
-        `「既然…我已经没有办法再次变回男人的话…，那么…！魔…魔王大人…！就请您再给${sc()}、传授更多的快乐吧…」`,
-      );
-    }
-    return 1;
-  } else if (
-    EraChara.get(target).talent.get(76) == 1 &&
-    era_flag.kojo_switch == 2
-  ) {
-    // 淫乱（ランダムで口上が変化する）
-    era.drawLine();
-    if (rand_n(3) == 0) {
-      await era.printAndWait(
-        `「啊~，魔王大人~，${sc()}啊…，一直都在这里等待着您的到来呢~」`,
-      );
-    } else if (rand_n(2) == 0) {
-      await era.printAndWait(
-        `「那么…魔王大人？今天的话…您打算对我做什么事情呢~？」`,
-      );
-    } else {
-      await era.printAndWait(`「嗯…，我已经等您好久了呢~♪」`);
-    }
-    return 1;
-  } else if (
-    EraChara.get(target).talent.get(85) == 1 &&
-    era_flag.kojo_switch == 2
-  ) {
-    // 愛（ランダムで口上が変化する）
-    era.drawLine();
-    if (rand_n(3) == 0) {
-      await era.printAndWait(`「啊…！魔…魔王大人…！！您来了啊！！好开心呢…」`);
-    } else if (rand_n(2) == 0) {
-      await era.printAndWait(`「就按照魔王大人想做的…，来进行调教吧…」`);
-    } else {
-      await era.printAndWait(
-        `「如果是魔王大人的话…，不管是对我做什么都是可以的哦…」`,
-      );
-    }
-    return 1;
+  // 原作每个分档都要求 FLAG:7 == 2（全量口上）；不满足时整支静默。
+  if (era_flag.kojo_switch != 2) {
+    return 0;
   }
-  return 0;
+
+  const chara = EraChara.get(target);
+  await k14_event_train_kojo['repeat']({
+    ...kojo_dict(target),
+    mark3: chara.mark.get(3),
+    mark2: chara.mark.get(2),
+    love: chara.talent.get(85) == 1,
+    lust: chara.talent.get(76) == 1,
+    male: chara.talent.get(122),
+    transformed: Boolean(chara.cflag.get(70) && chara.talent.get(122) == 0),
+  });
+  return 1;
 }
 
 /**
@@ -710,156 +325,28 @@ async function k14_kojo2(rand) {
  */
 async function handle_end() {
   const target = era_flag.target;
-  const sc = () => self_call(target); // %SELF_CALL(TARGET)%
+  const chara = EraChara.get(target);
 
   if ((era_flag.kojo_switch || 0) <= 0) {
     return 0;
   }
 
-  if (EraChara.get(target).base.get(0) <= 0) {
+  if (chara.base.get(0) <= 0) {
     // キャラ死亡時は口上をスキップ
     return 0;
   }
 
-  if (
-    EraChara.get(target).mark.get(3) == 3 &&
-    EraChara.get(target).talent.get(85) == 0
-  ) {
-    // 反発刻印Lv3+愛なし
-    era.drawLine();
-    await era.printAndWait(`「嘁…！给我去死啊…！！！」`);
-    return 1;
-  } else if (
-    EraChara.get(target).mark.get(2) <= 1 &&
-    EraChara.get(target).talent.get(85) == 0
-  ) {
-    // 屈服刻印Lv1以下+愛なし
-    era.drawLine();
-    await era.printAndWait(`「哼…，总算是结束了呢…」`);
-    return 1;
-  } else if (
-    EraChara.get(target).mark.get(2) == 2 &&
-    EraChara.get(target).talent.get(85) == 0
-  ) {
-    // 屈服刻印Lv2+愛なし
-    era.drawLine();
-    if (EraChara.get(target).talent.get(122)) {
-      await era.printAndWait(`「哈啊…嗯…，结…结束了么…？」`);
-    } else if (
-      EraChara.get(target).cflag.get(70) &&
-      EraChara.get(target).talent.get(122) == 0
-    ) {
-      // 性転換済み
-      await era.printAndWait(
-        `「哈…呀啊…，这…这种快乐…、总觉得…要上瘾了啊…，咿嗯…！？${sc()}…！到底在说什么呢…！！」`,
-      );
-    }
-    return 1;
-  } else if (
-    EraChara.get(target).mark.get(2) == 3 &&
-    EraChara.get(target).talent.get(85) == 0
-  ) {
-    // 屈服刻印Lv3+愛なし
-    era.drawLine();
-    if (EraChara.get(target).talent.get(122)) {
-      await era.printAndWait(`「请…请放过我吧…！！」`);
-    } else if (
-      EraChara.get(target).cflag.get(70) &&
-      EraChara.get(target).talent.get(122) == 0
-    ) {
-      // 性転換済み
-      await era.printAndWait(`「呼啊…啊哈哈…，这种感觉…真的…，好棒呢…哈啊…」`);
-    }
-    return 1;
-  } else if (
-    EraChara.get(target).talent.get(76) == 1 &&
-    EraChara.get(target).base.get(0) >= 500
-  ) {
-    // 淫乱(体力500以上)
-    era.drawLine();
-    if (EraChara.get(target).talent.get(314) == 9) {
-      // 魔族
-      await era.printAndWait(
-        `「哈…！？只是这样就结束了么…！？喂…，魔王大人啊，不带你这个样子的吧…？」`,
-      );
-    } else {
-      await era.printAndWait(
-        `「哈…！？只是这样就结束了么…！？喂…，魔王大人啊，不带你这个样子的吧…？」`,
-      );
-    }
-    return 1;
-  } else if (
-    EraChara.get(target).talent.get(76) == 1 &&
-    EraChara.get(target).base.get(0) <= 500
-  ) {
-    // 淫乱(体力500未満)
-    era.drawLine();
-    if (EraChara.get(target).talent.get(314) == 9) {
-      // 魔族
-      await era.printAndWait(
-        `「啊呜…哈啊…嗯…，${sc()}…，感觉…真的是太满足了呢~」`,
-      );
-    } else {
-      await era.printAndWait(
-        `「啊呜…哈啊…嗯…，${sc()}…，感觉…真的是太满足了呢~」`,
-      );
-    }
-    return 1;
-  } else if (
-    EraChara.get(target).talent.get(85) == 1 &&
-    EraChara.get(target).base.get(0) >= 500
-  ) {
-    // 愛(体力500以上)
-    era.drawLine();
-    if (
-      EraChara.get(target).talent.get(314) == 9 &&
-      EraChara.get(target).talent.get(122) == 1
-    ) {
-      // 魔族（男）
-      await era.printAndWait(`「已经结束了么…？啊…我明白了…」`);
-    } else if (EraChara.get(target).talent.get(122) == 1) {
-      await era.printAndWait(`「已经结束了么…？啊…我明白了…」`);
-    } else if (EraChara.get(target).talent.get(314) == 9) {
-      // 魔族（已性转）
-      await era.printAndWait(
-        `「已经结束了么…？明明还想要更多的再亲爱一会的说…」`,
-      );
-    } else {
-      await era.printAndWait(
-        `「这就要结束了么…？可是…还想要被您更多的疼爱的说呢…」`,
-      );
-    }
-    return 1;
-  } else if (
-    EraChara.get(target).talent.get(85) == 1 &&
-    EraChara.get(target).base.get(0) <= 500
-  ) {
-    // 愛(体力500未満)
-    era.drawLine();
-    if (
-      EraChara.get(target).talent.get(314) == 9 &&
-      EraChara.get(target).talent.get(122) == 1
-    ) {
-      // 魔族（男）
-      await era.printAndWait(
-        `「啊…，今天真的是辛苦您了…，还真的是非常感谢呢~」`,
-      );
-    } else if (EraChara.get(target).talent.get(122) == 1) {
-      await era.printAndWait(
-        `「啊…，今天真的是辛苦您了…，还真的是非常感谢呢~」`,
-      );
-    } else if (EraChara.get(target).talent.get(314) == 9) {
-      // 魔族（已性转）
-      await era.printAndWait(
-        `「啊…嗯哼~，像这个样子来疼爱我…还真的是感谢了呢~！那么…明天也要继续来才行哦…！${heart(1)}」`,
-      );
-    } else {
-      await era.printAndWait(
-        `「啊…嗯…，今天还真的是十分感谢了啊…，可是我真的已经很累了哦…所以要休息一下了…，不过在我休息好之后，就继续的在一起相亲相爱吧~」`,
-      );
-    }
-    return 1;
-  }
+  await k14_event_end_kojo['event-end']({
+    ...kojo_dict(target),
+    mark3: chara.mark.get(3),
+    mark2: chara.mark.get(2),
+    love: chara.talent.get(85) == 1,
+    lust: chara.talent.get(76) == 1,
+    base: chara.base.get(0),
+    demon: chara.talent.get(314),
+    male: chara.talent.get(122),
+    transformed: Boolean(chara.cflag.get(70) && chara.talent.get(122) == 0),
+  });
   return 0;
 }
 
@@ -1731,6 +1218,7 @@ async function dog_kojo_14(rand) {
 async function kojo_message_palamcng_14(rand) {
   void rand;
   const target = era_flag.target;
+  const dict = kojo_dict(target);
 
   if (EraChara.get(target).tequip.get(45)) {
     return 0;
@@ -1839,7 +1327,7 @@ async function kojo_message_palamcng_14(rand) {
     } else if (EraChara.get(target).talent.get(85) == 1) {
       await era.printAndWait('');
     } else {
-      await era.printAndWait(`「咕……啊啊」`);
+      await k14_palamcng_kojo['palamcng-ex-2-other'](dict);
     }
     EraChara.get(target).cflag.set(227, 1);
   }
@@ -2325,8 +1813,7 @@ async function benki_koujo_k14(rand) {
   void rand;
   const a = era_flag.target;
   const target = era_flag.target;
-  const target_name = chara_name(target); // %SAVESTR:TARGET%（A）
-  const sc = () => self_call(a); // ${sc()}
+  const dict = kojo_dict(a);
 
   if (era_flag.benki_behavior == 0) {
     if (era_flag.benki_common_sense == 1) {
@@ -2456,30 +1943,12 @@ async function benki_koujo_k14(rand) {
     }
   } else if (era_flag.benki_behavior == 9) {
     if (era_flag.benki_common_sense == 1) {
-      await era.printAndWait(`「啊、那个…元冒险者的${target_name}、来着」`);
-      await era.printAndWait(
-        `「${sc()}败给了伟大的魔王大人…虽然身心都被彻底的玩弄了、但不会就此屈服的！」`,
-      );
-      await era.printAndWait(
-        `「然后啊、今天啊…是要让大家『看看原生态的${sc()}』啊…」`,
-      );
-      await era.printAndWait(
-        `「虽然看『男人的身体』也没啥意思啦…但是${sc()}会竭尽全力的、请好好看着咯♪」`,
-      );
+      await k14_benki_kojo['benki-reveal'](dict);
     } else if (
       EraChara.get(target).talent.get(122) &&
       era_flag.benki_common_sense == 1
     ) {
-      await era.printAndWait(`「啊、那个…元冒险者的${target_name}、来着」`);
-      await era.printAndWait(
-        `「${sc()}败给了伟大的魔王大人…虽然身心都被彻底的玩弄了、但不会就此屈服的！」`,
-      );
-      await era.printAndWait(
-        `「然后啊、今天啊…是要让大家『看看原生态的${sc()}』啊…」`,
-      );
-      await era.printAndWait(
-        `「虽然看『男人的身体』也没啥意思啦…但是${sc()}会竭尽全力的、请好好看着咯♪」`,
-      );
+      await k14_benki_kojo['benki-reveal'](dict);
     } else if (EraChara.get(a).talent.get(76) == 1) {
       await era.printAndWait('');
     } else if (EraChara.get(a).talent.get(85)) {
@@ -2517,59 +1986,27 @@ async function benki_koujo_k14(rand) {
  * （era_flag.target）。
  */
 async function dungeon_victory_k14(ctx, rand) {
-  const rand_n = rand ?? default_rand;
+  void rand;
   const a = ctx.target;
   const target = ctx.target;
+  const chara = EraChara.get(target);
 
-  await era.printAndWait('');
-
-  if (
-    EraChara.get(target).talent.get(21) == 1 ||
-    EraChara.get(target).talent.get(22) == 1
-  ) {
-    await era.printAndWait(`「……哈」`);
-
-    return 0;
-  } else if (
-    EraChara.get(target).talent.get(11) == 1 ||
-    EraChara.get(target).talent.get(12) == 1 ||
-    EraChara.get(target).talent.get(15) == 1 ||
-    EraChara.get(target).talent.get(30) == 1 ||
-    EraChara.get(target).talent.get(34) == 1
-  ) {
-    if (rand_n(3) == 0) {
-      await era.printAndWait(`「……真是污秽」`);
-    } else if (rand_n(2) == 0) {
-      await era.printAndWait(`「魔力什么的，没有必要」`);
-    } else {
-      await era.printAndWait(`「消灭了吗」`);
-    }
-  } else if (
-    EraChara.get(target).talent.get(10) == 1 ||
-    EraChara.get(target).talent.get(26) == 1
-  ) {
-    await era.printAndWait(`「魔的力量、居然强大到了这种地步……」`);
-
-    return 0;
-  } else {
-    if (rand_n(3) == 0) {
-      await era.printAndWait(`「这是光明的胜利！」`);
-    } else if (rand_n(2) == 0) {
-      await era.printAndWait(`「光明不灭！」`);
-    } else {
-      await era.printAndWait(`「怎么可能输给不净之物……」`);
-    }
-  }
-
-  if (
-    (EraChara.get(a).base.get(0) * 100) / EraChara.get(a).maxbase.get(0) < 50 ||
-    (EraChara.get(a).base.get(1) * 100) / EraChara.get(a).maxbase.get(1) < 50
-  ) {
-    await era.printAndWait(`（果不其然，真是强大……）`);
-  } else {
-    await era.printAndWait(`「不净的力量，抹杀之」`);
-  }
-
+  await k14_dungeon_victory_kojo['dungeon-victory']({
+    ...kojo_dict(target),
+    reserved: Boolean(chara.talent.get(21) || chara.talent.get(22)),
+    resist: Boolean(
+      chara.talent.get(11) ||
+      chara.talent.get(12) ||
+      chara.talent.get(15) ||
+      chara.talent.get(30) ||
+      chara.talent.get(34),
+    ),
+    timid: Boolean(chara.talent.get(10) || chara.talent.get(26)),
+    base0: EraChara.get(a).base.get(0),
+    base1: EraChara.get(a).base.get(1),
+    maxbase0: EraChara.get(a).maxbase.get(0),
+    maxbase1: EraChara.get(a).maxbase.get(1),
+  });
   return 0;
 }
 
@@ -2578,87 +2015,23 @@ async function dungeon_victory_k14(ctx, rand) {
  * CFLAG:1 侵攻中分档 + TALENT 性格分档。
  */
 async function dungeon_attack_k14(ctx, rand) {
-  const rand_n = rand ?? default_rand;
+  void rand;
   const target = ctx.target;
+  const chara = EraChara.get(target);
 
-  if (EraChara.get(target).cflag.get(1) == 2) {
-    if (
-      EraChara.get(target).talent.get(21) == 1 ||
-      EraChara.get(target).talent.get(22) == 1
-    ) {
-      await era.printAndWait(`「……准备咯」`);
-
-      return 0;
-    } else if (
-      EraChara.get(target).talent.get(11) == 1 ||
-      EraChara.get(target).talent.get(12) == 1 ||
-      EraChara.get(target).talent.get(15) == 1 ||
-      EraChara.get(target).talent.get(30) == 1 ||
-      EraChara.get(target).talent.get(34) == 1
-    ) {
-      if (rand_n(3) == 0) {
-        await era.printAndWait(`「怪物！」`);
-      } else if (rand_n(2) == 0) {
-        await era.printAndWait(`「不净之物！」`);
-      } else {
-        await era.printAndWait(`「……消失吧！」`);
-      }
-    } else if (
-      EraChara.get(target).talent.get(10) == 1 ||
-      EraChara.get(target).talent.get(26) == 1
-    ) {
-      await era.printAndWait(`「切，不净之物……」`);
-
-      return 0;
-    } else {
-      if (rand_n(3) == 0) {
-        await era.printAndWait(`「毁灭吧！」`);
-      } else if (rand_n(2) == 0) {
-        await era.printAndWait(`「可不能输！」`);
-      } else {
-        await era.printAndWait(`「光明啊！」`);
-      }
-    }
-  } else {
-    if (
-      EraChara.get(target).talent.get(21) == 1 ||
-      EraChara.get(target).talent.get(22) == 1
-    ) {
-      await era.printAndWait(`「……准备咯♪」`);
-
-      return 0;
-    } else if (
-      EraChara.get(target).talent.get(11) == 1 ||
-      EraChara.get(target).talent.get(12) == 1 ||
-      EraChara.get(target).talent.get(15) == 1 ||
-      EraChara.get(target).talent.get(30) == 1 ||
-      EraChara.get(target).talent.get(34) == 1
-    ) {
-      if (rand_n(3) == 0) {
-        await era.printAndWait(`「这就是魔力吗！」`);
-      } else if (rand_n(2) == 0) {
-        await era.printAndWait(`「真是美妙的力量……」`);
-      } else {
-        await era.printAndWait(`「好强……竟可以强成这样，魔力真是……」`);
-      }
-    } else if (
-      EraChara.get(target).talent.get(10) == 1 ||
-      EraChara.get(target).talent.get(26) == 1
-    ) {
-      await era.printAndWait(`「切，魔力开始侵蚀了吗……」`);
-
-      return 0;
-    } else {
-      if (rand_n(3) == 0) {
-        await era.printAndWait(`「消失吧！」`);
-      } else if (rand_n(2) == 0) {
-        await era.printAndWait(`「黑暗啊！」`);
-      } else {
-        await era.printAndWait(`「堕入黑暗吧……」`);
-      }
-    }
-  }
-
+  await k14_dungeon_attack_kojo['dungeon-attack']({
+    ...kojo_dict(target),
+    invasion: chara.cflag.get(1),
+    reserved: Boolean(chara.talent.get(21) || chara.talent.get(22)),
+    resist: Boolean(
+      chara.talent.get(11) ||
+      chara.talent.get(12) ||
+      chara.talent.get(15) ||
+      chara.talent.get(30) ||
+      chara.talent.get(34),
+    ),
+    timid: Boolean(chara.talent.get(10) || chara.talent.get(26)),
+  });
   return 0;
 }
 
@@ -2943,28 +2316,20 @@ async function grotesque_koujo_k14(event_no) {
 async function enterenemy_koujo_k14(ctx, rand) {
   void rand;
   const a = ctx.target;
-
-  if (
-    EraChara.get(a).talent.get(21) == 1 ||
-    EraChara.get(a).talent.get(22) == 1
-  ) {
-    await era.printAndWait(`「魔王……」`);
-  } else if (
-    EraChara.get(a).talent.get(11) == 1 ||
-    EraChara.get(a).talent.get(12) == 1 ||
-    EraChara.get(a).talent.get(15) == 1 ||
-    EraChara.get(a).talent.get(30) == 1 ||
-    EraChara.get(a).talent.get(34) == 1
-  ) {
-    await era.printAndWait(`「魔王！　不可原谅！」`);
-  } else if (
-    EraChara.get(a).talent.get(10) == 1 ||
-    EraChara.get(a).talent.get(26) == 1
-  ) {
-    await era.printAndWait(`「不可原谅啊，魔王……」`);
-  } else {
-    await era.printAndWait(`「打个魔王来看看！」`);
-  }
+  const chara = EraChara.get(a);
+  const dict = {
+    ...kojo_dict(a),
+    reserved: Boolean(chara.talent.get(21) || chara.talent.get(22)),
+    resist: Boolean(
+      chara.talent.get(11) ||
+      chara.talent.get(12) ||
+      chara.talent.get(15) ||
+      chara.talent.get(30) ||
+      chara.talent.get(34),
+    ),
+    timid: Boolean(chara.talent.get(10) || chara.talent.get(26)),
+  };
+  await k14_enterenemy_kojo['enterenemy'](dict);
 }
 
 /**
@@ -2974,38 +2339,10 @@ async function enterenemy_koujo_k14(ctx, rand) {
 async function gohoubi_request_koujo_k14(cid) {
   const a = cid;
 
-  if (EraChara.get(a).cflag.get(504) == 0) {
-    await era.printAndWait(`${chara_name(a)}提出了想要钱当报酬。`);
-  } else if (
-    EraChara.get(a).cflag.get(504) == 1 ||
-    EraChara.get(a).cflag.get(504) == 2 ||
-    EraChara.get(a).cflag.get(504) == 3
-  ) {
-    // 同一行输出：无后缀 PRINTFORM/PRINT 连续
-    // 不换行，末行 PRINTFORMW 才收行。兽名三档的条件提到
-    // 语句外当取值、文本留在输出语句里（一条输出语句对应一整行台词，#625）
-    const beast_word =
-      EraChara.get(a).cflag.get(504) == 1
-        ? '狗'
-        : EraChara.get(a).cflag.get(504) == 2
-          ? '猪'
-          : '马';
-    await era.printAndWait(
-      `${chara_name(a)}提出了想要和` + beast_word + `进行交配的奖励。`,
-    );
-  } else if (EraChara.get(a).cflag.get(504) == 4) {
-    await era.printAndWait(`${chara_name(a)}提出了回来之后想与你接吻的奖励。`);
-  } else if (EraChara.get(a).cflag.get(504) == 5) {
-    await era.printAndWait(`${chara_name(a)}提出了想与你做爱的奖励。`);
-  } else if (EraChara.get(a).cflag.get(504) == 6) {
-    await era.printAndWait(`${chara_name(a)}提出了想要精液的奖励。`);
-  } else if (EraChara.get(a).cflag.get(504) == 7) {
-    await era.printAndWait(`${chara_name(a)}提出了想要海天盛筵的奖励。`);
-  } else if (EraChara.get(a).cflag.get(504) == 8) {
-    await era.printAndWait(`${chara_name(a)}提出了饮用圣水的奖励。`);
-  } else if (EraChara.get(a).cflag.get(504) == 9) {
-    await era.printAndWait(`${chara_name(a)}提出了童贞狩猎的奖励。`);
-  }
+  await k14_gohoubi_request_kojo['gohoubi-request']({
+    ...kojo_dict(a),
+    request: EraChara.get(a).cflag.get(504),
+  });
 }
 
 /**
