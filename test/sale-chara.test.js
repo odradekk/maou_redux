@@ -9,11 +9,15 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
 const {
   load_modules,
   register_handlers,
 } = require('./helpers/event-registration');
 const { join_slave_chara } = require('./helpers/chara');
+
+// K4/K7 的调教后口上正文在 .kojo 里（#893 / #897），执行它要用引擎解析器。
+const engine = load_engine_bundle();
 
 function seed_world(fixture) {
   join_slave_chara(fixture, 0, '你');
@@ -347,7 +351,11 @@ test('SALE_CHARA：调教外事件码能抵达角色出售口上', async () => {
   assert(!fixture.calls.some(({ api }) => api === 'beginTrain'));
 });
 
-test('SALE_CHARA：K4/K7 在调教外从事件上下文取得出售事件码', async () => {
+test('SALE_CHARA：K4/K7 在调教外从事件上下文取得出售事件码', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K4/K7 的调教后口上在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   for (const [module_name, cid, talent_id] of [
     ['kojo/kojo-k4-stoic', 4, 164],
     ['kojo/kojo-k7-heart', 7, 167],
