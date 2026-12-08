@@ -933,6 +933,7 @@ export default [
     replace: "  if ((era.get('tflag:13') || 0) == 6) {",
     tests: ['sale-chara'],
     must_mention: 'K4/K7 在调教外从事件上下文取得出售事件码',
+    engine: true,
   },
   {
     desc: 'M6836 主菜单误把二级助手资格当作出售按钮门槛',

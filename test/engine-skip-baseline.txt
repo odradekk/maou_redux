@@ -136,7 +136,7 @@
 # train-static-tables/variable-yml 的逐字段比对用例）与新增 chara-load 的 8 个
 # 引擎门控用例对冲后，现为 70（6923 = 6853 过 + 70 跳过 + 0 挂，
 # ERE_ENGINE_ASAR=none 实测）。
-706
+# 706
 # #835（四张表移出静态数据）复测：−5（chara-name-list.test.js 的六个引擎门控
 # 用例里留 1 个）——固定的 3,264 条固定名搬成 ere/data/chara-name-const.js 的
 # 常量表后，「NameList.yml 装载零告警」「引擎真寻址读出真名字」「三种范围各
@@ -266,3 +266,16 @@
 #   次日示众事件 +10：event-nextday.test.js 的示众台用例（「非示众台状态
 #   整场早退」不碰篇目，照常跑）。
 # 652 + 44 + 10 = 706。
+
+
+# #897（K7/K8/K9 口上正文推广迁进 .kojo）：合并 #893/#895 后按
+# ERE_ENGINE_ASAR=none npm test 实测 # skipped：706 -> 1158（+452）。构成：
+# kojo-k7-heart +50、kojo-k8-spade +358、kojo-k9-diamond +34（三个测试文件整
+# 文件引擎门控——正文在 .kojo 篇目里，装载与迁移器回放要走引擎自己的解析器）；
+# execution-params +9（「批量处刑不打开调教窗口」1 条 + 「输出对照：K7 方法
+# 4-7 single/batch 版逐字不变」8 条，K7 口上正文进 .kojo 后同样要引擎解析器；
+# 同文件的 K4 门控用例已由 #893 计入）、sale-chara +1（「K4/K7 在调教外从事件
+# 上下文取得出售事件码」，K7 的调教后口上正文在 .kojo 里）。有引擎 present
+# 基线仍为 0。计数依据：ERE_ENGINE_ASAR=none npm test 实测
+# 7319 = 6161 过 + 1158 跳过 + 0 挂。
+1158
