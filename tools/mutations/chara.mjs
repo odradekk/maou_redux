@@ -629,7 +629,7 @@ export default [
     file: 'ere/system/chara/chara-make.js',
     find: '        newchara = inport_cid; // 新角色的角色号',
     replace:
-      '        newchara = inport_cid; // 新角色的角色号\n        if (character !== -1) {\n          set_charasteristic(newchara, character); // 变异：异国也跑预设写入\n        }\n        if (haircolor > 0) {\n          set_haircolor(newchara, haircolor); // 变异：异国也跑预设写入\n        }',
+      '        newchara = inport_cid; // 新角色的角色号\n        if (appearance.character !== -1) {\n          set_charasteristic(newchara, appearance.character); // 变异：异国也跑预设写入\n        }\n        if (appearance.haircolor > 0) {\n          set_haircolor(newchara, appearance.haircolor); // 变异：异国也跑预设写入\n        }',
     tests: ['chara-name'],
     must_mention: '名单带来的性格未被覆盖',
   },
@@ -647,7 +647,7 @@ export default [
     file: 'ere/system/chara/chara-make.js',
     find: '        newchara = inport_cid; // 新角色的角色号',
     replace:
-      '        newchara = inport_cid; // 新角色的角色号\n        await chara_make(newchara, xingge, 0, rand_n, newchara); // 变异：异国也调 CHAR_MAKE',
+      '        newchara = inport_cid; // 新角色的角色号\n        await chara_make(newchara, 0, 0, rand_n, newchara); // 变异：异国也调 CHAR_MAKE',
     tests: ['chara-name'],
     // 拦它的是「异国分支不跑非异国段」的第一条断言：夹具补种魔王 0 后
     // 形象屏开得起来，变异多跑的那次 chara_make 才落在「等级被重置」上
