@@ -18,6 +18,12 @@
  *   - 跨边：`CALL CAMPAIGN_EXP_PILLORY` 未实现（无对应真身，不产生输出）；
  *     `CALL IN_VAGINA_SYOKU_TO_T` / `CONCEPTION_CHECK_SYOKU_TO_T`
  *     在 ere/system/pregnancy.js 已有真身 → 直接调用（#400 接入）。
+ *
+ * 正文已搬进 `.kojo`（#899）：只收「不写变量、条件只读」的显示段（开篇、
+ * 围观姿态、反抗叙述、涂鸦、素质标签、通用十四句、正字里程碑）；状态写入、
+ * 循环、加权随机（先掷 RAND:3 再掷 RAND:2 一类）与经验/珠结算仍在 JS。
+ * 随机选择也留在 JS——JS 照旧用注入的 rand 掷点，篇目按掷点选文本，测试的
+ * 定序随机源与上界探针不受影响。
  */
 
 'use strict';
@@ -33,6 +39,7 @@ const {
   conception_check_syoku_to_t,
   in_vagina_syoku_to_t,
 } = require('#/system/pregnancy');
+const pillory_kojo = require('#/kojo/event-nextday-pillory/pillory.kojo');
 
 /** %TALENTNAME:n% 的读数源 */
 function talent_name(n) {
@@ -44,25 +51,20 @@ function palam_name(n) {
   return era.get(`palamname:${n}`) ?? '';
 }
 
-/** 涂鸦开场（临月 / 妊娠 / 其余三支；%SAVESTR% 用调用时的名字填） */
-const GRAFFITI_LATE_TERM = [
-  '『淫乱的大肚便器，小{n}～』',
-  '『快临盘了，但是还是不能忘掉鸡鸡的味道～』',
-  '『咦……这样淫乱的妈妈好讨厌～』',
-];
-const GRAFFITI_PREGNANT = [
-  '『祝贺怀孕！』',
-  '『随便怀孕不知廉耻的小{n}～』',
-  '『怀着不知道父亲是谁的孩子！』',
-];
-const GRAFFITI_PLAIN = [
-  '『精液便器，小{n}哦～』',
-  '『请惩罚{n}吧！』',
-  '『请随意使用。』',
-  '『性处理用便器』',
-  '『男厕所』',
-  null, // 只在非男人时打印【最爱鸡鸡的婊子便器女】
-  '『最爱鸡鸡的婊子便器女』',
+/** 高姿态分支的「<种族>之耻」：TALENT:314 的十二支 */
+const RACE_NAMES = [
+  '人类',
+  '精灵',
+  '狼人',
+  '吸血鬼',
+  '无头骑士',
+  '龙族',
+  '天使',
+  '暗精灵',
+  '堕天使',
+  '魔族',
+  '霍比特人',
+  '矮人',
 ];
 
 /** 职业（TALENT:200..209）的十连台词（性器不可用 / 可用两支） */
@@ -86,24 +88,6 @@ const PLAIN_TAGS = [
   '『精液的垃圾箱』',
   '『淫乱』',
   '『中出记录更新中』',
-];
-
-/** 涂鸦末段（RAND:14） */
-const LAST_TAGS = [
-  '『浑身的精液臭味真对不起！』',
-  '『勇者之耻』',
-  '『热烈欢迎不负责任的中出』',
-  '『记住{n}这个名字哦！』',
-  '『喜欢一边被殴打，一边被侵犯』',
-  '『弱小的』',
-  '『我们的目标是——黑木耳』', // 非男人限定（PRINT 『我们的目标是——黑木耳』）
-  '『里面请用精液来好好关爱』',
-  '『ＷＣ』',
-  '『请侵犯来自遥远农村的私处』', // 非男人限定（PRINT 『请侵犯来自遥远农村的私处』）
-  '『请卜滋卜滋干个爽吧』',
-  '『想要你的阴茎』',
-  '『好色的{j}』',
-  '『肉穴{j}』',
 ];
 
 /** 涂鸦「正字」计数表名（CFLAG:661..665） */
@@ -145,75 +129,59 @@ async function pillory(rand = default_rand) {
   let count_z = 0;
   let user = rand(5) + 1; // PILLORY_USER = RAND:5（叙述里用 1..5）
 
-  era.drawLine(); // （示众刑标题行）
-  let head = `示众刑：${name}`;
-  if (cflag(110) === era_flag.day_count) head += '（出产）';
-  else if (cflag(110) - 2 <= era_flag.day_count && talent(153))
-    head += '（临月）';
-  else if (talent(153)) head += '（怀孕中）';
-  else if (talent(0)) head += '（处女）';
-  else if (talent(273)) head += '（前穴封印）';
-  era.print(head); // （五种状态标签的 ELSEIF 链 + PRINTL）
-  era.drawLine(); // （被固定在示众台上。）
-  era.print(
-    `被固定在示众台上。${clothtype_main2_text(cid)}姿态的${name}被大群男性围观着。${name}`,
-  ); // （PRINT + CALL PRINT_CLOTHTYPE_MAIN2 + PRINTFORML，拼一行）
+  const dict = {
+    TARGET: name,
+    CLOTH: clothtype_main2_text(cid),
+    SHE: she(cid),
+  };
 
-  const belly =
-    cflag(110) - 2 <= era_flag.day_count && talent(153)
-      ? '保护着自己的大肚子，'
-      : cflag(661) + cflag(662) === 0
-        ? '不安地颤抖着，'
-        : cflag(661) + cflag(662) < 20
-          ? '被多次中出的不快感折磨着，'
-          : cflag(661) + cflag(662) < 50
-            ? '无法睡觉，眼睛通红着，'
-            : cflag(661) + cflag(662) < 100
-              ? '在无穷无尽的凌辱中，奄奄一息地大口喘着气，'
-              : '全身都被精液沾满了，';
-  era.print(belly);
+  // 示众刑标题的头部状态标签：五种 ELSEIF 链留在 JS，篇目按 slug 选文本
+  const due = cflag(110) - 2 <= era_flag.day_count && talent(153);
+  const status =
+    cflag(110) === era_flag.day_count
+      ? 'birth'
+      : due
+        ? 'late'
+        : talent(153)
+          ? 'pregnant'
+          : talent(0)
+            ? 'virgin'
+            : talent(273)
+              ? 'sealed'
+              : 'plain';
+  const belly = due
+    ? 'late'
+    : cflag(661) + cflag(662) === 0
+      ? 'empty'
+      : cflag(661) + cflag(662) < 20
+        ? 'few'
+        : cflag(661) + cflag(662) < 50
+          ? 'red'
+          : cflag(661) + cflag(662) < 100
+            ? 'dying'
+            : 'full';
+  pillory_kojo.opening({ ...dict, status });
+  pillory_kojo.belly({ ...dict, belly });
 
-  if (talent(163)) {
-    // 高贵
-    era.print(
-      [
-        '咬紧牙关，拼命忍耐着……',
-        '一言不发地忍耐着……',
-        '强压下啜泣的声音，忍耐着……',
-      ][rand(3)],
-    );
-  } else if (talent(15) || talent(24) || talent(30)) {
-    // 高姿态/保守的/看重贞操
-    era.print(
-      [
-        '不停地扭动着身体企图阻止侵犯……',
-        `用凶悍的眼神瞪着凌辱${she(cid)}的人……`,
-        '发出了怨恨的声音……',
-      ][rand(3)],
-    );
-  } else {
-    era.print('忍受着耻辱……');
-  }
+  // 反抗叙述三支：分支判断留 JS，篇目按 noble / haughty / 掷点选文本
+  const noble = Boolean(talent(163));
+  const haughty = !noble && Boolean(talent(15) || talent(24) || talent(30));
+  pillory_kojo.resisting({
+    ...dict,
+    noble,
+    haughty,
+    roll: noble || haughty ? rand(3) : -1,
+  });
   era.print(''); // （非高贵/非保守时的 PRINTL + 空行）
 
-  // 落書き（%SAVESTR% 只在偶数 CASE 出现，n 即目标名）
-  const graffiti =
-    cflag(110) - 2 <= era_flag.day_count && talent(153)
-      ? GRAFFITI_LATE_TERM
-      : talent(153)
-        ? GRAFFITI_PREGNANT
-        : GRAFFITI_PLAIN;
-  const pick_graffiti = (table, rolled) => table[rolled];
-  if (graffiti === GRAFFITI_LATE_TERM || graffiti === GRAFFITI_PREGNANT) {
-    era.print(pick_graffiti(graffiti, rand(3)).replaceAll('{n}', name));
-  } else {
-    const rolled = rand(6);
-    const line = pick_graffiti(graffiti, rolled);
-    // CASE 5 是「非男人限定」——条件不成立时该轮什么都不打印
-    if (line !== null && !(rolled === 5 && talent(122))) {
-      era.print((line ?? '').replaceAll('{n}', name));
-    }
-  }
+  // 落書き（%SAVESTR% 只在偶数 CASE 出现，n 即目标名）；随机选择留在 JS：
+  // 迁移前临月/怀孕支掷 RAND:3、普通支掷 RAND:6，掷点经字典交给篇目分档
+  const graffiti = due ? 'late' : talent(153) ? 'pregnant' : 'plain';
+  pillory_kojo.graffiti({
+    ...dict,
+    graffiti,
+    g_roll: rand(graffiti === 'plain' ? 6 : 3),
+  });
 
   // 职业十连（TALENT:200..209）：有该项才掷、掷即打印，LOCALS 留到最后
   let locals = '';
@@ -269,151 +237,71 @@ async function pillory(rand = default_rand) {
   }
 
   // 高姿态
-  if (talent(15)) {
-    const rolled = rand(3);
-    if (rolled === 0) {
-      era.print('『自尊心很高的便器哦！』');
-    } else if (rolled === 1) {
-      // 「<种族>之耻」：TALENT:314 十一支
-      const race =
-        [
-          '人类',
-          '精灵',
-          '狼人',
-          '吸血鬼',
-          '无头骑士',
-          '龙族',
-          '天使',
-          '暗精灵',
-          '堕天使',
-          '魔族',
-          '霍比特人',
-          '矮人',
-        ][talent(314)] ?? '';
-      era.print(`『${race}之耻』`);
-    } else {
-      era.print('『死脑筋』');
-    }
-  }
-  if (talent(22) || talent(21)) era.print('『性冷淡』');
-  if (talent(24) || talent(30) || talent(163)) {
-    // 保守的/看重贞操/高贵
-    const rolled = rand(5);
-    if (rolled === 0) {
-      era.print(talent(122) ? '『某家的大少爷』' : '『某家的大小姐』');
-    } else if (rolled === 1) {
-      era.print(
-        talent(0) || talent(273) || talent(122)
-          ? '『享受名门世家的肛门吧』'
-          : '『享受名门世家的小穴吧』',
-      );
-    } else if (rolled === 2) {
-      era.print('『我很幼稚，请大家用肉棒来教育我吧！』');
-    } else if (rolled === 3) {
-      era.print(talent(122) ? '『大少爷』' : '『大小姐』');
-    }
-  }
-  if (talent(42)) era.print('『马上就湿的荡妇』');
-  if (talent(61)) {
-    // 不怕污臭
-    era.print(
-      [
-        '『喜欢脏东西』',
-        '『请让我舔大家的屁股』',
-        '『肮脏的小鸡鸡优先』',
-        '『热烈欢迎脏东西』',
-        '『做完之后记得尿我身上哦！』',
-      ][rand(5)],
-    );
-  }
-  if (talent(70) || talent(73)) era.print('『BITCH』');
-  if (talent(82)) {
-    // 讨厌男人
-    const rolled = rand(3);
-    if (rolled === 0 && !talent(122)) era.print('『变态百合女』');
-    else if (rolled === 1) era.print('『我想跟女孩子做爱』');
-    else if (rolled === 2) era.print('『谢绝男人的小鸡鸡』');
-  }
-  if (talent(100)) {
-    // 娇小
-    era.print([`『${name}，八岁』`, '『←死小孩』', '『小孩肉穴』'][rand(3)]);
-  }
-  if (talent(109) || talent(116)) {
-    // 贫乳/绝壁
-    const rolled = rand(3);
-    if (rolled === 0) era.print('『砧板一样的，真对不起！』');
-    else if (rolled === 1) era.print('『大家来帮我揉大吧！』');
-    else if (!talent(122)) era.print('『前后一致的女人』');
-  }
-  if (talent(110) || talent(114) || talent(119)) {
-    // 巨乳/爆乳/超乳
-    era.print(['『大胸部』', '『笨蛋乳』', '『胸大无脑』'][rand(3)]);
-  }
-  if (talent(121)) {
-    // 扶她（阴茎的状态五支）
-    const state = talent(318); // TALENT:阴茎的状态
-    era.print(
-      [
-        '『肉棒耶～』',
-        '『短小包茎的小鸡鸡漏出精液了哦～』',
-        '『这鸡鸡啊……』',
-        '『改造的马鞭！』',
-        '『肉棒勃起ing』',
-      ][state >= 1 && state <= 4 ? state - 1 : 4],
-    );
-  } else if (talent(122)) {
-    // 男人
-    era.print(['『人妖小子』', '『男娼』', '『喜欢被操的男人』'][rand(3)]);
-  }
-  if (talent(248)) era.print('『大猩猩』');
-  if (talent(140)) {
-    // 恋母情结
-    era.print(
-      ['『妈妈快来看～』', '『妈妈救救我～』', '『比妈妈更淫乱』'][rand(3)],
-    );
-  }
-  if (talent(141)) {
-    // 恋父情结
-    era.print(
-      ['『爸爸快来看～』', '『想要爸爸的小鸡鸡～』', '『爸爸的鸡鸡最棒！』'][
-        rand(3)
-      ],
-    );
-  }
-  if (talent(142)) {
-    // 萝莉控
-    era.print(
-      ['『萝莉猪』', '『因为萝莉的小穴而兴奋』', '『淫乱萝莉控』'][rand(3)],
-    );
-  }
-  if (talent(143)) {
-    // 正太控
-    const rolled = rand(3);
-    if (rolled === 0) era.print('『正太专用便器』');
-    else if (rolled === 1) era.print('『正太小鸡鸡爱好者』');
-    else if (!talent(122)) era.print('『对不起，我是痴女』');
-  }
-  if (talent(153)) {
-    // 妊娠
-    era.print(
-      [
-        '『恭喜怀孕！』',
-        '『十分感谢大家让我怀孕』',
-        '『长枪体内过，腹中婴儿来』',
-      ][rand(3)],
-    );
-  }
+  // 涂鸦标签：每支独立判断，迁移前 CASE 里的男人/处女/妊娠过滤随条件一起
+  // 留在同一份字典里。随机选择留在 JS——各支只在分支成立时掷（与迁移前的
+  // 消费顺序一致），掷点经字典交给篇目分档选文本。
+  const tag = {
+    t15: Boolean(talent(15)),
+    t21or22: Boolean(talent(22) || talent(21)),
+    t24or30or163: Boolean(talent(24) || talent(30) || talent(163)),
+    t42: Boolean(talent(42)),
+    t61: Boolean(talent(61)),
+    t70or73: Boolean(talent(70) || talent(73)),
+    t82: Boolean(talent(82)),
+    t100: Boolean(talent(100)),
+    t109or116: Boolean(talent(109) || talent(116)),
+    t110or114or119: Boolean(talent(110) || talent(114) || talent(119)),
+    t121: Boolean(talent(121)),
+    t122: Boolean(talent(122)),
+    t248: Boolean(talent(248)),
+    t140: Boolean(talent(140)),
+    t141: Boolean(talent(141)),
+    t142: Boolean(talent(142)),
+    t143: Boolean(talent(143)),
+    t153: Boolean(talent(153)),
+    male: Boolean(talent(122)),
+    RACE: RACE_NAMES[talent(314)] ?? '',
+    FAMILY: talent(122) ? '某家的大少爷' : '某家的大小姐',
+    FAMILY_SHORT: talent(122) ? '大少爷' : '大小姐',
+    HOLE: talent(0) || talent(273) || talent(122) ? '肛门' : '小穴',
+    STATE: talent(318),
+    r15: -1,
+    r24: -1,
+    r61: -1,
+    r82: -1,
+    r100: -1,
+    r109: -1,
+    r110: -1,
+    r122: -1,
+    r140: -1,
+    r141: -1,
+    r142: -1,
+    r143: -1,
+    r153: -1,
+  };
+  if (tag.t15) tag.r15 = rand(3);
+  if (tag.t24or30or163) tag.r24 = rand(5);
+  if (tag.t61) tag.r61 = rand(5);
+  if (tag.t82) tag.r82 = rand(3);
+  if (tag.t100) tag.r100 = rand(3);
+  if (tag.t109or116) tag.r109 = rand(3);
+  if (tag.t110or114or119) tag.r110 = rand(3);
+  if (!tag.t121 && tag.t122) tag.r122 = rand(3);
+  if (tag.t140) tag.r140 = rand(3);
+  if (tag.t141) tag.r141 = rand(3);
+  if (tag.t142) tag.r142 = rand(3);
+  if (tag.t143) tag.r143 = rand(3);
+  if (tag.t153) tag.r153 = rand(3);
+  pillory_kojo.tags({ ...dict, ...tag });
 
-  {
-    // 通用十四句（%SAVESTR% 与 %LOCALS% 两种占位）
-    const rolled = rand(14);
-    const line = LAST_TAGS[rolled];
-    const male_only_missing =
-      (rolled === 6 || rolled === 9) && talent(122) !== 0; // 与 1913-1919（两处非男人限定 CASE）
-    if (!male_only_missing) {
-      era.print(line.replaceAll('{n}', name).replaceAll('{j}', locals));
-    }
-  }
+  // 通用十四句（%SAVESTR% 与 %LOCALS% 两种占位）；非男人限定的 CASE 6/9
+  // 在篇目条件里排除男人，与迁移前的 male_only_missing 同义
+  pillory_kojo['last-tags']({
+    ...dict,
+    male: Boolean(talent(122)),
+    JOB: locals,
+    last_roll: rand(14),
+  });
 
   // CFLAG:661 ≥ 30 时的追加涂鸦（按 COUNT_V 与妊娠三支）
   if (cflag(661) >= 30) {
@@ -510,15 +398,11 @@ async function pillory(rand = default_rand) {
     }
     era.print(`${line}』`);
   }
-  // 正字里程碑
-  if (cflag(661) > 9) era.print('『真的一个打十个！』');
-  if (cflag(661) > 29) era.print('『突破三十！！』');
-  if (cflag(661) > 49) era.print('『祝贺！达成了五十！！！』');
-  if (cflag(661) > 99) era.print('『正字写太多了，有点恶心』');
-  // 的 PRINTL 只结束上面那一串 `PRINT 『…』` 拼起来
-  // 的一行（PRINT 不换行），**不是空行**（#597）。ere 侧每段涂鸦各自一次
-  // print，「同一条涂鸦行被拆成多行」是既有写法差异（不在这张工单范围）
-  era.print(`${name}被各种侮辱的涂鸦写在身上了……`);
+  // 正字里程碑与总结句。迁移前的 PRINTL 只结束上面那一串 `PRINT 『…』`
+  // 拼起来的一行（PRINT 不换行），**不是空行**（#597）；ere 侧每段涂鸦
+  // 各自一次 print，「同一条涂鸦行被拆成多行」是既有写法差异（不在这张
+  // 工单范围）
+  pillory_kojo['tally-milestones']({ ...dict, c661: cflag(661) });
   await era.waitAnyKey(); // WAIT
   era.print(''); // 空行
 

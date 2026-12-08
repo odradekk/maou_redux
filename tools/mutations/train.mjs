@@ -2818,6 +2818,7 @@ export default [
     replace: '  if (train_count !== 1) {',
     tests: ['event-beforetrain'],
     must_mention: '初调教与省略设定',
+    engine: true,
   },
   {
     desc: 'M1051 AFTERTRAIN: 淫乱加成错位（talent:76 漏加）',
@@ -3109,11 +3110,11 @@ export default [
   {
     desc: 'M1281 BEFORETRAIN: noclothes 反抗心分支失效（TALENT:11 落保底处理）（#218）',
     file: 'ere/event/event-beforetrain.js',
-    find: '  } else if (EraChara.get(target).talent.get(11)) {\n    // 反抗心\n    era.print(`${master_name}伸手粗暴地将${name}剥光。`);',
-    replace:
-      '  } else if (false) {\n    // 变异：反抗心分支删除\n    era.print(`${master_name}伸手粗暴地将${name}剥光。`);',
+    find: "  if (talent(11)) return 'rebel'; // 反抗心",
+    replace: "  if (false) return 'rebel'; // 变异：反抗心分支删除",
     tests: ['event-beforetrain'],
     must_mention: '伸手粗暴地将玛奥剥光',
+    engine: true,
   },
   {
     desc: 'M1282 AUTOTRAIN: com13 体力门槛失效（BASE:0<500 放行）（#218）',

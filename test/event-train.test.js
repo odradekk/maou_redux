@@ -16,6 +16,11 @@ const { test } = require('node:test');
 const { create_era_fixture } = require('./helpers/era-fixture');
 const { register_handlers } = require('./helpers/event-registration');
 const { join_slave_chara } = require('./helpers/chara');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
+
+// 首次调教的叙述正文在 .kojo（#899）：走到首次调教的用例要引擎解析器，
+// 无引擎环境跳过（跳过数进 test/engine-skip-baseline.txt 的基线）。
+const engine_test = load_engine_bundle() ? test : test.skip;
 
 // 世界底座：魔王 + 奴隶 31，目标 31、无助手（ASSI = -1）、主人亲自调教
 //（ASSIPLAY = 0）。tflag/palam 寻址有夹具检查，先 beginTrain 开表。
@@ -56,74 +61,83 @@ function expected_train_writes() {
   ];
 }
 
-test('eventtrain 直线赋值：与既有清单逐项一致（全量断言，意外写入当场暴露）', async () => {
-  const fixture = create_era_fixture();
-  seed_world(fixture);
-  const { emit } = fixture.load_module('system/event/registry');
-  register_handlers(fixture, 'event/event-train'); // 注册 EVENTTRAIN 处理器
+engine_test(
+  'eventtrain 直线赋值：与既有清单逐项一致（全量断言，意外写入当场暴露）',
+  async () => {
+    const fixture = create_era_fixture();
+    seed_world(fixture);
+    const { emit } = fixture.load_module('system/event/registry');
+    register_handlers(fixture, 'event/event-train'); // 注册 EVENTTRAIN 处理器
 
-  const pending = await emit('EVENTTRAIN');
+    const pending = await emit('EVENTTRAIN');
 
-  // 无 BEGIN：eventtrain 的定义不发转场（转场由回合循环的输入驱动）
-  assert.equal(pending, undefined);
-  // 世界底座的指针写入（seed_world 侧）不计：从 eventtrain 第一笔写起看
-  const start = fixture.var_writes.findIndex((w) => w.name === 'base:0:2');
-  assert.ok(start >= 0, 'eventtrain 必须先清主人的射精槽');
-  assert.deepEqual(fixture.var_writes.slice(start), expected_train_writes());
-});
+    // 无 BEGIN：eventtrain 的定义不发转场（转场由回合循环的输入驱动）
+    assert.equal(pending, undefined);
+    // 世界底座的指针写入（seed_world 侧）不计：从 eventtrain 第一笔写起看
+    const start = fixture.var_writes.findIndex((w) => w.name === 'base:0:2');
+    assert.ok(start >= 0, 'eventtrain 必须先清主人的射精槽');
+    assert.deepEqual(fixture.var_writes.slice(start), expected_train_writes());
+  },
+);
 
-test('时常发情（TALENT:TARGET:271）：润滑与欲情从 3000 起步', async () => {
-  const fixture = create_era_fixture();
-  seed_world(fixture);
-  fixture.store.set('talent:31:271', 1);
-  register_handlers(fixture, 'event/event-train');
-  const { emit } = fixture.load_module('system/event/registry');
+engine_test(
+  '时常发情（TALENT:TARGET:271）：润滑与欲情从 3000 起步',
+  async () => {
+    const fixture = create_era_fixture();
+    seed_world(fixture);
+    fixture.store.set('talent:31:271', 1);
+    register_handlers(fixture, 'event/event-train');
+    const { emit } = fixture.load_module('system/event/registry');
 
-  await emit('EVENTTRAIN');
+    await emit('EVENTTRAIN');
 
-  const writes = fixture.var_writes;
-  const i = writes.findIndex((w) => w.name === 'flag:10012'); // 记录目标之后
-  assert.ok(i >= 0);
-  assert.deepEqual(writes.slice(i + 1, i + 3), [
-    { name: 'palam:31:3', value: 3000 }, // 润滑
-    { name: 'palam:31:5', value: 3000 }, // 欲情
-  ]);
-});
+    const writes = fixture.var_writes;
+    const i = writes.findIndex((w) => w.name === 'flag:10012'); // 记录目标之后
+    assert.ok(i >= 0);
+    assert.deepEqual(writes.slice(i + 1, i + 3), [
+      { name: 'palam:31:3', value: 3000 }, // 润滑
+      { name: 'palam:31:5', value: 3000 }, // 欲情
+    ]);
+  },
+);
 
-test('助手参与（ASSIPLAY = 1）：PLAYER = ASSI，助手射精槽一并清零', async () => {
-  const fixture = create_era_fixture();
-  join_slave_chara(fixture, 31, '温妮');
-  join_slave_chara(fixture, 32, '助手桑');
-  const era_flag = fixture.load_module('era-utils/era-flag');
-  era_flag.target = 31;
-  era_flag.assi = 32;
-  era_flag.assiplay = 1; // 助手调教中
-  fixture.era.beginTrain(0, 31, 32);
-  register_handlers(fixture, 'event/event-train');
-  const { emit } = fixture.load_module('system/event/registry');
+engine_test(
+  '助手参与（ASSIPLAY = 1）：PLAYER = ASSI，助手射精槽一并清零',
+  async () => {
+    const fixture = create_era_fixture();
+    join_slave_chara(fixture, 31, '温妮');
+    join_slave_chara(fixture, 32, '助手桑');
+    const era_flag = fixture.load_module('era-utils/era-flag');
+    era_flag.target = 31;
+    era_flag.assi = 32;
+    era_flag.assiplay = 1; // 助手调教中
+    fixture.era.beginTrain(0, 31, 32);
+    register_handlers(fixture, 'event/event-train');
+    const { emit } = fixture.load_module('system/event/registry');
 
-  await emit('EVENTTRAIN');
+    await emit('EVENTTRAIN');
 
-  const writes = fixture.var_writes;
-  // 世界底座的指针写入（seed_world 侧）不计：从 eventtrain 第一笔写起看
-  const start = writes.findIndex((w) => w.name === 'base:0:2');
-  // SIF ASSI >= 0 → BASE:ASSI:2 = 0（插在目标射精之后、母乳槽之前）
-  assert.deepEqual(writes.slice(start, start + 4), [
-    { name: 'base:0:2', value: 0 },
-    { name: 'base:31:2', value: 0 },
-    { name: 'base:32:2', value: 0 },
-    { name: 'base:31:3', value: 0 },
-  ]);
-  // ELSE → PLAYER = ASSI； SIF ASSI → T:12 = ASSI
-  assert(
-    writes.some((w) => w.name === 'flag:10008' && w.value === 32),
-    'PLAYER 必须是助手 32',
-  );
-  assert(
-    writes.some((w) => w.name === 'flag:10016' && w.value === 32),
-    'T:12 必须暂存助手',
-  );
-});
+    const writes = fixture.var_writes;
+    // 世界底座的指针写入（seed_world 侧）不计：从 eventtrain 第一笔写起看
+    const start = writes.findIndex((w) => w.name === 'base:0:2');
+    // SIF ASSI >= 0 → BASE:ASSI:2 = 0（插在目标射精之后、母乳槽之前）
+    assert.deepEqual(writes.slice(start, start + 4), [
+      { name: 'base:0:2', value: 0 },
+      { name: 'base:31:2', value: 0 },
+      { name: 'base:32:2', value: 0 },
+      { name: 'base:31:3', value: 0 },
+    ]);
+    // ELSE → PLAYER = ASSI； SIF ASSI → T:12 = ASSI
+    assert(
+      writes.some((w) => w.name === 'flag:10008' && w.value === 32),
+      'PLAYER 必须是助手 32',
+    );
+    assert(
+      writes.some((w) => w.name === 'flag:10016' && w.value === 32),
+      'T:12 必须暂存助手',
+    );
+  },
+);
 
 test('调教域 flag 槽位：包装层寻址钉在 yml/Flag.yml 的保留区 id 上', async () => {
   const fixture = create_era_fixture();
@@ -167,41 +181,44 @@ function seed_world_both_tiers(fixture) {
   return era_flag;
 }
 
-test('#401 无属性档：与 #PRI 档在同一 emit 上都执行（多定义不是重命名冲突）', async () => {
-  const fixture = create_era_fixture();
-  const era_flag = seed_world_both_tiers(fixture);
-  // 先清一遍 TFLAG 的两个边界下标，再看谁把它们写回去
-  fixture.store.set('tflag:199', 7);
-  fixture.store.set('tflag:200', 7);
-  const { emit } = fixture.load_module('system/event/registry');
+engine_test(
+  '#401 无属性档：与 #PRI 档在同一 emit 上都执行（多定义不是重命名冲突）',
+  async () => {
+    const fixture = create_era_fixture();
+    const era_flag = seed_world_both_tiers(fixture);
+    // 先清一遍 TFLAG 的两个边界下标，再看谁把它们写回去
+    fixture.store.set('tflag:199', 7);
+    fixture.store.set('tflag:200', 7);
+    const { emit } = fixture.load_module('system/event/registry');
 
-  await emit('EVENTTRAIN');
+    await emit('EVENTTRAIN');
 
-  const writes_named = (name) =>
-    fixture.var_writes.filter((w) => w.name === name);
-  assert.equal(
-    writes_named('tflag:200').length,
-    1,
-    'TFLAG:200 只被无属性档清（#PRI 档的 REPEAT 200 只到 199）——它的写入是' +
-      '「无属性档真的跑了」的条件',
-  );
-  assert.equal(
-    writes_named('tflag:199').length,
-    2,
-    'TFLAG:199 两份定义都清（#PRI 的 REPEAT 200 与无属性档的 VARSET 都覆盖它）',
-  );
-  assert.equal(
-    writes_named('base:31:2').length,
-    2,
-    '射精槽清零两份定义各写一次（同一 emit 内两份都执行）',
-  );
-  assert.equal(
-    writes_named('flag:10008').length,
-    2,
-    'PLAYER 的选择两份定义各写一次',
-  );
-  assert.equal(era_flag.target, 31);
-});
+    const writes_named = (name) =>
+      fixture.var_writes.filter((w) => w.name === name);
+    assert.equal(
+      writes_named('tflag:200').length,
+      1,
+      'TFLAG:200 只被无属性档清（#PRI 档的 REPEAT 200 只到 199）——它的写入是' +
+        '「无属性档真的跑了」的条件',
+    );
+    assert.equal(
+      writes_named('tflag:199').length,
+      2,
+      'TFLAG:199 两份定义都清（#PRI 的 REPEAT 200 与无属性档的 VARSET 都覆盖它）',
+    );
+    assert.equal(
+      writes_named('base:31:2').length,
+      2,
+      '射精槽清零两份定义各写一次（同一 emit 内两份都执行）',
+    );
+    assert.equal(
+      writes_named('flag:10008').length,
+      2,
+      'PLAYER 的选择两份定义各写一次',
+    );
+    assert.equal(era_flag.target, 31);
+  },
+);
 
 test('#401 无属性档：VARSET TFLAG, 0, 0, 201 的 201 个下标一个不少、全清 0', async () => {
   const fixture = create_era_fixture();

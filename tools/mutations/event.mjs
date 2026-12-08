@@ -2728,30 +2728,34 @@ export default [
     replace: '  if ((EraChara.get(cid).cflag.get(1) || 0) !== 7) {',
     tests: ['event-nextday'],
     must_mention: '非示众台状态整场早退',
+    engine: true,
   },
   {
     desc: 'M8667 示众台：出产当日的条件改成「前一天」',
     file: 'ere/event/event-nextday-pillory.js',
-    find: 'if (cflag(110) === era_flag.day_count)',
-    replace: 'if (cflag(110) - 1 === era_flag.day_count)',
+    find: 'cflag(110) === era_flag.day_count',
+    replace: 'cflag(110) - 1 === era_flag.day_count',
     tests: ['event-nextday'],
     must_mention: '出产当日',
+    engine: true,
   },
   {
     desc: 'M8668 示众台：围观姿态的第 2 档门槛 20 抬成 21',
     file: 'ere/event/event-nextday-pillory.js',
-    find: '        : cflag(661) + cflag(662) < 20',
-    replace: '        : cflag(661) + cflag(662) < 21',
+    find: 'cflag(661) + cflag(662) < 20',
+    replace: 'cflag(661) + cflag(662) < 21',
     tests: ['event-nextday'],
     must_mention: '围观姿态按 CFLAG:661+662 的五档',
+    engine: true,
   },
   {
     desc: 'M8669 示众台：普通涂鸦的 RAND:6 改成 RAND:5',
     file: 'ere/event/event-nextday-pillory.js',
-    find: '    const rolled = rand(6);',
-    replace: '    const rolled = rand(5);',
+    find: "    g_roll: rand(graffiti === 'plain' ? 6 : 3)",
+    replace: "    g_roll: rand(graffiti === 'plain' ? 5 : 3)",
     tests: ['event-nextday'],
     must_mention: '涂鸦的三支表',
+    engine: true,
   },
   {
     desc: 'M8670 示众台：处女支的 COUNT_A 上界 RAND:20+1 改成 RAND:20',
@@ -2761,6 +2765,7 @@ export default [
       '    count_a += rand(20);\n    count_f += rand(10) + 1;\n    count_s += count_a + count_f + rand(10);\n  } else if (talent(273)) {',
     tests: ['event-nextday'],
     must_mention: 'EXP:1 += COUNT_A',
+    engine: true,
   },
   {
     desc: 'M8671 示众台：兽奸支的 COUNT_Z 错写成累加 COUNT_A',
@@ -2769,6 +2774,7 @@ export default [
     replace: '    count_z += count_a;',
     tests: ['event-nextday'],
     must_mention: 'EXP:56 += COUNT_Z',
+    engine: true,
   },
   {
     desc: 'M8672 示众台：职业槽起点 200 改成 201（错位一格）',
@@ -2777,6 +2783,7 @@ export default [
     replace: '    const slot = i + 201;',
     tests: ['event-nextday'],
     must_mention: '有项才掷、掷即打印',
+    engine: true,
   },
   {
     desc: 'M8673 示众台：CFLAG:665 的算式漏掉 COUNT_V',
@@ -2786,6 +2793,7 @@ export default [
       '  EraChara.get(cid).cflag.add(\n    665,\n    count_s - count_a - count_f - count_b,\n  );',
     tests: ['event-nextday'],
     must_mention: '使用次数掷的五支与结算数值',
+    engine: true,
   },
   {
     desc: 'M8674 示众台：正字的除数 5 改成 4',
@@ -2794,14 +2802,16 @@ export default [
     replace: 'Math.floor(value / 4)',
     tests: ['event-nextday'],
     must_mention: '正字除数 5',
+    engine: true,
   },
   {
     desc: 'M8675 示众台：正字里程碑的第 1 档 >9 改成 >8',
-    file: 'ere/event/event-nextday-pillory.js',
-    find: "if (cflag(661) > 9) era.print('『真的一个打十个！』');",
-    replace: "if (cflag(661) > 8) era.print('『真的一个打十个！』');",
+    file: 'ere/kojo/event-nextday-pillory/pillory.kojo',
+    find: '- if: d.c661 > 9\n    content: 『真的一个打十个！』',
+    replace: '- if: d.c661 > 8\n    content: 『真的一个打十个！』',
     tests: ['event-nextday'],
     must_mention: '9 压线不出第一档里程碑',
+    engine: true,
   },
   {
     desc: 'M8676 示众台：解放阈值 120 改成 130',
@@ -2810,6 +2820,7 @@ export default [
     replace: '> 130 + cflag(9) * 40',
     tests: ['event-nextday'],
     must_mention: '解放播报',
+    engine: true,
   },
   {
     desc: 'M8677 示众台：解放后的状态写回 8（没真正解放）',
@@ -2818,6 +2829,7 @@ export default [
     replace: '    EraChara.get(cid).cflag.set(1,  8); // CFLAG:1 = 0',
     tests: ['event-nextday'],
     must_mention: '状态归 0',
+    engine: true,
   },
   {
     desc: 'M8679 示众台：肛门珠写成私处珠（JUEL:2 → JUEL:1）',
@@ -2826,6 +2838,7 @@ export default [
     replace: 'EraChara.get(cid).jewel.add(1, count_a);',
     tests: ['event-nextday'],
     must_mention: 'JUEL:2 += COUNT_A',
+    engine: true,
   },
   // —— #400（N16）二轮返工：随机上界（RAND:N 的 N）逐处钉住 ——
   {
@@ -2891,22 +2904,25 @@ export default [
     replace: 'let user = rand(4) + 1;',
     tests: ['event-nextday'],
     must_mention: 'RAND:5（侵犯者）',
+    engine: true,
   },
   {
     desc: 'M8688 示众台：通配涂鸦 RAND:6 改成 RAND:5',
     file: 'ere/event/event-nextday-pillory.js',
-    find: 'const rolled = rand(6);',
-    replace: 'const rolled = rand(5);',
+    find: "g_roll: rand(graffiti === 'plain' ? 6 : 3)",
+    replace: "g_roll: rand(graffiti === 'plain' ? 5 : 3)",
     tests: ['event-nextday'],
     must_mention: 'RAND:6（涂鸦）',
+    engine: true,
   },
   {
     desc: 'M8689 示众台：通用十四句 RAND:14 改成 RAND:13',
     file: 'ere/event/event-nextday-pillory.js',
-    find: 'const rolled = rand(14);',
-    replace: 'const rolled = rand(13);',
+    find: 'last_roll: rand(14)',
+    replace: 'last_roll: rand(13)',
     tests: ['event-nextday'],
     must_mention: 'RAND:14（通用涂鸦）',
+    engine: true,
   },
   {
     desc: 'M8690 示众台：处女支的 RAND:20 改成 RAND:19',
@@ -2915,6 +2931,7 @@ export default [
     replace: "    era.print('『处女』');\n    count_a += rand(19) + 1;",
     tests: ['event-nextday'],
     must_mention: 'RAND:20/10/10（次数）',
+    engine: true,
   },
   {
     desc: 'M9880 避孕套判定·主人侧：清位删（TEQUIP:35 不清零，下次判定会重复触发）',
@@ -3305,11 +3322,13 @@ export default [
   {
     desc: 'M12116 示众台涂鸦行与总结行之间补回空行（PRINTL 只收 PRINT 串那一行）',
     file: 'ere/event/event-nextday-pillory.js',
-    find: '  // 的 PRINTL 只结束上面那一串 `PRINT 『…』` 拼起来',
+    file: 'ere/kojo/event-nextday-pillory/pillory.kojo',
+    find: "  - '%TARGET%被各种侮辱的涂鸦写在身上了……'",
     replace:
-      "  era.print(''); // 变异：照「PRINTL 要再补一条」翻译的旧形式\n  // 的 PRINTL 只结束上面那一串 `PRINT 『…』` 拼起来",
+      "  - content: '' # 变异：补一条空行\n  - '%TARGET%被各种侮辱的涂鸦写在身上了……'",
     tests: ['event-nextday'],
     must_mention: '里程碑行与总结行之间不夹空行（只收尾，#597）',
+    engine: true,
   },
   {
     desc: 'M12117 安息日仪式播报之后补回空行（空源码行不产生输出，#597）',
@@ -3354,6 +3373,7 @@ export default [
     replace: '    // 变异：初调教开场的空行删除',
     tests: ['event-beforetrain'],
     must_mention: '初调教开场：这一行之后是真空行（不许删）',
+    engine: true,
   },
   {
     desc: 'M12129 禁断症状结算的收尾空行删除（候选函数已收尾）',
