@@ -439,6 +439,12 @@ test('BEFORETRAIN: 第 N 次调教——下半身穿孔（女人/男人）', asy
     assert.ok(
       fixture.text_lines().some((l) => l.includes('裸露着的阴唇两边穿了环')),
     );
+    // 穿裙子时「从裙子里看到的」一支判定恒假、从未输出过，按 ADR-0008 已
+    // 删除；把它当缺陷「修」回来会让本断言变红。
+    assert.ok(
+      !fixture.text_lines().some((l) => l.includes('从裙子里看到的')),
+      '不再有「从裙子里看到的」一支',
+    );
   }
   {
     const { fixture } = seed_beforetrain_world();
