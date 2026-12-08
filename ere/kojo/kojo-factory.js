@@ -78,6 +78,13 @@ const SELECT_COM_METHODS = new Map(
 );
 
 /**
+ * 训练指令枚举之外的指令编号（#864）：K14 的 SELECTCOM 114 分支是旧状态机
+ * 遗留的一号，`TRAIN_COMMAND` / `ADVANCED_TRAIN_COMMAND` 里都没有它。方法表
+ * 不补这一号，工厂反查就落空，该分支随 #862 的拆分一起静默。
+ */
+SELECT_COM_METHODS.set(114, 'com_114');
+
+/**
  * 按 SELECTCOM 调口上对象的指令方法（#861）。
  *
  * 工厂负责「枚举 → 方法名」的反查，口上类只实现 `com_<编号>` 方法；编号表外

@@ -3,7 +3,7 @@
 // 分配，只作引用基准点，但全表必须唯一（#295；M117 曾被两票撞号，已改正）
 // ——重号由 gate_shape 随 --verify 秒级核对。
 /** 本分片条数（门 1）：增删条目必须同步改它，理由见 tools/mutation-check.mjs 头注 */
-export const COUNT = 2705; // #863 +10（M18660-M18669：K8–K11 指令口上拆成 com_<编号> 方法——四个性格各一条方法名写错、K8/K11 头部检查不接线、K8/K11 select_com 不转交、K8 bind_ctx 读错目标、K11 助手玛奥判定恒 false） // #862 +10（M18650-M18659：K4-K7 各一条指令方法名写错、各一条头部检查不接线、K6/K7 的 select_com 不转交；K4/K5 的 select_com 条目原地改写） // #861 +9（M18619-M18627：指令口上按训练指令枚举拆成 com_<编号> 方法——方法名前缀写错、高级 COM 漏枚举、反查偏移一格、反查一律早退、K0/K1/K2/K3 各一条方法名写错、K0 头部检查不接线） // #860 +9（M18610-M18618：口上调用不再临时改写 TARGET + 调教后遗留变量参数化） // #857 +14（M15577-M15590：K12/K13/K15/K903/K11/K14 的口上子类——不进工厂、族注册直挂本体、select_com 不转交、奖赏结算钩子丢实参适配、零参钩子丢适配、COM 钩子改指别的本体） // #858：-11（删 17 条 K904 复制品的条目、加 6 条 M18517-M18522：K19 迁口上子类、K904 改为继承——不进工厂、素质错格、指令分支与语尾钩子不转交、EVENTEND #LATER 漏接线、K904 注册时退回父类；另 M6072/M6500/M6502 各合并两条、M6505 改锚点） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35 // 此前：#856 +7（M15570-M15576：K6/K7/K8/K9/K10 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、裸注册号写错、子类未导出、实参适配丢失） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35；#832 -4（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：删除门面/生成器/命名表/属性检查与随之失效的断言）；#832 改锚 8 条（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：门面访问器写法改为开发套件访问器，语义不变）
+export const COUNT = 2718; // #864 +14（M18670-M18683：K12/K13/K14/K15/K19/K903 各一条指令方法名写错、各一条头部检查不接线，K12/K13/K14 的 select_com 不转交；K12-K15/K19/K903 的 COM 头部检查条目、K12/K15/K19 的 select_com 条目与 K12/K13/K19 的分支块条目改挂新结构） // #862 +10（M18650-M18659：K4-K7 各一条指令方法名写错、各一条头部检查不接线、K6/K7 的 select_com 不转交；K4/K5 的 select_com 条目原地改写） // #861 +9（M18619-M18627：指令口上按训练指令枚举拆成 com_<编号> 方法——方法名前缀写错、高级 COM 漏枚举、反查偏移一格、反查一律早退、K0/K1/K2/K3 各一条方法名写错、K0 头部检查不接线） // #860 +9（M18610-M18618：口上调用不再临时改写 TARGET + 调教后遗留变量参数化） // #857 +14（M15577-M15590：K12/K13/K15/K903/K11/K14 的口上子类——不进工厂、族注册直挂本体、select_com 不转交、奖赏结算钩子丢实参适配、零参钩子丢适配、COM 钩子改指别的本体） // #858：-11（删 17 条 K904 复制品的条目、加 6 条 M18517-M18522：K19 迁口上子类、K904 改为继承——不进工厂、素质错格、指令分支与语尾钩子不转交、EVENTEND #LATER 漏接线、K904 注册时退回父类；另 M6072/M6500/M6502 各合并两条、M6505 改锚点） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35 // 此前：#856 +7（M15570-M15576：K6/K7/K8/K9/K10 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、裸注册号写错、子类未导出、实参适配丢失） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35；#832 -4（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：删除门面/生成器/命名表/属性检查与随之失效的断言）；#832 改锚 8 条（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：门面访问器写法改为开发套件访问器，语义不变）
 
 export default [
   {
@@ -20647,47 +20647,44 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3316 K13 COM 口塞检查删（TEQUIP:45 不再跳过，#244）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
-    return 0;
-  }`,
-    replace:
-      '  if (false && era_flag.selectcom != 45) { // 变异\n    return 0;\n  }',
+    find: `    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
+      return false;
+    }`,
+    replace: `    if (false && era_flag.selectcom != 45) { // 变异
+      return false;
+    }`,
     tests: ['kojo-k13-protector'],
     must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
   },
   {
     desc: 'M3317 K13 COM 失神检查删（TFLAG:899 不再跳过，#244）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `  if (era_tflag.get(899)) {
-    return 0;
-  }
-
-  if (EraChara.get(target).tequip.get(89)) {`,
-    replace: `  if (false) { // 变异
-    return 0;
-  }
-
-  if (EraChara.get(target).tequip.get(89)) {`,
+    find: `    if (era_tflag.get(899)) {
+      return false;
+    }`,
+    replace: `    if (false) { // 变异
+      return false;
+    }`,
     tests: ['kojo-k13-protector'],
     must_mention: '失神（TFLAG:899）：静默跳过',
   },
   {
     desc: 'M3318 K13 兽奸检查岔路丢失（TEQUIP:89 不再调 DOG_KOJO_13，#244）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `    await dog_kojo_13(rand_n); // CALL DOG_KOJO_13
-    return 0;
-  }`,
-    replace: '    return 0; // （变异：不调 DOG_KOJO_13）\n  }',
+    find: `      await this.dog_kojo(rand_n); // CALL DOG_KOJO_13
+      return false;`,
+    replace: `      // 变异：不调 DOG_KOJO_13
+      return false;`,
     tests: ['kojo-k13-protector'],
     must_mention: '兽奸（TEQUIP:89）：岔进本文件真身 DOG_KOJO_13',
   },
   {
     desc: 'M3319 K13 死斗场检查岔路丢失（TEQUIP:55 不再调 COLOSSEUM_KOJO_13，#244）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `    await colosseum_kojo_13(rand_n); // CALL COLOSSEUM_KOJO_13
-    return 0;
-  }`,
-    replace: '    return 0; // （变异：不调 COLOSSEUM_KOJO_13）\n  }',
+    find: `      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_13
+      return false;`,
+    replace: `      // 变异：不调 COLOSSEUM_KOJO_13
+      return false;`,
     tests: ['kojo-k13-protector'],
     must_mention: '死斗场（TEQUIP:55）：岔进本文件真身 COLOSSEUM_KOJO_13',
   },
@@ -21168,44 +21165,40 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3423 K14 COM 检查①口塞条件删除（#245）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: '  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {',
-    replace: '  if (false) { // 变异：口塞检查删除',
+    find: '    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {',
+    replace: '    if (false) { // 变异：口塞检查删除',
     tests: ['kojo-k14-nobleman'],
     must_mention: '口塞（TEQUIP:45',
   },
   {
     desc: 'M3424 K14 COM 检查②失神条件删除（#245）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `  if (era_tflag.get(899)) {
-    return 0;
-  }
-
-  if (EraChara.get(target).tequip.get(89)) {`,
-    replace: `  if (false) { // 变异：失神检查删除
-    return 0;
-  }
-
-  if (EraChara.get(target).tequip.get(89)) {`,
+    find: `    if (era_tflag.get(899)) {
+      return false;
+    }`,
+    replace: `    if (false) { // 变异：失神检查删除
+      return false;
+    }`,
     tests: ['kojo-k14-nobleman'],
     must_mention: '失神（TFLAG:899）',
   },
   {
     desc: 'M3425 K14 COM 兽奸检查岔路丢失（TEQUIP:89 不再调 dog，#245）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `  if (EraChara.get(target).tequip.get(89)) {
-    await dog_kojo_14(rand_n); // CALL DOG_KOJO_14`,
-    replace: `  if (EraChara.get(target).tequip.get(89)) {
-    // 变异：不调 DOG`,
+    find: `    if (EraChara.get(target).tequip.get(89)) {
+      await this.dog_kojo(rand_n); // CALL DOG_KOJO_14`,
+    replace: `    if (EraChara.get(target).tequip.get(89)) {
+      // 变异：不调 DOG`,
     tests: ['kojo-k14-nobleman'],
     must_mention: '兽奸检查（TEQUIP:89）',
   },
   {
     desc: 'M3426 K14 COM 死斗场检查岔路丢失（TEQUIP:55 不再调 colosseum，#245）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `  if (EraChara.get(target).tequip.get(55)) {
-    await colosseum_kojo_14(rand_n); // CALL COLOSSEUM_KOJO_14`,
-    replace: `  if (EraChara.get(target).tequip.get(55)) {
-    // 变异：不调 COLOSSEUM`,
+    find: `    if (EraChara.get(target).tequip.get(55)) {
+      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_14`,
+    replace: `    if (EraChara.get(target).tequip.get(55)) {
+      // 变异：不调 COLOSSEUM`,
     tests: ['kojo-k14-nobleman'],
     must_mention: '死斗场检查（TEQUIP:55）',
   },
@@ -21344,93 +21337,87 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3514 K15 COM 头部检查①TEQUIP:45 条件改错（#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
-    return 0;
-  }`,
-    replace: `  if (EraChara.get(target).tequip.get(46) && era_flag.selectcom != 45) {  // 变异
-    return 0;
-  }`,
+    find: `    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
+      return false;
+    }`,
+    replace: `    if (EraChara.get(target).tequip.get(46) && era_flag.selectcom != 45) {  // 变异
+      return false;
+    }`,
     tests: ['kojo-k15-clever'],
     must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
   },
   {
     desc: 'M3515 K15 COM 头部检查②失神条件反转（#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `  if (era_tflag.get(899)) {
-    // TFLAG:899（失神）
-    return 0;
-  }`,
-    replace: `  if (!era_tflag.get(899)) {  // 变异
-    // TFLAG:899（失神）
-    return 0;
-  }`,
+    find: `    if (era_tflag.get(899)) {
+      // TFLAG:899（失神）
+      return false;
+    }`,
+    replace: `    if (!era_tflag.get(899)) {  // 变异
+      // TFLAG:899（失神）
+      return false;
+    }`,
     tests: ['kojo-k15-clever'],
     must_mention: '失神检查跳过',
   },
   {
     desc: 'M3516 K15 COM 头部检查③TEQUIP:89 分发对象改错（DOG 改 COLOSSEUM，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: '    await dog_kojo_15(rand_n); // CALL DOG_KOJO_15',
-    replace: `    await colosseum_kojo_15(rand_n); // 变异：调用对象改错`,
+    find: '      await this.dog_kojo(rand_n); // CALL DOG_KOJO_15',
+    replace: `      await this.colosseum_kojo(rand_n); // 变异：调用对象改错`,
     tests: ['kojo-k15-clever'],
     must_mention: '兽奸（TEQUIP:89）：岔进本文件真身 DOG_KOJO_15',
   },
   {
     desc: 'M3517 K15 COM 头部检查④TEQUIP:55 分发对象改错（COLOSSEUM 改 DOG，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: '    await colosseum_kojo_15(rand_n); // CALL COLOSSEUM_KOJO_15',
-    replace: `    await dog_kojo_15(rand_n); // 变异：调用对象改错`,
+    find: '      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_15',
+    replace: `      await this.dog_kojo(rand_n); // 变异：调用对象改错`,
     tests: ['kojo-k15-clever'],
     must_mention: '死斗场（TEQUIP:55）：岔进本文件真身 COLOSSEUM_KOJO_15',
   },
   {
     desc: 'M3518 K15 COM 头部被插入 ASSI 检查（整行注释，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `
-  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {`,
-    replace: `
-  if (era_flag.assi > 0 && era_flag.assiplay) {
-    return 0; // 变异：插入 ASSI 检查
-  }
-  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {`,
+    find: `    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {`,
+    replace: `    if (era_flag.assi > 0 && era_flag.assiplay) {
+      return false; // 变异：插入 ASSI 检查
+    }
+    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {`,
     tests: ['kojo-k15-clever'],
     must_mention: 'K15 无 ASSI 检查，助手调教也出声',
   },
   {
     desc: 'M3519 K15 COM 头部被插入 TALENT:9 检查（源无此道，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `    await colosseum_kojo_15(rand_n); // CALL COLOSSEUM_KOJO_15
-    return 0;
-  }
-
-  if (era_flag.selectcom == 0) {`,
-    replace: `    await colosseum_kojo_15(rand_n); // CALL COLOSSEUM_KOJO_15
-    return 0;
-  }
-  if (EraChara.get(target).talent.get(9) == 1) {
-    return 0; // 变异：插入 TALENT:9 检查
-  }
-
-  if (era_flag.selectcom == 0) {`,
+    find: `      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_15
+      return false;
+    }`,
+    replace: `      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_15
+      return false;
+    }
+    if (EraChara.get(target).talent.get(9) == 1) {
+      return false; // 变异：插入 TALENT:9 检查
+    }`,
     tests: ['kojo-k15-clever'],
     must_mention: 'K15 无 TALENT:9 检查',
   },
   {
     desc: 'M3520 K15 COM 头部被插入 TEQUIP:90 检查（源无此道，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `  if (era_tflag.get(899)) {
-    // TFLAG:899（失神）
-    return 0;
-  }
-  if (EraChara.get(target).tequip.get(89)) {`,
-    replace: `  if (era_tflag.get(899)) {
-    // TFLAG:899（失神）
-    return 0;
-  }
-  if (EraChara.get(target).tequip.get(90)) {
-    return 0; // 变异：插入 TEQUIP:90 检查
-  }
-  if (EraChara.get(target).tequip.get(89)) {`,
+    find: `    if (era_tflag.get(899)) {
+      // TFLAG:899（失神）
+      return false;
+    }
+    if (EraChara.get(target).tequip.get(89)) {`,
+    replace: `    if (era_tflag.get(899)) {
+      // TFLAG:899（失神）
+      return false;
+    }
+    if (EraChara.get(target).tequip.get(90)) {
+      return false; // 变异：插入 TEQUIP:90 检查
+    }
+    if (EraChara.get(target).tequip.get(89)) {`,
     tests: ['kojo-k15-clever'],
     must_mention: 'K15 无 TEQUIP:90 检查',
   },
@@ -21739,15 +21726,15 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     desc: 'M3552 K15 眼罩开始首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
     find: `EraChara.get(target).cflag.set(344, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&`,
-    replace: `      EraChara.get(target).cflag.set(344, 2) ;
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&`,
+        return 0;
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&`,
+    replace: `        EraChara.get(target).cflag.set(344, 2) ;
+        return 0;
+      } else {
+        if (
+          EraChara.get(target).talent.get(76) == 1 &&`,
     tests: ['kojo-k15-clever'],
     must_mention: '眼罩开始初回 → 1',
   },
@@ -22321,16 +22308,12 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3225 K12 KOJO_MESSAGE_COM_12 失神检查删松',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `  if (era_tflag.get(899)) {
-    return 0;
-  }
-
-  if (EraChara.get(target).tequip.get(89)) {`,
-    replace: `  if (false) { // 变异：失神检查删松
-    return 0;
-  }
-
-  if (EraChara.get(target).tequip.get(89)) {`,
+    find: `    if (era_tflag.get(899)) {
+      return false;
+    }`,
+    replace: `    if (false) { // 变异：失神检查删松
+      return false;
+    }`,
     tests: ['kojo-k12-intellectual'],
     must_mention: '失神）跳过',
   },
@@ -22460,16 +22443,16 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M6410 K903 COM 检查② TFLAG:899 失神删松（#249）',
     file: 'ere/kojo/kojo-k903-garde.js',
-    find: `  if (era_tflag.get(899)) {
-    return 0;
-  }
+    find: `    if (era_tflag.get(899)) {
+      return false;
+    }
 
-  if (EraChara.get(target).tequip.get(89)) {`,
-    replace: `  if (false) { // 变异：TFLAG:899 失神检查删松
-    return 0;
-  }
+    if (EraChara.get(target).tequip.get(89)) {`,
+    replace: `    if (false) { // 变异：TFLAG:899 失神检查删松
+      return false;
+    }
 
-  if (EraChara.get(target).tequip.get(89)) {`,
+    if (EraChara.get(target).tequip.get(89)) {`,
     tests: ['kojo-k903-garde'],
     must_mention: 'COM 仅五道检查活动',
   },
@@ -22492,12 +22475,14 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M6413 K903 COM 检查⑤ TEQUIP:55 竞技场分发删松（#249）',
     file: 'ere/kojo/kojo-k903-garde.js',
-    find: `  if (EraChara.get(target).tequip.get(55)) {
-    await colosseum_kojo_903(rand);
-    return 0;
-  }`,
-    replace:
-      '  if (false) { // 变异：TEQUIP:55 竞技场分发检查删松\n    await colosseum_kojo_903(rand);\n    return 0;\n  }',
+    find: `    if (EraChara.get(target).tequip.get(55)) {
+      await this.colosseum_kojo(rand_n);
+      return false;
+    }`,
+    replace: `    if (false) { // 变异：TEQUIP:55 竞技场分发检查删松
+      await this.colosseum_kojo(rand_n);
+      return false;
+    }`,
     tests: ['kojo-k903-garde'],
     must_mention: 'COM 仅五道检查活动',
   },
@@ -23063,10 +23048,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M6056 K19 头部助手调教检查删松（#247）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `  const rand_n = rand ?? default_rand;
-  if (era_flag.assi > 0 && era_flag.assiplay) {`,
-    replace:
-      '  const rand_n = rand ?? default_rand;\n  if (false && era_flag.assi > 0 && era_flag.assiplay) {',
+    find: `    const { target } = bind_ctx(rand);
+    if (era_flag.assi > 0 && era_flag.assiplay) {`,
+    replace: `    const { target } = bind_ctx(rand);
+    if (false && era_flag.assi > 0 && era_flag.assiplay) {`,
     tests: ['kojo-k19-fia'],
     must_mention: '助手调教检查无输出',
   },
@@ -23082,82 +23067,82 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M6058 K19 头部失神检查删松（#247）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
-    return 0;
-  }
+    find: `    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
+      return false;
+    }
 
-  if (era_tflag.get(899)) {`,
-    replace: `  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
-    return 0;
-  }
+    if (era_tflag.get(899)) {`,
+    replace: `    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
+      return false;
+    }
 
-  if (false && era_tflag.get(899)) {`,
+    if (false && era_tflag.get(899)) {`,
     tests: ['kojo-k19-fia'],
     must_mention: '失神检查无输出',
   },
   {
     desc: 'M6059 K19 头部兽奸检查删松（#247）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
-    return 0;
-  }
+    find: `    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
+      return false;
+    }
 
-  if (era_tflag.get(899)) {
-    return 0;
-  }
+    if (era_tflag.get(899)) {
+      return false;
+    }
 
-  if (EraChara.get(target).tequip.get(89)) {`,
-    replace: `  if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
-    return 0;
-  }
+    if (EraChara.get(target).tequip.get(89)) {`,
+    replace: `    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
+      return false;
+    }
 
-  if (era_tflag.get(899)) {
-    return 0;
-  }
+    if (era_tflag.get(899)) {
+      return false;
+    }
 
-  if (false && EraChara.get(target).tequip.get(89)) {`,
+    if (false && EraChara.get(target).tequip.get(89)) {`,
     tests: ['kojo-k19-fia'],
     must_mention: '兽奸检查无输出',
   },
   {
     desc: 'M6060 K19 头部触手检查删松（#247）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `  if (EraChara.get(target).tequip.get(90)) {
-    return 0;
-  }
+    find: `    if (EraChara.get(target).tequip.get(90)) {
+      return false;
+    }
 
-  if (EraChara.get(target).tequip.get(55)) {
-    return colosseum_kojo_19();`,
-    replace: `  if (false && EraChara.get(target).tequip.get(90)) {
-    return 0;
-  }
+    if (EraChara.get(target).tequip.get(55)) {
+      await colosseum_kojo_19(); // 死斗场岔路（本文件真身，不进钩子族）`,
+    replace: `    if (false && EraChara.get(target).tequip.get(90)) {
+      return false;
+    }
 
-  if (EraChara.get(target).tequip.get(55)) {
-    return colosseum_kojo_19();`,
+    if (EraChara.get(target).tequip.get(55)) {
+      await colosseum_kojo_19(); // 死斗场岔路（本文件真身，不进钩子族）`,
     tests: ['kojo-k19-fia'],
     must_mention: '触手检查无输出',
   },
   {
     desc: 'M6061 K19 头部死斗场检查删松（#247）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `  if (EraChara.get(target).tequip.get(55)) {
-    return colosseum_kojo_19();`,
-    replace: `  if (false && EraChara.get(target).tequip.get(55)) {
-    return colosseum_kojo_19();`,
+    find: `    if (EraChara.get(target).tequip.get(55)) {
+      await colosseum_kojo_19(); // 死斗场岔路（本文件真身，不进钩子族）`,
+    replace: `    if (false && EraChara.get(target).tequip.get(55)) {
+      await colosseum_kojo_19(); // 死斗场岔路（本文件真身，不进钩子族）`,
     tests: ['kojo-k19-fia'],
     must_mention: '死斗场检查转入专用口上',
   },
   {
     desc: 'M6062 K19 头部崩坏检查删松（#247）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `    return colosseum_kojo_19();
-  }
+    find: `      return false;
+    }
 
-  if (EraChara.get(target).talent.get(9) == 1) {`,
-    replace: `    return colosseum_kojo_19();
-  }
+    if (EraChara.get(target).talent.get(9) == 1) {`,
+    replace: `      return false;
+    }
 
-  if (false && EraChara.get(target).talent.get(9) == 1) {`,
+    if (false && EraChara.get(target).talent.get(9) == 1) {`,
     tests: ['kojo-k19-fia'],
     must_mention: '崩坏检查无输出',
   },
@@ -30919,30 +30904,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         era_flag.kojo_switch == 2
       ) {
         await era.printAndWait(\`「呜呜、热热的……好恶心……」\`);
-        EraChara.get(target).cflag.set(331, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 31) {
-    if (EraChara.get(target).cflag.get(332) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(\`「\${sc()}的口活、还没试过吧？」\`);
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(\`「精液、直接喝下去了呢」\`);
-      } else if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(\`「我知道了、口交就行了是吧」\`);
-      } else {
-        await era.printAndWait(\`「这样子去舔什么的……呜诶～」\`);
-      }
-      EraChara.get(target).cflag.set(332, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)`,
+        EraChara.get(target).cflag.set(331, 2);`,
     replace: `      } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -30952,30 +30914,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         EraChara.get(target).cflag.set(331, 3) ;
       } else if (EraChara.get(target).cflag.get(331) <= 1 || era_flag.kojo_switch == 2) {
         await era.printAndWait(\`「呜呜、热热的……好恶心……」\`);
-        EraChara.get(target).cflag.set(331, 2) ;
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 31) {
-    if (EraChara.get(target).cflag.get(332) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(\`「\${sc()}的口活、还没试过吧？」\`);
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(\`「精液、直接喝下去了呢」\`);
-      } else if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(\`「我知道了、口交就行了是吧」\`);
-      } else {
-        await era.printAndWait(\`「这样子去舔什么的……呜诶～」\`);
-      }
-      EraChara.get(target).cflag.set(332, 1) ;
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)`,
+        EraChara.get(target).cflag.set(331, 2) ;`,
     tests: ['kojo-k12-intellectual'],
     must_mention: '侍奉精神Lv3以上档不再要求爱慕',
   },
@@ -31010,30 +30949,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         era_flag.kojo_switch == 2
       ) {
         await era.printAndWait(\`「哎呀…被你吓到了呢……」\`);
-        EraChara.get(target).cflag.set(331, 2);
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 31) {
-    if (EraChara.get(target).cflag.get(332) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(\`「噗、一直想舔了……真爱欺负人♪」\`);
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(\`「就算不这么拜托、\${sc()}也不会咬的啦…♪」\`);
-      } else if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(\`「请放心、不会咬的啦……」\`);
-      } else {
-        await era.printAndWait(\`（呜……臭……讨厌……）\`);
-      }
-      EraChara.get(target).cflag.set(332, 1);
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)`,
+        EraChara.get(target).cflag.set(331, 2);`,
     replace: `      } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -31043,30 +30959,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         EraChara.get(target).cflag.set(331, 3) ;
       } else if (EraChara.get(target).cflag.get(331) <= 1 || era_flag.kojo_switch == 2) {
         await era.printAndWait(\`「哎呀…被你吓到了呢……」\`);
-        EraChara.get(target).cflag.set(331, 2) ;
-      }
-      return 0;
-    }
-  }
-
-  if (era_flag.selectcom == 31) {
-    if (EraChara.get(target).cflag.get(332) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
-        await era.printAndWait(\`「噗、一直想舔了……真爱欺负人♪」\`);
-      } else if (EraChara.get(target).talent.get(85) == 1) {
-        await era.printAndWait(\`「就算不这么拜托、\${sc()}也不会咬的啦…♪」\`);
-      } else if (EraChara.get(target).abl.get(16) >= 3) {
-        await era.printAndWait(\`「请放心、不会咬的啦……」\`);
-      } else {
-        await era.printAndWait(\`（呜……臭……讨厌……）\`);
-      }
-      EraChara.get(target).cflag.set(332, 1) ;
-      return 0;
-    } else {
-      if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)`,
+        EraChara.get(target).cflag.set(331, 2) ;`,
     tests: ['kojo-k13-protector'],
     must_mention: '侍奉精神Lv3以上档不再要求爱慕',
   },
@@ -31388,14 +31281,16 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M13681 K19 SELECTCOM:19 肛珠五档档位回退误读尻穴狂（#688 补查）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(320) <= 4 || era_flag.kojo_switch == 2)`,
-    replace: `      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(77) == 1 &&
-        (EraChara.get(target).cflag.get(320) <= 4 || era_flag.kojo_switch == 2)`,
+    find: `        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).abl.get(3) >= 3 &&
+          (EraChara.get(target).cflag.get(320) <= 4 ||
+            era_flag.kojo_switch == 2)`,
+    replace: `        } else if (
+          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(77) == 1 &&
+          (EraChara.get(target).cflag.get(320) <= 4 ||
+            era_flag.kojo_switch == 2)`,
     tests: ['kojo-k19-fia'],
     must_mention: '尻穴狂档（TALENT:77）不再叠加淫乱要求',
   },
@@ -31983,12 +31878,14 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M15579 K12 的 select_com 不转交本体（指令口上集体失声）',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `  async select_com(...args) {
-    return kojo_message_com_12(...args);
+    find: `  async select_com(rand) {
+    return run_select_com(this, rand);
   }`,
-    replace: '  async select_com() {\n    return 0; // 变异：不转交\n  }',
-    tests: ['kojo-wiring'],
-    must_mention: '定义了却没人转交',
+    replace: `  async select_com(rand) {
+    return 0; // 变异：不转交
+  }`,
+    tests: ['kojo-k12-intellectual'],
+    must_mention: 'SELECTCOM==0（爱抚）初回：MARK:2>=2 分档，推进到 1',
   },
   {
     desc: 'M15583 K15 不进工厂（run_kojo 找不到实例，K15 的口上整体回落旧族）',
@@ -32001,11 +31898,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M15584 K15 的指令分支钩子转交到迁移前的 COM 本体失败（改指别的本体）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `  async select_com(...args) {
-    return kojo_message_com_15(...args);
+    find: `  async select_com(rand) {
+    return run_select_com(this, rand);
   }`,
     replace:
-      '  async select_com(...args) {\n    return k15_kojo2(...args); // 变异：改指别的本体\n  }',
+      '  async select_com(rand) {\n    return k15_kojo2(rand); // 变异：改指别的本体\n  }',
     tests: ['kojo-k15-clever'],
     must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
   },
@@ -32239,12 +32136,14 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M18519 K19 的指令分支体不转交本体（select_com 直接返回 0：整段指令口上失声）（#858）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `  async select_com(...args) {
-    return kojo_message_com_19(...args);`,
-    replace:
-      '  async select_com(...args) {\n    return 0; // 变异：指令分支不转交',
-    tests: ['kojo-wiring'],
-    must_mention: '定义了却没人转交',
+    find: `  async select_com(rand) {
+    return run_select_com(this, rand);
+  }`,
+    replace: `  async select_com(rand) {
+    return 0; // 变异：指令分支不转交
+  }`,
+    tests: ['kojo-k19-fia'],
+    must_mention: 'SELECTCOM 0 爱抚首回合：输出并将 CFLAG:301 从 0 推进到 1',
   },
   {
     desc: 'M18520 K19 的语尾钩子不转交本体（gobi_koujo 返回空串）（#858）',
@@ -32595,5 +32494,125 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '  const assi_mao = false; // 变异：玛奥判定恒 false',
     tests: ['kojo-k11-lily'],
     must_mention: 'COM0 初めて：助手玛奥分档',
+    desc: 'M18670 K14 指令方法名写错（com_0 改 com_99，爱抚静默）（#864）',
+    file: 'ere/kojo/kojo-k14-nobleman.js',
+    find: '  async com_0(rand) {',
+    replace: '  async com_99(rand) { // 变异：方法名错',
+    tests: ['kojo-k14-nobleman'],
+    must_mention: 'COM 爱抚初回：置 CFLAG:301 = 1 并出空行',
+  },
+  {
+    desc: 'M18671 K14 头部检查不接线（header_checks 改名，跳过判定全部失守）（#864）',
+    file: 'ere/kojo/kojo-k14-nobleman.js',
+    find: '  async header_checks(rand) {',
+    replace: '  async header_check(rand) { // 变异：检查不接线',
+    tests: ['kojo-k14-nobleman'],
+    must_mention: 'COM 检查①口塞（TEQUIP:45 && SELECTCOM!=45）return 0',
+  },
+  {
+    desc: 'M18672 K14 的 select_com 不转交本体（指令口上集体失声）（#864）',
+    file: 'ere/kojo/kojo-k14-nobleman.js',
+    find: `  async select_com(rand) {
+    return run_select_com(this, rand);
+  }`,
+    replace: `  async select_com(rand) {
+    return 0; // 变异：不转交
+  }`,
+    tests: ['kojo-k14-nobleman'],
+    must_mention: 'COM 爱抚初回：置 CFLAG:301 = 1 并出空行',
+  },
+  {
+    desc: 'M18673 K12 指令方法名写错（com_0 改 com_99，爱抚静默）（#864）',
+    file: 'ere/kojo/kojo-k12-intellectual.js',
+    find: '  async com_0(rand) {',
+    replace: '  async com_99(rand) { // 变异：方法名错',
+    tests: ['kojo-k12-intellectual'],
+    must_mention: 'SELECTCOM==0（爱抚）初回：MARK:2>=2 分档，推进到 1',
+  },
+  {
+    desc: 'M18674 K12 头部检查不接线（header_checks 改名，跳过判定全部失守）（#864）',
+    file: 'ere/kojo/kojo-k12-intellectual.js',
+    find: '  async header_checks(rand) {',
+    replace: '  async header_check(rand) { // 变异：检查不接线',
+    tests: ['kojo-k12-intellectual'],
+    must_mention:
+      'KOJO_MESSAGE_COM_12 头部检查① TEQUIP:45（口塞）且 SELECTCOM!=45 跳过',
+  },
+  {
+    desc: 'M18675 K13 指令方法名写错（com_0 改 com_99，爱抚静默）（#864）',
+    file: 'ere/kojo/kojo-k13-protector.js',
+    find: '  async com_0(rand) {',
+    replace: '  async com_99(rand) { // 变异：方法名错',
+    tests: ['kojo-k13-protector'],
+    must_mention: '爱抚初回（CFLAG:301==0 且 MARK:2<2）：拒绝 + 推进到 1',
+  },
+  {
+    desc: 'M18676 K13 头部检查不接线（header_checks 改名，跳过判定全部失守）（#864）',
+    file: 'ere/kojo/kojo-k13-protector.js',
+    find: '  async header_checks(rand) {',
+    replace: '  async header_check(rand) { // 变异：检查不接线',
+    tests: ['kojo-k13-protector'],
+    must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
+  },
+  {
+    desc: 'M18677 K13 的 select_com 不转交本体（指令口上集体失声）（#864）',
+    file: 'ere/kojo/kojo-k13-protector.js',
+    find: `  async select_com(rand) {
+    return run_select_com(this, rand);
+  }`,
+    replace: `  async select_com(rand) {
+    return 0; // 变异：不转交
+  }`,
+    tests: ['kojo-k13-protector'],
+    must_mention: '爱抚初回（CFLAG:301==0 且 MARK:2<2）：拒绝 + 推进到 1',
+  },
+  {
+    desc: 'M18678 K15 指令方法名写错（com_0 改 com_99，爱抚静默）（#864）',
+    file: 'ere/kojo/kojo-k15-clever.js',
+    find: '  async com_0(rand) {',
+    replace: '  async com_99(rand) { // 变异：方法名错',
+    tests: ['kojo-k15-clever'],
+    must_mention: '爱抚初回（CFLAG:301==0 且 MARK:2<2）：嫌弃 + 推进到 1',
+  },
+  {
+    desc: 'M18679 K15 头部检查不接线（header_checks 改名，跳过判定全部失守）（#864）',
+    file: 'ere/kojo/kojo-k15-clever.js',
+    find: '  async header_checks(rand) {',
+    replace: '  async header_check(rand) { // 变异：检查不接线',
+    tests: ['kojo-k15-clever'],
+    must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
+  },
+  {
+    desc: 'M18680 K19 指令方法名写错（com_0 改 com_99，爱抚静默）（#864）',
+    file: 'ere/kojo/kojo-k19-fia.js',
+    find: '  async com_0(rand) {',
+    replace: '  async com_99(rand) { // 变异：方法名错',
+    tests: ['kojo-k19-fia'],
+    must_mention: 'SELECTCOM 0 爱抚首回合：输出并将 CFLAG:301 从 0 推进到 1',
+  },
+  {
+    desc: 'M18681 K19 头部检查不接线（header_checks 改名，跳过判定全部失守）（#864）',
+    file: 'ere/kojo/kojo-k19-fia.js',
+    find: '  async header_checks(rand) {',
+    replace: '  async header_check(rand) { // 变异：检查不接线',
+    tests: ['kojo-k19-fia'],
+    must_mention: 'KOJO_MESSAGE_COM 头部检查：助手调教静默跳过',
+  },
+  {
+    desc: 'M18682 K903 指令方法名写错（com_0 改 com_99，爱抚静默）（#864）',
+    file: 'ere/kojo/kojo-k903-garde.js',
+    find: '  async com_0(rand) {',
+    replace: '  async com_99(rand) { // 变异：方法名错',
+    tests: ['kojo-k903-garde'],
+    must_mention:
+      '全部活动 SELECTCOM 初次分支均可命中并推进对应 CFLAG（穿卸分列）',
+  },
+  {
+    desc: 'M18683 K903 头部检查不接线（header_checks 改名，跳过判定全部失守）（#864）',
+    file: 'ere/kojo/kojo-k903-garde.js',
+    find: '  async header_checks(rand) {',
+    replace: '  async header_check(rand) { // 变异：检查不接线',
+    tests: ['kojo-k903-garde'],
+    must_mention: 'COM 仅五道检查活动：口塞、失神、DOG、触手、死斗场',
   },
 ];
