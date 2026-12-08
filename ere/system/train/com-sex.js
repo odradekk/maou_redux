@@ -35,6 +35,10 @@ const {
   confirm_condom,
   confirm_condom2,
 } = require('#/system/train/com-condom');
+const {
+  add_label_check,
+  add_level_label_check,
+} = require('#/system/train/action-check');
 const { com_order } = require('#/system/train/com-order');
 const { monster_name } = require('#/system/dungeon/monster-data');
 const {
@@ -517,83 +521,48 @@ function source23(com_context) {
 
 function check_reverse_sex(com_context, player_virgin_penalty) {
   const { target: cid, player } = com_context;
-  // com_order 会输出共通实行值明细；其 A/S 返回值必须接回后续累计。
+  // com_order 的 A/S 接回后续累计；本段历史行为是「只显示本指令贡献」，
+  // 共通明细的 parts 不打印（其余指令是 com_order + 本指令拼成一行）。
   return com_order(0, 0).then(async ({ a, s }) => {
-    const plus_level = (label, level, value) => {
-      if (s) era.print(' + ');
-      era.print(`${label}LV${level}(${value})`);
-      s = 1;
+    const state = { a, s };
+    const parts = [];
+    // 本段历史上逐项 print：正项的分隔符与正文各占一行、负项连成一个整行。
+    // 与其余指令「整行一次 print」不同，按动作函数的分段粒度照旧输出。
+    const emit = (amount) => {
+      if (!parts.length) return;
+      if (amount < 0) era.print(parts.join(''));
+      else for (const part of parts) era.print(part);
+      parts.length = 0;
     };
-    const plus_flat = (label, value) => {
-      if (s) era.print(' + ');
-      era.print(`${label}(${value})`);
-      s = 1;
-    };
-    const minus = (label, value) => {
-      era.print(` - ${label}(${value})`);
-      s = 1;
-    };
-    if (abl(cid, 11)) {
-      const level = abl(cid, 11);
-      const value = level * 2;
-      a += value;
-      plus_level('欲望', level, value);
-    }
-    if (abl(cid, 16)) {
-      const level = abl(cid, 16);
-      const value = level * 4;
-      a += value;
-      plus_level('侍奉精神', level, value);
-    }
-    if (get(`mark:${cid}:1`)) {
-      const level = get(`mark:${cid}:1`);
-      const value = level * 2;
-      a += value;
-      plus_level('快乐刻印', level, value);
-    }
-    const lust = reverse_lust_level(cid);
-    if (lust) {
-      const value = lust * 2;
-      a += value;
-      plus_level('欲情', lust, value);
-    }
-    if (abl(cid, 20)) {
-      const level = abl(cid, 20);
-      const value = level * 2;
-      a += value;
-      plus_level('抖Ｓ气质', level, value);
-    }
-    if (tal(cid, 35)) {
-      a -= 1;
-      minus('害羞', 1);
-    }
+    const level_check = (label, level, times) =>
+      add_level_label_check(parts, state, label, level, times);
+
+    // 标签用字面量而不是名字表，与改动前的显示一致。
+    emit(level_check('欲望', abl(cid, 11), 2));
+    emit(level_check('侍奉精神', abl(cid, 16), 4));
+    emit(level_check('快乐刻印', get(`mark:${cid}:1`), 2));
+    emit(level_check('欲情', reverse_lust_level(cid), 2));
+    emit(level_check('抖Ｓ气质', abl(cid, 20), 2));
+    if (tal(cid, 35)) emit(add_label_check(parts, state, '害羞', -1));
     if (tal(cid, 63)) {
-      a += 6;
-      plus_flat(get('talentname:63') || '献身的', 6);
+      emit(add_label_check(parts, state, get('talentname:63') || '献身的', 6));
     }
-    if (tal(cid, 70)) {
-      a += 2;
-      plus_flat('接受快感', 2);
-    }
-    if (tal(cid, 71)) {
-      a -= 2;
-      minus('否定快感', 2);
-    }
+    if (tal(cid, 70)) emit(add_label_check(parts, state, '接受快感', 2));
+    if (tal(cid, 71)) emit(add_label_check(parts, state, '否定快感', -2));
     if (tal(cid, 79) && !tal(player, 122)) {
-      a -= 5;
-      minus('男人婆', 5);
+      emit(add_label_check(parts, state, '男人婆', -5));
     }
     if (tal(cid, 85) && !era_flag.assiplay) {
-      a += 5;
-      plus_flat('爱慕', 5);
+      emit(add_label_check(parts, state, '爱慕', 5));
     }
     if (player_virgin_penalty && tal(player, 0)) {
-      a -= 15;
-      minus('对方是处女', 15);
+      emit(add_label_check(parts, state, '对方是处女', -15));
     }
-    era.print(` = ${a}${a < 40 ? ' < ' : a === 40 ? ' = ' : ' > '}实行值40`);
+    era.print(
+      ` = ${state.a}${state.a < 40 ? ' < ' : state.a === 40 ? ' = ' : ' > '}实行值40`,
+    );
     await era.waitAnyKey();
-    return a >= 40 ? 1 : 0;
+    return state.a >= 40 ? 1 : 0;
   });
 }
 

@@ -31,6 +31,15 @@ const era_tflag = require('#/era-utils/era-tflag');
 const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { adv_com_family, get_adv_com } = require('#/system/train/com-adv');
 const { com_able_family, com_family } = require('#/system/train/com-family');
+const {
+  add_abl_check,
+  add_dirty_check,
+  add_label_check,
+  add_mark_check,
+  add_palam_check,
+  add_talent_check,
+  judge_tail,
+} = require('#/system/train/action-check');
 const { com_order } = require('#/system/train/com-order');
 const { chara_name } = require('#/utils/callname-utils');
 const { MASTER } = require('#/utils/master');
@@ -110,7 +119,6 @@ async function jump_to_advanced(com_context, id) {
   return com_family.call(id, { whenMissing: 1, args: [com_context] });
 }
 
-const mark = (cid, i) => Math.floor(EraChara.get(cid).mark.get(i));
 const stain_of = (cid, i) => EraChara.get(cid).stain.get(i);
 const pick = (table, level) =>
   table[Math.min(Math.max(Math.floor(level) || 0, 0), table.length - 1)];
@@ -151,12 +159,6 @@ function stain_exchange(cid_a, id_a, cid_b, id_b) {
   EraChara.get(cid_b).stain.set(id_b, merged);
 }
 
-function push_judge_tail(parts, a, v) {
-  parts.push(` = ${a}`);
-  parts.push(a < v ? ' < ' : a === v ? ' = ' : ' > ');
-  parts.push(`实行值${v}`);
-}
-
 function dirty_score({
   player,
   part,
@@ -178,70 +180,8 @@ function dirty_score({
   return y;
 }
 
-function judge_tools(parts, state) {
-  return {
-    plus() {
-      if (state.s) parts.push(' + ');
-    },
-    minus() {
-      parts.push(' - ');
-    },
-    add_abl(cid, id, mul) {
-      const v = abl(cid, id);
-      if (!v) return;
-      this.plus();
-      state.a += v * mul;
-      parts.push(`${name_of('ablname', id)}LV${v}(${v * mul})`);
-      state.s = 1;
-    },
-    add_mark(cid, id, mul) {
-      const v = mark(cid, id);
-      if (!v) return;
-      this.plus();
-      state.a += v * mul;
-      parts.push(`${name_of('markname', id)}LV${v}(${v * mul})`);
-      state.s = 1;
-    },
-    add_palam(cid, id, mul) {
-      const l = palam_level(palam(cid, id));
-      if (!l) return;
-      this.plus();
-      state.a += l * mul;
-      parts.push(`${name_of('palamname', id)}LV${l}(${l * mul})`);
-      state.s = 1;
-    },
-    add_talent(cid, id, amount, s_value = 1) {
-      if (!tal(cid, id)) return;
-      if (amount >= 0) this.plus();
-      else this.minus();
-      state.a += amount;
-      parts.push(`${name_of('talentname', id)}(${Math.abs(amount)})`);
-      state.s = s_value;
-    },
-    add_custom(label, amount, s_value = 1) {
-      if (amount >= 0) this.plus();
-      else this.minus();
-      state.a += amount;
-      parts.push(`${label}(${Math.abs(amount)})`);
-      state.s = s_value;
-    },
-    add_dirty(y, cid) {
-      if (!y) return;
-      this.minus();
-      state.a -= y;
-      const label = tal(cid, 61)
-        ? `脏、${name_of('talentname', 61)}`
-        : tal(cid, 62)
-          ? `脏、${name_of('talentname', 62)}`
-          : '脏';
-      parts.push(`${label}(${y})`);
-      state.s = 1;
-    },
-  };
-}
-
 async function finish_judge(parts, state, threshold) {
-  push_judge_tail(parts, state.a, threshold);
+  judge_tail(parts, state.a, threshold);
   era.print(parts.join(''));
   await era.waitAnyKey();
   return state.a >= threshold;
@@ -925,27 +865,28 @@ function able73() {
 async function start_judge() {
   const { a, s, parts } = await com_order(0, 0);
   const state = { a, s };
-  return { parts, state, t: judge_tools(parts, state) };
+  return { parts, state };
 }
 
 async function com60({ target, player }) {
   const src = make_src(target);
   era.print('助手接吻');
-  const { parts, state, t } = await start_judge();
-  t.add_abl(target, 11, 1);
-  t.add_abl(target, 16, 4);
-  t.add_mark(target, 1, 2);
-  t.add_palam(target, 5, 1);
-  t.add_talent(target, 35, -1);
-  t.add_talent(target, 61, 1);
-  t.add_talent(target, 62, -1);
-  t.add_talent(target, 63, 6);
-  t.add_talent(target, 71, -1);
-  if (tal(target, 79) && !tal(player, 122)) t.add_talent(target, 79, -5);
+  const { parts, state } = await start_judge();
+  add_abl_check(parts, state, target, 11, 1);
+  add_abl_check(parts, state, target, 16, 4);
+  add_mark_check(parts, state, target, 1, 2);
+  add_palam_check(parts, state, target, 5, 1);
+  add_talent_check(parts, state, target, 35, -1);
+  add_talent_check(parts, state, target, 61, 1);
+  add_talent_check(parts, state, target, 62, -1);
+  add_talent_check(parts, state, target, 63, 6);
+  add_talent_check(parts, state, target, 71, -1);
+  if (tal(target, 79) && !tal(player, 122))
+    add_talent_check(parts, state, target, 79, -5);
   if (tal(target, 85) && era_flag.assiplay === 0)
-    t.add_talent(target, 85, 5, 5);
+    add_talent_check(parts, state, target, 85, 5);
   const y = dirty_score({ player, part: 0, target, bit16: 15, divide: 2 });
-  t.add_dirty(y, target);
+  add_dirty_check(parts, state, target, y);
   if (!(await finish_judge(parts, state, 15))) return 0;
   era_flag.selectcom = 60;
   await train_message_b();
@@ -1006,21 +947,22 @@ async function com61({ target, player, assi }) {
     return jump_to_advanced({ target, player, assi }, upgraded);
   const src = make_src(target);
   era.print('强制舔阴');
-  const { parts, state, t } = await start_judge();
-  t.add_abl(target, 11, 1);
-  t.add_abl(target, 16, 4);
-  t.add_mark(target, 1, 2);
-  t.add_palam(target, 5, 1);
-  t.add_talent(target, 35, -1);
-  t.add_talent(target, 61, 3);
-  t.add_talent(target, 62, -3);
-  t.add_talent(target, 63, 6);
-  t.add_talent(target, 71, -1);
-  if (tal(target, 79) && !tal(player, 122)) t.add_talent(target, 79, -5);
+  const { parts, state } = await start_judge();
+  add_abl_check(parts, state, target, 11, 1);
+  add_abl_check(parts, state, target, 16, 4);
+  add_mark_check(parts, state, target, 1, 2);
+  add_palam_check(parts, state, target, 5, 1);
+  add_talent_check(parts, state, target, 35, -1);
+  add_talent_check(parts, state, target, 61, 3);
+  add_talent_check(parts, state, target, 62, -3);
+  add_talent_check(parts, state, target, 63, 6);
+  add_talent_check(parts, state, target, 71, -1);
+  if (tal(target, 79) && !tal(player, 122))
+    add_talent_check(parts, state, target, 79, -5);
   if (tal(target, 85) && era_flag.assiplay === 0)
-    t.add_talent(target, 85, 5, 5);
+    add_talent_check(parts, state, target, 85, 5);
   const y = dirty_score({ player, part: 3, target, bit16: 15 });
-  t.add_dirty(y, target);
+  add_dirty_check(parts, state, target, y);
   if (!(await finish_judge(parts, state, 23))) return 0;
   await train_message_b();
   let b = pick([100, 500, 900, 1200, 1500, 2000], abl(target, 12));
@@ -1081,19 +1023,20 @@ async function com62({ target, player, assi }) {
   incest(target, assi);
   const t14 = era_tflag.get(14);
   era.print('侵犯助手');
-  const { parts, state, t } = await start_judge();
-  t.add_abl(target, 11, 2);
-  t.add_abl(target, 16, 4);
-  t.add_mark(target, 1, 2);
-  t.add_palam(target, 5, 2);
-  t.add_talent(target, 35, -1);
-  t.add_talent(target, 63, 6);
-  if (tal(target, 85) && era_flag.assiplay === 0) t.add_talent(target, 85, 5);
-  if (exp(assi, 0) === 0) t.add_custom('助手是处女', -15);
-  if (t14 === 1) t.add_custom('助手的母亲', -10);
-  else if (t14 === 2) t.add_custom('助手的女儿', -20);
-  else if (t14 === 3) t.add_custom('助手的姐姐', -5);
-  else if (t14 === 4) t.add_custom('助手的妹妹', -5);
+  const { parts, state } = await start_judge();
+  add_abl_check(parts, state, target, 11, 2);
+  add_abl_check(parts, state, target, 16, 4);
+  add_mark_check(parts, state, target, 1, 2);
+  add_palam_check(parts, state, target, 5, 2);
+  add_talent_check(parts, state, target, 35, -1);
+  add_talent_check(parts, state, target, 63, 6);
+  if (tal(target, 85) && era_flag.assiplay === 0)
+    add_talent_check(parts, state, target, 85, 5);
+  if (exp(assi, 0) === 0) add_label_check(parts, state, '助手是处女', -15);
+  if (t14 === 1) add_label_check(parts, state, '助手的母亲', -10);
+  else if (t14 === 2) add_label_check(parts, state, '助手的女儿', -20);
+  else if (t14 === 3) add_label_check(parts, state, '助手的姐姐', -5);
+  else if (t14 === 4) add_label_check(parts, state, '助手的妹妹', -5);
   if (!(await finish_judge(parts, state, 40))) return 0;
   await train_message_b();
   let b = pick([50, 300, 800, 1500, 2000, 3200], abl(assi, 12));
@@ -1526,22 +1469,24 @@ async function com65({ target, player }) {
   incest(target, player);
   const t14 = era_tflag.get(14);
   era.print('逆侵犯助手');
-  const { parts, state, t } = await start_judge();
-  t.add_abl(target, 11, 2);
-  t.add_abl(target, 16, 4);
-  t.add_mark(target, 1, 2);
-  t.add_palam(target, 5, 2);
-  t.add_talent(target, 35, -1);
-  t.add_talent(target, 63, 6);
-  t.add_talent(target, 70, 2);
-  t.add_talent(target, 71, -2);
-  if (tal(target, 79) && !tal(player, 122)) t.add_talent(target, 79, -5);
-  if (tal(target, 85) && era_flag.assiplay === 0) t.add_talent(target, 85, 5);
-  if (exp(player, 0) === 0) t.add_custom('助手处女', -15);
-  if (t14 === 1) t.add_custom('助手的母亲', -10);
-  else if (t14 === 2) t.add_custom('助手的女儿', -20);
-  else if (t14 === 3) t.add_custom('助手的姐姐', -5);
-  else if (t14 === 4) t.add_custom('助手的妹妹', -5);
+  const { parts, state } = await start_judge();
+  add_abl_check(parts, state, target, 11, 2);
+  add_abl_check(parts, state, target, 16, 4);
+  add_mark_check(parts, state, target, 1, 2);
+  add_palam_check(parts, state, target, 5, 2);
+  add_talent_check(parts, state, target, 35, -1);
+  add_talent_check(parts, state, target, 63, 6);
+  add_talent_check(parts, state, target, 70, 2);
+  add_talent_check(parts, state, target, 71, -2);
+  if (tal(target, 79) && !tal(player, 122))
+    add_talent_check(parts, state, target, 79, -5);
+  if (tal(target, 85) && era_flag.assiplay === 0)
+    add_talent_check(parts, state, target, 85, 5);
+  if (exp(player, 0) === 0) add_label_check(parts, state, '助手处女', -15);
+  if (t14 === 1) add_label_check(parts, state, '助手的母亲', -10);
+  else if (t14 === 2) add_label_check(parts, state, '助手的女儿', -20);
+  else if (t14 === 3) add_label_check(parts, state, '助手的姐姐', -5);
+  else if (t14 === 4) add_label_check(parts, state, '助手的妹妹', -5);
   if (!(await finish_judge(parts, state, 40))) return 0;
   await train_message_b();
   if (tal(player, 0)) {
@@ -1691,21 +1636,22 @@ async function com65({ target, player }) {
 async function com66({ target, player, assi }) {
   const src = make_src(target);
   era.print('双枪口交');
-  const { parts, state, t } = await start_judge();
-  t.add_abl(target, 11, 1);
-  t.add_abl(target, 16, 4);
-  t.add_abl(target, 32, 3);
-  t.add_mark(target, 1, 1);
-  t.add_palam(target, 5, 1);
-  t.add_talent(target, 35, -1);
-  t.add_talent(target, 61, 1);
-  t.add_talent(target, 62, -3);
-  t.add_talent(target, 63, 6);
-  t.add_talent(target, 71, -1);
-  if (tal(target, 85) && era_flag.assiplay === 0) t.add_talent(target, 85, 5);
-  if (tal(player, 121)) t.add_talent(player, 121, 8);
+  const { parts, state } = await start_judge();
+  add_abl_check(parts, state, target, 11, 1);
+  add_abl_check(parts, state, target, 16, 4);
+  add_abl_check(parts, state, target, 32, 3);
+  add_mark_check(parts, state, target, 1, 1);
+  add_palam_check(parts, state, target, 5, 1);
+  add_talent_check(parts, state, target, 35, -1);
+  add_talent_check(parts, state, target, 61, 1);
+  add_talent_check(parts, state, target, 62, -3);
+  add_talent_check(parts, state, target, 63, 6);
+  add_talent_check(parts, state, target, 71, -1);
+  if (tal(target, 85) && era_flag.assiplay === 0)
+    add_talent_check(parts, state, target, 85, 5);
+  if (tal(player, 121)) add_talent_check(parts, state, player, 121, 8);
   const y = dirty_score({ player, part: 2, target, bit16: 15 });
-  t.add_dirty(y, target);
+  add_dirty_check(parts, state, target, y);
   if (!(await finish_judge(parts, state, 32))) return 0;
   await train_message_b();
   let b = pick([1200, 1700, 2300, 3000, 3600, 4200], abl(target, 12));
@@ -1784,25 +1730,37 @@ async function com66({ target, player, assi }) {
 async function com67({ target, player }) {
   const src = make_src(target);
   era.print('践踏奴隶');
-  const { parts, state, t } = await start_judge();
-  t.add_abl(target, 11, 1);
-  t.add_abl(target, 21, 4);
-  t.add_mark(target, 1, 1);
-  t.add_palam(target, 5, 1);
-  t.add_talent(target, 24, -3);
-  t.add_talent(target, 35, -1);
-  t.add_talent(target, 70, 3);
-  t.add_talent(target, 71, -1);
+  const { parts, state } = await start_judge();
+  add_abl_check(parts, state, target, 11, 1);
+  add_abl_check(parts, state, target, 21, 4);
+  add_mark_check(parts, state, target, 1, 1);
+  add_palam_check(parts, state, target, 5, 1);
+  add_talent_check(parts, state, target, 24, -3);
+  add_talent_check(parts, state, target, 35, -1);
+  add_talent_check(parts, state, target, 70, 3);
+  add_talent_check(parts, state, target, 71, -1);
   if (abl(player, 32)) {
-    t.add_custom(
+    add_label_check(
+      parts,
+      state,
       `${chara_name(player)}的${name_of('ablname', 32)}`,
       abl(player, 32),
     );
   }
   if (tal(player, 83))
-    t.add_custom(`${chara_name(player)}${name_of('talentname', 83)}`, 6);
+    add_label_check(
+      parts,
+      state,
+      `${chara_name(player)}${name_of('talentname', 83)}`,
+      6,
+    );
   if (tal(player, 87))
-    t.add_custom(`${chara_name(player)}${name_of('talentname', 87)}`, 3);
+    add_label_check(
+      parts,
+      state,
+      `${chara_name(player)}${name_of('talentname', 87)}`,
+      3,
+    );
   if (!(await finish_judge(parts, state, 16))) return 0;
   await train_message_b();
   lose(target, 0, 30);
@@ -1849,22 +1807,24 @@ async function com68({ target, player, assi }) {
   const prefix = incest_prefix(target, assi);
   if (prefix) era.print(prefix);
   era.print('双人口交');
-  const { parts, state, t } = await start_judge();
-  t.add_abl(target, 11, 1);
-  t.add_abl(target, 16, 4);
-  t.add_abl(target, 32, 3);
-  t.add_mark(target, 1, 1);
-  t.add_palam(target, 5, 1);
-  t.add_talent(target, 35, -1);
-  t.add_talent(target, 61, 1);
-  t.add_talent(target, 62, -3);
-  t.add_talent(target, 63, 6);
-  t.add_talent(target, 71, -1);
-  if (tal(target, 82) && tal(player, 122)) t.add_talent(target, 82, -12);
-  if (tal(target, 85) && era_flag.assiplay === 0) t.add_talent(target, 85, 5);
-  if (tal(player, 121)) t.add_talent(player, 121, 8);
+  const { parts, state } = await start_judge();
+  add_abl_check(parts, state, target, 11, 1);
+  add_abl_check(parts, state, target, 16, 4);
+  add_abl_check(parts, state, target, 32, 3);
+  add_mark_check(parts, state, target, 1, 1);
+  add_palam_check(parts, state, target, 5, 1);
+  add_talent_check(parts, state, target, 35, -1);
+  add_talent_check(parts, state, target, 61, 1);
+  add_talent_check(parts, state, target, 62, -3);
+  add_talent_check(parts, state, target, 63, 6);
+  add_talent_check(parts, state, target, 71, -1);
+  if (tal(target, 82) && tal(player, 122))
+    add_talent_check(parts, state, target, 82, -12);
+  if (tal(target, 85) && era_flag.assiplay === 0)
+    add_talent_check(parts, state, target, 85, 5);
+  if (tal(player, 121)) add_talent_check(parts, state, player, 121, 8);
   const y = dirty_score({ player: MASTER, part: 2, target, bit16: 15 });
-  t.add_dirty(y, target);
+  add_dirty_check(parts, state, target, y);
   if (!(await finish_judge(parts, state, 34))) return 0;
   await train_message_b();
   let b = pick([800, 1100, 1500, 2000, 2400, 2800], abl(target, 12));
@@ -1947,22 +1907,23 @@ async function com69({ target, player }) {
   const prefix = incest_prefix(target, player);
   if (prefix) era.print(prefix);
   era.print('六九式');
-  const { parts, state, t } = await start_judge();
-  t.add_abl(target, 11, 2);
-  t.add_abl(target, 16, 4);
-  t.add_mark(target, 1, 2);
-  t.add_palam(target, 5, 2);
-  t.add_talent(target, 35, -3);
-  t.add_talent(target, 61, 3);
-  t.add_talent(target, 62, -3);
-  t.add_talent(target, 63, 6);
-  t.add_talent(target, 70, 3);
-  t.add_talent(target, 71, -3);
+  const { parts, state } = await start_judge();
+  add_abl_check(parts, state, target, 11, 2);
+  add_abl_check(parts, state, target, 16, 4);
+  add_mark_check(parts, state, target, 1, 2);
+  add_palam_check(parts, state, target, 5, 2);
+  add_talent_check(parts, state, target, 35, -3);
+  add_talent_check(parts, state, target, 61, 3);
+  add_talent_check(parts, state, target, 62, -3);
+  add_talent_check(parts, state, target, 63, 6);
+  add_talent_check(parts, state, target, 70, 3);
+  add_talent_check(parts, state, target, 71, -3);
   if (tal(target, 85) && era_flag.assiplay === 0)
-    t.add_talent(target, 85, 5, 5);
-  if (tequip(target, 21)) t.add_custom(name_of('itemname', 26), 8);
+    add_talent_check(parts, state, target, 85, 5);
+  if (tequip(target, 21))
+    add_label_check(parts, state, name_of('itemname', 26), 8);
   const y = dirty_score({ player, part: 3, target, bit16: 15 });
-  t.add_dirty(y, target);
+  add_dirty_check(parts, state, target, y);
   if (!(await finish_judge(parts, state, 33))) return 0;
   era_flag.selectcom = 69;
   await train_message_b();
@@ -2061,19 +2022,21 @@ async function com70({ target, player, assi }) {
   const prefix = incest_prefix(target, assi);
   if (prefix) era.print(prefix);
   era.print('双人股间性交');
-  const { parts, state, t } = await start_judge();
-  t.add_abl(target, 11, 2);
-  t.add_abl(target, 16, 4);
-  t.add_abl(target, 32, 1);
-  t.add_mark(target, 1, 2);
-  t.add_palam(target, 5, 3);
-  t.add_talent(target, 35, -1);
-  t.add_talent(target, 71, -3);
-  if (tal(target, 82) && tal(player, 122)) t.add_talent(target, 82, -7);
+  const { parts, state } = await start_judge();
+  add_abl_check(parts, state, target, 11, 2);
+  add_abl_check(parts, state, target, 16, 4);
+  add_abl_check(parts, state, target, 32, 1);
+  add_mark_check(parts, state, target, 1, 2);
+  add_palam_check(parts, state, target, 5, 3);
+  add_talent_check(parts, state, target, 35, -1);
+  add_talent_check(parts, state, target, 71, -3);
+  if (tal(target, 82) && tal(player, 122))
+    add_talent_check(parts, state, target, 82, -7);
   if (tal(target, 85) && era_flag.assiplay === 0)
-    t.add_talent(target, 85, 3, 3);
-  if (tal(player, 121)) t.add_talent(player, 121, 8);
-  if (tequip(target, 21)) t.add_custom(name_of('itemname', 26), 6);
+    add_talent_check(parts, state, target, 85, 3);
+  if (tal(player, 121)) add_talent_check(parts, state, player, 121, 8);
+  if (tequip(target, 21))
+    add_label_check(parts, state, name_of('itemname', 26), 6);
   const y = dirty_score({
     player: player,
     part: 2,
@@ -2082,7 +2045,7 @@ async function com70({ target, player, assi }) {
     urine: true,
     divide: 3,
   });
-  t.add_dirty(y, target);
+  add_dirty_check(parts, state, target, y);
   if (!(await finish_judge(parts, state, 25))) return 0;
   era_flag.selectcom = 70;
   await train_message_b();
@@ -2191,20 +2154,22 @@ async function com71({ target, player, assi }) {
   const prefix = incest_prefix(target, assi);
   if (prefix) era.print(prefix);
   era.print('双人乳交');
-  const { parts, state, t } = await start_judge();
-  t.add_abl(target, 11, 1);
-  t.add_abl(target, 16, 4);
-  t.add_abl(target, 32, 3);
-  t.add_mark(target, 1, 1);
-  t.add_palam(target, 5, 1);
-  t.add_talent(target, 35, -1);
-  t.add_talent(target, 61, 1);
-  t.add_talent(target, 62, -3);
-  t.add_talent(target, 63, 6);
-  t.add_talent(target, 71, -1);
-  if (tal(target, 82) && tal(MASTER, 122)) t.add_talent(target, 82, -12);
-  if (tal(target, 85) && era_flag.assiplay === 0) t.add_talent(target, 85, 5);
-  if (tal(MASTER, 121)) t.add_talent(MASTER, 121, 8);
+  const { parts, state } = await start_judge();
+  add_abl_check(parts, state, target, 11, 1);
+  add_abl_check(parts, state, target, 16, 4);
+  add_abl_check(parts, state, target, 32, 3);
+  add_mark_check(parts, state, target, 1, 1);
+  add_palam_check(parts, state, target, 5, 1);
+  add_talent_check(parts, state, target, 35, -1);
+  add_talent_check(parts, state, target, 61, 1);
+  add_talent_check(parts, state, target, 62, -3);
+  add_talent_check(parts, state, target, 63, 6);
+  add_talent_check(parts, state, target, 71, -1);
+  if (tal(target, 82) && tal(MASTER, 122))
+    add_talent_check(parts, state, target, 82, -12);
+  if (tal(target, 85) && era_flag.assiplay === 0)
+    add_talent_check(parts, state, target, 85, 5);
+  if (tal(MASTER, 121)) add_talent_check(parts, state, MASTER, 121, 8);
   const y = dirty_score({
     player: MASTER,
     part: 2,
@@ -2212,7 +2177,7 @@ async function com71({ target, player, assi }) {
     bit16: 1,
     urine: true,
   });
-  t.add_dirty(y, target);
+  add_dirty_check(parts, state, target, y);
   if (!(await finish_judge(parts, state, 34))) return 0;
   await train_message_b();
   lose(target, 0, 10);

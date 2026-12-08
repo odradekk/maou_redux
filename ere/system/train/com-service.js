@@ -11,6 +11,14 @@ const era_flag = require('#/era-utils/era-flag');
 const era_tflag = require('#/era-utils/era-tflag');
 const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { adv_com_family, get_adv_com } = require('#/system/train/com-adv');
+const {
+  add_abl_check,
+  add_label_check,
+  add_mark_check,
+  add_palam_check,
+  add_talent_check,
+  judge_tail,
+} = require('#/system/train/action-check');
 const { com_order } = require('#/system/train/com-order');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand, idiv_trunc, times_exact } = require('#/utils/numeric');
@@ -123,15 +131,6 @@ function dirty_penalty(
   return idiv_trunc(y, divider);
 }
 
-function append_term(parts, state, label, amount, shown_amount) {
-  const displayed = shown_amount ?? amount;
-  if (state.s) parts.push(amount >= 0 ? ' + ' : ' - ');
-  else if (amount < 0) parts.push(' - ');
-  parts.push(`${label}(${Math.abs(displayed)})`);
-  state.a += amount;
-  state.s = 1;
-}
-
 function append_service_judge(target, parts, state, options) {
   const {
     lust = 1,
@@ -141,56 +140,20 @@ function append_service_judge(target, parts, state, options) {
     vagina = 0,
     anal = 0,
     maso = 0,
-    extra = [],
   } = options;
-  const add_abl = (id, multiplier) => {
-    const v = abl_of(target, id);
-    if (v)
-      append_term(
-        parts,
-        state,
-        `${name_of('ablname', id)}LV${v}`,
-        v * multiplier,
-      );
-  };
-  const add_mark = (id, multiplier) => {
-    const v = value('mark', target, id);
-    if (v)
-      append_term(
-        parts,
-        state,
-        `${name_of('markname', id)}LV${v}`,
-        v * multiplier,
-      );
-  };
-  add_abl(11, lust);
-  if (vagina) add_abl(2, vagina);
-  if (anal) add_abl(3, anal);
-  add_abl(16, service);
-  if (maso) add_abl(20, maso);
-  if (poison) add_abl(32, poison);
-  if (pleasure_mark) add_mark(1, pleasure_mark);
-  for (const [kind, id, multiplier] of extra) {
-    const v =
-      kind === 'abl'
-        ? abl_of(target, id)
-        : kind === 'mark'
-          ? value('mark', target, id)
-          : level(palam_of(target, id));
-    if (v)
-      append_term(
-        parts,
-        state,
-        `${name_of(`${kind}name`, id)}${kind === 'palam' ? 'LV' : 'LV'}${v}`,
-        v * multiplier,
-      );
-  }
+  add_abl_check(parts, state, target, 11, lust); // 欲望
+  if (vagina) add_abl_check(parts, state, target, 2, vagina); // 私处感觉
+  if (anal) add_abl_check(parts, state, target, 3, anal); // 肛门感觉
+  add_abl_check(parts, state, target, 16, service); // 侍奉精神
+  if (maso) add_abl_check(parts, state, target, 20, maso); // 抖M气质
+  if (poison) add_abl_check(parts, state, target, 32, poison); // 精液中毒
+  if (pleasure_mark) add_mark_check(parts, state, target, 1, pleasure_mark); // 快乐刻印
 }
 
 function append_dirty_penalty(target, player, parts, state, options) {
   const y = dirty_penalty(target, player, options);
   if (y) {
-    append_term(
+    add_label_check(
       parts,
       state,
       talent_of(target, 61)
@@ -202,12 +165,6 @@ function append_dirty_penalty(target, player, parts, state, options) {
     );
   }
   return y;
-}
-
-function judge_tail(parts, a, threshold) {
-  parts.push(` = ${a}`);
-  parts.push(a < threshold ? ' < ' : a === threshold ? ' = ' : ' > ');
-  parts.push(`实行值${threshold}`);
 }
 
 async function service_order(title, threshold, build) {
@@ -241,23 +198,10 @@ function common_service_modifiers(target, player, parts, state, options) {
   } = options;
   const add_talent = (id, amount) => {
     if (talent_of(target, id)) {
-      append_term(
-        parts,
-        state,
-        name_of('talentname', id),
-        amount,
-        shown_amounts[id],
-      );
+      add_talent_check(parts, state, target, id, amount, shown_amounts[id]);
     }
   };
-  const lust = level(palam_of(target, 5));
-  if (lust)
-    append_term(
-      parts,
-      state,
-      `${name_of('palamname', 5)}LV${lust}`,
-      lust * lust_multiplier,
-    );
+  add_palam_check(parts, state, target, 5, lust_multiplier); // 欲情
   if (shame) add_talent(35, -shame);
   if (clean) add_talent(61, clean);
   if (disgust) add_talent(62, -disgust);
@@ -265,8 +209,9 @@ function common_service_modifiers(target, player, parts, state, options) {
   if (deny) add_talent(71, -deny);
   if (hates_men && talent_of(player, 122)) add_talent(82, -hates_men);
   if (fond && era_flag.assiplay === 0) add_talent(85, fond);
-  if (futa && talent_of(player, 121))
-    append_term(parts, state, name_of('talentname', 121), futa);
+  if (futa && talent_of(player, 121)) {
+    add_talent_check(parts, state, player, 121, futa);
+  }
   if (perverted) add_talent(80, perverted);
   if (sadist) add_talent(83, sadist);
   if (imp) add_talent(87, imp);
@@ -414,7 +359,7 @@ async function com30(com_context) {
       futa: 8,
     });
     if (tequip_of(target, 89) && !talent_of(target, 136)) {
-      append_term(parts, state, name_of('itemname', 22), -10);
+      add_label_check(parts, state, name_of('itemname', 22), -10);
     }
     append_dirty_penalty(target, player, parts, state, {
       divider: 3,
@@ -498,7 +443,7 @@ async function com31(com_context) {
       futa: 8,
     });
     if (tequip_of(target, 89) && !talent_of(target, 136)) {
-      append_term(parts, state, name_of('itemname', 22), -15);
+      add_label_check(parts, state, name_of('itemname', 22), -15);
     }
     append_dirty_penalty(target, player, parts, state, {
       force_seven: true,
@@ -702,7 +647,7 @@ async function com33(com_context) {
       futa: 8,
     });
     if (tequip_of(target, 21))
-      append_term(parts, state, name_of('itemname', 26), 6);
+      add_label_check(parts, state, name_of('itemname', 26), 6);
     append_dirty_penalty(target, player, parts, state, { divider: 3 });
   });
   if (!result.passed) return 0;
@@ -778,7 +723,7 @@ async function com34_check(target, player) {
       dirty: { divider: 3, force_seven: true },
     });
     if (palam_of(target, 3) < PALAMLV[3])
-      append_term(parts, state, '润滑不足', -5);
+      add_label_check(parts, state, '润滑不足', -5);
     common_service_modifiers(target, player, parts, state, {
       lust_multiplier: 3,
       shame: 2,
@@ -789,13 +734,13 @@ async function com34_check(target, player) {
       futa: 4,
     });
     if (talent_of(target, 0))
-      append_term(parts, state, name_of('talentname', 0), -20);
+      add_label_check(parts, state, name_of('talentname', 0), -20);
     else if (exp_of(target, 0) < EXPLV[2])
-      append_term(parts, state, `${name_of('expname', 0)}不足`, -5);
+      add_label_check(parts, state, `${name_of('expname', 0)}不足`, -5);
     if (tequip_of(target, 21))
-      append_term(parts, state, name_of('itemname', 26), 6);
+      add_label_check(parts, state, name_of('itemname', 26), 6);
     if (tequip_of(target, 89) && !talent_of(target, 136)) {
-      append_term(parts, state, name_of('itemname', 22), -20);
+      add_label_check(parts, state, name_of('itemname', 22), -20);
     }
     append_dirty_penalty(target, player, parts, state, {
       divider: 3,
@@ -1019,7 +964,7 @@ async function com36_check(target, player) {
       dirty: { divider: 3 },
     });
     if (palam_of(target, 3) < PALAMLV[3])
-      append_term(parts, state, '润滑不足', -5);
+      add_label_check(parts, state, '润滑不足', -5);
     common_service_modifiers(target, player, parts, state, {
       lust_multiplier: 3,
       shame: 2,
@@ -1030,7 +975,7 @@ async function com36_check(target, player) {
       futa: 4,
     });
     if (tequip_of(target, 21))
-      append_term(parts, state, name_of('itemname', 26), 6);
+      add_label_check(parts, state, name_of('itemname', 26), 6);
     append_dirty_penalty(target, player, parts, state, { divider: 3 });
   });
   return result.passed;
@@ -1135,21 +1080,21 @@ async function com37(com_context) {
     const mark2 = value('mark', target, 2);
     const mark3 = value('mark', target, 3);
     if (mark1)
-      append_term(
+      add_label_check(
         parts,
         state,
         `${name_of('markname', 1)}LV${mark1}`,
         mark1 * 2,
       );
     if (mark2)
-      append_term(
+      add_label_check(
         parts,
         state,
         `${name_of('markname', 2)}LV${mark2}`,
         mark2 * 3,
       );
     if (mark3)
-      append_term(
+      add_label_check(
         parts,
         state,
         `${name_of('markname', 3)}LV${mark3}`,
@@ -1166,19 +1111,19 @@ async function com37(com_context) {
       fond: 5,
     });
     if (talent_of(target, 11))
-      append_term(parts, state, name_of('talentname', 11), -5);
+      add_label_check(parts, state, name_of('talentname', 11), -5);
     if (talent_of(target, 15))
-      append_term(parts, state, name_of('talentname', 15), -12);
+      add_label_check(parts, state, name_of('talentname', 15), -12);
     if (talent_of(target, 17))
-      append_term(parts, state, name_of('talentname', 17), 2);
+      add_label_check(parts, state, name_of('talentname', 17), 2);
     if (talent_of(target, 34))
-      append_term(parts, state, name_of('talentname', 34), -20);
+      add_label_check(parts, state, name_of('talentname', 34), -20);
     if (talent_of(target, 64))
-      append_term(parts, state, name_of('talentname', 64), 3);
+      add_label_check(parts, state, name_of('talentname', 64), 3);
     if (talent_of(player, 83))
-      append_term(parts, state, name_of('talentname', 83), 3);
+      add_label_check(parts, state, name_of('talentname', 83), 3);
     if (tequip_of(target, 89) && !talent_of(target, 136)) {
-      append_term(parts, state, name_of('itemname', 22), -20);
+      add_label_check(parts, state, name_of('itemname', 22), -20);
     }
     append_dirty_penalty(target, player, parts, state, {
       force_seven: true,

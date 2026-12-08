@@ -60,6 +60,15 @@ const {
   train_message_b,
   train_message_b_family,
 } = require('#/system/train/train-message');
+const {
+  add_abl_check,
+  add_item_check,
+  add_label_check,
+  add_mark_check,
+  add_palam_check,
+  add_talent_check,
+  judge_tail,
+} = require('#/system/train/action-check');
 const { com_order } = require('#/system/train/com-order');
 const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { confirm_condom } = require('#/system/train/com-condom');
@@ -95,13 +104,6 @@ const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
 const tequip = (id, i) => EraChara.get(id).tequip.get(i);
 const palam = (id, i) => EraChara.get(id).param.get(i);
 const exp = (id, i) => EraChara.get(id).exp.get(i);
-
-/** 判定行助手：把「= A … 实行值 V」的收尾段拼进 parts（com-caress.js 同款） */
-function push_judge_tail(parts, a, v) {
-  parts.push(` = ${a}`);
-  parts.push(a < v ? ' < ' : a === v ? ' = ' : ' > ');
-  parts.push(`实行值${v}`);
-}
 
 /** 目标角色的 SOURCE 读写 */
 function make_src_helpers(cid) {
@@ -1450,105 +1452,32 @@ async function com87({ target, player }) {
   const auto_success = tequip(target, 44) || (worn & p) !== 0; // 绳子/取下即自動成功
 
   if (!auto_success) {
-    let a = 0;
-    let s = 0;
     const { a: order_a, s: order_s, parts } = await com_order(0, 0);
-    a = order_a;
-    s = order_s;
-    const plus = () => {
-      if (s) parts.push(' + ');
-    };
-    const minus = () => parts.push(' - ');
+    const state = { a: order_a, s: order_s };
 
-    if (abl(target, 11)) {
-      plus();
-      a += abl(target, 11) * 3;
-      parts.push(
-        `${name_of('ablname', 11)}LV${abl(target, 11)}(${abl(target, 11) * 3})`,
-      );
-      s = 1;
-    }
-    if (abl(target, 21)) {
-      plus();
-      a += abl(target, 21) * 4;
-      parts.push(
-        `${name_of('ablname', 21)}LV${abl(target, 21)}(${abl(target, 21) * 4})`,
-      );
-      s = 1;
-    }
-    if (EraChara.get(target).mark.get(1) > 0) {
-      const mark1 = EraChara.get(target).mark.get(1);
-      plus();
-      a += mark1 * 3;
-      parts.push(`${name_of('markname', 1)}LV${mark1}(${mark1 * 3})`);
-      s = 1;
-    }
-    const l =
-      palam(target, 5) < PALAMLV[1]
-        ? 0
-        : palam(target, 5) < PALAMLV[2]
-          ? 1
-          : palam(target, 5) < PALAMLV[3]
-            ? 2
-            : palam(target, 5) < PALAMLV[4]
-              ? 3
-              : palam(target, 5) < PALAMLV[5]
-                ? 4
-                : 5;
-    if (l) {
-      plus();
-      a += l * 3;
-      parts.push(`${name_of('palamname', 5)}LV${l}(${l * 3})`);
-      s = 1;
-    }
-    if (tal(target, 23)) {
-      minus();
-      a -= 3;
-      parts.push(`${name_of('talentname', 23)}(3)`);
-      s = 1;
-    }
-    if (tal(target, 24)) {
-      minus();
-      a -= 3;
-      parts.push(`${name_of('talentname', 24)}(3)`);
-      s = 1;
-    }
-    if (tal(target, 40)) {
-      minus();
-      a -= 3;
-      parts.push(`${name_of('talentname', 40)}(3)`);
-      s = 1;
-    }
-    if (tal(target, 41)) {
-      plus();
-      a += 3;
-      parts.push(`${name_of('talentname', 41)}(3)`);
-      s = 1;
-    }
+    add_abl_check(parts, state, target, 11, 3); // 欲望
+    add_abl_check(parts, state, target, 21, 4); // 抖M气质
+    add_mark_check(parts, state, target, 1, 3); // 快乐刻印
+    add_palam_check(parts, state, target, 5, 3); // 欲情
+    add_talent_check(parts, state, target, 23, -3); // 好奇心（负项）
+    add_talent_check(parts, state, target, 24, -3); // 保守的（负项）
+    add_talent_check(parts, state, target, 40, -3); // 怯懦（负项）
+    add_talent_check(parts, state, target, 41, 3); // 大胆
+    // 爱慕（TALENT:85）+5
     if (tal(target, 85) && !era_flag.assiplay) {
-      plus();
-      a += 5;
-      parts.push(`${name_of('talentname', 85)}(5)`);
-      s = 1;
+      add_talent_check(parts, state, target, 85, 5);
     }
-    if (tequip(target, 21)) {
-      plus();
-      a += 8;
-      parts.push(`${name_of('itemname', 26)}(8)`);
-      s = 1;
-    }
+    if (tequip(target, 21)) add_item_check(parts, state, 26, 8); // 媚药
+    // 判定读 TALENT:88、打印读 TALENT:89：历史不一致，保留原样。
     if (tal(target, 88)) {
-      plus();
-      a += 10;
-      parts.push(`${name_of('talentname', 89)}(10)`);
-      s = 1;
+      add_label_check(parts, state, name_of('talentname', 89), 10);
     }
 
     const v = PIERCING_INSTALL_V[p];
-    push_judge_tail(parts, a, v);
+    judge_tail(parts, state.a, v);
     era.print(parts.join(''));
     await era.waitAnyKey();
-    if (a < v) {
+    if (state.a < v) {
       era.print('激烈的抵抗，没能装上。');
       await era.waitAnyKey();
       return 0;

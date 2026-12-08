@@ -55,6 +55,15 @@ const {
 } = require('#/utils/clothtype-utils');
 const { name_of } = require('#/utils/name-of');
 const { lose } = require('#/utils/deltabase-utils');
+const {
+  add_abl_check,
+  add_item_check,
+  add_label_check,
+  add_mark_check,
+  add_palam_check,
+  add_talent_check,
+  judge_tail,
+} = require('#/system/train/action-check');
 const { com_order } = require('#/system/train/com-order');
 const { adv_com_family, get_adv_com } = require('#/system/train/com-adv');
 const {
@@ -583,26 +592,11 @@ async function com2({ target, player }) {
  */
 const order_state = { a: 0, v: 0, y: 0 };
 
-/** 判定行助手：把「= A … 实行值 V」的收尾段拼进 parts。 */
-function push_judge_tail(parts, a, v) {
-  parts.push(` = ${a}`); // 累计值
-  parts.push(a < v ? ' < ' : a === v ? ' = ' : ' > '); // 三段分别追加，保证输出仍在同一行
-  parts.push(`实行值${v}`); // 实行值
-}
-
 /**
- * com3：自慰。
- * @returns {Promise<number>} 返回 1；判定不过返回 0
+ * com3 的指令名行：装备前缀 + 手淫/自慰拼成一行。
+ * @param {number} target 调教对象
  */
-async function com3(com_context) {
-  // 头部升格跳转（LOCAL = 3 → CASE 3：自慰 → 口交时自慰 → 125）
-  const jumped = await jump_advanced(3, com_context);
-  if (jumped !== false) {
-    return jumped;
-  }
-
-  const { target, player } = com_context;
-
+function print_com3_title(target) {
   // 指令名行（装备前缀 + 手淫/自慰拼成一行）
   let title = '';
   if (tequip(target, 53)) {
@@ -631,128 +625,30 @@ async function com3(com_context) {
         ? '手淫'
         : '自慰'),
   );
+}
 
-  // —— 执行判定 ——
-  let a = 0;
-  let s = 0;
+/**
+ * com3 的执行判定：打印明细行并等待确认。
+ * @param {{target: number}} com_context 指令上下文
+ * @returns {Promise<{a: number, v: number}|0>} 通过返回累计值/门槛，未通过返回 0
+ */
+async function com3_judge({ target }) {
   const { a: order_a, s: order_s, parts } = await com_order(0, 0);
-  a = order_a;
-  s = order_s;
+  const state = { a: order_a, s: order_s };
 
-  const abl = (i) => Math.floor(EraChara.get(target).abl.get(i));
-  const talent = (i) => EraChara.get(target).talent.get(i);
-  const plus = () => {
-    if (s) {
-      parts.push(' + ');
-    }
-  };
-  const minus = () => parts.push(' - ');
-
-  // ABL:11 欲望 ×3
-  if (abl(11)) {
-    plus();
-    a += abl(11) * 3;
-    parts.push(`${name_of('ablname', 11)}LV${abl(11)}(${abl(11) * 3})`);
-    s = 1;
-  }
-  // ABL:17 露出癖 ×4
-  if (abl(17)) {
-    plus();
-    a += abl(17) * 4;
-    parts.push(`${name_of('ablname', 17)}LV${abl(17)}(${abl(17) * 4})`);
-    s = 1;
-  }
-  // ABL:31 自慰中毒 ×3
-  if (abl(31)) {
-    plus();
-    a += abl(31) * 3;
-    parts.push(`${name_of('ablname', 31)}LV${abl(31)}(${abl(31) * 3})`);
-    s = 1;
-  }
-  // MARK:1 快乐刻印 ×3
-  const mark1 = Math.floor(EraChara.get(target).mark.get(1));
-  if (mark1) {
-    plus();
-    a += mark1 * 3;
-    parts.push(`${name_of('markname', 1)}LV${mark1}(${mark1 * 3})`);
-    s = 1;
-  }
-  // PALAM:5 欲情 ×3（L > 0 才进）
-  const palam5 = EraChara.get(target).param.get(5);
-  const lust_l =
-    palam5 < PALAMLV[1]
-      ? 0
-      : palam5 < PALAMLV[2]
-        ? 1
-        : palam5 < PALAMLV[3]
-          ? 2
-          : palam5 < PALAMLV[4]
-            ? 3
-            : palam5 < PALAMLV[5]
-              ? 4
-              : 5;
-  if (lust_l) {
-    plus();
-    a += lust_l * 3;
-    parts.push(`${name_of('palamname', 5)}LV${lust_l}(${lust_l * 3})`);
-    s = 1;
-  }
-  // 克制（TALENT:20）-5（负项不查 S）
-  if (talent(20)) {
-    minus();
-    a -= 5;
-    parts.push(`${name_of('talentname', 20)}(5)`);
-    s = 1;
-  }
-  // 害羞（TALENT:35）-5
-  if (talent(35)) {
-    minus();
-    a -= 5;
-    parts.push(`${name_of('talentname', 35)}(5)`);
-    s = 1;
-  }
-  // 不知羞耻（TALENT:36）+2
-  if (talent(36)) {
-    plus();
-    a += 2;
-    parts.push(`${name_of('talentname', 36)}(2)`);
-    s = 1;
-  }
-  // 容易自慰（TALENT:60）+5
-  if (talent(60)) {
-    plus();
-    a += 5;
-    parts.push(`${name_of('talentname', 60)}(5)`);
-    s = 1;
-  }
-  // 接受快感（TALENT:70）+5
-  if (talent(70)) {
-    plus();
-    a += 5;
-    parts.push(`${name_of('talentname', 70)}(5)`);
-    s = 1;
-  }
-  // 否定快感（TALENT:71）-5
-  if (talent(71)) {
-    minus();
-    a -= 5;
-    parts.push(`${name_of('talentname', 71)}(5)`);
-    s = 1;
-  }
-  // 露出狂（TALENT:89）+10
-  if (talent(89)) {
-    plus();
-    a += 10;
-    parts.push(`${name_of('talentname', 89)}(10)`);
-    s = 1;
-  }
-  // 媚药（TEQUIP:21，打印读 ITEMNAME:26）+8
-  if (tequip(target, 21)) {
-    plus();
-    a += 8;
-    parts.push(`${name_of('itemname', 26)}(8)`);
-    s = 1;
-  }
+  add_abl_check(parts, state, target, 11, 3); // 欲望
+  add_abl_check(parts, state, target, 17, 4); // 露出癖
+  add_abl_check(parts, state, target, 31, 3); // 自慰中毒
+  add_mark_check(parts, state, target, 1, 3); // 快乐刻印
+  add_palam_check(parts, state, target, 5, 3); // 欲情
+  add_talent_check(parts, state, target, 20, -5); // 克制
+  add_talent_check(parts, state, target, 35, -5); // 害羞
+  add_talent_check(parts, state, target, 36, 2); // 不知羞耻
+  add_talent_check(parts, state, target, 60, 5); // 容易自慰
+  add_talent_check(parts, state, target, 70, 5); // 接受快感
+  add_talent_check(parts, state, target, 71, -5); // 否定快感
+  add_talent_check(parts, state, target, 89, 10); // 露出狂
+  if (tequip(target, 21)) add_item_check(parts, state, 26, 8); // 媚药
 
   // 合计 + 实行值（公开+10、沐浴+3、振动+5、后庭振动+5）
   let v = 33;
@@ -768,19 +664,22 @@ async function com3(com_context) {
   if (tequip(target, 13)) {
     v += 5;
   }
-  push_judge_tail(parts, a, v);
+  judge_tail(parts, state.a, v);
   era.print(parts.join(''));
   await era.waitAnyKey(); // 等待确认
 
-  // 不可执行
-  if (a < v) {
-    return 0;
-  }
-  order_state.a = a; // train_message_b_3 读 A/V
-  order_state.v = v;
+  if (state.a < v) return 0; // 不可执行
 
-  await train_message_b();
+  return { a: state.a, v };
+}
 
+/**
+ * com3 的源计算（判定通过、B 文之后）：按 ABL/装备分档写 SOURCE 与系数。
+ * @param {{target: number}} com_context 指令上下文
+ */
+function com3_sources({ target }) {
+  const abl = (i) => Math.floor(EraChara.get(target).abl.get(i));
+  const palam5 = EraChara.get(target).param.get(5);
   const { src, set } = make_src_helpers(target);
   lose(target, 0, 5);
   lose(target, 1, 50);
@@ -1083,6 +982,25 @@ async function com3(com_context) {
       Math.floor(EraChara.get(target).param.get(3) / 2),
     );
   }
+}
+
+async function com3(com_context) {
+  // 头部升格跳转（LOCAL = 3 → CASE 3：自慰 → 口交时自慰 → 125）
+  const jumped = await jump_advanced(3, com_context);
+  if (jumped !== false) {
+    return jumped;
+  }
+
+  const { target, player } = com_context;
+  print_com3_title(target);
+
+  const judged = await com3_judge(com_context);
+  if (!judged) return 0;
+  order_state.a = judged.a; // train_message_b_3 读 A/V
+  order_state.v = judged.v;
+
+  await train_message_b();
+  com3_sources(com_context);
 
   // 经验增加（录像/野外 +2、通常 +1；首次 + 异常经验）
   if (tequip(target, 53) || tequip(target, 54)) {
@@ -1110,9 +1028,7 @@ async function com3(com_context) {
   era_tflag.set(200, 2); // 相当于屈服刻印 2
 
   return 1;
-}
-
-/**
+} /**
  * com4：口交(主)。
  * @returns {Promise<number>} 返回 1（升格跳转时为跳转目标的返回值）
  */
@@ -1374,7 +1290,6 @@ async function com6(com_context) {
   const { src, set } = make_src_helpers(target);
   const abl = (i) => Math.floor(EraChara.get(target).abl.get(i));
   const talent = (i) => EraChara.get(target).talent.get(i);
-  const palam5 = EraChara.get(target).param.get(5);
 
   // 头部升格跳转（LOCAL = 6 → CASE 6：正常位系 → 128 / 背后位系 → 133）
   const jumped = await jump_advanced(6, com_context);
@@ -1391,128 +1306,43 @@ async function com6(com_context) {
   const auto_success = abl(10) >= 2 || abl(16) >= 3 || Boolean(talent(85));
 
   if (!auto_success) {
-    // —— 判定段：com_order + 本指令贡献 ——
-    let a = 0;
-    let s = 0;
+    // —— 判定段：com_order + 本指令贡献（#880，action-check） ——
     const { a: order_a, s: order_s, parts } = await com_order(0, 0);
-    a = order_a;
-    s = order_s;
-    const plus = () => {
-      if (s) {
-        parts.push(' + ');
-      }
-    };
-    const minus = () => parts.push(' - ');
+    const state = { a: order_a, s: order_s };
 
-    // ABL:11 欲望 ×1
-    if (abl(11)) {
-      plus();
-      a += abl(11);
-      parts.push(`${name_of('ablname', 11)}LV${abl(11)}(${abl(11) * 1})`);
-      s = 1;
-    }
-    // ABL:16 侍奉精神 ×4
-    if (abl(16)) {
-      plus();
-      a += abl(16) * 4;
-      parts.push(`${name_of('ablname', 16)}LV${abl(16)}(${abl(16) * 4})`);
-      s = 1;
-    }
-    // MARK:1 快乐刻印 ×2
-    const mark1 = Math.floor(EraChara.get(target).mark.get(1));
-    if (mark1) {
-      plus();
-      a += mark1 * 2;
-      parts.push(`${name_of('markname', 1)}LV${mark1}(${mark1 * 2})`);
-      s = 1;
-    }
-    // PALAM:5 欲情 ×1（L > 0 才进）
-    const lust_l =
-      palam5 < PALAMLV[1]
-        ? 0
-        : palam5 < PALAMLV[2]
-          ? 1
-          : palam5 < PALAMLV[3]
-            ? 2
-            : palam5 < PALAMLV[4]
-              ? 3
-              : palam5 < PALAMLV[5]
-                ? 4
-                : 5;
-    if (lust_l) {
-      plus();
-      a += lust_l;
-      parts.push(`${name_of('palamname', 5)}LV${lust_l}(${lust_l * 1})`);
-      s = 1;
-    }
-    // 害羞（TALENT:35）-1
-    if (talent(35)) {
-      minus();
-      a -= 1;
-      parts.push(`${name_of('talentname', 35)}(1)`);
-      s = 1;
-    }
-    // 不怕污臭（TALENT:61）+1
-    if (talent(61)) {
-      plus();
-      a += 1;
-      parts.push(`${name_of('talentname', 61)}(1)`);
-      s = 1;
-    }
-    // 反感污臭（TALENT:62）-1
-    if (talent(62)) {
-      minus();
-      a -= 1;
-      parts.push(`${name_of('talentname', 62)}(1)`);
-      s = 1;
-    }
-    // 献身的（TALENT:63）+6
-    if (talent(63)) {
-      plus();
-      a += 6;
-      parts.push(`${name_of('talentname', 63)}(6)`);
-      s = 1;
-    }
-    // 否定快感（TALENT:71）-1
-    if (talent(71)) {
-      minus();
-      a -= 1;
-      parts.push(`${name_of('talentname', 71)}(1)`);
-      s = 1;
-    }
-    // 爱慕（TALENT:85）且主人亲自调教 +5
+    add_abl_check(parts, state, target, 11, 1); // 欲望
+    add_abl_check(parts, state, target, 16, 4); // 侍奉精神
+    add_mark_check(parts, state, target, 1, 2); // 快乐刻印
+    add_palam_check(parts, state, target, 5, 1); // 欲情
+    add_talent_check(parts, state, target, 35, -1); // 害羞
+    add_talent_check(parts, state, target, 61, 1); // 不怕污臭
+    add_talent_check(parts, state, target, 62, -1); // 反感污臭
+    add_talent_check(parts, state, target, 63, 6); // 献身的
+    add_talent_check(parts, state, target, 71, -1); // 否定快感
+    // 爱慕（TALENT:85）且主人亲自调教 +5（旧段把 S 置 5，数值只作分隔标志）
     if (talent(85) && era_flag.assiplay === 0) {
-      plus();
-      a += 5;
-      parts.push(`${name_of('talentname', 85)}(5)`);
-      s = 5;
+      add_talent_check(parts, state, target, 85, 5);
     }
     // 兽奸（TEQUIP:89）且非牝犬（TALENT:136）-15；
     // 打印值为 10，与实际扣减的 15 不一致，保留此行为。
     if (tequip(target, 89) && !talent(136)) {
-      minus();
-      a -= 15;
-      parts.push(`${name_of('itemname', 22)}(10)`);
-      s = 1;
+      add_item_check(parts, state, 22, -15, 10);
     }
     // Y 重算 + 污垢说明（脏、名字、(Y)）
     y = kiss_stain_penalty(target, player);
     if (y) {
-      minus();
-      a -= y;
       const stain_name = talent(61)
         ? name_of('talentname', 61)
         : talent(62)
           ? name_of('talentname', 62)
           : '';
-      parts.push(`脏、${stain_name}(${y})`);
-      s = 1;
+      add_label_check(parts, state, `脏、${stain_name}`, -y, y);
     }
     // 合计（15 以上可执行）
-    push_judge_tail(parts, a, 15);
+    judge_tail(parts, state.a, 15);
     era.print(parts.join(''));
     await era.waitAnyKey(); // 等待确认
-    if (a < 15) {
+    if (state.a < 15) {
       return 0; // 不可执行
     }
   }
@@ -1619,152 +1449,49 @@ async function com7({ target, player }) {
   const { src, set } = make_src_helpers(target);
   const abl = (i) => Math.floor(EraChara.get(target).abl.get(i));
   const talent = (i) => EraChara.get(target).talent.get(i);
-  const palam5 = EraChara.get(target).param.get(5);
 
   // 指令名行（公开前缀）
   era.print(`${tequip(target, 53) ? '公开' : ''}自己扒开`);
 
-  // —— 执行判定（无自动成功路径） ——
-  let a = 0;
-  let s = 0;
+  // —— 执行判定：com_order + 本指令贡献（无自动成功路径，#880） ——
   const { a: order_a, s: order_s, parts } = await com_order(0, 0);
-  a = order_a;
-  s = order_s;
-  const plus = () => {
-    if (s) {
-      parts.push(' + ');
-    }
-  };
-  const minus = () => parts.push(' - ');
+  const state = { a: order_a, s: order_s };
 
-  // ABL:11 欲望 ×3
-  if (abl(11)) {
-    plus();
-    a += abl(11) * 3;
-    parts.push(`${name_of('ablname', 11)}LV${abl(11)}(${abl(11) * 3})`);
-    s = 1;
-  }
-  // ABL:2 私处感觉 ×2
-  if (abl(2)) {
-    plus();
-    a += abl(2) * 2;
-    parts.push(`${name_of('ablname', 2)}LV${abl(2)}(${abl(2) * 2})`);
-    s = 1;
-  }
-  // ABL:16 侍奉精神 ×4
-  if (abl(16)) {
-    plus();
-    a += abl(16) * 4;
-    parts.push(`${name_of('ablname', 16)}LV${abl(16)}(${abl(16) * 4})`);
-    s = 1;
-  }
-  // ABL:17 露出癖 ×3
-  if (abl(17)) {
-    plus();
-    a += abl(17) * 3;
-    parts.push(`${name_of('ablname', 17)}LV${abl(17)}(${abl(17) * 3})`);
-    s = 1;
-  }
-  // ABL:31 自慰中毒 ×3
-  if (abl(31)) {
-    plus();
-    a += abl(31) * 3;
-    parts.push(`${name_of('ablname', 31)}LV${abl(31)}(${abl(31) * 3})`);
-    s = 1;
-  }
+  add_abl_check(parts, state, target, 11, 3); // 欲望
+  add_abl_check(parts, state, target, 2, 2); // 私处感觉
+  add_abl_check(parts, state, target, 16, 4); // 侍奉精神
+  add_abl_check(parts, state, target, 17, 3); // 露出癖
+  add_abl_check(parts, state, target, 31, 3); // 自慰中毒
   // 润滑不足（PALAM:3 < PALAMLV:3）-5（打印是字面量「润滑不足」）
   if (EraChara.get(target).param.get(3) < PALAMLV[3]) {
-    minus();
-    a -= 5;
-    parts.push(`润滑不足(5)`);
-    s = 1;
+    add_label_check(parts, state, '润滑不足', -5);
   }
-  // PALAM:5 欲情 ×3
-  const lust_l =
-    palam5 < PALAMLV[1]
-      ? 0
-      : palam5 < PALAMLV[2]
-        ? 1
-        : palam5 < PALAMLV[3]
-          ? 2
-          : palam5 < PALAMLV[4]
-            ? 3
-            : palam5 < PALAMLV[5]
-              ? 4
-              : 5;
-  if (lust_l) {
-    plus();
-    a += lust_l * 3;
-    parts.push(`${name_of('palamname', 5)}LV${lust_l}(${lust_l * 3})`);
-    s = 1;
-  }
-  // 害羞（TALENT:35）-2
-  if (talent(35)) {
-    minus();
-    a -= 2;
-    parts.push(`${name_of('talentname', 35)}(2)`);
-    s = 1;
-  }
-  // 不知羞耻（TALENT:36）+2
-  if (talent(36)) {
-    plus();
-    a += 2;
-    parts.push(`${name_of('talentname', 36)}(2)`);
-    s = 1;
-  }
-  // 接受快感（TALENT:70）+5
-  if (talent(70)) {
-    plus();
-    a += 5;
-    parts.push(`${name_of('talentname', 70)}(5)`);
-    s = 1;
-  }
-  // 否定快感（TALENT:71）-5
-  if (talent(71)) {
-    minus();
-    a -= 5;
-    parts.push(`${name_of('talentname', 71)}(5)`);
-    s = 1;
-  }
-  // 露出狂（TALENT:89）+10
-  if (talent(89)) {
-    plus();
-    a += 10;
-    parts.push(`${name_of('talentname', 89)}(10)`);
-    s = 1;
-  }
+  add_palam_check(parts, state, target, 5, 3); // 欲情
+  add_talent_check(parts, state, target, 35, -2); // 害羞
+  add_talent_check(parts, state, target, 36, 2); // 不知羞耻
+  add_talent_check(parts, state, target, 70, 5); // 接受快感
+  add_talent_check(parts, state, target, 71, -5); // 否定快感
+  add_talent_check(parts, state, target, 89, 10); // 露出狂
   // 处女（TALENT:0）-20 / 私处经验不足（EXP:0 < EXPLV:2）-5
   if (talent(0)) {
-    minus();
-    a -= 20;
-    parts.push(`${name_of('talentname', 0)}(20)`);
-    s = 1;
+    add_talent_check(parts, state, target, 0, -20);
   } else if (EraChara.get(target).exp.get(0) < EXPLV[2]) {
-    minus();
-    a -= 5;
-    parts.push(`${name_of('expname', 0)} 不足(5)`);
-    s = 1;
+    add_label_check(parts, state, `${name_of('expname', 0)} 不足`, -5);
   }
-  // 媚药（TEQUIP:21，打印读 ITEMNAME:26）+6
-  if (tequip(target, 21)) {
-    plus();
-    a += 6;
-    parts.push(`${name_of('itemname', 26)}(6)`);
-    s = 1;
-  }
+  if (tequip(target, 21)) add_item_check(parts, state, 26, 6); // 媚药
 
   // 合计（22 以上可执行；公开 +10）
   let v = 22;
   if (tequip(target, 53)) {
     v += 10;
   }
-  push_judge_tail(parts, a, v);
+  judge_tail(parts, state.a, v);
   era.print(parts.join(''));
   await era.waitAnyKey(); // 等待确认
-  if (a < v) {
+  if (state.a < v) {
     return 0;
   }
-  order_state.a = a;
+  order_state.a = state.a;
   order_state.v = v;
 
   await train_message_b();

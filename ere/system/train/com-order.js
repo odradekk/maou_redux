@@ -18,8 +18,8 @@
  * 实行值收在同一个 PRINT 行里），ere 引擎
  * 每次 print 即一行——#214 的逐段 print 形状会把一行明细拆成十几行，由
  * 第一个消费者（#219 的 COM3/6/7）实现时翻出。调用方把 parts 与自己的
- * 贡献、` = A … 实行值 V` 收尾拼接后一次 era.print（com-caress.js 的
- * push_judge_tail）。
+ * 贡献、` = A … 实行值 V` 收尾拼接后一次 era.print（收尾用 action-check 的
+ * judge_tail，逐项贡献用同模块的 add_*_check；#880）。
  *
  * A/S 是单字母全局变量（跨函数共享、不进存档）。ere 侧不落表
  * （era_flag 的 flag 槽位是持久存档面，暂存计算值不进存档；全库无
@@ -49,30 +49,15 @@
  * 值域 0 时六档全不进）。
  */
 
-const { PALAMLV } = require('#/data/palam-level-const');
+const {
+  add_abl_check,
+  add_label_check,
+  add_mark_check,
+  add_palam_check,
+  add_talent_check,
+} = require('#/system/train/action-check');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { name_of } = require('#/utils/name-of');
-
-/** PALAM 的贡献阶梯（恭顺/恐怖同一形状）：值 → L（0..5） */
-function palam_ladder(value) {
-  if (value < PALAMLV[1]) {
-    return 0;
-  }
-  if (value < PALAMLV[2]) {
-    return 1;
-  }
-  if (value < PALAMLV[3]) {
-    return 2;
-  }
-  if (value < PALAMLV[4]) {
-    return 3;
-  }
-  if (value < PALAMLV[5]) {
-    return 4;
-  }
-  return 5;
-}
 
 /**
  * com_order：全部指令共通的实行值贡献明细。
@@ -86,136 +71,38 @@ function palam_ladder(value) {
 async function com_order(a = 0, s = 0) {
   const target = era_flag.target;
   const player = era_flag.player;
-  const abl = (i) => EraChara.get(target).abl.get(i);
+  const parts = [];
+  const state = { a, s };
   const talent = (i) => EraChara.get(target).talent.get(i);
   const p_talent = (i) => EraChara.get(player).talent.get(i);
-  const mark = (i) => EraChara.get(target).mark.get(i);
-  const palam = (i) => EraChara.get(target).param.get(i);
-  // 明细段累积（#219 起：不打印，返回给调用方拼整行——见接触面注）
-  const parts = [];
-  // 「 + 」分隔（SIF S 才打——首项不打）；负贡献段一律不查 S
-  // （负项的 PRINT " - " 无 SIF S 前置，首项即负时行首带 " - "）
-  const plus = () => {
-    if (s) {
-      parts.push(' + ');
-    }
-  };
-  const raw_minus = () => parts.push(' - ');
 
   // —— 调教对象的能力 ——
-  // ABL:10 顺从 ×4
-  if (abl(10)) {
-    plus();
-    a += abl(10) * 4;
-    parts.push(`${name_of('ablname', 10)}LV${abl(10)}(${abl(10) * 4})`);
-    s = 1;
-  }
-  // ABL:21 抖M气质 ×2
-  if (abl(21)) {
-    plus();
-    a += abl(21) * 2;
-    parts.push(`${name_of('ablname', 21)}LV${abl(21)}(${abl(21) * 2})`);
-    s = 1;
-  }
+  add_abl_check(parts, state, target, 10, 4); // 顺从
+  add_abl_check(parts, state, target, 21, 2); // 抖M气质
 
   // —— 百合调教：调教者与对象皆非男人（TALENT:122 男人）——
   if (p_talent(122) === 0 && talent(122) === 0) {
-    // ABL:22 百合气质 ×3
-    if (abl(22)) {
-      plus();
-      a += abl(22) * 3;
-      parts.push(`${name_of('ablname', 22)}LV${abl(22)}(${abl(22) * 3})`);
-      s = 1;
-    }
-    // ABL:33 百合中毒 ×3
-    if (abl(33)) {
-      plus();
-      a += abl(33) * 3;
-      parts.push(`${name_of('ablname', 33)}LV${abl(33)}(${abl(33) * 3})`);
-      s = 1;
-    }
-    // TALENT:81 双性恋 +10
-    if (talent(81)) {
-      plus();
-      a += 10;
-      parts.push(`${name_of('talentname', 81)}(10)`);
-      s = 1;
-    }
-    // TALENT:23 好奇心 +7
-    if (talent(23)) {
-      plus();
-      a += 7;
-      parts.push(`${name_of('talentname', 23)}(7)`);
-      s = 1;
-    }
-    // TALENT:24 保守的 -13（不查 S）
-    if (talent(24)) {
-      raw_minus();
-      a -= 13;
-      parts.push(`${name_of('talentname', 24)}(13)`);
-      s = 1;
-    }
+    add_abl_check(parts, state, target, 22, 3); // 百合气质
+    add_abl_check(parts, state, target, 33, 3); // 百合中毒
+    add_talent_check(parts, state, target, 81, 10); // 双性恋
+    add_talent_check(parts, state, target, 23, 7); // 好奇心
+    add_talent_check(parts, state, target, 24, -13); // 保守的（负项，行首也打 " - "）
   } else {
-    // TALENT:23 好奇心 +5
-    if (talent(23)) {
-      plus();
-      a += 5;
-      parts.push(`${name_of('talentname', 23)}(5)`);
-      s = 1;
-    }
-    // TALENT:24 保守的 -10（不查 S）
-    if (talent(24)) {
-      raw_minus();
-      a -= 10;
-      parts.push(`${name_of('talentname', 24)}(10)`);
-      s = 1;
-    }
+    add_talent_check(parts, state, target, 23, 5); // 好奇心
+    add_talent_check(parts, state, target, 24, -10); // 保守的（负项）
   }
 
-  // —— 刻印（刻印表序号 0=苦痛 1=快乐 2=屈服 3=反抗，
-  //    判定行逐项对得上）——
-  // MARK:0 苦痛刻印 ×5
-  if (mark(0)) {
-    plus();
-    a += mark(0) * 5;
-    parts.push(`${name_of('markname', 0)}LV${mark(0)}(${mark(0) * 5})`);
-    s = 1;
-  }
+  // —— 刻印（刻印表序号 0=苦痛 1=快乐 2=屈服 3=反抗，判定行逐项对得上）——
+  add_mark_check(parts, state, target, 0, 5); // 苦痛刻印
   // 刻印 T 系数：高姿态(15)→4 / 低姿态(17)→1 / 其他→2（旧称「自尊心」，
   // 素质表 15 号名是「高姿态」——打印读表，此处从表）
   const t = talent(15) ? 4 : talent(17) ? 1 : 2;
-  // MARK:2 屈服刻印 ×3×T
-  if (mark(2)) {
-    plus();
-    a += mark(2) * 3 * t;
-    parts.push(`${name_of('markname', 2)}LV${mark(2)}(${mark(2) * 3 * t})`);
-    s = 1;
-  }
-  // MARK:3 反抗刻印 -2×T（不查 S）
-  if (mark(3)) {
-    raw_minus();
-    a -= mark(3) * 2 * t;
-    parts.push(`${name_of('markname', 3)}LV${mark(3)}(${mark(3) * 2 * t})`);
-    s = 1;
-  }
+  add_mark_check(parts, state, target, 2, 3 * t); // 屈服刻印
+  add_mark_check(parts, state, target, 3, -2 * t); // 反抗刻印（负项）
 
   // —— 参数 ——
-  // PALAM:4 恭顺 L×3
-  const l_ju = palam_ladder(palam(4));
-  if (l_ju) {
-    plus();
-    a += l_ju * 3;
-    parts.push(`${name_of('palamname', 4)}LV${l_ju}(${l_ju * 3})`);
-    s = 1;
-  }
-  // PALAM:10 恐怖 L×3
-  const l_fear = palam_ladder(palam(10));
-  if (l_fear) {
-    plus();
-    a += l_fear * 3;
-    parts.push(`${name_of('palamname', 10)}LV${l_fear}(${l_fear * 3})`);
-    s = 1;
-  }
+  add_palam_check(parts, state, target, 4, 3); // 恭顺
+  add_palam_check(parts, state, target, 10, 3); // 恐怖
 
   // —— 调教对象的素质（负项一律不查 S——行首 " - "，保留）——
   // [素质号, 贡献]：反抗心-5 刚强-5 坦率+5 高姿态-15 低姿态+5 爱表现+2
@@ -235,16 +122,7 @@ async function com_order(a = 0, s = 0) {
     [86, 8],
   ];
   for (const [id, contrib] of TARGET_TALENTS) {
-    if (talent(id)) {
-      if (contrib > 0) {
-        plus();
-      } else {
-        raw_minus();
-      }
-      a += contrib;
-      parts.push(`${name_of('talentname', id)}(${Math.abs(contrib)})`);
-      s = 1;
-    }
+    add_talent_check(parts, state, target, id, contrib);
   }
 
   // —— 调教者的素质（全为正、全查 S）——
@@ -257,49 +135,26 @@ async function com_order(a = 0, s = 0) {
     [118, 1],
   ];
   for (const [id, contrib] of PLAYER_TALENTS) {
-    if (p_talent(id)) {
-      plus();
-      a += contrib;
-      parts.push(`${name_of('talentname', id)}(${contrib})`);
-      s = 1;
-    }
+    add_talent_check(parts, state, player, id, contrib);
   }
 
   // —— 相性：R = NO:PLAYER，RELATION:R 六档（负档不查 S）——
   const relation = EraChara.get(target).relation_to(player) || 0;
   if (relation > 0 && relation < 30) {
-    raw_minus();
-    a -= 10;
-    parts.push('相性最差(10)');
-    s = 1;
+    add_label_check(parts, state, '相性最差', -10);
   } else if (relation > 0 && relation < 70) {
-    raw_minus();
-    a -= 6;
-    parts.push('相性较差(6)');
-    s = 1;
+    add_label_check(parts, state, '相性较差', -6);
   } else if (relation > 0 && relation < 100) {
-    raw_minus();
-    a -= 3;
-    parts.push('相性不怎么样(3)');
-    s = 1;
+    add_label_check(parts, state, '相性不怎么样', -3);
   } else if (relation >= 100 && relation < 130) {
-    plus();
-    a += 3;
-    parts.push('相性还行(3)');
-    s = 1;
+    add_label_check(parts, state, '相性还行', 3);
   } else if (relation >= 100 && relation < 170) {
-    plus();
-    a += 6;
-    parts.push('相性较好(6)');
-    s = 1;
+    add_label_check(parts, state, '相性较好', 6);
   } else if (relation >= 100 && relation >= 170) {
-    plus();
-    a += 10;
-    parts.push('相性最好(10)');
-    s = 1;
+    add_label_check(parts, state, '相性最好', 10);
   }
 
-  return { a, s, parts };
+  return { a: state.a, s: state.s, parts };
 }
 
 module.exports = { com_order };

@@ -365,6 +365,11 @@ test('com3：判定段的一行形式与 A/V 门槛（不过 → RETURN 0，B �
   const judge = fixture.text_lines().find((l) => l.includes('实行值33'));
   assert(judge, '判定行输出（一行）');
   assert.ok(judge.endsWith(' = 42 > 实行值33'), '判定算术');
+  assert.equal(
+    judge,
+    '顺从LV1(4) + 抖M气质LV3(6) + 苦痛刻印LV1(5) + 屈服刻印LV2(12) - 反抗刻印LV1(4) + 欲望LV1(3) + 露出癖LV1(4) + 快乐刻印LV2(6) + 欲情LV2(6) = 42 > 实行值33',
+    '整行逐字（#880 明细改由 action-check 拼装后仍与手抄时代一致）',
+  );
   // B 分支 3 读 A/V：42 > 33 且 < 50 → 「在…命令下、开始了自慰。」
   assert(
     fixture
@@ -496,6 +501,11 @@ test('com6：判定段算术（29 > 15）；SOURCE:8 由 Y 决定', async () => 
   assert.equal(result, 1);
   const judge = fixture.text_lines().find((l) => l.includes('实行值15'));
   assert.ok(judge.endsWith(' = 29 > 实行值15'), '判定算术');
+  assert.equal(
+    judge,
+    '顺从LV1(4) + 抖M气质LV3(6) + 苦痛刻印LV1(5) + 屈服刻印LV2(12) - 反抗刻印LV1(4) + 欲望LV1(1) + 快乐刻印LV2(4) + 欲情LV1(1) = 29 > 实行值15',
+    '整行逐字（#880）',
+  );
   // Y = 0（主人口污未种）→ SOURCE:8 = 10，侍奉精神 0 档再 ×4.00 → 40
   assert.equal(fixture.store.get('source:31:8'), 40);
   // ABL:16 = 0 档 [50, 10]，再过 ABL:12（技巧）0 档 ×0.50 → 25 / 5
@@ -560,6 +570,11 @@ test('com7：判定段（22 门槛）与 ABL 分档的源；B 文的没毛前缀
   // - 润滑不足(5) + 欲情LV1(3) - 私处经验不足(5) = 25
   const judge = fixture.text_lines().find((l) => l.includes('实行值22'));
   assert.ok(judge.endsWith(' = 25 > 实行值22'), '判定算术');
+  assert.equal(
+    judge,
+    '顺从LV1(4) + 抖M气质LV3(6) + 私处感觉LV2(4) + 侍奉精神LV3(12) + 露出癖LV2(6) - 润滑不足(5) + 欲情LV1(3) - 私处经验 不足(5) = 25 > 实行值22',
+    '整行逐字（#880）',
+  );
   assert(judge.includes(' - 润滑不足(5)'), '润滑不足的负项（字面量名）');
   assert(judge.includes(' - 私处经验 不足(5)'), '经验不足的负项');
   assert(judge.includes(' + 侍奉精神LV3(12)'));
