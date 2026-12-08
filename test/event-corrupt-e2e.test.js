@@ -9,6 +9,11 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
+
+// 部分用例会执行 K0/K1/K2 口上；正文在 .kojo，没有引擎解析器就在用例内跳过
+// （跳过数进 test/engine-skip-baseline.txt）。
+const engine = load_engine_bundle();
 const {
   load_modules,
   register_handlers,
@@ -171,7 +176,11 @@ test('端到端：角色堕落长跑（调教回路闭合与刻印推进）', as
   await run_corrupt_path();
 });
 
-test('端到端：角色堕落后完成奴隶出售全链', async () => {
+test('端到端：角色堕落后完成奴隶出售全链', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K0/K1/K2 口上正文在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   const { fixture, era_flag } = await run_corrupt_path();
 
   // 接续调教结果补到出售资格门槛；这些值也给出独立可复算的估价：

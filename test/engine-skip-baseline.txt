@@ -136,7 +136,7 @@
 # train-static-tables/variable-yml 的逐字段比对用例）与新增 chara-load 的 8 个
 # 引擎门控用例对冲后，现为 70（6923 = 6853 过 + 70 跳过 + 0 挂，
 # ERE_ENGINE_ASAR=none 实测）。
-148
+652
 # #835（四张表移出静态数据）复测：−5（chara-name-list.test.js 的六个引擎门控
 # 用例里留 1 个）——固定的 3,264 条固定名搬成 ere/data/chara-name-const.js 的
 # 常量表后，「NameList.yml 装载零告警」「引擎真寻址读出真名字」「三种范围各
@@ -248,3 +248,11 @@
 # （K7 照常跑）；event-ending2-e2e 的「新档从标题走到 ENDING_2」1 条（TURNEND
 # 走到 ENTERENEMY 的 K4 口上）。只跳这些用例，文件里其余用例照常。
 # 310 + 11 = 321。
+
+# #895（K0/K1/K2 口上正文推广迁进 .kojo）：合并 #893（K4/K12/K13 三个测试文件
+# 整文件门控）后按 ERE_ENGINE_ASAR=none npm test 实测 # skipped：321 -> 652
+# （+331）。构成：kojo-k0-tender +236、kojo-k1-confident +57、kojo-k2-timid +34，
+# 另 cross-stubs +1（慈爱来袭 SEARCH_FAMILY）、event-corrupt-e2e +1（堕落出售
+# 全链）、sell-maturo +1（14 个活动口上的成熟出售），以及 kojo-system #213
+# 那条 +1；event-ending2-e2e 的对应用例与 NTR_KOUJO 那条已由 #893 的 K4 门控
+# 覆盖，不重复计。有引擎 present 基线仍为 0。

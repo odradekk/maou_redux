@@ -10,14 +10,20 @@
  */
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+const { test: node_test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
 const {
   load_modules,
   register_handlers,
 } = require('./helpers/event-registration');
 const { join_slave_chara, preset_chara_0 } = require('./helpers/chara');
+
+// 口上正文已搬进 .kojo（#895）：装载篇目要用引擎自己的解析器（#891 的夹具
+// 链路），无引擎环境整文件跳过；跳过数记在 test/engine-skip-baseline.txt。
+const engine = load_engine_bundle();
+const test = engine ? node_test : node_test.skip;
 
 async function setup_k2(seed) {
   const fixture = create_era_fixture();

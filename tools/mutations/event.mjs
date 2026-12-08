@@ -639,7 +639,7 @@ export default [
     find: "  era.drawLine({ content: 'GAMEOVER' });",
     replace: '  // 变异：GAMEOVER 分隔行删',
     tests: ['page-ending', 'event-ending2-e2e'],
-    must_mention: 'GAMEOVER 分隔行',
+    must_mention: 'GAMEOVER 分隔线（drawLine 的中央标签）',
   },
   {
     desc: 'M443 ending_2 横幅末行删除（「带着一丝不易察觉的微笑……」）',
@@ -647,7 +647,7 @@ export default [
     find: "  era.print('｜　　　带着一丝不易察觉的微笑，再次陷入了封印的沉睡之中　　｜');",
     replace: '  // 变异：横幅末行删',
     tests: ['page-ending', 'event-ending2-e2e'],
-    must_mention: '横幅末行',
+    must_mention: '横幅 5 行 + 封印播报 + 空行（两个尾随空格）逐字',
   },
   {
     desc: 'M444 ending_2 的仪式性 INPUT 删除',
