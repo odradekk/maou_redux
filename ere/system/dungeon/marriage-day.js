@@ -17,7 +17,6 @@ const {
 } = require('#/system/dungeon/dungeon-lovers');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
-const { pick } = require('#/utils/list-utils');
 const { she } = require('#/utils/chara-utils');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
@@ -29,6 +28,21 @@ const {
   battle_column,
 } = require('#/system/dungeon/battle-state');
 const { SETTING_MASK } = require('#/data/setting-const');
+const marriage_beast_kojo = require('#/kojo/marriage-day/beast.kojo');
+const marriage_brain_kojo = require('#/kojo/marriage-day/brain.kojo');
+const marriage_common_kojo = require('#/kojo/marriage-day/common.kojo');
+const marriage_dog_kojo = require('#/kojo/marriage-day/dog.kojo');
+const marriage_faily_kojo = require('#/kojo/marriage-day/faily.kojo');
+const marriage_giant_kojo = require('#/kojo/marriage-day/giant.kojo');
+const marriage_girl_kojo = require('#/kojo/marriage-day/girl.kojo');
+const marriage_horse_kojo = require('#/kojo/marriage-day/horse.kojo');
+const marriage_insect_kojo = require('#/kojo/marriage-day/insect.kojo');
+const marriage_ivy_kojo = require('#/kojo/marriage-day/ivy.kojo');
+const marriage_man_kojo = require('#/kojo/marriage-day/man.kojo');
+const marriage_orc_kojo = require('#/kojo/marriage-day/orc.kojo');
+const marriage_slime_kojo = require('#/kojo/marriage-day/slime.kojo');
+const marriage_syokusyu_kojo = require('#/kojo/marriage-day/syokusyu.kojo');
+const marriage_you_kojo = require('#/kojo/marriage-day/you.kojo');
 
 const marriage_name = (cid) => item_name(EraChara.get(cid).cflag.spouse || 0);
 const talent_name = (index) => era.get(`talentname:${index}`) ?? '';
@@ -100,14 +114,17 @@ async function marriage_day(cid, rand = default_rand, restart_turnend = true) {
     marriage_chara = search_family(cid, 'MARRIAGE');
     spouse_name = marriage_chara < 0 ? '奴隶' : chara_name(marriage_chara);
   }
-  await era.printAndWait(`*${chara_name(cid)}和${spouse_name}的结婚生活*`);
+  await marriage_common_kojo['marriage_day_1']({
+    TARGET: String(chara_name(cid)),
+    SPOUSE_NAME: String(spouse_name),
+  });
 
   if (EraChara.get(cid).talent.pregnant) {
-    await era.printAndWait('夫妇俩人期待着孩子的出生。');
+    await marriage_common_kojo['marriage_day_2']({});
     return 0;
   }
   if (EraChara.get(cid).talent.nursing_child) {
-    await era.printAndWait('夫妇俩人期待着孩子的长大。');
+    await marriage_common_kojo['marriage_day_3']({});
     return 0;
   }
 
@@ -153,7 +170,7 @@ async function marriage_day(cid, rand = default_rand, restart_turnend = true) {
     (EraChara.get(cid).cflag.special_costume_type || 0) !== 79 &&
     ![2, 3, 4].includes(monster_kind)
   ) {
-    await era.printAndWait('【处女丧失】');
+    await marriage_common_kojo['marriage_day_4']({});
     EraChara.get(cid).talent.virgin = 0; // TALENT[0]（跨域写，属主 chara）
   }
 
@@ -180,7 +197,9 @@ async function marriage_day(cid, rand = default_rand, restart_turnend = true) {
 
 // marriage_day_dog
 async function marriage_day_dog(cid, y = 1, rand = default_rand) {
-  await era.printAndWait(`${chara_name(cid)}和野狗在狗屋生活着。`);
+  await marriage_dog_kojo['marriage_day_dog_1']({
+    TARGET: String(chara_name(cid)),
+  });
 
   if (
     cid === 0 &&
@@ -195,23 +214,23 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
         era_flag.clothing_system) ||
       EraChara.get(cid).talent.male == 1
     ) {
-      await era.printAndWait(
-        `${chara_name(cid)}抱着野狗，肛门完全接收了野狗的阴茎。`,
-      );
-      era.print(`肛门经验+${y}`);
+      await marriage_dog_kojo['marriage_day_dog_2']({
+        TARGET: String(chara_name(cid)),
+      });
+      marriage_dog_kojo['marriage_day_dog_3']({ Y: String(y) });
       // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
       EraChara.get(cid).exp.anal_exp += y;
-      await era.printAndWait(`兽奸经验+${y}`);
+      await marriage_dog_kojo['marriage_day_dog_4']({ Y: String(y) });
       // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
       EraChara.get(cid).exp.bestiality_exp += y;
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}抱着野狗，完全接收了野狗的阴茎。`,
-      );
-      era.print(`私处经验+${y}`);
+      await marriage_dog_kojo['marriage_day_dog_5']({
+        TARGET: String(chara_name(cid)),
+      });
+      marriage_dog_kojo['marriage_day_dog_6']({ Y: String(y) });
       // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
       EraChara.get(cid).exp.vagina_exp += y;
-      await era.printAndWait(`兽奸经验+${y}`);
+      await marriage_dog_kojo['marriage_day_dog_7']({ Y: String(y) });
       // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
       EraChara.get(cid).exp.bestiality_exp += y;
       // CFLAG[106] + = y（变量语义：CFLAG 族，(cid)[106] +）
@@ -247,11 +266,17 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
     description += '和野狗';
 
     if (rand(3) == 0) {
-      await era.printAndWait(`${description}发情交尾着。`);
+      await marriage_dog_kojo['marriage_day_dog_8']({
+        DESCRIPTION: String(description),
+      });
     } else if (rand(2) == 0) {
-      await era.printAndWait(`${description}交配着。`);
+      await marriage_dog_kojo['marriage_day_dog_9']({
+        DESCRIPTION: String(description),
+      });
     } else {
-      await era.printAndWait(`${description}爱爱着。`);
+      await marriage_dog_kojo['marriage_day_dog_10']({
+        DESCRIPTION: String(description),
+      });
     }
 
     if (
@@ -261,10 +286,10 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
         era_flag.clothing_system) ||
       EraChara.get(cid).talent.male == 1
     ) {
-      era.print(`肛门经验+${y}`);
+      marriage_dog_kojo['marriage_day_dog_11']({ Y: String(y) });
       // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
       EraChara.get(cid).exp.anal_exp += y;
-      await era.printAndWait(`兽奸经验+${y}`);
+      await marriage_dog_kojo['marriage_day_dog_12']({ Y: String(y) });
       // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
       EraChara.get(cid).exp.bestiality_exp += y;
 
@@ -274,14 +299,14 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
       // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[2] +）
       EraChara.get(cid).jewel.anus +=
         EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      await era.printAndWait(`绝顶经验+${y}`);
+      await marriage_dog_kojo['marriage_day_dog_13']({ Y: String(y) });
       // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
       EraChara.get(cid).exp.orgasm_exp += y;
     } else {
-      era.print(`私处经验+${y}`);
+      marriage_dog_kojo['marriage_day_dog_14']({ Y: String(y) });
       // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
       EraChara.get(cid).exp.vagina_exp += y;
-      await era.printAndWait(`兽奸经验+${y}`);
+      await marriage_dog_kojo['marriage_day_dog_15']({ Y: String(y) });
       // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
       EraChara.get(cid).exp.bestiality_exp += y;
 
@@ -291,7 +316,7 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
       // JUEL:cid[1] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[1] +）
       EraChara.get(cid).jewel.vagina +=
         EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      await era.printAndWait(`绝顶经验+${y}`);
+      await marriage_dog_kojo['marriage_day_dog_16']({ Y: String(y) });
       // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
       EraChara.get(cid).exp.orgasm_exp += y;
 
@@ -309,13 +334,13 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
         era_flag.clothing_system) ||
       EraChara.get(cid).talent.male == 1
     ) {
-      await era.printAndWait(
-        `${chara_name(cid)}在用肛门与狗交配的时候，感觉到了爱意。`,
-      );
-      era.print(`肛门经验+${y}`);
+      await marriage_dog_kojo['marriage_day_dog_17']({
+        TARGET: String(chara_name(cid)),
+      });
+      marriage_dog_kojo['marriage_day_dog_18']({ Y: String(y) });
       // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
       EraChara.get(cid).exp.anal_exp += y;
-      await era.printAndWait(`兽奸经验+${y}`);
+      await marriage_dog_kojo['marriage_day_dog_19']({ Y: String(y) });
       // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
       EraChara.get(cid).exp.bestiality_exp += y;
 
@@ -323,17 +348,17 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
       // JUEL:cid[2] + = (CFLAG:cid[602] * 8 * y + 8)（变量语义：JUEL 族，cid[2] +）
       EraChara.get(cid).jewel.anus +=
         EraChara.get(cid).cflag.spousal_love * 8 * y + 8;
-      await era.printAndWait(`绝顶经验+${y}`);
+      await marriage_dog_kojo['marriage_day_dog_20']({ Y: String(y) });
       // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
       EraChara.get(cid).exp.orgasm_exp += y;
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}在与狗交配的时候，感觉到了爱意。`,
-      );
-      era.print(`私处经验+${y}`);
+      await marriage_dog_kojo['marriage_day_dog_21']({
+        TARGET: String(chara_name(cid)),
+      });
+      marriage_dog_kojo['marriage_day_dog_22']({ Y: String(y) });
       // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
       EraChara.get(cid).exp.vagina_exp += y;
-      await era.printAndWait(`兽奸经验+${y}`);
+      await marriage_dog_kojo['marriage_day_dog_23']({ Y: String(y) });
       // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
       EraChara.get(cid).exp.bestiality_exp += y;
 
@@ -341,7 +366,7 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
       // JUEL:cid[1] + = (CFLAG:cid[602] * 8 * y + 8)（变量语义：JUEL 族，cid[1] +）
       EraChara.get(cid).jewel.vagina +=
         EraChara.get(cid).cflag.spousal_love * 8 * y + 8;
-      await era.printAndWait(`绝顶经验+${y}`);
+      await marriage_dog_kojo['marriage_day_dog_24']({ Y: String(y) });
       // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
       EraChara.get(cid).exp.orgasm_exp += y;
 
@@ -350,7 +375,9 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
     }
   } else if (EraChara.get(cid).cflag.spousal_love > 20) {
     if (EraChara.get(cid).talent.rebellious == 1) {
-      await era.printAndWait(`${chara_name(cid)}终于理解自己的状况了……`);
+      await marriage_dog_kojo['marriage_day_dog_25']({
+        TARGET: String(chara_name(cid)),
+      });
 
       await era.printAndWait(
         `屈服点数+${EraChara.get(cid).cflag.spousal_love * y + 10}`,
@@ -359,7 +386,9 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).jewel.submission +=
         EraChara.get(cid).cflag.spousal_love * y + 10;
     } else if (EraChara.get(cid).talent.firm == 1) {
-      await era.printAndWait(`${chara_name(cid)}和野狗一起玩耍，关系加深了……`);
+      await marriage_dog_kojo['marriage_day_dog_26']({
+        TARGET: String(chara_name(cid)),
+      });
 
       await era.printAndWait(
         `屈服点数+${EraChara.get(cid).cflag.spousal_love * y + 10}`,
@@ -371,7 +400,9 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).talent.frank == 1 ||
       EraChara.get(cid).talent.favorite_thing == 12
     ) {
-      await era.printAndWait(`${chara_name(cid)}与野狗接吻的样子被目击了。`);
+      await marriage_dog_kojo['marriage_day_dog_27']({
+        TARGET: String(chara_name(cid)),
+      });
 
       era.print(
         `屈服点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
@@ -386,7 +417,9 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).jewel.lust +=
         EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
     } else {
-      await era.printAndWait(`${chara_name(cid)}用刷子为野狗刷毛……`);
+      await marriage_dog_kojo['marriage_day_dog_28']({
+        TARGET: String(chara_name(cid)),
+      });
 
       await era.printAndWait(
         `恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
@@ -397,7 +430,9 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
     }
   } else {
     if (EraChara.get(cid).talent.rebellious == 1) {
-      await era.printAndWait(`${chara_name(cid)}用手推开靠过来的野狗。`);
+      await marriage_dog_kojo['marriage_day_dog_29']({
+        TARGET: String(chara_name(cid)),
+      });
 
       await era.printAndWait(
         `屈服点数+${EraChara.get(cid).cflag.spousal_love * 2 * y + 2}`,
@@ -406,7 +441,9 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).jewel.submission +=
         EraChara.get(cid).cflag.spousal_love * 2 * y + 2;
     } else if (EraChara.get(cid).talent.firm == 1) {
-      await era.printAndWait(`${chara_name(cid)}有空就去照看野狗。`);
+      await marriage_dog_kojo['marriage_day_dog_30']({
+        TARGET: String(chara_name(cid)),
+      });
 
       await era.printAndWait(
         `恭顺点数+${EraChara.get(cid).cflag.spousal_love * 2 * y + 2}`,
@@ -418,7 +455,9 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).talent.frank == 1 ||
       EraChara.get(cid).talent.favorite_thing == 12
     ) {
-      await era.printAndWait(`${chara_name(cid)}有空就去和野狗玩耍。`);
+      await marriage_dog_kojo['marriage_day_dog_31']({
+        TARGET: String(chara_name(cid)),
+      });
 
       await era.printAndWait(
         `欲情点数+${EraChara.get(cid).cflag.spousal_love * 2 * y + 2}`,
@@ -427,9 +466,9 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).jewel.lust +=
         EraChara.get(cid).cflag.spousal_love * 2 * y + 2;
     } else {
-      await era.printAndWait(
-        `从不正眼看野狗，${chara_name(cid)}陷入了深深的绝望中……`,
-      );
+      await marriage_dog_kojo['marriage_day_dog_32']({
+        TARGET: String(chara_name(cid)),
+      });
 
       await era.printAndWait(
         `恐怖点数+${EraChara.get(cid).cflag.spousal_love * 2 * y + 2}`,
@@ -450,16 +489,15 @@ async function marriage_day_you(cid, y = 1) {
     return y;
   }
 
-  era.print(`${chara_name(cid)}与${chara_name(0)}一起生活着。`);
+  marriage_you_kojo['marriage_day_you_1']({
+    TARGET: String(chara_name(cid)),
+    MASTER: String(chara_name(0)),
+  });
 
   if (EraChara.get(cid).talent.in_love == 1) {
-    await era.printAndWait(
-      `${chara_name(cid)}常常一言不发，柔情似水地凝望着你。一副自豪的样子在你身旁侍奉着。`,
-    );
-
-    await era.printAndWait(
-      `为成为一个好妃子努力修行着。自动接受着各种羞耻的调教。`,
-    );
+    await marriage_you_kojo['marriage_day_you_2']({
+      TARGET: String(chara_name(cid)),
+    });
 
     era.print(
       `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).abl.obedience * y * 10}`,
@@ -511,13 +549,13 @@ async function marriage_day_you(cid, y = 1) {
     EraChara.get(cid).jewel.pain +=
       EraChara.get(cid).abl.obedience * y * 5 + 10;
     if (EraChara.get(cid).talent.male) {
-      era.print(`肛门,口交经验+${y}`);
+      marriage_you_kojo['marriage_day_you_3']({ Y: String(y) });
       // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
       EraChara.get(cid).exp.anal_exp += y;
       // EXP:cid[22] + = y（变量语义：EXP 族，cid[22] +）
       EraChara.get(cid).exp.oral_exp += y;
     } else {
-      era.print(`私处,肛门,口交经验+${y}`);
+      marriage_you_kojo['marriage_day_you_4']({ Y: String(y) });
       // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
       EraChara.get(cid).exp.vagina_exp += y;
       // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
@@ -525,15 +563,15 @@ async function marriage_day_you(cid, y = 1) {
       // EXP:cid[22] + = y（变量语义：EXP 族，cid[22] +）
       EraChara.get(cid).exp.oral_exp += y;
     }
-    era.print(`性交经验,精液经验+${y}`);
+    marriage_you_kojo['marriage_day_you_5']({ Y: String(y) });
     // EXP:cid[5] + = y（变量语义：EXP 族，cid[5] +）
     EraChara.get(cid).exp.intercourse_exp += y;
     // EXP:cid[20] + = y（变量语义：EXP 族，cid[20] +）
     EraChara.get(cid).exp.semen_exp += y;
-    era.print(`调教会话经验+${y}`);
+    marriage_you_kojo['marriage_day_you_6']({ Y: String(y) });
     // EXP:cid[73] + = y（变量语义：EXP 族，cid[73] +）
     EraChara.get(cid).exp.training_talk_exp += y;
-    era.print(`自慰经验,调教自慰经验+${y}`);
+    marriage_you_kojo['marriage_day_you_7']({ Y: String(y) });
     // EXP:cid[10] + = y（变量语义：EXP 族，cid[10] +）
     EraChara.get(cid).exp.masturbation_exp += y;
     // EXP:cid[11] + = y（变量语义：EXP 族，cid[11] +）
@@ -541,7 +579,7 @@ async function marriage_day_you(cid, y = 1) {
     era.print(`绝顶经验+${Math.trunc(y / 2)}`);
     // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
     EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-    await era.printAndWait(`施虐经验,被虐经验+${y}`);
+    await marriage_you_kojo['marriage_day_you_8']({ Y: String(y) });
     // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
     EraChara.get(cid).exp.masochist_pleasure_exp += y;
     // EXP:cid[33] + = y（变量语义：EXP 族，cid[33] +）
@@ -551,11 +589,10 @@ async function marriage_day_you(cid, y = 1) {
       EraChara.get(cid).talent.futanari || EraChara.get(cid).talent.male
         ? '阴茎'
         : '身体';
-    await era.printAndWait(
-      `${chara_name(cid)}经常在身边露出淫媚的笑容，在你的${body}上不停摩挲着。`,
-    );
-
-    await era.printAndWait(`心里却盘算着如何偷偷引诱你某几个部下...`);
+    await marriage_you_kojo['marriage_day_you_9']({
+      TARGET: String(chara_name(cid)),
+      BODY: String(body),
+    });
 
     era.print(
       `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).abl.obedience * y * 10}`,
@@ -641,11 +678,9 @@ async function marriage_day_you(cid, y = 1) {
     // EXP:cid[33] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[33] +）
     EraChara.get(cid).exp.sadist_pleasure_exp += Math.trunc(y / 2);
   } else if (EraChara.get(cid).abl.obedience >= 3) {
-    await era.printAndWait(
-      `${chara_name(cid)}作为勇者陷落的象征，勉为其难地陪侍着你身边。`,
-    );
-
-    await era.printAndWait(`偶尔象征性的表示期望你的调教...`);
+    await marriage_you_kojo['marriage_day_you_10']({
+      TARGET: String(chara_name(cid)),
+    });
 
     era.print(
       `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).abl.lust * y * 8 + EraChara.get(cid).abl.obedience * y * 8 + 8}`,
@@ -723,11 +758,9 @@ async function marriage_day_you(cid, y = 1) {
       EraChara.get(cid).abl.obedience * y * 8 +
       8;
   } else if (EraChara.get(cid).mark.resistance_mark >= 1) {
-    await era.printAndWait(
-      `${chara_name(cid)}被链子锁着，用充满杀意的目光望着你。`,
-    );
-
-    await era.printAndWait(`但已经被调教过的身体是诚实的...`);
+    await marriage_you_kojo['marriage_day_you_11']({
+      TARGET: String(chara_name(cid)),
+    });
 
     era.print(
       `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).abl.lust * y * 5 + EraChara.get(cid).abl.obedience * y * 5 + 5}`,
@@ -753,11 +786,9 @@ async function marriage_day_you(cid, y = 1) {
       EraChara.get(cid).abl.obedience * y * 5 +
       5;
   } else {
-    await era.printAndWait(
-      `${chara_name(cid)}被链子锁着，放弃了似得自暴自弃。`,
-    );
-
-    await era.printAndWait(`被恐惧、羞耻与绝望侵蚀着...`);
+    await marriage_you_kojo['marriage_day_you_12']({
+      TARGET: String(chara_name(cid)),
+    });
 
     await era.printAndWait(
       `屈服,恐惧,痛苦点数+${EraChara.get(cid).abl.lust * y * 2 + EraChara.get(cid).abl.obedience * y * 2 + 2}`,
@@ -787,7 +818,10 @@ async function marriage_day_you(cid, y = 1) {
 //
 async function marriage_day_lovers(lover_type, cid, rand = default_rand) {
   const lover_name = lover_display_name(lover_type);
-  era.print(`${chara_name(cid)}和${lover_name}一起生活着。`);
+  marriage_common_kojo['marriage_day_lovers_1']({
+    TARGET: String(chara_name(cid)),
+    LOVER_NAME: String(lover_name),
+  });
   await dungeon_town_lover(cid, rand);
   await era.waitAnyKey();
   return 0;
@@ -804,9 +838,10 @@ async function marriage_day_slave(cid, spouse) {
 
 // orc_marriage_day
 async function orc_marriage_day(cid, y = 1, rand = default_rand) {
-  await era.printAndWait(
-    `${chara_name(cid)}和${marriage_name(cid)}在洞穴里生活着。`,
-  );
+  await marriage_orc_kojo['orc_marriage_day_1']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+  });
 
   let jump_to_day40 = false;
   if (cid == 0 && EraChara.get(cid).cflag.spousal_love < 40) {
@@ -818,12 +853,11 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
           era_flag.clothing_system) ||
         EraChara.get(cid).talent.male == 1
       ) {
-        await era.printAndWait(
-          `${chara_name(cid)}好像为变成${marriage_name(cid)}的精液便器而喜悦着……`,
-        );
-        era.print(`肛门经验+${y}`);
-        era.print(`口交经验+${y}`);
-        era.print(`精液经验+${y}`);
+        await marriage_orc_kojo['orc_marriage_day_2']({
+          TARGET: String(chara_name(cid)),
+          MARRIAGE: String(marriage_name(cid)),
+        });
+        marriage_orc_kojo['orc_marriage_day_3']({ Y: String(y) });
         // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
         EraChara.get(cid).exp.vagina_exp += y;
         // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
@@ -831,13 +865,11 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
         // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
         EraChara.get(cid).exp.semen_exp += y;
       } else {
-        await era.printAndWait(
-          `${chara_name(cid)}好像为变成${marriage_name(cid)}的精液便器而喜悦着……`,
-        );
-        era.print(`私处经验+${y}`);
-        era.print(`肛门经验+${y}`);
-        era.print(`口交经验+${y}`);
-        era.print(`精液经验+${y}`);
+        await marriage_orc_kojo['orc_marriage_day_4']({
+          TARGET: String(chara_name(cid)),
+          MARRIAGE: String(marriage_name(cid)),
+        });
+        marriage_orc_kojo['orc_marriage_day_5']({ Y: String(y) });
         // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
         EraChara.get(cid).exp.vagina_exp += y;
         // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
@@ -855,11 +887,11 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
       // RAW: GOTO ORC_MARRIAGE_DAY40
       jump_to_day40 = true;
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}在${marriage_name(cid)}身上感到了爱意。`,
-      );
-      era.print(`口交经验+${y}`);
-      era.print(`精液经验+${y}`);
+      await marriage_orc_kojo['orc_marriage_day_6']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      marriage_orc_kojo['orc_marriage_day_7']({ Y: String(y) });
       // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
       EraChara.get(cid).exp.oral_exp += y;
       // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
@@ -890,22 +922,23 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
       } else {
         description += '张开大腿，';
       }
-      await era.printAndWait(
-        `${description}主动引诱${marriage_name(cid)}们进行`,
-      );
+      await marriage_orc_kojo['orc_marriage_day_8']({
+        DESCRIPTION: String(description),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       if (rand(2) == 0) {
-        await era.printAndWait('性欲的处理，并因为成为便器而感到喜悦……');
+        await marriage_orc_kojo['orc_marriage_day_9']({});
       } else {
-        await era.printAndWait('精液的处理，并因为成为便器而感到喜悦……');
+        await marriage_orc_kojo['orc_marriage_day_10']({});
       }
       if (EraChara.get(cid).talent.male) {
-        await era.printAndWait(`淫荡地摇着屁股迎合起轮奸的肛交活动`);
+        await marriage_orc_kojo['orc_marriage_day_11']({});
       } else {
-        await era.printAndWait(`淫荡地摇着腰肢迎合起轮奸的性交活动`);
+        await marriage_orc_kojo['orc_marriage_day_12']({});
       }
-      await era.printAndWait(
-        `上下的穴口都忘记何为廉耻那般地，榨取着${marriage_name(cid)}们的精液……`,
-      );
+      await marriage_orc_kojo['orc_marriage_day_13']({
+        MARRIAGE: String(marriage_name(cid)),
+      });
       if (
         EraChara.get(cid).talent.vagina_seal == 1 ||
         EraChara.get(cid).talent.male == 1
@@ -932,7 +965,7 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).jewel.anus +=
           EraChara.get(cid).cflag.spousal_love * y + 5;
       } else {
-        era.print(`私处,肛门,性交,口交,精液经验+${y}`);
+        marriage_orc_kojo['orc_marriage_day_14']({ Y: String(y) });
         // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
         EraChara.get(cid).exp.vagina_exp += y;
         // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
@@ -988,16 +1021,11 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
       // EXP:cid[30] + = Math.trunc(y * 3 / 2)（变量语义：EXP 族，cid[30] +）
       EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc((y * 3) / 2);
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}一闻到${marriage_name(cid)}的肉棒味道就发情了`,
-      );
-      await era.printAndWait(
-        `眼神迷离饥渴地左右吸吮着，迫不及待地侍奉着复数${marriage_name(cid)}们的肉棒……`,
-      );
-      await era.printAndWait(
-        `${chara_name(cid)}沐浴在${marriage_name(cid)}的精液里感到了爱意。`,
-      );
-      era.print(`口交,精液经验+${y}`);
+      await marriage_orc_kojo['orc_marriage_day_15']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      marriage_orc_kojo['orc_marriage_day_16']({ Y: String(y) });
       // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
       EraChara.get(cid).exp.oral_exp += y;
       // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
@@ -1038,39 +1066,29 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
   } else if (EraChara.get(cid).abl.intercourse_addiction >= 1) {
     y =
       EraChara.get(cid).abl.lust + EraChara.get(cid).abl.intercourse_addiction;
-    await era.printAndWait(
-      `数量众多的${marriage_name(cid)}轮奸着${chara_name(cid)}……`,
-    );
-    era.print(
-      pick(
-        [
-          `${chara_name(cid)}根本分不清楚插入身体里或者嘴里的是不是丈夫还是其他人的肉棒`,
-          `${marriage_name(cid)}们包围着${chara_name(cid)}，像是不知停歇的马达那样耸动着胯部`,
-          `身上所有能用来性交的地方，全都被${marriage_name(cid)}的肉棒侵犯`,
-        ],
-        rand,
-      ),
-    );
-    era.print(
-      pick(
-        [
-          `上下的穴口被不停灌注着精液后，又被其他人的肉棒堵的满满的`,
-          `一股股浓浊的${marriage_name(cid)}精液不停地灌入${chara_name(cid)}的腹中`,
-        ],
-        rand,
-      ),
-    );
+    await marriage_orc_kojo['orc_marriage_day_17']({
+      MARRIAGE: String(marriage_name(cid)),
+      TARGET: String(chara_name(cid)),
+    });
+    const roll_1 = rand(3);
+    marriage_orc_kojo[`orc_marriage_day_pick1_${roll_1 + 1}`]({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    const roll_2 = rand(2);
+    marriage_orc_kojo[`orc_marriage_day_pick2_${roll_2 + 1}`]({
+      MARRIAGE: String(marriage_name(cid)),
+      TARGET: String(chara_name(cid)),
+    });
     if (
       EraChara.get(cid).talent.vagina_seal == 1 ||
       EraChara.get(cid).talent.male == 1
     ) {
-      await era.printAndWait(
-        `在轮番交替的性交中，${chara_name(cid)}的肛门几乎被操到几乎无法合拢`,
-      );
-      await era.printAndWait(
-        `${chara_name(cid)}沈醉在被${marriage_name(cid)}们轮奸的喜悦之中了……`,
-      );
-      era.print(`肛门,口交,性交,精液经验+${y}`);
+      await marriage_orc_kojo['orc_marriage_day_18']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      marriage_orc_kojo['orc_marriage_day_19']({ Y: String(y) });
       // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
       EraChara.get(cid).exp.anal_exp += y;
       era.print(
@@ -1080,13 +1098,11 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).jewel.anus +=
         EraChara.get(cid).cflag.spousal_love * y + 10;
     } else {
-      await era.printAndWait(
-        `在轮番交替的性交中，${chara_name(cid)}的小穴几乎被操到几乎无法合拢`,
-      );
-      await era.printAndWait(
-        `${chara_name(cid)}沈醉在被${marriage_name(cid)}们轮奸的喜悦之中了……`,
-      );
-      era.print(`私处,口交,性交,精液经验+${y}`);
+      await marriage_orc_kojo['orc_marriage_day_20']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      marriage_orc_kojo['orc_marriage_day_21']({ Y: String(y) });
       // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
       EraChara.get(cid).exp.vagina_exp += y;
       // CFLAG[107] + = y（变量语义：CFLAG 族，(cid)[107] +）
@@ -1129,31 +1145,33 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
     era.print(`绝顶经验+${Math.trunc(y / 2)}`);
     // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
     EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-    await era.printAndWait(`异常,被虐经验+${y}`);
+    await marriage_orc_kojo['orc_marriage_day_22']({ Y: String(y) });
     // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
     EraChara.get(cid).exp.abnormal_exp += y;
     // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
     EraChara.get(cid).exp.masochist_pleasure_exp += y;
   } else {
     if (rand(2)) {
-      await era.printAndWait(
-        `${chara_name(cid)}作为${marriage_name(cid)}的妻子，被强迫进行着精液处理的服务。`,
-      );
-      era.print(`口交,精液经验+${y}`);
+      await marriage_orc_kojo['orc_marriage_day_23']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      marriage_orc_kojo['orc_marriage_day_24']({ Y: String(y) });
       // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
       EraChara.get(cid).exp.oral_exp += y;
       // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
       EraChara.get(cid).exp.semen_exp += y;
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}被${marriage_name(cid)}压在地板上侵犯，强制履行着夫妻的义务。`,
-      );
+      await marriage_orc_kojo['orc_marriage_day_25']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       if (EraChara.get(cid).talent.male) {
-        era.print(`肛门,性交,精液经验+${y}`);
+        marriage_orc_kojo['orc_marriage_day_26']({ Y: String(y) });
         // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
         EraChara.get(cid).exp.anal_exp += y;
       } else {
-        era.print(`私处,性交,精液经验+${y}`);
+        marriage_orc_kojo['orc_marriage_day_27']({ Y: String(y) });
         // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
         EraChara.get(cid).exp.vagina_exp += y;
       }
@@ -1186,15 +1204,15 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
 // slime_marriage_day,cid
 //
 async function slime_marriage_day(cid, y = 1) {
-  await era.printAndWait(
-    `${chara_name(cid)}和${marriage_name(cid)}一同生活着。`,
-  );
-
-  await era.printAndWait(
-    `${marriage_name(cid)}在${she(cid)}身上所有能进入的洞口里来回蠕动着.....`,
-  );
+  await marriage_slime_kojo['slime_marriage_day_1']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+    SHE: String(she(cid)),
+  });
   if (EraChara.get(cid).abl.lust >= 3) {
-    await era.printAndWait(`${chara_name(cid)}情不自禁的自慰了起来......`);
+    await marriage_slime_kojo['slime_marriage_day_2']({
+      TARGET: String(chara_name(cid)),
+    });
   }
   era.print(
     `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
@@ -1228,13 +1246,13 @@ async function slime_marriage_day(cid, y = 1) {
   // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
   EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
   if (EraChara.get(cid).abl.lust >= 3) {
-    era.print(`自慰经验+${y}`);
+    marriage_slime_kojo['slime_marriage_day_3']({ Y: String(y) });
   }
   if (EraChara.get(cid).abl.lust >= 3) {
     // EXP:cid[10] + = y（变量语义：EXP 族，cid[10] +）
     EraChara.get(cid).exp.masturbation_exp += y;
   }
-  await era.printAndWait(`异常,被虐经验+${y}`);
+  await marriage_slime_kojo['slime_marriage_day_4']({ Y: String(y) });
   // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
   EraChara.get(cid).exp.abnormal_exp += y;
   // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
@@ -1246,9 +1264,10 @@ async function slime_marriage_day(cid, y = 1) {
 // insect_marriage_day,cid
 //
 async function insect_marriage_day(cid, y = 1, rand = default_rand) {
-  await era.printAndWait(
-    `${chara_name(cid)}和${marriage_name(cid)}一同生活着。`,
-  );
+  await marriage_insect_kojo['insect_marriage_day_1']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+  });
 
   if (
     EraChara.get(cid).talent.virgin == 0 &&
@@ -1260,16 +1279,14 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).talent.pregnant == 0 &&
       EraChara.get(cid).talent.lactation_body == 0
     ) {
-      era.print(
-        `今天的${marriage_name(cid)}似乎不太一样,在${chara_name(cid)}的子宫肠道里产下大量的卵`,
-      );
-      era.print(`不一会${chara_name(cid)}的肚子迅速的鼓了涨起来......`);
-      era.print(
-        `随着四散的尿液,百十只${marriage_name(cid)}幼虫从${chara_name(cid)}的阴道和肛门里喷射出来.....`,
-      );
-      await era.printAndWait(
-        `被折磨一天的${chara_name(cid)}被${marriage_name(cid)}改造的肉体开始分泌乳汁.....`,
-      );
+      marriage_insect_kojo['insect_marriage_day_2']({
+        MARRIAGE: String(marriage_name(cid)),
+        TARGET: String(chara_name(cid)),
+      });
+      await marriage_insect_kojo['insect_marriage_day_3']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       era.print(
         `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
       );
@@ -1303,7 +1320,7 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
       EraChara.get(cid).jewel.anus +=
         EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      await era.printAndWait(`私处,肛门,异常,被虐经验+${y}`);
+      await marriage_insect_kojo['insect_marriage_day_4']({ Y: String(y) });
       // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
       EraChara.get(cid).exp.anal_exp += y;
       // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
@@ -1312,9 +1329,15 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).exp.abnormal_exp += y;
       // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
       EraChara.get(cid).exp.masochist_pleasure_exp += y;
-      era.print(`${chara_name(cid)} 获得【${talent_name(130)}】`);
-      era.print(`${chara_name(cid)} 获得【${talent_name(190)}】`);
-      await era.printAndWait(`${chara_name(cid)} 获得【${talent_name(191)}】`);
+      marriage_insect_kojo['insect_marriage_day_5']({
+        TARGET: String(chara_name(cid)),
+        TALENT_NAME: String(talent_name(130)),
+        TALENT_NAME_2: String(talent_name(190)),
+      });
+      await marriage_insect_kojo['insect_marriage_day_6']({
+        TARGET: String(chara_name(cid)),
+        TALENT_NAME: String(talent_name(191)),
+      });
       // TALENT:cid[130]  = 1（变量语义：TALENT 族，cid[130]）
       EraChara.get(cid).talent.lactation_body = 1;
       // TALENT:cid[190]  = 1（变量语义：TALENT 族，cid[190]）
@@ -1328,15 +1351,14 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).talent.lactation_body == 1 &&
       EraChara.get(cid).talent.maternal == 0
     ) {
-      era.print(
-        `赤裸着身体挺着巨大肚子正在打扫城堡的${chara_name(cid)}突然双腿颤抖着扶着扫帚呻吟着.....`,
-      );
-      era.print(
-        `尿液和乳汁四散飞溅,百余只${marriage_name(cid)}幼虫从${chara_name(cid)}的阴道和肛门里喷射出来.「啊~~,真不乖,那么快出来了...」`,
-      );
-      await era.printAndWait(
-        `良久,已经习惯多次产下${marriage_name(cid)}幼虫的${chara_name(cid)}用慈爱的目光看着一地的孩子们,「哎,又要重新打扫了。」`,
-      );
+      marriage_insect_kojo['insect_marriage_day_7']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      await marriage_insect_kojo['insect_marriage_day_8']({
+        MARRIAGE: String(marriage_name(cid)),
+        TARGET: String(chara_name(cid)),
+      });
       era.print(
         `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
       );
@@ -1370,7 +1392,7 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
       EraChara.get(cid).jewel.anus +=
         EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      await era.printAndWait(`私处,肛门,异常,被虐经验+${y}`);
+      await marriage_insect_kojo['insect_marriage_day_9']({ Y: String(y) });
       // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
       EraChara.get(cid).exp.anal_exp += y;
       // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
@@ -1379,7 +1401,10 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).exp.abnormal_exp += y;
       // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
       EraChara.get(cid).exp.masochist_pleasure_exp += y;
-      era.print(`${chara_name(cid)} 获得【${talent_name(155)}】`);
+      marriage_insect_kojo['insect_marriage_day_10']({
+        TARGET: String(chara_name(cid)),
+        TALENT_NAME: String(talent_name(155)),
+      });
       // TALENT:cid[155]  = 1（变量语义：TALENT 族，cid[155]）
       EraChara.get(cid).talent.maternal = 1;
     } else if (
@@ -1390,17 +1415,13 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).talent.lactation_body == 1 &&
       EraChara.get(cid).abl.lust <= 9
     ) {
-      era.print(
-        `你无语地看着总是赤裸着身体在你面前表演《${marriage_name(cid)}出产秀》的 ${chara_name(cid)}`,
-      );
-      era.print(`尿液,乳汁,肠液流了一地,幼虫正在吸食着一切.....`);
-      era.print(
-        `「魔王大人,好像食物不够啊,请您赏孩子一点」说完就给魔王做起了口舌侍奉.....`,
-      );
-      era.print(`${chara_name(cid)}对你的好感度上升了 300`);
-      await era.printAndWait(
-        `${chara_name(cid)}为了获得更多的体液,出去捕食了......`,
-      );
+      marriage_insect_kojo['insect_marriage_day_11']({
+        MARRIAGE: String(marriage_name(cid)),
+        TARGET: String(chara_name(cid)),
+      });
+      await marriage_insect_kojo['insect_marriage_day_12']({
+        TARGET: String(chara_name(cid)),
+      });
       // CFLAG:cid[2] + = 300（变量语义：CFLAG 族，cid[2] +）
       EraChara.get(cid).cflag.affection += 300;
 
@@ -1415,7 +1436,9 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
         );
         // ABL:cid[11] + = 1（变量语义：ABL 族，cid[11] +）
         EraChara.get(cid).abl.lust += 1;
-        await era.printAndWait(`${chara_name(cid)}欲望等级+1`);
+        await marriage_insect_kojo['insect_marriage_day_13']({
+          TARGET: String(chara_name(cid)),
+        });
         await era.printAndWait(
           `欲情点数减少${power(2, EraChara.get(cid).abl.lust - 4) * 10000}`,
         );
@@ -1459,7 +1482,7 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
       EraChara.get(cid).jewel.anus +=
         EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      await era.printAndWait(`私处,肛门,异常,被虐经验+${y}`);
+      await marriage_insect_kojo['insect_marriage_day_14']({ Y: String(y) });
       // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
       EraChara.get(cid).exp.anal_exp += y;
       // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
@@ -1472,9 +1495,10 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).abl.lust >= 8 &&
         EraChara.get(cid).talent.prostitute == 0
       ) {
-        await era.printAndWait(
-          `经常勾引男性和女性获得体液的${chara_name(cid)}成为一出色的妓女,获得【${talent_name(180)}】`,
-        );
+        await marriage_insect_kojo['insect_marriage_day_15']({
+          TARGET: String(chara_name(cid)),
+          TALENT_NAME: String(talent_name(180)),
+        });
       }
       if (
         EraChara.get(cid).abl.lust >= 8 &&
@@ -1494,28 +1518,32 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
           EraChara.get(cid).talent.worm == 1 ||
           EraChara.get(cid).talent.worm == 1
         ) {
-          await era.printAndWait(
-            `${chara_name(cid)} 发现寄生在两穴的孩子影响到体液获取,只能清除了自己的寄生状态...`,
-          );
+          await marriage_insect_kojo['insect_marriage_day_16']({
+            TARGET: String(chara_name(cid)),
+          });
           if (EraChara.get(cid).talent.vagina_spawn == 1) {
-            await era.printAndWait(
-              `${chara_name(cid)}失去【${talent_name(190)}】`,
-            );
+            await marriage_insect_kojo['insect_marriage_day_17']({
+              TARGET: String(chara_name(cid)),
+              TALENT_NAME: String(talent_name(190)),
+            });
           }
           if (EraChara.get(cid).talent.rectal_spawn == 1) {
-            await era.printAndWait(
-              `${chara_name(cid)}失去【${talent_name(191)}】`,
-            );
+            await marriage_insect_kojo['insect_marriage_day_18']({
+              TARGET: String(chara_name(cid)),
+              TALENT_NAME: String(talent_name(191)),
+            });
           }
           if (EraChara.get(cid).talent.worm == 1) {
-            await era.printAndWait(
-              `${chara_name(cid)}失去【${talent_name(192)}】`,
-            );
+            await marriage_insect_kojo['insect_marriage_day_19']({
+              TARGET: String(chara_name(cid)),
+              TALENT_NAME: String(talent_name(192)),
+            });
           }
           if (EraChara.get(cid).talent.anal_worm == 1) {
-            await era.printAndWait(
-              `${chara_name(cid)}失去【${talent_name(193)}】`,
-            );
+            await marriage_insect_kojo['insect_marriage_day_20']({
+              TARGET: String(chara_name(cid)),
+              TALENT_NAME: String(talent_name(193)),
+            });
           }
           if (EraChara.get(cid).talent.vagina_spawn == 1) {
             // TALENT:cid[190]  = 0（变量语义：TALENT 族，cid[190]）
@@ -1535,9 +1563,10 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
           }
         }
 
-        await era.printAndWait(
-          `为了获得跟多体液,${chara_name(cid)}精心打扮自己,完美的展示了自己的淫荡的模样,获得【${talent_name(181)}】`,
-        );
+        await marriage_insect_kojo['insect_marriage_day_21']({
+          TARGET: String(chara_name(cid)),
+          TALENT_NAME: String(talent_name(181)),
+        });
         // TALENT:cid[181]  = 1（变量语义：TALENT 族，cid[181]）
         EraChara.get(cid).talent.courtesan = 1;
       }
@@ -1546,9 +1575,10 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).abl.lust == 10 &&
         EraChara.get(cid).talent.silver_tongue == 0
       ) {
-        await era.printAndWait(
-          `妓女工作让${chara_name(cid)}懂得如何说得更多顾客并且如何呻吟来激发对方更深层的欲望,获得【${talent_name(182)}】`,
-        );
+        await marriage_insect_kojo['insect_marriage_day_22']({
+          TARGET: String(chara_name(cid)),
+          TALENT_NAME: String(talent_name(182)),
+        });
       }
       if (
         EraChara.get(cid).abl.lust == 10 &&
@@ -1571,27 +1601,24 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).talent.charisma == 0 ||
         EraChara.get(cid).talent.popular == 0)
     ) {
-      era.print(
-        `为了获得更优质的体液,吸引强大的魔族注意${chara_name(cid)}开始学习黑暗艺术.....`,
-      );
+      marriage_insect_kojo['insect_marriage_day_23']({
+        TARGET: String(chara_name(cid)),
+      });
       y +=
         EraChara.get(cid).abl.prostitution_addiction +
         EraChara.get(cid).abl.lust;
 
-      era.print(
-        `《如何利用高潮唱歌技巧大全》《跳跃与体液喷射》《自慰舞蹈精选》`,
-      );
-      await era.printAndWait(
-        `《叫床,潮喷,灌肠,歌舞融合法则》《肉体极限与道具》奇怪的知识习得了....`,
-      );
+      marriage_insect_kojo['insect_marriage_day_24']({});
+      await marriage_insect_kojo['insect_marriage_day_25']({});
 
       if (
         EraChara.get(cid).talent.charisma == 0 &&
         EraChara.get(cid).abl.prostitution_addiction >= 6
       ) {
-        await era.printAndWait(
-          `舞蹈与歌唱学习让${chara_name(cid)}更有气质了,${chara_name(cid)}获得【${talent_name(113)}】`,
-        );
+        await marriage_insect_kojo['insect_marriage_day_26']({
+          TARGET: String(chara_name(cid)),
+          TALENT_NAME: String(talent_name(113)),
+        });
       }
       if (
         EraChara.get(cid).talent.charisma == 0 &&
@@ -1604,9 +1631,10 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).talent.popular == 0 &&
         EraChara.get(cid).abl.prostitution_addiction >= 8
       ) {
-        await era.printAndWait(
-          `淫贱与大胆的歌舞表演,让${chara_name(cid)}获得更多人的关注,${chara_name(cid)}获得【${talent_name(126)}】`,
-        );
+        await marriage_insect_kojo['insect_marriage_day_27']({
+          TARGET: String(chara_name(cid)),
+          TALENT_NAME: String(talent_name(126)),
+        });
       }
       if (
         EraChara.get(cid).talent.popular == 0 &&
@@ -1619,9 +1647,10 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).talent.songstress == 0 &&
         EraChara.get(cid).abl.prostitution_addiction == 10
       ) {
-        await era.printAndWait(
-          `长久的学习与实践后${chara_name(cid)}已经可以在灌肠喷射带来的绝顶高潮中完美的表演歌唱了,${chara_name(cid)}获得【${talent_name(185)}】`,
-        );
+        await marriage_insect_kojo['insect_marriage_day_28']({
+          TARGET: String(chara_name(cid)),
+          TALENT_NAME: String(talent_name(185)),
+        });
       }
       if (EraChara.get(cid).talent.songstress == 0) {
         // TALENT:cid[185]  = 1（变量语义：TALENT 族，cid[185]）
@@ -1632,17 +1661,18 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).talent.dancer == 0 &&
         EraChara.get(cid).abl.prostitution_addiction == 10
       ) {
-        era.print(
-          `${chara_name(cid)}在舞台上表演曼妙优美的舞姿,旋转跳跃中挥洒出乳汁,肠液,尿液与潮喷液构成的美妙4重绝顶,`,
-        );
+        marriage_insect_kojo['insect_marriage_day_29']({
+          TARGET: String(chara_name(cid)),
+        });
       }
       if (
         EraChara.get(cid).talent.dancer == 0 &&
         EraChara.get(cid).abl.prostitution_addiction == 10
       ) {
-        await era.printAndWait(
-          `观众们集体鼓掌,并争先恐后给${chara_name(cid)}的身体上涂满浓臭的精液或尿液,${chara_name(cid)}获得【${talent_name(186)}】`,
-        );
+        await marriage_insect_kojo['insect_marriage_day_30']({
+          TARGET: String(chara_name(cid)),
+          TALENT_NAME: String(talent_name(186)),
+        });
       }
       if (
         EraChara.get(cid).talent.dancer == 0 &&
@@ -1718,7 +1748,9 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
         );
         // ABL:cid[37] + = 1（变量语义：ABL 族，cid[37] +）
         EraChara.get(cid).abl.prostitution_addiction += 1;
-        await era.printAndWait(`${chara_name(cid)}卖淫等级+1`);
+        await marriage_insect_kojo['insect_marriage_day_31']({
+          TARGET: String(chara_name(cid)),
+        });
         era.print(
           `恭顺点数减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 1500}`,
         );
@@ -1732,7 +1764,7 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
           `卖淫经验减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 20}`,
         );
       }
-      await era.printAndWait(`私处,肛门,异常,被虐经验+${y}`);
+      await marriage_insect_kojo['insect_marriage_day_32']({ Y: String(y) });
       // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
       EraChara.get(cid).exp.anal_exp += y;
       // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
@@ -1758,9 +1790,9 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).talent.breeding_bed == 0
     ) {
       y += 20;
-      await era.printAndWait(
-        `万众瞩目的${chara_name(cid)}发现自己偏离的当初抚养孩子的本意,决定放弃了一切.......`,
-      );
+      await marriage_insect_kojo['insect_marriage_day_33']({
+        TARGET: String(chara_name(cid)),
+      });
       if (EraChara.get(cid).talent.warrior == 1) {
         // TALENT:cid[200]  = 0（变量语义：TALENT 族，cid[200]）
         EraChara.get(cid).talent.warrior = 0;
@@ -1797,14 +1829,17 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
         // TALENT:cid[208]  = 0（变量语义：TALENT 族，cid[208]）
         EraChara.get(cid).talent.archer = 0;
       }
-      await era.printAndWait(
-        `${chara_name(cid)}准备安心的做个母亲....直到魔王的召唤....`,
-      );
+      await marriage_insect_kojo['insect_marriage_day_34']({
+        TARGET: String(chara_name(cid)),
+      });
       if (EraChara.get(cid).talent.breeding_bed == 0) {
         // TALENT:cid[209]  = 1（变量语义：TALENT 族，cid[209]）
         EraChara.get(cid).talent.breeding_bed = 1;
       }
-      await era.printAndWait(`${chara_name(cid)}变成了【${talent_name(209)}】`);
+      await marriage_insect_kojo['insect_marriage_day_35']({
+        TARGET: String(chara_name(cid)),
+        TALENT_NAME: String(talent_name(209)),
+      });
       era.print(
         `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
       );
@@ -1838,7 +1873,7 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
       EraChara.get(cid).jewel.anus +=
         EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      await era.printAndWait(`私处,肛门,异常,被虐经验+${y}`);
+      await marriage_insect_kojo['insect_marriage_day_36']({ Y: String(y) });
       // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
       EraChara.get(cid).exp.anal_exp += y;
       // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
@@ -1848,10 +1883,10 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
       EraChara.get(cid).exp.masochist_pleasure_exp += y;
     } else {
-      await era.printAndWait(
-        `大量的${marriage_name(cid)}附着在${chara_name(cid)}的身上`,
-      );
-      await era.printAndWait(`甚至深入到两穴里蠕动....不停地钻入钻出.....`);
+      await marriage_insect_kojo['insect_marriage_day_37']({
+        MARRIAGE: String(marriage_name(cid)),
+        TARGET: String(chara_name(cid)),
+      });
       era.print(
         `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
       );
@@ -1885,7 +1920,7 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       // JUEL:cid[1] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[1] +）
       EraChara.get(cid).jewel.vagina +=
         EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      await era.printAndWait(`私处,肛门,异常,被虐经验+${y}`);
+      await marriage_insect_kojo['insect_marriage_day_38']({ Y: String(y) });
       // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
       EraChara.get(cid).exp.anal_exp += y;
       // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
@@ -1896,7 +1931,9 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).exp.masochist_pleasure_exp += y;
     }
   } else {
-    await era.printAndWait(`${marriage_name(cid)}在肛门里蠕动钻入钻出.....`);
+    await marriage_insect_kojo['insect_marriage_day_39']({
+      MARRIAGE: String(marriage_name(cid)),
+    });
     era.print(
       `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
     );
@@ -1927,7 +1964,7 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
     // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[2] +）
     EraChara.get(cid).jewel.anus +=
       EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    await era.printAndWait(`肛门,异常,被虐经验+${y}`);
+    await marriage_insect_kojo['insect_marriage_day_40']({ Y: String(y) });
     // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
     EraChara.get(cid).exp.anal_exp += y;
     // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
@@ -1942,61 +1979,49 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
 // ivy_marriage_day,cid
 //
 async function ivy_marriage_day(cid, y = 1) {
-  await era.printAndWait(
-    `${chara_name(cid)}和${marriage_name(cid)}一同生活着。`,
-  );
+  await marriage_ivy_kojo['ivy_marriage_day_1']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+  });
 
   if (EraChara.get(cid).abl.lust >= 4) {
-    era.print(
-      `${chara_name(cid)} 用爱慕的眼光站在您的身后,一手举着的放满酒水的托盘....`,
-    );
-    era.print(`当你在宝座上小寐时,后退了几步背靠在一颗魔界植物边上....`);
-    era.print(
-      `踮着脚翘起了屁股,一手依旧举着托盘,一手把魔界植物的粗大的枝干偷偷送入肛门.....`,
-    );
+    marriage_ivy_kojo['ivy_marriage_day_2']({
+      TARGET: String(chara_name(cid)),
+    });
     if (EraChara.get(cid).talent.male) {
-      era.print(
-        `「这里养分多哦」「在魔王大人面前肛交了！」「好粗,要裂开了...好舒服」.....`,
-      );
+      marriage_ivy_kojo['ivy_marriage_day_3']({});
     } else {
-      era.print(
-        `「这里养分多哦」「前面是留给魔王大人的！」「好粗,要裂开了...好舒服」.....`,
-      );
+      marriage_ivy_kojo['ivy_marriage_day_4']({});
     }
-    era.print(`低声压抑着淫荡的呻吟不时的从高潮颤抖的身体中透出.....`);
+    marriage_ivy_kojo['ivy_marriage_day_5']({});
     if (EraChara.get(cid).abl.service_spirit >= 1) {
       y += 2;
-      era.print(
-        `无法被${marriage_name(cid)}满足的${chara_name(cid)}爬倒了你的胯前,伸出舌头舔向你的下体...`,
-      );
+      marriage_ivy_kojo['ivy_marriage_day_6']({
+        MARRIAGE: String(marriage_name(cid)),
+        TARGET: String(chara_name(cid)),
+      });
       if (EraChara.get(cid).abl.masturbation_addiction >= 1) {
         y += 2;
-        era.print(`一边给你作着口舌侍奉,一边用手指疯狂自慰着。`);
+        marriage_ivy_kojo['ivy_marriage_day_7']({});
         era.print(
           `${clitoris_word(cid)}点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
         );
         // JUEL:cid[0] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[0] +）
         EraChara.get(cid).jewel.clitoris +=
           EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-        era.print(`口交经验,自慰经验+${y}`);
+        marriage_ivy_kojo['ivy_marriage_day_8']({ Y: String(y) });
         // EXP:cid[22] + = y（变量语义：EXP 族，cid[22] +）
         EraChara.get(cid).exp.oral_exp += y;
         // EXP:cid[10] + = y（变量语义：EXP 族，cid[10] +）
         EraChara.get(cid).exp.masturbation_exp += y;
       } else {
-        era.print(`认真的给你作着口舌侍奉....`);
-        era.print(`口交经验+${y}`);
+        marriage_ivy_kojo['ivy_marriage_day_9']({ Y: String(y) });
         // EXP:cid[22] + = y（变量语义：EXP 族，cid[22] +）
         EraChara.get(cid).exp.oral_exp += y;
       }
-      era.print(
-        `你被下身的快感弄醒,看见${chara_name(cid)}一脸淫荡的样子,忍不住也丢了....`,
-      );
-      era.print(
-        `${chara_name(cid)}把嘴里和自己流出的腥臭体液装入空的杯子......`,
-      );
-      era.print(`在你的注视下,慢慢的喝了下去.....`);
-      era.print(`${chara_name(cid)} 一边喝着一边高潮绝顶了....`);
+      marriage_ivy_kojo['ivy_marriage_day_10']({
+        TARGET: String(chara_name(cid)),
+      });
       await era.printAndWait(`绝顶经验+${Math.trunc(y / 2)}`);
       // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
       EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
@@ -2026,18 +2051,19 @@ async function ivy_marriage_day(cid, y = 1) {
     // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
     EraChara.get(cid).jewel.shame +=
       EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    await era.printAndWait(`肛门,被虐经验+${y}`);
+    await marriage_ivy_kojo['ivy_marriage_day_11']({ Y: String(y) });
     // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
     EraChara.get(cid).exp.masochist_pleasure_exp += y;
     // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
     EraChara.get(cid).exp.anal_exp += y;
   } else {
-    era.print(
-      `你戏谑的看着${chara_name(cid)}的四肢被${marriage_name(cid)}的根茎缠住,撅着屁股被固定在地上........`,
-    );
-    await era.printAndWait(
-      `「好痛啊」「为什么又是后面！」「快放开我」...痛苦的喊叫并没有减缓${marriage_name(cid)}的动作`,
-    );
+    marriage_ivy_kojo['ivy_marriage_day_12']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    await marriage_ivy_kojo['ivy_marriage_day_13']({
+      MARRIAGE: String(marriage_name(cid)),
+    });
     era.print(
       `恭顺,欲情,屈服点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
     );
@@ -2070,7 +2096,7 @@ async function ivy_marriage_day(cid, y = 1) {
   // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[2] +）
   EraChara.get(cid).jewel.anus +=
     EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-  await era.printAndWait(`肛门,被虐经验+${y}`);
+  await marriage_ivy_kojo['ivy_marriage_day_14']({ Y: String(y) });
   // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
   EraChara.get(cid).exp.anal_exp += y;
   // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
@@ -2082,10 +2108,13 @@ async function ivy_marriage_day(cid, y = 1) {
 // syokusyu_marriage_day,cid
 //
 async function syokusyu_marriage_day(cid, y = 1) {
-  era.print(`${chara_name(cid)}和${marriage_name(cid)}一同生活着。`);
-  await era.printAndWait(
-    `.....嘴巴被堵住,只能任凭${marriage_name(cid)}在身上肆虐...`,
-  );
+  marriage_syokusyu_kojo['syokusyu_marriage_day_1']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+  });
+  await marriage_syokusyu_kojo['syokusyu_marriage_day_2']({
+    MARRIAGE: String(marriage_name(cid)),
+  });
 
   if (
     EraChara.get(cid).talent.vagina_seal == 1 ||
@@ -2123,7 +2152,7 @@ async function syokusyu_marriage_day(cid, y = 1) {
     EraChara.get(cid).jewel.anus +=
       EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
 
-    era.print(`私处经验+${y}`);
+    marriage_syokusyu_kojo['syokusyu_marriage_day_3']({ Y: String(y) });
     // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
     EraChara.get(cid).exp.vagina_exp += y;
   }
@@ -2146,12 +2175,12 @@ async function syokusyu_marriage_day(cid, y = 1) {
   // JUEL:cid[10] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[10] +）
   EraChara.get(cid).jewel.fear +=
     EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-  era.print(`口交,肛门经验+${y}`);
+  marriage_syokusyu_kojo['syokusyu_marriage_day_4']({ Y: String(y) });
   // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
   EraChara.get(cid).exp.anal_exp += y;
   // EXP:cid[22] + = y（变量语义：EXP 族，cid[22] +）
   EraChara.get(cid).exp.oral_exp += y;
-  await era.printAndWait(`触手,被虐经验+${y}`);
+  await marriage_syokusyu_kojo['syokusyu_marriage_day_5']({ Y: String(y) });
 
   // EXP:cid[55] + = y（变量语义：EXP 族，cid[55] +）
   EraChara.get(cid).exp.tentacle_exp += y;
@@ -2164,11 +2193,10 @@ async function syokusyu_marriage_day(cid, y = 1) {
 // faily_marriage_day,cid
 //
 async function faily_marriage_day(cid, y = 1, rand = default_rand) {
-  await era.printAndWait(
-    `${chara_name(cid)}和${marriage_name(cid)}一同生活着。`,
-  );
-
-  await era.printAndWait(`「今天玩点啥呢？塞入哪个玩具好呢？.... 」`);
+  await marriage_faily_kojo['faily_marriage_day_1']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+  });
   y +=
     EraChara.get(cid).abl.lust +
     EraChara.get(cid).abl.obedience +
@@ -2191,7 +2219,7 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
   // JUEL:cid[9] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[9] +）
   EraChara.get(cid).jewel.pain +=
     EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-  await era.printAndWait(`肛门,施虐,异常,被虐,绝顶经验+${y}`);
+  await marriage_faily_kojo['faily_marriage_day_2']({ Y: String(y) });
   // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
   EraChara.get(cid).exp.anal_exp += y;
   // EXP:cid[33] + = y（变量语义：EXP 族，cid[33] +）
@@ -2203,25 +2231,32 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
   // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
   EraChara.get(cid).exp.orgasm_exp += y;
   if (rand(10) == 0) {
-    await era.printAndWait(
-      `${marriage_name(cid)}对${chara_name(cid)}淫荡的身体非常满意,传授给${chara_name(cid)}作为调教师的技术....`,
-    );
+    await marriage_faily_kojo['faily_marriage_day_3']({
+      MARRIAGE: String(marriage_name(cid)),
+      TARGET: String(chara_name(cid)),
+    });
     if (EraChara.get(cid).talent.charming == 0) {
       // TALENT:cid[91]  = 1（变量语义：TALENT 族，cid[91]）
       EraChara.get(cid).talent.charming = 1;
-      await era.printAndWait(`获得了【${talent_name(91)} 】`);
+      await marriage_faily_kojo['faily_marriage_day_4']({
+        TALENT_NAME: String(talent_name(91)),
+      });
     } else if (EraChara.get(cid).talent.mysterious_charm == 0) {
       // TALENT:cid[92]  = 1（变量语义：TALENT 族，cid[92]）
       EraChara.get(cid).talent.mysterious_charm = 1;
-      await era.printAndWait(`获得了【${talent_name(92)} 】`);
+      await marriage_faily_kojo['faily_marriage_day_5']({
+        TALENT_NAME: String(talent_name(92)),
+      });
     } else if (EraChara.get(cid).talent.intimidating == 0) {
       // TALENT:cid[93]  = 1（变量语义：TALENT 族，cid[93]）
       EraChara.get(cid).talent.intimidating = 1;
-      await era.printAndWait(`获得了【${talent_name(93)} 】`);
+      await marriage_faily_kojo['faily_marriage_day_6']({
+        TALENT_NAME: String(talent_name(93)),
+      });
     } else {
-      await era.printAndWait(
-        `但是${chara_name(cid)}已经是个出色的调教师了...试试勾引个实验品吧...`,
-      );
+      await marriage_faily_kojo['faily_marriage_day_7']({
+        TARGET: String(chara_name(cid)),
+      });
 
       if (EraChara.get(cid).talent.charisma == 1) {
         y += 1;
@@ -2262,9 +2297,10 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).abl.lust >= 3 &&
         EraChara.get(cid).talent.prostitute == 0
       ) {
-        await era.printAndWait(
-          `沉迷于在勾引试验品的${chara_name(cid)} 更加堕落了,${chara_name(cid)}获得【${talent_name(180)}】`,
-        );
+        await marriage_faily_kojo['faily_marriage_day_8']({
+          TARGET: String(chara_name(cid)),
+          TALENT_NAME: String(talent_name(180)),
+        });
       }
       if (
         EraChara.get(cid).abl.prostitution_addiction >= 4 &&
@@ -2280,9 +2316,10 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).abl.lust >= 4 &&
         EraChara.get(cid).talent.courtesan == 0
       ) {
-        await era.printAndWait(
-          `${chara_name(cid)}精心打扮自己,完美的展示了自己的淫荡的模样,${chara_name(cid)}获得【${talent_name(181)}】`,
-        );
+        await marriage_faily_kojo['faily_marriage_day_9']({
+          TARGET: String(chara_name(cid)),
+          TALENT_NAME: String(talent_name(181)),
+        });
       }
       if (
         EraChara.get(cid).abl.prostitution_addiction >= 4 &&
@@ -2298,9 +2335,10 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).abl.lust >= 4 &&
         EraChara.get(cid).talent.courtesan == 0
       ) {
-        await era.printAndWait(
-          `${chara_name(cid)}作为妓女的技术又更进一步,${chara_name(cid)}获得【${talent_name(181)}】`,
-        );
+        await marriage_faily_kojo['faily_marriage_day_10']({
+          TARGET: String(chara_name(cid)),
+          TALENT_NAME: String(talent_name(181)),
+        });
       }
       if (
         EraChara.get(cid).abl.prostitution_addiction >= 4 &&
@@ -2317,26 +2355,22 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).talent.virgin == 0 &&
         EraChara.get(cid).talent.male == 0
       ) {
-        era.print(
-          `${chara_name(cid)} 在${marriage_name(cid)}的特殊藏书馆中学习`,
-        );
-        era.print(
-          `《如何利用高潮唱歌技巧大全》《跳跃与体液喷射》《自慰舞蹈精选》`,
-        );
-        era.print(
-          `《叫床,潮喷,灌肠,歌舞融合法则》《肉体极限与道具》奇怪的知识习得了....`,
-        );
-        await era.printAndWait(
-          `${chara_name(cid)} 在小妖精开设的黑暗表演舞台上表演....`,
-        );
+        marriage_faily_kojo['faily_marriage_day_11']({
+          TARGET: String(chara_name(cid)),
+          MARRIAGE: String(marriage_name(cid)),
+        });
+        await marriage_faily_kojo['faily_marriage_day_12']({
+          TARGET: String(chara_name(cid)),
+        });
 
         if (
           EraChara.get(cid).talent.charisma == 0 &&
           EraChara.get(cid).abl.prostitution_addiction >= 6
         ) {
-          await era.printAndWait(
-            `舞蹈与歌唱学习让${chara_name(cid)}更有气质了,${chara_name(cid)}获得【${talent_name(113)}】`,
-          );
+          await marriage_faily_kojo['faily_marriage_day_13']({
+            TARGET: String(chara_name(cid)),
+            TALENT_NAME: String(talent_name(113)),
+          });
         }
         if (
           EraChara.get(cid).talent.charisma == 0 &&
@@ -2349,9 +2383,10 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
           EraChara.get(cid).talent.popular == 0 &&
           EraChara.get(cid).abl.prostitution_addiction >= 8
         ) {
-          await era.printAndWait(
-            `淫贱与大胆的歌舞表演,让${chara_name(cid)}获得更多人的关注,${chara_name(cid)}获得【${talent_name(126)}】`,
-          );
+          await marriage_faily_kojo['faily_marriage_day_14']({
+            TARGET: String(chara_name(cid)),
+            TALENT_NAME: String(talent_name(126)),
+          });
         }
         if (
           EraChara.get(cid).talent.popular == 0 &&
@@ -2364,9 +2399,10 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
           EraChara.get(cid).talent.songstress == 0 &&
           EraChara.get(cid).abl.prostitution_addiction == 10
         ) {
-          await era.printAndWait(
-            `长久的学习与实践后${chara_name(cid)}已经可以在灌肠喷射带来的绝顶高潮中完美的表演歌唱了,${chara_name(cid)}获得【${talent_name(185)}】`,
-          );
+          await marriage_faily_kojo['faily_marriage_day_15']({
+            TARGET: String(chara_name(cid)),
+            TALENT_NAME: String(talent_name(185)),
+          });
         }
         if (EraChara.get(cid).talent.songstress == 0) {
           // TALENT:cid[185]  = 1（变量语义：TALENT 族，cid[185]）
@@ -2377,17 +2413,18 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
           EraChara.get(cid).talent.dancer == 0 &&
           EraChara.get(cid).abl.prostitution_addiction == 10
         ) {
-          era.print(
-            `${chara_name(cid)}在舞台上表演曼妙优美的舞姿,旋转跳跃中挥洒出乳汁,肠液,尿液与潮喷液构成的美妙4重绝顶,`,
-          );
+          marriage_faily_kojo['faily_marriage_day_16']({
+            TARGET: String(chara_name(cid)),
+          });
         }
         if (
           EraChara.get(cid).talent.dancer == 0 &&
           EraChara.get(cid).abl.prostitution_addiction == 10
         ) {
-          await era.printAndWait(
-            `观众们集体鼓掌,并争先恐后给${chara_name(cid)}的身体上涂满浓臭的精液或尿液,${chara_name(cid)}获得【${talent_name(186)}】`,
-          );
+          await marriage_faily_kojo['faily_marriage_day_17']({
+            TARGET: String(chara_name(cid)),
+            TALENT_NAME: String(talent_name(186)),
+          });
         }
         if (
           EraChara.get(cid).talent.dancer == 0 &&
@@ -2427,7 +2464,9 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
           // ABL:cid[37] + = 1（变量语义：ABL 族，cid[37] +）
           EraChara.get(cid).abl.prostitution_addiction += 1;
 
-          await era.printAndWait(`${chara_name(cid)}卖淫等级+1`);
+          await marriage_faily_kojo['faily_marriage_day_18']({
+            TARGET: String(chara_name(cid)),
+          });
           era.print(
             `恭顺点数减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 1500}`,
           );
@@ -2461,9 +2500,10 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
 // giant_marriage_day,cid
 //
 async function giant_marriage_day(cid, y = 1, rand = default_rand) {
-  await era.printAndWait(
-    `${chara_name(cid)}和${marriage_name(cid)}一同生活着。`,
-  );
+  await marriage_giant_kojo['giant_marriage_day_1']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+  });
   y +=
     EraChara.get(cid).abl.lust +
     EraChara.get(cid).abl.obedience +
@@ -2474,12 +2514,11 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).talent.vagina_seal ||
       EraChara.get(cid).talent.male == 1
     ) {
-      await era.printAndWait(
-        `${chara_name(cid)}在与${marriage_name(cid)}的肛交中感到喜悦……`,
-      );
-      era.print(`肛门经验+${y}`);
-      era.print(`精液经验+${y}`);
-      era.print(`肛门扩张经验+1`);
+      await marriage_giant_kojo['giant_marriage_day_2']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      marriage_giant_kojo['giant_marriage_day_3']({ Y: String(y) });
       // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
       EraChara.get(cid).exp.anal_exp += y;
       // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
@@ -2487,12 +2526,11 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
       // EXP[53] + = 1（变量语义：EXP 族，(cid)[53] +）
       EraChara.get(cid).exp.anal_dilation_exp += 1;
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}在与${marriage_name(cid)}的性交中感到喜悦……`,
-      );
-      era.print(`私处经验+${y}`);
-      era.print(`精液经验+${y}`);
-      era.print(`阴道扩张经验+1`);
+      await marriage_giant_kojo['giant_marriage_day_4']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      marriage_giant_kojo['giant_marriage_day_5']({ Y: String(y) });
       // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
       EraChara.get(cid).exp.vagina_exp += y;
       // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
@@ -2508,59 +2546,42 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
     (EraChara.get(cid).abl.lust >= 3 &&
       EraChara.get(cid).abl.masochist_temper >= 3)
   ) {
-    await era.printAndWait(
-      `${chara_name(cid)}与${marriage_name(cid)}来到你的面前，一边交合一边展示着他们和谐的日常。`,
-    );
+    await marriage_giant_kojo['giant_marriage_day_6']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
     if (rand(2) == 0) {
       if (
         EraChara.get(cid).talent.vagina_seal ||
         EraChara.get(cid).talent.male
       ) {
         if (EraChara.get(cid).talent.anal_maniac) {
-          era.print(
-            `${chara_name(cid)}主动拨开臀瓣，饥渴地吞吐着${marriage_name(cid)}的巨茎。`,
-          );
+          marriage_giant_kojo['giant_marriage_day_7']({
+            TARGET: String(chara_name(cid)),
+            MARRIAGE: String(marriage_name(cid)),
+          });
         } else {
-          era.print(
-            `${chara_name(cid)}的尻穴被扩张到极限，勉强地吞入了${marriage_name(cid)}的巨茎。`,
-          );
+          marriage_giant_kojo['giant_marriage_day_8']({
+            TARGET: String(chara_name(cid)),
+            MARRIAGE: String(marriage_name(cid)),
+          });
         }
-        era.print(
-          pick(
-            [
-              `光是插入就让${chara_name(cid)}的眼神涣散，带着双颊潮红的发情表情流着口水`,
-              `一插入就让${chara_name(cid)}淫荡地扭动着腰部，急切地像发情的母狗那般`,
-              `被调教完成的${chara_name(cid)}全身颤抖，激动地配合着交合的动作`,
-            ],
-            rand,
-          ),
-        );
-        era.print(
-          pick(
-            [
-              `那肚子已经完全变成巨人的形状，在猛烈的撞击抽送之下，发出了痛楚又愉悦的呻吟……`,
-              `那不知是${chara_name(cid)}的淫液或是巨人的精液从被操开的尻穴不停地喷溅出来，弄脏了地板……`,
-              `那幅模样不知是被操坏了还是沉醉在肛交当中无法自拔……`,
-              `那连皱褶都被操翻的菊穴，还在不知廉耻地收缩着榨取精液……`,
-            ],
-            rand,
-          ),
-        );
-        await era.printAndWait(
-          `最后，你抓着意识朦胧${chara_name(cid)}的头部，让${she(cid)}低下头来舔舐你的下身进行服务`,
-        );
-        era.print(
-          pick(
-            [
-              `将白浊灌注在这个淫荡的奴隶嘴里……`,
-              `将白浊喷溅在这个淫荡奴隶的脸上……`,
-            ],
-            rand,
-          ),
-        );
+        const roll_1 = rand(3);
+        marriage_giant_kojo[`giant_marriage_day_pick1_${roll_1 + 1}`]({
+          TARGET: String(chara_name(cid)),
+        });
+        const roll_2 = rand(4);
+        marriage_giant_kojo[`giant_marriage_day_pick2_${roll_2 + 1}`]({
+          TARGET: String(chara_name(cid)),
+        });
+        await marriage_giant_kojo['giant_marriage_day_9']({
+          TARGET: String(chara_name(cid)),
+          SHE: String(she(cid)),
+        });
+        const roll_3 = rand(2);
+        marriage_giant_kojo[`giant_marriage_day_pick3_${roll_3 + 1}`]({});
         await era.printAndWait('');
-        era.print(`肛门,性交,精液,口交经验+${y}`);
-        era.print(`肛门扩张经验+1`);
+        marriage_giant_kojo['giant_marriage_day_10']({ Y: String(y) });
         // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
         EraChara.get(cid).exp.anal_exp += y;
         // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
@@ -2608,44 +2629,24 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
         // EXP:cid[30] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[30] +）
         EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc(y / 2);
       } else {
-        era.print(
-          `${chara_name(cid)}主动拨开臀瓣，饥渴地吞吐着${marriage_name(cid)}的巨茎。`,
-        );
-        era.print(
-          pick(
-            [
-              `光是插入就让${chara_name(cid)}的眼神涣散，带着双颊潮红的发情表情流着口水`,
-              `一插入就让${chara_name(cid)}淫荡地扭动着腰部，急切地像发情的母狗那般`,
-              `被调教完成的${chara_name(cid)}全身颤抖，激动地配合着交合的动作`,
-            ],
-            rand,
-          ),
-        );
-        era.print(
-          pick(
-            [
-              `那肚子已经完全变成巨人的形状，在猛烈的撞击抽送之下，发出了痛楚又愉悦的呻吟……`,
-              `那不知是${chara_name(cid)}的淫液或是巨人的精液从被操开的肉穴不停地喷溅出来，弄脏了地板……`,
-              `那幅模样不知是被操坏了还是沉醉在性交当中无法自拔……`,
-              `那连肉壁都被操翻的小穴，还在不知廉耻地收缩着榨取精液……`,
-            ],
-            rand,
-          ),
-        );
-        await era.printAndWait(
-          `最后，你抓着意识朦胧${chara_name(cid)}的头部，让她低下头来舔舐你的下身进行服务`,
-        );
-        era.print(
-          pick(
-            [
-              `将白浊灌注在这个淫荡的奴隶嘴里……`,
-              `将白浊喷溅在这个淫荡奴隶的脸上……`,
-            ],
-            rand,
-          ),
-        );
-        era.print(`私处,性交,精液,口交经验+${y}`);
-        era.print(`阴道扩张经验+1`);
+        marriage_giant_kojo['giant_marriage_day_11']({
+          TARGET: String(chara_name(cid)),
+          MARRIAGE: String(marriage_name(cid)),
+        });
+        const roll_4 = rand(3);
+        marriage_giant_kojo[`giant_marriage_day_pick4_${roll_4 + 1}`]({
+          TARGET: String(chara_name(cid)),
+        });
+        const roll_5 = rand(4);
+        marriage_giant_kojo[`giant_marriage_day_pick5_${roll_5 + 1}`]({
+          TARGET: String(chara_name(cid)),
+        });
+        await marriage_giant_kojo['giant_marriage_day_12']({
+          TARGET: String(chara_name(cid)),
+        });
+        const roll_6 = rand(2);
+        marriage_giant_kojo[`giant_marriage_day_pick6_${roll_6 + 1}`]({});
+        marriage_giant_kojo['giant_marriage_day_13']({ Y: String(y) });
         // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
         EraChara.get(cid).exp.vagina_exp += y;
         // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
@@ -2696,25 +2697,11 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc(y / 2);
       }
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}弯腰背对着你，将已经被${marriage_name(cid)}调教好的性器暴露出来`,
-      );
-      await era.printAndWait(
-        `像是迫不及待展示成果那样，淫荡地摸着自己的胸部自慰又扭摆着臀部进行引诱`,
-      );
-      await era.printAndWait(
-        `若说那下半身像水性杨花的荡妇，而上半身又像贤妻那般积极地用口舌侍奉着${marriage_name(cid)}的巨茎`,
-      );
-      await era.printAndWait(
-        `在你好奇伸手去检查${chara_name(cid)}那饥渴的肉穴能扩张到多大的时候`,
-      );
-      await era.printAndWait(
-        `${chara_name(cid)}轻易地用肉穴吞进你的整个手掌，然后发出不知廉耻的呻吟`,
-      );
-      await era.printAndWait(
-        `一边渴求着${marriage_name(cid)}的精液，一边绞紧肉穴舍不得让你的手离开……`,
-      );
-      era.print(`口交,精液,自慰,被虐经验+${y}`);
+      await marriage_giant_kojo['giant_marriage_day_14']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      marriage_giant_kojo['giant_marriage_day_15']({ Y: String(y) });
       // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
       EraChara.get(cid).exp.oral_exp += y;
       // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
@@ -2727,7 +2714,7 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).talent.vagina_seal ||
         EraChara.get(cid).talent.male
       ) {
-        era.print(`肛门扩张经验+1`);
+        marriage_giant_kojo['giant_marriage_day_16']({});
         // EXP[52] + = 1（变量语义：EXP 族，(cid)[52] +）
         EraChara.get(cid).exp.vagina_dilation_exp += 1;
         era.print(
@@ -2740,7 +2727,7 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).jewel.anus +=
           EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
       } else {
-        era.print(`阴道扩张经验+1`);
+        marriage_giant_kojo['giant_marriage_day_17']({});
         // EXP[52] + = 1（变量语义：EXP 族，(cid)[52] +）
         EraChara.get(cid).exp.vagina_dilation_exp += 1;
         era.print(
@@ -2789,14 +2776,11 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).talent.vagina_seal ||
         EraChara.get(cid).talent.male == 1
       ) {
-        await era.printAndWait(
-          `${chara_name(cid)}为了减轻与${marriage_name(cid)}肛交的痛楚，只好先用巨大的假阳具自慰地扩张着菊穴`,
-        );
-        await era.printAndWait(
-          `最后强忍住被撕裂的恐惧，顺从地坐在${marriage_name(cid)}身上`,
-        );
-        await era.printAndWait(`一边扭摆着腰部一边进行着夫妻的职责……`);
-        era.print(`肛门,自慰,精液,性交经验+${y}`);
+        await marriage_giant_kojo['giant_marriage_day_18']({
+          TARGET: String(chara_name(cid)),
+          MARRIAGE: String(marriage_name(cid)),
+        });
+        marriage_giant_kojo['giant_marriage_day_19']({ Y: String(y) });
         era.print(`肛门扩张经验+${Math.trunc(y / 2)}`);
         // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
         EraChara.get(cid).exp.anal_exp += y;
@@ -2815,14 +2799,11 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).jewel.anus +=
           EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
       } else {
-        await era.printAndWait(
-          `${chara_name(cid)}为了减轻与${marriage_name(cid)}性交的痛楚，只好先用巨大的假阳具自慰地扩张着小穴`,
-        );
-        await era.printAndWait(
-          `最后强忍住被撕裂的恐惧，顺从地坐在${marriage_name(cid)}身上`,
-        );
-        await era.printAndWait(`一边扭摆着腰部一边进行着夫妻的职责……`);
-        era.print(`私处,自慰,精液,性交经验+${y}`);
+        await marriage_giant_kojo['giant_marriage_day_20']({
+          TARGET: String(chara_name(cid)),
+          MARRIAGE: String(marriage_name(cid)),
+        });
+        marriage_giant_kojo['giant_marriage_day_21']({ Y: String(y) });
         era.print(`阴道扩张经验+${Math.trunc(y / 2)}`);
         // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
         EraChara.get(cid).exp.vagina_exp += y;
@@ -2861,34 +2842,24 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).jewel.pain +=
         EraChara.get(cid).abl.obedience * y * 50 + 10;
     } else {
-      era.print(
-        pick(
-          [
-            `${chara_name(cid)}的腰部被${marriage_name(cid)}的手掌紧锢住`,
-            `${chara_name(cid)}的肚子鼓成了${marriage_name(cid)}阴茎的形状`,
-            `被${marriage_name(cid)}阴茎插入的${chara_name(cid)}，发出凄厉的惨叫`,
-          ],
-          rand,
-        ),
-      );
-      era.print(
-        pick(
-          [
-            `宛如飞机杯一样被${marriage_name(cid)}肆意侵犯着`,
-            `就像被人掌控的娃娃一样，无法阻止对方侵犯的行为`,
-            `就像被钉在木桩上一样，只能被动地接受狂风暴雨般的抽送`,
-          ],
-          rand,
-        ),
-      );
+      const roll_7 = rand(3);
+      marriage_giant_kojo[`giant_marriage_day_pick7_${roll_7 + 1}`]({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      const roll_8 = rand(3);
+      marriage_giant_kojo[`giant_marriage_day_pick8_${roll_8 + 1}`]({
+        MARRIAGE: String(marriage_name(cid)),
+      });
       if (
         EraChara.get(cid).talent.vagina_seal ||
         EraChara.get(cid).talent.male == 1
       ) {
-        await era.printAndWait(
-          `在初期的痛苦过后，${chara_name(cid)}渐渐在与${marriage_name(cid)}的肛交中感到了喜悦……`,
-        );
-        era.print(`肛门,精液,性交经验+${y}`);
+        await marriage_giant_kojo['giant_marriage_day_22']({
+          TARGET: String(chara_name(cid)),
+          MARRIAGE: String(marriage_name(cid)),
+        });
+        marriage_giant_kojo['giant_marriage_day_23']({ Y: String(y) });
         era.print(`肛门扩张经验+${Math.trunc(y / 2)}`);
         // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
         EraChara.get(cid).exp.anal_exp += y;
@@ -2905,10 +2876,11 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).jewel.anus +=
           EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
       } else {
-        await era.printAndWait(
-          `在初期的痛苦过后，${chara_name(cid)}渐渐在与${marriage_name(cid)}的性交中感到了喜悦……`,
-        );
-        era.print(`私处,精液,性交经验+${y}`);
+        await marriage_giant_kojo['giant_marriage_day_24']({
+          TARGET: String(chara_name(cid)),
+          MARRIAGE: String(marriage_name(cid)),
+        });
+        marriage_giant_kojo['giant_marriage_day_25']({ Y: String(y) });
         era.print(`阴道扩张经验+${Math.trunc(y / 2)}`);
         // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
         EraChara.get(cid).exp.vagina_exp += y;
@@ -2956,12 +2928,10 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
     }
   } else {
     if (rand(2)) {
-      await era.printAndWait(
-        `${chara_name(cid)}无法承受${marriage_name(cid)}的巨茎，拼命说服对方接受其他方式的性服务`,
-      );
-      await era.printAndWait(
-        `最后只能屈辱地一边自慰一边用口舌进行精液的处理。`,
-      );
+      await marriage_giant_kojo['giant_marriage_day_26']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       era.print(`自慰,口交,精液经验+${y * 5}`);
       // EXP[10] + = y * 5（变量语义：EXP 族，(cid)[10] +）
       EraChara.get(cid).exp.masturbation_exp += y * 5;
@@ -2979,12 +2949,10 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).jewel.breast +=
         EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}无法承受${marriage_name(cid)}的巨茎，一边求饶一边接受扩张的调教`,
-      );
-      await era.printAndWait(
-        `${chara_name(cid)}的肉穴被${marriage_name(cid)}粗长的手指抽插侵犯着……`,
-      );
+      await marriage_giant_kojo['giant_marriage_day_27']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       if (
         EraChara.get(cid).talent.male ||
         EraChara.get(cid).talent.vagina_seal
@@ -2996,7 +2964,7 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).jewel.anus +=
           EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
         era.print(`肛门经验+${y * 5}`);
-        era.print(`肛门扩张经验+1`);
+        marriage_giant_kojo['giant_marriage_day_28']({});
         // EXP[1] + = y*5（变量语义：EXP 族，(cid)[1] +）
         EraChara.get(cid).exp.anal_exp += y * 5;
         // EXP[53] + = 1（变量语义：EXP 族，(cid)[53] +）
@@ -3009,7 +2977,7 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).jewel.vagina +=
           EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
         era.print(`私处经验+${y * 5}`);
-        era.print(`阴道扩张经验+1`);
+        marriage_giant_kojo['giant_marriage_day_29']({});
         // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
         EraChara.get(cid).exp.vagina_exp += y;
         // EXP[52] + = 1（变量语义：EXP 族，(cid)[52] +）
@@ -3058,9 +3026,11 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
     : EraChara.get(cid).talent.shotacon
       ? '少年'
       : '';
-  await era.printAndWait(
-    `${chara_name(cid)}和${partner_age}${marriage_name(cid)}一同生活着。`,
-  );
+  await marriage_man_kojo['man_marriage_day_1']({
+    TARGET: String(chara_name(cid)),
+    PARTNER_AGE: String(partner_age),
+    MARRIAGE: String(marriage_name(cid)),
+  });
 
   if (cid === 0 && EraChara.get(cid).cflag.spousal_love < 55) {
     if (
@@ -3070,13 +3040,12 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
         era_flag.clothing_system) ||
       EraChara.get(cid).talent.male == 1
     ) {
-      await era.printAndWait(
-        `${chara_name(cid)}的肛门接受了${partner_age}${marriage_name(cid)}的阴茎。`,
-      );
-      era.print(`肛门点数+${y}`);
-      era.print(`恭顺点数+${y}`);
-      era.print(`肛门经验+${y}`);
-      era.print(`精液经验+${y}`);
+      await marriage_man_kojo['man_marriage_day_2']({
+        TARGET: String(chara_name(cid)),
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      marriage_man_kojo['man_marriage_day_3']({ Y: String(y) });
       // JUEL[2] + = y（变量语义：JUEL 族，(cid)[2] +）
       EraChara.get(cid).jewel.anus += y;
       // JUEL[4] + = y（变量语义：JUEL 族，(cid)[4] +）
@@ -3086,13 +3055,12 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
       // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
       EraChara.get(cid).exp.semen_exp += y;
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}的阴道接受了${partner_age}${marriage_name(cid)}的阴茎。`,
-      );
-      era.print(`私处点数+${y}`);
-      era.print(`恭顺点数+${y}`);
-      era.print(`私处经验+${y}`);
-      era.print(`精液经验+${y}`);
+      await marriage_man_kojo['man_marriage_day_4']({
+        TARGET: String(chara_name(cid)),
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      marriage_man_kojo['man_marriage_day_5']({ Y: String(y) });
       // JUEL[1] + = y（变量语义：JUEL 族，(cid)[1] +）
       EraChara.get(cid).jewel.vagina += y;
       // JUEL[4] + = y（变量语义：JUEL 族，(cid)[4] +）
@@ -3142,10 +3110,10 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
         era_flag.clothing_system) ||
       EraChara.get(cid).talent.male == 1
     ) {
-      await era.printAndWait(`${description}沉醉在肛交的快感之中了……`);
-      era.print(`肛门点数+${y}`);
-      era.print(`肛门经验+${y}`);
-      era.print(`精液经验+${y}`);
+      await marriage_man_kojo['man_marriage_day_6']({
+        DESCRIPTION: String(description),
+      });
+      marriage_man_kojo['man_marriage_day_7']({ Y: String(y) });
       // JUEL[2] + = y（变量语义：JUEL 族，(cid)[2] +）
       EraChara.get(cid).jewel.anus += y;
       // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
@@ -3181,11 +3149,11 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
       // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
       EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
     } else {
-      await era.printAndWait(`${description}专心地享受造人的过程……`);
+      await marriage_man_kojo['man_marriage_day_8']({
+        DESCRIPTION: String(description),
+      });
       era.print(`私处点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
-      era.print(`恭顺点数+${y}`);
-      era.print(`私处经验+${y}`);
-      era.print(`精液经验+${y}`);
+      marriage_man_kojo['man_marriage_day_9']({ Y: String(y) });
       // JUEL[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，(cid)[1] +）
       EraChara.get(cid).jewel.vagina +=
         EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
@@ -3230,12 +3198,11 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).abl.lust >= 4
     ) {
       if (rand(5) == 0 && EraChara.get(cid).talent.scorns_chastity == 1) {
-        await era.printAndWait(
-          `${partner_age}${marriage_name(cid)}那幼小的阴茎无法满足${chara_name(cid)}`,
-        );
-        await era.printAndWait(
-          `${chara_name(cid)}终于忍耐不住体内的欲望..偷偷的卖春了....`,
-        );
+        await marriage_man_kojo['man_marriage_day_10']({
+          PARTNER_AGE: String(partner_age),
+          MARRIAGE: String(marriage_name(cid)),
+          TARGET: String(chara_name(cid)),
+        });
         era.print(
           `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
         );
@@ -3253,12 +3220,11 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).exp.prostitution_exp += y * 5;
       }
       if (rand(5) <= 1) {
-        await era.printAndWait(
-          `${chara_name(cid)}越来越渴望欺负可爱的${partner_age}${marriage_name(cid)}`,
-        );
-        await era.printAndWait(
-          `眼中闪着施虐的欲望的${chara_name(cid)}绑住了${partner_age}${marriage_name(cid)}...`,
-        );
+        await marriage_man_kojo['man_marriage_day_11']({
+          TARGET: String(chara_name(cid)),
+          PARTNER_AGE: String(partner_age),
+          MARRIAGE: String(marriage_name(cid)),
+        });
         era.print(
           `欲情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
         );
@@ -3276,12 +3242,11 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).abl.lust >= 4
     ) {
       if (rand(5) == 0 && EraChara.get(cid).talent.scorns_chastity == 1) {
-        await era.printAndWait(
-          `年轻时纵欲过渡的${partner_age}${marriage_name(cid)}已经无法满足${chara_name(cid)}`,
-        );
-        await era.printAndWait(
-          `${chara_name(cid)}终于忍耐不住体内的欲望..偷偷的卖春了....`,
-        );
+        await marriage_man_kojo['man_marriage_day_12']({
+          PARTNER_AGE: String(partner_age),
+          MARRIAGE: String(marriage_name(cid)),
+          TARGET: String(chara_name(cid)),
+        });
         era.print(
           `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
         );
@@ -3299,12 +3264,11 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).exp.prostitution_exp += y * 5;
       }
       if (rand(5) <= 1 || EraChara.get(cid).talent.masochist == 1) {
-        await era.printAndWait(
-          `${chara_name(cid)}越来越渴望${partner_age}${marriage_name(cid)}的欺负...`,
-        );
-        await era.printAndWait(
-          `故意做了错事,期待着${partner_age}${marriage_name(cid)}的惩罚.....`,
-        );
+        await marriage_man_kojo['man_marriage_day_13']({
+          TARGET: String(chara_name(cid)),
+          PARTNER_AGE: String(partner_age),
+          MARRIAGE: String(marriage_name(cid)),
+        });
         era.print(
           `苦痛,屈服点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
         );
@@ -3334,14 +3298,15 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
         era_flag.clothing_system) ||
       EraChara.get(cid).talent.male == 1
     ) {
-      await era.printAndWait(
-        `${chara_name(cid)}习惯了用菊穴和${partner_age}${marriage_name(cid)}过夫妻生活了。`,
-      );
+      await marriage_man_kojo['man_marriage_day_14']({
+        TARGET: String(chara_name(cid)),
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       era.print(
         `肛门点数+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`,
       );
-      era.print(`肛门经验+${y}`);
-      era.print(`精液经验+${y}`);
+      marriage_man_kojo['man_marriage_day_15']({ Y: String(y) });
       // JUEL[2] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，(cid)[2] +）
       EraChara.get(cid).jewel.anus +=
         EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
@@ -3378,14 +3343,15 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
       // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
       EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}习惯了和${partner_age}${marriage_name(cid)}过夫妻生活了。`,
-      );
+      await marriage_man_kojo['man_marriage_day_16']({
+        TARGET: String(chara_name(cid)),
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       era.print(
         `私处点数+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`,
       );
-      era.print(`私处经验+${y}`);
-      era.print(`精液经验+${y}`);
+      marriage_man_kojo['man_marriage_day_17']({ Y: String(y) });
       // JUEL[1] + = (CFLAG:cid[602] * 20 * y + 10)（变量语义：JUEL 族，(cid)[1] +）
       EraChara.get(cid).jewel.vagina +=
         EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
@@ -3432,12 +3398,13 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
         era_flag.clothing_system) ||
       EraChara.get(cid).talent.male == 1
     ) {
-      await era.printAndWait(`${chara_name(cid)}的肛门被强行侵犯。`);
+      await marriage_man_kojo['man_marriage_day_18']({
+        TARGET: String(chara_name(cid)),
+      });
       era.print(
         `肛门点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
       );
-      era.print(`肛门经验+${y}`);
-      era.print(`精液经验+${y}`);
+      marriage_man_kojo['man_marriage_day_19']({ Y: String(y) });
       // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[2] +）
       EraChara.get(cid).jewel.anus +=
         EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
@@ -3474,14 +3441,14 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
       // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
       EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}被${marriage_name(cid)}强行播种。`,
-      );
+      await marriage_man_kojo['man_marriage_day_20']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       era.print(
         `私处点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
       );
-      era.print(`私处经验+${y}`);
-      era.print(`精液经验+${y}`);
+      marriage_man_kojo['man_marriage_day_21']({ Y: String(y) });
       // JUEL:cid[1] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[1] +）
       EraChara.get(cid).jewel.vagina +=
         EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
@@ -3535,9 +3502,11 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
       ? '幼女'
       : '';
 
-  await era.printAndWait(
-    `${chara_name(cid)}和${partner_age}${marriage_name(cid)}一同生活着。`,
-  );
+  await marriage_girl_kojo['girl_marriage_day_1']({
+    TARGET: String(chara_name(cid)),
+    PARTNER_AGE: String(partner_age),
+    MARRIAGE: String(marriage_name(cid)),
+  });
 
   if (EraChara.get(cid).talent.male || EraChara.get(cid).talent.futanari) {
     if (EraChara.get(cid).talent.penis_state == 2) {
@@ -3566,61 +3535,83 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
         marriage_partner_status(cid) == 2 ||
         marriage_partner_status(cid) == 3
       ) {
-        await era.printAndWait(
-          `${partner_age}${marriage_name(cid)}对${chara_name(cid)}的短小包茎已经感到厌倦了。`,
-        );
+        await marriage_girl_kojo['girl_marriage_day_2']({
+          PARTNER_AGE: String(partner_age),
+          MARRIAGE: String(marriage_name(cid)),
+          TARGET: String(chara_name(cid)),
+        });
       } else if (rand(2) == 0) {
-        await era.printAndWait(
-          `短小包茎的${chara_name(cid)}无法满足${partner_age}${marriage_name(cid)}，没抽动几次就去了。`,
-        );
+        await marriage_girl_kojo['girl_marriage_day_3']({
+          TARGET: String(chara_name(cid)),
+          PARTNER_AGE: String(partner_age),
+          MARRIAGE: String(marriage_name(cid)),
+        });
       } else {
-        await era.printAndWait(
-          `短小包茎的${chara_name(cid)}被${partner_age}${marriage_name(cid)}用手轻易地搞定。`,
-        );
+        await marriage_girl_kojo['girl_marriage_day_4']({
+          TARGET: String(chara_name(cid)),
+          PARTNER_AGE: String(partner_age),
+          MARRIAGE: String(marriage_name(cid)),
+        });
       }
     } else if (EraChara.get(cid).talent.penis_state == 1) {
       if (rand(2) == 0) {
-        await era.printAndWait(
-          `巨根的${chara_name(cid)}被${partner_age}${marriage_name(cid)}缠着做了通宵。`,
-        );
+        await marriage_girl_kojo['girl_marriage_day_5']({
+          TARGET: String(chara_name(cid)),
+          PARTNER_AGE: String(partner_age),
+          MARRIAGE: String(marriage_name(cid)),
+        });
       } else {
-        await era.printAndWait(
-          `巨根的${chara_name(cid)}被${partner_age}${marriage_name(cid)}榨取了好几次。`,
-        );
+        await marriage_girl_kojo['girl_marriage_day_6']({
+          TARGET: String(chara_name(cid)),
+          PARTNER_AGE: String(partner_age),
+          MARRIAGE: String(marriage_name(cid)),
+        });
       }
     } else if (EraChara.get(cid).talent.penis_state == 4) {
-      await era.printAndWait(
-        `持有马阴茎的${chara_name(cid)}像要把${partner_age}${marriage_name(cid)}操坏似得持续做爱着。`,
-      );
+      await marriage_girl_kojo['girl_marriage_day_7']({
+        TARGET: String(chara_name(cid)),
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+      });
     } else {
       if (rand(2) == 0) {
-        await era.printAndWait(`${chara_name(cid)}成为肉壶的俘虏了。`);
+        await marriage_girl_kojo['girl_marriage_day_8']({
+          TARGET: String(chara_name(cid)),
+        });
       } else {
-        await era.printAndWait(
-          `${chara_name(cid)}腰都快被${partner_age}${marriage_name(cid)}弄得直不起来了。`,
-        );
+        await marriage_girl_kojo['girl_marriage_day_9']({
+          TARGET: String(chara_name(cid)),
+          PARTNER_AGE: String(partner_age),
+          MARRIAGE: String(marriage_name(cid)),
+        });
       }
     }
   } else if (EraChara.get(cid).abl.lesbian_addiction >= 1 || cid === 0) {
     if (rand(2) == 0) {
-      await era.printAndWait(
-        `${chara_name(cid)}在与${partner_age}${marriage_name(cid)}的生活中感到喜悦……`,
-      );
+      await marriage_girl_kojo['girl_marriage_day_10']({
+        TARGET: String(chara_name(cid)),
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+      });
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}在与${partner_age}${marriage_name(cid)}的情爱中感到喜悦……`,
-      );
+      await marriage_girl_kojo['girl_marriage_day_11']({
+        TARGET: String(chara_name(cid)),
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+      });
     }
   } else if (EraChara.get(cid).abl.lesbian_temper >= 1) {
-    await era.printAndWait(
-      `${chara_name(cid)}被${partner_age}${marriage_name(cid)}抱着，也不是不能接受。`,
-    );
+    await marriage_girl_kojo['girl_marriage_day_12']({
+      TARGET: String(chara_name(cid)),
+      PARTNER_AGE: String(partner_age),
+      MARRIAGE: String(marriage_name(cid)),
+    });
   } else {
-    await era.printAndWait(`${chara_name(cid)}紧紧地封闭着自己的心。`);
-
-    await era.printAndWait(
-      `愤怒的${partner_age}${marriage_name(cid)}拿起了鞭子狠狠的教育了${chara_name(cid)}`,
-    );
+    await marriage_girl_kojo['girl_marriage_day_13']({
+      TARGET: String(chara_name(cid)),
+      PARTNER_AGE: String(partner_age),
+      MARRIAGE: String(marriage_name(cid)),
+    });
     era.print(
       `苦痛,屈服点数+${EraChara.get(cid).cflag.spousal_love * 2 * y + 2}`,
     );
@@ -3630,7 +3621,7 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
     // JUEL:cid[6] + = (CFLAG:cid[602] * 2 * y + 2 )（变量语义：JUEL 族，cid[6] +）
     EraChara.get(cid).jewel.submission +=
       EraChara.get(cid).cflag.spousal_love * 2 * y + 2;
-    await era.printAndWait(`被虐,异常,绝顶经验+${y}`);
+    await marriage_girl_kojo['girl_marriage_day_14']({ Y: String(y) });
     // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
     EraChara.get(cid).exp.orgasm_exp += y;
     // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
@@ -3640,25 +3631,30 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
   }
 
   if (marriage_partner_status(cid) == 1) {
-    await era.printAndWait(
-      `${chara_name(cid)}的${marriage_name(cid)}妻子有外遇了。`,
-    );
+    await marriage_girl_kojo['girl_marriage_day_15']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
   } else if (marriage_partner_status(cid) == 2) {
-    await era.printAndWait(
-      `从门缝里偷看到，${chara_name(cid)}的${marriage_name(cid)}妻子正在床上与陌生男子做爱。`,
-    );
-    await era.printAndWait(`${chara_name(cid)}悄悄地离开了那个地方……`);
+    await marriage_girl_kojo['girl_marriage_day_16']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
   } else if (marriage_partner_status(cid) == 3) {
-    await era.printAndWait(
-      `从门缝里偷看到，${chara_name(cid)}的腹部膨胀的${marriage_name(cid)}妻子正在床上与陌生男子做爱。`,
-    );
-    await era.printAndWait(`${chara_name(cid)}悄悄地离开了那个地方……`);
+    await marriage_girl_kojo['girl_marriage_day_17']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
   }
 
   if (marriage_partner_status(cid) == 2 || marriage_partner_status(cid) == 3) {
-    await era.printAndWait(`${chara_name(cid)}考虑着如何报复出轨的妻子`);
+    await marriage_girl_kojo['girl_marriage_day_18']({
+      TARGET: String(chara_name(cid)),
+    });
     if (rand(2) == 0 && EraChara.get(cid).talent.sadist == 0) {
-      await era.printAndWait(`于是,欲望驱使下,${chara_name(cid)}卖春了...`);
+      await marriage_girl_kojo['girl_marriage_day_19']({
+        TARGET: String(chara_name(cid)),
+      });
       era.print(
         `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
       );
@@ -3675,9 +3671,11 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
       // EXP:cid[74] + = y * 2（变量语义：EXP 族，cid[74] +）
       EraChara.get(cid).exp.prostitution_exp += y * 2;
     } else {
-      await era.printAndWait(
-        `于是,${chara_name(cid)}抽出鞭子准备狠狠的教训${partner_age}${marriage_name(cid)}`,
-      );
+      await marriage_girl_kojo['girl_marriage_day_20']({
+        TARGET: String(chara_name(cid)),
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       era.print(`欲情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
       // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
       EraChara.get(cid).jewel.lust +=
@@ -3691,7 +3689,7 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
   } else if (EraChara.get(cid).talent.male) {
     era.print(`阴茎点数+${y * 10}`);
     era.print(`欲情点数+${y * 10}`);
-    era.print(`射精经验+1`);
+    marriage_girl_kojo['girl_marriage_day_21']({});
     // JUEL[0] + = y * 10（变量语义：JUEL 族，(cid)[0] +）
     EraChara.get(cid).jewel.clitoris += y * 10;
     // JUEL[5] + = y * 10（变量语义：JUEL 族，(cid)[5] +）
@@ -3706,7 +3704,9 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).abl.lust >= 3) &&
       rand(2) == 0
     ) {
-      await era.printAndWait(`欲望驱使下,${chara_name(cid)}卖春了...`);
+      await marriage_girl_kojo['girl_marriage_day_22']({
+        TARGET: String(chara_name(cid)),
+      });
       era.print(
         `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
       );
@@ -3729,7 +3729,9 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
       has_regular_customer(cid) == 1 ||
       is_courting(cid) == 1
     ) {
-      await era.printAndWait(`欲望驱使下,${chara_name(cid)}卖春了...`);
+      await marriage_girl_kojo['girl_marriage_day_23']({
+        TARGET: String(chara_name(cid)),
+      });
       era.print(
         `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
       );
@@ -3752,9 +3754,11 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).talent.little_devil == 1) &&
       rand(10) <= 6
     ) {
-      await era.printAndWait(
-        `意犹未尽的${chara_name(cid)}抽出鞭子狠狠的教训了${partner_age}${marriage_name(cid)}`,
-      );
+      await marriage_girl_kojo['girl_marriage_day_24']({
+        TARGET: String(chara_name(cid)),
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       era.print(`欲情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
       // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
       EraChara.get(cid).jewel.lust +=
@@ -3765,9 +3769,11 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
       // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
       EraChara.get(cid).exp.abnormal_exp += y * 2;
     } else if (EraChara.get(cid).talent.masochist == 1) {
-      await era.printAndWait(
-        `${chara_name(cid)}叼着鞭子,像狗一样爬到${partner_age}${marriage_name(cid)}跟前.....`,
-      );
+      await marriage_girl_kojo['girl_marriage_day_25']({
+        TARGET: String(chara_name(cid)),
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       era.print(
         `苦痛,屈服点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
       );
@@ -3793,7 +3799,9 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).abl.lust >= 3) &&
       rand(2) == 0
     ) {
-      await era.printAndWait(`欲望驱使下,${chara_name(cid)}卖春了...`);
+      await marriage_girl_kojo['girl_marriage_day_26']({
+        TARGET: String(chara_name(cid)),
+      });
       era.print(
         `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
       );
@@ -3816,7 +3824,9 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
       has_regular_customer(cid) == 1 ||
       is_courting(cid) == 1
     ) {
-      await era.printAndWait(`欲望驱使下,${chara_name(cid)}卖春了...`);
+      await marriage_girl_kojo['girl_marriage_day_27']({
+        TARGET: String(chara_name(cid)),
+      });
       era.print(
         `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
       );
@@ -3839,9 +3849,11 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).talent.little_devil == 1) &&
       rand(10) <= 6
     ) {
-      await era.printAndWait(
-        `意犹未尽的${chara_name(cid)}抽出鞭子狠狠的教训了${partner_age}${marriage_name(cid)}`,
-      );
+      await marriage_girl_kojo['girl_marriage_day_28']({
+        TARGET: String(chara_name(cid)),
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       era.print(`欲情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
       // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
       EraChara.get(cid).jewel.lust +=
@@ -3852,9 +3864,11 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
       // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
       EraChara.get(cid).exp.abnormal_exp += y * 2;
     } else if (EraChara.get(cid).talent.masochist == 1) {
-      await era.printAndWait(
-        `${chara_name(cid)}叼着鞭子,像狗一样爬到${partner_age}${marriage_name(cid)}跟前.....`,
-      );
+      await marriage_girl_kojo['girl_marriage_day_29']({
+        TARGET: String(chara_name(cid)),
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       era.print(
         `苦痛,屈服点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
       );
@@ -3875,9 +3889,10 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
   }
 
   if (marriage_partner_status(cid) == 3 && rand(10)) {
-    await era.printAndWait(
-      `${chara_name(cid)}的${marriage_name(cid)}妻子平安分娩。`,
-    );
+    await marriage_girl_kojo['girl_marriage_day_30']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
 
     // CFLAG[603]  = 2（变量语义：CFLAG 族，(cid)[603]）
     EraChara.get(cid).cflag.spouse_status = 2;
@@ -3889,9 +3904,10 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
 // beast_marriage_day,cid
 //
 async function beast_marriage_day(cid, y = 1) {
-  await era.printAndWait(
-    `${chara_name(cid)}和${marriage_name(cid)}一同生活着。`,
-  );
+  await marriage_beast_kojo['beast_marriage_day_1']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+  });
 
   if (EraChara.get(cid).talent.bitch == 1 || cid === 0) {
     if (
@@ -3901,9 +3917,10 @@ async function beast_marriage_day(cid, y = 1) {
         era_flag.clothing_system) ||
       EraChara.get(cid).talent.male == 1
     ) {
-      await era.printAndWait(
-        `${chara_name(cid)}如牝犬一般吐着舌头兴奋地扭动腰肢迎接着${marriage_name(cid)}。`,
-      );
+      await marriage_beast_kojo['beast_marriage_day_2']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       era.print(
         `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
       );
@@ -3926,7 +3943,7 @@ async function beast_marriage_day(cid, y = 1) {
       era.print(`绝顶经验+${Math.trunc(y / 2)}`);
       // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
       EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-      await era.printAndWait(`兽奸,异常,被虐经验+${y}`);
+      await marriage_beast_kojo['beast_marriage_day_3']({ Y: String(y) });
       // EXP:cid[56] + = y（变量语义：EXP 族，cid[56] +）
       EraChara.get(cid).exp.bestiality_exp += y;
       // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
@@ -3934,9 +3951,10 @@ async function beast_marriage_day(cid, y = 1) {
       // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
       EraChara.get(cid).exp.masochist_pleasure_exp += y;
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}如牝犬一般吐着舌头兴奋地扭动腰肢迎接着${marriage_name(cid)}。`,
-      );
+      await marriage_beast_kojo['beast_marriage_day_4']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       era.print(
         `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
       );
@@ -3971,7 +3989,7 @@ async function beast_marriage_day(cid, y = 1) {
       era.print(`绝顶经验+${Math.trunc(y / 2)}`);
       // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
       EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-      await era.printAndWait(`兽奸,异常,被虐经验+${y}`);
+      await marriage_beast_kojo['beast_marriage_day_5']({ Y: String(y) });
       // EXP:cid[56] + = y（变量语义：EXP 族，cid[56] +）
       EraChara.get(cid).exp.bestiality_exp += y;
       // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
@@ -3993,9 +4011,10 @@ async function beast_marriage_day(cid, y = 1) {
         era_flag.clothing_system) ||
       EraChara.get(cid).talent.male == 1
     ) {
-      await era.printAndWait(
-        `${chara_name(cid)}如牝犬一般吐着舌头兴奋地扭动腰肢迎接着${marriage_name(cid)}。`,
-      );
+      await marriage_beast_kojo['beast_marriage_day_6']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       era.print(
         `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
       );
@@ -4021,10 +4040,10 @@ async function beast_marriage_day(cid, y = 1) {
       // JUEL:cid[9] + = (ABL:cid[10] * y * 100 + 10 )（变量语义：JUEL 族，cid[9] +）
       EraChara.get(cid).jewel.pain +=
         EraChara.get(cid).abl.obedience * y * 100 + 10;
-      era.print(`绝顶经验+${y}`);
+      marriage_beast_kojo['beast_marriage_day_7']({ Y: String(y) });
       // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
       EraChara.get(cid).exp.orgasm_exp += y;
-      await era.printAndWait(`兽奸,异常,被虐经验+${y}`);
+      await marriage_beast_kojo['beast_marriage_day_8']({ Y: String(y) });
       // EXP:cid[56] + = y * 2（变量语义：EXP 族，cid[56] +）
       EraChara.get(cid).exp.bestiality_exp += y * 2;
       // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
@@ -4032,9 +4051,10 @@ async function beast_marriage_day(cid, y = 1) {
       // EXP:cid[30] + = y * 2（变量语义：EXP 族，cid[30] +）
       EraChara.get(cid).exp.masochist_pleasure_exp += y * 2;
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}如牝犬一般吐着舌头兴奋地扭动腰肢迎接着${marriage_name(cid)}。`,
-      );
+      await marriage_beast_kojo['beast_marriage_day_9']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
       era.print(
         `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
       );
@@ -4066,10 +4086,10 @@ async function beast_marriage_day(cid, y = 1) {
       EraChara.get(cid).jewel.pain +=
         EraChara.get(cid).abl.obedience * y * 100 + 10;
 
-      era.print(`绝顶经验+${y}`);
+      marriage_beast_kojo['beast_marriage_day_10']({ Y: String(y) });
       // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
       EraChara.get(cid).exp.orgasm_exp += y;
-      await era.printAndWait(`兽奸,异常,被虐经验+${y}`);
+      await marriage_beast_kojo['beast_marriage_day_11']({ Y: String(y) });
       // EXP:cid[56] + = y * 2（变量语义：EXP 族，cid[56] +）
       EraChara.get(cid).exp.bestiality_exp += y * 2;
       // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
@@ -4078,9 +4098,10 @@ async function beast_marriage_day(cid, y = 1) {
       EraChara.get(cid).exp.masochist_pleasure_exp += y * 2;
     }
   } else {
-    await era.printAndWait(
-      `从不正眼看${marriage_name(cid)}，${chara_name(cid)}陷入了深深的绝望中……`,
-    );
+    await marriage_beast_kojo['beast_marriage_day_12']({
+      MARRIAGE: String(marriage_name(cid)),
+      TARGET: String(chara_name(cid)),
+    });
     await era.printAndWait(
       `屈服,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
     );
@@ -4117,19 +4138,24 @@ async function brain_marriage_day(cid, y = 1, rand = default_rand) {
     (EraChara.get(cid).abl.lust || 0) +
     (EraChara.get(cid).abl.exhibitionism || 0) +
     (EraChara.get(cid).abl.masturbation_addiction || 0);
-  await era.printAndWait(
-    `${chara_name(cid)}和${marriage_name(cid)}一同生活着。`,
-  );
+  await marriage_brain_kojo['brain_marriage_day_1']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+  });
   if (EraChara.get(cid).talent.incontinence_fetish == 1 || rand(20) == 0) {
-    await era.printAndWait(
-      `偶然看到${marriage_name(cid)}的样子,${chara_name(cid)}就忍不住失禁了。`,
-    );
+    await marriage_brain_kojo['brain_marriage_day_2']({
+      MARRIAGE: String(marriage_name(cid)),
+      TARGET: String(chara_name(cid)),
+    });
     if (EraChara.get(cid).talent.incontinence_fetish == 0) {
-      await era.printAndWait(`${chara_name(cid)}获得【${talent_name(57)}】`);
+      await marriage_brain_kojo['brain_marriage_day_3']({
+        TARGET: String(chara_name(cid)),
+        TALENT_NAME: String(talent_name(57)),
+      });
       // TALENT:cid[57]  = 1（变量语义：TALENT 族，cid[57]）
       EraChara.get(cid).talent.incontinence_fetish = 1;
     }
-    await era.printAndWait(`放尿,异常经验+${y}`);
+    await marriage_brain_kojo['brain_marriage_day_4']({ Y: String(y) });
     // EXP:cid[31] + = y（变量语义：EXP 族，cid[31] +）
     EraChara.get(cid).exp.urination_exp += y;
     // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
@@ -4144,24 +4170,16 @@ async function brain_marriage_day(cid, y = 1, rand = default_rand) {
     EraChara.get(cid).jewel.fear +=
       EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
   } else {
-    await era.printAndWait(
-      `被${marriage_name(cid)}从耳朵侵犯脑部的${chara_name(cid)}，翻着白眼流着口水失神了`,
-    );
-    await era.printAndWait(
-      `因为${marriage_name(cid)}分泌的体液产生了异常的幻觉`,
-    );
-    era.print(
-      pick(
-        [
-          `${chara_name(cid)}走到人来人往的街道上，脱掉衣服公开自慰着，不断地反覆高潮直到晕倒为止……`,
-          `因幻觉的作用，${chara_name(cid)}将大厅当成浴室，开始脱衣服当众洗澡了起来……`,
-          `${chara_name(cid)}将庭园的大树当成${fantasy}进行求爱，用大腿紧紧夹紧着树干，不知廉耻地摩擦着……`,
-          `${chara_name(cid)}将楼梯的扶杆当成${fantasy}，张开大腿坐在上面，用下体不停地摩擦着……`,
-        ],
-        rand,
-      ),
-    );
-    await era.printAndWait(`调教失神经验+1`);
+    await marriage_brain_kojo['brain_marriage_day_5']({
+      MARRIAGE: String(marriage_name(cid)),
+      TARGET: String(chara_name(cid)),
+    });
+    const roll_1 = rand(4);
+    marriage_brain_kojo[`brain_marriage_day_pick1_${roll_1 + 1}`]({
+      TARGET: String(chara_name(cid)),
+      FANTASY: String(fantasy),
+    });
+    await marriage_brain_kojo['brain_marriage_day_6']({});
     await era.printAndWait(
       `调教自慰经验+${EraChara.get(cid).cflag.spousal_love * y}`,
     );
@@ -4193,9 +4211,10 @@ async function brain_marriage_day(cid, y = 1, rand = default_rand) {
 // horse_marriage_day,cid
 //
 async function horse_marriage_day(cid, y = 1, rand = default_rand) {
-  await era.printAndWait(
-    `${chara_name(cid)}和${marriage_name(cid)}一起在马厩里生活着。`,
-  );
+  await marriage_horse_kojo['horse_marriage_day_1']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+  });
 
   if (EraChara.get(cid).talent.bitch == 1 || cid === 0) {
     if (rand(2) == 0) {
@@ -4206,9 +4225,10 @@ async function horse_marriage_day(cid, y = 1, rand = default_rand) {
           era_flag.clothing_system) ||
         EraChara.get(cid).talent.male == 1
       ) {
-        await era.printAndWait(
-          `${chara_name(cid)}嬉笑着跨上了木马，沉浸在与${marriage_name(cid)}的肛交之中……`,
-        );
+        await marriage_horse_kojo['horse_marriage_day_2']({
+          TARGET: String(chara_name(cid)),
+          MARRIAGE: String(marriage_name(cid)),
+        });
 
         era.print(
           `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 15 * y + 10}`,
@@ -4302,9 +4322,10 @@ async function horse_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
       }
     } else {
-      await era.printAndWait(
-        `${chara_name(cid)}把${marriage_name(cid)}满溢的精液喝光了。`,
-      );
+      await marriage_horse_kojo['horse_marriage_day_3']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
 
       era.print(
         `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
@@ -4335,9 +4356,10 @@ async function horse_marriage_day(cid, y = 1, rand = default_rand) {
     EraChara.get(cid).abl.bestiality_addiction >= 1 ||
     EraChara.get(cid).cflag.spousal_love > 40
   ) {
-    await era.printAndWait(
-      `${chara_name(cid)}细心地舔舐着${marriage_name(cid)}的阴茎。`,
-    );
+    await marriage_horse_kojo['horse_marriage_day_4']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
 
     era.print(
       `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 8 * y + 8}`,
@@ -4364,9 +4386,9 @@ async function horse_marriage_day(cid, y = 1, rand = default_rand) {
     // EXP:cid[56] + = y * 5（变量语义：EXP 族，cid[56] +）
     EraChara.get(cid).exp.bestiality_exp += y * 5;
   } else {
-    await era.printAndWait(
-      `${chara_name(cid)}蹲在马厩的角落里，深深地绝望了。`,
-    );
+    await marriage_horse_kojo['horse_marriage_day_5']({
+      TARGET: String(chara_name(cid)),
+    });
     await era.printAndWait(
       `屈服,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 8 * y + 8}`,
     );

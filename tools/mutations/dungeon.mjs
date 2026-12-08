@@ -1795,6 +1795,8 @@ export default [
     replace:
       'async function marriage_day(cid, rand = default_rand, restart_turnend = true) {\n  return 0; // 变异：主函数删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '主函数：野狗婚姻完成分支后清记录并发出 TURNEND',
   },
   {
@@ -1804,6 +1806,8 @@ export default [
     replace:
       'async function marriage_day_dog(cid, y = 1, rand = default_rand) {\n  return 0; // 变异：野狗结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '身体分流写入不同经验，后者另有显式等待',
   },
   {
@@ -1813,6 +1817,8 @@ export default [
     replace:
       'async function marriage_day_you(cid, y = 1) {\n  return 0; // 变异：魔王配偶结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '身体分流写入不同经验，后者另有显式等待',
   },
   {
@@ -1822,6 +1828,8 @@ export default [
     replace:
       'async function marriage_day_lovers(lover_type, cid, rand = default_rand) {\n  return 0; // 变异：恋人配偶结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '角色与恋人配偶分支沿用现有名字并执行等待',
   },
   {
@@ -1831,6 +1839,8 @@ export default [
     replace:
       'async function marriage_day_slave(cid, spouse) {\n  return 0; // 变异：角色配偶结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '角色与恋人配偶分支沿用现有名字并执行等待',
   },
   {
@@ -1840,6 +1850,8 @@ export default [
     replace:
       'async function orc_marriage_day(cid, y = 1, rand = default_rand) {\n  return 0; // 变异：兽人结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '种族正文按确定性随机源结算经验',
   },
   {
@@ -1849,6 +1861,8 @@ export default [
     replace:
       'async function slime_marriage_day(cid, y = 1) {\n  return 0; // 变异：史莱姆结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '种族正文按确定性随机源结算经验',
   },
   {
@@ -1858,6 +1872,8 @@ export default [
     replace:
       'async function insect_marriage_day(cid, y = 1, rand = default_rand) {\n  return 0; // 变异：虫族结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '母乳进化经属主门面写素质与寄生经验',
   },
   {
@@ -1867,6 +1883,8 @@ export default [
     replace:
       'async function ivy_marriage_day(cid, y = 1) {\n  return 0; // 变异：藤蔓结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '高欲望与身体分流分别结算',
   },
   {
@@ -1876,6 +1894,8 @@ export default [
     replace:
       'async function syokusyu_marriage_day(cid, y = 1) {\n  return 0; // 变异：触手结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '高欲望与身体分流分别结算',
   },
   {
@@ -1885,6 +1905,8 @@ export default [
     replace:
       'async function faily_marriage_day(cid, y = 1, rand = default_rand) {\n  return 0; // 变异：妖精结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '依次授予魅惑，并用同一随机源决定教学',
   },
   {
@@ -1894,6 +1916,8 @@ export default [
     replace:
       'async function giant_marriage_day(cid, y = 1, rand = default_rand) {\n  return 0; // 变异：巨人结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '三种人形配偶都执行可区分的初婚结算',
   },
   {
@@ -1903,6 +1927,8 @@ export default [
     replace:
       'async function man_marriage_day(cid, y = 1, rand = default_rand) {\n  return 0; // 变异：男性结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '三种人形配偶都执行可区分的初婚结算',
   },
   {
@@ -1912,6 +1938,8 @@ export default [
     replace:
       'async function girl_marriage_day(cid, y = 1, rand = default_rand) {\n  return 0; // 变异：女性结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '三种人形配偶都执行可区分的初婚结算',
   },
   {
@@ -1921,6 +1949,8 @@ export default [
     replace:
       'async function beast_marriage_day(cid, y = 1) {\n  return 0; // 变异：兽类结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '兽类、脑寄生与马匹分支写各自状态',
   },
   {
@@ -1930,6 +1960,8 @@ export default [
     replace:
       'async function brain_marriage_day(cid, y = 1, rand = default_rand) {\n  return 0; // 变异：脑寄生结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '兽类、脑寄生与马匹分支写各自状态',
   },
   {
@@ -1939,6 +1971,8 @@ export default [
     replace:
       'async function horse_marriage_day(cid, y = 1, rand = default_rand) {\n  return 0; // 变异：马匹结算删除',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '兽类、脑寄生与马匹分支写各自状态',
   },
   {
@@ -1956,6 +1990,8 @@ export default [
     replace:
       '    if (monster_stock(monster_id) < 0) return 0; // 变异：零库存放行',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '主函数：怪物库存不足时爱情已增加，但不进入婚后事件',
   },
   {
@@ -1964,6 +2000,8 @@ export default [
     find: '  EraChara.get(cid).cflag.fetus_monster_index = 0; // CFLAG[112] = 异种妊娠对象',
     replace: '  // 变异：不清异种妊娠对象记录',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '主函数：野狗婚姻完成分支后清记录并发出 TURNEND',
   },
   {
@@ -1973,6 +2011,8 @@ export default [
     replace:
       '  if (restart_turnend) return begin(STATE.SHOP); // 变异：婚后错误回到商店',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '主函数：野狗婚姻完成分支后清记录并发出 TURNEND',
   },
   {
@@ -1981,6 +2021,8 @@ export default [
     find: '    if (branch) final_y = await branch(cid, y, rand);',
     replace: '    if (branch) await branch(cid, y, rand); // 变异：丢掉 Y 回传',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '主函数：种族分支修改后的 Y 用于售乳双账本',
   },
   {
@@ -1990,6 +2032,8 @@ export default [
     replace:
       '    cid >= 0 && // 变异：所有角色都视为 A == 0\n    EraChara.get(cid).talent.bitch == 0 &&\n    (EraChara.get(cid).abl.bestiality_addiction <= 1 || EraChara.get(cid).cflag.spousal_love < 50)',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '身体分流写入不同经验，后者另有显式等待',
   },
   {
@@ -2006,6 +2050,8 @@ export default [
     find: '    else await marriage_day_slave(cid, marriage_chara);',
     replace: '    // 变异：漏掉最终 ELSE 的角色配偶回退',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '主函数：种类零回退到默认角色的同居正文',
   },
   {
@@ -2014,6 +2060,8 @@ export default [
     find: "  return name ? name.padEnd(14, '　') : '';",
     replace: "  return name.padEnd(14, '　'); // 变异：空名字也补齐",
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '角色与恋人配偶分支沿用现有名字并执行等待',
   },
   {
@@ -2023,14 +2071,18 @@ export default [
     replace:
       "  } else if (EraChara.get(cid).talent.bitch == 1) {\n    era.print(chara_name(cid));\n    let description = ''; // 变异：拆开同一显示行",
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '身体分流写入不同经验，后者另有显式等待',
   },
   {
     desc: 'M6909 主标题只输出结婚生活后缀',
-    file: 'ere/system/dungeon/marriage-day.js',
-    find: '  await era.printAndWait(`*${chara_name(cid)}和${spouse_name}的结婚生活*`);',
-    replace: "  await era.printAndWait('的结婚生活*'); // 变异：标题前段丢失",
+    file: 'ere/kojo/marriage-day/common.kojo',
+    find: 'marriage_day_1:\n- "*%TARGET%和%SPOUSE_NAME%的结婚生活*"',
+    replace: 'marriage_day_1:\n- "的结婚生活*" // 变异：标题前段丢失',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '主函数：种类零回退到默认角色的同居正文',
   },
   {
@@ -2040,6 +2092,8 @@ export default [
     replace:
       "  if (EraChara.get(cid).cflag.state != 0 || era.get('cflag:0:9998') != 0) { // 变异：未声明值不兜零",
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '身体分流写入不同经验，后者另有显式等待',
   },
   {
@@ -2049,15 +2103,19 @@ export default [
     replace:
       '    } else if (EraChara.get(cid).cflag.spousal_love > 30) {\n      // 变异：低爱情误跳高爱情标签',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '低爱情的随机分支不会误跳高爱情标签',
   },
   {
     desc: 'M6912 巨人高爱情展示漏加肛门经验',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '        era.print(`肛门扩张经验+1`);\n        // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）\n        EraChara.get(cid).exp.anal_exp += y;\n        // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）',
+    find: "        marriage_giant_kojo['giant_marriage_day_10']({ Y: String(y) });\n        // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）\n        EraChara.get(cid).exp.anal_exp += y;\n        // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）",
     replace:
-      '        era.print(`肛门扩张经验+1`);\n        // 变异：漏加肛门经验\n        // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）',
+      "        marriage_giant_kojo['giant_marriage_day_10']({ Y: String(y) });\n        // 变异：漏加肛门经验\n        // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）",
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '高爱情展示的肛交分支增加肛门经验',
   },
   {
@@ -2067,6 +2125,8 @@ export default [
     replace:
       "      description += '和睦地相拥着，';\n    }\n\n    if (\n      EraChara.get(cid).talent.vagina_seal == 0 || // 变异：颠倒私处封印",
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '高爱情夫妻分支尊重私处封印',
   },
   {
@@ -2076,6 +2136,8 @@ export default [
     replace:
       '  } else if (EraChara.get(cid).abl.lesbian_temper > 1) { // 变异：门槛抬高',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '百合气质角色接受妻子且不进入惩罚分支',
   },
   {
@@ -2085,6 +2147,8 @@ export default [
     replace:
       '  if (EraChara.get(cid).abl.lust >= 2) { // 变异：低欲望也加自慰经验\n    // EXP:cid[10] + = y（变量语义：EXP 族，cid[10] +）',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '低欲望不会获得自慰经验',
   },
   {
@@ -2094,6 +2158,8 @@ export default [
     replace:
       'if (EraChara.get(cid).talent.virgin == 0 && EraChara.get(cid).talent.male == 1) { // 变异：男性误入',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '男性不会进入母乳进化分支',
   },
   {
@@ -2103,6 +2169,8 @@ export default [
     replace:
       '  if (EraChara.get(cid).abl.lust >= 3) { // 变异：降低主动侍奉门槛',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '低欲望不会进入主动侍奉分支',
   },
   {
@@ -2112,15 +2180,19 @@ export default [
     replace:
       '    EraChara.get(cid).talent.male == 0 // 变异：颠倒身体分流\n  ) {\n    era.print(\n      `${clitoris_word(cid)},乳房,肛门点数+',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '未封印女性获得私处经验',
   },
   {
     desc: 'M6919 妖精教学随机范围扩大',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '  if (rand(10) == 0) {\n    await era.printAndWait(\n      `${marriage_name(cid)}对${chara_name(cid)}淫荡的身体非常满意',
+    find: "  if (rand(10) == 0) {\n    await marriage_faily_kojo['faily_marriage_day_3']({",
     replace:
-      '  if (rand(10) <= 1) { // 变异：扩大教学随机范围\n    await era.printAndWait(\n      `${marriage_name(cid)}对${chara_name(cid)}淫荡的身体非常满意',
+      "  if (rand(10) <= 1) { // 变异：扩大教学随机范围\n    await marriage_faily_kojo['faily_marriage_day_3']({",
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '教学随机未命中时不会授予魅惑',
   },
   {
@@ -2130,6 +2202,8 @@ export default [
     replace:
       '} else if (EraChara.get(cid).abl.bestiality_addiction >= 1 && EraChara.get(cid).cflag.spousal_love > 40) { // 变异：错用且\n    if (\n      EraChara.get(cid).talent.vagina_seal == 1 ||\n      (EraChara.get(cid).cflag.special_costume_type == 79 &&\n        EraChara.get(cid).cflag.clothing_state & 64 &&\n        era_flag.clothing_system) ||\n      EraChara.get(cid).talent.male == 1\n    ) {\n      await era.printAndWait(\n        `${chara_name(cid)}如牝犬一般吐着舌头兴奋地扭动腰肢迎接着${marriage_name(cid)}。`,',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '高爱情角色进入高收益兽奸分支',
   },
   {
@@ -2139,6 +2213,8 @@ export default [
     replace:
       '  if (EraChara.get(cid).talent.incontinence_fetish == 1 || rand(20) <= 1) { // 变异：扩大漏尿随机范围',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '漏尿随机未命中时进入脑侵与幻觉分支',
   },
   {
@@ -2148,6 +2224,8 @@ export default [
     replace:
       '  if (EraChara.get(cid).talent.bitch == 1 || cid === 0) {\n    if (rand(2) <= 1) { // 变异：饮精随机误入交合\n      if (',
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention: '饮精分支获得五倍口交与兽奸经验',
   },
   {
@@ -2798,6 +2876,8 @@ export default [
 
 // man_marriage_day,cid`,
     tests: ['marriage-day'],
+    // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
+    engine: true,
     must_mention:
       '巨人婚后结算的收尾裸 print 是本段最后一批输出，换屏前必须已确认',
   },

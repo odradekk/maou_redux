@@ -21,6 +21,11 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
+
+// 结婚日的叙事正文在 .kojo 里（#900）：这两条要引擎解析器，无引擎时跳过。
+const engine = load_engine_bundle();
+const engine_test = engine ? test : test.skip;
 const { register_handlers } = require('./helpers/event-registration');
 const { join_slave_chara } = require('./helpers/chara');
 
@@ -1068,23 +1073,26 @@ test('#502 宣言数 SENGEN 真读 EX_FLAG:9012：衰减后的流行度决定追
   assert.deepEqual(some, [0, 0, 0, 0], '全部无实参（CALL ENTER_ENEMY）');
 });
 
-test('结婚日接入：普通档逐角色调用真身，妊娠角色看到婚后生活', async () => {
-  const { fixture, emit, STATE } = setup_turnend();
-  fixture.store.set('cflag:0:601', 900); // CFLAG:601 = 结婚对象（野狗）
-  fixture.store.set('talent:0:153', 1); // TALENT:153 = 妊娠（在随机分派前返回）
+engine_test(
+  '结婚日接入：普通档逐角色调用真身，妊娠角色看到婚后生活',
+  async () => {
+    const { fixture, emit, STATE } = setup_turnend();
+    fixture.store.set('cflag:0:601', 900); // CFLAG:601 = 结婚对象（野狗）
+    fixture.store.set('talent:0:153', 1); // TALENT:153 = 妊娠（在随机分派前返回）
 
-  assert.equal(await emit('EVENTTURNEND'), STATE.SHOP);
-  assert(
-    fixture.text_lines().some((line) => line.includes('期待着孩子的出生')),
-  );
-  assert(
-    !fixture
-      .text_lines()
-      .some((line) => line.includes('MARRIAGE_DAY 尚未移植')),
-  );
-});
+    assert.equal(await emit('EVENTTURNEND'), STATE.SHOP);
+    assert(
+      fixture.text_lines().some((line) => line.includes('期待着孩子的出生')),
+    );
+    assert(
+      !fixture
+        .text_lines()
+        .some((line) => line.includes('MARRIAGE_DAY 尚未移植')),
+    );
+  },
+);
 
-test('结婚日接入：完成婚后事件后顺接剩余结算并回到 SHOP', async () => {
+engine_test('结婚日接入：完成婚后事件后顺接剩余结算并回到 SHOP', async () => {
   const { fixture, emit, STATE } = setup_turnend();
   fixture.store.set('cflag:0:601', 900); // CFLAG:601 = 结婚对象（野狗）
 
