@@ -19,7 +19,7 @@ const Module = require('node:module');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { compile_kojo } = require('./engine-bundle');
+const { compile_kojo, load_engine_bundle } = require('./engine-bundle');
 const {
   yml_declared_ids,
   yml_extended_chara_tables,
@@ -53,6 +53,45 @@ function resolve_kojo_request(request, from_module) {
   return path.resolve(base, request);
 }
 
+/**
+ * 无引擎解析器时的惰性 .kojo 模块（#892 试点）。口上正文搬进 .kojo 后，游戏
+ * 模块的顶层 require 会在「只加载/注册、并不执行口上」的测试里也碰到 .kojo；
+ * 若装载期就要求引擎，这些测试在没有引擎的环境里会整片失败（#892 实测 46 例）。
+ * 所以没有引擎时只登记路径，第一次取用篇目时才编译并抛「需要引擎」的错——
+ * 引擎依赖收敛到真正执行口上的那一下，装载与注册路径不需要引擎。
+ *
+ * 有引擎时仍走 compile_kojo 的立即编译，#891 的装载期校验不变。
+ */
+function lazy_kojo_module(kojo_path, era) {
+  let compiled;
+  return new Proxy(
+    {},
+    {
+      get(_target, name) {
+        if (typeof name !== 'string') {
+          return undefined;
+        }
+        if (compiled === undefined) {
+          try {
+            compiled = {
+              exports: compile_kojo(fs.readFileSync(kojo_path, 'utf8'), {
+                era,
+                filename: kojo_path,
+              }),
+            };
+          } catch (error) {
+            compiled = { error };
+          }
+        }
+        if (compiled.error) {
+          throw compiled.error;
+        }
+        return compiled.exports[name];
+      },
+    },
+  );
+}
+
 // 安装 '#/' 前缀解析：进程级、幂等。手法与引擎一致（替换 Module.prototype.require）
 function install_hash_resolver() {
   if (Module.prototype.require._hash_resolver) {
@@ -70,6 +109,9 @@ function install_hash_resolver() {
           this,
           path.join(ERE_DIR, 'era-electron.js'),
         );
+        if (!load_engine_bundle()) {
+          return lazy_kojo_module(kojo_path, era);
+        }
         return compile_kojo(fs.readFileSync(kojo_path, 'utf8'), {
           era,
           filename: kojo_path,
