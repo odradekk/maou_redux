@@ -11,7 +11,12 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
 const { load_modules } = require('./helpers/event-registration');
+
+// NTR_KOUJO 的 K4 真身正文已搬进 .kojo（#893），执行它要用引擎解析器；
+// 无引擎环境只跳这一条（跳过数进 test/engine-skip-baseline.txt）。
+const engine = load_engine_bundle();
 
 function add_chara(fixture, cid, name = `角色${cid}`) {
   fixture.seed_chara(cid, { id: cid, name, callname: name });
@@ -320,7 +325,11 @@ test('NTR_CHILD_BIRTH：怪物父系按两次独立 RAND 选择死亡演出', as
   assert.ok(text_lines(fixture).some((line) => line.includes('企图攻击狂王')));
 });
 
-test('NTR_KOUJO：K2 与 K4 真身按统一的 rand、P 参数注册', async () => {
+test('NTR_KOUJO：K2 与 K4 真身按统一的 rand、P 参数注册', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K4 的 NTR 口上在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   for (const [id, module_name, text] of [
     [2, 'kojo/kojo-k2-timid', '子宫就是属于狂王'],
     [4, 'kojo/kojo-k4-stoic', '好想～继续怀上'],

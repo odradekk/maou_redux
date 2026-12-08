@@ -242,3 +242,9 @@
 # #893（K13 庇護者口上正文迁进 .kojo）：+53（kojo-k13-protector.test.js 整文件引擎门控——正文在
 # .kojo 篇目里，装载要走引擎自己的解析器（#891 的 compile_kojo 链路）；无引擎环境
 # 53 条全部跳过，有引擎环境照常一条不少跑）。257 + 53 = 310。
+# #893 补 +11：另有三个夹具测试会真正执行 K4 的口上正文，正文进 .kojo 后也要引擎
+# 解析器——cross-stubs 的「NTR_KOUJO：K2 与 K4 真身…」1 条；execution-params 的
+# 「五个处刑钩子…」1 条与「输出对照：K4 方法 4-7 single/batch 版逐字不变」8 条
+# （K7 照常跑）；event-ending2-e2e 的「新档从标题走到 ENDING_2」1 条（TURNEND
+# 走到 ENTERENEMY 的 K4 口上）。只跳这些用例，文件里其余用例照常。
+# 310 + 11 = 321。

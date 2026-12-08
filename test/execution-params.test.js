@@ -19,6 +19,11 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
+
+// K4 的处刑口上正文已搬进 .kojo（#893），执行它要用引擎解析器；无引擎环境
+// 跳到 K4 相关的那几条（跳过数进 test/engine-skip-baseline.txt），K7 照常。
+const engine = load_engine_bundle();
 
 function seq(values) {
   let index = 0;
@@ -390,7 +395,11 @@ test('单选处刑不开调教窗口也能走完 K3 的固定示众', async () =
   );
 });
 
-test('五个处刑钩子从实参读处分方式（不开调教窗口也不碰 tflag）', async () => {
+test('五个处刑钩子从实参读处分方式（不开调教窗口也不碰 tflag）', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K4 的处刑口上在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   const cases = [
     {
       label: 'K4 处刑 6',
@@ -520,7 +529,11 @@ test('五个处刑钩子从实参读处分方式（不开调教窗口也不碰 t
 // —— 「输出与改动前一致」的逐字对照：表格由改动前的实现跑出 ——
 
 for (const item of GOLDEN) {
-  test(`输出对照：${item.name} 方法 ${item.method} ${item.variant} 版逐字不变`, async () => {
+  test(`输出对照：${item.name} 方法 ${item.method} ${item.variant} 版逐字不变`, async (t) => {
+    if (item.name === 'K4' && !engine) {
+      t.skip('无引擎：K4 的处刑口上在 .kojo，执行它需要引擎解析器');
+      return;
+    }
     const talents = { K4: 164, K7: 167 };
     const modules = {
       K4: 'kojo/kojo-k4-stoic',
