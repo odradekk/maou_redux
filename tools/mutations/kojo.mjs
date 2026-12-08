@@ -863,7 +863,7 @@ export default [
   },
   {
     desc: 'M1670 K1 兽奸首次台词改坏（#232）',
-    file: 'ere//kojo//kojo-k1-confident//dog.kojo',
+    file: 'ere/kojo/kojo-k1-confident/dog.kojo',
     find: 'dog-2:\n- 「讨厌啊！　不要靠过来！」',
     replace: 'dog-2:',
     tests: ['kojo-k1-confident'],
@@ -891,7 +891,7 @@ export default [
   },
   {
     desc: 'M1673 K1 MARKCNG 苦痛刻印台词改坏（#232）',
-    file: 'ere//kojo//kojo-k1-confident//markcng.kojo',
+    file: 'ere/kojo/kojo-k1-confident/markcng.kojo',
     find: 'markcng-2:\n- 「啊啊啊…再…痛…啊」',
     replace: 'markcng-2:',
     tests: ['kojo-k1-confident'],
@@ -909,7 +909,7 @@ export default [
   },
   {
     desc: 'M1675 K1 BENKI 默认支台词改坏（#232）',
-    file: 'ere//kojo//kojo-k1-confident//benki.kojo',
+    file: 'ere/kojo/kojo-k1-confident/benki.kojo',
     find: 'benki-5:\n- 「噫、好脏……」',
     replace: 'benki-5:',
     tests: ['kojo-k1-confident'],
@@ -918,7 +918,7 @@ export default [
   },
   {
     desc: 'M1676 K1 NTR P=1 台词改坏（#232）',
-    file: 'ere//kojo//kojo-k1-confident//ntr.kojo',
+    file: 'ere/kojo/kojo-k1-confident/ntr.kojo',
     find: 'ntr-2:\n- 「啊啊啊…为什么…这样…啊嗯！不行了…这样弄不行了啊！」',
     replace: 'ntr-2:',
     tests: ['kojo-k1-confident'],
@@ -945,7 +945,7 @@ export default [
   },
   {
     desc: 'M1679 K1 ENTERENEMY 默认支台词改坏（#232）',
-    file: 'ere//kojo//kojo-k1-confident//enterenemy.kojo',
+    file: 'ere/kojo/kojo-k1-confident/enterenemy.kojo',
     find: 'enterenemy-4:\n- 「虽然不怎么了解魔王的实力、不过觉悟吧！！」',
     replace: 'enterenemy-4:',
     tests: ['kojo-k1-confident'],
@@ -963,7 +963,7 @@ export default [
   },
   {
     desc: 'M1681 K1 胜利口上开场改坏（#232）',
-    file: 'ere//kojo//kojo-k1-confident//dungeon-victory.kojo',
+    file: 'ere/kojo/kojo-k1-confident/dungeon-victory.kojo',
     find: 'dungeon-victory-1:\n- 「%SELF%赢不了啊！」',
     replace: 'dungeon-victory-1:',
     tests: ['kojo-k1-confident'],
@@ -972,7 +972,7 @@ export default [
   },
   {
     desc: 'M1682 K1 攻击口上 TALENT:11 台词改坏（#232）',
-    file: 'ere//kojo//kojo-k1-confident//dungeon-attack.kojo',
+    file: 'ere/kojo/kojo-k1-confident/dungeon-attack.kojo',
     find: 'dungeon-attack-2:\n- 「怪物！　死吧！」',
     replace: 'dungeon-attack-2:',
     tests: ['kojo-k1-confident'],
@@ -981,7 +981,7 @@ export default [
   },
   {
     desc: 'M1683 K1 首次爱抚拒绝台词改坏（#232）',
-    file: 'ere//kojo//kojo-k1-confident//com.kojo',
+    file: 'ere/kojo/kojo-k1-confident/com.kojo',
     find: 'com-0-2:\n- 「放过我吧！别再来了…唔哇」',
     replace: 'com-0-2:',
     tests: ['kojo-k1-confident'],
@@ -990,7 +990,7 @@ export default [
   },
   {
     desc: 'M1684 K1 二次爱抚台词改坏（#232）',
-    file: 'ere//kojo//kojo-k1-confident//com.kojo',
+    file: 'ere/kojo/kojo-k1-confident/com.kojo',
     find: 'com-0-7:\n- 「哈…放过我吧…这样一点儿也…咕！」',
     replace: 'com-0-7:',
     tests: ['kojo-k1-confident'],
@@ -999,7 +999,7 @@ export default [
   },
   {
     desc: 'M1685 K1 口塞首次台词改坏（#232）',
-    file: 'ere//kojo//kojo-k1-confident//com.kojo',
+    file: 'ere/kojo/kojo-k1-confident/com.kojo',
     find: 'com-45-3:\n- 「呜呜…呜…呼…呼」',
     replace: 'com-45-3:',
     tests: ['kojo-k1-confident'],
@@ -1008,7 +1008,7 @@ export default [
   },
   {
     desc: 'M1686 K1 死斗场气力>0 台词改坏（#232）',
-    file: 'ere//kojo//kojo-k1-confident//colosseum.kojo',
+    file: 'ere/kojo/kojo-k1-confident/colosseum.kojo',
     find: 'colosseum-2:\n- "%TARGET%看到死斗场的热浪和将要面对的对手吓得直哆嗦……"',
     replace: 'colosseum-2:',
     tests: ['kojo-k1-confident'],
@@ -1017,7 +1017,7 @@ export default [
   },
   {
     desc: 'M1687 K1 屈服 Lv3 台词改坏（#232）',
-    file: 'ere//kojo//kojo-k1-confident//com.kojo',
+    file: 'ere/kojo/kojo-k1-confident/com.kojo',
     find: 'com-0-5:\n- 「哈…爱抚…更多的爱抚呦…」\n- 「被别人这么玩弄真是太好了呐…」',
     replace: 'com-0-5:\n- 「被别人这么玩弄真是太好了呐…」',
     tests: ['kojo-k1-confident'],
@@ -18192,7 +18192,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M1601 K0 爱抚首次刻印分档边界（MARK:2 >= 2 改 >= 3）（#231）',
-    file: 'ere//kojo//kojo-k0-tender//com.kojo',
+    file: 'ere/kojo/kojo-k0-tender/com.kojo',
     find: 'com-0-1:\n- if: \'d.mark_2 >= 2\'\n  lines:\n  - 「啊啊…我会、老实的…所以…啊～啊啊～！」\n  - "%TARGET%乖乖的被你爱抚着身体………"\n- if: \'!(d.mark_2 >= 2)\'\n  lines:\n  - 「你的爱是虚假的」\n  - "%TARGET%紧锁眉头、蜷缩着身体………"',
     replace:
       'com-0-1:\n- if: \'d.mark_2 >= 3\'\n  lines:\n  - 「啊啊…我会、老实的…所以…啊～啊啊～！」\n  - "%TARGET%乖乖的被你爱抚着身体………"\n- if: \'!(d.mark_2 >= 2)\'\n  lines:\n  - 「你的爱是虚假的」\n  - "%TARGET%紧锁眉头、蜷缩着身体………"',
@@ -18398,7 +18398,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M1623 K0 肛门爱抚 A钝感附加句删除（#231）',
-    file: 'ere//kojo//kojo-k0-tender//com.kojo',
+    file: 'ere/kojo/kojo-k0-tender/com.kojo',
     find: 'com-2-2:\n- 「啊呜～…好棒～！再来…往深处挖！往深处抠！」\n- if: \'d.a_sense >= 3 && d.a_insensible\'\n  lines:\n  - "%TARGET%钝感的肛门已经被完全开发好了、张得大大的。"\n- "%TARGET%每当被抠弄肛门就会发出娇喘………"',
     replace:
       'com-2-2:\n- 「啊呜～…好棒～！再来…往深处挖！往深处抠！」\n- if: \'false\'\n  lines:\n  - "%TARGET%钝感的肛门已经被完全开发好了、张得大大的。"\n- "%TARGET%每当被抠弄肛门就会发出娇喘………"',
@@ -18567,7 +18567,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M1639 K0 胸爱抚首次 B钝感附加句删除（#231）',
-    file: 'ere//kojo//kojo-k0-tender//com.kojo',
+    file: 'ere/kojo/kojo-k0-tender/com.kojo',
     find: 'com-5-2:\n- 「啊啊啊～…乳房被吸了…不要啊～…呜啊…啊啊～！」\n- if: \'d.b_insensible\'\n  lines:\n  - "%TARGET%钝感的乳头被吸吮着、被刺激的红肿起来………"',
     replace:
       'com-5-2:\n- 「啊啊啊～…乳房被吸了…不要啊～…呜啊…啊啊～！」\n- if: \'false\'\n  lines:\n  - "%TARGET%钝感的乳头被吸吮着、被刺激的红肿起来………"',
@@ -18599,7 +18599,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M1642 K0 胸爱抚二次非母乳 B钝感附加句删除（#231）',
-    file: 'ere//kojo//kojo-k0-tender//com.kojo',
+    file: 'ere/kojo/kojo-k0-tender/com.kojo',
     find: 'com-5-9:\n- 「再来～…虽然很痛但也被弄得好舒服呢…啊啊♡」\n- if: \'d.b_sense >= 3 && d.b_insensible\'\n  lines:\n  - "%TARGET%钝感的乳头已被完全开发、被含进嘴里舔得完全勃起了………"',
     replace:
       'com-5-9:\n- 「再来～…虽然很痛但也被弄得好舒服呢…啊啊♡」\n- if: \'false\'\n  lines:\n  - "%TARGET%钝感的乳头已被完全开发、被含进嘴里舔得完全勃起了………"',
@@ -19079,9 +19079,8 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3013 K0 正常位二次爱慕 V钝感小写 printformw 删除（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: "            await k0_com_kojo['com-20-35'](dict);\n            await era.printAndWait(\n              `但是比起这个${target_name}更为被${player_name}所抱住的这一事实而心动不已………`,",
-    replace:
-      "            await k0_com_kojo['com-20-35'](dict);\n            // deleted lowercase printformw\n              `但是比起这个${target_name}更为被${player_name}所抱住的这一事实而心动不已………`,",
+    find: "            await k0_com_kojo['com-20-35'](dict);\n            await era.printAndWait(\n              `但是比起这个${target_name}更为被${player_name}所抱住的这一事实而心动不已………`,\n            );\n          } else {\n            await k0_com_kojo['com-20-36'](dict);",
+    replace: "            await k0_com_kojo['com-20-35'](dict);",
     tests: ['kojo-k0-tender'],
     must_mention: '但是比起这个琼更为被你所抱住的这一事实而心动不已',
     engine: true,
@@ -19098,9 +19097,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3015 K0 背后位首次状态推进写错（CFLAG:322 = 1 改 2）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: "          await k0_dog_kojo['dog-73']();\n        }\n      }\n      EraChara.get(target).cflag.set(322, 1);\n      return 0;\n    } else {\n      if (",
+    find: '      EraChara.get(target).cflag.set(322, 1);\n      return 0;\n    } else {\n      if (\n        EraChara.get(target).talent.get(76) === 1 &&\n        EraChara.get(target).talent.get(75) === 1 &&\n        (EraChara.get(target).cflag.get(322) <= 8 || era_flag.kojo_switch === 2)\n      ) {',
     replace:
-      "          await k0_dog_kojo['dog-73']();\n        }\n      }\n      EraChara.get(target).cflag.set(322, 2);\n      return 0;\n    } else {\n      if (",
+      '      EraChara.get(target).cflag.set(322, 2);\n      return 0;\n    } else {\n      if (\n        EraChara.get(target).talent.get(76) === 1 &&\n        EraChara.get(target).talent.get(75) === 1 &&\n        (EraChara.get(target).cflag.get(322) <= 8 || era_flag.kojo_switch === 2)\n      ) {',
     tests: ['kojo-k0-tender'],
     must_mention: '背后位首次推进到 1',
     engine: true,
@@ -19147,7 +19146,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M3022 K0 对面座位二次淫乱黑心插值改成白心（heart_black→heart）（#231）',
-    file: 'ere//kojo//kojo-k0-tender//com.kojo',
+    file: 'ere/kojo/kojo-k0-tender/com.kojo',
     find: 'com-22-15:\n- 「呀呜唔～…啊～啊啊～…请再用力插我～♡」\n- 「呀～啊啊啊～…咕～…好紧～♥♥♥」\n- 「再…再贴紧一点～…好想被干到心醉神驰啊～…♡」',
     replace:
       'com-22-15:\n- 「呀呜唔～…啊～啊啊～…请再用力插我～♡」\n- 「呀～啊啊啊～…咕～…好紧～♡♥♥」\n- 「再…再贴紧一点～…好想被干到心醉神驰啊～…♡」',
@@ -19175,7 +19174,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M3026 K0 背面座位首次淫乱黑心插值改成白心（heart_black→heart）（#231）',
-    file: 'ere//kojo//kojo-k0-tender//com.kojo',
+    file: 'ere/kojo/kojo-k0-tender/com.kojo',
     find: 'com-23-1:\n- 「呀啊～…啊～…啊啊～…主人…请更多的…更多的欺负我吧…♥♥♥」',
     replace:
       'com-23-1:\n- 「呀啊～…啊～…啊啊～…主人…请更多的…更多的欺负我吧…♡♥♥」',
@@ -19244,9 +19243,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3032 K0 背后位肛交二次淫乱+A感觉写回错档（CFLAG:328 = 7 改 6）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: "          await k0_dog_kojo['dog-92'](dict);\n        }\n        EraChara.get(target).cflag.set(328, 7);\n      } else if (\n        EraChara.get(target).talent.get(76) === 1 &&",
+    find: '        EraChara.get(target).cflag.set(328, 7);\n      } else if (\n        EraChara.get(target).talent.get(76) === 1 &&\n        (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch === 2)\n      ) {',
     replace:
-      "          await k0_dog_kojo['dog-92'](dict);\n        }\n        EraChara.get(target).cflag.set(328, 6);\n      } else if (\n        EraChara.get(target).talent.get(76) === 1 &&",
+      '        EraChara.get(target).cflag.set(328, 6);\n      } else if (\n        EraChara.get(target).talent.get(76) === 1 &&\n        (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch === 2)\n      ) {',
     tests: ['kojo-k0-tender'],
     must_mention: '背后位肛门二次淫乱+A感觉写 7',
     engine: true,
@@ -19345,9 +19344,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3041 K0 手淫二次淫乱+侍奉写回错档（CFLAG:331 = 6 改 5）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: "          await k0_dog_kojo['dog-107']();\n        }\n        EraChara.get(target).cflag.set(331, 6);\n      } else if (\n        EraChara.get(target).talent.get(85) === 1 &&",
+    find: '        EraChara.get(target).cflag.set(331, 6);\n      } else if (\n        EraChara.get(target).talent.get(85) === 1 &&\n        serve >= 5 &&\n        (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch === 2)',
     replace:
-      "          await k0_dog_kojo['dog-107']();\n        }\n        EraChara.get(target).cflag.set(331, 5);\n      } else if (\n        EraChara.get(target).talent.get(85) === 1 &&",
+      '        EraChara.get(target).cflag.set(331, 5);\n      } else if (\n        EraChara.get(target).talent.get(85) === 1 &&\n        serve >= 5 &&\n        (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch === 2)',
     tests: ['kojo-k0-tender'],
     must_mention: '手淫二次淫乱+侍奉写 6',
     engine: true,
@@ -19390,9 +19389,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3045 K0 口交二次淫乱+侍奉写回错档（CFLAG:332 = 6 改 5）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: "        await k0_dog_kojo['dog-122'](dict);\n        EraChara.get(target).cflag.set(332, 6);\n      } else if (",
+    find: "        EraChara.get(target).cflag.set(332, 6);\n      } else if (\n        EraChara.get(target).talent.get(76) === 1 &&\n        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch === 2)\n      ) {\n        await k0_com_kojo['com-31-5']({ ...dict, semen_addict: semen_addict });",
     replace:
-      "        await k0_dog_kojo['dog-122'](dict);\n        EraChara.get(target).cflag.set(332, 5);\n      } else if (",
+      "        EraChara.get(target).cflag.set(332, 5);\n      } else if (\n        EraChara.get(target).talent.get(76) === 1 &&\n        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch === 2)\n      ) {\n        await k0_com_kojo['com-31-5']({ ...dict, semen_addict: semen_addict });",
     tests: ['kojo-k0-tender'],
     must_mention: '口交二次淫乱+侍奉写 6',
     engine: true,
@@ -19486,9 +19485,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3055 K0 骑乘位首次状态推进写错（CFLAG:335 = 1 改 2）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: "          await k0_dog_kojo['dog-134']();\n        }\n      }\n      EraChara.get(target).cflag.set(335, 1);\n      return 0;\n    } else {\n      if (",
+    find: '      EraChara.get(target).cflag.set(335, 1);\n      return 0;\n    } else {\n      if (\n        EraChara.get(target).talent.get(76) === 1 &&\n        EraChara.get(target).talent.get(75) === 1 &&\n        (EraChara.get(target).cflag.get(335) <= 8 || era_flag.kojo_switch === 2)\n      ) {\n        if (rand_n(4) === 0) {',
     replace:
-      "          await k0_dog_kojo['dog-134']();\n        }\n      }\n      EraChara.get(target).cflag.set(335, 2);\n      return 0;\n    } else {\n      if (",
+      '      EraChara.get(target).cflag.set(335, 2);\n      return 0;\n    } else {\n      if (\n        EraChara.get(target).talent.get(76) === 1 &&\n        EraChara.get(target).talent.get(75) === 1 &&\n        (EraChara.get(target).cflag.get(335) <= 8 || era_flag.kojo_switch === 2)\n      ) {\n        if (rand_n(4) === 0) {',
     tests: ['kojo-k0-tender'],
     must_mention: '骑乘位首次推进到 1',
     engine: true,
@@ -20286,10 +20285,10 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M3131 K0 强制口交二次淫乱黑心插值改成白心（heart_black→heart）（#231）',
-    file: 'ere//kojo//kojo-k0-tender//com.kojo',
+    file: 'ere/kojo/kojo-k0-tender/com.kojo',
     find: "com-80-3:\n- 「嗯呜唔～…嗯～嗯噗…嗯咕～…嗯～嗯呼呜呜♡」\n- 「可以哦…%SELF%的嘴巴就是为了含住大肉棒而存在的…请随意使用吧～…♡」\n- 「嗯～嗯呼唔呜…嗯～…嗯姆呜呜…嗯～♥嗯～♥嗯～♥嗯～♥嗯～♥」\n- if: 'd.semen_addict >= 3'\n  lines:\n  - （啊啊啊…就这样…让我变成精液便所吧…♡）",
     replace:
-      "com-80-3:\n- 「嗯呜唔～…嗯～嗯噗…嗯咕～…嗯～嗯呼呜呜♡」\n- 「可以哦…%SELF%的嘴巴就是为了含住大肉棒而存在的…请随意使用吧～…♡」\n- 「嗯～嗯呼唔呜…嗯～…嗯姆呜呜…嗯～♡嗯～♥嗯～♥嗯～♥嗯～♥」\n- if: 'd.semen_addict >= 3'\n  lines:\n  - （啊啊啊…就这样…让我变成精液便所吧…♡）",
+      "com-80-3:\n- 「嗯呜唔～…嗯～嗯噗…嗯咕～…嗯～嗯呼呜呜♡」\n- 「可以哦…%SELF%的嘴巴就是为了含住大肉棒而存在的…请随意使用吧～…♡」\n- 「嗯～嗯呼唔呜…嗯～…嗯姆呜呜…嗯～♡嗯～♡嗯～♡嗯～♡嗯～♡」\n- if: 'd.semen_addict >= 3'\n  lines:\n  - （啊啊啊…就这样…让我变成精液便所吧…♡）",
     tests: ['kojo-k0-tender'],
     must_mention: '强制口交二次：淫乱写 5 / 黑心 / 阈值闸',
     engine: true,
@@ -20627,7 +20626,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M3164 K0 SELF_KOJO 自慰 Q==2 野狗支删除（#231）',
-    file: 'ere//kojo//kojo-k0-tender//self-kojo.kojo',
+    file: 'ere/kojo/kojo-k0-tender/self-kojo.kojo',
     find: 'self-kojo-3:\n  sync: true\n  lines:\n  - 「啊啊～…狗狗大人…还是狗狗大人的肉棒最棒～………！」',
     replace: 'self-kojo-3:\n  sync: true\n  lines:',
     tests: ['kojo-k0-tender'],
@@ -20757,9 +20756,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3176 K0 PALAMCNG 助手调教检查删松（ASSI/ASSIPLAY 改恒 false）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: "    if (EraChara.get(target).base.get(1) <= 0) {\n      if (era_flag.assi > 0 && era_flag.assiplay) {\n        await k0_colosseum_kojo['colosseum-3'](dict);",
+    find: 'async function kojo_message_palamcng_0() {\n  const target = era_flag.target;\n  const target_name = chara_name(target); // %SAVESTR:TARGET%\n  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%\n  // %SELF_CALL(TARGET)%\n\n  const dict = {\n    ...kojo_dict(target),\n  };\n\n  if (era_flag.assi > 0 && era_flag.assiplay) {\n    return 0;\n  }\n\n  if (EraChara.get(target).tequip.get(45)) {\n    return 0;\n  }\n\n  if (era_tflag.get(899) || 0) {\n    return 0;\n  }',
     replace:
-      "    if (EraChara.get(target).base.get(1) <= 0) {\n      if (false) { // 变异：助手检查删松\n        await k0_colosseum_kojo['colosseum-3'](dict);",
+      'async function kojo_message_palamcng_0() {\n  const target = era_flag.target;\n  const target_name = chara_name(target); // %SAVESTR:TARGET%\n  const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%\n  // %SELF_CALL(TARGET)%\n\n  const dict = {\n    ...kojo_dict(target),\n  };\n\n  if (false) { // 变异：助手检查删松\n    return 0;\n  }\n\n  if (EraChara.get(target).tequip.get(45)) {\n    return 0;\n  }\n\n  if (era_tflag.get(899) || 0) {\n    return 0;\n  }',
     tests: ['kojo-k0-tender'],
     must_mention: 'PALAMCNG：助手调教跳过',
     engine: true,
@@ -20802,9 +20801,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3180 K0 MARKCNG 助手调教检查删松（ASSI/ASSIPLAY 改恒 false）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: "    if (EraChara.get(target).base.get(1) <= 0) {\n      if (era_flag.assi > 0 && era_flag.assiplay) {\n        await k0_colosseum_kojo['colosseum-3'](dict);",
+    find: 'async function kojo_message_markcng_0() {\n  const target = era_flag.target;\n  // %SELF_CALL(TARGET)%\n\n  const dict = {\n    ...kojo_dict(target),\n  };\n\n  if (era_flag.assi > 0 && era_flag.assiplay) {\n    return 0;\n  }\n\n  if (EraChara.get(target).tequip.get(45)) {\n    return 0;\n  }\n\n  if (era_tflag.get(899) || 0) {\n    return 0;\n  }\n\n  if (EraChara.get(target).tequip.get(89)) {',
     replace:
-      "    if (EraChara.get(target).base.get(1) <= 0) {\n      if (false) { // 变异：助手检查删松\n        await k0_colosseum_kojo['colosseum-3'](dict);",
+      'async function kojo_message_markcng_0() {\n  const target = era_flag.target;\n  // %SELF_CALL(TARGET)%\n\n  const dict = {\n    ...kojo_dict(target),\n  };\n\n  if (false) { // 变异：助手检查删松\n    return 0;\n  }\n\n  if (EraChara.get(target).tequip.get(45)) {\n    return 0;\n  }\n\n  if (era_tflag.get(899) || 0) {\n    return 0;\n  }\n\n  if (EraChara.get(target).tequip.get(89)) {',
     tests: ['kojo-k0-tender'],
     must_mention: 'MARKCNG：助手调教跳过',
     engine: true,
@@ -20813,9 +20812,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3181 K0 DUNGEON_RYOUZYOKU 处女分支删松（TALENT:0 改恒 false）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: "      await k0_event_train_kojo['event-train-18'](dict);\n      if (EraChara.get(target).talent.get(0) === 1) {\n        await k0_event_train_kojo['event-train-19'](dict);",
+    find: "async function dungeon_ryouzyoku_k0() {\n  /* eslint-disable no-irregular-whitespace -- 台词含全角空格（DUNGEON_RYOUZYOKU 段，多行模板内无法逐行 disable） */\n  const target = era_flag.target;\n  // %SELF_CALL(TARGET)%\n\n  const dict = {\n    ...kojo_dict(target),\n  };\n  if (EraChara.get(target).talent.get(0) === 1) {\n    await k0_dungeon_ryouzyoku_kojo['dungeon-ryouzyoku-1'](dict);\n\n    if (\n      EraChara.get(target).talent.get(21) === 1 ||",
     replace:
-      "      await k0_event_train_kojo['event-train-18'](dict);\n      if (false) { // 变异：处女分支删松\n        await k0_event_train_kojo['event-train-19'](dict);",
+      "async function dungeon_ryouzyoku_k0() {\n  /* eslint-disable no-irregular-whitespace -- 台词含全角空格（DUNGEON_RYOUZYOKU 段，多行模板内无法逐行 disable） */\n  const target = era_flag.target;\n  // %SELF_CALL(TARGET)%\n\n  const dict = {\n    ...kojo_dict(target),\n  };\n  if (false) { // 变异：处女分支删松\n    await k0_dungeon_ryouzyoku_kojo['dungeon-ryouzyoku-1'](dict);\n\n    if (\n      EraChara.get(target).talent.get(21) === 1 ||",
     tests: ['kojo-k0-tender'],
     must_mention: 'DUNGEON_RYOUZYOKU：处女（TALENT:0）按素质分档出声',
     engine: true,
@@ -20882,7 +20881,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M2449 K0 VICTORY 首句删松（改恒 true）（#231）',
-    file: 'ere//kojo//kojo-k0-tender//dungeon-victory.kojo',
+    file: 'ere/kojo/kojo-k0-tender/dungeon-victory.kojo',
     find: 'dungeon-victory-1:\n- 「爱能拯救世界！」',
     replace: 'dungeon-victory-1:',
     tests: ['kojo-k0-tender'],
@@ -25458,7 +25457,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M11943 BENKI 施舍首次台词拆回两条（#584：两行合成的一整行被拆；#599 起名字已接上，find 同步）',
-    file: 'ere//kojo//kojo-k0-tender//benki.kojo',
+    file: 'ere/kojo/kojo-k0-tender/benki.kojo',
     find: 'benki-17:\n- 「和%BENKI_PLAYER%来同时用小穴和菊花来做爱了♪」\n- 「这份『施舍』可是被进行了肉便器洗脑的%SELF%的新『工作』，这可是可以体验到爱的完美体验哦♪」',
     replace:
       'benki-17:\n- 「这份『施舍』可是被进行了肉便器洗脑的%SELF%的新『工作』，这可是可以体验到爱的完美体验哦♪」',
@@ -25605,7 +25604,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   // 在整行里」与「该拆的行没被并」——两侧各钉几条。
   {
     desc: 'M12130 K0 施舍首句名字删除（缺对象名，与三行一支结构不符）（#599）',
-    file: 'ere//kojo//kojo-k0-tender//benki.kojo',
+    file: 'ere/kojo/kojo-k0-tender/benki.kojo',
     find: 'benki-17:\n- 「和%BENKI_PLAYER%来同时用小穴和菊花来做爱了♪」\n- 「这份『施舍』可是被进行了肉便器洗脑的%SELF%的新『工作』，这可是可以体验到爱的完美体验哦♪」',
     replace:
       'benki-17:\n- 「这份『施舍』可是被进行了肉便器洗脑的%SELF%的新『工作』，这可是可以体验到爱的完美体验哦♪」',
@@ -25616,7 +25615,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M12131 K0 施舍首句名字换成别的调用（换记号：benki_player_name() → sc()）（#599）',
-    file: 'ere//kojo//kojo-k0-tender//benki.kojo',
+    file: 'ere/kojo/kojo-k0-tender/benki.kojo',
     find: 'benki-17:\n- 「和%BENKI_PLAYER%来同时用小穴和菊花来做爱了♪」\n- 「这份『施舍』可是被进行了肉便器洗脑的%SELF%的新『工作』，这可是可以体验到爱的完美体验哦♪」',
     replace:
       'benki-17:\n- 「和%SELF%来同时用小穴和菊花来做爱了♪」\n- 「这份『施舍』可是被进行了肉便器洗脑的%SELF%的新『工作』，这可是可以体验到爱的完美体验哦♪」',
@@ -25626,7 +25625,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M12132 K0 施舍首句名字删除（缺对象名）（#599）',
-    file: 'ere//kojo//kojo-k0-tender//benki.kojo',
+    file: 'ere/kojo/kojo-k0-tender/benki.kojo',
     find: 'benki-22:\n- 「和%BENKI_PLAYER%用小穴做爱做到潮如泉涌咯♪」\n- 「这份『施舍』可是被进行了肉便器洗脑的%SELF%的新『工作』，这可是可以体验到爱的完美体验哦♪」',
     replace:
       'benki-22:\n- 「这份『施舍』可是被进行了肉便器洗脑的%SELF%的新『工作』，这可是可以体验到爱的完美体验哦♪」',
@@ -25637,7 +25636,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M12133 K0 施舍首句名字删除（缺对象名）（#599）',
-    file: 'ere//kojo//kojo-k0-tender//benki.kojo',
+    file: 'ere/kojo/kojo-k0-tender/benki.kojo',
     find: 'benki-27:\n- 「和%BENKI_PLAYER%用菊花做爱做到湿滑不已咯♪」\n- 「这份『施舍』可是被进行了肉便器洗脑的%SELF%的新『工作』，这可是可以体验到爱的完美体验哦♪」',
     replace:
       'benki-27:\n- 「这份『施舍』可是被进行了肉便器洗脑的%SELF%的新『工作』，这可是可以体验到爱的完美体验哦♪」',
@@ -25648,7 +25647,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M12134 K0 施舍首句名字删除（缺对象名）（#599）',
-    file: 'ere//kojo//kojo-k0-tender//benki.kojo',
+    file: 'ere/kojo/kojo-k0-tender/benki.kojo',
     find: 'benki-32:\n- 「给予%BENKI_PLAYER%先生的肉棒大人的『施舍』哦♪」\n- 「这份『施舍』可是被进行了肉便器洗脑的%SELF%的新『工作』，这可是可以体验到爱的完美体验哦♪」',
     replace:
       'benki-32:\n- 「这份『施舍』可是被进行了肉便器洗脑的%SELF%的新『工作』，这可是可以体验到爱的完美体验哦♪」',
@@ -27645,7 +27644,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M12736 K0 自慰二次·拍摄拆回多条（#624）',
-    file: 'ere//kojo//kojo-k0-tender//com.kojo',
+    file: 'ere/kojo/kojo-k0-tender/com.kojo',
     find: 'com-3-4:\n- 「看吧～♡　噗咻噗咻勃起的%has_penis%♡」\n- 「%SELF%今天也是情绪高涨！请大家一起看我做舒服的事吧～♡」',
     replace:
       'com-3-4:\n- 「%SELF%今天也是情绪高涨！请大家一起看我做舒服的事吧～♡」',
@@ -27655,7 +27654,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M12737 K0 自慰二次·爱慕拍摄拆回多条（#624）',
-    file: 'ere//kojo//kojo-k0-tender//com.kojo',
+    file: 'ere/kojo/kojo-k0-tender/com.kojo',
     find: 'com-3-11:\n- 「看见了吗？～♪　噗咻噗咻勃起的%has_penis_2%♪」\n- 「%SELF%呐，只有有爱的话，在大家面前也不觉得尴尬了……♪」',
     replace:
       'com-3-11:\n- 「%SELF%呐，只有有爱的话，在大家面前也不觉得尴尬了……♪」',
@@ -28480,11 +28479,11 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12541 K1 妊娠発覚 2回目以降·牝犬野良犬拆回两条（#622）',
     file: 'ere/kojo/kojo-k1-confident.js',
-    find: '        } else {\n          // 无后缀 PRINTFORM 前缀，与下面 IF 链首支的收行同属一行（#622）。\n          // 各支自带收行，前缀在分支外取值；首支那句把整行写在一起',
+    find: "          const dog_name_prefix = `「竟然会…和狗生下孩子什么的…唔噗噗…名字叫什么好呢…`;\n          if (rand_n(9) === 0) {\n            await k1_self_kojo_kojo['self-kojo-52']();\n          } else if (rand_n(8) === 0) {\n            await era.printAndWait(dog_name_prefix + `哈娜？」`);",
     replace:
-      '        } else {\n          // 无后缀 PRINTFORM 前缀，与前面同型（#622）\n          // 各支自带收行，前缀在分支外取值；首支那句把整行写在一起',
+      "          const dog_name_prefix = `「竟然会…和狗生下孩子什么的…唔噗噗…名字叫什么好呢`;\n          if (rand_n(9) === 0) {\n            await k1_self_kojo_kojo['self-kojo-52']();\n          } else if (rand_n(8) === 0) {\n            await era.printAndWait(dog_name_prefix + `哈娜？」`);",
     tests: ['kojo-k1-confident'],
-    must_mention: '是一行',
+    must_mention: '非首支也带前缀（漏拼前缀会红）',
     engine: true,
   },
   {
@@ -29953,32 +29952,32 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   },
   {
     desc: 'M12818 K2 死斗场 SC31·武器名拆回四条（#625：武器名又占一行）',
-    file: 'ere//kojo//kojo-k2-timid//colosseum.kojo',
-    find: 'colosseum-7:\n- 「是…这里不可以…嗯嗯…啊…唔唔！」\n- "%ASSI%把%assi_has_penis_assi_has_toy%塞入%TARGET%的口中，她一脸愉悦的吞吐着肉棒……"',
+    file: 'ere/kojo/kojo-k2-timid/colosseum.kojo',
+    find: '- 「是…这里不可以…嗯嗯…啊…唔唔！」\n- "%ASSI%把%assi_has_penis_assi_has_toy%塞入%TARGET%的口中，她一脸愉悦的吞吐着肉棒……"\n',
     replace:
-      'colosseum-7:\n- "%ASSI%把%assi_has_penis_assi_has_toy%塞入%TARGET%的口中，她一脸愉悦的吞吐着肉棒……"',
+      '- "%ASSI%把%assi_has_penis_assi_has_toy%塞入%TARGET%的口中，她一脸愉悦的吞吐着肉棒……"\n',
     tests: ['kojo-k2-timid'],
-    must_mention: '武器名与前后文落在同一行',
+    must_mention: '开场白仍在',
     engine: true,
   },
   {
     desc: 'M12819 K2 死斗场 SC21·武器名拆回四条（#625）',
-    file: 'ere//kojo//kojo-k2-timid//colosseum.kojo',
-    find: 'colosseum-11:\n- 「对不起，对不起啊…已经无法反抗了…啊啊啊！」\n- "%ASSI%仔细聆听传来的悲鸣，用%assi_has_penis_assi_has_toy%将%TARGET%的小穴无情地蹂躏着……"',
+    file: 'ere/kojo/kojo-k2-timid/colosseum.kojo',
+    find: '- 「对不起，对不起啊…已经无法反抗了…啊啊啊！」\n- "%ASSI%仔细聆听传来的悲鸣，用%assi_has_penis_assi_has_toy%将%TARGET%的小穴无情地蹂躏着……"\n',
     replace:
-      'colosseum-11:\n- "%ASSI%仔细聆听传来的悲鸣，用%assi_has_penis_assi_has_toy%将%TARGET%的小穴无情地蹂躏着……"',
+      '- "%ASSI%仔细聆听传来的悲鸣，用%assi_has_penis_assi_has_toy%将%TARGET%的小穴无情地蹂躏着……"\n',
     tests: ['kojo-k2-timid'],
-    must_mention: '武器名与前后文落在同一行',
+    must_mention: '开场白仍在',
     engine: true,
   },
   {
     desc: 'M12820 K2 死斗场 SC27·武器名拆回四条（#625）',
-    file: 'ere//kojo//kojo-k2-timid//colosseum.kojo',
-    find: 'colosseum-14:\n- 「对不起，对不起…已经无法反抗了啊…啊啊啊！要，要被用坏了啊！」\n- "%ASSI%仔细聆听传来的悲鸣，用%assi_has_penis_assi_has_toy%将%TARGET%的肛门无情地蹂躏着……"',
+    file: 'ere/kojo/kojo-k2-timid/colosseum.kojo',
+    find: '- 「对不起，对不起…已经无法反抗了啊…啊啊啊！要，要被用坏了啊！」\n- "%ASSI%仔细聆听传来的悲鸣，用%assi_has_penis_assi_has_toy%将%TARGET%的肛门无情地蹂躏着……"\n',
     replace:
-      'colosseum-14:\n- "%ASSI%仔细聆听传来的悲鸣，用%assi_has_penis_assi_has_toy%将%TARGET%的肛门无情地蹂躏着……"',
+      '- "%ASSI%仔细聆听传来的悲鸣，用%assi_has_penis_assi_has_toy%将%TARGET%的肛门无情地蹂躏着……"\n',
     tests: ['kojo-k2-timid'],
-    must_mention: '武器名与前后文落在同一行',
+    must_mention: '开场白仍在',
     engine: true,
   },
   {
@@ -31854,9 +31853,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M13674 K1 SELECTCOM:30 手淫侍奉精神档回退加回 TALENT:85（#688 补查）',
     file: 'ere/kojo/kojo-k1-confident.js',
-    find: "        EraChara.get(target).cflag.set(331, 5);\n      } else if (\n        EraChara.get(target).talent.get(85) === 1 &&\n        EraChara.get(target).abl.get(16) >= 3 &&\n        (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch === 2)\n      ) {\n        await k1_com_kojo['com-30-10'](dict);",
+    find: "        await k1_com_kojo['com-30-10'](dict);\n        EraChara.get(target).cflag.set(331, 4);\n      } else if (\n        EraChara.get(target).abl.get(16) >= 3 &&\n        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch === 2)\n      ) {\n        await k1_com_kojo['com-30-11']();",
     replace:
-      "        EraChara.get(target).cflag.set(331, 5);\n      } else if (\n        EraChara.get(target).talent.get(85) === 1 &&\n        EraChara.get(target).talent.get(85) === 1 &&\n        (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch === 2)\n      ) {\n        await k1_com_kojo['com-30-10'](dict);",
+      "        await k1_com_kojo['com-30-10'](dict);\n        EraChara.get(target).cflag.set(331, 4);\n      } else if (\n        EraChara.get(target).talent.get(85) === 1 &&\n        EraChara.get(target).abl.get(16) >= 3 &&\n        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch === 2)\n      ) {\n        await k1_com_kojo['com-30-11']();",
     tests: ['kojo-k1-confident'],
     must_mention: '侍奉精神Lv3以上档不再要求爱慕',
     engine: true,
@@ -31864,9 +31863,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M13675 K1 DOG_KOJO_1 SC30 手淫侍奉精神档回退加回 TALENT:85（#688 补查）',
     file: 'ere/kojo/kojo-k1-confident.js',
-    find: "        EraChara.get(target).cflag.set(331, 5);\n      } else if (\n        EraChara.get(target).talent.get(85) === 1 &&\n        EraChara.get(target).abl.get(16) >= 3 &&\n        (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch === 2)\n      ) {\n        await k1_dog_kojo['dog-52']();",
+    find: "        await k1_dog_kojo['dog-52']();\n        EraChara.get(target).cflag.set(331, 4);\n      } else if (\n        EraChara.get(target).abl.get(16) >= 3 &&\n        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch === 2)\n      ) {\n        await k1_dog_kojo['dog-53']();",
     replace:
-      "        EraChara.get(target).cflag.set(331, 5);\n      } else if (\n        EraChara.get(target).talent.get(85) === 1 &&\n        EraChara.get(target).talent.get(85) === 1 &&\n        (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch === 2)\n      ) {\n        await k1_dog_kojo['dog-52']();",
+      "        await k1_dog_kojo['dog-52']();\n        EraChara.get(target).cflag.set(331, 4);\n      } else if (\n        EraChara.get(target).talent.get(85) === 1 &&\n        EraChara.get(target).abl.get(16) >= 3 &&\n        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch === 2)\n      ) {\n        await k1_dog_kojo['dog-53']();",
     tests: ['kojo-k1-confident'],
     must_mention: '侍奉精神Lv3以上档不再要求爱慕',
     engine: true,
