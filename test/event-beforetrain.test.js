@@ -16,13 +16,21 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
 const { preset_gamebase } = require('./helpers/gamebase');
 const {
   assert_one_blank_after,
   assert_one_blank_before,
 } = require('./helpers/blank-lines');
 
-test('#597：初调教叙述的两处空行', async () => {
+// 初调教叙述的正文已搬进 .kojo（#899）：装载篇目要用引擎自己的解析器
+// （#891 的夹具链路），无引擎环境这些用例跳过，跳过数进
+// test/engine-skip-baseline.txt 的基线。其余走第 N 次调教路径的用例不碰
+// 篇目，任何环境照常跑。
+const engine = load_engine_bundle();
+const engine_test = engine ? test : test.skip;
+
+engine_test('#597：初调教叙述的两处空行', async () => {
   // 初调教开场（首句之后）与「好奇心」那一句之前，各有一个
   // 独立 PRINTL；两处都是空行，删掉即少一行
   const fixture = create_era_fixture();
@@ -67,7 +75,7 @@ function seed_beforetrain_world({ assi = -1 } = {}) {
   return { fixture, era_flag };
 }
 
-test('BEFORETRAIN: pritrain_message 初调教与省略设定', async () => {
+engine_test('BEFORETRAIN: pritrain_message 初调教与省略设定', async () => {
   const fixture = create_era_fixture();
   preset_gamebase(fixture);
   fixture.seed_chara(0, { name: '魔王', callname: '魔王' });
@@ -184,7 +192,7 @@ test('BEFORETRAIN: 省略设定（FLAG:6 & 1）只输出一句并返回 0', asyn
   );
 });
 
-test('BEFORETRAIN: 初调教 + 着衣开启 + 助手抖S', async () => {
+engine_test('BEFORETRAIN: 初调教 + 着衣开启 + 助手抖S', async () => {
   const { fixture } = seed_beforetrain_world({ assi: 1 });
   const { pritrain_message } = fixture.load_module('event/event-beforetrain');
   fixture.store.set('cflag:17:10', 0);
@@ -208,7 +216,7 @@ test('BEFORETRAIN: 初调教 + 着衣开启 + 助手抖S', async () => {
   );
 });
 
-test('BEFORETRAIN: 初调教 + 助手坦率 + 目标反抗心（甩手）', async () => {
+engine_test('BEFORETRAIN: 初调教 + 助手坦率 + 目标反抗心（甩手）', async () => {
   const { fixture } = seed_beforetrain_world({ assi: 1 });
   const { pritrain_message } = fixture.load_module('event/event-beforetrain');
   fixture.store.set('cflag:17:10', 0);
@@ -500,7 +508,7 @@ const NOCLOTHES_CASES = [
 ];
 
 for (const [name, talents, expect] of NOCLOTHES_CASES) {
-  test(`BEFORETRAIN: pritrain_message_noclothes ${name}`, () => {
+  engine_test(`BEFORETRAIN: pritrain_message_noclothes ${name}`, () => {
     const { fixture } = seed_beforetrain_world();
     const { pritrain_message_noclothes } = fixture.load_module(
       'event/event-beforetrain',
@@ -535,7 +543,7 @@ const CLOTHED_CASES = [
 ];
 
 for (const [name, talents, expect] of CLOTHED_CASES) {
-  test(`BEFORETRAIN: pritrain_message_clothed ${name}`, () => {
+  engine_test(`BEFORETRAIN: pritrain_message_clothed ${name}`, () => {
     const { fixture } = seed_beforetrain_world();
     const { pritrain_message_clothed } = fixture.load_module(
       'event/event-beforetrain',

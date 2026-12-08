@@ -1,6 +1,10 @@
 /**
  * @file 调教开始前事件处理与叙述消息（pritrain_message 一族）。
  *
+ * 初调教叙述的正文已搬进 `.kojo`（#899）：只收纯展示分支的台词，
+ * 调教回数累加、省略设定早退、素质分档的条件判断与助手分档留在本文件，
+ * 篇目只按 `branch` / 布尔开关选文本。第 N 次调教那一整段有计数写入
+ * （`s` 与妊娠前缀）的分支按工单口径留 JS。
  */
 
 const era = require('#/era-electron');
@@ -11,78 +15,53 @@ const { clothtype_text } = require('#/utils/clothtype-utils');
 const { she } = require('#/utils/chara-utils');
 const { wearing_cloth_all } = require('#/system/train/cloth');
 const { CLOTH_BIT } = require('#/data/chara-const');
+const first_train_kojo = require('#/kojo/event-beforetrain/first-train.kojo');
+
+/**
+ * 篇目字典的文本替换键：取值与迁移前模板串里的插值逐字同源。
+ * @param {number} target 目标角色号
+ * @returns {{TARGET: string, MASTER: string}}
+ */
+function kojo_dict(target) {
+  return {
+    TARGET: chara_name(target),
+    MASTER: chara_name(0),
+  };
+}
+
+/**
+ * 初调教素质分档：两个叙述函数共用同一条 else-if 优先级链，结果作为篇目的
+ * `branch` 键。命中顺序就是迁移前 noclothes / clothed 里两条链的顺序。
+ * @param {number} target 目标角色号
+ * @returns {string} 分档 slug
+ */
+function talent_branch(target) {
+  const talent = (n) => EraChara.get(target).talent.get(n);
+  if (talent(22)) return 'cold'; // 感情淡薄
+  if (talent(132) && talent(135)) return 'childish-immature'; // 幼稚 + 未成熟
+  if (talent(12)) return 'strong'; // 坚强
+  if (talent(11)) return 'rebel'; // 反抗心
+  if (talent(21)) return 'proud'; // 自尊心高
+  if (talent(132)) return 'childish'; // 幼稚
+  if (talent(20)) return 'composed'; // 自制心
+  if (talent(10)) return 'timid'; // 胆怯
+  if (talent(15)) return 'humble'; // 自尊心低 / 傲气
+  if (talent(17)) return 'pessimistic'; // 悲观
+  if (talent(13)) return 'frank'; // 坦率
+  if (talent(14)) return 'honest'; // 老实
+  if (talent(16)) return 'arrogant'; // 自大
+  return 'plain';
+}
 
 /**
  * pritrain_message_noclothes：初调教时・着衣设定关闭
  * @param {number} target
  */
 function pritrain_message_noclothes(target) {
-  const name = chara_name(target);
-  const master_name = chara_name(0);
-
-  if (EraChara.get(target).talent.get(22)) {
-    // 感情淡薄
-    era.print(`${name}依${master_name}的命令脱掉了衣服，`);
-    era.print(
-      '没有展露出任何情绪，或是很好地掩饰住了情绪。然后就这样呆立不动。',
-    );
-  } else if (
-    EraChara.get(target).talent.get(132) &&
-    EraChara.get(target).talent.get(135)
-  ) {
-    // 幼稚 + 未成熟
-    era.print(
-      `${name}没有等${master_name}把命令说完就开始了脱衣服，一下子脱得精光。`,
-    );
-  } else if (EraChara.get(target).talent.get(12)) {
-    // 坚强
-    era.print(`赤裸的${name}把双手遮在胸前，`);
-    era.print('露出绝不屈服的坚决态度。');
-  } else if (EraChara.get(target).talent.get(11)) {
-    // 反抗心
-    era.print(`${master_name}伸手粗暴地将${name}剥光。`);
-    era.print(`${name}一边拼命抓住衣服，一边用手遮住裸露出来的皮肤，`);
-    era.print(`同时用可怕的眼神狠狠地盯着${master_name}。`);
-  } else if (EraChara.get(target).talent.get(21)) {
-    // 自尊心高
-    era.print(`听到${master_name}的命令，${name}耸了耸肩，把衣服脱了。`);
-    era.print('无论怎样都无所谓，只是请稍微迅速一点。');
-    era.print('就是这种态度。');
-  } else if (EraChara.get(target).talent.get(132)) {
-    // 幼稚
-    era.print(`被剥光的${name}非常地害怕。`);
-    era.print('再怎么伪装也还是个孩子罢了。');
-  } else if (EraChara.get(target).talent.get(20)) {
-    // 自制心
-    era.print(`被剥光的${name}用手遮住自己的身体，`);
-    era.print('表面上仍装作很平静。');
-  } else if (EraChara.get(target).talent.get(10)) {
-    // 胆怯
-    era.print(`被剥光的${name}肩膀颤抖着。`);
-    era.print('想象到了自己今后的命运，不禁牙齿打颤。');
-  } else if (EraChara.get(target).talent.get(15)) {
-    // 自尊心低 / 傲气
-    era.print(`${name}想到全裸的耻辱和今后作为奴隶的屈辱，`);
-    era.print('拼命地克制住自己颤抖着的牙齿和肩膀。');
-  } else if (EraChara.get(target).talent.get(17)) {
-    // 悲观
-    era.print(`被剥光的${name}提心吊胆地观察着${master_name}的表情。`);
-    era.print('心里想着言听计从的话也许可以减少痛苦。');
-  } else if (EraChara.get(target).talent.get(13)) {
-    // 坦率
-    era.print(`被剥光的${name}对自己现在的处境难以接受。`);
-    era.print('人不能对他人做这么过分的事，难道不是这样的吗？');
-  } else if (EraChara.get(target).talent.get(14)) {
-    // 老实
-    era.print(`意识到抵抗是无用的，${name}乖乖地把自己的衣服脱光了。`);
-    era.print('至少，躲过了被强行剥光的屈辱不是吗？');
-  } else if (EraChara.get(target).talent.get(16)) {
-    // 自大
-    era.print(`${name}在害怕的同时对${master_name}投以挑衅的目光。`);
-    era.print('这种事是不会让我屈服的，好像有这种自信的样子。');
-  } else {
-    era.print(`${name}被剥光了。`);
-  }
+  first_train_kojo.noclothes({
+    ...kojo_dict(target),
+    branch: talent_branch(target),
+  });
 }
 
 /**
@@ -90,56 +69,11 @@ function pritrain_message_noclothes(target) {
  * @param {number} target
  */
 function pritrain_message_clothed(target) {
-  const name = chara_name(target);
-  const master_name = chara_name(0);
-  const cloth = clothtype_text(target);
-
-  if (EraChara.get(target).talent.get(22)) {
-    era.print(`${cloth}的${name}毫无表情地呆立不动。`);
-  } else if (
-    EraChara.get(target).talent.get(132) &&
-    EraChara.get(target).talent.get(135)
-  ) {
-    era.print(`${cloth}的${name}不理解要发生什么了。`);
-  } else if (EraChara.get(target).talent.get(12)) {
-    era.print(
-      `${cloth}的${name}展示出了坚决的态度。不会被抓到把柄，有这样的觉悟。`,
-    );
-  } else if (EraChara.get(target).talent.get(11)) {
-    era.print(`${cloth}的${name}用可怕的眼神狠狠地盯着${master_name}。`);
-  } else if (EraChara.get(target).talent.get(21)) {
-    era.print(
-      `${cloth}的${name}耸耸肩。无论怎样都无所谓，只是请稍微迅速一点。就是这种态度。`,
-    );
-  } else if (EraChara.get(target).talent.get(132)) {
-    era.print(`${cloth}的${name}非常地害怕。再怎么伪装也还是个孩子罢了。`);
-  } else if (EraChara.get(target).talent.get(20)) {
-    era.print(`${cloth}的${name}表面上仍装作很平静。`);
-  } else if (EraChara.get(target).talent.get(10)) {
-    era.print(
-      `${cloth}的${name}肩膀在颤抖着。想象到了自己今后的命运，不禁牙齿打颤。`,
-    );
-  } else if (EraChara.get(target).talent.get(15)) {
-    era.print(
-      `${cloth}的${name}想到今后作为奴隶的屈辱，拼命地克制住自己颤抖着的牙齿和肩膀。`,
-    );
-  } else if (EraChara.get(target).talent.get(17)) {
-    era.print(
-      `${cloth}的${name}提心吊胆地观察着${master_name}的神色。心里想着言听计从的话也许可以减少痛苦。`,
-    );
-  } else if (EraChara.get(target).talent.get(13)) {
-    era.print(
-      `${cloth}的${name}对自己现在的处境难以接受。人不能对他人做这么过分的事，难道不是这样的吗？`,
-    );
-  } else if (EraChara.get(target).talent.get(14)) {
-    era.print(`意识到抵抗是无用的，${cloth}的${name}老老实实的。`);
-  } else if (EraChara.get(target).talent.get(16)) {
-    era.print(
-      `${cloth}的${name}害怕的同时对${master_name}投以挑衅的目光。这种事是不会让我屈服的，好像有这种自信的样子。`,
-    );
-  } else {
-    era.print(`${cloth}的${name}被带到调教室了。`);
-  }
+  first_train_kojo.clothed({
+    ...kojo_dict(target),
+    CLOTH: clothtype_text(target),
+    branch: talent_branch(target),
+  });
 }
 
 /**
@@ -176,9 +110,7 @@ async function pritrain_message() {
 
   // 初調教時
   if (train_count === 1) {
-    era.print(
-      `${target_name}的第一次调教开始了，把${she(target)}变成棒棒哒性奴隶吧！`,
-    );
+    first_train_kojo.opening({ ...kojo_dict(target), SHE: she(target) });
     era.print(''); // 空行：开场句已收尾，此行补空行
 
     if ((era_flag.clothing_system || 0) !== 0) {
@@ -190,29 +122,17 @@ async function pritrain_message() {
     if (EraChara.get(target).talent.get(23)) {
       // 容易好奇/好奇心
       era.print(''); // 空行：好奇分支的对比句之前补空行
-      era.print(`然而在${target_name}的眼神最深处却好像流淌着期待的光芒。`);
+      first_train_kojo.curiosity(kojo_dict(target));
     }
 
     if (assi > 0) {
-      const assi_name = chara_name(assi);
-      if (EraChara.get(assi).talent.get(83)) {
-        // 抖S
-        era.print('');
-        era.print(
-          `助手${assi_name}心想着如何才能尽情享受凌辱${target_name}的乐趣。`,
-        );
-        era.print('那猎人看向猎物的眼神已经将她的心思完全暴露了出来。');
-      } else if (EraChara.get(assi).talent.get(13)) {
-        // 坦率
-        era.print('');
-        era.print(`助手${assi_name}看到${target_name}的这个样子，`);
-        era.print(
-          `在得到${master_name}的许可后，轻轻把手放到了${target_name}的肩上。`,
-        );
-        if (EraChara.get(target).talent.get(11)) {
-          era.print(`而${target_name}却无情地把手甩开了。`);
-        }
-      }
+      first_train_kojo.assi({
+        ...kojo_dict(target),
+        ASSI: chara_name(assi),
+        sadistic: Boolean(EraChara.get(assi).talent.get(83)), // 抖S
+        sincere: Boolean(EraChara.get(assi).talent.get(13)), // 坦率
+        rebuff: Boolean(EraChara.get(target).talent.get(11)), // 目标反抗心
+      });
     }
 
     await era.waitAnyKey();

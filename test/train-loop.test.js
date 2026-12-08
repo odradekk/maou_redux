@@ -27,6 +27,14 @@ const {
 } = require('./helpers/chara');
 const { preset_gamebase } = require('./helpers/gamebase');
 
+// 首次调教的叙述正文在 .kojo（#899）：走到首次调教的用例要引擎解析器，
+// 无引擎环境跳过（跳过数进 test/engine-skip-baseline.txt 的基线）。后文
+// 「引擎比对」也用同一个 engine 实例。
+const { load_engine_bundle } = require('./helpers/engine-bundle');
+
+const engine = load_engine_bundle();
+const engine_test = engine ? test : test.skip;
+
 // 世界底座：魔王 + 奴隶 31、目标 31、火车表已开。直接驱动 run_train
 //（不经主循环），页面模块按需加载。
 function seed_world(fixture) {
@@ -39,28 +47,31 @@ function seed_world(fixture) {
   return era_flag;
 }
 
-test('引擎初始化：ASSIPLAY/PREVCOM/NEXTCOM 置位，beginTrain 全角色入列且先于火车表写入', async () => {
-  const fixture = create_era_fixture();
-  const era_flag = seed_world(fixture);
-  register_handlers(fixture, 'event/event-train'); // EVENTTRAIN 处理器真身（写 TFLAG）
-  fixture.set_inputs(999);
-  const { run_train } = fixture.load_module('system/train/train-loop');
+engine_test(
+  '引擎初始化：ASSIPLAY/PREVCOM/NEXTCOM 置位，beginTrain 全角色入列且先于火车表写入',
+  async () => {
+    const fixture = create_era_fixture();
+    const era_flag = seed_world(fixture);
+    register_handlers(fixture, 'event/event-train'); // EVENTTRAIN 处理器真身（写 TFLAG）
+    fixture.set_inputs(999);
+    const { run_train } = fixture.load_module('system/train/train-loop');
 
-  assert.equal(await run_train(), 'AFTERTRAIN');
+    assert.equal(await run_train(), 'AFTERTRAIN');
 
-  // 三面引擎旗标 + 全部已加入角色入列
-  assert.equal(era_flag.assiplay, 0);
-  assert.equal(era_flag.prevcom, -1);
-  assert.equal(era_flag.nextcom, -1);
-  const begin = fixture.calls.find((c) => c.api === 'beginTrain');
-  assert.deepEqual(begin.args, [0, 31], 'beginTrain 必须收全部已加入角色');
-  // beginTrain 在 EVENTTRAIN 之前（引擎行为：建表 → 事件链）。夹具的检查
-  // （tflag 写入要求表已开）让顺序颠倒在这里炸——EVENTTRAIN 写 200 个 tflag
-  assert(
-    fixture.var_writes.some((w) => w.name === 'tflag:0' && w.value === 0),
-    'EVENTTRAIN 的 TFLAG 清零必须已执行（表已开）',
-  );
-});
+    // 三面引擎旗标 + 全部已加入角色入列
+    assert.equal(era_flag.assiplay, 0);
+    assert.equal(era_flag.prevcom, -1);
+    assert.equal(era_flag.nextcom, -1);
+    const begin = fixture.calls.find((c) => c.api === 'beginTrain');
+    assert.deepEqual(begin.args, [0, 31], 'beginTrain 必须收全部已加入角色');
+    // beginTrain 在 EVENTTRAIN 之前（引擎行为：建表 → 事件链）。夹具的检查
+    // （tflag 写入要求表已开）让顺序颠倒在这里炸——EVENTTRAIN 写 200 个 tflag
+    assert(
+      fixture.var_writes.some((w) => w.name === 'tflag:0' && w.value === 0),
+      'EVENTTRAIN 的 TFLAG 清零必须已执行（表已开）',
+    );
+  },
+);
 
 test('BEGIN TRAIN 清空 TSTR:90（整族清空的 ere 手动镜像，#212）', async () => {
   const fixture = create_era_fixture();
@@ -260,31 +271,34 @@ test('#213 输入映射：玩家输入是 L_IDX，SELECTCOM 取 L_I（39→40 / 
   assert.deepEqual(flag_writes('flag:10009'), [-1, 40], 'PREVCOM 推进到 40');
 });
 
-test('升格回合：COM8 跳到 COM84 后 PREVCOM 保留回填的 SELECTCOM', async () => {
-  const fixture = create_era_fixture();
-  seed_world(fixture);
-  fixture.load_module('system/flow/main-loop'); // 注册 COM8、CASE 8 与 COM84 真身
-  // 直接以最小真实回合驱动：默认目标非处女，COM8 不进确认；CASE 8 命中后
-  // 升格到 COM84 后由 COM84 自行回填 SELECTCOM = 84。
-  // 执行回合的前置 PREVCOM 在 EVENTTRAIN 之后（run_train 的初始化之后）设为
-  // 8，避免它被 BEGIN TRAIN 清为 -1。
-  const { on } = fixture.load_module('system/event/registry');
-  on('EVENTTRAIN', async () => {
-    const era_flag = fixture.load_module('era-utils/era-flag');
-    era_flag.prevcom = 8;
-    fixture.store.set('abl:0:12', 3); // 玩家技巧 ≥ 3
-  });
-  fixture.set_inputs(8, 999);
-  const { run_train } = fixture.load_module('system/train/train-loop');
+engine_test(
+  '升格回合：COM8 跳到 COM84 后 PREVCOM 保留回填的 SELECTCOM',
+  async () => {
+    const fixture = create_era_fixture();
+    seed_world(fixture);
+    fixture.load_module('system/flow/main-loop'); // 注册 COM8、CASE 8 与 COM84 真身
+    // 直接以最小真实回合驱动：默认目标非处女，COM8 不进确认；CASE 8 命中后
+    // 升格到 COM84 后由 COM84 自行回填 SELECTCOM = 84。
+    // 执行回合的前置 PREVCOM 在 EVENTTRAIN 之后（run_train 的初始化之后）设为
+    // 8，避免它被 BEGIN TRAIN 清为 -1。
+    const { on } = fixture.load_module('system/event/registry');
+    on('EVENTTRAIN', async () => {
+      const era_flag = fixture.load_module('era-utils/era-flag');
+      era_flag.prevcom = 8;
+      fixture.store.set('abl:0:12', 3); // 玩家技巧 ≥ 3
+    });
+    fixture.set_inputs(8, 999);
+    const { run_train } = fixture.load_module('system/train/train-loop');
 
-  assert.equal(await run_train(), 'AFTERTRAIN');
-  const era_flag = fixture.load_module('era-utils/era-flag');
-  assert.equal(
-    era_flag.prevcom,
-    84,
-    'PREVCOM 必须读取高级 COM 回填后的 SELECTCOM，而非执行入口 COM8',
-  );
-});
+    assert.equal(await run_train(), 'AFTERTRAIN');
+    const era_flag = fixture.load_module('era-utils/era-flag');
+    assert.equal(
+      era_flag.prevcom,
+      84,
+      'PREVCOM 必须读取高级 COM 回填后的 SELECTCOM，而非执行入口 COM8',
+    );
+  },
+);
 
 test('#213 输入映射：89 跑出穿脱衣服的路由，未实现 → 重新要求输入', async () => {
   const fixture = create_era_fixture();
@@ -416,38 +430,41 @@ test('指令处理器未实现：指令前清理之后重新要求输入（不�
   assert.notEqual(era_flag.prevcom, 0, '缺失指令不得更新 PREVCOM');
 });
 
-test('999 → USERCOM → AFTERTRAIN：run_aftertrain 跑 EVENTEND 并收尾 endTrain', async () => {
-  const fixture = create_era_fixture();
-  seed_world(fixture);
-  fixture.era.beginTrain(0, 31);
-  fixture.store.set('base:31:0', 2000); // 存活——死亡分支会跳过其后的珠结算
-  // 失神旗标（TFLAG:860）：EVENTEND 处理器体内要写 tflag——endTrain 若先跑（删表），
-  // 这笔写入会被检查拦下（引擎寻址语义），flag:7 落不了盘。以此固定
-  //「链后收尾」的顺序
-  fixture.store.set('tflag:860', 1);
-  register_handlers(fixture, 'event/event-train');
-  register_handlers(fixture, 'event/event-end');
-  // 直接驱动两段状态处理器（主循环接驳在端到端用例证）；第二枚 999 是
-  // JUEL_CHECK 交互循环的退出键（#47）
-  fixture.set_inputs(999, 999);
-  const { run_train } = fixture.load_module('system/train/train-loop');
-  const { run_aftertrain } = fixture.load_module('system/train/train-end');
+engine_test(
+  '999 → USERCOM → AFTERTRAIN：run_aftertrain 跑 EVENTEND 并收尾 endTrain',
+  async () => {
+    const fixture = create_era_fixture();
+    seed_world(fixture);
+    fixture.era.beginTrain(0, 31);
+    fixture.store.set('base:31:0', 2000); // 存活——死亡分支会跳过其后的珠结算
+    // 失神旗标（TFLAG:860）：EVENTEND 处理器体内要写 tflag——endTrain 若先跑（删表），
+    // 这笔写入会被检查拦下（引擎寻址语义），flag:7 落不了盘。以此固定
+    //「链后收尾」的顺序
+    fixture.store.set('tflag:860', 1);
+    register_handlers(fixture, 'event/event-train');
+    register_handlers(fixture, 'event/event-end');
+    // 直接驱动两段状态处理器（主循环接驳在端到端用例证）；第二枚 999 是
+    // JUEL_CHECK 交互循环的退出键（#47）
+    fixture.set_inputs(999, 999);
+    const { run_train } = fixture.load_module('system/train/train-loop');
+    const { run_aftertrain } = fixture.load_module('system/train/train-end');
 
-  assert.equal(await run_train(), 'AFTERTRAIN');
-  assert.equal(await run_aftertrain(), 'TURNEND');
-  // EVENTEND 体内的 tflag 写入成功 = 收尾在其后
-  assert(
-    fixture.var_writes.some((w) => w.name === 'flag:7' && w.value === 1),
-    'EVENTEND 的失神旗标复位必须发生在 endTrain 之前',
-  );
-  // endTrain 在 EVENTEND 链后收尾（gotjewel 结算 + 删表）
-  const call_names = fixture.calls.map((c) => c.api);
-  assert(call_names.indexOf('endTrain') > call_names.indexOf('beginTrain'));
-  assert(fixture.text_lines().includes('调教结束了。'));
-  // JUEL_CHECK 结算已是真身（#47）：结算表在 EVENTEND 链内实现（gotjuel 的
-  // 读写都要求火车表仍在，endTrain 在其后收尾——上一条 tflag 断言同构）
-  assert(fixture.text_lines().includes('以上的点数变化了。'));
-});
+    assert.equal(await run_train(), 'AFTERTRAIN');
+    assert.equal(await run_aftertrain(), 'TURNEND');
+    // EVENTEND 体内的 tflag 写入成功 = 收尾在其后
+    assert(
+      fixture.var_writes.some((w) => w.name === 'flag:7' && w.value === 1),
+      'EVENTEND 的失神旗标复位必须发生在 endTrain 之前',
+    );
+    // endTrain 在 EVENTEND 链后收尾（gotjewel 结算 + 删表）
+    const call_names = fixture.calls.map((c) => c.api);
+    assert(call_names.indexOf('endTrain') > call_names.indexOf('beginTrain'));
+    assert(fixture.text_lines().includes('调教结束了。'));
+    // JUEL_CHECK 结算已是真身（#47）：结算表在 EVENTEND 链内实现（gotjuel 的
+    // 读写都要求火车表仍在，endTrain 在其后收尾——上一条 tflag 断言同构）
+    assert(fixture.text_lines().includes('以上的点数变化了。'));
+  },
+);
 
 test('Ex / NOWEX 表随 endTrain 整表删除：登记名字不改变生命周期（#815）', () => {
   const fixture = create_era_fixture();
@@ -466,160 +483,160 @@ test('Ex / NOWEX 表随 endTrain 整表删除：登记名字不改变生命周�
   assert.equal(fixture.era.raw().data.nowex, undefined);
 });
 
-test('端到端：主菜单输入 100 → 选目标 → 调教画面 → 999 → 回主菜单（一条用例）', async () => {
-  const fixture = create_era_fixture();
-  preset_gamebase(fixture);
-  preset_chara_0(fixture);
-  preset_chara_1(fixture); // rand ≡ 0 时随机路径掷勇者位 1（#565 起真身）
-  // 初期奴隶由 #50 实现；本用例按工单事实 #12 在测试里播种：开局钩子
-  // （只有一个调用者，#853 起直接调用）外面包一层，真身跑完再补上奴隶 31，
-  // 等价「开局就有奴隶 31」
-  fixture.seed_chara(31, { id: 31, name: '温妮', callname: '温妮' });
-  // 体力预设（真实游戏由 Chara31.yml 的 基礎 行实现；EVENTEND 的死亡判定
-  // 读它——无预设时体力 0 会触发死亡删除分支，那不是本用例的目标路径）
-  fixture.store.set('base:31:0', 2000);
-  // 行动完了预置（#172 起 PARTY_UNITE 真身：回合结算的队伍编成会把它
-  // 复位为 0——该断言盯数据效果）
-  fixture.store.set('cflag:31:530', 1);
-  // 开局钩子在装载主启动图之前换成「真身 + 补角色」的包装：主循环在装载时
-  // 取的就是这个包装（钩子只有一个调用者、直接调用，#853，没有链可挂 LATER）
-  const event_first = fixture.load_module('event/event-first');
-  const real_first = event_first.handle_first;
-  event_first.handle_first = async () => {
-    const next = await real_first();
-    fixture.era.addCharacter(31);
-    return next;
-  };
+engine_test(
+  '端到端：主菜单输入 100 → 选目标 → 调教画面 → 999 → 回主菜单（一条用例）',
+  async () => {
+    const fixture = create_era_fixture();
+    preset_gamebase(fixture);
+    preset_chara_0(fixture);
+    preset_chara_1(fixture); // rand ≡ 0 时随机路径掷勇者位 1（#565 起真身）
+    // 初期奴隶由 #50 实现；本用例按工单事实 #12 在测试里播种：开局钩子
+    // （只有一个调用者，#853 起直接调用）外面包一层，真身跑完再补上奴隶 31，
+    // 等价「开局就有奴隶 31」
+    fixture.seed_chara(31, { id: 31, name: '温妮', callname: '温妮' });
+    // 体力预设（真实游戏由 Chara31.yml 的 基礎 行实现；EVENTEND 的死亡判定
+    // 读它——无预设时体力 0 会触发死亡删除分支，那不是本用例的目标路径）
+    fixture.store.set('base:31:0', 2000);
+    // 行动完了预置（#172 起 PARTY_UNITE 真身：回合结算的队伍编成会把它
+    // 复位为 0——该断言盯数据效果）
+    fixture.store.set('cflag:31:530', 1);
+    // 开局钩子在装载主启动图之前换成「真身 + 补角色」的包装：主循环在装载时
+    // 取的就是这个包装（钩子只有一个调用者、直接调用，#853，没有链可挂 LATER）
+    const event_first = fixture.load_module('event/event-first');
+    const real_first = event_first.handle_first;
+    event_first.handle_first = async () => {
+      const next = await real_first();
+      fixture.era.addCharacter(31);
+      return next;
+    };
 
-  // FIRST_SETTING 五问（#463）夹在标题与开场叙事之间：魔王性别选 1=女性
-  // （跳过肉棒尺寸一问）、狂王性别选 2=扶她、初期奴隶选 0=随机、地下城
-  // 模式选 0=普通（#181）。#565 起随机路径走 RAND_CHARA_MAKE 真身：形象
-  // 确认 [100] 進む + 收下 [2]（rand ≡ 0 掷勇者位 1，preset_chara_1 已种），
-  // 随机奴隶顺路入列——选目标输入 31 不受影响，温妮由上面的包装播种。
-  // 末尾四枚：菜单 100、选人 31、999 = 调教菜单退出、999 =
-  // JUEL_CHECK 交互循环退出（#47）
-  fixture.set_inputs(1, 1, 2, 0, 0, 100, 2, 100, 31, 999, 999);
-  const main = fixture.load_module('main');
+    // FIRST_SETTING 五问（#463）夹在标题与开场叙事之间：魔王性别选 1=女性
+    // （跳过肉棒尺寸一问）、狂王性别选 2=扶她、初期奴隶选 0=随机、地下城
+    // 模式选 0=普通（#181）。#565 起随机路径走 RAND_CHARA_MAKE 真身：形象
+    // 确认 [100] 進む + 收下 [2]（rand ≡ 0 掷勇者位 1，preset_chara_1 已种），
+    // 随机奴隶顺路入列——选目标输入 31 不受影响，温妮由上面的包装播种。
+    // 末尾四枚：菜单 100、选人 31、999 = 调教菜单退出、999 =
+    // JUEL_CHECK 交互循环退出（#47）
+    fixture.set_inputs(1, 1, 2, 0, 0, 100, 2, 100, 31, 999, 999);
+    const main = fixture.load_module('main');
 
-  // 标题(1) → FIRST（五问 + 随机奴隶生成）→ SHOP → 100 → SELECT_TARGET(31)
-  // → TRAIN 一回合（SHOW_STATUS + 菜单）→ 999 → AFTERTRAIN（EVENTEND +
-  // JUEL_CHECK）→ TURNEND → SHOP 重绘 → 下一次 input 队列已空，抛
-  // 「预置输入已耗尽」到站
-  fixture.override_math_random(() => 0);
-  let err;
-  try {
-    await main();
-  } catch (e) {
-    err = e;
-  } finally {
-    fixture.restore_math_random();
-  }
-  assert.match(String(err), /预置输入已耗尽/);
+    // 标题(1) → FIRST（五问 + 随机奴隶生成）→ SHOP → 100 → SELECT_TARGET(31)
+    // → TRAIN 一回合（SHOW_STATUS + 菜单）→ 999 → AFTERTRAIN（EVENTEND +
+    // JUEL_CHECK）→ TURNEND → SHOP 重绘 → 下一次 input 队列已空，抛
+    // 「预置输入已耗尽」到站
+    fixture.override_math_random(() => 0);
+    let err;
+    try {
+      await main();
+    } catch (e) {
+      err = e;
+    } finally {
+      fixture.restore_math_random();
+    }
+    assert.match(String(err), /预置输入已耗尽/);
 
-  // 消费序列：标题(1) → 初期奴隶问答(0，#50) → 地下城模式问答(0，#181)
-  // → 开场叙事读键 ×7
-  //（EVENTFIRST）→ 菜单 100 → 选人 31 → PRITRAIN 读键 → 999 →
-  // EVENTEND 读键 → JUEL_CHECK 的等键读键 → 999（能力值提高结束）
-  assert.deepEqual(fixture.inputs_consumed, [
-    { api: 'input', value: 1 }, // 标题「新的猎物」
-    { api: 'input', value: 1 }, // 魔王性别「女性」（跳过肉棒尺寸一问）
-    { api: 'input', value: 2 }, // 狂王性别「扶她」
-    { api: 'input', value: 0 }, // 初期奴隶（随机）
-    { api: 'input', value: 0 }, // #181 地下城模式（普通）
-    ...Array.from({ length: 7 }, () => ({ api: 'waitAnyKey' })),
-    // RAND_CHARA_MAKE 真身（#565）：形象确认 [100] → SHOW_CHARA_INFO 走
-    // -2 贡品页（#565 订正，整页无读键）→ 收下 [2] →
-    // 收下播报读键
-    { api: 'input', value: 100 },
-    { api: 'input', value: 2 },
-    { api: 'waitAnyKey' },
-    { api: 'input', value: 100 },
-    { api: 'input', value: 31 },
-    { api: 'waitAnyKey' },
-    { api: 'input', value: 999 },
-    { api: 'waitAnyKey' },
-    { api: 'waitAnyKey' },
-    { api: 'input', value: 999 },
-    { api: 'waitAnyKey' },
-    // 回合结算链尾的换屏确认等键（#723：衰减段分隔行在回主菜单换屏前
-    // 经按键确认）
-    { api: 'waitAnyKey' },
-  ]);
+    // 消费序列：标题(1) → 初期奴隶问答(0，#50) → 地下城模式问答(0，#181)
+    // → 开场叙事读键 ×7
+    //（EVENTFIRST）→ 菜单 100 → 选人 31 → PRITRAIN 读键 → 999 →
+    // EVENTEND 读键 → JUEL_CHECK 的等键读键 → 999（能力值提高结束）
+    assert.deepEqual(fixture.inputs_consumed, [
+      { api: 'input', value: 1 }, // 标题「新的猎物」
+      { api: 'input', value: 1 }, // 魔王性别「女性」（跳过肉棒尺寸一问）
+      { api: 'input', value: 2 }, // 狂王性别「扶她」
+      { api: 'input', value: 0 }, // 初期奴隶（随机）
+      { api: 'input', value: 0 }, // #181 地下城模式（普通）
+      ...Array.from({ length: 7 }, () => ({ api: 'waitAnyKey' })),
+      // RAND_CHARA_MAKE 真身（#565）：形象确认 [100] → SHOW_CHARA_INFO 走
+      // -2 贡品页（#565 订正，整页无读键）→ 收下 [2] →
+      // 收下播报读键
+      { api: 'input', value: 100 },
+      { api: 'input', value: 2 },
+      { api: 'waitAnyKey' },
+      { api: 'input', value: 100 },
+      { api: 'input', value: 31 },
+      { api: 'waitAnyKey' },
+      { api: 'input', value: 999 },
+      { api: 'waitAnyKey' },
+      { api: 'waitAnyKey' },
+      { api: 'input', value: 999 },
+      { api: 'waitAnyKey' },
+      // 回合结算链尾的换屏确认等键（#723：衰减段分隔行在回主菜单换屏前
+      // 经按键确认）
+      { api: 'waitAnyKey' },
+    ]);
 
-  // 进过调教：目标选择画面（#722 起调教每轮换屏、#723 起回主菜单换屏，
-  // 过去的屏都被清掉，行史取证）+ 调教状态画面 + 调教结束按钮；换屏前的
-  // 读键都在上方 inputs_consumed 里，清掉的不算未读
-  const history = fixture.lines_history;
-  const history_texts = history
-    .filter((l) => l.type === 'text')
-    .map((l) => l.text);
-  assert(history_texts.includes('请魔王大人选择将要调教的奴隶人选'));
-  assert(history_texts.some((line) => line.includes('温妮 调教中')));
-  assert(
-    history.some((line) => line.type === 'button' && line.accelerator === 999),
-  );
-  // 出过调教：EVENTEND 消息 + 珠结算表（#47）+ 回合结算三档链（#114）+
-  // 回到主菜单（历史里状态行恰两次：100 之前一次、回程重绘一次；屏幕上
-  // 只剩回程这一份）
-  assert(history_texts.includes('调教结束了。'));
-  assert(history_texts.includes('以上的点数变化了。'));
-  assert(
-    history.some(
-      (line) =>
-        line.type === 'button' &&
-        line.accelerator === 999 &&
-        line.rendered === '[999] - 能力值提高结束',
-    ),
-    'JUEL_CHECK 的退出键必须是按钮（PR #53）',
-  );
-  const texts = fixture.text_lines();
-  assert(
-    texts.filter((line) => line.includes('所持金')).length === 1,
-    '换屏后屏幕上只有回程重绘的主菜单（去程那份已被换屏清掉）',
-  );
-  assert.deepEqual(
-    fixture.unread_output_clears,
-    [],
-    '调教结束 → 回合结算 → 回主菜单的换屏前，输出都经按键确认',
-  );
-  // 回合结算三档链已实现（#114）：#PRI 档自 #401 起无占位（十个体外
-  // 调用全落真身；本世界 FLAG:34 = 0、金钱不变量成立 → AUTO_BUYING 与
-  // 0→1 断言作证
-  assert.equal(
-    fixture.store.get('cflag:31:530'),
-    0,
-    'PARTY_UNITE 真身应把行动完了复位（预置的 1 被清掉）',
-  );
-  assert.equal(
-    history.filter((line) => (line.text ?? '').includes('所持金')).length,
-    2,
-    '主菜单状态行发生过两次（去程与回程，行史取证）',
-  );
-  // 循环走完后的指针：EVENTEND 尾部还原为记录值；FLAG:1 = 前回调教目标；
-  // 体力充足不触发死亡删除（角色仍在场）
-  const era_flag = fixture.load_module('era-utils/era-flag');
-  assert.equal(era_flag.time, 1, '回合结算应把时段从午前推进到午后（#114）');
-  assert.equal(era_flag.target, 31);
-  assert.equal(fixture.store.get('flag:1'), 31);
-  assert(fixture.era.getAddedCharacters().includes(31));
-  // 调教回数 +1（PRITRAIN 承载头部）
-  assert.equal(fixture.store.get('cflag:31:10'), 1);
-  // beginTrain/endTrain 各恰两次：调教场一次 + 回合结算的自动调教窗口一次
-  // （#508：普通档在 FORMAT_AUTOTRAIN 前开、AUTOTRAIN 后关），两次都成对
-  assert.equal(
-    fixture.calls.filter((c) => c.api === 'beginTrain').length,
-    2,
-    '调教场 + 回合结算的自动调教窗口',
-  );
-  assert.equal(fixture.calls.filter((c) => c.api === 'endTrain').length, 2);
-});
+    // 进过调教：目标选择画面（#722 起调教每轮换屏、#723 起回主菜单换屏，
+    // 过去的屏都被清掉，行史取证）+ 调教状态画面 + 调教结束按钮；换屏前的
+    // 读键都在上方 inputs_consumed 里，清掉的不算未读
+    const history = fixture.lines_history;
+    const history_texts = history
+      .filter((l) => l.type === 'text')
+      .map((l) => l.text);
+    assert(history_texts.includes('请魔王大人选择将要调教的奴隶人选'));
+    assert(history_texts.some((line) => line.includes('温妮 调教中')));
+    assert(
+      history.some(
+        (line) => line.type === 'button' && line.accelerator === 999,
+      ),
+    );
+    // 出过调教：EVENTEND 消息 + 珠结算表（#47）+ 回合结算三档链（#114）+
+    // 回到主菜单（历史里状态行恰两次：100 之前一次、回程重绘一次；屏幕上
+    // 只剩回程这一份）
+    assert(history_texts.includes('调教结束了。'));
+    assert(history_texts.includes('以上的点数变化了。'));
+    assert(
+      history.some(
+        (line) =>
+          line.type === 'button' &&
+          line.accelerator === 999 &&
+          line.rendered === '[999] - 能力值提高结束',
+      ),
+      'JUEL_CHECK 的退出键必须是按钮（PR #53）',
+    );
+    const texts = fixture.text_lines();
+    assert(
+      texts.filter((line) => line.includes('所持金')).length === 1,
+      '换屏后屏幕上只有回程重绘的主菜单（去程那份已被换屏清掉）',
+    );
+    assert.deepEqual(
+      fixture.unread_output_clears,
+      [],
+      '调教结束 → 回合结算 → 回主菜单的换屏前，输出都经按键确认',
+    );
+    // 回合结算三档链已实现（#114）：#PRI 档自 #401 起无占位（十个体外
+    // 调用全落真身；本世界 FLAG:34 = 0、金钱不变量成立 → AUTO_BUYING 与
+    // 0→1 断言作证
+    assert.equal(
+      fixture.store.get('cflag:31:530'),
+      0,
+      'PARTY_UNITE 真身应把行动完了复位（预置的 1 被清掉）',
+    );
+    assert.equal(
+      history.filter((line) => (line.text ?? '').includes('所持金')).length,
+      2,
+      '主菜单状态行发生过两次（去程与回程，行史取证）',
+    );
+    // 循环走完后的指针：EVENTEND 尾部还原为记录值；FLAG:1 = 前回调教目标；
+    // 体力充足不触发死亡删除（角色仍在场）
+    const era_flag = fixture.load_module('era-utils/era-flag');
+    assert.equal(era_flag.time, 1, '回合结算应把时段从午前推进到午后（#114）');
+    assert.equal(era_flag.target, 31);
+    assert.equal(fixture.store.get('flag:1'), 31);
+    assert(fixture.era.getAddedCharacters().includes(31));
+    // 调教回数 +1（PRITRAIN 承载头部）
+    assert.equal(fixture.store.get('cflag:31:10'), 1);
+    // beginTrain/endTrain 各恰两次：调教场一次 + 回合结算的自动调教窗口一次
+    // （#508：普通档在 FORMAT_AUTOTRAIN 前开、AUTOTRAIN 后关），两次都成对
+    assert.equal(
+      fixture.calls.filter((c) => c.api === 'beginTrain').length,
+      2,
+      '调教场 + 回合结算的自动调教窗口',
+    );
+    assert.equal(fixture.calls.filter((c) => c.api === 'endTrain').length, 2);
+  },
+);
 
 // —— 夹具检查的引擎比对：调教域表的寻址前置条件是真引擎行为 ——
-
-const { load_engine_bundle } = require('./helpers/engine-bundle');
-
-const engine = load_engine_bundle();
-const engine_test = engine ? test : test.skip;
 
 engine_test(
   '引擎比对：beginTrain 前 tflag 寻址落到缺省分支报错，palam 三段静默丢弃',

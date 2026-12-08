@@ -20,6 +20,9 @@ const {
 } = require('./helpers/event-registration');
 const { preset_gamebase } = require('./helpers/gamebase');
 
+// 首次调教的叙述正文也在 .kojo（#899）：走到首次调教的用例同样要引擎解析器。
+const engine_test = engine ? test : test.skip;
+
 /**
  * 断言的达成调教回合区间（[1, 2] 围绕实测 1 轮）：
  * - 下界 1 轮：初始能力设为 ABL:0=4（阴蒂感觉 4，基础快C 2000，调教者技巧 0 档 50% 削减后实得 UP:0=1000），首轮单次爱抚即可超越 MARK:1 阈值（UP >= 500）；
@@ -172,7 +175,7 @@ async function run_corrupt_path() {
   return { fixture, era_flag };
 }
 
-test('端到端：角色堕落长跑（调教回路闭合与刻印推进）', async () => {
+engine_test('端到端：角色堕落长跑（调教回路闭合与刻印推进）', async () => {
   await run_corrupt_path();
 });
 

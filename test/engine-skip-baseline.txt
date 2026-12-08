@@ -136,7 +136,7 @@
 # train-static-tables/variable-yml 的逐字段比对用例）与新增 chara-load 的 8 个
 # 引擎门控用例对冲后，现为 70（6923 = 6853 过 + 70 跳过 + 0 挂，
 # ERE_ENGINE_ASAR=none 实测）。
-652
+696
 # #835（四张表移出静态数据）复测：−5（chara-name-list.test.js 的六个引擎门控
 # 用例里留 1 个）——固定的 3,264 条固定名搬成 ere/data/chara-name-const.js 的
 # 常量表后，「NameList.yml 装载零告警」「引擎真寻址读出真名字」「三种范围各
@@ -256,3 +256,11 @@
 # 全链）、sell-maturo +1（14 个活动口上的成熟出售），以及 kojo-system #213
 # 那条 +1；event-ending2-e2e 的对应用例与 NTR_KOUJO 那条已由 #893 的 K4 门控
 # 覆盖，不重复计。有引擎 present 基线仍为 0。
+# #899（调教前事件 .kojo）：+32 + 12 = 44。
+#   +32：event-beforetrain.test.js 的初调教叙述用例（走第 N 次调教路径的
+#   12 条不碰篇目、任何环境照常跑）。
+#   +12：首次调教正文进 .kojo 后，走到首次调教的其他用例族也要引擎解析器
+#   ——event-corrupt-e2e 的「角色堕落长跑」1、event-train 4、source-check
+#   的回合循环 e2e 1、train-clear-screen-e2e 2、train-loop 4（#895 已计过
+#   的用例不重复计）。
+# 652 + 44 = 696。

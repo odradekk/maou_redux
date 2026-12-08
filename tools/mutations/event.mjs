@@ -3354,6 +3354,7 @@ export default [
     replace: '    // 变异：初调教开场的空行删除',
     tests: ['event-beforetrain'],
     must_mention: '初调教开场：这一行之后是真空行（不许删）',
+    engine: true,
   },
   {
     desc: 'M12129 禁断症状结算的收尾空行删除（候选函数已收尾）',

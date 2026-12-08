@@ -21,6 +21,11 @@ const { create_era_fixture } = require('./helpers/era-fixture');
 const { register_handlers } = require('./helpers/event-registration');
 const { join_slave_chara, preset_chara_0 } = require('./helpers/chara');
 const { com_context } = require('./helpers/com-context');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
+
+// 首次调教的叙述正文在 .kojo（#899）：走到首次调教的用例要引擎解析器，
+// 无引擎环境跳过（跳过数进 test/engine-skip-baseline.txt 的基线）。
+const engine_test = load_engine_bundle() ? test : test.skip;
 
 /**
  * 结算前的 SOURCE 快照。SOURCE_CHECK 的换算结果（source:31:N）在回合末由
@@ -796,7 +801,7 @@ test('同一指令连续：快乐与感情参数减半 + 提示行', async () =>
 
 // —— 端到端：回合循环里的一条真实指令 ——
 
-test('端到端：输入 0 → 爱抚全链输出 → 回合继续 → 999 退出', async () => {
+engine_test('端到端：输入 0 → 爱抚全链输出 → 回合继续 → 999 退出', async () => {
   const fixture = create_era_fixture();
   preset_chara_0(fixture);
   fixture.era.addCharacter(0);
