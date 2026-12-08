@@ -2729,8 +2729,8 @@ export default [
   {
     desc: 'M912 com3 判定不过仍进 B 文（A < V 的 RETURN 0 删）',
     file: 'ere/system/train/com-caress.js',
-    find: '  // 不可执行\n  if (a < v) {\n    return 0;\n  }',
-    replace: '  // 不可执行\n  if (false) {\n    return 0;\n  }',
+    find: '  if (state.a < v) return 0; // 不可执行',
+    replace: '  if (false) return 0; // 变异：判定不过仍进 B 文',
     tests: ['com-caress'],
     must_mention: 'RETURN 0 且不进 B 文',
   },
@@ -2745,17 +2745,18 @@ export default [
   {
     desc: 'M914 com6 兽奸判定修正删（A -= 15 的数值怪癖，打印值仍 (10)）',
     file: 'ere/system/train/com-caress.js',
-    find: '    if (tequip(target, 89) && !talent(136)) {\n      minus();\n      a -= 15;',
+    find: '    if (tequip(target, 89) && !talent(136)) {\n      add_item_check(parts, state, 22, -15, 10);',
     replace:
-      '    if (tequip(target, 89) && !talent(136)) {\n      // 变异：修正删除',
+      '    if (tequip(target, 89) && !talent(136)) {\n      add_item_check(parts, state, 22, 0, 10); // 变异：修正删除',
     tests: ['com-caress'],
     must_mention: '兽奸',
   },
   {
     desc: 'M915 com7 处女罚则删（A -= 20 → 判定恒过）',
     file: 'ere/system/train/com-caress.js',
-    find: '  if (talent(0)) {\n    minus();\n    a -= 20;',
-    replace: '  if (talent(0)) {\n    // 变异：罚则删除',
+    find: '  if (talent(0)) {\n    add_talent_check(parts, state, target, 0, -20);',
+    replace:
+      "  if (talent(0)) {\n    add_label_check(parts, state, name_of('talentname', 0), 0, 20); // 变异：罚则删除",
     tests: ['com-caress'],
     must_mention: '-20 使判定不过',
   },

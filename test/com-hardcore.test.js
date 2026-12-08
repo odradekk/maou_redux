@@ -607,3 +607,44 @@ test('A81-89：无专属分支，注册为显式无操作', async () => {
     );
   }
 });
+
+test('com87 判定段整行逐字（#880 明细改由 action-check 拼装）', async () => {
+  const world = seed_world();
+  const { fixture } = world;
+  for (const [table, id, name] of [
+    ['ablname', 11, '欲望'],
+    ['ablname', 21, '抖M气质'],
+    ['markname', 1, '快乐刻印'],
+    ['palamname', 5, '欲情'],
+    ['talentname', 23, '好奇心'],
+    ['talentname', 24, '保守的'],
+    ['talentname', 40, '怯懦'],
+    ['talentname', 41, '大胆'],
+    ['talentname', 85, '爱慕'],
+    ['talentname', 89, '露出狂'],
+    ['itemname', 26, '媚药'],
+  ]) {
+    fixture.store.set(`${table}:${id}`, name);
+  }
+  fixture.store.set('item:hold:34', 3);
+  fixture.set_inputs(0, 0); // [0] 装上环 → [0] 乳头
+  fixture.store.set('abl:31:11', 3);
+  fixture.store.set('abl:31:21', 2);
+  fixture.store.set('mark:31:1', 1);
+  fixture.store.set('palam:31:5', 30000);
+  fixture.store.set('talent:31:23', 1);
+  fixture.store.set('talent:31:24', 1);
+  fixture.store.set('talent:31:40', 1);
+  fixture.store.set('talent:31:41', 1);
+  fixture.store.set('talent:31:85', 1);
+  fixture.store.set('talent:31:88', 1);
+  fixture.store.set('tequip:31:21', 1);
+  assert.equal(await run_com(world, 87), 1);
+  const judge = fixture.text_lines().find((l) => l.includes('实行值36'));
+  assert.ok(judge, '判定行');
+  assert.equal(
+    judge,
+    '抖M气质LV2(4) + 好奇心(7) - 保守的(13) + 欲望LV3(9) + 抖M气质LV2(8) + 快乐刻印LV1(3) + 欲情LV5(15) - 好奇心(3) - 保守的(3) - 怯懦(3) + 大胆(3) + 爱慕(5) + 媚药(8) + 露出狂(10) = 50 > 实行值36',
+    '整行逐字（含 TALENT:88 判断、TALENT:89 打印的历史不一致）',
+  );
+});

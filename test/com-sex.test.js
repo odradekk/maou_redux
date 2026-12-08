@@ -446,3 +446,70 @@ test('COM24：低欲情档为 0，不能按普通升格档的 LV1 放行', async
 
   assert.equal(await run_com(world, 24), 0, '低欲情档不能放行 COM24');
 });
+
+test('COM24 判定段的逐行显示逐字（#880 明细改由 action-check 拼装）', async () => {
+  const world = seed_world();
+  const { fixture } = world;
+  for (const [table, id, name] of [
+    ['ablname', 11, '欲望'],
+    ['ablname', 16, '侍奉精神'],
+    ['ablname', 20, '抖Ｓ气质'],
+    ['markname', 1, '快乐刻印'],
+    ['palamname', 5, '欲情'],
+    ['talentname', 35, '害羞'],
+    ['talentname', 63, '献身的'],
+    ['talentname', 70, '接受快感'],
+    ['talentname', 71, '否定快感'],
+    ['talentname', 79, '男人婆'],
+    ['talentname', 85, '爱慕'],
+  ]) {
+    fixture.store.set(`${table}:${id}`, name);
+  }
+  fixture.store.set('talent:31:122', 1);
+  fixture.store.set('talent:0:0', 1);
+  fixture.store.set('abl:31:10', 10);
+  fixture.store.set('abl:31:16', 10);
+  fixture.store.set('abl:31:20', 10);
+  fixture.store.set('talent:31:63', 1);
+  fixture.store.set('abl:31:11', 5);
+  fixture.store.set('palam:31:5', 600);
+  fixture.store.set('mark:31:1', 2);
+  fixture.store.set('talent:31:35', 1);
+  fixture.store.set('talent:31:70', 1);
+  fixture.store.set('talent:31:71', 1);
+  fixture.store.set('talent:31:79', 1);
+  fixture.store.set('talent:31:85', 1);
+  fixture.set_inputs(0);
+  assert.equal(await run_com(world, 24), 1);
+  const lines = fixture.text_lines();
+  const start = lines.indexOf('逆强奸') + 1;
+  const end = lines.findIndex((l, i) => i >= start && l.startsWith(' = '));
+  assert.ok(end > start, '判定行');
+  assert.deepEqual(
+    lines.slice(start, end + 1),
+    [
+      ' + ',
+      '欲望LV5(10)',
+      ' + ',
+      '侍奉精神LV10(40)',
+      ' + ',
+      '快乐刻印LV2(4)',
+      ' + ',
+      '欲情LV2(4)',
+      ' + ',
+      '抖Ｓ气质LV10(20)',
+      ' - 害羞(1)',
+      ' + ',
+      '献身的(6)',
+      ' + ',
+      '接受快感(2)',
+      ' - 否定快感(2)',
+      ' - 男人婆(5)',
+      ' + ',
+      '爱慕(5)',
+      ' - 对方是处女(15)',
+      ' = 108 > 实行值40',
+    ],
+    '本段历史上逐项 print（分隔符与正文分行、负项整行），#880 原样保留',
+  );
+});
