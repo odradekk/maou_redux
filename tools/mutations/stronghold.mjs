@@ -718,6 +718,7 @@ export default [
     replace: '      await kojo_event.with_self_kojo_event(5, () =>',
     tests: ['sale-chara'],
     must_mention: '调教外事件码能抵达角色出售口上',
+    engine: true,
   },
   {
     desc: 'M6810 SALE_CHARA 漏加持有金',
@@ -917,6 +918,7 @@ export default [
     replace: '  const sale_price = ctx.s; // 变异：误读另一条 S 通道',
     tests: ['sale-chara'],
     must_mention: '菲娅两份 SELF_KOJO',
+    engine: true,
   },
   {
     desc: 'M6834 K4 出售口上绕过调教外事件上下文',
