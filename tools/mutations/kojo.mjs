@@ -32552,6 +32552,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '  await run_kojo(hook, { cid, args: [event_no + 1] }); // 变异：处分编号错一位',
     tests: ['execution-params'],
     must_mention: '五个处刑钩子从实参读处分方式',
+    engine: true,
   },
   {
     desc: 'M16750 语尾取值：表外编号不再返回空串（K11 的语尾静默变成默认支文字）',

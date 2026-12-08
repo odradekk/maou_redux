@@ -1775,6 +1775,7 @@ export default [
       'async function batch_execution(rand_n = default_rand) {\n  era.beginTrain(0);\n  restart: for (;;) {',
     tests: ['execution-params'],
     must_mention: '处刑会话不再借调教窗口提供 tflag',
+    engine: true,
   },
   {
     desc: 'M16001 批量处刑：会话外误调 endTrain',
@@ -1784,6 +1785,7 @@ export default [
       'async function batch_execution(rand_n = default_rand) {\n  era.endTrain();\n  restart: for (;;) {',
     tests: ['execution-params'],
     must_mention: '处刑会话不再借调教窗口提供 tflag',
+    engine: true,
   },
   {
     desc: 'M16002 批量处刑：传给口上的处分方式编号错一位',
@@ -1811,6 +1813,7 @@ export default [
       "      await call_execution_kojo(cid, era.get('tflag:16') || 0); // 变异：改读 tflag",
     tests: ['execution-params'],
     must_mention: '单选处刑不开调教窗口也能走完 K3 的固定示众',
+    engine: true,
   },
   {
     desc: 'M16005 博物馆：传给口上的展品编号恒 0',
