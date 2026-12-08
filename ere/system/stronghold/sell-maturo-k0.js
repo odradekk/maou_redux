@@ -44,6 +44,7 @@ const era_exflag = require('#/era-utils/era-exflag');
 const { search_family } = require('#/system/chara/chara-family');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
+const k0_kojo = require('#/kojo/sell-maturo/k0.kojo');
 
 /** 黑市末路表：k0_route 给出的编号 → 该末路族的买家选择与分派函数。 */
 const K0_ROUTES = {
@@ -193,9 +194,10 @@ async function sell_maturo_k0(cid = era_flag.target, { price, rand } = {}) {
   }
   era_tstr.set(30, `${ending}${target_name}`);
   await era.print('');
-  await era.printAndWait(
-    `就这样，${master_name}和${target_name}再也没有见面……`,
-  );
+  await k0_kojo['sell_maturo_k0_1']({
+    MASTER: String(master_name),
+    TARGET: String(target_name),
+  });
   await era.print('');
   video_maturo(cid);
   return 0;

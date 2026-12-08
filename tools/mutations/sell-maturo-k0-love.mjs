@@ -18,6 +18,8 @@ const make = (
   replace,
   tests,
   must_mention,
+  // 正文在 .kojo 篇目里：守护它的 sell-maturo 用例已按引擎门控（#900）。
+  engine: true,
 });
 
 export default [

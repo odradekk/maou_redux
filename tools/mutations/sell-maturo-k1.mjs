@@ -18,6 +18,8 @@ const make = (
   replace,
   tests,
   must_mention,
+  // 正文在 .kojo 篇目里：守护它的 sell-maturo 用例已按引擎门控（#900）。
+  engine: true,
 });
 
 export default [
@@ -80,8 +82,8 @@ export default [
   make(
     7118,
     'K1 恶魔诸侯末路随机支取反',
-    '          if (rand_n(2) == 0) {\n            await era.printAndWait(\n              `反抗心很强的${target_name}成为了恶魔的玩具。`,',
-    '          if (rand_n(2) != 0) {\n            await era.printAndWait(\n              `反抗心很强的${target_name}成为了恶魔的玩具。`,',
+    "          if (rand_n(2) == 0) {\n            await k1_kojo['sell_maturo_k1_7']({ TARGET: String(target_name) });\n            ending = '恶魔的玩具';",
+    "          if (rand_n(2) != 0) {\n            await k1_kojo['sell_maturo_k1_7']({ TARGET: String(target_name) });\n            ending = '恶魔的玩具';",
     '五处随机分支的两侧均由确定性随机源覆盖',
   ),
   make(
@@ -94,8 +96,8 @@ export default [
   make(
     7120,
     'K1 巨魔佣兵团末路随机支取反',
-    '          if (rand_n(2) == 0) {\n            await era.printAndWait(\n              `反抗心很强的${target_name}被改造成适应巨魔佣兵团团长的阴茎的飞机杯。`,',
-    '          if (rand_n(2) != 0) {\n            await era.printAndWait(\n              `反抗心很强的${target_name}被改造成适应巨魔佣兵团团长的阴茎的飞机杯。`,',
+    "          if (rand_n(2) == 0) {\n            await k1_kojo['sell_maturo_k1_19']({ TARGET: String(target_name) });\n            ending = '巨魔的飞机杯';",
+    "          if (rand_n(2) != 0) {\n            await k1_kojo['sell_maturo_k1_19']({ TARGET: String(target_name) });\n            ending = '巨魔的飞机杯';",
     '五处随机分支的两侧均由确定性随机源覆盖',
   ),
   make(
@@ -136,8 +138,8 @@ export default [
   make(
     7126,
     'K1 食人魔佣兵团漏判文职职业',
-    '        if (route == 3) {\n          if (EraChara.get(cid).talent.thief == 1) {\n            await era.printAndWait(\n              `${target_name}作为顾问，加入了食人魔佣兵团。`,',
-    '        if (route == 3) {\n          if (EraChara.get(cid).talent.thief == 2) {\n            await era.printAndWait(\n              `${target_name}作为顾问，加入了食人魔佣兵团。`,',
+    "        if (route == 3) {\n          if (EraChara.get(cid).talent.thief == 1) {\n            await k1_kojo['sell_maturo_k1_96']({ TARGET: String(target_name) });",
+    "        if (route == 3) {\n          if (EraChara.get(cid).talent.thief == 2) {\n            await k1_kojo['sell_maturo_k1_96']({ TARGET: String(target_name) });",
     '价格边界与种族、职业素质维度逐项分流',
   ),
   make(
