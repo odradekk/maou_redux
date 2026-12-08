@@ -24,6 +24,12 @@ const { create_era_fixture } = require('./helpers/era-fixture');
 const { register_handlers } = require('./helpers/event-registration');
 const { join_slave_chara } = require('./helpers/chara');
 const { assert_one_blank_after } = require('./helpers/blank-lines');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
+
+// 示众台（pillory）的纯展示正文已搬进 .kojo（#899）：装载篇目要用引擎自己的
+// 解析器（#891 的夹具链路），无引擎环境这些用例跳过，跳过数进
+// test/engine-skip-baseline.txt 的基线。本文件其余用例不碰篇目，照常跑。
+const engine_test = load_engine_bundle() ? test : test.skip;
 
 /** 建一个带三档链与日程真身的夹具：魔王 0 在场，调用方按需再入奴隶 */
 function setup_nextday() {
@@ -2977,7 +2983,7 @@ test('示众台（PILLORY）：非示众台状态整场早退', async () => {
   assert.equal(fixture.text_lines().length, 0, '无输出');
 });
 
-test('示众台（PILLORY）：头部的五种状态标签（维度表）', async () => {
+engine_test('示众台（PILLORY）：头部的五种状态标签（维度表）', async () => {
   // [说明, 覆盖项, 期望标签]
   const cases = [
     [
@@ -3022,7 +3028,7 @@ test('示众台（PILLORY）：头部的五种状态标签（维度表）', asyn
   assert(birth.text_lines().includes('示众刑：温妮（出产）'), '出产当日');
 });
 
-test('示众台（PILLORY）：围观姿态按 CFLAG:661+662 的五档', async () => {
+engine_test('示众台（PILLORY）：围观姿态按 CFLAG:661+662 的五档', async () => {
   // [661+662 之和, 期望姿态]
   const cases = [
     [0, '不安地颤抖着，'],
@@ -3044,42 +3050,45 @@ test('示众台（PILLORY）：围观姿态按 CFLAG:661+662 的五档', async (
   }
 });
 
-test('示众台（PILLORY）：涂鸦的三支表（临月 / 怀孕 / 普通六选一）', async () => {
-  // 临月与怀孕各 RAND:3、普通 RAND:6；都取第 0 项
-  const due = setup_chara_events();
-  seed_pillory(due);
-  due.store.set('cflag:31:110', 0); // DAY 也是 0 → 临月
-  due.store.set('talent:31:153', 1);
-  await due.load_module('event/event-nextday-pillory').pillory(() => 0);
-  assert(due.text_lines().includes('『淫乱的大肚便器，小温妮～』'), '临月支');
+engine_test(
+  '示众台（PILLORY）：涂鸦的三支表（临月 / 怀孕 / 普通六选一）',
+  async () => {
+    // 临月与怀孕各 RAND:3、普通 RAND:6；都取第 0 项
+    const due = setup_chara_events();
+    seed_pillory(due);
+    due.store.set('cflag:31:110', 0); // DAY 也是 0 → 临月
+    due.store.set('talent:31:153', 1);
+    await due.load_module('event/event-nextday-pillory').pillory(() => 0);
+    assert(due.text_lines().includes('『淫乱的大肚便器，小温妮～』'), '临月支');
 
-  const plain = setup_chara_events();
-  seed_pillory(plain);
-  const bounds = [];
-  await plain.load_module('event/event-nextday-pillory').pillory((n) => {
-    bounds.push(n);
-    return 0;
-  });
-  assert(
-    plain.text_lines().includes('『精液便器，小温妮哦～』'),
-    '普通支（RAND:6 第 0 项）',
-  );
-  assert(bounds.includes(6), '通配涂鸦的上界是 RAND:6');
+    const plain = setup_chara_events();
+    seed_pillory(plain);
+    const bounds = [];
+    await plain.load_module('event/event-nextday-pillory').pillory((n) => {
+      bounds.push(n);
+      return 0;
+    });
+    assert(
+      plain.text_lines().includes('『精液便器，小温妮哦～』'),
+      '普通支（RAND:6 第 0 项）',
+    );
+    assert(bounds.includes(6), '通配涂鸦的上界是 RAND:6');
 
-  // 普通支 CASE 5 是「非男人限定」：男人命中该 CASE 时什么都不打印
-  const male = setup_chara_events();
-  seed_pillory(male);
-  male.store.set('talent:31:122', 1);
-  await male
-    .load_module('event/event-nextday-pillory')
-    .pillory((n) => (n === 6 ? 5 : 0));
-  assert(
-    !male.text_lines().includes('『最爱鸡鸡的婊子便器女』'),
-    '男人命中 CASE 5 时不打印',
-  );
-});
+    // 普通支 CASE 5 是「非男人限定」：男人命中该 CASE 时什么都不打印
+    const male = setup_chara_events();
+    seed_pillory(male);
+    male.store.set('talent:31:122', 1);
+    await male
+      .load_module('event/event-nextday-pillory')
+      .pillory((n) => (n === 6 ? 5 : 0));
+    assert(
+      !male.text_lines().includes('『最爱鸡鸡的婊子便器女』'),
+      '男人命中 CASE 5 时不打印',
+    );
+  },
+);
 
-test('示众台（PILLORY）：使用次数掷的五支与结算数值', async () => {
+engine_test('示众台（PILLORY）：使用次数掷的五支与结算数值', async () => {
   // 处女支：COUNT_A = RAND:20+1、COUNT_F = RAND:10+1、COUNT_S = A+F+RAND:10
   // 随机源恒 0 → A = 1、F = 1、S = 2
   const fixture = setup_chara_events();
@@ -3125,36 +3134,39 @@ test('示众台（PILLORY）：使用次数掷的五支与结算数值', async (
   );
 });
 
-test('示众台（PILLORY）：职业十连（TALENT:200..209）有项才掷、掷即打印', async () => {
-  // 非处女 → JOB_NORMAL 表；两处职业各掷一次 RAND:3（恒 0 → 第 0 句）
-  const fixture = setup_chara_events();
-  seed_pillory(fixture);
-  fixture.store.set('talent:31:200', 1);
-  fixture.store.set('talent:31:201', 1);
-  fixture.store.set('talentname:201', '神官');
-  const { pillory } = fixture.load_module('event/event-nextday-pillory');
+engine_test(
+  '示众台（PILLORY）：职业十连（TALENT:200..209）有项才掷、掷即打印',
+  async () => {
+    // 非处女 → JOB_NORMAL 表；两处职业各掷一次 RAND:3（恒 0 → 第 0 句）
+    const fixture = setup_chara_events();
+    seed_pillory(fixture);
+    fixture.store.set('talent:31:200', 1);
+    fixture.store.set('talent:31:201', 1);
+    fixture.store.set('talentname:201', '神官');
+    const { pillory } = fixture.load_module('event/event-nextday-pillory');
 
-  await pillory(() => 0);
+    await pillory(() => 0);
 
-  assert.equal(
-    fixture.text_lines().filter((t) => t === '『用肉穴向大家道歉』').length,
-    2,
-    '两项职业各打一句（未持有的槽位不掷不打印）',
-  );
+    assert.equal(
+      fixture.text_lines().filter((t) => t === '『用肉穴向大家道歉』').length,
+      2,
+      '两项职业各打一句（未持有的槽位不掷不打印）',
+    );
 
-  // 处女/私处封印 → JOB_BANNED 表（%SAVESTR% 与 %TALENTNAME% 两种填串）
-  const banned = setup_chara_events();
-  seed_pillory(banned);
-  banned.store.set('talent:31:0', 1);
-  banned.store.set('talent:31:200', 1);
-  await banned.load_module('event/event-nextday-pillory').pillory(() => 0);
-  assert(
-    banned.text_lines().includes('『温妮是肛门特别有感觉的变态战士』'),
-    'JOB_BANNED 的 CASE 0 填 SAVESTR + TALENTNAME',
-  );
-});
+    // 处女/私处封印 → JOB_BANNED 表（%SAVESTR% 与 %TALENTNAME% 两种填串）
+    const banned = setup_chara_events();
+    seed_pillory(banned);
+    banned.store.set('talent:31:0', 1);
+    banned.store.set('talent:31:200', 1);
+    await banned.load_module('event/event-nextday-pillory').pillory(() => 0);
+    assert(
+      banned.text_lines().includes('『温妮是肛门特别有感觉的变态战士』'),
+      'JOB_BANNED 的 CASE 0 填 SAVESTR + TALENTNAME',
+    );
+  },
+);
 
-test('示众台（PILLORY）：正字显示与四项里程碑', async () => {
+engine_test('示众台（PILLORY）：正字显示与四项里程碑', async () => {
   const fixture = setup_chara_events();
   seed_pillory(fixture);
   fixture.store.set('talent:31:0', 1); // 处女支 → COUNT_V = 0，正字基数不被 +1
@@ -3239,7 +3251,7 @@ test('示众台（PILLORY）：正字显示与四项里程碑', async () => {
   );
 });
 
-test('示众台（PILLORY）：JUEL:100 超限即从示众台解放', async () => {
+engine_test('示众台（PILLORY）：JUEL:100 超限即从示众台解放', async () => {
   const fixture = setup_chara_events();
   seed_pillory(fixture);
   fixture.store.set('talent:31:0', 1);
@@ -3255,67 +3267,77 @@ test('示众台（PILLORY）：JUEL:100 超限即从示众台解放', async () =
   assert.equal(fixture.store.get('cflag:31:777'), 0, '待处刑标签清零');
 });
 
-test('示众台（PILLORY）：COUNT_V > 0 时接妊娠链（CFLAG:107 + #401 两张真身）', async () => {
-  const fixture = setup_chara_events();
-  seed_pillory(fixture);
-  fixture.store.set('talent:31:122', 0);
-  fixture.store.set('abl:31:39', 0);
-  fixture.store.set('abl:31:30', 1); // 让非兽奸支走到 V
-  const { pillory } = fixture.load_module('event/event-nextday-pillory');
+engine_test(
+  '示众台（PILLORY）：COUNT_V > 0 时接妊娠链（CFLAG:107 + #401 两张真身）',
+  async () => {
+    const fixture = setup_chara_events();
+    seed_pillory(fixture);
+    fixture.store.set('talent:31:122', 0);
+    fixture.store.set('abl:31:39', 0);
+    fixture.store.set('abl:31:30', 1); // 让非兽奸支走到 V
+    const { pillory } = fixture.load_module('event/event-nextday-pillory');
 
-  await pillory(() => 0);
+    await pillory(() => 0);
 
-  // CFLAG:107 += COUNT_V 之后立刻被 in_vagina_syoku_to_t 的「非妊娠期清池」归零
-  // （event-pregnancy.js 的 clear_pool）——断言写记录证明那一笔确实落过
-  assert(
-    fixture.var_writes.some((w) => w.name === 'cflag:31:107' && w.value === 1),
-    'CFLAG:107 += COUNT_V',
-  );
-  // 战役经验结算（#469 起真身，跨边）：FLAG:400 未置位时不触发
-  assert(
-    !fixture.text_lines().some((t) => t.includes('点经验值')),
-    'FLAG:400 未置位，战役经验结算不触发',
-  );
-});
+    // CFLAG:107 += COUNT_V 之后立刻被 in_vagina_syoku_to_t 的「非妊娠期清池」归零
+    // （event-pregnancy.js 的 clear_pool）——断言写记录证明那一笔确实落过
+    assert(
+      fixture.var_writes.some(
+        (w) => w.name === 'cflag:31:107' && w.value === 1,
+      ),
+      'CFLAG:107 += COUNT_V',
+    );
+    // 战役经验结算（#469 起真身，跨边）：FLAG:400 未置位时不触发
+    assert(
+      !fixture.text_lines().some((t) => t.includes('点经验值')),
+      'FLAG:400 未置位，战役经验结算不触发',
+    );
+  },
+);
 
-test('示众台（PILLORY）：战役经验结算——FLAG:400 置位时派遣中角色获得平均凌辱次数经验（#469）', async () => {
-  const fixture = setup_chara_events();
-  seed_pillory(fixture); // 温妮在示众台上，CFLAG:1 == 8
-  join_slave_chara(fixture, 32, '派遣中的奴隶');
-  fixture.store.set('flag:400', 1);
-  fixture.store.set('cflag:31:661', 3);
-  fixture.store.set('cflag:31:662', 2);
-  fixture.store.set('cflag:31:663', 0);
-  fixture.store.set('cflag:31:664', 0);
-  fixture.store.set('cflag:31:665', 0);
-  fixture.store.set('cflag:32:1', 12); // 32 号派遣中，非被示众的 31 号
-  fixture.store.set('exp:32:80', 10);
-  const { pillory } = fixture.load_module('event/event-nextday-pillory');
+engine_test(
+  '示众台（PILLORY）：战役经验结算——FLAG:400 置位时派遣中角色获得平均凌辱次数经验（#469）',
+  async () => {
+    const fixture = setup_chara_events();
+    seed_pillory(fixture); // 温妮在示众台上，CFLAG:1 == 8
+    join_slave_chara(fixture, 32, '派遣中的奴隶');
+    fixture.store.set('flag:400', 1);
+    fixture.store.set('cflag:31:661', 3);
+    fixture.store.set('cflag:31:662', 2);
+    fixture.store.set('cflag:31:663', 0);
+    fixture.store.set('cflag:31:664', 0);
+    fixture.store.set('cflag:31:665', 0);
+    fixture.store.set('cflag:32:1', 12); // 32 号派遣中，非被示众的 31 号
+    fixture.store.set('exp:32:80', 10);
+    const { pillory } = fixture.load_module('event/event-nextday-pillory');
 
-  await pillory(() => 0);
+    await pillory(() => 0);
 
-  // (3+2+0+0+0)/5 + 1 = 2
-  assert.equal(fixture.store.get('exp:32:80'), 12, '派遣中角色获得经验');
-  assert.equal(
-    fixture.store.get('exp:31:80'),
-    undefined,
-    '被示众的角色本身不在派遣状态，不重复计入',
-  );
-  assert(
-    fixture.text_lines().some((t) => t.includes('获得了2点经验值')),
-    '结算播报',
-  );
-  // 是 PRINTFORMW（自带等待）、调用点另有一个 WAIT——两次等键
-  // 都要还原：缺了前者，这个等待会落在那之后的下一行输出上
-  const exp_line = fixture.lines_history.find(
-    (l) => l.type === 'text' && l.text.includes('获得了2点经验值'),
-  );
-  assert.ok(exp_line, '结算播报行');
-  assert.ok(
-    fixture.waits.some((w) => w.waited && w.rows_at_wait === exp_line.row + 1),
-    'PRINTFORMW 的等待',
-  );
-});
+    // (3+2+0+0+0)/5 + 1 = 2
+    assert.equal(fixture.store.get('exp:32:80'), 12, '派遣中角色获得经验');
+    assert.equal(
+      fixture.store.get('exp:31:80'),
+      undefined,
+      '被示众的角色本身不在派遣状态，不重复计入',
+    );
+    assert(
+      fixture.text_lines().some((t) => t.includes('获得了2点经验值')),
+      '结算播报',
+    );
+    // 是 PRINTFORMW（自带等待）、调用点另有一个 WAIT——两次等键
+    // 都要还原：缺了前者，这个等待会落在那之后的下一行输出上
+    const exp_line = fixture.lines_history.find(
+      (l) => l.type === 'text' && l.text.includes('获得了2点经验值'),
+    );
+    assert.ok(exp_line, '结算播报行');
+    assert.ok(
+      fixture.waits.some(
+        (w) => w.waited && w.rows_at_wait === exp_line.row + 1,
+      ),
+      'PRINTFORMW 的等待',
+    );
+  },
+);
 
 test('素质变化三事件接入：EVENT_NEXTDAY 命中触发条件', async () => {
   const fixture = setup_chara_events();
@@ -3459,7 +3481,7 @@ test('随机上界：事件侧每个随机源的 n 逐个钉住（表驱动）',
   }
 });
 
-test('随机上界：示众台每个随机源的 n 逐个钉住（表驱动）', async () => {
+engine_test('随机上界：示众台每个随机源的 n 逐个钉住（表驱动）', async () => {
   const cases = [
     {
       label:
