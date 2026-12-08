@@ -3074,6 +3074,17 @@ engine_test(
     );
     assert(bounds.includes(6), '通配涂鸦的上界是 RAND:6');
 
+    // 普通支 CASE 5 是「非男人限定」：非男人命中该 CASE 打印台词
+    const woman = setup_chara_events();
+    seed_pillory(woman);
+    await woman
+      .load_module('event/event-nextday-pillory')
+      .pillory((n) => (n === 6 ? 5 : 0));
+    assert(
+      woman.text_lines().includes('『最爱鸡鸡的婊子便器女』'),
+      '非男人命中 CASE 5 时打印',
+    );
+
     // 普通支 CASE 5 是「非男人限定」：男人命中该 CASE 时什么都不打印
     const male = setup_chara_events();
     seed_pillory(male);
