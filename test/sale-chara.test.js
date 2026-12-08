@@ -331,7 +331,11 @@ test('CHARA_SALE：售价仅 1 点仍能正常成交并除名', async () => {
   assert(history_text_lines(fixture).includes('温妮以1点卖掉了。'));
 });
 
-test('SALE_CHARA：调教外事件码能抵达角色出售口上', async () => {
+test('SALE_CHARA：调教外事件码能抵达角色出售口上', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K19 的调教后口上在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   const fixture = create_era_fixture();
   join_slave_chara(fixture, 0, '你');
   join_slave_chara(fixture, 19, '菲娅');
@@ -634,7 +638,11 @@ test('CHECK_SELLASSIABLE：回合结束与珠结算两个入口，以及能力�
   );
 });
 
-test('菲娅两份 SELF_KOJO：出售分支按售价而非调教后性交次数分档', async () => {
+test('菲娅两份 SELF_KOJO：出售分支按售价而非调教后性交次数分档', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K19/K904 的出售口上在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   for (const [module_name, cid] of [
     ['kojo/kojo-k19-fia', 19],
     ['kojo/kojo-k904-fia', 904],

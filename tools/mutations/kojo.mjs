@@ -3,7 +3,7 @@
 // 分配，只作引用基准点，但全表必须唯一（#295；M117 曾被两票撞号，已改正）
 // ——重号由 gate_shape 随 --verify 秒级核对。
 /** 本分片条数（门 1）：增删条目必须同步改它，理由见 tools/mutation-check.mjs 头注 */
-export const COUNT = 2718; // #864 +14（M18670-M18683：K12/K13/K14/K15/K19/K903 各一条指令方法名写错、各一条头部检查不接线，K12/K13/K14 的 select_com 不转交；K12-K15/K19/K903 的 COM 头部检查条目、K12/K15/K19 的 select_com 条目与 K12/K13/K19 的分支块条目改挂新结构） // #862 +10（M18650-M18659：K4-K7 各一条指令方法名写错、各一条头部检查不接线、K6/K7 的 select_com 不转交；K4/K5 的 select_com 条目原地改写） // #861 +9（M18619-M18627：指令口上按训练指令枚举拆成 com_<编号> 方法——方法名前缀写错、高级 COM 漏枚举、反查偏移一格、反查一律早退、K0/K1/K2/K3 各一条方法名写错、K0 头部检查不接线） // #860 +9（M18610-M18618：口上调用不再临时改写 TARGET + 调教后遗留变量参数化） // #857 +14（M15577-M15590：K12/K13/K15/K903/K11/K14 的口上子类——不进工厂、族注册直挂本体、select_com 不转交、奖赏结算钩子丢实参适配、零参钩子丢适配、COM 钩子改指别的本体） // #858：-11（删 17 条 K904 复制品的条目、加 6 条 M18517-M18522：K19 迁口上子类、K904 改为继承——不进工厂、素质错格、指令分支与语尾钩子不转交、EVENTEND #LATER 漏接线、K904 注册时退回父类；另 M6072/M6500/M6502 各合并两条、M6505 改锚点） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35 // 此前：#856 +7（M15570-M15576：K6/K7/K8/K9/K10 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、裸注册号写错、子类未导出、实参适配丢失） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35；#832 -4（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：删除门面/生成器/命名表/属性检查与随之失效的断言）；#832 改锚 8 条（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：门面访问器写法改为开发套件访问器，语义不变）
+export const COUNT = 2718; // #864 +14（M18670-M18683：K12/K13/K14/K15/K19/K903 各一条指令方法名写错、各一条头部检查不接线，K12/K13/K14 的 select_com 不转交；K12-K15/K19/K903 的 COM 头部检查条目、K12/K15/K19 的 select_com 条目与 K12/K13/K19 的分支块条目改挂新结构） // #862 +10（M18650-M18659：K4-K7 各一条指令方法名写错、各一条头部检查不接线、K6/K7 的 select_com 不转交；K4/K5 的 select_com 条目原地改写） // #861 +9（M18619-M18627：指令口上按训练指令枚举拆成 com_<编号> 方法——方法名前缀写错、高级 COM 漏枚举、反查偏移一格、反查一律早退、K0/K1/K2/K3 各一条方法名写错、K0 头部检查不接线） // #860 +9（M18610-M18618：口上调用不再临时改写 TARGET + 调教后遗留变量参数化） // #857 +14（M15577-M15590：K12/K13/K15/K903/K11/K14 的口上子类——不进工厂、族注册直挂本体、select_com 不转交、奖赏结算钩子丢实参适配、零参钩子丢适配、COM 钩子改指别的本体） // #858：-11（删 17 条 K904 复制品的条目、加 6 条 M18517-M18522：K19 迁口上子类、K904 改为继承——不进工厂、素质错格、指令分支与语尾钩子不转交、EVENTEND #LATER 漏接线、K904 注册时退回父类；另 M6072/M6500/M6502 各合并两条、M6505 改锚点） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35 // 此前：#856 +7（M15570-M15576：K6/K7/K8/K9/K10 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、裸注册号写错、子类未导出、实参适配丢失） // #855 +6（M15564-M15569：K0/K1/K2/K3/K5 的口上子类——不进工厂、族注册直挂本体、select_com 与语尾钩子不转交、注册号写错、子类未导出） // #977 +2（M18448/M18449：K1 的 TEQUIP:45 脱着支与 89/90 淫乱初吻支的判等写反） // #934 +5（M18423-M18427：凌辱畏怖扫描退回列头值、无记忆哨兵退回 0、不同怪物也改写记忆、累加增量、首次不清零）；#865 +8（M16750-M16757：语尾文字搬进 ere/data/gobi-koujo-const.js 后的取值规则——表外编号、档位下标、默认支随机序、单支不掷、%SELF_CALL% 替换、表行与注册一一对应）；#865 另有 30 条既有语尾条目的 find 改挂常量表（编号不变） // 数据地址缺陷修复 +15（M15403-M15417：K10 自慰次数交接与处女丧失增量门槛、K7 录像自我介绍八支、K1 助手 17 号判断）； // #797 +8（M7690-M7697：成熟出售真身调用丢失的原 sell-maturo-k0 分片条目改住本分片，条目内容不变） // #734 +7（M14550–M14556：四类首次口上阈值、真实引擎爱抚与非法阈值地址检查）；#710 净 -1（M12155 改写成 M14254：卖春积极性行随 show_button_bich_level 删除、改指等级网格退回纯文本，条数不变；删 M402：SET_BICH_LEVEL 输入上限随按钮化不可观察）；#711 起 +2（M14310/M14311：K15 暗器菜单的选项按钮化——退回纯文本与按钮后夹等键两条）；#643 -5…沿革见 git 历史；#654（F8）：删反向变异与 k902 条目 67 条、新增 M13300-M13349 与 M13549，#655（F9）-8+5 后合并计数；#688 +35；#832 -4（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：删除门面/生成器/命名表/属性检查与随之失效的断言）；#832 改锚 8 条（M1811/M1966/M2301/M3170/M3172/M3226/M4713/M1645：门面访问器写法改为开发套件访问器，语义不变） // #894 改锚 26 条（K15/K903/K19 正文迁 .kojo：条件与计数写入留在 JS 的改挂 JS 锚点，M12826 的 #625 拆行改挂 .kojo 篇目；条数不变）+310 条只由三个性格测试守护的条目补 engine: true
 
 export default [
   {
@@ -21765,6 +21765,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
 `,
     tests: ['kojo-k15-clever'],
     must_mention: 'EVENTTRAIN 自身检查①口上开关<0（玩家显式关掉）静默跳过',
+    engine: true,
   },
 
   {
@@ -21774,6 +21775,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(201, 2) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '初调教暗器：选 2 偏头闪躲 → 恭顺珠 +50、CFLAG:201=1',
+    engine: true,
   },
   {
     desc: 'M3506 K15 屈服刻印 Lv1 推进值写错（初调教=2 改 3，#246）',
@@ -21782,6 +21784,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(201, 3) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '屈服 Lv1 推进到 2',
+    engine: true,
   },
   {
     desc: 'M3507 K15 屈服刻印 Lv2 推进值写错（初调教=3 改 4，#246）',
@@ -21790,6 +21793,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(201, 4) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '屈服 Lv2 推进到 3',
+    engine: true,
   },
   {
     desc: 'M3508 K15 屈服刻印 Lv3 推进值写错（初调教=4 改 5，#246）',
@@ -21798,6 +21802,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(201, 5) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '屈服 Lv3 推进到 4',
+    engine: true,
   },
   {
     desc: 'M3509 K15 淫乱推进值写错（初调教=5 改 6，#246）',
@@ -21806,6 +21811,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(201, 6) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '淫乱推进到 5',
+    engine: true,
   },
   {
     desc: 'M3510 K15 爱慕推进值写错（初调教=6 改 7，#246）',
@@ -21814,6 +21820,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(201, 7) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '爱慕推进到 6',
+    engine: true,
   },
   {
     desc: 'M3511 K15 崩坏推进值写错（初调教=9 改 8，#246）',
@@ -21822,6 +21829,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(201, 8) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '崩坏推进到 9',
+    engine: true,
   },
   {
     desc: 'M3512 K15 NTR 再捕获爱慕分支解除值改错（CFLAG:650=0 改 1，#246）',
@@ -21832,6 +21840,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     } else {`,
     tests: ['kojo-k15-clever'],
     must_mention: 'NTR 开关解除',
+    engine: true,
   },
   {
     desc: 'M3513 K15 EVENTEND 死亡检查条件反转（BASE:0<=0 改 >0，#246）',
@@ -21844,6 +21853,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   }`,
     tests: ['kojo-k15-clever'],
     must_mention: 'EVENTEND 死亡（BASE:0<=0）静默跳过',
+    engine: true,
   },
   {
     desc: 'M3514 K15 COM 头部检查①TEQUIP:45 条件改错（#246）',
@@ -21856,6 +21866,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     }`,
     tests: ['kojo-k15-clever'],
     must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
+    engine: true,
   },
   {
     desc: 'M3515 K15 COM 头部检查②失神条件反转（#246）',
@@ -21870,6 +21881,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     }`,
     tests: ['kojo-k15-clever'],
     must_mention: '失神检查跳过',
+    engine: true,
   },
   {
     desc: 'M3516 K15 COM 头部检查③TEQUIP:89 分发对象改错（DOG 改 COLOSSEUM，#246）',
@@ -21878,6 +21890,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `      await this.colosseum_kojo(rand_n); // 变异：调用对象改错`,
     tests: ['kojo-k15-clever'],
     must_mention: '兽奸（TEQUIP:89）：岔进本文件真身 DOG_KOJO_15',
+    engine: true,
   },
   {
     desc: 'M3517 K15 COM 头部检查④TEQUIP:55 分发对象改错（COLOSSEUM 改 DOG，#246）',
@@ -21886,6 +21899,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `      await this.dog_kojo(rand_n); // 变异：调用对象改错`,
     tests: ['kojo-k15-clever'],
     must_mention: '死斗场（TEQUIP:55）：岔进本文件真身 COLOSSEUM_KOJO_15',
+    engine: true,
   },
   {
     desc: 'M3518 K15 COM 头部被插入 ASSI 检查（整行注释，#246）',
@@ -21897,6 +21911,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {`,
     tests: ['kojo-k15-clever'],
     must_mention: 'K15 无 ASSI 检查，助手调教也出声',
+    engine: true,
   },
   {
     desc: 'M3519 K15 COM 头部被插入 TALENT:9 检查（源无此道，#246）',
@@ -21912,6 +21927,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     }`,
     tests: ['kojo-k15-clever'],
     must_mention: 'K15 无 TALENT:9 检查',
+    engine: true,
   },
   {
     desc: 'M3520 K15 COM 头部被插入 TEQUIP:90 检查（源无此道，#246）',
@@ -21931,35 +21947,42 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     if (EraChara.get(target).tequip.get(89)) {`,
     tests: ['kojo-k15-clever'],
     must_mention: 'K15 无 TEQUIP:90 检查',
+    engine: true,
   },
 
   {
     desc: 'M3522 K15 爱抚首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `\`\${target_name}似乎很厌恶被触摸的样子，露出了嫌弃的表情……\`,
-        );
+    find: `        await k15_com_kojo['com-0-2']({ TARGET: target_name });
       }
       EraChara.get(target).cflag.set(301, 1);`,
-    replace: `          \`\${target_name}似乎很厌恶被触摸的样子，露出了嫌弃的表情……\`,
-        );
+    replace: `        await k15_com_kojo['com-0-2']({ TARGET: target_name });
       }
-      EraChara.get(target).cflag.set(301, 2) ;`,
+      EraChara.get(target).cflag.set(301, 2) ; // （变异）`,
     tests: ['kojo-k15-clever'],
     must_mention: '爱抚初回（CFLAG:301==0 且 MARK:2<2）',
+    engine: true,
   },
   {
     desc: 'M3523 K15 舔阴首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `        );
+    find: `        await k15_com_kojo['com-1-2']({
+          TARGET: target_name,
+          SELF: sc(),
+          PLAYER: player_name,
+        });
       }
-      EraChara.get(target).cflag.set(302, 1);
-      return 0;`,
-    replace: `        );
+      EraChara.get(target).cflag.set(302, 1);`,
+    replace: `        await k15_com_kojo['com-1-2']({
+          TARGET: target_name,
+          SELF: sc(),
+          PLAYER: player_name,
+        });
       }
-      EraChara.get(target).cflag.set(302, 2);
-      return 0;`,
+      EraChara.get(target).cflag.set(302, 2) ; // （变异）`,
     tests: ['kojo-k15-clever'],
     must_mention: '舔阴初回推进到 1',
+    engine: true,
   },
   {
     desc: 'M3524 K15 肛门爱抚首次状态推进写错（=1 改 2，#246）',
@@ -21968,6 +21991,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(303, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '肛门爱抚初回推进到 1',
+    engine: true,
   },
   {
     desc: 'M3525 K15 自慰首次状态推进写错（=1 改 2，#246）',
@@ -21976,20 +22000,20 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(304, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '自慰初回推进到 1',
+    engine: true,
   },
   {
     desc: 'M3526 K15 胸爱抚首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `        );
+    find: `        await k15_com_kojo['com-5-2']({ TARGET: target_name });
       }
-      EraChara.get(target).cflag.set(306, 1);
-      return 0;`,
-    replace: `        );
+      EraChara.get(target).cflag.set(306, 1);`,
+    replace: `        await k15_com_kojo['com-5-2']({ TARGET: target_name });
       }
-      EraChara.get(target).cflag.set(306, 2);
-      return 0;`,
+      EraChara.get(target).cflag.set(306, 2) ; // （变异）`,
     tests: ['kojo-k15-clever'],
     must_mention: '胸爱抚初回推进到 1',
+    engine: true,
   },
   {
     desc: 'M3527 K15 接吻调教首次状态推进写错（=1 改 2，#246）',
@@ -22006,6 +22030,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         EraChara.get(target).talent.get(76) == 1 &&`,
     tests: ['kojo-k15-clever'],
     must_mention: '调教初回推进到 1',
+    engine: true,
   },
   {
     desc: 'M3528 K15 自己扒开首次状态推进写错（=1 改 2，#246）',
@@ -22014,6 +22039,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(308, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '自己扒开初回推进到 1',
+    engine: true,
   },
   {
     desc: 'M3529 K15 插入手指首次状态推进写错（=1 改 2，#246）',
@@ -22022,6 +22048,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(309, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '插入手指初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3530 K15 舔肛首次状态推进写错（=1 改 2，#246）',
@@ -22034,6 +22061,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       EraChara.get(target).cflag.set(310, 2) ;`,
     tests: ['kojo-k15-clever'],
     must_mention: '舔肛初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3531 K15 振动宝石首次状态推进写错（=1 改 2，#246）',
@@ -22042,6 +22070,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(311, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '振动宝石初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3532 K15 壶虫首次状态推进写错（=1 改 2，#246）',
@@ -22050,6 +22079,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(312, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '壶虫初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3533 K15 振动杖首次状态推进写错（=1 改 2，#246）',
@@ -22058,6 +22088,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(313, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '振动杖初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3534 K15 肛门虫首次状态推进写错（=1 改 2，#246）',
@@ -22066,6 +22097,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(314, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '肛门虫初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3535 K15 肛珠首次状态推进写错（=1 改 2，#246）',
@@ -22074,6 +22106,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(320, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '肛珠初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3536 K15 正常位首次状态推进写错（=1 改 2，#246）',
@@ -22082,6 +22115,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(321, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '正常位初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3537 K15 对面座位首次状态推进写错（=1 改 2，#246）',
@@ -22090,6 +22124,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(323, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '对面座位初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3538 K15 正常位肛交首次状态推进写错（=1 改 2，#246）',
@@ -22098,6 +22133,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(327, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '正常位肛交初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3539 K15 对面座位肛交首次状态推进写错（=1 改 2，#246）',
@@ -22106,6 +22142,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(329, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '对面座位肛交初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3540 K15 背面座位肛交首次状态推进写错（=1 改 2，#246）',
@@ -22114,34 +22151,49 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(330, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '背面座位肛交初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3541 K15 手淫首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `        );
+    find: `        await k15_com_kojo['com-30-4']({
+          TARGET: target_name,
+          SELF: sc(),
+          PLAYER: player_name,
+        });
       }
-      EraChara.get(target).cflag.set(331, 1);
-      return 0;`,
-    replace: `        );
+      EraChara.get(target).cflag.set(331, 1);`,
+    replace: `        await k15_com_kojo['com-30-4']({
+          TARGET: target_name,
+          SELF: sc(),
+          PLAYER: player_name,
+        });
       }
-      EraChara.get(target).cflag.set(331, 2);
-      return 0;`,
+      EraChara.get(target).cflag.set(331, 2) ; // （变异）`,
     tests: ['kojo-k15-clever'],
     must_mention: '手淫初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3542 K15 口交_奴首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `        );
+    find: `        await k15_com_kojo['com-31-4']({
+          TARGET: target_name,
+          SELF: sc(),
+          PLAYER: player_name,
+        });
       }
-      EraChara.get(target).cflag.set(332, 1);
-      return 0;`,
-    replace: `        );
+      EraChara.get(target).cflag.set(332, 1);`,
+    replace: `        await k15_com_kojo['com-31-4']({
+          TARGET: target_name,
+          SELF: sc(),
+          PLAYER: player_name,
+        });
       }
-      EraChara.get(target).cflag.set(332, 2);
-      return 0;`,
+      EraChara.get(target).cflag.set(332, 2) ; // （变异）`,
     tests: ['kojo-k15-clever'],
     must_mention: '口交初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3543 K15 乳交覆盖首次状态推进写错（=1 改 2，#246）',
@@ -22150,6 +22202,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(333, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '乳交：初回推进到 1',
+    engine: true,
   },
   {
     desc: 'M3544 K15 股间性交首次状态推进写错（=1 改 2，#246）',
@@ -22158,24 +22211,30 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(334, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '股间性交初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3545 K15 骑乘位首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `          );
+    find: `          await k15_com_kojo['com-34-6']({
+            TARGET: target_name,
+            SELF: sc(),
+            PLAYER: player_name,
+          });
         }
       }
-      EraChara.get(target).cflag.set(335, 1);
-      return 0;
-    } else {`,
-    replace: `          );
+      EraChara.get(target).cflag.set(335, 1);`,
+    replace: `          await k15_com_kojo['com-34-6']({
+            TARGET: target_name,
+            SELF: sc(),
+            PLAYER: player_name,
+          });
         }
       }
-      EraChara.get(target).cflag.set(335, 2);
-      return 0;
-    } else {`,
+      EraChara.get(target).cflag.set(335, 2) ; // （变异）`,
     tests: ['kojo-k15-clever'],
     must_mention: '骑乘位 / 骑乘位肛交：初回それ以外 + 二回目淫乱',
+    engine: true,
   },
   {
     desc: 'M3546 K15 全身擦洗首次状态推进写错（=1 改 2，#246）',
@@ -22184,6 +22243,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(336, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '全身擦洗初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3547 K15 骑乘位肛交首次状态推进写错（=1 改 2，#246）',
@@ -22192,6 +22252,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(337, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '骑乘位肛交初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3548 K15 肛门侍奉首次状态推进写错（=1 改 2，#246）',
@@ -22208,6 +22269,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         EraChara.get(target).talent.get(76) == 1 &&`,
     tests: ['kojo-k15-clever'],
     must_mention: '肛门侍奉初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3549 K15 打屁股首次状态推进写错（=1 改 2，#246）',
@@ -22216,6 +22278,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(341, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '打屁股初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3550 K15 鞭首次状态推进写错（=1 改 2，#246）',
@@ -22224,6 +22287,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(342, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '鞭初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3551 K15 针首次状态推进写错（=1 改 2，#246）',
@@ -22232,6 +22296,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(343, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '针初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3552 K15 眼罩开始首次状态推进写错（=1 改 2，#246）',
@@ -22248,6 +22313,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
           EraChara.get(target).talent.get(76) == 1 &&`,
     tests: ['kojo-k15-clever'],
     must_mention: '眼罩开始初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3553 K15 绳子开始首次状态推进写错（=1 改 2，#246）',
@@ -22256,6 +22322,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(345, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '绳子开始初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3554 K15 口塞开始首次状态推进写错（=1 改 2，#246）',
@@ -22264,6 +22331,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(346, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '口塞开始初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3555 K15 灌肠肛塞首次状态推进写错（=1 改 2，#246）',
@@ -22272,6 +22340,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(347, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '灌肠开始初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3556 K15 放置PLAY首次状态推进写错（=1 改 2，#246）',
@@ -22280,22 +22349,22 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(356, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '放置PLAY 初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3557 K15 交谈首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `\`\${target_name}转过了头去，冷淡地发挥着毒舌的本领……\`,
-          );
+    find: `          await k15_com_kojo['com-56-7']({ TARGET: target_name, SELF: sc() });
         }
       }
       EraChara.get(target).cflag.set(357, 1);`,
-    replace: `            \`\${target_name}转过了头去，冷淡地发挥着毒舌的本领……\`,
-          );
+    replace: `          await k15_com_kojo['com-56-7']({ TARGET: target_name, SELF: sc() });
         }
       }
-      EraChara.get(target).cflag.set(357, 2) ;`,
+      EraChara.get(target).cflag.set(357, 2) ; // （变异）`,
     tests: ['kojo-k15-clever'],
     must_mention: '交谈（SELECTCOM 56）：录像 / 爱慕 ASSIPLAY / 二回目それ以外',
+    engine: true,
   },
   {
     desc: 'M3558 K15 深喉首次状态推进写错（=1 改 2，#246）',
@@ -22304,6 +22373,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(365, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '深喉初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3559 K15 穿环首次状态推进写错（=1 改 2，#246）',
@@ -22312,6 +22382,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(348, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '穿环初回 → 1',
+    engine: true,
   },
   {
     desc: 'M3560 K15 眼罩着脱首次状态推进写错（=1 改 2，#246）',
@@ -22320,6 +22391,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(380, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '眼罩着脱それ以外 → 1',
+    engine: true,
   },
   {
     desc: 'M3561 K15 绳子着脱首次状态推进写错（=1 改 2，#246）',
@@ -22328,6 +22400,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(385, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '绳子着脱それ以外 → 1',
+    engine: true,
   },
   {
     desc: 'M3562 K15 口塞着脱首次状态推进写错（=1 改 2，#246）',
@@ -22336,6 +22409,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(386, 2) ;',
     tests: ['kojo-k15-clever'],
     must_mention: '口塞着脱それ以外 → 1',
+    engine: true,
   },
   {
     desc: 'M3563 K15 乳夹口交首次状态推进写错（=1 改 2，#246）',
@@ -22345,20 +22419,20 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     tests: ['kojo-k15-clever'],
     must_mention:
       '乳夹口交 / 口交时自慰 / 手搓口交 / 真空口交 / 六九式 / 强制口交：空 PRINTFORMW 仍推进',
+    engine: true,
   },
   {
     desc: 'M3564 K15 兽奸爱抚首次状态推进写错（=1 改 2，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `\`当狗磨蹭到裸露的皮肤时，\${target_name}忍不住怒斥了起来……\`,
-        );
+    find: `        await k15_dog_kojo['dog-2']({ TARGET: target_name });
       }
       EraChara.get(target).cflag.set(301, 1);`,
-    replace: `          \`当狗磨蹭到裸露的皮肤时，\${target_name}忍不住怒斥了起来……\`,
-        );
+    replace: `        await k15_dog_kojo['dog-2']({ TARGET: target_name });
       }
-      EraChara.get(target).cflag.set(301, 2) ;`,
+      EraChara.get(target).cflag.set(301, 2) ; // （变异）`,
     tests: ['kojo-k15-clever'],
     must_mention: '兽奸爱抚初回推进 CFLAG:301=1',
+    engine: true,
   },
   {
     desc: 'M3567 K15 胸爱抚爱慕+ASSIPLAY 分支条件反转（源不写计数器，#246）',
@@ -22370,6 +22444,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         !era_flag.assiplay  // 变异`,
     tests: ['kojo-k15-clever'],
     must_mention: '胸爱抚二回目以降：淫乱 / 爱慕+ASSIPLAY 不写计数器 / B感覚',
+    engine: true,
   },
   {
     desc: 'M3573 K15 兽奸眼罩着脱それ以外推进值写错（CFLAG:444=1 改 2，#246）',
@@ -22378,6 +22453,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(444, 2) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '兽奸眼罩着脱それ以外 → CFLAG:444=1',
+    engine: true,
   },
   {
     desc: 'M3574 K15 PALAMCNG 口塞检查条件改错（TEQUIP:45 改 46，#246）',
@@ -22394,6 +22470,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   const P_lube =`,
     tests: ['kojo-k15-clever'],
     must_mention: 'PALAMCNG 口塞检查跳过润滑',
+    engine: true,
   },
   {
     desc: 'M3575 K15 PALAMCNG 首次润滑条件抬档（PALAMLV[2] 改 [3]，#246）',
@@ -22402,19 +22479,24 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `  if (P_lube > PALAMLV[3] && EraChara.get(target).cflag.get(221) == 0) {  // 变异`,
     tests: ['kojo-k15-clever'],
     must_mention: '润滑首次超 LV2 → 221=1',
+    engine: true,
   },
   {
     desc: 'M3576 K15 PALAMCNG C绝顶阴茎分档条件改错（TALENT:121 改 123，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `if (
+    find: `      if (
         EraChara.get(target).talent.get(121) ||
         EraChara.get(target).talent.get(122)
       ) {
-        await era.printAndWait(\`「不！不要！呜！要……要射了……唔!……啊…啊～♡」\`);`,
-    replace: `      if (EraChara.get(target).talent.get(123) || EraChara.get(target).talent.get(122)) {  // 变异
-        await era.printAndWait(\`「不！不要！呜！要……要射了……唔!……啊…啊～♡」\`);`,
+        await k15_palamcng_kojo['palamcng-1']({ TARGET: target_name });`,
+    replace: `      if (
+        EraChara.get(target).talent.get(123) || // 变异：分档条件改错
+        EraChara.get(target).talent.get(122)
+      ) {
+        await k15_palamcng_kojo['palamcng-1']({ TARGET: target_name });`,
     tests: ['kojo-k15-clever'],
     must_mention: 'C绝顶阴茎分档',
+    engine: true,
   },
   {
     desc: 'M3577 K15 PALAMCNG 处女丧失推进值写错（CFLAG:229=1 改 2，#246）',
@@ -22423,6 +22505,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(229, 2) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '处女丧失 → 229=1',
+    engine: true,
   },
   {
     desc: 'M3578 K15 MARKCNG 口塞检查条件改错（TEQUIP:45 改 46，#246）',
@@ -22439,6 +22522,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   if (era_tflag.get(22) == 3 && EraChara.get(target).cflag.get(297) == 0) {`,
     tests: ['kojo-k15-clever'],
     must_mention: 'MARKCNG 口塞检查跳过苦痛',
+    engine: true,
   },
   {
     desc: 'M3579 K15 MARKCNG 苦痛刻印Lv3 推进值写错（CFLAG:297=1 改 2，#246）',
@@ -22447,6 +22531,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(297, 2) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '苦痛刻印Lv3 → 297=1',
+    engine: true,
   },
   {
     desc: 'M3580 K15 MARKCNG 快乐刻印Lv3 推进值写错（CFLAG:298=1 改 2，#246）',
@@ -22455,6 +22540,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(298, 2) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '快乐刻印Lv3 → 298=1',
+    engine: true,
   },
   {
     desc: 'M3581 K15 MARKCNG 屈服刻印Lv3 推进值写错（CFLAG:299=1 改 2，#246）',
@@ -22463,6 +22549,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(299, 2) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '屈服刻印Lv3 → 299=1',
+    engine: true,
   },
   {
     desc: 'M3582 K15 MARKCNG 反抗刻印Lv3 推进值写错（CFLAG:300=1 改 2，#246）',
@@ -22471,6 +22558,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(300, 2) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '反抗刻印Lv3 → 300=1',
+    engine: true,
   },
   {
     desc: 'M3583 K15 SELF_KOJO q 助手条件改错（Q==1 改 ==2，#246）',
@@ -22479,6 +22567,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `    } else if (Q == 2) {  // 变异`,
     tests: ['kojo-k15-clever'],
     must_mention: 'SELF_KOJO q=1 助手',
+    engine: true,
   },
   {
     desc: 'M3584 K15 SELF_KOJO 调教后自慰推进值写错（CFLAG:261=1 改 2，#246）',
@@ -22487,6 +22576,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(261, 2) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '调教后自慰 → 261=1',
+    engine: true,
   },
   {
     desc: 'M3585 K15 SELF_KOJO 夜袭推进值写错（CFLAG:265=1 改 2，#246）',
@@ -22495,6 +22585,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(265, 2) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '夜袭 → 265=1',
+    engine: true,
   },
   {
     desc: 'M3586 K15-CLEVER 成熟出售真身调用丢失（#338）',
@@ -22515,41 +22606,41 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(271, 2) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: '妊娠发觉 → 271=1',
+    engine: true,
   },
 
   {
     desc: 'M3589 K15 DUNGEON_RYOUZYOKU 处女条件反转（TALENT:0==1 改 ==0，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
     find: `  if (EraChara.get(target).talent.get(0) == 1) {
-    await era.printAndWait(
-      \`「可恶！走…走开！为什么\${sc()}的第一次要被你们这些残渣……呜！」\`,`,
-    replace: `  if (EraChara.get(target).talent.get(0) ==0) {  // 变异
-    await era.printAndWait(
-      \`「可恶！走…走开！为什么\${sc()}的第一次要被你们这些残渣……呜！」\`,`,
+    await k15_dungeon_ryouzyoku_kojo['dungeon-ryouzyoku-1']({ SELF: sc() });`,
+    replace: `  if (EraChara.get(target).talent.get(0) == 0) { // 变异：条件反转
+    await k15_dungeon_ryouzyoku_kojo['dungeon-ryouzyoku-1']({ SELF: sc() });`,
     tests: ['kojo-k15-clever'],
     must_mention: 'DUNGEON_RYOUZYOKU 处女それ以外；AFTER 处女',
+    engine: true,
   },
   {
     desc: 'M3590 K15 DUNGEON_RYOUZYOKU_AFTER 处女条件反转（TALENT:0==1 改 ==0，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
     find: `  if (EraChara.get(target).talent.get(0) == 1) {
-    await era.printAndWait(
-      \`「还好\${sc()}的处女还在…不然…一定要杀了你们…！！」\`,`,
-    replace: `  if (EraChara.get(target).talent.get(0) ==0) {  // 变异
-    await era.printAndWait(
-      \`「还好\${sc()}的处女还在…不然…一定要杀了你们…！！」\`,`,
+    await k15_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-1']({`,
+    replace: `  if (EraChara.get(target).talent.get(0) == 0) { // 变异：条件反转
+    await k15_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-1']({`,
     tests: ['kojo-k15-clever'],
     must_mention: '凌辱后处女',
+    engine: true,
   },
   {
     desc: 'M3591 K15 DUNGEON_VICTORY それ以外 RAND 条件改错（==0 改 ==1，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
     find: `    if (rand_n(3) == 0) {
-      await era.printAndWait(\`「跟这种杂鱼战斗，根本没有悬念。」\`);`,
-    replace:
-      '    if (rand_n(3) == 1) {  // 变异\n      await era.printAndWait(`「跟这种杂鱼战斗，根本没有悬念。」`);',
+      await k15_dungeon_victory_kojo['dungeon-victory-6']();`,
+    replace: `    if (rand_n(3) == 1) { // 变异：条件改错
+      await k15_dungeon_victory_kojo['dungeon-victory-6']();`,
     tests: ['kojo-k15-clever'],
     must_mention: '胜利それ以外 RAND:3==0',
+    engine: true,
   },
   {
     desc: 'M3592 K15 DUNGEON_ATTACK 侵攻中条件改错（状态==2 改 ==1，#246）',
@@ -22558,6 +22649,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `  if (EraChara.get(target).cflag.get(1) == 1) {  // 变异`,
     tests: ['kojo-k15-clever'],
     must_mention: '攻击侵攻中それ以外',
+    engine: true,
   },
   {
     desc: 'M3593 K15 BENKI 肉便器行动条件改错（==0 改 ==99，#246）',
@@ -22566,6 +22658,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `  if (era_flag.benki_behavior == 99) {  // 变异`,
     tests: ['kojo-k15-clever'],
     must_mention: 'BENKI 空 PRINTFORMW',
+    engine: true,
   },
   {
     desc: 'M3594 K15 NTR 再捕获首次标记写错值（CFLAG:650=1 改 0，#246）',
@@ -22574,6 +22667,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(650, 0) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: 'NTR再捕获',
+    engine: true,
   },
   {
     desc: 'M3595 K15 NTR P==1 分支写入字段改错（CFLAG:651 改 652，#246）',
@@ -22582,6 +22676,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(652, 1) ; // （变异）',
     tests: ['kojo-k15-clever'],
     must_mention: 'NTR_651',
+    engine: true,
   },
   {
     desc: 'M3596 K15 GOHOUBI_REQUEST 要求奖赏条件改错（==0 改 ==1，#246）',
@@ -22592,26 +22687,29 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   if (EraChara.get(a).cflag.get(504) == 1) {  // 变异`,
     tests: ['kojo-k15-clever'],
     must_mention: 'GOHOUBI_REQUEST 钱',
+    engine: true,
   },
   {
     desc: 'M3597 K15 GOHOUBI_AFTER choice==1 条件改错（#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
     find: `  } else if (choice == 1) {
-    await era.printAndWait(\`「能得到您的肯定，是\${sc()}最大的荣幸。」\`);`,
-    replace:
-      '  } else if (choice == 2) {  // 变异\n    await era.printAndWait(`「能得到您的肯定，是${sc()}最大的荣幸。」`);',
+    await k15_gohoubi_after_kojo['gohoubi-after-1']({`,
+    replace: `  } else if (choice == 2) { // 变异：条件改错
+    await k15_gohoubi_after_kojo['gohoubi-after-1']({`,
     tests: ['kojo-k15-clever'],
     must_mention: 'GOHOUBI_AFTER 勋章',
+    engine: true,
   },
   {
     desc: 'M3598 K15 OSIOKI choice==0 条件改错（#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
     find: `  if (choice == 0) {
-    await era.printAndWait(\`「您是如此的宽容！下次\${sc()}一定会更加努力。」\`);`,
-    replace:
-      '  if (choice == 1) {  // 变异\n    await era.printAndWait(`「您是如此的宽容！下次${sc()}一定会更加努力。」`);',
+    await k15_osioki_kojo['osioki-1']({ SELF: sc() });`,
+    replace: `  if (choice == 1) { // 变异：条件改错
+    await k15_osioki_kojo['osioki-1']({ SELF: sc() });`,
     tests: ['kojo-k15-clever'],
     must_mention: 'OSIOKI 何もしない',
+    engine: true,
   },
   {
     desc: 'M3599 K15 GOBI arg0==1 输出文案改错（#246）',
@@ -22620,6 +22718,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: "    tiers: ['！', '！', '……。', '……。', '……。'], // 变异",
     tests: ['kojo-k15-clever'],
     must_mention: 'GOBI ARG:0==1 语尾；EXUCUTION 处分方式 4 空 PRINTFORMW',
+    engine: true,
   },
 
   {
@@ -22891,6 +22990,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(201, 2) ; // （变异）',
     tests: ['kojo-k903-garde'],
     must_mention: 'CFLAG:201：初调教',
+    engine: true,
   },
   {
     desc: 'M6403 K903 CFLAG:650 NTR 再捕获清除删除（#249）',
@@ -22901,6 +23001,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     } else {`,
     tests: ['kojo-k903-garde'],
     must_mention: 'CFLAG:201：初调教',
+    engine: true,
   },
   {
     desc: 'M6404 K903 CFLAG:201 屈服 Lv1 写错（2 改 3）（#249）',
@@ -22909,6 +23010,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(201, 3) ; // （变异）',
     tests: ['kojo-k903-garde'],
     must_mention: 'CFLAG:201：初调教',
+    engine: true,
   },
   {
     desc: 'M6405 K903 CFLAG:201 屈服 Lv2 写错（3 改 4）（#249）',
@@ -22917,6 +23019,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(201, 4) ; // （变异）',
     tests: ['kojo-k903-garde'],
     must_mention: 'CFLAG:201：初调教',
+    engine: true,
   },
   {
     desc: 'M6406 K903 CFLAG:201 屈服 Lv3 写错（4 改 5）（#249）',
@@ -22925,6 +23028,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(201, 5) ; // （变异）',
     tests: ['kojo-k903-garde'],
     must_mention: 'CFLAG:201：初调教',
+    engine: true,
   },
   {
     desc: 'M6407 K903 CFLAG:201 淫乱阶段写错（5 改 6）（#249）',
@@ -22933,6 +23037,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(201, 6) ; // （变异）',
     tests: ['kojo-k903-garde'],
     must_mention: 'CFLAG:201：初调教',
+    engine: true,
   },
   {
     desc: 'M6408 K903 CFLAG:201 爱慕阶段写错（6 改 7）（#249）',
@@ -22941,6 +23046,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '    EraChara.get(target).cflag.set(201, 7) ; // （变异）',
     tests: ['kojo-k903-garde'],
     must_mention: 'CFLAG:201：初调教',
+    engine: true,
   },
   {
     desc: 'M6409 K903 COM 检查① TEQUIP:45 删松（#249）',
@@ -22949,6 +23055,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '  if (false) { // 变异：TEQUIP:45 口塞检查删松',
     tests: ['kojo-k903-garde'],
     must_mention: 'COM 仅五道检查活动',
+    engine: true,
   },
   {
     desc: 'M6410 K903 COM 检查② TFLAG:899 失神删松（#249）',
@@ -22965,6 +23072,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     if (EraChara.get(target).tequip.get(89)) {`,
     tests: ['kojo-k903-garde'],
     must_mention: 'COM 仅五道检查活动',
+    engine: true,
   },
   {
     desc: 'M6411 K903 COM 检查③ TEQUIP:89 DOG 分发删松（#249）',
@@ -22973,6 +23081,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '  if (false) { // 变异：TEQUIP:89 DOG 分发检查删松',
     tests: ['kojo-k903-garde'],
     must_mention: 'COM 仅五道检查活动',
+    engine: true,
   },
   {
     desc: 'M6412 K903 COM 检查④ TEQUIP:90 触手删松（#249）',
@@ -22981,6 +23090,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '  if (false) { // 变异：TEQUIP:90 触手检查删松',
     tests: ['kojo-k903-garde'],
     must_mention: 'COM 仅五道检查活动',
+    engine: true,
   },
   {
     desc: 'M6413 K903 COM 检查⑤ TEQUIP:55 竞技场分发删松（#249）',
@@ -22995,32 +23105,31 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     }`,
     tests: ['kojo-k903-garde'],
     must_mention: 'COM 仅五道检查活动',
+    engine: true,
   },
   {
     desc: 'M6414 K903 SELECTCOM:0 爱抚初回计数写错（1 改 2）（#249）',
     file: 'ere/kojo/kojo-k903-garde.js',
-    find: `\`「不要拿你凡间蛆虫的脏手碰本宫，当真不怕降下神罚吗！」她激烈地抵抗着你的双手。\`,
-        );
+    find: `        await k903_com_kojo['com-0-2']();
       }
       EraChara.get(target).cflag.set(301, 1);`,
-    replace: `          \`「不要拿你凡间蛆虫的脏手碰本宫，当真不怕降下神罚吗！」她激烈地抵抗着你的双手。\`,
-        );
+    replace: `        await k903_com_kojo['com-0-2']();
       }
       EraChara.get(target).cflag.set(301, 2) ; // （变异）`,
     tests: ['kojo-k903-garde'],
     must_mention: '全部活动 SELECTCOM',
+    engine: true,
   },
   {
     desc: 'M6415 K903 SELECTCOM:0 爱抚淫乱计数写错（6 改 5）（#249）',
     file: 'ere/kojo/kojo-k903-garde.js',
-    find: `\`「只……只是被你简单地碰到就～啊～再努力一点啊，怎么可能这么简单就满足本宫呢～～」\`,
-        );
+    find: `        await k903_com_kojo['com-0-3']();
         EraChara.get(target).cflag.set(301, 6);`,
-    replace: `          \`「只……只是被你简单地碰到就～啊～再努力一点啊，怎么可能这么简单就满足本宫呢～～」\`,
-        );
+    replace: `        await k903_com_kojo['com-0-3']();
         EraChara.get(target).cflag.set(301, 5) ; // （变异）`,
     tests: ['kojo-k903-garde'],
     must_mention: 'SELECTCOM 二次状态',
+    engine: true,
   },
   {
     desc: 'M6418 K903 SELECTCOM:8 插入手指初回计数写错（1 改 2）（#249）',
@@ -23029,6 +23138,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '      EraChara.get(target).cflag.set(309, 2) ; // （变异）',
     tests: ['kojo-k903-garde'],
     must_mention: '全部活动 SELECTCOM',
+    engine: true,
   },
   {
     desc: 'M6419 K903 PALAMCNG 润滑首超边界删严（> 改 >=）（#249）',
@@ -23038,6 +23148,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '  if (p_lube >= PALAMLV[2] && EraChara.get(target).cflag.get(221) == 0) {',
     tests: ['kojo-k903-garde'],
     must_mention: 'PALAMCNG：221-229',
+    engine: true,
   },
   {
     desc: 'M6420 K903 PALAMCNG NOWEX:0 首次 C 绝顶条件删松（>0 改 >1）（#249）',
@@ -23050,6 +23161,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '  if (EraChara.get(target).nowex.get(0) > 1 && EraChara.get(target).cflag.get(225) == 0) {',
     tests: ['kojo-k903-garde'],
     must_mention: 'PALAMCNG：221-229',
+    engine: true,
   },
   {
     desc: 'M6421 K903 MARKCNG 苦痛刻印 Lv3 首超条件删松（==3 改 ==4）（#249）',
@@ -23059,6 +23171,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '  if (era_tflag.get(22) == 4 && EraChara.get(target).cflag.get(297) == 0) {',
     tests: ['kojo-k903-garde'],
     must_mention: 'MARKCNG：297-300',
+    engine: true,
   },
   {
     desc: 'M6422 K903 MARKCNG 快乐刻印 Lv3 首超条件删松（==3 改 ==4）（#249）',
@@ -23068,6 +23181,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '  if (era_tflag.get(23) == 4 && EraChara.get(target).cflag.get(298) == 0) {',
     tests: ['kojo-k903-garde'],
     must_mention: 'MARKCNG：297-300',
+    engine: true,
   },
   {
     desc: 'M6423 K903 MARKCNG 屈服刻印 Lv3 首超条件删松（==3 改 ==4）（#249）',
@@ -23077,6 +23191,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '  if (era_tflag.get(24) == 4 && EraChara.get(target).cflag.get(299) == 0) {',
     tests: ['kojo-k903-garde'],
     must_mention: 'MARKCNG：297-300',
+    engine: true,
   },
   {
     desc: 'M6424 K903 MARKCNG 反抗刻印 Lv3 首超条件删松（==3 改 ==4）（#249）',
@@ -23086,6 +23201,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '  if (era_tflag.get(21) == 4 && EraChara.get(target).cflag.get(300) == 0) {',
     tests: ['kojo-k903-garde'],
     must_mention: 'MARKCNG：297-300',
+    engine: true,
   },
   {
     desc: 'M6000 K19 SELECTCOM 0 首回合状态推进写错（#247）',
@@ -23094,6 +23210,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(301, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 0 首回合推进 CFLAG:301',
+    engine: true,
   },
   {
     desc: 'M6001 K19 SELECTCOM 1 首回合状态推进写错（#247）',
@@ -23102,6 +23219,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(302, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 1 首回合推进 CFLAG:302',
+    engine: true,
   },
   {
     desc: 'M6002 K19 SELECTCOM 2 首回合状态推进写错（#247）',
@@ -23110,6 +23228,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(303, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 2 首回合推进 CFLAG:303',
+    engine: true,
   },
   {
     desc: 'M6003 K19 SELECTCOM 3 首回合状态推进写错（#247）',
@@ -23118,6 +23237,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(304, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 3 首回合推进 CFLAG:304',
+    engine: true,
   },
   {
     desc: 'M6004 K19 SELECTCOM 5 首回合状态推进写错（#247）',
@@ -23126,6 +23246,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(306, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 5 首回合推进 CFLAG:306',
+    engine: true,
   },
   {
     desc: 'M6005 K19 SELECTCOM 6 首回合状态推进写错（#247）',
@@ -23138,6 +23259,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     } else {`,
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 6 首回合推进 CFLAG:307',
+    engine: true,
   },
   {
     desc: 'M6006 K19 SELECTCOM 7 首回合状态推进写错（#247）',
@@ -23146,6 +23268,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(308, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 7 首回合推进 CFLAG:308',
+    engine: true,
   },
   {
     desc: 'M6007 K19 SELECTCOM 8 首回合状态推进写错（#247）',
@@ -23154,6 +23277,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(309, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 8 首回合推进 CFLAG:309',
+    engine: true,
   },
   {
     desc: 'M6008 K19 SELECTCOM 9 首回合状态推进写错（#247）',
@@ -23162,6 +23286,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(310, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 9 首回合推进 CFLAG:310',
+    engine: true,
   },
   {
     desc: 'M6009 K19 SELECTCOM 10 首回合状态推进写错（#247）',
@@ -23170,6 +23295,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(311, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 10 首回合推进 CFLAG:311',
+    engine: true,
   },
   {
     desc: 'M6010 K19 SELECTCOM 11 TEQUIP:11=1 首回合状态推进写错（#247）',
@@ -23178,6 +23304,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(312, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 11 TEQUIP:11=1 首回合推进 CFLAG:312',
+    engine: true,
   },
   {
     desc: 'M6011 K19 SELECTCOM 11 TEQUIP:11=0 首回合状态推进写错（#247）',
@@ -23186,6 +23313,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(372, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 11 TEQUIP:11=0 首回合推进 CFLAG:372',
+    engine: true,
   },
   {
     desc: 'M6012 K19 SELECTCOM 12 首回合状态推进写错（#247）',
@@ -23194,6 +23322,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(313, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 12 首回合推进 CFLAG:313',
+    engine: true,
   },
   {
     desc: 'M6013 K19 SELECTCOM 13 TEQUIP:13=1 首回合状态推进写错（#247）',
@@ -23202,6 +23331,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(314, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 13 TEQUIP:13=1 首回合推进 CFLAG:314',
+    engine: true,
   },
   {
     desc: 'M6014 K19 SELECTCOM 13 TEQUIP:13=0 首回合状态推进写错（#247）',
@@ -23210,6 +23340,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(374, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 13 TEQUIP:13=0 首回合推进 CFLAG:374',
+    engine: true,
   },
   {
     desc: 'M6015 K19 SELECTCOM 14 TEQUIP:14=1 首回合状态推进写错（#247）',
@@ -23218,6 +23349,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(315, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 14 TEQUIP:14=1 首回合推进 CFLAG:315',
+    engine: true,
   },
   {
     desc: 'M6016 K19 SELECTCOM 14 TEQUIP:14=0 首回合状态推进写错（#247）',
@@ -23226,6 +23358,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(375, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 14 TEQUIP:14=0 首回合推进 CFLAG:375',
+    engine: true,
   },
   {
     desc: 'M6017 K19 SELECTCOM 15 TEQUIP:15=1 首回合状态推进写错（#247）',
@@ -23234,6 +23367,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(316, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 15 TEQUIP:15=1 首回合推进 CFLAG:316',
+    engine: true,
   },
   {
     desc: 'M6018 K19 SELECTCOM 15 TEQUIP:15=0 首回合状态推进写错（#247）',
@@ -23242,6 +23376,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(376, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 15 TEQUIP:15=0 首回合推进 CFLAG:376',
+    engine: true,
   },
   {
     desc: 'M6019 K19 SELECTCOM 19 TEQUIP:19=1 首回合状态推进写错（#247）',
@@ -23250,6 +23385,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(320, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 19 TEQUIP:19=1 首回合推进 CFLAG:320',
+    engine: true,
   },
   {
     desc: 'M6020 K19 SELECTCOM 19 TEQUIP:19=0 首回合状态推进写错（#247）',
@@ -23258,6 +23394,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(379, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 19 TEQUIP:19=0 首回合推进 CFLAG:379',
+    engine: true,
   },
   {
     desc: 'M6021 K19 SELECTCOM 20 首回合状态推进写错（#247）',
@@ -23266,6 +23403,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(321, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 20 首回合推进 CFLAG:321',
+    engine: true,
   },
   {
     desc: 'M6022 K19 SELECTCOM 21 首回合状态推进写错（#247）',
@@ -23274,6 +23412,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(322, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 21 首回合推进 CFLAG:322',
+    engine: true,
   },
   {
     desc: 'M6023 K19 SELECTCOM 22 首回合状态推进写错（#247）',
@@ -23282,6 +23421,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(323, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 22 首回合推进 CFLAG:323',
+    engine: true,
   },
   {
     desc: 'M6024 K19 SELECTCOM 23 首回合状态推进写错（#247）',
@@ -23290,6 +23430,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(324, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 23 首回合推进 CFLAG:324',
+    engine: true,
   },
   {
     desc: 'M6025 K19 SELECTCOM 26 首回合状态推进写错（#247）',
@@ -23298,6 +23439,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(327, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 26 首回合推进 CFLAG:327',
+    engine: true,
   },
   {
     desc: 'M6026 K19 SELECTCOM 27 首回合状态推进写错（#247）',
@@ -23306,6 +23448,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(328, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 27 首回合推进 CFLAG:328',
+    engine: true,
   },
   {
     desc: 'M6027 K19 SELECTCOM 28 首回合状态推进写错（#247）',
@@ -23314,22 +23457,28 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(329, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 28 首回合推进 CFLAG:329',
+    engine: true,
   },
   {
     desc: 'M6028 K19 SELECTCOM 29 首回合状态推进写错（#247）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `\`被\${master_name}抱在怀里侵犯着的\${target_name}微弱的挣扎着。\`,
-          );
+    find: `          await k19_com_kojo['com-29-6']({
+            TARGET: target_name,
+            MASTER: master_name,
+          });
         }
       }
       EraChara.get(target).cflag.set(337, 1);`,
-    replace: `            \`被\${master_name}抱在怀里侵犯着的\${target_name}微弱的挣扎着。\`,
-          );
+    replace: `          await k19_com_kojo['com-29-6']({
+            TARGET: target_name,
+            MASTER: master_name,
+          });
         }
       }
-      EraChara.get(target).cflag.set(337, 2) ;`,
+      EraChara.get(target).cflag.set(337, 2) ; // （变异）`,
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 29 首回合推进 CFLAG:337',
+    engine: true,
   },
   {
     desc: 'M6029 K19 SELECTCOM 30 首回合状态推进写错（#247）',
@@ -23338,6 +23487,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(331, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 30 首回合推进 CFLAG:331',
+    engine: true,
   },
   {
     desc: 'M6030 K19 SELECTCOM 31 首回合状态推进写错（#247）',
@@ -23346,6 +23496,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(332, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 31 首回合推进 CFLAG:332',
+    engine: true,
   },
   {
     desc: 'M6031 K19 SELECTCOM 32 首回合状态推进写错（#247）',
@@ -23354,6 +23505,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(333, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 32 首回合推进 CFLAG:333',
+    engine: true,
   },
   {
     desc: 'M6032 K19 SELECTCOM 33 首回合状态推进写错（#247）',
@@ -23362,6 +23514,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(334, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 33 首回合推进 CFLAG:334',
+    engine: true,
   },
   {
     desc: 'M6033 K19 SELECTCOM 34 首回合状态推进写错（#247）',
@@ -23370,6 +23523,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(335, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 34 首回合推进 CFLAG:335',
+    engine: true,
   },
   {
     desc: 'M6034 K19 SELECTCOM 35 首回合状态推进写错（#247）',
@@ -23378,22 +23532,22 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(336, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 35 首回合推进 CFLAG:336',
+    engine: true,
   },
   {
     desc: 'M6035 K19 SELECTCOM 36 首回合状态推进写错（#247）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `\`\${target_name}轻轻的抽泣着，晶莹的泪珠不断的沿着脸颊滑落。\`,
-          );
+    find: `          await k19_com_kojo['com-36-6']({ TARGET: target_name });
         }
       }
       EraChara.get(target).cflag.set(337, 1);`,
-    replace: `            \`\${target_name}轻轻的抽泣着，晶莹的泪珠不断的沿着脸颊滑落。\`,
-          );
+    replace: `          await k19_com_kojo['com-36-6']({ TARGET: target_name });
         }
       }
-      EraChara.get(target).cflag.set(337, 2) ;`,
+      EraChara.get(target).cflag.set(337, 2) ; // （变异）`,
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 36 首回合推进 CFLAG:337',
+    engine: true,
   },
   {
     desc: 'M6036 K19 SELECTCOM 37 首回合状态推进写错（#247）',
@@ -23402,6 +23556,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(338, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 37 首回合推进 CFLAG:338',
+    engine: true,
   },
   {
     desc: 'M6037 K19 SELECTCOM 38 首回合状态推进写错（#247）',
@@ -23410,6 +23565,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(339, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 38 首回合推进 CFLAG:339',
+    engine: true,
   },
   {
     desc: 'M6038 K19 SELECTCOM 40 首回合状态推进写错（#247）',
@@ -23418,6 +23574,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(341, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 40 首回合推进 CFLAG:341',
+    engine: true,
   },
   {
     desc: 'M6039 K19 SELECTCOM 41 首回合状态推进写错（#247）',
@@ -23426,6 +23583,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(342, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 41 首回合推进 CFLAG:342',
+    engine: true,
   },
   {
     desc: 'M6040 K19 SELECTCOM 42 首回合状态推进写错（#247）',
@@ -23434,6 +23592,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(343, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 42 首回合推进 CFLAG:343',
+    engine: true,
   },
   {
     desc: 'M6041 K19 SELECTCOM 43 TEQUIP:43=1 首回合状态推进写错（#247）',
@@ -23442,6 +23601,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(344, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 43 TEQUIP:43=1 首回合推进 CFLAG:344',
+    engine: true,
   },
   {
     desc: 'M6042 K19 SELECTCOM 43 TEQUIP:43=0 首回合状态推进写错（#247）',
@@ -23450,6 +23610,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(380, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 43 TEQUIP:43=0 首回合推进 CFLAG:380',
+    engine: true,
   },
   {
     desc: 'M6043 K19 SELECTCOM 44 TEQUIP:44=1 首回合状态推进写错（#247）',
@@ -23458,6 +23619,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(345, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 44 TEQUIP:44=1 首回合推进 CFLAG:345',
+    engine: true,
   },
   {
     desc: 'M6044 K19 SELECTCOM 44 TEQUIP:44=0 首回合状态推进写错（#247）',
@@ -23466,6 +23628,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(385, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 44 TEQUIP:44=0 首回合推进 CFLAG:385',
+    engine: true,
   },
   {
     desc: 'M6045 K19 SELECTCOM 45 TEQUIP:45=1 首回合状态推进写错（#247）',
@@ -23474,6 +23637,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(346, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 45 TEQUIP:45=1 首回合推进 CFLAG:346',
+    engine: true,
   },
   {
     desc: 'M6046 K19 SELECTCOM 45 TEQUIP:45=0 首回合状态推进写错（#247）',
@@ -23482,6 +23646,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(386, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 45 TEQUIP:45=0 首回合推进 CFLAG:386',
+    engine: true,
   },
   {
     desc: 'M6047 K19 SELECTCOM 46 TEQUIP:46=1 首回合状态推进写错（#247）',
@@ -23490,6 +23655,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(347, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 46 TEQUIP:46=1 首回合推进 CFLAG:347',
+    engine: true,
   },
   {
     desc: 'M6048 K19 SELECTCOM 55 首回合状态推进写错（#247）',
@@ -23498,6 +23664,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(356, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 55 首回合推进 CFLAG:356',
+    engine: true,
   },
   {
     desc: 'M6049 K19 SELECTCOM 56 首回合状态推进写错（#247）',
@@ -23506,6 +23673,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(357, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 56 首回合推进 CFLAG:357',
+    engine: true,
   },
   {
     desc: 'M6050 K19 SELECTCOM 125 首回合状态推进写错（#247）',
@@ -23514,6 +23682,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(361, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 125 首回合推进 CFLAG:361',
+    engine: true,
   },
   {
     desc: 'M6051 K19 SELECTCOM 126 首回合状态推进写错（#247）',
@@ -23522,6 +23691,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(362, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 126 首回合推进 CFLAG:362',
+    engine: true,
   },
   {
     desc: 'M6052 K19 SELECTCOM 127 首回合状态推进写错（#247）',
@@ -23530,6 +23700,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(363, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 127 首回合推进 CFLAG:363',
+    engine: true,
   },
   {
     desc: 'M6053 K19 SELECTCOM 69 首回合状态推进写错（#247）',
@@ -23538,6 +23709,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(364, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 69 首回合推进 CFLAG:364',
+    engine: true,
   },
   {
     desc: 'M6054 K19 SELECTCOM 124 首回合状态推进写错（#247）',
@@ -23546,6 +23718,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(365, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 124 首回合推进 CFLAG:365',
+    engine: true,
   },
   {
     desc: 'M6055 K19 SELECTCOM 80 首回合状态推进写错（#247）',
@@ -23554,6 +23727,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(381, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 80 首回合推进 CFLAG:381',
+    engine: true,
   },
   {
     desc: 'M6056 K19 头部助手调教检查删松（#247）',
@@ -23564,6 +23738,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     if (false && era_flag.assi > 0 && era_flag.assiplay) {`,
     tests: ['kojo-k19-fia'],
     must_mention: '助手调教检查无输出',
+    engine: true,
   },
   {
     desc: 'M6057 K19 头部口塞检查删松（#247）',
@@ -23573,6 +23748,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       'if (false && EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {',
     tests: ['kojo-k19-fia'],
     must_mention: '口塞检查无输出',
+    engine: true,
   },
   {
     desc: 'M6058 K19 头部失神检查删松（#247）',
@@ -23589,6 +23765,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     if (false && era_tflag.get(899)) {`,
     tests: ['kojo-k19-fia'],
     must_mention: '失神检查无输出',
+    engine: true,
   },
   {
     desc: 'M6059 K19 头部兽奸检查删松（#247）',
@@ -23613,6 +23790,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     if (false && EraChara.get(target).tequip.get(89)) {`,
     tests: ['kojo-k19-fia'],
     must_mention: '兽奸检查无输出',
+    engine: true,
   },
   {
     desc: 'M6060 K19 头部触手检查删松（#247）',
@@ -23631,6 +23809,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       await colosseum_kojo_19(); // 死斗场岔路（本文件真身，不进钩子族）`,
     tests: ['kojo-k19-fia'],
     must_mention: '触手检查无输出',
+    engine: true,
   },
   {
     desc: 'M6061 K19 头部死斗场检查删松（#247）',
@@ -23641,6 +23820,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       await colosseum_kojo_19(); // 死斗场岔路（本文件真身，不进钩子族）`,
     tests: ['kojo-k19-fia'],
     must_mention: '死斗场检查转入专用口上',
+    engine: true,
   },
   {
     desc: 'M6062 K19 头部崩坏检查删松（#247）',
@@ -23655,6 +23835,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     if (false && EraChara.get(target).talent.get(9) == 1) {`,
     tests: ['kojo-k19-fia'],
     must_mention: '崩坏检查无输出',
+    engine: true,
   },
   {
     desc: 'M6063 K19 PALAMCNG 首次润滑状态推进写错（#247）',
@@ -23663,6 +23844,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(221, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '首次润滑推进',
+    engine: true,
   },
   {
     desc: 'M6064 K19 PALAMCNG 首次C绝顶状态推进写错（#247）',
@@ -23671,6 +23853,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(225, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '首次C绝顶推进',
+    engine: true,
   },
   {
     desc: 'M6065 K19 PALAMCNG 首次V绝顶状态推进写错（#247）',
@@ -23679,6 +23862,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(226, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '首次V绝顶推进',
+    engine: true,
   },
   {
     desc: 'M6066 K19 PALAMCNG 首次A绝顶状态推进写错（#247）',
@@ -23687,6 +23871,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(227, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '首次A绝顶推进',
+    engine: true,
   },
   {
     desc: 'M6067 K19 PALAMCNG 首次B绝顶状态推进写错（#247）',
@@ -23695,6 +23880,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(228, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '首次B绝顶推进',
+    engine: true,
   },
   {
     desc: 'M6068 K19 MARKCNG 苦痛刻印首超推进写错（#247）',
@@ -23703,6 +23889,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(297, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '苦痛刻印首超推进',
+    engine: true,
   },
   {
     desc: 'M6069 K19 MARKCNG 快乐刻印首超推进写错（#247）',
@@ -23711,6 +23898,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(298, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '快乐刻印首超推进',
+    engine: true,
   },
   {
     desc: 'M6070 K19 MARKCNG 屈服刻印首超推进写错（#247）',
@@ -23719,6 +23907,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(299, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '屈服刻印首超推进',
+    engine: true,
   },
   {
     desc: 'M6071 K19 MARKCNG 反抗刻印首超推进写错（#247）',
@@ -23727,6 +23916,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(300, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '反抗刻印首超推进',
+    engine: true,
   },
 
   {
@@ -23738,6 +23928,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       return 1;`,
     tests: ['kojo-k19-fia'],
     must_mention: '人类初调教推进到 1',
+    engine: true,
   },
   {
     desc: 'M6078 K19 NTR 再捕获状态推进写错（#247）',
@@ -23746,6 +23937,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(650, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'NTR 再捕获状态推进',
+    engine: true,
   },
   {
     desc: 'M6079 K19 NTR P==1 状态推进写错（#247）',
@@ -23754,6 +23946,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(651, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'NTR P==1 状态推进',
+    engine: true,
   },
   {
     desc: 'M6080 K19 EVENTTRAIN CFLAG:201 1→2 推进写错（#247）',
@@ -23762,6 +23955,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(201, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '初调教主状态机 1 → 2',
+    engine: true,
   },
   {
     desc: 'M6081 K19 EVENTTRAIN CFLAG:201 2→3 推进写错（#247）',
@@ -23770,6 +23964,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(201, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '初调教主状态机 2 → 3',
+    engine: true,
   },
   {
     desc: 'M6082 K19 EVENTTRAIN CFLAG:201 3→4 推进写错（#247）',
@@ -23778,6 +23973,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(201, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '初调教主状态机 3 → 4',
+    engine: true,
   },
   {
     desc: 'M6083 K19 EVENTTRAIN CFLAG:201 4→5 推进写错（#247）',
@@ -23786,6 +23982,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(201, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '初调教主状态机 4 → 5',
+    engine: true,
   },
   {
     desc: 'M6084 K19 EVENTTRAIN CFLAG:201 5→6 推进写错（#247）',
@@ -23794,6 +23991,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(201, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '初调教主状态机 5 → 6',
+    engine: true,
   },
   {
     desc: 'M6085 K19 EVENTTRAIN CFLAG:201 6→7 推进写错（#247）',
@@ -23802,6 +24000,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(201, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '初调教主状态机 6 → 7',
+    engine: true,
   },
   {
     desc: 'M6086 K19 EVENTTRAIN CFLAG:201 7→8 推进写错（#247）',
@@ -23814,6 +24013,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     } else if (EraChara.get(target).cflag.get(370) == 2) {`,
     tests: ['kojo-k19-fia'],
     must_mention: '初调教主状态机 7 → 8',
+    engine: true,
   },
   {
     desc: 'M6087 K19 EVENTTRAIN CFLAG:201 8→9 推进写错（#247）',
@@ -23822,6 +24022,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(201, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '初调教主状态机 8 → 9',
+    engine: true,
   },
   {
     desc: 'M6088 K19 SELECTCOM 0 后续 CFLAG:301 推进写错（#247）',
@@ -23830,6 +24031,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(301, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 0 后续档推进 CFLAG:301=2',
+    engine: true,
   },
   {
     desc: 'M6089 K19 SELECTCOM 1 后续 CFLAG:302 推进写错（#247）',
@@ -23838,6 +24040,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(302, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 1 后续档推进 CFLAG:302=2',
+    engine: true,
   },
   {
     desc: 'M6090 K19 SELECTCOM 2 后续 CFLAG:303 推进写错（#247）',
@@ -23846,6 +24049,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(303, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 2 后续档推进 CFLAG:303=2',
+    engine: true,
   },
   {
     desc: 'M6091 K19 SELECTCOM 3 后续 CFLAG:304 推进写错（#247）',
@@ -23854,18 +24058,16 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(304, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 3 后续档推进 CFLAG:304=2',
+    engine: true,
   },
   {
     desc: 'M6092 K19 SELECTCOM 5 后续 CFLAG:306 推进写错（#247）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `\`\${target_name}在\${master_name}的怀里挣扎着，不过这只是徒劳的让揉捏的力度增大罢了。\`,
-        );
-        EraChara.get(target).cflag.set(306, 2);`,
-    replace: `          \`\${target_name}在\${master_name}的怀里挣扎着，不过这只是徒劳的让揉捏的力度增大罢了。\`,
-        );
-        EraChara.get(target).cflag.set(306, 99) ;`,
+    find: `        EraChara.get(target).cflag.set(306, 2);`,
+    replace: `        EraChara.get(target).cflag.set(306, 99) ; // （变异）`,
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 5 后续档推进 CFLAG:306=2',
+    engine: true,
   },
   {
     desc: 'M6093 K19 SELECTCOM 6 后续 CFLAG:307 推进写错（#247）',
@@ -23874,6 +24076,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(307, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 6 后续档推进 CFLAG:307=2',
+    engine: true,
   },
   {
     desc: 'M6094 K19 SELECTCOM 8 后续 CFLAG:309 推进写错（#247）',
@@ -23882,6 +24085,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(309, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 8 后续档推进 CFLAG:309=2',
+    engine: true,
   },
   {
     desc: 'M6095 K19 SELECTCOM 9 后续 CFLAG:310 推进写错（#247）',
@@ -23890,6 +24094,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(310, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 9 后续档推进 CFLAG:310=2',
+    engine: true,
   },
   {
     desc: 'M6096 K19 SELECTCOM 10 后续 CFLAG:311 推进写错（#247）',
@@ -23898,6 +24103,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(311, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 10 后续档推进 CFLAG:311=2',
+    engine: true,
   },
   {
     desc: 'M6097 K19 SELECTCOM 11 后续 CFLAG:312 推进写错（#247）',
@@ -23906,6 +24112,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(312, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 11 TEQUIP:11=1 后续档推进 CFLAG:312=2',
+    engine: true,
   },
   {
     desc: 'M6098 K19 SELECTCOM 11 后续 CFLAG:372 推进写错（#247）',
@@ -23914,6 +24121,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(372, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 11 TEQUIP:11=0 后续档推进 CFLAG:372=3',
+    engine: true,
   },
   {
     desc: 'M6099 K19 SELECTCOM 12 后续 CFLAG:313 推进写错（#247）',
@@ -23922,6 +24130,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(313, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 12 后续档推进 CFLAG:313=2',
+    engine: true,
   },
   {
     desc: 'M6100 K19 SELECTCOM 13 后续 CFLAG:314 推进写错（#247）',
@@ -23930,6 +24139,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(314, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 13 TEQUIP:13=1 后续档推进 CFLAG:314=2',
+    engine: true,
   },
   {
     desc: 'M6101 K19 SELECTCOM 13 后续 CFLAG:374 推进写错（#247）',
@@ -23938,6 +24148,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(374, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 13 TEQUIP:13=0 后续档推进 CFLAG:374=3',
+    engine: true,
   },
   {
     desc: 'M6102 K19 SELECTCOM 14 后续 CFLAG:315 推进写错（#247）',
@@ -23946,6 +24157,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(315, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 14 TEQUIP:14=1 后续档推进 CFLAG:315=2',
+    engine: true,
   },
   {
     desc: 'M6103 K19 SELECTCOM 14 后续 CFLAG:375 推进写错（#247）',
@@ -23954,6 +24166,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(375, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 14 TEQUIP:14=0 后续档推进 CFLAG:375=2',
+    engine: true,
   },
   {
     desc: 'M6104 K19 SELECTCOM 15 后续 CFLAG:316 推进写错（#247）',
@@ -23962,6 +24175,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(316, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 15 TEQUIP:15=1 后续档推进 CFLAG:316=2',
+    engine: true,
   },
   {
     desc: 'M6105 K19 SELECTCOM 15 后续 CFLAG:376 推进写错（#247）',
@@ -23970,6 +24184,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(376, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 15 TEQUIP:15=0 后续档推进 CFLAG:376=2',
+    engine: true,
   },
   {
     desc: 'M6106 K19 SELECTCOM 19 后续 CFLAG:320 推进写错（#247）',
@@ -23978,6 +24193,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(320, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 19 TEQUIP:19=1 后续档推进 CFLAG:320=2',
+    engine: true,
   },
   {
     desc: 'M6107 K19 SELECTCOM 19 后续 CFLAG:379 推进写错（#247）',
@@ -23986,6 +24202,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(379, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 19 TEQUIP:19=0 后续档推进 CFLAG:379=3',
+    engine: true,
   },
   {
     desc: 'M6108 K19 SELECTCOM 20 后续 CFLAG:321 推进写错（#247）',
@@ -23994,6 +24211,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(321, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 20 后续档推进 CFLAG:321=2',
+    engine: true,
   },
   {
     desc: 'M6109 K19 SELECTCOM 21 后续 CFLAG:322 推进写错（#247）',
@@ -24002,6 +24220,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(322, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 21 后续档推进 CFLAG:322=2',
+    engine: true,
   },
   {
     desc: 'M6110 K19 SELECTCOM 22 后续 CFLAG:323 推进写错（#247）',
@@ -24010,6 +24229,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(323, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 22 后续档推进 CFLAG:323=2',
+    engine: true,
   },
   {
     desc: 'M6111 K19 SELECTCOM 23 后续 CFLAG:324 推进写错（#247）',
@@ -24018,6 +24238,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(324, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 23 后续档推进 CFLAG:324=2',
+    engine: true,
   },
   {
     desc: 'M6112 K19 SELECTCOM 26 后续 CFLAG:327 推进写错（#247）',
@@ -24026,6 +24247,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(327, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 26 后续档推进 CFLAG:327=2',
+    engine: true,
   },
   {
     desc: 'M6113 K19 SELECTCOM 27 后续 CFLAG:328 推进写错（#247）',
@@ -24034,6 +24256,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(328, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 27 后续档推进 CFLAG:328=2',
+    engine: true,
   },
   {
     desc: 'M6114 K19 SELECTCOM 28 后续 CFLAG:329 推进写错（#247）',
@@ -24042,18 +24265,18 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(329, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 28 后续档推进 CFLAG:329=2',
+    engine: true,
   },
   {
     desc: 'M6115 K19 SELECTCOM 29 后续 CFLAG:337 推进写错（#247）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `\`\${target_name}擦拭着眼角，幼小的身体拼命的排斥着入侵的异物。\`,
-        );
+    find: `        await k19_com_kojo['com-29-23']({ TARGET: target_name });
         EraChara.get(target).cflag.set(337, 2);`,
-    replace: `          \`\${target_name}擦拭着眼角，幼小的身体拼命的排斥着入侵的异物。\`,
-        );
-        EraChara.get(target).cflag.set(337, 99) ;`,
+    replace: `        await k19_com_kojo['com-29-23']({ TARGET: target_name });
+        EraChara.get(target).cflag.set(337, 99) ; // （变异）`,
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 29 后续档推进 CFLAG:337=2',
+    engine: true,
   },
   {
     desc: 'M6116 K19 SELECTCOM 30 后续 CFLAG:331 推进写错（#247）',
@@ -24062,6 +24285,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(331, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 30 后续档推进 CFLAG:331=2',
+    engine: true,
   },
   {
     desc: 'M6117 K19 SELECTCOM 31 后续 CFLAG:332 推进写错（#247）',
@@ -24070,6 +24294,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(332, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 31 后续档推进 CFLAG:332=2',
+    engine: true,
   },
   {
     desc: 'M6118 K19 SELECTCOM 32 后续 CFLAG:333 推进写错（#247）',
@@ -24078,6 +24303,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(333, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 32 后续档推进 CFLAG:333=2',
+    engine: true,
   },
   {
     desc: 'M6119 K19 SELECTCOM 33 后续 CFLAG:334 推进写错（#247）',
@@ -24086,6 +24312,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(334, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 33 后续档推进 CFLAG:334=2',
+    engine: true,
   },
   {
     desc: 'M6120 K19 SELECTCOM 34 后续 CFLAG:335 推进写错（#247）',
@@ -24094,6 +24321,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(335, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 34 后续档推进 CFLAG:335=2',
+    engine: true,
   },
   {
     desc: 'M6121 K19 SELECTCOM 35 后续 CFLAG:336 推进写错（#247）',
@@ -24102,18 +24330,24 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(336, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 35 后续档推进 CFLAG:336=2',
+    engine: true,
   },
   {
     desc: 'M6122 K19 SELECTCOM 36 后续 CFLAG:337 推进写错（#247）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `\`几乎伏在了\${master_name}身上的\${target_name}不停地抽泣着。\`,
-        );
+    find: `        await k19_com_kojo['com-36-16']({
+          TARGET: target_name,
+          MASTER: master_name,
+        });
         EraChara.get(target).cflag.set(337, 2);`,
-    replace: `          \`几乎伏在了\${master_name}身上的\${target_name}不停地抽泣着。\`,
-        );
-        EraChara.get(target).cflag.set(337, 99) ;`,
+    replace: `        await k19_com_kojo['com-36-16']({
+          TARGET: target_name,
+          MASTER: master_name,
+        });
+        EraChara.get(target).cflag.set(337, 99) ; // （变异）`,
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 36 后续档推进 CFLAG:337=2',
+    engine: true,
   },
   {
     desc: 'M6123 K19 SELECTCOM 37 后续 CFLAG:338 推进写错（#247）',
@@ -24122,6 +24356,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(338, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 37 后续档推进 CFLAG:338=2',
+    engine: true,
   },
   {
     desc: 'M6124 K19 SELECTCOM 38 后续 CFLAG:339 推进写错（#247）',
@@ -24130,6 +24365,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(339, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 38 后续档推进 CFLAG:339=2',
+    engine: true,
   },
   {
     desc: 'M6125 K19 SELECTCOM 40 后续 CFLAG:341 推进写错（#247）',
@@ -24138,6 +24374,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(341, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 40 后续档推进 CFLAG:341=2',
+    engine: true,
   },
   {
     desc: 'M6126 K19 SELECTCOM 41 后续 CFLAG:342 推进写错（#247）',
@@ -24146,6 +24383,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(342, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 41 后续档推进 CFLAG:342=2',
+    engine: true,
   },
   {
     desc: 'M6127 K19 SELECTCOM 42 后续 CFLAG:343 推进写错（#247）',
@@ -24154,6 +24392,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(343, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 42 后续档推进 CFLAG:343=2',
+    engine: true,
   },
   {
     desc: 'M6128 K19 SELECTCOM 43 后续 CFLAG:344 推进写错（#247）',
@@ -24162,6 +24401,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(344, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 43 TEQUIP:43=1 后续档推进 CFLAG:344=2',
+    engine: true,
   },
   {
     desc: 'M6129 K19 SELECTCOM 43 后续 CFLAG:380 推进写错（#247）',
@@ -24170,6 +24410,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(380, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 43 TEQUIP:43=0 后续档推进 CFLAG:380=2',
+    engine: true,
   },
   {
     desc: 'M6130 K19 SELECTCOM 44 后续 CFLAG:345 推进写错（#247）',
@@ -24178,6 +24419,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(345, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 44 TEQUIP:44=1 后续档推进 CFLAG:345=2',
+    engine: true,
   },
   {
     desc: 'M6131 K19 SELECTCOM 44 后续 CFLAG:385 推进写错（#247）',
@@ -24186,6 +24428,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(385, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 44 TEQUIP:44=0 后续档推进 CFLAG:385=2',
+    engine: true,
   },
   {
     desc: 'M6132 K19 SELECTCOM 45 后续 CFLAG:346 推进写错（#247）',
@@ -24194,6 +24437,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(346, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 45 TEQUIP:45=1 后续档推进 CFLAG:346=2',
+    engine: true,
   },
   {
     desc: 'M6133 K19 SELECTCOM 45 后续 CFLAG:386 推进写错（#247）',
@@ -24202,6 +24446,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(386, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 45 TEQUIP:45=0 后续档推进 CFLAG:386=2',
+    engine: true,
   },
   {
     desc: 'M6134 K19 SELECTCOM 46 后续 CFLAG:347 推进写错（#247）',
@@ -24210,6 +24455,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(347, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 46 TEQUIP:46=1 后续档推进 CFLAG:347=2',
+    engine: true,
   },
   {
     desc: 'M6135 K19 SELECTCOM 55 后续 CFLAG:356 推进写错（#247）',
@@ -24218,6 +24464,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(356, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 55 TEQUIP:55=0 后续档推进 CFLAG:356=2',
+    engine: true,
   },
   {
     desc: 'M6136 K19 SELECTCOM 125 后续 CFLAG:361 推进写错（#247）',
@@ -24226,6 +24473,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(361, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 125 后续档推进 CFLAG:361=2',
+    engine: true,
   },
   {
     desc: 'M6137 K19 SELECTCOM 126 后续 CFLAG:362 推进写错（#247）',
@@ -24234,6 +24482,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(362, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 126 后续档推进 CFLAG:362=2',
+    engine: true,
   },
   {
     desc: 'M6138 K19 SELECTCOM 127 后续 CFLAG:363 推进写错（#247）',
@@ -24242,6 +24491,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(363, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 127 后续档推进 CFLAG:363=2',
+    engine: true,
   },
   {
     desc: 'M6139 K19 SELECTCOM 69 后续 CFLAG:364 推进写错（#247）',
@@ -24250,6 +24500,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(364, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 69 后续档推进 CFLAG:364=2',
+    engine: true,
   },
   {
     desc: 'M6140 K19 SELECTCOM 124 后续 CFLAG:365 推进写错（#247）',
@@ -24258,6 +24509,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(365, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 124 后续档推进 CFLAG:365=2',
+    engine: true,
   },
   {
     desc: 'M6141 K19 SELECTCOM 80 后续 CFLAG:381 推进写错（#247）',
@@ -24266,6 +24518,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(381, 99) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 80 后续档推进 CFLAG:381=2',
+    engine: true,
   },
   {
     desc: 'M6142 K19 PALAMCNG CFLAG:222 首次推进写错（#247）',
@@ -24274,6 +24527,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(222, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '首次欲情推进',
+    engine: true,
   },
   {
     desc: 'M6143 K19 PALAMCNG CFLAG:223 首次推进写错（#247）',
@@ -24282,6 +24536,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(223, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '首次耻情推进',
+    engine: true,
   },
   {
     desc: 'M6144 K19 PALAMCNG CFLAG:224 首次推进写错（#247）',
@@ -24290,6 +24545,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(224, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '首次恐怖推进',
+    engine: true,
   },
   {
     desc: 'M6145 K19 PALAMCNG CFLAG:229 首次推进写错（#247）',
@@ -24298,6 +24554,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(229, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: '处女丧失推进',
+    engine: true,
   },
   {
     desc: 'M6146 K19 SELF_KOJO TFLAG:13=1 推进 CFLAG:261 写错（#247）',
@@ -24306,6 +24563,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(261, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELF_KOJO TFLAG:13=1 推进 CFLAG:261',
+    engine: true,
   },
   {
     desc: 'M6147 K19 SELF_KOJO TFLAG:13=2 推进 CFLAG:262 写错（#247）',
@@ -24314,6 +24572,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(262, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELF_KOJO TFLAG:13=2 推进 CFLAG:262',
+    engine: true,
   },
   {
     desc: 'M6148 K19 SELF_KOJO TFLAG:13=3 推进 CFLAG:263 写错（#247）',
@@ -24322,6 +24581,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(263, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELF_KOJO TFLAG:13=3 推进 CFLAG:263',
+    engine: true,
   },
   {
     desc: 'M6149 K19 SELF_KOJO TFLAG:13=4 推进 CFLAG:264 写错（#247）',
@@ -24330,6 +24590,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(264, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELF_KOJO TFLAG:13=4 推进 CFLAG:264',
+    engine: true,
   },
   {
     desc: 'M6150 K19 SELF_KOJO TFLAG:13=5 推进 CFLAG:265 写错（#247）',
@@ -24338,6 +24599,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(265, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELF_KOJO TFLAG:13=5 推进 CFLAG:265',
+    engine: true,
   },
   {
     desc: 'M6151 K19 SELF_KOJO TFLAG:13=11 推进 CFLAG:271 写错（#247）',
@@ -24348,6 +24610,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     } else {`,
     tests: ['kojo-k19-fia'],
     must_mention: 'SELF_KOJO TFLAG:13=11 推进 CFLAG:271',
+    engine: true,
   },
   {
     desc: 'M6152 K19 SELF_KOJO TFLAG:13=12 推进 CFLAG:272 写错（#247）',
@@ -24358,6 +24621,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     } else {`,
     tests: ['kojo-k19-fia'],
     must_mention: 'SELF_KOJO TFLAG:13=12 推进 CFLAG:272',
+    engine: true,
   },
   {
     desc: 'M6153 K19 SELF_KOJO TFLAG:13=13 推进 CFLAG:273 写错（#247）',
@@ -24366,6 +24630,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(273, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELF_KOJO TFLAG:13=13 推进 CFLAG:273',
+    engine: true,
   },
   {
     desc: 'M6154 K19 SELF_KOJO TFLAG:13=14 推进 CFLAG:274 写错（#247）',
@@ -24374,6 +24639,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: 'EraChara.get(target).cflag.set(274, 2) ;',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELF_KOJO TFLAG:13=14 推进 CFLAG:274',
+    engine: true,
   },
   {
     desc: 'M6204 EX_FLAG 动态读取下标偏移（#248）',
@@ -25163,6 +25429,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: `      const assi_has_toy = era.get('item:PBAND') || 0 == 1; // 变异：回退字符串具名寻址（#552）`,
     tests: ['kojo-k15-clever'],
     must_mention: 'item:4（ITEM:PBAND）→ 假阳具',
+    engine: true,
   },
   {
     desc: 'M11609 K903 死斗场 SC27 的假阳具判定回退成具名寻址 item:PBAND（#552）',
@@ -25176,6 +25443,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   const assi_has_toy = era.get('item:PBAND') || 0 == 1; // 变异：回退字符串具名寻址（#552）`,
     tests: ['kojo-k903-garde'],
     must_mention: '武器名与前后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M11740 语尾分发入口：未命中返回 0 而非空串（#570；空串是调用方拼行的契约）',
@@ -29691,6 +29959,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '        await era.printAndWait(`恼怒地说着挑衅着话语……`); // 变异：拆回',
     tests: ['kojo-k15-clever'],
     must_mention: '擦嘴段与挑衅段落在同一行',
+    engine: true,
   },
   {
     desc: 'M12803 K15 死斗场口交·武器名拆回三条（#625：武器名又占一行）',
@@ -29710,6 +29979,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      await era.printAndWait(`侵犯着对方的口腔……`); // 变异：拆回',
     tests: ['kojo-k15-clever'],
     must_mention: '武器名与前后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M12804 K15 褒美请求·兽名拆回三条（#625：兽名与前后文又各占一行）',
@@ -29723,6 +29993,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '    await era.printAndWait(`进行交配好吗？」`); // 变异：拆回',
     tests: ['kojo-k15-clever'],
     must_mention: '兽名与前后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M12805 K903 死斗场 SC31·武器名拆回四条（#625：武器名又占一行）',
@@ -29744,6 +30015,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      ); // 变异：拆回',
     tests: ['kojo-k903-garde'],
     must_mention: '武器名与前后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M12806 K903 死斗场 SC21·武器名拆回四条（#625）',
@@ -29763,6 +30035,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      await era.printAndWait(`毫不留情地蹂躏着${target_name}的私处……`); // 变异：拆回',
     tests: ['kojo-k903-garde'],
     must_mention: '武器名与前后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M12807 K903 死斗场 SC27·武器名拆回四条（#625）',
@@ -29782,6 +30055,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      await era.printAndWait(`毫不留情地蹂躏着${target_name}的肛门……`); // 变异：拆回',
     tests: ['kojo-k903-garde'],
     must_mention: '武器名与前后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M12808 K903 褒美请求·兽名拆回三条（#625：兽名与前后文又各占一行）',
@@ -29795,6 +30069,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '    await era.printAndWait(`好好地玩・一・玩吧♪」`); // 变异：拆回',
     tests: ['kojo-k903-garde'],
     must_mention: '兽名与前后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M12809 K4 K4_KOJO2 眼镜段拆回三条（#625：眼镜段又占一行）',
@@ -29973,6 +30248,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
           await era.printAndWait(\`之类的介绍了出来……\`); // 变异：拆回`,
     tests: ['kojo-k19-fia'],
     must_mention: '名字段与后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M12823 K19 交谈·自我介绍·二次拆回三条（#625）',
@@ -29994,6 +30270,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
           await era.printAndWait(\`之类的介绍了出来……\`); // 变异：拆回`,
     tests: ['kojo-k19-fia'],
     must_mention: '名字段与后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M12824 K19 交谈·压抑着呼吸声拆回四条（#625：工具档又占一行）',
@@ -30017,6 +30294,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '          await era.print(`呼吸声，一边努力回应着${master_name}……`); // 变异：拆回',
     tests: ['kojo-k19-fia'],
     must_mention: '工具档与前后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M12825 K19 交谈·压抑着呼吸声·二次拆回四条（#625）',
@@ -30060,20 +30338,25 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
           await era.print(\`呼吸声，一边努力回应着\${master_name}……\`); // 变异：拆回`,
     tests: ['kojo-k19-fia'],
     must_mention: '工具档与前后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M12826 K19 交谈·PLAYER 前缀与尾段拆回两条（#625）',
-    file: 'ere/kojo/kojo-k19-fia.js',
-    find: `          await era.print(
-            \`\${player_name}\${target_name}一边与\${master_name}说着话，一边对着\${master_name}露出了重要的地方。\`,
-          );`,
-    replace:
-      '          await era.print(player_prefix); // 变异：拆回\n' +
-      '          await era.print(\n' +
-      '            `${target_name}一边与${master_name}说着话，一边对着${master_name}露出了重要的地方。`,\n' +
-      '          ); // 变异：拆回',
+    file: 'ere/kojo/kojo-k19-fia/com.kojo',
+    find: `com-56-29:
+  sync: true
+  lines:
+  - '%PLAYER%%TARGET%一边与%MASTER%说着话，一边对着%MASTER%露出了重要的地方。'
+`,
+    replace: `com-56-29:
+  sync: true
+  lines:
+  - '%PLAYER%'
+  - '%TARGET%一边与%MASTER%说着话，一边对着%MASTER%露出了重要的地方。'
+`,
     tests: ['kojo-k19-fia'],
     must_mention: 'PLAYER 前缀与尾段落在同一行',
+    engine: true,
   },
   {
     desc: 'M12827 K19 死斗场 SC31·武器名拆回四条（#625：武器名又占一行）',
@@ -30095,6 +30378,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      ); // 变异：拆回',
     tests: ['kojo-k19-fia'],
     must_mention: '武器名与前后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M12828 K19 死斗场 SC21·武器名拆回四条（#625）',
@@ -30114,6 +30398,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      await era.printAndWait(`毫不留情的继续蹂躏着${target_name}的腔内……`); // 变异：拆回',
     tests: ['kojo-k19-fia'],
     must_mention: '武器名与前后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M12829 K19 死斗场 SC27·武器名拆回四条（#625）',
@@ -30133,6 +30418,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      await era.printAndWait(`毫不留情的继续蹂躏着${target_name}的肛门……`); // 变异：拆回',
     tests: ['kojo-k19-fia'],
     must_mention: '武器名与前后文落在同一行',
+    engine: true,
   },
   {
     desc: 'M12830 K19 褒美请求·兽名拆回三条（#625：空首尾又各占一行）',
@@ -30144,6 +30430,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       "    await era.printAndWait(''); // 变异：拆回",
     tests: ['kojo-k19-fia'],
     must_mention: '空首尾不再各占一行',
+    engine: true,
   },
   {
     desc: 'M12840 K13 正常位恳求·三档拆回多条（#625：恳求段又占一行）',
@@ -30618,6 +30905,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      } else if (EraChara.get(target).cflag.get(223) <= 1 || era_flag.kojo_switch == 2) { // 变异：回退误读 223',
     tests: ['kojo-k903-garde'],
     must_mention: 'SELECTCOM 2/7/13 计数器自洽',
+    engine: true,
   },
   {
     desc: 'M13302 K903 SELECTCOM:7 自己扒开二次写回胸爱抚 CFLAG:306（#654）',
@@ -30627,6 +30915,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '        EraChara.get(target).cflag.set(306, 5) ; // 变异：回退误写 306',
     tests: ['kojo-k903-garde'],
     must_mention: 'SELECTCOM 2/7/13 计数器自洽',
+    engine: true,
   },
   {
     desc: 'M13303 K903 SELECTCOM:13 肛门虫两支同写 6 回归（#654）',
@@ -30636,23 +30925,25 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '        EraChara.get(target).cflag.set(314, 6) ; // 变异：两支同写回归',
     tests: ['kojo-k903-garde'],
     must_mention: 'SELECTCOM 2/7/13 计数器自洽',
+    engine: true,
   },
   {
     desc: 'M13304 K903 SELECTCOM:30 侍奉精神支回退多余的爱慕要求（#654）',
     file: 'ere/kojo/kojo-k903-garde.js',
-    find: `        EraChara.get(target).talent.get(85) == 1 &&
+    find: `      } else if (
+        EraChara.get(target).talent.get(85) == 1 &&
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.printAndWait(
-          \`「哈啊……虽然本宫是说过为了魔王大人什么都可以做来着……」\`,`,
-    replace: `        EraChara.get(target).abl.get(16) >= 3 && // 变异：四档回退为只看侍奉精神
+        await k903_com_kojo['com-30-9']();`,
+    replace: `      } else if (
+        EraChara.get(target).abl.get(16) >= 3 && // 变异：四档回退为只看侍奉精神
         (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.printAndWait(
-          \`「哈啊……虽然本宫是说过为了魔王大人什么都可以做来着……」\`,`,
+        await k903_com_kojo['com-30-9']();`,
     tests: ['kojo-k903-garde'],
     must_mention: '侍奉精神档回到三档',
+    engine: true,
   },
   {
     desc: 'M13305 K903 SELECTCOM:32 乳交淫乱支门槛回退误读 CFLAG:332（#654）',
@@ -30662,6 +30953,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '        (EraChara.get(target).cflag.get(332) <= 4 || era_flag.kojo_switch == 2) // 变异：回退误读 332',
     tests: ['kojo-k903-garde'],
     must_mention: 'SELECTCOM 30/32/40/41 门槛与计数器自洽',
+    engine: true,
   },
   {
     desc: 'M13306 K903 SELECTCOM:40 保底支回退 AND（#654）',
@@ -30674,6 +30966,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      } else if (EraChara.get(target).cflag.get(341) <= 1 && era_flag.kojo_switch == 2) { // 变异：回退 AND',
     tests: ['kojo-k903-garde'],
     must_mention: 'SELECTCOM 30/32/40/41 门槛与计数器自洽',
+    engine: true,
   },
   {
     desc: 'M13307 K903 SELECTCOM:41 鞭保底回退误读骑乘位 CFLAG:335（#654）',
@@ -30686,20 +30979,18 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      } else if (EraChara.get(target).cflag.get(335) <= 1 || era_flag.kojo_switch == 2) { // 变异：回退误读 335',
     tests: ['kojo-k903-garde'],
     must_mention: 'SELECTCOM 30/32/40/41 门槛与计数器自洽',
+    engine: true,
   },
   {
     desc: 'M13308 K903 KOJO2 露出狂条件回退误读 TALENT:83（#654）',
     file: 'ere/kojo/kojo-k903-garde.js',
     find: `    if (EraChara.get(target).talent.get(89)) {
-      await era.printAndWait(
-        \`「那个，能早点去外面吗？本宫好闷的啊……在房间里不够刺激啦～」\`,
-      );`,
+      await k903_event_train_kojo['repeat-17']();`,
     replace: `    if (EraChara.get(target).talent.get(83)) { // 变异：回退误读 83
-      await era.printAndWait(
-        \`「那个，能早点去外面吗？本宫好闷的啊……在房间里不够刺激啦～」\`,
-      );`,
+      await k903_event_train_kojo['repeat-17']();`,
     tests: ['kojo-k903-garde'],
     must_mention: 'KOJO2 开场素质链',
+    engine: true,
   },
   {
     desc: 'M13309 K903 SELECTCOM:56 摄影支淫乱条件回退爱慕 TALENT:85（#654）',
@@ -30715,6 +31006,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
           (EraChara.get(target).cflag.get(357) <= 3 || era_flag.kojo_switch == 2)`,
     tests: ['kojo-k903-garde'],
     must_mention: 'SELECTCOM 56 淫乱二次档读 TALENT:76',
+    engine: true,
   },
   {
     desc: 'M13310 K903 SELECTCOM:56 非摄影支淫乱条件回退爱慕 TALENT:85（#654）',
@@ -30730,6 +31022,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
           (EraChara.get(target).cflag.get(357) <= 3 || era_flag.kojo_switch == 2)`,
     tests: ['kojo-k903-garde'],
     must_mention: 'SELECTCOM 56 淫乱二次档读 TALENT:76',
+    engine: true,
   },
   {
     desc: 'M13311 K8 SELECTCOM:2 それ以外检查回退误读 CFLAG:223（#654）',
@@ -30887,6 +31180,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '        EraChara.get(target).cflag.set(306, 5) ; // 变异：回退误写 306',
     tests: ['kojo-k19-fia'],
     must_mention: '自己扒开二次各档推进 CFLAG:308 自身',
+    engine: true,
   },
   {
     desc: 'M13324 K7 屈服刻印 Lv2 台词结尾双引号回归（#654）',
@@ -30958,6 +31252,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      } else if (EraChara.get(target).cflag.get(223) <= 1 || era_flag.kojo_switch == 2) { // 变异：回退误读 223',
     tests: ['kojo-k15-clever'],
     must_mention: 'それ以外条件读 CFLAG:303',
+    engine: true,
   },
   {
     desc: 'M13329 K15 自己扒开二次写回胸爱抚 CFLAG:306（#654）',
@@ -30967,6 +31262,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '        EraChara.get(target).cflag.set(306, 5) ; // 变异：回退误写 306',
     tests: ['kojo-k15-clever'],
     must_mention: '二回目以降读写 CFLAG:308',
+    engine: true,
   },
   {
     desc: 'M13330 K15 乳交二回目条件回退误读 CFLAG:332（#654）',
@@ -30976,6 +31272,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '        (EraChara.get(target).cflag.get(332) <= 5 || era_flag.kojo_switch == 2) // 变异：回退误读 332',
     tests: ['kojo-k15-clever'],
     must_mention: '二回目条件读 CFLAG:333',
+    engine: true,
   },
   {
     desc: 'M13331 K15 鞭それ以外条件回退误读骑乘位 CFLAG:335（#654）',
@@ -30988,6 +31285,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '      } else if (EraChara.get(target).cflag.get(335) <= 1 || era_flag.kojo_switch == 2) { // 变异：回退误读 335',
     tests: ['kojo-k15-clever'],
     must_mention: 'それ以外条件读 CFLAG:342',
+    engine: true,
   },
   {
     desc: 'M13332 K15 深喉二回目条件回退误读 CFLAG:363（#654）',
@@ -30997,6 +31295,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '        (EraChara.get(target).cflag.get(363) <= 4 || era_flag.kojo_switch == 2) // 变异：回退误读 363',
     tests: ['kojo-k15-clever'],
     must_mention: '二回目条件与写入都是 CFLAG:365',
+    engine: true,
   },
   {
     desc: 'M13333 K15 兽奸眼罩着脱条件回退误读 CFLAG:338（#654）',
@@ -31007,6 +31306,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       (EraChara.get(target).cflag.get(338) < 3 || era_flag.kojo_switch == 2) // 变异：回退误读 338`,
     tests: ['kojo-k15-clever'],
     must_mention: '条件与写入都是 CFLAG:444',
+    engine: true,
   },
   {
     desc: 'M13334 K11 COM27 淫乱档条件回退误读 CFLAG:327（#654）',
@@ -31763,6 +32063,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)`,
     tests: ['kojo-k15-clever'],
     must_mention: '侍奉精神Lv3以上档不再要求爱慕',
+    engine: true,
   },
   {
     desc: 'M13671 K12 SELECTCOM:56 交谈无摄像首档回退误读爱慕（#688）',
@@ -31868,17 +32169,16 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.printAndWait(
-          \`「本宫……知道了啊……稍微弄一下也不是不可以……为什么会要本宫做这种事……切」\`,`,
+        await k903_com_kojo['com-30-10']();`,
     replace: `      } else if (
         EraChara.get(target).talent.get(85) == 1 && // 变异：三档回退为爱慕＋侍奉
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.printAndWait(
-          \`「本宫……知道了啊……稍微弄一下也不是不可以……为什么会要本宫做这种事……切」\`,`,
+        await k903_com_kojo['com-30-10']();`,
     tests: ['kojo-k903-garde'],
     must_mention: '侍奉精神档回到三档',
+    engine: true,
   },
   {
     desc: 'M13678 K903 DOG_KOJO_903 SC30 手淫侍奉精神档回退加回 TALENT:85（#688 补查）',
@@ -31887,15 +32187,16 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.printAndWait(\`「为什么要强迫本宫……做这种肮脏的事情！」\`);`,
+        await k903_dog_kojo['dog-122']();`,
     replace: `      } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) == 1 && // 变异：回退加回爱慕
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.printAndWait(\`「为什么要强迫本宫……做这种肮脏的事情！」\`);`,
+        await k903_dog_kojo['dog-122']();`,
     tests: ['kojo-k903-garde'],
     must_mention: '侍奉精神Lv3以上档不再要求爱慕',
+    engine: true,
   },
   {
     desc: 'M13679 K19 SELECTCOM:30 手淫侍奉精神档回退加回 TALENT:85（#688 补查）',
@@ -31909,6 +32210,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)`,
     tests: ['kojo-k19-fia'],
     must_mention: '侍奉精神Lv3以上档不再要求爱慕',
+    engine: true,
   },
   {
     desc: 'M13681 K19 SELECTCOM:19 肛珠五档档位回退误读尻穴狂（#688 补查）',
@@ -31925,6 +32227,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
             era_flag.kojo_switch == 2)`,
     tests: ['kojo-k19-fia'],
     must_mention: '尻穴狂档（TALENT:77）不再叠加淫乱要求',
+    engine: true,
   },
   {
     desc: 'M13683 K19 SELF_KOJO 调教后自慰尻穴狂档回退叠回淫乱（#688 补查）',
@@ -31938,6 +32241,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
         (EraChara.get(target).cflag.get(261) <= 4 || era_flag.kojo_switch == 2)`,
     tests: ['kojo-k19-fia'],
     must_mention: '尻穴狂档（TALENT:77）不再叠加淫乱要求',
+    engine: true,
   },
   // —— #711：K15 暗器菜单的纯文本选项改按钮 ——
   {
@@ -31949,6 +32253,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       await era.print(\`『2』偏头闪躲 ( 按 2 + Enter )\`);`,
     tests: ['kojo-k15-clever'],
     must_mention: '两枚按钮：编号、正文与颜色',
+    engine: true,
   },
   {
     desc: 'M14311 K15 暗器菜单的按钮之后夹一次等键（白名单被清空）',
@@ -31962,6 +32267,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       const result0 = await era.input(); // TINPUT 1000, 1`,
     tests: ['kojo-k15-clever'],
     must_mention: '初调教暗器的越界输入必须被引擎拒收',
+    engine: true,
   },
   {
     desc: 'M14550 K0 首次口上221的Lv2门槛降为Lv1',
@@ -32459,6 +32765,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '// 变异：K15 不进工厂',
     tests: ['kojo-k15-clever'],
     must_mention: '初调教暗器：选 2 偏头闪躲 → 恭顺珠 +50、CFLAG:201=1',
+    engine: true,
   },
   {
     desc: 'M15584 K15 的指令分支钩子转交到迁移前的 COM 本体失败（改指别的本体）',
@@ -32470,6 +32777,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
       '  async select_com(rand) {\n    return k15_kojo2(rand); // 变异：改指别的本体\n  }',
     tests: ['kojo-k15-clever'],
     must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
+    engine: true,
   },
   {
     desc: 'M15585 K903 不进工厂（run_kojo 找不到实例，嘉德的口上整体回落旧族）',
@@ -32478,6 +32786,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '// 变异：K903 不进工厂',
     tests: ['kojo-k903-garde'],
     must_mention: 'EVENTEND 调教结束正文只执行一次',
+    engine: true,
   },
 
   {
@@ -32710,6 +33019,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   }`,
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 0 爱抚首回合：输出并将 CFLAG:301 从 0 推进到 1',
+    engine: true,
   },
   {
     desc: 'M18520 K19 的语尾钩子不转交本体（gobi_koujo 返回空串）（#858）',
@@ -33172,6 +33482,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '  async com_99(rand) { // 变异：方法名错',
     tests: ['kojo-k15-clever'],
     must_mention: '爱抚初回（CFLAG:301==0 且 MARK:2<2）：嫌弃 + 推进到 1',
+    engine: true,
   },
   {
     desc: 'M18679 K15 头部检查不接线（header_checks 改名，跳过判定全部失守）（#864）',
@@ -33180,6 +33491,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '  async header_check(rand) { // 变异：检查不接线',
     tests: ['kojo-k15-clever'],
     must_mention: '口塞（TEQUIP:45 且非指令45）：静默跳过',
+    engine: true,
   },
   {
     desc: 'M18680 K19 指令方法名写错（com_0 改 com_99，爱抚静默）（#864）',
@@ -33188,6 +33500,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '  async com_99(rand) { // 变异：方法名错',
     tests: ['kojo-k19-fia'],
     must_mention: 'SELECTCOM 0 爱抚首回合：输出并将 CFLAG:301 从 0 推进到 1',
+    engine: true,
   },
   {
     desc: 'M18681 K19 头部检查不接线（header_checks 改名，跳过判定全部失守）（#864）',
@@ -33196,6 +33509,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '  async header_check(rand) { // 变异：检查不接线',
     tests: ['kojo-k19-fia'],
     must_mention: 'KOJO_MESSAGE_COM 头部检查：助手调教静默跳过',
+    engine: true,
   },
   {
     desc: 'M18682 K903 指令方法名写错（com_0 改 com_99，爱抚静默）（#864）',
@@ -33205,6 +33519,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     tests: ['kojo-k903-garde'],
     must_mention:
       '全部活动 SELECTCOM 初次分支均可命中并推进对应 CFLAG（穿卸分列）',
+    engine: true,
   },
   {
     desc: 'M18683 K903 头部检查不接线（header_checks 改名，跳过判定全部失守）（#864）',
@@ -33213,5 +33528,6 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     replace: '  async header_check(rand) { // 变异：检查不接线',
     tests: ['kojo-k903-garde'],
     must_mention: 'COM 仅五道检查活动：口塞、失神、DOG、触手、死斗场',
+    engine: true,
   },
 ];

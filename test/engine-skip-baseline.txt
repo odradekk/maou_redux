@@ -292,4 +292,12 @@
 # 成熟出售）、tequip-model 1（死斗场地位置位走 COLOSSEUM 支）。其中 kojo-system #213
 # 与 sell-maturo 14 个口上两条已被 #895 门控覆盖，不重复计：净 +8（+128 + 8 = 136）。
 # 1158 + 136 = 1294。
-1294
+# #894（K15/K903/K19 口上正文推广迁进 .kojo，K904 随 K19）：合并 #897 后按
+# ERE_ENGINE_ASAR=none npm test 实测 # skipped：1158 -> 1306（+148）。构成：
+# kojo-k15-clever +92、kojo-k903-garde +21、kojo-k19-fia +33（三个测试文件整
+# 文件引擎门控——正文在 .kojo 篇目里，装载与迁移器回放要走引擎自己的解析器）；
+# sale-chara +2（「调教外事件码能抵达角色出售口上」与「菲娅两份 SELF_KOJO：
+# 出售分支按售价而非调教后性交次数分档」——K19/K904 的出售口上正文在 .kojo
+# 里，执行它要引擎解析器）。有引擎 present 基线仍为 0。计数依据：
+# ERE_ENGINE_ASAR=none npm test 实测 7319 = 6013 过 + 1306 跳过 + 0 挂。
+1442
