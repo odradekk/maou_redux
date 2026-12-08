@@ -924,6 +924,7 @@ export default [
     find: '  if (kojo_event.first_kiss_event == 6) {',
     replace: "  if ((era.get('tflag:13') || 0) == 6) {",
     tests: ['sale-chara'],
+    engine: true, // 守护用例（sale-chara 的 K4 出售口上）在 .kojo 迁移后引擎门控
     must_mention: 'K4/K7 在调教外从事件上下文取得出售事件码',
   },
   {
