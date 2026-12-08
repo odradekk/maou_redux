@@ -31944,8 +31944,8 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
     file: 'ere/kojo/kojo-k10-club.js',
     find: '  async select_com(rand) {\n    return run_select_com(this, rand);\n  }',
     replace: '  async select_com() {\n    return 0; // 变异：不转交\n  }',
-    tests: ['kojo-wiring'],
-    must_mention: '定义了却没人转交',
+    tests: ['kojo-k10-club'],
+    must_mention: 'SELECTCOM==0（爱抚）初回',
   },
   {
     desc: 'M15573 K9 的语尾钩子不转交（语尾恒空串，调用方那一行照常结束）',
