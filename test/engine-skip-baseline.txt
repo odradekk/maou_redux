@@ -136,7 +136,7 @@
 # train-static-tables/variable-yml 的逐字段比对用例）与新增 chara-load 的 8 个
 # 引擎门控用例对冲后，现为 70（6923 = 6853 过 + 70 跳过 + 0 挂，
 # ERE_ENGINE_ASAR=none 实测）。
-104
+148
 # #835（四张表移出静态数据）复测：−5（chara-name-list.test.js 的六个引擎门控
 # 用例里留 1 个）——固定的 3,264 条固定名搬成 ere/data/chara-name-const.js 的
 # 常量表后，「NameList.yml 装载零告警」「引擎真寻址读出真名字」「三种范围各
@@ -222,3 +222,14 @@
 # 「addCharacter 后声明列预置 0、未声明列 undefined」与「item:<N> 与 item:hold:<N>
 # 是同一个槽」，都驱动真 resetData / addCharacter / raw / setVar）。102 + 2 = 104。
 # 计数依据：ERE_ENGINE_ASAR=none npm test 实测 7393 = 7289 过 + 104 跳过 + 0 挂。
+# #892（K14 口上正文试点迁进 .kojo）：+43（kojo-k14-nobleman.test.js 整文件
+# 引擎门控——口上正文在 .kojo 篇目里，夹具装载要走引擎自己的解析器
+# （#891 的 compile_kojo 链路）；无引擎环境 43 条全部跳过，有引擎环境照常
+# 一条不少跑，所以 present 基线仍是 0）。104 + 43 = 147。
+# 计数依据：ERE_ENGINE_ASAR=none node --test 实测 kojo-k14-nobleman.test.js
+# 43 跳过，其余文件不变。
+# #892 补 +1：event-ending2-2d-e2e 的「2D 模式新档走到 ENDING_2」在 TURNEND
+# 里会走到 ENTERENEMY 的貴公子口上（正文已进 .kojo），无引擎时整条跳过。
+# 其余「只加载/注册 main-loop」的测试不受影响：夹具在没有引擎解析器时把
+# .kojo 模块换成惰性模块（装载只登记路径，第一次取用篇目才编译并报错），
+# 引擎依赖收敛到真正执行口上的那一下。147 + 1 = 148。

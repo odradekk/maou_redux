@@ -72,6 +72,7 @@ export default [
       'EraChara.get(target).param.get(10) + EraChara.get(target).delta.get(8)',
     tests: ['kojo-k14-nobleman'],
     must_mention: '首次耻情 Lv2 置 223=1',
+    engine: true,
   },
   {
     // 同 M10705：取值点已从门面手写区搬到 k14 本体。
@@ -82,6 +83,7 @@ export default [
       'EraChara.get(target).param.get(8) + EraChara.get(target).delta.get(10)',
     tests: ['kojo-k14-nobleman'],
     must_mention: '首次恐怖 Lv2 置 224=1',
+    engine: true,
   },
   {
     desc: 'M11575 era_modsave 的卖淫影响循环错向（0 → 2，#547）',

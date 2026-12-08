@@ -8,14 +8,20 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+const { test: node_test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
 const {
   load_modules,
   register_handlers,
 } = require('./helpers/event-registration');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
 const { preset_chara_0, join_slave_chara } = require('./helpers/chara');
+
+// 口上正文已搬进 .kojo（#892）：装载篇目要用引擎自己的解析器（#891 的夹具
+// 链路），无引擎环境整文件跳过，跳过数进 test/engine-skip-baseline.txt 的基线。
+const engine = load_engine_bundle();
+const test = engine ? node_test : node_test.skip;
 
 // 世界底座：貴公子（素质 174 → GET_KOJO_NUM = 114 → 分发 key 14）入列调教
 async function setup_k14(seed) {
@@ -210,7 +216,13 @@ test('K14_KOJO2 淫乱档：RAND 三选一（rand=0 时首句）', async () => {
     f.store.set('talent:20:122', 1);
   });
   const { k14_kojo2 } = fixture.load_module('kojo/kojo-k14-nobleman');
-  await k14_kojo2(() => 0); // rand 恒 0 → 首句
+  // 随机三选一在篇目里由引擎的 Math.random 抽取（#890 结论 2：夹具换定序随机源）
+  fixture.override_math_random(() => 0);
+  try {
+    await k14_kojo2(() => 0);
+  } finally {
+    fixture.restore_math_random();
+  }
   assert.equal(
     fixture.text_lines()[0],
     '「啊~，魔王大人~，我啊…，一直都在这里等待着您的到来呢~」',
@@ -488,7 +500,13 @@ test('DUNGEON_ATTACK 侵攻中（CFLAG:1==2）反抗的（TALENT:11）：威势�
     f.store.set('talent:20:11', 1);
   });
   const { dungeon_attack_k14 } = fixture.load_module('kojo/kojo-k14-nobleman');
-  await dungeon_attack_k14({ target: 20 }, () => 0);
+  // 三选一在篇目里由引擎的 Math.random 抽取（#890 结论 2：夹具换定序随机源）
+  fixture.override_math_random(() => 0);
+  try {
+    await dungeon_attack_k14({ target: 20 }, () => 0);
+  } finally {
+    fixture.restore_math_random();
+  }
   assert.ok(fixture.text_lines().length >= 1);
   assert.ok(
     fixture.text_lines().some((l) => l.includes('怪物') || l.includes('不净')),

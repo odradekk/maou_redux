@@ -140,6 +140,45 @@ engine_test('.kojo 篇目装载：引擎解析器生成的函数经夹具执行'
   );
 });
 
+// —— 无引擎时的装载边界（#892 试点）——
+
+test('无引擎：装载 .kojo 只登记路径，取用篇目时才抛「需要引擎」', () => {
+  // 口上正文搬进 .kojo 后，游戏模块会在顶层 require 篇目：若装载期就要求引擎，
+  // 只加载/注册 main-loop 的测试在没有引擎的环境里会整片失败（#892 实测 46 例）。
+  // 夹具因此把无引擎时的 .kojo 模块换成惰性模块——这里起子进程锁住那条边界：
+  // 装载成功、第一次取用才报缺引擎，且错误说的是引擎而不是别的。
+  const probe = `
+    const { create_era_fixture } = require(${JSON.stringify(path.join(REPO_ROOT, 'test', 'helpers', 'era-fixture.js'))});
+    create_era_fixture();
+    let loaded;
+    try {
+      loaded = typeof require(${JSON.stringify(SAMPLE_KOJO)});
+    } catch (error) {
+      console.log('LOAD_THROW=' + error.message);
+    }
+    if (loaded !== undefined) {
+      try {
+        require(${JSON.stringify(SAMPLE_KOJO)})['问候'];
+        console.log('LOAD=' + loaded + ' USE=NO_THROW');
+      } catch (error) {
+        const kind = error.message.includes('需要引擎') ? 'ENGINE' : 'OTHER';
+        console.log('LOAD=' + loaded + ' USE=' + kind);
+      }
+    }
+  `;
+  const result = spawnSync(process.execPath, ['-e', probe], {
+    encoding: 'utf8',
+    env: { ...process.env, ERE_ENGINE_ASAR: 'none' },
+    timeout: 30_000,
+    killSignal: 'SIGKILL',
+  });
+  assert.equal(
+    result.stdout.trim(),
+    'LOAD=object USE=ENGINE',
+    `${result.stdout}${result.stderr}`,
+  );
+});
+
 // —— CI 用的口上检查（不依赖引擎，但依赖 node_modules 里的 yamljs）——
 
 /**
