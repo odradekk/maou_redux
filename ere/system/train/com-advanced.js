@@ -24,6 +24,15 @@ const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { adv_com_family, get_adv_com } = require('#/system/train/com-adv');
 const { confirm_condom } = require('#/system/train/com-condom');
 const { com_able_family, com_family } = require('#/system/train/com-family');
+const {
+  add_abl_check,
+  add_dirty_check,
+  add_item_check,
+  add_mark_check,
+  add_palam_check,
+  add_talent_check,
+  judge_tail,
+} = require('#/system/train/action-check');
 const { com_order } = require('#/system/train/com-order');
 const {
   com_after_vagina_sex,
@@ -988,14 +997,6 @@ function palam_ladder(value) {
   return 5;
 }
 
-function append_term(parts, state, label, amount) {
-  if (state.s) parts.push(amount >= 0 ? ' + ' : ' - ');
-  else if (amount < 0) parts.push(' - ');
-  parts.push(`${label}(${Math.abs(amount)})`);
-  state.a += amount;
-  state.s = 1;
-}
-
 function dirty_penalty_122(com_context) {
   const { target: cid, player } = com_context;
   let y = 0;
@@ -1014,64 +1015,40 @@ async function order122(com_context) {
   const { a, s, parts } = await com_order(0, 0);
   const state = { a, s };
   if (abl(cid, 11)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 11)}LV${abl(cid, 11)}`,
-      abl(cid, 11) * 2,
-    );
+    add_abl_check(parts, state, cid, 11, 2);
   }
   if (abl(cid, 16)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 16)}LV${abl(cid, 16)}`,
-      abl(cid, 16) * 4,
-    );
+    add_abl_check(parts, state, cid, 16, 4);
   }
   if (abl(cid, 32)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 32)}LV${abl(cid, 32)}`,
-      abl(cid, 32),
-    );
+    add_abl_check(parts, state, cid, 32, 1);
   }
   const mark1 = Math.floor(EraChara.get(cid).mark.get(1));
   if (mark1) {
-    append_term(parts, state, `${name_of('markname', 1)}LV${mark1}`, mark1 * 2);
+    add_mark_check(parts, state, cid, 1, 2);
   }
   const lust = palam_ladder(palam(cid, 5));
   if (lust) {
-    append_term(parts, state, `${name_of('palamname', 5)}LV${lust}`, lust * 3);
+    add_palam_check(parts, state, cid, 5, 3);
   }
-  if (tal(cid, 35)) append_term(parts, state, name_of('talentname', 35), -1);
-  if (tal(cid, 71)) append_term(parts, state, name_of('talentname', 71), -3);
+  if (tal(cid, 35)) add_talent_check(parts, state, cid, 35, -1);
+  if (tal(cid, 71)) add_talent_check(parts, state, cid, 71, -3);
   if (tal(cid, 82) && tal(player, 122)) {
-    append_term(parts, state, name_of('talentname', 82), -7);
+    add_talent_check(parts, state, cid, 82, -7);
   }
   if (tal(cid, 85) && !era_flag.assiplay) {
-    append_term(parts, state, name_of('talentname', 85), 3);
+    add_talent_check(parts, state, cid, 85, 3);
     state.s = 3; // 置符号旗标（数值沿用 3）
   }
   if (tal(player, 121)) {
-    append_term(parts, state, name_of('talentname', 121), 8);
+    add_talent_check(parts, state, player, 121, 8);
   }
   if (tequip(cid, 21)) {
-    append_term(parts, state, name_of('itemname', 26), 6);
+    add_item_check(parts, state, 26, 6);
   }
   const y = dirty_penalty_122(com_context);
-  if (y) {
-    const dirty_label = tal(cid, 61)
-      ? `脏、${name_of('talentname', 61)}`
-      : tal(cid, 62)
-        ? `脏、${name_of('talentname', 62)}`
-        : '脏';
-    append_term(parts, state, dirty_label, -y);
-  }
-  parts.push(` = ${state.a}`);
-  parts.push(state.a < 20 ? ' < ' : state.a === 20 ? ' = ' : ' > ');
-  parts.push('实行值20');
+  if (y) add_dirty_check(parts, state, cid, y);
+  judge_tail(parts, state.a, 20);
   era.print(parts.join(''));
   await era.waitAnyKey();
   return state.a >= 20;
@@ -1211,62 +1188,38 @@ async function order123(com_context, y) {
   const { a, s, parts } = await com_order(0, 0);
   const state = { a, s };
   if (abl(cid, 11)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 11)}LV${abl(cid, 11)}`,
-      abl(cid, 11),
-    );
+    add_abl_check(parts, state, cid, 11, 1);
   }
   if (abl(cid, 16)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 16)}LV${abl(cid, 16)}`,
-      abl(cid, 16) * 4,
-    );
+    add_abl_check(parts, state, cid, 16, 4);
   }
   if (abl(cid, 32)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 32)}LV${abl(cid, 32)}`,
-      abl(cid, 32) * 3,
-    );
+    add_abl_check(parts, state, cid, 32, 3);
   }
   const mark1 = Math.floor(EraChara.get(cid).mark.get(1));
   if (mark1) {
-    append_term(parts, state, `${name_of('markname', 1)}LV${mark1}`, mark1);
+    add_mark_check(parts, state, cid, 1, 1);
   }
   const lust = palam_ladder(palam(cid, 5));
   if (lust) {
-    append_term(parts, state, `${name_of('palamname', 5)}LV${lust}`, lust);
+    add_palam_check(parts, state, cid, 5, 1);
   }
-  if (tal(cid, 35)) append_term(parts, state, name_of('talentname', 35), -3);
-  if (tal(cid, 61)) append_term(parts, state, name_of('talentname', 61), 1);
-  if (tal(cid, 62)) append_term(parts, state, name_of('talentname', 62), -3);
-  if (tal(cid, 63)) append_term(parts, state, name_of('talentname', 63), 6);
-  if (tal(cid, 71)) append_term(parts, state, name_of('talentname', 71), -3);
+  if (tal(cid, 35)) add_talent_check(parts, state, cid, 35, -3);
+  if (tal(cid, 61)) add_talent_check(parts, state, cid, 61, 1);
+  if (tal(cid, 62)) add_talent_check(parts, state, cid, 62, -3);
+  if (tal(cid, 63)) add_talent_check(parts, state, cid, 63, 6);
+  if (tal(cid, 71)) add_talent_check(parts, state, cid, 71, -3);
   if (tal(cid, 82) && tal(player, 122)) {
-    append_term(parts, state, name_of('talentname', 82), -12);
+    add_talent_check(parts, state, cid, 82, -12);
   }
   if (tal(cid, 85) && !era_flag.assiplay) {
-    append_term(parts, state, name_of('talentname', 85), 5);
+    add_talent_check(parts, state, cid, 85, 5);
   }
   if (tal(player, 121)) {
-    append_term(parts, state, name_of('talentname', 121), 8);
+    add_talent_check(parts, state, player, 121, 8);
   }
-  if (y) {
-    const dirty_label = tal(cid, 61)
-      ? `脏、${name_of('talentname', 61)}`
-      : tal(cid, 62)
-        ? `脏、${name_of('talentname', 62)}`
-        : '脏';
-    append_term(parts, state, dirty_label, -y);
-  }
-  parts.push(` = ${state.a}`);
-  parts.push(state.a < 36 ? ' < ' : state.a === 36 ? ' = ' : ' > ');
-  parts.push('实行值36');
+  if (y) add_dirty_check(parts, state, cid, y);
+  judge_tail(parts, state.a, 36);
   era.print(parts.join(''));
   await era.waitAnyKey();
   return state.a >= 36;
@@ -1454,65 +1407,41 @@ async function order124(com_context, y) {
   const { a, s, parts } = await com_order(0, 0);
   const state = { a, s };
   if (abl(cid, 11)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 11)}LV${abl(cid, 11)}`,
-      abl(cid, 11),
-    );
+    add_abl_check(parts, state, cid, 11, 1);
   }
   if (abl(cid, 16)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 16)}LV${abl(cid, 16)}`,
-      abl(cid, 16) * 4,
-    );
+    add_abl_check(parts, state, cid, 16, 4);
   }
   if (abl(cid, 32)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 32)}LV${abl(cid, 32)}`,
-      abl(cid, 32) * 3,
-    );
+    add_abl_check(parts, state, cid, 32, 3);
   }
   const mark1 = Math.floor(EraChara.get(cid).mark.get(1));
   if (mark1) {
-    append_term(parts, state, `${name_of('markname', 1)}LV${mark1}`, mark1);
+    add_mark_check(parts, state, cid, 1, 1);
   }
   const lust = palam_ladder(palam(cid, 5));
   if (lust) {
-    append_term(parts, state, `${name_of('palamname', 5)}LV${lust}`, lust);
+    add_palam_check(parts, state, cid, 5, 1);
   }
-  if (tal(cid, 35)) append_term(parts, state, name_of('talentname', 35), -1);
-  if (tal(cid, 61)) append_term(parts, state, name_of('talentname', 61), 1);
-  if (tal(cid, 62)) append_term(parts, state, name_of('talentname', 62), -3);
-  if (tal(cid, 63)) append_term(parts, state, name_of('talentname', 63), 6);
-  if (tal(cid, 71)) append_term(parts, state, name_of('talentname', 71), -1);
+  if (tal(cid, 35)) add_talent_check(parts, state, cid, 35, -1);
+  if (tal(cid, 61)) add_talent_check(parts, state, cid, 61, 1);
+  if (tal(cid, 62)) add_talent_check(parts, state, cid, 62, -3);
+  if (tal(cid, 63)) add_talent_check(parts, state, cid, 63, 6);
+  if (tal(cid, 71)) add_talent_check(parts, state, cid, 71, -1);
   if (tal(cid, 82) && tal(player, 122)) {
-    append_term(parts, state, name_of('talentname', 82), -12);
+    add_talent_check(parts, state, cid, 82, -12);
   }
   if (tal(cid, 85) && !era_flag.assiplay) {
-    append_term(parts, state, name_of('talentname', 85), 5);
+    add_talent_check(parts, state, cid, 85, 5);
   }
   if (tal(player, 121)) {
-    append_term(parts, state, name_of('talentname', 121), 8);
+    add_talent_check(parts, state, player, 121, 8);
   }
   if (tequip(cid, 89) && tal(cid, 136) === 0) {
-    append_term(parts, state, name_of('itemname', 22), -15);
+    add_item_check(parts, state, 22, -15);
   }
-  if (y) {
-    const dirty_label = tal(cid, 61)
-      ? `脏、${name_of('talentname', 61)}`
-      : tal(cid, 62)
-        ? `脏、${name_of('talentname', 62)}`
-        : '脏';
-    append_term(parts, state, dirty_label, -y);
-  }
-  parts.push(` = ${state.a}`);
-  parts.push(state.a < 40 ? ' < ' : state.a === 40 ? ' = ' : ' > ');
-  parts.push('实行值40');
+  if (y) add_dirty_check(parts, state, cid, y);
+  judge_tail(parts, state.a, 40);
   era.print(parts.join(''));
   await era.waitAnyKey();
   return state.a >= 40;
@@ -1687,87 +1616,53 @@ async function order125(com_context, y) {
   const { a, s, parts } = await com_order(0, 0);
   const state = { a, s };
   if (abl(cid, 11)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 11)}LV${abl(cid, 11)}`,
-      abl(cid, 11),
-    );
+    add_abl_check(parts, state, cid, 11, 1);
   }
   if (abl(cid, 16)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 16)}LV${abl(cid, 16)}`,
-      abl(cid, 16) * 4,
-    );
+    add_abl_check(parts, state, cid, 16, 4);
   }
   if (abl(cid, 32)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 32)}LV${abl(cid, 32)}`,
-      abl(cid, 32) * 3,
-    );
+    add_abl_check(parts, state, cid, 32, 3);
   }
   if (abl(cid, 17)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 17)}LV${abl(cid, 17)}`,
-      abl(cid, 17) * 4,
-    );
+    add_abl_check(parts, state, cid, 17, 4);
   }
   if (abl(cid, 31)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 31)}LV${abl(cid, 31)}`,
-      abl(cid, 31) * 3,
-    );
+    add_abl_check(parts, state, cid, 31, 3);
   }
   const mark1 = Math.floor(EraChara.get(cid).mark.get(1));
   if (mark1) {
-    append_term(parts, state, `${name_of('markname', 1)}LV${mark1}`, mark1);
+    add_mark_check(parts, state, cid, 1, 1);
   }
   const lust = palam_ladder(palam(cid, 5));
   if (lust) {
-    append_term(parts, state, `${name_of('palamname', 5)}LV${lust}`, lust);
+    add_palam_check(parts, state, cid, 5, 1);
   }
-  if (tal(cid, 20)) append_term(parts, state, name_of('talentname', 20), -5);
-  if (tal(cid, 35)) append_term(parts, state, name_of('talentname', 35), -1);
-  if (tal(cid, 61)) append_term(parts, state, name_of('talentname', 61), 1);
-  if (tal(cid, 62)) append_term(parts, state, name_of('talentname', 62), -3);
-  if (tal(cid, 63)) append_term(parts, state, name_of('talentname', 63), 6);
-  if (tal(cid, 71)) append_term(parts, state, name_of('talentname', 71), -1);
+  if (tal(cid, 20)) add_talent_check(parts, state, cid, 20, -5);
+  if (tal(cid, 35)) add_talent_check(parts, state, cid, 35, -1);
+  if (tal(cid, 61)) add_talent_check(parts, state, cid, 61, 1);
+  if (tal(cid, 62)) add_talent_check(parts, state, cid, 62, -3);
+  if (tal(cid, 63)) add_talent_check(parts, state, cid, 63, 6);
+  if (tal(cid, 71)) add_talent_check(parts, state, cid, 71, -1);
   if (tal(cid, 82) && tal(player, 122)) {
-    append_term(parts, state, name_of('talentname', 82), -12);
+    add_talent_check(parts, state, cid, 82, -12);
   }
   if (tal(cid, 85) && !era_flag.assiplay) {
-    append_term(parts, state, name_of('talentname', 85), 5);
+    add_talent_check(parts, state, cid, 85, 5);
   }
   if (tal(player, 121)) {
-    append_term(parts, state, name_of('talentname', 121), 8);
+    add_talent_check(parts, state, player, 121, 8);
   }
   if (tequip(cid, 89) && tal(cid, 136) === 0) {
-    append_term(parts, state, name_of('itemname', 22), -15);
+    add_item_check(parts, state, 22, -15);
   }
-  if (y) {
-    const dirty_label = tal(cid, 61)
-      ? `脏、${name_of('talentname', 61)}`
-      : tal(cid, 62)
-        ? `脏、${name_of('talentname', 62)}`
-        : '脏';
-    append_term(parts, state, dirty_label, -y);
-  }
+  if (y) add_dirty_check(parts, state, cid, y);
   let v = 50;
   if (tequip(cid, 53)) v += 10;
   if (tequip(cid, 18)) v += 3;
   if (tequip(cid, 11)) v += 5;
   if (tequip(cid, 13)) v += 5;
-  parts.push(` = ${state.a}`);
-  parts.push(state.a < v ? ' < ' : state.a === v ? ' = ' : ' > ');
-  parts.push(`实行值${v}`);
+  judge_tail(parts, state.a, v);
   era.print(parts.join(''));
   await era.waitAnyKey();
   return state.a >= v;
@@ -3483,52 +3378,35 @@ async function order135(com_context) {
   const { a, s, parts } = await com_order(0, 0);
   const state = { a, s };
   if (abl(cid, 11)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 11)}LV${abl(cid, 11)}`,
-      abl(cid, 11) * 3,
-    );
+    add_abl_check(parts, state, cid, 11, 3);
   }
   if (abl(cid, 17)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 17)}LV${abl(cid, 17)}`,
-      abl(cid, 17) * 4,
-    );
+    add_abl_check(parts, state, cid, 17, 4);
   }
   if (abl(cid, 31)) {
-    append_term(
-      parts,
-      state,
-      `${name_of('ablname', 31)}LV${abl(cid, 31)}`,
-      abl(cid, 31) * 3,
-    );
+    add_abl_check(parts, state, cid, 31, 3);
   }
   const mark1 = Math.floor(EraChara.get(cid).mark.get(1));
   if (mark1) {
-    append_term(parts, state, `${name_of('markname', 1)}LV${mark1}`, mark1 * 3);
+    add_mark_check(parts, state, cid, 1, 3);
   }
   const lust = palam_ladder(palam(cid, 5));
   if (lust) {
-    append_term(parts, state, `${name_of('palamname', 5)}LV${lust}`, lust * 3);
+    add_palam_check(parts, state, cid, 5, 3);
   }
-  if (tal(cid, 20)) append_term(parts, state, name_of('talentname', 20), -5);
-  if (tal(cid, 35)) append_term(parts, state, name_of('talentname', 35), -5);
-  if (tal(cid, 36)) append_term(parts, state, name_of('talentname', 36), 2);
-  if (tal(cid, 60)) append_term(parts, state, name_of('talentname', 60), 5);
-  if (tal(cid, 70)) append_term(parts, state, name_of('talentname', 70), 5);
-  if (tal(cid, 71)) append_term(parts, state, name_of('talentname', 71), -5);
-  if (tal(cid, 89)) append_term(parts, state, name_of('talentname', 89), 10);
+  if (tal(cid, 20)) add_talent_check(parts, state, cid, 20, -5);
+  if (tal(cid, 35)) add_talent_check(parts, state, cid, 35, -5);
+  if (tal(cid, 36)) add_talent_check(parts, state, cid, 36, 2);
+  if (tal(cid, 60)) add_talent_check(parts, state, cid, 60, 5);
+  if (tal(cid, 70)) add_talent_check(parts, state, cid, 70, 5);
+  if (tal(cid, 71)) add_talent_check(parts, state, cid, 71, -5);
+  if (tal(cid, 89)) add_talent_check(parts, state, cid, 89, 10);
   if (tequip(cid, 21)) {
-    append_term(parts, state, name_of('itemname', 26), 8);
+    add_item_check(parts, state, 26, 8);
   }
   let v = 33;
   if (tequip(cid, 53)) v += 10;
-  parts.push(` = ${state.a}`);
-  parts.push(state.a < v ? ' < ' : state.a === v ? ' = ' : ' > ');
-  parts.push(`实行值${v}`);
+  judge_tail(parts, state.a, v);
   era.print(parts.join(''));
   await era.waitAnyKey();
   return state.a >= v;
