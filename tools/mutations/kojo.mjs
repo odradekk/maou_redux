@@ -23893,8 +23893,8 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M6207 get_ex_kojo_num 映射偏移 +900 改 +901（#248）',
     file: 'ere/system/chara/chara-ex.js',
-    find: '      get_ex_kojo_num_local = count + 900;',
-    replace: '      get_ex_kojo_num_local = count + 901;',
+    find: '      ex_kojo_num = count + 900;',
+    replace: '      ex_kojo_num = count + 901;',
     tests: ['kojo-system'],
     must_mention: 'EX_TALENT:102 → 口上编号 1002',
   },

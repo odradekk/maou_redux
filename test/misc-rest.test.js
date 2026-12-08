@@ -155,7 +155,7 @@ async function run_sensation_offer({
   };
 }
 
-test('chara_ex：扩展口上编号取最后命中项并保留静态局部，EX 素质名取自 yml 名字表', () => {
+test('chara_ex：扩展口上编号取最后命中项，EX 素质名取自 yml 名字表', () => {
   const fixture = create_era_fixture();
   const ex = fixture.load_module('system/chara/chara-ex');
 
@@ -165,7 +165,8 @@ test('chara_ex：扩展口上编号取最后命中项并保留静态局部，EX 
   fixture.store.set('ex_talent:17:223', 1);
   fixture.store.set('ex_talent:17:800', 1);
   assert.equal(ex.get_ex_kojo_num(17), 1700, '扫描包含上界 800 并取最后命中');
-  assert.equal(ex.get_ex_kojo_num(18), 1700);
+  // #881：无命中时返回 0，不残留上一次调用的结果（此前是模块级 let 的缺陷）
+  assert.equal(ex.get_ex_kojo_num(18), 0, '无 EX 素质的角色不得继承别人的编号');
 
   // 名字的唯一来源是 yml/Ex_Talent.yml（#834）：JS 侧没有名字表可初始化，
   // 直接按 <表>name:<序号> 读；未登记的序号回落空串，不是 undefined
@@ -173,6 +174,24 @@ test('chara_ex：扩展口上编号取最后命中项并保留静态局部，EX 
   assert.equal(ex.ex_talentname(104), '菲娅');
   assert.equal(ex.ex_talentname(904), '天神');
   assert.equal(ex.ex_talentname(999), '');
+});
+
+test('chara_ex：get_ex_kojo_num 每次从 0 起算（#881 残留上次结果的真缺陷）', () => {
+  const fixture = create_era_fixture();
+  const ex = fixture.load_module('system/chara/chara-ex');
+
+  // 先让扫描命中，把结果留在模块变量里
+  fixture.store.set('ex_talent:16:101', 1);
+  assert.equal(ex.get_ex_kojo_num(16), 1001);
+  // 再扫一个没有任何 EX 素质的角色：必须返回 0，而不是 1001
+  assert.equal(
+    ex.get_ex_kojo_num(18),
+    0,
+    '无命中时不得残留上一次的扩展口上编号',
+  );
+  // 反向再验一次：先空后中，仍按本次扫描结果返回
+  assert.equal(ex.get_ex_kojo_num(18), 0);
+  assert.equal(ex.get_ex_kojo_num(16), 1001);
 });
 
 test('add_chara_ex：16 被检查拦截，17 从精确下界进入分发', async () => {

@@ -34,24 +34,26 @@ const { emit } = require('#/system/event/registry');
 // 的同款约定，era_flag.js 的 target 语义注）；0 是魔王（真实角色号），
 // 不作哨兵。生命周期不超出单次 run_aftertrain 调用（defer 写、settle
 // 读并清），不进存档——与 event-aftertrain.js 的 leftover_* 同性质，
-// 不构成第二套持久状态（ADR-0001）。
-let pending_removal = -1;
+// 不构成第二套持久状态（ADR-0001）。承载对象由 run_aftertrain 创建、经
+// emit(EVENT.END, settlement) 作为参数进入链，不再落模块级（#881）。
 
 /**
  * 登记一个死于本场调教的目标（EVENTEND 死亡分支调用）：立即完成除名
  * 标记、指针清空、队伍移除与待结算珠清零；实际除名延迟到引擎收尾后，
  * 由 settle_train_death 冲账（顺序约束见文件头）。
  *
+ * @param {{pending_removal: number}} settlement run_aftertrain 创建、经
+ *   emit 传进 EVENTEND 链的收尾状态
  * @param {number} cid 死亡的调教目标（正数角色号）。0 是魔王、负数是
  *   「未选中」，都不是死亡删除对象——谁死了由 event-end.js 的死亡分支
  *   判定，本函数只做除名簿记，收到不可能的编号即契约破裂，当场炸出
  *   而不是静默半执行
  */
-function defer_train_death(cid) {
+function defer_train_death(settlement, cid) {
   if (cid <= 0) {
     throw new TypeError(`死亡登记收到非正角色号: ${cid}`);
   }
-  pending_removal = cid;
+  settlement.pending_removal = cid;
   // FLAG:200–299 的除名标记（普通勇者）；后代与范围外模板不落标记
   era_flag.mark_hero_removed(template_no_of(cid));
   // 指针清空是死亡的结果状态（进存档）；不再是跨文件的除名信号——
@@ -72,14 +74,16 @@ function defer_train_death(cid) {
  * name_reset 必须在除名之后——它按现存角色重建称呼字串，被删角色的
  * 行随重建消失。无登记时是空操作。
  *
+ * @param {{pending_removal: number}} settlement 与 defer_train_death 同一
+ *   个收尾状态
  * @returns {Promise<void>}
  */
-async function settle_train_death() {
-  if (pending_removal === -1) {
+async function settle_train_death(settlement) {
+  if (settlement.pending_removal === -1) {
     return;
   }
-  const cid = pending_removal;
-  pending_removal = -1;
+  const cid = settlement.pending_removal;
+  settlement.pending_removal = -1;
   era.removeCharacter(cid);
   await name_reset();
 }
@@ -111,10 +115,13 @@ function save_train_desire() {
  * @returns {Promise<string>} 下一游戏状态（EVENTEND 链的暂存转场目标）
  */
 async function run_aftertrain() {
-  const pending = await emit(EVENT.END);
+  // 死亡登记/冲账的待除名目标：本函数创建，经 emit 作为参数进入 EVENTEND
+  // 链（链内 defer_train_death 填），引擎收尾后由 settle_train_death 消费
+  const settlement = { pending_removal: -1 };
+  const pending = await emit(EVENT.END, settlement);
   save_train_desire();
   era.endTrain();
-  await settle_train_death();
+  await settle_train_death(settlement);
   return pending;
 }
 

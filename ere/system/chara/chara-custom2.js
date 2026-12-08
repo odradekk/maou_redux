@@ -21,9 +21,10 @@
  *     是「6 枚一行」的字符流排版；EraElectron 的等价物是每行一次
  *     `printMultiColumns`（page-save-load.js 的 PRINTFORMLC 先例），
  *     每格宽度按 24 列均分（24/6 = 4）。**LOCAL 的跨调用累加**（LOCAL
- *     函数调用时不初始化）
- *     落成模块级缓冲：`print_single_talent(-1)` 冲掉未满的一行并把计数归零
- *     ——`char_custom_talent_page` 入页时先调一次。
+ *     函数调用时不初始化）改成显式的行缓冲对象 `new_talent_row()`：一页内
+ *     由 `char_custom_talent_page` 创建、逐格传入 `print_single_talent`，
+ *     `print_single_talent(row, -1)` 冲掉未满的一行并把计数归零
+ *     ——入页时先调一次（#881）。
  *   - **素质名空串即不渲染**（`SIF STRLENS(TALENTNAME:ARG) < 1
  *     RETURN`）：该分支同时挡住计数（LOCAL 不 ++）。
  *   - **素质格的颜色**：`RESETCOLOR` / `SETCOLORBYNAME GRAY` 落按钮的
@@ -449,24 +450,23 @@ function char_custom_talent_deal(l_tal, cid, rand = default_rand) {
 // —— print_single_talent 与 char_custom_talent_page ——
 
 /**
- * 素质格的行缓冲：LOCAL 的跨调用累加。
- * 每次 `char_custom(…)` 进入前由 `char_custom_talent_page` 的入口 flush 归零。
+ * 素质格的行缓冲：一页内跨 `print_single_talent` 调用累加（原 LOCAL 的
+ * 跨调用累加，改成显式对象，由 `char_custom_talent_page` 持有并传参）。
+ * @returns {{cells: object[], cursor: number}} 空行缓冲
  */
-let pending_talents = [];
-let talent_cursor = 0;
+function new_talent_row() {
+  return { cells: [], cursor: 0 };
+}
 
 /** 冲掉未满一行的素质格（两次 `LOCAL % 6 == 0` 之间） */
-function flush_talent_row() {
-  if (pending_talents.length > 0) {
+function flush_talent_row(row) {
+  if (row.cells.length > 0) {
     // 每格宽度按本行格数均分（栅格 24 列）。下限 3 是排版保底，实际用不到
     // ——缓冲满 6 格即冲行，故本行至多 6 格，floor(24/6) = 4 恒 ≥ 3
     // （把 3 改大是等价变异，不是缺口）
-    const width = Math.max(
-      3,
-      Math.floor(GRID_COLUMNS / pending_talents.length),
-    );
+    const width = Math.max(3, Math.floor(GRID_COLUMNS / row.cells.length));
     era.printMultiColumns(
-      pending_talents.map((cell) => ({
+      row.cells.map((cell) => ({
         type: 'button',
         accelerator: cell.accelerator,
         content: cell.content,
@@ -476,7 +476,7 @@ function flush_talent_row() {
         },
       })),
     );
-    pending_talents = [];
+    row.cells = [];
   }
   era.setColor(''); // RESETCOLOR
 }
@@ -484,34 +484,35 @@ function flush_talent_row() {
 /**
  * print_single_talent：打印一枚素质按钮。
  *
+ * @param {{cells: object[], cursor: number}} row 行缓冲（`new_talent_row()`）
  * @param {number} [arg=-1] 素质下标；-1 是「冲行并归零」的哨兵
  * @param {number} cid 角色 ID
  * @returns {number} 已打印的累计格数（`RETURN LOCAL`；哨兵分支返回 0）
  */
-function print_single_talent(arg = -1, cid = era_flag.target) {
+function print_single_talent(row, arg = -1, cid = era_flag.target) {
   if (arg < 0) {
-    flush_talent_row();
-    talent_cursor = 0;
+    flush_talent_row(row);
+    row.cursor = 0;
     return 0;
   }
   // 未声明的素质没有名字，必须在读取名字前跳过。
   if (!era.get('talentkeys').includes(arg)) {
-    return talent_cursor;
+    return row.cursor;
   }
   const name = talentname(arg);
   if (strlens(name) < 1) {
-    return talent_cursor; // 无名素质不占格
+    return row.cursor; // 无名素质不占格
   }
-  pending_talents.push({
+  row.cells.push({
     accelerator: arg,
     content: name,
     color: talent(cid, arg) ? undefined : GRAY,
   });
-  talent_cursor += 1;
-  if (talent_cursor % TALENT_COLUMNS === 0) {
-    flush_talent_row();
+  row.cursor += 1;
+  if (row.cursor % TALENT_COLUMNS === 0) {
+    flush_talent_row(row);
   }
-  return talent_cursor;
+  return row.cursor;
 }
 
 /**
@@ -624,15 +625,16 @@ function expand_group(group, mode) {
  * @param {number} cid 角色 ID
  */
 function char_custom_talent_page(page = 0, mode = 0, cid = era_flag.target) {
-  print_single_talent(-1, cid); // 入页冲行（LOCAL = 0）
+  const row = new_talent_row();
+  print_single_talent(row, -1, cid); // 入页冲行（LOCAL = 0）
 
   const groups = TALENT_PAGE_GROUPS[page] ?? [];
   for (const group of groups) {
     era.print(group.title);
     for (const index of expand_group(group, mode)) {
-      print_single_talent(index, cid);
+      print_single_talent(row, index, cid);
     }
-    print_single_talent(-1, cid);
+    print_single_talent(row, -1, cid);
   }
 }
 
@@ -1163,6 +1165,7 @@ module.exports = {
   char_custom_talent_deal,
   char_custom_talent_page,
   print_single_talent,
+  new_talent_row,
   talent_empty_check,
   chara_first_xp,
   char_custom,

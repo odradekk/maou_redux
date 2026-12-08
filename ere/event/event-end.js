@@ -37,7 +37,7 @@ const { karma } = require('#/system/chara/chara-stats');
 const { EVENT } = require('#/data/event-name-const');
 const { palam_settled } = require('#/data/palam-level-const');
 
-async function handle_end_later() {
+async function handle_end_later(settlement) {
   era.print('调教结束了。');
   await era.waitAnyKey();
 
@@ -102,8 +102,9 @@ async function handle_end_later() {
   const target_willpower = EraChara.get(target).base.get(1) || 0;
   if (target_stamina < 1 && target !== 0) {
     // 死亡的机械步骤（除名登记/指针清空/队伍移除/待结算珠清零）收进
-    // 收尾协调器；实际除名在引擎收尾后冲账（时序约束见其文件头）
-    defer_train_death(target);
+    // 收尾协调器；实际除名在引擎收尾后冲账（时序约束见其文件头）。待除名
+    // 目标经 run_aftertrain 交来的 settlement 参数回传（#881）
+    defer_train_death(settlement, target);
     return begin(STATE.TURNEND); // —— 结束本函数，其后结算整段跳过
   } else if ((target_stamina < 1 || target_willpower < 1) && target === 0) {
     // 魔王换人的处理（调教目标 == 魔王且倒下：濒死/气力尽）——

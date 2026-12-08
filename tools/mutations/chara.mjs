@@ -21,8 +21,8 @@ export default [
     file: 'ere/system/chara/chara-make.js',
     find: `          era.printButton(
             \`印象 ： \${
-              character >= 0
-                ? talentname(GENERAL_CHARASTERISTICS[character])
+              appearance.character >= 0
+                ? talentname(GENERAL_CHARASTERISTICS[appearance.character])
                 : ''
             }\`,
             0,
@@ -34,7 +34,10 @@ export default [
   {
     desc: 'M11632 形象确认的 [1] 改发色按钮退回纯文本（实机敲不进 1）',
     file: 'ere/system/chara/chara-make.js',
-    find: `          era.printButton(\`发色 ： \${ARR_HAIRCOLOR[haircolor] ?? ''}\`, 1);`,
+    find: `          era.printButton(
+            \`发色 ： \${ARR_HAIRCOLOR[appearance.haircolor] ?? ''}\`,
+            1,
+          );`,
     replace: `          era.print('发色 ： '); // 变异：按钮退回纯文本`,
     tests: ['chara-make'],
     must_mention: '发色按钮正文带上当前发色名',
@@ -51,7 +54,7 @@ export default [
   {
     desc: 'M11635 character 的跨调用沿用删（#DIM 静态语义丢失，下次招募不预设）',
     file: 'ere/system/chara/chara-make.js',
-    find: `        if (character !== -1) {`,
+    find: `        if (appearance.character !== -1) {`,
     replace: `        if (false) { // 变异：上次选择不沿用`,
     tests: ['chara-make'],
     must_mention: 'character != -1 → set_charasteristic(新角色, 上次的选择)',
@@ -564,9 +567,9 @@ export default [
   {
     desc: 'M10608 性格预设写入点改「已加入数 - 1」（#487：set_charasteristic 写错人）',
     file: 'ere/system/chara/chara-make.js',
-    find: '        set_charasteristic(newchara, character); // 落上一次选定的性格',
+    find: '        set_charasteristic(newchara, appearance.character); // 落上一次选定的性格',
     replace:
-      '        set_charasteristic(era.getAddedCharacters().length - 1, character); // 变异',
+      '        set_charasteristic(era.getAddedCharacters().length - 1, appearance.character); // 变异',
     tests: ['chara-and-hair'],
     // 变异后随机补设仍会把 talent:3:160 写上（那一支先跑），红的是
     // 「2 号不该被写」
@@ -626,7 +629,7 @@ export default [
     file: 'ere/system/chara/chara-make.js',
     find: '        newchara = inport_cid; // 新角色的角色号',
     replace:
-      '        newchara = inport_cid; // 新角色的角色号\n        if (character !== -1) {\n          set_charasteristic(newchara, character); // 变异：异国也跑预设写入\n        }\n        if (haircolor > 0) {\n          set_haircolor(newchara, haircolor); // 变异：异国也跑预设写入\n        }',
+      '        newchara = inport_cid; // 新角色的角色号\n        if (appearance.character !== -1) {\n          set_charasteristic(newchara, appearance.character); // 变异：异国也跑预设写入\n        }\n        if (appearance.haircolor > 0) {\n          set_haircolor(newchara, appearance.haircolor); // 变异：异国也跑预设写入\n        }',
     tests: ['chara-name'],
     must_mention: '名单带来的性格未被覆盖',
   },
@@ -644,7 +647,7 @@ export default [
     file: 'ere/system/chara/chara-make.js',
     find: '        newchara = inport_cid; // 新角色的角色号',
     replace:
-      '        newchara = inport_cid; // 新角色的角色号\n        await chara_make(newchara, xingge, 0, rand_n, newchara); // 变异：异国也调 CHAR_MAKE',
+      '        newchara = inport_cid; // 新角色的角色号\n        await chara_make(newchara, 0, 0, rand_n, newchara); // 变异：异国也调 CHAR_MAKE',
     tests: ['chara-name'],
     // 拦它的是「异国分支不跑非异国段」的第一条断言：夹具补种魔王 0 后
     // 形象屏开得起来，变异多跑的那次 chara_make 才落在「等级被重置」上

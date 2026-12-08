@@ -40,8 +40,8 @@
  * 空操作占位（本身无文案，不是本工单遗漏）。
  *
  * COM87（穿环）的部位位域 P 跨 train_message_b 存活（单字母全局
- * 变量）；ere 侧用模块级 piercing_state 承载（com-caress.js 的
- * order_state 同款先例，单线程回合制下安全）。
+ * 变量）；ere 侧口上仍按 piercing-state.js 的模块对象读取（口上侧未迁，
+ * 见该文件头注）。
  */
 
 const era = require('#/era-electron');
@@ -1347,7 +1347,7 @@ async function com85({ target, player }) {
 }
 
 /** com87：穿环。跨 train_message_b 存活的部位
- * 位域 P（com-caress.js order_state 同款存活态；模块抽出见 piercing-state.js）。 */
+ * 位域 P（模块抽出见 piercing-state.js；口上侧直接读它，未随本票迁）。 */
 
 const PIERCING_BITS = [1, 2, 4, 8, 16, 32, 64];
 const PIERCING_INSTALL_V = {
