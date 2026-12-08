@@ -586,13 +586,6 @@ async function com2({ target, player }) {
 // —— 共用执行判定（com3 / com6 / com7；输出格式见文件头） ——
 
 /**
- * com3 / com6 的 A/V/Y 需要跨 train_message_b 调用保留。
- * B 分支 3 读 A/V（com3 判定段的累计值/门槛），com6 的 SOURCE:8 读 Y。
- * 调用顺序为「指令判定段 → train_message_b」，不会读取其他指令留下的状态。
- */
-const order_state = { a: 0, v: 0, y: 0 };
-
-/**
  * com3 的指令名行：装备前缀 + 手淫/自慰拼成一行。
  * @param {number} target 调教对象
  */
@@ -996,10 +989,8 @@ async function com3(com_context) {
 
   const judged = await com3_judge(com_context);
   if (!judged) return 0;
-  order_state.a = judged.a; // train_message_b_3 读 A/V
-  order_state.v = judged.v;
-
-  await train_message_b();
+  // B 分支 3 读判定段的 A/V：作为参数交给 train_message_b（不再落模块级）
+  await train_message_b({ a: judged.a, v: judged.v });
   com3_sources(com_context);
 
   // 经验增加（录像/野外 +2、通常 +1；首次 + 异常经验）
@@ -1346,8 +1337,6 @@ async function com6(com_context) {
       return 0; // 不可执行
     }
   }
-  order_state.y = y; // SOURCE:8 的算式读判定段 Y（自动成功路径用第一块值）
-
   await train_message_b();
 
   // —— 源计算 ——
@@ -1491,8 +1480,6 @@ async function com7({ target, player }) {
   if (state.a < v) {
     return 0;
   }
-  order_state.a = state.a;
-  order_state.v = v;
 
   await train_message_b();
 
@@ -2029,12 +2016,12 @@ async function train_message_b_2() {
   }
 }
 
-/** train_message_b_3：自慰，读取判定段的 last_order.a/v。 */
-async function train_message_b_3(rand) {
+/** train_message_b_3：自慰。判定段的 A/V 由 train_message_b 的参数传入。 */
+async function train_message_b_3(rand, order = {}) {
   const target = era_flag.target;
   const target_name = chara_name(target);
   const player_name = chara_name(era_flag.player);
-  const { a, v } = order_state;
+  const { a = 0, v = 0 } = order;
 
   // 牡奴/牝奴称呼（rand(2) 参与分流）
   const male_side =
