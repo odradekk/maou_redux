@@ -91,29 +91,52 @@ const { PALAMLV } = require('#/data/palam-level-const');
 const { EXPLV } = require('#/data/exp-level-const');
 const { CLOTH_BIT } = require('#/data/chara-const');
 // —— 结算上下文：目标 / 调教者的变量读写助手 ——
+//
+// 原为模块级 let cid / player 加一组读它们的闭包（#90/#70 的读侧约定）：
+// handle_source_check 在入口赋值、模块内所有段共用，是跨函数隐式传值。
+// 现在每次结算创建一个显式上下文对象（变量助手与 DOWN 累加器都挂在上面），
+// 逐函数作为第一个参数传下去；函数入口「const { … } = ctx」后，函数体
+// 与改前逐字相同（#881）。
+//
+// @param {number} target 调教目标（TARGET）
+// @param {number} player 调教者（PLAYER）
+// @returns {object} 结算上下文
+function make_check_context(target, player) {
+  // DOWN 只在本回合 PALAM_UP_CHECK 里消费，用上下文内的 Map 承载（ere 无 down 表）
+  const down_map = new Map();
+  const ctx = {
+    cid: target,
+    player,
+    src: (i) => EraChara.get(target).source.get(i),
+    set_src: (i, v) => EraChara.get(target).source.set(i, v),
+    abl: (i) => Math.floor(EraChara.get(target).abl.get(i)),
+    pabl: (i) => Math.floor(EraChara.get(player).abl.get(i)),
+    tal: (i) => EraChara.get(target).talent.get(i),
+    ptal: (i) => EraChara.get(player).talent.get(i),
+    palam: (i) => EraChara.get(target).param.get(i),
+    up: (i) => EraChara.get(target).delta.get(i),
+    add_up: (i, v) => EraChara.get(target).delta.add(i, v),
+    set_up: (i, v) => EraChara.get(target).delta.set(i, v),
+    tflag: (i) => era_tflag.get(i),
+    add_lose: (k, v) => EraChara.get(target).deltabase.add(k, -v),
+    set_lose: (k, v) => EraChara.get(target).deltabase.set(k, -v),
+    // 文本校正的字符串函数：男人叫阴茎
+    clitoris_name: () =>
+      EraChara.get(target).talent.get(122) ? '阴茎' : '阴核',
+    down: (k) => down_map.get(k) || 0,
+    set_down: (k, v) => down_map.set(k, v),
+  };
+  return ctx;
+}
 
-let cid; // TARGET
-let player; // PLAYER
-
-const src = (i) => EraChara.get(cid).source.get(i);
-const set_src = (i, v) => EraChara.get(cid).source.set(i, v);
-const abl = (i) => Math.floor(EraChara.get(cid).abl.get(i));
-const pabl = (i) => Math.floor(EraChara.get(player).abl.get(i));
-const tal = (i) => EraChara.get(cid).talent.get(i);
-const ptal = (i) => EraChara.get(player).talent.get(i);
-const palam = (i) => EraChara.get(cid).param.get(i);
-const up = (i) => EraChara.get(cid).delta.get(i);
-const add_up = (i, v) => EraChara.get(cid).delta.add(i, v);
-const set_up = (i, v) => EraChara.get(cid).delta.set(i, v);
-const tflag = (i) => era_tflag.get(i);
-
-// —— 上面这组本地闭包的留存说明（#90），别当漏网 ——
+// —— 变量助手为什么仍在（#90 的读侧约定，别当漏网） ——
 
 // #90 只把**跨域写**改走当时的域门面（门面已随 #832 删除，现在跨域写
-// 一律走开发套件的动态访问器）；这组闭包承载其余约 900 次调用，活着的理由：
+// 一律走开发套件的动态访问器）；上下文里的变量助手承载其余约 900 次调用，
+// 活着的理由：
 //   1. 读侧全部留此——读点高度分散（#70/#72 实测跨域读 42,741 次，强制
 //      具名 = 约 4.3 万处样板被口上转译器再复制一万次）；
-//   2. 写侧闭包（set_src/add_up/set_up/add_lose/set_lose）吃**变量下标**
+//   2. 写侧助手（set_src/add_up/set_up/add_lose/set_lose）吃**变量下标**
 //      （`src(0)` 到 `set_up(k, …)` 的 k 是循环变量），具名属性写法在结构
 //      上无法承载；静态检查也判不了动态下标，这不是漏判。
 // 何时该死：source-check 拆域票（把 SOURCE_CHECK 从 event 域拆进 train
@@ -122,20 +145,15 @@ const tflag = (i) => era_tflag.get(i);
 // count 0-4 射精系）是字面量列表与真计数器，展开与否届时裁——这张票不碰
 // （工单的统计：小尾巴，不是主命题）。
 
-const add_lose = (k, v) => EraChara.get(cid).deltabase.add(k, -v);
-const set_lose = (k, v) => EraChara.get(cid).deltabase.set(k, -v);
-
-// clitoris_name（文本校正的字符串函数）：男人叫阴茎
-const clitoris_name = () => (tal(122) ? '阴茎' : '阴核');
-
 // —— 调教者侧的源修正 ——
 
 // source_sex_check：同性分支
-function source_sex_check() {
+function source_sex_check(ctx) {
+  const { tal, ptal } = ctx;
   if (!tal(122) && !ptal(122)) {
-    source_lesbian_sex_check();
+    source_lesbian_sex_check(ctx);
   } else if (tal(122) && ptal(122)) {
-    source_gay_sex_check();
+    source_gay_sex_check(ctx);
   }
 }
 
@@ -144,7 +162,8 @@ function source_sex_check() {
 // 调教者克制（TALENT:PLAYER:20）令疼痛/达成感减半。ABL:PLAYER:33 的档位
 // 从 ==1 起算，ELSE 同时保底处理 0 与 ≥5（与其余三段「0 为最低档、ELSE 只
 // 保底处理 ≥5」的写法不对称，照写不改）。
-function source_lesbian_sex_check() {
+function source_lesbian_sex_check(ctx) {
+  const { src, set_src, abl, pabl, ptal } = ctx;
   if (abl(22) === 0) {
     set_src(8, times(src(8), 0.8));
     set_src(14, times(src(14), 0.8));
@@ -352,7 +371,8 @@ function source_lesbian_sex_check() {
 // source_gay_sex_check：男性同士——只按 TARGET 的ホモっ
 // 気（ABL:23）分档，0-5 共六档，无 ELSE 保底处理（ABL:23≥6 整段跳过，照写）；
 // 末尾调教者克制（TALENT:PLAYER:20）同 LESBIAN 分支令疼痛/达成感减半。
-function source_gay_sex_check() {
+function source_gay_sex_check(ctx) {
+  const { src, set_src, abl, ptal } = ctx;
   if (abl(23) === 0) {
     set_src(8, times(src(8), 4.0));
     set_src(14, times(src(14), 4.0));
@@ -411,7 +431,8 @@ function source_gay_sex_check() {
 }
 
 // player_skill_check：调教者素质与技巧对源的乘算
-function player_skill_check() {
+function player_skill_check(ctx) {
+  const { src, set_src, pabl, tal, ptal } = ctx;
   // 调教者开放（TALENT:33）
   if (ptal(33)) {
     set_src(0, times(src(0), 1.2));
@@ -490,7 +511,8 @@ function player_skill_check() {
 }
 
 // master_skill_check：主人亲自调教的 CFLAG:2 好感加成
-function master_skill_check() {
+function master_skill_check(ctx) {
+  const { cid, src, set_src, tal } = ctx;
   if (era_flag.assiplay !== 0) {
     return;
   }
@@ -533,7 +555,8 @@ function master_skill_check() {
 }
 
 // incest_sex_check：亲族文本与源乘算。
-function incest_sex_check() {
+function incest_sex_check(ctx) {
+  const { cid, player, src, set_src, ptal, tflag } = ctx;
   const relation = incest(cid, player);
   if (relation === 0 || tflag(19) === 0) {
     return;
@@ -566,7 +589,8 @@ function incest_sex_check() {
 // （COMF8/11/20-23/34/64/81/83/120/121/128-134）置位——族票实现前游玩
 // 不可达，测试可驱动（与 SEIIN 的 TFLAG:0 随 J12 同型）。
 // INCEST 使用 system/train/incest.js 的共用真身；TFLAG:14 由该函数写回。
-function lost_virgin_check() {
+function lost_virgin_check(ctx) {
+  const { cid, player, src, set_src, tal, ptal, tflag } = ctx;
   if (!tal(0) || tflag(19) === 0) {
     return;
   }
@@ -646,7 +670,8 @@ function lost_virgin_check() {
 
 // 欲情对快乐系数的共用阶梯：[[档, 率], ...] 按序判 <，末项保底处理（≥ 末档）；
 // TFLAG:201 = 1 是自动调教的特例档（恒 1.0）
-function desire_rate(table) {
+function desire_rate(ctx, table) {
+  const { palam, tflag } = ctx;
   if (tflag(201) === 1) {
     return 1.0;
   }
@@ -820,7 +845,8 @@ const SOURCE_DESCRIPTORS = {
 };
 
 /** 按描述表执行一条 SOURCE → UP（delta）换算 */
-function apply_source_check(desc) {
+function apply_source_check(ctx, desc) {
+  const { src, set_src, abl, tal, add_up } = ctx;
   const {
     source,
     talents,
@@ -854,7 +880,7 @@ function apply_source_check(desc) {
   }
 
   // LOCAL:0 过欲情系数，LOCAL:1 过欲望阶梯
-  let local0 = times(src(source), desire_rate(rates));
+  let local0 = times(src(source), desire_rate(ctx, rates));
   let local1 =
     abl(11) >= 6
       ? times(src(source), high_rate)
@@ -885,32 +911,34 @@ function apply_source_check(desc) {
 }
 
 // source_check_up_c
-function source_check_up_c() {
-  apply_source_check(SOURCE_DESCRIPTORS.c);
+function source_check_up_c(ctx) {
+  apply_source_check(ctx, SOURCE_DESCRIPTORS.c);
 }
 
 // source_check_up_v：爱抚不写 SOURCE:1，路径上照跑（乘算 0）
-function source_check_up_v() {
-  apply_source_check(SOURCE_DESCRIPTORS.v);
+function source_check_up_v(ctx) {
+  apply_source_check(ctx, SOURCE_DESCRIPTORS.v);
 }
 
 // source_check_up_a
-function source_check_up_a() {
-  apply_source_check(SOURCE_DESCRIPTORS.a);
+function source_check_up_a(ctx) {
+  apply_source_check(ctx, SOURCE_DESCRIPTORS.a);
 }
 
 // source_check_up_b
-function source_check_up_b() {
-  apply_source_check(SOURCE_DESCRIPTORS.b);
+function source_check_up_b(ctx) {
+  apply_source_check(ctx, SOURCE_DESCRIPTORS.b);
 }
 
 // source_check_up_free：局部→ UP:15
-function source_check_up_free() {
+function source_check_up_free(ctx) {
+  const { src, add_up } = ctx;
   add_up(15, src(18));
 }
 
 // love_moist_check_up：爱液处理——快乐合计 > 100 的 20% 液体
-function love_moist_check_up() {
+function love_moist_check_up(ctx) {
+  const { src, set_src, tal, up } = ctx;
   const total = up(0) + up(1) + up(2) + up(14);
   if (total > 100 && !tal(122)) {
     let moist = total;
@@ -928,7 +956,8 @@ function love_moist_check_up() {
 }
 
 // source_check_up_love：情爱 → 恭顺 + 欲情
-function source_check_up_love() {
+function source_check_up_love(ctx) {
+  const { src, abl, add_up } = ctx;
   // 顺从（ABL:10）阶梯
   const OB_LADDER = [
     [0, 0.1],
@@ -969,7 +998,8 @@ function source_check_up_love() {
 }
 
 // source_check_up_impulsive：性行动 → 习得 + 抑鬱
-function source_check_up_impulsive() {
+function source_check_up_impulsive(ctx) {
+  const { src, abl, tal, add_up } = ctx;
   const SV_LADDER = [
     [0, 0.6],
     [1, 0.8],
@@ -1010,7 +1040,8 @@ function source_check_up_impulsive() {
 }
 
 // source_check_up_achieve：达成感 → 恭顺
-function source_check_up_achieve() {
+function source_check_up_achieve(ctx) {
+  const { src, abl, add_up } = ctx;
   const OB_LADDER = [
     [0, 0.5],
     [1, 0.8],
@@ -1047,7 +1078,8 @@ function source_check_up_achieve() {
 }
 
 // source_check_up_pain：疼痛 → 苦痛/恐怖/反感/欲情
-function source_check_up_pain() {
+function source_check_up_pain(ctx) {
+  const { src, abl, pabl, tal, ptal, add_up } = ctx;
   let local0 = src(6);
   let local1 = src(6);
   let local2 = src(6);
@@ -1102,7 +1134,8 @@ function source_check_up_pain() {
 }
 
 // source_check_up_poison：中毒充足 → 恭顺 + 欲情
-function source_check_up_poison() {
+function source_check_up_poison(ctx) {
+  const { src, abl, add_up } = ctx;
   let local0 = src(7);
   let local1 = src(7);
   for (let level = 0; level <= 7; level += 1) {
@@ -1120,7 +1153,8 @@ function source_check_up_poison() {
 }
 
 // source_check_up_dirty：不洁 → 反感 + 不快
-function source_check_up_dirty() {
+function source_check_up_dirty(ctx) {
+  const { src, abl, add_up } = ctx;
   let local0 = src(8);
   let local1 = src(8);
   const level = abl(10);
@@ -1148,24 +1182,29 @@ function source_check_up_dirty() {
 }
 
 // source_check_up_moist / desire / like / anti（各自单行）
-function source_check_up_moist() {
+function source_check_up_moist(ctx) {
+  const { src, add_up } = ctx;
   add_up(3, src(10)); // 液体追加 → 润滑
 }
-function source_check_up_desire() {
+function source_check_up_desire(ctx) {
+  const { src, add_up } = ctx;
   add_up(5, src(11)); // 欲情追加 → 欲情
 }
-function source_check_up_like() {
+function source_check_up_like(ctx) {
+  const { src, add_up } = ctx;
   add_up(4, src(16)); // 恭顺追加 → 恭顺
 }
 // source_check_up_anti：反感追加 → 反感。manual 路径的调用被
 // 注释掉（"自动调教的反感"），只有 AUTO 路径
 // 真正调用
-function source_check_up_anti() {
+function source_check_up_anti(ctx) {
+  const { src, add_up } = ctx;
   add_up(11, src(15)); // 反感追加 → 反感
 }
 
 // source_check_up_flasher：露出 → 欲情 + 耻情 + 反感
-function source_check_up_flasher() {
+function source_check_up_flasher(ctx) {
+  const { src, set_src, abl, tal, palam, up, add_up } = ctx;
   if (tal(35)) {
     set_src(12, times(src(12), 2.0)); // 害羞
   }
@@ -1222,7 +1261,8 @@ function source_check_up_flasher() {
 }
 
 // source_check_up_submit：屈从 → 抑鬱 + 屈服
-function source_check_up_submit() {
+function source_check_up_submit(ctx) {
+  const { src, abl, add_up } = ctx;
   let local0 = src(13);
   let local1 = src(13);
   const level = abl(10);
@@ -1259,7 +1299,8 @@ function source_check_up_submit() {
 }
 
 // source_check_up_deviate：逸脱 → 反感
-function source_check_up_deviate() {
+function source_check_up_deviate(ctx) {
+  const { src, set_src, abl, tal, add_up } = ctx;
   if (tal(23)) {
     set_src(14, times(src(14), 0.3)); // 好奇心
   }
@@ -1289,7 +1330,8 @@ function source_check_up_deviate() {
 // —— UP_TALENT 两函数（SUB1:691-1086）：素质对 UP 的乘算 ——
 
 // up_talent_cva_check：快乐系（UP 0/1/2/14）
-function up_talent_cva_check() {
+function up_talent_cva_check(ctx) {
+  const { cid, tal, up, set_up, tflag } = ctx;
   if (EraChara.get(cid).tequip.get(21)) {
     // 媚药
     set_up(0, times(up(0), 2.0));
@@ -1333,7 +1375,8 @@ function up_talent_cva_check() {
 
 // up_talent_check（尾接妊娠恐怖与反抗刻印段）：全量逐字（TEQUIP/TFLAG/target 读取，
 // 未落表的键读 0 自然跳过）
-function up_talent_check() {
+function up_talent_check(ctx) {
+  const { cid, tal, ptal, up, set_up, tflag } = ctx;
   if (EraChara.get(cid).tequip.get(21)) {
     set_up(4, times(up(4), 1.2));
     set_up(5, times(up(5), 2.0));
@@ -1509,18 +1552,14 @@ function up_talent_check() {
 
 // —— 绝顶（ex_check_up） ——
 
-// DOWN 只在本回合 PALAM_UP_CHECK 里消费，用局部对象承载（ere 无 down 表）
-const down_map = new Map();
-const down = (k) => down_map.get(k) || 0;
-const set_down = (k, v) => down_map.set(k, v);
-
 /**
  * 把 DOWN 折进 delta 的有符号减法（`delta = UP - DOWN`）：引擎
  * nextTurnInTrain 的 `palam += delta` 是唯一一次结算，减法只能在这里带上。
  * 不写 palam、不清 delta——两者都归引擎（见文件头的职责划分）。
  * @param {number} upid PALAM 序号
  */
-function fold_down(upid) {
+function fold_down(ctx, upid) {
+  const { up, set_up, down } = ctx;
   const d = down(upid);
   if (d > 0) {
     set_up(upid, up(upid) - d);
@@ -1532,7 +1571,21 @@ function ecst_check(arg) {
   era_tflag.set(29, arg);
 }
 
-async function ex_check_up() {
+async function ex_check_up(ctx) {
+  const {
+    cid,
+    src,
+    set_src,
+    abl,
+    tal,
+    palam,
+    up,
+    tflag,
+    add_lose,
+    clitoris_name,
+    down,
+    set_down,
+  } = ctx;
   let ex_c = 0;
   let ex_v = 0;
   let ex_a = 0;
@@ -1781,7 +1834,8 @@ async function ex_check_up() {
 // 乘算级联（克制/接受快感/淫乱化/否定快感/媚药/利尿剂/安全套）后按
 // BASE:2/MAXBASE:2 比值分大量射精/普通射精两档，各自结算 SOURCE:12/13
 // （EXPLV 分档）、EXP、STAIN、TFLAG、NOWEX/EX。
-function target_ejac_check() {
+function target_ejac_check(ctx) {
+  const { cid, src, set_src, tal, up, add_lose, clitoris_name } = ctx;
   if (!tal(121) && !tal(122)) {
     return;
   }
@@ -1951,7 +2005,8 @@ function target_ejac_check() {
 // 档，SOURCE:12/13 分档表与 target_ejac_check 完全相同（两函数同一张表）；
 // EXP:54、STAIN:5、TFLAG:11/35、NOWEX:5（两档共用同一计数器，与
 // target_ejac_check 大量射精档同一格；EX:5 由回合结算折入一次）。
-function target_milk_check() {
+function target_milk_check(ctx) {
+  const { cid, src, set_src, tal, up, add_lose } = ctx;
   if (!EraChara.get(cid).talent.get(130)) {
     return;
   }
@@ -2106,7 +2161,8 @@ function target_milk_check() {
 // 淫乱化/否定快感/媚药，比 TARGET_EJAC_CHECK 少利尿剂/安全套两项）后按
 // LOCAL 固定阈值分大量/普通出产两档，SOURCE:12/13 分档表与
 // TARGET_EJAC_CHECK 完全相同（两函数同一张表）；EXP:60、TFLAG:120/121。
-async function target_wormbaby_check() {
+async function target_wormbaby_check(ctx) {
+  const { cid, src, set_src, tal, up, add_lose } = ctx;
   if (!tal(190) && !tal(191)) {
     return;
   }
@@ -2217,7 +2273,8 @@ async function target_wormbaby_check() {
 // 累计）× TEQUIP:22（利尿剂）/ TALENT:57（漏尿癖）五档 if/else-if 级联，
 // 档位越高越倾向清空 TEQUIP:22；≥失禁档（2 档起）弄脏 STAIN:2/3 并调用
 // SOILING_CLOTH_NO1，微量失禁档（1 档）只弄脏不调用。
-async function pissing_ecst_check() {
+async function pissing_ecst_check(ctx) {
+  const { cid, tal, tflag } = ctx;
   const t29 = tflag(29);
   const tequip22 = !!EraChara.get(cid).tequip.get(22);
   const tal57 = !!tal(57);
@@ -2265,7 +2322,8 @@ async function pissing_ecst_check() {
 // 检查；段 3 被虐/施虐快乐经验：快乐 UP 总和为 0 时回退 UP:5，LOCAL 与
 // UP:9 双阈值 6 档，命中后再按助手 ABL:20+TEQUIP:47 六档二次折算，写
 // 助手侧 EXP:ASSI:33/JUEL:ASSI:5。
-function exp_got_check() {
+function exp_got_check(ctx) {
+  const { cid, up, set_up, tflag } = ctx;
   // 段 1：侍奉快乐经验
   {
     let local = up(0) + up(1) + up(2) + up(14);
@@ -2462,7 +2520,8 @@ function exp_got_check() {
 // 12 组各自的调用点保持逐段一致的顺序。ELSEIF 链语义：从 LV1 起
 // 依次检查，命中第一个满足门槛的档位就赋值并停止，不会一次跳多档（当前
 // ABL 已达到的档位其 `abl < lv` 恒假，被自然跳过，不需要额外处理）。
-function sokuochi_check() {
+function sokuochi_check(ctx) {
+  const { cid, tal, up } = ctx;
   if (!tal(73)) {
     return;
   }
@@ -2594,7 +2653,7 @@ function sokuochi_check() {
 // auto_num_check：自动调教的 UP 倍率修正，按 CFLAG:667
 // （自动调教回数）八档阈值统一乘算 UP:0-10/14（跳过 11-13/15-16）。唯一
 // 调用方 source_check_auto 已随 #461 实现（本模块下方 on(...)，迷宫侧
-// 调用点 dungeon-battle.js）；不复用模块级 cid 闭包，显式接收 target
+// 调用点 dungeon-battle.js）；不复用结算上下文，显式接收 target
 // （test/source-check.test.js 以参数直接驱动）。
 function auto_num_check(target) {
   const rate = EraChara.get(target).cflag.get(667);
@@ -2629,7 +2688,8 @@ function auto_num_check(target) {
 
 // —— master_flag_check：好感度累积 ——
 
-function master_flag_check() {
+function master_flag_check(ctx) {
+  const { cid, abl, tal, tflag } = ctx;
   // 绝顶强度的累计（TFLAG:29/30）
   era_tflag.set(29, tflag(29) + tflag(10) + tflag(11));
   let q = 0;
@@ -2732,7 +2792,8 @@ function master_flag_check() {
 
 // —— mark_got_check：刻印取得 ——
 
-function mark_got_check() {
+function mark_got_check(ctx) {
+  const { cid, abl, tal, ptal, up, tflag } = ctx;
   // 反抗刻印（CFLAG:1 != 0 或调教者非主人时不取得）
   if (EraChara.get(cid).cflag.get(1) === 0 && era_flag.player === 0) {
     const local = up(11) + up(12);
@@ -2857,7 +2918,8 @@ function mark_got_check() {
 
 // —— pain_damage_check_up：苦痛的体力气力追加损耗 ——
 
-function pain_damage_check_up() {
+function pain_damage_check_up(ctx) {
+  const { abl, tal, up, add_lose } = ctx;
   let dmg = idiv(up(9), 16);
   const M_LADDER = [1.0, 0.95, 0.9, 0.8, 0.65, 0.5];
   dmg = times(dmg, abl(21) >= 6 ? 0.5 : M_LADDER[abl(21)]);
@@ -2896,7 +2958,8 @@ function figure_indent_2(n) {
 }
 
 // show_source：源一览行（各段 PRINTFORM 拼行 + 行尾全角空格）
-function show_source() {
+function show_source(ctx) {
+  const { cid, src, clitoris_name } = ctx;
   const parts = [];
   if (src(0) > 0) {
     parts.push(`${clitoris_name()}(${src(0)})`);
@@ -2958,7 +3021,8 @@ function show_source() {
 // soul_dislocation_debuff：灵魂错位等级（EX_TALENT:0，
 // TRANSFER_SOUL 施加，见 chara-soul-transfer.js）每级令 SOURCE:0-18 缩水
 // 15%，无任何检查、恒定执行。
-function soul_dislocation_debuff() {
+function soul_dislocation_debuff(ctx) {
+  const { cid, src, set_src } = ctx;
   const scale = 100 - 15 * EraChara.get(cid).ex_talent.get(0);
   for (let i = 0; i <= 18; i++) {
     set_src(i, idiv(src(i) * scale, 100));
@@ -3073,7 +3137,8 @@ function palam_message(id, p) {
 // 全部留在 delta 里（DOWN 折成有符号的减法），由引擎 nextTurnInTrain 在
 // 回合末加算并清零 delta。手工写 palam 或手工清 delta 都会让引擎那一步变成
 // 重复累加或空转（#874；#461 漏清一处时出过同性质的问题）。
-function palam_up_check() {
+function palam_up_check(ctx) {
+  const { cid, tal, palam, up, down } = ctx;
   // FOR UPCOUNT,0,16 的 UPID 序（0,1,2,14,3,4,...,13,15）
   const ORDER = [0, 1, 2, 14, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15];
   for (const upid of ORDER) {
@@ -3115,7 +3180,7 @@ function palam_up_check() {
   // 有条件的那条分隔线就静默少画（#874 返工，与改动前对照实测少一条）。
   for (const upid of ORDER) {
     if (down(upid) > 0) {
-      fold_down(upid);
+      fold_down(ctx, upid);
     }
   }
 }
@@ -3129,11 +3194,12 @@ function palam_up_check() {
 // ORDER 必须收全所有可能带 DOWN 的序号：DOWN 只在折进 delta 时被消费，
 // 漏一个就等于这条减值静默失效。末位收 15 的来历另见 #461（ORDER 漏 15 会让
 // delta:15 残留到下一次结算，等于未生效的收益意外实现）。
-function palam_up_check_mini() {
+function palam_up_check_mini(ctx) {
+  const { up, down } = ctx;
   const ORDER = [0, 1, 2, 14, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15];
   for (const upid of ORDER) {
     if (up(upid) > 0 || down(upid) > 0) {
-      fold_down(upid);
+      fold_down(ctx, upid);
     }
   }
 }
@@ -3173,9 +3239,8 @@ function loss_bar(label, base, maxbase, loss, vital_variant) {
 //   source_check_auto）：不含口上、装备链、服装减益、近亲/处女判定、失神
 //   与结算展示，逐段差异见各分段注释。
 async function handle_source_check(auto = false) {
-  cid = era_flag.target;
-  player = era_flag.player;
-  down_map.clear();
+  const ctx = make_check_context(era_flag.target, era_flag.player);
+  const { cid, player, src, set_src, palam, up, set_up, tflag, set_lose } = ctx;
 
   if (!auto) {
     // 指令口上（SIF FLAG:7 > 0 / CALL KOJO_MESSAGE_COM——真身在
@@ -3262,10 +3327,10 @@ async function handle_source_check(auto = false) {
   // 调教者侧检查：三段里的 SOURCE_SEX_CHECK 只在手动路径（自动调教从
   // PLAYER_SKILL_CHECK 直接起步）
   if (!auto) {
-    source_sex_check();
+    source_sex_check(ctx);
   }
-  player_skill_check();
-  master_skill_check();
+  player_skill_check(ctx);
+  master_skill_check(ctx);
 
   if (!auto) {
     // 服装（CFLAG:42 == 11 && CFLAG:40 & 64 的茲古着ぐるみ减益）：
@@ -3284,8 +3349,8 @@ async function handle_source_check(auto = false) {
     }
 
     // 近亲与处女丧失（两个检查函数，正文为登记说明）
-    incest_sex_check();
-    lost_virgin_check();
+    incest_sex_check(ctx);
+    lost_virgin_check(ctx);
     // 初吻（TFLAG:13 由接吻指令置位）
     if (tflag(13)) {
       era.print('初吻');
@@ -3293,11 +3358,11 @@ async function handle_source_check(auto = false) {
   }
 
   // 快乐源的换算（C/V/A/B/FREE）
-  source_check_up_c();
-  source_check_up_v();
-  source_check_up_a();
-  source_check_up_b();
-  source_check_up_free();
+  source_check_up_c(ctx);
+  source_check_up_v(ctx);
+  source_check_up_a(ctx);
+  source_check_up_b(ctx);
+  source_check_up_free(ctx);
 
   if (!auto) {
     // 同一指令连续（AUTO 不读 SELECTCOM，没有这一段）
@@ -3329,46 +3394,46 @@ async function handle_source_check(auto = false) {
   }
 
   // 素质乘算（快乐系）与爱液处理
-  up_talent_cva_check();
-  love_moist_check_up();
+  up_talent_cva_check(ctx);
+  love_moist_check_up(ctx);
 
   // 绝顶
-  await ex_check_up();
+  await ex_check_up(ctx);
 
   // 调教对象的射精/喷乳/蠕虫出産（#462 真身化，三个检查的检查真身自带早退）
-  target_ejac_check();
-  target_milk_check();
-  await target_wormbaby_check();
+  target_ejac_check(ctx);
+  target_milk_check(ctx);
+  await target_wormbaby_check(ctx);
   if (!auto) {
     // 主人调教的好感度累积
-    master_flag_check();
+    master_flag_check(ctx);
   }
 
   // 情爱以下全部源换算
-  source_check_up_love();
-  source_check_up_impulsive();
-  source_check_up_achieve();
-  source_check_up_pain();
-  source_check_up_poison();
-  source_check_up_dirty();
-  source_check_up_moist();
-  source_check_up_desire();
-  source_check_up_flasher();
-  source_check_up_submit();
-  source_check_up_deviate();
+  source_check_up_love(ctx);
+  source_check_up_impulsive(ctx);
+  source_check_up_achieve(ctx);
+  source_check_up_pain(ctx);
+  source_check_up_poison(ctx);
+  source_check_up_dirty(ctx);
+  source_check_up_moist(ctx);
+  source_check_up_desire(ctx);
+  source_check_up_flasher(ctx);
+  source_check_up_submit(ctx);
+  source_check_up_deviate(ctx);
   // 反感／恭顺：手动路径只算 LIKE（ANTI 调用被注释掉）；AUTO 两者同受一道
   // 门槛限制——CFLAG:1==0 且调教者是主人
   if (auto) {
     if (EraChara.get(cid).cflag.get(1) === 0 && player === MASTER) {
-      source_check_up_anti();
-      source_check_up_like();
+      source_check_up_anti(ctx);
+      source_check_up_like(ctx);
     }
   } else {
-    source_check_up_like();
+    source_check_up_like(ctx);
   }
 
   // 素质乘算（全参数）
-  up_talent_check();
+  up_talent_check(ctx);
 
   if (auto) {
     // 自动调教次数的倍率（旧注释：放在绝顶处理之后会绝顶过度，
@@ -3408,7 +3473,7 @@ async function handle_source_check(auto = false) {
 
   if (!auto) {
     // 灵魂错位
-    soul_dislocation_debuff();
+    soul_dislocation_debuff(ctx);
     // 失神检查（J6 真身，system/train/passout.js——TFLAG:899 的写入
     // 路径，#213 七道检查第四道的置位者）
     await passout_check();
@@ -3419,7 +3484,7 @@ async function handle_source_check(auto = false) {
   }
 
   // 苦痛的追加损耗
-  pain_damage_check_up();
+  pain_damage_check_up(ctx);
 
   // 体力气力扣减只写 deltabase——base 的加算、钳 0..maxbase 与 deltabase 的
   // 清零归引擎 nextTurnInTrain（本回合的 loop 第 13 步紧接在 SOURCE_CHECK
@@ -3540,13 +3605,13 @@ async function handle_source_check(auto = false) {
       era_tflag.get(898) === 3
     ) {
       passout_palam_up(passout_accum);
-      mark_got_check();
+      mark_got_check(ctx);
       await kojo_message_markcng();
     }
   }
 
   // 绝顶漏尿
-  await pissing_ecst_check();
+  await pissing_ecst_check(ctx);
 
   if (!auto) {
     // 参数变动口上（FLAG:7，#46/#232）
@@ -3556,7 +3621,7 @@ async function handle_source_check(auto = false) {
   }
 
   // 刻印取得
-  mark_got_check();
+  mark_got_check(ctx);
   if (!auto) {
     // 刻印取得口上
     if (era_flag.kojo_switch > 0) {
@@ -3565,8 +3630,8 @@ async function handle_source_check(auto = false) {
   }
 
   // 经验检查；:523 容易陷落
-  exp_got_check();
-  sokuochi_check();
+  exp_got_check(ctx);
+  sokuochi_check(ctx);
 
   if (!auto) {
     // PRINTW ‥×39（读键；点线逐字）
@@ -3575,11 +3640,11 @@ async function handle_source_check(auto = false) {
   }
 
   // 源一览
-  show_source();
+  show_source(ctx);
 
   if (auto) {
     // 参数变动的静默结算（含 DOWN，不打印）
-    palam_up_check_mini();
+    palam_up_check_mini(ctx);
     return;
   }
 
@@ -3617,7 +3682,7 @@ async function handle_source_check(auto = false) {
   }
 
   // 参数变动的展示与结算
-  palam_up_check();
+  palam_up_check(ctx);
 
   // 结算展示收尾等键（ADR-0009）：源一览、损耗条与参数变动行在上方
   // 「‥×39」的读键之后打印，本回合的输出必须全部被玩家按键确认过，
