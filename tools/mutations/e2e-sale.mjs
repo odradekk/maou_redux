@@ -10,6 +10,7 @@ export default [
     replace: '    // 变异：战斗中 USE_EX_ITEM 调用删除',
     tests: ['event-ending2-e2e'],
     must_mention: 'USE_EX_ITEM 在 ENDING_2 战斗中调用点实际执行',
+    engine: true,
   },
   {
     desc: 'M7803 use_ex_item 战斗后三个调用点删除',
@@ -24,6 +25,7 @@ export default [
     replace: '  // 变异：战斗后三个 USE_EX_ITEM 调用删除',
     tests: ['event-ending2-e2e'],
     must_mention: 'USE_EX_ITEM 在 ENDING_2 战斗后调用点实际执行',
+    engine: true,
   },
   {
     desc: 'M7804 SELL_MATURO_K0 黑市末路台词里的「买下」改坏',
@@ -42,6 +44,7 @@ export default [
   if (route === 3) ending = await normal_other_lt100k_mine_owner(ctx);`,
     tests: ['event-corrupt-e2e'],
     must_mention: 'SELL_MATURO_K0 必须进入低价自然态的黑市末路',
+    engine: true,
   },
   {
     desc: 'M7805 CHARA_SALE 售出后除名退回空存根',
@@ -50,5 +53,6 @@ export default [
     replace: '      // 变异：KILL_TARGET 退回空存根',
     tests: ['event-corrupt-e2e'],
     must_mention: 'CHARA_SALE 必须让已售角色离场',
+    engine: true,
   },
 ];

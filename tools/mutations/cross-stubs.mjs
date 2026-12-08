@@ -286,6 +286,7 @@ export default [
     replace: '  async ntr_koujo() {\n    return 0; // 变异：不转交\n  }',
     tests: ['cross-stubs'],
     must_mention: 'K2 与 K4 真身按统一的 rand、P 参数注册',
+    engine: true,
   },
 
   {
@@ -303,6 +304,7 @@ export default [
     replace: '    const family_id = -1;',
     tests: ['cross-stubs'],
     must_mention: '慈爱来袭口上会找到家人并按关系称呼',
+    engine: true,
   },
 
   {
@@ -313,6 +315,7 @@ export default [
       "            ? '「可爱的弟弟……等着我！」'\n            : `「${chara_name(family_id)}……我来救你了！」`;",
     tests: ['cross-stubs'],
     must_mention: '慈爱来袭口上会找到家人并按关系称呼',
+    engine: true,
   },
   // —— #596：print 之后多补的空行普查（角色家族调试/输出） ——
   {
