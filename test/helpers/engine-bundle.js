@@ -91,6 +91,9 @@ function read_asar_file(asar_path, name) {
 
 let cached_bundle;
 
+/** .kojo 解析产物的进程内缓存（filename → { text, source }）；见 compile_kojo */
+const kojo_source_cache = new Map();
+
 /**
  * 加载引擎 bundle，返回引擎函数。找不到 asar 时返回 undefined（用例自行 skip）。
  * 进程内记忆化：44MB 的 asar 与 1MB 的 bundle 每个测试进程只读一次。
@@ -223,9 +226,12 @@ function load_engine_bundle() {
  * 求值。差异只剩 `require` 那一步：引擎按 SDK 的模块 id 取回它注入的 SDK，
  * 夹具直接给出调用方传进来的 SDK 对象，**parseKojo 产出的源码一字不改**。
  *
- * 不缓存编译结果：夹具是每个用例一套（era 对象也随用例换），按路径缓存会把
- * 上一次用例的 SDK 闭包带进下一次。引擎按 resolved 路径缓存在
- * `_module._cache` 里，那是引擎自己的生命周期，夹具不复刻。
+ * 缓存的是解析产物（yamljs + parseKojo 生成的源码），不是求值结果：夹具每个
+ * 用例一套、SDK 对象随用例换，但同一份 .kojo 的解析与 SDK 无关。口上正文迁进
+ * .kojo 后，一个大测试文件的数百个用例会各自装载同一批文件（K11 13 个文件
+ * 512 个用例，实测不缓存时单文件装载约 85 秒，缓存后降到数秒），这一步是纯
+ * 解析开销，与用例无关，按文件名+全文缓存不影响隔离。求值仍每次都做，保证
+ * 篇目闭包拿到的 `era` 是本用例的。
  *
  * @param {string} text .kojo 文件全文（UTF-8）
  * @param {{ era: object, filename: string }} options era = 注入记录层的 SDK；
@@ -240,7 +246,15 @@ function compile_kojo(text, { era, filename }) {
     );
   }
   engine.add_proxy_func(era);
-  const source = engine.parse_kojo(engine.parse_yaml(text));
+  const cached = kojo_source_cache.get(filename);
+  const source =
+    cached && cached.text === text
+      ? cached.source
+      : (() => {
+          const parsed = engine.parse_kojo(engine.parse_yaml(text));
+          kojo_source_cache.set(filename, { text, source: parsed });
+          return parsed;
+        })();
   const module = { exports: {} };
   const factory = new Function(
     'exports',
