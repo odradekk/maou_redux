@@ -1499,7 +1499,7 @@ test('形象确认先输 0 改印象、再输 100 继续（三输入面都要真
   );
 });
 
-test('character/haircolor/xingge 跨调用保留（模块级静态量沿用上次选择）', async () => {
+test('character/haircolor/xingge 跨调用保留（调用方持有的形象状态沿用上次选择）', async () => {
   const fixture = create_era_fixture();
   fixture.seed_chara(0, { id: 0, name: '魔王', callname: '魔王' });
   fixture.era.addCharacter(0);
@@ -1509,12 +1509,17 @@ test('character/haircolor/xingge 跨调用保留（模块级静态量沿用上�
   fixture.store.set('cflag:2:6', 99);
   fixture.store.set('talentname:162', '测试性格162');
   const { rand_chara_make } = load(fixture);
+  // 形象状态由调用方持有（#881 起不再是模块级静态量）：战役菜单一次会话内
+  // 把同一个对象传给后续每次招募，即沿用上一次的选择
+  const appearance = { character: 0, haircolor: 0 };
   // 第一次：位 1（rand 0），改印象选表内序号 2，发色 rand 补设落 11（粉发）
   fixture.era.input = scripted_input([0, 2, 100, 2]);
   assert.equal(
     await rand_chara_make(
       () => 0,
       () => Promise.resolve(0),
+      false,
+      appearance,
     ),
     1,
   );
@@ -1525,6 +1530,8 @@ test('character/haircolor/xingge 跨调用保留（模块级静态量沿用上�
     await rand_chara_make(
       (n) => (n === 16 ? 1 : 0),
       () => Promise.resolve(0),
+      false,
+      appearance,
     ),
     2,
   );
