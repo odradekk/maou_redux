@@ -197,6 +197,7 @@ async function marriage_day(cid, rand = default_rand, restart_turnend = true) {
 
 // marriage_day_dog
 async function marriage_day_dog(cid, y = 1, rand = default_rand) {
+  const ctx = { cid, y, rand };
   await marriage_dog_kojo['marriage_day_dog_1']({
     TARGET: String(chara_name(cid)),
   });
@@ -207,276 +208,18 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
     (EraChara.get(cid).abl.bestiality_addiction <= 1 ||
       EraChara.get(cid).cflag.spousal_love < 50)
   ) {
-    if (
-      EraChara.get(cid).talent.vagina_seal == 1 ||
-      (EraChara.get(cid).cflag.special_costume_type == 79 &&
-        EraChara.get(cid).cflag.clothing_state & 64 &&
-        era_flag.clothing_system) ||
-      EraChara.get(cid).talent.male == 1
-    ) {
-      await marriage_dog_kojo['marriage_day_dog_2']({
-        TARGET: String(chara_name(cid)),
-      });
-      marriage_dog_kojo['marriage_day_dog_3']({ Y: String(y) });
-      // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      await marriage_dog_kojo['marriage_day_dog_4']({ Y: String(y) });
-      // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
-      EraChara.get(cid).exp.bestiality_exp += y;
-    } else {
-      await marriage_dog_kojo['marriage_day_dog_5']({
-        TARGET: String(chara_name(cid)),
-      });
-      marriage_dog_kojo['marriage_day_dog_6']({ Y: String(y) });
-      // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
-      EraChara.get(cid).exp.vagina_exp += y;
-      await marriage_dog_kojo['marriage_day_dog_7']({ Y: String(y) });
-      // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
-      EraChara.get(cid).exp.bestiality_exp += y;
-      // CFLAG[106] + = y（变量语义：CFLAG 族，(cid)[106] +）
-      EraChara.get(cid).cflag.dog_vaginal_ejaculation += y;
-    }
+    await marriage_day_dog_sec1(ctx);
   } else if (EraChara.get(cid).talent.bitch == 1) {
-    let description = chara_name(cid);
-
-    if (EraChara.get(cid).cflag.spousal_love > 40) {
-      description += '满心欢喜地';
-    }
-
-    if (EraChara.get(cid).talent.race == 2) {
-      description += '摇着尾巴';
-    } else {
-      description += '摇着屁股';
-    }
-
-    if (EraChara.get(cid).abl.exhibitionism >= 3) {
-      description += '在公众场所';
-    }
-
-    if (
-      EraChara.get(cid).talent.vagina_seal == 1 ||
-      (EraChara.get(cid).cflag.special_costume_type == 79 &&
-        EraChara.get(cid).cflag.clothing_state & 64 &&
-        era_flag.clothing_system) ||
-      EraChara.get(cid).talent.male == 1
-    ) {
-      description += '用肛门';
-    }
-
-    description += '和野狗';
-
-    if (rand(3) == 0) {
-      await marriage_dog_kojo['marriage_day_dog_8']({
-        DESCRIPTION: String(description),
-      });
-    } else if (rand(2) == 0) {
-      await marriage_dog_kojo['marriage_day_dog_9']({
-        DESCRIPTION: String(description),
-      });
-    } else {
-      await marriage_dog_kojo['marriage_day_dog_10']({
-        DESCRIPTION: String(description),
-      });
-    }
-
-    if (
-      EraChara.get(cid).talent.vagina_seal == 1 ||
-      (EraChara.get(cid).cflag.special_costume_type == 79 &&
-        EraChara.get(cid).cflag.clothing_state & 64 &&
-        era_flag.clothing_system) ||
-      EraChara.get(cid).talent.male == 1
-    ) {
-      marriage_dog_kojo['marriage_day_dog_11']({ Y: String(y) });
-      // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      await marriage_dog_kojo['marriage_day_dog_12']({ Y: String(y) });
-      // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
-      EraChara.get(cid).exp.bestiality_exp += y;
-
-      era.print(
-        `肛门点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      await marriage_dog_kojo['marriage_day_dog_13']({ Y: String(y) });
-      // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += y;
-    } else {
-      marriage_dog_kojo['marriage_day_dog_14']({ Y: String(y) });
-      // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
-      EraChara.get(cid).exp.vagina_exp += y;
-      await marriage_dog_kojo['marriage_day_dog_15']({ Y: String(y) });
-      // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
-      EraChara.get(cid).exp.bestiality_exp += y;
-
-      era.print(
-        `私处点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      // JUEL:cid[1] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[1] +）
-      EraChara.get(cid).jewel.vagina +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      await marriage_dog_kojo['marriage_day_dog_16']({ Y: String(y) });
-      // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += y;
-
-      // CFLAG[106] + = y（变量语义：CFLAG 族，(cid)[106] +）
-      EraChara.get(cid).cflag.dog_vaginal_ejaculation += y;
-    }
+    await marriage_day_dog_sec2(ctx);
   } else if (
     EraChara.get(cid).abl.bestiality_addiction >= 1 ||
     EraChara.get(cid).cflag.spousal_love > 40
   ) {
-    if (
-      EraChara.get(cid).talent.vagina_seal == 1 ||
-      (EraChara.get(cid).cflag.special_costume_type == 79 &&
-        EraChara.get(cid).cflag.clothing_state & 64 &&
-        era_flag.clothing_system) ||
-      EraChara.get(cid).talent.male == 1
-    ) {
-      await marriage_dog_kojo['marriage_day_dog_17']({
-        TARGET: String(chara_name(cid)),
-      });
-      marriage_dog_kojo['marriage_day_dog_18']({ Y: String(y) });
-      // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      await marriage_dog_kojo['marriage_day_dog_19']({ Y: String(y) });
-      // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
-      EraChara.get(cid).exp.bestiality_exp += y;
-
-      era.print(`肛门点数+${EraChara.get(cid).cflag.spousal_love * 8 * y + 8}`);
-      // JUEL:cid[2] + = (CFLAG:cid[602] * 8 * y + 8)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).cflag.spousal_love * 8 * y + 8;
-      await marriage_dog_kojo['marriage_day_dog_20']({ Y: String(y) });
-      // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += y;
-    } else {
-      await marriage_dog_kojo['marriage_day_dog_21']({
-        TARGET: String(chara_name(cid)),
-      });
-      marriage_dog_kojo['marriage_day_dog_22']({ Y: String(y) });
-      // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
-      EraChara.get(cid).exp.vagina_exp += y;
-      await marriage_dog_kojo['marriage_day_dog_23']({ Y: String(y) });
-      // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
-      EraChara.get(cid).exp.bestiality_exp += y;
-
-      era.print(`私处点数+${EraChara.get(cid).cflag.spousal_love * 8 * y + 8}`);
-      // JUEL:cid[1] + = (CFLAG:cid[602] * 8 * y + 8)（变量语义：JUEL 族，cid[1] +）
-      EraChara.get(cid).jewel.vagina +=
-        EraChara.get(cid).cflag.spousal_love * 8 * y + 8;
-      await marriage_dog_kojo['marriage_day_dog_24']({ Y: String(y) });
-      // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += y;
-
-      // CFLAG[106] + = y（变量语义：CFLAG 族，(cid)[106] +）
-      EraChara.get(cid).cflag.dog_vaginal_ejaculation += y;
-    }
+    await marriage_day_dog_sec3(ctx);
   } else if (EraChara.get(cid).cflag.spousal_love > 20) {
-    if (EraChara.get(cid).talent.rebellious == 1) {
-      await marriage_dog_kojo['marriage_day_dog_25']({
-        TARGET: String(chara_name(cid)),
-      });
-
-      await era.printAndWait(
-        `屈服点数+${EraChara.get(cid).cflag.spousal_love * y + 10}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * y + 10)（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * y + 10;
-    } else if (EraChara.get(cid).talent.firm == 1) {
-      await marriage_dog_kojo['marriage_day_dog_26']({
-        TARGET: String(chara_name(cid)),
-      });
-
-      await era.printAndWait(
-        `屈服点数+${EraChara.get(cid).cflag.spousal_love * y + 10}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * y + 10)（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * y + 10;
-    } else if (
-      EraChara.get(cid).talent.frank == 1 ||
-      EraChara.get(cid).talent.favorite_thing == 12
-    ) {
-      await marriage_dog_kojo['marriage_day_dog_27']({
-        TARGET: String(chara_name(cid)),
-      });
-
-      era.print(
-        `屈服点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      await era.printAndWait(
-        `欲情点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    } else {
-      await marriage_dog_kojo['marriage_day_dog_28']({
-        TARGET: String(chara_name(cid)),
-      });
-
-      await era.printAndWait(
-        `恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-    }
+    await marriage_day_dog_sec4(ctx);
   } else {
-    if (EraChara.get(cid).talent.rebellious == 1) {
-      await marriage_dog_kojo['marriage_day_dog_29']({
-        TARGET: String(chara_name(cid)),
-      });
-
-      await era.printAndWait(
-        `屈服点数+${EraChara.get(cid).cflag.spousal_love * 2 * y + 2}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 2 * y + 2)（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 2 * y + 2;
-    } else if (EraChara.get(cid).talent.firm == 1) {
-      await marriage_dog_kojo['marriage_day_dog_30']({
-        TARGET: String(chara_name(cid)),
-      });
-
-      await era.printAndWait(
-        `恭顺点数+${EraChara.get(cid).cflag.spousal_love * 2 * y + 2}`,
-      );
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 2 * y + 2)（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 2 * y + 2;
-    } else if (
-      EraChara.get(cid).talent.frank == 1 ||
-      EraChara.get(cid).talent.favorite_thing == 12
-    ) {
-      await marriage_dog_kojo['marriage_day_dog_31']({
-        TARGET: String(chara_name(cid)),
-      });
-
-      await era.printAndWait(
-        `欲情点数+${EraChara.get(cid).cflag.spousal_love * 2 * y + 2}`,
-      );
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 2 * y + 2)（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 2 * y + 2;
-    } else {
-      await marriage_dog_kojo['marriage_day_dog_32']({
-        TARGET: String(chara_name(cid)),
-      });
-
-      await era.printAndWait(
-        `恐怖点数+${EraChara.get(cid).cflag.spousal_love * 2 * y + 2}`,
-      );
-      // JUEL:cid[10] + = (CFLAG:cid[602] * 2 * y + 2)（变量语义：JUEL 族，cid[10] +）
-      EraChara.get(cid).jewel.fear +=
-        EraChara.get(cid).cflag.spousal_love * 2 * y + 2;
-    }
+    await marriage_day_dog_sec5(ctx);
   }
 
   return y;
@@ -485,6 +228,7 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
 // marriage_day_you,cid
 //
 async function marriage_day_you(cid, y = 1) {
+  const ctx = { cid, y };
   if (EraChara.get(cid).cflag.state != 0 || EraChara.get(0).cflag.state != 0) {
     return y;
   }
@@ -495,268 +239,11 @@ async function marriage_day_you(cid, y = 1) {
   });
 
   if (EraChara.get(cid).talent.in_love == 1) {
-    await marriage_you_kojo['marriage_day_you_2']({
-      TARGET: String(chara_name(cid)),
-    });
-
-    era.print(
-      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).abl.obedience * y * 10}`,
-    );
-    // JUEL:cid[6] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[6] +）
-    EraChara.get(cid).jewel.submission +=
-      EraChara.get(cid).abl.obedience * y * 10;
-    // JUEL:cid[5] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[5] +）
-    EraChara.get(cid).jewel.lust += EraChara.get(cid).abl.obedience * y * 10;
-    // JUEL:cid[4] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[4] +）
-    EraChara.get(cid).jewel.obedience +=
-      EraChara.get(cid).abl.obedience * y * 10;
-    // JUEL:cid[8] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[8] +）
-    EraChara.get(cid).jewel.shame += EraChara.get(cid).abl.obedience * y * 10;
-    if (EraChara.get(cid).talent.male) {
-      era.print(
-        `${clitoris_word(cid)},乳房,肛门点数+${EraChara.get(cid).abl.obedience * y * 10}`,
-      );
-      // JUEL:cid[0] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[0] +）
-      EraChara.get(cid).jewel.clitoris +=
-        EraChara.get(cid).abl.obedience * y * 10;
-      // JUEL:cid[14] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[14] +）
-      EraChara.get(cid).jewel.breast +=
-        EraChara.get(cid).abl.obedience * y * 10;
-      // JUEL:cid[2] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus += EraChara.get(cid).abl.obedience * y * 10;
-    } else {
-      era.print(
-        `${clitoris_word(cid)},乳房,肛门,私处点数+${EraChara.get(cid).abl.obedience * y * 10}`,
-      );
-      // JUEL:cid[0] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[0] +）
-      EraChara.get(cid).jewel.clitoris +=
-        EraChara.get(cid).abl.obedience * y * 10;
-      // JUEL:cid[14] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[14] +）
-      EraChara.get(cid).jewel.breast +=
-        EraChara.get(cid).abl.obedience * y * 10;
-      // JUEL:cid[1] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[1] +）
-      EraChara.get(cid).jewel.vagina +=
-        EraChara.get(cid).abl.obedience * y * 10;
-      // JUEL:cid[2] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus += EraChara.get(cid).abl.obedience * y * 10;
-    }
-    era.print(`话术+${EraChara.get(cid).abl.obedience * y * 10}`);
-    // JUEL:cid[7] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[7] +）
-    EraChara.get(cid).jewel.learning +=
-      EraChara.get(cid).abl.obedience * y * 10;
-    era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 5 + 10}`);
-    // JUEL:cid[9] + = (ABL:cid[10] * y * 5 + 10 )（变量语义：JUEL 族，cid[9] +）
-    EraChara.get(cid).jewel.pain +=
-      EraChara.get(cid).abl.obedience * y * 5 + 10;
-    if (EraChara.get(cid).talent.male) {
-      marriage_you_kojo['marriage_day_you_3']({ Y: String(y) });
-      // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      // EXP:cid[22] + = y（变量语义：EXP 族，cid[22] +）
-      EraChara.get(cid).exp.oral_exp += y;
-    } else {
-      marriage_you_kojo['marriage_day_you_4']({ Y: String(y) });
-      // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
-      EraChara.get(cid).exp.vagina_exp += y;
-      // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      // EXP:cid[22] + = y（变量语义：EXP 族，cid[22] +）
-      EraChara.get(cid).exp.oral_exp += y;
-    }
-    marriage_you_kojo['marriage_day_you_5']({ Y: String(y) });
-    // EXP:cid[5] + = y（变量语义：EXP 族，cid[5] +）
-    EraChara.get(cid).exp.intercourse_exp += y;
-    // EXP:cid[20] + = y（变量语义：EXP 族，cid[20] +）
-    EraChara.get(cid).exp.semen_exp += y;
-    marriage_you_kojo['marriage_day_you_6']({ Y: String(y) });
-    // EXP:cid[73] + = y（变量语义：EXP 族，cid[73] +）
-    EraChara.get(cid).exp.training_talk_exp += y;
-    marriage_you_kojo['marriage_day_you_7']({ Y: String(y) });
-    // EXP:cid[10] + = y（变量语义：EXP 族，cid[10] +）
-    EraChara.get(cid).exp.masturbation_exp += y;
-    // EXP:cid[11] + = y（变量语义：EXP 族，cid[11] +）
-    EraChara.get(cid).exp.trained_masturbation_exp += y;
-    era.print(`绝顶经验+${Math.trunc(y / 2)}`);
-    // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
-    EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-    await marriage_you_kojo['marriage_day_you_8']({ Y: String(y) });
-    // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
-    EraChara.get(cid).exp.masochist_pleasure_exp += y;
-    // EXP:cid[33] + = y（变量语义：EXP 族，cid[33] +）
-    EraChara.get(cid).exp.sadist_pleasure_exp += y;
+    await marriage_day_you_sec1(ctx);
   } else if (EraChara.get(cid).talent.lewd == 1) {
-    const body =
-      EraChara.get(cid).talent.futanari || EraChara.get(cid).talent.male
-        ? '阴茎'
-        : '身体';
-    await marriage_you_kojo['marriage_day_you_9']({
-      TARGET: String(chara_name(cid)),
-      BODY: String(body),
-    });
-
-    era.print(
-      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).abl.obedience * y * 10}`,
-    );
-    // JUEL:cid[6] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[6] +）
-    EraChara.get(cid).jewel.submission += EraChara.get(cid).abl.lust * y * 10;
-    // JUEL:cid[5] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[5] +）
-    EraChara.get(cid).jewel.lust += EraChara.get(cid).abl.lust * y * 10;
-    // JUEL:cid[4] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[4] +）
-    EraChara.get(cid).jewel.obedience += EraChara.get(cid).abl.lust * y * 10;
-    // JUEL:cid[8] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[8] +）
-    EraChara.get(cid).jewel.shame += EraChara.get(cid).abl.lust * y * 10;
-    if (EraChara.get(cid).talent.male) {
-      era.print(
-        `${clitoris_word(cid)},乳房,肛门点数+${EraChara.get(cid).abl.obedience * y * 10}`,
-      );
-      // JUEL:cid[0] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[0] +）
-      EraChara.get(cid).jewel.clitoris += EraChara.get(cid).abl.lust * y * 10;
-      // JUEL:cid[14] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[14] +）
-      EraChara.get(cid).jewel.breast += EraChara.get(cid).abl.lust * y * 10;
-      // JUEL:cid[2] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus += EraChara.get(cid).abl.lust * y * 10;
-    } else {
-      era.print(
-        `${clitoris_word(cid)},乳房,肛门,私处点数+${EraChara.get(cid).abl.obedience * y * 10}`,
-      );
-      // JUEL:cid[0] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[0] +）
-      EraChara.get(cid).jewel.clitoris += EraChara.get(cid).abl.lust * y * 10;
-      // JUEL:cid[14] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[14] +）
-      EraChara.get(cid).jewel.breast += EraChara.get(cid).abl.lust * y * 10;
-      // JUEL:cid[1] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[1] +）
-      EraChara.get(cid).jewel.vagina += EraChara.get(cid).abl.lust * y * 10;
-      // JUEL:cid[2] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus += EraChara.get(cid).abl.lust * y * 10;
-    }
-    era.print(`话术+${EraChara.get(cid).abl.lust * y * 10}`);
-    // JUEL:cid[7] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[7] +）
-    EraChara.get(cid).jewel.learning += EraChara.get(cid).abl.lust * y * 10;
-    era.print(`苦痛点数+${EraChara.get(cid).abl.lust * y * 5 + 10}`);
-    // JUEL:cid[9] + = (ABL:cid[11] * y * 5 + 10)（变量语义：JUEL 族，cid[9] +）
-    EraChara.get(cid).jewel.pain += EraChara.get(cid).abl.lust * y * 5 + 10;
-    if (EraChara.get(cid).talent.male) {
-      era.print(`肛门,口交经验+${Math.trunc(y / 2)}`);
-      // EXP:cid[1] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[1] +）
-      EraChara.get(cid).exp.anal_exp += Math.trunc(y / 2);
-      // EXP:cid[22] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[22] +）
-      EraChara.get(cid).exp.oral_exp += Math.trunc(y / 2);
-    } else {
-      era.print(`私处,肛门,口交经验+${Math.trunc(y / 2)}`);
-      // EXP:cid[0] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[0] +）
-      EraChara.get(cid).exp.vagina_exp += Math.trunc(y / 2);
-      // EXP:cid[1] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[1] +）
-      EraChara.get(cid).exp.anal_exp += Math.trunc(y / 2);
-      // EXP:cid[22] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[22] +）
-      EraChara.get(cid).exp.oral_exp += Math.trunc(y / 2);
-    }
-    era.print(`性交经验,精液经验+${Math.trunc(y / 2)}`);
-    // EXP:cid[5] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[5] +）
-    EraChara.get(cid).exp.intercourse_exp += Math.trunc(y / 2);
-    // EXP:cid[20] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[20] +）
-    EraChara.get(cid).exp.semen_exp += Math.trunc(y / 2);
-    era.print(`兽奸经验,异常经验,卖淫经验+${Math.trunc(y / 2)}`);
-    // EXP:cid[50] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[50] +）
-    EraChara.get(cid).exp.abnormal_exp += Math.trunc(y / 2);
-    // EXP:cid[56] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[56] +）
-    EraChara.get(cid).exp.bestiality_exp += Math.trunc(y / 2);
-    // EXP:cid[74] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[74] +）
-    EraChara.get(cid).exp.prostitution_exp += Math.trunc(y / 2);
-    era.print(`调教会话经验+${Math.trunc(y / 2)}`);
-    // EXP:cid[73] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[73] +）
-    EraChara.get(cid).exp.training_talk_exp += Math.trunc(y / 2);
-    era.print(`自慰经验,调教自慰经验+${Math.trunc(y / 2)}`);
-    // EXP:cid[10] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[10] +）
-    EraChara.get(cid).exp.masturbation_exp += Math.trunc(y / 2);
-    // EXP:cid[11] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[11] +）
-    EraChara.get(cid).exp.trained_masturbation_exp += Math.trunc(y / 2);
-    era.print(`绝顶经验+${Math.trunc(y / 2)}`);
-    // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
-    EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-    era.print(`施虐经验,被虐经验+${Math.trunc(y / 2)}`);
-    // EXP:cid[30] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[30] +）
-    EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc(y / 2);
-    // EXP:cid[33] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[33] +）
-    EraChara.get(cid).exp.sadist_pleasure_exp += Math.trunc(y / 2);
+    await marriage_day_you_sec2(ctx);
   } else if (EraChara.get(cid).abl.obedience >= 3) {
-    await marriage_you_kojo['marriage_day_you_10']({
-      TARGET: String(chara_name(cid)),
-    });
-
-    era.print(
-      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).abl.lust * y * 8 + EraChara.get(cid).abl.obedience * y * 8 + 8}`,
-    );
-    // JUEL:cid[6] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[6] +）
-    EraChara.get(cid).jewel.submission +=
-      EraChara.get(cid).abl.lust * y * 8 +
-      EraChara.get(cid).abl.obedience * y * 8 +
-      8;
-    // JUEL:cid[5] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[5] +）
-    EraChara.get(cid).jewel.lust +=
-      EraChara.get(cid).abl.lust * y * 8 +
-      EraChara.get(cid).abl.obedience * y * 8 +
-      8;
-    // JUEL:cid[4] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[4] +）
-    EraChara.get(cid).jewel.obedience +=
-      EraChara.get(cid).abl.lust * y * 8 +
-      EraChara.get(cid).abl.obedience * y * 8 +
-      8;
-    // JUEL:cid[8] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[8] +）
-    EraChara.get(cid).jewel.shame +=
-      EraChara.get(cid).abl.lust * y * 8 +
-      EraChara.get(cid).abl.obedience * y * 8 +
-      8;
-    if (EraChara.get(cid).talent.male) {
-      era.print(
-        `${clitoris_word(cid)},乳房,肛门点数+${EraChara.get(cid).abl.lust * y * 8 + EraChara.get(cid).abl.obedience * y * 8 + 8}`,
-      );
-      // JUEL:cid[0] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[0] +）
-      EraChara.get(cid).jewel.clitoris +=
-        EraChara.get(cid).abl.lust * y * 8 +
-        EraChara.get(cid).abl.obedience * y * 8 +
-        8;
-      // JUEL:cid[14] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[14] +）
-      EraChara.get(cid).jewel.breast +=
-        EraChara.get(cid).abl.lust * y * 8 +
-        EraChara.get(cid).abl.obedience * y * 8 +
-        8;
-      // JUEL:cid[2] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).abl.lust * y * 8 +
-        EraChara.get(cid).abl.obedience * y * 8 +
-        8;
-    } else {
-      era.print(
-        `${clitoris_word(cid)},乳房,肛门,私处点数+${EraChara.get(cid).abl.lust * y * 8 + EraChara.get(cid).abl.obedience * y * 8 + 8}`,
-      );
-      // JUEL:cid[0] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[0] +）
-      EraChara.get(cid).jewel.clitoris +=
-        EraChara.get(cid).abl.lust * y * 8 +
-        EraChara.get(cid).abl.obedience * y * 8 +
-        8;
-      // JUEL:cid[14] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[14] +）
-      EraChara.get(cid).jewel.breast +=
-        EraChara.get(cid).abl.lust * y * 8 +
-        EraChara.get(cid).abl.obedience * y * 8 +
-        8;
-      // JUEL:cid[1] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[1] +）
-      EraChara.get(cid).jewel.vagina +=
-        EraChara.get(cid).abl.lust * y * 8 +
-        EraChara.get(cid).abl.obedience * y * 8 +
-        8;
-      // JUEL:cid[2] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).abl.lust * y * 8 +
-        EraChara.get(cid).abl.obedience * y * 8 +
-        8;
-    }
-    await era.printAndWait(
-      `话术+${EraChara.get(cid).abl.lust * y * 8 + EraChara.get(cid).abl.obedience * y * 8 + 8}`,
-    );
-    // JUEL:cid[7] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[7] +）
-    EraChara.get(cid).jewel.learning +=
-      EraChara.get(cid).abl.lust * y * 8 +
-      EraChara.get(cid).abl.obedience * y * 8 +
-      8;
+    await marriage_day_you_sec3(ctx);
   } else if (EraChara.get(cid).mark.resistance_mark >= 1) {
     await marriage_you_kojo['marriage_day_you_11']({
       TARGET: String(chara_name(cid)),
@@ -838,12 +325,12 @@ async function marriage_day_slave(cid, spouse) {
 
 // orc_marriage_day
 async function orc_marriage_day(cid, y = 1, rand = default_rand) {
+  const ctx = { cid, y, rand };
   await marriage_orc_kojo['orc_marriage_day_1']({
     TARGET: String(chara_name(cid)),
     MARRIAGE: String(marriage_name(cid)),
   });
 
-  let jump_to_day40 = false;
   if (cid == 0 && EraChara.get(cid).cflag.spousal_love < 40) {
     if (rand(2) == 0) {
       if (
@@ -883,9 +370,6 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
       }
       await era.waitAnyKey();
       return y;
-    } else if (EraChara.get(cid).cflag.spousal_love > 40) {
-      // RAW: GOTO ORC_MARRIAGE_DAY40
-      jump_to_day40 = true;
     } else {
       await marriage_orc_kojo['orc_marriage_day_6']({
         TARGET: String(chara_name(cid)),
@@ -900,169 +384,11 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
       return y;
     }
   }
-  if (jump_to_day40 || EraChara.get(cid).cflag.spousal_love > 40) {
-    // RAW: $ORC_MARRIAGE_DAY40
-
-    y = 10 + EraChara.get(cid).abl.lust + EraChara.get(cid).abl.service_skill;
-    if (rand(2) == 0) {
-      let description = chara_name(cid);
-
-      if (EraChara.get(cid).abl.exhibitionism >= 3) {
-        description += `在众多${marriage_name(cid)}包围之下，`;
-      }
-
-      if (EraChara.get(cid).cflag.spousal_love > 60) {
-        description += '已经非常坦然了。';
-      }
-      if (
-        EraChara.get(cid).talent.vagina_seal == 1 ||
-        EraChara.get(cid).talent.male == 1
-      ) {
-        description += '用手指撑开肛门，';
-      } else {
-        description += '张开大腿，';
-      }
-      await marriage_orc_kojo['orc_marriage_day_8']({
-        DESCRIPTION: String(description),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      if (rand(2) == 0) {
-        await marriage_orc_kojo['orc_marriage_day_9']({});
-      } else {
-        await marriage_orc_kojo['orc_marriage_day_10']({});
-      }
-      if (EraChara.get(cid).talent.male) {
-        await marriage_orc_kojo['orc_marriage_day_11']({});
-      } else {
-        await marriage_orc_kojo['orc_marriage_day_12']({});
-      }
-      await marriage_orc_kojo['orc_marriage_day_13']({
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      if (
-        EraChara.get(cid).talent.vagina_seal == 1 ||
-        EraChara.get(cid).talent.male == 1
-      ) {
-        era.print(`肛门,性交,口交,精液经验+${y + 5}`);
-        // EXP[0] + = y + 5（变量语义：EXP 族，(cid)[0] +）
-        EraChara.get(cid).exp.vagina_exp += y + 5;
-        // EXP[5] + = y + 5（变量语义：EXP 族，(cid)[5] +）
-        EraChara.get(cid).exp.intercourse_exp += y + 5;
-        // EXP[22] + = y + 5（变量语义：EXP 族，(cid)[22] +）
-        EraChara.get(cid).exp.oral_exp += y + 5;
-        // EXP[20] + = y + 5（变量语义：EXP 族，(cid)[20] +）
-        EraChara.get(cid).exp.semen_exp += y + 5;
-        era.print(
-          `${clitoris_word(cid)},乳房,肛门点数+${EraChara.get(cid).cflag.spousal_love * y + 5}`,
-        );
-        // JUEL:cid[0] + = (CFLAG:cid[602] * y + 5)（变量语义：JUEL 族，cid[0] +）
-        EraChara.get(cid).jewel.clitoris +=
-          EraChara.get(cid).cflag.spousal_love * y + 5;
-        // JUEL:cid[14] + = (CFLAG:cid[602] * y + 5)（变量语义：JUEL 族，cid[14] +）
-        EraChara.get(cid).jewel.breast +=
-          EraChara.get(cid).cflag.spousal_love * y + 5;
-        // JUEL:cid[2] + = (CFLAG:cid[602] * y + 5)（变量语义：JUEL 族，cid[2] +）
-        EraChara.get(cid).jewel.anus +=
-          EraChara.get(cid).cflag.spousal_love * y + 5;
-      } else {
-        marriage_orc_kojo['orc_marriage_day_14']({ Y: String(y) });
-        // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
-        EraChara.get(cid).exp.vagina_exp += y;
-        // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
-        EraChara.get(cid).exp.anal_exp += y;
-        // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
-        EraChara.get(cid).exp.intercourse_exp += y;
-        // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
-        EraChara.get(cid).exp.oral_exp += y;
-        // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-        EraChara.get(cid).exp.semen_exp += y;
-        // CFLAG[107] + = y（变量语义：CFLAG 族，(cid)[107] +）
-        EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
-        era.print(
-          `${clitoris_word(cid)},乳房,私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * y}`,
-        );
-        // JUEL:cid[0] + = (CFLAG:cid[602] * y)（变量语义：JUEL 族，cid[0] +）
-        EraChara.get(cid).jewel.clitoris +=
-          EraChara.get(cid).cflag.spousal_love * y;
-        // JUEL:cid[14] + = (CFLAG:cid[602] * y)（变量语义：JUEL 族，cid[14] +）
-        EraChara.get(cid).jewel.breast +=
-          EraChara.get(cid).cflag.spousal_love * y;
-        // JUEL:cid[2] + = (CFLAG:cid[602] * y)（变量语义：JUEL 族，cid[2] +）
-        EraChara.get(cid).jewel.anus +=
-          EraChara.get(cid).cflag.spousal_love * y;
-        // JUEL:cid[1] + = (CFLAG:cid[602] * y)（变量语义：JUEL 族，cid[1] +）
-        EraChara.get(cid).jewel.vagina +=
-          EraChara.get(cid).cflag.spousal_love * y;
-      }
-      era.print(
-        `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 15 * y + 5}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 25 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 25 * y + 5;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 25 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 25 * y + 5;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 25 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 25 * y + 5;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 25 * y + 5 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 25 * y + 5;
-      era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 50 + 10}`);
-      // JUEL:cid[9] + = (ABL:cid[10] * y * 50 + 10 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).abl.obedience * y * 50 + 10;
-      era.print(`绝顶,异常,被虐经验+${Math.trunc((y * 3) / 2)}`);
-      // EXP:cid[2] + = Math.trunc(y * 3 / 2)（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += Math.trunc((y * 3) / 2);
-      // EXP:cid[50] + = Math.trunc(y * 3 / 2)（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += Math.trunc((y * 3) / 2);
-      // EXP:cid[30] + = Math.trunc(y * 3 / 2)（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc((y * 3) / 2);
-    } else {
-      await marriage_orc_kojo['orc_marriage_day_15']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      marriage_orc_kojo['orc_marriage_day_16']({ Y: String(y) });
-      // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
-      EraChara.get(cid).exp.oral_exp += y;
-      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-      EraChara.get(cid).exp.semen_exp += y;
-
-      era.print(
-        `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      era.print(
-        `${clitoris_word(cid)},乳房点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
-      EraChara.get(cid).jewel.clitoris +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[14] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[14] +）
-      EraChara.get(cid).jewel.breast +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      era.print(`饮精绝顶, 异常,被虐经验+${Math.trunc(y / 2)}`);
-      // EXP:cid[8] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[8] +）
-      EraChara.get(cid).exp.semen_drink_orgasm_exp += Math.trunc(y / 2);
-      // EXP:cid[50] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += Math.trunc(y / 2);
-      // EXP:cid[30] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc(y / 2);
-    }
+  // 原 ERB 的高爱情分支是 GOTO ORC_MARRIAGE_DAY40；标志位在这条路径上恒假，
+  // 直接用条件表达同一条跳转。
+  if (EraChara.get(cid).cflag.spousal_love > 40) {
+    await orc_marriage_day_sec1(ctx);
+    y = ctx.y;
   } else if (EraChara.get(cid).abl.intercourse_addiction >= 1) {
     y =
       EraChara.get(cid).abl.lust + EraChara.get(cid).abl.intercourse_addiction;
@@ -1151,52 +477,9 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
     // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
     EraChara.get(cid).exp.masochist_pleasure_exp += y;
   } else {
-    if (rand(2)) {
-      await marriage_orc_kojo['orc_marriage_day_23']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      marriage_orc_kojo['orc_marriage_day_24']({ Y: String(y) });
-      // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
-      EraChara.get(cid).exp.oral_exp += y;
-      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-      EraChara.get(cid).exp.semen_exp += y;
-    } else {
-      await marriage_orc_kojo['orc_marriage_day_25']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      if (EraChara.get(cid).talent.male) {
-        marriage_orc_kojo['orc_marriage_day_26']({ Y: String(y) });
-        // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
-        EraChara.get(cid).exp.anal_exp += y;
-      } else {
-        marriage_orc_kojo['orc_marriage_day_27']({ Y: String(y) });
-        // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
-        EraChara.get(cid).exp.vagina_exp += y;
-      }
-      // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
-      EraChara.get(cid).exp.intercourse_exp += y;
-      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-      EraChara.get(cid).exp.semen_exp += y;
-    }
-
-    era.print(
-      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-    );
-    // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
-    EraChara.get(cid).jewel.submission +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
-    EraChara.get(cid).jewel.lust +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    // JUEL:cid[4] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[4] +）
-    EraChara.get(cid).jewel.obedience +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
-    EraChara.get(cid).jewel.shame +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    await orc_marriage_day_sec2(ctx);
   }
+  ctx.y = y;
   await era.waitAnyKey();
   return y;
 }
@@ -1264,6 +547,7 @@ async function slime_marriage_day(cid, y = 1) {
 // insect_marriage_day,cid
 //
 async function insect_marriage_day(cid, y = 1, rand = default_rand) {
+  const ctx = { cid, y };
   await marriage_insect_kojo['insect_marriage_day_1']({
     TARGET: String(chara_name(cid)),
     MARRIAGE: String(marriage_name(cid)),
@@ -1279,71 +563,7 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).talent.pregnant == 0 &&
       EraChara.get(cid).talent.lactation_body == 0
     ) {
-      marriage_insect_kojo['insect_marriage_day_2']({
-        MARRIAGE: String(marriage_name(cid)),
-        TARGET: String(chara_name(cid)),
-      });
-      await marriage_insect_kojo['insect_marriage_day_3']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      era.print(
-        `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[10] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[10] +）
-      EraChara.get(cid).jewel.fear +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      era.print(
-        `${clitoris_word(cid)},乳房,私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
-      EraChara.get(cid).jewel.clitoris +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[14] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[14] +）
-      EraChara.get(cid).jewel.breast +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
-      EraChara.get(cid).jewel.vagina +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      await marriage_insect_kojo['insect_marriage_day_4']({ Y: String(y) });
-      // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
-      EraChara.get(cid).exp.vagina_exp += y;
-      // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += y;
-      // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += y;
-      marriage_insect_kojo['insect_marriage_day_5']({
-        TARGET: String(chara_name(cid)),
-        TALENT_NAME: String(talent_name(130)),
-        TALENT_NAME_2: String(talent_name(190)),
-      });
-      await marriage_insect_kojo['insect_marriage_day_6']({
-        TARGET: String(chara_name(cid)),
-        TALENT_NAME: String(talent_name(191)),
-      });
-      // TALENT:cid[130]  = 1（变量语义：TALENT 族，cid[130]）
-      EraChara.get(cid).talent.lactation_body = 1;
-      // TALENT:cid[190]  = 1（变量语义：TALENT 族，cid[190]）
-      EraChara.get(cid).talent.vagina_spawn = 1;
-      // TALENT:cid[191]  = 1（变量语义：TALENT 族，cid[191]）
-      EraChara.get(cid).talent.rectal_spawn = 1;
+      await insect_marriage_day_sec5(ctx);
     } else if (
       rand(5) == 0 &&
       EraChara.get(cid).abl.lust >= 5 &&
@@ -1351,62 +571,7 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).talent.lactation_body == 1 &&
       EraChara.get(cid).talent.maternal == 0
     ) {
-      marriage_insect_kojo['insect_marriage_day_7']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      await marriage_insect_kojo['insect_marriage_day_8']({
-        MARRIAGE: String(marriage_name(cid)),
-        TARGET: String(chara_name(cid)),
-      });
-      era.print(
-        `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[10] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[10] +）
-      EraChara.get(cid).jewel.fear +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      era.print(
-        `${clitoris_word(cid)},乳房,私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
-      EraChara.get(cid).jewel.clitoris +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[14] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[14] +）
-      EraChara.get(cid).jewel.breast +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
-      EraChara.get(cid).jewel.vagina +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      await marriage_insect_kojo['insect_marriage_day_9']({ Y: String(y) });
-      // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
-      EraChara.get(cid).exp.vagina_exp += y;
-      // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += y;
-      // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += y;
-      marriage_insect_kojo['insect_marriage_day_10']({
-        TARGET: String(chara_name(cid)),
-        TALENT_NAME: String(talent_name(155)),
-      });
-      // TALENT:cid[155]  = 1（变量语义：TALENT 族，cid[155]）
-      EraChara.get(cid).talent.maternal = 1;
+      await insect_marriage_day_sec6(ctx);
     } else if (
       rand(5) <= 1 &&
       EraChara.get(cid).abl.lust >= 5 &&
@@ -1415,178 +580,9 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       EraChara.get(cid).talent.lactation_body == 1 &&
       EraChara.get(cid).abl.lust <= 9
     ) {
-      marriage_insect_kojo['insect_marriage_day_11']({
-        MARRIAGE: String(marriage_name(cid)),
-        TARGET: String(chara_name(cid)),
-      });
-      await marriage_insect_kojo['insect_marriage_day_12']({
-        TARGET: String(chara_name(cid)),
-      });
-      // CFLAG:cid[2] + = 300（变量语义：CFLAG 族，cid[2] +）
-      EraChara.get(cid).cflag.affection += 300;
-
-      if (
-        EraChara.get(cid).abl.lust >= 5 &&
-        obedience_points(cid) >=
-          power(2, EraChara.get(cid).abl.lust - 4) * 10000
-      ) {
-        // JUEL:cid[5] - = (power(2,(ABL:cid[11] - 4)) * 10000)（变量语义：JUEL 族，cid[5] -）
-        EraChara.get(cid).jewel.lust += -(
-          power(2, EraChara.get(cid).abl.lust - 4) * 10000
-        );
-        // ABL:cid[11] + = 1（变量语义：ABL 族，cid[11] +）
-        EraChara.get(cid).abl.lust += 1;
-        await marriage_insect_kojo['insect_marriage_day_13']({
-          TARGET: String(chara_name(cid)),
-        });
-        await era.printAndWait(
-          `欲情点数减少${power(2, EraChara.get(cid).abl.lust - 4) * 10000}`,
-        );
-      }
-      y += EraChara.get(cid).abl.lust;
-      era.print(`侍奉快乐经验,卖淫经验+${y * 10}`);
-      // EXP:cid[21] + = y * 10（变量语义：EXP 族，cid[21] +）
-      EraChara.get(cid).exp.service_pleasure_exp += y * 10;
-      // EXP:cid[74] + = y * 10（变量语义：EXP 族，cid[74] +）
-      EraChara.get(cid).exp.prostitution_exp += y * 10;
-      era.print(
-        `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[10] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[10] +）
-      EraChara.get(cid).jewel.fear +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      era.print(
-        `${clitoris_word(cid)},乳房,私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
-      EraChara.get(cid).jewel.clitoris +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[14] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[14] +）
-      EraChara.get(cid).jewel.breast +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
-      EraChara.get(cid).jewel.vagina +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      await marriage_insect_kojo['insect_marriage_day_14']({ Y: String(y) });
-      // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
-      EraChara.get(cid).exp.vagina_exp += y;
-      // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += y;
-      // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += y;
-      if (
-        EraChara.get(cid).abl.lust >= 8 &&
-        EraChara.get(cid).talent.prostitute == 0
-      ) {
-        await marriage_insect_kojo['insect_marriage_day_15']({
-          TARGET: String(chara_name(cid)),
-          TALENT_NAME: String(talent_name(180)),
-        });
-      }
-      if (
-        EraChara.get(cid).abl.lust >= 8 &&
-        EraChara.get(cid).talent.prostitute == 0
-      ) {
-        // TALENT:cid[180]  = 1（变量语义：TALENT 族，cid[180]）
-        EraChara.get(cid).talent.prostitute = 1;
-      }
-
-      if (
-        EraChara.get(cid).abl.lust >= 9 &&
-        EraChara.get(cid).talent.courtesan == 0
-      ) {
-        if (
-          EraChara.get(cid).talent.vagina_spawn == 1 ||
-          EraChara.get(cid).talent.rectal_spawn == 1 ||
-          EraChara.get(cid).talent.worm == 1 ||
-          EraChara.get(cid).talent.worm == 1
-        ) {
-          await marriage_insect_kojo['insect_marriage_day_16']({
-            TARGET: String(chara_name(cid)),
-          });
-          if (EraChara.get(cid).talent.vagina_spawn == 1) {
-            await marriage_insect_kojo['insect_marriage_day_17']({
-              TARGET: String(chara_name(cid)),
-              TALENT_NAME: String(talent_name(190)),
-            });
-          }
-          if (EraChara.get(cid).talent.rectal_spawn == 1) {
-            await marriage_insect_kojo['insect_marriage_day_18']({
-              TARGET: String(chara_name(cid)),
-              TALENT_NAME: String(talent_name(191)),
-            });
-          }
-          if (EraChara.get(cid).talent.worm == 1) {
-            await marriage_insect_kojo['insect_marriage_day_19']({
-              TARGET: String(chara_name(cid)),
-              TALENT_NAME: String(talent_name(192)),
-            });
-          }
-          if (EraChara.get(cid).talent.anal_worm == 1) {
-            await marriage_insect_kojo['insect_marriage_day_20']({
-              TARGET: String(chara_name(cid)),
-              TALENT_NAME: String(talent_name(193)),
-            });
-          }
-          if (EraChara.get(cid).talent.vagina_spawn == 1) {
-            // TALENT:cid[190]  = 0（变量语义：TALENT 族，cid[190]）
-            EraChara.get(cid).talent.vagina_spawn = 0;
-          }
-          if (EraChara.get(cid).talent.rectal_spawn == 1) {
-            // TALENT:cid[191]  = 0（变量语义：TALENT 族，cid[191]）
-            EraChara.get(cid).talent.rectal_spawn = 0;
-          }
-          if (EraChara.get(cid).talent.worm == 1) {
-            // TALENT:cid[192]  = 0（变量语义：TALENT 族，cid[192]）
-            EraChara.get(cid).talent.worm = 0;
-          }
-          if (EraChara.get(cid).talent.anal_worm == 1) {
-            // TALENT:cid[193]  = 0（变量语义：TALENT 族，cid[193]）
-            EraChara.get(cid).talent.anal_worm = 0;
-          }
-        }
-
-        await marriage_insect_kojo['insect_marriage_day_21']({
-          TARGET: String(chara_name(cid)),
-          TALENT_NAME: String(talent_name(181)),
-        });
-        // TALENT:cid[181]  = 1（变量语义：TALENT 族，cid[181]）
-        EraChara.get(cid).talent.courtesan = 1;
-      }
-
-      if (
-        EraChara.get(cid).abl.lust == 10 &&
-        EraChara.get(cid).talent.silver_tongue == 0
-      ) {
-        await marriage_insect_kojo['insect_marriage_day_22']({
-          TARGET: String(chara_name(cid)),
-          TALENT_NAME: String(talent_name(182)),
-        });
-      }
-      if (
-        EraChara.get(cid).abl.lust == 10 &&
-        EraChara.get(cid).talent.silver_tongue == 0
-      ) {
-        // TALENT:cid[182]  = 1（变量语义：TALENT 族，cid[182]）
-        EraChara.get(cid).talent.silver_tongue = 1;
-      }
+      await insect_marriage_day_sec1(ctx);
+      y = ctx.y;
+      await insect_marriage_day_sec2(ctx);
     } else if (
       rand(5) <= 2 &&
       EraChara.get(cid).abl.lust == 10 &&
@@ -1601,178 +597,8 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
         EraChara.get(cid).talent.charisma == 0 ||
         EraChara.get(cid).talent.popular == 0)
     ) {
-      marriage_insect_kojo['insect_marriage_day_23']({
-        TARGET: String(chara_name(cid)),
-      });
-      y +=
-        EraChara.get(cid).abl.prostitution_addiction +
-        EraChara.get(cid).abl.lust;
-
-      marriage_insect_kojo['insect_marriage_day_24']({});
-      await marriage_insect_kojo['insect_marriage_day_25']({});
-
-      if (
-        EraChara.get(cid).talent.charisma == 0 &&
-        EraChara.get(cid).abl.prostitution_addiction >= 6
-      ) {
-        await marriage_insect_kojo['insect_marriage_day_26']({
-          TARGET: String(chara_name(cid)),
-          TALENT_NAME: String(talent_name(113)),
-        });
-      }
-      if (
-        EraChara.get(cid).talent.charisma == 0 &&
-        EraChara.get(cid).abl.prostitution_addiction >= 6
-      ) {
-        // TALENT:cid[113]  = 0（变量语义：TALENT 族，cid[113]）
-        EraChara.get(cid).talent.charisma = 0;
-      }
-      if (
-        EraChara.get(cid).talent.popular == 0 &&
-        EraChara.get(cid).abl.prostitution_addiction >= 8
-      ) {
-        await marriage_insect_kojo['insect_marriage_day_27']({
-          TARGET: String(chara_name(cid)),
-          TALENT_NAME: String(talent_name(126)),
-        });
-      }
-      if (
-        EraChara.get(cid).talent.popular == 0 &&
-        EraChara.get(cid).abl.prostitution_addiction >= 8
-      ) {
-        // TALENT:cid[126]  = 1（变量语义：TALENT 族，cid[126]）
-        EraChara.get(cid).talent.popular = 1;
-      }
-      if (
-        EraChara.get(cid).talent.songstress == 0 &&
-        EraChara.get(cid).abl.prostitution_addiction == 10
-      ) {
-        await marriage_insect_kojo['insect_marriage_day_28']({
-          TARGET: String(chara_name(cid)),
-          TALENT_NAME: String(talent_name(185)),
-        });
-      }
-      if (EraChara.get(cid).talent.songstress == 0) {
-        // TALENT:cid[185]  = 1（变量语义：TALENT 族，cid[185]）
-        EraChara.get(cid).talent.songstress = 1;
-      }
-
-      if (
-        EraChara.get(cid).talent.dancer == 0 &&
-        EraChara.get(cid).abl.prostitution_addiction == 10
-      ) {
-        marriage_insect_kojo['insect_marriage_day_29']({
-          TARGET: String(chara_name(cid)),
-        });
-      }
-      if (
-        EraChara.get(cid).talent.dancer == 0 &&
-        EraChara.get(cid).abl.prostitution_addiction == 10
-      ) {
-        await marriage_insect_kojo['insect_marriage_day_30']({
-          TARGET: String(chara_name(cid)),
-          TALENT_NAME: String(talent_name(186)),
-        });
-      }
-      if (
-        EraChara.get(cid).talent.dancer == 0 &&
-        EraChara.get(cid).abl.prostitution_addiction == 10
-      ) {
-        // TALENT:cid[186]  = 1（变量语义：TALENT 族，cid[186]）
-        EraChara.get(cid).talent.dancer = 1;
-      }
-
-      await era.printAndWait(`卖淫经验+ ${y * 10}`);
-      // EXP:cid[74] + = y * 10（变量语义：EXP 族，cid[74] +）
-      EraChara.get(cid).exp.prostitution_exp += y * 10;
-      era.print(
-        `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[10] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[10] +）
-      EraChara.get(cid).jewel.fear +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      era.print(
-        `${clitoris_word(cid)},乳房,私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
-      EraChara.get(cid).jewel.clitoris +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[14] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[14] +）
-      EraChara.get(cid).jewel.breast +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
-      EraChara.get(cid).jewel.vagina +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-
-      if (
-        EraChara.get(cid).abl.prostitution_addiction <= 9 &&
-        desire_points(cid) >=
-          power(2, EraChara.get(cid).abl.prostitution_addiction) * 1500 &&
-        obedience_points(cid) >=
-          power(2, EraChara.get(cid).abl.prostitution_addiction) * 2000 &&
-        submission_points(cid) >=
-          power(2, EraChara.get(cid).abl.prostitution_addiction) * 1000 &&
-        EraChara.get(cid).exp.prostitution_exp >=
-          power(2, EraChara.get(cid).abl.prostitution_addiction) * 20
-      ) {
-        // JUEL:cid[4] - = (power(2,(ABL:cid[37])) * 1500)（变量语义：JUEL 族，cid[4] -）
-        EraChara.get(cid).jewel.obedience += -(
-          power(2, EraChara.get(cid).abl.prostitution_addiction) * 1500
-        );
-        // JUEL:cid[5] - = (power(2,(ABL:cid[37])) * 2000)（变量语义：JUEL 族，cid[5] -）
-        EraChara.get(cid).jewel.lust += -(
-          power(2, EraChara.get(cid).abl.prostitution_addiction) * 2000
-        );
-        // JUEL:cid[6] - = (power(2,(ABL:cid[37])) * 1000)（变量语义：JUEL 族，cid[6] -）
-        EraChara.get(cid).jewel.submission += -(
-          power(2, EraChara.get(cid).abl.prostitution_addiction) * 1000
-        );
-        // EXP:cid[74] - = (power(2,(ABL:cid[37])) * 20)（变量语义：EXP 族，cid[74] -）
-        EraChara.get(cid).exp.prostitution_exp += -(
-          power(2, EraChara.get(cid).abl.prostitution_addiction) * 20
-        );
-        // ABL:cid[37] + = 1（变量语义：ABL 族，cid[37] +）
-        EraChara.get(cid).abl.prostitution_addiction += 1;
-        await marriage_insect_kojo['insect_marriage_day_31']({
-          TARGET: String(chara_name(cid)),
-        });
-        era.print(
-          `恭顺点数减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 1500}`,
-        );
-        era.print(
-          `情欲点数减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 2000}`,
-        );
-        era.print(
-          `情欲点数减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 1000}`,
-        );
-        await era.printAndWait(
-          `卖淫经验减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 20}`,
-        );
-      }
-      await marriage_insect_kojo['insect_marriage_day_32']({ Y: String(y) });
-      // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
-      EraChara.get(cid).exp.vagina_exp += y;
-      // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += y;
-      // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += y;
+      await insect_marriage_day_sec3(ctx);
+      y = ctx.y;
     } else if (
       EraChara.get(cid).cflag.spousal_love >= 10 &&
       EraChara.get(cid).abl.lust == 10 &&
@@ -1883,95 +709,12 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
       EraChara.get(cid).exp.masochist_pleasure_exp += y;
     } else {
-      await marriage_insect_kojo['insect_marriage_day_37']({
-        MARRIAGE: String(marriage_name(cid)),
-        TARGET: String(chara_name(cid)),
-      });
-      era.print(
-        `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[9] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[10] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[10] +）
-      EraChara.get(cid).jewel.fear +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      era.print(
-        `${clitoris_word(cid)},乳房,私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      // JUEL:cid[0] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[0] +）
-      EraChara.get(cid).jewel.clitoris +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[14] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[14] +）
-      EraChara.get(cid).jewel.breast +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[1] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[1] +）
-      EraChara.get(cid).jewel.vagina +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      await marriage_insect_kojo['insect_marriage_day_38']({ Y: String(y) });
-      // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
-      EraChara.get(cid).exp.vagina_exp += y;
-      // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += y;
-      // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += y;
+      await insect_marriage_day_sec7(ctx);
     }
   } else {
-    await marriage_insect_kojo['insect_marriage_day_39']({
-      MARRIAGE: String(marriage_name(cid)),
-    });
-    era.print(
-      `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-    );
-    // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
-    EraChara.get(cid).jewel.lust +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
-    EraChara.get(cid).jewel.submission +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
-    EraChara.get(cid).jewel.shame +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    // JUEL:cid[9] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[9] +）
-    EraChara.get(cid).jewel.pain +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    // JUEL:cid[10] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[10] +）
-    EraChara.get(cid).jewel.fear +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    era.print(
-      `${clitoris_word(cid)},乳房,肛门点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-    );
-    // JUEL:cid[0] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[0] +）
-    EraChara.get(cid).jewel.clitoris +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    // JUEL:cid[14] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[14] +）
-    EraChara.get(cid).jewel.breast +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[2] +）
-    EraChara.get(cid).jewel.anus +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    await marriage_insect_kojo['insect_marriage_day_40']({ Y: String(y) });
-    // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
-    EraChara.get(cid).exp.anal_exp += y;
-    // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
-    EraChara.get(cid).exp.abnormal_exp += y;
-    // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
-    EraChara.get(cid).exp.masochist_pleasure_exp += y;
+    await insect_marriage_day_sec4(ctx);
   }
+  ctx.y = y;
 
   return y;
 }
@@ -2193,6 +936,7 @@ async function syokusyu_marriage_day(cid, y = 1) {
 // faily_marriage_day,cid
 //
 async function faily_marriage_day(cid, y = 1, rand = default_rand) {
+  const ctx = { cid };
   await marriage_faily_kojo['faily_marriage_day_1']({
     TARGET: String(chara_name(cid)),
     MARRIAGE: String(marriage_name(cid)),
@@ -2201,6 +945,7 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
     EraChara.get(cid).abl.lust +
     EraChara.get(cid).abl.obedience +
     EraChara.get(cid).abl.prostitution_addiction;
+  ctx.y = y;
   era.print(
     `${clitoris_word(cid)},恭顺,欲情,屈服,苦痛点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
   );
@@ -2231,268 +976,10 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
   // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
   EraChara.get(cid).exp.orgasm_exp += y;
   if (rand(10) == 0) {
-    await marriage_faily_kojo['faily_marriage_day_3']({
-      MARRIAGE: String(marriage_name(cid)),
-      TARGET: String(chara_name(cid)),
-    });
-    if (EraChara.get(cid).talent.charming == 0) {
-      // TALENT:cid[91]  = 1（变量语义：TALENT 族，cid[91]）
-      EraChara.get(cid).talent.charming = 1;
-      await marriage_faily_kojo['faily_marriage_day_4']({
-        TALENT_NAME: String(talent_name(91)),
-      });
-    } else if (EraChara.get(cid).talent.mysterious_charm == 0) {
-      // TALENT:cid[92]  = 1（变量语义：TALENT 族，cid[92]）
-      EraChara.get(cid).talent.mysterious_charm = 1;
-      await marriage_faily_kojo['faily_marriage_day_5']({
-        TALENT_NAME: String(talent_name(92)),
-      });
-    } else if (EraChara.get(cid).talent.intimidating == 0) {
-      // TALENT:cid[93]  = 1（变量语义：TALENT 族，cid[93]）
-      EraChara.get(cid).talent.intimidating = 1;
-      await marriage_faily_kojo['faily_marriage_day_6']({
-        TALENT_NAME: String(talent_name(93)),
-      });
-    } else {
-      await marriage_faily_kojo['faily_marriage_day_7']({
-        TARGET: String(chara_name(cid)),
-      });
-
-      if (EraChara.get(cid).talent.charisma == 1) {
-        y += 1;
-      }
-      if (EraChara.get(cid).talent.popular == 1) {
-        y += 1;
-      }
-      if (EraChara.get(cid).talent.prostitute == 1) {
-        y += 1;
-      }
-      if (EraChara.get(cid).talent.courtesan == 1) {
-        y += 1;
-      }
-      if (EraChara.get(cid).talent.silver_tongue == 1) {
-        y += 1;
-      }
-      if (has_regular_customer(cid) == 1) {
-        y += 1;
-      }
-      if (EraChara.get(cid).talent.songstress == 1) {
-        y += 1;
-      }
-      if (EraChara.get(cid).talent.dancer == 1) {
-        y += 1;
-      }
-      await era.printAndWait(
-        `话术+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      await era.printAndWait(`卖淫经验+${y * 10}`);
-      // JUEL:cid[7] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[7] +）
-      EraChara.get(cid).jewel.learning +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // EXP:cid[74] + = y * 10（变量语义：EXP 族，cid[74] +）
-      EraChara.get(cid).exp.prostitution_exp += y * 10;
-
-      if (
-        EraChara.get(cid).abl.prostitution_addiction >= 4 &&
-        EraChara.get(cid).abl.lust >= 3 &&
-        EraChara.get(cid).talent.prostitute == 0
-      ) {
-        await marriage_faily_kojo['faily_marriage_day_8']({
-          TARGET: String(chara_name(cid)),
-          TALENT_NAME: String(talent_name(180)),
-        });
-      }
-      if (
-        EraChara.get(cid).abl.prostitution_addiction >= 4 &&
-        EraChara.get(cid).abl.lust >= 4 &&
-        EraChara.get(cid).talent.prostitute == 0
-      ) {
-        // TALENT:cid[180]  = 1（变量语义：TALENT 族，cid[180]）
-        EraChara.get(cid).talent.prostitute = 1;
-      }
-
-      if (
-        EraChara.get(cid).abl.prostitution_addiction >= 4 &&
-        EraChara.get(cid).abl.lust >= 4 &&
-        EraChara.get(cid).talent.courtesan == 0
-      ) {
-        await marriage_faily_kojo['faily_marriage_day_9']({
-          TARGET: String(chara_name(cid)),
-          TALENT_NAME: String(talent_name(181)),
-        });
-      }
-      if (
-        EraChara.get(cid).abl.prostitution_addiction >= 4 &&
-        EraChara.get(cid).abl.lust >= 4 &&
-        EraChara.get(cid).talent.courtesan == 0
-      ) {
-        // TALENT:cid[181]  = 1（变量语义：TALENT 族，cid[181]）
-        EraChara.get(cid).talent.courtesan = 1;
-      }
-
-      if (
-        EraChara.get(cid).abl.prostitution_addiction >= 5 &&
-        EraChara.get(cid).abl.lust >= 4 &&
-        EraChara.get(cid).talent.courtesan == 0
-      ) {
-        await marriage_faily_kojo['faily_marriage_day_10']({
-          TARGET: String(chara_name(cid)),
-          TALENT_NAME: String(talent_name(181)),
-        });
-      }
-      if (
-        EraChara.get(cid).abl.prostitution_addiction >= 4 &&
-        EraChara.get(cid).abl.lust >= 4 &&
-        EraChara.get(cid).talent.courtesan == 0
-      ) {
-        // TALENT:cid[181]  = 1（变量语义：TALENT 族，cid[181]）
-        EraChara.get(cid).talent.courtesan = 1;
-      }
-
-      if (
-        EraChara.get(cid).abl.prostitution_addiction >= 5 &&
-        EraChara.get(cid).abl.lust >= 5 &&
-        EraChara.get(cid).talent.virgin == 0 &&
-        EraChara.get(cid).talent.male == 0
-      ) {
-        marriage_faily_kojo['faily_marriage_day_11']({
-          TARGET: String(chara_name(cid)),
-          MARRIAGE: String(marriage_name(cid)),
-        });
-        await marriage_faily_kojo['faily_marriage_day_12']({
-          TARGET: String(chara_name(cid)),
-        });
-
-        if (
-          EraChara.get(cid).talent.charisma == 0 &&
-          EraChara.get(cid).abl.prostitution_addiction >= 6
-        ) {
-          await marriage_faily_kojo['faily_marriage_day_13']({
-            TARGET: String(chara_name(cid)),
-            TALENT_NAME: String(talent_name(113)),
-          });
-        }
-        if (
-          EraChara.get(cid).talent.charisma == 0 &&
-          EraChara.get(cid).abl.prostitution_addiction >= 6
-        ) {
-          // TALENT:cid[113]  = 0（变量语义：TALENT 族，cid[113]）
-          EraChara.get(cid).talent.charisma = 0;
-        }
-        if (
-          EraChara.get(cid).talent.popular == 0 &&
-          EraChara.get(cid).abl.prostitution_addiction >= 8
-        ) {
-          await marriage_faily_kojo['faily_marriage_day_14']({
-            TARGET: String(chara_name(cid)),
-            TALENT_NAME: String(talent_name(126)),
-          });
-        }
-        if (
-          EraChara.get(cid).talent.popular == 0 &&
-          EraChara.get(cid).abl.prostitution_addiction >= 8
-        ) {
-          // TALENT:cid[126]  = 1（变量语义：TALENT 族，cid[126]）
-          EraChara.get(cid).talent.popular = 1;
-        }
-        if (
-          EraChara.get(cid).talent.songstress == 0 &&
-          EraChara.get(cid).abl.prostitution_addiction == 10
-        ) {
-          await marriage_faily_kojo['faily_marriage_day_15']({
-            TARGET: String(chara_name(cid)),
-            TALENT_NAME: String(talent_name(185)),
-          });
-        }
-        if (EraChara.get(cid).talent.songstress == 0) {
-          // TALENT:cid[185]  = 1（变量语义：TALENT 族，cid[185]）
-          EraChara.get(cid).talent.songstress = 1;
-        }
-
-        if (
-          EraChara.get(cid).talent.dancer == 0 &&
-          EraChara.get(cid).abl.prostitution_addiction == 10
-        ) {
-          marriage_faily_kojo['faily_marriage_day_16']({
-            TARGET: String(chara_name(cid)),
-          });
-        }
-        if (
-          EraChara.get(cid).talent.dancer == 0 &&
-          EraChara.get(cid).abl.prostitution_addiction == 10
-        ) {
-          await marriage_faily_kojo['faily_marriage_day_17']({
-            TARGET: String(chara_name(cid)),
-            TALENT_NAME: String(talent_name(186)),
-          });
-        }
-        if (
-          EraChara.get(cid).talent.dancer == 0 &&
-          EraChara.get(cid).abl.prostitution_addiction == 10
-        ) {
-          // TALENT:cid[186]  = 1（变量语义：TALENT 族，cid[186]）
-          EraChara.get(cid).talent.dancer = 1;
-        }
-
-        if (
-          EraChara.get(cid).abl.prostitution_addiction <= 9 &&
-          desire_points(cid) >=
-            power(2, EraChara.get(cid).abl.prostitution_addiction) * 1500 &&
-          obedience_points(cid) >=
-            power(2, EraChara.get(cid).abl.prostitution_addiction) * 2000 &&
-          submission_points(cid) >=
-            power(2, EraChara.get(cid).abl.prostitution_addiction) * 1000 &&
-          EraChara.get(cid).exp.prostitution_exp >=
-            power(2, EraChara.get(cid).abl.prostitution_addiction) * 20
-        ) {
-          // JUEL:cid[4] - = (power(2,(ABL:cid[37])) * 1500)（变量语义：JUEL 族，cid[4] -）
-          EraChara.get(cid).jewel.obedience += -(
-            power(2, EraChara.get(cid).abl.prostitution_addiction) * 1500
-          );
-          // JUEL:cid[5] - = (power(2,(ABL:cid[37])) * 2000)（变量语义：JUEL 族，cid[5] -）
-          EraChara.get(cid).jewel.lust += -(
-            power(2, EraChara.get(cid).abl.prostitution_addiction) * 2000
-          );
-          // JUEL:cid[6] - = (power(2,(ABL:cid[37])) * 1000)（变量语义：JUEL 族，cid[6] -）
-          EraChara.get(cid).jewel.submission += -(
-            power(2, EraChara.get(cid).abl.prostitution_addiction) * 1000
-          );
-          // EXP:cid[74] - = (power(2,(ABL:cid[37])) * 20)（变量语义：EXP 族，cid[74] -）
-          EraChara.get(cid).exp.prostitution_exp += -(
-            power(2, EraChara.get(cid).abl.prostitution_addiction) * 20
-          );
-          // ABL:cid[37] + = 1（变量语义：ABL 族，cid[37] +）
-          EraChara.get(cid).abl.prostitution_addiction += 1;
-
-          await marriage_faily_kojo['faily_marriage_day_18']({
-            TARGET: String(chara_name(cid)),
-          });
-          era.print(
-            `恭顺点数减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 1500}`,
-          );
-          era.print(
-            `情欲点数减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 2000}`,
-          );
-          era.print(
-            `情欲点数减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 1000}`,
-          );
-          await era.printAndWait(
-            `卖淫经验减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 20}`,
-          );
-        }
-        await era.printAndWait(
-          `${chara_name(cid)} 在表演后被某个贵族看中了,陪贵族玩了一天的变态游戏,把获得的${y * EraChara.get(cid).abl.lust * EraChara.get(cid).abl.prostitution_addiction}pts全部献给了国库`,
-        );
-        const income =
-          y *
-          EraChara.get(cid).abl.lust *
-          EraChara.get(cid).abl.prostitution_addiction;
-        era_flag.money += income;
-        // EX_FLAG[4444] + = y * ABL:cid[11] * ABL:cid[37]（变量语义：EX_FLAG 族，4444 +）
-        era_exflag.legit_money += income;
-      }
-    }
+    await faily_marriage_day_sec1(ctx);
+    y = ctx.y;
   }
+  ctx.y = y;
 
   return y;
 }
@@ -2500,6 +987,7 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
 // giant_marriage_day,cid
 //
 async function giant_marriage_day(cid, y = 1, rand = default_rand) {
+  const ctx = { cid, y, rand };
   await marriage_giant_kojo['giant_marriage_day_1']({
     TARGET: String(chara_name(cid)),
     MARRIAGE: String(marriage_name(cid)),
@@ -2509,507 +997,24 @@ async function giant_marriage_day(cid, y = 1, rand = default_rand) {
     EraChara.get(cid).abl.obedience +
     EraChara.get(cid).abl.masochist_temper +
     Math.trunc(EraChara.get(cid).cflag.spousal_love / 5);
+  ctx.y = y;
   if (cid === 0 && EraChara.get(cid).cflag.spousal_love < 55) {
-    if (
-      EraChara.get(cid).talent.vagina_seal ||
-      EraChara.get(cid).talent.male == 1
-    ) {
-      await marriage_giant_kojo['giant_marriage_day_2']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      marriage_giant_kojo['giant_marriage_day_3']({ Y: String(y) });
-      // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-      EraChara.get(cid).exp.semen_exp += y;
-      // EXP[53] + = 1（变量语义：EXP 族，(cid)[53] +）
-      EraChara.get(cid).exp.anal_dilation_exp += 1;
-    } else {
-      await marriage_giant_kojo['giant_marriage_day_4']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      marriage_giant_kojo['giant_marriage_day_5']({ Y: String(y) });
-      // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
-      EraChara.get(cid).exp.vagina_exp += y;
-      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-      EraChara.get(cid).exp.semen_exp += y;
-      // EXP[52] + = 1（变量语义：EXP 族，(cid)[52] +）
-      EraChara.get(cid).exp.vagina_dilation_exp += 1;
-      // CFLAG[107] + = y（变量语义：CFLAG 族，(cid)[107] +）
-      EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
-    }
+    await giant_marriage_day_sec3(ctx);
   } else if (
     EraChara.get(cid).talent.lewd ||
     EraChara.get(cid).cflag.spousal_love > 50 ||
     (EraChara.get(cid).abl.lust >= 3 &&
       EraChara.get(cid).abl.masochist_temper >= 3)
   ) {
-    await marriage_giant_kojo['giant_marriage_day_6']({
-      TARGET: String(chara_name(cid)),
-      MARRIAGE: String(marriage_name(cid)),
-    });
-    if (rand(2) == 0) {
-      if (
-        EraChara.get(cid).talent.vagina_seal ||
-        EraChara.get(cid).talent.male
-      ) {
-        if (EraChara.get(cid).talent.anal_maniac) {
-          marriage_giant_kojo['giant_marriage_day_7']({
-            TARGET: String(chara_name(cid)),
-            MARRIAGE: String(marriage_name(cid)),
-          });
-        } else {
-          marriage_giant_kojo['giant_marriage_day_8']({
-            TARGET: String(chara_name(cid)),
-            MARRIAGE: String(marriage_name(cid)),
-          });
-        }
-        const roll_1 = rand(3);
-        marriage_giant_kojo[`giant_marriage_day_pick1_${roll_1 + 1}`]({
-          TARGET: String(chara_name(cid)),
-        });
-        const roll_2 = rand(4);
-        marriage_giant_kojo[`giant_marriage_day_pick2_${roll_2 + 1}`]({
-          TARGET: String(chara_name(cid)),
-        });
-        await marriage_giant_kojo['giant_marriage_day_9']({
-          TARGET: String(chara_name(cid)),
-          SHE: String(she(cid)),
-        });
-        const roll_3 = rand(2);
-        marriage_giant_kojo[`giant_marriage_day_pick3_${roll_3 + 1}`]({});
-        await era.printAndWait('');
-        marriage_giant_kojo['giant_marriage_day_10']({ Y: String(y) });
-        // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
-        EraChara.get(cid).exp.anal_exp += y;
-        // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
-        EraChara.get(cid).exp.intercourse_exp += y;
-        // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-        EraChara.get(cid).exp.semen_exp += y;
-        // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
-        EraChara.get(cid).exp.oral_exp += y;
-        // EXP[53] + = 1（变量语义：EXP 族，(cid)[53] +）
-        EraChara.get(cid).exp.anal_dilation_exp += 1;
-
-        era.print(
-          `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-        EraChara.get(cid).jewel.submission +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-        EraChara.get(cid).jewel.lust +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-        EraChara.get(cid).jewel.obedience +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
-        EraChara.get(cid).jewel.shame +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        era.print(
-          `${clitoris_word(cid)},肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
-        EraChara.get(cid).jewel.clitoris +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
-        EraChara.get(cid).jewel.anus +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 50 + 10}`);
-        // JUEL:cid[9] + = (ABL:cid[10] * y * 50 + 10 )（变量语义：JUEL 族，cid[9] +）
-        EraChara.get(cid).jewel.pain +=
-          EraChara.get(cid).abl.obedience * y * 50 + 10;
-        era.print(`绝顶,异常,被虐经验+${Math.trunc(y / 2)}`);
-        // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
-        EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-        // EXP:cid[50] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[50] +）
-        EraChara.get(cid).exp.abnormal_exp += Math.trunc(y / 2);
-        // EXP:cid[30] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[30] +）
-        EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc(y / 2);
-      } else {
-        marriage_giant_kojo['giant_marriage_day_11']({
-          TARGET: String(chara_name(cid)),
-          MARRIAGE: String(marriage_name(cid)),
-        });
-        const roll_4 = rand(3);
-        marriage_giant_kojo[`giant_marriage_day_pick4_${roll_4 + 1}`]({
-          TARGET: String(chara_name(cid)),
-        });
-        const roll_5 = rand(4);
-        marriage_giant_kojo[`giant_marriage_day_pick5_${roll_5 + 1}`]({
-          TARGET: String(chara_name(cid)),
-        });
-        await marriage_giant_kojo['giant_marriage_day_12']({
-          TARGET: String(chara_name(cid)),
-        });
-        const roll_6 = rand(2);
-        marriage_giant_kojo[`giant_marriage_day_pick6_${roll_6 + 1}`]({});
-        marriage_giant_kojo['giant_marriage_day_13']({ Y: String(y) });
-        // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
-        EraChara.get(cid).exp.vagina_exp += y;
-        // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
-        EraChara.get(cid).exp.intercourse_exp += y;
-        // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-        EraChara.get(cid).exp.semen_exp += y;
-        // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
-        EraChara.get(cid).exp.oral_exp += y;
-        // EXP[52] + = y（变量语义：EXP 族，(cid)[52] +）
-        EraChara.get(cid).exp.vagina_dilation_exp += y;
-        // CFLAG[107] + = 1（变量语义：CFLAG 族，(cid)[107] +）
-        EraChara.get(cid).cflag.monster_vaginal_ejaculation += 1;
-
-        era.print(
-          `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-        EraChara.get(cid).jewel.submission +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-        EraChara.get(cid).jewel.lust +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-        EraChara.get(cid).jewel.obedience +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
-        EraChara.get(cid).jewel.shame +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        era.print(
-          `${clitoris_word(cid)},私处点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
-        EraChara.get(cid).jewel.clitoris +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
-        EraChara.get(cid).jewel.vagina +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 50 + 10}`);
-        // JUEL:cid[9] + = (ABL:cid[10] * y * 50 + 10 )（变量语义：JUEL 族，cid[9] +）
-        EraChara.get(cid).jewel.pain +=
-          EraChara.get(cid).abl.obedience * y * 50 + 10;
-        era.print(`绝顶经验,异常,被虐经验+${Math.trunc(y / 2)}`);
-        // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
-        EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-        // EXP:cid[50] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[50] +）
-        EraChara.get(cid).exp.abnormal_exp += Math.trunc(y / 2);
-        // EXP:cid[30] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[30] +）
-        EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc(y / 2);
-      }
-    } else {
-      await marriage_giant_kojo['giant_marriage_day_14']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      marriage_giant_kojo['giant_marriage_day_15']({ Y: String(y) });
-      // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
-      EraChara.get(cid).exp.oral_exp += y;
-      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-      EraChara.get(cid).exp.semen_exp += y;
-      // EXP[10] + = y（变量语义：EXP 族，(cid)[10] +）
-      EraChara.get(cid).exp.masturbation_exp += y;
-      // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += y;
-      if (
-        EraChara.get(cid).talent.vagina_seal ||
-        EraChara.get(cid).talent.male
-      ) {
-        marriage_giant_kojo['giant_marriage_day_16']({});
-        // EXP[52] + = 1（变量语义：EXP 族，(cid)[52] +）
-        EraChara.get(cid).exp.vagina_dilation_exp += 1;
-        era.print(
-          `${clitoris_word(cid)},肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
-        EraChara.get(cid).jewel.clitoris +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
-        EraChara.get(cid).jewel.anus +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      } else {
-        marriage_giant_kojo['giant_marriage_day_17']({});
-        // EXP[52] + = 1（变量语义：EXP 族，(cid)[52] +）
-        EraChara.get(cid).exp.vagina_dilation_exp += 1;
-        era.print(
-          `${clitoris_word(cid)},私处点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
-        EraChara.get(cid).jewel.clitoris +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
-        EraChara.get(cid).jewel.vagina +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      }
-      era.print(
-        `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 50 + 10}`);
-      // JUEL:cid[9] + = (ABL:cid[10] * y * 50 + 10 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).abl.obedience * y * 50 + 10;
-    }
-    await era.printAndWait(
-      `${chara_name(cid)} 对你的好感提升+100 侍奉快乐+${y * 10}`,
-    );
-    // CFLAG:cid[2] + = 100（变量语义：CFLAG 族，cid[2] +）
-    EraChara.get(cid).cflag.affection += 100;
-    // EXP:cid[21] + = y * 10（变量语义：EXP 族，cid[21] +）
-    EraChara.get(cid).exp.service_pleasure_exp += y * 10;
+    await giant_marriage_day_sec1(ctx);
+    await giant_marriage_day_sec2(ctx);
   } else if (
     EraChara.get(cid).abl.obedience >= 2 ||
     EraChara.get(cid).cflag.spousal_love > 30
   ) {
-    if (rand(2) == 0) {
-      if (
-        EraChara.get(cid).talent.vagina_seal ||
-        EraChara.get(cid).talent.male == 1
-      ) {
-        await marriage_giant_kojo['giant_marriage_day_18']({
-          TARGET: String(chara_name(cid)),
-          MARRIAGE: String(marriage_name(cid)),
-        });
-        marriage_giant_kojo['giant_marriage_day_19']({ Y: String(y) });
-        era.print(`肛门扩张经验+${Math.trunc(y / 2)}`);
-        // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
-        EraChara.get(cid).exp.anal_exp += y;
-        // EXP[10] + = y（变量语义：EXP 族，(cid)[10] +）
-        EraChara.get(cid).exp.masturbation_exp += y;
-        // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
-        EraChara.get(cid).exp.intercourse_exp += y;
-        // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-        EraChara.get(cid).exp.semen_exp += y;
-        // EXP[53] + = Math.trunc(y / 2)（变量语义：EXP 族，(cid)[53] +）
-        EraChara.get(cid).exp.anal_dilation_exp += Math.trunc(y / 2);
-        era.print(
-          `肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
-        EraChara.get(cid).jewel.anus +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      } else {
-        await marriage_giant_kojo['giant_marriage_day_20']({
-          TARGET: String(chara_name(cid)),
-          MARRIAGE: String(marriage_name(cid)),
-        });
-        marriage_giant_kojo['giant_marriage_day_21']({ Y: String(y) });
-        era.print(`阴道扩张经验+${Math.trunc(y / 2)}`);
-        // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
-        EraChara.get(cid).exp.vagina_exp += y;
-        // EXP[10] + = y（变量语义：EXP 族，(cid)[10] +）
-        EraChara.get(cid).exp.masturbation_exp += y;
-        // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
-        EraChara.get(cid).exp.intercourse_exp += y;
-        // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-        EraChara.get(cid).exp.semen_exp += y;
-        // EXP[52] + = Math.trunc(y / 2)（变量语义：EXP 族，(cid)[52] +）
-        EraChara.get(cid).exp.vagina_dilation_exp += Math.trunc(y / 2);
-        era.print(
-          `私处点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
-        EraChara.get(cid).jewel.vagina +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      }
-      era.print(
-        `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 20 + 10}`);
-      // JUEL:cid[9] + = (ABL:cid[10] * y * 50 + 10 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).abl.obedience * y * 50 + 10;
-    } else {
-      const roll_7 = rand(3);
-      marriage_giant_kojo[`giant_marriage_day_pick7_${roll_7 + 1}`]({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      const roll_8 = rand(3);
-      marriage_giant_kojo[`giant_marriage_day_pick8_${roll_8 + 1}`]({
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      if (
-        EraChara.get(cid).talent.vagina_seal ||
-        EraChara.get(cid).talent.male == 1
-      ) {
-        await marriage_giant_kojo['giant_marriage_day_22']({
-          TARGET: String(chara_name(cid)),
-          MARRIAGE: String(marriage_name(cid)),
-        });
-        marriage_giant_kojo['giant_marriage_day_23']({ Y: String(y) });
-        era.print(`肛门扩张经验+${Math.trunc(y / 2)}`);
-        // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
-        EraChara.get(cid).exp.anal_exp += y;
-        // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
-        EraChara.get(cid).exp.intercourse_exp += y;
-        // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-        EraChara.get(cid).exp.semen_exp += y;
-        // EXP[53] + = Math.trunc(y / 2)（变量语义：EXP 族，(cid)[53] +）
-        EraChara.get(cid).exp.anal_dilation_exp += Math.trunc(y / 2);
-        era.print(
-          `肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
-        EraChara.get(cid).jewel.anus +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      } else {
-        await marriage_giant_kojo['giant_marriage_day_24']({
-          TARGET: String(chara_name(cid)),
-          MARRIAGE: String(marriage_name(cid)),
-        });
-        marriage_giant_kojo['giant_marriage_day_25']({ Y: String(y) });
-        era.print(`阴道扩张经验+${Math.trunc(y / 2)}`);
-        // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
-        EraChara.get(cid).exp.vagina_exp += y;
-        // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
-        EraChara.get(cid).exp.intercourse_exp += y;
-        // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-        EraChara.get(cid).exp.semen_exp += y;
-        // EXP[52] + = Math.trunc(y / 2)（变量语义：EXP 族，(cid)[52] +）
-        EraChara.get(cid).exp.vagina_dilation_exp += Math.trunc(y / 2);
-        // CFLAG[107] + = y（变量语义：CFLAG 族，(cid)[107] +）
-        EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
-        era.print(
-          `私处点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
-        EraChara.get(cid).jewel.vagina +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      }
-      era.print(
-        `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 20 + 10}`);
-      // JUEL:cid[9] + = (ABL:cid[10] * y * 50 + 10 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).abl.obedience * y * 50 + 10;
-      era.print(`绝顶,异常,被虐经验+${Math.trunc(y / 2)}`);
-      // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-      // EXP:cid[50] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += Math.trunc(y / 2);
-      // EXP:cid[30] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc(y / 2);
-    }
+    await giant_marriage_day_sec4(ctx);
   } else {
-    if (rand(2)) {
-      await marriage_giant_kojo['giant_marriage_day_26']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      era.print(`自慰,口交,精液经验+${y * 5}`);
-      // EXP[10] + = y * 5（变量语义：EXP 族，(cid)[10] +）
-      EraChara.get(cid).exp.masturbation_exp += y * 5;
-      // EXP[22] + = y * 5（变量语义：EXP 族，(cid)[22] +）
-      EraChara.get(cid).exp.oral_exp += y * 5;
-      // EXP[20] + = y * 5（变量语义：EXP 族，(cid)[20] +）
-      EraChara.get(cid).exp.semen_exp += y * 5;
-      era.print(
-        `${clitoris_word(cid)},乳房点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      // JUEL:cid[0] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[0] +）
-      EraChara.get(cid).jewel.clitoris +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[14] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[14] +）
-      EraChara.get(cid).jewel.breast +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    } else {
-      await marriage_giant_kojo['giant_marriage_day_27']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      if (
-        EraChara.get(cid).talent.male ||
-        EraChara.get(cid).talent.vagina_seal
-      ) {
-        era.print(
-          `肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
-        EraChara.get(cid).jewel.anus +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        era.print(`肛门经验+${y * 5}`);
-        marriage_giant_kojo['giant_marriage_day_28']({});
-        // EXP[1] + = y*5（变量语义：EXP 族，(cid)[1] +）
-        EraChara.get(cid).exp.anal_exp += y * 5;
-        // EXP[53] + = 1（变量语义：EXP 族，(cid)[53] +）
-        EraChara.get(cid).exp.anal_dilation_exp += 1;
-      } else {
-        era.print(
-          `私处点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
-        EraChara.get(cid).jewel.vagina +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        era.print(`私处经验+${y * 5}`);
-        marriage_giant_kojo['giant_marriage_day_29']({});
-        // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
-        EraChara.get(cid).exp.vagina_exp += y;
-        // EXP[52] + = 1（变量语义：EXP 族，(cid)[52] +）
-        EraChara.get(cid).exp.vagina_dilation_exp += 1;
-      }
-    }
-    era.print(
-      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-    );
-    // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
-    EraChara.get(cid).jewel.submission +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
-    EraChara.get(cid).jewel.lust +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    // JUEL:cid[4] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[4] +）
-    EraChara.get(cid).jewel.obedience +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
-    EraChara.get(cid).jewel.shame +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    era.print(`话术+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`);
-    // JUEL:cid[7] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[7] +）
-    EraChara.get(cid).jewel.learning +=
-      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-    era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 10 + 10}`);
-    // JUEL:cid[9] + = (ABL:cid[10] * y * 10 + 10 )（变量语义：JUEL 族，cid[9] +）
-    EraChara.get(cid).jewel.pain +=
-      EraChara.get(cid).abl.obedience * y * 10 + 10;
-    era.print(`绝顶经验+${Math.trunc(y / 2)}`);
-    // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
-    EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+    await giant_marriage_day_sec5(ctx);
   }
   // 换屏规则（ADR-0009）：结算数字的裸 print 是本段最后一批输出，回主
   // 菜单换屏前要经按键确认（waitAnyKey 只在有未读输出时才等）
@@ -3026,6 +1031,7 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
     : EraChara.get(cid).talent.shotacon
       ? '少年'
       : '';
+  const ctx = { cid, y, rand, partner_age };
   await marriage_man_kojo['man_marriage_day_1']({
     TARGET: String(chara_name(cid)),
     PARTNER_AGE: String(partner_age),
@@ -3033,461 +1039,20 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
   });
 
   if (cid === 0 && EraChara.get(cid).cflag.spousal_love < 55) {
-    if (
-      EraChara.get(cid).talent.vagina_seal == 1 ||
-      (EraChara.get(cid).cflag.special_costume_type == 79 &&
-        EraChara.get(cid).cflag.clothing_state & 64 &&
-        era_flag.clothing_system) ||
-      EraChara.get(cid).talent.male == 1
-    ) {
-      await marriage_man_kojo['man_marriage_day_2']({
-        TARGET: String(chara_name(cid)),
-        PARTNER_AGE: String(partner_age),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      marriage_man_kojo['man_marriage_day_3']({ Y: String(y) });
-      // JUEL[2] + = y（变量语义：JUEL 族，(cid)[2] +）
-      EraChara.get(cid).jewel.anus += y;
-      // JUEL[4] + = y（变量语义：JUEL 族，(cid)[4] +）
-      EraChara.get(cid).jewel.obedience += y;
-      // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-      EraChara.get(cid).exp.semen_exp += y;
-    } else {
-      await marriage_man_kojo['man_marriage_day_4']({
-        TARGET: String(chara_name(cid)),
-        PARTNER_AGE: String(partner_age),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      marriage_man_kojo['man_marriage_day_5']({ Y: String(y) });
-      // JUEL[1] + = y（变量语义：JUEL 族，(cid)[1] +）
-      EraChara.get(cid).jewel.vagina += y;
-      // JUEL[4] + = y（变量语义：JUEL 族，(cid)[4] +）
-      EraChara.get(cid).jewel.obedience += y;
-      // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
-      EraChara.get(cid).exp.vagina_exp += y;
-      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-      EraChara.get(cid).exp.semen_exp += y;
-      // CFLAG[107] + = y（变量语义：CFLAG 族，(cid)[107] +）
-      EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
-    }
+    await man_marriage_day_sec3(ctx);
   } else if (
     EraChara.get(cid).talent.lewd == 1 ||
     EraChara.get(cid).cflag.spousal_love > 50
   ) {
-    let description = '';
-    if (EraChara.get(cid).abl.masochist_temper >= 3) {
-      description += '全身都被绳子束缚着，';
-      // 赋值 BONUS[1] + = y
-    }
-
-    description += chara_name(cid);
-
-    if (EraChara.get(cid).abl.exhibitionism >= 3) {
-      description += '在丈夫朋友的围观下，';
-      // 赋值 BONUS[0] + = y
-    }
-
-    if (EraChara.get(cid).abl.sadist_temper >= 3) {
-      description += '戴着道具';
-    }
-
-    description += `和${partner_age}`;
-
-    if (EraChara.get(cid).cflag.spousal_love > 80) {
-      description += '不停地变换着各种体位，';
-    } else if (EraChara.get(cid).cflag.spousal_love > 65) {
-      description += '热情地相拥着，';
-    } else {
-      description += '和睦地相拥着，';
-    }
-
-    if (
-      EraChara.get(cid).talent.vagina_seal == 1 ||
-      (EraChara.get(cid).cflag.special_costume_type == 79 &&
-        EraChara.get(cid).cflag.clothing_state & 64 &&
-        era_flag.clothing_system) ||
-      EraChara.get(cid).talent.male == 1
-    ) {
-      await marriage_man_kojo['man_marriage_day_6']({
-        DESCRIPTION: String(description),
-      });
-      marriage_man_kojo['man_marriage_day_7']({ Y: String(y) });
-      // JUEL[2] + = y（变量语义：JUEL 族，(cid)[2] +）
-      EraChara.get(cid).jewel.anus += y;
-      // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-      EraChara.get(cid).exp.semen_exp += y;
-
-      era.print(
-        `屈服,欲情,恭顺,耻情,苦痛点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-
-      era.print(`话术+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
-      // JUEL:cid[7] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[7] +）
-      EraChara.get(cid).jewel.learning +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-
-      await era.printAndWait(`绝顶经验+${Math.trunc(y / 2)}`);
-      // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-    } else {
-      await marriage_man_kojo['man_marriage_day_8']({
-        DESCRIPTION: String(description),
-      });
-      era.print(`私处点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
-      marriage_man_kojo['man_marriage_day_9']({ Y: String(y) });
-      // JUEL[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，(cid)[1] +）
-      EraChara.get(cid).jewel.vagina +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
-      EraChara.get(cid).exp.vagina_exp += y;
-      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-      EraChara.get(cid).exp.semen_exp += y;
-      // CFLAG[107] + = y（变量语义：CFLAG 族，(cid)[107] +）
-      EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
-
-      era.print(
-        `屈服,欲情,恭顺,耻情,苦痛点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-
-      era.print(`话术+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
-      // JUEL:cid[7] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[7] +）
-      EraChara.get(cid).jewel.learning +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-
-      await era.printAndWait(`绝顶经验+${Math.trunc(y / 2)}`);
-      // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-    }
-
-    if (
-      EraChara.get(cid).talent.shotacon == 1 &&
-      EraChara.get(cid).abl.lust >= 4
-    ) {
-      if (rand(5) == 0 && EraChara.get(cid).talent.scorns_chastity == 1) {
-        await marriage_man_kojo['man_marriage_day_10']({
-          PARTNER_AGE: String(partner_age),
-          MARRIAGE: String(marriage_name(cid)),
-          TARGET: String(chara_name(cid)),
-        });
-        era.print(
-          `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        await era.printAndWait(`卖淫经验+${y * 5}`);
-        // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-        EraChara.get(cid).jewel.submission +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-        EraChara.get(cid).jewel.lust +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-        EraChara.get(cid).jewel.obedience +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // EXP:cid[74] + = y * 5（变量语义：EXP 族，cid[74] +）
-        EraChara.get(cid).exp.prostitution_exp += y * 5;
-      }
-      if (rand(5) <= 1) {
-        await marriage_man_kojo['man_marriage_day_11']({
-          TARGET: String(chara_name(cid)),
-          PARTNER_AGE: String(partner_age),
-          MARRIAGE: String(marriage_name(cid)),
-        });
-        era.print(
-          `欲情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-        EraChara.get(cid).jewel.lust +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        await era.printAndWait(`施虐,异常经验+${y * 3}`);
-        // EXP:cid[33] + = y * 3（变量语义：EXP 族，cid[33] +）
-        EraChara.get(cid).exp.sadist_pleasure_exp += y * 3;
-        // EXP:cid[50] + = y * 3（变量语义：EXP 族，cid[50] +）
-        EraChara.get(cid).exp.abnormal_exp += y * 3;
-      }
-    } else if (
-      EraChara.get(cid).talent.father_complex == 1 &&
-      EraChara.get(cid).abl.lust >= 4
-    ) {
-      if (rand(5) == 0 && EraChara.get(cid).talent.scorns_chastity == 1) {
-        await marriage_man_kojo['man_marriage_day_12']({
-          PARTNER_AGE: String(partner_age),
-          MARRIAGE: String(marriage_name(cid)),
-          TARGET: String(chara_name(cid)),
-        });
-        era.print(
-          `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        await era.printAndWait(`卖淫经验+${y * 5}`);
-        // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-        EraChara.get(cid).jewel.submission +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-        EraChara.get(cid).jewel.lust +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-        EraChara.get(cid).jewel.obedience +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // EXP:cid[74] + = y * 5（变量语义：EXP 族，cid[74] +）
-        EraChara.get(cid).exp.prostitution_exp += y * 5;
-      }
-      if (rand(5) <= 1 || EraChara.get(cid).talent.masochist == 1) {
-        await marriage_man_kojo['man_marriage_day_13']({
-          TARGET: String(chara_name(cid)),
-          PARTNER_AGE: String(partner_age),
-          MARRIAGE: String(marriage_name(cid)),
-        });
-        era.print(
-          `苦痛,屈服点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-        );
-        // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
-        EraChara.get(cid).jewel.pain +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-        EraChara.get(cid).jewel.submission +=
-          EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-        await era.printAndWait(`被虐,异常,绝顶经验+${y * 3}`);
-        // EXP:cid[2] + = y * 3（变量语义：EXP 族，cid[2] +）
-        EraChara.get(cid).exp.orgasm_exp += y * 3;
-        // EXP:cid[30] + = y * 3（变量语义：EXP 族，cid[30] +）
-        EraChara.get(cid).exp.masochist_pleasure_exp += y * 3;
-        // EXP:cid[50] + = y * 3（变量语义：EXP 族，cid[50] +）
-        EraChara.get(cid).exp.abnormal_exp += y * 3;
-      }
-    }
+    await man_marriage_day_sec1(ctx);
+    await man_marriage_day_sec2(ctx);
   } else if (
     EraChara.get(cid).abl.obedience >= 2 ||
     EraChara.get(cid).cflag.spousal_love > 30
   ) {
-    if (
-      EraChara.get(cid).talent.vagina_seal == 1 ||
-      (EraChara.get(cid).cflag.special_costume_type == 79 &&
-        EraChara.get(cid).cflag.clothing_state & 64 &&
-        era_flag.clothing_system) ||
-      EraChara.get(cid).talent.male == 1
-    ) {
-      await marriage_man_kojo['man_marriage_day_14']({
-        TARGET: String(chara_name(cid)),
-        PARTNER_AGE: String(partner_age),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      era.print(
-        `肛门点数+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`,
-      );
-      marriage_man_kojo['man_marriage_day_15']({ Y: String(y) });
-      // JUEL[2] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，(cid)[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-      EraChara.get(cid).exp.semen_exp += y;
-
-      era.print(
-        `屈服,欲情,恭顺,耻情,苦痛点数+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // JUEL:cid[9] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-
-      era.print(`话术+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`);
-      // JUEL:cid[7] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[7] +）
-      EraChara.get(cid).jewel.learning +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-
-      await era.printAndWait(`绝顶经验+${Math.trunc(y / 2)}`);
-      // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-    } else {
-      await marriage_man_kojo['man_marriage_day_16']({
-        TARGET: String(chara_name(cid)),
-        PARTNER_AGE: String(partner_age),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      era.print(
-        `私处点数+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`,
-      );
-      marriage_man_kojo['man_marriage_day_17']({ Y: String(y) });
-      // JUEL[1] + = (CFLAG:cid[602] * 20 * y + 10)（变量语义：JUEL 族，(cid)[1] +）
-      EraChara.get(cid).jewel.vagina +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
-      EraChara.get(cid).exp.vagina_exp += y;
-      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
-      EraChara.get(cid).exp.semen_exp += y;
-      // CFLAG[107] + = y（变量语义：CFLAG 族，(cid)[107] +）
-      EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
-
-      era.print(
-        `屈服,欲情,恭顺,耻情,苦痛点数+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-      // JUEL:cid[9] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-
-      era.print(`话术+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`);
-      // JUEL:cid[7] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[7] +）
-      EraChara.get(cid).jewel.learning +=
-        EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
-
-      await era.printAndWait(`绝顶经验+${Math.trunc(y / 2)}`);
-      // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-    }
+    await man_marriage_day_sec4(ctx);
   } else {
-    if (
-      EraChara.get(cid).talent.vagina_seal == 1 ||
-      (EraChara.get(cid).cflag.special_costume_type == 79 &&
-        EraChara.get(cid).cflag.clothing_state & 64 &&
-        era_flag.clothing_system) ||
-      EraChara.get(cid).talent.male == 1
-    ) {
-      await marriage_man_kojo['man_marriage_day_18']({
-        TARGET: String(chara_name(cid)),
-      });
-      era.print(
-        `肛门点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      marriage_man_kojo['man_marriage_day_19']({ Y: String(y) });
-      // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
-      EraChara.get(cid).exp.anal_exp += y;
-      // EXP:cid[20] + = y（变量语义：EXP 族，cid[20] +）
-      EraChara.get(cid).exp.semen_exp += y;
-
-      era.print(
-        `屈服,欲情,恭顺,耻情,苦痛点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[9] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-
-      era.print(`话术+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`);
-      // JUEL:cid[7] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[7] +）
-      EraChara.get(cid).jewel.learning +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-
-      await era.printAndWait(`绝顶经验+${Math.trunc(y / 2)}`);
-      // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-    } else {
-      await marriage_man_kojo['man_marriage_day_20']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      era.print(
-        `私处点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      marriage_man_kojo['man_marriage_day_21']({ Y: String(y) });
-      // JUEL:cid[1] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[1] +）
-      EraChara.get(cid).jewel.vagina +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-
-      // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
-      EraChara.get(cid).exp.vagina_exp += y;
-      // EXP:cid[20] + = y（变量语义：EXP 族，cid[20] +）
-      EraChara.get(cid).exp.semen_exp += y;
-      // CFLAG:cid[107] + = y（变量语义：CFLAG 族，cid[107] +）
-      EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
-
-      era.print(
-        `屈服,欲情,恭顺,耻情,苦痛点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[9] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-
-      era.print(`话术+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`);
-      // JUEL:cid[7] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[7] +）
-      EraChara.get(cid).jewel.learning +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-
-      await era.printAndWait(`绝顶经验+${Math.trunc(y / 2)}`);
-      // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-    }
+    await man_marriage_day_sec5(ctx);
   }
 
   return y;
@@ -3501,6 +1066,7 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
     : EraChara.get(cid).talent.shotacon
       ? '幼女'
       : '';
+  const ctx = { cid, y, rand, partner_age };
 
   await marriage_girl_kojo['girl_marriage_day_1']({
     TARGET: String(chara_name(cid)),
@@ -3648,44 +1214,7 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
   }
 
   if (marriage_partner_status(cid) == 2 || marriage_partner_status(cid) == 3) {
-    await marriage_girl_kojo['girl_marriage_day_18']({
-      TARGET: String(chara_name(cid)),
-    });
-    if (rand(2) == 0 && EraChara.get(cid).talent.sadist == 0) {
-      await marriage_girl_kojo['girl_marriage_day_19']({
-        TARGET: String(chara_name(cid)),
-      });
-      era.print(
-        `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      await era.printAndWait(`卖淫经验+${y * 2}`);
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // EXP:cid[74] + = y * 2（变量语义：EXP 族，cid[74] +）
-      EraChara.get(cid).exp.prostitution_exp += y * 2;
-    } else {
-      await marriage_girl_kojo['girl_marriage_day_20']({
-        TARGET: String(chara_name(cid)),
-        PARTNER_AGE: String(partner_age),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      era.print(`欲情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      await era.printAndWait(`施虐,异常经验+${y * 2}`);
-      // EXP:cid[33] + = y * 2（变量语义：EXP 族，cid[33] +）
-      EraChara.get(cid).exp.sadist_pleasure_exp += y * 2;
-      // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += y * 2;
-    }
+    await girl_marriage_day_sec1(ctx);
   } else if (EraChara.get(cid).talent.male) {
     era.print(`阴茎点数+${y * 10}`);
     era.print(`欲情点数+${y * 10}`);
@@ -3697,195 +1226,9 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
     // EXP[3] + = 1（变量语义：EXP 族，(cid)[3] +）
     EraChara.get(cid).exp.ejaculation_exp += 1;
   } else if (EraChara.get(cid).talent.futanari) {
-    if (
-      (EraChara.get(cid).talent.scorns_chastity == 1 ||
-        EraChara.get(cid).talent.bisexual == 1 ||
-        EraChara.get(cid).talent.exhibitionist == 1 ||
-        EraChara.get(cid).abl.lust >= 3) &&
-      rand(2) == 0
-    ) {
-      await marriage_girl_kojo['girl_marriage_day_22']({
-        TARGET: String(chara_name(cid)),
-      });
-      era.print(
-        `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      await era.printAndWait(`卖淫经验+${y * 2}`);
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // EXP:cid[74] + = y * 2（变量语义：EXP 族，cid[74] +）
-      EraChara.get(cid).exp.prostitution_exp += y * 2;
-    } else if (
-      EraChara.get(cid).talent.lewd == 1 ||
-      EraChara.get(cid).talent.prostitute == 1 ||
-      EraChara.get(cid).talent.courtesan == 1 ||
-      has_regular_customer(cid) == 1 ||
-      is_courting(cid) == 1
-    ) {
-      await marriage_girl_kojo['girl_marriage_day_23']({
-        TARGET: String(chara_name(cid)),
-      });
-      era.print(
-        `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      await era.printAndWait(`卖淫经验+${y * 2}`);
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // EXP:cid[74] + = y * 2（变量语义：EXP 族，cid[74] +）
-      EraChara.get(cid).exp.prostitution_exp += y * 2;
-    }
-
-    if (
-      (EraChara.get(cid).talent.sadist == 1 ||
-        EraChara.get(cid).talent.little_devil == 1) &&
-      rand(10) <= 6
-    ) {
-      await marriage_girl_kojo['girl_marriage_day_24']({
-        TARGET: String(chara_name(cid)),
-        PARTNER_AGE: String(partner_age),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      era.print(`欲情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      await era.printAndWait(`施虐,异常经验+${y * 3}`);
-      // EXP:cid[33] + = y * 2（变量语义：EXP 族，cid[33] +）
-      EraChara.get(cid).exp.sadist_pleasure_exp += y * 2;
-      // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += y * 2;
-    } else if (EraChara.get(cid).talent.masochist == 1) {
-      await marriage_girl_kojo['girl_marriage_day_25']({
-        TARGET: String(chara_name(cid)),
-        PARTNER_AGE: String(partner_age),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      era.print(
-        `苦痛,屈服点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      await era.printAndWait(`被虐,异常,绝顶经验+${y * 3}`);
-      // EXP:cid[2] + = y * 3（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += y * 3;
-      // EXP:cid[30] + = y * 3（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += y * 3;
-      // EXP:cid[50] + = y * 3（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += y * 3;
-    }
+    await girl_marriage_day_sec2(ctx);
   } else {
-    if (
-      (EraChara.get(cid).talent.scorns_chastity == 1 ||
-        EraChara.get(cid).talent.bisexual == 1 ||
-        EraChara.get(cid).talent.exhibitionist == 1 ||
-        EraChara.get(cid).abl.lust >= 3) &&
-      rand(2) == 0
-    ) {
-      await marriage_girl_kojo['girl_marriage_day_26']({
-        TARGET: String(chara_name(cid)),
-      });
-      era.print(
-        `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      await era.printAndWait(`卖淫经验+${y * 2}`);
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // EXP:cid[74] + = y * 2（变量语义：EXP 族，cid[74] +）
-      EraChara.get(cid).exp.prostitution_exp += y * 2;
-    } else if (
-      EraChara.get(cid).talent.lewd == 1 ||
-      EraChara.get(cid).talent.prostitute == 1 ||
-      EraChara.get(cid).talent.courtesan == 1 ||
-      has_regular_customer(cid) == 1 ||
-      is_courting(cid) == 1
-    ) {
-      await marriage_girl_kojo['girl_marriage_day_27']({
-        TARGET: String(chara_name(cid)),
-      });
-      era.print(
-        `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      await era.printAndWait(`卖淫经验+${y * 2}`);
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // EXP:cid[74] + = y * 2（变量语义：EXP 族，cid[74] +）
-      EraChara.get(cid).exp.prostitution_exp += y * 2;
-    }
-
-    if (
-      (EraChara.get(cid).talent.sadist == 1 ||
-        EraChara.get(cid).talent.little_devil == 1) &&
-      rand(10) <= 6
-    ) {
-      await marriage_girl_kojo['girl_marriage_day_28']({
-        TARGET: String(chara_name(cid)),
-        PARTNER_AGE: String(partner_age),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      era.print(`欲情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      await era.printAndWait(`施虐,异常经验+${y * 3}`);
-      // EXP:cid[33] + = y * 2（变量语义：EXP 族，cid[33] +）
-      EraChara.get(cid).exp.sadist_pleasure_exp += y * 2;
-      // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += y * 2;
-    } else if (EraChara.get(cid).talent.masochist == 1) {
-      await marriage_girl_kojo['girl_marriage_day_29']({
-        TARGET: String(chara_name(cid)),
-        PARTNER_AGE: String(partner_age),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      era.print(
-        `苦痛,屈服点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      await era.printAndWait(`被虐,异常,绝顶经验+${y * 3}`);
-      // EXP:cid[2] + = y * 3（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += y * 3;
-      // EXP:cid[30] + = y * 3（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += y * 3;
-      // EXP:cid[50] + = y * 3（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += y * 3;
-    }
+    await girl_marriage_day_sec3(ctx);
   }
 
   if (marriage_partner_status(cid) == 3 && rand(10)) {
@@ -3904,199 +1247,19 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
 // beast_marriage_day,cid
 //
 async function beast_marriage_day(cid, y = 1) {
+  const ctx = { cid, y };
   await marriage_beast_kojo['beast_marriage_day_1']({
     TARGET: String(chara_name(cid)),
     MARRIAGE: String(marriage_name(cid)),
   });
 
   if (EraChara.get(cid).talent.bitch == 1 || cid === 0) {
-    if (
-      EraChara.get(cid).talent.vagina_seal == 1 ||
-      (EraChara.get(cid).cflag.special_costume_type == 79 &&
-        EraChara.get(cid).cflag.clothing_state & 64 &&
-        era_flag.clothing_system) ||
-      EraChara.get(cid).talent.male == 1
-    ) {
-      await marriage_beast_kojo['beast_marriage_day_2']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      era.print(
-        `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      era.print(`肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
-      // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      era.print(`绝顶经验+${Math.trunc(y / 2)}`);
-      // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-      await marriage_beast_kojo['beast_marriage_day_3']({ Y: String(y) });
-      // EXP:cid[56] + = y（变量语义：EXP 族，cid[56] +）
-      EraChara.get(cid).exp.bestiality_exp += y;
-      // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += y;
-      // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += y;
-    } else {
-      await marriage_beast_kojo['beast_marriage_day_4']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      era.print(
-        `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      era.print(
-        `私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
-      );
-
-      // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-      // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
-      EraChara.get(cid).jewel.vagina +=
-        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
-
-      era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 50 + 10}`);
-      // JUEL:cid[9] + = (ABL:cid[10] * y * 50 + 10 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).abl.obedience * y * 50 + 10;
-
-      era.print(`绝顶经验+${Math.trunc(y / 2)}`);
-      // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
-      await marriage_beast_kojo['beast_marriage_day_5']({ Y: String(y) });
-      // EXP:cid[56] + = y（变量语义：EXP 族，cid[56] +）
-      EraChara.get(cid).exp.bestiality_exp += y;
-      // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += y;
-      // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += y;
-
-      // CFLAG:cid[107] + = y（变量语义：CFLAG 族，cid[107] +）
-      EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
-    }
+    await beast_marriage_day_sec1(ctx);
   } else if (
     EraChara.get(cid).abl.bestiality_addiction >= 1 ||
     EraChara.get(cid).cflag.spousal_love > 40
   ) {
-    if (
-      EraChara.get(cid).talent.vagina_seal == 1 ||
-      (EraChara.get(cid).cflag.special_costume_type == 79 &&
-        EraChara.get(cid).cflag.clothing_state & 64 &&
-        era_flag.clothing_system) ||
-      EraChara.get(cid).talent.male == 1
-    ) {
-      await marriage_beast_kojo['beast_marriage_day_6']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      era.print(
-        `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      era.print(
-        `肛门点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 100 + 10}`);
-      // JUEL:cid[9] + = (ABL:cid[10] * y * 100 + 10 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).abl.obedience * y * 100 + 10;
-      marriage_beast_kojo['beast_marriage_day_7']({ Y: String(y) });
-      // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += y;
-      await marriage_beast_kojo['beast_marriage_day_8']({ Y: String(y) });
-      // EXP:cid[56] + = y * 2（变量语义：EXP 族，cid[56] +）
-      EraChara.get(cid).exp.bestiality_exp += y * 2;
-      // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += y * 2;
-      // EXP:cid[30] + = y * 2（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += y * 2;
-    } else {
-      await marriage_beast_kojo['beast_marriage_day_9']({
-        TARGET: String(chara_name(cid)),
-        MARRIAGE: String(marriage_name(cid)),
-      });
-      era.print(
-        `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-      // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
-      EraChara.get(cid).jewel.submission +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
-      EraChara.get(cid).jewel.lust +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[4] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[4] +）
-      EraChara.get(cid).jewel.obedience +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
-      EraChara.get(cid).jewel.shame +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      era.print(
-        `私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
-      );
-
-      // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[2] +）
-      EraChara.get(cid).jewel.anus +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-      // JUEL:cid[1] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[1] +）
-      EraChara.get(cid).jewel.vagina +=
-        EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
-
-      era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 100 + 10}`);
-      // JUEL:cid[9] + = (ABL:cid[10] * y * 100 + 10 )（变量语义：JUEL 族，cid[9] +）
-      EraChara.get(cid).jewel.pain +=
-        EraChara.get(cid).abl.obedience * y * 100 + 10;
-
-      marriage_beast_kojo['beast_marriage_day_10']({ Y: String(y) });
-      // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
-      EraChara.get(cid).exp.orgasm_exp += y;
-      await marriage_beast_kojo['beast_marriage_day_11']({ Y: String(y) });
-      // EXP:cid[56] + = y * 2（变量语义：EXP 族，cid[56] +）
-      EraChara.get(cid).exp.bestiality_exp += y * 2;
-      // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
-      EraChara.get(cid).exp.abnormal_exp += y * 2;
-      // EXP:cid[30] + = y * 2（变量语义：EXP 族，cid[30] +）
-      EraChara.get(cid).exp.masochist_pleasure_exp += y * 2;
-    }
+    await beast_marriage_day_sec2(ctx);
   } else {
     await marriage_beast_kojo['beast_marriage_day_12']({
       MARRIAGE: String(marriage_name(cid)),
@@ -4401,6 +1564,3044 @@ async function horse_marriage_day(cid, y = 1, rand = default_rand) {
   }
 
   return y;
+}
+
+/** insect_marriage_day_sec1：insect_marriage_day 拆出的第 1 段。 */
+async function insect_marriage_day_sec1(ctx) {
+  const { cid } = ctx;
+  let { y } = ctx;
+  marriage_insect_kojo['insect_marriage_day_11']({
+    MARRIAGE: String(marriage_name(cid)),
+    TARGET: String(chara_name(cid)),
+  });
+  await marriage_insect_kojo['insect_marriage_day_12']({
+    TARGET: String(chara_name(cid)),
+  });
+  // CFLAG:cid[2] + = 300（变量语义：CFLAG 族，cid[2] +）
+  EraChara.get(cid).cflag.affection += 300;
+
+  if (
+    EraChara.get(cid).abl.lust >= 5 &&
+    obedience_points(cid) >= power(2, EraChara.get(cid).abl.lust - 4) * 10000
+  ) {
+    // JUEL:cid[5] - = (power(2,(ABL:cid[11] - 4)) * 10000)（变量语义：JUEL 族，cid[5] -）
+    EraChara.get(cid).jewel.lust += -(
+      power(2, EraChara.get(cid).abl.lust - 4) * 10000
+    );
+    // ABL:cid[11] + = 1（变量语义：ABL 族，cid[11] +）
+    EraChara.get(cid).abl.lust += 1;
+    await marriage_insect_kojo['insect_marriage_day_13']({
+      TARGET: String(chara_name(cid)),
+    });
+    await era.printAndWait(
+      `欲情点数减少${power(2, EraChara.get(cid).abl.lust - 4) * 10000}`,
+    );
+  }
+  y += EraChara.get(cid).abl.lust;
+  era.print(`侍奉快乐经验,卖淫经验+${y * 10}`);
+  // EXP:cid[21] + = y * 10（变量语义：EXP 族，cid[21] +）
+  EraChara.get(cid).exp.service_pleasure_exp += y * 10;
+  // EXP:cid[74] + = y * 10（变量语义：EXP 族，cid[74] +）
+  EraChara.get(cid).exp.prostitution_exp += y * 10;
+  era.print(
+    `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+  );
+  // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+  EraChara.get(cid).jewel.lust +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+  EraChara.get(cid).jewel.submission +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
+  EraChara.get(cid).jewel.shame +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
+  EraChara.get(cid).jewel.pain +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[10] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[10] +）
+  EraChara.get(cid).jewel.fear +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  era.print(
+    `${clitoris_word(cid)},乳房,私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+  );
+  // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
+  EraChara.get(cid).jewel.clitoris +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[14] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[14] +）
+  EraChara.get(cid).jewel.breast +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
+  EraChara.get(cid).jewel.vagina +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
+  EraChara.get(cid).jewel.anus +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  await marriage_insect_kojo['insect_marriage_day_14']({ Y: String(y) });
+  // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
+  EraChara.get(cid).exp.anal_exp += y;
+  // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
+  EraChara.get(cid).exp.vagina_exp += y;
+  // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
+  EraChara.get(cid).exp.abnormal_exp += y;
+  // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
+  EraChara.get(cid).exp.masochist_pleasure_exp += y;
+  if (
+    EraChara.get(cid).abl.lust >= 8 &&
+    EraChara.get(cid).talent.prostitute == 0
+  ) {
+    await marriage_insect_kojo['insect_marriage_day_15']({
+      TARGET: String(chara_name(cid)),
+      TALENT_NAME: String(talent_name(180)),
+    });
+  }
+  if (
+    EraChara.get(cid).abl.lust >= 8 &&
+    EraChara.get(cid).talent.prostitute == 0
+  ) {
+    // TALENT:cid[180]  = 1（变量语义：TALENT 族，cid[180]）
+    EraChara.get(cid).talent.prostitute = 1;
+  }
+
+  if (
+    EraChara.get(cid).abl.lust >= 9 &&
+    EraChara.get(cid).talent.courtesan == 0
+  ) {
+    if (
+      EraChara.get(cid).talent.vagina_spawn == 1 ||
+      EraChara.get(cid).talent.rectal_spawn == 1 ||
+      EraChara.get(cid).talent.worm == 1 ||
+      EraChara.get(cid).talent.worm == 1
+    ) {
+      await marriage_insect_kojo['insect_marriage_day_16']({
+        TARGET: String(chara_name(cid)),
+      });
+      if (EraChara.get(cid).talent.vagina_spawn == 1) {
+        await marriage_insect_kojo['insect_marriage_day_17']({
+          TARGET: String(chara_name(cid)),
+          TALENT_NAME: String(talent_name(190)),
+        });
+      }
+      if (EraChara.get(cid).talent.rectal_spawn == 1) {
+        await marriage_insect_kojo['insect_marriage_day_18']({
+          TARGET: String(chara_name(cid)),
+          TALENT_NAME: String(talent_name(191)),
+        });
+      }
+      if (EraChara.get(cid).talent.worm == 1) {
+        await marriage_insect_kojo['insect_marriage_day_19']({
+          TARGET: String(chara_name(cid)),
+          TALENT_NAME: String(talent_name(192)),
+        });
+      }
+      if (EraChara.get(cid).talent.anal_worm == 1) {
+        await marriage_insect_kojo['insect_marriage_day_20']({
+          TARGET: String(chara_name(cid)),
+          TALENT_NAME: String(talent_name(193)),
+        });
+      }
+      if (EraChara.get(cid).talent.vagina_spawn == 1) {
+        // TALENT:cid[190]  = 0（变量语义：TALENT 族，cid[190]）
+        EraChara.get(cid).talent.vagina_spawn = 0;
+      }
+      if (EraChara.get(cid).talent.rectal_spawn == 1) {
+        // TALENT:cid[191]  = 0（变量语义：TALENT 族，cid[191]）
+        EraChara.get(cid).talent.rectal_spawn = 0;
+      }
+      if (EraChara.get(cid).talent.worm == 1) {
+        // TALENT:cid[192]  = 0（变量语义：TALENT 族，cid[192]）
+        EraChara.get(cid).talent.worm = 0;
+      }
+      if (EraChara.get(cid).talent.anal_worm == 1) {
+        // TALENT:cid[193]  = 0（变量语义：TALENT 族，cid[193]）
+        EraChara.get(cid).talent.anal_worm = 0;
+      }
+    }
+
+    await marriage_insect_kojo['insect_marriage_day_21']({
+      TARGET: String(chara_name(cid)),
+      TALENT_NAME: String(talent_name(181)),
+    });
+    // TALENT:cid[181]  = 1（变量语义：TALENT 族，cid[181]）
+    EraChara.get(cid).talent.courtesan = 1;
+  }
+  ctx.y = y;
+}
+
+/** insect_marriage_day_sec2：insect_marriage_day 拆出的第 2 段。 */
+async function insect_marriage_day_sec2(ctx) {
+  const { cid } = ctx;
+  if (
+    EraChara.get(cid).abl.lust == 10 &&
+    EraChara.get(cid).talent.silver_tongue == 0
+  ) {
+    await marriage_insect_kojo['insect_marriage_day_22']({
+      TARGET: String(chara_name(cid)),
+      TALENT_NAME: String(talent_name(182)),
+    });
+  }
+  if (
+    EraChara.get(cid).abl.lust == 10 &&
+    EraChara.get(cid).talent.silver_tongue == 0
+  ) {
+    // TALENT:cid[182]  = 1（变量语义：TALENT 族，cid[182]）
+    EraChara.get(cid).talent.silver_tongue = 1;
+  }
+}
+
+/** insect_marriage_day_sec3：insect_marriage_day 拆出的第 3 段。 */
+async function insect_marriage_day_sec3(ctx) {
+  const { cid } = ctx;
+  let { y } = ctx;
+  marriage_insect_kojo['insect_marriage_day_23']({
+    TARGET: String(chara_name(cid)),
+  });
+  y +=
+    EraChara.get(cid).abl.prostitution_addiction + EraChara.get(cid).abl.lust;
+
+  marriage_insect_kojo['insect_marriage_day_24']({});
+  await marriage_insect_kojo['insect_marriage_day_25']({});
+
+  if (
+    EraChara.get(cid).talent.charisma == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction >= 6
+  ) {
+    await marriage_insect_kojo['insect_marriage_day_26']({
+      TARGET: String(chara_name(cid)),
+      TALENT_NAME: String(talent_name(113)),
+    });
+  }
+  if (
+    EraChara.get(cid).talent.charisma == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction >= 6
+  ) {
+    // TALENT:cid[113]  = 0（变量语义：TALENT 族，cid[113]）
+    EraChara.get(cid).talent.charisma = 0;
+  }
+  if (
+    EraChara.get(cid).talent.popular == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction >= 8
+  ) {
+    await marriage_insect_kojo['insect_marriage_day_27']({
+      TARGET: String(chara_name(cid)),
+      TALENT_NAME: String(talent_name(126)),
+    });
+  }
+  if (
+    EraChara.get(cid).talent.popular == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction >= 8
+  ) {
+    // TALENT:cid[126]  = 1（变量语义：TALENT 族，cid[126]）
+    EraChara.get(cid).talent.popular = 1;
+  }
+  if (
+    EraChara.get(cid).talent.songstress == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction == 10
+  ) {
+    await marriage_insect_kojo['insect_marriage_day_28']({
+      TARGET: String(chara_name(cid)),
+      TALENT_NAME: String(talent_name(185)),
+    });
+  }
+  if (EraChara.get(cid).talent.songstress == 0) {
+    // TALENT:cid[185]  = 1（变量语义：TALENT 族，cid[185]）
+    EraChara.get(cid).talent.songstress = 1;
+  }
+
+  if (
+    EraChara.get(cid).talent.dancer == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction == 10
+  ) {
+    marriage_insect_kojo['insect_marriage_day_29']({
+      TARGET: String(chara_name(cid)),
+    });
+  }
+  if (
+    EraChara.get(cid).talent.dancer == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction == 10
+  ) {
+    await marriage_insect_kojo['insect_marriage_day_30']({
+      TARGET: String(chara_name(cid)),
+      TALENT_NAME: String(talent_name(186)),
+    });
+  }
+  if (
+    EraChara.get(cid).talent.dancer == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction == 10
+  ) {
+    // TALENT:cid[186]  = 1（变量语义：TALENT 族，cid[186]）
+    EraChara.get(cid).talent.dancer = 1;
+  }
+
+  await era.printAndWait(`卖淫经验+ ${y * 10}`);
+  // EXP:cid[74] + = y * 10（变量语义：EXP 族，cid[74] +）
+  EraChara.get(cid).exp.prostitution_exp += y * 10;
+  era.print(
+    `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+  );
+  // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+  EraChara.get(cid).jewel.lust +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+  EraChara.get(cid).jewel.submission +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
+  EraChara.get(cid).jewel.shame +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
+  EraChara.get(cid).jewel.pain +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[10] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[10] +）
+  EraChara.get(cid).jewel.fear +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  era.print(
+    `${clitoris_word(cid)},乳房,私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+  );
+  // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
+  EraChara.get(cid).jewel.clitoris +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[14] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[14] +）
+  EraChara.get(cid).jewel.breast +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
+  EraChara.get(cid).jewel.vagina +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
+  EraChara.get(cid).jewel.anus +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+
+  if (
+    EraChara.get(cid).abl.prostitution_addiction <= 9 &&
+    desire_points(cid) >=
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 1500 &&
+    obedience_points(cid) >=
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 2000 &&
+    submission_points(cid) >=
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 1000 &&
+    EraChara.get(cid).exp.prostitution_exp >=
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 20
+  ) {
+    // JUEL:cid[4] - = (power(2,(ABL:cid[37])) * 1500)（变量语义：JUEL 族，cid[4] -）
+    EraChara.get(cid).jewel.obedience += -(
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 1500
+    );
+    // JUEL:cid[5] - = (power(2,(ABL:cid[37])) * 2000)（变量语义：JUEL 族，cid[5] -）
+    EraChara.get(cid).jewel.lust += -(
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 2000
+    );
+    // JUEL:cid[6] - = (power(2,(ABL:cid[37])) * 1000)（变量语义：JUEL 族，cid[6] -）
+    EraChara.get(cid).jewel.submission += -(
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 1000
+    );
+    // EXP:cid[74] - = (power(2,(ABL:cid[37])) * 20)（变量语义：EXP 族，cid[74] -）
+    EraChara.get(cid).exp.prostitution_exp += -(
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 20
+    );
+    // ABL:cid[37] + = 1（变量语义：ABL 族，cid[37] +）
+    EraChara.get(cid).abl.prostitution_addiction += 1;
+    await marriage_insect_kojo['insect_marriage_day_31']({
+      TARGET: String(chara_name(cid)),
+    });
+    era.print(
+      `恭顺点数减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 1500}`,
+    );
+    era.print(
+      `情欲点数减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 2000}`,
+    );
+    era.print(
+      `情欲点数减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 1000}`,
+    );
+    await era.printAndWait(
+      `卖淫经验减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 20}`,
+    );
+  }
+  await marriage_insect_kojo['insect_marriage_day_32']({ Y: String(y) });
+  // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
+  EraChara.get(cid).exp.anal_exp += y;
+  // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
+  EraChara.get(cid).exp.vagina_exp += y;
+  // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
+  EraChara.get(cid).exp.abnormal_exp += y;
+  // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
+  EraChara.get(cid).exp.masochist_pleasure_exp += y;
+  ctx.y = y;
+}
+
+/** giant_marriage_day_sec1：giant_marriage_day 拆出的第 1 段。 */
+async function giant_marriage_day_sec1(ctx) {
+  const { cid, rand } = ctx;
+  await marriage_giant_kojo['giant_marriage_day_6']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+  });
+  if (rand(2) == 0) {
+    await giant_marriage_day_sec6(ctx);
+  } else {
+    await giant_marriage_day_sec7(ctx);
+  }
+}
+
+/** giant_marriage_day_sec2：giant_marriage_day 拆出的第 2 段。 */
+async function giant_marriage_day_sec2(ctx) {
+  const { cid, y } = ctx;
+  await era.printAndWait(
+    `${chara_name(cid)} 对你的好感提升+100 侍奉快乐+${y * 10}`,
+  );
+  // CFLAG:cid[2] + = 100（变量语义：CFLAG 族，cid[2] +）
+  EraChara.get(cid).cflag.affection += 100;
+  // EXP:cid[21] + = y * 10（变量语义：EXP 族，cid[21] +）
+  EraChara.get(cid).exp.service_pleasure_exp += y * 10;
+}
+
+/** man_marriage_day_sec1：man_marriage_day 拆出的第 1 段。 */
+async function man_marriage_day_sec1(ctx) {
+  const { cid, partner_age, y } = ctx;
+  let description = '';
+  if (EraChara.get(cid).abl.masochist_temper >= 3) {
+    description += '全身都被绳子束缚着，';
+    // 赋值 BONUS[1] + = y
+  }
+
+  description += chara_name(cid);
+
+  if (EraChara.get(cid).abl.exhibitionism >= 3) {
+    description += '在丈夫朋友的围观下，';
+    // 赋值 BONUS[0] + = y
+  }
+
+  if (EraChara.get(cid).abl.sadist_temper >= 3) {
+    description += '戴着道具';
+  }
+
+  description += `和${partner_age}`;
+
+  if (EraChara.get(cid).cflag.spousal_love > 80) {
+    description += '不停地变换着各种体位，';
+  } else if (EraChara.get(cid).cflag.spousal_love > 65) {
+    description += '热情地相拥着，';
+  } else {
+    description += '和睦地相拥着，';
+  }
+
+  if (
+    EraChara.get(cid).talent.vagina_seal == 1 ||
+    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+      EraChara.get(cid).cflag.clothing_state & 64 &&
+      era_flag.clothing_system) ||
+    EraChara.get(cid).talent.male == 1
+  ) {
+    await marriage_man_kojo['man_marriage_day_6']({
+      DESCRIPTION: String(description),
+    });
+    marriage_man_kojo['man_marriage_day_7']({ Y: String(y) });
+    // JUEL[2] + = y（变量语义：JUEL 族，(cid)[2] +）
+    EraChara.get(cid).jewel.anus += y;
+    // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
+    EraChara.get(cid).exp.anal_exp += y;
+    // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+
+    era.print(
+      `屈服,欲情,恭顺,耻情,苦痛点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+
+    era.print(`话术+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
+    // JUEL:cid[7] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[7] +）
+    EraChara.get(cid).jewel.learning +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+
+    await era.printAndWait(`绝顶经验+${Math.trunc(y / 2)}`);
+    // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+  } else {
+    await marriage_man_kojo['man_marriage_day_8']({
+      DESCRIPTION: String(description),
+    });
+    era.print(`私处点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
+    marriage_man_kojo['man_marriage_day_9']({ Y: String(y) });
+    // JUEL[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，(cid)[1] +）
+    EraChara.get(cid).jewel.vagina +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
+    EraChara.get(cid).exp.vagina_exp += y;
+    // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+    // CFLAG[107] + = y（变量语义：CFLAG 族，(cid)[107] +）
+    EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
+
+    era.print(
+      `屈服,欲情,恭顺,耻情,苦痛点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+
+    era.print(`话术+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
+    // JUEL:cid[7] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[7] +）
+    EraChara.get(cid).jewel.learning +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+
+    await era.printAndWait(`绝顶经验+${Math.trunc(y / 2)}`);
+    // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+  }
+}
+
+/** man_marriage_day_sec2：man_marriage_day 拆出的第 2 段。 */
+async function man_marriage_day_sec2(ctx) {
+  const { cid, partner_age, rand, y } = ctx;
+  if (
+    EraChara.get(cid).talent.shotacon == 1 &&
+    EraChara.get(cid).abl.lust >= 4
+  ) {
+    if (rand(5) == 0 && EraChara.get(cid).talent.scorns_chastity == 1) {
+      await marriage_man_kojo['man_marriage_day_10']({
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+        TARGET: String(chara_name(cid)),
+      });
+      era.print(
+        `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+      );
+      await era.printAndWait(`卖淫经验+${y * 5}`);
+      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+      EraChara.get(cid).jewel.submission +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+      EraChara.get(cid).jewel.lust +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+      // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+      EraChara.get(cid).jewel.obedience +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+      // EXP:cid[74] + = y * 5（变量语义：EXP 族，cid[74] +）
+      EraChara.get(cid).exp.prostitution_exp += y * 5;
+    }
+    if (rand(5) <= 1) {
+      await marriage_man_kojo['man_marriage_day_11']({
+        TARGET: String(chara_name(cid)),
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      era.print(`欲情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
+      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+      EraChara.get(cid).jewel.lust +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+      await era.printAndWait(`施虐,异常经验+${y * 3}`);
+      // EXP:cid[33] + = y * 3（变量语义：EXP 族，cid[33] +）
+      EraChara.get(cid).exp.sadist_pleasure_exp += y * 3;
+      // EXP:cid[50] + = y * 3（变量语义：EXP 族，cid[50] +）
+      EraChara.get(cid).exp.abnormal_exp += y * 3;
+    }
+  } else if (
+    EraChara.get(cid).talent.father_complex == 1 &&
+    EraChara.get(cid).abl.lust >= 4
+  ) {
+    if (rand(5) == 0 && EraChara.get(cid).talent.scorns_chastity == 1) {
+      await marriage_man_kojo['man_marriage_day_12']({
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+        TARGET: String(chara_name(cid)),
+      });
+      era.print(
+        `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+      );
+      await era.printAndWait(`卖淫经验+${y * 5}`);
+      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+      EraChara.get(cid).jewel.submission +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+      // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+      EraChara.get(cid).jewel.lust +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+      // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+      EraChara.get(cid).jewel.obedience +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+      // EXP:cid[74] + = y * 5（变量语义：EXP 族，cid[74] +）
+      EraChara.get(cid).exp.prostitution_exp += y * 5;
+    }
+    if (rand(5) <= 1 || EraChara.get(cid).talent.masochist == 1) {
+      await marriage_man_kojo['man_marriage_day_13']({
+        TARGET: String(chara_name(cid)),
+        PARTNER_AGE: String(partner_age),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      era.print(
+        `苦痛,屈服点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+      );
+      // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
+      EraChara.get(cid).jewel.pain +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+      // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+      EraChara.get(cid).jewel.submission +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+      await era.printAndWait(`被虐,异常,绝顶经验+${y * 3}`);
+      // EXP:cid[2] + = y * 3（变量语义：EXP 族，cid[2] +）
+      EraChara.get(cid).exp.orgasm_exp += y * 3;
+      // EXP:cid[30] + = y * 3（变量语义：EXP 族，cid[30] +）
+      EraChara.get(cid).exp.masochist_pleasure_exp += y * 3;
+      // EXP:cid[50] + = y * 3（变量语义：EXP 族，cid[50] +）
+      EraChara.get(cid).exp.abnormal_exp += y * 3;
+    }
+  }
+}
+
+/** girl_marriage_day_sec1：girl_marriage_day 拆出的第 1 段。 */
+async function girl_marriage_day_sec1(ctx) {
+  const { cid, partner_age, rand, y } = ctx;
+  await marriage_girl_kojo['girl_marriage_day_18']({
+    TARGET: String(chara_name(cid)),
+  });
+  if (rand(2) == 0 && EraChara.get(cid).talent.sadist == 0) {
+    await marriage_girl_kojo['girl_marriage_day_19']({
+      TARGET: String(chara_name(cid)),
+    });
+    era.print(
+      `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    await era.printAndWait(`卖淫经验+${y * 2}`);
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // EXP:cid[74] + = y * 2（变量语义：EXP 族，cid[74] +）
+    EraChara.get(cid).exp.prostitution_exp += y * 2;
+  } else {
+    await marriage_girl_kojo['girl_marriage_day_20']({
+      TARGET: String(chara_name(cid)),
+      PARTNER_AGE: String(partner_age),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    era.print(`欲情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    await era.printAndWait(`施虐,异常经验+${y * 2}`);
+    // EXP:cid[33] + = y * 2（变量语义：EXP 族，cid[33] +）
+    EraChara.get(cid).exp.sadist_pleasure_exp += y * 2;
+    // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
+    EraChara.get(cid).exp.abnormal_exp += y * 2;
+  }
+}
+
+/** girl_marriage_day_sec2：girl_marriage_day 拆出的第 2 段。 */
+async function girl_marriage_day_sec2(ctx) {
+  const { cid, partner_age, rand, y } = ctx;
+  if (
+    (EraChara.get(cid).talent.scorns_chastity == 1 ||
+      EraChara.get(cid).talent.bisexual == 1 ||
+      EraChara.get(cid).talent.exhibitionist == 1 ||
+      EraChara.get(cid).abl.lust >= 3) &&
+    rand(2) == 0
+  ) {
+    await marriage_girl_kojo['girl_marriage_day_22']({
+      TARGET: String(chara_name(cid)),
+    });
+    era.print(
+      `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    await era.printAndWait(`卖淫经验+${y * 2}`);
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // EXP:cid[74] + = y * 2（变量语义：EXP 族，cid[74] +）
+    EraChara.get(cid).exp.prostitution_exp += y * 2;
+  } else if (
+    EraChara.get(cid).talent.lewd == 1 ||
+    EraChara.get(cid).talent.prostitute == 1 ||
+    EraChara.get(cid).talent.courtesan == 1 ||
+    has_regular_customer(cid) == 1 ||
+    is_courting(cid) == 1
+  ) {
+    await marriage_girl_kojo['girl_marriage_day_23']({
+      TARGET: String(chara_name(cid)),
+    });
+    era.print(
+      `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    await era.printAndWait(`卖淫经验+${y * 2}`);
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // EXP:cid[74] + = y * 2（变量语义：EXP 族，cid[74] +）
+    EraChara.get(cid).exp.prostitution_exp += y * 2;
+  }
+
+  if (
+    (EraChara.get(cid).talent.sadist == 1 ||
+      EraChara.get(cid).talent.little_devil == 1) &&
+    rand(10) <= 6
+  ) {
+    await marriage_girl_kojo['girl_marriage_day_24']({
+      TARGET: String(chara_name(cid)),
+      PARTNER_AGE: String(partner_age),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    era.print(`欲情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    await era.printAndWait(`施虐,异常经验+${y * 3}`);
+    // EXP:cid[33] + = y * 2（变量语义：EXP 族，cid[33] +）
+    EraChara.get(cid).exp.sadist_pleasure_exp += y * 2;
+    // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
+    EraChara.get(cid).exp.abnormal_exp += y * 2;
+  } else if (EraChara.get(cid).talent.masochist == 1) {
+    await marriage_girl_kojo['girl_marriage_day_25']({
+      TARGET: String(chara_name(cid)),
+      PARTNER_AGE: String(partner_age),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    era.print(
+      `苦痛,屈服点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    await era.printAndWait(`被虐,异常,绝顶经验+${y * 3}`);
+    // EXP:cid[2] + = y * 3（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += y * 3;
+    // EXP:cid[30] + = y * 3（变量语义：EXP 族，cid[30] +）
+    EraChara.get(cid).exp.masochist_pleasure_exp += y * 3;
+    // EXP:cid[50] + = y * 3（变量语义：EXP 族，cid[50] +）
+    EraChara.get(cid).exp.abnormal_exp += y * 3;
+  }
+}
+
+/** girl_marriage_day_sec3：girl_marriage_day 拆出的第 3 段。 */
+async function girl_marriage_day_sec3(ctx) {
+  const { cid, partner_age, rand, y } = ctx;
+  if (
+    (EraChara.get(cid).talent.scorns_chastity == 1 ||
+      EraChara.get(cid).talent.bisexual == 1 ||
+      EraChara.get(cid).talent.exhibitionist == 1 ||
+      EraChara.get(cid).abl.lust >= 3) &&
+    rand(2) == 0
+  ) {
+    await marriage_girl_kojo['girl_marriage_day_26']({
+      TARGET: String(chara_name(cid)),
+    });
+    era.print(
+      `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    await era.printAndWait(`卖淫经验+${y * 2}`);
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // EXP:cid[74] + = y * 2（变量语义：EXP 族，cid[74] +）
+    EraChara.get(cid).exp.prostitution_exp += y * 2;
+  } else if (
+    EraChara.get(cid).talent.lewd == 1 ||
+    EraChara.get(cid).talent.prostitute == 1 ||
+    EraChara.get(cid).talent.courtesan == 1 ||
+    has_regular_customer(cid) == 1 ||
+    is_courting(cid) == 1
+  ) {
+    await marriage_girl_kojo['girl_marriage_day_27']({
+      TARGET: String(chara_name(cid)),
+    });
+    era.print(
+      `屈服,欲情,恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    await era.printAndWait(`卖淫经验+${y * 2}`);
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // EXP:cid[74] + = y * 2（变量语义：EXP 族，cid[74] +）
+    EraChara.get(cid).exp.prostitution_exp += y * 2;
+  }
+
+  if (
+    (EraChara.get(cid).talent.sadist == 1 ||
+      EraChara.get(cid).talent.little_devil == 1) &&
+    rand(10) <= 6
+  ) {
+    await marriage_girl_kojo['girl_marriage_day_28']({
+      TARGET: String(chara_name(cid)),
+      PARTNER_AGE: String(partner_age),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    era.print(`欲情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    await era.printAndWait(`施虐,异常经验+${y * 3}`);
+    // EXP:cid[33] + = y * 2（变量语义：EXP 族，cid[33] +）
+    EraChara.get(cid).exp.sadist_pleasure_exp += y * 2;
+    // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
+    EraChara.get(cid).exp.abnormal_exp += y * 2;
+  } else if (EraChara.get(cid).talent.masochist == 1) {
+    await marriage_girl_kojo['girl_marriage_day_29']({
+      TARGET: String(chara_name(cid)),
+      PARTNER_AGE: String(partner_age),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    era.print(
+      `苦痛,屈服点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    await era.printAndWait(`被虐,异常,绝顶经验+${y * 3}`);
+    // EXP:cid[2] + = y * 3（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += y * 3;
+    // EXP:cid[30] + = y * 3（变量语义：EXP 族，cid[30] +）
+    EraChara.get(cid).exp.masochist_pleasure_exp += y * 3;
+    // EXP:cid[50] + = y * 3（变量语义：EXP 族，cid[50] +）
+    EraChara.get(cid).exp.abnormal_exp += y * 3;
+  }
+}
+
+/** insect_marriage_day_sec4：insect_marriage_day 拆出的第 4 段。 */
+async function insect_marriage_day_sec4(ctx) {
+  const { cid, y } = ctx;
+  await marriage_insect_kojo['insect_marriage_day_39']({
+    MARRIAGE: String(marriage_name(cid)),
+  });
+  era.print(
+    `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
+  );
+  // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
+  EraChara.get(cid).jewel.lust +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
+  EraChara.get(cid).jewel.submission +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
+  EraChara.get(cid).jewel.shame +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[9] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[9] +）
+  EraChara.get(cid).jewel.pain +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[10] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[10] +）
+  EraChara.get(cid).jewel.fear +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  era.print(
+    `${clitoris_word(cid)},乳房,肛门点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
+  );
+  // JUEL:cid[0] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[0] +）
+  EraChara.get(cid).jewel.clitoris +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[14] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[14] +）
+  EraChara.get(cid).jewel.breast +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[2] +）
+  EraChara.get(cid).jewel.anus +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  await marriage_insect_kojo['insect_marriage_day_40']({ Y: String(y) });
+  // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
+  EraChara.get(cid).exp.anal_exp += y;
+  // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
+  EraChara.get(cid).exp.abnormal_exp += y;
+  // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
+  EraChara.get(cid).exp.masochist_pleasure_exp += y;
+}
+
+/** orc_marriage_day_sec1：orc_marriage_day 拆出的第 1 段。 */
+async function orc_marriage_day_sec1(ctx) {
+  const { cid, rand } = ctx;
+  let { y } = ctx;
+  y = 10 + EraChara.get(cid).abl.lust + EraChara.get(cid).abl.service_skill;
+  if (rand(2) == 0) {
+    let description = chara_name(cid);
+
+    if (EraChara.get(cid).abl.exhibitionism >= 3) {
+      description += `在众多${marriage_name(cid)}包围之下，`;
+    }
+
+    if (EraChara.get(cid).cflag.spousal_love > 60) {
+      description += '已经非常坦然了。';
+    }
+    if (
+      EraChara.get(cid).talent.vagina_seal == 1 ||
+      EraChara.get(cid).talent.male == 1
+    ) {
+      description += '用手指撑开肛门，';
+    } else {
+      description += '张开大腿，';
+    }
+    await marriage_orc_kojo['orc_marriage_day_8']({
+      DESCRIPTION: String(description),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    if (rand(2) == 0) {
+      await marriage_orc_kojo['orc_marriage_day_9']({});
+    } else {
+      await marriage_orc_kojo['orc_marriage_day_10']({});
+    }
+    if (EraChara.get(cid).talent.male) {
+      await marriage_orc_kojo['orc_marriage_day_11']({});
+    } else {
+      await marriage_orc_kojo['orc_marriage_day_12']({});
+    }
+    await marriage_orc_kojo['orc_marriage_day_13']({
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    if (
+      EraChara.get(cid).talent.vagina_seal == 1 ||
+      EraChara.get(cid).talent.male == 1
+    ) {
+      era.print(`肛门,性交,口交,精液经验+${y + 5}`);
+      // EXP[0] + = y + 5（变量语义：EXP 族，(cid)[0] +）
+      EraChara.get(cid).exp.vagina_exp += y + 5;
+      // EXP[5] + = y + 5（变量语义：EXP 族，(cid)[5] +）
+      EraChara.get(cid).exp.intercourse_exp += y + 5;
+      // EXP[22] + = y + 5（变量语义：EXP 族，(cid)[22] +）
+      EraChara.get(cid).exp.oral_exp += y + 5;
+      // EXP[20] + = y + 5（变量语义：EXP 族，(cid)[20] +）
+      EraChara.get(cid).exp.semen_exp += y + 5;
+      era.print(
+        `${clitoris_word(cid)},乳房,肛门点数+${EraChara.get(cid).cflag.spousal_love * y + 5}`,
+      );
+      // JUEL:cid[0] + = (CFLAG:cid[602] * y + 5)（变量语义：JUEL 族，cid[0] +）
+      EraChara.get(cid).jewel.clitoris +=
+        EraChara.get(cid).cflag.spousal_love * y + 5;
+      // JUEL:cid[14] + = (CFLAG:cid[602] * y + 5)（变量语义：JUEL 族，cid[14] +）
+      EraChara.get(cid).jewel.breast +=
+        EraChara.get(cid).cflag.spousal_love * y + 5;
+      // JUEL:cid[2] + = (CFLAG:cid[602] * y + 5)（变量语义：JUEL 族，cid[2] +）
+      EraChara.get(cid).jewel.anus +=
+        EraChara.get(cid).cflag.spousal_love * y + 5;
+    } else {
+      marriage_orc_kojo['orc_marriage_day_14']({ Y: String(y) });
+      // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
+      EraChara.get(cid).exp.vagina_exp += y;
+      // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
+      EraChara.get(cid).exp.anal_exp += y;
+      // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
+      EraChara.get(cid).exp.intercourse_exp += y;
+      // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
+      EraChara.get(cid).exp.oral_exp += y;
+      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+      EraChara.get(cid).exp.semen_exp += y;
+      // CFLAG[107] + = y（变量语义：CFLAG 族，(cid)[107] +）
+      EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
+      era.print(
+        `${clitoris_word(cid)},乳房,私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * y}`,
+      );
+      // JUEL:cid[0] + = (CFLAG:cid[602] * y)（变量语义：JUEL 族，cid[0] +）
+      EraChara.get(cid).jewel.clitoris +=
+        EraChara.get(cid).cflag.spousal_love * y;
+      // JUEL:cid[14] + = (CFLAG:cid[602] * y)（变量语义：JUEL 族，cid[14] +）
+      EraChara.get(cid).jewel.breast +=
+        EraChara.get(cid).cflag.spousal_love * y;
+      // JUEL:cid[2] + = (CFLAG:cid[602] * y)（变量语义：JUEL 族，cid[2] +）
+      EraChara.get(cid).jewel.anus += EraChara.get(cid).cflag.spousal_love * y;
+      // JUEL:cid[1] + = (CFLAG:cid[602] * y)（变量语义：JUEL 族，cid[1] +）
+      EraChara.get(cid).jewel.vagina +=
+        EraChara.get(cid).cflag.spousal_love * y;
+    }
+    era.print(
+      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 15 * y + 5}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 25 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 25 * y + 5;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 25 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 25 * y + 5;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 25 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 25 * y + 5;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 25 * y + 5 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 25 * y + 5;
+    era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 50 + 10}`);
+    // JUEL:cid[9] + = (ABL:cid[10] * y * 50 + 10 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).abl.obedience * y * 50 + 10;
+    era.print(`绝顶,异常,被虐经验+${Math.trunc((y * 3) / 2)}`);
+    // EXP:cid[2] + = Math.trunc(y * 3 / 2)（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += Math.trunc((y * 3) / 2);
+    // EXP:cid[50] + = Math.trunc(y * 3 / 2)（变量语义：EXP 族，cid[50] +）
+    EraChara.get(cid).exp.abnormal_exp += Math.trunc((y * 3) / 2);
+    // EXP:cid[30] + = Math.trunc(y * 3 / 2)（变量语义：EXP 族，cid[30] +）
+    EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc((y * 3) / 2);
+  } else {
+    await marriage_orc_kojo['orc_marriage_day_15']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    marriage_orc_kojo['orc_marriage_day_16']({ Y: String(y) });
+    // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
+    EraChara.get(cid).exp.oral_exp += y;
+    // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+
+    era.print(
+      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    era.print(
+      `${clitoris_word(cid)},乳房点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
+    EraChara.get(cid).jewel.clitoris +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[14] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[14] +）
+    EraChara.get(cid).jewel.breast +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    era.print(`饮精绝顶, 异常,被虐经验+${Math.trunc(y / 2)}`);
+    // EXP:cid[8] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[8] +）
+    EraChara.get(cid).exp.semen_drink_orgasm_exp += Math.trunc(y / 2);
+    // EXP:cid[50] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[50] +）
+    EraChara.get(cid).exp.abnormal_exp += Math.trunc(y / 2);
+    // EXP:cid[30] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[30] +）
+    EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc(y / 2);
+  }
+  ctx.y = y;
+}
+
+/** insect_marriage_day_sec5：insect_marriage_day 拆出的第 5 段。 */
+async function insect_marriage_day_sec5(ctx) {
+  const { cid, y } = ctx;
+  marriage_insect_kojo['insect_marriage_day_2']({
+    MARRIAGE: String(marriage_name(cid)),
+    TARGET: String(chara_name(cid)),
+  });
+  await marriage_insect_kojo['insect_marriage_day_3']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+  });
+  era.print(
+    `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+  );
+  // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+  EraChara.get(cid).jewel.lust +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+  EraChara.get(cid).jewel.submission +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
+  EraChara.get(cid).jewel.shame +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
+  EraChara.get(cid).jewel.pain +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[10] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[10] +）
+  EraChara.get(cid).jewel.fear +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  era.print(
+    `${clitoris_word(cid)},乳房,私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+  );
+  // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
+  EraChara.get(cid).jewel.clitoris +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[14] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[14] +）
+  EraChara.get(cid).jewel.breast +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
+  EraChara.get(cid).jewel.vagina +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
+  EraChara.get(cid).jewel.anus +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  await marriage_insect_kojo['insect_marriage_day_4']({ Y: String(y) });
+  // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
+  EraChara.get(cid).exp.anal_exp += y;
+  // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
+  EraChara.get(cid).exp.vagina_exp += y;
+  // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
+  EraChara.get(cid).exp.abnormal_exp += y;
+  // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
+  EraChara.get(cid).exp.masochist_pleasure_exp += y;
+  marriage_insect_kojo['insect_marriage_day_5']({
+    TARGET: String(chara_name(cid)),
+    TALENT_NAME: String(talent_name(130)),
+    TALENT_NAME_2: String(talent_name(190)),
+  });
+  await marriage_insect_kojo['insect_marriage_day_6']({
+    TARGET: String(chara_name(cid)),
+    TALENT_NAME: String(talent_name(191)),
+  });
+  // TALENT:cid[130]  = 1（变量语义：TALENT 族，cid[130]）
+  EraChara.get(cid).talent.lactation_body = 1;
+  // TALENT:cid[190]  = 1（变量语义：TALENT 族，cid[190]）
+  EraChara.get(cid).talent.vagina_spawn = 1;
+  // TALENT:cid[191]  = 1（变量语义：TALENT 族，cid[191]）
+  EraChara.get(cid).talent.rectal_spawn = 1;
+}
+
+/** insect_marriage_day_sec6：insect_marriage_day 拆出的第 6 段。 */
+async function insect_marriage_day_sec6(ctx) {
+  const { cid, y } = ctx;
+  marriage_insect_kojo['insect_marriage_day_7']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+  });
+  await marriage_insect_kojo['insect_marriage_day_8']({
+    MARRIAGE: String(marriage_name(cid)),
+    TARGET: String(chara_name(cid)),
+  });
+  era.print(
+    `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+  );
+  // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+  EraChara.get(cid).jewel.lust +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+  EraChara.get(cid).jewel.submission +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
+  EraChara.get(cid).jewel.shame +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[9] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[9] +）
+  EraChara.get(cid).jewel.pain +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[10] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[10] +）
+  EraChara.get(cid).jewel.fear +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  era.print(
+    `${clitoris_word(cid)},乳房,私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+  );
+  // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
+  EraChara.get(cid).jewel.clitoris +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[14] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[14] +）
+  EraChara.get(cid).jewel.breast +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
+  EraChara.get(cid).jewel.vagina +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
+  EraChara.get(cid).jewel.anus +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  await marriage_insect_kojo['insect_marriage_day_9']({ Y: String(y) });
+  // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
+  EraChara.get(cid).exp.anal_exp += y;
+  // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
+  EraChara.get(cid).exp.vagina_exp += y;
+  // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
+  EraChara.get(cid).exp.abnormal_exp += y;
+  // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
+  EraChara.get(cid).exp.masochist_pleasure_exp += y;
+  marriage_insect_kojo['insect_marriage_day_10']({
+    TARGET: String(chara_name(cid)),
+    TALENT_NAME: String(talent_name(155)),
+  });
+  // TALENT:cid[155]  = 1（变量语义：TALENT 族，cid[155]）
+  EraChara.get(cid).talent.maternal = 1;
+}
+
+/** insect_marriage_day_sec7：insect_marriage_day 拆出的第 7 段。 */
+async function insect_marriage_day_sec7(ctx) {
+  const { cid, y } = ctx;
+  await marriage_insect_kojo['insect_marriage_day_37']({
+    MARRIAGE: String(marriage_name(cid)),
+    TARGET: String(chara_name(cid)),
+  });
+  era.print(
+    `欲情,屈服,耻情,苦痛,恐怖点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
+  );
+  // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
+  EraChara.get(cid).jewel.lust +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
+  EraChara.get(cid).jewel.submission +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
+  EraChara.get(cid).jewel.shame +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[9] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[9] +）
+  EraChara.get(cid).jewel.pain +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[10] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[10] +）
+  EraChara.get(cid).jewel.fear +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  era.print(
+    `${clitoris_word(cid)},乳房,私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
+  );
+  // JUEL:cid[0] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[0] +）
+  EraChara.get(cid).jewel.clitoris +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[14] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[14] +）
+  EraChara.get(cid).jewel.breast +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[2] +）
+  EraChara.get(cid).jewel.anus +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[1] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[1] +）
+  EraChara.get(cid).jewel.vagina +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  await marriage_insect_kojo['insect_marriage_day_38']({ Y: String(y) });
+  // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
+  EraChara.get(cid).exp.anal_exp += y;
+  // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
+  EraChara.get(cid).exp.vagina_exp += y;
+  // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
+  EraChara.get(cid).exp.abnormal_exp += y;
+  // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
+  EraChara.get(cid).exp.masochist_pleasure_exp += y;
+}
+
+/** marriage_day_you_sec1：marriage_day_you 拆出的第 1 段。 */
+async function marriage_day_you_sec1(ctx) {
+  const { cid, y } = ctx;
+  await marriage_you_kojo['marriage_day_you_2']({
+    TARGET: String(chara_name(cid)),
+  });
+
+  era.print(
+    `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).abl.obedience * y * 10}`,
+  );
+  // JUEL:cid[6] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[6] +）
+  EraChara.get(cid).jewel.submission +=
+    EraChara.get(cid).abl.obedience * y * 10;
+  // JUEL:cid[5] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[5] +）
+  EraChara.get(cid).jewel.lust += EraChara.get(cid).abl.obedience * y * 10;
+  // JUEL:cid[4] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[4] +）
+  EraChara.get(cid).jewel.obedience += EraChara.get(cid).abl.obedience * y * 10;
+  // JUEL:cid[8] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[8] +）
+  EraChara.get(cid).jewel.shame += EraChara.get(cid).abl.obedience * y * 10;
+  if (EraChara.get(cid).talent.male) {
+    era.print(
+      `${clitoris_word(cid)},乳房,肛门点数+${EraChara.get(cid).abl.obedience * y * 10}`,
+    );
+    // JUEL:cid[0] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[0] +）
+    EraChara.get(cid).jewel.clitoris +=
+      EraChara.get(cid).abl.obedience * y * 10;
+    // JUEL:cid[14] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[14] +）
+    EraChara.get(cid).jewel.breast += EraChara.get(cid).abl.obedience * y * 10;
+    // JUEL:cid[2] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus += EraChara.get(cid).abl.obedience * y * 10;
+  } else {
+    era.print(
+      `${clitoris_word(cid)},乳房,肛门,私处点数+${EraChara.get(cid).abl.obedience * y * 10}`,
+    );
+    // JUEL:cid[0] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[0] +）
+    EraChara.get(cid).jewel.clitoris +=
+      EraChara.get(cid).abl.obedience * y * 10;
+    // JUEL:cid[14] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[14] +）
+    EraChara.get(cid).jewel.breast += EraChara.get(cid).abl.obedience * y * 10;
+    // JUEL:cid[1] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[1] +）
+    EraChara.get(cid).jewel.vagina += EraChara.get(cid).abl.obedience * y * 10;
+    // JUEL:cid[2] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus += EraChara.get(cid).abl.obedience * y * 10;
+  }
+  era.print(`话术+${EraChara.get(cid).abl.obedience * y * 10}`);
+  // JUEL:cid[7] + = (ABL:cid[10] * y * 10)（变量语义：JUEL 族，cid[7] +）
+  EraChara.get(cid).jewel.learning += EraChara.get(cid).abl.obedience * y * 10;
+  era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 5 + 10}`);
+  // JUEL:cid[9] + = (ABL:cid[10] * y * 5 + 10 )（变量语义：JUEL 族，cid[9] +）
+  EraChara.get(cid).jewel.pain += EraChara.get(cid).abl.obedience * y * 5 + 10;
+  if (EraChara.get(cid).talent.male) {
+    marriage_you_kojo['marriage_day_you_3']({ Y: String(y) });
+    // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
+    EraChara.get(cid).exp.anal_exp += y;
+    // EXP:cid[22] + = y（变量语义：EXP 族，cid[22] +）
+    EraChara.get(cid).exp.oral_exp += y;
+  } else {
+    marriage_you_kojo['marriage_day_you_4']({ Y: String(y) });
+    // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
+    EraChara.get(cid).exp.vagina_exp += y;
+    // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
+    EraChara.get(cid).exp.anal_exp += y;
+    // EXP:cid[22] + = y（变量语义：EXP 族，cid[22] +）
+    EraChara.get(cid).exp.oral_exp += y;
+  }
+  marriage_you_kojo['marriage_day_you_5']({ Y: String(y) });
+  // EXP:cid[5] + = y（变量语义：EXP 族，cid[5] +）
+  EraChara.get(cid).exp.intercourse_exp += y;
+  // EXP:cid[20] + = y（变量语义：EXP 族，cid[20] +）
+  EraChara.get(cid).exp.semen_exp += y;
+  marriage_you_kojo['marriage_day_you_6']({ Y: String(y) });
+  // EXP:cid[73] + = y（变量语义：EXP 族，cid[73] +）
+  EraChara.get(cid).exp.training_talk_exp += y;
+  marriage_you_kojo['marriage_day_you_7']({ Y: String(y) });
+  // EXP:cid[10] + = y（变量语义：EXP 族，cid[10] +）
+  EraChara.get(cid).exp.masturbation_exp += y;
+  // EXP:cid[11] + = y（变量语义：EXP 族，cid[11] +）
+  EraChara.get(cid).exp.trained_masturbation_exp += y;
+  era.print(`绝顶经验+${Math.trunc(y / 2)}`);
+  // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
+  EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+  await marriage_you_kojo['marriage_day_you_8']({ Y: String(y) });
+  // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
+  EraChara.get(cid).exp.masochist_pleasure_exp += y;
+  // EXP:cid[33] + = y（变量语义：EXP 族，cid[33] +）
+  EraChara.get(cid).exp.sadist_pleasure_exp += y;
+}
+
+/** marriage_day_you_sec2：marriage_day_you 拆出的第 2 段。 */
+async function marriage_day_you_sec2(ctx) {
+  const { cid, y } = ctx;
+  const body =
+    EraChara.get(cid).talent.futanari || EraChara.get(cid).talent.male
+      ? '阴茎'
+      : '身体';
+  await marriage_you_kojo['marriage_day_you_9']({
+    TARGET: String(chara_name(cid)),
+    BODY: String(body),
+  });
+
+  era.print(
+    `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).abl.obedience * y * 10}`,
+  );
+  // JUEL:cid[6] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[6] +）
+  EraChara.get(cid).jewel.submission += EraChara.get(cid).abl.lust * y * 10;
+  // JUEL:cid[5] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[5] +）
+  EraChara.get(cid).jewel.lust += EraChara.get(cid).abl.lust * y * 10;
+  // JUEL:cid[4] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[4] +）
+  EraChara.get(cid).jewel.obedience += EraChara.get(cid).abl.lust * y * 10;
+  // JUEL:cid[8] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[8] +）
+  EraChara.get(cid).jewel.shame += EraChara.get(cid).abl.lust * y * 10;
+  if (EraChara.get(cid).talent.male) {
+    era.print(
+      `${clitoris_word(cid)},乳房,肛门点数+${EraChara.get(cid).abl.obedience * y * 10}`,
+    );
+    // JUEL:cid[0] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[0] +）
+    EraChara.get(cid).jewel.clitoris += EraChara.get(cid).abl.lust * y * 10;
+    // JUEL:cid[14] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[14] +）
+    EraChara.get(cid).jewel.breast += EraChara.get(cid).abl.lust * y * 10;
+    // JUEL:cid[2] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus += EraChara.get(cid).abl.lust * y * 10;
+  } else {
+    era.print(
+      `${clitoris_word(cid)},乳房,肛门,私处点数+${EraChara.get(cid).abl.obedience * y * 10}`,
+    );
+    // JUEL:cid[0] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[0] +）
+    EraChara.get(cid).jewel.clitoris += EraChara.get(cid).abl.lust * y * 10;
+    // JUEL:cid[14] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[14] +）
+    EraChara.get(cid).jewel.breast += EraChara.get(cid).abl.lust * y * 10;
+    // JUEL:cid[1] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[1] +）
+    EraChara.get(cid).jewel.vagina += EraChara.get(cid).abl.lust * y * 10;
+    // JUEL:cid[2] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus += EraChara.get(cid).abl.lust * y * 10;
+  }
+  era.print(`话术+${EraChara.get(cid).abl.lust * y * 10}`);
+  // JUEL:cid[7] + = (ABL:cid[11] * y * 10)（变量语义：JUEL 族，cid[7] +）
+  EraChara.get(cid).jewel.learning += EraChara.get(cid).abl.lust * y * 10;
+  era.print(`苦痛点数+${EraChara.get(cid).abl.lust * y * 5 + 10}`);
+  // JUEL:cid[9] + = (ABL:cid[11] * y * 5 + 10)（变量语义：JUEL 族，cid[9] +）
+  EraChara.get(cid).jewel.pain += EraChara.get(cid).abl.lust * y * 5 + 10;
+  if (EraChara.get(cid).talent.male) {
+    era.print(`肛门,口交经验+${Math.trunc(y / 2)}`);
+    // EXP:cid[1] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[1] +）
+    EraChara.get(cid).exp.anal_exp += Math.trunc(y / 2);
+    // EXP:cid[22] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[22] +）
+    EraChara.get(cid).exp.oral_exp += Math.trunc(y / 2);
+  } else {
+    era.print(`私处,肛门,口交经验+${Math.trunc(y / 2)}`);
+    // EXP:cid[0] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[0] +）
+    EraChara.get(cid).exp.vagina_exp += Math.trunc(y / 2);
+    // EXP:cid[1] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[1] +）
+    EraChara.get(cid).exp.anal_exp += Math.trunc(y / 2);
+    // EXP:cid[22] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[22] +）
+    EraChara.get(cid).exp.oral_exp += Math.trunc(y / 2);
+  }
+  era.print(`性交经验,精液经验+${Math.trunc(y / 2)}`);
+  // EXP:cid[5] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[5] +）
+  EraChara.get(cid).exp.intercourse_exp += Math.trunc(y / 2);
+  // EXP:cid[20] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[20] +）
+  EraChara.get(cid).exp.semen_exp += Math.trunc(y / 2);
+  era.print(`兽奸经验,异常经验,卖淫经验+${Math.trunc(y / 2)}`);
+  // EXP:cid[50] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[50] +）
+  EraChara.get(cid).exp.abnormal_exp += Math.trunc(y / 2);
+  // EXP:cid[56] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[56] +）
+  EraChara.get(cid).exp.bestiality_exp += Math.trunc(y / 2);
+  // EXP:cid[74] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[74] +）
+  EraChara.get(cid).exp.prostitution_exp += Math.trunc(y / 2);
+  era.print(`调教会话经验+${Math.trunc(y / 2)}`);
+  // EXP:cid[73] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[73] +）
+  EraChara.get(cid).exp.training_talk_exp += Math.trunc(y / 2);
+  era.print(`自慰经验,调教自慰经验+${Math.trunc(y / 2)}`);
+  // EXP:cid[10] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[10] +）
+  EraChara.get(cid).exp.masturbation_exp += Math.trunc(y / 2);
+  // EXP:cid[11] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[11] +）
+  EraChara.get(cid).exp.trained_masturbation_exp += Math.trunc(y / 2);
+  era.print(`绝顶经验+${Math.trunc(y / 2)}`);
+  // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
+  EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+  era.print(`施虐经验,被虐经验+${Math.trunc(y / 2)}`);
+  // EXP:cid[30] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[30] +）
+  EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc(y / 2);
+  // EXP:cid[33] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[33] +）
+  EraChara.get(cid).exp.sadist_pleasure_exp += Math.trunc(y / 2);
+}
+
+/** marriage_day_you_sec3：marriage_day_you 拆出的第 3 段。 */
+async function marriage_day_you_sec3(ctx) {
+  const { cid, y } = ctx;
+  await marriage_you_kojo['marriage_day_you_10']({
+    TARGET: String(chara_name(cid)),
+  });
+
+  era.print(
+    `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).abl.lust * y * 8 + EraChara.get(cid).abl.obedience * y * 8 + 8}`,
+  );
+  // JUEL:cid[6] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[6] +）
+  EraChara.get(cid).jewel.submission +=
+    EraChara.get(cid).abl.lust * y * 8 +
+    EraChara.get(cid).abl.obedience * y * 8 +
+    8;
+  // JUEL:cid[5] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[5] +）
+  EraChara.get(cid).jewel.lust +=
+    EraChara.get(cid).abl.lust * y * 8 +
+    EraChara.get(cid).abl.obedience * y * 8 +
+    8;
+  // JUEL:cid[4] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[4] +）
+  EraChara.get(cid).jewel.obedience +=
+    EraChara.get(cid).abl.lust * y * 8 +
+    EraChara.get(cid).abl.obedience * y * 8 +
+    8;
+  // JUEL:cid[8] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[8] +）
+  EraChara.get(cid).jewel.shame +=
+    EraChara.get(cid).abl.lust * y * 8 +
+    EraChara.get(cid).abl.obedience * y * 8 +
+    8;
+  if (EraChara.get(cid).talent.male) {
+    era.print(
+      `${clitoris_word(cid)},乳房,肛门点数+${EraChara.get(cid).abl.lust * y * 8 + EraChara.get(cid).abl.obedience * y * 8 + 8}`,
+    );
+    // JUEL:cid[0] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[0] +）
+    EraChara.get(cid).jewel.clitoris +=
+      EraChara.get(cid).abl.lust * y * 8 +
+      EraChara.get(cid).abl.obedience * y * 8 +
+      8;
+    // JUEL:cid[14] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[14] +）
+    EraChara.get(cid).jewel.breast +=
+      EraChara.get(cid).abl.lust * y * 8 +
+      EraChara.get(cid).abl.obedience * y * 8 +
+      8;
+    // JUEL:cid[2] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus +=
+      EraChara.get(cid).abl.lust * y * 8 +
+      EraChara.get(cid).abl.obedience * y * 8 +
+      8;
+  } else {
+    era.print(
+      `${clitoris_word(cid)},乳房,肛门,私处点数+${EraChara.get(cid).abl.lust * y * 8 + EraChara.get(cid).abl.obedience * y * 8 + 8}`,
+    );
+    // JUEL:cid[0] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[0] +）
+    EraChara.get(cid).jewel.clitoris +=
+      EraChara.get(cid).abl.lust * y * 8 +
+      EraChara.get(cid).abl.obedience * y * 8 +
+      8;
+    // JUEL:cid[14] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[14] +）
+    EraChara.get(cid).jewel.breast +=
+      EraChara.get(cid).abl.lust * y * 8 +
+      EraChara.get(cid).abl.obedience * y * 8 +
+      8;
+    // JUEL:cid[1] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[1] +）
+    EraChara.get(cid).jewel.vagina +=
+      EraChara.get(cid).abl.lust * y * 8 +
+      EraChara.get(cid).abl.obedience * y * 8 +
+      8;
+    // JUEL:cid[2] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus +=
+      EraChara.get(cid).abl.lust * y * 8 +
+      EraChara.get(cid).abl.obedience * y * 8 +
+      8;
+  }
+  await era.printAndWait(
+    `话术+${EraChara.get(cid).abl.lust * y * 8 + EraChara.get(cid).abl.obedience * y * 8 + 8}`,
+  );
+  // JUEL:cid[7] + = (ABL:cid[11] * y * 8 + ABL:cid[10] * y * 8 + 8)（变量语义：JUEL 族，cid[7] +）
+  EraChara.get(cid).jewel.learning +=
+    EraChara.get(cid).abl.lust * y * 8 +
+    EraChara.get(cid).abl.obedience * y * 8 +
+    8;
+}
+
+/** faily_marriage_day_sec1：faily_marriage_day 拆出的第 1 段。 */
+async function faily_marriage_day_sec1(ctx) {
+  const { cid } = ctx;
+  let { y } = ctx;
+  await marriage_faily_kojo['faily_marriage_day_3']({
+    MARRIAGE: String(marriage_name(cid)),
+    TARGET: String(chara_name(cid)),
+  });
+  if (EraChara.get(cid).talent.charming == 0) {
+    // TALENT:cid[91]  = 1（变量语义：TALENT 族，cid[91]）
+    EraChara.get(cid).talent.charming = 1;
+    await marriage_faily_kojo['faily_marriage_day_4']({
+      TALENT_NAME: String(talent_name(91)),
+    });
+  } else if (EraChara.get(cid).talent.mysterious_charm == 0) {
+    // TALENT:cid[92]  = 1（变量语义：TALENT 族，cid[92]）
+    EraChara.get(cid).talent.mysterious_charm = 1;
+    await marriage_faily_kojo['faily_marriage_day_5']({
+      TALENT_NAME: String(talent_name(92)),
+    });
+  } else if (EraChara.get(cid).talent.intimidating == 0) {
+    // TALENT:cid[93]  = 1（变量语义：TALENT 族，cid[93]）
+    EraChara.get(cid).talent.intimidating = 1;
+    await marriage_faily_kojo['faily_marriage_day_6']({
+      TALENT_NAME: String(talent_name(93)),
+    });
+  } else {
+    await faily_marriage_day_sec2(ctx);
+    y = ctx.y;
+  }
+  ctx.y = y;
+}
+
+/** giant_marriage_day_sec3：giant_marriage_day 拆出的第 3 段。 */
+async function giant_marriage_day_sec3(ctx) {
+  const { cid, y } = ctx;
+  if (
+    EraChara.get(cid).talent.vagina_seal ||
+    EraChara.get(cid).talent.male == 1
+  ) {
+    await marriage_giant_kojo['giant_marriage_day_2']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    marriage_giant_kojo['giant_marriage_day_3']({ Y: String(y) });
+    // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
+    EraChara.get(cid).exp.anal_exp += y;
+    // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+    // EXP[53] + = 1（变量语义：EXP 族，(cid)[53] +）
+    EraChara.get(cid).exp.anal_dilation_exp += 1;
+  } else {
+    await marriage_giant_kojo['giant_marriage_day_4']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    marriage_giant_kojo['giant_marriage_day_5']({ Y: String(y) });
+    // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
+    EraChara.get(cid).exp.vagina_exp += y;
+    // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+    // EXP[52] + = 1（变量语义：EXP 族，(cid)[52] +）
+    EraChara.get(cid).exp.vagina_dilation_exp += 1;
+    // CFLAG[107] + = y（变量语义：CFLAG 族，(cid)[107] +）
+    EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
+  }
+}
+
+/** giant_marriage_day_sec4：giant_marriage_day 拆出的第 4 段。 */
+async function giant_marriage_day_sec4(ctx) {
+  const { cid, rand, y } = ctx;
+  if (rand(2) == 0) {
+    if (
+      EraChara.get(cid).talent.vagina_seal ||
+      EraChara.get(cid).talent.male == 1
+    ) {
+      await marriage_giant_kojo['giant_marriage_day_18']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      marriage_giant_kojo['giant_marriage_day_19']({ Y: String(y) });
+      era.print(`肛门扩张经验+${Math.trunc(y / 2)}`);
+      // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
+      EraChara.get(cid).exp.anal_exp += y;
+      // EXP[10] + = y（变量语义：EXP 族，(cid)[10] +）
+      EraChara.get(cid).exp.masturbation_exp += y;
+      // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
+      EraChara.get(cid).exp.intercourse_exp += y;
+      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+      EraChara.get(cid).exp.semen_exp += y;
+      // EXP[53] + = Math.trunc(y / 2)（变量语义：EXP 族，(cid)[53] +）
+      EraChara.get(cid).exp.anal_dilation_exp += Math.trunc(y / 2);
+      era.print(`肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
+      // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
+      EraChara.get(cid).jewel.anus +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    } else {
+      await marriage_giant_kojo['giant_marriage_day_20']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      marriage_giant_kojo['giant_marriage_day_21']({ Y: String(y) });
+      era.print(`阴道扩张经验+${Math.trunc(y / 2)}`);
+      // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
+      EraChara.get(cid).exp.vagina_exp += y;
+      // EXP[10] + = y（变量语义：EXP 族，(cid)[10] +）
+      EraChara.get(cid).exp.masturbation_exp += y;
+      // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
+      EraChara.get(cid).exp.intercourse_exp += y;
+      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+      EraChara.get(cid).exp.semen_exp += y;
+      // EXP[52] + = Math.trunc(y / 2)（变量语义：EXP 族，(cid)[52] +）
+      EraChara.get(cid).exp.vagina_dilation_exp += Math.trunc(y / 2);
+      era.print(`私处点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
+      // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
+      EraChara.get(cid).jewel.vagina +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    }
+    era.print(
+      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 20 + 10}`);
+    // JUEL:cid[9] + = (ABL:cid[10] * y * 50 + 10 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).abl.obedience * y * 50 + 10;
+  } else {
+    const roll_7 = rand(3);
+    marriage_giant_kojo[`giant_marriage_day_pick7_${roll_7 + 1}`]({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    const roll_8 = rand(3);
+    marriage_giant_kojo[`giant_marriage_day_pick8_${roll_8 + 1}`]({
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    if (
+      EraChara.get(cid).talent.vagina_seal ||
+      EraChara.get(cid).talent.male == 1
+    ) {
+      await marriage_giant_kojo['giant_marriage_day_22']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      marriage_giant_kojo['giant_marriage_day_23']({ Y: String(y) });
+      era.print(`肛门扩张经验+${Math.trunc(y / 2)}`);
+      // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
+      EraChara.get(cid).exp.anal_exp += y;
+      // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
+      EraChara.get(cid).exp.intercourse_exp += y;
+      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+      EraChara.get(cid).exp.semen_exp += y;
+      // EXP[53] + = Math.trunc(y / 2)（变量语义：EXP 族，(cid)[53] +）
+      EraChara.get(cid).exp.anal_dilation_exp += Math.trunc(y / 2);
+      era.print(`肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
+      // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
+      EraChara.get(cid).jewel.anus +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    } else {
+      await marriage_giant_kojo['giant_marriage_day_24']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+      marriage_giant_kojo['giant_marriage_day_25']({ Y: String(y) });
+      era.print(`阴道扩张经验+${Math.trunc(y / 2)}`);
+      // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
+      EraChara.get(cid).exp.vagina_exp += y;
+      // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
+      EraChara.get(cid).exp.intercourse_exp += y;
+      // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+      EraChara.get(cid).exp.semen_exp += y;
+      // EXP[52] + = Math.trunc(y / 2)（变量语义：EXP 族，(cid)[52] +）
+      EraChara.get(cid).exp.vagina_dilation_exp += Math.trunc(y / 2);
+      // CFLAG[107] + = y（变量语义：CFLAG 族，(cid)[107] +）
+      EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
+      era.print(`私处点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
+      // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
+      EraChara.get(cid).jewel.vagina +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    }
+    era.print(
+      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 20 + 10}`);
+    // JUEL:cid[9] + = (ABL:cid[10] * y * 50 + 10 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).abl.obedience * y * 50 + 10;
+    era.print(`绝顶,异常,被虐经验+${Math.trunc(y / 2)}`);
+    // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+    // EXP:cid[50] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[50] +）
+    EraChara.get(cid).exp.abnormal_exp += Math.trunc(y / 2);
+    // EXP:cid[30] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[30] +）
+    EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc(y / 2);
+  }
+}
+
+/** giant_marriage_day_sec5：giant_marriage_day 拆出的第 5 段。 */
+async function giant_marriage_day_sec5(ctx) {
+  const { cid, rand, y } = ctx;
+  if (rand(2)) {
+    await marriage_giant_kojo['giant_marriage_day_26']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    era.print(`自慰,口交,精液经验+${y * 5}`);
+    // EXP[10] + = y * 5（变量语义：EXP 族，(cid)[10] +）
+    EraChara.get(cid).exp.masturbation_exp += y * 5;
+    // EXP[22] + = y * 5（变量语义：EXP 族，(cid)[22] +）
+    EraChara.get(cid).exp.oral_exp += y * 5;
+    // EXP[20] + = y * 5（变量语义：EXP 族，(cid)[20] +）
+    EraChara.get(cid).exp.semen_exp += y * 5;
+    era.print(
+      `${clitoris_word(cid)},乳房点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
+    );
+    // JUEL:cid[0] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[0] +）
+    EraChara.get(cid).jewel.clitoris +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[14] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[14] +）
+    EraChara.get(cid).jewel.breast +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  } else {
+    await marriage_giant_kojo['giant_marriage_day_27']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    if (EraChara.get(cid).talent.male || EraChara.get(cid).talent.vagina_seal) {
+      era.print(`肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
+      // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
+      EraChara.get(cid).jewel.anus +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+      era.print(`肛门经验+${y * 5}`);
+      marriage_giant_kojo['giant_marriage_day_28']({});
+      // EXP[1] + = y*5（变量语义：EXP 族，(cid)[1] +）
+      EraChara.get(cid).exp.anal_exp += y * 5;
+      // EXP[53] + = 1（变量语义：EXP 族，(cid)[53] +）
+      EraChara.get(cid).exp.anal_dilation_exp += 1;
+    } else {
+      era.print(`私处点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
+      // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
+      EraChara.get(cid).jewel.vagina +=
+        EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+      era.print(`私处经验+${y * 5}`);
+      marriage_giant_kojo['giant_marriage_day_29']({});
+      // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
+      EraChara.get(cid).exp.vagina_exp += y;
+      // EXP[52] + = 1（变量语义：EXP 族，(cid)[52] +）
+      EraChara.get(cid).exp.vagina_dilation_exp += 1;
+    }
+  }
+  era.print(
+    `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
+  );
+  // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
+  EraChara.get(cid).jewel.submission +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
+  EraChara.get(cid).jewel.lust +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[4] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[4] +）
+  EraChara.get(cid).jewel.obedience +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
+  EraChara.get(cid).jewel.shame +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  era.print(`话术+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`);
+  // JUEL:cid[7] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[7] +）
+  EraChara.get(cid).jewel.learning +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 10 + 10}`);
+  // JUEL:cid[9] + = (ABL:cid[10] * y * 10 + 10 )（变量语义：JUEL 族，cid[9] +）
+  EraChara.get(cid).jewel.pain += EraChara.get(cid).abl.obedience * y * 10 + 10;
+  era.print(`绝顶经验+${Math.trunc(y / 2)}`);
+  // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
+  EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+}
+
+/** marriage_day_dog_sec1：marriage_day_dog 拆出的第 1 段。 */
+async function marriage_day_dog_sec1(ctx) {
+  const { cid, y } = ctx;
+  if (
+    EraChara.get(cid).talent.vagina_seal == 1 ||
+    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+      EraChara.get(cid).cflag.clothing_state & 64 &&
+      era_flag.clothing_system) ||
+    EraChara.get(cid).talent.male == 1
+  ) {
+    await marriage_dog_kojo['marriage_day_dog_2']({
+      TARGET: String(chara_name(cid)),
+    });
+    marriage_dog_kojo['marriage_day_dog_3']({ Y: String(y) });
+    // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
+    EraChara.get(cid).exp.anal_exp += y;
+    await marriage_dog_kojo['marriage_day_dog_4']({ Y: String(y) });
+    // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
+    EraChara.get(cid).exp.bestiality_exp += y;
+  } else {
+    await marriage_dog_kojo['marriage_day_dog_5']({
+      TARGET: String(chara_name(cid)),
+    });
+    marriage_dog_kojo['marriage_day_dog_6']({ Y: String(y) });
+    // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
+    EraChara.get(cid).exp.vagina_exp += y;
+    await marriage_dog_kojo['marriage_day_dog_7']({ Y: String(y) });
+    // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
+    EraChara.get(cid).exp.bestiality_exp += y;
+    // CFLAG[106] + = y（变量语义：CFLAG 族，(cid)[106] +）
+    EraChara.get(cid).cflag.dog_vaginal_ejaculation += y;
+  }
+}
+
+/** marriage_day_dog_sec2：marriage_day_dog 拆出的第 2 段。 */
+async function marriage_day_dog_sec2(ctx) {
+  const { cid, rand, y } = ctx;
+  let description = chara_name(cid);
+
+  if (EraChara.get(cid).cflag.spousal_love > 40) {
+    description += '满心欢喜地';
+  }
+
+  if (EraChara.get(cid).talent.race == 2) {
+    description += '摇着尾巴';
+  } else {
+    description += '摇着屁股';
+  }
+
+  if (EraChara.get(cid).abl.exhibitionism >= 3) {
+    description += '在公众场所';
+  }
+
+  if (
+    EraChara.get(cid).talent.vagina_seal == 1 ||
+    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+      EraChara.get(cid).cflag.clothing_state & 64 &&
+      era_flag.clothing_system) ||
+    EraChara.get(cid).talent.male == 1
+  ) {
+    description += '用肛门';
+  }
+
+  description += '和野狗';
+
+  if (rand(3) == 0) {
+    await marriage_dog_kojo['marriage_day_dog_8']({
+      DESCRIPTION: String(description),
+    });
+  } else if (rand(2) == 0) {
+    await marriage_dog_kojo['marriage_day_dog_9']({
+      DESCRIPTION: String(description),
+    });
+  } else {
+    await marriage_dog_kojo['marriage_day_dog_10']({
+      DESCRIPTION: String(description),
+    });
+  }
+
+  if (
+    EraChara.get(cid).talent.vagina_seal == 1 ||
+    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+      EraChara.get(cid).cflag.clothing_state & 64 &&
+      era_flag.clothing_system) ||
+    EraChara.get(cid).talent.male == 1
+  ) {
+    marriage_dog_kojo['marriage_day_dog_11']({ Y: String(y) });
+    // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
+    EraChara.get(cid).exp.anal_exp += y;
+    await marriage_dog_kojo['marriage_day_dog_12']({ Y: String(y) });
+    // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
+    EraChara.get(cid).exp.bestiality_exp += y;
+
+    era.print(`肛门点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`);
+    // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    await marriage_dog_kojo['marriage_day_dog_13']({ Y: String(y) });
+    // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += y;
+  } else {
+    marriage_dog_kojo['marriage_day_dog_14']({ Y: String(y) });
+    // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
+    EraChara.get(cid).exp.vagina_exp += y;
+    await marriage_dog_kojo['marriage_day_dog_15']({ Y: String(y) });
+    // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
+    EraChara.get(cid).exp.bestiality_exp += y;
+
+    era.print(`私处点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`);
+    // JUEL:cid[1] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[1] +）
+    EraChara.get(cid).jewel.vagina +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    await marriage_dog_kojo['marriage_day_dog_16']({ Y: String(y) });
+    // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += y;
+
+    // CFLAG[106] + = y（变量语义：CFLAG 族，(cid)[106] +）
+    EraChara.get(cid).cflag.dog_vaginal_ejaculation += y;
+  }
+}
+
+/** marriage_day_dog_sec3：marriage_day_dog 拆出的第 3 段。 */
+async function marriage_day_dog_sec3(ctx) {
+  const { cid, y } = ctx;
+  if (
+    EraChara.get(cid).talent.vagina_seal == 1 ||
+    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+      EraChara.get(cid).cflag.clothing_state & 64 &&
+      era_flag.clothing_system) ||
+    EraChara.get(cid).talent.male == 1
+  ) {
+    await marriage_dog_kojo['marriage_day_dog_17']({
+      TARGET: String(chara_name(cid)),
+    });
+    marriage_dog_kojo['marriage_day_dog_18']({ Y: String(y) });
+    // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
+    EraChara.get(cid).exp.anal_exp += y;
+    await marriage_dog_kojo['marriage_day_dog_19']({ Y: String(y) });
+    // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
+    EraChara.get(cid).exp.bestiality_exp += y;
+
+    era.print(`肛门点数+${EraChara.get(cid).cflag.spousal_love * 8 * y + 8}`);
+    // JUEL:cid[2] + = (CFLAG:cid[602] * 8 * y + 8)（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus +=
+      EraChara.get(cid).cflag.spousal_love * 8 * y + 8;
+    await marriage_dog_kojo['marriage_day_dog_20']({ Y: String(y) });
+    // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += y;
+  } else {
+    await marriage_dog_kojo['marriage_day_dog_21']({
+      TARGET: String(chara_name(cid)),
+    });
+    marriage_dog_kojo['marriage_day_dog_22']({ Y: String(y) });
+    // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
+    EraChara.get(cid).exp.vagina_exp += y;
+    await marriage_dog_kojo['marriage_day_dog_23']({ Y: String(y) });
+    // EXP[56] + = y（变量语义：EXP 族，(cid)[56] +）
+    EraChara.get(cid).exp.bestiality_exp += y;
+
+    era.print(`私处点数+${EraChara.get(cid).cflag.spousal_love * 8 * y + 8}`);
+    // JUEL:cid[1] + = (CFLAG:cid[602] * 8 * y + 8)（变量语义：JUEL 族，cid[1] +）
+    EraChara.get(cid).jewel.vagina +=
+      EraChara.get(cid).cflag.spousal_love * 8 * y + 8;
+    await marriage_dog_kojo['marriage_day_dog_24']({ Y: String(y) });
+    // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += y;
+
+    // CFLAG[106] + = y（变量语义：CFLAG 族，(cid)[106] +）
+    EraChara.get(cid).cflag.dog_vaginal_ejaculation += y;
+  }
+}
+
+/** marriage_day_dog_sec4：marriage_day_dog 拆出的第 4 段。 */
+async function marriage_day_dog_sec4(ctx) {
+  const { cid, y } = ctx;
+  if (EraChara.get(cid).talent.rebellious == 1) {
+    await marriage_dog_kojo['marriage_day_dog_25']({
+      TARGET: String(chara_name(cid)),
+    });
+
+    await era.printAndWait(
+      `屈服点数+${EraChara.get(cid).cflag.spousal_love * y + 10}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * y + 10)（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * y + 10;
+  } else if (EraChara.get(cid).talent.firm == 1) {
+    await marriage_dog_kojo['marriage_day_dog_26']({
+      TARGET: String(chara_name(cid)),
+    });
+
+    await era.printAndWait(
+      `屈服点数+${EraChara.get(cid).cflag.spousal_love * y + 10}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * y + 10)（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * y + 10;
+  } else if (
+    EraChara.get(cid).talent.frank == 1 ||
+    EraChara.get(cid).talent.favorite_thing == 12
+  ) {
+    await marriage_dog_kojo['marriage_day_dog_27']({
+      TARGET: String(chara_name(cid)),
+    });
+
+    era.print(`屈服点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`);
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    await era.printAndWait(
+      `欲情点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
+    );
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  } else {
+    await marriage_dog_kojo['marriage_day_dog_28']({
+      TARGET: String(chara_name(cid)),
+    });
+
+    await era.printAndWait(
+      `恭顺点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  }
+}
+
+/** marriage_day_dog_sec5：marriage_day_dog 拆出的第 5 段。 */
+async function marriage_day_dog_sec5(ctx) {
+  const { cid, y } = ctx;
+  if (EraChara.get(cid).talent.rebellious == 1) {
+    await marriage_dog_kojo['marriage_day_dog_29']({
+      TARGET: String(chara_name(cid)),
+    });
+
+    await era.printAndWait(
+      `屈服点数+${EraChara.get(cid).cflag.spousal_love * 2 * y + 2}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 2 * y + 2)（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 2 * y + 2;
+  } else if (EraChara.get(cid).talent.firm == 1) {
+    await marriage_dog_kojo['marriage_day_dog_30']({
+      TARGET: String(chara_name(cid)),
+    });
+
+    await era.printAndWait(
+      `恭顺点数+${EraChara.get(cid).cflag.spousal_love * 2 * y + 2}`,
+    );
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 2 * y + 2)（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 2 * y + 2;
+  } else if (
+    EraChara.get(cid).talent.frank == 1 ||
+    EraChara.get(cid).talent.favorite_thing == 12
+  ) {
+    await marriage_dog_kojo['marriage_day_dog_31']({
+      TARGET: String(chara_name(cid)),
+    });
+
+    await era.printAndWait(
+      `欲情点数+${EraChara.get(cid).cflag.spousal_love * 2 * y + 2}`,
+    );
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 2 * y + 2)（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 2 * y + 2;
+  } else {
+    await marriage_dog_kojo['marriage_day_dog_32']({
+      TARGET: String(chara_name(cid)),
+    });
+
+    await era.printAndWait(
+      `恐怖点数+${EraChara.get(cid).cflag.spousal_love * 2 * y + 2}`,
+    );
+    // JUEL:cid[10] + = (CFLAG:cid[602] * 2 * y + 2)（变量语义：JUEL 族，cid[10] +）
+    EraChara.get(cid).jewel.fear +=
+      EraChara.get(cid).cflag.spousal_love * 2 * y + 2;
+  }
+}
+
+/** faily_marriage_day_sec2：faily_marriage_day_sec1 拆出的第 1 段。 */
+async function faily_marriage_day_sec2(ctx) {
+  const { cid } = ctx;
+  let { y } = ctx;
+  await marriage_faily_kojo['faily_marriage_day_7']({
+    TARGET: String(chara_name(cid)),
+  });
+
+  if (EraChara.get(cid).talent.charisma == 1) {
+    y += 1;
+  }
+  if (EraChara.get(cid).talent.popular == 1) {
+    y += 1;
+  }
+  if (EraChara.get(cid).talent.prostitute == 1) {
+    y += 1;
+  }
+  if (EraChara.get(cid).talent.courtesan == 1) {
+    y += 1;
+  }
+  if (EraChara.get(cid).talent.silver_tongue == 1) {
+    y += 1;
+  }
+  if (has_regular_customer(cid) == 1) {
+    y += 1;
+  }
+  if (EraChara.get(cid).talent.songstress == 1) {
+    y += 1;
+  }
+  if (EraChara.get(cid).talent.dancer == 1) {
+    y += 1;
+  }
+  await era.printAndWait(
+    `话术+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
+  );
+  await era.printAndWait(`卖淫经验+${y * 10}`);
+  // JUEL:cid[7] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[7] +）
+  EraChara.get(cid).jewel.learning +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // EXP:cid[74] + = y * 10（变量语义：EXP 族，cid[74] +）
+  EraChara.get(cid).exp.prostitution_exp += y * 10;
+
+  if (
+    EraChara.get(cid).abl.prostitution_addiction >= 4 &&
+    EraChara.get(cid).abl.lust >= 3 &&
+    EraChara.get(cid).talent.prostitute == 0
+  ) {
+    await marriage_faily_kojo['faily_marriage_day_8']({
+      TARGET: String(chara_name(cid)),
+      TALENT_NAME: String(talent_name(180)),
+    });
+  }
+  if (
+    EraChara.get(cid).abl.prostitution_addiction >= 4 &&
+    EraChara.get(cid).abl.lust >= 4 &&
+    EraChara.get(cid).talent.prostitute == 0
+  ) {
+    // TALENT:cid[180]  = 1（变量语义：TALENT 族，cid[180]）
+    EraChara.get(cid).talent.prostitute = 1;
+  }
+
+  if (
+    EraChara.get(cid).abl.prostitution_addiction >= 4 &&
+    EraChara.get(cid).abl.lust >= 4 &&
+    EraChara.get(cid).talent.courtesan == 0
+  ) {
+    await marriage_faily_kojo['faily_marriage_day_9']({
+      TARGET: String(chara_name(cid)),
+      TALENT_NAME: String(talent_name(181)),
+    });
+  }
+  if (
+    EraChara.get(cid).abl.prostitution_addiction >= 4 &&
+    EraChara.get(cid).abl.lust >= 4 &&
+    EraChara.get(cid).talent.courtesan == 0
+  ) {
+    // TALENT:cid[181]  = 1（变量语义：TALENT 族，cid[181]）
+    EraChara.get(cid).talent.courtesan = 1;
+  }
+
+  if (
+    EraChara.get(cid).abl.prostitution_addiction >= 5 &&
+    EraChara.get(cid).abl.lust >= 4 &&
+    EraChara.get(cid).talent.courtesan == 0
+  ) {
+    await marriage_faily_kojo['faily_marriage_day_10']({
+      TARGET: String(chara_name(cid)),
+      TALENT_NAME: String(talent_name(181)),
+    });
+  }
+  if (
+    EraChara.get(cid).abl.prostitution_addiction >= 4 &&
+    EraChara.get(cid).abl.lust >= 4 &&
+    EraChara.get(cid).talent.courtesan == 0
+  ) {
+    // TALENT:cid[181]  = 1（变量语义：TALENT 族，cid[181]）
+    EraChara.get(cid).talent.courtesan = 1;
+  }
+
+  if (
+    EraChara.get(cid).abl.prostitution_addiction >= 5 &&
+    EraChara.get(cid).abl.lust >= 5 &&
+    EraChara.get(cid).talent.virgin == 0 &&
+    EraChara.get(cid).talent.male == 0
+  ) {
+    await faily_marriage_day_sec3(ctx);
+    await faily_marriage_day_sec4(ctx);
+  }
+  ctx.y = y;
+}
+
+/** man_marriage_day_sec3：man_marriage_day 拆出的第 3 段。 */
+async function man_marriage_day_sec3(ctx) {
+  const { cid, partner_age, y } = ctx;
+  if (
+    EraChara.get(cid).talent.vagina_seal == 1 ||
+    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+      EraChara.get(cid).cflag.clothing_state & 64 &&
+      era_flag.clothing_system) ||
+    EraChara.get(cid).talent.male == 1
+  ) {
+    await marriage_man_kojo['man_marriage_day_2']({
+      TARGET: String(chara_name(cid)),
+      PARTNER_AGE: String(partner_age),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    marriage_man_kojo['man_marriage_day_3']({ Y: String(y) });
+    // JUEL[2] + = y（变量语义：JUEL 族，(cid)[2] +）
+    EraChara.get(cid).jewel.anus += y;
+    // JUEL[4] + = y（变量语义：JUEL 族，(cid)[4] +）
+    EraChara.get(cid).jewel.obedience += y;
+    // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
+    EraChara.get(cid).exp.anal_exp += y;
+    // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+  } else {
+    await marriage_man_kojo['man_marriage_day_4']({
+      TARGET: String(chara_name(cid)),
+      PARTNER_AGE: String(partner_age),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    marriage_man_kojo['man_marriage_day_5']({ Y: String(y) });
+    // JUEL[1] + = y（变量语义：JUEL 族，(cid)[1] +）
+    EraChara.get(cid).jewel.vagina += y;
+    // JUEL[4] + = y（变量语义：JUEL 族，(cid)[4] +）
+    EraChara.get(cid).jewel.obedience += y;
+    // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
+    EraChara.get(cid).exp.vagina_exp += y;
+    // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+    // CFLAG[107] + = y（变量语义：CFLAG 族，(cid)[107] +）
+    EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
+  }
+}
+
+/** man_marriage_day_sec4：man_marriage_day 拆出的第 4 段。 */
+async function man_marriage_day_sec4(ctx) {
+  const { cid, partner_age, y } = ctx;
+  if (
+    EraChara.get(cid).talent.vagina_seal == 1 ||
+    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+      EraChara.get(cid).cflag.clothing_state & 64 &&
+      era_flag.clothing_system) ||
+    EraChara.get(cid).talent.male == 1
+  ) {
+    await marriage_man_kojo['man_marriage_day_14']({
+      TARGET: String(chara_name(cid)),
+      PARTNER_AGE: String(partner_age),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    era.print(`肛门点数+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`);
+    marriage_man_kojo['man_marriage_day_15']({ Y: String(y) });
+    // JUEL[2] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，(cid)[2] +）
+    EraChara.get(cid).jewel.anus +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
+    EraChara.get(cid).exp.anal_exp += y;
+    // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+
+    era.print(
+      `屈服,欲情,恭顺,耻情,苦痛点数+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // JUEL:cid[9] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+
+    era.print(`话术+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`);
+    // JUEL:cid[7] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[7] +）
+    EraChara.get(cid).jewel.learning +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+
+    await era.printAndWait(`绝顶经验+${Math.trunc(y / 2)}`);
+    // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+  } else {
+    await marriage_man_kojo['man_marriage_day_16']({
+      TARGET: String(chara_name(cid)),
+      PARTNER_AGE: String(partner_age),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    era.print(`私处点数+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`);
+    marriage_man_kojo['man_marriage_day_17']({ Y: String(y) });
+    // JUEL[1] + = (CFLAG:cid[602] * 20 * y + 10)（变量语义：JUEL 族，(cid)[1] +）
+    EraChara.get(cid).jewel.vagina +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
+    EraChara.get(cid).exp.vagina_exp += y;
+    // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+    // CFLAG[107] + = y（变量语义：CFLAG 族，(cid)[107] +）
+    EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
+
+    era.print(
+      `屈服,欲情,恭顺,耻情,苦痛点数+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+    // JUEL:cid[9] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+
+    era.print(`话术+${EraChara.get(cid).cflag.spousal_love * 20 * y + 10}`);
+    // JUEL:cid[7] + = (CFLAG:cid[602] * 20 * y + 10 )（变量语义：JUEL 族，cid[7] +）
+    EraChara.get(cid).jewel.learning +=
+      EraChara.get(cid).cflag.spousal_love * 20 * y + 10;
+
+    await era.printAndWait(`绝顶经验+${Math.trunc(y / 2)}`);
+    // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+  }
+}
+
+/** man_marriage_day_sec5：man_marriage_day 拆出的第 5 段。 */
+async function man_marriage_day_sec5(ctx) {
+  const { cid, y } = ctx;
+  if (
+    EraChara.get(cid).talent.vagina_seal == 1 ||
+    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+      EraChara.get(cid).cflag.clothing_state & 64 &&
+      era_flag.clothing_system) ||
+    EraChara.get(cid).talent.male == 1
+  ) {
+    await marriage_man_kojo['man_marriage_day_18']({
+      TARGET: String(chara_name(cid)),
+    });
+    era.print(`肛门点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`);
+    marriage_man_kojo['man_marriage_day_19']({ Y: String(y) });
+    // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // EXP:cid[1] + = y（变量语义：EXP 族，cid[1] +）
+    EraChara.get(cid).exp.anal_exp += y;
+    // EXP:cid[20] + = y（变量语义：EXP 族，cid[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+
+    era.print(
+      `屈服,欲情,恭顺,耻情,苦痛点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[9] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+
+    era.print(`话术+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`);
+    // JUEL:cid[7] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[7] +）
+    EraChara.get(cid).jewel.learning +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+
+    await era.printAndWait(`绝顶经验+${Math.trunc(y / 2)}`);
+    // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+  } else {
+    await marriage_man_kojo['man_marriage_day_20']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    era.print(`私处点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`);
+    marriage_man_kojo['man_marriage_day_21']({ Y: String(y) });
+    // JUEL:cid[1] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[1] +）
+    EraChara.get(cid).jewel.vagina +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+
+    // EXP:cid[0] + = y（变量语义：EXP 族，cid[0] +）
+    EraChara.get(cid).exp.vagina_exp += y;
+    // EXP:cid[20] + = y（变量语义：EXP 族，cid[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+    // CFLAG:cid[107] + = y（变量语义：CFLAG 族，cid[107] +）
+    EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
+
+    era.print(
+      `屈服,欲情,恭顺,耻情,苦痛点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[9] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+
+    era.print(`话术+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`);
+    // JUEL:cid[7] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[7] +）
+    EraChara.get(cid).jewel.learning +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+
+    await era.printAndWait(`绝顶经验+${Math.trunc(y / 2)}`);
+    // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+  }
+}
+
+/** faily_marriage_day_sec3：faily_marriage_day_sec2 拆出的第 1 段。 */
+async function faily_marriage_day_sec3(ctx) {
+  const { cid } = ctx;
+  marriage_faily_kojo['faily_marriage_day_11']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+  });
+  await marriage_faily_kojo['faily_marriage_day_12']({
+    TARGET: String(chara_name(cid)),
+  });
+
+  if (
+    EraChara.get(cid).talent.charisma == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction >= 6
+  ) {
+    await marriage_faily_kojo['faily_marriage_day_13']({
+      TARGET: String(chara_name(cid)),
+      TALENT_NAME: String(talent_name(113)),
+    });
+  }
+  if (
+    EraChara.get(cid).talent.charisma == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction >= 6
+  ) {
+    // TALENT:cid[113]  = 0（变量语义：TALENT 族，cid[113]）
+    EraChara.get(cid).talent.charisma = 0;
+  }
+  if (
+    EraChara.get(cid).talent.popular == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction >= 8
+  ) {
+    await marriage_faily_kojo['faily_marriage_day_14']({
+      TARGET: String(chara_name(cid)),
+      TALENT_NAME: String(talent_name(126)),
+    });
+  }
+  if (
+    EraChara.get(cid).talent.popular == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction >= 8
+  ) {
+    // TALENT:cid[126]  = 1（变量语义：TALENT 族，cid[126]）
+    EraChara.get(cid).talent.popular = 1;
+  }
+  if (
+    EraChara.get(cid).talent.songstress == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction == 10
+  ) {
+    await marriage_faily_kojo['faily_marriage_day_15']({
+      TARGET: String(chara_name(cid)),
+      TALENT_NAME: String(talent_name(185)),
+    });
+  }
+  if (EraChara.get(cid).talent.songstress == 0) {
+    // TALENT:cid[185]  = 1（变量语义：TALENT 族，cid[185]）
+    EraChara.get(cid).talent.songstress = 1;
+  }
+
+  if (
+    EraChara.get(cid).talent.dancer == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction == 10
+  ) {
+    marriage_faily_kojo['faily_marriage_day_16']({
+      TARGET: String(chara_name(cid)),
+    });
+  }
+  if (
+    EraChara.get(cid).talent.dancer == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction == 10
+  ) {
+    await marriage_faily_kojo['faily_marriage_day_17']({
+      TARGET: String(chara_name(cid)),
+      TALENT_NAME: String(talent_name(186)),
+    });
+  }
+  if (
+    EraChara.get(cid).talent.dancer == 0 &&
+    EraChara.get(cid).abl.prostitution_addiction == 10
+  ) {
+    // TALENT:cid[186]  = 1（变量语义：TALENT 族，cid[186]）
+    EraChara.get(cid).talent.dancer = 1;
+  }
+
+  if (
+    EraChara.get(cid).abl.prostitution_addiction <= 9 &&
+    desire_points(cid) >=
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 1500 &&
+    obedience_points(cid) >=
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 2000 &&
+    submission_points(cid) >=
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 1000 &&
+    EraChara.get(cid).exp.prostitution_exp >=
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 20
+  ) {
+    // JUEL:cid[4] - = (power(2,(ABL:cid[37])) * 1500)（变量语义：JUEL 族，cid[4] -）
+    EraChara.get(cid).jewel.obedience += -(
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 1500
+    );
+    // JUEL:cid[5] - = (power(2,(ABL:cid[37])) * 2000)（变量语义：JUEL 族，cid[5] -）
+    EraChara.get(cid).jewel.lust += -(
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 2000
+    );
+    // JUEL:cid[6] - = (power(2,(ABL:cid[37])) * 1000)（变量语义：JUEL 族，cid[6] -）
+    EraChara.get(cid).jewel.submission += -(
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 1000
+    );
+    // EXP:cid[74] - = (power(2,(ABL:cid[37])) * 20)（变量语义：EXP 族，cid[74] -）
+    EraChara.get(cid).exp.prostitution_exp += -(
+      power(2, EraChara.get(cid).abl.prostitution_addiction) * 20
+    );
+    // ABL:cid[37] + = 1（变量语义：ABL 族，cid[37] +）
+    EraChara.get(cid).abl.prostitution_addiction += 1;
+
+    await marriage_faily_kojo['faily_marriage_day_18']({
+      TARGET: String(chara_name(cid)),
+    });
+    era.print(
+      `恭顺点数减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 1500}`,
+    );
+    era.print(
+      `情欲点数减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 2000}`,
+    );
+    era.print(
+      `情欲点数减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 1000}`,
+    );
+    await era.printAndWait(
+      `卖淫经验减少${power(2, EraChara.get(cid).abl.prostitution_addiction) * 20}`,
+    );
+  }
+}
+
+/** faily_marriage_day_sec4：faily_marriage_day_sec2 拆出的第 2 段。 */
+async function faily_marriage_day_sec4(ctx) {
+  const { cid, y } = ctx;
+  await era.printAndWait(
+    `${chara_name(cid)} 在表演后被某个贵族看中了,陪贵族玩了一天的变态游戏,把获得的${y * EraChara.get(cid).abl.lust * EraChara.get(cid).abl.prostitution_addiction}pts全部献给了国库`,
+  );
+  const income =
+    y *
+    EraChara.get(cid).abl.lust *
+    EraChara.get(cid).abl.prostitution_addiction;
+  era_flag.money += income;
+  // EX_FLAG[4444] + = y * ABL:cid[11] * ABL:cid[37]（变量语义：EX_FLAG 族，4444 +）
+  era_exflag.legit_money += income;
+}
+
+/** giant_marriage_day_sec6：giant_marriage_day_sec1 拆出的第 1 段。 */
+async function giant_marriage_day_sec6(ctx) {
+  const { cid, rand, y } = ctx;
+  if (EraChara.get(cid).talent.vagina_seal || EraChara.get(cid).talent.male) {
+    if (EraChara.get(cid).talent.anal_maniac) {
+      marriage_giant_kojo['giant_marriage_day_7']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+    } else {
+      marriage_giant_kojo['giant_marriage_day_8']({
+        TARGET: String(chara_name(cid)),
+        MARRIAGE: String(marriage_name(cid)),
+      });
+    }
+    const roll_1 = rand(3);
+    marriage_giant_kojo[`giant_marriage_day_pick1_${roll_1 + 1}`]({
+      TARGET: String(chara_name(cid)),
+    });
+    const roll_2 = rand(4);
+    marriage_giant_kojo[`giant_marriage_day_pick2_${roll_2 + 1}`]({
+      TARGET: String(chara_name(cid)),
+    });
+    await marriage_giant_kojo['giant_marriage_day_9']({
+      TARGET: String(chara_name(cid)),
+      SHE: String(she(cid)),
+    });
+    const roll_3 = rand(2);
+    marriage_giant_kojo[`giant_marriage_day_pick3_${roll_3 + 1}`]({});
+    await era.printAndWait('');
+    marriage_giant_kojo['giant_marriage_day_10']({ Y: String(y) });
+    // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
+    EraChara.get(cid).exp.anal_exp += y;
+    // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
+    EraChara.get(cid).exp.intercourse_exp += y;
+    // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+    // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
+    EraChara.get(cid).exp.oral_exp += y;
+    // EXP[53] + = 1（变量语义：EXP 族，(cid)[53] +）
+    EraChara.get(cid).exp.anal_dilation_exp += 1;
+
+    era.print(
+      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    era.print(
+      `${clitoris_word(cid)},肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
+    EraChara.get(cid).jewel.clitoris +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 50 + 10}`);
+    // JUEL:cid[9] + = (ABL:cid[10] * y * 50 + 10 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).abl.obedience * y * 50 + 10;
+    era.print(`绝顶,异常,被虐经验+${Math.trunc(y / 2)}`);
+    // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+    // EXP:cid[50] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[50] +）
+    EraChara.get(cid).exp.abnormal_exp += Math.trunc(y / 2);
+    // EXP:cid[30] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[30] +）
+    EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc(y / 2);
+  } else {
+    marriage_giant_kojo['giant_marriage_day_11']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    const roll_4 = rand(3);
+    marriage_giant_kojo[`giant_marriage_day_pick4_${roll_4 + 1}`]({
+      TARGET: String(chara_name(cid)),
+    });
+    const roll_5 = rand(4);
+    marriage_giant_kojo[`giant_marriage_day_pick5_${roll_5 + 1}`]({
+      TARGET: String(chara_name(cid)),
+    });
+    await marriage_giant_kojo['giant_marriage_day_12']({
+      TARGET: String(chara_name(cid)),
+    });
+    const roll_6 = rand(2);
+    marriage_giant_kojo[`giant_marriage_day_pick6_${roll_6 + 1}`]({});
+    marriage_giant_kojo['giant_marriage_day_13']({ Y: String(y) });
+    // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
+    EraChara.get(cid).exp.vagina_exp += y;
+    // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
+    EraChara.get(cid).exp.intercourse_exp += y;
+    // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+    // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
+    EraChara.get(cid).exp.oral_exp += y;
+    // EXP[52] + = y（变量语义：EXP 族，(cid)[52] +）
+    EraChara.get(cid).exp.vagina_dilation_exp += y;
+    // CFLAG[107] + = 1（变量语义：CFLAG 族，(cid)[107] +）
+    EraChara.get(cid).cflag.monster_vaginal_ejaculation += 1;
+
+    era.print(
+      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    era.print(
+      `${clitoris_word(cid)},私处点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
+    EraChara.get(cid).jewel.clitoris +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
+    EraChara.get(cid).jewel.vagina +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 50 + 10}`);
+    // JUEL:cid[9] + = (ABL:cid[10] * y * 50 + 10 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).abl.obedience * y * 50 + 10;
+    era.print(`绝顶经验,异常,被虐经验+${Math.trunc(y / 2)}`);
+    // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+    // EXP:cid[50] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[50] +）
+    EraChara.get(cid).exp.abnormal_exp += Math.trunc(y / 2);
+    // EXP:cid[30] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[30] +）
+    EraChara.get(cid).exp.masochist_pleasure_exp += Math.trunc(y / 2);
+  }
+}
+
+/** giant_marriage_day_sec7：giant_marriage_day_sec1 拆出的第 2 段。 */
+async function giant_marriage_day_sec7(ctx) {
+  const { cid, y } = ctx;
+  await marriage_giant_kojo['giant_marriage_day_14']({
+    TARGET: String(chara_name(cid)),
+    MARRIAGE: String(marriage_name(cid)),
+  });
+  marriage_giant_kojo['giant_marriage_day_15']({ Y: String(y) });
+  // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
+  EraChara.get(cid).exp.oral_exp += y;
+  // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+  EraChara.get(cid).exp.semen_exp += y;
+  // EXP[10] + = y（变量语义：EXP 族，(cid)[10] +）
+  EraChara.get(cid).exp.masturbation_exp += y;
+  // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
+  EraChara.get(cid).exp.masochist_pleasure_exp += y;
+  if (EraChara.get(cid).talent.vagina_seal || EraChara.get(cid).talent.male) {
+    marriage_giant_kojo['giant_marriage_day_16']({});
+    // EXP[52] + = 1（变量语义：EXP 族，(cid)[52] +）
+    EraChara.get(cid).exp.vagina_dilation_exp += 1;
+    era.print(
+      `${clitoris_word(cid)},肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
+    EraChara.get(cid).jewel.clitoris +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  } else {
+    marriage_giant_kojo['giant_marriage_day_17']({});
+    // EXP[52] + = 1（变量语义：EXP 族，(cid)[52] +）
+    EraChara.get(cid).exp.vagina_dilation_exp += 1;
+    era.print(
+      `${clitoris_word(cid)},私处点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[0] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[0] +）
+    EraChara.get(cid).jewel.clitoris +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
+    EraChara.get(cid).jewel.vagina +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  }
+  era.print(
+    `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+  );
+  // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+  EraChara.get(cid).jewel.submission +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+  EraChara.get(cid).jewel.lust +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+  EraChara.get(cid).jewel.obedience +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
+  EraChara.get(cid).jewel.shame +=
+    EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+  era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 50 + 10}`);
+  // JUEL:cid[9] + = (ABL:cid[10] * y * 50 + 10 )（变量语义：JUEL 族，cid[9] +）
+  EraChara.get(cid).jewel.pain += EraChara.get(cid).abl.obedience * y * 50 + 10;
+}
+
+/** beast_marriage_day_sec1：beast_marriage_day 拆出的第 1 段。 */
+async function beast_marriage_day_sec1(ctx) {
+  const { cid, y } = ctx;
+  if (
+    EraChara.get(cid).talent.vagina_seal == 1 ||
+    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+      EraChara.get(cid).cflag.clothing_state & 64 &&
+      era_flag.clothing_system) ||
+    EraChara.get(cid).talent.male == 1
+  ) {
+    await marriage_beast_kojo['beast_marriage_day_2']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    era.print(
+      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    era.print(`肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`);
+    // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    era.print(`绝顶经验+${Math.trunc(y / 2)}`);
+    // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+    await marriage_beast_kojo['beast_marriage_day_3']({ Y: String(y) });
+    // EXP:cid[56] + = y（变量语义：EXP 族，cid[56] +）
+    EraChara.get(cid).exp.bestiality_exp += y;
+    // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
+    EraChara.get(cid).exp.abnormal_exp += y;
+    // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
+    EraChara.get(cid).exp.masochist_pleasure_exp += y;
+  } else {
+    await marriage_beast_kojo['beast_marriage_day_4']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    era.print(
+      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 5 * y + 5 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    era.print(
+      `私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * 5 * y + 5}`,
+    );
+
+    // JUEL:cid[2] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+    // JUEL:cid[1] + = (CFLAG:cid[602] * 5 * y + 5)（变量语义：JUEL 族，cid[1] +）
+    EraChara.get(cid).jewel.vagina +=
+      EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
+
+    era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 50 + 10}`);
+    // JUEL:cid[9] + = (ABL:cid[10] * y * 50 + 10 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).abl.obedience * y * 50 + 10;
+
+    era.print(`绝顶经验+${Math.trunc(y / 2)}`);
+    // EXP:cid[2] + = Math.trunc(y / 2)（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += Math.trunc(y / 2);
+    await marriage_beast_kojo['beast_marriage_day_5']({ Y: String(y) });
+    // EXP:cid[56] + = y（变量语义：EXP 族，cid[56] +）
+    EraChara.get(cid).exp.bestiality_exp += y;
+    // EXP:cid[50] + = y（变量语义：EXP 族，cid[50] +）
+    EraChara.get(cid).exp.abnormal_exp += y;
+    // EXP:cid[30] + = y（变量语义：EXP 族，cid[30] +）
+    EraChara.get(cid).exp.masochist_pleasure_exp += y;
+
+    // CFLAG:cid[107] + = y（变量语义：CFLAG 族，cid[107] +）
+    EraChara.get(cid).cflag.monster_vaginal_ejaculation += y;
+  }
+}
+
+/** beast_marriage_day_sec2：beast_marriage_day 拆出的第 2 段。 */
+async function beast_marriage_day_sec2(ctx) {
+  const { cid, y } = ctx;
+  if (
+    EraChara.get(cid).talent.vagina_seal == 1 ||
+    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+      EraChara.get(cid).cflag.clothing_state & 64 &&
+      era_flag.clothing_system) ||
+    EraChara.get(cid).talent.male == 1
+  ) {
+    await marriage_beast_kojo['beast_marriage_day_6']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    era.print(
+      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    era.print(`肛门点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`);
+    // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 100 + 10}`);
+    // JUEL:cid[9] + = (ABL:cid[10] * y * 100 + 10 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).abl.obedience * y * 100 + 10;
+    marriage_beast_kojo['beast_marriage_day_7']({ Y: String(y) });
+    // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += y;
+    await marriage_beast_kojo['beast_marriage_day_8']({ Y: String(y) });
+    // EXP:cid[56] + = y * 2（变量语义：EXP 族，cid[56] +）
+    EraChara.get(cid).exp.bestiality_exp += y * 2;
+    // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
+    EraChara.get(cid).exp.abnormal_exp += y * 2;
+    // EXP:cid[30] + = y * 2（变量语义：EXP 族，cid[30] +）
+    EraChara.get(cid).exp.masochist_pleasure_exp += y * 2;
+  } else {
+    await marriage_beast_kojo['beast_marriage_day_9']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    era.print(
+      `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
+    );
+    // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
+    EraChara.get(cid).jewel.submission +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
+    EraChara.get(cid).jewel.lust +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[4] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[4] +）
+    EraChara.get(cid).jewel.obedience +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
+    EraChara.get(cid).jewel.shame +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    era.print(
+      `私处,肛门点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
+    );
+
+    // JUEL:cid[2] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[2] +）
+    EraChara.get(cid).jewel.anus +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+    // JUEL:cid[1] + = (CFLAG:cid[602] * 10 * y + 10)（变量语义：JUEL 族，cid[1] +）
+    EraChara.get(cid).jewel.vagina +=
+      EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+
+    era.print(`苦痛点数+${EraChara.get(cid).abl.obedience * y * 100 + 10}`);
+    // JUEL:cid[9] + = (ABL:cid[10] * y * 100 + 10 )（变量语义：JUEL 族，cid[9] +）
+    EraChara.get(cid).jewel.pain +=
+      EraChara.get(cid).abl.obedience * y * 100 + 10;
+
+    marriage_beast_kojo['beast_marriage_day_10']({ Y: String(y) });
+    // EXP:cid[2] + = y（变量语义：EXP 族，cid[2] +）
+    EraChara.get(cid).exp.orgasm_exp += y;
+    await marriage_beast_kojo['beast_marriage_day_11']({ Y: String(y) });
+    // EXP:cid[56] + = y * 2（变量语义：EXP 族，cid[56] +）
+    EraChara.get(cid).exp.bestiality_exp += y * 2;
+    // EXP:cid[50] + = y * 2（变量语义：EXP 族，cid[50] +）
+    EraChara.get(cid).exp.abnormal_exp += y * 2;
+    // EXP:cid[30] + = y * 2（变量语义：EXP 族，cid[30] +）
+    EraChara.get(cid).exp.masochist_pleasure_exp += y * 2;
+  }
+}
+
+/** orc_marriage_day_sec2：orc_marriage_day 拆出的第 2 段。 */
+async function orc_marriage_day_sec2(ctx) {
+  const { cid, rand, y } = ctx;
+  if (rand(2)) {
+    await marriage_orc_kojo['orc_marriage_day_23']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    marriage_orc_kojo['orc_marriage_day_24']({ Y: String(y) });
+    // EXP[22] + = y（变量语义：EXP 族，(cid)[22] +）
+    EraChara.get(cid).exp.oral_exp += y;
+    // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+  } else {
+    await marriage_orc_kojo['orc_marriage_day_25']({
+      TARGET: String(chara_name(cid)),
+      MARRIAGE: String(marriage_name(cid)),
+    });
+    if (EraChara.get(cid).talent.male) {
+      marriage_orc_kojo['orc_marriage_day_26']({ Y: String(y) });
+      // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）
+      EraChara.get(cid).exp.anal_exp += y;
+    } else {
+      marriage_orc_kojo['orc_marriage_day_27']({ Y: String(y) });
+      // EXP[0] + = y（变量语义：EXP 族，(cid)[0] +）
+      EraChara.get(cid).exp.vagina_exp += y;
+    }
+    // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）
+    EraChara.get(cid).exp.intercourse_exp += y;
+    // EXP[20] + = y（变量语义：EXP 族，(cid)[20] +）
+    EraChara.get(cid).exp.semen_exp += y;
+  }
+
+  era.print(
+    `屈服,欲情,恭顺,耻情点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
+  );
+  // JUEL:cid[6] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[6] +）
+  EraChara.get(cid).jewel.submission +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[5] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[5] +）
+  EraChara.get(cid).jewel.lust +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[4] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[4] +）
+  EraChara.get(cid).jewel.obedience +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
+  // JUEL:cid[8] + = (CFLAG:cid[602] * 10 * y + 10 )（变量语义：JUEL 族，cid[8] +）
+  EraChara.get(cid).jewel.shame +=
+    EraChara.get(cid).cflag.spousal_love * 10 * y + 10;
 }
 
 module.exports = {

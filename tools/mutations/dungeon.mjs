@@ -2067,9 +2067,9 @@ export default [
   {
     desc: 'M6908 野狗婚后动态正文拆成多行',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '  } else if (EraChara.get(cid).talent.bitch == 1) {\n    let description = chara_name(cid);',
+    find: '  const { cid, rand, y } = ctx;\n  let description = chara_name(cid);',
     replace:
-      "  } else if (EraChara.get(cid).talent.bitch == 1) {\n    era.print(chara_name(cid));\n    let description = ''; // 变异：拆开同一显示行",
+      "  const { cid, rand, y } = ctx;\n  era.print(chara_name(cid));\n  let description = ''; // 变异：拆开同一显示行",
     tests: ['marriage-day'],
     // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
     engine: true,
@@ -2099,9 +2099,9 @@ export default [
   {
     desc: 'M6911 兽人低爱情误跳高爱情标签',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '    } else if (EraChara.get(cid).cflag.spousal_love > 40) {\n      // RAW: GOTO ORC_MARRIAGE_DAY40',
+    find: "    } else {\n      await marriage_orc_kojo['orc_marriage_day_6']({",
     replace:
-      '    } else if (EraChara.get(cid).cflag.spousal_love > 30) {\n      // 变异：低爱情误跳高爱情标签',
+      "    } else if (EraChara.get(cid).cflag.spousal_love > 40) {\n      // 变异：低爱情误跳高爱情标签，跳过本应执行的低爱情随机正文\n      await marriage_orc_kojo['orc_marriage_day_6']({",
     tests: ['marriage-day'],
     // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
     engine: true,
@@ -2110,9 +2110,9 @@ export default [
   {
     desc: 'M6912 巨人高爱情展示漏加肛门经验',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: "        marriage_giant_kojo['giant_marriage_day_10']({ Y: String(y) });\n        // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）\n        EraChara.get(cid).exp.anal_exp += y;\n        // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）",
+    find: "    marriage_giant_kojo['giant_marriage_day_10']({ Y: String(y) });\n    // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）\n    EraChara.get(cid).exp.anal_exp += y;\n    // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）",
     replace:
-      "        marriage_giant_kojo['giant_marriage_day_10']({ Y: String(y) });\n        // 变异：漏加肛门经验\n        // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）",
+      "    marriage_giant_kojo['giant_marriage_day_10']({ Y: String(y) });\n    // 变异：漏加肛门经验\n    // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）",
     tests: ['marriage-day'],
     // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
     engine: true,
@@ -2121,9 +2121,9 @@ export default [
   {
     desc: 'M6913 男性配偶高爱情分支颠倒私处封印',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: "      description += '和睦地相拥着，';\n    }\n\n    if (\n      EraChara.get(cid).talent.vagina_seal == 1 ||",
+    find: "    description += '和睦地相拥着，';\n  }\n\n  if (\n    EraChara.get(cid).talent.vagina_seal == 1 ||",
     replace:
-      "      description += '和睦地相拥着，';\n    }\n\n    if (\n      EraChara.get(cid).talent.vagina_seal == 0 || // 变异：颠倒私处封印",
+      "    description += '和睦地相拥着，';\n  }\n\n  if (\n    EraChara.get(cid).talent.vagina_seal == 0 || // 变异：颠倒私处封印",
     tests: ['marriage-day'],
     // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
     engine: true,
@@ -2187,9 +2187,9 @@ export default [
   {
     desc: 'M6919 妖精教学随机范围扩大',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: "  if (rand(10) == 0) {\n    await marriage_faily_kojo['faily_marriage_day_3']({",
+    find: '  if (rand(10) == 0) {\n    await faily_marriage_day_sec1(ctx);',
     replace:
-      "  if (rand(10) <= 1) { // 变异：扩大教学随机范围\n    await marriage_faily_kojo['faily_marriage_day_3']({",
+      '  if (rand(10) <= 1) { // 变异：扩大教学随机范围\n    await faily_marriage_day_sec1(ctx);',
     tests: ['marriage-day'],
     // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
     engine: true,
