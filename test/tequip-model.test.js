@@ -25,6 +25,12 @@ const { create_era_fixture } = require('./helpers/era-fixture');
 const { load_modules } = require('./helpers/event-registration');
 const { join_slave_chara, preset_chara_0 } = require('./helpers/chara');
 
+const { load_engine_bundle } = require('./helpers/engine-bundle');
+
+// 口上正文已搬进 .kojo（#896）：执行 K3/K5 的台词要用引擎自己的解析器，
+// 无引擎环境这些用例按跳过放行（跳过数进 test/engine-skip-baseline.txt）。
+const engine = load_engine_bundle();
+
 // —— 世界底座：开火车表、指好 TARGET、装开发套件与口上 ——
 
 function seed_world() {
@@ -126,7 +132,11 @@ test('四个口上检查位经开发套件可写：口塞 45 / 死斗场 55 / �
   assert.equal(fixture.era.get('tequip:31:90'), 1, '触手（TEQUIP:90）');
 });
 
-test('检查真实触发：死斗场位置位 → K3 口上走 COLOSSEUM_KOJO 支', async () => {
+test('检查真实触发：死斗场位置位 → K3 口上走 COLOSSEUM_KOJO 支', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K3/K5 的口上在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   const fixture = seed_world();
   fixture.store.set('tequip:31:55', 1);
   fixture.store.set('base:31:1', 100);

@@ -32,6 +32,12 @@ const {
 } = require('./helpers/event-registration');
 const { join_slave_chara, preset_chara_0 } = require('./helpers/chara');
 
+const { load_engine_bundle } = require('./helpers/engine-bundle');
+
+// 口上正文已搬进 .kojo（#896）：执行 K3/K5 的台词要用引擎自己的解析器，
+// 无引擎环境这些用例按跳过放行（跳过数进 test/engine-skip-baseline.txt）。
+const engine = load_engine_bundle();
+
 /** 世界底座：魔王 0 + 奴隶 31，火车表开着（tflag/tequip 可写） */
 function seed_world() {
   const fixture = create_era_fixture();
@@ -609,7 +615,11 @@ test('OUTDOOR：解除 tequip:54、带回文案、体力气力 -20/-10 钳 0', a
 
 // —— 写入路径 → kojo_message_com 第四道检查的端到端（验收项） ——
 
-test('端到端：真实写入路径置 TFLAG:899 → K5 口上整体跳过（#213 检查四）', async () => {
+test('端到端：真实写入路径置 TFLAG:899 → K5 口上整体跳过（#213 检查四）', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K3/K5 的口上在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   const { fixture, era_flag, passout } = seed_world();
   // 口上底座：玛奥（165 村娘A → 105）+ 存在标志 + 总开关（kojo-system 惯例）
   fixture.store.set('talent:31:165', 1);
