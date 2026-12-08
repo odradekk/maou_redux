@@ -18,6 +18,8 @@ const make = (
   replace,
   tests,
   must_mention,
+  // 正文在 .kojo 篇目里：守护它的 sell-maturo 用例已按引擎门控（#900）。
+  engine: true,
 });
 
 export default [
@@ -42,13 +44,15 @@ export default [
     '  } else if (false && EraChara.get(cid).talent.lewd) {',
     '非牝犬按淫乱与售价选择分支',
   ),
-  make(
-    7110,
-    'K2 第 4 分支文本丢失',
-    "'可惜的是预算似乎不太够、但{name}淫乱的身体似乎能够满足他的样子……。',",
-    "'可惜的是预算似乎不太够。',",
-    '15 个原函数均由一张表分发',
-  ),
+  {
+    desc: 'M7110 K2 第 4 分支文本丢失',
+    file: 'ere/kojo/sell-maturo/k2.kojo',
+    find: '- 可惜的是预算似乎不太够、但%NAME%淫乱的身体似乎能够满足他的样子……。',
+    replace: '- 可惜的是预算似乎不太够。',
+    tests: ['sell-maturo'],
+    must_mention: '15 个原函数均由一张表分发',
+    engine: true,
+  },
   make(
     7111,
     'K2 漏写家人末路',

@@ -29,19 +29,9 @@ export default [
   },
   {
     desc: 'M7804 SELL_MATURO_K0 黑市末路台词里的「买下」改坏',
-    file: 'ere/system/stronghold/sell-maturo-k0-normal.js',
-    find: `  await era.printAndWait(\`\${buyer}买下\${target_name}之后………\`);
-  await era.printAndWait(\`………\`);
-  await era.printAndWait(\`……\`);
-  await era.printAndWait(\`…\`);
-
-  if (route === 3) ending = await normal_other_lt100k_mine_owner(ctx);`,
-    replace: `  await era.printAndWait(\`\${buyer}收下\${target_name}之后………\`);
-  await era.printAndWait(\`………\`);
-  await era.printAndWait(\`……\`);
-  await era.printAndWait(\`…\`);
-
-  if (route === 3) ending = await normal_other_lt100k_mine_owner(ctx);`,
+    file: 'ere/kojo/sell-maturo/k0-normal.kojo',
+    find: 'normal_other_lt100k_1:\n- "%BUYER%买下%TARGET%之后………"',
+    replace: 'normal_other_lt100k_1:\n- "%BUYER%收下%TARGET%之后………"',
     tests: ['event-corrupt-e2e'],
     must_mention: 'SELL_MATURO_K0 必须进入低价自然态的黑市末路',
     engine: true,
