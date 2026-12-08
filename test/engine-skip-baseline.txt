@@ -300,4 +300,17 @@
 # 出售分支按售价而非调教后性交次数分档」——K19/K904 的出售口上正文在 .kojo
 # 里，执行它要引擎解析器）。有引擎 present 基线仍为 0。计数依据：
 # ERE_ENGINE_ASAR=none npm test 实测 7319 = 6013 过 + 1306 跳过 + 0 挂。
-1442
+# #900（sell-maturo / marriage-day 的叙事文本迁进 .kojo；本阶段只含 sell-maturo）：
+# 合并 #1045 后按 ERE_ENGINE_ASAR=none npm test 实测 # skipped：1442 -> 1464（+22）。
+# 构成：sell-maturo.test.js +20（三个市场的末路正文在 .kojo 里，执行它要引擎解析器，
+# 整文件引擎门控；原有用例内跳过 1 条不变）、sell-maturo-k0-routes.test.js +2
+# （K0_ROUTES / K0_ENDINGS 两条正文回放用例按引擎门控）。有引擎 present 基线仍为 0。
+# 计数依据：ERE_ENGINE_ASAR=none npm test 实测 7319 = 5854 过 + 1464 跳过 + 0 挂。
+# #900 阶段 3（marriage-day 的叙事正文迁进 .kojo）：合并上面之后按
+# ERE_ENGINE_ASAR=none npm test 实测 # skipped：1464 -> 1494（+30）。构成：
+# marriage-day.test.js +28（十七个分支的正文在 .kojo 里，执行它要引擎解析器，
+# 整文件引擎门控）、event-turnend.test.js +2（「结婚日接入：普通档逐角色调用
+# 真身」「完成婚后事件后顺接剩余结算并回到 SHOP」两条触发 marriage_day 正文）。
+# 有引擎 present 基线仍为 0。计数依据：ERE_ENGINE_ASAR=none npm test 实测
+# 7319 = 5825 过 + 1494 跳过 + 0 挂。
+1494

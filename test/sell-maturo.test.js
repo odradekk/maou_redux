@@ -9,14 +9,15 @@
  */
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+const { test: node_test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
 const { load_engine_bundle } = require('./helpers/engine-bundle');
 
-// 部分用例会执行 K0/K1/K2/K3/K5 口上；正文在 .kojo，没有引擎解析器就在用例内跳过
-// （跳过数进 test/engine-skip-baseline.txt；#896 起 K3/K5 也走这条路）。
+// 三个市场的末路正文已搬进 .kojo（#900）：执行正文要引擎自己的解析器（#891 的
+// 夹具链路），无引擎环境整文件跳过；跳过数记在 test/engine-skip-baseline.txt。
 const engine = load_engine_bundle();
+const test = engine ? node_test : node_test.skip;
 const { join_slave_chara } = require('./helpers/chara');
 
 function seq(values) {
@@ -714,11 +715,7 @@ test('SELL_MATURO_K0：代词按被出售角色选择，不跟随 0 号角色', 
   );
 });
 
-test('SELL_MATURO_K0：14 个活动口上的成熟出售事件均进入市场真身', async (t) => {
-  if (!engine) {
-    t.skip('无引擎：K0/K1/K2/K3/K5 口上正文在 .kojo，执行它需要引擎解析器');
-    return;
-  }
+test('SELL_MATURO_K0：14 个活动口上的成熟出售事件均进入市场真身', async () => {
   const handlers = [
     ['kojo/kojo-k0-tender', 0],
     ['kojo/kojo-k1-confident', 1],

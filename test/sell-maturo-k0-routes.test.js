@@ -10,6 +10,11 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
+
+// 黑市末路正文已搬进 .kojo（#900）：执行正文要引擎解析器，无引擎时这两个用例跳过。
+const engine = load_engine_bundle();
+const engine_test = engine ? test : test.skip;
 
 const { create_era_fixture } = require('./helpers/era-fixture');
 const { join_slave_chara } = require('./helpers/chara');
@@ -799,7 +804,7 @@ function route_pick(leaf, route) {
   return {};
 }
 
-test('K0_ROUTES：每条末路族按末路编号发各自的正文', async () => {
+engine_test('K0_ROUTES：每条末路族按末路编号发各自的正文', async () => {
   const leaf_state = new Map(
     ROUTE_TABLE.map(([state, race, price, id]) => [id, { state, race, price }]),
   );
@@ -835,7 +840,7 @@ test('K0_ROUTES：每条末路族按末路编号发各自的正文', async () =>
   assert.equal(checked, LEAF_TEXTS.length);
 });
 
-test('K0_ENDINGS：每条末路的正文首行与结局名逐条锁定', async () => {
+engine_test('K0_ENDINGS：每条末路的正文首行与结局名逐条锁定', async () => {
   const fixture = seed_world();
   const expected = new Map(
     ENDING_TEXTS.map(([id, line, ending]) => [id, { line, ending }]),

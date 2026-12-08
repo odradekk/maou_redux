@@ -18,6 +18,8 @@ const make = (
   replace,
   tests,
   must_mention,
+  // 正文在 .kojo 篇目里：守护它的 sell-maturo 用例已按引擎门控（#900）。
+  engine: true,
 });
 
 export default [
@@ -38,15 +40,15 @@ export default [
   make(
     7615,
     '第二处随机结果取反',
-    '  if (rand_n(2) == 0) {\n    await era.printAndWait(',
-    '  if (rand_n(2) == 1) {\n    await era.printAndWait(',
+    "  if (rand_n(2) == 0) {\n    await k0_rebel_kojo['rebel_matu_lt100k_runaway_1']({",
+    "  if (rand_n(2) == 1) {\n    await k0_rebel_kojo['rebel_matu_lt100k_runaway_1']({",
     '反抗刻印路线覆盖五次随机调用的两侧与全部特殊路由',
   ),
   make(
     7616,
     '第三处随机结果取反',
-    "  if (rand_n(2) == 0) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await era.printAndWait(`${target_name}被送到${buyer}………`);\n  await era.printAndWait(`………`);\n  await era.printAndWait(`……`);\n  await era.printAndWait(`…`);\n  if (route === 1) ending = await rebel_other_lt100k_furniture(ctx);",
-    "  if (rand_n(2) == 1) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await era.printAndWait(`${target_name}被送到${buyer}………`);\n  await era.printAndWait(`………`);\n  await era.printAndWait(`……`);\n  await era.printAndWait(`…`);\n  if (route === 1) ending = await rebel_other_lt100k_furniture(ctx);",
+    "  if (rand_n(2) == 0) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await k0_rebel_kojo['rebel_other_lt100k_1']({\n    TARGET: String(target_name),\n    BUYER: String(buyer),\n  });\n  if (route === 1) ending = await rebel_other_lt100k_furniture(ctx);",
+    "  if (rand_n(2) == 1) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await k0_rebel_kojo['rebel_other_lt100k_1']({\n    TARGET: String(target_name),\n    BUYER: String(buyer),\n  });\n  if (route === 1) ending = await rebel_other_lt100k_furniture(ctx);",
     '反抗刻印路线覆盖五次随机调用的两侧与全部特殊路由',
   ),
   make(
@@ -59,43 +61,43 @@ export default [
   make(
     7618,
     '反抗支五十级门槛抬高',
-    '  if (EraChara.get(cid).cflag.level >= 50) {\n    await era.printAndWait(`${target_name}作为死斗场的角斗士在战斗着。`);',
-    '  if (EraChara.get(cid).cflag.level >= 51) {\n    await era.printAndWait(`${target_name}作为死斗场的角斗士在战斗着。`);',
+    "  if (EraChara.get(cid).cflag.level >= 50) {\n    await k0_rebel_kojo['rebel_matu_ge100k_arena_1']({",
+    "  if (EraChara.get(cid).cflag.level >= 51) {\n    await k0_rebel_kojo['rebel_matu_ge100k_arena_1']({",
     '反抗刻印路线覆盖五次随机调用的两侧与全部特殊路由',
   ),
   make(
     7619,
     '反抗支一百级门槛抬高',
-    '  await era.printAndWait(`${target_name}作为死斗场的角斗士在战斗着。`);\n\n  if (EraChara.get(cid).cflag.level >= 100) {',
-    '  await era.printAndWait(`${target_name}作为死斗场的角斗士在战斗着。`);\n\n  if (EraChara.get(cid).cflag.level >= 101) {',
+    "  if (EraChara.get(cid).cflag.level >= 100) {\n    await k0_rebel_kojo['rebel_other_ge100k_arena_2']({",
+    "  if (EraChara.get(cid).cflag.level >= 101) {\n    await k0_rebel_kojo['rebel_other_ge100k_arena_2']({",
     '反抗刻印路线覆盖五次随机调用的两侧与全部特殊路由',
   ),
   make(
     7652,
     '低价买家随机结果取反',
-    "  if (rand_n(2) == 0) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await era.printAndWait(`${target_name}被送到${buyer}………`);\n  await era.printAndWait(`………`);\n  await era.printAndWait(`……`);\n  await era.printAndWait(`…`);\n  if (route === 1) ending = await rebel_matu_lt100k_runaway(ctx);",
-    "  if (rand_n(2) == 1) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await era.printAndWait(`${target_name}被送到${buyer}………`);\n  await era.printAndWait(`………`);\n  await era.printAndWait(`……`);\n  await era.printAndWait(`…`);\n  if (route === 1) ending = await rebel_matu_lt100k_runaway(ctx);",
+    "  if (rand_n(2) == 0) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await k0_rebel_kojo['rebel_matu_lt100k_1']({\n    TARGET: String(target_name),\n    BUYER: String(buyer),\n  });\n  if (route === 1) ending = await rebel_matu_lt100k_runaway(ctx);",
+    "  if (rand_n(2) == 1) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await k0_rebel_kojo['rebel_matu_lt100k_1']({\n    TARGET: String(target_name),\n    BUYER: String(buyer),\n  });\n  if (route === 1) ending = await rebel_matu_lt100k_runaway(ctx);",
     '反抗刻印路线覆盖五次随机调用的两侧与全部特殊路由',
   ),
   make(
     7653,
     '低价买家随机上界改错',
-    "  if (rand_n(2) == 0) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await era.printAndWait(`${target_name}被送到${buyer}………`);\n  await era.printAndWait(`………`);\n  await era.printAndWait(`……`);\n  await era.printAndWait(`…`);\n  if (route === 1) ending = await rebel_matu_lt100k_runaway(ctx);",
-    "  if (rand_n(1) == 0) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await era.printAndWait(`${target_name}被送到${buyer}………`);\n  await era.printAndWait(`………`);\n  await era.printAndWait(`……`);\n  await era.printAndWait(`…`);\n  if (route === 1) ending = await rebel_matu_lt100k_runaway(ctx);",
+    "  if (rand_n(2) == 0) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await k0_rebel_kojo['rebel_matu_lt100k_1']({\n    TARGET: String(target_name),\n    BUYER: String(buyer),\n  });\n  if (route === 1) ending = await rebel_matu_lt100k_runaway(ctx);",
+    "  if (rand_n(1) == 0) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await k0_rebel_kojo['rebel_matu_lt100k_1']({\n    TARGET: String(target_name),\n    BUYER: String(buyer),\n  });\n  if (route === 1) ending = await rebel_matu_lt100k_runaway(ctx);",
     '反抗刻印路线覆盖五次随机调用的两侧与全部特殊路由',
   ),
   make(
     7654,
     '低价惩罚随机上界改错',
-    '  if (rand_n(2) == 0) {\n    await era.printAndWait(',
-    '  if (rand_n(1) == 0) {\n    await era.printAndWait(',
+    "  if (rand_n(2) == 0) {\n    await k0_rebel_kojo['rebel_matu_lt100k_runaway_1']({",
+    "  if (rand_n(1) == 0) {\n    await k0_rebel_kojo['rebel_matu_lt100k_runaway_1']({",
     '反抗刻印路线覆盖五次随机调用的两侧与全部特殊路由',
   ),
   make(
     7655,
     '非魔族低价买家随机上界改错',
-    "  if (rand_n(2) == 0) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await era.printAndWait(`${target_name}被送到${buyer}………`);\n  await era.printAndWait(`………`);\n  await era.printAndWait(`……`);\n  await era.printAndWait(`…`);\n  if (route === 1) ending = await rebel_other_lt100k_furniture(ctx);",
-    "  if (rand_n(1) == 0) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await era.printAndWait(`${target_name}被送到${buyer}………`);\n  await era.printAndWait(`………`);\n  await era.printAndWait(`……`);\n  await era.printAndWait(`…`);\n  if (route === 1) ending = await rebel_other_lt100k_furniture(ctx);",
+    "  if (rand_n(2) == 0) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await k0_rebel_kojo['rebel_other_lt100k_1']({\n    TARGET: String(target_name),\n    BUYER: String(buyer),\n  });\n  if (route === 1) ending = await rebel_other_lt100k_furniture(ctx);",
+    "  if (rand_n(1) == 0) {\n    buyer = '魔界地方奴隶市场';\n    route = 1;\n  } else {\n    buyer = '魔界地方奴隶市场';\n    route = 0;\n  }\n  await k0_rebel_kojo['rebel_other_lt100k_1']({\n    TARGET: String(target_name),\n    BUYER: String(buyer),\n  });\n  if (route === 1) ending = await rebel_other_lt100k_furniture(ctx);",
     '反抗刻印路线覆盖五次随机调用的两侧与全部特殊路由',
   ),
   make(
@@ -105,13 +107,15 @@ export default [
     "  if (rand_n(1) == 0) {\n    era.setColor('#990000');",
     '反抗刻印路线覆盖五次随机调用的两侧与全部特殊路由',
   ),
-  make(
-    13256,
-    '代词改回跟随 0 号角色（魔王为男性时出售对象被称「他」）',
-    '      `${she(cid)}的手肘及膝盖以下都被切除，换成金属的替代品。`,',
-    '      `${she(0)}的手肘及膝盖以下都被切除，换成金属的替代品。`,',
-    '反抗刻印路线覆盖五次随机调用的两侧与全部特殊路由',
-  ),
+  {
+    desc: 'M13256 代词改回跟随 0 号角色（魔王为男性时出售对象被称「他」）',
+    file: 'ere/kojo/sell-maturo/k0-rebel.kojo',
+    find: '- "%SHE%的手肘及膝盖以下都被切除，换成金属的替代品。"',
+    replace: '- "%TARGET%的手肘及膝盖以下都被切除，换成金属的替代品。"',
+    tests: ['sell-maturo'],
+    must_mention: '反抗刻印路线覆盖五次随机调用的两侧与全部特殊路由',
+    engine: true,
+  },
   make(
     13896,
     '反抗高价族苦力末路丢掉结局名',

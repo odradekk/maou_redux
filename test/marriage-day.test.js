@@ -5,9 +5,15 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+const { test: node_test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
+
+// 各分支的叙事正文已搬进 .kojo（#900）：执行正文要引擎自己的解析器（#891 的
+// 夹具链路），无引擎环境整文件跳过；跳过数记在 test/engine-skip-baseline.txt。
+const engine = load_engine_bundle();
+const test = engine ? node_test : node_test.skip;
 
 function seq(values) {
   let index = 0;
