@@ -22,6 +22,12 @@ const { test } = require('node:test');
 const { seed_train_world } = require('./helpers/train-world');
 const { com_context } = require('./helpers/com-context');
 
+const { load_engine_bundle } = require('./helpers/engine-bundle');
+
+// 口上正文已搬进 .kojo（#896）：执行 K3/K5 的台词要用引擎自己的解析器，
+// 无引擎环境这些用例按跳过放行（跳过数进 test/engine-skip-baseline.txt）。
+const engine = load_engine_bundle();
+
 /** 世界底座：开火车表、指好 TARGET/PLAYER、装好 SM 族。 */
 function seed_world({ assi = -1 } = {}) {
   const world = seed_train_world({
@@ -1179,7 +1185,11 @@ test('com40 的跳转目标：升格目标已注册 → 执行 COM132 真身；�
 
 // —— TEQUIP:45 写入路径 → kojo_message_com 头部检查（#213 接触面） ——
 
-test('口塞装上（COM45 真身）→ K3 检查跳过；selectcom = 45 豁免（第 3 项检查）', async () => {
+test('口塞装上（COM45 真身）→ K3 检查跳过；selectcom = 45 豁免（第 3 项检查）', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K3/K5 的口上在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   // 判别器：口塞检查（selectcom != 45）静默；selectcom = 45 豁免后落到
   // 口塞着脱真台词（#234 起 K3 口上已是真身）。
   const world = seed_world({ assi: -1 });

@@ -31,6 +31,12 @@ const {
 } = require('./helpers/event-registration');
 const { preset_chara_0, join_slave_chara } = require('./helpers/chara');
 
+const { load_engine_bundle } = require('./helpers/engine-bundle');
+
+// 口上正文已搬进 .kojo（#896）：执行 K3/K5 的台词要用引擎自己的解析器，
+// 无引擎环境这些用例按跳过放行（跳过数进 test/engine-skip-baseline.txt）。
+const engine = load_engine_bundle();
+
 // 定值随机序列：draws 依次被消费，越界取模
 const seq_rand =
   (...draws) =>
@@ -264,7 +270,11 @@ test('run_benki：一般分派（フェラ便器）——两段演出 + 口上�
   assert.equal(fixture.store.get('flag:10005'), 0);
 });
 
-test('run_benki：加载 K3 口上后走常识改写真身', async () => {
+test('run_benki：加载 K3 口上后走常识改写真身', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K3/K5 的口上在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   const { fixture, mod } = setup_benki((f) => {
     f.store.set('talent:31:163', 1); // 高貴 → GET_KOJO_NUM = 103
     f.store.set('talent:31:283', 1); // 常识改变【日常】→ FLAG:63=1、奉仕分派 FLAG:62=0

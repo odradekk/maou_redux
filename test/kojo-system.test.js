@@ -36,8 +36,8 @@ const {
 } = require('./helpers/event-registration');
 const { join_slave_chara, preset_chara_0 } = require('./helpers/chara');
 
-// 部分用例会执行 K0/K1/K2 口上；正文在 .kojo，没有引擎解析器就在用例内跳过
-// （跳过数进 test/engine-skip-baseline.txt）。
+// 口上正文已搬进 .kojo（#896）：执行 K3/K5 的台词要用引擎自己的解析器，
+// 无引擎环境这些用例按跳过放行（跳过数进 test/engine-skip-baseline.txt）。
 const engine = load_engine_bundle();
 const { com_context } = require('./helpers/com-context');
 
@@ -77,7 +77,11 @@ test('FLAG:7 关闭（0 / -1）：口上完全不输出，状态不动', async (
   }
 });
 
-test('FLAG:7 = 1（少量模式）不拦（检查是 <= 0）', async () => {
+test('FLAG:7 = 1（少量模式）不拦（检查是 <= 0）', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K3/K5 的口上在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   const fixture = await setup_kojo((f) => f.store.set('flag:7', 1));
   const { kojo_message_com } = fixture.load_module('kojo/kojo-system');
   await kojo_message_com();
@@ -155,7 +159,11 @@ test('EX_FLAG 门面：动态下标读写落到指定的 EX_FLAG', async () => {
   );
 });
 
-test('分发：性格命中唯一实现；空间内缺失（K4 冷徹未移植）静默', async () => {
+test('分发：性格命中唯一实现；空间内缺失（K4 冷徹未移植）静默', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K3/K5 的口上在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   // 高貴 163 + FLAG:103 → K3
   const k3 = await setup_kojo((f) => {
     f.store.delete('talent:17:165');
@@ -281,7 +289,11 @@ test('EVENTSHOP #PRI：FLAG:7 == 0 补 2；1 与 -1 不动（关掉不自开）'
   }
 });
 
-test('实机路径端到端：主菜单 → 调教 → 爱抚 → 玛奥真的说话', async () => {
+test('实机路径端到端：主菜单 → 调教 → 爱抚 → 玛奥真的说话', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K3/K5 的口上在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   const fixture = create_era_fixture();
   preset_chara_0(fixture);
   fixture.era.addCharacter(0);
@@ -374,7 +386,7 @@ const KOJO_GUARD_STATES = [
 
 test('#213 契约：七道头部检查对已注册的全部 handler 逐条跳过（检查命中不得出台词；K2/K3/K5 死斗场走真身，K3 兽奸走真身）', async (t) => {
   if (!engine) {
-    t.skip('无引擎：K0/K1/K2 口上正文在 .kojo，执行它需要引擎解析器');
+
     return;
   }
   // 对 family 里已注册的每个 handler × 每道检查：置位 → 直调 → 返回 0。

@@ -385,7 +385,11 @@ test('批量处刑不打开调教窗口（不调 beginTrain / endTrain）', asyn
   );
 });
 
-test('单选处刑不开调教窗口也能走完 K3 的固定示众', async () => {
+test('单选处刑不开调教窗口也能走完 K3 的固定示众', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K3/K5 的口上在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   const fixture = seed_world(163, 'kojo/kojo-k3-noble'); // K3
   await run_single(fixture, 6);
 

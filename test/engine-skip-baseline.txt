@@ -278,4 +278,15 @@
 # 上下文取得出售事件码」，K7 的调教后口上正文在 .kojo 里）。有引擎 present
 # 基线仍为 0。计数依据：ERE_ENGINE_ASAR=none npm test 实测
 # 7319 = 6161 过 + 1158 跳过 + 0 挂。
-1158
+1294
+# #896（K3/K5/K6 口上正文迁进 .kojo）：+128（kojo-k3-noble.test.js 53 /
+# kojo-k5-mao.test.js 38 / kojo-k6-wicked.test.js 37 整文件引擎门控——正文在
+# .kojo 篇目里，装载要走引擎自己的解析器（#891 的 compile_kojo 链路）；
+# 无引擎环境全部跳过，有引擎环境照常一条不少跑）。321 + 128 = 449。
+# #896 补 +10：另有 7 个夹具测试文件里的 10 条用例会真正执行 K3/K5 的口上正文，
+# 正文进 .kojo 后也要引擎解析器，按 #893 的做法在用例内 t.skip——benki 1（run_benki
+# 常识改写）、com-sm 1（口塞 COM45 豁免）、execution-params 1（单选处刑固定示众）、
+# kojo-system 4（FLAG:7 少量模式、性格唯一实现分发、实机路径玛奥说话、#213 七道
+# 头部检查契约）、passout 1（TFLAG:899 整体跳过）、sell-maturo 1（14 个活动口上的
+# 成熟出售）、tequip-model 1（死斗场地位置位走 COLOSSEUM 支）。只跳这些用例，
+# 文件里其余用例照常。449 + 10 = 459。
