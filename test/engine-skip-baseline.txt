@@ -136,7 +136,7 @@
 # train-static-tables/variable-yml 的逐字段比对用例）与新增 chara-load 的 8 个
 # 引擎门控用例对冲后，现为 70（6923 = 6853 过 + 70 跳过 + 0 挂，
 # ERE_ENGINE_ASAR=none 实测）。
-148
+481
 # #835（四张表移出静态数据）复测：−5（chara-name-list.test.js 的六个引擎门控
 # 用例里留 1 个）——固定的 3,264 条固定名搬成 ere/data/chara-name-const.js 的
 # 常量表后，「NameList.yml 装载零告警」「引擎真寻址读出真名字」「三种范围各
@@ -233,3 +233,15 @@
 # 其余「只加载/注册 main-loop」的测试不受影响：夹具在没有引擎解析器时把
 # .kojo 模块换成惰性模块（装载只登记路径，第一次取用篇目才编译并报错），
 # 引擎依赖收敛到真正执行口上的那一下。147 + 1 = 148。
+# #895（K0/K1/K2 口上正文推广迁进 .kojo）：+333，148 + 333 = 481。
+#   - kojo-k0-tender.test.js 整文件引擎门控 +236、kojo-k1-confident +57、
+#     kojo-k2-timid +34：三个口上模块的正文全在 .kojo 篇目里，装载要走引擎
+#     自己的解析器（#891 的 compile_kojo 链路）；无引擎环境全部跳过，有引擎
+#     环境一条不少跑，所以 present 基线仍是 0。
+#   - 另有 5 个文件里「会真的执行这几个口上」的用例各加用例内 t.skip：
+#     cross-stubs +2（慈爱来袭 SEARCH_FAMILY、NTR_KOUJO K2 与 K4）、
+#     event-corrupt-e2e +1（堕落出售全链）、event-ending2-e2e +1（新档到
+#     ENDING_2）、kojo-system +1（七道头部检查逐条跳过）、sell-maturo +1
+#     （14 个活动口上的成熟出售）＝ +6。
+#   合计 +327 + 6 = +333；数字 481 由 ERE_ENGINE_ASAR=none npm test 实测
+#   `# skipped` 核对（有引擎的 present 基线仍为 0）。

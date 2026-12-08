@@ -11,7 +11,12 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
 const { load_modules } = require('./helpers/event-registration');
+
+// 部分用例会执行 K0/K1/K2 口上；正文在 .kojo，没有引擎解析器就在用例内跳过
+// （跳过数进 test/engine-skip-baseline.txt）。
+const engine = load_engine_bundle();
 
 function add_chara(fixture, cid, name = `角色${cid}`) {
   fixture.seed_chara(cid, { id: cid, name, callname: name });
@@ -117,7 +122,11 @@ test('SEARCH_FAMILY：队伍离队调用点会清掉找到的结婚对象', () =
   assert.equal(fixture.store.get('cflag:2:601'), 0);
 });
 
-test('SEARCH_FAMILY：慈爱来袭口上会找到家人并按关系称呼', async () => {
+test('SEARCH_FAMILY：慈爱来袭口上会找到家人并按关系称呼', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K0/K1/K2 口上正文在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   const fixture = create_era_fixture();
   add_chara(fixture, 31, '慈爱');
   add_chara(fixture, 32, '家人');
@@ -320,7 +329,11 @@ test('NTR_CHILD_BIRTH：怪物父系按两次独立 RAND 选择死亡演出', as
   assert.ok(text_lines(fixture).some((line) => line.includes('企图攻击狂王')));
 });
 
-test('NTR_KOUJO：K2 与 K4 真身按统一的 rand、P 参数注册', async () => {
+test('NTR_KOUJO：K2 与 K4 真身按统一的 rand、P 参数注册', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K0/K1/K2 口上正文在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   for (const [id, module_name, text] of [
     [2, 'kojo/kojo-k2-timid', '子宫就是属于狂王'],
     [4, 'kojo/kojo-k4-stoic', '好想～继续怀上'],

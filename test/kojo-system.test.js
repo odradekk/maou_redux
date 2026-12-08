@@ -29,11 +29,16 @@ const path = require('node:path');
 const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
+const { load_engine_bundle } = require('./helpers/engine-bundle');
 const {
   load_modules,
   register_handlers,
 } = require('./helpers/event-registration');
 const { join_slave_chara, preset_chara_0 } = require('./helpers/chara');
+
+// 部分用例会执行 K0/K1/K2 口上；正文在 .kojo，没有引擎解析器就在用例内跳过
+// （跳过数进 test/engine-skip-baseline.txt）。
+const engine = load_engine_bundle();
 const { com_context } = require('./helpers/com-context');
 
 // 世界底座：玛奥入列调教，加载口上系统 + K3/K5 两模块
@@ -367,7 +372,11 @@ const KOJO_GUARD_STATES = [
   ['TEQUIP:90 触手 → 跳过', (fixture) => fixture.store.set('tequip:17:90', 1)],
 ];
 
-test('#213 契约：七道头部检查对已注册的全部 handler 逐条跳过（检查命中不得出台词；K2/K3/K5 死斗场走真身，K3 兽奸走真身）', async () => {
+test('#213 契约：七道头部检查对已注册的全部 handler 逐条跳过（检查命中不得出台词；K2/K3/K5 死斗场走真身，K3 兽奸走真身）', async (t) => {
+  if (!engine) {
+    t.skip('无引擎：K0/K1/K2 口上正文在 .kojo，执行它需要引擎解析器');
+    return;
+  }
   // 对 family 里已注册的每个 handler × 每道检查：置位 → 直调 → 返回 0。
   // 跳过类检查不得等待、不得出台词；死斗场/兽奸岔去专用口上——K5 死斗场
   // 已随 #236 换真台词、兽奸静默；K2 死斗场已随 #233 换真台词、兽奸仍静默；
