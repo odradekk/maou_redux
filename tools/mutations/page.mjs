@@ -4438,27 +4438,27 @@ export default [
   {
     desc: 'M12251 横幅第二行拆回三段（三段是同一显示行）',
     file: 'ere/page/page-chara-info-show.js',
-    find: '    era.print(`${dashes()}< 完 全 召 唤 >${dashes()}  `);',
+    find: '    era.print(`${dashes()}< 完 全 召 唤 >${dashes()}  `, {\n      color: banner_color,\n    });',
     replace:
-      "    era.print(dashes()); // 变异：拆回三段\n    era.print('< 完 全 召 唤 >');\n    era.print(`${dashes()}  `);",
+      "    era.print(dashes(), { color: banner_color }); // 变异：拆回三段\n    era.print('< 完 全 召 唤 >', { color: banner_color });\n    era.print(`${dashes()}  `, { color: banner_color });",
     tests: ['chara-info-show'],
     must_mention: '横幅第二行（不再被拆成三段）',
   },
   {
     desc: 'M12252 横幅第一行的首段短横线删掉（拼接的开头那一段）',
     file: 'ere/page/page-chara-info-show.js',
-    find: '    era.print(`${dashes()} 魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}  `);',
+    find: '    era.print(\n      `${dashes()} 魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}  `,\n      { color: banner_color },\n    );',
     replace:
-      '    era.print(`魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}  `); // 变异：首段短横线没了',
+      '    era.print(\n      `魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}  `, // 变异：首段短横线没了\n      { color: banner_color },\n    );',
     tests: ['chara-info-show'],
     must_mention: '横幅第一行',
   },
   {
     desc: 'M12269 横幅第一行的尾随两个空格删掉（两个空格是拼行的一部分）',
     file: 'ere/page/page-chara-info-show.js',
-    find: '    era.print(`${dashes()} 魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}  `);',
+    find: '    era.print(\n      `${dashes()} 魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}  `,\n      { color: banner_color },\n    );',
     replace:
-      '    era.print(`${dashes()} 魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}`); // 变异：尾随两个空格没了',
+      '    era.print(\n      `${dashes()} 魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}`, // 变异：尾随两个空格没了\n      { color: banner_color },\n    );',
     tests: ['chara-info-show'],
     must_mention: '横幅第一行',
   },
