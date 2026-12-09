@@ -426,7 +426,7 @@ async function hairset({ target, player }) {
     }
     // 这条空行输出只在长发路径可达——短发（TALENT:302 ≤ 100）时整个
     // 剪发菜单被跳过，故放在 >100 分支里
-    era.print('');
+    era.println();
   }
 
   for (;;) {

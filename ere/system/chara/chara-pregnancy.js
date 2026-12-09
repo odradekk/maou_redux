@@ -198,7 +198,7 @@ async function preg_talent_get(cid) {
     '-1': '于子宫怀孕了',
   }[kind];
   if (place) era.print(place);
-  era.print('');
+  era.println();
   era.print(`${chara_name(cid)}获得了【${talent_name(153)}】`);
   const special = { 1: 341, 2: 342, 3: 343, 4: 344 }[kind];
   if (special) {
@@ -480,7 +480,7 @@ async function ninsin_aware(cid, rand = default_rand) {
     }
     era.print(`${chara_name(cid)}好像有了${monster}的孩子。`);
   } else era.print(`${chara_name(cid)}好像有了狂王的孩子，`);
-  if (source !== 6) era.print('');
+  if (source !== 6) era.println();
   await preg_talent_get(cid);
   if (source === 5 || source === 6) {
     era.print('异种妊娠经验+1');

@@ -1358,14 +1358,14 @@ async function dog_kojo_2(rand) {
         (EraChara.get(target).abl.get(16) || 0) >= 5 &&
         (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch === 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 4);
       } else if (
         (EraChara.get(target).abl.get(16) || 0) >= 3 &&
         (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch === 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 3);
       } else if (
@@ -1436,7 +1436,7 @@ async function dog_kojo_2(rand) {
         (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch === 2)
       ) {
         if (rand_n(4) === 0) {
-          await era.print('');
+          era.println();
         } else if (rand_n(3) === 0) {
           await era.printAndWait('');
         } else if (rand_n(2) === 0) {
@@ -1464,7 +1464,7 @@ async function dog_kojo_2(rand) {
         (EraChara.get(target).mark.get(2) || 0) === 3 &&
         (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch === 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(335, 3);
       } else if (
@@ -1507,7 +1507,7 @@ async function dog_kojo_2(rand) {
         (EraChara.get(target).abl.get(16) || 0) >= 5 &&
         (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch === 2)
       ) {
-        await era.print('');
+        era.println();
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         (EraChara.get(target).abl.get(16) || 0) >= 3 &&
@@ -2105,7 +2105,7 @@ async function self_kojo_k2(ctx, rand) {
     } else {
       await k2_self_kojo_kojo['self-kojo-24']();
     }
-    await era.print('');
+    era.println();
     if (EraChara.get(target).talent.get(122) !== 1) {
       await sell_maturo_k0(target, {
         rand,
@@ -2237,7 +2237,7 @@ async function self_kojo_k2(ctx, rand) {
   if (kojo_event.first_kiss_event === 999) {
     if (EraChara.get(target).talent.get(85)) {
       await k2_self_kojo_kojo['self-kojo-58'](dict);
-      await era.print('');
+      era.println();
       await k2_self_kojo_kojo['self-kojo-59'](dict);
     } else {
       await k2_self_kojo_kojo['self-kojo-60'](dict);
@@ -6707,7 +6707,7 @@ class KojoK2 extends KojoBase {
       } else {
         await k2_com_kojo['com-55-4'](dict);
       }
-      await era.print('');
+      era.println();
 
       if (EraChara.get(target).tequip.get(11)) {
         await k2_com_kojo['com-55-5'](dict);
@@ -6797,7 +6797,7 @@ class KojoK2 extends KojoBase {
         await k2_com_kojo['com-55-22'](dict);
         EraChara.get(target).cflag.set(356, 2);
       }
-      await era.print('');
+      era.println();
 
       if (EraChara.get(target).tequip.get(11)) {
         await k2_com_kojo['com-55-23'](dict);
@@ -7246,7 +7246,7 @@ class KojoK2 extends KojoBase {
     };
     if (EraChara.get(target).cflag.get(348) === 0) {
       if (era_flag.assi > 0 && era_flag.assiplay) {
-        await era.print('');
+        era.println();
       } else if (EraChara.get(target).talent.get(76) === 1) {
         if (EraChara.get(target).cflag.get(7) & P) {
           await k2_com_kojo['com-87-1'](dict);
@@ -7321,7 +7321,7 @@ class KojoK2 extends KojoBase {
       return 0;
     } else {
       if (era_flag.assi > 0 && era_flag.assiplay) {
-        await era.print('');
+        era.println();
       } else if (
         EraChara.get(target).talent.get(76) === 1 &&
         (EraChara.get(target).cflag.get(348) <= 3 || era_flag.kojo_switch === 2)

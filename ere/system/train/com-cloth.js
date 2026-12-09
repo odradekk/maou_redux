@@ -738,7 +738,7 @@ async function com110({ target }) {
     } else if (result === 9 && worn(target) !== 0) {
       // 移动到撕破衣服；菜单输出已经结束当前行，
       // 此处再输出一个空行。
-      era.print('');
+      era.println();
       const ripped = await com111({ target });
       if (ripped === 1) {
         return 0;
@@ -748,7 +748,7 @@ async function com110({ target }) {
       return 0;
     }
 
-    era.print(''); // 各分支输出已结束当前行，再补一个空行
+    era.println(); // 各分支输出已结束当前行，再补一个空行
     // 回到输入循环
   }
 }
@@ -900,7 +900,7 @@ async function com111({ target }) {
       return 0;
     }
 
-    era.print(''); // 撕破分支输出已结束当前行，再补一个空行
+    era.println(); // 撕破分支输出已结束当前行，再补一个空行
     // 回到输入循环
   }
 }

@@ -171,7 +171,7 @@ async function pillory(rand = default_rand) {
     haughty,
     roll: noble || haughty ? rand(3) : -1,
   });
-  era.print(''); // （非高贵/非保守时的 PRINTL + 空行）
+  era.println(); // （非高贵/非保守时的 PRINTL + 空行）
 
   // 落書き（%SAVESTR% 只在偶数 CASE 出现，n 即目标名）；随机选择留在 JS：
   // 临月/怀孕支掷 RAND:3、普通支掷 RAND:6，掷点经字典交给篇目分档。普通支的
@@ -404,7 +404,7 @@ async function pillory(rand = default_rand) {
   // 各自一次 print，「同一条涂鸦行被拆成多行」是既有写法差异（不在这张
   pillory_kojo['tally-milestones']({ ...dict, c661: cflag(661) });
   await era.waitAnyKey();
-  era.print(''); // 空行
+  era.println(); // 空行
 
   // 侵犯叙述（兽奸 / A&V / A / 其余四支）
   const user_name = BEAST_USERS[user] ?? BEAST_USERS[4];

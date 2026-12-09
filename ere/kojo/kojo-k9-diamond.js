@@ -263,7 +263,7 @@ async function handle_train() {
 
     if (EraChara.get(target).cflag.get(370) == 1) {
       await k9_event_train_kojo['event-train-22']({ TARGET: target_name });
-      await era.print('');
+      era.println();
       if (EraChara.get(target).talent.get(0) == 1) {
         await k9_event_train_kojo['event-train-23']({ TARGET: target_name });
       } else {
@@ -273,7 +273,7 @@ async function handle_train() {
       return 1;
     } else if (EraChara.get(target).cflag.get(370) == 2) {
       await k9_event_train_kojo['event-train-25']({ TARGET: target_name });
-      await era.print('');
+      era.println();
       if (EraChara.get(target).talent.get(0) == 1) {
         await k9_event_train_kojo['event-train-26']({ TARGET: target_name });
       } else {
@@ -1389,14 +1389,14 @@ async function dog_kojo_9(rand) {
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 3);
       } else if (
@@ -1467,7 +1467,7 @@ async function dog_kojo_9(rand) {
         (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
-          await era.print('');
+          era.println();
         } else if (rand_n(3) == 0) {
           await era.printAndWait('');
         } else if (rand_n(2) == 0) {
@@ -1495,7 +1495,7 @@ async function dog_kojo_9(rand) {
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(335, 3);
       } else if (
@@ -1538,7 +1538,7 @@ async function dog_kojo_9(rand) {
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -2248,7 +2248,7 @@ async function self_kojo_k9(ctx) {
     } else {
       await k9_self_kojo['self-31']({ TARGET: target_name });
     }
-    await era.print('');
+    era.println();
     if (EraChara.get(target).talent.get(122) != 1) {
       await sell_maturo_k0(target, { price: S || undefined });
     }
@@ -2434,21 +2434,21 @@ async function dungeon_ryouzyoku_after_k9(rand) {
     });
 
     if (EraChara.get(target).exp.get(1) > 20) {
-      await era.print('');
+      era.println();
       await k9_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-2']({
         TARGET: target_name,
       });
     }
 
     if (EraChara.get(target).exp.get(22) > 20) {
-      await era.print('');
+      era.println();
       await k9_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-3']({
         TARGET: target_name,
       });
     }
 
     if (EraChara.get(target).exp.get(20) > 20) {
-      await era.print('');
+      era.println();
       await k9_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-4']({
         TARGET: target_name,
       });
@@ -2465,21 +2465,21 @@ async function dungeon_ryouzyoku_after_k9(rand) {
     }
 
     if (EraChara.get(target).exp.get(1) > 20) {
-      await era.print('');
+      era.println();
       await k9_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-7']({
         TARGET: target_name,
       });
     }
 
     if (EraChara.get(target).exp.get(22) > 20) {
-      await era.print('');
+      era.println();
       await k9_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-8']({
         TARGET: target_name,
       });
     }
 
     if (EraChara.get(target).exp.get(20) > 20) {
-      await era.print('');
+      era.println();
       await k9_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-9']({
         TARGET: target_name,
       });
@@ -7047,7 +7047,7 @@ class KojoK9 extends KojoBase {
         EraChara.get(target).cflag.set(356, 2);
       }
     }
-    await era.print('');
+    era.println();
 
     if (EraChara.get(target).tequip.get(11)) {
       await k9_com_kojo['com-55-9']({ TARGET: target_name });
@@ -7815,7 +7815,7 @@ class KojoK9 extends KojoBase {
 
     if (EraChara.get(target).cflag.get(348) == 0) {
       if (era_flag.assi > 0 && era_flag.assiplay) {
-        await era.print('');
+        era.println();
       } else if (EraChara.get(target).talent.get(76) == 1) {
         if (EraChara.get(target).cflag.get(7) & P) {
           await k9_com_kojo['com-87-1']({ TARGET: target_name });
@@ -7914,7 +7914,7 @@ class KojoK9 extends KojoBase {
       return 0;
     } else {
       if (era_flag.assi > 0 && era_flag.assiplay) {
-        await era.print('');
+        era.println();
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(348) <= 3 || era_flag.kojo_switch == 2)

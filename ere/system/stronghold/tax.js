@@ -134,7 +134,7 @@ async function tax_get() {
     '今天宜收税，宜鬼畜，宜调教，宜激烈做爱；忌纯爱，忌良心发现……',
   );
   era.drawLine(); // DRAWLINE / PRINTL×3 / WAIT
-  era.print('');
+  era.println();
   era.print('- - - 收税 - - -');
   await era.printAndWait('');
 
@@ -157,7 +157,7 @@ async function tax_get() {
     prev_max = max;
   }
 
-  era.print(''); // PRINTL + PRINTFORMW 合计
+  era.println(); // PRINTL + PRINTFORMW 合计
   await era.printAndWait(`来自魔界的支援 ${total}`);
 
   // 土地税（TAX:1）
@@ -201,13 +201,13 @@ async function tax_get() {
   era.print(`└ 地下城 ${dungeon_tax}`);
   land_tax += dungeon_tax;
 
-  era.print(''); // PRINTL + PRINTFORMW 合计
+  era.println(); // PRINTL + PRINTFORMW 合计
   await era.printAndWait(`合计 ${land_tax}`);
   total += land_tax; // TAX:0 += TAX:1
 
   // 肉便器税（TAX:2）
   let toilet_tax = 0; // TAX:2 = 0
-  era.print('');
+  era.println();
   era.print('*肉便器税*');
 
   // 展品观赏税（FLAG:84 = 展品数，> 0 才收，每件 10）
@@ -243,14 +243,14 @@ async function tax_get() {
     }
   }
 
-  era.print(''); // PRINTL + PRINTFORMW 合计
+  era.println(); // PRINTL + PRINTFORMW 合计
   await era.printAndWait(`合计 ${toilet_tax}`);
   total += toilet_tax; // TAX:0 += TAX:2
 
   // 魔王特別税（TAX:3）：按 FLAG:9 的百分比加成，收完清零。
   // 三行是「乘 (FLAG:9 + 100) → 整除 100 → 减回原额」，故这是「加到
   // total 上的增量」而不是「total 乘以税率」——FLAG:9 为负时修正为负。
-  era.print('');
+  era.println();
   era.print('*魔王特别税*');
   let surcharge_tax = Math.trunc(
     (total * (era_flag.tax_surcharge + 100)) / 100,
@@ -262,7 +262,7 @@ async function tax_get() {
 
   // 合计税収
   era.drawLine(); // 段的 DRAWLINE + PRINTL
-  era.print('');
+  era.println();
 
   // 黑方片的商业运营：EX_FLAG:2811 ∈ [51, 100) 时收入乘
   // (10 + 2811/10)/10——倍数的小数位就是 2811 的十位数字

@@ -25,6 +25,7 @@ const {
   register_handlers,
 } = require('./helpers/event-registration');
 const { join_slave_chara, preset_chara_0 } = require('./helpers/chara');
+const { text_lines_with_blanks } = require('./helpers/blank-lines');
 
 // 口上正文已搬进 .kojo（#897）：装载篇目要用引擎自己的解析器（#891 的夹具
 // 链路），无引擎环境整文件跳过；跳过数记在 test/engine-skip-baseline.txt。
@@ -2897,7 +2898,7 @@ test('SELECTCOM 55 放置PLAY，初めて·それ以外：CFLAG:356 推进到 1�
     f.store.set('tequip:31:16', 1);
   }, 55);
   await speak_k8(fixture);
-  assert.deepEqual(fixture.text_lines(), [
+  assert.deepEqual(text_lines_with_blanks(fixture), [
     '「稍微休息一下吗？倒不如就这样永远休息下去也可以呦」',
     '银黑桃轻蔑的用鼻子笑着………',
     '',
@@ -2914,7 +2915,7 @@ test('SELECTCOM 55 放置PLAY，二回目以降·淫乱＋欲情Lv3以上：CFLA
     f.store.set('palam:31:5', 3000);
   }, 55);
   await speak_k8(fixture);
-  assert.deepEqual(fixture.text_lines(), [
+  assert.deepEqual(text_lines_with_blanks(fixture), [
     '「啊啊…不被你碰，我都着急得快疯了、你这家伙………♡」',
     '银黑桃的表情放松了下来、眼睛因为发情而湿润取来。有什么契机的话，好像就会那样把你推到一样………',
     '',
@@ -3548,7 +3549,7 @@ test('DOG_KOJO_8 SC31 口交 二回目·爱＋侍奉精神Lv5：PRINTFORML+PRINT
   });
   const { dog_kojo_8 } = fixture.load_module('kojo/kojo-k8-spade');
   await dog_kojo_8();
-  assert.deepEqual(fixture.text_lines(), ['', '']);
+  assert.deepEqual(text_lines_with_blanks(fixture), ['', '']);
   assert.equal(fixture.store.get('cflag:31:332'), 4, 'CFLAG:332 推进到 4');
 });
 

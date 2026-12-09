@@ -1610,7 +1610,7 @@ async function dog_kojo_8(rand) {
       (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
     ) {
       // 爱＋侍奉精神Lv5
-      await era.print('');
+      era.println();
       await era.printAndWait('');
       EraChara.get(target).cflag.set(332, 4);
     } else if (
@@ -1618,7 +1618,7 @@ async function dog_kojo_8(rand) {
       (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
     ) {
       // 侍奉精神Lv3以上
-      await era.print('');
+      era.println();
       await era.printAndWait('');
       EraChara.get(target).cflag.set(332, 3);
     } else if (
@@ -1695,7 +1695,7 @@ async function dog_kojo_8(rand) {
     ) {
       // 爱慕（RAND:4 四选一，首档 PRINTFORML，其余 PRINTFORMW）
       if (rand_n(4) == 0) {
-        await era.print('');
+        era.println();
       } else if (rand_n(3) == 0) {
         await era.printAndWait('');
       } else if (rand_n(2) == 0) {
@@ -1725,7 +1725,7 @@ async function dog_kojo_8(rand) {
       (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
     ) {
       // 屈服刻印Lv3
-      await era.print('');
+      era.println();
       await era.printAndWait('');
       EraChara.get(target).cflag.set(335, 3);
     } else if (
@@ -1772,7 +1772,7 @@ async function dog_kojo_8(rand) {
       (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
     ) {
       // 爱＋侍奉精神Lv5（仅一句 PRINTFORML，无 PRINTFORMW 收尾）
-      await era.print('');
+      era.println();
       EraChara.get(target).cflag.set(338, 4);
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
@@ -8384,7 +8384,7 @@ class KojoK8 extends KojoBase {
       await k8_com_kojo['com-55-8']({ TARGET: target_name });
       EraChara.get(target).cflag.set(356, 2); // CFLAG:356 = 2
     }
-    await era.print(''); // PRINTL（空行）
+    era.println(); // PRINTL（空行）
     // 无论初めて/二回目，附加当前装备状态的补充描写（SIF 逐项独立判定，与档位无关）
     if (EraChara.get(target).tequip.get(11)) {
       await k8_com_kojo['com-55-9']({ TARGET: target_name });
@@ -9220,7 +9220,7 @@ class KojoK8 extends KojoBase {
       // 初めて
       if (era_flag.assi > 0 && era_flag.assiplay) {
         // 助手（此档不打印，PRINTFORM 无参数）
-        await era.print('');
+        era.println();
       } else if (EraChara.get(target).talent.get(76) == 1) {
         // 淫乱
         if (EraChara.get(target).cflag.get(7) & P) {
@@ -9320,7 +9320,7 @@ class KojoK8 extends KojoBase {
       return 0;
     } else if (era_flag.assi > 0 && era_flag.assiplay) {
       // 二回目以降·助手（此档不打印，PRINTFORM 无参数；不更新 CFLAG:348）
-      await era.print('');
+      era.println();
     } else if (
       EraChara.get(target).talent.get(76) == 1 &&
       (EraChara.get(target).cflag.get(348) <= 3 || era_flag.kojo_switch == 2)

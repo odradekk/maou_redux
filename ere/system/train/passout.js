@@ -329,7 +329,7 @@ async function passout_text() {
         era.print('「噢哈啊啊啊啊啊啊啊！！…啊啊……哈……喔…♪」');
       }
       // 空内容输出落在上一行已收行之后 → 真空行
-      era.print('');
+      era.println();
       era.print(`…绝顶的快感令${chara_name(cid)}全身抽搐，当场倒下了，`);
       era.print('因为过于强烈的刺激失去了意识。');
     } else if (tflag(895) === 2) {
@@ -338,7 +338,7 @@ async function passout_text() {
         era.print('「不行了～～～～！！！…放、放过……我……吧」');
       }
       // 空内容输出落在上一行已收行之后 → 真空行
-      era.print('');
+      era.println();
       era.print(`…${chara_name(cid)}当场倒下，因为过于强烈的痛楚失去了意识。`);
     } else if (tflag(895) === 3) {
       // 恐怖失神
@@ -346,7 +346,7 @@ async function passout_text() {
         era.print('「不行了～～～～！！！…放、放过……我……吧」');
       }
       // 空内容输出落在上一行已收行之后 → 真空行
-      era.print('');
+      era.println();
       era.print(`…${chara_name(cid)}当场倒下，因为过于强烈的恐惧失去了意识`);
     } else if (tflag(895) === 4) {
       // 快感 + 苦痛
@@ -354,7 +354,7 @@ async function passout_text() {
         era.print('「噢哈啊啊啊啊啊啊啊！！…放、放过……我……吧」');
       }
       // 空内容输出落在上一行已收行之后 → 真空行
-      era.print('');
+      era.println();
       era.print(`…${chara_name(cid)}全身抽搐，当场倒下了，`);
       era.print('被快感和痛楚同时冲击，失去了意识。');
     } else if (tflag(895) === 6) {
@@ -363,7 +363,7 @@ async function passout_text() {
         era.print('「不行了～～～～！！！…放、放过……我……吧」');
       }
       // 空内容输出落在上一行已收行之后 → 真空行
-      era.print('');
+      era.println();
       era.print(`…${chara_name(cid)}全身抽搐，当场倒下了，`);
       era.print('受不了无法忍耐的痛楚和恐惧，失去了意识。');
     } else if (tflag(896) === 3 && tflag(897) === 3 && tflag(898) === 3) {
@@ -375,7 +375,7 @@ async function passout_text() {
       // 此处原样保留被注释掉的 TFLAG:200 = 12 / 调 SELF_KOJO——头注
     } else {
       // 空内容输出落在上一行已收行之后 → 真空行
-      era.print('');
+      era.println();
       era.print(`${chara_name(cid)}依然未醒来。`);
     }
   }

@@ -437,7 +437,7 @@ async function ntr_play(cid, rand = default_rand) {
 
 async function ntr_video(cid, rand = default_rand) {
   if (EraChara.get(cid).cflag.get(1) !== 9) return 0;
-  era.print('');
+  era.println();
   if (rand(6) === 0 && EraChara.get(cid).talent.get(153) === 0 && cid > 0) {
     era.print(`狂王命令${chara_name(cid)}去封印魔王，`);
     await era.printAndWait(`${chara_name(cid)}往地下城出发了。`);
@@ -487,7 +487,7 @@ async function ntr_video(cid, rand = default_rand) {
 async function ntr_child_birth(rand = default_rand) {
   const target = era_flag.target;
   const name = chara_name(target);
-  era.print('');
+  era.println();
   await era.printAndWait('从狂王处收到了水晶球。');
   // TALENT:122 = 男人
   if (EraChara.get(target).talent.get(122)) {

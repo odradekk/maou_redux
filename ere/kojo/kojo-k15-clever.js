@@ -175,7 +175,7 @@ async function handle_train() {
       await era.printAndWait('');
       await k15_event_train_kojo['event-train-5']({ TARGET: target_name });
     }
-    await era.print('');
+    era.println();
     await k15_event_train_kojo['event-train-6']({ SELF: sc() });
     if (
       !(
@@ -962,14 +962,14 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).abl.get(16) == 5 &&
         (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 3);
       } else if (
@@ -1040,7 +1040,7 @@ async function dog_kojo_15(rand) {
         (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
-          await era.print('');
+          era.println();
         } else if (rand_n(3) == 0) {
           await era.printAndWait('');
         } else if (rand_n(2) == 0) {
@@ -1068,7 +1068,7 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(335, 3);
       } else if (
@@ -1111,7 +1111,7 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).abl.get(16) == 5 &&
         (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -5613,7 +5613,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(16) == 5 &&
         (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&

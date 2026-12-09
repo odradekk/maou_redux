@@ -757,7 +757,7 @@ async function chastity_key() {
   era.print(`就再也无法打开${chara_name(0)}的贞操带了。`);
   era.print('丢掉钥匙，而且也没有后备匙，钥匙真的再也找不回来了哦！');
   for (;;) {
-    era.print(''); // 空行
+    era.println(); // 空行
     era.print(`当真当真要把${chara_name(era_flag.target)}贞操带的钥匙丢掉吗？`);
     era.printButton('- 丢掉！', 0);
     era.printButton('- 不丢。', 1);

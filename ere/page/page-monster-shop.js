@@ -272,8 +272,8 @@ async function monster_shop(rand) {
     // CALL SHOW_CHARA_INFO, A, -2（真身；-2 = 贡品信息页。rand 一路透传：标题的身体数据生成吃随机）
     await show_chara_info(a, -2, rand);
     era.print(`确定要召唤${chara_name(a)}么？`);
-    era.print('');
-    era.print('');
+    era.println();
+    era.println();
     // [0] 就是 他/她 了 [1] 再换一个（花费1500）→ 按钮
     const gender_word = talent(a, 122) !== 0 ? '他' : '她';
     era.printButton(`就是${gender_word}了`, 0);
@@ -507,7 +507,7 @@ async function buy_follower({ show, rand }) {
     print_button_grid(pick_items, COLUMNS);
     era.drawLine({ isSolid: true });
     era.printButton('返回', BACK_KEY);
-    era.print('');
+    era.println();
 
     const result = await era.input();
     if (result === BACK_KEY) {

@@ -1372,14 +1372,14 @@ async function dog_kojo_11(rand) {
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch === 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch === 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 3);
       } else if (
@@ -1450,7 +1450,7 @@ async function dog_kojo_11(rand) {
         (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch === 2)
       ) {
         if (rand_n(4) === 0) {
-          await era.print('');
+          era.println();
         } else if (rand_n(3) === 0) {
           await era.printAndWait('');
         } else if (rand_n(2) === 0) {
@@ -1478,7 +1478,7 @@ async function dog_kojo_11(rand) {
         EraChara.get(target).mark.get(2) === 3 &&
         (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch === 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(335, 3);
       } else if (
@@ -1521,7 +1521,7 @@ async function dog_kojo_11(rand) {
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch === 2)
       ) {
-        await era.print('');
+        era.println();
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -2466,21 +2466,21 @@ async function dungeon_ryouzyoku_after_k11() {
     });
 
     if (EraChara.get(target).exp.get(1) > 20) {
-      await era.print('');
+      era.println();
       await k11_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-2']({
         TARGET: target_name,
       });
     }
 
     if (EraChara.get(target).exp.get(22) > 20) {
-      await era.print('');
+      era.println();
       await k11_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-3']({
         TARGET: target_name,
       });
     }
 
     if (EraChara.get(target).exp.get(20) > 20) {
-      await era.print('');
+      era.println();
       await k11_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-4']({
         TARGET: target_name,
       });
@@ -2491,28 +2491,28 @@ async function dungeon_ryouzyoku_after_k11() {
     });
 
     if (EraChara.get(target).exp.get(0) > 20) {
-      await era.print('');
+      era.println();
       await k11_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-6']({
         TARGET: target_name,
       });
     }
 
     if (EraChara.get(target).exp.get(1) > 20) {
-      await era.print('');
+      era.println();
       await k11_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-7']({
         TARGET: target_name,
       });
     }
 
     if (EraChara.get(target).exp.get(22) > 20) {
-      await era.print('');
+      era.println();
       await k11_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-8']({
         TARGET: target_name,
       });
     }
 
     if (EraChara.get(target).exp.get(20) > 20) {
-      await era.print('');
+      era.println();
       await k11_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-9']({
         TARGET: target_name,
       });
@@ -2976,7 +2976,7 @@ async function gohoubi_after_koujo_k11(cid, choice) {
 /** 迎击失败惩罚各档均为空；6/7 使用 PRINT，其余使用 PRINTFORMW。 */
 async function osioki_koujo_k11(cid, choice) {
   if (choice === 6 || choice === 7) {
-    await era.print('');
+    era.println();
   } else if (choice >= 0 && choice <= 9) {
     await era.printAndWait('');
   }

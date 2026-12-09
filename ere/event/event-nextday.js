@@ -854,7 +854,7 @@ async function dog_walk(rand = default_rand) {
   let walking = list.length - 1; // DOG_WALKING = CHARANUM - 1（下标）
   if (walking === 0) {
     // 奴隷がいなければ你が散歩
-    era.print('');
+    era.println();
     await era.printAndWait('你带了野狗去散步。'); // %SAVESTR:0% = 魔王
     return 0;
   }
@@ -871,7 +871,7 @@ async function dog_walk(rand = default_rand) {
   ) {
     walking = 0;
   }
-  era.print('');
+  era.println();
 
   const cid = picked();
   era_flag.target = cid; // TARGET = DOG_WALKING
@@ -1330,7 +1330,7 @@ async function event_mazoku(cid) {
     await era.printAndWait(
       `${name}学会了如何用自己的肉体作为武器。获得了【${talent_name(481)}】。`,
     );
-    era.print(''); // PRINTFORML（空行）
+    era.println(); // PRINTFORML（空行）
   } else {
     EraChara.get(cid).talent.set(322, 140); // インプ
     EraChara.get(cid).talent.set(314, 9);
@@ -1343,7 +1343,7 @@ async function event_mazoku(cid) {
     await era.printAndWait(
       `${name}学会了如何破坏敌人防护。获得了【${talent_name(482)}】。`,
     );
-    era.print(''); // PRINTFORML（空行）
+    era.println(); // PRINTFORML（空行）
   }
 
   await era.waitAnyKey();

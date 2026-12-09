@@ -24,6 +24,7 @@ const {
   register_handlers,
 } = require('./helpers/event-registration');
 const { preset_chara_0, preset_chara_17 } = require('./helpers/chara');
+const { text_lines_with_blanks } = require('./helpers/blank-lines');
 
 const LILY = 24; // Chara24.yml「名前」「呼び名」= 莉莉
 const MAO = 17; // preset_chara_17（K5 マオ）
@@ -6863,7 +6864,7 @@ test('GOHOUBI_AFTER 与 OSIOKI：choice 透传并保留空输出', async () => {
   } = require('./helpers/kojo-families');
   await gohoubi_after_koujo_family.call(11, { args: [LILY, 2] });
   await osioski_koujo_family.call(11, { args: [LILY, 6] });
-  assert.deepEqual(fixture.text_lines().slice(-2), ['', '']);
+  assert.deepEqual(text_lines_with_blanks(fixture).slice(-2), ['', '']);
 });
 
 test('AEGI：阴道与肛门词库按 RAND:56 取对应首尾条目', () => {

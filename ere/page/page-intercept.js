@@ -177,7 +177,7 @@ function draw_settings(select, floor, work, item_get) {
     `道具的补给　　- ${item_get === 1 ? `全副整装(要${EQUIP_COST}G)` : '裸奔吧，奴隶！'}`,
     2,
   );
-  era.print('');
+  era.println();
   // SETCOLORBYNAME DarkSeaGreen → RESETCOLOR（只染这一枚按钮）
   era.printButton('去吧！皮卡丘！', GO_KEY, { color: DARK_SEA_GREEN });
   era.printButton('返回', LIST_BACK_KEY);

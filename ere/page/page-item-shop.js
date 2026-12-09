@@ -1058,7 +1058,7 @@ async function technique_of_master(f) {
     return 1;
   }
   era_flag.skill_talent_item_count = era_flag.skill_talent_item_count + 1;
-  era.print(''); // 空行
+  era.println(); // 空行
   const remaining = f - (era_flag.skill_talent_item_count || 0);
   era.print(`为了提高技巧LV，需要 ${remaining} 个。`);
   era.print('买光剩余的吗？');

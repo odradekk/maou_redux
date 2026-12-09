@@ -193,7 +193,7 @@ async function ryouzyoku(arg, rand) {
   // VIRGIN = TALENT:ARG:0 —— 死变量（#DIM 声明后全文件无读取，见文件头）
   // PRINTFORML %SAVESTR:ARG%将被凌辱――
   await era.print(`${chara_name(arg)}将被凌辱――`);
-  await era.print('');
+  era.println();
   era.drawLine();
 
   // 立绘（CALL CHA_IMG2，未实现——见文件头）
@@ -201,7 +201,7 @@ async function ryouzyoku(arg, rand) {
   show_data(arg); // （真身）
   // 是 `IF 立绘` 分支里的空 PRINT（未实现），不带后缀不换行，与下面的
   // PRINTL 同属一行——合起来仍是空行。
-  await era.print('');
+  era.println();
 
   // 选择循环：旁观凌辱 / 不要凌辱（升格为按钮，正文不写 [编号]
   // 引擎按 showAcc 拼；「-」是原文的一部分
@@ -367,7 +367,7 @@ async function ryouzyoku(arg, rand) {
       }
     }
 
-    await era.print('');
+    era.println();
     mon_count += 1;
   }
 
@@ -3403,13 +3403,13 @@ async function pc_ryou(arg0, arg1, rand) {
   // 显示插值在脚本里即为 0（JS 侧 mon_num 参数缺省 0，行为一致）。
   const mon_num = 0;
 
-  await era.print('');
+  era.println();
   era.drawLine();
-  await era.print('');
+  era.println();
 
   // 立绘（CALL CHA_IMG2(ARG:1)，未实现——见文件头；:2355 的
   // PRINTL 空格行并入占位注释，不单独输出
-  await era.print('');
+  era.println();
 
   // 选择循环：旁观凌辱 / 不要凌辱（升格为按钮；注释此前误写成
   // 主框架的两行，文本相同故测试没红
@@ -4050,7 +4050,7 @@ async function pc_ryou(arg0, arg1, rand) {
       }
     }
     await era.waitAnyKey(); // WAIT（REPEAT 内）
-    await era.print('');
+    era.println();
   }
 
   // 收尾百合判定
@@ -4065,7 +4065,7 @@ async function pc_ryou(arg0, arg1, rand) {
   }
 
   await era.waitAnyKey();
-  await era.print('');
+  era.println();
   return 0;
 }
 
@@ -4128,7 +4128,7 @@ async function victory_ryouzyoku(arg = -1, rand) {
   // FAILY/GIANT/BEAST/BRAIN/HORSE）原本是注释（死代码，不实现——结构
   // 注释保留。
 
-  await era.print('');
+  era.println();
   return 0;
 }
 

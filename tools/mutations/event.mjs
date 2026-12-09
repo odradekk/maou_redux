@@ -3332,7 +3332,7 @@ export default [
   {
     desc: 'M12118 魔族化 152 支的空行删除（前一句已收尾，空行由它来）',
     file: 'ere/event/event-nextday.js',
-    find: "    era.print(''); // PRINTFORML（空行）\n  } else {",
+    find: '    era.println(); // PRINTFORML（空行）\n  } else {',
     replace: '    // 变异：末句后的空行删除\n  } else {',
     tests: ['event-nextday'],
     must_mention: '末句的空行在末句之后（末尾恰有一个空行）',
@@ -3340,7 +3340,7 @@ export default [
   {
     desc: 'M12119 魔族化 140 支的空行删除（前一句已收尾，空行由它来）',
     file: 'ere/event/event-nextday.js',
-    find: "    era.print(''); // PRINTFORML（空行）\n  }\n",
+    find: '    era.println(); // PRINTFORML（空行）\n  }\n',
     replace: '    // 变异：末句后的空行删除\n  }\n',
     tests: ['event-nextday'],
     must_mention: '末句的空行在末句之后（末尾恰有一个空行）',
@@ -3359,7 +3359,7 @@ export default [
   {
     desc: 'M12128 初调教开场的空行删除（开场句已收尾，空行由它来）',
     file: 'ere/event/event-beforetrain.js',
-    find: "    era.print(''); // 空行：开场句已收尾，此行补空行",
+    find: '    era.println(); // 空行：开场句已收尾，此行补空行',
     replace: '    // 变异：初调教开场的空行删除',
     tests: ['event-beforetrain'],
     must_mention: '初调教开场：这一行之后是真空行（不许删）',

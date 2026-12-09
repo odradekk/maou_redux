@@ -109,7 +109,7 @@ async function pritrain_message() {
   // 初調教時
   if (train_count === 1) {
     first_train_kojo.opening({ ...kojo_dict(target), SHE: she(target) });
-    era.print(''); // 空行：开场句已收尾，此行补空行
+    era.println(); // 空行：开场句已收尾，此行补空行
 
     if ((era_flag.clothing_system || 0) !== 0) {
       pritrain_message_clothed(target);
@@ -119,7 +119,7 @@ async function pritrain_message() {
 
     if (EraChara.get(target).talent.get(23)) {
       // 容易好奇/好奇心
-      era.print(''); // 空行：好奇分支的对比句之前补空行
+      era.println(); // 空行：好奇分支的对比句之前补空行
       first_train_kojo.curiosity(kojo_dict(target));
     }
 
@@ -322,7 +322,7 @@ async function pritrain_message() {
   if (assi > 0) {
     const assi_name = chara_name(assi);
     const player_name = chara_name(era_flag.player);
-    era.print('');
+    era.println();
     if (
       EraChara.get(assi).talent.get(76) &&
       (EraChara.get(assi).abl.get(20) || 0) >= 3

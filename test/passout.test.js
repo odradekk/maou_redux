@@ -31,6 +31,7 @@ const {
   register_handlers,
 } = require('./helpers/event-registration');
 const { join_slave_chara, preset_chara_0 } = require('./helpers/chara');
+const { text_lines_with_blanks } = require('./helpers/blank-lines');
 
 const { load_engine_bundle } = require('./helpers/engine-bundle');
 
@@ -336,7 +337,7 @@ test('895 = 1 快感失神文案（口塞 45 = 0 时四行）', async () => {
   fixture.store.set('tflag:895', 1);
   fixture.store.set('tflag:899', 1);
   await passout.passout_text();
-  assert.deepEqual(fixture.text_lines(), [
+  assert.deepEqual(text_lines_with_blanks(fixture), [
     '「噢哈啊啊啊啊啊啊啊！！…啊啊……哈……喔…♪」',
     '',
     '…绝顶的快感令温妮全身抽搐，当场倒下了，',
@@ -350,7 +351,7 @@ test('895 = 2 苦痛失神；口塞（tequip:45 = 1）吞掉首行台词', async
   fixture.store.set('tflag:899', 1);
   fixture.store.set('tequip:31:45', 1);
   await passout.passout_text();
-  assert.deepEqual(fixture.text_lines(), [
+  assert.deepEqual(text_lines_with_blanks(fixture), [
     '',
     '…温妮当场倒下，因为过于强烈的痛楚失去了意识。',
   ]);
@@ -360,7 +361,7 @@ test('失神中无新触发（895 = 0）：依然未醒来', async () => {
   const { fixture, passout } = seed_world();
   fixture.store.set('tflag:899', 2);
   await passout.passout_text();
-  assert.deepEqual(fixture.text_lines(), ['', '温妮依然未醒来。']);
+  assert.deepEqual(text_lines_with_blanks(fixture), ['', '温妮依然未醒来。']);
 });
 
 test('#595 895 = 3/4/6 三档：台词行之后的真空行都在', async () => {
@@ -398,7 +399,11 @@ test('#595 895 = 3/4/6 三档：台词行之后的真空行都在', async () => 
     fixture.store.set('tflag:895', flag);
     fixture.store.set('tflag:899', 1);
     await passout.passout_text();
-    assert.deepEqual(fixture.text_lines(), expected, `895 = ${flag}`);
+    assert.deepEqual(
+      text_lines_with_blanks(fixture),
+      expected,
+      `895 = ${flag}`,
+    );
   }
 });
 

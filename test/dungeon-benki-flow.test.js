@@ -23,6 +23,7 @@ const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
 const { preset_chara_0, join_slave_chara } = require('./helpers/chara');
+const { text_lines_with_blanks } = require('./helpers/blank-lines');
 
 /** 所有掷骰恒 0（WALK = 0：不推进） */
 const zero = () => 0;
@@ -119,6 +120,8 @@ async function capture(fixture, run, spec, rounds) {
   return {
     rand_calls: t.calls,
     prints: fixture.text_lines(),
+    // #842 起 print('') 记成 println 的 br 条目；等键基线里的空行断言看这份
+    prints_with_blanks: text_lines_with_blanks(fixture),
     writes: fixture.var_writes.map((w) => [w.name, w.value]),
     waits: fixture.waits.length, // 含 printAndWait 的内部等待（#842 起与显式 waitAnyKey 同记录）
   };
@@ -991,7 +994,11 @@ for (const kase of BENKI_CASES) {
       kase.rounds,
     );
     assert.deepEqual(actual.rand_calls, kase.rand_calls, '随机上界的消费顺序');
-    assert.deepEqual(actual.prints, kase.prints, '输出行');
+    assert.deepEqual(
+      actual.prints_with_blanks,
+      kase.prints,
+      '输出行（空行按 println 的 br 条目计入）',
+    );
     assert.deepEqual(actual.writes, kase.writes, '变量写序列');
     assert.equal(actual.waits, kase.waits, '等键次数');
   });

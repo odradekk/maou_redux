@@ -1554,7 +1554,7 @@ async function dungeon_victory_k19(ctx, rand) {
   const rand_n = rand ?? default_rand;
   if (EraChara.get(a).talent.get(76) == 1) {
     await k19_dungeon_victory_kojo['dungeon-victory-1']();
-    await era.print('');
+    era.println();
 
     if (rand_n(2) == 0) {
       await k19_dungeon_victory_kojo['dungeon-victory-2']();
@@ -1573,7 +1573,7 @@ async function dungeon_victory_k19(ctx, rand) {
     }
   } else if (EraChara.get(a).talent.get(85) == 1) {
     await k19_dungeon_victory_kojo['dungeon-victory-6']({ SELF: sc() });
-    await era.print('');
+    era.println();
 
     if (rand_n(2) == 0) {
       await k19_dungeon_victory_kojo['dungeon-victory-7']({ SELF: sc() });
@@ -1592,7 +1592,7 @@ async function dungeon_victory_k19(ctx, rand) {
     }
   } else {
     await k19_dungeon_victory_kojo['dungeon-victory-11']();
-    await era.print('');
+    era.println();
 
     if (rand_n(2)) {
       await k19_dungeon_victory_kojo['dungeon-victory-12']({ SELF: sc() });
@@ -6038,7 +6038,7 @@ class KojoK19 extends KojoBase {
       } else {
         await k19_com_kojo['com-55-3']();
       }
-      await era.print('');
+      era.println();
 
       if (EraChara.get(target).tequip.get(11)) {
         await k19_com_kojo['com-55-4']({ TARGET: target_name });
@@ -6126,7 +6126,7 @@ class KojoK19 extends KojoBase {
         await k19_com_kojo['com-55-20']();
         EraChara.get(target).cflag.set(356, 2);
       }
-      await era.print('');
+      era.println();
 
       if (EraChara.get(target).tequip.get(11)) {
         await k19_com_kojo['com-55-21']({ TARGET: target_name });

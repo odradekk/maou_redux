@@ -2249,10 +2249,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2002 K7 初調教人间分档推进值错（CFLAG:201 = 1 改 2，#238）',
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: `    EraChara.get(target).cflag.set(201, 1);
-    await era.print('');`,
-    replace: `    EraChara.get(target).cflag.set(201, 2); // （变异）
-    await era.print('');`,
+    find: '    EraChara.get(target).cflag.set(201, 1);\n    era.println();',
+    replace:
+      '    EraChara.get(target).cflag.set(201, 2); // （变异）\n    era.println();',
     tests: ['kojo-k7-heart'],
     must_mention: '推进到 1',
     engine: true,
@@ -12397,11 +12396,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M4735 K11 OSIOKI choice 6 输出被跳过（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `  if (choice === 6 || choice === 7) {
-    await era.print('');
-  } else if (choice >= 0 && choice <= 9) {`,
+    find: '  if (choice === 6 || choice === 7) {\n    era.println();\n  } else if (choice >= 0 && choice <= 9) {',
     replace:
-      "  if (choice === 16 || choice === 7) {\n    await era.print('');\n  } else if (choice >= 0 && choice <= 9 && choice !== 6) { // 变异",
+      '  if (choice === 16 || choice === 7) {\n    era.println();\n  } else if (choice >= 0 && choice <= 9 && choice !== 6) { // 变异',
     tests: ['kojo-k11-lily'],
     engine: true,
     must_mention: 'GOHOUBI_AFTER 与 OSIOKI',
@@ -20869,9 +20866,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3102 K0 放置PLAY二次 PRINTL 空行被删（耗尽档应仍输出）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: `EraChara.get(target).cflag.set(356, 2);
-      }
-      era.print('');`,
+    find: 'EraChara.get(target).cflag.set(356, 2);\n      }\n      era.println();',
     replace: `        EraChara.get(target).cflag.set(356,  2);
       }
       // PRINTL 被删`,
@@ -28277,9 +28272,9 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12712 女版迷宫凌辱·主框架空行拆回两条（#624：立绘分支的空 PRINT 又占一行）',
     file: 'ere/kojo/kojo-dungeon-ravish.js',
-    find: "  // PRINTL 同属一行——合起来仍是空行。\n  await era.print('');",
+    find: '  // PRINTL 同属一行——合起来仍是空行。\n  era.println();',
     replace:
-      "  // PRINTL 同属一行——合起来仍是空行。\n  await era.print(''); // 变异：拆回\n  await era.print(''); // 变异：拆回",
+      '  // PRINTL 同属一行——合起来仍是空行。\n  era.println(); // 变异：拆回\n  era.println(); // 变异：拆回',
     tests: ['kojo-dungeon-ravish'],
     must_mention: '合成一条空行',
   },

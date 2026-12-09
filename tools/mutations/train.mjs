@@ -9828,16 +9828,16 @@ export default [
   {
     desc: 'M12058 com73 剪发菜单前的真空行移出 >100 分支（短发路径本应跳过它）',
     file: 'ere/system/train/com-assistant.js',
-    find: "    // 这条空行输出只在长发路径可达——短发（TALENT:302 ≤ 100）时整个\n    // 剪发菜单被跳过，故放在 >100 分支里\n    era.print('');\n  }\n\n  for (;;) {\n    era.print(`把${t_name}的头发弄成什么样子？`);",
+    find: '    // 这条空行输出只在长发路径可达——短发（TALENT:302 ≤ 100）时整个\n    // 剪发菜单被跳过，故放在 >100 分支里\n    era.println();\n  }\n\n  for (;;) {\n    era.print(`把${t_name}的头发弄成什么样子？`);',
     replace:
-      "  }\n  era.print(''); // 变异：真空行移出 >100 分支（短发也落空行）\n  for (;;) {\n    era.print(`把${t_name}的头发弄成什么样子？`);",
+      '  }\n  era.println(); // 变异：真空行移出 >100 分支（短发也落空行）\n  for (;;) {\n    era.print(`把${t_name}的头发弄成什么样子？`);',
     tests: ['com-assistant'],
     must_mention: '短发时菜单之前没有空行',
   },
   {
     desc: 'M12059 com73 剪发菜单前的真空行删除（它是真行，删掉即少一行）',
     file: 'ere/system/train/com-assistant.js',
-    find: "    // 这条空行输出只在长发路径可达——短发（TALENT:302 ≤ 100）时整个\n    // 剪发菜单被跳过，故放在 >100 分支里\n    era.print('');",
+    find: '    // 这条空行输出只在长发路径可达——短发（TALENT:302 ≤ 100）时整个\n    // 剪发菜单被跳过，故放在 >100 分支里\n    era.println();',
     replace: '    // 变异：真空行删除',
     tests: ['com-assistant'],
     must_mention: '菜单之前是那次裸输出的真空行',
@@ -9846,7 +9846,7 @@ export default [
   {
     desc: 'M12046 run_benki 开头的真空行删除（函数开头的空内容输出是真行）',
     file: 'ere/system/train/benki.js',
-    find: "  // —— 空行 + 分隔线 ——\n  // 开头的空内容输出只收尾上一行（前一条输出已收行）→ 真空行\n  era.print('');",
+    find: '  // —— 空行 + 分隔线 ——\n  // 开头的空内容输出只收尾上一行（前一条输出已收行）→ 真空行\n  era.println();',
     replace: '  // 变异：:50 的真空行删除',
     tests: ['benki'],
     must_mention: '函数开头的真空行在场',
@@ -9872,7 +9872,7 @@ export default [
   {
     desc: 'M12061 com110 菜单页的真空行删除（菜单已收行，它是真行）',
     file: 'ere/system/train/com-cloth.js',
-    find: "      // 移动到撕破衣服；菜单输出已经结束当前行，\n      // 此处再输出一个空行。\n      era.print('');",
+    find: '      // 移动到撕破衣服；菜单输出已经结束当前行，\n      // 此处再输出一个空行。\n      era.println();',
     replace: '      // 变异：:313 的真空行删除',
     tests: ['com-cloth'],
     must_mention: 'com111 菜单之前是那次裸输出的真空行',
@@ -9880,7 +9880,7 @@ export default [
   {
     desc: 'M12062 com110 撕破页的真空行删除（各分支输出已收行，它是真行）',
     file: 'ere/system/train/com-cloth.js',
-    find: "    era.print(''); // 各分支输出已结束当前行，再补一个空行",
+    find: '    era.println(); // 各分支输出已结束当前行，再补一个空行',
     replace: '    // 变异：:321 的真空行删除',
     tests: ['com-cloth'],
     must_mention: 'com110 重绘前有空行',
@@ -9896,7 +9896,7 @@ export default [
   {
     desc: 'M12064 passout 快感失神的真空行删除（台词行已收行）',
     file: 'ere/system/train/passout.js',
-    find: "        era.print('「噢哈啊啊啊啊啊啊啊！！…啊啊……哈……喔…♪」');\n      }\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.print('');",
+    find: "        era.print('「噢哈啊啊啊啊啊啊啊！！…啊啊……哈……喔…♪」');\n      }\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.println();",
     replace: `        era.print('「噢哈啊啊啊啊啊啊啊！！…啊啊……哈……喔…♪」');
       }
       // 变异：:244 的真空行删除`,
@@ -9906,7 +9906,7 @@ export default [
   {
     desc: 'M12065 passout 未醒分支的真空行删除（分支外的空内容输出）',
     file: 'ere/system/train/passout.js',
-    find: "    } else {\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.print('');",
+    find: '    } else {\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.println();',
     replace: `    } else {
       // 变异：:280 的真空行删除`,
     tests: ['passout'],
@@ -9915,7 +9915,7 @@ export default [
   {
     desc: 'M12066 com111 真空行删除（撕破分支已收行，它是真行）',
     file: 'ere/system/train/com-cloth.js',
-    find: "    era.print(''); // 撕破分支输出已结束当前行，再补一个空行",
+    find: '    era.println(); // 撕破分支输出已结束当前行，再补一个空行',
     replace: '    // 变异：:166 的真空行删除',
     tests: ['com-cloth'],
     must_mention: '那次裸输出的真空行',
@@ -9923,7 +9923,7 @@ export default [
   {
     desc: 'M12067 passout 苦痛失神的真空行删除（台词行已收行）',
     file: 'ere/system/train/passout.js',
-    find: "      // 恐怖失神\n      if (gagged()) {\n        era.print('「不行了～～～～！！！…放、放过……我……吧」');\n      }\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.print('');",
+    find: "      // 恐怖失神\n      if (gagged()) {\n        era.print('「不行了～～～～！！！…放、放过……我……吧」');\n      }\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.println();",
     replace: `      // 恐怖失神
       if (gagged()) {
         era.print('「不行了～～～～！！！…放、放过……我……吧」');

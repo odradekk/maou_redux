@@ -27,6 +27,7 @@ const { test } = require('node:test');
 const { create_era_fixture } = require('./helpers/era-fixture');
 const { load_modules } = require('./helpers/event-registration');
 const { preset_chara_0, join_slave_chara } = require('./helpers/chara');
+const { text_lines_with_blanks } = require('./helpers/blank-lines');
 
 // RAND:N 定值序：draws 依次被消费，越界取模
 const seq_rand =
@@ -619,7 +620,7 @@ test('#624 RYOUZYOKU 主框架：立绘分支的空 PRINT 与 PRINTL 合成一�
   const mod = fixture_module(fixture);
   fixture.era.input = async () => 0;
   await mod.ryouzyoku(31, seq_rand(0));
-  const lines = fixture.text_lines();
+  const lines = text_lines_with_blanks(fixture);
   assert.deepEqual(lines.slice(0, 4), [
     '冒险者将被凌辱――',
     '', // PRINTL

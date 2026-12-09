@@ -80,8 +80,8 @@ async function ending_1() {
   era.print('｜　　　　　因为这样很有趣，哈哈哈哈。魔王这么说着　　　　　｜');
   era.print('｜　　　　这些女孩实际上已经不是勇者，而是魔王的祭品　　　　｜');
   era.print('└─────────────────────────────┘');
-  era.print('');
-  era.print('');
+  era.println();
+  era.println();
 
   // ADDCHARA 35（菲娅）→ add_chara_ex → char_init。
   // add_chara_ex 分发 EX_TALENT:104 = 菲娅（已实现）

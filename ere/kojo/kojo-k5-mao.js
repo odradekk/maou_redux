@@ -467,7 +467,7 @@ async function k5_kojo2(rand) {
         TARGET: target_name,
         MASTER: master_name,
       });
-      await era.print('');
+      era.println();
     }
 
     if (era_flag.clothing_system !== 0) {
@@ -1834,7 +1834,7 @@ async function dungeon_victory_k5(ctx, rand) {
 
   if (EraChara.get(a).talent.get(76) === 1) {
     await k5_dungeon_victory_kojo['dungeon-victory-1']();
-    await era.print('');
+    era.println();
 
     if (rand_n(3) === 0) {
       await k5_dungeon_victory_kojo['dungeon-victory-2']();
@@ -1859,7 +1859,7 @@ async function dungeon_victory_k5(ctx, rand) {
     }
   } else {
     await k5_dungeon_victory_kojo['dungeon-victory-7']();
-    await era.print('');
+    era.println();
 
     if (rand_n(3) === 0) {
       await k5_dungeon_victory_kojo['dungeon-victory-8']();
@@ -6873,7 +6873,7 @@ class KojoK5 extends KojoBase {
       } else {
         await k5_com_kojo['com-55-3']();
       }
-      await era.print('');
+      era.println();
 
       if (EraChara.get(target).tequip.get(11)) {
         await k5_com_kojo['com-55-4']({ TARGET: target_name });
@@ -6958,7 +6958,7 @@ class KojoK5 extends KojoBase {
         await k5_com_kojo['com-55-20']();
         EraChara.get(target).cflag.set(356, 2);
       }
-      await era.print('');
+      era.println();
 
       if (EraChara.get(target).tequip.get(11)) {
         await k5_com_kojo['com-55-21']({ TARGET: target_name });
@@ -7401,7 +7401,7 @@ class KojoK5 extends KojoBase {
 
     if (EraChara.get(target).cflag.get(348) === 0) {
       if (era_flag.assi > 0 && era_flag.assiplay) {
-        await era.print('');
+        era.println();
       } else if (EraChara.get(target).talent.get(76) === 1) {
         if (EraChara.get(target).cflag.get(7) & P) {
           await k5_com_kojo['com-87-1']({ TARGET: target_name });
@@ -7500,7 +7500,7 @@ class KojoK5 extends KojoBase {
       return 0;
     } else {
       if (era_flag.assi > 0 && era_flag.assiplay) {
-        await era.print('');
+        era.println();
       } else if (
         EraChara.get(target).talent.get(76) === 1 &&
         (EraChara.get(target).cflag.get(348) <= 3 || era_flag.kojo_switch === 2)

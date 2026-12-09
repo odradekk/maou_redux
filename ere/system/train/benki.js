@@ -137,7 +137,7 @@ async function run_benki(arg, rand_n = default_rand) {
 
   // —— 空行 + 分隔线 ——
   // 开头的空内容输出只收尾上一行（前一条输出已收行）→ 真空行
-  era.print('');
+  era.println();
   era.drawLine();
 
   // FLAG:62 = -1（行动内容初始）

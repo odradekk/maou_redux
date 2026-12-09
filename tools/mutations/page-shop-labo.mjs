@@ -619,7 +619,7 @@ export default [
   make(
     11872,
     'LABO_PAGE4 的真空行删除（这里的 PRINTL 是独立的一行，不是收尾）',
-    "  era.print('');\n  era.print('□洗脑 （助手用）');",
+    "  era.println();\n  era.print('□洗脑 （助手用）');",
     "  // 变异：:272 的真空行删除\n  era.print('□洗脑 （助手用）');",
     '独立 PRINTL 仍是一个真空行',
   ),

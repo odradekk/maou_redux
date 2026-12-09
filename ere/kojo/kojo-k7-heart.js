@@ -115,14 +115,14 @@ async function handle_train() {
         TARGET: target_name,
         PLAYER: player_name,
       });
-      await era.print('');
+      era.println();
       await k7_event_train_kojo['event-train-3']({
         TARGET: target_name,
         PLAYER: player_name,
       });
     }
     EraChara.get(target).cflag.set(201, 1);
-    await era.print('');
+    era.println();
     await k7_event_train_kojo['event-train-4']({ TARGET: target_name });
     return 1;
   } else if (
@@ -1545,14 +1545,14 @@ async function dog_kojo_7(rand) {
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 3);
       } else if (
@@ -1623,7 +1623,7 @@ async function dog_kojo_7(rand) {
         (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
-          await era.print('');
+          era.println();
         } else if (rand_n(3) == 0) {
           await era.printAndWait('');
         } else if (rand_n(2) == 0) {
@@ -1651,7 +1651,7 @@ async function dog_kojo_7(rand) {
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(335, 3);
       } else if (
@@ -1694,7 +1694,7 @@ async function dog_kojo_7(rand) {
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -5991,7 +5991,7 @@ class KojoK7 extends KojoBase {
         }
 
         if (EraChara.get(target).tequip.get(57)) {
-          await era.print('');
+          era.println();
 
           if (EraChara.get(target).abl.get(17) >= 1) {
             if (EraChara.get(target).talent.get(76) == 1) {
@@ -6059,7 +6059,7 @@ class KojoK7 extends KojoBase {
             }
           }
           if (EraChara.get(target).tequip.get(57)) {
-            await era.print('');
+            era.println();
 
             if (EraChara.get(target).abl.get(17) >= 1) {
               if (EraChara.get(target).talent.get(76) == 1) {
@@ -6103,7 +6103,7 @@ class KojoK7 extends KojoBase {
         }
 
         if (EraChara.get(target).tequip.get(57)) {
-          await era.print('');
+          era.println();
 
           if (EraChara.get(target).abl.get(17) >= 1) {
             if (EraChara.get(target).talent.get(76) == 1) {
@@ -6351,7 +6351,7 @@ class KojoK7 extends KojoBase {
       }
 
       if (EraChara.get(target).tequip.get(57)) {
-        await era.print('');
+        era.println();
 
         if (EraChara.get(target).abl.get(17) >= 1) {
           if (EraChara.get(target).talent.get(76) == 1) {
@@ -6774,7 +6774,7 @@ class KojoK7 extends KojoBase {
       EraChara.get(target).cflag.set(330, 1);
 
       if (EraChara.get(target).tequip.get(57)) {
-        await era.print('');
+        era.println();
 
         if (EraChara.get(target).abl.get(17) >= 1) {
           if (EraChara.get(target).talent.get(76) == 1) {
@@ -6870,7 +6870,7 @@ class KojoK7 extends KojoBase {
       }
 
       if (EraChara.get(target).tequip.get(57)) {
-        await era.print('');
+        era.println();
 
         if (EraChara.get(target).abl.get(17) >= 1) {
           if (EraChara.get(target).talent.get(76) == 1) {
@@ -8453,7 +8453,7 @@ class KojoK7 extends KojoBase {
         EraChara.get(target).cflag.set(356, 2);
       }
     }
-    await era.print('');
+    era.println();
 
     if (EraChara.get(target).tequip.get(11)) {
       await k7_com_kojo['com-55-9']({ TARGET: target_name });
@@ -9087,7 +9087,7 @@ class KojoK7 extends KojoBase {
       return 0;
     } else {
       if (era_flag.assi > 0 && era_flag.assiplay) {
-        await era.print('');
+        era.println();
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(348) <= 3 || era_flag.kojo_switch == 2)

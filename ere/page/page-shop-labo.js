@@ -759,7 +759,7 @@ async function block_feeling() {
     // 选部位（GOTO PART_TOP 的循环）
     for (;;) {
       era.print(`封锁${savestr(cid)}哪个部位？`);
-      era.print('');
+      era.println();
 
       // 四个部位的按钮（已封锁 = bit2，以灰显标注）
       for (const part of block_feeling_rows(cid)) {
@@ -774,7 +774,7 @@ async function block_feeling() {
           era.printButton(part.label, part.pid);
         }
       }
-      era.print('');
+      era.println();
       era.printButton('选择角色', 9); // [9] 选择角色
       era.drawLine(); // DRAWLINE
       era.printButton('- 取消', LABO_BACK_KEY);
@@ -796,7 +796,7 @@ async function block_feeling() {
       }
       era.print('　　此项改造属于小白鼠专用，魔王表示一但实行就无法逆转');
       era.print('　　确定要执行？');
-      era.print('');
+      era.println();
       era.printButton('　　　- 走你！', 0);
       era.printButton('　　　- 容我三思……', 1);
       const answer = await era.input();
@@ -804,7 +804,7 @@ async function block_feeling() {
         const line = apply_block_feeling(cid, pid); // TALENT:CID:(PID*2+101) |= 2
         pay(20000);
         await era.printAndWait(line);
-        era.print('');
+        era.println();
       }
       if (era_flag.money >= 20000) {
         continue;
@@ -1442,9 +1442,9 @@ async function penis_remodel() {
 
 /** 第 1 页的文本行 */
 function labo_page1() {
-  era.print('');
+  era.println();
   era.print('□肉体改造');
-  era.print('');
+  era.println();
   era.printButton('- 丰胸改造               （20000点）', 0);
   era.printButton('- 平胸改造               （10000点）', 1);
   era.printButton('- 加入母乳体质           （50000点）', 2);
@@ -1461,9 +1461,9 @@ function labo_page1() {
 
 /** 第 2 页的文本行 */
 function labo_page2() {
-  era.print('');
+  era.println();
   era.print('□肉体改造');
-  era.print('');
+  era.println();
   era.printButton('- 处女膜再生术           （100000点）', 12);
   era.printButton('- 施加私处封印           （10000点）', 13);
   era.printButton('- 解除私处封印           （10000点）', 14);
@@ -1483,7 +1483,7 @@ function labo_page2() {
 /** 第 3 页的文本行 */
 function labo_page3() {
   era.print('□其他');
-  era.print('');
+  era.println();
   if ((era_item.tentacle_creature.count || 0) === 0) {
     era.printButton('- 购买触手生物           （50000点）', 50);
   }
@@ -1508,17 +1508,17 @@ function labo_page3() {
 
 /** 第 4 页的文本行 */
 function labo_page4() {
-  era.print('');
+  era.println();
   era.print('□战斗');
-  era.print('');
+  era.println();
   era.printButton('- HP＋10                 （5000点）', 70);
   era.printButton('- 气力＋10               （5000点）', 71);
   era.printButton('- 攻击＋1                （5000点）', 72);
   era.printButton('- 防御＋1                （5000点）', 73);
   era.printButton('- 赋予魔法耐性           （50000点）', 74);
-  era.print('');
+  era.println();
   era.print('□洗脑 （助手用）');
-  era.print('');
+  era.println();
   era.printButton('-【无视污垢】            （5000点）', 30);
   era.printButton('-【早泄】                （8000点）', 31);
   era.printButton('-【幼稚】                （10000点）', 32);
