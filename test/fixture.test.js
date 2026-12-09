@@ -957,15 +957,22 @@ test('printAndWait 输出计入 lines', async () => {
   assert.deepEqual(fixture.text_lines(), ['按任意键继续']);
 });
 
-test('printAndWait 不进 waits（注入点对等待的观测统一走显式 waitAnyKey）', async () => {
-  // 引擎 printAndWait = print + waitAnyKey 两步组合（app.asar 逐字）。夹具
-  // 有意不镜像内部等待：inputs_consumed / waits 只记录显式 waitAnyKey，
-  // 否则 kojo 全链的消费序列会把「打印+等」翻倍。这条钉住「故意不镜像」
-  // （#68 验收通则：已查实暂不镜像的判断本身要当成待测行为）。
-  const fixture = create_era_fixture();
-  await fixture.era.printAndWait('按任意键继续');
-  assert.deepEqual(fixture.waits, []);
-  assert.deepEqual(fixture.inputs_consumed, []);
+test('printAndWait 的内部等待与显式 print + waitAnyKey 记录一致（#842）', async () => {
+  // 引擎 printAndWait = print + waitAnyKey 两步组合（app.asar 逐字）。夹具把
+  // 内部等待按同一个 waitAnyKey 记录，两种写法在观测面上不可区分——批量替换
+  // 才不需要改任何断言。
+  const pair = create_era_fixture();
+  pair.era.print('按任意键继续');
+  await pair.era.waitAnyKey();
+
+  const combined = create_era_fixture();
+  await combined.era.printAndWait('按任意键继续');
+
+  assert.deepEqual(combined.waits, pair.waits);
+  assert.deepEqual(combined.inputs_consumed, pair.inputs_consumed);
+  assert.equal(combined.allow_wait, pair.allow_wait);
+  assert.equal(combined.era.getLineCount(), pair.era.getLineCount());
+  assert.deepEqual(combined.text_lines(), pair.text_lines());
 });
 
 test('waitAnyKey：无输出跳过；有输出才等键并清零', async () => {
@@ -1139,7 +1146,7 @@ test('等待重叠：printAndWait 的内部等待占窗口', async () => {
   fixture.set_inputs(1);
   await assert.rejects(() => fixture.era.input(), /漏写 await/);
   // 上一行的 rejects 只消费微任务，等待的窗口语义与记录面分离：
-  // printAndWait 从不进 waits / inputs_consumed（上方既有用例钉住）
+  // printAndWait 的记录在 waitAnyKey 等价位置（上方既有用例钉住）
 });
 
 test('等待重叠：无输出跳过的 waitAnyKey 不占窗口', async () => {

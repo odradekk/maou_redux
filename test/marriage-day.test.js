@@ -182,7 +182,8 @@ test('marriage_day_dog / marriage_day_you：身体分流写入不同经验，后
   you.fixture.store.set('talent:1:85', 1);
   await you.api.marriage_day_you(1, 3);
   assert.equal(you.fixture.store.get('exp:1:0'), 3);
-  assert.equal(you.fixture.waits.length, 1);
+  // #842 起 printAndWait 的内部等待与显式 waitAnyKey 同记录，总数含两部分
+  assert.equal(you.fixture.waits.length, 4);
 });
 
 test('orc_marriage_day / slime_marriage_day：种族正文按确定性随机源结算经验', async () => {
@@ -190,7 +191,8 @@ test('orc_marriage_day / slime_marriage_day：种族正文按确定性随机源�
   await orc.api.orc_marriage_day(1, 3, seq([0]));
   assert.equal(orc.fixture.store.get('exp:1:0'), 3);
   assert.equal(orc.fixture.store.get('exp:1:20'), 3);
-  assert.equal(orc.fixture.waits.length, 1);
+  // #842 起 printAndWait 的内部等待与显式 waitAnyKey 同记录，总数含两部分
+  assert.equal(orc.fixture.waits.length, 3);
 
   const slime = setup();
   slime.fixture.store.set('abl:1:11', 3);
