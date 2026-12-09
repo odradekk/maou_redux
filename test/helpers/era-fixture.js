@@ -238,6 +238,14 @@ function create_era_fixture() {
   //   print + waitAnyKey 两步组合）不进 inputs_consumed——注入点对「等待」的
   //   观测统一走显式 waitAnyKey 的记录，该契约由 fixture 用例钉住。
   let allow_wait = false;
+  // —— 全局默认文字色的镜像（#843）——
+  // 渲染层 app.vue：`U.register('setColor', e => defaultSetting.value.color = e)`，
+  // 文本格/文本行取色是 `safeUndefinedCheck(data.config.color, defaultSetting.color)`
+  // ——**只有 undefined 才回落到全局默认色**，'' 是有效值（CSS 视为不设色，
+  // 与未设色的显示一致）。这里照抄这条回退规则，让「输出实际会显示成什么颜色」
+  // 成为可断言的观察面；按钮格与进度条不消费全局色（app.vue 的按钮映射直接
+  // 取 data.config.color），故两者不查它。
+  let default_color;
   // 引擎 isContinue 由渲染层 input 回包的 continue 字段维护（右键快进态）；
   // 夹具的 take_input 只回纯值，以本旋钮代位（默认 false = 非快进）
   let is_continue = false;
@@ -327,11 +335,24 @@ function create_era_fixture() {
     return total_rows;
   };
 
-  const make_text_entry = (content) => ({
-    type: 'text',
-    text: normalize_content(content),
-    content,
-  });
+  // 文本行的有效颜色（#843）：显式 config.color 优先，undefined 才回落到
+  // 全局默认色。'' 与 undefined 在渲染上都等于「不设色」，但记录层按引擎的
+  // 实际取值保留（'' 是有效值，不归一成 undefined）。
+  const text_color = (config) =>
+    config?.color !== undefined ? config.color : default_color;
+
+  const make_text_entry = (content, config) => {
+    const entry = {
+      type: 'text',
+      text: normalize_content(content),
+      content,
+    };
+    const color = text_color(config);
+    if (color !== undefined) {
+      entry.color = color;
+    }
+    return entry;
+  };
 
   // 字典替换（#891，.kojo 的 %KEY%）：引擎 print / printAndWait / printButton 的
   // config.dict 是 [[RegExp, 替换串], …]（era.proxyKojo 把调用方的字典对象翻成
@@ -418,8 +439,15 @@ function create_era_fixture() {
   };
 
   // —— 输出 ——
+  // setColor 改的是渲染层的全局默认文字色（只影响之后的文本行/文本格，
+  // 见 default_color）。夹具镜像这份状态，#843 之后游戏代码不再调它；
+  // 调用本身仍进 calls，历史测试与回归取证都看得到。
+  era.setColor = (color) => {
+    calls.push({ api: 'setColor', args: [color] });
+    default_color = color;
+  };
   era.print = (content, config) =>
-    push_row([make_text_entry(apply_dict(content, config?.dict))]);
+    push_row([make_text_entry(apply_dict(content, config?.dict), config)]);
   // 引擎 printAndWait = print + await waitAnyKey()（app.asar 逐字），print
   // 刚置位 allowWait → 必等键 → 任何一次回传都清空合法输入集（#130）。
   // 内部等待自 #557 起占重叠窗口（同引擎的 IPC 往返），但观测面维持既定
@@ -427,7 +455,7 @@ function create_era_fixture() {
   era.printAndWait = async (content, config) => {
     begin_wait('printAndWait');
     const returned = push_row([
-      make_text_entry(apply_dict(content, config?.dict)),
+      make_text_entry(apply_dict(content, config?.dict), config),
     ]);
     input_rules.length = 0;
     // 内部等待在引擎里必然真等（print 刚置位 allowWait）并消费一次按键：
@@ -454,7 +482,8 @@ function create_era_fixture() {
     push_row([
       make_button_entry(apply_dict(content, config?.dict), accelerator, config),
     ]);
-  era.replaceText = (content) => replace_row([make_text_entry(content)]);
+  era.replaceText = (content, config) =>
+    replace_row([make_text_entry(content, config)]);
   // —— 多列输出族（#48 比对录制 + #68 Row 归并）：printMultiColumns /
   //    printInColRows 的 GridObject 逐格压平成既有条目类型（button/text/
   //    divider/image/progress），printImage 压 image 条目——比对关心的是
@@ -489,8 +518,9 @@ function create_era_fixture() {
       entry.grid_align = obj.config?.align;
       // 文本格的 config.color 直通渲染层（getTextObject 的
       // safeUndefinedCheck(data.config.color, …)）——按钮格有 color 记录，
-      // 不记它，占位格的灰色就无从断言
-      entry.color = obj.config?.color;
+      // 不记它，占位格的灰色就无从断言。未显式给 color 时按引擎规则回落到
+      // 全局默认色（#843，text_color 同款）
+      entry.color = text_color(obj.config);
       return entry;
     }
     if (obj?.type === 'divider') {
@@ -2209,6 +2239,8 @@ function create_era_fixture() {
     'endTrain',
     'removeCharacter',
     'quit',
+    // setColor 有专门实现（#843 镜像全局默认色，见输出段）
+    'setColor',
     // raw() 返回数据层的活视图（#902）：夹具自己实现，不走记录层
     'raw',
   ]);
