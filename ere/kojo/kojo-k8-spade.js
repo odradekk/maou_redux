@@ -3355,7 +3355,7 @@ async function ntr_koujo_k8(rand, p_arg = 0) {
       // 一整行：无后缀 PRINTFORM + IF/ELSE 的 PRINT
       // （互斥两支，各支自带收尾，块后没有共同的收行语句）（补查）。
       // 这一处只判 FLAG:500 == 0（与上文各处的 0 或 2 不同）
-      await era.print(
+      era.print(
         `${target_name}的蜜裂和肛门被` +
           (era_flag.crazylord_gender == 0
             ? `阴茎搅动着、精液不停的溢了出来………`
@@ -8461,7 +8461,7 @@ class KojoK8 extends KojoBase {
           // 同一行输出：无后缀 PRINTFORM + SIF 的 PRINTFORM + 收行
           // 的 PRINTFORML。SIF 条件提到语句外当条件、文本留在输出语句里
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
+          era.print(
             `${target_name}把自己的本名和至今为止的性经验` +
               (masturbation ? `甚至自慰时妄想的内容都` : '') +
               `微笑的娓娓道来……`,
@@ -8504,7 +8504,7 @@ class KojoK8 extends KojoBase {
             EraChara.get(target).abl.get(11) >= 5) &&
           era_tflag.get(60)
         ) {
-          await era.print(
+          era.print(
             talk_prefix +
               `刚和她交谈了几句、${target_name}就一边晃着腰，一边不停的说着猥琐的语言`,
           );
@@ -8516,7 +8516,7 @@ class KojoK8 extends KojoBase {
         ) {
           // 同一行输出：无后缀 PRINTFORM + IF/ELSEIF 的
           // PRINT（互斥两支）+ 收行的 PRINTFORML
-          await era.print(
+          era.print(
             talk_prefix +
               `刚和她交谈了几句、${target_name}就一边发出着` +
               (equip_pleasure ? `快乐的` : equip_pain ? `痛苦的` : '') +
@@ -8527,7 +8527,7 @@ class KojoK8 extends KojoBase {
           EraChara.get(target).talent.get(85) ||
           EraChara.get(target).abl.get(10) >= 5
         ) {
-          await era.print(
+          era.print(
             talk_prefix +
               `刚和她交谈了几句、${target_name}就毫无隔阂的回起话来`,
           );
@@ -8535,11 +8535,11 @@ class KojoK8 extends KojoBase {
           EraChara.get(target).param.get(4) >= PALAMLV[2] ||
           EraChara.get(target).abl.get(10) >= 3
         ) {
-          await era.print(
+          era.print(
             talk_prefix + `刚和她交谈了几句、${target_name}一点点的回起话来`,
           );
         } else {
-          await era.print(
+          era.print(
             talk_prefix +
               `刚和她说了几句话、${target_name}就好像认真的听了起来…`,
           );
@@ -8577,7 +8577,7 @@ class KojoK8 extends KojoBase {
           EraChara.get(target).abl.get(17) >= 5)
       ) {
         const masturbation = EraChara.get(target).abl.get(31) >= 3;
-        await era.print(
+        era.print(
           `${target_name}把自己的本名和至今为止的性经验` +
             (masturbation ? `、甚至自慰时妄想的内容都` : '') +
             `一边微笑一边喋喋不休的讲着……`,
@@ -8620,7 +8620,7 @@ class KojoK8 extends KojoBase {
           EraChara.get(target).abl.get(11) >= 5) &&
         era_tflag.get(60)
       ) {
-        await era.print(
+        era.print(
           talk_prefix +
             `刚和她交谈了几句、${target_name}就一边晃着腰，一边不停的说着猥琐的语言`,
         );
@@ -8631,7 +8631,7 @@ class KojoK8 extends KojoBase {
         EraChara.get(target).param.get(5) >= PALAMLV[4]
       ) {
         // 与上一段同型
-        await era.print(
+        era.print(
           talk_prefix +
             `刚和她交谈了几句、${target_name}就一边发出着` +
             (equip_pleasure ? `快乐的` : equip_pain ? `痛苦的` : '') +
@@ -8642,18 +8642,18 @@ class KojoK8 extends KojoBase {
         EraChara.get(target).talent.get(85) ||
         EraChara.get(target).abl.get(10) >= 5
       ) {
-        await era.print(
+        era.print(
           talk_prefix + `刚和她交谈了几句、${target_name}就毫无隔阂的回起话来`,
         );
       } else if (
         EraChara.get(target).param.get(4) >= PALAMLV[2] ||
         EraChara.get(target).abl.get(10) >= 3
       ) {
-        await era.print(
+        era.print(
           talk_prefix + `刚和她交谈了几句、${target_name}一点点的回起话来`,
         );
       } else {
-        await era.print(
+        era.print(
           talk_prefix + `刚和她说了几句话、${target_name}就好像认真的听了起来…`,
         );
       }

@@ -466,7 +466,7 @@ async function handle_train() {
         });
         await k11_event_train_kojo['event-train-72']();
         await k11_event_train_kojo['event-train-73']();
-        await era.print(``); // PRINTL 空行
+        era.print(``); // PRINTL 空行
         await k11_event_train_kojo['event-train-74']({ ASSISTANT: assi_name });
         EraChara.get(target).cflag.set(202, 2);
       } else if (EraChara.get(target).talent.get(76) == 1) {
@@ -11038,7 +11038,7 @@ class KojoK11 extends KojoBase {
           // 同一行输出：无后缀 PRINTFORM 不换行，
           // 是 SIF 的插入段，末行 PRINTFORML 才收行
           const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
+          era.print(
             `${target_name}介绍了自己的名字和迄今为止的性经验` +
               (masturbation_talk
                 ? '、自慰的时候幻想的内容和对象也说出来了'
@@ -11080,7 +11080,7 @@ class KojoK11 extends KojoBase {
             era_tflag.get(60);
           const line_head = `面对${player_name}`;
           if (faced_first) {
-            await era.print(
+            era.print(
               line_head +
                 `的语言调戏、${target_name}扭着腰，边自慰边发出一声声享受的娇喘。`,
             );
@@ -11091,7 +11091,7 @@ class KojoK11 extends KojoBase {
               EraChara.get(target).abl.get(11) >= 5) &&
             era_tflag.get(60)
           ) {
-            await era.print(
+            era.print(
               line_head +
                 `边侵犯边用语言调戏、${target_name}弯着腰，不顾廉耻地边娇喘边大声说着`,
             );
@@ -11115,7 +11115,7 @@ class KojoK11 extends KojoBase {
             const painful =
               EraChara.get(target).tequip.get(44) ||
               EraChara.get(target).tequip.get(49);
-            await era.print(
+            era.print(
               line_head +
                 `的语言调戏，${target_name}` +
                 (excited ? '却乐在其中' : painful ? '无比痛苦' : '') +
@@ -11127,7 +11127,7 @@ class KojoK11 extends KojoBase {
             EraChara.get(target).talent.get(85) ||
             EraChara.get(target).abl.get(10) >= 5
           ) {
-            await era.print(
+            era.print(
               line_head +
                 `的语言调戏、${target_name}一点也不生气，看来姐妹关系已经很融洽了。`,
             );
@@ -11136,12 +11136,10 @@ class KojoK11 extends KojoBase {
             EraChara.get(target).param.get(4) >= PALAMLV[2] ||
             EraChara.get(target).abl.get(10) >= 3
           ) {
-            await era.print(
-              line_head + `的语言调戏、${target_name}小声地回答着`,
-            );
+            era.print(line_head + `的语言调戏、${target_name}小声地回答着`);
             await k11_com_kojo['com-56-13']();
           } else {
-            await era.print(
+            era.print(
               line_head + `的语言羞辱，${target_name}只是红着脸，低着头听着…`,
             );
             await k11_com_kojo['com-56-14']({ PLAYER: player_name });
@@ -11156,7 +11154,7 @@ class KojoK11 extends KojoBase {
             era_tflag.get(60);
           const line_head = `${player_name}`;
           if (faced_first) {
-            await era.print(
+            era.print(
               line_head +
                 `的语言挑逗、${target_name}扭着腰，边自慰边诉说着对你的爱慕。`,
             );
@@ -11167,7 +11165,7 @@ class KojoK11 extends KojoBase {
               EraChara.get(target).abl.get(11) >= 5) &&
             era_tflag.get(60)
           ) {
-            await era.print(
+            era.print(
               line_head +
                 `的语言挑逗、${target_name}弯着腰，不顾廉耻地边娇喘边大声说着`,
             );
@@ -11191,7 +11189,7 @@ class KojoK11 extends KojoBase {
             const painful =
               EraChara.get(target).tequip.get(44) ||
               EraChara.get(target).tequip.get(49);
-            await era.print(
+            era.print(
               line_head +
                 `的语言调戏，${target_name}` +
                 (excited ? '乐在其中' : painful ? '无比痛苦' : '') +
@@ -11203,22 +11201,16 @@ class KojoK11 extends KojoBase {
             EraChara.get(target).talent.get(85) ||
             EraChara.get(target).abl.get(10) >= 5
           ) {
-            await era.print(
-              line_head + `的语言挑逗、${target_name}有些害羞地应答着`,
-            );
+            era.print(line_head + `的语言挑逗、${target_name}有些害羞地应答着`);
             await k11_com_kojo['com-56-18']({ TARGET: target_name });
           } else if (
             EraChara.get(target).param.get(4) >= PALAMLV[2] ||
             EraChara.get(target).abl.get(10) >= 3
           ) {
-            await era.print(
-              line_head + `的语言挑逗、${target_name}结结巴巴地回答着`,
-            );
+            era.print(line_head + `的语言挑逗、${target_name}结结巴巴地回答着`);
             await k11_com_kojo['com-56-19']();
           } else {
-            await era.print(
-              line_head + `的语言挑逗、${target_name}听清楚了吗…`,
-            );
+            era.print(line_head + `的语言挑逗、${target_name}听清楚了吗…`);
             await k11_com_kojo['com-56-20']();
           }
         }
@@ -11237,7 +11229,7 @@ class KojoK11 extends KojoBase {
         ) {
           // 与初回同型
           const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
+          era.print(
             `${target_name}介绍了自己的名字和迄今为止的性经验` +
               (masturbation_talk
                 ? '、自慰的时候幻想的内容和对象也说出来了'
@@ -11278,7 +11270,7 @@ class KojoK11 extends KojoBase {
             era_tflag.get(60);
           const line_head = `面对${player_name}`;
           if (faced_first) {
-            await era.print(
+            era.print(
               line_head +
                 `的语言调戏、${target_name}扭着腰，边自慰边发出一声声享受的娇喘。`,
             );
@@ -11289,7 +11281,7 @@ class KojoK11 extends KojoBase {
               EraChara.get(target).abl.get(11) >= 5) &&
             era_tflag.get(60)
           ) {
-            await era.print(
+            era.print(
               line_head +
                 `的语言调戏、${target_name}弯着腰，不顾廉耻地边娇喘边大声说着`,
             );
@@ -11312,7 +11304,7 @@ class KojoK11 extends KojoBase {
             const painful =
               EraChara.get(target).tequip.get(44) ||
               EraChara.get(target).tequip.get(49);
-            await era.print(
+            era.print(
               line_head +
                 `的语言调戏，${target_name}` +
                 (excited ? '害羞' : painful ? '无比痛苦' : '') +
@@ -11324,7 +11316,7 @@ class KojoK11 extends KojoBase {
             EraChara.get(target).talent.get(85) ||
             EraChara.get(target).abl.get(10) >= 5
           ) {
-            await era.print(
+            era.print(
               line_head +
                 `的语言调戏、${target_name}一点也不生气，看来姐妹关系已经很融洽了。`,
             );
@@ -11333,12 +11325,10 @@ class KojoK11 extends KojoBase {
             EraChara.get(target).param.get(4) >= PALAMLV[2] ||
             EraChara.get(target).abl.get(10) >= 3
           ) {
-            await era.print(
-              line_head + `的语言调戏、${target_name}小声地回答着`,
-            );
+            era.print(line_head + `的语言调戏、${target_name}小声地回答着`);
             await k11_com_kojo['com-56-33']();
           } else {
-            await era.print(
+            era.print(
               line_head + `的语言羞辱，${target_name}只是红着脸，低着头听着…`,
             );
             await k11_com_kojo['com-56-34']({ PLAYER: player_name });
@@ -11353,7 +11343,7 @@ class KojoK11 extends KojoBase {
             era_tflag.get(60);
           const line_head = `面对${player_name}`;
           if (faced_first) {
-            await era.print(
+            era.print(
               line_head +
                 `的语言挑逗、${target_name}扭着腰，边自慰边诉说着对你的爱慕。`,
             );
@@ -11364,7 +11354,7 @@ class KojoK11 extends KojoBase {
               EraChara.get(target).abl.get(11) >= 5) &&
             era_tflag.get(60)
           ) {
-            await era.print(
+            era.print(
               line_head +
                 `的语言挑逗、${target_name}弯着腰，不顾廉耻地边娇喘边大声说着`,
             );
@@ -11387,7 +11377,7 @@ class KojoK11 extends KojoBase {
             const painful =
               EraChara.get(target).tequip.get(44) ||
               EraChara.get(target).tequip.get(49);
-            await era.print(
+            era.print(
               line_head +
                 `的语言调戏，${target_name}` +
                 (excited ? '乐在其中' : painful ? '无比痛苦' : '') +
@@ -11399,22 +11389,16 @@ class KojoK11 extends KojoBase {
             EraChara.get(target).talent.get(85) ||
             EraChara.get(target).abl.get(10) >= 5
           ) {
-            await era.print(
-              line_head + `的语言挑逗、${target_name}有些害羞地应答着`,
-            );
+            era.print(line_head + `的语言挑逗、${target_name}有些害羞地应答着`);
             await k11_com_kojo['com-56-38']({ TARGET: target_name });
           } else if (
             EraChara.get(target).param.get(4) >= PALAMLV[2] ||
             EraChara.get(target).abl.get(10) >= 3
           ) {
-            await era.print(
-              line_head + `的语言挑逗、${target_name}结结巴巴地回答着`,
-            );
+            era.print(line_head + `的语言挑逗、${target_name}结结巴巴地回答着`);
             await k11_com_kojo['com-56-39']();
           } else {
-            await era.print(
-              line_head + `的语言挑逗、${target_name}听清楚了吗…`,
-            );
+            era.print(line_head + `的语言挑逗、${target_name}听清楚了吗…`);
             await k11_com_kojo['com-56-40']();
           }
         }

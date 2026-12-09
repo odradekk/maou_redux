@@ -2314,7 +2314,7 @@ async function ntr_koujo_k13(rand, P) {
       // 输出语句里
       const king_has_penis =
         era_flag.crazylord_gender == 0 || era_flag.crazylord_gender == 2;
-      await era.print(
+      era.print(
         `狂王冷笑了一番、蹂躏了一番${sc()}的屁股、将` +
           (king_has_penis ? `胯下的巨根` : `取出的极粗假阳具`) +
           `一口气刺穿了`,
@@ -2325,7 +2325,7 @@ async function ntr_koujo_k13(rand, P) {
       const regen_hymen =
         EraChara.get(target).talent.get(157) &&
         EraChara.get(target).exp.get(60) >= 1;
-      await era.print(
+      era.print(
         (regen_hymen
           ? `由魔王再生的处女膜、`
           : `尚未经人事的小穴、蛮横地抽插着、`) + `纯洁的赤印将地板染红了。`,
@@ -2371,7 +2371,7 @@ async function ntr_koujo_k13(rand, P) {
       // PRINTFORML 才收行。SIF TALENT:157 只护住后一段——条件
       // 提到语句外当取值，文本留在输出语句里
       const has_hymen = EraChara.get(target).talent.get(157);
-      await era.print(
+      era.print(
         `「昂${heart(1)}　` +
           (has_hymen ? `比那个人、` : '') +
           `比魔王大人${heart(3)}」`,
@@ -3905,7 +3905,7 @@ class KojoK13 extends KojoBase {
             const moan_pat = `${heart(1)}`;
             const moan_hot = `再激烈一点…`;
             if (rand_n(3) == 0) {
-              await era.print(moan_front + moan_act + moan_pat + `」`);
+              era.print(moan_front + moan_act + moan_pat + `」`);
             } else if (rand_n(2) == 0) {
               if (rand_n(2) == 0) {
                 await era.printAndWait(

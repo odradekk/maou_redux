@@ -1693,7 +1693,7 @@ async function dog_kojo_1(rand) {
           // 同一行输出：无后缀 PRINTFORM + SIF 的 PRINTFORM
           // + 收行的 PRINTFORML。SIF 条件提到语句外当条件、文本留在语句里
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
+          era.print(
             `${target_name}说出了自己的本名和至今为止关于性的体验` +
               (masturbation ? `、更说出了在自慰的时候意淫的内容、` : '') +
               `高兴地开始津津有味的说了起来……`,
@@ -1702,7 +1702,7 @@ async function dog_kojo_1(rand) {
         } else if (EraChara.get(target).talent.get(85) === 1) {
           // 与上一段同型
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
+          era.print(
             `${target_name}说出了自己的本名和至今为止关于性的体验` +
               (masturbation ? `、更说出了在自慰的时候意淫的内容、` : '') +
               `开始高兴地讲着……`,
@@ -1758,7 +1758,7 @@ async function dog_kojo_1(rand) {
         ) {
           // 与上一段同型
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
+          era.print(
             `${target_name}说出了自己的本名和至今为止关于性的体验` +
               (masturbation ? `、更说出了在自慰的时候意淫的内容、` : '') +
               `高兴地开始津津有味的说了起来……`,
@@ -1772,7 +1772,7 @@ async function dog_kojo_1(rand) {
         ) {
           // 与上一段同型
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
+          era.print(
             `${target_name}说出了自己的本名和至今为止关于性的体验` +
               (masturbation ? `、更说出了在自慰的时候意淫的内容、` : '') +
               `高兴地开始津津有味的说了起来……`,
@@ -7724,7 +7724,7 @@ class KojoK1 extends KojoBase {
             // 同一行输出：无后缀 PRINTFORM + SIF 的 PRINTFORM
             // + 收行的 PRINTFORML。SIF 条件提到语句外当条件、文本留在语句里
             const masturbation = EraChara.get(target).abl.get(31) >= 3;
-            await era.print(
+            era.print(
               `于是${target_name}将自己的本名、至今为止的性体验` +
                 (masturbation ? `以及自慰时意淫的内容` : '') +
                 `津津有味的说了起来……`,
@@ -7781,7 +7781,7 @@ class KojoK1 extends KojoBase {
               EraChara.get(target).abl.get(10) >= 5) &&
             era_tflag.get(60)
           ) {
-            await era.print(
+            era.print(
               `一边与${player_name}说着情话、${target_name}一边扭动着腰。`,
             );
           } else if (
@@ -7790,7 +7790,7 @@ class KojoK1 extends KojoBase {
               EraChara.get(target).abl.get(11) >= 5) &&
             era_tflag.get(60)
           ) {
-            await era.print(
+            era.print(
               chat_prefix + `喊着下流的话、${target_name}一边扭动着腰。`,
             );
           } else if (
@@ -7802,14 +7802,14 @@ class KojoK1 extends KojoBase {
           ) {
             // 同一行输出：无后缀 PRINTFORM + IF/ELSEIF 的
             // PRINT（互斥两支）+ 收行的 PRINTFORML
-            await era.print(
+            era.print(
               chat_prefix +
                 `聊天、${target_name}一边发出着` +
                 (equip_pleasure ? `快乐的` : equip_pain ? `痛苦的` : '') +
                 `声音、一边拼命地回应着${player_name}。`,
             );
           } else if (EraChara.get(target).talent.get(76) === 1) {
-            await era.print(
+            era.print(
               chat_prefix +
                 `在与${player_name}对话着的同时、${target_name}献媚般的依偎了过来。`,
             );
@@ -7819,7 +7819,7 @@ class KojoK1 extends KojoBase {
             EraChara.get(target).talent.get(85) ||
             EraChara.get(target).abl.get(10) >= 5
           ) {
-            await era.print(
+            era.print(
               chat_prefix +
                 `${target_name}在很融洽的气氛中与${player_name}说着话。`,
             );
@@ -7828,12 +7828,12 @@ class KojoK1 extends KojoBase {
             EraChara.get(target).param.get(4) >= PALAMLV[2] ||
             EraChara.get(target).abl.get(10) >= 3
           ) {
-            await era.print(
+            era.print(
               chat_prefix + `${target_name}唯唯诺诺的回应着${player_name}。`,
             );
             await k1_com_kojo['com-56-11']();
           } else {
-            await era.print(
+            era.print(
               chat_prefix + `${target_name}只是认真的听着${player_name}说话…`,
             );
           }
@@ -7870,7 +7870,7 @@ class KojoK1 extends KojoBase {
           ) {
             // 与上一段同型
             const masturbation = EraChara.get(target).abl.get(31) >= 3;
-            await era.print(
+            era.print(
               `于是${target_name}将自己的本名、至今为止的性体验` +
                 (masturbation ? `以及自慰时意淫的内容` : '') +
                 `津津有味的说了起来……`,
@@ -7926,7 +7926,7 @@ class KojoK1 extends KojoBase {
               EraChara.get(target).abl.get(10) >= 5) &&
             era_tflag.get(60)
           ) {
-            await era.print(
+            era.print(
               `${player_name}让${target_name}一边扭动着腰一边与${player_name}说着情话。`,
             );
           } else if (
@@ -7935,7 +7935,7 @@ class KojoK1 extends KojoBase {
               EraChara.get(target).abl.get(11) >= 5) &&
             era_tflag.get(60)
           ) {
-            await era.print(
+            era.print(
               chat_prefix +
                 `${target_name}一边扭动着腰一边与${player_name}喊着下流的话。`,
             );
@@ -7947,14 +7947,14 @@ class KojoK1 extends KojoBase {
             EraChara.get(target).param.get(5) >= PALAMLV[4]
           ) {
             // 同一行输出
-            await era.print(
+            era.print(
               chat_prefix +
                 `${target_name}一边发出着` +
                 (equip_pleasure ? `快乐的` : equip_pain ? `痛苦的` : '') +
                 `声音、一边拼命地回应着${player_name}。`,
             );
           } else if (EraChara.get(target).talent.get(76) === 1) {
-            await era.print(
+            era.print(
               chat_prefix +
                 `在与${player_name}对话着的同时、${target_name}献媚般的依偎了过来。`,
             );
@@ -7964,7 +7964,7 @@ class KojoK1 extends KojoBase {
             EraChara.get(target).talent.get(85) ||
             EraChara.get(target).abl.get(10) >= 5
           ) {
-            await era.print(
+            era.print(
               chat_prefix +
                 `${target_name}在很融洽的气氛中与${player_name}说着话。`,
             );
@@ -7973,12 +7973,12 @@ class KojoK1 extends KojoBase {
             EraChara.get(target).param.get(4) >= PALAMLV[2] ||
             EraChara.get(target).abl.get(10) >= 3
           ) {
-            await era.print(
+            era.print(
               chat_prefix + `${target_name}唯唯诺诺的回应着${player_name}。`,
             );
             await k1_com_kojo['com-56-24']();
           } else {
-            await era.print(
+            era.print(
               chat_prefix + `${target_name}只是认真的听着${player_name}说话…`,
             );
           }

@@ -2293,7 +2293,7 @@ async function dog_kojo_0(rand) {
         } else {
           k0_dog_kojo['dog-40']();
           await k0_dog_kojo['dog-41'](dict);
-          await era.print(
+          era.print(
             `得到允许的野狗变得更加贪心起来，粗糙的舌头贪婪得探索着${player_name}口腔的每一个角落`,
           );
           await k0_dog_kojo['dog-42']();
@@ -7952,7 +7952,7 @@ class KojoK0 extends KojoBase {
           const hurting =
             EraChara.get(target).tequip.get(44) ||
             EraChara.get(target).tequip.get(49);
-          await era.print(
+          era.print(
             `${target_name}一边竭力按捺住` +
               (holding ? '快乐的' : hurting ? '痛苦的' : '自己的') +
               `声音，一边回应着${player_name}。`,
@@ -8067,7 +8067,7 @@ class KojoK0 extends KojoBase {
           const hurting_b =
             EraChara.get(target).tequip.get(44) ||
             EraChara.get(target).tequip.get(49);
-          await era.print(
+          era.print(
             `${target_name}一边竭力按捺住` +
               (holding_b ? '快乐的' : hurting_b ? '痛苦的' : '自己的') +
               `声音，一边回应着${player_name}。`,

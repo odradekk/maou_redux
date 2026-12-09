@@ -354,7 +354,7 @@ async function sell_bitch(arg, place, rand = default_rand) {
         }
         // 拼成一行：「于是」（只在 GIRL && MAN 时输出，
         // 那时前缀已由上面那条收行与「以%LOCALS%为对手」都不换行。
-        await era.print(
+        era.print(
           (girl[0] && man[0] ? '于是' : chara_name(arg)) + `以${locals}为对手`,
         );
 
@@ -403,7 +403,7 @@ async function sell_bitch(arg, place, rand = default_rand) {
           }
           // 拼成一行：「于是」（只在 GIRL && MAN 时输出，
           // 那时前缀已由上面那条收行与「以%LOCALS%为对手」都不换行。
-          await era.print(
+          era.print(
             (girl[0] && man[0] ? '于是' : chara_name(arg)) +
               `以${locals}为对手`,
           );
@@ -431,22 +431,20 @@ async function sell_bitch(arg, place, rand = default_rand) {
       await log_after_bitch(arg, check, rand);
 
       // 经验与点数变化显示（与快照比对）
-      await era.print('～经验与点数变化～');
+      era.print('～经验与点数变化～');
       for (lcount = 0; lcount < 100; lcount += 1) {
         const now_exp = EraChara.get(arg).exp.get(lcount);
         if (prev_exp[lcount] === now_exp) {
           continue;
         }
-        await era.print(
-          `${expname(lcount, 16)}：${prev_exp[lcount]}→${now_exp}`,
-        );
+        era.print(`${expname(lcount, 16)}：${prev_exp[lcount]}→${now_exp}`);
       }
       for (lcount = 0; lcount < 20; lcount += 1) {
         const now_juel = EraChara.get(arg).jewel.get(lcount);
         if (prev_juel[lcount] === now_juel) {
           continue;
         }
-        await era.print(
+        era.print(
           `${palamname(lcount, 12)}点数：${prev_juel[lcount]}→${now_juel}`,
         );
       }
@@ -905,16 +903,16 @@ async function dungeon_animal(arg, rand = default_rand) {
   await era.waitAnyKey();
 
   // 兽奸经验
-  await era.print(`${expname(56)}＋${play}`);
-  await era.print(`${expname(0)}＋${play}`);
-  await era.print(`${expname(5)}＋${play}`);
+  era.print(`${expname(56)}＋${play}`);
+  era.print(`${expname(0)}＋${play}`);
+  era.print(`${expname(5)}＋${play}`);
   EraChara.get(arg).exp.set(56, EraChara.get(arg).exp.get(56) + play);
   EraChara.get(arg).exp.set(0, EraChara.get(arg).exp.get(0) + play);
   EraChara.get(arg).exp.set(5, EraChara.get(arg).exp.get(5) + play);
 
   // 珠（点数）经验
-  await era.print(`${palamname(1)}点数＋${play * 200}`);
-  await era.print(`${palamname(6)}点数＋${play * 300}`);
+  era.print(`${palamname(1)}点数＋${play * 200}`);
+  era.print(`${palamname(6)}点数＋${play * 300}`);
   await era.printAndWait(`${palamname(8)}点数＋${play * 200}`);
   EraChara.get(arg).jewel.set(1, EraChara.get(arg).jewel.get(1) + play * 200);
   EraChara.get(arg).jewel.set(6, EraChara.get(arg).jewel.get(6) + play * 300);
@@ -1053,16 +1051,16 @@ async function self_bitch(arg, place, rand = default_rand) {
   await era.waitAnyKey();
 
   // 自慰经验
-  await era.print(`${expname(10)}＋${play}`);
+  era.print(`${expname(10)}＋${play}`);
   EraChara.get(arg).exp.set(10, EraChara.get(arg).exp.get(10) + play);
 
   // 珠（点数）经验
   if (EraChara.get(arg).talent.get(121) || EraChara.get(arg).talent.get(122)) {
-    await era.print(`阴茎点数＋${play * 500}`);
+    era.print(`阴茎点数＋${play * 500}`);
   } else {
-    await era.print(`${palamname(0)}点数＋${play * 500}`);
+    era.print(`${palamname(0)}点数＋${play * 500}`);
   }
-  await era.print(`${palamname(4)}点数＋${play * 100}`);
+  era.print(`${palamname(4)}点数＋${play * 100}`);
   await era.printAndWait(`${palamname(5)}点数＋${play * 250}`);
   EraChara.get(arg).jewel.set(0, EraChara.get(arg).jewel.get(0) + play * 500);
   EraChara.get(arg).jewel.set(4, EraChara.get(arg).jewel.get(4) + play * 100);

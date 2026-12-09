@@ -7028,7 +7028,7 @@ class KojoK5 extends KojoBase {
           // PRINTFORML 才收行。SIF ABL:31 >= 3 只护住前段——条件提到
           // 语句外当取值，文本留在输出语句里
           const masturbation_note = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
+          era.print(
             `${target_name}将自己的本名和接下来要进行的性体验` +
               (masturbation_note ? `、甚至是连自慰时妄想的事情` : '') +
               `十分欣喜地全部说了出来……`,
@@ -7076,7 +7076,7 @@ class KojoK5 extends KojoBase {
             EraChara.get(target).abl.get(11) >= 5) &&
           era_tflag.get(60)
         ) {
-          await era.print(
+          era.print(
             maid_front +
               `向少女搭话后、${target_name}一边晃着腰一边不停地说着下流的话语`,
           );
@@ -7098,7 +7098,7 @@ class KojoK5 extends KojoBase {
           const overwhelmed_by_pain =
             EraChara.get(target).tequip.get(44) ||
             EraChara.get(target).tequip.get(49);
-          await era.print(
+          era.print(
             maid_front +
               `向少女搭话后、${target_name}发出了` +
               (overwhelmed_by_tool
@@ -7113,7 +7113,7 @@ class KojoK5 extends KojoBase {
           EraChara.get(target).talent.get(85) ||
           EraChara.get(target).abl.get(10) >= 5
         ) {
-          await era.print(
+          era.print(
             maid_front +
               `向少女搭话后、${target_name}如同打发无聊一样发起了牢骚`,
           );
@@ -7121,11 +7121,11 @@ class KojoK5 extends KojoBase {
           EraChara.get(target).param.get(4) >= PALAMLV[2] ||
           EraChara.get(target).abl.get(10) >= 3
         ) {
-          await era.print(
+          era.print(
             maid_front + `向少女搭话后、${target_name}一点一点地说起了话`,
           );
         } else {
-          await era.print(
+          era.print(
             maid_front +
               `向少女搭话后、${target_name}根本没有听进耳朵里的样子…`,
           );
@@ -7145,7 +7145,7 @@ class KojoK5 extends KojoBase {
         ) {
           // 同组的一整行
           const masturbation_note = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
+          era.print(
             `${target_name}将自己的本名和接下来要进行的性体验` +
               (masturbation_note ? `、甚至是连自慰时妄想的事情` : '') +
               `十分欣喜地全部说了出来……`,
@@ -7189,7 +7189,7 @@ class KojoK5 extends KojoBase {
             EraChara.get(target).abl.get(11) >= 5) &&
           era_tflag.get(60)
         ) {
-          await era.print(
+          era.print(
             maid_front_4858 +
               `向少女搭话后，${target_name}一边晃着腰一边不停地说着下流的话语`,
           );
@@ -7210,7 +7210,7 @@ class KojoK5 extends KojoBase {
           const overwhelmed_by_pain =
             EraChara.get(target).tequip.get(44) ||
             EraChara.get(target).tequip.get(49);
-          await era.print(
+          era.print(
             maid_front_4858 +
               `向少女搭话后，${target_name}发出了` +
               (overwhelmed_by_tool
@@ -7225,7 +7225,7 @@ class KojoK5 extends KojoBase {
           EraChara.get(target).talent.get(85) ||
           EraChara.get(target).abl.get(10) >= 5
         ) {
-          await era.print(
+          era.print(
             maid_front_4858 +
               `向少女搭话后，${target_name}如同打发无聊一样发起了牢骚`,
           );
@@ -7233,11 +7233,11 @@ class KojoK5 extends KojoBase {
           EraChara.get(target).param.get(4) >= PALAMLV[2] ||
           EraChara.get(target).abl.get(10) >= 3
         ) {
-          await era.print(
+          era.print(
             maid_front_4858 + `向少女搭话后，${target_name}十分胆怯地说起了话`,
           );
         } else {
-          await era.print(
+          era.print(
             maid_front_4858 +
               `向少女搭话后，${target_name}根本没有听进耳朵里的样子…`,
           );

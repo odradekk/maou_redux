@@ -1963,7 +1963,7 @@ async function self_kojo_k2(ctx, rand) {
 
   if (kojo_event.first_kiss_event === 1) {
     if (Q === 1) {
-      await era.print(
+      era.print(
         `「是啊…好想和${assi_name}大人再来一次…${assi_name}大人啊……${heart(1)}」`,
       );
       await era.printAndWait(
@@ -6870,7 +6870,7 @@ class KojoK2 extends KojoBase {
           // 那一段——条件提到语句外当取值，文本留在输出语句里
           const masturbation_note =
             (EraChara.get(target).abl.get(31) || 0) >= 3;
-          await era.print(
+          era.print(
             `于是${target_name}将自己的本名、之前的性体验` +
               (masturbation_note ? '还有一个人手淫的时候想着谁之类的' : '') +
               `面带微笑的说了出来……`,
@@ -6909,7 +6909,7 @@ class KojoK2 extends KojoBase {
             (EraChara.get(target).abl.get(10) || 0) >= 5) &&
           era_tflag.get(60)
         ) {
-          await era.print(
+          era.print(
             `${target_name}一边淫靡地扭动着腰臀，一边与${player_name}说着情话。`,
           );
         } else if (
@@ -6918,7 +6918,7 @@ class KojoK2 extends KojoBase {
             (EraChara.get(target).abl.get(11) || 0) >= 5) &&
           era_tflag.get(60)
         ) {
-          await era.print(
+          era.print(
             `${target_name}一边淫靡地扭动着腰臀，一边继续对${player_name}说着下流的话语。`,
           );
         } else if (
@@ -6941,7 +6941,7 @@ class KojoK2 extends KojoBase {
           const overwhelmed_by_pain =
             EraChara.get(target).tequip.get(44) ||
             EraChara.get(target).tequip.get(49);
-          await era.print(
+          era.print(
             `${target_name}一边竭力按捺住` +
               (overwhelmed_by_tool
                 ? '快乐的'
@@ -6951,7 +6951,7 @@ class KojoK2 extends KojoBase {
               `声音，一边努力地回应着${player_name}。`,
           );
         } else if (EraChara.get(target).talent.get(76) === 1) {
-          await era.print(
+          era.print(
             `${target_name}一边淫靡地扭动着腰臀，一边与${player_name}说着下流的话。`,
           );
           await k2_com_kojo['com-56-10']();
@@ -6966,7 +6966,7 @@ class KojoK2 extends KojoBase {
           EraChara.get(target).param.get(4) >= PALAMLV[2] ||
           (EraChara.get(target).abl.get(10) || 0) >= 3
         ) {
-          await era.print(`${target_name}唯唯诺诺的回应着${player_name}。`);
+          era.print(`${target_name}唯唯诺诺的回应着${player_name}。`);
           await k2_com_kojo['com-56-13']();
         } else {
           k2_com_kojo['com-56-14'](dict);
@@ -7001,7 +7001,7 @@ class KojoK2 extends KojoBase {
           // 同组的一整行
           const masturbation_note =
             (EraChara.get(target).abl.get(31) || 0) >= 3;
-          await era.print(
+          era.print(
             `于是${target_name}将自己的本名、之前的性体验` +
               (masturbation_note ? '还有一个人手淫的时候想着谁之类的' : '') +
               `面带微笑的说了出来……`,
@@ -7040,7 +7040,7 @@ class KojoK2 extends KojoBase {
             (EraChara.get(target).abl.get(10) || 0) >= 5) &&
           era_tflag.get(60)
         ) {
-          await era.print(
+          era.print(
             `${target_name}一边淫靡地扭动着腰臀，一边与${player_name}说着情话。`,
           );
         } else if (
@@ -7049,7 +7049,7 @@ class KojoK2 extends KojoBase {
             (EraChara.get(target).abl.get(11) || 0) >= 5) &&
           era_tflag.get(60)
         ) {
-          await era.print(
+          era.print(
             `${target_name}一边淫靡地扭动着腰臀，一边继续对${player_name}说着下流的话语。`,
           );
         } else if (
@@ -7070,7 +7070,7 @@ class KojoK2 extends KojoBase {
           const overwhelmed_by_pain =
             EraChara.get(target).tequip.get(44) ||
             EraChara.get(target).tequip.get(49);
-          await era.print(
+          era.print(
             `${target_name}一边竭力按捺住` +
               (overwhelmed_by_tool
                 ? '快乐的'
@@ -7080,7 +7080,7 @@ class KojoK2 extends KojoBase {
               `声音，一边努力地回应着${player_name}。`,
           );
         } else if (EraChara.get(target).talent.get(76) === 1) {
-          await era.print(
+          era.print(
             `${target_name}一边淫靡地扭动着腰臀，一边与${player_name}说着下流的话。`,
           );
           await k2_com_kojo['com-56-26']();
@@ -7095,7 +7095,7 @@ class KojoK2 extends KojoBase {
           EraChara.get(target).param.get(4) >= PALAMLV[2] ||
           (EraChara.get(target).abl.get(10) || 0) >= 3
         ) {
-          await era.print(`${target_name}唯唯诺诺的回应着${player_name}。`);
+          era.print(`${target_name}唯唯诺诺的回应着${player_name}。`);
           await k2_com_kojo['com-56-29']();
         } else {
           k2_com_kojo['com-56-30'](dict);

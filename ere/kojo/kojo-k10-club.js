@@ -7080,7 +7080,7 @@ class KojoK10 extends KojoBase {
           // 同一行输出：无后缀 PRINTFORM + SIF 的 PRINTFORM
           // + 收行的 PRINTFORML。SIF 条件提到语句外当条件、文本留在语句里
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
+          era.print(
             `${target_name}将自己的本名、至今为止的性经验` +
               (masturbation ? `甚至自慰时想的什么` : '') +
               `都微笑地讲了出来……`,
@@ -7137,7 +7137,7 @@ class KojoK10 extends KojoBase {
             EraChara.get(target).abl.get(11) >= 5) &&
           era_tflag.get(60)
         ) {
-          await era.print(
+          era.print(
             chat_prefix +
               `会话的过程中，${target_name}扭动着腰叫嚷着淫猥的话语。`,
           );
@@ -7149,7 +7149,7 @@ class KojoK10 extends KojoBase {
         ) {
           // 同一行输出：无后缀 PRINTFORM + IF/ELSEIF 的
           // PRINT（互斥两支）+ 收行的 PRINTFORML
-          await era.print(
+          era.print(
             chat_prefix +
               `会话的过程中，${target_name}` +
               (equip_pleasure
@@ -7164,18 +7164,18 @@ class KojoK10 extends KojoBase {
           EraChara.get(target).talent.get(85) ||
           EraChara.get(target).abl.get(10) >= 5
         ) {
-          await era.print(
+          era.print(
             chat_prefix + `会话的过程中，${target_name}交谈还算融洽的样子。`,
           );
         } else if (
           EraChara.get(target).param.get(4) >= PALAMLV[2] ||
           EraChara.get(target).abl.get(10) >= 3
         ) {
-          await era.print(
+          era.print(
             chat_prefix + `会话的过程中，${target_name}时不时会给出一些回应。`,
           );
         } else {
-          await era.print(
+          era.print(
             chat_prefix + `会话的过程中，${target_name}一副心不在焉的样子…`,
           );
         }
@@ -7211,7 +7211,7 @@ class KojoK10 extends KojoBase {
         ) {
           // 与初回同型
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
+          era.print(
             `${target_name}将自己的本名、至今为止的性经验` +
               (masturbation ? `甚至手淫时想到的什么` : '') +
               `都微笑地讲了出来……`,
@@ -7267,7 +7267,7 @@ class KojoK10 extends KojoBase {
             EraChara.get(target).abl.get(11) >= 5) &&
           era_tflag.get(60)
         ) {
-          await era.print(
+          era.print(
             chat_prefix +
               `会话的过程中，${target_name}扭动着腰叫嚷着淫猥的话语。`,
           );
@@ -7278,7 +7278,7 @@ class KojoK10 extends KojoBase {
           EraChara.get(target).param.get(5) >= PALAMLV[4]
         ) {
           // 与初回同型
-          await era.print(
+          era.print(
             chat_prefix +
               `会话的过程中，${target_name}` +
               (equip_pleasure
@@ -7293,18 +7293,18 @@ class KojoK10 extends KojoBase {
           EraChara.get(target).talent.get(85) ||
           EraChara.get(target).abl.get(10) >= 5
         ) {
-          await era.print(
+          era.print(
             chat_prefix + `会话的过程中，${target_name}交谈还算融洽的样子。`,
           );
         } else if (
           EraChara.get(target).param.get(4) >= PALAMLV[2] ||
           EraChara.get(target).abl.get(10) >= 3
         ) {
-          await era.print(
+          era.print(
             chat_prefix + `会话的过程中，${target_name}时不时会给出一些回应。`,
           );
         } else {
-          await era.print(
+          era.print(
             chat_prefix + `会话的过程中，${target_name}一副心不在焉的样子…`,
           );
         }
