@@ -54,8 +54,8 @@ export default [
   make(
     7617,
     '第四处随机结果取反',
-    "  if (rand_n(2) == 0) {\n    era.setColor('#990000');",
-    "  if (rand_n(2) == 1) {\n    era.setColor('#990000');",
+    "  if (rand_n(2) == 0) {\n    await k0_rebel_kojo['rebel_other_lt100k_furniture_1']({",
+    "  if (rand_n(2) == 1) {\n    await k0_rebel_kojo['rebel_other_lt100k_furniture_1']({",
     '反抗刻印路线覆盖五次随机调用的两侧与全部特殊路由',
   ),
   make(
@@ -103,8 +103,8 @@ export default [
   make(
     7656,
     '非魔族低价惩罚随机上界改错',
-    "  if (rand_n(2) == 0) {\n    era.setColor('#990000');",
-    "  if (rand_n(1) == 0) {\n    era.setColor('#990000');",
+    "  if (rand_n(2) == 0) {\n    await k0_rebel_kojo['rebel_other_lt100k_furniture_1']({",
+    "  if (rand_n(1) == 0) {\n    await k0_rebel_kojo['rebel_other_lt100k_furniture_1']({",
     '反抗刻印路线覆盖五次随机调用的两侧与全部特殊路由',
   ),
   {
