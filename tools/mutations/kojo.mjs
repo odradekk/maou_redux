@@ -2470,7 +2470,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2022 K7 头部检查④：TEQUIP:89 不再岔去 DOG_KOJO_7（#238）',
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: '    if (EraChara.get(target).tequip.get(89)) {\n      await dog_kojo_7(rand_n);\n     ',
+    find: '    if (EraChara.get(target).tequip.get(89)) {\n      await dog_kojo_7(rand_n);\n      return false;\n    }',
     replace: `    // 兽奸PLAY中是专用口上——岔去本文件真身
     if (false) {  // 变异：兽奸岔出删除
       await dog_kojo_7(rand_n);
@@ -2483,7 +2483,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2023 K7 头部检查⑤：TEQUIP:55 不再岔去 COLOSSEUM_KOJO_7（#238）',
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: '    }\n    if (EraChara.get(target).tequip.get(55)) {\n      await colosseum_kojo_7(rand_n);\n     ',
+    find: '    if (EraChara.get(target).tequip.get(55)) {\n      await colosseum_kojo_7(rand_n);\n      return false;\n    }',
     replace: `    // 死斗场中是专用口上——岔去本文件真身
     if (false) {  // 变异：死斗场岔出删除
       await colosseum_kojo_7(rand_n);
@@ -30454,7 +30454,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12561 K8 NTR P==5 それ以外·蜜裂与肛门段拆回三条（#622 补查：普查把这一组归一类误报，只并第一支会漏）',
     file: 'ere/kojo/kojo-k8-spade.js',
-    find: "      await k8_ntr_kojo['ntr-14']();\n      // 一整行：无后缀 PRINTFORM + IF/ELSE 的 PRINT\n      // （互斥两支，各支自带收尾，块后没有共同的收行语句）（补查）。\n      // 这一处只判 FLAG:500 == 0（与上文各处的 0 或 2 不同）\n      await era.print(\n        `${target_name}的蜜裂和肛门被` +\n          (era_flag.crazylord_gender == 0\n            ? `阴茎搅动着、精液不停的溢了出来………`\n            : `假阳具搅动着、爱液不停的溢了出来………`),\n      );",
+    find: '      // 一整行：无后缀 PRINTFORM + IF/ELSE 的 PRINT\n      // （互斥两支，各支自带收尾，块后没有共同的收行语句）（补查）。\n      // 这一处只判 FLAG:500 == 0（与上文各处的 0 或 2 不同）\n      await era.print(\n        `${target_name}的蜜裂和肛门被` +\n          (era_flag.crazylord_gender == 0\n            ? `阴茎搅动着、精液不停的溢了出来………`\n            : `假阳具搅动着、爱液不停的溢了出来………`),\n      );',
     replace: `      await era.print(\`\${target_name}的蜜裂和肛门被\`); // 变异：拆回
       if (era_flag.crazylord_gender == 0) {
         await era.print(\`阴茎搅动着、精液不停的溢了出来………\`); // 变异：拆回

@@ -481,7 +481,7 @@ export default [
   {
     desc: 'M8035 转发层 name_reset 不再调 cn_rebuild',
     file: 'ere/system/chara/char-make.js',
-    find: ' */\nfunction name_reset() {\n  // cn_rebuild（真身）\n  cn_rebuild();\n}',
+    find: 'function name_reset() {\n  // cn_rebuild（真身）\n  cn_rebuild();\n}',
     replace: 'function name_reset() {\n  // cn_rebuild（#384 起真身）\n}',
     tests: ['chara-make'],
     must_mention: '转发目标自 #384 起是真身',

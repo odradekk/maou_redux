@@ -515,7 +515,7 @@ export default [
   {
     desc: 'M274 ending_1 的转场没有 return（回标题之后继续跑：置 FLAG:82 并返回 0）',
     file: 'ere/system/ending/ending-screen.js',
-    find: '    if (result === 1) {\n      // 回标题：结局演出到此为止，世界结束。转场是返回值\n      // FLAG:82 = 1 与收尾 PRINTW 都不执行（这一局不再继续）\n      return begin(STATE.TITLE);',
+    find: '      // 回标题：结局演出到此为止，世界结束。转场是返回值\n      // FLAG:82 = 1 与收尾 PRINTW 都不执行（这一局不再继续）\n      return begin(STATE.TITLE);',
     replace: `      begin(STATE.TITLE); // 变异：转场没有 return，后面照跑`,
     tests: ['page-ending'],
     must_mention: '退出选项以 TITLE 转场离开',

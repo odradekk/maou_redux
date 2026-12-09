@@ -5385,7 +5385,7 @@ export default [
   {
     desc: 'M14517 增强流行的支付播报等键删除（播报未读就被菜单换屏清掉）',
     file: 'ere/page/page-invasion.js',
-    find: "      era.print('因为剪辑出了更多的版本，投放效果增强了');\n      // 支付与效果播报在回菜单换屏前经按键确认（ADR-0009）\n      await era.waitAnyKey();",
+    find: '      // 支付与效果播报在回菜单换屏前经按键确认（ADR-0009）\n      await era.waitAnyKey();\n      continue;',
     replace: `      // 支付与效果播报在回菜单换屏前经按键确认（ADR-0009）
       continue; // GOTO INPUT_LOOP`,
     tests: ['subpage-clear-screen'],
@@ -5396,7 +5396,7 @@ export default [
   {
     desc: 'M14518 延长流行的支付播报等键删除（播报未读就被菜单换屏清掉）',
     file: 'ere/page/page-invasion.js',
-    find: "      era.print('流行时间延长了');\n      // 支付与播报在回菜单换屏前经按键确认（ADR-0009）\n      await era.waitAnyKey();",
+    find: '      // 支付与播报在回菜单换屏前经按键确认（ADR-0009）\n      await era.waitAnyKey();\n      continue;',
     replace: `      // 支付与播报在回菜单换屏前经按键确认（ADR-0009）
       continue; // GOTO INPUT_LOOP`,
     tests: ['subpage-clear-screen'],
