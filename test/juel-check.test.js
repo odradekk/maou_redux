@@ -512,16 +512,20 @@ test('交互循环：选 999 退出，收尾三查全走真身（#565：check_sp
 
   await fixture.load_module('system/train/juel-check').run_juel_check();
 
+  // 先断文本产出，再断输入序列：收尾三查少一查时，只有这里的播报能指认
+  // 是 check_specialskil 没走真身；输入条数断言会先抛，把这条带原因的断言
+  // 挡在后面（夹具自 #842 起把 printAndWait 的内部等待也记进 inputs_consumed，
+  // 三查全走与缺一查在条数上差 2，但说不出缺的是哪一查）
+  assert.ok(
+    fixture.text_lines().some((line) => line.includes('生育了太多异种的孩子')),
+    'check_specialskil 真身必须真的被调到（体变检查的播报）',
+  );
   assert.deepEqual(fixture.inputs_consumed, [
     { api: 'waitAnyKey' }, // 读键（结算表后）
     { api: 'input', value: 999 }, // 输入 999 退出
     { api: 'waitAnyKey' }, // 收尾三查内的 printAndWait 内部等待（#842）
     { api: 'waitAnyKey' },
   ]);
-  assert.ok(
-    fixture.text_lines().some((line) => line.includes('生育了太多异种的孩子')),
-    'check_specialskil 真身必须真的被调到（体变检查的播报）',
-  );
   assert.equal(
     fixture.store.get('talent:31:158'),
     1,

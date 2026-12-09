@@ -7865,10 +7865,16 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M4149 COM21 初めて CFLAG:322 写错（1 改 0）（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `      await k11_com_kojo['com-21-36']({ TARGET: target_name });
-          }`,
-    replace: `      }
-      EraChara.get(target).cflag.set(322, 0) ;`,
+    find: `      EraChara.get(target).cflag.set(322, 1);
+      return 0;
+    }
+
+    // 二回目以降`,
+    replace: `      EraChara.get(target).cflag.set(322, 0);
+      return 0;
+    }
+
+    // 二回目以降`,
     tests: ['kojo-k11-lily'],
     engine: true,
     must_mention:
@@ -9419,10 +9425,14 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M4246 COM27 背后位肛交计数推进 1 改 2（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `      await k11_com_kojo['com-27-33']();
-            await k11_com_kojo['com-27-34']({`,
-    replace: `      }
-      EraChara.get(target).cflag.set(328, 2) ;`,
+    find: `      EraChara.get(target).cflag.set(328, 1);
+      return 0;
+    } else {
+      if (assi_mao) {`,
+    replace: `      EraChara.get(target).cflag.set(328, 2);
+      return 0;
+    } else {
+      if (assi_mao) {`,
     tests: ['kojo-k11-lily'],
     engine: true,
     must_mention: 'COM27 初次推进背后位肛交',

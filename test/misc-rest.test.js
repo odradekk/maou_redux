@@ -382,7 +382,14 @@ test('NTR_PLAY：兽交与四种常规影像保留各自副作用和末尾等待
     await current.ntr.ntr_play(17, seq([1, item.pick]));
     assert.equal(current.fixture.store.get(item.exp[0]), item.exp[1]);
     assert.equal(current.fixture.store.get(item.cflag[0]), item.cflag[1]);
-    assert.equal(current.fixture.inputs_consumed.at(-1)?.api, 'waitAnyKey');
+    // 上一行是 printAndWait，它已消费掉等待；末尾这次裸 waitAnyKey 没有新
+    // 输出，引擎里记为未真等（waited:false）。夹具自 #842 起把内部等待也记进
+    // waits，只看 inputs_consumed 的 api 分不出两者，要按 waited 标记断。
+    assert.equal(
+      current.fixture.waits.at(-1)?.waited,
+      false,
+      '常规影像末尾的裸等键必须还在（早退支到不了这里）',
+    );
   }
 });
 
