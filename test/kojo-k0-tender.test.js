@@ -2437,11 +2437,19 @@ test('K0 EVENTTRAIN NORMAL：村娘助手首次写 CFLAG:202 = 1', async () => {
     '『勇者大人啊…和我一起玩一会儿吧…？』',
   ]);
   assert.equal(fixture.store.get('cflag:31:202'), 1, '村娘助手首次写 202 = 1');
-  const colors = fixture.calls.filter((c) => c.api === 'setColor');
+  // 村娘助手それ以外无条件着色：颜色经篇目 dict 的 TEXT_COLOR 落到每条
+  // 文本行的 config.color（#843 前是 era.setColor 的全局默认色，效果相同）
   assert.deepEqual(
-    colors.map((c) => c.args[0]),
-    ['#ffccff', ''],
-    '村娘助手それ以外无条件着色',
+    fixture.lines
+      .filter((line) => line.type === 'text')
+      .map((line) => line.color),
+    [undefined, undefined, undefined, '#ffccff'],
+    '只有最后一条篇目染粉',
+  );
+  assert.deepEqual(
+    fixture.calls.filter((call) => call.api === 'setColor'),
+    [],
+    '不再改全局默认色',
   );
 });
 

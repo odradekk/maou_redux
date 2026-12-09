@@ -149,14 +149,16 @@ event-train-30:
 - "%TARGET%扭动着屁股，狗一样地爬了过来。"
 
 event-train-31:
-- 『喂…主人，这个人真的是勇者吗？』
+- content: 『喂…主人，这个人真的是勇者吗？』
+  color: %TEXT_COLOR%
 
 event-train-32:
 - 你苦笑着肯定。%ASSI%媚笑着走上前，尽情地开始抽打%TARGET%正在扭动的屁股。
 - 「真是条无廉耻之心的母狗呢……」
 
 event-train-33:
-- 『完全不够…今天我才是主人！ 给我扭动得再卖力些！』
+- content: 『完全不够…今天我才是主人！ 给我扭动得再卖力些！』
+  color: %TEXT_COLOR%
 
 event-train-34:
 - 『（啊哈…但是，你颤抖的屁股已经出卖了你呢……）』
@@ -169,27 +171,31 @@ event-train-36:
 - 「那个…主人…这个人是…？」
 
 event-train-37:
-- 『今天可是由我来代替主人调教勇者大人你哟♪』
+- content: 『今天可是由我来代替主人调教勇者大人你哟♪』
+  color: %TEXT_COLOR%
 
 event-train-38:
 - 「这、这实在…太残酷了…%SELF%这样的孩子也不放过……」
 - "%TARGET%愤怒地开始谴责你。"
 
 event-train-39:
-- 『啊……哈哈哈！勇者大人吃醋了么♪』
+- content: 『啊……哈哈哈！勇者大人吃醋了么♪』
+  color: %TEXT_COLOR%
 
 event-train-40:
 - 一阵大笑后，%ASSI%的嘴角上翘，露出淫媚的表情。
 
 event-train-41:
-- 『对了，今天就让我来在勇者大人身上演示下魔王大人是如何爱我的吧♪』
+- content: 『对了，今天就让我来在勇者大人身上演示下魔王大人是如何爱我的吧♪』
+  color: %TEXT_COLOR%
 
 event-train-42:
 - 「竟，竟然…%SELF%除了我之外……还有其他人也遭受了一样过分的事吗」
 - "%TARGET%不由得开始谴责你。"
 
 event-train-43:
-- 『过分？明明那么舒服…不过，勇者大人这么可爱……连我都忍不住了呢♪』
+- content: 『过分？明明那么舒服…不过，勇者大人这么可爱……连我都忍不住了呢♪』
+  color: %TEXT_COLOR%
 
 event-train-44:
 - "%ASSI%冷笑着开始考虑该如何调教%TARGET%……"
@@ -198,7 +204,8 @@ event-train-45:
 - 你和%ASSI%一起饶有兴趣的看着%TARGET%露出有点害怕的表情。
 
 event-train-46:
-- 『初次见面呢勇者大人…今天可要多多关照咯』
+- content: 『初次见面呢勇者大人…今天可要多多关照咯』
+  color: %TEXT_COLOR%
 
 event-train-47:
 - 新任的调教者仔细打量起%TARGET%来，曾经的勇者的威严已经荡然无存。
@@ -206,7 +213,8 @@ event-train-47:
 - "%TARGET%看向对方的目光中充满了宽恕。"
 
 event-train-48:
-- 『喂喂…打算帮助对方好被调教？你到底在想什么？』
+- content: 『喂喂…打算帮助对方好被调教？你到底在想什么？』
+  color: %TEXT_COLOR%
 
 event-train-49:
 - "%TARGET%的表情被识破，只能哭泣着从床上爬下来……"
@@ -215,7 +223,8 @@ event-train-50:
 - 『已经被用坏了么？…那么弄得更破烂一点也无妨吧★』
 
 event-train-51:
-- 『今天也来一起玩嘛勇者大人♪』
+- content: 『今天也来一起玩嘛勇者大人♪』
+  color: %TEXT_COLOR%
 
 event-train-52:
 - 你和%ASSI%一起看着%TARGET%稍微皱了皱眉头，之后重新振作的少女模样。
@@ -225,13 +234,15 @@ event-train-53:
 - 依靠在你手臂上的%ASSI%和%TARGET%的视线交汇了。
 
 event-train-54:
-- 『喂喂，主人…看来上一次勇者大人很舒服呢…♡ 主人你觉得呢…？』
+- content: 『喂喂，主人…看来上一次勇者大人很舒服呢…♡ 主人你觉得呢…？』
+  color: %TEXT_COLOR%
 
 event-train-55:
 - 「啊，啊啊…停、停下…快别这么说……」
 
 event-train-56:
-- 『哦呵呵…就让勇者大人的肉体来告诉我们答案吧♪』
+- content: 『哦呵呵…就让勇者大人的肉体来告诉我们答案吧♪』
+  color: %TEXT_COLOR%
 
 event-train-57:
 - 少女露出胜利者的笑容把%TARGET%压倒在地……
@@ -240,14 +251,16 @@ event-train-58:
 - 少女单手叉在腰间，仔细地打量着%TARGET%。
 
 event-train-59:
-- 『勇者大人气色不错？ 每晚想到主人的时候要手淫几次呀？』
+- content: 『勇者大人气色不错？ 每晚想到主人的时候要手淫几次呀？』
+  color: %TEXT_COLOR%
 
 event-train-60:
 - 「别…请不要那样说……呜！」
 - "%TARGET%涨红了脸想争辩些什么，但最终还是沉默了下去。"
 
 event-train-61:
-- 『嘿嘿嘿…好吧就这样默默地听着就好，毕竟肉体才是最诚实的呢♪ 今天就从上次的复习开始咯…♪』
+- content: 『嘿嘿嘿…好吧就这样默默地听着就好，毕竟肉体才是最诚实的呢♪ 今天就从上次的复习开始咯…♪』
+  color: %TEXT_COLOR%
 
 event-train-62:
 - "%TARGET%无计可施，再一次默默地接受少女的调教……"
@@ -257,14 +270,16 @@ event-train-63:
 - 色情狂的表情从%TARGET%脸上浮现，对%ASSI%的调教感到十分兴奋。
 
 event-train-64:
-- 『哼哼哼…勇者大人今天的调教可不轻松哦♪』
+- content: 『哼哼哼…勇者大人今天的调教可不轻松哦♪』
+  color: %TEXT_COLOR%
 
 event-train-65:
 - 「啊啊…好棒…今天…主人也要从正面好好爱我……♪」
 - "%TARGET%充满喜悦地靠在少女的怀里。相同的淫乱特质被激发出来了…？"
 
 event-train-66:
-- 『哼哼，勇者大人的身体已经很熟练了么…♪ 真是令人满意的肉体呢…♪』
+- content: 『哼哼，勇者大人的身体已经很熟练了么…♪ 真是令人满意的肉体呢…♪』
+  color: %TEXT_COLOR%
 
 event-train-67:
 - "%ASSI%和%TARGET%的舌头互相缠绕着，发出一阵淫靡的吸吮声……"
@@ -273,14 +288,16 @@ event-train-68:
 - 「啊啊…好棒…今天…主人也要从正面好好爱我……♪」
 
 event-train-69:
-- 『啊啊啊…淫荡的程度还不够！以为这么简单就能获得奖赏吗！你这卑微的母狗！』
+- content: 『啊啊啊…淫荡的程度还不够！以为这么简单就能获得奖赏吗！你这卑微的母狗！』
+  color: %TEXT_COLOR%
 
 event-train-70:
 - 少女的毒舌喷吐着侮辱的话语，不停在%TARGET%的脸颊上拍打着。
 - 「有感觉了…啊…请…请继续侮辱我……」
 
 event-train-71:
-- 『像你这样的母狗还需要更严厉的惩罚！』
+- content: 『像你这样的母狗还需要更严厉的惩罚！』
+  color: %TEXT_COLOR%
 
 event-train-72:
 - "%ASSI%的施虐心瞬间高涨……"
@@ -289,7 +306,8 @@ event-train-73:
 - 「不，请不要…这样欺负我……」
 
 event-train-74:
-- 『欺负？没有啊，没想到勇者大人居然也会喜欢这种调教呢♪』
+- content: 『欺负？没有啊，没想到勇者大人居然也会喜欢这种调教呢♪』
+  color: %TEXT_COLOR%
 
 event-train-75:
 - "%ASSI%发出一阵低沉的笑声，慢慢靠近%TARGET%。"
@@ -297,7 +315,8 @@ event-train-75:
 - 你苦笑着摇了摇头。%TARGET%的脸色顿时变白了。
 
 event-train-76:
-- 『求救也没用哦，给我继续爬！你只是个到哪里都要爬着的奴隶！』
+- content: 『求救也没用哦，给我继续爬！你只是个到哪里都要爬着的奴隶！』
+  color: %TEXT_COLOR%
 
 event-train-77:
 - 已经开始恐惧了，然而%TARGET%被%ASSI%调教的课程才刚刚开始……
