@@ -1,7 +1,7 @@
 /**
  * @file 服装类型的取串函数：get_clothtype_main2 与 get_clothtype_special
- * （issue #215 J5；PRINT_/GET_ 分法见 #106 决定三：GET_ → ere/system/，
- * PRINT_ → ere/utils/clothtype-utils.js）。
+ * （PRINT_/GET_ 分法见 三：GET_ → ere/system/
+ * PRINT_ → ere/utils/clothtype-utils.js。
  *
  * == 取值函数直接返回串 ==
  *
@@ -12,7 +12,7 @@
  * 动词参数的渲染序是「名字 → 动词」：get_clothtype_main2(cid, '身穿')
  * 返回「紧身衣＆裙甲身穿」而非「身穿紧身衣＆裙甲」。带参调用都在
  * ere/page/page-tailor.js 的换装流程（身穿 / 脱下 / 换上三处），
- * **#397（N13）已随 tailor_core 实现**——三处都按「名字 → 动词」的
+ * **已随 tailor_core 实现**——三处都按「名字 → 动词」的
  * 渲染序取本函数的返回值（页面上即「日常服装……脱下了。」）。
  *
  * == 名字表只有这一份 ==
@@ -27,7 +27,7 @@
 
 const EraChara = require('#/era-utils/era-chara');
 
-/** CFLAG:41（上衣类型）的读数缺省处理（未声明下标 undefined → 0，#13） */
+/** CFLAG:41（上衣类型）的读数缺省处理（未声明下标 undefined → 0）*/
 function cloth_main_type(cid) {
   return EraChara.get(cid).cflag.get(41) || 0;
 }
@@ -39,7 +39,7 @@ function cloth_special_type(cid) {
 
 /**
  * 两版出口共用的上衣名表（get_clothtype_main2 与 clothtype_main2_text
- * 同读这一份；未知编号两版都落「服」）。键 = CFLAG:41。
+ * 同读这一份；未知编号两版都落「服」。键 = CFLAG:41。
  */
 const MAIN2_TABLE = {
   0: '全裸',
@@ -127,7 +127,7 @@ const MAIN2_TABLE = {
 
 /**
  * 两版出口共用的特别服装名表（get_clothtype_special 与
- * clothtype_special_text 同读这一份；98/99 按 #60 取简体名）。键 = CFLAG:42。
+ * clothtype_special_text 同读这一份；98/99 取简体名。键 = CFLAG:42。
  */
 const SPECIAL_TABLE = {
   1: '围裙',
@@ -194,7 +194,7 @@ function get_clothtype_main2(cid, verb = '') {
  * @param {number} cid 角色 ID
  * @returns {string} 特别服装名（未知编号 → 'ERROR'，RETURNF "ERROR"
  *   哨兵——aftertrain_cloth 等消费方以空串
- *   判定，ERROR 与未装备的区分由调用方自理）
+ *   判定，ERROR 与未装备的区分由调用方自理
  */
 function get_clothtype_special(cid) {
   return SPECIAL_TABLE[cloth_special_type(cid)] ?? 'ERROR';

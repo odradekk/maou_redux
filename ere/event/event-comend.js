@@ -1,17 +1,17 @@
 /**
- * @file 指令执行后事件 EVENTCOMEND 的处理器（issue #44，#PRI 档真身）。
+ * @file 指令执行后事件 EVENTCOMEND 的处理器（#PRI 档真身）。
  *
  * 调教キャラの死亡・衰弱判定，四条分支（FLAG:35 = 濒死自动结束调教开关，
- * 开局置 0 = 关）：
+ * 开局置 0 = 关：
  *   1. BASE:0 <= 0 && !FLAG:35     → 目标死亡：消息 + WAIT + BEGIN AFTERTRAIN
  *   2. BASE:0 < 500 && FLAG:35     → 目标衰弱（体力 < 500）自动结束
  *   3. ASSI > 0 且 BASE:ASSI:0 <= 0 → 助手死亡（消息代词取助手侧；录像
- *      标志读目标的 TEQUIP:53——录像状态存在目标侧）
+ *      标志读目标的 TEQUIP:53——录像状态存在目标侧
  *   4. ASSI > 0 且 BASE:ASSI:0 < 500 → 助手衰弱——**无 FLAG:35 条件**，
  *      开关只作用于目标侧
  *
- * 分支内的转往 AFTERTRAIN 由本处理器作为返回值交出（#6 语义：链继续、
- * 最后一个胜出），由 train-loop.js 的回合循环作为状态返回值提交。两个判定
+ * 分支内的转往 AFTERTRAIN 由本处理器作为返回值交出（语义：链继续
+ * 最后一个胜出，由 train-loop.js 的回合循环作为状态返回值提交。两个判定
  * 函数各自以转场目标返回：目标侧一转场，助手侧整体跳过——转场即结束当前
  * 处理路径，助手判定不再跑。
  *
@@ -42,13 +42,13 @@ async function check_target_vitals() {
     }
     era.print(`${chara_name(era_flag.target)}一动也不动，`);
     era.print(`对${she(era_flag.target)}做什么都不再有反应了……`);
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
     return begin(STATE.AFTERTRAIN);
   } else if (stamina < 500 && auto_end_flag !== 0) {
     // 瀕死時に調教を自動終了設定（FLAG:35 = 1 才生效）
     era.drawLine();
     era.print('（体力到了极限。调教结束。）');
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
     return begin(STATE.AFTERTRAIN);
   }
 }
@@ -56,26 +56,26 @@ async function check_target_vitals() {
 // 助手侧判定（衰弱分支无 FLAG:35 条件，见文件头第 4 条）
 async function check_assi_vitals() {
   if (era_flag.assi <= 0) {
-    return; // IF ASSI > 0
+    return;
   }
   const stamina = EraChara.get(era_flag.assi).base.get(0) || 0;
   if (stamina <= 0) {
     // 死亡。录像标志读目标的 TEQUIP:53：录像状态存在目标侧（助手没有
-    // 该装备位），助手死亡时问的是「本场调教是否在录像」；消息代词取
-    // 助手侧（#650 修复：原先误用目标代词）
+    // 该装备位，助手死亡时问的是「本场调教是否在录像」；消息代词取
+    // 助手侧
     era.drawLine();
     if (EraChara.get(era_flag.target).tequip.get(53)) {
       era_tflag.set(34, 1);
     }
     era.print(`${chara_name(era_flag.assi)}一动也不动，`);
     era.print(`对${she(era_flag.assi)}做什么都不再有反应了……`);
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
     return begin(STATE.AFTERTRAIN);
   } else if (stamina < 500) {
     // 衰弱（不受 FLAG:35 检查——开关只管目标侧）
     era.drawLine();
     era.print('（助手体力到了极限。调教结束。）');
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
     return begin(STATE.AFTERTRAIN);
   }
 }
@@ -89,7 +89,7 @@ async function handle_comend_pri() {
 }
 
 /**
- * 本模块的事件处理器：由 system/flow/startup.js 的装配表按顺序调用 register()
+ * 本模块的事件处理器：由 system/flow/startup.js 的装配表按顺序调用 register
  * 注册（模块装载本身不注册，装配顺序见该文件）。
  */
 function register() {

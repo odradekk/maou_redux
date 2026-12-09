@@ -1,21 +1,20 @@
 /**
  * @file 存读档界面：读档（load_game）/ 存档（save_game）/
- * 槽位列表（list_data / slot_row）+ 存档备注正文（build_save_info）的移植
- * （issue #136）。
+ * 槽位列表（list_data / slot_row）+ 存档备注正文（build_save_info）的实现
  *
- * 不移植 SYSTEM_LOADEND：静态搜索未发现调用者，且它不在保留名清单
+ * 不实现 SYSTEM_LOADEND：静态搜索未发现调用者，且它不在保留名清单
  * （SYSTEM_TITLE / TITLE_LOADGAME / SYSTEM_AUTOSAVE / EVENTLOAD 等，见
- * system-flow.md「主要系统函数一览」）——读档成功的收尾由本文件的
+ * system-flow.md「主要系统函数一览」——读档成功的收尾由本文件的
  * 读档钩子（event-load.js）与转场承担。
  *
  * 旧引擎机制 → ere 写法的映射（本文件全部语义依据集中在此）：
- *   - SAVENOS()（分页步长）→ 常量 PAGE_LEN = 20。它是
+ *   - SAVENOS（分页步长）→ 常量 PAGE_LEN = 20。它是
  *     「表示するセーブデータ数」配置项（默认 20，技能 data-save-load.md），
  *     ere 引擎无此配置，取其默认值为常量；
  *   - CHKDATA n（RESULT==0 = 可加载，RESULTS = 备注）→
  *     era.get(`global:saves:${n}`)：非 undefined 且不以 `(FILE LOST) ` 开头
  *     即存在（dev-guides/11-saves.md 的备注语义；code/version 检查归
- *     loadData 运行时校验，读侧不预判）；
+ *     loadData 运行时校验，读侧不预判；
  *   - SAVEDATA n, text → era.saveData(n, text)；LOADDATA n → era.loadData(n)
  *     （Boolean）；DELDATA n → era.rmData(n)；SAVEGLOBAL → 引擎在
  *     saveData/rmData 后自动调（11-saves.md），显式调用省略；
@@ -23,43 +22,42 @@
  *     era_flag.last_load_no（flag:10018，读档成功后自写入，随存档保存）；
  *   - LASTSAVE_NO（10 元数组，随存档保存）→ flag:10019..10028
  *     （[0] 走 era_flag.last_save_no，[1..9] 直写；list_data 的高亮比较
- *     只读 [0]，裸名比较即如此）；
+ *     只读 [0]，裸名比较即如此；
  *   - CSTR:MASTER:99（故事名）→ chara(0).system.故事名（门面访问器，
- *     cstr:0:99——#832 已删除的 ownership 区段表的属主 system）。99 自 #830 起登记在 yml/CStr.yml：
+ *     cstr:0:99——已删除的 ownership 区段表的属主 system。99 登记在 yml/CStr.yml
  *     addCharacter 会给每个新角色把这个槽预置成空串（引擎的 cstr 分支用
- *     `?? ""`），读侧 `|| ''` 与写入都不受影响；旧档里已加入的角色仍是
- *     undefined，同样按空串用。登记带来的只是「新角色的槽存在且为空」）；
+ *     `?? ""`，读侧 `|| ''` 与写入都不受影响；旧档里已加入的角色仍是
+ *     undefined，同样按空串用。登记带来的只是「新角色的槽存在且为空」；
  *   - SAVESTR:TARGET（build_save_info 的调教对象名）→ chara_name(target)
- *     （读 callname:<角色号>:-1；#5 决议：SAVESTR 的名字承载归内置 callname）；
- *   - GETTIMES() → get_times()（`YYYY/MM/DD HH:MM:SS`，技能
- *     in-expression-functions.md）；
+ *     （读 callname:<角色号>:-1：SAVESTR 的名字承载归内置 callname）
+ *   - GETTIMES → get_times（`YYYY/MM/DD HH:MM:SS`，技能
+ *     in-expression-functions.md；
  *   - SAVEDATA_TEXT + PUTFORM → 局部字符串拼接（存档备注暂存
- *     变量，ere 无对应）。
+ *     变量，ere 无对应。
  *
- * 界面写法说明（有意偏离，均注明依据）：
- *   - **槽位行是「槽号按钮 + 备注文本格 + 删除按钮」三格的网格行**（#868，
+ *   - **槽位行是「槽号按钮 + 备注文本格 + 删除按钮」三格的网格行**
  *     照官方存/读档例程的写法：`printMultiColumns` 每行一格按钮、一格文本、
- *     一格动作按钮）。槽号按钮的**正文留空**：编号由引擎
+ *     一格动作按钮。槽号按钮的**正文留空**：编号由引擎
  *     按 showAcc 拼成 `[N]`，正文再写编号会显示成 `[N] N`；点击与键盘都按
  *     accelerator 送达。备注进**文本格**——引擎只折叠按钮正文里的连续空白
  *     （渲染层的按钮行构造器对正文做 `/\s+/g → ' '`，见 CONTEXT.md 的
- *     「输出 API 的排版与对齐」），文本格不经过它；槽号 1 位与 2 位的备注因此
+ *     「输出 API 的排版与对齐」，文本格不经过它；槽号 1 位与 2 位的备注因此
  *     都从同一列起算，这就是「实机上对不齐」的修法（旧写法把备注塞在按钮
- *     正文里，`[0] ` 与 `[98] ` 宽度不同）。
+ *     正文里，`[0] ` 与 `[98] ` 宽度不同。
  *   - 列宽 SLOT_WIDTH / REMARK_WIDTH / DELETE_WIDTH 合计 24（引擎一行的列数）。
  *   - 空槽按界面分化：**读档界面不可选**（CHKDATA 拦下 = 无效输入），渲染成
  *     `disabled` 的槽号按钮 + 灰 `----`（引擎对 disabled 按钮既挡点击也挡
- *     快捷键，dev-guides/A-api-docs.md 的 ButtonConfig.disabled）；**存档界面
+ *     快捷键，dev-guides/A-api-docs.md 的 ButtonConfig.disabled；**存档界面
  *     必须可点**（对空槽照存），不设 disabled——设了就连数字键都存不进去。
- *   - **删除并进列表**（#868）：每行第三格的删除按钮走 `DELETE_BASE + 槽号`，
+ *   - **删除并进列表**：每行第三格的删除按钮走 `DELETE_BASE + 槽号`
  *     确认后 rmData；不再有单独的删除画面（旧写法 [300] 进子界面，一个动作
- *     占一屏）。空槽的删除钮同样 disabled。
+ *     占一屏。空槽的删除钮同样 disabled。
  *   - INPUT 的参数是**默认值**（`INPUT 99` = 空回车得 99、`INPUT 0` = 空回车
- *     得 0，技能 input.md），ere 的 input() 无默认值参数——空回车快捷语义
+ *     得 0，技能 input.md，ere 的 input 无默认值参数——空回车快捷语义
  *     丢失（引擎能力差异，点击/键入不受影响）。
  *   - REDRAW/CLEARLINE → 本文件用「入口基准 + clear(跨度)」就地重绘
  *     （L_LINECOUNT = LINECOUNT → CLEARLINE LINECOUNT - L_LINECOUNT 的
- *     习语）。无效输入只 CLEARLINE 1 不重画，ere 统一
+ *     习语。无效输入只 CLEARLINE 1 不重画，ere 统一
  *     整屏重绘（page-select-target 先例：ere 控制台是滚动视图）。
  *   - 故事命名（$SET_NAME）：INPUTS 前先 clear 回基准——引擎在屏幕有按钮时
  *     拒收非按钮输入（dev-guides/05-interaction.md:144），文本输入必须先把
@@ -68,28 +66,28 @@
  *     DRAW_PAGE 重画，等价（反馈行经 waitAnyKey 读键，可见性不损失）。
  *   - PRINTBUTTON（现名, CSTR:MASTER:99）（点击把现名预填进输入框）→ 纯
  *     文本 `（现名）` 提示：ere 引擎无「按钮点击预填输入框」能力。
- *   - **故事命名的空输入按 #567 的决定处理**：0 视为空输入、走消名支；
+ *   - **故事命名的空输入 的决定处理**：0 视为空输入、走消名支
  *     提示行**不补**输入 0 的说明——提示语本身不含「不输入」字样（既有
- *     文案）。判断依据见 ere/utils/input-text.js。**#151 的旧结论（消名
- *     分支真机双重不可达，登记为换代失效）随这张工单作废**：0 就是
- *     「不输入」在引擎上的归一写法，按 #567 的决定（空输入分支一律保留）
+ *     文案）。判断依据见 ere/utils/input-text.js。**的旧结论（消名
+ *     分支真机双重不可达，登记为换代失效随之作废**：0 就是
+ *     「不输入」在引擎上的归一写法，的决定（空输入分支一律保留）
  *     恢复可达。
- *   - EVENTLOAD（读档后的回调）**自 #137 起由 ere/event/event-load.js
- *     承载**（只有一个处理者，#853 起由 load_game 的成功分支直接调用，
- *     不再走事件总线）：
- *     LOADGLOBAL 自 #547 起在该函数首行镜像（await era.loadGlobal——global:3
- *     不即时 SAVEGLOBAL 打破了 #137 的不镜像前提，见 event-load.js 文件头）；
- *     名字初始化两调用自 #105 起为真身；LASTLOAD_NO == 999 →
+ *   - EVENTLOAD（读档后的回调）**由 ere/event/event-load.js
+ *     承载**（只有一个处理者，由 load_game 的成功分支直接调用
+ *     不再走事件总线：
+ *     LOADGLOBAL 在该函数首行镜像（await era.loadGlobal——global:3
+ *     不即时 SAVEGLOBAL 打破了的不镜像前提，见 event-load.js 文件头
+ *     名字初始化两调用为真身；LASTLOAD_NO == 999 →
  *     MAOUNET 与 1000–1020 → INPORT_B 是跨作品数据交换（ere 读档界面只放行
- *     0-99，不可达，归通信工单）；DATA_FIX 历史补丁体由 ADR-0006 判不移植，
- *     三处对新档有语义的行经 #137 逐条判定后归钩子等价实现（判定依据见
- *     event-load.js 文件头）。
- *   - LOADDATA 的**转场语义**（#137）：读档成功后不回调用方（标题的
- *     RESTART、据点的循环重绘都不再走），而是跑读档钩子后转场进
+ *     0-99，不可达，归通信；DATA_FIX 历史补丁体由 ADR-0006 判不实现
+ *     三处对新档有语义的行经逐条判定后归钩子等价实现（判定依据见
+ *     event-load.js 文件头。
+ *   - LOADDATA 的**转场语义**：读档成功后不回调用方（标题的
+ *     RESTART、据点的循环重绘都不再走，而是跑读档钩子后转场进
  *     SHOP——且**不执行 EVENTSHOP**（技能 system-flow.md:51-53），以
  *     STATE.SHOP_AFTER_LOAD 承载（game-state.js 的本地扩展）。引擎拒读
- *     （loadData false）时不转场：留在读档界面重绘（#136 已有行为，与
- *     CHKDATA 拦下等效）。
+ *     （loadData false）时不转场：留在读档界面重绘（已有行为，与
+ *     CHKDATA 拦下等效。
  */
 
 const era = require('#/era-electron');
@@ -102,7 +100,7 @@ const { input_text } = require('#/utils/input-text');
 const { chara_name } = require('#/utils/callname-utils');
 
 /**
- * 分页步长：SAVENOS()（「表示するセーブデータ数」配置）的默认值 20。
+ * 分页步长：SAVENOS（「表示するセーブデータ数」配置）的默认值 20。
  * 99 槽按 20/页 → 5 页（0/20/40/60/80），末页渲染 80–98 加一个空行。
  */
 const PAGE_LEN = 20;
@@ -139,7 +137,7 @@ const EMPTY_LABEL = '----';
 
 /**
  * CHKDATA RESULT==0 的等价条件：槽位有有效备注（11-saves.md——undefined =
- * 空槽，`(FILE LOST) ` 前缀 = 有备注但文件丢失）。
+ * 空槽，`(FILE LOST) ` 前缀 = 有备注但文件丢失。
  * @param {string|undefined} comment 槽位备注
  * @returns {boolean} 该槽存在可读存档
  */
@@ -148,7 +146,7 @@ function has_valid_save(comment) {
 }
 
 /**
- * GETTIMES()：当前系统时间字符串（`YYYY/MM/DD HH:MM:SS`）。
+ * GETTIMES：当前系统时间字符串（`YYYY/MM/DD HH:MM:SS`）。
  * @returns {string}
  */
 function get_times() {
@@ -182,7 +180,7 @@ function slot_color(i, has_save) {
 
 /**
  * slot_row：槽位列表的一行——槽号按钮 + 备注文本格 + 删除按钮（见文件头
- * 「界面写法说明」）。
+ * 「界面写法说明」。
  *
  * @param {number} i 槽号（= 槽号按钮的快捷键）
  * @param {boolean} empty_clickable 空槽的槽号按钮是否可点——存档界面 true
@@ -269,7 +267,7 @@ function print_page_buttons(...items) {
  */
 function push_last_save_no(idx) {
   // [1..9] 的历史元素直写（↔ LASTSAVE_NO:1..9，随存档保存；包装层只暴露
-  // [0]——唯一被消费的元素）
+  // [0]——唯一被消费的元素
   for (let i = 9; i > 0; i -= 1) {
     era_flag.set(10019 + i, era_flag.get(10019 + i - 1) ?? -1);
   }
@@ -316,8 +314,8 @@ function build_save_info() {
   let text = `第${era_flag.day_count + 1}日${day_half} LV${EraChara.get(0).cflag.get(9) || 0}`;
   // TARGET >= 1 → 正在调教段（SAVESTR:TARGET）
   if (era_flag.target >= 1) {
-    // SAVESTR:TARGET → callname 的 -1 下标（#5 决议；引擎里 callname:<号> 不
-    // 带下标读到的是整个名字表对象——必须用 chara_name 读 -1）
+    // SAVESTR:TARGET → callname 的 -1 下标（引擎里 callname:<号> 不
+    // 带下标读到的是整个名字表对象——必须用 chara_name 读 -1
     text += ` 正在调教:${chara_name(era_flag.target)}`;
   }
   const story = EraChara.get(0).cstr.get(99);
@@ -335,7 +333,7 @@ function build_save_info() {
 async function set_story_name(anchor) {
   // 清掉列表按钮：引擎在屏幕有按钮时拒收非按钮输入（05-interaction.md:144），
   // 文本输入前必须清屏（erauma 12-sl 改名段同款；INPUTS 无此限制，
-  // 见文件头「界面写法说明」）
+  // 见文件头「界面写法说明」
   await era.clear(era.getLineCount() - anchor);
   // CASE 200 的 DRAWLINE
   era.drawLine();
@@ -347,14 +345,14 @@ async function set_story_name(anchor) {
     // 该能力（引擎渲染层无此变换），降为纯文本提示
     era.print(`（${current}）`);
   }
-  era.println(); // PRINTL
+  era.println();
   // INPUTS——引擎把回传值按 getNumber 归一（'' 与 "0" 都成数值 0），
-  // 按 #567 的决定 0 视为空输入，经共享条件还原成空串后走消名支
-  // （判断依据见 ere/utils/input-text.js；文件头的 #151 作废说明同源）
+  //  的决定 0 视为空输入，经共享条件还原成空串后走消名支
+  // （判断依据见 ere/utils/input-text.js；文件头的作废说明同源）
   const name = input_text(await era.input());
   if (name.length > 32) {
     // 存储截断到 32 字符，**显示原串**（CSTR 存
-    // SUBSTRING(RESULTS,0,32)，PRINTFORMW 打印的是未截断的 RESULTS）
+    // SUBSTRING(RESULTS,0,32)，PRINTFORMW 打印的是未截断的 RESULTS
     EraChara.get(0).cstr.set(99, name.substring(0, 32));
     era.print(`将故事命名为『${name}』`);
     await era.waitAnyKey();
@@ -395,7 +393,7 @@ async function load_game() {
     list_data(pos, pos + PAGE_LEN, false);
 
     // 99 号槽（自动存档位）单列渲染：存在 → 分隔线夹槽行（高亮条件
-    // LASTLOAD_NO == 99）；不存在 → 只一条分隔线（连 ---- 行都没有）
+    // LASTLOAD_NO == 99）；不存在 → 只一条分隔线（连 ---- 行都没有
     era.drawLine();
     if (has_valid_save(era.get(`global:saves:${AUTOSAVE_SLOT}`))) {
       slot_row(AUTOSAVE_SLOT, false);
@@ -435,30 +433,30 @@ async function load_game() {
       // LOADDATA：ere 等价 era.loadData（Boolean）。引擎拒读时返回
       // false（如版本检查），**不转场**——落到循环尾清行重绘，留在读档
       // 界面（无此分支：CHKDATA 通过后 LOADDATA 失败会弹错终止；
-      // ere 侧 false 不吞不炸，等效于 CHKDATA 拦下的等输入路径）
+      // ere 侧 false 不吞不炸，等效于 CHKDATA 拦下的等输入路径
       if (await era.loadData(result)) {
         // SIF EX_FLAG:2801 < 10 → 10（读入后的值上钳制；EX_FLAG:2801
-        // = 一周目主线截止，包装层名 first_run_deadline）
+        // = 一周目主线截止，包装层名 first_run_deadline
         if (era_exflag.first_run_deadline < 10) {
           era_exflag.first_run_deadline = 10;
         }
         // LASTLOAD_NO：引擎在 LOADDATA 时自动设置；ere 自写入（写进
-        // 读入后的数据，随下一次存档带走——同序）
+        // 读入后的数据，随下一次存档带走——同序
         era_flag.last_load_no = result;
         // 读档钩子（LOADDATA 后迁移的保留名回调，ere/event/event-load.js，
-        // 只有一个处理者，直接调用）。它返回的转场目标覆盖缺省目标——
+        // 只有一个处理者，直接调用。它返回的转场目标覆盖缺省目标——
         // 显式 BEGIN SHOP（会跑 EVENTSHOP）与隐式进入 SHOP 的区分在 ere
         // 侧即此缺省值与返回值之差（game-state.js）
         const next = (await handle_load()) ?? STATE.SHOP_AFTER_LOAD;
-        // LOADDATA 的转场语义（#137，见文件头）：不回调用方（标题的
-        // RESTART、据点的循环重绘都不再走），进 SHOP 且不执行
+        // LOADDATA 的转场语义（文件头）：不回调用方（标题的
+        // RESTART、据点的循环重绘都不再走，进 SHOP 且不执行
         // EVENTSHOP。return 即离开本函数——RETURN L_POS 在迁移
         // 发生后不回调用方，ere 侧以「成功分支返回转场目标」等效
         return begin(next);
       }
     }
     // 无效输入（CLEARLINE 1 重输）与翻页失败：统一清行重画（先例
-    // page-select-target，见文件头）
+    // page-select-target，见文件头
     await era.clear(era.getLineCount() - anchor);
   }
 }
@@ -476,8 +474,8 @@ async function save_game() {
   for (;;) {
     era.drawLine({ isSolid: true }); // CUSTOMDRAWLINE =
     // 标题（故事名拼接；PRINT 不带行尾，两段拼同一行——ere 的
-    // print 独占一行，一次拼完再输出，两行布局等效）。标题 PRINT 的
-    // 「【保存存档】」前缀首版漏抄，#161 范围 B 实证后已补——读取画面同款
+    // print 独占一行，一次拼完再输出，两行布局等效。标题 PRINT 的
+    // 「【保存存档】」前缀首版漏抄，范围 B 后已补——读取画面同款
     // 前缀本就在，此处与其对齐
     const story = EraChara.get(0).cstr.get(99);
     if (story.length > 0) {
@@ -525,7 +523,7 @@ async function save_game() {
       if (has_valid_save(comment)) {
         era.print('存档已经存在，确定要覆盖么？');
         // [1] 确定    [0] 取消（一行两选项；INPUT 0 的默认值 0 =
-        // 空回车取消，ere 无默认值参数，见文件头）
+        // 空回车取消，ere 无默认值参数，见文件头
         print_page_buttons(
           { accelerator: 1, content: '确定' },
           { accelerator: 0, content: '取消' },
@@ -545,7 +543,7 @@ async function save_game() {
       // ARRAYSHIFT LASTSAVE_NO, 1, L_IDX
       push_last_save_no(result);
       // PRINTFORMW 已将游戏保存为{L_IDX}号存档……（读键后返回；行留
-      // 屏由调用方重绘收走——RETURN 前同样不清）
+      // 屏由调用方重绘收走——RETURN 前同样不清
       era.print(`已将游戏保存为${result}号存档……`);
       await era.waitAnyKey();
       return pos;
@@ -556,24 +554,23 @@ async function save_game() {
 }
 
 /**
- * 自动存档（#137 / ADR-0006）：每个游戏日开始时写进 99 号槽。
+ * 自动存档（ADR-0006）：每个游戏日开始时写进 99 号槽。
  *
- * **有意偏离**：旧引擎只有一处玩家存档写点（槽位 0-98），99 号槽在
+ * **与旧写法不同**：旧引擎只有一处玩家存档写点（槽位 0-98），99 号槽在
  * 读档界面被渲染却没有任何写点，也没定义内建自动存档钩子
  * SYSTEM_AUTOSAVE——占用它不改变任何可见行为，
  * 正当性见 ADR-0006「后果」节。
  *
  * 行为边界（有意取舍，写明）：
- *   - 备注 = 「自动」前缀 + 手动档同款 `%GETTIMES()% %SAVEDATA_TEXT%`
- *     （工单 #137 / 决议 #104 第三节）；
+ *   - 备注 = 「自动」前缀 + 手动档同款 `%GETTIMES% %SAVEDATA_TEXT%`
  *   - **不 push LASTSAVE_NO**：自动行为不占用玩家的「上次存档」高亮
  *     （99 号槽有独立的渲染位与 LASTLOAD_NO == 99 高亮条件）；
  *   - **无输出、无确认**：日推进的输出流不被打断（无此功能，无
  *     先例可循；覆盖旧自动档无条件进行——手动档的覆盖确认是玩家动作
- *     的护栏，自动档没有玩家动作）；
- *   - **不改游戏状态**：build_save_info 只读（#868 起删掉了旧 SAVEINFO
+ *     的护栏，自动档没有玩家动作；
+ *   - **不改游戏状态**：build_save_info 只读（删掉了旧 SAVEINFO
  *     改写 TARGET/ASSI 的副作用——调用点之后回合结算会自行还原同一对
- *     指针，副作用从来不是它读到的值的前提）。
+ *     指针，副作用从来不是它读到的值的前提。
  *
  * @returns {Promise<boolean>} era.saveData 的返回值
  */

@@ -1,29 +1,28 @@
 /**
- * @file run_endcheck 主线剧情监测全链（issue #116：S4「可空转」实现）。
+ * @file run_endcheck 主线剧情监测全链（「可空转」实现）。
  *
  * 调用关系（全库唯一调用点，已查实）：ere/event/event-nextday.js 的
  * run_event_newday 尾部（「主线剧情监测」，每日一次）。
  *
- * 本工单边界（#112 父票定「可空转」）：
  *   - 真做：endreset 十一角清场、endcheck_main 五条线、endcheck_chara 的
  *     七条素质定线与四条子判定**调用**、END 族分派循环。这些是纯 flag
  *     读写，无演出，是后续阶段的挂接面。
  *   - 四条角色线推进判定（endcheck_spade / endcheck_square /
- *     endcheck_godness / endcheck_godness_sky_temple / endcheck_princess）
- *     自 #404（N20）起为真身（见下方各函数）；ending_n 演出同一工单实现
+ *     endcheck_godness / endcheck_godness_sky_temple / endcheck_princess
+ *     为真身（下方各函数）；ending_n 演出同一实现
  *     （ere/system/ending/ending-screen.js）。
  *
  * 说明：
  *   - GETCHARA(n) 按登记号寻址；ere 侧登记号已扁平化为角色号
- *     （#21，addCharacter(17) 后 cid=17），在场判定即列表包含。
- *   - EX_FLAG:2801-2815 读写一律走包装层（era-exflag.js，#113 落表）；
+ *     （addCharacter(17) 后 cid=17），在场判定即列表包含。
+ *   - EX_FLAG:2801-2815 读写一律走包装层（era-exflag.js，落表）
  *     葵希罗线的定线与清场落 FLAG 侧（era-flag.js 的 route_34，读写同侧
- *     自洽；族 15 无脚本、不进分派，该线值无消费者）。反叛结局的
+ *     自洽；族 15 无脚本、不进分派，该线值无消费者。反叛结局的
  *     FLAG:2816 写入同样无消费点（死写入，保留）。
  *   - cflag/talent 等角色表走开发套件的动态访问器：未声明下标按 0 读
- *     （#13），写入与旧的 era.get / era.set 逐位相同。
+ *写入与旧的 era.get / era.set 逐位相同。
  *   - 四条线状态机里的 `SIF` **只护住紧接的下一行**（该语法忽略缩进，
- *     条件语句不形成块）：endcheck_square 里 30-40 档的计数器清零在
+ *     条件语句不形成块：endcheck_square 里 30-40 档的计数器清零在
  *     分支内无条件执行，不是书写错误，按现状保留，见该函数内注释。
  *     同理 endcheck_godness 各档里的 `SIF DAY:1 …` 只护住跳档那一行。
  */
@@ -37,7 +36,7 @@ const { END_FAMILY } = require('#/system/ending/ending-family');
 const { ending_n } = require('#/system/ending/ending-screen');
 const { default_rand } = require('#/utils/numeric');
 
-/** GETCHARA(n) 的等价物：在场返回角色号（= cid，#21 扁平化），不在场 -1 */
+/** GETCHARA(n) 的等价物：在场返回角色号（= cid，扁平化），不在场 -1*/
 function get_chara(no) {
   return era.getAddedCharacters().includes(no) ? no : -1;
 }
@@ -81,7 +80,7 @@ function endreset() {
   }
   // 嘉德（33）——清场检查读自家线值 2810：写入侧是 2810，若误读银黑桃的
   // 2814，则 2814 < 500 恒真、检查形同虚设，嘉德离队后会每天清 2810——
-  // #649 改正为读 2810，与写入同侧
+  //改正为读 2810，与写入同侧
   if (get_chara(33) < 0 && era_exflag.route_33 < 500) {
     era_exflag.route_33 = 0;
   }
@@ -97,7 +96,7 @@ function endreset() {
 
 /**
  * 全局判定：五条线。2802/2803/2804 的真实消费者是 debug_check（反作弊，
- * ere/event/event-turnend.js，随反作弊票）；本函数只负责置位。
+ * ere/event/event-turnend.js，随反作弊票；本函数只负责置位。
  */
 function endcheck_main() {
   // 一周目 500 日 Normal End 门槛：DAY:0 == 500 且主线空闲
@@ -112,7 +111,7 @@ function endcheck_main() {
 
   // 资金异常：持有金超过「非作弊获得资金」追踪器 +8766 的容差
   // → 置 10（分派循环会拼出 END2_1，无定义，静默——反作弊计数器与剧情
-  // flag 区间的碰撞，docs/research/ending-paths.md 第一节）
+  // flag 区间的碰撞，docs/research/ending-paths.md 第一节
   if (era_flag.money > era_exflag.legit_money + 8766) {
     era_exflag.money_cheat_ending = 10;
   }
@@ -120,8 +119,8 @@ function endcheck_main() {
   // 奴隶魔力过载：任一角色（含 0 号魔王）CFLAG:9 >= 5000 且无
   // 占用/调教中标记（CFLAG:x:1 == 0）→ 记角色号。扫描从 0 号起、
   // 后命中覆盖先命中；ere 侧迭代序＝引擎键序
-  // （getAddedCharacters 数值升序，#150），覆盖写语义同，「最后」＝
-  // 最大命中 ID——非升序加入时与位序模型分道，取舍随 #21 的
+  // （getAddedCharacters 数值升序），覆盖写语义同，「最后」＝
+  // 最大命中 ID——非升序加入时与位序模型分道，取舍 的
   // ID 语义扁平化
   for (const cid of era.getAddedCharacters()) {
     // CFLAG:x:9 魔力存量；CFLAG:x:1 占用/状态标记（0=空闲）
@@ -163,7 +162,7 @@ const LINE_STARTERS = [
 
 /**
  * 角色线推进：七条素质定线真做；四个推进状态机（好感/阶段计数器逐级爬段）
- * 自 #404 起为真身，见下方各 endcheck_* 函数。
+ * 为真身，见下方各 endcheck_* 函数。
  */
 async function endcheck_chara() {
   for (const starter of LINE_STARTERS) {
@@ -291,7 +290,7 @@ function endcheck_square(rand = default_rand) {
     }
   } else if (stage === 300) {
     // 300 档：1/5 概率推进到 310（无门槛，计数器不动）。
-    // 300 档以下还有一段被 `;` 注释掉的代码，不移植
+    // 300 档以下还有一段被 `;` 注释掉的代码，不实现
     if (rand(5) === 0) {
       era_exflag.route_22 = era_exflag.route_22 + 10;
     }
@@ -304,7 +303,7 @@ function endcheck_square(rand = default_rand) {
  * 线值 EX_FLAG:2814：30-90 恋慕 / 110-200 淫乱 / 300-310 放走段；
  * 151 档以上每日产奶收入（MONEY 与 EX_FLAG:4444 同步）。原清单里
  * `[SKIPSTART]…[SKIPEND]` 段（CFLAG:1 == 9 的离队处置）是被主动括起来的
- * 死代码，不移植。
+ * 死代码，不实现。
  *
  * @param {(n: number) => number} [rand] RAND:200 的随机源（乳业收入）
  */
@@ -317,7 +316,7 @@ async function endcheck_spade(rand = default_rand) {
   if (era_exflag.route_21 >= 151) {
     const income =
       Math.trunc((era_exflag.route_21 - 140) / 10) * (rand(200) + 200);
-    era.print(`银黑桃乳业获得的收入desu，一共${income}哟~`); // PRINTFORMW
+    era.print(`银黑桃乳业获得的收入desu，一共${income}哟~`);
     await era.waitAnyKey();
     era_flag.money = era_flag.money + income; // MONEY +=
     era_exflag.legit_money = era_exflag.legit_money + income;
@@ -617,7 +616,7 @@ function endcheck_princess() {
  *
  * 两片未完成区保留原状：
  *   - 首段与重置段整段被 `;` 注释掉（含恋慕线阶梯与 CFLAG:1 == 9 的
- *     离队处置），不移植；
+ *     离队处置，不实现；
  *   - 各档的 `SIF DAY:1 …` 只护住跳档那一行，计数器累加
  *     在分支内无条件执行（SIF 语义同 endcheck_square）；
  *   - 150 档内的 `EX_FLAG:2810 == 560` 与档区间矛盾，恒假——死分支，
@@ -731,8 +730,8 @@ function endcheck_godness() {
  * endcheck_godness_sky_temple：嘉德离队后的天神宫线。500-510 / 520-530 /
  * 530-540 三档是空分支；540-550 档的 560 转移带 `GETCHARA(33) == 0`
  * 检查——GETCHARA 返回列表位置（不存在为 -1），而 0 号魔王恒占位置 0，
- * 故该条件永不成立、560 不可达。这是未完成区域（#102 查明天神宫侵度
- * EX_FLAG:101 无写入点），保留原状。
+ * 故该条件永不成立、560 不可达。这是未完成区域（查明天神宫侵度
+ * EX_FLAG:101 无写入点，保留原状。
  */
 function endcheck_godness_sky_temple() {
   const stage = era_exflag.route_33;
@@ -765,7 +764,7 @@ async function run_endcheck() {
   await endcheck_chara();
   // 分派：只巡有脚本的四族（7 菲娅 / 10 嘉德 / 11 黑方片 / 14 银黑桃；其余
   // 族全库无脚本，不再遍历——反作弊计数器 2802/2803/2804 与葵希罗线值落进
-  // 2800+线号 区间的每日空转碰撞随之消失）。读各线 EX_FLAG，十位 = 小节、
+  // 2800+线号 区间的每日空转碰撞随之消失。读各线 EX_FLAG，十位 = 小节、
   // 个位 = 0 才演出（防重播，演出函数尾部 += 1 置个位）。
   // 2801 == 99（Normal End 已定）时整体短路。
   if (era_exflag.first_run_deadline !== 99) {
@@ -775,7 +774,7 @@ async function run_endcheck() {
       if (stage % 10 === 0) {
         // TRYCALLFORM END{族号}_{stage / 10}：整数除法向零截断
         // （Math.trunc）。小节为负合法（菲娅线崩坏态 2807 = -10 →
-        // END7_-1，Bad Ending 占位段，见 ending-scripts-const.js）。空小节
+        // END7_-1，Bad Ending 占位段，见 ending-scripts-const.js。空小节
         // whenMissing 0 = TRYCALL 落空
         // RESULT = 0 的缺省
         await END_FAMILY.call(family, {
@@ -787,14 +786,14 @@ async function run_endcheck() {
   }
   // Normal End 演出：2801 == 99 && DAY:0 == 500
   if (era_exflag.first_run_deadline === 99 && era_flag.day_count === 500) {
-    // 选「结束游戏」时演出给的是回标题的转场目标（#852），原样上抛
+    // 选「结束游戏」时演出给的是回标题的转场目标，原样上抛
     const over = await ending_n();
     if (is_state(over)) {
       return over;
     }
   }
   // 尾部无 END31 调用：EX_FLAG:2803（失控奴隶号）的消费者是 debug_check
-  // （event-turnend.js），#649 删除了全库无定义的 END31 死引用
+  // （event-turnend.js），了全库无定义的 END31 死引用
 }
 
 module.exports = {

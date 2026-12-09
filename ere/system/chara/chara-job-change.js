@@ -1,26 +1,24 @@
 /**
  * @file 转职：角色信息页的「转职」按钮、资格判定与转职流程
- * （issue #393，N9）。
  *
  * 调用点：ere/page/page-chara-info.js（「转职」按钮与按下后的动作）。
  *
- * 移植说明（有意偏离既有行为，均注明依据）：
  *
  *   - **按钮正文不写 `[{NUM}]` 前缀**：引擎的 `printButton` 自动拼
  *     `[快捷键] `（`showAcc` 默认真），手写前缀会渲染成 `[0] [0] 转职`
- *     （#170 的 PR #30 实录）。`NUM` 只作 `accelerator` 实参（同
+ *     （实录）。`NUM` 只作 `accelerator` 实参（同
  *     chara-name-edit.js 的处置）。按钮正文尾部的全角空格保留（渲染层会把
- *     连续空白折叠成一个半角空格）。
+ *     连续空白折叠成一个半角空格。
  *
  *   - **色值写法：`era.setColor('#646464')` 着灰、`era.setColor('')`
  *     复位**：SDK `setColor` 的空参即恢复默认色
  *     （era-electron.js:537-541），灰值与 event-execution.js:120、
- *     chara-name-edit.js:109 同款（#175 先例）。
+ *     chara-name-edit.js:109 同款。
  *
  *   - **职业菜单用 `printMultiColumns` + `printButton`**：本项目通例是
  *     「行首编号升级为真按钮」（见 page-chara-info.js 文件头），布局交给
  *     多列网格（monsterplay_list
- *     同款三格一行），菜单行尾不排对齐空格：布局由多列网格宽度承担，
+ *     同款三格一行，菜单行尾不排对齐空格：布局由多列网格宽度承担，
  *     行尾空格只会被渲染层折叠。
  *
  *   - **素质名走名字表运行时查询**（`talentname:n`）：
@@ -31,21 +29,20 @@
  *     ere 侧的 `monster_name` 是返回字符串的纯函数
  *     （monster-data.js:190），不是会打印的过程。
  *
- *   - **怪物持有列表用 `monsterplay_list()` 真身**
- *     （#342，ere/system/dungeon/monster-play.js）。
+ *   - **怪物持有列表用 `monsterplay_list` 真身**
+ *     （ere/system/dungeon/monster-play.js）。
  *
- *   - **「无效输入重输」与「选中时重判勋章」两支已删除**（#953）：引擎
- *     `input()` 只回传本轮已打印按钮的快捷键（`useRule` 默认开，#130 镜像
- *     进夹具），越界值进不了游戏逻辑；`[10]`/`[11]` 只在勋章够时打印，而
+ *   - **「无效输入重输」与「选中时重判勋章」两支已删除**：引擎
+ *     `input` 只回传本轮已打印按钮的快捷键（`useRule` 默认开，镜像
+ *     进夹具，越界值进不了游戏逻辑；`[10]`/`[11]` 只在勋章够时打印，而
  *     打印与选中间没有写，选中时重判那支因此恒假。
  *
- *   - **跨域写经属主域门面**（#71）：
+ *   - **跨域写经属主域门面**
  *     状态 CFLAG:1 走
- *     `chara().invasion.状态`（invasion）、攻防 CFLAG:11/12 走
- *     `chara().dungeon.攻击力/防御力`（dungeon）、体力气力 BASE:0/1 走
- *     `chara().dungeon.体力/气力`（dungeon）、契约怪物 CFLAG:570 走
- *     `chara().system.从属怪物`（system）。读仍可用裸寻址（
- *     kojo-dungeon-ravish.js:66 的先例）。
+ *     `chara.invasion.状态`（invasion）、攻防 CFLAG:11/12 走
+ *     `chara.dungeon.攻击力/防御力`（dungeon）、体力气力 BASE:0/1 走
+ *     `chara.dungeon.体力/气力`（dungeon）、契约怪物 CFLAG:570 走
+ *     `chara.system.从属怪物`（system）。读仍可用裸寻址（*     kojo-dungeon-ravish.js:66 的先例）。
  */
 
 const era = require('#/era-electron');
@@ -55,7 +52,7 @@ const { KIND, get_look_info } = require('#/system/chara/look-info');
 const { monster_name } = require('#/system/dungeon/monster-data');
 const { monsterplay_list } = require('#/system/dungeon/monster-play');
 const { chara_name } = require('#/utils/callname-utils');
-const { NBSP } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
+const { NBSP } = require('#/utils/display-width'); // 对齐补位 NBSP 化
 
 /** 判定返回值：魔王（你）的职业不可变 */
 const JOB_CHANGE_KING = 1;
@@ -105,7 +102,7 @@ const JOB_ELITE_TALENT_B = 211;
 /**
  * 转职时附赠的战斗技能素质：职业素质 → 战斗技能素质。
  * 肉便器（204）与两个上位职（210/211）不在表内——既有分支里它们
- * 不获赠技能，是**有意的空档**，不是漏移植。
+ * 不获赠技能，是**有意的空档**，不是漏实现。
  */
 const JOB_SKILLS = new Map([
   [200, 240],
@@ -148,7 +145,7 @@ function talentname(idx) {
 
 /**
  * 角色某个素质的读数（`talent:${cid}:${idx}`；未声明的序号引擎返回 undefined，
- * 缺省按 0 处理）。
+ * 缺省按 0 处理。
  * @param {number} cid 角色 ID
  * @param {number} idx 素质下标
  * @returns {number}
@@ -191,7 +188,7 @@ function show_button_job_change(num, arg) {
 
 /**
  * 转职菜单的「职业号 → 职业名」（十一个基础职，按菜单展示顺序排列）。
- * 这十一个名字是菜单文案字面量；转职成功的播报才走 `talentname()` 查表，
+ * 这十一个名字是菜单文案字面量；转职成功的播报才走 `talentname` 查表，
  * 两处数据源分工不同。
  */
 const JOB_MENU = [
@@ -270,7 +267,7 @@ async function chara_info_job_change(arg) {
 
     // 菜单印出的编号只有 0-9、12、[10]/[11]（勋章够时才印）与 [999]，原先
     // 「无效输入重输」与「选中 [10]/[11] 时重判勋章」两支都没有受理面
-    // （#953）：[10]/[11] 的勋章条件由 print_job_menu 在同一轮的同一个值上
+    //[10]/[11] 的勋章条件由 print_job_menu 在同一轮的同一个值上
     // 判过，中间没有写，故选不中勋章不足的项
     if (result === 999) return 0;
 
@@ -303,7 +300,7 @@ async function chara_info_job_change(arg) {
     EraChara.get(arg).cflag.set(14, base_defense); // CFLAG:14
 
     // 上限重设与回满（maxbase 属 dungeon 域；0 有门面入口，
-    // 1 的生成器尚未产出，见 chara-dungeon.js 手写区注释）
+    // 1 的生成器尚未产出，见 chara-dungeon.js 手写区注释
     let max_base = JOB_MAX_BASE;
     if (local === JOB_ELITE_TALENT_A || local === JOB_ELITE_TALENT_B) {
       max_base += JOB_ELITE_BONUS; // 魔界将军 / 魔导神官

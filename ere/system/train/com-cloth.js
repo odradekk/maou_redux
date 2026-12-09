@@ -1,7 +1,7 @@
 /**
  * @file 调教指令 110「穿脱衣服」与 111「撕破衣服」：com110 / com111 的
- * 实现 + com_able110 / com_able111 的可执行性判定（issue #228 J18——
- * 调用服装系统 #215 的接口）。
+ * 实现 + com_able110 / com_able111 的可执行性判定——
+ * 调用服装系统的接口。
  *
  * == 子菜单不消耗调教回合 ==
  * 子菜单可以改变服装状态，但不改变调教参数。
@@ -16,40 +16,39 @@
  * 回合取消由 train-loop.js 的 execute_command_round 负责，
  * 本模块只负责服装变化与子菜单控制。
  *
- * 111 是高级 COM（#213 的 ADVANCED_COM_IDS 之一），但 get_adv_com
+ * 111 是高级 COM（ADVANCED_COM_IDS 之一），但 get_adv_com
  * 不含 110/111 的升格规则；com111 由 com110 子菜单的 [9] 调用。
  * com_able111 不在可直选空间内，不参与指令菜单扫描；
  * 仍注册进 com_able_family，以保持编号空间完整。
  *
- * == 本族不注册消息分支与升格规则（#209 决定 6） ==
+ * == 本族不注册消息分支与升格规则（6） ==
  *
  * - train_message_a/b 不含 SELECTCOM == 110/111 分支，
  *   com110/com111 也不调用这两个消息分发函数，
  *   因此本族无需注册消息分支。
  * - get_adv_com 没有 110/111 的升格规则，
  *   adv_com_family 留空；缺失语义由调用点的 whenMissing 声明
- *   （#7 决议）。
  * - 口上由 kojo-system.js 的 kojo_message_com 分发，
  *   缺失的 SELECTCOM 110/111 分支保持静默。
  *   各性格的对应台词由口上模块负责（轴 B，J21–J41），本模块不写台词。
  *
- * == 服装接口（#215） ==
+ * == 服装接口 ==
  *
  *   wearing_cloth_all 位于 ere/system/train/cloth.js，用于探测标准装位。
  *   standard_bits 暂存当前装位，调用该函数后读取标准装位，再还原当前态；
  *   各判定函数据此判断「标准装备是否含该部位」。服装名称来自
  *   ere/utils/clothtype-utils.js 的取值函数，由本模块合成整行再打印。
  *
- * == 写入通道的域归属（#215） ==
+ * == 写入通道的域归属 ==
  *
  * 穿脱/撕破坏写 CFLAG:40（位域）/41/43/45/46/47（各部位洗濯状态）——
  * 属主 train，域内直写。**CFLAG:44（胸罩状态）属主 stronghold**
- * （#832 已删除的 ownership 区段表 "44"：3 处写中据点侧占 2）——COM111
+ * （已删除的 ownership 区段表 "44"：3 处写中据点侧占 2）——COM111
  * 撕胸罩的 CFLAG:44 = -3 是跨域写，经 chara(cid).stronghold.
- * 胸罩状态 门面（#71）。CFLAG:42/49 只读（42 由调教后服装处理写入，
- * 49 的写据点/日程侧）。
+ * 胸罩状态 门面。CFLAG:42/49 只读（42 由调教后服装处理写入
+ * 49 的写据点/日程侧。
  *
- * == 菜单排版约定（#710 起是按钮） ==
+ * == 菜单排版约定（是按钮） ==
  *
  * - 两个子菜单的每一行都是一枚按钮（`era.printButton`），正文保留
  *   `- ` 分隔符（` [N] - …` 去掉编号后的部分），编号由引擎按 showAcc 拼。
@@ -88,7 +87,7 @@ const {
 const { chara_name } = require('#/utils/callname-utils');
 const { CLOTH_BIT } = require('#/data/chara-const');
 
-// —— 读数默认值（未声明下标 undefined → 0，#13） ——
+// —— 读数默认值（未声明下标 undefined → 0） ——
 
 const worn = (cid) => EraChara.get(cid).cflag.get(40);
 const set_worn = (cid, v) => EraChara.get(cid).cflag.set(40, v);
@@ -469,7 +468,7 @@ function com111_able6l(cid) {
 /**
  * 弄脏前缀（脱衣行的内联形容词；TFLAG:45 位 → 串）。pos 为「污物处理」位、
  * neg 为「尿」位（各部位两 bit 相邻：32/16 特别服装、8/4 下装——内裤脱衣
- * 也检查下装位，见文件头）。
+ * 也检查下装位，见文件头。
  */
 function soiled_adjective(mask, poop_bit, pee_bit) {
   if (mask & poop_bit) {
@@ -527,9 +526,9 @@ async function com110({ target }) {
       com110_able5w(target, b),
     ];
 
-    // —— 子菜单（#710：一列按钮，正文保留 `- ` 分隔符；脱衣/穿衣由正文词
+    // —— 子菜单（一列按钮，正文保留 `- ` 分隔符；脱衣/穿衣由正文词
     // 区分，原先的前导一/三空格随文本行去掉——按钮正文的连续空白会被引擎
-    // 折叠，编号由 showAcc 拼）——
+    // 折叠，编号由 showAcc 拼——
     if (t[0]) {
       era.printButton(
         `- ${clothtype_special_text(target)}${
@@ -740,7 +739,7 @@ async function com110({ target }) {
       }
     } else if (result === 9 && worn(target) !== 0) {
       // 移动到撕破衣服；菜单输出已经结束当前行，
-      // 此处再输出一个空行（#595）。
+      // 此处再输出一个空行。
       era.print('');
       const ripped = await com111({ target });
       if (ripped === 1) {
@@ -751,7 +750,7 @@ async function com110({ target }) {
       return 0;
     }
 
-    era.print(''); // 各分支输出已结束当前行，再补一个空行（#595）
+    era.print(''); // 各分支输出已结束当前行，再补一个空行
     // 回到输入循环
   }
 }
@@ -783,7 +782,7 @@ async function com111({ target }) {
       com111_able6l(target),
     ];
 
-    // —— 子菜单（#710：一列按钮，正文保留 `- ` 分隔符）——
+    // —— 子菜单（一列按钮，正文保留 `- ` 分隔符）——
     if (l[0]) {
       era.printButton(`- ${clothtype_special_text(target)}剥掉`, 10);
     }
@@ -876,7 +875,7 @@ async function com111({ target }) {
       set_worn(target, bits);
       set_laundry(target, 46, -3);
     } else if (result === 13 && l[5]) {
-      // ブラジャー引き裂き（CFLAG:44 属主 stronghold，走门面 #71）
+      // ブラジャー引き裂き（CFLAG:44 属主 stronghold，走门面）
       era.print(`${name}的胸罩被撕碎了。`);
       set_worn(target, worn(target) - CLOTH_BIT.BRA);
       EraChara.get(target).cflag.set(44, -3); // CFLAG:44 = -3
@@ -899,13 +898,13 @@ async function com111({ target }) {
     // 撕完全裸 → 收尾退出
     if (worn(target) === 0) {
       era.print('（已经全裸，撕无可撕）');
-      // 前一条提示已结束当前行，此处再输出一个空行（#595）
+      // 前一条提示已结束当前行，此处再输出一个空行
       era.print('');
       await era.waitAnyKey();
       return 0;
     }
 
-    era.print(''); // 撕破分支输出已结束当前行，再补一个空行（#595）
+    era.print(''); // 撕破分支输出已结束当前行，再补一个空行
     // 回到输入循环
   }
 }

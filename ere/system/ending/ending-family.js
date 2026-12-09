@@ -1,9 +1,9 @@
 /**
- * @file END 族分发：65 个结局文本段的执行器（issue #404 / N20）。
+ * @file END 族分发：65 个结局文本段的执行器。
  *
- * 分发模型沿用 #7 决议的 DispatchFamily：**族号 = LOCAL（2..15），小节 =
+ * 分发模型沿用 的 DispatchFamily：**族号 = LOCAL（2..15），小节 =
  * 线值 / 10**。族 7/10/11/14 在本文件装载期注册，声明空间也只含这四族——
- * 其余 10 族全库无脚本定义，分派不巡它们（#649），空间内缺失 =
+ * 其余 10 族全库无脚本定义，分派不巡它们，空间内缺失 =
  * 调用落空静默跳过。
  *
  * 步词表与文本语义见数据文件的头注。本文件的四件事：
@@ -15,11 +15,11 @@
  *
  * 两处有意保留的怪癖（详见数据文件头注）：
  *   - `SIF FLAG:2 == GETCHARA(x)` 之后的 `G:2 = -1` 写未声明的表 G（FLAG:2
- *     的笔误）——不落表；同段的「前回の助手・調教対象より前だった場合は
+ *     的笔误——不落表；同段的「前回の助手・調教対象より前だった場合は
  *     フラグを減算」是删除角色重排的残留逻辑，按 dungeon-party.js /
- *     event-chara-leave.js 的先例不移植（#404 与本文件头注各一处）。
- *   - END10_15 的怪物/角色双循环在 ere 侧按引擎的已加入列表迭代（#150
- *     数值升序），`MONSTER < 190` 的下限保留。
+ *     event-chara-leave.js 的先例不实现（本文件头注各一处）。
+ *   - END10_15 的怪物/角色双循环在 ere 侧按引擎的已加入列表迭代
+ *     数值升序，`MONSTER < 190` 的下限保留。
  */
 
 const era = require('#/era-electron');
@@ -36,9 +36,9 @@ const { END_SCRIPTS } = require('#/data/ending-scripts-const');
 const { chara_name } = require('#/utils/callname-utils');
 
 /**
- * END 族分发注册表：TRYCALLFORM END{族号}_{小节} 的等价物（#7 分发族）。
+ * END 族分发注册表：TRYCALLFORM END{族号}_{小节} 的等价物（分发族）。
  * 声明空间 = 有脚本的四族（7 菲娅 / 10 嘉德 / 11 黑方片 / 14 银黑桃）；
- * 其余 10 族全库无定义，#649 起不再声明、分派也不巡——对它们的调用按
+ * 其余 10 族全库无定义，不再声明、分派也不巡——对它们的调用按
  * 拼写错误抛错，而不是静默落空。
  */
 const END_FAMILY = new DispatchFamily('END', [7, 10, 11, 14]);
@@ -72,7 +72,7 @@ function op_finish() {
 
 /**
  * `['leave', cid]`：角色线 [1] 支的离队三连（与银黑桃线清单里的离队段
- * 同型，那段是被括起的死代码）。
+ * 同型，那段是被括起的死代码。
  *
  * @param {number} cid 离队角色（22 黑方片 / 21 银黑桃）
  */
@@ -82,16 +82,16 @@ async function op_leave(cid) {
     era_flag.last_train_target = -1;
   }
   // `SIF FLAG:2 == GETCHARA(cid) → G:2 = -1`：G 是未声明的表（意图是
-  // FLAG:2 的笔误）——写入不落任何表，保留这个无效果的操作，见文件头
+  // FLAG:2 的笔误——写入不落任何表，保留这个无效果的操作，见文件头
   // 「前回の助手・調教対象より前だった場合はフラグを減算」是
-  // DELCHARA 重排残留，ere 扁平化（#21）下角色号不重排，按先例不移植
+  // DELCHARA 重排残留，ere 扁平化下角色号不重排，按先例不实现
   era_flag.target = era_flag.last_train_target; // TARGET = FLAG:1
   era_flag.assi = era_flag.last_assistant; // ASSI = FLAG:2
   // CALL PARTY_CHAR_DEL, EX_FLAG:2803——实参是「失控奴隶号」而非 cid
   // （疑为笔误），保留这个错位的实参，见文件头
   party_char_del(era_exflag.runaway_slave_id);
   era.removeCharacter(cid); // DELCHARA GETCHARA(cid)
-  await name_reset(); // CALL NAME_RESET
+  await name_reset();
 }
 
 /**
@@ -103,7 +103,7 @@ async function op_rampage() {
   era_exflag.route_33 = 540;
   era_exflag.prestige = era_exflag.prestige - 50; // EX_FLAG:99 -= 50
   // FOR MONSTER, 100, 200（含头不含尾）/ ITEM:MONSTER /= 2（向零
-  // 截断），命中 <= 30 且 MONSTER < 190 时保底 30
+  // 截断，命中 <= 30 且 MONSTER < 190 时保底 30
   for (let monster = 100; monster < 200; monster += 1) {
     let stock = Math.trunc((item_of(monster).count || 0) / 2);
     if (stock <= 30 && monster < 190) {
@@ -112,7 +112,7 @@ async function op_rampage() {
     item_of(monster).count = stock;
   }
   // FOR CHARA, 1, CHARANUM（0 号魔王除外）：BASE:0 -= 800 / BASE:1 -= 1000
-  // （跨域写经 chara 域门面，#71）
+  // （跨域写经 chara 域门面）
   for (const cid of era.getAddedCharacters()) {
     if (cid === 0) {
       continue;
@@ -131,7 +131,7 @@ async function op_rampage() {
 }
 
 /**
- * 条件求值（数据表的 `['if', 条件, …]`）。
+ * 条件求值（数据表的 `['if',条件, …]`）。
  * @param {Array} cond 条件元组，见数据文件头注
  * @param {{result?: number}} ctx 当前 INPUT 结果（`result_is` 用）
  * @returns {boolean}
@@ -172,7 +172,7 @@ async function run_steps(steps, ctx) {
       era.print(interpolate(a));
       await era.waitAnyKey();
     } else if (op === 'btn') {
-      // 选项按钮：一枚一条。正文不写 [编号] 前缀（引擎按 showAcc 拼，PR #30）；
+      // 选项按钮：一枚一条。正文不写 [编号] 前缀（引擎按 showAcc 拼）
       // **按钮打印后不再等键**——任何一次成功回传都会清空按钮白名单，在
       // 按钮后面夹一次等键会让按钮点不动（下一次 INPUT 就在几步之后）。
       for (const [accelerator, content] of a) {

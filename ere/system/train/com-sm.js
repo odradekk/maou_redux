@@ -1,38 +1,38 @@
 /**
  * @file 调教指令 40–49「SM 系」族：com40-49 真身 + equip_com43-49 装备
  * 持续效果 + com_able_family 的 40-49 号可用性 + train_message_a/b 分支 +
- * get_adv_com 的 CASE 40 升格规则（issue #223，J13——#209 结论 6 的
- * 「四样装齐」）。
+ * get_adv_com 的 CASE 40 升格规则——结论 6 的
+ * 「四样装齐」。
  *
- * == 变量承载（com0-caress.js 同款，#44/#45 实证） ==
+ * == 变量承载（com0-caress.js 同款） ==
  *
  *   - SOURCE:xx → `source:${cid}:${xx}`；UP:xx → `delta:${cid}:${xx}`；
  *     LOSEBASE → `deltabase` 的负值累加；结算都在回合循环（train-loop.js）。
  *   - TEQUIP:43-49（眼罩/绳/口塞/灌肠+肛塞/拘束衣/—/电极）是本族的装备位，
- *     属主 train（#832 已删除的 ownership 区段表 "43-47"/"49"），域内直写；
+ *     属主 train（已删除的 ownership 区段表 "43-47"/"49"），域内直写
  *     桶随 beginTrain 建、endTrain 删。
  *   - 触手回合计数 → flag:10030（era_flag.tentacle_round，旧 T:0）：写者是
  *     本族 com46/com49 的触手支，消费者是触手族的 100 号装备持续位（随 J17）。
  *   - NOITEM → ere/data/noitem-const.js 的常量（全库无写点、恒 0）：
- *     「ITEM:x == 0 && NOITEM == 0」在当前移植面下等价于「没有该道具就
+ *     「ITEM:x == 0 && NOITEM == 0」在当前实现面下等价于「没有该道具就
  *     不可执行」。
  *   - EXP:1（肛门经验）/ EXP:30（被虐快乐经验）/ EXP:50（异常经验）属主
- *     dungeon（#832 已删除的 ownership 区段表）——跨域写走门面
- *     chara(cid).dungeon.<字段>（#71）；EXP:23/40/41/51 属主 train，直写。
+ *     dungeon（已删除的 ownership 区段表）——跨域写走门面
+ *     chara(cid).dungeon.<字段>；EXP:23/40/41/51 属主 train，直写。
  *
- * == get_adv_com CASE 40 与升格跳转的落点（#213 签名） ==
+ * == get_adv_com CASE 40 与升格跳转的落点（签名） ==
  *
  * com40 头部的升格跳转：规则体注册进 adv_com_family（CASE 40 → 132
- * 背后位・打屁股）；升格命中时以 com_family.call(升格号) 同位调用。
- * **132 属 J19（追加与高级族，真身已交付 com-advanced.js）**，这张工单
+ * 背后位・打屁股；升格命中时以 com_family.call(升格号) 同位调用。
+ * **132 属 （追加与高级族，真身已交付 com-advanced.js）**，本实现
  * 只交规则与跳转位：升格命中时以 com_family.call(升格号) 同位调用。
  *
  * == equip_com43-49 的接入（本族自带的六个持续效果函数） ==
  *
  * 持续效果由 source-check 结算按链逐位调用——链与族在 com-family.js
  * （EQUIP_COM_CHAIN / equip_com_family），消费循环在
- * system/train/source-check.js（这张工单接通，缺失位仍落占位行）。11-19（道具族）
- * /53-59（特殊族）/89（重度族）/100/108（触手族）随各自族工单注册。
+ * system/train/source-check.js。11-19（道具族）
+ * /53-59（特殊族）/89（重度族）/100/108（触手族）随各自族注册。
  *
  * == 三处已核的微妙点（防「顺手修正」） ==
  *
@@ -42,9 +42,9 @@
  *     ——三条指令都吃失神检查，不是只钳 42。
  *   - 肛门经验的 EXPLV 档：com46/com49 的**本体**与 equip_com46 都用
  *     EXPLV:n/2（半阈值），唯 equip_com49 用整阈值（EXPLV:2/3/4/5 不除
- *     2）——四处阶梯两形并存，互异不改，不归一。
+ *     2——四处阶梯两形并存，互异不改，不归一。
  *   - 40 号可用性检查的助手判定 ABL:ASSI:20 < 2、41/42 是 < 3（SM 系内部
- *     互异）。
+ *     互异。
  */
 
 const era = require('#/era-electron');
@@ -71,7 +71,7 @@ const { PALAMLV } = require('#/data/palam-level-const');
 const { EXPLV } = require('#/data/exp-level-const');
 const { NOITEM } = require('#/data/noitem-const');
 const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
-// —— 读数缺省处理（未声明下标 undefined → 0，#13；包装层 getter 一律 || 0） ——
+// —— 读数缺省处理（未声明下标 undefined → 0；包装层 getter 一律 || 0） ——
 
 const tq = (cid, i) => EraChara.get(cid).tequip.get(i);
 const set_tq = (cid, i, v) => EraChara.get(cid).tequip.set(i, v);
@@ -91,7 +91,7 @@ const palam_below = (cid, i, n) => palam(cid, i) < PALAMLV[n];
 
 /**
  * 百合/断背经验共通段（com40/41/42 的 +2、equip_com43-46/49 的 +1、
- * com48 的 +3——男女一致才发生；经验名直书字面，com0 同款）。
+ * com48 的 +3——男女一致才发生；经验名直书字面，com0 同款。
  * @param {number} cid 目标
  * @param {number} player 调教者
  * @param {number} gain 增量
@@ -139,7 +139,7 @@ function master_exp(cid, maso_min) {
  * 紧缚经验档（com43/44 的 LOSEBASE 消费减免）：EXP:51
  * （紧缚经验）越高扣得越少。43/44 用半阈值（EXPLV:3/2、EXPLV:4/2）。
  * @param {number} cid 目标
- * @param {[number, number][]} tiers 三档的 [体力, 气力] 扣减
+ * @param {[number, number][]} tiers 三档的 [体力,气力] 扣减
  * @returns {[number, number]}
  */
 function bondage_cost(cid, tiers) {
@@ -189,7 +189,7 @@ function obey_factor(cid) {
 
 /**
  * 顺从档系数（ABL:10，46/49 的 SOURCE:2 乘法链——肛门系表，与 43/44 的
- * obey_factor 数值不同）：0.80 / 0.90 / 1.00 / 1.10 / 1.20 / ELSE 1.30。
+ * obey_factor 数值不同：0.80 / 0.90 / 1.00 / 1.10 / 1.20 / ELSE 1.30。
  * @param {number} cid 目标
  * @returns {number}
  */
@@ -231,7 +231,7 @@ function maso_factor(cid) {
 
 /**
  * 体型三连（魁梧 99 ×0.80 / 娇小 100 ×2.00 / 未熟 135 ×2.00——46/49 的
- * 苦痛侧与 EQUIP 版的 C 侧共形）。
+ * 苦痛侧与 EQUIP 版的 C 侧共形。
  * @param {number} cid 目标
  * @param {number} v 被乘值
  * @returns {number}
@@ -253,7 +253,7 @@ function body_factor(cid, v) {
 /**
  * 肛门敏感/钝感修正（TALENT:105 ×1.50 / 106 ×0.60——46/49 对
  * SOURCE:6/13/14 三格共乘。名字表 105=肛门钝感、106=肛门敏感，系数与
- * 名字的对应保持不动，不「修正」）。
+ * 名字的对应保持不动，不「修正」。
  * @param {number} cid 目标
  * @param {number} v 被乘值
  * @returns {number}
@@ -272,7 +272,7 @@ function anal_sense_factor(cid, v) {
 
 /**
  * PALAM:9（苦痛）档 → SOURCE:6（40 为 300-1800、41 为 1000-4000、
- * 42 为 3000-4500——三指令各表，见各调用处）
+ * 42 为 3000-4500——三指令各表，见各调用处
  */
 const PAIN_LADDERS = {
   40: [300, 500, 800, 1200, 1800],
@@ -379,7 +379,7 @@ async function com42({ target, player }) {
 }
 
 /**
- * 升格跳转（#213）：升格号在 com_family 内分发——
+ * 升格跳转：升格号在 com_family 内分发——
  * 升格表能返回的每个号都有真身，直调目标号并透传返回值；whenMissing 1
  * 即「目标缺失时返回 1」（本不该发生，防御语义）。
  * @param {number} com 升格后的 COM 号
@@ -487,7 +487,7 @@ async function com44({ target }) {
 
 /**
  * com45：口塞。装着/解除切换（TEQUIP:45 取反）。
- * TEQUIP:45 是 kojo_message_com 头部检查之一（#213 接触面）：
+ * TEQUIP:45 是 kojo_message_com 头部检查之一（接触面）
  * TEQUIP:45 && SELECTCOM != 45 时跳过口上；本指令负责切换装备位。
  * @returns {Promise<number>} 返回 1
  */
@@ -627,7 +627,7 @@ async function com46({ target }) {
     } else {
       EraChara.get(target).cflag.set(4, 1);
     }
-    era.print(`异常经验+${x}`); // PRINTFORML
+    era.print(`异常经验+${x}`);
     EraChara.get(target).exp.set(50, EraChara.get(target).exp.get(50) + x); // EXP:50（属主 dungeon）
   } else if (
     // 初めてではないが録画中（计数 1 → 2）
@@ -652,7 +652,7 @@ async function com46({ target }) {
     );
   }
 
-  // 着衣おもらし処理（解除侧）：#215 真身，调教内调用走 tflag:45
+  // 着衣おもらし処理（解除侧）：真身，调教内调用走 tflag:45
   if (tq(target, 46) && era_flag.clothing_system) {
     await soiling_cloth_no2(target);
   }
@@ -680,7 +680,7 @@ async function com47({ target }) {
   }
 
   // LOSEBASE:0 += 0 不产生扣减；抖M气质减免（0 → 60、≤2 → 45、
-  // 其余 30——阶梯是「== 0 / <= 2 / ELSE」，与经验阈值无关）
+  // 其余 30——阶梯是「== 0 / <= 2 / ELSE」，与经验阈值无关
   const m = abl(target, 21);
   add_lose(target, 1, m === 0 ? 60 : m <= 2 ? 45 : 30);
 
@@ -732,7 +732,7 @@ async function com48(com_context) {
   // 被虐快乐经验（EXP:30，属主 dungeon 走门面）：受虐狂或双高 +3 /
   // 欲望≥3 且抖M≥1 +2 / 欲望≥3 或抖M≥1 +1
   if (tal(target, 88) === 1 || (abl(target, 11) >= 3 && abl(target, 21) >= 3)) {
-    era.print('被虐快乐经验+3'); // PRINTFORML %EXPNAME:30%+3
+    era.print('被虐快乐经验+3');
     EraChara.get(target).exp.set(30, EraChara.get(target).exp.get(30) + 3);
   } else if (abl(target, 11) >= 3 && abl(target, 21) >= 1) {
     era.print('被虐快乐经验+2');
@@ -908,7 +908,7 @@ async function equip_com43() {
   const target = era_flag.target;
   const player = era_flag.player;
 
-  era.print('＜眼罩装着中＞'); // PRINTL
+  era.print('＜眼罩装着中＞');
 
   // LOSEBASE:0 += 0 不产生扣减；紧缚经验减免采用半阈值。
   const [, lose1] = bondage_cost(target, [
@@ -1174,7 +1174,7 @@ async function equip_com47() {
   a = times(a, fear);
 
   // 抖M六档（S11/S10/S15 三格增量各档直书；0 档另有 A ×0.60、
-  // 1 档 ×1.00、2 档 ×1.60——A 的系数只在 0/1/2 档出现，3 档起没有 TIMES 行）
+  // 1 档 ×1.00、2 档 ×1.60——A 的系数只在 0/1/2 档出现，3 档起没有 TIMES 行
   const maso_idx = Math.min(abl(target, 21), 5);
   const [s11, s10, s15] = BONDAGE_SUIT_LADDER[maso_idx];
   set_src(target, 11, src(target, 11) + s11);
@@ -1601,7 +1601,7 @@ com_able_family.register(49, async () => {
 // —— train_message_b 的 SELECTCOM 40–49 分支 ——
 // 公共头（省略设定 + 点线）在 train-message.js。
 
-/** 目标名（%SAVESTR:TARGET% → callname，#171 决定） */
+/** 目标名（%SAVESTR:TARGET% → callname）*/
 const target_name = () => chara_name(era_flag.target);
 
 /**
@@ -1617,7 +1617,7 @@ train_message_b_family.register(40, async () => {
   const tname = target_name();
 
   // 第一行：%PLAYER%在 +（着ぐるみ → <特别服装>外面、/ 目标名
-  // +（魅力点 312 == 23 → 又大又翘的）+ 屁股上、）
+  // +（魅力点 312 == 23 → 又大又翘的）+ 屁股上
   let line = `${player_name}在`;
   if (in_zooko()) {
     line += `${clothtype_special_text(target)}外面、`;
@@ -1628,7 +1628,7 @@ train_message_b_family.register(40, async () => {
     }
     line += '屁股上、';
   }
-  era.print(`${line}一掌一掌地拍打着。`); // PRINTFORML
+  era.print(`${line}一掌一掌地拍打着。`);
 
   // 尾句三支
   if (in_zooko()) {
@@ -1687,7 +1687,7 @@ train_message_b_family.register(42, async () => {
     } else if (tal(target, 255)) {
       line += '白皙的';
     }
-    era.print(`${line}肌肤…`); // PRINTL
+    era.print(`${line}肌肤…`);
   }
 
   // 着ぐるみ尾句（非着ぐるみ支无尾句）
@@ -1847,7 +1847,7 @@ async function train_message_a_pain() {
   }
 
   // B < 1…B < 5 五档 + 缺省求饶档（B < 0 由首档处理——
-  // 不惧疼痛把档位压到负同样落「发出了悲鸣」）
+  // 不惧疼痛把档位压到负同样落「发出了悲鸣」
   if (b < 5) {
     era.print(
       PAIN_REACTION[b < 1 ? 0 : b < 2 ? 1 : b < 3 ? 2 : b < 4 ? 3 : 4](tname),
@@ -1905,8 +1905,8 @@ train_message_a_family.register(42, train_message_a_pain);
 /**
  * 40 号规则：前后两回合的调教者相同（(ASSIPLAY && TFLAG:50) ||
  * (ASSIPLAY == 0 && TFLAG:50 == 0)）时，上回合为后背位族（PREVCOM ∈
- * {21,131,133,134}）、或上上回合 {21,131,132,133,134} 且上回合 {120,121}
- * （插入Ｇ点蹂躏/蹂躏子宫口）→ 复核 132 号可用性，可用即升格 132
+ * {21,131,133,134}、或上上回合 {21,131,132,133,134} 且上回合 {120,121}
+ * （插入Ｇ点蹂躏/蹂躏子宫口）→ 确认 132 号可用性，可用即升格 132
  * （背后位・打屁股，J19）。规则无 FLAG:71/TFLAG:42 副作用（体位族才有）。
  */
 adv_com_family.register(40, async () => {
@@ -1925,7 +1925,6 @@ adv_com_family.register(40, async () => {
     ([21, 131, 132, 133, 134].includes(prev2) &&
       (prev === 120 || prev === 121));
   if (hit) {
-    // 复核 132 号可用性，缺失时视为可执行（#213 决定）
     if ((await com_able_family.call(132, { whenMissing: 1 })) === 1) {
       return 132;
     }

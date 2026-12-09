@@ -1,43 +1,41 @@
 /**
- * @file 据点角色列表：life_list 一族的七个函数（issue #397 / N13 段 3）；
- * select_yes_no 自 #333 起在本文件（#710 把两枚选项改成按钮）。
+ * @file 据点角色列表：life_list 一族的七个函数（段 3）
+ * select_yes_no 在本文件（把两枚选项改成按钮）。
  *
- * 消费方（这张工单只实现函数本体，接入随各自页面）：商店物品页、实验室
- * 的 42 处分页调用、婚姻、战役事件、特工事件、侵攻各页；这张工单内的
- * 能力强化与裁缝列表也在用（同一张工单接入）。
+ * 消费方：商店物品页、实验室
+ * 的 42 处分页调用、婚姻、战役事件、特工事件、侵攻各页；本实现内的
  *
- * 移植说明（有意偏离，均注明依据）：
  *
- * 1. **序号世界 → 角色 ID 世界**（issue #21 通例，page-select-target.js /
- *    page-chara-info.js 同款）：不再依赖「魔王 0 ＋ 奴隶 1..N-1 连续」的
+ * 1. **序号世界 → 角色 ID 世界**（通例，page-select-target.js /
+ *    page-chara-info.js 同款：不再依赖「魔王 0 ＋ 奴隶 1..N-1 连续」的
  *    角色号，一律改走
- *    `era.getAddedCharacters()`（已加入角色 ID，升序、可能有缺口）。列表
+ *    `era.getAddedCharacters`（已加入角色 ID，升序、可能有缺口）。列表
  *    窗口因此按**位置**开（第 k 个非魔王角色），显示与回传的编号是 ID
  *    本身（CONTEXT.md「角色号 / 角色 ID」）。
  *
  * 2. **行渲染＝「编号按钮格 ＋ 正文文本格」的网格行**（page-chara-info.js
- *    的 print_chara_row 同款）：编号在源侧只是拼出的定宽文字、本身不可点
+ *    的 print_chara_row 同款：编号在源侧只是拼出的定宽文字、本身不可点
  *    文字（实机只能靠玩家敲号）；ere 侧把编号放进网格的
  *    按钮单元格（accelerator = 角色 ID，正文用 `showAcc: false` 渲染成
  *    `[编号]`——引擎的按钮渲染公式对 showAcc 为假的一支正是 `[content]`，
- *    见 test/helpers/era-fixture.js 的 make_button_entry），正文放文本
+ *    见 test/helpers/era-fixture.js 的 make_button_entry，正文放文本
  *    单元格。**编号不写进正文**：showAcc 为真时引擎会拼出
- *    `[快捷键] 正文`，手写会得到 `[1] [1] 玛奥`（PR #30 实机踩过）。
+ *    `[快捷键] 正文`，手写会得到 `[1] [1] 玛奥`（实机踩过）。
  *    定宽列（`,N,LEFT/RIGHT%` 式）改用网格列宽 ＋ 文本单元格内的显示宽度
  *    填充（文本格不做空白折叠，引擎只折叠按钮正文——app.asar 的
- *    getButtonObject 与 getTextObject 两支）。
+ *    getButtonObject 与 getTextObject 两支。
  *
  * 3. **`CFLAG:COUNT:*` 退化为实参**：life_list_item 在「お気に入り」与
  *    妊娠段写的是 `CFLAG:COUNT:…`——COUNT 是调用方 FOR
  *    循环的变量（本函数自己不起循环）。三个调用点都在 `FOR COUNT, …`
- *    循环体内以 `(COUNT)` 为实参调用，故 COUNT 与 ARG 恒同值；本移植按
+ *    循环体内以 `(COUNT)` 为实参调用，故 COUNT 与 ARG 恒同值；本实现按
  *    等价语义统一取实参 arg。
  *
- * 4. **恒不可达的分支按 #391 先例精简，逐条注明**：
+ * 4. **恒不可达的分支按 精简，逐条注明**
  *    - `MAX_ATK_LEN`/`MAX_DEF_LEN`（CFLAG:13/:14）算了但没有任何
- *      消费者（两条取名行都没用），纯死计算，不移植；
+ *      消费者（两条取名行都没用），纯死计算，不实现；
  *    - `MODE == 0 && MASTER` 一支恒假（MASTER 是恒 0 的常量，
- *      上一支 `MODE == 0 && !MASTER` 已把 `MODE == 0` 全吃掉），其
+ *      上一支 `MODE == 0 && !MASTER` 已把 `MODE == 0` 全吃掉，其
  *      `LOCALS:2 = %SAVESTR:MASTER%(可强化地下城)` 一并不可达；表头按
  *      「MODE 0 / MODE 2 / 其余」三档保留；
  *    - 妊娠段的三支里，「乳内妊娠」（341）与「精巣妊娠」（342）恒
@@ -47,7 +45,7 @@
  *      可达（343 单独成立时），保留；两处「乳内/精巣」一并精简。
  *
  * 4b. **条件收在一处**：列表过滤与页数计算各写一份同样的条件
- *     （两两逐字相同），本移植收成 `is_enemy` /
+ *     （两两逐字相同），本实现收成 `is_enemy` /
  *     `is_salave` 两个函数由四处共用——与 page-intercept.js 的
  *     `reject_reason` 同一处置（条件只有一处真相，页数与列表不会分家）。
  *
@@ -57,38 +55,38 @@
  *
  * 6. **局部的对齐参数逐字保留**：`MAX_NAME_LEN + 8` 的名字字段宽、职业的
  *    8、等级右对齐的 `MAX_LV_LEN`（列表）/4（单项）、装备品段的 3 与 20，
- *    都是移植来的字面量，按显示宽度（全角 2、半角 1）填充。
+ *    都是实现来的字面量，按显示宽度（全角 2、半角 1）填充。
  *
  * 7. **life_list_enemy / life_list_salave 的翻页缺陷按显见意图修正**
- *    （与 #395 对同族函数的处理同一标准，依据见
- *    page-select-target.js 文件头那份实证）：这两支从入参 LIST_POS 起
+ *    （对同族函数的处理同一标准，依据见
+ *    page-select-target.js 文件头那份：这两支从入参 LIST_POS 起
  *    扫、用 T_LCOUNT 判窗，而 T_LCOUNT 只在渲染分支内自增、LIST_POS 又是
  *    **按值传入**的局部量（真实转发需要 `#DIM REF`，两者都没有），于是
  *    「翻页后窗口起点永远算出第 1 页的同一批人」——第 2 页起每页内容与
  *    第 1 页相同，第 NUM_PAGE 名之后的角色在任何页都看不到（max_page
- *    却按总数算，玩家点得动下一页却看到同一批人）。
- *    本移植按命中序号开窗（第 k 个命中项落在第 ⌊(k-1)/NUM_PAGE⌋ 页），
+ *    却按总数算，玩家点得动下一页却看到同一批人。
+ *    本实现按命中序号开窗（第 k 个命中项落在第 ⌊(k-1)/NUM_PAGE⌋ 页）
  *    翻页真正翻页；**第三个参数 LIST_POS 随之不再是本函数的输入**，
  *    签名去掉它（接入时按新签名调用即可）。
  *
  * 8. **编号按钮的快捷键 = 角色 ID**（第 1 条），与调用方同屏的固定编号
  *    （[997]-[999] 等翻页/返回键）共存——后代 ID 因此必须落在固定编号之上
- *    （chara-pregnancy.js 的 FIRST_CHILD_ID = 100000，issue #560 的决定；
- *    静态检查见 test/child-id-collision.test.js）。
+ *    （chara-pregnancy.js 的 FIRST_CHILD_ID = 100000，的决定
+ *    静态检查见 test/child-id-collision.test.js。
  */
 
 'use strict';
 
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
-const { get_look_info } = require('#/system/chara/look-info'); // #389 起的全量真身
+const { get_look_info } = require('#/system/chara/look-info');
 const { chara_name } = require('#/utils/callname-utils');
 const {
   NBSP,
   display_width,
   pad_display,
   pad_left,
-} = require('#/utils/display-width'); // #577：对齐补位 NBSP 化（中央模块）
+} = require('#/utils/display-width'); // 对齐补位 NBSP 化（中央模块）
 
 /** SETCOLOR 255,100,100——爱慕/淫乱标签 */
 const COLOR_LOVE = '#ff6464';
@@ -104,7 +102,7 @@ function slave_ids() {
   return era.getAddedCharacters().filter((cid) => cid !== 0);
 }
 
-/** CFLAG 读数的缺省处理（未声明下标 undefined → 0，#13） */
+/** CFLAG 读数的缺省处理（未声明下标 undefined → 0）*/
 function cflag(cid, idx) {
   return EraChara.get(cid).cflag.get(idx) || 0;
 }
@@ -134,7 +132,7 @@ function print_row(cid, fragments, num_width) {
       config: {
         align: 'left',
         // 网格 24 列，编号格之外的余量归正文（page-chara-info.js 的分列
-        // 同款：列宽之和为 24）
+        // 同款：列宽之和为 24
         width: Math.max(24 - num_width, 1),
       },
     },
@@ -148,7 +146,7 @@ function print_row(cid, fragments, num_width) {
  */
 function love_fragment(cid) {
   // `PRINT <爱  慕>`：两个空格把标签补到 `<未沦陷>` 的 8 列，后面的
-  // [☆] 一族才与未沦陷行同列——列对齐补位，#577 起用 NBSP
+  // [☆] 一族才与未沦陷行同列——列对齐补位，用 NBSP
   if (talent(cid, 85) !== 0)
     return { content: '<爱\u00A0\u00A0慕>', color: COLOR_LOVE };
   if (talent(cid, 76) !== 0)
@@ -159,7 +157,7 @@ function love_fragment(cid) {
 /**
  * 妊娠标签：153/341/342 任一 → [妊娠]；
  * life_list_item_e 另有 343 → [肛内妊娠]（见文件头第 4 条：乳内/精巣/
- * 口内三支恒不可达，已精简）。
+ * 口内三支恒不可达，已精简。
  * @param {number} cid
  * @param {boolean} anal 是否带 life_list_item_e 的 343 支
  * @returns {{content: string, color: string}|null}
@@ -187,9 +185,9 @@ function pregnancy_fragment(cid, anal) {
  * @param {number} cid
  * @param {object} [options]
  * @param {boolean} [options.favorite_pad] 无 ☆ 时打 5 空格占位（两个
- *   前两个列表有、life_list_item_e 无）
+ *   前两个列表有、life_list_item_e 无
  * @param {boolean} [options.favorite_space] 有 ☆ 时前置一个空格（前两个列表
- * 有、life_list_item_e 无）
+ * 有、life_list_item_e 无
  * @param {boolean} [options.anal_pregnancy] 带 343 的 [肛内妊娠] 支
  * @param {{content: string}|null} [options.gender] 性别片段（插在沦陷之后）
  * @returns {Array<{content: string, color?: string}>}
@@ -255,15 +253,14 @@ function tail_fragments(
  * @returns {string}
  */
 function base_field_text(cid, name_width, lv_width) {
-  // 职业名取自 get_job_name（#395 实现在
-  // page/page-select-target.js）。**这里用延迟 require**：顶层 require 会
+  // 职业名取自 get_job_name
+  // page/page-select-target.js。**这里用延迟 require**：顶层 require 会
   // 引出 page-life-list → page-select-target → dungeon/monster-play →
   // dungeon/monster-data → page-life-list 的加载环，环上的
   // dungeon/monster-data.js 与 dungeon-lovers.js 都是解构式取
-  // select_yes_no，环一成形就在加载期拿到 undefined（这张工单实测：Node 会
-  // 打 40 条 circular dependency 警告，两处调用点在运行时 TypeError）。
+  // 打 40 条 circular dependency 警告，两处调用点在运行时 TypeError。
   // 延迟到调用期取，模块已加载完毕，环不存在（dungeon-battle.js 同款
-  // 先例——那里是为 dungeon ↔ dungeon-battle 的环）。
+  // 先例——那里是为 dungeon ↔ dungeon-battle 的环。
   const { get_job_name } = require('#/page/page-select-target');
   return (
     `${pad_display(chara_name(cid), name_width)} ` +
@@ -280,7 +277,7 @@ function base_field_text(cid, name_width, lv_width) {
  *
  * 末页不满一整页时不补空行：ere 是滚动视图，调用方的页脚紧接列表末行即可
  * （原实现按 `REPEAT (NUM_PAGE - L_LCOUNT)` 补到固定页高，那是字符终端里把
- * 页脚钉在屏幕底部的手法）。
+ * 页脚钉在屏幕底部的手法。
  *
  * @param {number} [no_page] 页码（0 起）
  * @param {number} [mode] 表头档（0/1/2，见上）
@@ -368,21 +365,21 @@ function life_list_item(arg) {
  * life_list_item_e：单条角色列表项（详版）。
  *
  * 比简版多三段：调教回数（CFLAG:10，宽 3）、种族-性格（GET_LOOK_INFO 的
- * 两 kind，宽 20）、性别（TALENT:122/121 三态，插在沦陷标签之后）。
+ * 两 kind，宽 20）、性别（TALENT:122/121 三态，插在沦陷标签之后。
  *
  * @param {number} arg 角色 ID
  */
 function life_list_item_e(arg) {
   // 性别表示：TALENT:122 → 男；!122 && 121 → 扶她；!122 → 女
   // PRINT 的空格是字面量：男/女 前各两格（与「扶她」两字等宽，
-  // 保证后面的标签列对齐）
+  // 保证后面的标签列对齐
   const gender = talent(arg, 122)
     ? { content: '\u00A0\u00A0<男>' }
     : talent(arg, 121)
       ? { content: '<扶她>' }
       : { content: '\u00A0\u00A0<女>' };
   // 种族・性格（get_look_info，真身在 ere/system/chara/look-info.js；
-  // #389 实现前它是 kojo-dungeon-bitch-log.js 里的子集，那份已随 #389 并入）
+  // 前它是 kojo-dungeon-bitch-log.js 里的子集，那份已随
   const look = `[${get_look_info(arg, '种族')} - ${get_look_info(arg, '性格')}]`;
   print_row(
     arg,
@@ -436,7 +433,7 @@ function is_salave(cid) {
  * life_list_enemy：侵攻中（CFLAG:1 == 2）角色的分页列表。
  *
  * 条件三段（CFLAG:1 == 2 / 非魔王 / BASE:0 > 0），开窗按命中序号
- * （翻页缺陷的修正移植，见文件头第 7 条）：第 k 个命中项落在
+ * （翻页缺陷的修正实现，见文件头第 7 条）：第 k 个命中项落在
  * ⌊(k-1)/NUM_PAGE⌋ 页。不补空行（文件头第 5 条）。
  *
  * @param {number} [no_page] 页码

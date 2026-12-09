@@ -1,13 +1,13 @@
 /**
- * @file 固定名列表：3,264 条「编号 → 名字」的常量表（issue #835，随
- *      yml/NameList.yml 移出静态数据）。
+ * @file 固定名列表：3,264 条「编号 → 名字」的常量表
+ *      yml/NameList.yml 移出静态数据。
  *
  * 这张表是角色名生成的数据落点，与存档无关——每个存档都带着一份同样的
  * 3,264 条，而玩家能改的只有角色自己的称呼（callname），不是这张表。
  * 所以它是常量，不是变量表。
  *
  * 编号域声明尺寸 5500（LIST_CHARA_NAME_SIZE，见
- * ere/system/chara/chara-name-list.js）：编号 0-5499 里的其余编号是稀疏
+ * ere/system/chara/chara-name-list.js：编号 0-5499 里的其余编号是稀疏
  * 空隙，查不到名字的编号由调用方落保底名。表里的编号顺序按升序，改数据时
  * 保持这一形状（test/chara-name-list.test.js 逐条守着条目数与抽查值）。
  *

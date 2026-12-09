@@ -1,7 +1,7 @@
 /**
  * @file 奉仕系指令族（30-38）：指令真身 / 可用性检查 / TRAIN_MESSAGE / get_adv_com。
  *
- * 本文件的高级跳转遵从指令真身头部的升格检查：目标尚未移植时返回
+ * 本文件的高级跳转遵从指令真身头部的升格检查：目标尚未实现时返回
  * COM_MISSING，由训练循环废弃本回合；绝不回退执行基础指令。
  */
 
@@ -55,7 +55,7 @@ const { EXPLV } = require('#/data/exp-level-const');
 const { NOITEM } = require('#/data/noitem-const');
 const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
 
-/** 本文件没有未实现的移植调用；口上由 source-check 的既有分发承载。 */
+/** 本文件没有未实现的实现调用；口上由 source-check 的既有分发承载。 */
 
 const value = (table, cid, id) => era.get(`${table}:${cid}:${id}`) || 0;
 /** 表读数：cid 由调用方给出（指令函数从上下文解构，助手按参数转发） */
@@ -1781,9 +1781,9 @@ async function train_message_b_38() {
 }
 
 /** A 消息：COM33 的公共股间性交射精分支。 */
-// A 30-38 的射精文本属 A 消息的公共段（#402 合流到 train-message.js）：
+// A 30-38 的射精文本属 A 消息的公共段（合流到 train-message.js）
 // 股间射精、狗灌精、口/手/足射精链都在那里，本族不再另留一份拷贝（两份
-// 同时跑会把同一行打两遍）。A 消息对 30-33/35/37/38 没有专属分支，故这些
+// 同时跑会把同一行打两遍。A 消息对 30-33/35/37/38 没有专属分支，故这些
 // 号显式无操作；34/36 保留骑乘反应。
 async function no_message_a() {
   return 0;
@@ -1829,7 +1829,7 @@ function train_message_a_riding_reaction() {
 }
 
 async function train_message_a_riding() {
-  // 公共段（#402 合流到 train-message.js）在分发之前已跑完：这里只剩骑乘位
+  // 公共段（合流到 train-message.js）在分发之前已跑完：这里只剩骑乘位
   // 自己的参数反应。同一 IF / ELSEIF 链：玩家性交射精时已走 TFLAG:2 段，
   // 不能再叠骑乘反应。
   if (era_tflag.get(2) === 0) train_message_a_riding_reaction();
@@ -1869,7 +1869,7 @@ adv_com_family.register(31, async (rand) => {
   if (
     // `(ASSIPLAY && TFLAG:50 == 0) || (ASSIPLAY == 0 && TFLAG:50) &&
     // TEQUIP:89 == 0` 按「&& 与 || 同优先级、左结合」读作
-    // `(调教者切换两个分支) && TEQUIP:89 == 0`（#517）——不是 C 式
+    // `(调教者切换两个分支) && TEQUIP:89 == 0`——不是 C 式
     // 「&& 优先」的「第二个分支各自带兽奸检查」。
     ((era_flag.assiplay && !era_tflag.get(50)) ||
       (!era_flag.assiplay && era_tflag.get(50))) &&

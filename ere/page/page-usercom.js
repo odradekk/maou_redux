@@ -1,45 +1,45 @@
 /**
  * @file 调教指令菜单：绘制（旧引擎 SHOW_USERCOM）与输入分发（USERCOM）的
- * 处理器（issue #44；指令按钮 #45 挂载、#213 换紧凑序号与升格标签、#214 挂
- * 子菜单按钮组、自定义 COM 菜单与 USERCOM 全分支分发）。
+ * 处理器（指令按钮挂载、换紧凑序号与升格标签、挂
+ * 子菜单按钮组、自定义 COM 菜单与 USERCOM 全分支分发。
  *
  * 两个钩子各只有一个调用者（调教回合循环），不走事件总线：循环直接调用
- * 本模块导出的函数（#853）。
+ * 本模块导出的函数。
  *
- * == 指令方格的两条渲染路径（#214 起，按 FLAG:5 位 34 分流） ==
+ * == 指令方格的两条渲染路径（FLAG:5 位 34 分流） ==
  *
  *   - ON（FLAG:5 位 34 = 1）：show_commenu 的自定义菜单——标签先过
  *     get_adv_com 升格（升格号的名字由 read_train_name 现算，64 合成分支读
- *     指令常量的静态名），编号印 L_IDX 紧凑序号。开局默认即 ON
+ *     指令常量的静态名，编号印 L_IDX 紧凑序号。开局默认即 ON
  *     （开局置 FLAG:5 = 17179934119，位 34 = 1，见 event-first.js；
- *     golden 两份样本的方格样式（升格名）为此态）。设置页的
+ *     golden 两份样本的方格样式（升格名）为此态。设置页的
  *     [18]「显示高级调教指令的名称」（翻转 FLAG:5 位 34）是开关本体，
  *     随设定票。
  *   - OFF：内建样式的指令列表（train 循环步骤 2，system-flow.md）——
- *     指令常量的静态名 + 同样的位次编号（#211：编号按「可直选空间的位次」
+ *     指令常量的静态名 + 同样的位次编号（编号按「可直选空间的位次」
  *     解释），**不升格**（设置页 [18] 的选项语义反证：内建态不显示高级名，
- *     否则该选项无意义），由 draw_builtin_comlist 承载（#45/#213 的既有
- *     职责，标签自 #214 起按内建语义取静态名）。
+ *     否则该选项无意义），由 draw_builtin_comlist 承载（/的既有
+ *     职责，标签按内建语义取静态名。
  *
- * == 清除语义（不移植 CLEAR_TO_POINT） ==
+ * == 清除语义（不实现 CLEAR_TO_POINT） ==
  *
  * 原版位 34 开启时先画一遍内建列表，再由 CLEAR_TO_POINT 清掉刚画的那段、
  * 改画自定义菜单。ere 侧没有「预画内建列表」这一步，两条路径都只画一次
- * 方格——CLEAR_TO_POINT 无可清对象，不移植（内建列表的闪现过程玩家不可见）。
+ * 方格——CLEAR_TO_POINT 无可清对象，不实现（内建列表的闪现过程玩家不可见）。
  * 旧方格的去留由每回合 SHOW_STATUS 开头的换屏决定（ADR-0009），本页不清屏。
  *
- * 指令按钮的编号/标签规则（#45/#213 确立）：编号印 L_IDX（com-index
- * 映射，升格前的位次、与可用性无关）、自定义菜单的标签先过升格。方格与
- * 子菜单按每行 3 列的按钮网格排（原版 PRINTC 的列数，#717 恢复）；正文
- * 不带 [编号] 前缀（PR #30 通则，引擎 showAcc 自动拼）。
+ * 指令按钮的编号/标签规则（确立）：编号印 L_IDX（com-index
+ * 映射，升格前的位次、与可用性无关、自定义菜单的标签先过升格。方格与
+ * 子菜单按每行 3 列的按钮网格排（原版 PRINTC 的列数，恢复）；正文
+ * 不带 [编号] 前缀（引擎 showAcc 自动拼）。
  *
- * p_c（#212）：TSTR:90 承载上次的指令名，静态名优先、
+ * p_c：TSTR:90 承载上次的指令名，静态名优先
  * 指令别名（read_train_name）只补空——见 p_c 的三级回落。
  *
- * SHOW_CHARA_INFO 与 STAIN_INFO 已随 #390 换真身。
+ * SHOW_CHARA_INFO 与 STAIN_INFO 已 换真身。
  * USERCOM 各分支的 RETURN 1/0 均无效果（重绘回合画面是唯一效果），
  * 返回值只有 999 的转场目标有消费者。
- * 「上次的调教指令」的淡紫色（0xDDA0DD）不移植（有意偏离：着色）。
+ * 「上次的调教指令」的淡紫色（0xDDA0DD）不实现（实现说明：着色）。
  */
 
 const era = require('#/era-electron');
@@ -68,12 +68,12 @@ const { train_command_name } = require('#/data/train-command-const');
 const { SETTING_MASK } = require('#/data/setting-const');
 
 // 64 号指令名的复合动作分隔（lang-table.js 整串豁免本字面量：・ 是既有
-// 指令名的分隔样式，归一成 · 会对不上指令名）
+// 指令名的分隔样式，归一成 · 会对不上指令名
 const COMPOUND_SEP = '・';
 
 /**
  * FLAG:5 位 34：显示高级调教指令名（自定义 COM 菜单开关，设置页的
- * [18]）。FLAG:5 的开局值 17179934119 > 2^32，JS 位运算符会先截成
+ * [18]。FLAG:5 的开局值 17179934119 > 2^32，JS 位运算符会先截成
  * int32（位 34 恒丢），用除法取位。
  * @returns {boolean}
  */
@@ -85,8 +85,8 @@ function show_advanced_names() {
 /**
  * p_c：上次的调教指令名 → TSTR:90。
  * 三级回落：静态名（指令常量）→ 指令别名（read_train_name）→
- * 全角空格。TSTR:90 的承载是 yml/TStr.yml 的扩展普通表（#5 建模项定论，
- * 引擎探针见 test/tstr-train-table.test.js）；进调教时的清空由
+ * 全角空格。TSTR:90 的承载是 yml/TStr.yml 的扩展普通表（建模项定论
+ * 引擎探针见 test/tstr-train-table.test.js；进调教时的清空由
  * train-loop.js 初始化段手动完成。
  */
 function p_c() {
@@ -127,7 +127,7 @@ function command_button_label(adv, id) {
  * show_commenu：自定义 COM 菜单的方格渲染。
  * 循环规则：遍历非空 TRAINNAME（= DECLARED_TRAIN_IDS 升序，恰为全部非空
  * 静态名），L_IDX 在 COM_ABLE 检查**之前**自增（位次与可用性无关、稳定
- * ——#211 实证）；COM_ABLE 过滤（前置 RESULT = 1 即「未定义即视为可执行」）；
+ * ——）；COM_ABLE 过滤（前置 RESULT = 1 即「未定义即视为可执行」
  * 标签过 get_adv_com 升格、编号印位次。COM_ABLE 的检查每回合跑两遍
  * （train-loop 步骤 5 的预扫描 + 本循环），是既有结构。
  * @returns {Promise<void>}
@@ -137,20 +137,19 @@ async function show_commenu() {
   for (const id of DECLARED_TRAIN_IDS) {
     const able = await com_able_family.call(id, { whenMissing: 1 });
     if (able === 0) {
-      continue; // SIF RESULT == 0 CONTINUE
+      continue;
     }
     const adv = await get_adv_com(id); // 取升格号
     items.push([com_index(id), command_button_label(adv, id)]);
   }
-  // 每行 3 格 = 原版 PRINTCPERLINE()（emuera.config 每行 3 个）的列数，
-  // #717 恢复
+  // 每行 3 格 = 原版 PRINTCPERLINE（emuera.config 每行 3 个）的列数，
   print_button_grid(items, 3);
   // 网格行循环后不补空行——方格与分割线之间只有一个空行，那一个来自下一段
   // 的 println（排版语义见 CONTEXT.md「输出 API 的排版与对齐」）。
 }
 
 /**
- * 内建渲染路径（train 循环步骤 2 的等价承载，#45/#213 的既有职责）：
+ * 内建渲染路径（train 循环步骤 2 的等价承载，/的既有职责）
  * 静态名 + L_IDX 位次编号，不升格（见文件头「两条渲染路径」）。
  * @param {number[]} usable 可执行指令表（train-loop 的 COM_ABLE 预扫描）
  * @returns {void}
@@ -172,7 +171,7 @@ const FILTER_COLORS = {
   107: '#DB7093', // 肛门性交系 219,112,147（PaleVioletRed）
   108: '#FF6347', // ＳＭ系 255,99,71（Tomato）
 };
-/** 过滤按钮表：[按钮号, 文案, FLAG:25 位掩码] */
+/** 过滤按钮表：[按钮号,文案, FLAG:25 位掩码] */
 /**
  * 调教画面子菜单与尾部的固定键。过滤按钮 [104]-[108] 不另设常量：
  * FILTER_BUTTONS 表就是它们的唯一来源，绘制与分派都遍历这张表。
@@ -187,7 +186,7 @@ const MENU_SHOW_KEY = 991;
 const MENU_RUN_KEY = 992;
 const TRAIN_END_KEY = 999;
 
-/** 过滤按钮表：[按钮号, 文案, FLAG:25 位掩码] */
+/** 过滤按钮表：[按钮号,文案, FLAG:25 位掩码] */
 const FILTER_BUTTONS = [
   [104, '爱抚系过滤', 1],
   [105, '器具系过滤', 2],
@@ -200,7 +199,7 @@ const FILTER_BUTTONS = [
  * 交代助手[102] / 对换调教[112] 的显示与分发条件（渲染与分发用同一判断
  * 条件）。ASSI:1 = flag:10013（EVENTTRAIN 记录的助手，era_flag.assi_
  * record）；CFLAG:0 = 调教状态（2 = 可交易/对换，enter-enemy.js 注释与
- * page-select-target.js 先例）。
+ * page-select-target.js 先例。
  * @returns {{can_handover: boolean, can_swap: boolean}}
  */
 function handover_guard_ok() {
@@ -229,8 +228,8 @@ async function handle_show_usercom(usable = []) {
   era.drawLine(); // DRAWLINE
   // RESETCOLOR —— 无 ere 对应语义，不镜像
   // —— 子菜单按钮组（原版 PRINTC 流式打印：满 3 收行，[103] 与 [990]
-  // 之后硬收行——分三段网格逐段复刻原行分组，#717 恢复三列；过滤钮的
-  // 现色/灰色经单格 config 带进网格）——
+  // 之后硬收行——分三段网格逐段复刻原行分组，恢复三列；过滤钮的
+  // 现色/灰色经单格 config 带进网格——
   const submenu = [
     [ABILITY_VIEW_KEY, '能力表示'],
     [STAIN_VIEW_KEY, '污秽表示'],
@@ -264,7 +263,7 @@ async function handle_show_usercom(usable = []) {
   print_button_grid(filters, 3);
   // 尾部（[991]/[992] 有登录菜单才有 + [999] 调教结束）：[990] 的硬收行
   // 之后自成一段；网格行之间与页脚之后都不补空行（语义与勘误见
-  // CONTEXT.md「输出 API 的排版与对齐」）
+  // CONTEXT.md「输出 API 的排版与对齐」
   const footer = [];
   if (era_flag.order_menu_length > 0) {
     footer.push([MENU_SHOW_KEY, '调教菜单表示']);
@@ -281,15 +280,15 @@ async function handle_show_usercom(usable = []) {
 }
 
 async function handle_usercom(result) {
-  // REDRAW 1 —— 不移植；RETURN 1/0 均无效果（见文件头）
+  // REDRAW 1 —— 不实现；RETURN 1/0 均无效果（见文件头）
   const guards = handover_guard_ok();
   if (result === ABILITY_VIEW_KEY) {
-    // 能力表示（#390 真身：ARG:1 缺省 -1，即调教时的信息）
+    // 能力表示（真身：ARG:1 缺省 -1，即调教时的信息）
     await show_chara_info(era_flag.target);
     return;
   }
   if (result === STAIN_VIEW_KEY) {
-    // 污秽表示（#390 真身）
+    // 污秽表示（真身）
     await stain_info();
     return;
   }
@@ -299,20 +298,20 @@ async function handle_usercom(result) {
     const target_record = era_flag.target_record || 0; // TARGET:1
     const assi_record = era_flag.assi_record || 0; // ASSI:1
     if (target === MASTER) {
-      // PLAYER = PLAYER==TARGET:1 ? ASSI:1 : TARGET:1，ASSI = PLAYER
+      // PLAYER = PLAYER==TARGET:1 ? ASSI:1: TARGET:1，ASSI = PLAYER
       era_flag.player =
         era_flag.player === target_record ? assi_record : target_record;
       era_flag.assi = era_flag.player;
     } else if (target === target_record) {
-      // PLAYER = PLAYER==MASTER ? ASSI:1 : MASTER，ASSI = ASSI:1
+      // PLAYER = PLAYER==MASTER ? ASSI:1: MASTER，ASSI = ASSI:1
       era_flag.player = era_flag.player === MASTER ? assi_record : MASTER;
       era_flag.assi = assi_record;
     } else {
-      // PLAYER = PLAYER==MASTER ? TARGET:1 : MASTER，ASSI = TARGET:1
+      // PLAYER = PLAYER==MASTER ? TARGET:1: MASTER，ASSI = TARGET:1
       era_flag.player = era_flag.player === MASTER ? target_record : MASTER;
       era_flag.assi = target_record;
     }
-    // ASSIPLAY = PLAYER != MASTER ? 1 : 0
+    // ASSIPLAY = PLAYER != MASTER ? 1: 0
     era_flag.assiplay = era_flag.player !== MASTER ? 1 : 0;
     return;
   }
@@ -330,7 +329,7 @@ async function handle_usercom(result) {
     return;
   }
   if (result === CONDOM_KEY) {
-    // 避孕套设定（#216 J6 真身，system/train/com-condom.js）
+    // 避孕套设定（真身，system/train/com-condom.js）
     await condom_settings();
     return;
   }
@@ -369,7 +368,7 @@ async function handle_usercom(result) {
     return begin(STATE.AFTERTRAIN);
   }
   // 其余输入落到链尾、重绘回合画面（不提示——与主菜单对无效输入的处置
-  // 一致）
+  // 一致
 }
 
 module.exports = {

@@ -1,10 +1,9 @@
 /**
- * @file 怪物商店（召唤魔物从者）：monster_shop 族（issue #399 / N15 段 3）。
+ * @file 怪物商店（召唤魔物从者）：monster_shop 族（段 3）。
  *
  * 调用点：page/page-shop.js 的 usershop 120「召唤」分支
  * （CHARANUM < MAX_CHARANUM 时）。
  *
- * == 有意偏离（逐条注明依据） ==
  *
  * 1. **TFLAG:100/101/102 改落模块内状态**。据点期没有 tflag 表
  *    （beginTrain 建、endTrain 删；page-shop-trap.js:24-31 的实测），
@@ -13,24 +12,24 @@
  *    TFLAG:102 = 选中的商品编号。它们只在一次召唤交互内被写读、
  *    不进存档（每次进店置 0），故放在模块级的
  *    `shop_state`。
- * 2. **`[IF DEBUG]` 的 `[2]召唤异界勇者` 不移植**（调试编译块，
- *    page-ablup.js:113 / page-title.js:18 同款先例）。那条支路是
+ * 2. **`[IF DEBUG]` 的 `[2]召唤异界勇者` 不实现**（调试编译块，
+ *    page-ablup.js:113 / page-title.js:18 同款先例。那条支路是
  *    `JUMP CHARA_SIM_SHOP`——发布构建里本来就没有入口，该屏已删除。
  *    本屏的 `select_follower` / `buy_follower` 因此只剩怪物商店一个调用方。
  * 3. **`PRINTFORML` 的换行排版按显示宽度近似**：本屏的种族一览
  *    与商品一览（`,22,LEFT%` + `,5,RIGHT%`）都按原文字面量排版；
  *    商品一览两格一行（`SIF LOCAL%2 == 0 → PRINTL`）。
  * 4. **第二条金钱检查恒不达**（`MONEY < ITEMPRICE:RESULT * 135`
- *    与它上一条逐字相同、只多一个 `&& TALENT:A:122`），照 #391 的
+ *    与它上一条逐字相同、只多一个 `&& TALENT:A:122`，的
  *    既有标准精简：上一条已把整个条件吃掉。select_monster 里也有这一对。
  * 5. **`PRINTW` / `CLEARLINE`**：PRINTW = print + waitAnyKey 显式组合
  *    （PRINTW 的既有约定）；CLEARLINE（「表示外の
- *    数字なら戻す」）在 ere 侧没有对应动作——本屏幕的重绘由商店轮的循环
+ *    数字なら戻す」在 ere 侧没有对应动作——本屏幕的重绘由商店轮的循环
  *    承担，局部清行不镜像（page-ability-up.js 同款）。
- * 6. **选项升格为按钮**（#572 / #710）：入口菜单、性别、
+ * 6. **选项升格为按钮**：入口菜单、性别
  *    种族、召唤确认与成交确认改
- *    `era.printButton`（PR #53 通则，正文不写 [编号] 前缀；第 3 条的列排版
- *    因此变成「一按钮一行」，差异按 CONTEXT.md 的条款登记）。#710 起商品
+ *    `era.printButton`（正文不写 [编号] 前缀；第 3 条的列排版
+ *    因此变成「一按钮一行」，差异按 CONTEXT.md 的条款登记。商品
  *    一览与可选祭品一览的格行改成按钮网格、同轮的 `[999] 返回` 一并改按钮
  *    （只给返回打按钮会把格行的编号锁死，整轮必须一起改）。
  */
@@ -55,7 +54,7 @@ const { change_screen } = require('#/utils/screen-change');
 const { print_button_grid } = require('#/utils/button-grid');
 const { chara_name } = require('#/utils/callname-utils');
 const { item_of } = require('#/utils/item-of');
-const { pad_display, pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
+const { pad_display, pad_left } = require('#/utils/display-width'); // 对齐补位 NBSP 化
 
 /**
  * 本模块五个画面（入口/性别/种族/祭品/确认）的公共返回键 [999]。
@@ -92,7 +91,7 @@ const RACE_MAX = 9;
  */
 const shop_state = { race: 0, race2: 0, chosen: 0 };
 
-/** TALENT 读数缺省处理（#13：未声明下标读回 undefined，按 0 处理） */
+/** TALENT 读数缺省处理（未声明下标读回 undefined，按 0 处理）*/
 function talent(cid, idx) {
   return EraChara.get(cid).talent.get(idx) || 0;
 }
@@ -145,7 +144,7 @@ function show_shop_monster() {
  * → 入队与角色生成（CHAR_MAKE）→ 确认（[0] 就它 / [1] 再换一个）。
  *
  * @param {(n: number) => number} [rand] RAND:N 随机源（透传给 CHAR_MAKE 与
- *   monster_data 的两处骰子；缺省均匀随机）
+ *   monster_data 的两处骰子；缺省均匀随机
  * @returns {Promise<number>} 恒 return 0
  */
 async function monster_shop(rand) {
@@ -154,15 +153,15 @@ async function monster_shop(rand) {
   shop_state.race2 = 0;
   shop_state.chosen = 0;
 
-  // 入口菜单。**#572 起整轮按钮化**：此前「本系列屏一律印纯文本」
+  // 入口菜单。**整轮按钮化**：此前「本系列屏一律印纯文本」
   // 的理由是「打了按钮就把输入集收紧到那批编号、头行里没有的选项（性别
-  // 1-3、种族 1-9）再也键入不进」——那只在**同轮只打一部分按钮**时成立；
+  // 1-3、种族 1-9再也键入不进」——那只在**同轮只打一部分按钮**时成立；
   // 同轮的每个选项都升格按钮后，白名单恰是显示出来的编号，点击与键入都通。
   // 本轮「其余值」（没有 ELSE、顺着往下落）的默认分支随之不可达，
   // 结构保留不补用例（page-ability-up.js 文件头同款）。
   era.drawLine({ isSolid: true });
   era.printButton('召唤魔物从者', 1);
-  // [IF DEBUG] 的 [2]召唤异界勇者不移植（文件头第 2 条）
+  // [IF DEBUG] 的 [2]召唤异界勇者不实现（文件头第 2 条）
   era.drawLine({ isSolid: true });
   era.printButton('返回', BACK_KEY);
   const entry = await era.input();
@@ -171,7 +170,7 @@ async function monster_shop(rand) {
     return 0;
   }
   // RESULT == 1 → GOTO MONSTER_SHOP_TAG；其余值（没有 ELSE）
-  // 顺着往下落进标签，与选 1 同路（[2] 的调试支不移植，见文件头）
+  // 顺着往下落进标签，与选 1 同路（[2] 的调试支不实现，见文件头）
 
   // 召唤的魔物从者数量太多（TALENT:220 计数 >= 30）
   let follower_count = 0;
@@ -182,7 +181,7 @@ async function monster_shop(rand) {
   }
   if (follower_count >= FOLLOWER_LIMIT) {
     era.print('召唤的魔物从者数量太多，魔界已经没有志愿者了……');
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
     clear_shop();
     return 0;
   }
@@ -192,7 +191,7 @@ async function monster_shop(rand) {
   for (;;) {
     show_shop_monster();
     era.print('请选择要召唤的魔物从者的性别');
-    // 列排版的纯文本选项与返回一并升格为按钮（#572）
+    // 列排版的纯文本选项与返回一并升格为按钮
     era.printButton('男性', 1);
     era.printButton('女性', 2);
     era.printButton('扶她', 3);
@@ -218,7 +217,7 @@ async function monster_shop(rand) {
     // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
     await change_screen();
     show_shop_monster();
-    // 三行列排版的纯文本选项与返回一并升格为按钮（#572）
+    // 三行列排版的纯文本选项与返回一并升格为按钮
     era.printButton('兽人类', 1);
     era.printButton('史莱姆类', 2);
     era.printButton('昆虫类', 3);
@@ -240,7 +239,7 @@ async function monster_shop(rand) {
       continue;
     }
     if ((await select_monster(result, rand)) === 0) {
-      continue; // SIF RESULT == 0 → GOTO INPUT_LOOP
+      continue;
     }
     break;
   }
@@ -253,14 +252,14 @@ async function monster_shop(rand) {
     const chara_id = shop_state.chosen; // CHARA = TFLAG:102
     era.addCharacter(chara_id); // ADDCHARA CHARA
     await add_chara_ex(chara_id); // CALL ADDCHARA_EX, CHARANUM-1（扁平化直传）
-    const a = chara_id; // A = CHARANUM - 1（ere 侧角色号 = 预设号，#21）
+    const a = chara_id; // A = CHARANUM - 1（ere 侧角色号 = 预设号）
     if (sex_coin === 1) {
       EraChara.get(a).talent.set(122, 1); // 男性
     }
     if (sex_coin === 3) {
       EraChara.get(a).talent.set(121, 1); // 扶她
     }
-    await char_make(a, 0, 0, rand); // CALL CHAR_MAKE; A = RESULT
+    await char_make(a, 0, 0, rand);
     EraChara.get(a).cflag.set(1, 0); // CFLAG:A:1 = 0
     // 善良値調整
     if ((EraChara.get(a).cflag.get(151) || 0) < -100) {
@@ -270,13 +269,13 @@ async function monster_shop(rand) {
     era.drawLine({ isSolid: true });
     era.print(`${chara_name(a)}回应了你的召唤………`);
     era.drawLine({ isSolid: true });
-    await era.waitAnyKey(); // PRINTW
-    // CALL SHOW_CHARA_INFO, A, -2（#390 起真身；-2 = 贡品信息页。rand 一路透传：标题的身体数据生成吃随机）
+    await era.waitAnyKey();
+    // CALL SHOW_CHARA_INFO, A, -2（真身；-2 = 贡品信息页。rand 一路透传：标题的身体数据生成吃随机）
     await show_chara_info(a, -2, rand);
     era.print(`确定要召唤${chara_name(a)}么？`);
     era.print('');
     era.print('');
-    // [0] 就是 他/她 了  [1] 再换一个（花费1500）→ 按钮（#572）
+    // [0] 就是 他/她 了 [1] 再换一个（花费1500）→ 按钮
     const gender_word = talent(a, 122) !== 0 ? '他' : '她';
     era.printButton(`就是${gender_word}了`, 0);
     era.printButton('再换一个（花费1500）', 1);
@@ -291,11 +290,11 @@ async function monster_shop(rand) {
       await era.waitAnyKey();
       return 0;
     }
-    await party_char_del(a); // CALL PARTY_CHAR_DEL, A
+    await party_char_del(a);
     era.removeCharacter(a); // DELCHARA A
     era_flag.money -= SUMMON_FEE;
     era_exflag.legit_money -= SUMMON_FEE;
-    name_reset(); // CALL NAME_RESET
+    name_reset();
   }
 }
 
@@ -304,7 +303,7 @@ async function monster_shop(rand) {
  *
  * @param {object} options
  * @param {number} options.arg0 种族选择的输入
- * @param {() => void} options.show 头行绘制
+ * @param { => void} options.show 头行绘制
  * @param {(n: number) => number} [options.rand] RAND:N 随机源
  * @returns {Promise<number>} 1 = 买定、0 = 退回种族选择
  */
@@ -323,7 +322,7 @@ async function select_follower({ arg0, show, rand }) {
   };
   const mapped = mapping[arg0];
   if (mapped === undefined) {
-    return 0; // CASEELSE → RETURN 0
+    return 0;
   }
   [shop_state.race, shop_state.race2] = mapped;
 
@@ -337,7 +336,7 @@ async function select_follower({ arg0, show, rand }) {
     era.print('还需要支付最低等级＊１３５的金钱来召唤精英魔物从者');
 
     // 商品一览（ITEMPRICE 为 0 的不出场；CSVTALENT 的种族 319
-    // 与两个档任一相等即列出）。#710 起每格是一个按钮（编号即快捷键），
+    // 与两个档任一相等即列出）。每格是一个按钮（编号即快捷键
     // 原来的两格一行拼行改成按钮网格；名字/等级补位随文本行去掉
     // （按钮正文的连续空白会被引擎折叠），「最低等级：」前保留一个半角空格。
     const items = [];
@@ -357,7 +356,7 @@ async function select_follower({ arg0, show, rand }) {
     print_button_grid(items, COLUMNS);
 
     era.drawLine({ isSolid: true });
-    // #710：返回与商品格整轮一起按钮化。
+    // 返回与商品格整轮一起按钮化。
     era.printButton('返回', BACK_KEY);
     era.print(shown === 0 ? '没有能召唤的魔物从者' : '请选择要召唤的魔物从者');
 
@@ -373,7 +372,7 @@ async function select_follower({ arg0, show, rand }) {
       continue;
     }
     // 钱不够则重问（两条检查的条件逐字相同，第二条恒不达——
-    // 文件头第 4 条）
+    // 文件头第 4 条
     if (era_flag.money < item_price(result) * SACRIFICE_RATE) {
       era.print(
         '虽然魔物从者都不是物质的女孩，但必要的金钱总是要准备的吧～贫穷的魔王大人哦！',
@@ -384,7 +383,7 @@ async function select_follower({ arg0, show, rand }) {
 
     shop_state.chosen = result; // TFLAG:102 = RESULT
     if ((await buy_follower({ show, rand })) === 0) {
-      continue; // SIF RESULT == 0 → GOTO INPUT_LOOP
+      continue;
     }
     return 1;
   }
@@ -408,7 +407,7 @@ async function select_monster(arg0, rand) {
  * 已选数。合计等级达到商品价即成交，否则继续挑。
  *
  * @param {object} options
- * @param {() => void} options.show 头行绘制
+ * @param { => void} options.show 头行绘制
  * @param {(n: number) => number} [options.rand] RAND:N 随机源
  * @returns {Promise<number>} 1 = 成交、0 = 取消或祭品不足
  */
@@ -463,7 +462,7 @@ async function buy_follower({ show, rand }) {
       era.print(
         `要以这些怪物为代价，加上${item_price(target) * SACRIFICE_RATE}点金钱，来召唤${item_name(target)}吗？`,
       );
-      // 的两项 → 按钮（PR #53 通则，正文不写 [编号]；#572）
+      // 的两项 → 按钮（正文不写 [编号]）
       era.printButton('好的', 0);
       era.printButton('不要', 1);
 
@@ -474,7 +473,7 @@ async function buy_follower({ show, rand }) {
       if (result !== 0) {
         // 的两支只认 0/1：其余值的控制流落出 IF 链、由
         // $INPUT_LOOP_1 回到祭品选择的输入（ere 侧重画一轮祭品屏，同本
-        // 文件头的第 3 条偏离）
+        // 文件头的第 3 条偏离
         continue;
       }
       // 成交：扣钱、扣祭品
@@ -498,7 +497,7 @@ async function buy_follower({ show, rand }) {
     }
     era.print(`合计等级：${picked_level}`);
     era.drawLine({ isSolid: true });
-    // #710：可选祭品格改成按钮（编号即快捷键），与返回整轮一起按钮化。
+    // 可选祭品格改成按钮（编号即快捷键），与返回整轮一起按钮化。
     // 原来的格尾制表符与名字/数量补位随文本行去掉（理由同商品一览）。
     const pick_items = [];
     for (const [id, info] of offering) {
@@ -560,14 +559,14 @@ function sacrifice_rows(offering) {
     }
   }
   if (row !== '') {
-    rows.push(row); // SIF !LINEISEMPTY() → PRINTL
+    rows.push(row);
   }
   return rows;
 }
 
 /**
  * `CALL MONSTER_DATA, LCOUNT, 5` 的等价物：祭品判定要的两个数（E:501 等级、
- * E:507 种族2）。真身在 dungeon/monster-data.js 的 `monster_data`
+ * E:507 种族2。真身在 dungeon/monster-data.js 的 `monster_data`
  * （ARG:1 = 5 时只算属性、不落任何赋值）。
  * @param {number} id 怪物编号
  * @param {(n: number) => number} [rand] RAND:N 随机源（缺省均匀随机）

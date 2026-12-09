@@ -1,23 +1,22 @@
 /**
- * @file 外观描述（issue #389，N5）：设定、清空与信息显示五函数。
+ * @file 外观描述：设定、清空与信息显示五函数。
  *
- * 调用面：#389 起 look_set 由 ere/system/chara/chara-make.js 的 cm_look 调用；
- * look_info 的两个调用点在 ere/page/page-chara-info-show.js（#390 起为可
- * 调用的形状，`await look_info(cid)` 走 era.print 逐行输出）；
+ * 调用面： look_set 由 ere/system/chara/chara-make.js 的 cm_look 调用
+ * look_info 的两个调用点在 ere/page/page-chara-info-show.js（为可
+ * 调用的形状，`await look_info(cid)` 走 era.print 逐行输出；
  * look_info_love 由 look_info 尾段无条件调用。
  *
- * 实现说明（有意偏离既有写法，均注明依据）：
- *   - **目标角色显式传参**（#5 决议第六条）：一律以 cid 形参传递目标
+ *   - **目标角色显式传参**：一律以 cid 形参传递目标
  *     角色，与 chara-make.js 同款。
  *   - **一人称与语尾口上走真身**：self_call 用 ere/kojo/kojo-text.js 的
  *     真身，语尾文字取自 ere/data/gobi-koujo-const.js（没有这一套语尾的
- *     性格返回空串，那一行照常结束）。
+ *     性格返回空串，那一行照常结束。
  *   - **恋人名的 14 格填充改读 LOVER_NAMES 表**（与 ere/page/
- *     page-chara-info.js:201 同款做法）：按同一张登记表取裸文本 + 同一
+ *     page-chara-info.js:201 同款做法：按同一张登记表取裸文本 + 同一
  *     填充宽度。
  *   - **彩色字符保留为彩色片段**（`{content,color}` 数组，page-dungeon-info2.js
  *     先例）——look_info 的两态（`FLAG:5 & 2048` 的「口上视角」与默认的
- *     「方括号视角」）都按此实现。
+ *     「方括号视角」都按此实现。
  *   - **连续输出合流**：引擎每次 era.print 即一行，不换行的连续输出合成
  *     一条字符串后一次输出（page-shop-trap.js 先例）。
  *
@@ -115,7 +114,7 @@ function set_t(cid, idx, value) {
   EraChara.get(cid).talent.set(idx, value);
 }
 
-/** EX 素质（`EX_TALENT:2` 后代标记；#138 的 ex_talent 表） */
+/** EX 素质（`EX_TALENT:2` 后代标记；的 ex_talent 表）*/
 function ex_t(cid, idx) {
   return EraChara.get(cid).ex_talent.get(idx) || 0;
 }
@@ -598,7 +597,7 @@ function born_set(cid, rand_n) {
   }
 
   // 妓女・物乞い・奴隷の場合、経験がつく
-  // （EXP:0/1/5/74 属 dungeon 域 → 走 chara(cid).dungeon 门面，#71）
+  // （EXP:0/1/5/74 属 dungeon 域 → 走 chara(cid).dungeon 门面）
   if (q === 5 || q === 7 || q === 20) {
     if (t(cid, T_男人) && t(cid, T_童贞)) {
       // 童貞オトコの場合
@@ -916,9 +915,9 @@ const LIGHT_GREEN = 'LightGreen';
 /**
  * look_info 族的输出片段缓冲：定色区间之间的文字是一个彩色片段
  * （page-shop-trap.js / page-dungeon-info2.js 的 `{content,color}` 数组
- * 先例）。一次 era.print 一行。
+ * 先例。一次 era.print 一行。
  *
- * **一处有意偏离（行合并）**：「头发颜色と性質」与「头发长度・カット・
+ * **一处实现说明：**：「头发颜色と性質」与「头发长度・カット・
  * 髪型」两块按块各出一行，不并作一行。理由有二：引擎每次 era.print 即
  * 一行（page-shop-trap.js 头注的同一约束），而两块之间在口上视角还夹着
  * 语尾口上 gobi_koujo（异步整行输出），引擎的行模型下「插入后再续写」
@@ -1091,7 +1090,7 @@ function kojo_view() {
 
 /**
  * gobi_koujo（语尾口上）：返回语尾文字，由调用方拼进当前行——不换行、
- * 接在前后文字之间（#570）。真身在 kojo-system，未实现的性格返回空串。
+ * 接在前后文字之间。真身在 kojo-system，未实现的性格返回空串。
  *
  * 经模块对象调用：语尾的调用序是 look_info 的可观察契约，测试在模块对象上
  * 替换导出，所以读属性必须发生在调用期。
@@ -1467,7 +1466,7 @@ async function look_info(cid) {
  * 落在同一条输出行上。
  * @param {number} cid 角色 ID
  * @param {boolean} kojo 是否口上视角
- * @param {[string, string]} prefix [口上视角前缀, 默认视角前缀]
+ * @param {[string, string]} prefix [口上视角前缀,默认视角前缀]
  * @param {string} value 取到的文本（get_look_info）
  * @param {number} gobi 口上视角的 gobi_koujo 档位
  * @returns {Promise<void>}
@@ -1517,7 +1516,7 @@ function look_info_reason_gobi(value) {
  * look_info_love 的评分半：① 素质/能力/经验/刻印逐项给 MAIN_LOVE 打分；
  * ② 相互作用修正先落在 LOVE_POOL、再统一加上。
  *
- * **拆成两半是有意的（#389）**：旧写法把评分与显示写进同一个函数、返回值
+ * **拆成两半是有意的**：旧写法把评分与显示写进同一个函数、返回值
  * 是常量 1，分值表在函数外无法观测，显示侧只暴露两个高度饱和的投影
  *（「>3 才显示」与「心形数 = 分值/5-1 封顶 6」）。散在上千行里的加減倍率
  * 若只能经这两个投影断言，改变 1-4 分的扰动全部不可见——把评分拆成一个
@@ -1844,7 +1843,7 @@ function love_score(cid) {
  * look_info_love：喜欢的东西的评分、排序与显示。
  *
  * 评分在 love_score（见其头注）；本函数做 ③ 排序（降序取前 30、同值按
- * 添字序）与 ④ 显示（每项心形数 = 分值/5 - 1，封顶 6）。
+ * 添字序）与 ④ 显示（每项心形数 = 分值/5 - 1，封顶 6。
  *
  * @param {number} cid 角色 ID
  * @returns {Promise<number>} 恒 1（计数行之后返回）
@@ -1972,18 +1971,16 @@ async function look_info_love(cid) {
     shown += 1; // 好きな数を増やす
     if (shown % LOVE_PER_ROW === 0) {
       // 改行：行末补一个空格后换行，新行以全角空格开头。原先写成
-      // era.print(s.take()) + era.println()——era.println 是**多打一个空行**，
-      // 这里只要换行（#570 返工）。
+      // era.print(s.take) + era.println——era.println 是**多打一个空行**，
       s.add(' ');
       era.print(s.take());
       s.add('　');
     }
   }
-  // 收尾：语尾与「」 」接在最后一项的同一个输出行上（#570 返工——原先
   // 单开一行，引擎实测语尾跑到物品行外；只有刚好满 6 项换行时，它才落在新行的
-  // 全角空格后面，这里由 s 的当前状态自然承接）
+  // 全角空格后面，这里由 s 的当前状态自然承接
   if (kojo_view()) {
-    s.add(`${await gobi_koujo(1)}」 `); // 喜び语尾 + PRINTL 」 同一行
+    s.add(`${await gobi_koujo(1)}」 `); // 喜び语尾 + PRINTL」 同一行
   } else {
     s.add(' '); // 物品行末尾补一个空格后换行
   }

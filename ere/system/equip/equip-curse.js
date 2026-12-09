@@ -20,7 +20,7 @@ const { default_rand } = require('#/utils/numeric');
 
 /**
  * 解咒后的戒指识别号阶梯（D = RAND:100）。
- * [上界（不含）, 识别号]，按序取首个 D < 上界者；末行上界 100 已全覆盖，
+ * [上界（不含）,识别号]，按序取首个 D < 上界者；末行上界 100 已全覆盖，
  * fallback 仅作阶梯表缺行的防御。
  */
 const UNCURSED_RING_TABLE = [
@@ -40,7 +40,7 @@ const UNCURSED_RING_TABLE = [
 
 /**
  * 诅咒戒指制造阶梯（D = RAND:100）。
- * [上界（不含）, 识别号]；全不中的分支取 13。
+ * [上界（不含）,识别号]；全不中的分支取 13。
  */
 const CURSED_RING_TABLE = [
   [20, 13],
@@ -68,7 +68,7 @@ function pick_ring(table, d, fallback) {
  * 解咒者是 cid，阶层取 CFLAG:A:501。
  *
  * RESULT 语义：0 = 不装备，1 = 装备（含解咒失败——失败时保留
- * 原诅咒品、调用方照样装上）。
+ * 原诅咒品、调用方照样装上。
  *
  * @param {object} w 装备记录（备注 = 道具号；产物经存储编号/识别号/强度回传）
  * @param {number} cid 解咒者
@@ -99,18 +99,18 @@ async function remove_curse(w, cid, rng = default_rand) {
     EraChara.get(cid).talent.get(207) === 0 &&
     rng(3) === 0
   ) {
-    era.print(`${name}解咒失败了！`); // PRINTFORMW
+    era.print(`${name}解咒失败了！`);
     await era.waitAnyKey();
     return 1;
   }
   // ELSEIF RAND:8 == 0 → 失败
   if (rng(8) === 0) {
-    era.print(`${name}解咒失败了！`); // PRINTFORMW
+    era.print(`${name}解咒失败了！`);
     await era.waitAnyKey();
     return 1;
   }
 
-  era.print(`${name}解咒成功。`); // PRINTFORMW
+  era.print(`${name}解咒成功。`);
   await era.waitAnyKey();
 
   // 解咒产物按 D = RAND:100 的阶梯换新识别号
@@ -136,9 +136,7 @@ async function remove_curse(w, cid, rng = default_rand) {
  * @returns {Promise<number>} RESULT：0 = 库存耗尽（一个都没做），1 = 执行过
  */
 async function curse_equip_ring(rng = default_rand) {
-  // REPEAT 10
   for (let count = 0; count < 10; count += 1) {
-    // SIF ITEM:300 <= 0 → RETURN 0
     if ((era_item.decorative_ring.count || 0) <= 0) {
       return 0;
     }
@@ -151,14 +149,14 @@ async function curse_equip_ring(rng = default_rand) {
     const w = { 存储编号: pick_ring(CURSED_RING_TABLE, d, 13), 强度: 0 };
 
     // 你把装饰戒指制造成<戒指名>了（一次 print 共一行——引擎每次
-    // print 调用即结束一行，连续 PRINT 须合并成片段数组）
+    // print 调用即结束一行，连续 PRINT 须合并成片段数组
     era.print(['你把装饰戒指制造成', ...equip_ring_spans(w), '了']);
 
     // equip_get
     equip_get(w);
   }
 
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 1;
 }
 

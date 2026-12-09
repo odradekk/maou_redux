@@ -5,7 +5,7 @@
  * 三条分支都读 SINKOU，要塞与叫阵还会按比例削减它：state 对象承载
  * 「SINKOU/YUSYA_I」（旧引擎的 `#DIM REF SINKOU`），返回后由调用方写回。
  *
- * 移植取舍与旧引擎对照登记在侵略域的文件头说明（page-invasion.js）里。
+ * 实现取舍与旧引擎对照登记在侵略域的文件头说明（page-invasion.js）里。
  */
 
 const era = require('#/era-electron');
@@ -26,12 +26,12 @@ const { SETTING_MASK } = require('#/data/setting-const');
  *
  * `LOCAL = RAND:10` 后三分：9 → invasion_event_fort、
  * 8 → invasion_event_challenge、其余 0-7 → invasion_event_seiei。三条都
- * 是 JUMP（尾调用），被跳函数的返回值就是本函数的返回值。**#503 起是
+ * 是 JUMP（尾调用），被跳函数的返回值就是本函数的返回值。**是
  * 真分发**（归约依据失效的经过见文件头）。
  *
  * 五参是 `AREA, SINDO, INV_TYPE, SINKOU(#DIM REF), YUSYA_I`——三分支都会
  * 读 SINKOU，FORT/CHALLENGE 还会改写它（两分支的强攻/潜入/绕路各自按比例削
- * 减）。ere 侧把 SINKOU 与 YUSYA_I 打包成 `state` 传进传出，等价于 `#DIM
+ * 减。ere 侧把 SINKOU 与 YUSYA_I 打包成 `state` 传进传出，等价于 `#DIM
  * REF`（返回后由调用方写回局部量）。
  *
  * @param {number} area 侵攻地区 FLAG 下标（81）
@@ -41,7 +41,7 @@ const { SETTING_MASK } = require('#/data/setting-const');
  *   （`#DIM REF SINKOU` 与 `#DIM YUSYA_I`）
  * @param {(n: number) => number} [rand] RAND:N 随机源（RAND:10 的上界）
  * @returns {Promise<number>} 0/-1 = 继续侵攻（契约是「0 继续、
- *   1 结束」，三分支照此返回）；>0 = 侵攻中止（调用方透传）
+ *   1 结束」，三分支照此返回）；>0 = 侵攻中止（调用方透传
  */
 async function invasion_event(
   area,
@@ -74,7 +74,7 @@ function captive_route() {
  * 本国（CFLAG:1 = 0）。
  *
  * 战斗体内有两处调用点（精锐部队反击前、反击后），都传（领军勇者，精锐
- * 部队）：先判精锐部队的三条死线，「魔王侧获得胜利」的判断条件是精锐部队
+ * 部队：先判精锐部队的三条死线，「魔王侧获得胜利」的判断条件是精锐部队
  * 退场，不是魔王被打残。
  *
  * @param {number} arg0 领军勇者
@@ -88,7 +88,7 @@ async function inv_death_check(arg0, arg1) {
     era.print(
       `${chara_nickname(arg1)}被${chara_name(arg0)}率领的魔王军消灭了………`,
     );
-    era.println(); // PRINTL
+    era.println();
     return 2;
   }
   if (elite_hp <= 100) {
@@ -114,7 +114,7 @@ async function inv_death_check(arg0, arg1) {
     captive_route()
   ) {
     era.print(`被狂王俘虏过的${chara_name(arg0)}丧失了战意，抛下武器投降了。`);
-    era.print(`${chara_nickname(arg1)}俘获了${chara_name(arg0)}………`); // PRINTFORMW
+    era.print(`${chara_nickname(arg1)}俘获了${chara_name(arg0)}………`);
     await era.waitAnyKey();
     EraChara.get(arg0).cflag.state = 9; // （CFLAG(ARG:0) 的第 1 位）= 9
     era.drawLine();
@@ -159,7 +159,7 @@ async function inv_death_check(arg0, arg1) {
  * 堡垒遭遇两种屏幕的选项键。
  * - inv_type 2：[1] 全军强攻 / [2] 亲自潜入 / [3] 绕路；
  * - inv_type 3：[1] 偷偷潜入 / [2] 绕路（选项号加一后与 inv_type 2 共用分支，
- *   故两屏不能用同一组名字）。
+ *   故两屏不能用同一组名字。
  */
 const FORT_CHARGE_KEY = 1;
 const FORT_INFILTRATE_KEY = 2;
@@ -214,8 +214,8 @@ async function seiei_battle(area, state, rand) {
   await era.waitAnyKey();
 
   let time_i = 0;
-  // 两种精锐部队（防御型 18 / 攻击型 19）。扁平化（#21）下
-  // GETCHARA(18/19) 就是刚加入的角色号，不用「已加入数 - 1」（#487 的教训）
+  // 两种精锐部队（防御型 18 / 攻击型 19）。扁平化下
+  // GETCHARA(18/19) 就是刚加入的角色号，不用「已加入数 - 1」（教训）
   let seiei;
   if (rand(2) === 0) {
     era.addCharacter(SEIEI_DEFENDER);
@@ -250,15 +250,13 @@ async function seiei_battle(area, state, rand) {
       await era.waitAnyKey();
       era.print('…');
       await era.waitAnyKey();
-      era.print('没有时间了，战线已经不可能再维持下去了！'); // PRINTFORML
-      era.print(
-        `${chara_name(yusya)}的部队开始了后退，怪物们在后退中溃散着。`, // PRINTFORML
-      );
-      era.print('最终活着回来的怪物不到十只………'); // PRINTFORML
+      era.print('没有时间了，战线已经不可能再维持下去了！');
+      era.print(`${chara_name(yusya)}的部队开始了后退，怪物们在后退中溃散着。`);
+      era.print('最终活着回来的怪物不到十只………');
       era.println(); // PRINTL（空行）
       const gained = Math.trunc(sinkou / 10);
       EraChara.get(yusya).exp.battle_exp += gained;
-      era.print(`${chara_name(yusya)}获得了${gained}点经验值！`); // PRINTFORMW
+      era.print(`${chara_name(yusya)}获得了${gained}点经验值！`);
       await era.waitAnyKey();
       await seiei_cleanup(seiei);
       return 1;
@@ -282,7 +280,7 @@ async function seiei_battle(area, state, rand) {
       `攻击${EraChara.get(yusya).cflag.attack * (Math.trunc(sinkou / 1024) + 1)}` +
         ` 防御${EraChara.get(yusya).cflag.defense} 怪物的合计战力${sinkou}点`,
     );
-    era.print('VS'); // PRINTW
+    era.print('VS');
     await era.waitAnyKey();
     era.print(chara_nickname(seiei));
     print_progress_line(
@@ -298,7 +296,7 @@ async function seiei_battle(area, state, rand) {
     era.print(
       `攻击${EraChara.get(seiei).cflag.attack} 防御${EraChara.get(seiei).cflag.defense}`,
     );
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
     era.drawLine();
 
     // 魔王軍の先制攻撃（会心一击 1/5，倍率 ×4；否则 ×2）。
@@ -309,7 +307,7 @@ async function seiei_battle(area, state, rand) {
     const guard_line =
       EraChara.get(yusya).cflag.attack * (Math.trunc(sinkou / 2048) + 1);
     if (EraChara.get(seiei).cflag.defense < guard_line) {
-      const crit = rand(5) === 0; // RAND:5
+      const crit = rand(5) === 0;
       const guard = EraChara.get(seiei).cflag.defense; // TMP2_I
       EraChara.get(seiei).cflag.defense = Math.trunc(
         EraChara.get(seiei).cflag.defense / 2,
@@ -330,7 +328,7 @@ async function seiei_battle(area, state, rand) {
       }
       EraChara.get(seiei).base.stamina -= damage * (crit ? 4 : 2);
       EraChara.get(seiei).base.willpower -= damage * (crit ? 4 : 2);
-      await era.waitAnyKey(); // WAIT
+      await era.waitAnyKey();
     } else {
       era.print(`${chara_nickname(seiei)}承受着${chara_name(yusya)}的攻击。`);
       EraChara.get(seiei).cflag.defense = Math.trunc(
@@ -372,7 +370,7 @@ async function seiei_battle(area, state, rand) {
       }
       EraChara.get(yusya).base.stamina -= damage * 5;
       EraChara.get(yusya).base.willpower -= damage * 5;
-      await era.waitAnyKey(); // WAIT
+      await era.waitAnyKey();
     } else {
       era.print(
         `${chara_name(yusya)}率领的魔王军承受着${chara_nickname(seiei)}的攻击。`,
@@ -399,8 +397,8 @@ async function seiei_battle(area, state, rand) {
 
 /**
  * 精锐部队退场（三处重复段）：`SEIEI_I =
- * CHARANUM - 1` 后 PARTY_CHAR_DEL → DELCHARA → NAME_RESET。扁平化（#21）
- * 下 `CHARANUM - 1` 不成立，直接用它的角色号（#487 的教训）。
+ * CHARANUM - 1` 后 PARTY_CHAR_DEL → DELCHARA → NAME_RESET。扁平化
+ * 下 `CHARANUM - 1` 不成立，直接用它的角色号（教训）。
  * @param {number} seiei 精锐部队的角色号（18 或 19）
  */
 async function seiei_cleanup(seiei) {
@@ -423,7 +421,7 @@ async function seiei_cleanup(seiei) {
  * @param {number} inv_type 出兵类别（0/1/2/3）
  * @param {{sinkou: number, yusya_i: number}} state 共享局部量
  * @param {(n: number) => number} [rand] RAND:N 随机源（RAND:FLAG:AREA 与
- *   RAND:2/RAND:5 的上界）
+ *   RAND:2/RAND:5 的上界
  * @returns {Promise<number>} -1 = 继续侵攻（非 [2] 路线恒此值）；0 = 战斗体
  *   走完（含「精锐部队没有出现」）；1 = 侵攻中止
  */
@@ -434,7 +432,6 @@ async function invasion_event_seiei(
   state,
   rand = default_rand,
 ) {
-  // SIF FLAG:SINDO != 0 → RETURN -1
   if (era_flag.get(sindo) !== 0) {
     return -1;
   }
@@ -447,7 +444,7 @@ async function invasion_event_seiei(
     era.drawLine();
   } else if (progress >= 1 && progress < 5000 && inv_type !== 1) {
     // 侵攻度 1-4999（后两档都带 FLAG:SINDO == 0，已由上面的早退
-    // 保证；每条 PRINTFORMW 各自等键）
+    // 保证；每条 PRINTFORMW 各自等键
     era.drawLine();
     era.print('狂王组织的精锐部队似乎已经开始行动了。');
     await era.waitAnyKey();
@@ -465,13 +462,12 @@ async function invasion_event_seiei(
     await era.waitAnyKey();
     era.drawLine();
   }
-  // SIF INV_TYPE != 2 → RETURN -1
   if (inv_type !== 2) {
     return -1;
   }
 
   // IF FLAG:AREA >= 5000 && FLAG:SINDO == 0 && INV_TYPE == 2（纯 `&&` 链；
-  // FLAG:SINDO == 0 已由上面的早退保证）
+  // FLAG:SINDO == 0 已由上面的早退保证
   if (progress >= 5000) {
     const roll = rand(progress); // LOCAL = RAND:FLAG:AREA
     if (roll > 2000) {
@@ -517,7 +513,7 @@ const FORT_AREAS = {
  * invasion_event_fort：侵略中途事件（要塞）。
  *
  * 入口检查对 INV_TYPE == 2/3 恒放行、对 0 看 FLAG:SINDO、对 1 恒早退
- * （读法与依据见 #503 的 M10789）。行为体按 INV_TYPE 三支：0 固定走强攻、
+ * （读法与依据 的 M10789）。行为体按 INV_TYPE 三支：0 固定走强攻
  * 2 三选项（强攻/潜入/绕路）、3 两选项（偷偷潜入/绕路）。
  *
  * **`SINKOU` 按引用改写**（`#DIM REF SINKOU`）：强攻减员、潜入失败、
@@ -540,7 +536,7 @@ async function invasion_event_fort(
 ) {
   // `SIF FLAG:SINDO || INV_TYPE != 0 && INV_TYPE != 2 && INV_TYPE != 3`
   // —— 旧引擎里 `&&` 与 `||` **同优先级、左结合**（operators.md 的优先级表
-  // 把两者排在同一行；com-sex.js:1837 / train-message.js:251 同款读法），
+  // 把两者排在同一行；com-sex.js:1837 / train-message.js:251 同款读法，
   // 因此原式等价于 `((FLAG:SINDO || INV_TYPE != 0) && INV_TYPE != 2)
   // && INV_TYPE != 3`，而不是 C 式「&& 优先」的 `FLAG:SINDO || (...)`：
   // 2/3 两值恒不早退（已征服也进要塞事件），1 恒早退，0 才看 FLAG:SINDO。
@@ -555,7 +551,7 @@ async function invasion_event_fort(
   const yusya = state.yusya_i;
   // 未列出的 AREA：`LOCAL:3` 保持初值 0（恒假）→ 这里用 -1 保证
   // `talent:314 === race` 永不成立（TALENT:314 是非负值），不能写 0——
-  // 那会让种族 0（人类）在未知地区恒吃 100% 潜成功（#505 地区泛化时会生效）
+  // 那会让种族 0（人类）在未知地区恒吃 100% 潜成功（地区泛化时会生效）
   const info = FORT_AREAS[area] ?? {
     place: '',
     troop: '',
@@ -572,7 +568,7 @@ async function invasion_event_fort(
       `早有准备的${info.troop}在必经之路上建起了一座${info.fort}，集结了大量的${info.troop}。`,
     );
     era.print(
-      `${info.fort}看起来防御坚固防备森严，于是${chara_nickname(yusya)}决定……`, // PRINTFORMW
+      `${info.fort}看起来防御坚固防备森严，于是${chara_nickname(yusya)}决定……`,
     );
     await era.waitAnyKey();
     era.printButton('全军强攻', FORT_CHARGE_KEY);
@@ -588,7 +584,7 @@ async function invasion_event_fort(
       `${chara_nickname(yusya)}向${info.place}进发着，却在必经之路上遇到了${info.troop}建起的一座${info.fort}。`,
     );
     era.print(
-      `${info.fort}看起来防御坚固防备森严，于是${chara_nickname(yusya)}决定……`, // PRINTFORMW
+      `${info.fort}看起来防御坚固防备森严，于是${chara_nickname(yusya)}决定……`,
     );
     await era.waitAnyKey();
     era.printButton('偷偷潜入', FORT_STEALTH_KEY);
@@ -600,9 +596,7 @@ async function invasion_event_fort(
     era.print(
       `早有准备的${info.troop}在必经之路上建起了一座${info.fort}，集结了大量的${info.troop}。`,
     );
-    era.print(
-      `${info.fort}看起来防御坚固防备森严，于是魔王军发起了强攻。`, // PRINTFORMW
-    );
+    era.print(`${info.fort}看起来防御坚固防备森严，于是魔王军发起了强攻。`);
     await era.waitAnyKey();
     choice = 1;
   }
@@ -623,7 +617,7 @@ async function invasion_event_fort(
       fort_hero_reward(inv_type, state, 5); // EXP:SINKOU/5
       era.print('怪物数量减少了10%'); // （`\%` 是字面量百分号）
       state.sinkou = Math.trunc((state.sinkou * 9) / 10);
-      await era.waitAnyKey(); // WAIT
+      await era.waitAnyKey();
       return 0;
     }
     if (roll >= 2) {
@@ -650,7 +644,7 @@ async function invasion_event_fort(
       }
       era.print('怪物数量减少了50%');
       state.sinkou = Math.trunc(state.sinkou / 2);
-      await era.waitAnyKey(); // WAIT
+      await era.waitAnyKey();
       return 0;
     }
     era.print(`魔王军向着${info.fort}发起了最为猛烈的进攻。`);
@@ -659,7 +653,7 @@ async function invasion_event_fort(
     era.print('腹背受敌的魔王军一触即溃，随即被里应外合的两支军队尽数歼灭。');
     if (inv_type === 2) {
       era.print(`率领魔王军的${chara_nickname(yusya)}孤身一人逃了回来。`);
-      era.println(); // PRINTL
+      era.println();
       EraChara.get(yusya).base.stamina = Math.trunc(
         (EraChara.get(yusya).base.stamina * 3) / 10,
       );
@@ -667,7 +661,7 @@ async function invasion_event_fort(
     } else {
       era.println();
     }
-    era.print('侵攻中止。'); // PRINTFORMW
+    era.print('侵攻中止。');
     await era.waitAnyKey();
     EraChara.get(yusya).cflag.state = 0; // CFLAG:YUSYA_I:1 = 0
     return 1;
@@ -692,7 +686,7 @@ async function invasion_event_fort(
       fort_hero_reward(inv_type, state, 5);
       era_flag.meat_toilet_count += 5; // FLAG:83 += 5
       era.print('人间牧场肉便器数量+5。');
-      await era.waitAnyKey(); // WAIT
+      await era.waitAnyKey();
       return 0;
     }
     if (roll >= 5 || native) {
@@ -707,7 +701,7 @@ async function invasion_event_fort(
       fort_hero_reward(inv_type, state, 5);
       era_flag.meat_toilet_count += 5;
       era.print('人间牧场肉便器数量+5。');
-      await era.waitAnyKey(); // WAIT
+      await era.waitAnyKey();
       return 0;
     }
     if (roll >= 2 || !captive_route()) {
@@ -723,7 +717,7 @@ async function invasion_event_fort(
       era.print(`${chara_name(yusya)}的体力归零`);
       state.sinkou = Math.trunc((state.sinkou * 7) / 10);
       era.print('怪物数量减少了30%');
-      await era.waitAnyKey(); // WAIT
+      await era.waitAnyKey();
       return 0;
     }
     // 失败被捕 20%
@@ -735,7 +729,7 @@ async function invasion_event_fort(
     );
     era.print(`失去指挥官的魔王军随即被出城迎击的${info.troop}击溃。`);
     era.print('');
-    era.print(`${chara_nickname(yusya)}被俘虏，侵攻中止。`); // PRINTFORMW
+    era.print(`${chara_nickname(yusya)}被俘虏，侵攻中止。`);
     await era.waitAnyKey();
     EraChara.get(yusya).cflag.state = 9;
     return 1;
@@ -743,16 +737,12 @@ async function invasion_event_fort(
   if (choice === FORT_INFILTRATE_KEY && inv_type === 3) {
     const roll = rand(10);
     if (has_wing(yusya)) {
-      era.print(
-        `${chara_nickname(yusya)}趁着夜色从空中穿过了${info.fort}。`, // PRINTFORMW
-      );
+      era.print(`${chara_nickname(yusya)}趁着夜色从空中穿过了${info.fort}。`);
       await era.waitAnyKey();
       return 0;
     }
     if (roll >= 5 || native) {
-      era.print(
-        `${chara_nickname(yusya)}乔装打扮成功通过了${info.fort}。`, // PRINTFORMW
-      );
+      era.print(`${chara_nickname(yusya)}乔装打扮成功通过了${info.fort}。`);
       await era.waitAnyKey();
       return 0;
     }
@@ -760,7 +750,7 @@ async function invasion_event_fort(
       era.print(
         `${chara_nickname(yusya)}乔装打扮试图混进${info.fort}里，但被大门的守卫识破。`,
       );
-      era.print(`${chara_nickname(yusya)}杀出一条血路，勉强逃了回去。`); // PRINTFORMW
+      era.print(`${chara_nickname(yusya)}杀出一条血路，勉强逃了回去。`);
       await era.waitAnyKey();
       // 两段之间是纯空白行（不产生输出），ere 侧不打空行
       EraChara.get(yusya).base.stamina = 1;
@@ -771,7 +761,7 @@ async function invasion_event_fort(
       `${chara_nickname(yusya)}乔装打扮试图混进${info.fort}里，但却被大门的守卫识破。`,
     );
     era.print(
-      `在一番激烈战斗后${chara_nickname(yusya)}还是被${info.troop}生擒。`, // PRINTFORMW
+      `在一番激烈战斗后${chara_nickname(yusya)}还是被${info.troop}生擒。`,
     );
     await era.waitAnyKey();
     // 两段之间是纯空白行（不产生输出），ere 侧不打空行
@@ -788,7 +778,7 @@ async function invasion_event_fort(
       );
       era.println();
       state.sinkou = Math.trunc((state.sinkou * 9) / 10);
-      era.print('怪物数量减少了10%'); // PRINTFORMW
+      era.print('怪物数量减少了10%');
       await era.waitAnyKey();
       return 0;
     }
@@ -796,12 +786,12 @@ async function invasion_event_fort(
     era.print(`在一番血战后，魔王军击退了伏军继续向${info.place}进发。`);
     era.println();
     state.sinkou = Math.trunc((state.sinkou * 5) / 10);
-    era.print('怪物数量减少了50%'); // PRINTFORMW
+    era.print('怪物数量减少了50%');
     await era.waitAnyKey();
     return 0;
   }
   // [3] 绕路（INV_TYPE == 3）：RAND:10，九成平安无事（体力 ×9/10，直接
-  // RETURN 0）/ 一成埋伏（RETURN 1），与怪物路线（INV_TYPE == 2）同构。
+  // RETURN 0）/ 一成埋伏（RETURN 1），与怪物路线（INV_TYPE == 2同构。
   if (choice === FORT_DETOUR_KEY && inv_type === 3) {
     if (rand(10) > 0) {
       era.print(
@@ -816,15 +806,11 @@ async function invasion_event_fort(
       `${chara_nickname(yusya)}绕开${info.fort}向${info.place}进发，但却遇到了埋伏。`,
     );
     if (captive_route()) {
-      era.print(
-        `在一番激烈战斗后${chara_nickname(yusya)}还是被活捉了。`, // PRINTFORMW
-      );
+      era.print(`在一番激烈战斗后${chara_nickname(yusya)}还是被活捉了。`);
       await era.waitAnyKey();
       EraChara.get(yusya).cflag.state = 9;
     } else {
-      era.print(
-        `在一番激烈战斗后${chara_nickname(yusya)}终于逃了回来。`, // PRINTFORMW
-      );
+      era.print(`在一番激烈战斗后${chara_nickname(yusya)}终于逃了回来。`);
       await era.waitAnyKey();
       EraChara.get(yusya).cflag.state = 0;
     }
@@ -835,7 +821,7 @@ async function invasion_event_fort(
 
 /**
  * FORT [2]/[3] 路线的输入：只认给定选项号，其余重问（整屏重绘，见文件
- * 头）。选项已渲染成按钮，引擎白名单先一步挡下未渲染的值，故重问支在
+ * 头。选项已渲染成按钮，引擎白名单先一步挡下未渲染的值，故重问支在
  * 真引擎里不可达（与 page-intercept 的等级门同款处置，结构保留作防御）。
  * @param {number[]} allowed 合法选项号
  * @returns {Promise<number>} 选中的选项号
@@ -869,7 +855,7 @@ function fort_hero_reward(inv_type, state, divisor) {
 
 /**
  * 「带队奴隶有天使/恶魔翼」（FORT 与 CHALLENGE 同款的
- * `TALENT:恶魔翅膀 || TALENT:种族 == 6 || TALENT:种族 == 8`）。
+ * `TALENT:恶魔翅膀 || TALENT:种族 == 6 || TALENT:种族 == 8`。
  * 恶魔翅膀 = TALENT:245、种族 = TALENT:314（yml/Talent.yml）；种族 6 是**天使**、
  * 8 是魔族（对照 CHALLENGE 地区表的 `race` 列：天界/天神宫两组都是 6）。
  * @param {number} cid 角色 ID
@@ -944,7 +930,7 @@ const CHALLENGE_AREAS = {
 
 /**
  * 人数上限的快照（CHALLENGE 的七分支，与 enter_enemy / get_enemy
- * 里的两段是同一段判定，三处各自保留一份）。命中任一分支时
+ * 里的两段是同一段判定，三处各自保留一份。命中任一分支时
  * `LOCAL = 0`——开挂取胜（要求 `LOCAL >= 2`）随之降级成开挂失败。
  * @returns {boolean} true = 人数已满
  */
@@ -1012,7 +998,6 @@ async function invasion_event_challenge(
   state,
   rand = default_rand,
 ) {
-  // SIF INV_TYPE != 0 && INV_TYPE != 2 && INV_TYPE != 3 → RETURN -1
   if (inv_type !== 0 && inv_type !== 2 && inv_type !== 3) {
     return -1;
   }
@@ -1064,9 +1049,7 @@ async function invasion_event_challenge(
       era.print(line);
     }
     era.print(`毫无紧张感的${info.foe}这样说着。`);
-    era.print(
-      `面对${info.foe}的挑衅，${chara_nickname(yusya)}决定……`, // PRINTFORMW
-    );
+    era.print(`面对${info.foe}的挑衅，${chara_nickname(yusya)}决定……`);
     await era.waitAnyKey();
     era.printButton('召唤魔王应战', DUEL_SUMMON_KEY);
     era.printButton('亲自上前处理', DUEL_PERSONAL_KEY);
@@ -1104,7 +1087,7 @@ async function invasion_event_challenge(
       era.print(line);
     }
     // 这里是纯空白行，ere 侧不打空行
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
     choice = 2;
   } else {
     era.print(
@@ -1123,7 +1106,7 @@ async function invasion_event_challenge(
     // 两段之间是纯空白行（不产生输出），ere 侧不打空行
     choice = 3;
     era.print(
-      `在意识到敌人只有一个人后，魔王军向敢于挑衅的${info.foe}发起了猛烈的进攻。`, // PRINTFORMW
+      `在意识到敌人只有一个人后，魔王军向敢于挑衅的${info.foe}发起了猛烈的进攻。`,
     );
     await era.waitAnyKey();
   }
@@ -1168,14 +1151,14 @@ async function invasion_event_challenge(
         era.print(line); // 同一 DATALIST 的后续行
       }
       era.print(''); // PRINTFORML（空行）
-      era.print(`魔王军高呼魔王万岁，继续向${info.place}进发。`); // PRINTFORMW
+      era.print(`魔王军高呼魔王万岁，继续向${info.place}进发。`);
       await era.waitAnyKey();
       // 生成一名对应种族职业的勇者
       era.addCharacter(job); // ADDCHARA LOCAL:12
       await add_chara_ex(job);
       await char_make(job, 0, info.race, rand); // CHARA_MAKE(…, LOCAL:10)
       EraChara.get(job).cflag.state = 0; // CFLAG:A:1 = 0
-      era.print(`${chara_nickname(job)}被魔王抓住了。金钱-3000`); // PRINTFORMW
+      era.print(`${chara_nickname(job)}被魔王抓住了。金钱-3000`);
       await era.waitAnyKey();
       era_flag.money -= 3000;
       era_exflag.legit_money -= 3000;
@@ -1199,7 +1182,7 @@ async function invasion_event_challenge(
         `虽然被人鄙视了，但腼着脸的魔王命令魔王军继续向${info.place}前进。`,
       );
       era.print('');
-      era.print('金钱-3000。'); // PRINTFORMW
+      era.print('金钱-3000。');
       await era.waitAnyKey();
       era_flag.money -= 3000;
       era_exflag.legit_money -= 3000;
@@ -1213,7 +1196,7 @@ async function invasion_event_challenge(
       era.print('很快就成为了一具尸体。');
       era.print(`魔王军高呼魔王万岁、继续向${info.place}进发。`);
       era.print('');
-      era.print('魔王魔力减少50%、魔王经验+500'); // PRINTFORMW
+      era.print('魔王魔力减少50%、魔王经验+500');
       await era.waitAnyKey();
       EraChara.get(0).base.willpower = Math.trunc(
         EraChara.get(0).base.willpower / 2,
@@ -1228,7 +1211,7 @@ async function invasion_event_challenge(
     era.print(`被${info.skill}抓住空隙、达成了重伤。`);
     era.print('魔王军士气动摇、救下昏迷的魔王匆匆逃回魔王城。');
     era.print('');
-    era.print('魔王体力魔力清空、侵攻中止'); // PRINTFORMW
+    era.print('魔王体力魔力清空、侵攻中止');
     await era.waitAnyKey();
     EraChara.get(0).base.stamina = 0;
     EraChara.get(0).base.willpower = 0;
@@ -1251,7 +1234,7 @@ async function invasion_event_challenge(
           : `${chara_nickname(yusya)}继续向${info.place}进发。`,
       );
       era.print('');
-      era.print(`${chara_nickname(yusya)}经验+500，体力-50%`); // PRINTFORMW
+      era.print(`${chara_nickname(yusya)}经验+500，体力-50%`);
       await era.waitAnyKey();
       EraChara.get(yusya).exp.battle_exp += 500;
       EraChara.get(yusya).base.stamina = Math.trunc(
@@ -1273,7 +1256,7 @@ async function invasion_event_challenge(
           : `${chara_nickname(yusya)}继续向${info.place}进发。`,
       );
       era.print('');
-      era.print(`${chara_nickname(yusya)}体力-90%`); // PRINTFORMW
+      era.print(`${chara_nickname(yusya)}体力-90%`);
       await era.waitAnyKey();
       EraChara.get(yusya).base.stamina = Math.trunc(
         EraChara.get(yusya).base.stamina / 10,
@@ -1309,7 +1292,7 @@ async function invasion_event_challenge(
     era.print(`${info.foe}轻蔑的一笑、${info.leave}。`);
     era.print('魔王军元气大伤只好撤退了。');
     era.print('');
-    era.print('侵攻中止。'); // PRINTFORMW
+    era.print('侵攻中止。');
     await era.waitAnyKey();
     return 1;
   }
@@ -1319,7 +1302,7 @@ async function invasion_event_challenge(
   era.print(`最后${info.foe}体力不支、${info.leave}。`);
   era.print(`付出了不少代价的魔王军、继续向${info.place}进发。`);
   era.print('');
-  era.print('魔物数量-20%。'); // PRINTFORMW
+  era.print('魔物数量-20%。');
   await era.waitAnyKey();
   state.sinkou = Math.trunc((state.sinkou * 4) / 5);
   return 0;
@@ -1330,7 +1313,7 @@ async function invasion_event_challenge(
  *
  * PRINTDATA 与 PRINTDATAL 各含若干
  * DANTA/DATALIST/DATAFORM 块，引擎「等概率随机选择一个显示」——一次
- * `RAND:块数`。ere 侧无全局 RAND 序列（#117 决议），改用注入的 rand，
+ * `RAND:块数`。ere 侧无全局 RAND 序列，改用注入的 rand
  * 上界 = 块数（两种命令同款）。
  *
  * @param {(n: number) => number} rand 随机源

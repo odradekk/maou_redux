@@ -1,10 +1,9 @@
 /**
  * @file 调教后自主行为检查。
  *
- * 移植说明（有意偏离）：
  *   - **CHARADEAD_CHECK 的 `BASE:0 = -1` 落到 0**：引擎自动钳制 base
  *     （小于 0 时重置为 0，大于 maxbase 时重置为 maxbase——
- *     `dev-guides/09-static.md:203`），ere 侧写不进 -1。**后果不是「等价」**：
+ *     `dev-guides/09-static.md:203`，ere 侧写不进 -1。**后果不是「等价」**：
  *     魔王死亡且有继任者时，旧魔王的身体留在场上，角色信息展示
  *     对 `BASE:0 < 0` 显示 ★死亡★，ere 只能落到「体力 0」那一档的
  *     ★濒死★。后续判死全部走 `< 1`，所以除显示档位外的行为不受影响。
@@ -34,7 +33,7 @@ const { CLOTH_BIT } = require('#/data/chara-const');
 
 /**
 
-/** GETCHARA(n) 的等价物：在场返回角色号（= cid，#21 扁平化），不在场 -1 */
+** GETCHARA(n) 的等价物：在场返回角色号（= cid，扁平化），不在场 -1*/
 function get_chara(no) {
   return era.getAddedCharacters().includes(no) ? no : -1;
 }
@@ -43,7 +42,7 @@ function get_chara(no) {
  * charadead_check：调教后死亡检查。
  *
  * 返回值：0 = 存活（或濒死自动结束）；1 = 目标已死（调用方跳过 SELF_CHECK，
- * 死亡删除分支接管）。尾行还有一个第二返回值，它是死变量、没有读者，
+ * 死亡删除分支接管。尾行还有一个第二返回值，它是死变量、没有读者，
  * ere 侧只回数值结果。
  *
  * TEMP / TEMPMAOU 是从未被赋值的死变量：`!TEMP || ...` 恒走第一支
@@ -51,9 +50,9 @@ function get_chara(no) {
  * 不可达，不构造。
  *
  * BASE:0 = -1 的写：引擎自动把 base 钳到 0~maxbase（`dev-guides/09-static.md:203`
- * ——小于 0 重置为 0），写入落盘即 0。**这不是等价替换**：角色信息展示
- * 对 `BASE:0 < 0` 显示 ★死亡★，ere 只剩 ★濒死★（文件头「移植说明」有
- * 完整说明）。判死全部走 `< 1`，除显示档位外的行为不受影响；写入仍写
+ * ——小于 0 重置为 0，写入落盘即 0。**这不是等价替换**：角色信息展示
+ * 对 `BASE:0 < 0` 显示 ★死亡★，ere 只剩 ★濒死★（文件头「实现说明」有
+ * 完整说明。判死全部走 `< 1`，除显示档位外的行为不受影响；写入仍写
  * -1。
  *
  * @returns {Promise<number|string>} 0/1；魔王倒下且无继任时返回 STATE.TITLE
@@ -73,7 +72,7 @@ async function charadead_check() {
   }
 
   // 瀕死時に調教を自動終了（FLAG:35 = 濒死自动结束开关，
-  // event-comend.js 同一变量）：体力钳到 1 后按存活返回
+  // event-comend.js 同一变量：体力钳到 1 后按存活返回
   if (era_flag.auto_end_train_when_dying) {
     if ((EraChara.get(target).base.get(0) || 0) < 1) {
       EraChara.get(target).base.set(0, 1);
@@ -85,18 +84,18 @@ async function charadead_check() {
   if (target === 0) {
     if (!era_exflag.next_maou) {
       // 无继任（EX_FLAG:3 = 0）：GAMEOVER + INPUT + 回标题。转场是返回值
-      // （#852，原先是 era.quit() 抛异常）——之后的死亡口上/死亡旗整段
+      // ——之后的死亡口上/死亡旗整段
       // 不可达，转场目标由 EVENTEND 处理器原样上抛
       era.drawLine({ content: 'GAMEOVER' });
       await era.input();
       return begin(STATE.TITLE);
     } else {
       // 继任候补的确定（净效果 = 最后一个持 EX_TALENT:3 的角色，
-      // event-nextday.js 的 JSDoc 有证明）
+      // event-nextday.js 的 JSDoc 有证明
       maou_kouho();
       era.drawLine({ content: 'GAMEOVER' });
       era.drawLine();
-      await era.waitAnyKey(); // PRINTW
+      await era.waitAnyKey();
       era.drawLine();
       await era.waitAnyKey();
       era.drawLine();
@@ -105,7 +104,7 @@ async function charadead_check() {
       await era.waitAnyKey();
       const successor = era_exflag.next_maou;
       const successor_name = chara_name(successor);
-      // 四分支叙事（称呼读 callname:${id}:-1，#5 决议）
+      // 四分支叙事（称呼读 callname:${id}:-1）
       if (
         successor !== get_chara(17) &&
         (successor === era_flag.player || successor === era_flag.assi)
@@ -153,7 +152,7 @@ async function charadead_check() {
         (successor !== era_flag.player || successor !== era_flag.assi)
       ) {
         // 分支四：候补是 17 号且不在身旁（|| 写法——17 号已在前
-        // 一支被 (==PLAYER || ==ASSI) 挡过，这里的 OR 与 AND 同效）
+        // 一支被 (==PLAYER || ==ASSI) 挡过，这里的 OR 与 AND 同效
         era.print(`${successor_name}突然像丢了魂似的瘫坐在地上……`);
         await era.waitAnyKey();
         era.print(
@@ -167,7 +166,7 @@ async function charadead_check() {
   }
 
   // 死亡時口上（TFLAG:13 = 999 的事件码；EVENTEND 尚在调教期，
-  // tflag 表开着——self_check 的同款调法）
+  // tflag 表开着——self_check 的同款调法
   era_tflag.set(13, 999);
   await self_kojo();
   era.drawLine();
@@ -177,7 +176,7 @@ async function charadead_check() {
   era.println(); // 空行：GAMEOVER 横幅与后文隔开
   era.drawLine();
   // BASE:0 = -1（引擎把 base 钳到 0，★死亡★ 显示不出来——见文件头
-  // 「移植说明」的这处偏离；写入仍保留 -1 的意图）
+  // 「实现说明」的这处偏离；写入仍保留 -1 的意图
   EraChara.get(target).base.set(0, -1);
 
   // FLAG:1000–1099 = 预设 1–100 的苏生标记（-2 = 已死）。苏生会重新
@@ -253,7 +252,7 @@ async function aftertrain_sex_check() {
   if (abl11 >= 5 && abl16 >= 5 && palam5 >= palamlv4) s += 2;
   if (abl11 === 4 && abl16 >= 4 && palam5 >= palamlv4) s += 1;
   // ABL:5 的分支已删：那一格没有名字条目，也没有升格途径（ablup5 不接入
-  // 分发，它自己的上限也停在 5），`>= 6` 恒不成立，从未加过分（ADR-0008）。
+  // 分发，它自己的上限也停在 5），`>= 6` 恒不成立，从未加过分（ADR-0008。
   if (abl11 >= 4 && abl2 >= 3 && palam5 >= palamlv3) s += 1;
 
   if (EraChara.get(target).talent.get(85)) s += 1; // 爱慕
@@ -272,11 +271,11 @@ async function aftertrain_sex_check() {
   era.drawLine();
   era.print(`${master_name}和${target_name}抑制不住无法冷却的兴奋，`);
   era.print(`回到床上做了${s}次…`);
-  // 上一行已结束当前行；空源码行不产生输出，这里不补空行（#597；
-  // ere 的 print 自成一行）
+  // 上一行已结束当前行；空源码行不产生输出，这里不补空行
+  // ere 的 print 自成一行
 
   // 口上事件码 TFLAG:13 = 4 后调 SELF_KOJO（在私处经验播报之前）；
-  // 加做次数作为显式参数传给口上（#860）
+  // 加做次数作为显式参数传给口上
   era_tflag.set(13, 4);
   await self_kojo(undefined, undefined, false, { s });
   era.print(`V经验＋${s}`);
@@ -340,7 +339,7 @@ async function aftertrain_analsex_check() {
   if (abl11 >= 5 && abl16 >= 5 && palam5 >= palamlv4) s += 2;
   if (abl11 === 4 && abl16 >= 4 && palam5 >= palamlv4) s += 1;
   // ABL:5 的分支已删：那一格没有名字条目，也没有升格途径（ablup5 不接入
-  // 分发，它自己的上限也停在 5），`>= 6` 恒不成立，从未加过分（ADR-0008）。
+  // 分发，它自己的上限也停在 5），`>= 6` 恒不成立，从未加过分（ADR-0008。
   if (
     abl11 >= 4 &&
     (EraChara.get(target).abl.get(2) || 0) >= 3 &&
@@ -364,8 +363,8 @@ async function aftertrain_analsex_check() {
   era.print(`${master_name}和${target_name}抑制不住无法冷却的兴奋，`);
   era.print(`回到床上做了${s}次…`);
   // （空源码行不产生输出）：上一行的 PRINTFORML
-  // 已结束那一行，这里不补空行（#597，与
-  // 通常性交检查同源）
+  // 已结束那一行，这里不补空行
+  // 通常性交检查同源
 
   era.print(`A经验＋${s}`);
   era.print(`性交经验＋${s}`);
@@ -440,7 +439,7 @@ async function aftertrain_lesbiansex_check(sex_result = 0) {
   if (abl22 >= 5 && palam5 >= palamlv3) n += 1;
   if ((EraChara.get(assi).abl.get(22) || 0) >= 3 && palam5 >= palamlv3) n += 1;
   // ABL:5 的分支已删：那一格没有名字条目，也没有升格途径（ablup5 不接入
-  // 分发，它自己的上限也停在 5），`>= 6` 恒不成立，从未加过分（ADR-0008）。
+  // 分发，它自己的上限也停在 5），`>= 6` 恒不成立，从未加过分（ADR-0008。
   if (
     abl11 >= 4 &&
     (EraChara.get(target).abl.get(2) || 0) >= 3 &&
@@ -675,7 +674,7 @@ async function aftertrain_masturbation_check(
     q = 0;
   }
 
-  // TFLAG:13 = 1; CALL SELF_KOJO（妄想对象与自慰次数作为显式参数，#860）
+  // TFLAG:13 = 1; CALL SELF_KOJO（妄想对象与自慰次数作为显式参数）
   era_tflag.set(13, 1);
   await self_kojo(undefined, q, false, { masturbation_count: a });
   era.print(`自慰经验＋${a}`);
@@ -818,7 +817,7 @@ async function aftertrain_beastsex_check() {
     const tail = EraChara.get(target).talent.get(124) ? '摇着尾巴，' : '';
     era.print(`在那之后${target_name}${tail}来报告了。`);
     era.print(`耻情点数＋${b * 200}`);
-    // 二次累加与显示同按兽奸回数 B（#270：曾用自慰回数残留，显示与实得不符）
+    // 二次累加与显示同按兽奸回数 B（曾用自慰回数残留，显示与实得不符）
     EraChara.get(target).jewel.add(8, b * 200);
   }
 

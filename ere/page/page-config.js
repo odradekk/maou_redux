@@ -1,14 +1,13 @@
 /**
- * @file 玩家设定画面（issue #463）。
+ * @file 玩家设定画面。
  *
  * 颜色不镜像：过滤开关与过滤状态原本用 SETCOLOR 深灰标记「已过滤」，
  * 本项目画面组件不复刻纯视觉状态（同 LIFE_BAR/立绘先例）。过滤状态里
  * 颜色是唯一状态载体，改用「〇/×」文字标记保留可读信息，不静默丢弃。
  *
- * 设置项按网格排：标签是按钮格、状态是文本格，两格定宽同事一行（
- * `config_row`）。状态文案仍由 `*_text()` 纯文本 helper 提供——它只产文本，
+ * 设置项按网格排：标签是按钮格、状态是文本格，两格定宽同事一行（* `config_row`）。状态文案仍由 `*_text` 纯文本 helper 提供——它只产文本，
  * 送入状态格，不再塞进按钮正文（按钮正文里的连续空白会被引擎折叠，
- * 补位对不齐）。状态文本没有第二个调用方，不保留独立打印包装。
+ * 补位对不齐。状态文本没有第二个调用方，不保留独立打印包装。
  *
  * 每个选择循环每轮绘制前换屏（ADR-0009）：画面上只有当前这一屏的菜单。
  */
@@ -91,7 +90,7 @@ const PENIS_BACK_KEY = 999;
 
 /**
  * config_filter_setting：调教指令过滤开关（FLAG:25 位 0-4，
- * game.train.指令过滤）。
+ * game.train.指令过滤。
  *
  * 每轮绘制前换屏：切换后的新菜单独占一屏，不与上一轮叠加（ADR-0009）。
  */
@@ -116,7 +115,7 @@ async function config_filter_setting() {
 
 /**
  * filter_status_text：过滤状态单行摘要。文本进 [13] 行的状态格（见文件头
- * 「设置项按网格排」），本函数是唯一文本载体，颜色不镜像（改〇/× 文字标记）。
+ * 「设置项按网格排」），本函数是唯一文本载体，颜色不镜像（改〇/× 文字标记。
  */
 function filter_status_text() {
   const v = era_flag.order_filter;
@@ -131,8 +130,8 @@ function filter_status_text() {
  * 写 era_flag.virgin_conceded_mode（FLAG:38 = 选项值-1）。
  *
  * FLAG:38 无归属条目、且与属主 system 的 FLAG:37 同属合并区间「37-38」
- * （#832 已删除的 ownership 区段表），写经 era_flag 具名访问器（#71；
- * yml/Flag.yml 已登记，见 #468 的 arcana_fort_stage 先例）。
+ * （已删除的 ownership 区段表），写经 era_flag 具名访问器
+ * yml/Flag.yml 已登记，的 arcana_fort_stage 先例。
  *
  * 无效输入清一行后重新等待（行为保留）。
  */
@@ -182,7 +181,7 @@ function virgin_conceded_status_text() {
  * config_menu 下一轮 redraw 里一闪即逝。
  */
 async function config_penis_you_setting() {
-  // 标题行自成一行——正文不带尾换行（多写 `\n` 会多出空行，#615）
+  // 标题行自成一行——正文不带尾换行（多写 `\n` 会多出空行）
   era.print('魔王的兵器是如意金箍棒，可大也可小！！');
   era.printButton('- 普通', 0);
   era.printButton('- 巨根', 1);
@@ -204,7 +203,7 @@ async function config_penis_you_setting() {
       '《马阴茎》',
     ];
     // 「打印 + 等键」是一条显示行（printAndWait = print + 等键），
-    // 正文不带尾换行（#615）
+    // 正文不带尾换行
     await era.printAndWait(`你的鸡鸡状态：${PENIS_LABELS[result]}`);
     EraChara.get(0).talent.set(318, result);
   }
@@ -213,7 +212,7 @@ async function config_penis_you_setting() {
 
 /**
  * adventurer_gender_status_text：冒险者性别限制的档位文案。该设定是公共
- * 存档变量，#547 落 yml/Global.yml id 3（era_global.adventurer_gender）：
+ * 存档变量，落 yml/Global.yml id 3（era_global.adventurer_gender）
  * EVENTFIRST 链开局重置 -1，[27] 六档循环。文本进 [27] 行的状态格，
  * 本函数是唯一文本载体。
  */
@@ -238,7 +237,7 @@ function adventurer_gender_status_text() {
 
 /**
  * prostitution_effect_status_text：卖淫对奴隶售价影响的档位文案。该设定
- * 是存档变量，#547 落 yml/ModSave.yml id 0（era_modsave.prostitution_effect）：
+ * 是存档变量，落 yml/ModSave.yml id 0（era_modsave.prostitution_effect）
  * 0 负面（未初始化即 0，文案自带「（默认设置）」）、1 正面、2 无影响。
  * 文本进 [29] 行的状态格，本函数是唯一文本载体。
  */
@@ -365,7 +364,7 @@ function draw_config_page(page) {
       21,
     );
     // [22] 男冒险者许可：该菜单文字本就是注释态（未公开的隐藏
-    // 分支），但分发仍受理 22——不渲染按钮，只留分发
+    // 分支，但分发仍受理 22——不渲染按钮，只留分发
     config_row(
       '勇者出现时的素质表示',
       `现在：${getbit(af, 1) ? 'ON' : 'OFF'}`,
@@ -381,8 +380,8 @@ function draw_config_page(page) {
       `现在：${getbit(af, 3) ? '禁止' : '许可'}`,
       25,
     );
-    // [26] MOD开关与 [28] 立绘开关：MOD 子系统与立绘系统均判不移植（#542），
-    // 缺内容的入口随占位机制一并删除（#638 按 #574「缺内容的去掉入口」）
+    // [26] MOD开关与 [28] 立绘开关：MOD 子系统与立绘系统均判不实现
+    // 缺内容的入口随占位机制一并删除（「缺内容的去掉入口」）
     config_row(
       '出现冒险者的性别限制',
       `现在：${adventurer_gender_status_text()}`,
@@ -403,9 +402,9 @@ function draw_config_page(page) {
 
 /**
  * config_menu 的输入分发，与渲染/输入获取分离（同 page-shop.js 的
- * show_shop/usershop 二分）：[22] 男冒险者许可的菜单文字本就是
- * 注释态（未公开隐藏分支），不会被任何 printButton 打印，era.input() 的
- * 按钮白名单校验（#130）永远拒收它——必须绕开 era.input() 直调本函数才能
+ * show_shop/usershop 二分：[22] 男冒险者许可的菜单文字本就是
+ * 注释态（未公开隐藏分支），不会被任何 printButton 打印，era.input 的
+ * 按钮白名单校验永远拒收它——必须绕开 era.input 直调本函数才能
  * 测到，与 page-shop.js 的 110/111、520-530 抽查同一必要性。
  *
  * @param {number} local 菜单编号（输入值）
@@ -485,8 +484,7 @@ async function dispatch_config(local, page) {
 /**
  * config_menu：玩家设定主菜单，两页翻页，[100] 返回。
  *
- * 导航行（[102]上一页/[100]返回/[101]下一页）原来竖排三行——当时按「
- * printButton 独占一行」处理；现由按钮网格把它们排回同一行（引擎 24 列），
+ * 导航行（[102]上一页/[100]返回/[101]下一页）原来竖排三行——当时按「* printButton 独占一行」处理；现由按钮网格把它们排回同一行（引擎 24 列），
  * 功能（编号与文案）不变。
  */
 async function config_menu() {

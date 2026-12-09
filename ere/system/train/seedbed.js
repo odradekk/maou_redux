@@ -1,5 +1,5 @@
 /**
- * @file 苗床业务（issue #348）。
+ * @file 苗床业务。
  *
  */
 
@@ -111,7 +111,7 @@ async function naedoko(cid, rand_n = default_rand) {
   EraChara.get(cid).exp.set(80, EraChara.get(cid).exp.get(80) + level);
   // 分隔线之后的射精/妊娠处理不再输出，这行就是本段最后一批输出——
   // 换屏规则（ADR-0009）下回主菜单前要经按键确认（waitAnyKey 只在
-  // 有未读输出时才等）
+  // 有未读输出时才等
   era.drawLine();
   await era.waitAnyKey();
 

@@ -1,5 +1,5 @@
 /**
- * @file 调教菜单（指令序列）：COMSEQ 的登记 / 显示 / 执行（issue #214）。
+ * @file 调教菜单（指令序列）：COMSEQ 的登记 / 显示 / 执行。
  *
  * 数据面（本组涉及变量的说明）：
  *   TFLAG:204  当前选择指令号的暂存（门面「当前选择的调教指令编号」）；
@@ -7,7 +7,7 @@
  *   FLAG:550   菜单长度（门面「指令菜单长度」）；
  *   FLAG:551～560 指令号保存槽——**无开发套件具名访问器**（yml 名字表未列，
  *   并行期不扩共同面），经 era.set 直写（kojo-dungeon-ravish.js 的
- *   cflag:550 同款先例）：era.set('flag:551', 指令号)。
+ *   cflag:550 同款先例：era.set('flag:551',指令号)。
  *
  * == CALLTRAIN 的 ere 等价（唯一调用点） ==
  *
@@ -15,22 +15,22 @@
  * 引擎回调链、调用方代码暂停到序列结束（system-flow.md「CALLTRAIN 自动
  * 执行」）。SELECTCOM:1..N 数组不落表（全库唯一写点就是本文件的预检查
  * 循环，无引擎外读者；CALLTRAIN 是瞬时过程，无跨存档语义——差异
- * 已记录，见 train-loop.js 文件头）。回合链复用同一段
+ * 已记录，见 train-loop.js 文件头。回合链复用同一段
  * execute_command_round（system/train/command-round.js，正常输入路径同一链；
  * CALLTRAIN 循环**不含**
- * 状态显示与指令菜单步骤——那是玩家交互环节）。
+ * 状态显示与指令菜单步骤——那是玩家交互环节。
  *
  * 序列的预检查顺序敏感：探测第 k 条时 PREVCOM = 第 k-1 条
  * （第 k-1 轮末写入），第 1 条探测时 PREVCOM = 进函数时保存的原值——
  * COM_ABLE 的连续指令判定因此看到与真实执行一致的序列。预检查任何一条
  * 不可用即整体拒绝，不执行任何回合。
  *
- * == 交互上的既有差异（ere 引擎交互模型，PR #53 通则） ==
+ * == 交互上的既有差异（ere 引擎交互模型） ==
  *
  * 旧登记界面是文本方格 + 自由数字输入；ere 引擎在画面有按钮时
  * 拒收非按钮输入（dev-guides/05-interaction.md:144），故指令列表与出口
  * 全部按钮化（printButton）。multi_comable 拒绝的指令没有按钮——
- * 「输入 → 无效指令」的行内重试路径，ere 侧由引擎层拒收（#130 体系），
+ * 「输入 → 无效指令」的行内重试路径，ere 侧由引擎层拒收（体系）
  * 「无效指令」提示行不可达，差异已记录。CLEARLINE 的原地重画由
  * 每轮换屏取代（ADR-0009）；REDRAW 不镜像（无 ere 对应语义）。
  */
@@ -65,7 +65,7 @@ const COMSEQ_ACTIVE = 555;
  * 不在可直选表 = 不可（高级 COM 不入菜单）。按 DECLARED_TRAIN_IDS 判断，
  * 不拿名字空不空当判据：名字层对表外编号一律返回空串。
  * 否则包着 TFLAG:224 调用 com_able_family 的对应号（实行中旗标让口上的
- * 「索求」分支静音，置位/复位成对）。
+ * 「索求」分支静音，置位/复位成对。
  *
  * @param {number} id 指令号（L_I）
  * @returns {Promise<number>} 1 = 可登记，0 = 不可
@@ -83,14 +83,14 @@ async function multi_comable(id) {
 /**
  * comseq_show：一行显示已登录的指令序列。
  * 名字读指令常量的静态名（与指令菜单界面读 TRAIN_NAME 不同层：登记面
- * 只收可直选指令，静态名恒非空）；不可用的条目显示
+ * 只收可直选指令，静态名恒非空；不可用的条目显示
  * （不可用）；连续同指令折叠为 ×n（计数内联推进）；
- * 条目间以「 → 」分隔。
+ * 条目间以「→」分隔。
  *
  * 槽值的防护：TRYCALLFORM 式探测对不在声明空间的号落空静默
  * （RESULT 残留），ere 侧 DispatchFamily 对空间外抛错——槽里只可能存
  * multi_comable 通过的号（登记面已挡），旧档脏值按「（不可用）」处理
- * 而非崩溃（#213「死段不进空间」的同款防护）。
+ * 而非崩溃（「死段不进空间」的同款防护）。
  *
  * @returns {Promise<void>}
  */
@@ -102,7 +102,7 @@ async function comseq_show() {
     const id = era_flag.get(SLOT_BASE + count);
     // TRYCALLFORM COM_ABLE{FLAG:LOCAL}（未前置 RESULT=1：全库
     // 可直选指令的 COM_ABLE 均有定义，TRYCALL 落空路径实际不可达；
-    // ere 侧 whenMissing:1 = 引擎「未定义即视为可执行」）
+    // ere 侧 whenMissing:1 = 引擎「未定义即视为可执行」
     const able =
       DECLARED_TRAIN_IDS.includes(id) &&
       (await com_able_family.call(id, { whenMissing: 1 })) !== 0;
@@ -130,16 +130,16 @@ async function comseq_show() {
     count += 1;
   }
   // 的 PRINTL 只结束 comseq_show 拼出的那一行——ere 侧每个 print 已经
-  // 自成一行，补 println 只会多一个空行（#562；「一行 / 多行」的排版
-  // 差异是既有界面差异，不在这里消解）
+  // 自成一行，补 println 只会多一个空行（「一行 / 多行」的排版
+  // 差异是既有界面差异，不在这里消解
 }
 
 /**
  * print_comlist：可登记指令的方格列表（登记面用）。
  * 遍历 0..999，multi_comable 通过即一格。**编号是 L_I 本身**（三位
- * 补零显示）——不是调教主画面方格的 L_IDX 位次：两个画面的输入空间
+ * 补零显示——不是调教主画面方格的 L_IDX 位次：两个画面的输入空间
  * 不同，登记面手输/按钮直达的是表内指令号。每行 3 格（原版 PRINTFORMC
- * 按 PRINTCPERLINE() 换行，#717 恢复）。
+ * 按 PRINTCPERLINE 换行，恢复。
  */
 async function print_comlist() {
   const items = [];
@@ -159,7 +159,7 @@ async function print_comlist() {
 async function comseq_register() {
   let local0 = 0; // LOCAL:0 已登记条数（本次会话）
   const draw_register_screen = async () => {
-    era.print('调教菜单登录'); // PRINTL（整行自成一行，不再补换行——#562）
+    era.print('调教菜单登录'); // PRINTL（整行自成一行，不再补换行——）
     era.drawLine();
     await comseq_show();
     era.drawLine();
@@ -180,8 +180,8 @@ async function comseq_register() {
       era.printButton('保存并返回', REGISTER_DONE_KEY);
     }
     // 的 PRINTL 只结束那串 PRINTC 出口键所在的行（PRINTC 系不
-    // 换行，见 CONTEXT.md「输出 API 的排版与对齐」）；按钮自成一行，故这里
-    // 不补空行（#562）。
+    // 换行，见 CONTEXT.md「输出 API 的排版与对齐」；按钮自成一行，故这里
+    // 不补空行。
     era.drawLine();
   };
 
@@ -189,14 +189,14 @@ async function comseq_register() {
     // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）；标题随屏重画
     await change_screen();
     await draw_register_screen(); // 回标记行重画（REDRAW 0/1 不镜像）
-    const result = await era.input(); // INPUT
+    const result = await era.input();
 
     // 出口：首步取消 → RETURN 0；越界（保存并返回 1000 等）→ 完成段
     if (result === REGISTER_DONE_KEY && local0 === 0) {
       return 0;
     }
     if (result < 0 || result > 999) {
-      break; // GOTO COMPLETE
+      break;
     }
 
     // 重置菜单：TFLAG:204 清零、长度与 551-560 槽全清（550 亦清）
@@ -206,7 +206,7 @@ async function comseq_register() {
       for (let slot = 550; slot <= 560; slot += 1) {
         era_flag.set(slot, 0);
       }
-      continue; // GOTO REDRAW_LOOP
+      continue;
     }
 
     // 重复指令：把已登记的 period 条循环复制至满 10 条后直入完成段
@@ -223,7 +223,7 @@ async function comseq_register() {
     }
 
     // 登记（TFLAG:204 暂存选中号）。原先「multi_comable 拒 → REUSELASTLINE
-    // 重试」的 `continue` 已删除（#953）：本屏的指令按钮由 print_comlist
+    // 重试」的 `continue` 已删除：本屏的指令按钮由 print_comlist
     // 打印，它只打印 `multi_comable(id) === 1` 的编号，拒收的指令没有按钮，
     // 白名单下到不了这里
     era_tflag.set(204, result);
@@ -238,7 +238,7 @@ async function comseq_register() {
     // 第 10 条登记完（local0 递增后 > 9）不再重画，直入完成段
     local0 += 1;
     if (local0 <= 9) {
-      continue; // GOTO REDRAW_LOOP
+      continue;
     }
     break; // COMPLETE
   }
@@ -248,7 +248,7 @@ async function comseq_register() {
   await comseq_show();
   era.drawLine();
   era.print('调教菜单登录完毕'); // PRINTW（print + 等键——夹具对等待
-  await era.waitAnyKey(); // 的观测统一走 waitAnyKey，PRINTW 的既有约定）
+  await era.waitAnyKey(); // 的观测统一走 waitAnyKey，PRINTW 的既有约定
   era_tflag.set(204, 0);
   return 0;
 }
@@ -264,9 +264,9 @@ function calltrainend() {
 /**
  * CALLTRAIN N 的 ere 等价（唯一调用点）：依次执行指令序列。
  * TFLAG:224 由调用方 comseq_train 先置位，序列结束由本函数的
- * calltrainend 复位。com 未实现（族工单未完成）的条目跳过
+ * calltrainend 复位。com 未实现（族未完成）的条目跳过
  * 该回合（引擎「重新要求输入」在无输入的自动循环里无位可落，ere 侧取
- * 「跳过继续」——过渡态语义，族工单全部完成后不可达）。
+ * 「跳过继续」——过渡态语义，族全部完成后不可达。
  *
  * @param {number[]} sequence 指令号序列（SELECTCOM:1..N）
  * @returns {Promise<string|undefined>} 链内 BEGIN 暂存目标（转场优先）
@@ -303,7 +303,7 @@ async function comseq_train() {
     const id = era_flag.get(SLOT_BASE + count);
     // 预检查（探测在前、PREVCOM 推进在后——探测第 k 条
     // 时 PREVCOM = 第 k-1 条，首轮 = 进函数时的原值，COM_ABLE 的连续指令
-    // 判定因此看到与真实执行一致的序列）
+    // 判定因此看到与真实执行一致的序列
     const able =
       DECLARED_TRAIN_IDS.includes(id) &&
       (await com_able_family.call(id, { whenMissing: 1 })) !== 0;
@@ -319,7 +319,7 @@ async function comseq_train() {
     pending = await run_calltrain(sequence); // CALLTRAIN FLAG:550
   } else {
     era_tflag.set(224, 0); // 不可实行 → 旗标复位
-    // PRINTL（整行自成一行，不补空行——#595）；这条报文没有后续结算输出，
+    // PRINTL（整行自成一行，不补空行——）；这条报文没有后续结算输出
     // 尾部补等键，保证下一轮回合画面换屏时它已被按键确认（ADR-0009）
     era.print('所登录的指令目前无法实行');
     await era.waitAnyKey();

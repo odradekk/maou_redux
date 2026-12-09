@@ -1,5 +1,5 @@
 /**
- * @file 处刑事件公共结算（issue #348）。
+ * @file 处刑事件公共结算。
  *
  */
 
@@ -32,17 +32,17 @@ function apply_prestige(cid) {
 }
 
 /**
- * SUISEI_STR（录像书架）的写入槽位（issue #561 第 1 条）：书架按**槽位**
+ * SUISEI_STR（录像书架）的写入槽位：书架按**槽位**
  * 寻址（书架本体在 system/stronghold/sell-video.js 的 video_maturo），
  * 原写法里槽位是该角色在角色数组里的下标——处刑入口的 `A = COUNT`
  * 取自 `REPEAT CHARANUM`，既不是
  * ere 的角色 ID，也不是「逐角色末路记录」。
  *
- * ere 里用 `era.getAddedCharacters()` 的下标代位（引擎与夹具都按角色号升序
- * 返回，见 test/helpers/era-fixture.js 的「角色列表的顺序语义」段）。这是
+ * ere 里用 `era.getAddedCharacters` 的下标代位（引擎与夹具都按角色号升序
+ * 返回，见 test/helpers/era-fixture.js 的「角色列表的顺序语义」段。这是
  * **代位而非同构**：旧实现的下标是数组的插入序（ADDNUM 序，后加入的排在
  * 后面），ere 是**角色号升序**——两者在「插入序 ≠ 角色号序」（例如先有
- * 31 号、之后才加入 1 号）时给出的槽位不同，影响的只是书架内的相对顺序
+ * 31 号、之后才加入 1 号时给出的槽位不同，影响的只是书架内的相对顺序
  * 与覆写落点，不越界也不丢条目。除名造成的下标前移两边同构。
  *
  * 这同时保证槽位恒落在 [0, CHARANUM) 内：写 `videoarchive:<角色 ID>` 会让
@@ -85,7 +85,7 @@ async function dispose_character(
   if (equipment) release_equipment(cid);
 
   // 等级在除名之前读——引擎删除被删者整行数据表（remove_character 的
-  // 协议注释），机械除名步骤统一由 chara-removal 模块持有
+  // 协议注释，机械除名步骤统一由 chara-removal 模块持有
   const level = EraChara.get(cid).cflag.get(9);
   remove_character(cid, { reset_names });
 

@@ -1,16 +1,15 @@
 /**
- * @file 处刑选择与迷你处刑（issue #348）。
+ * @file 处刑选择与迷你处刑。
  *
  * 同族异版：处刑入口另有一份批量实现（ere/event/event-execution-batch.js，
- * 主菜单 [103] 与自动处刑走那边）。两份各自保真移植了原作的一个源版本，
+ * 主菜单 [103] 与自动处刑走那边。两份各自保真实现了原作的一个源版本，
  * 处分分支存在有意保留的行为差异——录像书架写入、释放分支的金钱与好感度、
  * 肉便器段的人称与 C 敏感文案；逐条清单与两侧断言在
  * test/event-execution-variant-diff.test.js 里，不要按「合并重复实现」处理。
  *
- * 移植说明（有意偏离，注明依据）：
  *   - 处置菜单（[0]-[7]/[100]/[101]）升格为 `era.printButton`
- *     （PR #53 通则，正文不写 [编号]）；#710 起候选人列表（`[NN] 名字 …`
- *     拼行，行号即输入值）与候选人轮的 `[100] 返回` 也一并升格为按钮
+ *     （正文不写 [编号]）；候选人列表（`[NN] 名字 …`
+ *     拼行，行号即输入值与候选人轮的 `[100] 返回` 也一并升格为按钮
  *     （整轮一起改的 reason 见下方 print_candidates 的注释）。
  */
 
@@ -93,11 +92,10 @@ function print_candidates(candidates) {
   } else {
     // IF/ELSE 两分支：ELSE 支原本只换行结束「请选择处刑对象」那一行
     // （不换行），**不是空行**——ere 的 print 自成一行，这里什么都不补
-    // （#597）。IF 支的实绩提示原本与该行同属一行，ere 侧拆成两个 print，
-    // 是既有写法差异（不在这张工单范围）。
+    //IF 支的实绩提示原本与该行同属一行，ere 侧拆成两个 print
   }
   era.drawLine();
-  // #710：候选人行改成按钮（行号即快捷键），与 [100] 返回整轮一起改——
+  // 候选人行改成按钮（行号即快捷键），与 [100] 返回整轮一起改——
   // 只给返回打按钮会把候选人编号锁死。整轮的受理集就是按钮集，消费点用
   // 引擎白名单（见 execution）。
   // 按钮正文里的列补位会被引擎折叠（连续空白合成一个空格），原文本行的
@@ -112,11 +110,11 @@ function print_candidates(candidates) {
 
 function print_methods(cid) {
   // 处置菜单原是 `PRINTL [0]`…`[7]`、`PRINT [100] 停止`、`PRINTL [101] 水晶球记录`
-  // 的纯文本选项 + INPUT，按 PR #53 通则升格为按钮（正文不写 [编号] 前缀，
-  // 引擎按 showAcc 自动拼）。
+  // 的纯文本选项 + INPUT，按 升格为按钮（正文不写 [编号] 前缀
+  // 引擎按 showAcc 自动拼。
   // 收藏列表里的 0-4（CFLAG:700）源是灰字，仍是可选项——检查按取值
   // 拒绝，故按钮只给灰色、**不设 disabled**（disabled 的编号不进输入集，
-  // 会把检查文案那条路变成不可达）。
+  // 会把检查文案那条路变成不可达。
   [
     '流放出地下城',
     '公开处刑',
@@ -210,7 +208,7 @@ async function make_toilet(cid) {
     ? `${name}不知道自己为什么要被做成肉便器，不停地高叫着你的名字，请求饶恕。`
     : '';
   // 肉便器段的四条输出语句里，前三条不等待（合成本轮输出），只有收尾一条
-  // 等待。#561 第 3 条；event-execution-batch.js 的肉便器段同款
+  // 等待。第 3 条；event-execution-batch.js 的肉便器段同款
   era.print(
     `${prelude}但${chara_name(0)}依然给${name}烙上了封锁所有力量的封印，`,
   );
@@ -325,7 +323,7 @@ async function make_toilet(cid) {
       `${name}双眼空虚，在重复着谁的名字。也许正在妄想和爱人拥抱吧。`,
     );
   }
-  // 这一行等待确认；#561 第 3 条（event-execution-batch.js 的同名一行同款）
+  // 这一行等待确认；第 3 条（event-execution-batch.js 的同名一行同款）
   await era.printAndWait(`现在的肉便器数量：${era_flag.meat_toilet_count}`);
   const title = `肉便器${name}`;
   if (family_id >= 0) EraChara.get(family_id).cstr.set(5, title);
@@ -346,7 +344,7 @@ async function execution(rand_n = default_rand) {
     print_candidates(candidates);
     if (candidates.length === 0) return 0;
     era.drawLine();
-    // #710：候选人轮与 [100] 返回整轮按钮化（候选人行见 print_candidates）。
+    // 候选人轮与 [100] 返回整轮按钮化（候选人行见 print_candidates）。
     // 按钮集就是受理集（候选人下标 + 100），白名单先一步拦下其余值。
     era.printButton('返回', EXECUTION_STOP_KEY);
     const selected = await era.input();
@@ -358,7 +356,7 @@ async function execution(rand_n = default_rand) {
       let result;
       do {
         // 处置菜单的编号（0-7、100、101）全在按钮上，白名单即本轮的按钮集，
-        // 不再关掉校验（#572）。
+        // 不再关掉校验。
         result = await era.input();
       } while (
         result < 0 ||

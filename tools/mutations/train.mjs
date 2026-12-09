@@ -129,13 +129,7 @@ export default [
   {
     desc: 'M1 循环顺序：COM_ABLE 扫描挪到 SHOW_USERCOM 之后',
     file: 'ere/system/train/train-loop.js',
-    find: `    // 5. 探测可执行性：可执行指令表（喂输入检查与指令菜单的按钮渲染
-    // ——按钮随首条指令票 #45 挂载）
-    const usable = await scan_usable_commands();
-
-    // 6. 指令菜单（page/page-usercom.js，含 [999] 调教结束；可执行指令表
-    // 透传给按钮渲染）
-    await handle_show_usercom(usable);`,
+    find: '    // 5. 探测可执行性：可执行指令表（喂输入检查与指令菜单的按钮渲染\n    // ——按钮随首条指令票挂载\n    const usable = await scan_usable_commands();\n\n    // 6. 指令菜单（page/page-usercom.js，含 [999] 调教结束；可执行指令表\n    // 透传给按钮渲染\n    await handle_show_usercom(usable);',
     replace: `    // 6. 指令菜单（page/page-usercom.js，含 [999] 调教结束；可执行指令表
     // 透传给按钮渲染）
     await handle_show_usercom([]);
@@ -157,10 +151,7 @@ export default [
   {
     desc: 'M13 回合循环：删掉全角色 NOWEX 清零（步骤 10）',
     file: 'ere/system/train/command-round.js',
-    find: `  // 10. 全角色 NOWEX 清零
-  clear_nowex_all();
-  // 11. 指令执行前的旗标清理（event/event-com.js，只有一个处理者：旧
-  // EVENTCOM 的机能，直接调用）`,
+    find: '  // 10. 全角色 NOWEX 清零\n  clear_nowex_all();\n  // 11. 指令执行前的旗标清理（event/event-com.js，只有一个处理者：旧\n  // EVENTCOM 的机能，直接调用',
     replace: `  // 10. 变异：NOWEX 不清零
   // 11. 指令执行前的旗标清理（event/event-com.js，只有一个处理者：旧
   // EVENTCOM 的机能，直接调用）`,
@@ -170,10 +161,7 @@ export default [
   {
     desc: 'M14 SELECTCOM 来源：输入检查不再设定 SELECTCOM（步骤 9）',
     file: 'ere/system/train/train-loop.js',
-    find: `      // 9. 输入检查通过 → SELECTCOM = L_I（紧凑序号经 com-index 映射；
-      // 空间外编号（999 出口、子菜单号、乱数）在映射处得 undefined，
-      // 转 USERCOM——「输入检查失败 → USERCOM」的对应语义）
-      era_flag.selectcom = result;`,
+    find: '      // 9. 输入检查通过 → SELECTCOM = L_I（紧凑序号经 com-index 映射；\n      // 空间外编号（999 出口、子菜单号、乱数）在映射处得 undefined，\n      // 转 USERCOM——「输入检查失败 → USERCOM」的对应语义\n      era_flag.selectcom = result;',
     replace: `      // 9. 变异：不设 SELECTCOM`,
     tests: ['train-loop'],
     must_mention: '回调顺序',
@@ -378,9 +366,7 @@ export default [
   {
     desc: 'M55 回合循环的 SOURCE_CHECK 槽位删掉',
     file: 'ere/system/train/command-round.js',
-    find: `  // 12.5 源 → 参数换算、绝顶、刻印、结算展示（system/train/source-check.js，
-  // 指令处理器之后、结算之前；只有一个处理者，直接调用）
-  await handle_source_check();`,
+    find: '  // 12.5 源 → 参数换算、绝顶、刻印、结算展示（system/train/source-check.js，\n  // 指令处理器之后、结算之前；只有一个处理者，直接调用\n  await handle_source_check();',
     replace: '  // 变异：SOURCE_CHECK 槽位删除',
     tests: ['source-check'],
     must_mention: '端到端',
@@ -390,22 +376,7 @@ export default [
   {
     desc: 'M700 回调顺序：EVENTCOM 与指令处理器分发对调（步骤 11↔12）',
     file: 'ere/system/train/command-round.js',
-    find: `  await handle_com();
-  // 12. 对应指令处理器；未实现 → 重新要求输入（见 train-loop.js 文件头）；
-  // 返回 0 → 回合取消（不结算、不进 EVENTCOMEND、PREVCOM 不推——文件头第
-  // 12 步的取消语义，子菜单指令全出口返回 0）
-  // 三个会话指针在这里读一次后随指令传下去（#877）：一回合内它们不变，
-  // 读一次与旧行为（每个指令函数各读一次）等价；指令函数只接收这份快照，
-  // 不再自己读全局，指针的来源因此只有回合循环一处。
-  const com_context = {
-    target: era_flag.target,
-    player: era_flag.player,
-    assi: era_flag.assi,
-  };
-  const com_result = await com_family.call(result, {
-    whenMissing: COM_MISSING,
-    args: [com_context],
-  });`,
+    find: '  await handle_com();\n  // 12. 对应指令处理器；未实现 → 重新要求输入（见 train-loop.js 文件头）；\n  // 返回 0 → 回合取消（不结算、不进 EVENTCOMEND、PREVCOM 不推——文件头第\n  // 12 步的取消语义，子菜单指令全出口返回 0\n  // 三个会话指针在这里读一次后随指令传下去：一回合内它们不变\n  // 读一次与旧行为（每个指令函数各读一次）等价；指令函数只接收这份快照，\n  // 不再自己读全局，指针的来源因此只有回合循环一处。\n  const com_context = {\n    target: era_flag.target,\n    player: era_flag.player,\n    assi: era_flag.assi,\n  };\n  const com_result = await com_family.call(result, {\n    whenMissing: COM_MISSING,\n    args: [com_context],\n  });',
     replace: `  // 11. 变异：COM 分发先于指令前的旗标清理
   const com_context = {
     target: era_flag.target,
@@ -423,10 +394,7 @@ export default [
   {
     desc: 'M701 BEGIN TRAIN 清空 TSTR:90 删（#212：整族清空的手动镜像）',
     file: 'ere/system/train/train-loop.js',
-    find: `  // TSTR:90（前回指令名）清空：ere 的 tstr 是持久普通表（yml/TStr.yml，
-  // #212 探针定论——beginTrain/endTrain 的调教期表清单里没有 tstr），
-  // 引擎不替调用方清它，此处手动清
-  era_tstr.set(90, '');`,
+    find: "  // TSTR:90（前回指令名）清空：ere 的 tstr 是持久普通表（yml/TStr.yml，\n  //探针定论——beginTrain/endTrain 的调教期表清单里没有 tstr\n  // 引擎不替调用方清它，此处手动清\n  era_tstr.set(90, '');",
     replace: `  // 变异：TSTR:90 不清（残留上一局的前回指令名）`,
     tests: ['train-loop'],
     must_mention: 'BEGIN TRAIN 必须清 TSTR:90',
@@ -583,10 +551,7 @@ export default [
   {
     desc: 'M752 TRAIN_MESSAGE_A 分发的空间外抛错被吞（越界 SELECTCOM 静默回落）',
     file: 'ere/system/train/train-message.js',
-    find: `  // 同 B：#402 收尾后空间全数有主，缺失语义归为零输出（#565）
-  await train_message_a_family.call(era_flag.selectcom, {
-    args: [rand_source()],
-  });`,
+    find: '  // 同 B：收尾后空间全数有主，缺失语义归为零输出\n  await train_message_a_family.call(era_flag.selectcom, {\n    args: [rand_source()],\n  });',
     replace: `  if (!train_message_a_family.declared.has(era_flag.selectcom)) {
     return; // 变异：空间外静默
   }
@@ -634,7 +599,7 @@ export default [
   {
     desc: 'M763 SHOW_COMMENU 的 COM_ABLE 过滤删（不可用指令也渲染）',
     file: 'ere/page/page-usercom.js',
-    find: '    const able = await com_able_family.call(id, { whenMissing: 1 });\n    if (able === 0) {\n      continue; // SIF RESULT == 0 CONTINUE\n    }',
+    find: '    const able = await com_able_family.call(id, { whenMissing: 1 });\n    if (able === 0) {\n      continue;\n    }',
     replace: `    // 变异：不过滤`,
     tests: ['page-usercom'],
     must_mention: 'COM_ABLE=0 的指令不得渲染',
@@ -696,7 +661,7 @@ export default [
   {
     desc: 'M770 102/112 的 ASSIPLAY 更新删（换视角后助手参与态不刷新）',
     file: 'ere/page/page-usercom.js',
-    find: '    // ASSIPLAY = PLAYER != MASTER ? 1 : 0\n    era_flag.assiplay = era_flag.player !== MASTER ? 1 : 0;\n    return;\n  }\n  if (result === SWAP_TRAIN_KEY && guards.can_swap) {',
+    find: '    // ASSIPLAY = PLAYER != MASTER ? 1: 0\n    era_flag.assiplay = era_flag.player !== MASTER ? 1 : 0;\n    return;\n  }\n  if (result === SWAP_TRAIN_KEY && guards.can_swap) {',
     replace: `    return;
   }
   if (result === SWAP_TRAIN_KEY && guards.can_swap) {`,
@@ -764,11 +729,7 @@ export default [
   {
     desc: 'M777 comseq_register 的满 10 条边界放宽（<= 9 改 < 9——第 10 条后仍重画要输入）',
     file: 'ere/system/train/com-register.js',
-    find: `    local0 += 1;
-    if (local0 <= 9) {
-      continue; // GOTO REDRAW_LOOP
-    }
-    break; // COMPLETE`,
+    find: '    local0 += 1;\n    if (local0 <= 9) {\n      continue;\n    }\n    break; // COMPLETE',
     replace: `    local0 += 1;
     if (local0 < 9) {
       continue; // 变异：边界错位
@@ -1479,7 +1440,7 @@ export default [
   {
     desc: 'M886 EXTRA 的日文残留退回（性交经验＋１ → 性交経験＋１，#60 简体锁）',
     file: 'ere/system/train/com-vaginasex.js',
-    find: "  era.print('性交经验＋１'); // 提示按 #60 使用简体",
+    find: "  era.print('性交经验＋１'); // 提示 使用简体",
     replace: `  era.print('性交経験＋１'); // 变异：退回日文`,
     tests: ['com-vaginasex'],
     must_mention: '归一简体',
@@ -1812,13 +1773,7 @@ export default [
   {
     desc: 'M997 com111 撕完全裸收尾删（不退出改重绘菜单）',
     file: 'ere/system/train/com-cloth.js',
-    find: `    if (worn(target) === 0) {
-      era.print('（已经全裸，撕无可撕）');
-      // 前一条提示已结束当前行，此处再输出一个空行（#595）
-      era.print('');
-      await era.waitAnyKey();
-      return 0;
-    }`,
+    find: "    if (worn(target) === 0) {\n      era.print('（已经全裸，撕无可撕）');\n      // 前一条提示已结束当前行，此处再输出一个空行\n      era.print('');\n      await era.waitAnyKey();\n      return 0;\n    }",
     replace: `    // 变异：全裸收尾删`,
     tests: ['com-cloth'],
     must_mention: '撕完全裸 → RETURN 0',
@@ -2168,7 +2123,7 @@ export default [
   {
     desc: `M967 com48 被虐快乐首档错（+3 落到 +1）`,
     file: 'ere/system/train/com-sm.js',
-    find: "if (tal(target, 88) === 1 || (abl(target, 11) >= 3 && abl(target, 21) >= 3)) {\n    era.print('被虐快乐经验+3'); // PRINTFORML %EXPNAME:30%+3\n    EraChara.get(target).exp.set(30, EraChara.get(target).exp.get(30) + 3);\n  } else if",
+    find: "if (tal(target, 88) === 1 || (abl(target, 11) >= 3 && abl(target, 21) >= 3)) {\n    era.print('被虐快乐经验+3');\n    EraChara.get(target).exp.set(30, EraChara.get(target).exp.get(30) + 3);\n  } else if",
     replace: `  if (false) {
     era.print('被虐快乐经验+3');
     EraChara.get(target).exp.set(30, EraChara.get(target).exp.get(30) +  3);
@@ -3644,10 +3599,7 @@ export default [
   {
     desc: 'M1311 AFTERTRAIN: sex_check 缺 TFLAG:13=4 与 SELF_KOJO（#270）',
     file: 'ere/event/event-aftertrain.js',
-    find: `  // 口上事件码 TFLAG:13 = 4 后调 SELF_KOJO（在私处经验播报之前）；
-  // 加做次数作为显式参数传给口上（#860）
-  era_tflag.set(13, 4);
-  await self_kojo(undefined, undefined, false, { s });`,
+    find: '  // 口上事件码 TFLAG:13 = 4 后调 SELF_KOJO（在私处经验播报之前）；\n  // 加做次数作为显式参数传给口上\n  era_tflag.set(13, 4);\n  await self_kojo(undefined, undefined, false, { s });',
     replace: '  // 变异：性交分支不设 tflag:13、不调 self_kojo',
     tests: ['event-aftertrain'],
     must_mention: 'aftertrain_sex_check 通常性交与 ABL 判定',
@@ -3663,7 +3615,7 @@ export default [
   {
     desc: 'M1313 AFTERTRAIN: masturbation 分支漏设 tflag:13=1（#270）',
     file: 'ere/event/event-aftertrain.js',
-    find: '\n  // TFLAG:13 = 1; CALL SELF_KOJO（妄想对象与自慰次数作为显式参数，#860）\n  era_tflag.set(13, 1);',
+    find: '\n  // TFLAG:13 = 1; CALL SELF_KOJO（妄想对象与自慰次数作为显式参数）\n  era_tflag.set(13, 1);',
     replace: '\n  // 变异：自慰分支不设 tflag:13',
     tests: ['event-aftertrain'],
     must_mention: 'aftertrain_masturbation_check 自慰检查',
@@ -7400,7 +7352,7 @@ export default [
   {
     desc: 'M9781 AUTO handler Block B：减半数组漏 UP:9（AUTO_NUM_CHECK 放大后不再减半）',
     file: 'ere/system/train/source-check.js',
-    find: '  // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有\n  // TFLAG:201 豁免）\n  if (EraChara.get(cid).base.get(1) <= 0) {\n    for (const k of [3, 4, 5, 7, 9, 13]) {',
+    find: '  // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有\n  // TFLAG:201 豁免\n  if (EraChara.get(cid).base.get(1) <= 0) {\n    for (const k of [3, 4, 5, 7, 9, 13]) {',
     replace:
       '  // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有\n  // TFLAG:201 豁免）\n  if (EraChara.get(cid).base.get(1) <= 0) {\n    for (const k of [3, 4, 5, 7, 13]) {',
     tests: ['source-check'],
@@ -7409,7 +7361,7 @@ export default [
   {
     desc: 'M9782 AUTO handler Block B：BASE:1 <= 0 边界收窄成 < 0（气力恰为 0 时不再减半加倍）',
     file: 'ere/system/train/source-check.js',
-    find: '  // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有\n  // TFLAG:201 豁免）\n  if (EraChara.get(cid).base.get(1) <= 0) {\n    for (const k of [3, 4, 5, 7, 9, 13]) {',
+    find: '  // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有\n  // TFLAG:201 豁免\n  if (EraChara.get(cid).base.get(1) <= 0) {\n    for (const k of [3, 4, 5, 7, 9, 13]) {',
     replace:
       '  // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有\n  // TFLAG:201 豁免）\n  if (EraChara.get(cid).base.get(1) < 0) {\n    for (const k of [3, 4, 5, 7, 9, 13]) {',
     tests: ['source-check'],
@@ -7500,7 +7452,7 @@ export default [
   {
     desc: 'M9834 怪物败北追加伤害删（205 的 extra_lose）',
     file: 'ere/system/train/com-colosseum.js',
-    find: "    threshold: (level) => 4 * level, // IF RESULT < (4 * CFLAG:0:9)\n    extra_lose: ['level*2', 'level*2'],",
+    find: "    threshold: (level) => 4 * level,\n    extra_lose: ['level*2', 'level*2'],",
     replace:
       '    threshold: (level) => 4 * level, // IF RESULT < (4 * CFLAG:0:9)\n    extra_lose: [0, 0], // 变异：败北追加伤害删',
     tests: ['com-colosseum'],
@@ -9689,7 +9641,7 @@ export default [
   {
     desc: 'M11488 equip_com16 漏调 syokusyu_milk（触手榨乳不再给母乳体质）',
     file: 'ere/system/train/com-toy.js',
-    find: '    await syokusyu_milk(); // 调真身（#548 起）',
+    find: '    await syokusyu_milk();',
     replace: '    // 变异：漏调 syokusyu_milk',
     tests: ['com-toy'],
     must_mention: '母乳',
@@ -9707,7 +9659,7 @@ export default [
     // 按钮自成一行，补回空行即多一行（见 CONTEXT.md「输出 API 的排版与对齐」）
     desc: 'M11871 调教菜单登记面出口键之后补回空行（照「PRINTL 要再补一条」翻译的旧写法）',
     file: 'ere/system/train/com-register.js',
-    find: '    // 的 PRINTL 只结束那串 PRINTC 出口键所在的行（PRINTC 系不\n    // 换行，见 CONTEXT.md「输出 API 的排版与对齐」）；按钮自成一行，故这里\n    // 不补空行（#562）。\n    era.drawLine();',
+    find: '    // 的 PRINTL 只结束那串 PRINTC 出口键所在的行（PRINTC 系不\n    // 换行，见 CONTEXT.md「输出 API 的排版与对齐」；按钮自成一行，故这里\n    // 不补空行。\n    era.drawLine();',
     replace:
       '    era.println(); // 变异：出口键之后多补空行\n    era.drawLine();',
     tests: ['com-register'],
@@ -9736,7 +9688,7 @@ export default [
   {
     desc: 'M11876 登记面标题行之后补回空行（标题行整行自成一行，分割线紧随）',
     file: 'ere/system/train/com-register.js',
-    find: "  era.print('调教菜单登录'); // PRINTL（整行自成一行，不再补换行——#562）",
+    find: "  era.print('调教菜单登录'); // PRINTL（整行自成一行，不再补换行——）",
     replace:
       "  era.print('调教菜单登录'); // PRINTL（整行自成一行，不再补换行——#562）\n  era.println(); // 变异：标题行之后多补空行",
     tests: ['com-register'],
@@ -9802,8 +9754,7 @@ export default [
   {
     desc: 'M12045 run_benki 灌满句之后补回空行（空内容输出只收尾拼行）',
     file: 'ere/system/train/benki.js',
-    find: `  // 这条空内容输出只收尾上面那条拼行——前一条没有换行，故它不是
-  // 空行，这里不补 println（#595）`,
+    find: '  // 这条空内容输出只收尾上面那条拼行——前一条没有换行，故它不是\n  // 空行，这里不补 println',
     replace: "  era.print(''); // 变异：灌满句之后补回空行",
     tests: ['benki'],
     must_mention: '下一行是名字句',
@@ -9811,8 +9762,7 @@ export default [
   {
     desc: 'M12048 cloth 尿布句之后补回空行（空内容输出只收尾拼行）',
     file: 'ere/system/train/cloth.js',
-    find: `        // 本句与上句连续输出、各占一行，之间不是空行——
-        // 不补 println（#595）`,
+    find: '        // 本句与上句连续输出、各占一行，之间不是空行——\n        // 不补 println',
     replace: "        era.print(''); // 变异：尿布句之后补回空行",
     tests: ['cloth-func'],
     must_mention: '下一行是点数句',
@@ -9865,7 +9815,7 @@ export default [
   {
     desc: 'M12054 B150 句尾补回空行（句尾的裸 PRINTL 只收尾前一条拼行）',
     file: 'ere/system/train/com-tentacle.js',
-    find: '  // 裸 PRINTL 只收尾上面那条拼行（前一条没有换行）——不是空行，\n  // 这里不补 print（#595）',
+    find: '  // 裸 PRINTL 只收尾上面那条拼行（前一条没有换行）——不是空行，\n  // 这里不补 print',
     replace: "  era.print(' '); // 变异：句尾补回空行",
     tests: ['com-tentacle'],
     must_mention: 'PRINTL 只收尾拼行，不得落成独立空串行',
@@ -9873,7 +9823,7 @@ export default [
   {
     desc: 'M12055 结算表头之后补回空行（空内容输出只收尾拼行）',
     file: 'ere/system/train/juel-check.js',
-    find: '  // 上一条输出与横线之间没有空行——不补 println（#595）',
+    find: '  // 上一条输出与横线之间没有空行——不补 println',
     replace: '  era.println(); // 变异：结算表头之后补回空行',
     tests: ['juel-check'],
     must_mention: '表头之后直接是点线',
@@ -9898,7 +9848,7 @@ export default [
   {
     desc: 'M12058 com73 剪发菜单前的真空行移出 >100 分支（短发路径本应跳过它）',
     file: 'ere/system/train/com-assistant.js',
-    find: "    // 这条空行输出只在长发路径可达——短发（TALENT:302 ≤ 100）时整个\n    // 剪发菜单被跳过，故放在 >100 分支里（#595）\n    era.print('');\n  }\n\n  for (;;) {\n    era.print(`把${t_name}的头发弄成什么样子？`);",
+    find: "    // 这条空行输出只在长发路径可达——短发（TALENT:302 ≤ 100）时整个\n    // 剪发菜单被跳过，故放在 >100 分支里\n    era.print('');\n  }\n\n  for (;;) {\n    era.print(`把${t_name}的头发弄成什么样子？`);",
     replace:
       "  }\n  era.print(''); // 变异：真空行移出 >100 分支（短发也落空行）\n  for (;;) {\n    era.print(`把${t_name}的头发弄成什么样子？`);",
     tests: ['com-assistant'],
@@ -9907,7 +9857,7 @@ export default [
   {
     desc: 'M12059 com73 剪发菜单前的真空行删除（它是真行，删掉即少一行）',
     file: 'ere/system/train/com-assistant.js',
-    find: "    // 这条空行输出只在长发路径可达——短发（TALENT:302 ≤ 100）时整个\n    // 剪发菜单被跳过，故放在 >100 分支里（#595）\n    era.print('');",
+    find: "    // 这条空行输出只在长发路径可达——短发（TALENT:302 ≤ 100）时整个\n    // 剪发菜单被跳过，故放在 >100 分支里\n    era.print('');",
     replace: '    // 变异：真空行删除',
     tests: ['com-assistant'],
     must_mention: '菜单之前是那次裸输出的真空行',
@@ -9916,9 +9866,7 @@ export default [
   {
     desc: 'M12046 run_benki 开头的真空行删除（函数开头的空内容输出是真行）',
     file: 'ere/system/train/benki.js',
-    find: `  // —— 空行 + 分隔线 ——
-  // 开头的空内容输出只收尾上一行（前一条输出已收行）→ 真空行（#595）
-  era.print('');`,
+    find: "  // —— 空行 + 分隔线 ——\n  // 开头的空内容输出只收尾上一行（前一条输出已收行）→ 真空行\n  era.print('');",
     replace: '  // 变异：:50 的真空行删除',
     tests: ['benki'],
     must_mention: '函数开头的真空行在场',
@@ -9926,10 +9874,7 @@ export default [
   {
     desc: 'M12047 run_benki 出口的真空行删除（空内容等键落在分隔线收行之后）',
     file: 'ere/system/train/benki.js',
-    find: `  // 出口：分隔线 + 空行等键 + TARGET 还原
-  era.drawLine();
-  // 这条空内容输出落在分隔线已收行之后 → 真空行 + 等键（#595）
-  era.print('');`,
+    find: "  // 出口：分隔线 + 空行等键 + TARGET 还原\n  era.drawLine();\n  // 这条空内容输出落在分隔线已收行之后 → 真空行 + 等键\n  era.print('');",
     replace: `  // 出口：分隔线 + 空行等键 + TARGET 还原
   era.drawLine();
   // 变异：真空行删除`,
@@ -9939,7 +9884,7 @@ export default [
   {
     desc: 'M12060 com111 撕破分支后的真空行删除（PRINTL 已收行）',
     file: 'ere/system/train/com-cloth.js',
-    find: "      // 前一条提示已结束当前行，此处再输出一个空行（#595）\n      era.print('');",
+    find: "      // 前一条提示已结束当前行，此处再输出一个空行\n      era.print('');",
     replace: '      // 变异：:161 的真空行删除',
     tests: ['com-cloth'],
     must_mention: '那次裸输出的真空行',
@@ -9947,7 +9892,7 @@ export default [
   {
     desc: 'M12061 com110 菜单页的真空行删除（菜单已收行，它是真行）',
     file: 'ere/system/train/com-cloth.js',
-    find: "      // 移动到撕破衣服；菜单输出已经结束当前行，\n      // 此处再输出一个空行（#595）。\n      era.print('');",
+    find: "      // 移动到撕破衣服；菜单输出已经结束当前行，\n      // 此处再输出一个空行。\n      era.print('');",
     replace: '      // 变异：:313 的真空行删除',
     tests: ['com-cloth'],
     must_mention: 'com111 菜单之前是那次裸输出的真空行',
@@ -9955,7 +9900,7 @@ export default [
   {
     desc: 'M12062 com110 撕破页的真空行删除（各分支输出已收行，它是真行）',
     file: 'ere/system/train/com-cloth.js',
-    find: "    era.print(''); // 各分支输出已结束当前行，再补一个空行（#595）",
+    find: "    era.print(''); // 各分支输出已结束当前行，再补一个空行",
     replace: '    // 变异：:321 的真空行删除',
     tests: ['com-cloth'],
     must_mention: 'com110 重绘前有空行',
@@ -9963,7 +9908,7 @@ export default [
   {
     desc: 'M12063 com53 菜单的真空行删除（前一条 [1] 行已收行，它是真行）',
     file: 'ere/system/train/com-special.js',
-    find: '    // 裸 PRINTL 落在 [1] 行之后 → 真空行（#595）\n    era.println();',
+    find: '    // 裸 PRINTL 落在 [1] 行之后 → 真空行\n    era.println();',
     replace: '    // 变异：:175 的真空行删除',
     tests: ['com-special'],
     must_mention: '充能按钮与不了按钮之间恰有一个空行',
@@ -9971,10 +9916,7 @@ export default [
   {
     desc: 'M12064 passout 快感失神的真空行删除（台词行已收行）',
     file: 'ere/system/train/passout.js',
-    find: `        era.print('「噢哈啊啊啊啊啊啊啊！！…啊啊……哈……喔…♪」');
-      }
-      // 空内容输出落在上一行已收行之后 → 真空行（#595）
-      era.print('');`,
+    find: "        era.print('「噢哈啊啊啊啊啊啊啊！！…啊啊……哈……喔…♪」');\n      }\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.print('');",
     replace: `        era.print('「噢哈啊啊啊啊啊啊啊！！…啊啊……哈……喔…♪」');
       }
       // 变异：:244 的真空行删除`,
@@ -9984,9 +9926,7 @@ export default [
   {
     desc: 'M12065 passout 未醒分支的真空行删除（分支外的空内容输出）',
     file: 'ere/system/train/passout.js',
-    find: `    } else {
-      // 空内容输出落在上一行已收行之后 → 真空行（#595）
-      era.print('');`,
+    find: "    } else {\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.print('');",
     replace: `    } else {
       // 变异：:280 的真空行删除`,
     tests: ['passout'],
@@ -9995,7 +9935,7 @@ export default [
   {
     desc: 'M12066 com111 真空行删除（撕破分支已收行，它是真行）',
     file: 'ere/system/train/com-cloth.js',
-    find: "    era.print(''); // 撕破分支输出已结束当前行，再补一个空行（#595）",
+    find: "    era.print(''); // 撕破分支输出已结束当前行，再补一个空行",
     replace: '    // 变异：:166 的真空行删除',
     tests: ['com-cloth'],
     must_mention: '那次裸输出的真空行',
@@ -10003,12 +9943,7 @@ export default [
   {
     desc: 'M12067 passout 苦痛失神的真空行删除（台词行已收行）',
     file: 'ere/system/train/passout.js',
-    find: `      // 恐怖失神
-      if (gagged()) {
-        era.print('「不行了～～～～！！！…放、放过……我……吧」');
-      }
-      // 空内容输出落在上一行已收行之后 → 真空行（#595）
-      era.print('');`,
+    find: "      // 恐怖失神\n      if (gagged()) {\n        era.print('「不行了～～～～！！！…放、放过……我……吧」');\n      }\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.print('');",
     replace: `      // 恐怖失神
       if (gagged()) {
         era.print('「不行了～～～～！！！…放、放过……我……吧」');
@@ -10505,7 +10440,7 @@ export default [
   {
     desc: 'M13100 AFTERTRAIN：兽奸报告二次累加改成 B*300（显示与实得再次不符）',
     file: 'ere/event/event-aftertrain.js',
-    find: '    era.print(`耻情点数＋${b * 200}`);\n    // 二次累加与显示同按兽奸回数 B（#270：曾用自慰回数残留，显示与实得不符）\n    EraChara.get(target).jewel.add(8, b * 200);',
+    find: '    era.print(`耻情点数＋${b * 200}`);\n    // 二次累加与显示同按兽奸回数 B（曾用自慰回数残留，显示与实得不符）\n    EraChara.get(target).jewel.add(8, b * 200);',
     replace:
       '    era.print(`耻情点数＋${b * 200}`);\n    // 二次累加与显示同按兽奸回数 B（#270：曾用自慰回数残留，显示与实得不符）\n    EraChara.get(target).jewel.add(8, b * 300);',
     tests: ['event-aftertrain'],
@@ -11553,8 +11488,7 @@ export default [
   {
     desc: 'M17553 珠结算时又当场加 juel（引擎 endTrain 再累加一次 = 双重结算）',
     file: 'ere/system/train/juel-check.js',
-    find: `  // 相殺前の珠を TFLAG:51-58 に記录（渲染的「上次值/抵消量」快照；#875 起
-  // 这份快照就是「已含本次增量」的结算后值，即 juel + gotjuel）`,
+    find: '  // 相殺前の珠を TFLAG:51-58 に記录（渲染的「上次值/抵消量」快照\n  // 这份快照就是「已含本次增量」的结算后值，即 juel + gotjuel',
     replace: `  // 变异：当场加 juel（引擎 endTrain 再累加一次 = 双重结算）
   for (const key of [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 14, 15, 100]) {
     era.add(\`juel:\${cid}:\${key}\`, era.get(\`gotjuel:\${cid}:\${key}\`) || 0);
@@ -11661,9 +11595,7 @@ export default [
   {
     desc: 'M18105 自动调教不再乘自动调教次数倍率（AUTO_NUM_CHECK 调用删）',
     file: 'ere/system/train/source-check.js',
-    find: `    // 自动调教次数的倍率（旧注释：放在绝顶处理之后会绝顶过度，
-    // 故放在这里；因此本函数不影响 EX_CHECK_UP 的判定）
-    auto_num_check(cid);`,
+    find: '    // 自动调教次数的倍率（旧注释：放在绝顶处理之后会绝顶过度，\n    // 故放在这里；因此本函数不影响 EX_CHECK_UP 的判定\n    auto_num_check(cid);',
     replace: '    // 变异：自动调教次数的倍率不乘',
     tests: ['source-check'],
     must_mention: 'AUTO_NUM_CHECK',
@@ -11691,9 +11623,7 @@ export default [
   {
     desc: 'M17810 回合段的指令前旗标清理调用删（TFLAG 带着上一回合的值进指令）（#853）',
     file: 'ere/system/train/command-round.js',
-    find: `  // 11. 指令执行前的旗标清理（event/event-com.js，只有一个处理者：旧
-  // EVENTCOM 的机能，直接调用）
-  await handle_com();`,
+    find: '  // 11. 指令执行前的旗标清理（event/event-com.js，只有一个处理者：旧\n  // EVENTCOM 的机能，直接调用\n  await handle_com();',
     replace: '  // 变异：指令前的旗标清理不调',
     tests: ['com-register', 'train-loop'],
     must_mention: '序列执行',
@@ -11710,9 +11640,7 @@ export default [
   {
     desc: 'M17812 回合循环的指令菜单调用删（菜单不画，输入层无按钮可送）（#853）',
     file: 'ere/system/train/train-loop.js',
-    find: `    // 6. 指令菜单（page/page-usercom.js，含 [999] 调教结束；可执行指令表
-    // 透传给按钮渲染）
-    await handle_show_usercom(usable);`,
+    find: '    // 6. 指令菜单（page/page-usercom.js，含 [999] 调教结束；可执行指令表\n    // 透传给按钮渲染\n    await handle_show_usercom(usable);',
     replace: '    // 变异：指令菜单不画',
     tests: ['train-clear-screen-e2e'],
     must_mention: '应走过七轮指令菜单',
@@ -11869,9 +11797,7 @@ export default [
   {
     desc: 'M18308 com-vaginasex 大量喷乳又把 EX:5 直写一次（调教者侧同样的双计）（#980）',
     file: 'ere/system/train/com-vaginasex.js',
-    find: `    // 5 号与 0-4 号同一条路：只写 NOWEX，EX:5 由回合结算折入一次（直写会让
-    // 状态画面的次数翻倍）
-    EraChara.get(player).nowex.add(5, 1);`,
+    find: '    // 5 号与 0-4 号同一条路：只写 NOWEX，EX:5 由回合结算折入一次（直写会让\n    // 状态画面的次数翻倍\n    EraChara.get(player).nowex.add(5, 1);',
     replace: `    EraChara.get(player).nowex.add(5, 1);
     EraChara.get(player).ex.set(5, EraChara.get(player).ex.get(5) + 1); // 变异：回合内直写 EX`,
     tests: ['com-vaginasex'],

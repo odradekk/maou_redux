@@ -2,22 +2,22 @@
  * @file 税収：tax_get。
  *
  * 结算结构（四段，全部累加进 TAX:0；TAX:N 是四格税额数组的下标——
- * 合计/土地税/肉便器税/魔王特别税，本文件用四个局部量承接）：威望档位的
+ * 合计/土地税/肉便器税/魔王特别税，本文件用四个局部量承接：威望档位的
  * 「魔界支援」→ 土地税 TAX:1 → 肉便器税 TAX:2 → 魔王特別税 TAX:3。末段按
  * 黑方片加成后一并入账 MONEY 与 EX_FLAG:4444。
  *
  * **整数除法**：算式一律整数截断，本文件逐处 Math.trunc（销售侧
- * multiply_percent 的同款，见 ere/system/stronghold/sale.js）；改成 `/` 的
+ * multiply_percent 的同款，见 ere/system/stronghold/sale.js；改成 `/` 的
  * 浮点结果会在「单价 × 天数 × 威望 / 100」一类算式上出偏差。
  *
  * **FLAG:9 的语义**：魔王特別税按 `(FLAG:9 + 100)%` 加成，收完即清零。
- * #395 的「休息」分支写同一个变量（`+5`，税率百分比的累加，不是税额），
+ *的「休息」分支写同一个变量（`+5`，税率百分比的累加，不是税额）
  * 两边语义一致：这里是消费点，那里是积累点。属主是 stronghold
- * （#832 已删除的 ownership 区段表），域内写走 game.stronghold.税金修正
- * ——#395 的调用点即此门面，本文件沿用。
+ * （已删除的 ownership 区段表），域内写走 game.stronghold.税金修正
+ * ——的调用点即此门面，本文件沿用。
  *
- * 有意不镜像的两处（引擎能力缺席，非漏移植）：
- *   - 分隔线：era.drawLine() 是虚线段，线条字符不逐字镜像 `-`（#175 先例）。
+ * 有意不镜像的两处（引擎能力缺席，非漏实现）：
+ *   - 分隔线：era.drawLine 是虚线段，线条字符不逐字镜像 `-`。
  *   - `WAIT` / `PRINTFORMW` 一律读键：era.print + era.waitAnyKey 两步
  *     展开（PRINTFORMW = PRINTFORM + WAIT），行数与等待次数一致。
  */
@@ -36,10 +36,10 @@ const TAX_DAYS = [10, 20, 30];
 /**
  * 魔界からの支援：威望（EX_FLAG:99）档位表。
  *
- * `[上限, 单价, 封顶, 文案]`——五档条件依次是
+ * `[上限,单价,封顶,文案]`——五档条件依次是
  * `<=20 && >=0`、`<=40 && >20`、`<=60 && >40`、`<=80 && >60`、
  * `<=100 && >80`，即「`> 上一档上限`」；整数域上等价于 `> 上限`（首档的
- * `>= 0` 等价于 `> -1`），故统一写成 `prev_max < p <= max` 的扫描。
+ * `>= 0` 等价于 `> -1`，故统一写成 `prev_max < p <= max` 的扫描。
  * 首档单价 0、不封顶——合计此刻是刚清零的 0，加上 0 与赋 0 等价；写成
  * `cap: 0` 会把单价也盖成不可观测，故留无封顶。范围外（<0 或 >100）一支
  * 都不命中，连文案都不打。
@@ -105,7 +105,7 @@ const TERRITORIES = [
 ];
 
 /**
- * 地下城税六档：`[等级上限（不含）, 等级单价, 基数]`。
+ * 地下城税六档：`[等级上限（不含）,等级单价,基数]`。
  * 首档没有下界（`CFLAG:0:9 < 20`），负等级照落首档——不补钳制。
  * 末档承接其余全部等级（本文件用 Infinity 表示无上限）。
  */
@@ -130,7 +130,7 @@ async function tax_get() {
     return 0;
   }
 
-  era.print('今天宜收税，宜鬼畜，宜调教，宜激烈做爱；忌纯爱，忌良心发现……'); // PRINTW
+  era.print('今天宜收税，宜鬼畜，宜调教，宜激烈做爱；忌纯爱，忌良心发现……');
   await era.waitAnyKey();
   era.drawLine(); // DRAWLINE / PRINTL×3 / WAIT
   era.print('');
@@ -163,7 +163,7 @@ async function tax_get() {
 
   // 土地税（TAX:1）
   let land_tax = 0; // TAX:1 = 0
-  era.print('*土地税*'); // PRINTL
+  era.print('*土地税*');
 
   for (const {
     flag,
@@ -209,7 +209,7 @@ async function tax_get() {
 
   // 肉便器税（TAX:2）
   let toilet_tax = 0; // TAX:2 = 0
-  era.print(''); // PRINTL + PRINTL
+  era.print('');
   era.print('*肉便器税*');
 
   // 展品观赏税（FLAG:84 = 展品数，> 0 才收，每件 10）
@@ -253,13 +253,13 @@ async function tax_get() {
   // 魔王特別税（TAX:3）：按 FLAG:9 的百分比加成，收完清零。
   // 三行是「乘 (FLAG:9 + 100) → 整除 100 → 减回原额」，故这是「加到
   // total 上的增量」而不是「total 乘以税率」——FLAG:9 为负时修正为负。
-  era.print(''); // PRINTL + PRINTL
+  era.print('');
   era.print('*魔王特别税*');
   let surcharge_tax = Math.trunc(
     (total * (era_flag.tax_surcharge + 100)) / 100,
   );
   surcharge_tax -= total;
-  era.print(`合计 ${surcharge_tax}`); // PRINTFORMW
+  era.print(`合计 ${surcharge_tax}`);
   await era.waitAnyKey();
   total += surcharge_tax; // TAX:0 += TAX:3
   era_flag.tax_surcharge = 0; // FLAG:9 = 0
@@ -277,7 +277,7 @@ async function tax_get() {
     total = Math.trunc((total * (10 + level)) / 10);
   }
 
-  era.print(`合计税收 ${total}`); // PRINTFORMW
+  era.print(`合计税收 ${total}`);
   await era.waitAnyKey();
   era_flag.money += total; // MONEY += TAX:0
   era_exflag.legit_money += total; // EX_FLAG:4444 += TAX:0

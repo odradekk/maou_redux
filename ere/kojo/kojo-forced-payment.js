@@ -1,19 +1,19 @@
 /**
- * @file 强制肉偿（issue #544，S3）：债务过高时的强制卖春口上。
+ * @file 强制肉偿：债务过高时的强制卖春口上。
  *
  * == 入口 ==
  *
  * 唯一调用点是卖春主流程（ere/kojo/kojo-dungeon-bitch.js 的 heroine_bitch）
  * ——债务 CFLAG:582 < -10000、非处女（!TALENT:0）、!RAND:3 三条同时成立时触发。
- * 调用方是 ere/kojo/kojo-dungeon-bitch.js 的 heroine_bitch（#544 换真身，
- * 该模块顶层 import 本文件的 forced_payment）。
+ * 调用方是 ere/kojo/kojo-dungeon-bitch.js 的 heroine_bitch（换真身
+ * 该模块顶层 import 本文件的 forced_payment。
  *
  * == 结算与显示的一致 ==
  *
  *   1. 经验/点数按文案实际入账：文案声称「口交/精液/卖淫经验、肛门或私处
  *      经验、性交经验 上升了 PLAY」「肛门或私处点数＋PLAY*10、欲情点数
  *      ＋PLAY*20、习得点数＋PLAY」，写入逐一对应（男人 TALENT:122 走肛门档，
- *      非男人走私处档）。此前版本把结算委托给卖春系统的 exp_bitch、但玩法
+ *      非男人走私处档。此前版本把结算委托给卖春系统的 exp_bitch、但玩法
  *      参数传的是从未赋值的空串，SELECTCASE 不落任何分支——文案声称的增加
  *      实际不发生；本文件直接入账，不经 exp_bitch。
  *   2. 拍片片酬 `COST*1/3 + RAND:100` 只求值一次：显示多少入账多少。此前
@@ -22,16 +22,16 @@
  * == 不换行输出的拼接 ==
  *
  * 旧引擎的 PRINTFORM 不换行，一串 PRINTFORM 拼成**一条**显示行。本文件与
- * kojo-dungeon-bitch.js（#184）同款，**逐条输出语句一次 era.print**
+ * kojo-dungeon-bitch.js同款，**逐条输出语句一次 era.print**
  * ——按「一条源输出语句 ↔ 一条 JS 输出语句」的配对纪律逐条对应。
- * 代价是结算行、片酬行这类拼接输出在 ere 里各占一行：有意偏离，与 #184
+ * 代价是结算行、片酬行这类拼接输出在 ere 里各占一行：与旧写法不同，与
  * 对卖春口上结算段的既有处理一致。SETCOLORBYNAME / RESETCOLOR 配色不做、
- * 逐条注释留痕（#175 先例）。
+ * 逐条注释留痕。
  *
  * == 变量与依赖 ==
  *
  *   - CFLAG:ARG:582（欠金，负数）→ `EraChara.get(arg).cflag.get/set(582)`
- *     （#829 起跨域写也统一走角色表动态访问器，不再分域）；
+ *     （跨域写也统一走角色表动态访问器，不再分域）
  *   - EXP:70 拍摄经验、EXP:50 异常经验与 EXP:0/1/5/20/22/74 一律走
  *     `EraChara.get(arg).exp.add/get(n)`（跨域写不再分域）；
  *   - KARMA → ere/system/chara/chara-stats.js 的 karma；EXPNAME / PALAMNAME →
@@ -45,7 +45,7 @@ const { expname, palamname } = require('#/kojo/kojo-dungeon-bitch-log');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 
-/** 默认随机源（[0, n) 整数）；测试注入定值序 */
+/** 默认随机源（[0, n) 整数；测试注入定值序 */
 
 /** CFLAG:ARG:582 欠金（负数）的读取口——结算行与片酬行的显示值 */
 const debt_of = (cid) => EraChara.get(cid).cflag.get(582);
@@ -213,8 +213,8 @@ async function forced_payment(arg, rand = default_rand) {
     EraChara.get(arg).cflag.set(582, EraChara.get(arg).cflag.get(582) + cost);
   }
 
-  // 结算行：五条 PRINTFORM/PRINTFORMW 拼成一行（#584；
-  // 中间行 SETCOLORBYNAME SkyBlue / LightSalmon 的染色本作未建模）
+  // 结算行：五条 PRINTFORM/PRINTFORMW 拼成一行
+  // 中间行 SETCOLORBYNAME SkyBlue / LightSalmon 的染色本作未建模
   await era.printAndWait(
     `被强制用肉体偿债的${chara_name(arg)}抵销了${cost}点的债务，当前欠金变为${debt_of(arg)}点……`,
   );
@@ -222,7 +222,7 @@ async function forced_payment(arg, rand = default_rand) {
   // 1/3 机率被拍片纪录，增加还债的金额
   if (!rand_n(3)) {
     await era.printAndWait(`${chara_name(arg)}用肉体还债的过程被人拍下来了！`);
-    // 两条 PRINTFORM + PRINTFORMW 拼成一行（#584；SkyBlue 染色未建模）
+    // 两条 PRINTFORM + PRINTFORMW 拼成一行（SkyBlue 染色未建模）
     // 片酬只求值一次：显示与入账同一个数（RAND:100 只取一次）
     const shown_price = Math.trunc((cost * 1) / 3) + rand_n(100);
     await era.printAndWait(
@@ -232,7 +232,7 @@ async function forced_payment(arg, rand = default_rand) {
       582,
       EraChara.get(arg).cflag.get(582) + shown_price,
     );
-    // 两条 PRINTFORM + PRINTFORMW 拼成一行（#584；LightSalmon 染色未建模）
+    // 两条 PRINTFORM + PRINTFORMW 拼成一行（LightSalmon 染色未建模）
     await era.printAndWait(`当前欠金变为${debt_of(arg)}点……`);
     era.print(
       `${chara_name(arg)}的${expname(50)}，${expname(70)} 经验值上升了 1`,

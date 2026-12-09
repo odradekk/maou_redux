@@ -1,5 +1,5 @@
 /**
- * @file 战斗魔法（issue #343，阶段 5a L12）。
+ * @file 战斗魔法（阶段 5a L12）。
  *
  * 说明：
  *   - 全局 A/B 与 D:20 改为显式参数和 `move_ctx.d20`；B 在 type 1/2
@@ -793,7 +793,7 @@ async function lv_drain_magic(target_type, a, b) {
   } else {
     add_exp(defender, -damage);
     add_base(defender, 0, -damage * 10);
-    await chara_lv_check(defender); // 手动降级整段被注释掉，不移植
+    await chara_lv_check(defender); // 手动降级整段被注释掉，不实现
   }
   add_exp(caster, idiv_trunc(damage, 2));
   await print_wait(`${chara_name(caster)}得到${idiv_trunc(damage, 2)}经验值！`);

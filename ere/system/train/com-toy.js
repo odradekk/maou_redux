@@ -1,7 +1,7 @@
 /**
  * @file 调教指令 10–19「道具使用」族：com10–19 真身 + equip_com11/13–19
  * 持续效果 + com_able_family 的 10–19 号可用性检查 + TRAIN_MESSAGE_A/B 分支
- * （issue #220，J10——#209 决定 6 的「四样装齐」）。
+ * —— 6 的「四样装齐」。
  *
  * == 变量承载 ==
  *
@@ -11,12 +11,12 @@
  *   可在本域直写。
  * - EXP:0/1 属 dungeon，统一经 chara(cid).dungeon；EXP:40/41/54 属 train，
  *   经 chara(cid).train。TALENT:190/191 属 dungeon，经其门面写入。
- * - syokusyu_milk 真身在触手族（#227/J17 实现在
- *   ere/system/train/com-tentacle.js）；#548 起 equip_com16 的调用点换真身。
+ * - syokusyu_milk 真身在触手族（/ 实现在
+ *   ere/system/train/com-tentacle.js； equip_com16 的调用点换真身。
  *
  * 本族没有 get_adv_com 升格规则，故无 adv_com_family 注册。
  * TRAIN_MESSAGE_A 仅 10–14 有分支；15–19 显式注册无操作，避免分发骨架错误地
- * 输出「尚未移植」占位。
+ * 输出「尚未实现」占位。
  */
 
 const era = require('#/era-electron');
@@ -40,10 +40,10 @@ const { EXPLV } = require('#/data/exp-level-const');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { NOITEM } = require('#/data/noitem-const');
 const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
-// syokusyu_milk 的真身在触手族文件（#227/J17 导出；#548 起调用点换真身）——
+// syokusyu_milk 的真身在触手族文件（导出；调用点换真身）——
 // 族模块只能函数内延迟 require，见 equip_com16 的注释
 
-// —— 读数缺省处理（未声明下标 undefined → 0，#13） ——
+// —— 读数缺省处理（未声明下标 undefined → 0） ——
 
 const tq = (cid, i) => EraChara.get(cid).tequip.get(i);
 const set_tq = (cid, i, v) => EraChara.get(cid).tequip.set(i, v);
@@ -151,7 +151,7 @@ function tentacle_stain(cid, tequip_index, stain_index) {
 /** 满月确认：输入 0 继续、非 0 取消。 */
 async function confirm_full_moon() {
   era.print('*满月是蠕虫的产卵期，要继续吗？*');
-  // 两项 → 按钮（PR #53 通则，正文不写 [编号]；#572）
+  // 两项 → 按钮（正文不写 [编号]）
   era.printButton('好的', 0);
   era.printButton('算了', 1);
   return (await era.input()) === 0;
@@ -838,12 +838,12 @@ async function equip_com16() {
   same_sex_exp(target, era_flag.player, 1);
   if (tq(target, 90)) {
     era_flag.tentacle_round += 1;
-    // syokusyu_milk 的真身在触手族文件（#227/J17 导出）。**函数内延迟
+    // syokusyu_milk 的真身在触手族文件（导出）。**函数内延迟
     // require 是硬要求**：com-tentacle 属主启动图的装载责任（main-loop
-    // 显式 require 的族模块），顶层引用会让它的注册变成间接装载——main-loop
-    // 那行被删也照样绿（#288 的测试守住这一写法，同 kojo-k2/k3 引 com-hardcore）
+    // 显式 require 的族模块，顶层引用会让它的注册变成间接装载——main-loop
+    // 那行被删也照样绿（测试守住这一写法，同 kojo-k2/k3 引 com-hardcore）
     const { syokusyu_milk } = require('#/system/train/com-tentacle');
-    await syokusyu_milk(); // 调真身（#548 起）
+    await syokusyu_milk();
   }
   return 1;
 }

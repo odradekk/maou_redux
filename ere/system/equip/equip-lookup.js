@@ -3,16 +3,16 @@
  *
  * 装备记录：按次新建的普通对象，键 = W 列的中文语义（列定义见数据文件头
  * 注释），充当函数间传参与回传的载体。入口函数（equip_check / equip_select /
- * curse_equip_ring / equip_st_show 一族）造记录、经本模块填充、由调用方读列。
+ * curse_equip_ring / equip_st_show 一族造记录、经本模块填充、由调用方读列。
  *
  * **跨调用的 W 残留不建模**（记录按次新建）：装饰行与 ELSE 分支不写的
- * 战斗修正列（W:9-W:16）由 #546 起的 equip_st_show 读取——读到的不是
+ * 战斗修正列（W:9-W:16）由 的 equip_st_show 读取——读到的不是
  * 跨调用残留，而是本记录的缺省 undefined（getter 层 `w.列` 恒经
- * 附魔增量 `?? 0` 起算）与查表列；但**强度/诅咒（W:2/W:5）
+ * 附魔增量 `?? 0` 起算）与查表列；但**强度/诅咒（W:2/W:5
  * 例外**——equip_database 对空槽短路时不写这两列，而 equip_select 的
  * 换装检查会读。该处按「会话起点 W = 0」起算（见
- * ere/system/equip/equip-select.js 的注释）；跨调用的外部残留
- * 仍不建模（#517）。
+ * ere/system/equip/equip-select.js 的注释；跨调用的外部残留
+ * 仍不建模。
  */
 
 'use strict';
@@ -27,7 +27,7 @@ const era = require('#/era-electron');
  * 拆存储编码：存储编号 → 识别号 / 强度 / 前缀。
  * 输入恒 >= 0（见 equip_database 的空槽检查），整除方向确定。
  * @param {number} no 存储编号（格納番号）
- * @returns {{识别号: number, 强度: number, 前缀: number}}
+ * @returns {{识别号: number,强度: number,前缀: number}}
  */
 function decode_equip_no(no) {
   return {
@@ -63,7 +63,6 @@ function encode_equip_no(识别号, 强度, 前缀 = 0) {
  * @returns {boolean} RESULT：true = 有效装备
  */
 function equip_database(w) {
-  // SIF W:0 < 0 RETURN 0
   if (w.存储编号 < 0) {
     return false;
   }
@@ -121,7 +120,6 @@ function equip_database(w) {
 function get_equip_num(w) {
   // W:0 = W:8 - 300
   w.存储编号 = w.备注 - 300;
-  // SIF W:0 < 0 → W:0 = 0
   if (w.存储编号 < 0) {
     w.存储编号 = 0;
   }

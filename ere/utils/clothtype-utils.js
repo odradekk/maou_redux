@@ -1,23 +1,23 @@
 /**
  * @file 服装类型的显示串构造：clothtype_text / clothtype_main_text /
  * clothtype_main2_text / clothtype_special_text
- * （issue #215 J5；PRINT_/GET_ 分法见 #106 决定三：GET_ 侧在
- * ere/system/cloth-lookup.js）。两版共用一份名字表，表定义在
+ * （PRINT_/GET_ 分法见 三：GET_ 侧在
+ * ere/system/cloth-lookup.js。两版共用一份名字表，表定义在
  * ere/system/cloth-lookup.js，本模块直接取用；两版出口只在未知编号的
  * 缺省上分叉——main2 两版都回「服」，special 本版回空串、GET 版回
  * 'ERROR' 哨兵。四个出口只返回串、不调用输出 API，与纯字符串工具同放在
- * utils/（#886）。
+ * utils/。
  *
  * == 出口形式（equip-print.js 的「两种出口」同款决定） ==
  *
  * 全部调用点都是**行内嵌**——状态画面的【…】包裹（page-train.js）、
  * 侍奉指令的「隔着…、」前缀（com-caress.js）、事件文本与外观信息行的
  * 句中嵌入（event-beforetrain/autotrain/nextday/nextday-pillory、
- * components/chara-appearance.js）。
+ * components/chara-appearance.js。
  * 引擎的 era.print 每次调用即结束一行，共一行的输出必须由调用方合成
  * 一次调用——故本模块四个出口一律**返回串**（monster_name 的同款改法），
  * 无整行打印出口（独立整行调用点出现时再补，equip-print 先例）。
- * #106「无 GET_ 版本的两个不预先提取」照办：clothtype_text 与
+ * 「无 GET_ 版本的两个不预先提取」照办：clothtype_text 与
  * clothtype_main_text 在此实现，不拆成 GET_ + 打印。
  */
 
@@ -28,7 +28,7 @@ const era_flag = require('#/era-utils/era-flag');
 
 const { MAIN2_TABLE, SPECIAL_TABLE } = require('#/system/cloth-lookup');
 
-/** CFLAG:40（着衣状态位域）的读数缺省处理（未声明下标 undefined → 0，#13） */
+/** CFLAG:40（着衣状态位域）的读数缺省处理（未声明下标 undefined → 0）*/
 function worn_bits(cid) {
   return EraChara.get(cid).cflag.get(40) || 0;
 }

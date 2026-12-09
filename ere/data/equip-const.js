@@ -1,5 +1,5 @@
 /**
- * @file 装备效果号（W:8 = 效果）的命名表（issue #838）。
+ * @file 装备效果号（W:8 = 效果）的命名表。
  *
  * 效果号是存档数据的一部分：`ere/data/equip-database-const.js` 的每行用它，
  * `ere/system/equip/equip-check.js` 的调用点按它比对 W:3。以前调用点全写裸

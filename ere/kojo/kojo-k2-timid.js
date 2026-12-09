@@ -1,7 +1,7 @@
 /**
- * @file 懦弱性格口上 K2（issue #233）。
+ * @file 懦弱性格口上 K2。
  *
- * 转译初稿 products/kojo/kojo-k2-timid.js（#107）经逐段复核后移入。
+
  *
  * == 状态机（CFLAG 301～400，指令执行时的台词计数） ==
  *
@@ -9,22 +9,22 @@
  * それ以外」取首个命中；FLAG:7 == 2（默认）时 CFLAG 上限被旁路、同支
  * 每次出声；FLAG:7 == 1 时逐阶段各出一次声。
  *
- * SELL_MATURO_K0 成熟出售真身已随 #338 接通。DOG_KOJO_2 有真身但 COM
+ * SELL_MATURO_K0 成熟出售真身已 接通。DOG_KOJO_2 有真身但 COM
  * 头部检查是静默跳过，
  * 与 K5 同款、不调专用口上。
  *
- * == 口上子类（#855） ==
+ * == 口上子类 ==
  *
  * 文件末尾的 KojoK2 是口上基类（`ere/kojo/kojo-base.js`）的子类：钩子各自转交
  * 本文件的口上本体，注册进工厂后由 `run_kojo` 取实例执行。台词本体没有搬家
- * （#891/#892 迁 .kojo 时整体替换），本票只把「K2 在哪个时机说话」收成一张清单。
+ * （迁 .kojo 时整体替换），本票只把「K2 在哪个时机说话」收成一张清单。
  *
- * == 指令口上（#861） ==
+ * == 指令口上 ==
  *
  * 指令口上不再是一个按 SELECTCOM 逐段 if 的巨型函数：每个指令一个
  * `com_<编号>` 方法，由工厂的 `run_select_com` 按训练指令枚举
  * （`TRAIN_COMMAND` / `ADVANCED_TRAIN_COMMAND`）反查；头部检查收在
- * `header_checks()`，共用读取面由 `bind_ctx(rand)` 提供。模块导出的
+ * `header_checks`，共用读取面由 `bind_ctx(rand)` 提供。模块导出的
  * `kojo_message_com_N` 是薄壳，走基类模板方法（头部检查 → 指令方法）。
  */
 
@@ -66,7 +66,7 @@ const k2_public_exucution_kojo = require('#/kojo/kojo-k2-timid/public-exucution.
 const k2_self_kojo_kojo = require('#/kojo/kojo-k2-timid/self-kojo.kojo');
 
 /**
- * 口上字典的四个文本替换键（#892）：取值与迁移前模板串里的插值逐字同源。
+ * 口上字典的四个文本替换键：取值与迁移前模板串里的插值逐字同源。
  * %TARGET% = chara_name(target)、%SELF% = self_call(target)、
  * %SELF_FIRST% = self_call_first(target)、%MASTER% = chara_name(0)。
  * 其余文本键（%PLAYER% / %ASSI% 等）由各方法按用到的插值加到自己的字典上。
@@ -2110,7 +2110,7 @@ async function self_kojo_k2(ctx, rand) {
       await sell_maturo_k0(target, {
         rand,
         price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0
+      });
     }
   }
 
@@ -2649,7 +2649,7 @@ async function colosseum_kojo_2(rand) {
   const { target, assi } = bind_ctx(rand);
   // 死斗场 SC31/21/27 三处同型的武器名：TALENT:ASSI:121/122 有则「阴茎」，
   // 否则持假阳具时补「假阳具」，两段都不出时为空串。
-  // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）
+  // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
   const assi_has_penis =
     (EraChara.get(assi).talent.get(121) || 0) === 1 ||
     (EraChara.get(assi).talent.get(122) || 0) === 1;
@@ -2986,7 +2986,7 @@ async function gohoubi_request_koujo_k2(cid) {
   ) {
     // 同一行输出：无后缀 PRINTFORM/PRINT 连续
     // 不换行，末行 PRINTFORMW 才收行。兽名三档的条件提到
-    // 语句外当取值、文本留在输出语句里（#625）
+    // 语句外当取值、文本留在输出语句里
     const beast_word =
       EraChara.get(target).cflag.get(504) === 1
         ? '狗'
@@ -3122,7 +3122,7 @@ async function osioki_koujo_k2(cid, choice) {
  * gobi_koujo_k2：语尾口上（ARG:0 分档 0-5）。
  *
  * 文字在常量表 ere/data/gobi-koujo-const.js 的 2 号行；这里只留分发族
- * 的注册点，行内拼接由调用方做（#570）。迁 .kojo 后这一层随族一起删。
+ * 的注册点，行内拼接由调用方做。迁 .kojo 后这一层随族一起删。
  *
  * @param {number} arg_0 情绪档位
  * @param {(n: number) => number} [rand] RAND:N 随机源（默认支三选一可注入）
@@ -3133,16 +3133,16 @@ function gobi_koujo_k2(arg_0, rand) {
 }
 
 /**
- * K2 胆怯的口上子类（#855：与 KojoK4 同款，钩子各自转交本文件的口上本体）。
+ * K2 胆怯的口上子类（KojoK4 同款，钩子各自转交本文件的口上本体）。
  *
  * 每个钩子都是**一行转交、实参原样透传**：迁移前族注册的第二参就是这些本体
  * （`self_kojo_family.register(2, self_kojo_k2)` 之类），所以调用形状与台词本体
  * 一字未动。本类因此成了「K2 在哪些时机说话」的唯一清单——没覆盖的钩子落到
  * 基类的默认实现（不输出）。
  *
- * == 头部检查去哪了（#861） ==
+ * == 头部检查去哪了 ==
  *
- * K2 的检查（含死斗场 → colosseum_kojo_2 岔路、助手调教跳过，见文件头）现在住在 `header_checks()`，由基类模板方法先查后分支。模块导出的 `kojo_message_com_2` 是薄壳，走基类的同一条路径，存量用例直调它来驱动检查本身，断言不变。
+ * K2 的检查（含死斗场 → colosseum_kojo_2 岔路、助手调教跳过，见文件头）现在住在 `header_checks`，由基类模板方法先查后分支。模块导出的 `kojo_message_com_2` 是薄壳，走基类的同一条路径，存量用例直调它来驱动检查本身，断言不变。
  */
 class KojoK2 extends KojoBase {
   /**
@@ -3184,7 +3184,7 @@ class KojoK2 extends KojoBase {
   }
 
   /**
-   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法（#861）。
+   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法。
    * 没有对应方法的指令静默返回 0，与拆分前没有命中分支一致。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
@@ -3281,8 +3281,8 @@ class KojoK2 extends KojoBase {
   }
 
   /**
-   * EVENTTRAIN：调教开始时的口上（#859 起由工厂按性格编号分发一次，
-   * 不再每个性格各注册一份处理器）。
+   * EVENTTRAIN：调教开始时的口上（由工厂按性格编号分发一次
+   * 不再每个性格各注册一份处理器。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
    */
@@ -3295,7 +3295,7 @@ class KojoK2 extends KojoBase {
     return eventend_k2(rand);
   }
 
-  // ===== 指令口上：一个 COM 一个方法（#861，由工厂按枚举反查）=====
+  // ===== 指令口上：一个 COM 一个方法（由工厂按枚举反查）=====
 
   /** COM 0：爱抚 */
   async com_0(rand) {
@@ -6867,7 +6867,7 @@ class KojoK2 extends KojoBase {
         ) {
           // 同一行输出：无后缀 PRINTFORM 连续不换行，
           // 末行 PRINTFORML 才收行。SIF ABL:31 >= 3 只护住
-          // 那一段——条件提到语句外当取值，文本留在输出语句里（#625）
+          // 那一段——条件提到语句外当取值，文本留在输出语句里
           const masturbation_note =
             (EraChara.get(target).abl.get(31) || 0) >= 3;
           await era.print(
@@ -6930,7 +6930,7 @@ class KojoK2 extends KojoBase {
         ) {
           // 同一行输出：无后缀 PRINTFORM/
           // PRINT 连续不换行，末行 PRINTFORML 才收行。前段工具档与
-          // ELSE 三档互斥——条件提到语句外当取值，文本留在输出语句里（#625）
+          // ELSE 三档互斥——条件提到语句外当取值，文本留在输出语句里
           const overwhelmed_by_tool =
             EraChara.get(target).tequip.get(11) ||
             EraChara.get(target).tequip.get(13) ||
@@ -6998,7 +6998,7 @@ class KojoK2 extends KojoBase {
           (EraChara.get(target).talent.get(89) ||
             (EraChara.get(target).abl.get(17) || 0) >= 5)
         ) {
-          // 同组的一整行（#625）
+          // 同组的一整行
           const masturbation_note =
             (EraChara.get(target).abl.get(31) || 0) >= 3;
           await era.print(
@@ -7059,7 +7059,7 @@ class KojoK2 extends KojoBase {
             EraChara.get(target).talent.get(76)) &&
           EraChara.get(target).param.get(5) >= PALAMLV[4]
         ) {
-          // 同组的一整行（#625）
+          // 同组的一整行
           const overwhelmed_by_tool =
             EraChara.get(target).tequip.get(11) ||
             EraChara.get(target).tequip.get(13) ||
@@ -7713,7 +7713,7 @@ class KojoK2 extends KojoBase {
 }
 
 /**
- * 兼容导出（#861）：口上测试直调本函数驱动头部检查与指令分支。
+ * 兼容导出：口上测试直调本函数驱动头部检查与指令分支。
  * 与工厂入口同一条路径：基类模板方法 → header_checks → select_com。
  * 适配器不是口上本体——指令口上的接线由工厂的 run_select_com 完成。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -7721,8 +7721,8 @@ class KojoK2 extends KojoBase {
  */
 const kojo_message_com_2 = async (rand) => new KojoK2(2).kojo_message_com(rand);
 
-// 模块装载即登记口上类（#859 起这是本模块唯一的启动副作用：分发按键查工厂，
-// 事件接线在 kojo-system.js 一处完成）。
+// 模块装载即登记口上类（这是本模块唯一的启动副作用：分发按键查工厂
+// 事件接线在 kojo-system.js 一处完成。
 register_kojo(2, KojoK2);
 
 module.exports = {

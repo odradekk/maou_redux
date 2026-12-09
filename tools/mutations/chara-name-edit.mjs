@@ -85,7 +85,7 @@ export default [
   {
     desc: 'M7985 nid_get_type 和名下界改错',
     file: 'ere/system/chara/chara-name-type.js',
-    find: '  if (nid < 200 || nid >= 2000) {\n    return 1; // 洋名（含男性洋名 [2000,2453)）',
+    find: '  if (nid < 200 || nid >= 2000) {\n    return 1; // 洋名（含男性洋名 [2000,2453)',
     replace:
       '  if (nid < 201 || nid >= 2000) {\n    return 1; // 洋名（含男性洋名 [2000,2453)）',
     tests: ['chara-name'],
@@ -473,7 +473,7 @@ export default [
   {
     desc: 'M8035 转发层 name_reset 不再调 cn_rebuild',
     file: 'ere/system/chara/char-make.js',
-    find: 'function name_reset() {\n  // cn_rebuild（#384 起真身）\n  cn_rebuild();\n}',
+    find: 'function name_reset() {\n  // cn_rebuild（真身）\n  cn_rebuild();\n}',
     replace: 'function name_reset() {\n  // cn_rebuild（#384 起真身）\n}',
     tests: ['chara-make'],
     must_mention: '转发目标自 #384 起是真身',

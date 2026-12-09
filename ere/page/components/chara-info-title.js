@@ -4,20 +4,19 @@
  * 两段是一体的：show_chara_info 开局无条件先打印标题行，页码 0/1 再打印
  * 状态块。等号线与年龄行只属前者。
  *
- * 有意偏离（各条都写了依据）：
  *   - 立绘分支不镜像：`立绘` 是旧引擎存档（SAVEDATA）里的开关，本项目没有对应设置，
  *     CHA_IMG 无引擎通道——kojo-dungeon-ravish.js 与 components/chara-bars.js
  *     同款处置。本文件只取无立绘分支（编号不带 12 空格前缀、年龄右对齐 48）；
  *   - 「同行拼接」改逐行：体力条后接体重/腰围文本本来占同一显示行，但引擎
  *     的 progress 格自带条后文字列且独占一整个 24 列网格，塞不进任意尾随
  *     文本，故体重/臀围两行各自成行。条与数值的语义面（chara-bars.js 的
- *     `(cur/max)`）不变，差的是排版；
+ *     `(cur/max)`不变，差的是排版；
  *   - 条后的对齐衬垫是 32 格字符条时代的对齐把戏，progress 格由引擎排版——
  *     与 chara-bars.js「名字后的全角对齐衬垫不镜像」同一条理由，不镜像；
  *   - 魔王判断化简为 `cid !== 0`：MASTER 是恒为 0 的角色号常量（page-chara-info.js
- *     同款精简）；
+ *     同款精简；
  *   - show_info_title 的身体数据生成按项目通例开成形参 `rand`（缺省真随机，
- *     用例显式注入）；
+ *     用例显式注入；
  *   - 受注任务名接 ere/system/dungeon/dungeon-quest.js 的既有 quest_select，本模块
  *     只做接入。
  */
@@ -70,7 +69,7 @@ function show_info_title(cid, rand = default_rand) {
   era.drawLine({ isSolid: true });
 
   // 名字：魔王（cid === 0）与其余角色在 ere 侧同源（callname:-1，
-  // 见 callname-utils 头注），仍按两个函数取以留住语义分野
+  // 见 callname-utils 头注，仍按两个函数取以留住语义分野
   const name = cid === 0 ? chara_name(cid) : chara_name(cid);
   const cells = [
     {
@@ -160,7 +159,7 @@ function getbit(bit) {
  * 整数部分右对齐宽 3。
  * @param {number} cid 角色 ID
  * @param {number} index CFLAG 下标（453 身高 / 454 体重 / 455 胸围 /
- *   456 腰围 / 457 臀围）
+ *   456 腰围 / 457 臀围
  * @returns {string}
  */
 function size_str(cid, index) {
@@ -179,17 +178,17 @@ function size_str(cid, index) {
  * @returns {Promise<void>}
  */
 async function show_block(cid) {
-  // 非魔王判断（化简见文件头）。三围行要用它；收行不镜像（#596 起——
-  // ere 的 print 自成一行，收行由引擎负责）
+  // 非魔王判断（化简见文件头）。三围行要用它；收行不镜像——
+  // ere 的 print 自成一行，收行由引擎负责
   const is_not_master = cid !== 0;
   const show_size = getbit(SETTING_BIT.SHOW_SIZE) && is_not_master;
 
   if (is_not_master) {
     // 一人称行：左对齐宽 26
     era.print(`一人称：${pad_display(self_call(cid), 26)}`);
-    // [8] 一人称重设：ere 的 input 只接受本轮已打印按钮的快捷键（#129），
-    // 输入 8 的路径必须由真按钮接入——用 printButton（#384 改名按钮同款
-    // 通例），按钮自成一行；正文不写 [8] 前缀（AGENTS.md 硬约束），
+    // [8] 一人称重设：ere 的 input 只接受本轮已打印按钮的快捷键
+    // 输入 8 的路径必须由真按钮接入——用 printButton（改名按钮同款
+    // 通例），按钮自成一行；正文不写 [8] 前缀（AGENTS.md 硬约束，
     // 尾部半角空格保留
     era.printButton('一人称重设 ', 8);
   }
@@ -240,7 +239,7 @@ async function show_block(cid) {
 
 /**
  * quest_select 的**惰性**取用：dungeon-quest.js 顶层 require 了
- * dungeon-battle.js，而后者顶层又 require 回 dungeon-quest（#178 的既有写法）；
+ * dungeon-battle.js，而后者顶层又 require 回 dungeon-quest（既有写法）
  * 本文件经 chara-make → page-chara-info-show 被更早拉进那条链时，顶层引入
  * 会把 dungeon-quest 变成半成品（dungeon-battle 捕到的 `quest_mod` 缺函数）。
  * 只有受注任务那一条支路用它，就在用到处取。

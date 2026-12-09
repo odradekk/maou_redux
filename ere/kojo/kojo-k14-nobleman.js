@@ -2,39 +2,38 @@
 /**
  * @file 貴公子口上 K14：EVENTTRAIN 主体 + 二回目以降 + 调教结束 +
  *       指令口上 + 兽奸/死斗场/NTR/处刑/博物馆/流放/肉便器/迎击奖惩等非调教
- *       入口（issue #245；「口上存在标志」一档随 #859 删除）。
+ *       入口（「口上存在标志」一档已删除）。
  *
  * == 角色设定 ==
  *
  * 男角色口上（ショタっ子～若者くらい，育ちがよく礼儀正しい；愛だと忠実な
- * 僕となり執事っぽくなる）。素質 174（貴公子）→ GET_KOJO_NUM = 114 →
+ * 僕となり執事っぽくなる）。素質 174（貴公子→ GET_KOJO_NUM = 114 →
  * 分发 key 14。K14 是「可男可女」的口上：全篇按 TALENT:122（男）与
  * CFLAG:70 性転換済（已变性）双分档，另有 TALENT:314 == 9（魔族）组合档。
  *
  * == 已性转（CFLAG:70）的跨域读 ==
  *
  * 性転換済（male→female 改造完成标志）由据点改造流程写入
- * （CFLAG:T:70 = 1），属主 stronghold（#832 已删除的 ownership 区段表
+ * （CFLAG:T:70 = 1），属主 stronghold（已删除的 ownership 区段表
  * "70-71"）。本文件全篇在「性転換済み」分支里**只读**它（与 TALENT:122 == 0
- * 一起判「原本是男人、现已变为女性的身体」），走
- * `EraChara.get(target).cflag.get(70)`（#829 起统一走开发套件动态访问器）。
+ * 一起判「原本是男人、现已变为女性的身体」，走
+ * `EraChara.get(target).cflag.get(70)`（统一走开发套件动态访问器）。
  *
  * == 整句日文残留（两处） ==
  *
  * 一处（愛+魔族化・性転換済み・調教前から魔族分档的过场白）与另一处
  * （DUNGEON_VICTORY_K14 臆病・悲観分档台词）两句是汉化未译的整句日文残留
  * （全库 PRINT 行仅此两处超过 7 个假名的整句）。词级整句译作简体对白
- * （tools/lang-table.js #245 收录）：WORD_MAP 的整句映射把
+ * （tools/lang-table.js收录）：WORD_MAP 的整句映射把
  * 日文原句对上 JS 译文，玩家可见文本由此统一为简体。
  *
- * == 空模板骨架（与 K9 DOG_KOJO_9 相同的判定，#251 先例） ==
+ * == 空模板骨架（K9 DOG_KOJO_9 相同的判定） ==
  *
  * kojo_message_com_14、dog_kojo_14、
  * colosseum_kojo_14、ntr_koujo_k14 与处刑
  * 六函数（EXUCUTION/MUSEUM/BANISHMENT/PUBLIC_EXUCUTION/GROTESQUE）
  * 全部是**未填写的模板骨架**——保留完整的分支状态机（各
- * SELECTCOM 与 CFLAG 计数器写入齐全），但 PRINTFORMW 均为空参数（
- * `PRINTFORMW ` 后无任何正文，合计 942 处）。这不是转换漏译——本文件
+ * SELECTCOM 与 CFLAG 计数器写入齐全），但 PRINTFORMW 均为空参数（* `PRINTFORMW ` 后无任何正文，合计 942 处。这不是转换漏译——本文件
  * 角色（貴公子/K14）就是只填了开头/结束/部分特殊指令口上、其余指令留空的
  * 模板残片；未填写的 PRINTFORMW 一律保留为 `await era.printAndWait('')`
  * （与 K9 相同，逐行核对确认，不补写台词）。
@@ -44,7 +43,7 @@
  *
  * self_kojo_k14 TFLAG:13 分派各支的 PRINTFORMW 亦全空
  * （调教后自慰/百合PLAY/朝口交/调教后性交/夜袭/卖却/妊娠发觉/生产/育儿室/
- * 亲离/死亡/寿命 十二支保留状态机骨架）。
+ * 亲离/死亡/寿命 十二支保留状态机骨架。
  *
  * == 未实现的功能段（相关分支不接入） ==
  *
@@ -54,43 +53,43 @@
  * - EVENTTRAIN 状态机没有崩坏（TALENT:9）分档，也没有「淫乱且魔族化」
  *   的组合档：这两类角色走链上其余分档。
  *
- * == 指令口上（#864） ==
+ * == 指令口上 ==
  *
  * 指令口上不再是一个按 SELECTCOM 逐段 if 的巨型函数：每个指令一个
  * `com_<编号>` 方法，由工厂的 `run_select_com` 按训练指令枚举
  * （`TRAIN_COMMAND` / `ADVANCED_TRAIN_COMMAND`）反查；共用读取面由
- * `bind_ctx(rand)` 提供，四道头部检查搬进 `header_checks()`。模块导出的
+ * `bind_ctx(rand)` 提供，四道头部检查搬进 `header_checks`。模块导出的
  * `kojo_message_com_14` 是薄壳，走基类模板方法（头部检查 → 指令方法）。
  *
  * SELECTCOM 114 不在训练指令枚举里（旧状态机遗留的一号，只在本文件出现）：
  * 工厂的指令方法表额外收录它，否则该分支随反查落空而静默——拆分前它只在
  * SELECTCOM 恰为 114 时命中，行为不变。
  *
- * 分片进度（issue #245 分片合入）：
+ * 分片进度（分片合入）
  *   S1（95a2ef6）：EVENTTRAIN/EVENTEND/K14_KOJO2/存在标志一对
- *      （其中存在标志一对已随 #859 删除，见文件头）。
+ *      （其中存在标志一对已随，见文件头）。
  *   S2（c6255cb）：KOJO_MESSAGE_COM_14 全篇（空模板骨架，525
  *     处空 PRINTFORMW；含穿环 SELECTCOM 87 的 piercing_state 读、P
- *     声明补写）。
+ *     声明补写。
  *   S3（本片）：DOG_KOJO_14/KOJO_MESSAGE_PALAMCNG_14
  *     （P1-P4/A 局部声明补写）/KOJO_MESSAGE_MARKCNG_14
  *     /SELF_KOJO_K14/DUNGEON_RYOUZYOKU_K14
  *     与 _AFTER_K14/BENKI_KOUJO_K14（填了
- *     常识改写与野外露出配信档，%SELF_CALL(A)% 转 self_call(a)）/
+ *     常识改写与野外露出配信档，%SELF_CALL(A)% 转 self_call(a)/
  *     DUNGEON_VICTORY_K14（含臆病档整句日文归一）/
  *     DUNGEON_ATTACK_K14/COLOSSEUM_KOJO_14。
  *     COM 检查的 DOG/COLOSSEUM CALL 由注释改真实调用。
  *   S4（本片）：NTR_KOUJO_K14（P 参数分档，CFLAG:650-657 旗
  *     标）+ 处刑系五入口（EXUCUTION/MUSEUM/BANISHMENT/PUBLIC_EXUCUTION/
- *     GROTESQUE，处分方式编号/500/510/520/530 分档空模板）+
+ *     GROTESQUE，处分方式编号/500/510/520/530 分档空模板+
  *     ENTERENEMY_KOUJO_K14（台词已填）+ GOHOUBI_REQUEST
  *     （按 CFLAG:A:504 要求奖赏分档，台词已填，%SAVESTR:A% →
- *     chara_name(a)）+ GOHOUBI_AFTER/OSIOKI
+ *     chara_name(a)+ GOHOUBI_AFTER/OSIOKI
  *     （读 TFLAG:18，choice 参数传入不使用）+ GOBI
  *     （语尾 PRINTFORM，ARG:0 分档 + 随机三选）。
  *   S5（本片）：全家族注册（key 14）+ main-loop require 接入。
  *
- * 这张工单无 SELL_MATURO_K0 调用（SELF_KOJO 卖却分支为空模板，无 CALL 行）。
+ * 本实现无 SELL_MATURO_K0 调用（SELF_KOJO 卖却分支为空模板，无 CALL 行）。
  */
 
 'use strict';
@@ -118,7 +117,7 @@ const k14_gohoubi_request_kojo = require('#/kojo/kojo-k14-nobleman/gohoubi-reque
 const k14_palamcng_kojo = require('#/kojo/kojo-k14-nobleman/palamcng.kojo');
 
 /**
- * 口上字典的四个文本替换键（#892）。取值与迁移前模板串里的插值逐字同源：
+ * 口上字典的四个文本替换键。取值与迁移前模板串里的插值逐字同源
  * %TARGET% = chara_name(target)、%SELF% = self_call(target)、
  * %SELF_FIRST% = self_call_first(target)、%MASTER% = chara_name(0)。
  * 条件分档用的键由各方法另加到同一个字典对象上（数字/布尔值，不进 %替换%）。
@@ -151,7 +150,7 @@ function kojo_dict(target) {
  *   - 淫乱（201<5 && 76 && !85）：201=5。
  *   - 爱（201<6 && 85）：男/已性转两档，201=6。
  *   - 爱+魔族化（314==9 && 201<8 && 85 && !76）：370==1（調教前
- *     から魔族）/370==2（調教後に魔族）/それ以外（陥落後に魔族）三档 ×
+ *     から魔族）/370==2（調教後に魔族）/それ以外（陥落後に魔族三档 ×
  *     男/已性转两分档，201=8。
  *   - 无崩坏（TALENT:9）分档：崩坏角色走链上其余分档（见文件头）。
  *   - 无助手（ASSI < 0）与其余（有助手，简易助手段未实现）都调
@@ -265,7 +264,7 @@ async function handle_train() {
     chara.talent.get(76) == 0
   ) {
     // 愛+魔族化（原作只有男/已性转两支写 201=8；自然女性身两支都不命中，
-    // 只画分割线、不推进计数器）
+    // 只画分割线、不推进计数器
     await k14_event_train_kojo['love-demon'](dict);
     if (
       chara.talent.get(122) ||
@@ -276,10 +275,10 @@ async function handle_train() {
     return 1;
   } else if (era_flag.assi < 0) {
     // 助手がいない場合は二回目以降へ
-    await k14_kojo2(); // CALL K14_KOJO2
+    await k14_kojo2();
   } else {
     // 口上のある助手が居ない場合は、通常の二回目以降の口上へ飛ぶ
-    await k14_kojo2(); // CALL K14_KOJO2
+    await k14_kojo2();
   }
 }
 
@@ -288,7 +287,7 @@ async function handle_train() {
  *
  * 分档（各带 FLAG:7 == 2 门槛）：反抗刻印Lv3（MARK:3==3）→ 屈服刻印
  * Lv0/1/2/3（MARK:2 按档，Lv2/3 各含男/已性转两分档）→ 淫乱（TALENT:76，
- * RAND:3 三选一随机台词）→ 爱（TALENT:85，RAND:3 三选一随机台词）。
+ * RAND:3 三选一随机台词）→ 爱（TALENT:85，RAND:3 三选一随机台词。
  *
  * @param {(n: number) => number} [rand] RAND:N 的随机源（缺省均匀随机）
  * @returns {Promise<number>} 0（TRYCALLFORM 不读返回值）
@@ -352,7 +351,7 @@ async function handle_end() {
 
 /**
  * dog_kojo_14：兽奸专用口上（KOJO_MESSAGE_COM_14 的
- * TEQUIP:89 检查 CALL 的本地函数，不进 family）。
+ * TEQUIP:89 检查 CALL 的本地函数，不进 family。
  *
  * 空模板骨架：SELECTCOM 0-10 等分支保留完整状态机与 CFLAG 计数器写入，
  * PRINTFORMW 全空（155 处）。
@@ -1212,8 +1211,8 @@ async function dog_kojo_14(rand) {
 
 /**
  * kojo_message_palamcng_14：参数变动口上（CFLAG:221-230
- * 首次超 Lv2/绝顶/处女丧失 事件口上）。本地 P/A 变量由复核补声明（见
- * 文件头 review 清单）。空模板（1 处填空除外），保留计数器写入。
+ * 首次超 Lv2/绝顶/处女丧失 事件口上。本地 P/A 变量由确认补声明
+ * 文件头 review 清单）。空模板（1 处填空除外，保留计数器写入。
  */
 async function kojo_message_palamcng_14(rand) {
   void rand;
@@ -1377,7 +1376,7 @@ async function kojo_message_palamcng_14(rand) {
 
 /**
  * kojo_message_markcng_14：刻印变动口上（TFLAG:21-24 == 3
- * 时各首次 Lv3 事件）。空模板骨架。
+ * 时各首次 Lv3 事件。空模板骨架。
  */
 async function kojo_message_markcng_14(rand) {
   void rand;
@@ -1428,7 +1427,7 @@ async function kojo_message_markcng_14(rand) {
  * self_kojo_k14：调教后自慰/百合/朝口交/调教后性交/夜袭/
  * 卖却/妊娠发觉/生产/育儿室/亲离/死亡/寿命 十二支（TFLAG:13 分派）——
  * 空模板骨架。Q 由调用方传入（AFTERTRAIN_MASTURBATION_CHECK 的
- * Q==1 百合/ Q==2 野犬 判定）。
+ * Q==1 百合/ Q==2 野犬 判定。
  */
 async function self_kojo_k14(ctx, rand) {
   void rand;
@@ -2037,7 +2036,7 @@ async function dungeon_attack_k14(ctx, rand) {
 
 /**
  * colosseum_kojo_14：死斗场专用口上（KOJO_MESSAGE_COM_14
- * 的 TEQUIP:55 检查 CALL 的本地函数，不进 family）。SELECTCOM 55/56 分支，
+ * 的 TEQUIP:55 检查 CALL 的本地函数，不进 family。SELECTCOM 55/56 分支，
  * 空模板骨架。
  */
 async function colosseum_kojo_14(rand) {
@@ -2120,7 +2119,7 @@ async function colosseum_kojo_14(rand) {
 
 /**
  * ntr_koujo_k14：NTR 再捕获口上。P 由调用方传入（1-7 =
- * NTR 场景编号，20 = 特殊），按 CFLAG:650-657 记录场景已演。空模板骨架。
+ * NTR 场景编号，20 = 特殊，按 CFLAG:650-657 记录场景已演。空模板骨架。
  * 首行 `SIF CFLAG:650 == 0 → CFLAG:650 = 1`（NTR 总标志开启）。
  */
 async function ntr_koujo_k14(rand, P) {
@@ -2311,7 +2310,7 @@ async function grotesque_koujo_k14(event_no) {
 
 /**
  * enterenemy_koujo_k14：勇者来袭时的迎击口上（ENTER_ENEMY
- * 调用）。按 TALENT 性格分档，台词已填。
+ * 调用。按 TALENT 性格分档，台词已填。
  */
 async function enterenemy_koujo_k14(ctx, rand) {
   void rand;
@@ -2348,7 +2347,7 @@ async function gohoubi_request_koujo_k14(cid) {
 /**
  * gohoubi_after_koujo_k14：战果奖赏口上（TARGET = A 后按
  * GET_KOJO_NUM 分派）。源直接读 TFLAG:18（choice 由调用方传入但不使用——
- * K14 与 K10 不同，源在函数体内读 TFLAG:18）。空模板骨架。
+ * K14 与 K10 不同，源在函数体内读 TFLAG:18。空模板骨架。
  */
 async function gohoubi_after_koujo_k14(cid, choice) {
   void choice;
@@ -2467,7 +2466,7 @@ async function osioski_koujo_k14(cid, choice) {
  * gobi_koujo_k14：语尾口上（ARG:0 分档 0-5）。
  *
  * 文字在常量表 ere/data/gobi-koujo-const.js 的 14 号行；这里只留分发族
- * 的注册点，行内拼接由调用方做（#570）。迁 .kojo 后这一层随族一起删。
+ * 的注册点，行内拼接由调用方做。迁 .kojo 后这一层随族一起删。
  *
  * @param {number} arg 情绪档位
  * @param {(n: number) => number} [rand] RAND:N 随机源（默认支三选一可注入）
@@ -2478,7 +2477,7 @@ function gobi_koujo_k14(arg, rand) {
 }
 
 /**
- * 指令口上共用的读取面（#862）：各 com_<编号> 方法按需取用。
+ * 指令口上共用的读取面：各 com_<编号> 方法按需取用。
  *
  * 与原巨型函数开头的局部变量同义，只是每次调用取一次当前状态。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -2491,25 +2490,25 @@ function bind_ctx(rand) {
 }
 
 /**
- * 貴公子的口上子类（#857，与 KojoK4 / KojoK19 同款：钩子各自转交本文件的口上本体）。
+ * 貴公子的口上子类（KojoK4 / KojoK19 同款：钩子各自转交本文件的口上本体）。
  *
  * 每个钩子都是**一行转交、实参原样透传**：迁移前族注册的第二参就是这些本体
  * （`benki_koujo_family.register(14, benki_koujo_k14)` 之类），所以调用形状与
  * 台词本体一字未动。本类因此成了「K14 在哪些时机说话」的唯一清单。
  *
- * == 指令口上为什么拆成方法（#864） ==
+ * == 指令口上为什么拆成方法 ==
  *
  * 原巨型 `kojo_message_com_14` 的函数体按 SELECTCOM 拆成 `com_<编号>` 方法：
  * 方法里只留原来 `if (era_flag.selectcom == N) { ... }` 的内部语句，分派由
- * `select_com()` 一行转交工厂的 `run_select_com`。同一编号的 TEQUIP
+ * `select_com` 一行转交工厂的 `run_select_com`。同一编号的 TEQUIP
  * 有/无两条链按原顺序合进同一个方法；四道头部检查按原顺序搬进
- * `header_checks()`。模块导出的 `kojo_message_com_14` 改成薄壳，走基类
+ * `header_checks`。模块导出的 `kojo_message_com_14` 改成薄壳，走基类
  * 模板方法，与工厂入口同一条路径。
  *
  * == 三处实参适配 ==
  *
  * `gohoubi_after_koujo` / `osioski_koujo` 的本体沿用三参旧形状（第一位是旧引擎的
- * 全局随机源，已不用），族的签名是 (cid, choice)；`gohoubi_request_koujo` 迁移前
+ * 全局随机源，已不用，族的签名是 (cid, choice)；`gohoubi_request_koujo` 迁移前
  * 注册的是零参闭包（本体不收实参）。三处原本都写在注册处，适配现在落在钩子上。
  */
 class KojoK14 extends KojoBase {
@@ -2530,12 +2529,12 @@ class KojoK14 extends KojoBase {
     }
 
     if (EraChara.get(target).tequip.get(89)) {
-      await this.dog_kojo(rand_n); // CALL DOG_KOJO_14
+      await this.dog_kojo(rand_n);
       return false;
     }
 
     if (EraChara.get(target).tequip.get(55)) {
-      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_14
+      await this.colosseum_kojo(rand_n);
       return false;
     }
 
@@ -2543,7 +2542,7 @@ class KojoK14 extends KojoBase {
   }
 
   /**
-   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法（#862）。
+   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法。
    * 没有对应方法的指令静默返回 0，与拆分前没有命中分支一致。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
@@ -2642,8 +2641,8 @@ class KojoK14 extends KojoBase {
   }
 
   /**
-   * EVENTTRAIN：调教开始时的口上（#859 起由工厂按性格编号分发一次，
-   * 不再每个性格各注册一份处理器）。
+   * EVENTTRAIN：调教开始时的口上（由工厂按性格编号分发一次
+   * 不再每个性格各注册一份处理器。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
    */
@@ -5300,7 +5299,7 @@ class KojoK14 extends KojoBase {
   /** COM 87：穿环 */
   async com_87(rand) {
     const { target } = bind_ctx(rand);
-    const P = piercing_state.p; // 跨 CALL TRAIN_MESSAGE_B 存活的全局单字母变量 P（com87() 写入，见 piercing-state.js，K7/K10 已有先例）
+    const P = piercing_state.p; // 跨 CALL TRAIN_MESSAGE_B 存活的全局单字母变量 P（com87 写入，见 piercing-state.js，K7/K10 已有先例）
 
     if (EraChara.get(target).cflag.get(348) == 0) {
       if (era_flag.assi > 0 && era_flag.assiplay) {
@@ -5721,7 +5720,7 @@ class KojoK14 extends KojoBase {
   }
 }
 /**
- * 兼容导出（#862）：口上测试直调本函数驱动头部检查与指令分支。
+ * 兼容导出：口上测试直调本函数驱动头部检查与指令分支。
  * 与工厂入口同一条路径：基类模板方法 → header_checks → select_com。
  * 适配器不是口上本体——指令口上的接线由工厂的 run_select_com 完成。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -5730,8 +5729,8 @@ class KojoK14 extends KojoBase {
 const kojo_message_com_14 = async (rand) =>
   new KojoK14(14).kojo_message_com(rand);
 
-// 模块装载即登记口上类（#859 起这是本模块唯一的启动副作用：分发按键查工厂，
-// 事件接线在 kojo-system.js 一处完成）。
+// 模块装载即登记口上类（这是本模块唯一的启动副作用：分发按键查工厂
+// 事件接线在 kojo-system.js 一处完成。
 register_kojo(14, KojoK14);
 
 module.exports = {

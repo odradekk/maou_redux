@@ -1,6 +1,6 @@
 /**
- * @file 日程推进 EVENTNEXTDAY 与翌朝事件 EVENTNEWDAY（issue #115 起步，
- * #400（N16）扩成全路径）。
+ * @file 日程推进 EVENTNEXTDAY 与翌朝事件 EVENTNEWDAY（issue 步
+ * 扩成全路径。
  *
  * 调用关系：
  *   - EVENTNEXTDAY 由 #PRI 档在日推进时调用（先于 DAY:0 += 1）
@@ -8,36 +8,36 @@
  *   - EVENTNEWDAY 由普通档在日推进回合（TIME==0）调用
  *     ——ere/system/turnend-settle.js；
  *   - MAOU_TENSHIN 另由 EVENTEND 的魔王倒下分支调用——ere/event/event-end.js；
- *   - MAOU_KOUHO 的另一处调用点在 charadead_check 内（自 #548 起为真身，
- *     ere/event/event-aftertrain.js）。
+ *   - MAOU_KOUHO 的另一处调用点在 charadead_check 内（为真身
+ *     ere/event/event-aftertrain.js。
  *
- * 移植说明：
+ * 实现说明：
  *   - 熏香洗濯链、出产三 CALL、running_cost、sometimes_she_comes_back、
  *     誕生日、特定日付这些调用点目前没有接入——其中 running_cost 与
- *     sometimes_she_comes_back 本体已移植并导出，直接驱动可测（调用点
- *     仍留注释）。
- *   - 指针不落（#5 决议第六条）：旧引擎用 TARGET/COUNT/全局 A-Z 在函数间传值，
+ *     sometimes_she_comes_back 本体已实现并导出，直接驱动可测（调用点
+ *     仍留注释。
+ *   - 指针不落：旧引擎用 TARGET/COUNT/全局 A-Z 在函数间传值
  *     ere 侧一律显式传参；本文件内需要时改 era_flag.target 并在轮末还原
  *     （dog_walk 的 SAVE_TARGET 同款）。
  *   - 角色名/称呼的读数源是 callname 表（utils/callname-utils.js，本作
- *     里 = 名前）；角色姓名播报一律 chara_name(cid)。
+ *     里 = 名前；角色姓名播报一律 chara_name(cid)。
  *   - EVENTNEWDAY 的影寿命循环（TALENT:292 魔王之影）当前
- *     不可达（292 无写入路径）——按「登记不占位」处理（#119 KYOTEN_EVENT
- *     先例）：代码留接入注释，执行到也不输出。影角色票实现时补真身。
+ *     不可达（292 无写入路径）——按「登记不占位」处理（KYOTEN_EVENT
+ *     先例：代码留接入注释，执行到也不输出。影角色票实现时补真身。
  *   - 处女条件与注释「处女の場合善恶值上昇」的字面语义相反——条件按原样保留，
  *     以注释存疑。
  *   - running_cost 的人气梯子升序书写，70/90 两支不可达；
  *     maou_kouho 的内层重扫净效果是「最后一个候补胜出」——两处书写瑕疵
  *     书写瑕疵都照写并在各自 JSDoc 里写明证明。
  *   - 调教期专表的读写在调教外会失效（EraElectron 的 tflag/tequip/palam 随
- *     endTrain 删除）：TFLAG:13/14 走 game.train 的调教外通道，TEQUIP:35
+ *     endTrain 删除：TFLAG:13/14 走 game.train 的调教外通道，TEQUIP:35
  *     （安全套）改函数内局部，欲情读调教结束时存下的 CFLAG:668
  *     （system/train/train-end.js 的 save_train_desire）——三处各自在使用点
  *     旁记了数据来源。
  *   - 三处 `[0] - 好的 / [1] - 不要` 式选项
- *     升格为 `era.printButton`（PR #53 通则，正文不写 [编号] 前缀；#572）。
+ *     升格为 `era.printButton`（正文不写 [编号] 前缀）。
  *     随之「其余值 GOTO INPUT_LOOP」的重问支没有受理面（引擎按白名单拒收），
- *     已随 #953 删除（三处都只剩一次 input）。
+ *     已随 （三处都只剩一次 input）。
  */
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
@@ -54,8 +54,7 @@ const kojo_event = require('#/utils/self-kojo-event');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
-// 三张跨边的被调方，皆由并行票交付、这张工单只接入（各自的调用点
-// 见下方 run_event_nextday 里的调用处）
+// 见下方 run_event_nextday 里的调用处
 const { aphrodisiac_addict } = require('#/event/event-addict');
 const { sabbath, sabbath_day } = require('#/event/event-sabbath');
 const { tax_get } = require('#/system/stronghold/tax');
@@ -74,7 +73,7 @@ const { ntr_video } = require('#/system/ntr');
 const { karma, faith } = require('#/system/chara/chara-stats');
 const pregnancy_mod = require('#/system/chara/chara-pregnancy');
 const summon_mod = require('#/system/dungeon/monster-summon');
-// H8（#177）起 DUNGEON_ROOM_DAY 真身：设施日结算（商店街税入 + 牧场）。
+// 起 DUNGEON_ROOM_DAY 真身：设施日结算（商店街税入 + 牧场）。
 // 随机源不注入（缺省 Math.random）——日结算的税额掷与迷宫推进的随机源
 // 同属一个全局随机序列，ere 侧各自缺省即等价
 const room_day_mod = require('#/system/dungeon/dungeon-room');
@@ -98,8 +97,8 @@ function mark_name(n) {
  * event_futa_f：不思議の根（TALENT:326）持有者的扶她化确认。
  *
  * 三路分支：0 = 得到【扶她】+【童贞】并清【肉芽诅咒】、
- * 1 = 放弃并只清【肉芽诅咒】、其余 = 重问（#400 落真身，
- * 由日程推进的 `TALENT:326 == 1 && EXP:20 >= 150` 支触发）。
+ * 1 = 放弃并只清【肉芽诅咒】、其余 = 重问（落真身
+ * 由日程推进的 `TALENT:326 == 1 && EXP:20 >= 150` 支触发。
  *
  * @param {number} cid 角色 ID（角色循环的当前目标）
  */
@@ -107,8 +106,8 @@ async function event_futa_f(cid) {
   const name = chara_name(cid);
   era.print('（呃…这是什么？）');
   era.print(`${name}要【${talent_name(121)}】化吗？`);
-  // 两行选项 → 按钮（PR #53 通则，#572）。本屏只印 0/1，两支各有出口，
-  // 原先「其余值 → 重印询问行」的回边没有受理面（#953）
+  // 两行选项 → 按钮。本屏只印 0/1，两支各有出口
+  // 原先「其余值 → 重印询问行」的回边没有受理面
   era.printButton('- 好的', 0); // （正文的 `- ` 是既有文案）
   era.printButton('- 不要', 1);
   if ((await era.input()) === 0) {
@@ -208,7 +207,7 @@ async function running_cost() {
  * sometimes_she_comes_back：死掉的奴隶偶尔回归。
  *
  * **目前没有调用点**（`;CALL SOMETIMES_SHE_COMES_BACK`、
- * `;D = 0` / `;SIF D` / `;RETURN 1` 全被注释掉），ere 侧保持不调用；本函数导出
+ * `;D = 0` / `;SIF D` / `;RETURN 1` 全被注释掉，ere 侧保持不调用；本函数导出
  * 供测试直接驱动，返回值即经全局 D 回传的「有人归来」标志。
  *
  * 一次只回来一人：扫到第一个「体力 0」的非 0 号角色即复位
@@ -238,24 +237,24 @@ async function sometimes_she_comes_back() {
       era.print('哎呦我的妈！葱油炒蛋花！');
       era.print(`${name}好像什么事都没发生一样，循例进行上午的请安。`);
       era.print(''); // PRINTL（空行）
-      await era.waitAnyKey(); // WAIT
+      await era.waitAnyKey();
       era.print(`${name}回归了……`);
       era.drawLine();
-      await era.waitAnyKey(); // WAIT
+      await era.waitAnyKey();
       return 1; // 一度に帰ってくるのは一人ずつ
     }
   }
   return 0;
 }
 
-/** GETCHARA(n) 的等价物：在场返回角色号（= cid，#21 扁平化），不在场 -1 */
+/** GETCHARA(n) 的等价物：在场返回角色号（= cid，扁平化），不在场 -1*/
 function get_chara(no) {
   return era.getAddedCharacters().includes(no) ? no : -1;
 }
 
 /**
  * 朝フェラ候选的过滤 + 适性值 A（两个调用点共用同一段
- * 筛选块）。七条排除检查任一命中即返回 null；通过则回 A：
+ * 筛选块。七条排除检查任一命中即返回 null；通过则回 A：
  * `A = 精液中毒(ABL:32)`，再按五项素质各加减 1。
  *
  * @param {number} cid 角色 ID（角色循环的当前角色）
@@ -294,12 +293,12 @@ function fellatio_aptitude(cid) {
   if (EraChara.get(cid).talent.get(63)) a += 1; // 献身的
   if (EraChara.get(cid).talent.get(76)) a += 1; // 淫乱
   if (EraChara.get(cid).talent.get(85)) a += 1; // 爱慕
-  return a > 0 ? a : null; // SIF A > 0
+  return a > 0 ? a : null;
 }
 
 /**
  * 持有检查（COMABLE 各段的「ITEM:x == 0 && NOITEM == 0」共形，
- * system/train/com-sm.js 同款）——**道具持有**为真时任一项成立。
+ * system/train/com-sm.js 同款——**道具持有**为真时任一项成立。
  * @param {number} i 道具编号
  * @returns {boolean}
  */
@@ -419,7 +418,7 @@ function virgin_offer_score(cid, rand) {
 
 /**
  * 亲族关系编码 → CFLAG:15 的九档映射（两张
- * 同构表，后者是魔王侧）。表驱动等价于 ELSEIF 链：按顺序取首个命中。
+ * 同构表，后者是魔王侧。表驱动等价于 ELSEIF 链：按顺序取首个命中。
  * @param {number} relation TFLAG:14
  * @param {boolean} is_male 对应角色的男人素质
  * @param {boolean} master_side 魔王侧（表号不同）
@@ -459,11 +458,10 @@ function first_experience_code(relation, is_male, master_side) {
  * 结构：十条准入检查（`virgin_offer_blocked`）→ 判定值 S（`virgin_offer_score`，
  * S ≤ 0 即不发生）→ 询问（INPUT 循环，非 0/1 重问）→ 拒绝支（顺从 -2 带下限、
  * 收回贞操带钥匙、一次限定落 CFLAG:62）→ 破处支（安全套二问、经验与珠结算、
- * 初体验记录、亲族关系编码）→ 收尾。
+ * 初体验记录、亲族关系编码→ 收尾。
  *
  * **跨边（不在位）**：`CALL IN_VAGINA_M_TO_T` /
  * `CALL CONCEPTION_CHECK_M_TO_T` 属妊娠判定的并行票交付内容
- * （#401），这张工单不接入。
  *
  * @param {(n: number) => number} [rand] 随机源
  * @returns {Promise<number>} 1 = 献上成立、0 = 未发生/被拒
@@ -483,8 +481,8 @@ async function offervirgin_check(rand = default_rand) {
   // TEQUIP:35（安全套使用フラグ）在 EraElectron 里
   // 是**调教期专表**：三段寻址在调教外被引擎静默丢弃，写不进去也读不回来。
   // 该变量用途全程在本函数内（置 0 → 也许置 1 → 判一次 → 复位 0），与 TFLAG
-  // 同属「调教外借调教期变量」的情形，改由函数内局部承载（#5：临时变量按
-  // JS 局部处理），语义与在引擎里可执行的等价物一致。
+  // 同属「调教外借调教期变量」的情形，改由函数内局部承载（临时变量按
+  // JS 局部处理，语义与在引擎里可执行的等价物一致。
   let condom = 0; // TEQUIP:35 = 0
   await era.printAndWait('＜奉献处女＞'); // printw
   era.print(`一天又过去了，${master}正准备上床睡觉，`);
@@ -505,8 +503,8 @@ async function offervirgin_check(rand = default_rand) {
   }
 
   era.print(`要夺取${name}的处女吗？`);
-  // 两行选项 → 按钮（PR #53 通则，#572）；本屏只印 0/1，原先「其余值 →
-  // 重问」的回边没有受理面（#953）
+  // 两行选项 → 按钮；本屏只印 0/1，原先「其余值 →
+  // 重问」的回边没有受理面
   era.printButton('- 等你很久了！', 0);
   era.printButton('- 继续等着吧你……', 1);
   const answer = await era.input();
@@ -533,9 +531,9 @@ async function offervirgin_check(rand = default_rand) {
   }
 
   if (era_item.condom.count) {
-    // 安全套二问（本屏只印 0/1，原先「非 1 → 重问」的回边没有受理面，#953）
+    // 安全套二问
     era.print('要使用安全套吗？');
-    // 两行选项 → 按钮（PR #53 通则，#572）
+    // 两行选项 → 按钮
     era.printButton('- 安全第一！', 0);
     era.printButton('- 中出最高！', 1);
     if ((await era.input()) === 0) {
@@ -547,7 +545,7 @@ async function offervirgin_check(rand = default_rand) {
   }
 
   era.print(`${name}将处女奉献给了${master}……`);
-  await era.printAndWait('【处女丧失】'); // PRINTW
+  await era.printAndWait('【处女丧失】');
   EraChara.get(cid).talent.set(0, 0); // TALENT:0 = 0
 
   if (EraChara.get(cid).talent.get(273)) {
@@ -577,9 +575,9 @@ async function offervirgin_check(rand = default_rand) {
   if (condom === 0) {
     // 膣内射精チェック。IN_VAGINA_M_TO_T/CONCEPTION_CHECK_M_TO_T
     // 真身早已随 event-pregnancy.js 的 PAIRS 通用表实现（'m_to_t' 那一档，
-    // 供 in_vagina_all/conception_check_all 复用），只是这个调用点一直没接
+    // 供 in_vagina_all/conception_check_all 复用，只是这个调用点一直没接
     // 上、留着占位——era_flag.target 此刻正是 cid（本函数开头 `const cid =
-    // era_flag.target`），两个函数按 TARGET 隐式取人，直接调用即可（#406）
+    // era_flag.target`，两个函数按 TARGET 隐式取人，直接调用即可
     EraChara.get(cid).cflag.set(101, 30); // CFLAG:101 = 30
     in_vagina_m_to_t(rand);
     conception_check_m_to_t(rand);
@@ -587,7 +585,7 @@ async function offervirgin_check(rand = default_rand) {
   condom = 0; // TEQUIP:35 = 0
 
   // 親族関係の判定。TFLAG:14 只在调教期存在（EraElectron 的
-  // tflag 表随 endTrain 删除），本链跑在日循环里——经 game.train 的调教外
+  // tflag 表随 endTrain 删除，本链跑在日循环里——经 game.train 的调教外
   // 通道承载（utils/self-kojo-event 的 with_relation_event）
   era_flag.player = 0; // PLAYER = MASTER（MASTER 恒 0）
   const relation = await kojo_event.with_relation_event(() => incest(cid, 0));
@@ -637,7 +635,7 @@ async function offervirgin_check(rand = default_rand) {
 
 /**
  * 夜这い候选的过滤 + OK_FLAG（两个调用点共用同一段
- * 筛选块）。十条排除检查任一命中即 null；通过则回
+ * 筛选块。十条排除检查任一命中即 null；通过则回
  * `OK_FLAG = 性交中毒 + 七项素质加减`，≤ 0 视为不合格。
  *
  * @param {number} cid 角色 ID（角色循环的当前角色）
@@ -716,11 +714,11 @@ function night_ok_flag(cid) {
  * night_stalking_check：性交中毒者的夜这い。
  *
  * 两趟筛选逐字相同（一趟数合格人数 LOCAL:1、一趟按
- * `RAND:(LOCAL:1)` 抽当番），故共用 `night_ok_flag`。合格者为零即早退；
+ * `RAND:(LOCAL:1)` 抽当番，故共用 `night_ok_flag`。合格者为零即早退；
  * 选中后先打来访播报，再以事件码 5（TFLAG:13）在调教外调 SELF_KOJO，
  * 随后按「V 使用标志」二分：V 支写 EXP:0/5 + JUEL:1/4/5，肛门支写
  * EXP:1/5 + JUEL:2/4/5，PLAY = 性交中毒 + 感覚三档加成（≤4 → +1、
- * ==5 → +2、≥6 → +4）。
+ * ==5 → +2、≥6 → +4。
  *
  * @param {(n: number) => number} [rand] 随机源
  * @returns {Promise<number>} 1 = 有人来访、0 = 无人
@@ -742,7 +740,7 @@ async function night_stalking_check(rand = default_rand) {
     if (ok !== null) pool.push(cid);
   }
   if (pool.length === 0) {
-    return 0; // SIF LOCAL:1 == 0
+    return 0;
   }
 
   let index = rand(pool.length); // LOCAL:2 = RAND:(LOCAL:1)
@@ -753,7 +751,7 @@ async function night_stalking_check(rand = default_rand) {
   era.print(
     `调教结束后，${chara_nickname(0)}正准备上床就寝，${name}突然跑到房间里来。`,
   );
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
 
   era_flag.target = target; // TARGET = NIGHT_TARGET
   await kojo_event.with_self_kojo_event(5, () =>
@@ -761,7 +759,7 @@ async function night_stalking_check(rand = default_rand) {
   ); // TFLAG:13 = 5 / CALL SELF_KOJO
 
   // Ｖ使用フラグ（男人 / 处女 / 贞操带 / 贞操封印 / A 感覚压过 V
-  // 任一成立即走肛门支）
+  // 任一成立即走肛门支
   let use_v = 1;
   if (EraChara.get(target).talent.get(122)) use_v = 0;
   if (EraChara.get(target).talent.get(0)) use_v = 0;
@@ -833,7 +831,7 @@ async function night_stalking_check(rand = default_rand) {
  * dog_walk：遛狗。
  *
  * 当番选取按**加入序下标**（`DOG_WALKING = RAND:(CHARANUM - 1)`，取
- * 0..CHARANUM-2——加入序最后一个角色永远不会被随机选中，旧引擎如此），
+ * 0..CHARANUM-2——加入序最后一个角色永远不会被随机选中，旧引擎如此，
  * 再经三条调整检查退回 0 号位（魔王自己带狗散步）。选出后按
  * `PLAY = 兽奸中毒 + 牝犬×2 + 动物耳 + 喜欢动物` 与
  * `OPEN = -2 + 露出癖 + 露出狂 + 爱表现` 决定交尾/口交/耻情三支。
@@ -841,7 +839,7 @@ async function night_stalking_check(rand = default_rand) {
  * 读法：`TARGET = DOG_WALKING` 后由
  * 角色名/服装两处消费，尾部 `TARGET = SAVE_TARGET` 还原——ere 侧同样
  * 在体内改 `era_flag.target` 再还原（本轮内改、轮末还原，可见范围与旧引擎
- * 一致）。NO_SEX（处女/私处封印/贞操带）与 !NO_SEX 的两支只差「交尾 vs
+ * 一致）。NO_SEX（处女/私处封印/贞操带与 !NO_SEX 的两支只差「交尾 vs
  * 口交」，经验/珠的写法各不相同。
  *
  * @param {(n: number) => number} [rand] 随机源
@@ -875,7 +873,7 @@ async function dog_walk(rand = default_rand) {
   ) {
     walking = 0;
   }
-  era.print(''); // PRINTL
+  era.print('');
 
   const cid = picked();
   era_flag.target = cid; // TARGET = DOG_WALKING
@@ -971,7 +969,7 @@ async function dog_walk(rand = default_rand) {
  * **L 的初值（有意偏差，写明理由）**：导管支的四处 `JUEL:L:8/9/4` 用的
  * 是全局 L，而本函数自始至终没有给 L 赋值——它在旧引擎里是上一个调用者留下
  * 的值（紧邻的 morning_fellatio 会写 L），在 EreElectron 侧没有跨函数
- * 残留的全局量（#5 决议：A-Z 按 JS 局部处理）。本移植取初值 0
+ * 残留的全局量（A-Z 按 JS 局部处理）。本实现取初值 0
  * （即 0 号位，魔王），不复刻残留，也不擅自改成 COUNT（那样会改变现有行为）。
  *
  * @param {(n: number) => number} [rand] 随机源
@@ -1085,7 +1083,7 @@ async function onesho(rand = default_rand) {
       era.print(`${era.get('expname:31') ?? ''}＋1`);
       era_flag.target = cid; // TARGET = COUNT
       // 汚れた衣類の洗濯（调教外通道：soiling 的返回值喂给
-      // aftertrain_cloth 的 soiled_mask，见 cloth.js 文件头）
+      // aftertrain_cloth 的 soiled_mask，见 cloth.js 文件头
       const mask = await soiling_cloth_no1(cid, { in_train: false });
       await aftertrain_cloth(cid, mask);
       if ((EraChara.get(cid).cflag.get(1) || 0) !== 0) {
@@ -1147,7 +1145,7 @@ async function morning_fellatio(rand = default_rand) {
     }
   }
   if (candidates.length === 0) {
-    return 0; // SIF F == 0
+    return 0;
   }
 
   let e = rand(candidates.length); // E = RAND:F
@@ -1195,8 +1193,8 @@ async function morning_fellatio(rand = default_rand) {
  * 内层重扫（`$MAOUCHANGE` / `FOR TEMPMAOU, TEMP, CHARANUM`）只在找到
  * `CFLAG:TEMPMAOU:2` 更大的候补时把 TEMP 往**更靠后**的候补上挪——于是每次
  * 外层迭代的终点都落在「该候补及其之后的最大者」，而最后一次迭代的候补身后
- * 再无候补，TEMP 必然停在自己身上。内层重扫因此不构造（#405 event-sabbath
- * 「可证死代码不构造」同款；它是拿来比较好感度的写法，实际不可达）。
+ * 再无候补，TEMP 必然停在自己身上。内层重扫因此不构造（event-sabbath
+ * 「可证死代码不构造」同款；它是拿来比较好感度的写法，实际不可达。
  *
  * 0 号位（魔王）不在候选面内（`FOR COUNT, 1, CHARANUM`）。
  */
@@ -1211,7 +1209,7 @@ function maou_kouho() {
     }
   }
   if (temp) {
-    era_exflag.next_maou = temp; // SIF TEMP / EX_FLAG:3 = TEMP
+    era_exflag.next_maou = temp;
   }
 }
 
@@ -1219,9 +1217,9 @@ function maou_kouho() {
  * sengen_video_de：水晶球投放的每日结算。
  *
  * 流行过时倒计时必减 1；另有 2/3 概率让流行度减 1（`SIF RAND:3` 是非零即
- * 真，RAND:3 取值 0..2）。任一降到 0 以下即两者清零——这里写了**两段同款
+ * 真，RAND:3 取值 0..2。任一降到 0 以下即两者清零——这里写了**两段同款
  * 的 IF**，第二段在多数情况下只是重写同一对值，照写不擅自合并（两段各自
- * 是独立的清零条件，合并会改变边界行为）。
+ * 是独立的清零条件，合并会改变边界行为。
  *
  * 无输出、无交互、零 CALL；每日调用，
  * 调用点在 run_event_nextday 内。
@@ -1251,17 +1249,17 @@ function sengen_video_de(rand = default_rand) {
  * 另一个人」只能靠把身体数据换进 0 号槽来表达——这正是 TRANSFER_SOUL 的手法
  * （chara-soul-transfer.js 的 `swap_chara(0, cid)` 同款），ELSE 支走的就是它。
  *
- * 两处由该等价物带出的落点（都在注释里写明，不是漏移植）：
+ * 两处由该等价物带出的落点（都在注释里写明，不是漏实现）：
  *   - `EX_FLAG:0 = MASTER` 记的是「旧魔王身体所在的槽位」。旧引擎里
  *     那是 0（指针改指 17 后旧魔王仍在 0 号位），ere 侧互换后旧魔王的身体落在
  *     cid 上，故写 cid——CHARA_INFO 的排名循环拿它剔除旧魔王（COUNT ==
- *     EX_FLAG:0），写 0 会剔掉刚继位的新魔王；
+ *     EX_FLAG:0，写 0 会剔掉刚继位的新魔王；
  *   - 紧随其后的 `EX_TALENT:(EX_FLAG:3):200 = 1`（魔王标记）与候补标记清零
  *     在互换**之后**写 0 号位：互换已把候补的数据换进 0 号槽，
  *     `(EX_FLAG:3)` 指的就是「刚成为魔王的这个人」。
  *
  * @param {(n: number) => number} [rand] 随机源（透传给 TRANSFER_SOUL；
- *   本函数自身不掷随机）
+ *   本函数自身不掷随机
  * @returns {Promise<void>}
  */
 async function event_maou_tenshin(rand = default_rand) {
@@ -1292,7 +1290,7 @@ async function event_maou_tenshin(rand = default_rand) {
     }
   } else {
     EraChara.get(candidate).ex_talent.set(3, 0);
-    await transfer_soul(candidate, 1, rand); // CALL TRANSFER_SOUL, EX_FLAG:3, 1
+    await transfer_soul(candidate, 1, rand);
     era_exflag.prestige -= 15;
   }
 }
@@ -1368,7 +1366,7 @@ async function event_morasi(cid) {
 
 /**
  * 幼儿退行清空的素质序号（13 个独立 `IF TALENT:n`
- * 块，逐个「有才清」，故表驱动与逐块展开等价）。
+ * 块，逐个「有才清」，故表驱动与逐块展开等价。
  */
 const YOUJI_CLEARED_TALENTS = [
   20, 21, 22, 24, 26, 27, 30, 32, 34, 35, 37, 55, 93,
@@ -1414,7 +1412,7 @@ async function event_youji(cid) {
  */
 async function run_event_nextday() {
   // 全角色素质变化检查（FOR NEXTDAY_COUNT, 1, CHARANUM 跳过 0 号
-  // 位；入口的 SIF CONTINUE 是死代码——1 起永不为 0，不模拟）
+  // 位；入口的 SIF CONTINUE 是死代码——1 起永不为 0，不模拟
   for (const cid of era.getAddedCharacters()) {
     if (cid === 0) {
       continue;
@@ -1484,8 +1482,8 @@ async function run_event_nextday() {
       }
     }
 
-    // 媚药中毒 / 灵魂错位（无条件调用）——两者皆真身：#405 落
-    // ere/event/event-addict.js 与 chara-soul-transfer.js，#400 接入
+    // 媚药中毒 / 灵魂错位（无条件调用）——两者皆真身：落
+    // ere/event/event-addict.js 与 chara-soul-transfer.js
     await aphrodisiac_addict(cid);
     soul_dislocation(cid);
   }
@@ -1506,8 +1504,8 @@ async function run_event_nextday() {
   await pregnancy_mod.ninsin_main();
 
   // 出産日播报（FOR LOCAL, 0, CHARANUM 含 0 号位；妊娠 153 / 育儿
-  // 中 154；三个 CALL 目前没有调用点（被注释掉），保持不调用——只剩分隔线）。
-  // CFLAG:110 出産日の属主即 event 域（#832 已删除的 ownership 区段表），域内
+  // 中 154；三个 CALL 目前没有调用点（被注释掉），保持不调用——只剩分隔线。
+  // CFLAG:110 出産日の属主即 event 域（已删除的 ownership 区段表），域内
   // 直读；写点在妊娠系统，本处只读比较
   for (const cid of era.getAddedCharacters()) {
     if (
@@ -1540,10 +1538,10 @@ async function run_event_nextday() {
     }
   }
 
-  // 着衣洗濯（调用点被注释掉，不移植）
+  // 着衣洗濯（调用点被注释掉，不实现）
 
   // 处女献上检查（REPEAT 跳过 0 号位；SIF COUNT == 0 在这里有
-  // 意义——COUNT 从 0 起）
+  // 意义——COUNT 从 0 起
   for (const cid of era.getAddedCharacters()) {
     if (cid === 0) {
       continue;
@@ -1556,11 +1554,11 @@ async function run_event_nextday() {
   // 性交中毒夜這い检查（无条件）
   await night_stalking_check();
 
-  // 運営費（调用点被注释掉，不移植）
+  // 運営費（调用点被注释掉，不实现）
 
-  // 指輪と召喚（CURSE_EQUIP_RING #174 起真身）/ :123 召喚（参数 0）/
-  // 设施効果（均无条件；DUNGEON_ROOM_DAY #177 起真身——商店街税入
-  // 与牧场结算，九层房间表 FLAG:350-358 全 0 的世界零输出零随机消费）
+  // 指輪と召喚（CURSE_EQUIP_RING 真身）/:123 召喚（参数 0）/
+  // 设施効果（均无条件；DUNGEON_ROOM_DAY 真身——商店街税入
+  // 与牧场结算，九层房间表 FLAG:350-358 全 0 的世界零输出零随机消费
   await curse_equip_ring();
   await summon_mod.summon_monster(0);
   await room_day_mod.dungeon_room_day();
@@ -1571,14 +1569,14 @@ async function run_event_nextday() {
       continue;
     }
 
-    await pillory(); // #400 起真身（ere/event/event-nextday-pillory.js）
-    await sabbath(cid); // #405 真身（event-sabbath.js），#400 接入
+    await pillory(); // 真身（ere/event/event-nextday-pillory.js）
+    await sabbath(cid); //真身（event-sabbath.js）
     await sabbath_day(cid);
     await ntr_video(cid);
     await event_video_day(cid);
 
     // 善恶值随机变动（KARMA 四支；第一支条件是非处女——与
-    // 注释「处女の場合」的字面语义相反，条件按原样保留，见文件头）
+    // 注释「处女の場合」的字面语义相反，条件按原样保留，见文件头
     if (!(EraChara.get(cid).talent.get(0) || 0) && default_rand(3) === 0) {
       karma(cid, 1);
     }
@@ -1615,55 +1613,51 @@ async function run_event_nextday() {
   }
 
   // 税収 / 水晶球投放结算 / 确定魔王候补（均无条件）
-  await tax_get(); // #396 真身（system/stronghold/tax.js），#400 接入
-  sengen_video_de(); // #502 真身（本文件）
+  await tax_get(); //真身（system/stronghold/tax.js）
+  sengen_video_de(); //真身（本文件）
   maou_kouho();
-
-  // RETURN 1
 }
 
 /**
  * 翌朝事件（EVENTNEWDAY，普通档日推进回合 TIME==0 时调用）。
  *
  * 调用时机（turnend-settle.js）：#PRI 档已推进 DAY:0 += 1、TIME
- * 已归 0——本函数入口即「新游戏日开始」的语义点，自动存档（#137 / ADR-0006
- * 的有意偏离）挂在这里，备注里的「第N日午前」反映新的一天。
+ * 已归 0——本函数入口即「新游戏日开始」的语义点，自动存档（/ ADR-0006
+ * 的与旧写法不同挂在这里，备注里的「第N日午前」反映新的一天。
  *
  * @returns {Promise<string|undefined>} Normal End 选「结束游戏」时返回
- *   STATE.TITLE（回标题的转场目标，由回合结算继续上抛，#852）
+ *   STATE.TITLE（回标题的转场目标，由回合结算继续上抛）
  */
 async function run_event_newday() {
   // 自动存档进 99 号槽（行为边界与有意取舍见 page-save-load.js 的
-  // auto_save：备注带「自动」前缀、不 push LASTSAVE_NO、无输出）
+  // auto_save：备注带「自动」前缀、不 push LASTSAVE_NO、无输出
   await auto_save();
 
   // 影寿命循环（TALENT:292 魔王之影）：292 无写入路径，整段
   // 当前不可达——登记不占位，影角色票实现时按
   // 同位语义补真身（逐日 CFLAG:A:820 -1 播报、归零时 CFLAG:A:9 = 1 +
-  // 调用简易处刑并从头重扫）
+  // 调用简易处刑并从头重扫
 
   // 朝フェラ（晨间事件，无条件）
   await morning_fellatio();
 
-  // 誕生日（调用点被注释掉，不移植）
+  // 誕生日（调用点被注释掉，不实现）
 
   // おねしょ（晨间事件，无条件）
   await onesho();
 
-  // 特定日付イベント（调用点被注释掉，不移植）
+  // 特定日付イベント（调用点被注释掉，不实现）
 
   // 犬の散歩（晨间事件，无条件）
   await dog_walk();
 
   // 主线剧情监测——每日一次的结局判定入口，ENDCHECK 全链本体在
-  // ere/system/ending/endcheck.js（#116）。Normal End 选「结束游戏」时
-  // 它是回标题的转场目标（#852），原样上抛
+  // ere/system/ending/endcheck.js。Normal End 选「结束游戏」时
+  // 它是回标题的转场目标，原样上抛
   const over = await run_endcheck();
   if (is_state(over)) {
     return over;
   }
-
-  // RETURN 1
 }
 
 module.exports = {

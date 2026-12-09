@@ -2,8 +2,8 @@
  * @file 调教指令 120–135「追加与高级」族：com、com_able、train_message_a/b
  * 分支，以及 get_adv_com 的 135 号规则（自助舔舐 → 口交时自慰）升格。
  *
- * J19（issue #229）。122 与 135 是指令常量里的可直选指令；其余 14 条是高级 COM，
- * 只能经 get_adv_com 升格抵达，但进 DECLARED_COM_IDS 分发空间（#213）。
+ *122 与 135 是指令常量里的可直选指令；其余 14 条是高级 COM
+ * 只能经 get_adv_com 升格抵达，但进 DECLARED_COM_IDS 分发空间。
  *
  * **COM135 头部 `LOCAL = 21`**，与 COM21 同形——执行时走 21 号规则
  * （背后位升格），不是 135 号规则。135 号规则只挂在可直选号
@@ -13,7 +13,7 @@
  * 122/135 是可直选指令，没有这条赋值。
  *
  * TRAIN_MESSAGE A/B 随各指令真身登记。COM135 无 A 分支，A 登记空操作以免
- * 被分发骨架当成缺失分支。口上（kojo_message_com_<n>）随轴 B，本工单不写台词。
+ * 被分发骨架当成缺失分支。口上（kojo_message_com_<n>）随轴 B，本实现不写台词。
  * COM135 经 21 号规则可能跳到 COM64（三人，J15 真身已交付）。
  */
 const era = require('#/era-electron');
@@ -75,8 +75,8 @@ const has_mat = () => (era.get('item:13') || 0) !== 0 || NOITEM.value !== 0;
 
 const clothing_guard = (cid) =>
   (worn(cid) & CLOTH_MASK.PANTY_OR_TROUSERS) !== 0 && clothes_on();
-// A 120-135 的射精文本都属 train_message_a 的公共段（#402 合并到
-// train-message.js：绝顶行/性交射精两个分支/绝顶余韵/股间与口交支），本族不再
+// A 120-135 的射精文本都属 train_message_a 的公共段（合并到
+// train-message.js：绝顶行/性交射精两个分支/绝顶余韵/股间与口交支，本族不再
 // 另留一份拷贝——两份同时跑会把同一行打两遍。A 文也没有 120-135 的
 // 专属分支（尾链止于 42 / 72 / 150），故本组全部显式无操作。
 async function no_message_a() {
@@ -124,8 +124,8 @@ function same_trainer() {
 }
 
 /**
- * JUMPFORM 语义：升格目标已全部注册进 com_family（#565 起名单清空，
- * 升格表能返回的每个号都有真身），直调目标号并透传其返回值；
+ * JUMPFORM 语义：升格目标已全部注册进 com_family（名单清空
+ * 升格表能返回的每个号都有真身，直调目标号并透传其返回值；
  * whenMissing 1 即「目标缺失时返回 1」（本不该发生，防御语义）。
  * @param {number} id 升格后的 COM 号
  * @returns {Promise<number>}

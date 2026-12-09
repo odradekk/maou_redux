@@ -1,21 +1,21 @@
 /**
- * @file 启动装配表（issue #851）：事件处理器唯一的注册点。
+ * @file 启动装配表：事件处理器唯一的注册点。
  *
- * 处理器模块不再在顶层调用 `on()`——它们导出 `register()`，把本模块的
+ * 处理器模块不再在顶层调用 `on`——它们导出 `register`，把本模块的
  * `on(...)` 调用收在里面；注册由本文件按 `HANDLER_MODULES` 自上而下的顺序
  * 逐模块调用。因此：
  *
- *   - 同档处理器的执行顺序 = 本表的模块顺序 × 模块内 `on()` 的书写顺序
+ *   - 同档处理器的执行顺序 = 本表的模块顺序 × 模块内 `on` 的书写顺序
  *     （registry.js 的「书写顺序」），不再取决于谁先 require 谁；
- *   - 某条链由哪些模块组成、各挂几条，读本表与各模块的 `register()` 即得；
- *   - 加处理器 = 在模块的 `register()` 里加一行 `on()`；删模块 = 从本表删
- *     一行。少了 `register()` 的模块在这里当场抛错，不会静默变成一条空链。
+ *   - 某条链由哪些模块组成、各挂几条，读本表与各模块的 `register` 即得；
+ *   - 加处理器 = 在模块的 `register` 里加一行 `on`；删模块 = 从本表删
+ *     一行。少了 `register` 的模块在这里当场抛错，不会静默变成一条空链。
  *
  * 本表顺序与改动前 `main-loop.js` 的 require 书写顺序一致（那是当时唯一的
- * 装配顺序来源）：口上模块同档内按此顺序执行，event-train（#PRI）→
+ * 装配顺序来源）：口上模块同档内按此顺序执行，event-train（#PRI→
  * event-train-normal（无属性）等跨档顺序由档位决定、不受本表影响。
  *
- * 只有一个处理器的钩子不在这里（#853）：调教回合的状态画面、指令菜单、
+ * 只有一个处理器的钩子不在这里：调教回合的状态画面、指令菜单
  * 输入分发、指令前的旗标清理、两处 SOURCE_CHECK 都由调用点直接调用处理器
  * 函数（system/train/train-loop.js、system/dungeon/dungeon-battle.js），
  * 因此本表只列真正的多处理器链。要判断某个钩子该不该进表，数一下它的
@@ -24,17 +24,17 @@
  *
  * 分发族是另一套机制（docs/skeleton.md「模块注册有两套机制」）：按编号查表、
  * 编号唯一（重复注册抛错），没有执行顺序语义。族模块仍靠装载时注册，本文件
- * 末尾的清单就是「启动时装了哪些族」的一份账；#274 / #282 的接入锁扫的也是
+ * 末尾的清单就是「启动时装了哪些族」的一份账； /的接入锁扫的也是
  * 这张清单。
  */
 
 // —— 事件处理器模块（顺序 = 同档处理器的执行顺序） ——
 
 /**
- * 事件处理器模块的装配顺序：本表自上而下依次调用各模块的 register()。
+ * 事件处理器模块的装配顺序：本表自上而下依次调用各模块的 register。
  *
- * 每项 = `[模块路径（报错与审计用）, 模块]`。路径只是标签，真正取用的是模块
- * 导出的 `register()`——两边对不上时 register_all 会抛错。
+ * 每项 = `[模块路径（报错与审计用）,模块]`。路径只是标签，真正取用的是模块
+ * 导出的 `register`——两边对不上时 register_all 会抛错。
  *
  * 口上的 EVENTTRAIN / EVENTEND 同档处理器按此顺序执行；商店的 EVENTSHOP
  * 与回合结算的 EVENTTURNEND 也在这里，页面模块的 require 不再兼任注册。
@@ -71,7 +71,7 @@ require('#/system/train/com-tentacle');
 require('#/page/page-campaign-1');
 
 // 口上模块：装载即把自己的口上类登记进工厂（`register_kojo`，分发按性格编号
-// 查表，没有顺序语义）。#859 起它们不再挂事件处理器——EVENTTRAIN / EVENTEND
+// 查表，没有顺序语义。它们不再挂事件处理器——EVENTTRAIN / EVENTEND
 // 由 kojo-system 一处注册、一处分发。
 require('#/kojo/kojo-k0-tender');
 require('#/kojo/kojo-k2-timid');
@@ -103,7 +103,7 @@ function register_all() {
   for (const [path, handler_module] of HANDLER_MODULES) {
     if (typeof handler_module.register !== 'function') {
       // 表里有、模块没导出 register 时不能静默通过：那正是「链少了处理器却
-      // 没人发现」的形态（#851）
+      // 没人发现」的形态
       throw new Error(`${path} 没有导出 register()——装配表与模块不一致`);
     }
     handler_module.register();

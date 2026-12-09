@@ -2367,32 +2367,31 @@ era_flag.mark_hero_removed = function (template_no) {
 };
 
 //
-// 存读档域指针（#136 并入；随 #136 返工登记进 yml/Flag.yml 保留区
-// 10018-10028，两组变量**来源不同**）：
+// 10018-10028，两组变量**来源不同**：
 //   last_load_no  LASTLOAD_NO  内建只读变量（LOADDATA 后更新，
 //       RESETDATA 或返回标题后恢复初值 **-1**——data-save-load.md
-//       「LASTLOAD 变量」：初始值「-1 或空」，int 型为 -1）。ere 无内建
+//       「LASTLOAD 变量」：初始值「-1 或空」，int 型为 -1。ere 无内建
 //       等价物，由 page-save-load 在读档成功后写入。
 //   last_save_no  LASTSAVE_NO:0  `#DIM LASTSAVE_NO,10 = -1`
 //       ——**声明即带初值 -1**；[1..9]（flag:10020..10028，生成的
-//       last_save_no_1..9 无人消费）是 ARRAYSHIFT 压栈的历史元素，存档
+//       last_save_no_1..9 无人消费是 ARRAYSHIFT 压栈的历史元素，存档
 //       列表的高亮比较只读 [0]（ere/page/page-save-load.js）。
 //
 // **为什么必须显式初始化（ere/event/event-first.js 的 EVENTFIRST 开头
-// 写 -1），不能靠 undefined 表示「没读过」**：槽位登记进 Flag.yml 后，
-// 引擎 resetData/fillData 会为**已声明**序号赋 0（#13 的 fillData 语义；
-// 未登记时才是 undefined）。而 0 是有效槽号——0 号存档槽会被高亮成
+// 写 -1，不能靠 undefined 表示「没读过」**：槽位登记进 Flag.yml 后，
+// 引擎 resetData/fillData 会为**已声明**序号赋 0（fillData 语义
+// 未登记时才是 undefined。而 0 是有效槽号——0 号存档槽会被高亮成
 // 「上次存/读」，哨兵语义被破坏。`?? -1` 只救未初始化的 undefined
 // 读（如测试直调；fillData 补出的 0 非 nullish，救不到），**初值的
 // 真正保证是初始化写入**。ere 没有「装载期按 #DIM 声明赋初值」与
 // 「RESETDATA/返回标题恢复 -1」两个钩子，等价落点＝新档初始化。
 // 下面的 defineProperty 覆盖生成区的同名访问器。生成区是裸读
-// （`era['raw']().data['flag'][10018]`），值不在就是 undefined；这里换成
+// （`era['raw'].data['flag'][10018]`），值不在就是 undefined；这里换成
 // `era.get('flag:10018') ?? -1`，把「值不在」归到哨兵 -1，不让它落到 0。
 // 判据不变：**fillData 补出的 0 不是 nullish，`??` 救不到**——0 号槽被误
 // 高亮仍只能靠 EVENTFIRST 显式写 -1（见上）；这里管的是「值真的不在」那一
 // 种读法（测试直调、存档里缺了这个键）。
-// 同版本旧档不存在（移植期 saves 为空对象，ADR-0006），fillData 对
+// 同版本旧档不存在（实现期 saves 为空对象，ADR-0006），fillData 对
 // 「新增已声明序号」补 0 的窗口仅理论存在。
 
 Object.defineProperty(era_flag, 'last_load_no', {
@@ -2423,30 +2422,30 @@ Object.defineProperty(era_flag, 'last_save_no', {
 // 变量语义补注（语义 + 来源，AGENTS.md「变量语义必须注释」）：
 //
 // 生成区的注释只写中文名（「上次读取存档」这类），看不出对应的旧引擎变量；
-// 这七个条目不是 FLAG 的下标，而是 #5 决议并入 flag 的内置变量（各条对照的
-// 变量名见下），以此处为准：
+// 这七个条目不是 FLAG 的下标，而是 并入 flag 的内置变量（各条对照的
+// 变量名见下，以此处为准：
 //
 //   day_count  DAY:0  天数计数（经年累月的日数，主菜单「第{DAY/365}年」与
-//       「第{DAY+1}日」的读数源）。开局不初始化、留 0——「第{DAY+1}日」
+//       「第{DAY+1}日」的读数源。开局不初始化、留 0——「第{DAY+1}日」
 //       随之显示「第1日」，自洽；勿自作主张补成第 1 天。
 //   month      DAY:1  月份。开局置 1（ere/event/event-first.js 的 EVENTFIRST）。
 //   date       DAY:2  日。开局不写、留 0——主菜单如实显示「1月0日」，
-//       这是有意保留的行为，不是漏移植。
+//       这是有意保留的行为，不是漏实现。
 //   time       TIME   时段：0=上午、1=下午（存档信息行与主菜单的上午/下午
-//       判断）。开局不写、留 0。
+//       判断。开局不写、留 0。
 //   weekday    DAY:3  星期（0=月曜…6=日曜，「日曜の次は月曜にする」）。
 //       EVENTTURNEND 的日推进 +1、超过 6 回 0（ere/event/event-turnend.js）；
-//       开局不写、留 0（#114 并入保留区）。
-//   money      MONEY  持有金钱（单位 pts.，#10 决议：金钱单位归游戏代码）。
+//       开局不写、留 0（保留区）。
+//   money      MONEY 持有金钱（单位 pts.：金钱单位归游戏代码）。
 //       开局 10000（ere/event/event-first.js 的 EVENTFIRST）。
-//   target     TARGET 角色指针（#5 决议第六条：指针占 flag 槽位，函数间一律
+//   target     TARGET 角色指针（指针占 flag 槽位，函数间一律
 //       显式传参、不隐式读全局）：-1=未选中。开局置 -1（ere/event/
-//       event-first.js 的 EVENTFIRST）。
+//       event-first.js 的 EVENTFIRST。
 //   assi       ASSI   助手指针：0=无。开局不显式初始化、留 0。
 //
-// 调教域内置变量（#44 T14 并入；生成区注释只写中文名，逐条语义以此处为准）：
+// 调教域内置变量（并入；生成区注释只写中文名，逐条语义以此处为准）
 //   assiplay     ASSIPLAY:0  助手是否参与调教：0=主人亲自调教、1=助手调教。
-//       调教初始化清 0（train-loop.js 初始化段，#44 并入）。
+//       调教初始化清 0（train-loop.js 初始化段）。
 //   player       PLAYER      当前调教者（视角角色）：EVENTTRAIN 依 ASSIPLAY
 //       置 MASTER 或 ASSI（ere/event/event-train.js）；「交代助手[102]」
 //       「对换调教[112]」分支会切换（随指令票）。
@@ -2462,14 +2461,14 @@ Object.defineProperty(era_flag, 'last_save_no', {
 //       指针（ere/event/event-end.js）。
 //   assi_record    ASSI:1    同上，记录的助手。
 //   master_backup  T:10      调教开场暂存的 MASTER（「避免角色错乱的暂存
-//       纪录」，ere/event/event-beforetrain.js）；EVENTEND 复位角色时读回
+//       纪录」，ere/event/event-beforetrain.js；EVENTEND 复位角色时读回
 //       （ere/event/event-end.js）。T 是单字母内置数组，这里只落调教
 //       路径用到的三个元素。
 //   target_backup  T:11      同上，暂存的 TARGET（复位时用）。
 //   assi_backup    T:12      同上，暂存的 ASSI（仅 ASSI 有效时才写）。
 //
 // FLAG:N 条目（0-9999）随各子系统票按下标增补进 yml/Flag.yml 后重生成；
-// 底层直写未声明下标也能落（flag 是引擎内嵌表，app.asar 实证），
-// 但读侧必须走本包装层或有注释的直读（#13：未声明读值得 undefined）。
+// 底层直写未声明下标也能落（flag 是引擎内嵌表，app.asar），
+// 但读侧必须走本包装层或有注释的直读（未声明读值得 undefined）。
 
 module.exports = era_flag;

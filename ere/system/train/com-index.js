@@ -1,25 +1,24 @@
 /**
  * @file 指令编号的两套空间之间的映射层：玩家可见的紧凑序号 L_IDX ↔
- * 指令表编号 L_I（issue #213，证据 #211 第二段的三条实机实证）。
+ * 指令表编号 L_I（证 第二段的三条实机）。
  *
- * == 为什么必须有这层（#211 的实机事实） ==
+ * == 为什么必须有这层（实机事实） ==
  *
  * 玩家看到并输入的指令编号（L_IDX）≠ 指令表编号（L_I）。两套编号
  * 只在 0-38（指令表第一个空号 39 之前）重合；打屁股 L_I 40 ↔ L_IDX 39、
  * 交谈 56 ↔ 55、穿脱衣服 110 ↔ 89（train-natural-log:211 玩家按 89
- * 跑出 com110「全部扒光」）。
+ * 跑出 com110「全部扒光」。
  *
- * 两个方向（本工单的追加范围）：
- *   - 渲染侧 L_I → L_IDX：按钮上印什么数（page-usercom.js，#45 挂载的
- *     按钮渲染自此带紧凑序号）；
+ *   - 渲染侧 L_I → L_IDX：按钮上印什么数（page-usercom.js，挂载的
+ *     按钮渲染自此带紧凑序号；
  *   - 输入侧 L_IDX → L_I：SELECTCOM 取什么值（train-loop.js 的输入检查
  *     先过本层，再判可用性——引擎把玩家输入当「全部非空 TRAINNAME 条目
  *     中的位次」解释，位次与 COM_ABLE 状态无关，正因如此映射是无状态的
- *     纯函数）。
+ *     纯函数。
  *
  * == 映射由条目顺序推出，不硬编码对照表 ==
  *
- * L_IDX 本应由循环扫描指令表算出；ere 侧运行时不能扫文件（#7），但
+ * L_IDX 本应由循环扫描指令表算出；ere 侧运行时不能扫文件，但
  * DECLARED_TRAIN_IDS 就是指令常量里可直选编号的升序清单（com-family.js）
  * ——升序枚举与逐号扫描一致，位次即下标；唯一的例外是位次逐条编号时跳过
  * 调教画面的子菜单按钮号（见 USERCOM_KEYS）。指令常量变动时映射自动跟随，
@@ -33,7 +32,7 @@
 const { DECLARED_TRAIN_IDS } = require('#/system/train/com-family');
 
 // 升序缓存：DECLARED_TRAIN_IDS 已升序，防御性再排一次（映射的正确性
-// 依赖顺序与唯一性，源头若乱序/重号在这里炸而不是给出静默错位的表）
+// 依赖顺序与唯一性，源头若乱序/重号在这里炸而不是给出静默错位的表
 const ORDERED_TRAIN_IDS = [...DECLARED_TRAIN_IDS].sort((a, b) => a - b);
 if (new Set(DECLARED_TRAIN_IDS).size !== DECLARED_TRAIN_IDS.length) {
   throw new Error('DECLARED_TRAIN_IDS 含重复编号（L_IDX 映射无法建立）');
@@ -75,7 +74,7 @@ function com_index(id) {
 /**
  * 输入侧：玩家输入的紧凑序号（L_IDX）→ 指令表编号（L_I）。
  * train-loop 的输入检查先过本层：undefined = 不是指令编号（含子菜单号、
- * 999 出口、任意键盘数字），交给 usercom 界面分发。
+ * 999 出口、任意键盘数字，交给 usercom 界面分发。
  *
  * @param {number} idx 玩家输入（紧凑序号）
  * @returns {number|undefined} L_I；不是任何指令的序号 → undefined

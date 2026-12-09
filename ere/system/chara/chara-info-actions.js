@@ -4,23 +4,23 @@
  *
  * 调用方：本域 page-chara-info.js 的动作分发（case 10/11/12/13/14/15），
  * 以及外部 ere/system/chara/chara-pregnancy.js 的 ninsin_reach_term（临盆迎击
- * 角色请求传送召回）。
+ * 角色请求传送召回。
  *
  * 硬约束七（MOD 重名歧义）落在这三个函数：chara_info_callback、
  * chara_info_recover_hp、chara_info_up_level 在 MOD「一键升级」目录里各有
  * 一份同名定义，而调用按名字直呼，执行哪一份取决于装载顺序。逐字节比对
- * 两份定义的结论（实测，推翻 #381/#391 的初步判断）：
+ * 两份定义的结论（实测，推翻/的初步判断）
  *   - is_able_to_ability_up / is_able_to_cloth / chara_info_restore_state /
  *     chara_info_recover_hp：两版逐字节相同（`diff` 零差异）；
  *   - chara_info_callback：两版函数体逐字节相同（起始位置不同只是因为
- *     前一个函数（up_level）长度不同）；
+ *     前一个函数（up_level）长度不同；
  *   - chara_info_up_level：**两版内容真正不同**。基础版每次固定购买 1 级；
  *     MOD 版（目录名「一键升级」）改成批量购买 0/1/5/10/100/500/1000 级。
  * 真正的歧义只在 chara_info_up_level 一处，而 `MOD/` 与 `魔改新增/` 已由
- * #329 决定整体排除在阶段 5 之外、留给阶段 6（「MOD/ 到底加不加载」仍是
- * 阶段 6 待决的开放问题，见 #101 阶段 6 行）。装载顺序无法实测，按硬约束七
- * 「不许猜」的二选一，这张工单选择显式划界：只移植阶段 5 范围内的基础
- * 版本，MOD 版「一键升级」批量购买变体不在本工单实现，留给阶段 6 处理
+ * 整体排除在阶段 5 之外、留给阶段 6（「MOD/ 到底加不加载」仍是
+ * 阶段 6 待决的开放问题，阶段 6 行。装载顺序无法实测，按硬约束七
+ * 「不许猜」的二选一，本实现选择显式划界：只实现阶段 5 范围内的基础
+ * 版本，MOD 版「一键升级」批量购买变体不在本实现实现，留给阶段 6 处理
  * MOD/ 加载问题时一并决定。
  */
 
@@ -66,7 +66,7 @@ function is_able_to_cloth(cid) {
 /**
  * chara_info_restore_state：状态复位（迎击中先离队再清状态）。
  *
- * ere 侧没有任何调用点——为把本文件六个函数移植完整而实现，待将来出现
+ * ere 侧没有任何调用点——为把本文件六个函数实现完整而实现，待将来出现
  * 调用点时接入。
  * @param {number} cid 角色 ID
  */
@@ -122,8 +122,8 @@ async function chara_info_recover_hp(cid) {
  *
  * 每次调用固定升 1 级（魔王/通常 LV*10+10、精英 LV*20+10，与升级结算的
  * 曲线一致；此处只算差额判定花费，真正的升级结算仍交给 dungeon-lvup.js
- * 的 lvup）。
- * MOD 版的批量购买（0/1/5/10/100/500/1000 级）不在本工单范围，见文件头。
+ * 的 lvup。
+ * MOD 版的批量购买（0/1/5/10/100/500/1000 级）不在范围，见文件头。
  * @param {number} cid 角色 ID
  * @returns {Promise<void>}
  */

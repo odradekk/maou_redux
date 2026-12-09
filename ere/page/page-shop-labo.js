@@ -1,13 +1,13 @@
 /**
- * @file 秘密实验室的页面层（issue #398 / N14 段 3）。**页面只做显示与
- * 输入**（#888）：值多少钱、谁不能改、改成什么，全在
+ * @file 秘密实验室的页面层（段 3）。**页面只做显示与
+ * 输入**：值多少钱、谁不能改、改成什么，全在
  * `system/labo/labo-calc.js` 与 `system/labo/labo-entries.js`。
  *
- * 调用点（这张工单接入）：page/page-shop.js 的 usershop [110] 分支（检查
- * TALENT:0:325 == 1，即 `CALL SECRET_LABO` 的调用位）。
+ * 调用点：page/page-shop.js 的 usershop [110] 分支（检查
+ * TALENT:0:325 == 1，即 `CALL SECRET_LABO` 的调用位。
  * 本文件是**单入口的树**：除 secret_labo 外其余函数只被本文件内部调用。
  *
- * 分层（#888 从三处拆开）：
+ * 分层（从三处拆开）
  *
  * 1. **数值与写档在 system/labo/。** 每个改造条目的价格、选人检查、成交
  *    写入在 `labo-entries.js` 的表里；苏生、召唤、强化、转生、感觉封锁、
@@ -16,13 +16,13 @@
  *    「这一屏画哪些行、说哪一句」。
  * 2. **选人骨架收成一处**（`pick_slave`）：本文件 40 余个条目各写一遍同一段
  *    `$INPUT_LOOP`（画提示 → LIFE_LIST → 三个页脚键 → INPUT → 999/1000/1001/
- *    越界/濒死五道公共检查 → 各自的追加检查）。判断条件只有一处真相，页数与
+ *    越界/濒死五道公共检查 → 各自的追加检查。判断条件只有一处真相，页数与
  *    列表不会分家（page-life-list.js 文件头第 4b 条同款处置）。各条目的追加
  *    检查走 `guard` 钩子，仍逐条保留原文案与提前返回语义。
- * 3. **固定选项按钮化；数值输入用 `rule`，文字输入才留自由输入**（#872）：
+ * 3. **固定选项按钮化；数值输入用 `rule`，文字输入才留自由输入**
  *    `PRINTL [n] - …` 之类的固定选项在 ere 侧是 `era.printButton(…, n)`
- *    （PR #53 通则，page-tailor.js 先例；**正文里的 `- ` 照写**，它是显示正文
- *    的一部分，见 page-ability-up.js:184）。输入按取值形态分三种：
+ *    （page-tailor.js 先例；**正文里的 `- ` 照写**，它是显示正文
+ *    的一部分，见 page-ability-up.js:184。输入按取值形态分三种：
  *    - 编号选择（SUMMON_SLAVE 的收录编号 150-199）改成候选按钮，编号不再手输；
  *    - 数值（ST_UP_LABO 的强化次数 1-D）那一轮没有按钮，用 `rule` 把非数字
  *      挡在输入框里（`COUNT_RULE`，见 utils/input-rule.js）；上界 D 取自资金
@@ -33,24 +33,24 @@
  *    **「输入不在按钮集里」这一类分支已删除**：本文件的输入集就是本轮
  *    打印过的按钮（引擎只把已打印按钮的编号回传），所以各 `ELSE GOTO
  *    INPUT_LOOP` / `ELSE RETURN 0` 的缺省支、以及只靠它们回头的重问循环
- *    都没有受理面，连同回边一并去掉（#953）；因 #872 改成 rule 或候选按钮
+ *    都没有受理面，连同回边一并去掉；因改成 rule 或候选按钮
  *    而**变得**不可达的那几支（SUMMON_SLAVE 的范围/存在性/重复三道校验、
- *    ST_UP_LABO 的非数字归一）更早就随改动删除。
+ *    ST_UP_LABO 的非数字归一更早就随改动删除。
  *    **两处自由文字输入（刺青、自由局部调教）的 0 ＝ 空输入**
- *    （#567）：旧引擎靠「留空」表达消去/重置，ere 侧经共享判断条件
+ *旧引擎靠「留空」表达消去/重置，ere 侧经共享判断条件
  *    `#/utils/input-text` 把引擎归一后的 0 还原成空串（引擎把 `''` 与 `"0"`
- *    都归一成 0，条件与依据见该模块文件头），两处提示后各补一句输入 0 的说明。
+ *    都归一成 0，条件与依据见该模块文件头，两处提示后各补一句输入 0 的说明。
  * 4. **段落跳转（GOTO）用循环标签复刻**，`CLEARLINE`（局部重绘）不镜像
  *    （ere 是滚动视图，page-ability-up.js / page-tailor.js 同款），`PRINTW`
  *    按既有约定显式组合 `era.print + era.waitAnyKey`，
- *    `WAIT` 用 `era.waitAnyKey()`。
- * 5. **`[SKIPSTART]`…`[SKIPEND]` 两段死代码不移植**：「旧ソース」段与追加
- *    素质段按 `SKIPSTART` 语义被跳过，本移植不收。
- * 6. **序号世界 → 角色 ID 世界**（issue #21 通例）：「角色号」在 ere 侧
+ *    `WAIT` 用 `era.waitAnyKey`。
+ * 5. **`[SKIPSTART]`…`[SKIPEND]` 两段死代码不实现**：「旧ソース」段与追加
+ *    素质段按 `SKIPSTART` 语义被跳过，本实现不收。
+ * 6. **序号世界 → 角色 ID 世界**（通例）：「角色号」在 ere 侧
  *    是「角色 ID」，分页窗按位置开（page-life-list.js 文件头第 1 条），
- *    越界判断 `RESULT >= CHARANUM` 相应改为「不在 getAddedCharacters() 里」，
- *    翻页上界仍按 `(NO_PAGE+1)*NUM_PAGE <= charanum()`（角色数含魔王，
- *    与 CHARANUM 是同一个判定标准）。
+ *    越界判断 `RESULT >= CHARANUM` 相应改为「不在 getAddedCharacters 里」，
+ *    翻页上界仍按 `(NO_PAGE+1)*NUM_PAGE <= charanum`（角色数含魔王，
+ *    与 CHARANUM 是同一个判定标准。
  */
 
 'use strict';
@@ -164,16 +164,16 @@ const { change_screen } = require('#/utils/screen-change');
 /** 选人列表的每页行数（45 处 `#DIM NUM_PAGE = 23`） */
 const NUM_PAGE = 23;
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 画面骨架：提示、选人、确认、条目驱动
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /**
  * `PRINTW` 的等价物：print 一行 + 等键（page-tailor.js:138 的 print_wait 同款）。
  * @param {string} text 提示正文
  */
 async function print_wait(text) {
-  era.print(text); // PRINTW
+  era.print(text);
   await era.waitAnyKey();
 }
 
@@ -185,7 +185,7 @@ async function print_wait(text) {
  */
 async function require_money(price, poor) {
   if (era_flag.money < price) {
-    await print_wait(poor); // PRINTW
+    await print_wait(poor);
     return false;
   }
   return true;
@@ -195,7 +195,7 @@ async function require_money(price, poor) {
  * 选人画面的一帧（`$INPUT_LOOP` 段的绘制半）。
  *
  * `CUSTOMDRAWLINE =` 以 solid 分割线近似（page-shop-trap.js 文件头的布局
- * 映射先例）；三个页脚键的正文是 `- 上一页 / - 返  回 / - 下一页`。
+ * 映射先例；三个页脚键的正文是 `- 上一页 / - 返  回 / - 下一页`。
  *
  * @param {string[]} intro 提示行
  * @param {number} no_page 页码
@@ -208,7 +208,7 @@ function draw_pick(intro, no_page, mode, cancel) {
     era.print(text);
   }
   era.drawLine(); // DRAWLINE
-  life_list(no_page, mode, NUM_PAGE); // CALL LIFE_LIST(NO_PAGE,,NUM_PAGE)
+  life_list(no_page, mode, NUM_PAGE);
   // 页脚三个 PRINTLC（`[1000] - 上一页` / `[999] - 返  回` / `[1001] - 下一页`）
   // 同行排布（引擎 24 列网格）；不补空行。
   print_button_grid(
@@ -228,7 +228,7 @@ function draw_pick(intro, no_page, mode, cancel) {
  * @param {string[]} cfg.intro 提示行
  * @param {number} [cfg.mode] LIFE_LIST 的 MODE
  * @param {boolean} [cfg.master] 是否接受魔王（`SIF RESULT == 0 → RESULT = MASTER`
- *   的档为真；SOULBOUND 族等 `RESULT < 1` 的档为假）
+ *   的档为真；SOULBOUND 族等 `RESULT < 1` 的档为假
  * @param {string} [cfg.cancel] 取消键正文
  * @param {(cid: number) => (null | string | {text: string, wait: boolean})} [cfg.guard]
  *   追加检查：null 放行；字符串 = 提示后等键并 RETURN 0；对象可关掉等待
@@ -241,7 +241,7 @@ async function pick_slave(cfg) {
     // 画面的公共骨架，一处接入覆盖所有条目
     await change_screen();
     draw_pick(cfg.intro, no_page, cfg.mode ?? 1, cfg.cancel ?? '返  回');
-    const result = await era.input(); // INPUT
+    const result = await era.input();
 
     if (result === PICK_CANCEL_KEY) {
       return { cancelled: true }; // 等 RETURN 0
@@ -261,7 +261,7 @@ async function pick_slave(cfg) {
       continue;
     }
     if (result < 0 || !era.getAddedCharacters().includes(result)) {
-      continue; // RESULT < 0 || RESULT >= CHARANUM → GOTO INPUT_LOOP
+      continue;
     }
     if (base(result, 0) < 1) {
       continue; // 臨死中のキャラは排除
@@ -274,7 +274,7 @@ async function pick_slave(cfg) {
       const text = typeof verdict === 'string' ? verdict : verdict.text;
       era.print(text);
       if (typeof verdict === 'string' || verdict.wait !== false) {
-        await era.waitAnyKey(); // PRINTFORMW / PRINTW
+        await era.waitAnyKey();
       }
       return { cancelled: true }; // 各检查的 RETURN 0
     }
@@ -301,7 +301,7 @@ async function ask_yes_no(yes = '好的', no = '不要') {
  * 钱不够则退出 → `$INPUT_LOOP` 选人 → 确认 → 应用 → 扣款 → `RETURN 1`。
  *
  * @param {object} item 条目（LABO_ITEMS 的一项：price/poor/intro/guard/
- *   confirm/apply 等）
+ *   confirm/apply 等
  * @param {(n: number) => number} rand 随机源（透传给需要重算身体的条目）
  * @returns {Promise<number>} 1 成交 / 0 取消或检查拦下
  */
@@ -324,9 +324,9 @@ async function run_modify(item, rand) {
     era.print(text);
   }
   if ((await ask_yes_no()) === 1) {
-    return 0; // IF RESULT == 1 → RETURN 0
+    return 0;
   }
-  // 结果文案 + 变量写入都在 system/labo 里（#888），这里只把行打出去
+  // 结果文案 + 变量写入都在 system/labo 里，这里只把行打出去
   for (const text of item.apply(cid, rand)) {
     era.print(text);
   }
@@ -340,9 +340,9 @@ async function run_modify(item, rand) {
   return 1;
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // MODIFY_* 族（表驱动的一批，见文件头第 1 条）
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /** modify_bustup：丰胸改造（已有巨乳/爆乳时加价到 50000）。 */
 async function modify_bustup(rand = default_rand) {
@@ -362,7 +362,7 @@ async function modify_bustup(rand = default_rand) {
     let cost = 20000; // C = 20000
     if (talent(cid, 110) || talent(cid, 114)) {
       // 已是大胸：先报加价，钱不够则回选人（GOTO INPUT_LOOP，
-      // 「这样还要继续么？」在 SIF 之后，钱不够时打不出来）
+      // 「这样还要继续么？」在 SIF 之后，钱不够时打不出来
       era.print(`${savestr(cid)}胸部伟岸，要更上一层楼，需要50000点。`);
       cost = 50000;
       if (era_flag.money < cost) {
@@ -456,7 +456,7 @@ async function modify_futanari() {
     era.printButton(`- ${label}`, index);
   }
   era.printButton('- 停止', LABO_BACK_KEY);
-  const shape = await era.input(); // INPUT
+  const shape = await era.input();
   if (shape === LABO_BACK_KEY) {
     return 0;
   }
@@ -505,8 +505,8 @@ async function modify_amnesia() {
       '将记忆恢复到调教开始之前。',
       '要消除谁的记忆呢？',
     ],
-    mode: 2, // CALL LIFE_LIST(NO_PAGE,2,NUM_PAGE)
-    master: false, // RESULT == MASTER → GOTO INPUT_LOOP
+    mode: 2,
+    master: false,
   });
   if (picked.cancelled) {
     return 0;
@@ -521,7 +521,7 @@ async function modify_amnesia() {
   apply_amnesia_reset(d); // 助手解除 + 全清（见 labo-calc）
 
   era.print(`《${savestr(d)}失去调教之后的所有记忆了》`);
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
 
   const state = amnesia_state(d);
   // 妊娠していた場合
@@ -530,18 +530,18 @@ async function modify_amnesia() {
       '由于身体传来的异样感，让他不由自主地向下看着自己突然膨胀起来的腹部，',
     );
     era.print(`让${chara_nickname(d)}整个人呆愣失神了……`);
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
     if (state.broken) {
       era.print(`${chara_nickname(d)}的心中有什么东西坏掉了……`);
       era.print(`${chara_nickname(d)}的精神【${talentname(9)}】了`);
       mark_amnesia_broken(d); // TALENT:D:9 = 1
-      await era.waitAnyKey(); // WAIT
+      await era.waitAnyKey();
     }
   }
   // 育児中だった場合
   if (state.nursing) {
     era.print(`${chara_nickname(d)}猛然发现自己在抚养着婴儿……`);
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
     if (state.willing) {
       era.print(
         `自己的乳房被陌生的婴儿含在嘴里、${chara_nickname(d)}露出了不可思议的神情、`,
@@ -550,7 +550,7 @@ async function modify_amnesia() {
         `但似乎下定了决心、${savestr(d)}抱起婴儿，把自己的乳头托到了婴儿的嘴边。`,
       );
       era.print(`《${savestr(d)}继续照顾起了孩子》`);
-      await era.waitAnyKey(); // WAIT
+      await era.waitAnyKey();
     } else {
       era.print(
         `自己的乳房被陌生的婴儿含在嘴里、${chara_nickname(d)}露出了惊异莫名的神情`,
@@ -590,15 +590,15 @@ async function shojo_seal_off() {
   return run_modify(LABO_ITEMS.shojo_seal_off);
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 带专属输入流程的条目
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /**
  * tatoo_set_off：刺青的刻印/消去（部位 ＋ 自由文字两段输入）。
  *
- * 刺青位 CSTR:10-19 在#832 已删除的 ownership 区段表里无测量事实（cstr 表实测下标 11 个，
- * 不含 10-19），且寻址含变量段、本就是动态下标——写入在 labo-calc 里直写。
+ * 刺青位 CSTR:10-19 在已删除的 ownership 区段表里无测量事实（cstr 表实测下标 11 个
+ * 不含 10-19，且寻址含变量段、本就是动态下标——写入在 labo-calc 里直写。
  */
 async function tatoo_set_off() {
   const cost = 10000; // COST = 10000
@@ -627,7 +627,7 @@ async function tatoo_set_off() {
   era.printButton('- 停止', LABO_BACK_KEY);
 
   // 本屏的键只有 TATOO_NAME 的 10-17 与 999，两者在下面各有一支
-  const result = await era.input(); // INPUT
+  const result = await era.input();
   if (result === LABO_BACK_KEY) {
     return 0;
   }
@@ -642,7 +642,7 @@ async function tatoo_set_off() {
     era.print('现在雕刻的刺青是：没有');
   }
 
-  // ere 侧补的输入 0 说明（#567：引擎不受理空提交，0 是「不输入」的等价输入）
+  // ere 侧补的输入 0 说明（引擎不受理空提交，0 是「不输入」的等价输入）
   era.print('（输入 0 消去刺青）');
   // 刺青／自由局部调教是玩家自己写的字符串，规则给不出约束；这一轮没有打印
   // 按钮，默认（白名单为空）就是自由输入
@@ -669,7 +669,7 @@ async function modify_hair_color() {
     return 0; // （C = 5000）
   }
   // 的 RESTART 回到函数头（局部变量回 #DIM 默认值、TARGET 等
-  // 全局不回退）——用带标签的外层循环复刻，不新开栈帧
+  // 全局不回退——用带标签的外层循环复刻，不新开栈帧
   restart: for (;;) {
     const picked = await pick_slave({
       intro: ['想给谁改变头发颜色？'],
@@ -776,7 +776,7 @@ async function block_feeling() {
     // 选部位（GOTO PART_TOP 的循环）
     for (;;) {
       era.print(`封锁${savestr(cid)}哪个部位？`);
-      era.print(''); // PRINTL
+      era.print('');
 
       // 四个部位的按钮（已封锁 = bit2，以灰显标注）
       for (const part of block_feeling_rows(cid)) {
@@ -787,16 +787,16 @@ async function block_feeling() {
         } else {
           // 未封锁时渲染的是 `　[0] 阴茎感觉`：那个 `-` 在方括号**内**，
           // 是 `\@ FLAG_B ? - # 0 \@` 三元式的真分支（编号替身），**不是分隔符**
-          // ——正文不能再写 `- `（#612 反向普查改正）
+          // ——正文不能再写 `- `（反向普查改正）
           era.printButton(part.label, part.pid);
         }
       }
-      era.print(''); // PRINTL
+      era.print('');
       era.printButton('选择角色', 9); // [9] 选择角色
       era.drawLine(); // DRAWLINE
       era.printButton('- 取消', LABO_BACK_KEY);
 
-      const pid = await era.input(); // INPUT
+      const pid = await era.input();
       if (pid === 9) {
         continue char_top; // GOTO CHAR_TOP（回选人）
       }
@@ -804,30 +804,30 @@ async function block_feeling() {
         return 0;
       }
       if (abl(cid, PID_ABL[pid]) > 0) {
-        era.print('已经超过LV1以上的部位无法封锁'); // PRINTL
-        await era.waitAnyKey(); // WAIT
-        continue; // GOTO PART_TOP
+        era.print('已经超过LV1以上的部位无法封锁');
+        await era.waitAnyKey();
+        continue;
       }
       if ((talent(cid, PID_TALENT[pid]) & 2) !== 0) {
-        era.print('已经封锁过了'); // PRINTL
-        await era.waitAnyKey(); // WAIT
-        continue; // GOTO PART_TOP
+        era.print('已经封锁过了');
+        await era.waitAnyKey();
+        continue;
       }
       era.print('　　此项改造属于小白鼠专用，魔王表示一但实行就无法逆转');
       era.print('　　确定要执行？');
-      era.print(''); // PRINTL
+      era.print('');
       era.printButton('　　　- 走你！', 0);
       era.printButton('　　　- 容我三思……', 1);
-      const answer = await era.input(); // INPUT
+      const answer = await era.input();
       if (answer === 0) {
         const line = apply_block_feeling(cid, pid); // TALENT:CID:(PID*2+101) |= 2
         pay(20000);
         era.print(line);
-        await era.waitAnyKey(); // WAIT
-        era.print(''); // PRINTL
+        await era.waitAnyKey();
+        era.print('');
       }
       if (era_flag.money >= 20000) {
-        continue; // SIF MONEY >= C → GOTO PART_TOP
+        continue;
       }
       return 0; // 落到函数底（隐式返回 0）
     }
@@ -852,8 +852,8 @@ async function brain_washing(cost, b) {
   }
   const picked = await pick_slave({
     intro: ['外部改写洗脑对象的深层心理。', `给谁附加【${talentname(b)}】？`],
-    mode: 2, // CALL LIFE_LIST(NO_PAGE,2,NUM_PAGE)
-    master: false, // RESULT == MASTER → GOTO INPUT_LOOP
+    mode: 2,
+    master: false,
     guard: (cid) => washing_guard(cid, b),
   });
   if (picked.cancelled) {
@@ -866,7 +866,7 @@ async function brain_washing(cost, b) {
     return 0;
   }
   era.print(apply_washing(cid, b)); // TALENT:T:B = 1（参数化下标，直写）
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   pay(cost);
   return 1;
 }
@@ -886,14 +886,14 @@ async function bougt_tentacles() {
   }
   era.print(buy_tentacles()); // ITEM:90 = 1
   pay(50000);
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 1;
 }
 
 /** given_human_life：赋予生命（延长寿命，消耗勋章）。 */
 async function given_human_life(rand = default_rand) {
   if (exp_of(MASTER, 81) <= 0) {
-    era.print('人的生命是金钱无法购买的……'); // PRINTW
+    era.print('人的生命是金钱无法购买的……');
     await era.waitAnyKey();
     return 0;
   }
@@ -904,7 +904,7 @@ async function given_human_life(rand = default_rand) {
       '可以通过转换他人生命的方式为其延长寿命',
       '为谁续命？',
     ],
-    mode: 2, // CALL LIFE_LIST(NO_PAGE,2,NUM_PAGE)
+    mode: 2,
     cancel: '取  消', // PRINTLC [999] - 取  消
     master: true, // 条件是 RESULT < 0（魔王 0 可被选中）
     guard: given_life_guard,
@@ -927,19 +927,19 @@ async function given_human_life(rand = default_rand) {
   for (const text of apply_given_life(t)) {
     era.print(text);
   }
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   // 口上（TFLAG:13 = 15 + CALL SELF_KOJO）
   await with_self_kojo(15, () => self_kojo(rand, undefined, true));
   era.print('《失去了【勋章】》');
   reset_medal(); // EXP:MASTER:81 = 0
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 1;
 }
 
 /** resulection：死者苏生（消耗勋章，复活 1000-1099 号标记的亡者）。 */
 async function resulection() {
   if (exp_of(MASTER, 81) <= 0) {
-    era.print('人的生命可是无法购买的……'); // PRINTW
+    era.print('人的生命可是无法购买的……');
     await era.waitAnyKey();
     return 0;
   }
@@ -954,7 +954,7 @@ async function resulection() {
     return 0;
   }
   if (revive_candidates().length === 0) {
-    era.print('找不到想要唤醒的人'); // PRINTW
+    era.print('找不到想要唤醒的人');
     await era.waitAnyKey();
     return 0;
   }
@@ -975,7 +975,7 @@ async function resulection() {
     era.drawLine(); // DRAWLINE
     for (const preset of revive_candidates()) {
       // 亡者已不在场，名字只能取预设数据；ITEMNAME 100-199 是魔物名表，
-      // 和亡者对不上，而且有一半编号没有声明（#740）。正文带「- 」（#612）
+      // 和亡者对不上，而且有一半编号没有声明。正文带「-」
       era.printButton(`- ${csv_name(preset)}`, preset + 99);
     }
     era.printButton('- 取消', LABO_BACK_KEY);
@@ -984,26 +984,26 @@ async function resulection() {
       return 0;
     }
     if (result < 100 || result > 199) {
-      continue; // GOTO INPUT_LOOP_01
+      continue;
     }
     const preset = result - 99; // D = RESULT - 99
     if (!can_revive(preset)) {
       continue;
     }
     era.print(await apply_revive(preset)); // ADDCHARA + 专属初始化 + TARGET
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
     break;
   }
   era.print('《失去了【勋章】》');
   reset_medal(); // EXP:MASTER:81 = 0
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 1;
 }
 
 /** cure_insane：勋章门槛在 run 里单独判。 */
 async function cure_insane() {
   if (exp_of(MASTER, 81) <= 30) {
-    era.print('勋章，是最好的药啊魔王大人！'); // PRINTW
+    era.print('勋章，是最好的药啊魔王大人！');
     await era.waitAnyKey();
     return 0;
   }
@@ -1011,7 +1011,7 @@ async function cure_insane() {
   if (ret === 1) {
     era.print('《【勋章】不见了》');
     spend_medals(30); // EXP:MASTER:81 -= 30
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
   }
   return ret;
 }
@@ -1019,13 +1019,13 @@ async function cure_insane() {
 /** reget_chastity_key：寻访贞操带钥匙（消耗 1 枚勋章）。 */
 async function reget_chastity_key() {
   if (exp_of(MASTER, 81) <= 0) {
-    era.print('穷……是世上最无可奈何的事…………'); // PRINTW
+    era.print('穷……是世上最无可奈何的事…………');
     await era.waitAnyKey();
     return 0;
   }
   const picked = await pick_slave({
     intro: ['把那该死的贞操带钥匙找回来！', '要寻找谁的贞操带钥匙呢？'],
-    mode: 2, // CALL LIFE_LIST(NO_PAGE,2,NUM_PAGE)
+    mode: 2,
     master: true, // 条件是 RESULT < 0（0 可选中）
     guard: chastity_key_guard,
   });
@@ -1042,7 +1042,7 @@ async function reget_chastity_key() {
     era.print(text);
   }
   reset_medal(); // EXP:MASTER:81 = 0
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 1;
 }
 
@@ -1063,7 +1063,7 @@ async function evilapp() {
   era.printButton('- 返  回', LABO_BACK_KEY); // PRINTLC
   // 的 PRINTL 只结束 [999] 那一行（PRINTLC 不换行，见 CONTEXT.md
   // 「输出 API 的排版与对齐」）；ere 的 printButton 自成一行（＝ PRINTLC +
-  // 收尾的 PRINTL），不再补空行。
+  // 收尾的 PRINTL，不再补空行。
   // 本屏的键只有 1-4 与 999：999 与「按钮之外」共用一个出口
   const result = await era.input();
   if (result === 1) {
@@ -1116,7 +1116,7 @@ async function demon_rebirth(rand = default_rand) {
         '转生的秘法将会抽取对象的灵魂，将其投入魔族的身体',
         '抽取谁的灵魂？',
       ],
-      master: true, // SIF RESULT == 0 → MASTER
+      master: true,
       guard: (cid) => {
         if (cflag(cid, 1) === 2) {
           return `${savestr(cid)}还不在你的统治之下。`;
@@ -1144,7 +1144,7 @@ async function demon_rebirth(rand = default_rand) {
     // 类型选择
     let type_id = 0;
     for (;;) {
-      const result = await era.input(); // INPUT 999
+      const result = await era.input();
       if (result === LABO_BACK_KEY) {
         continue restart; // RESTART（回函数头重选角色）
       }
@@ -1153,8 +1153,8 @@ async function demon_rebirth(rand = default_rand) {
       if (id <= 0) {
         // 条件不足那一轮只打提示、不重画按钮，而引擎在每次成功回传后清空
         // 白名单（`returnFromButton` 的 rule = []）——重问这一轮的输入是自由
-        // 输入，落到表外的编号必须接住（#953 判定：可达，不能按「白名单保证」
-        // 删除）
+        // 输入，落到表外的编号必须接住（判定：可达，不能按「白名单保证」
+        // 删除
         continue; // CLEARLINE 1 + GOTO INPUT_LOOP_1
       }
       if (cond[row] === 0 || cflag(t, 9) < Math.trunc(item_price(id) / 20)) {
@@ -1171,8 +1171,8 @@ async function demon_rebirth(rand = default_rand) {
             era.print('[淫乱]');
           }
         }
-        await era.waitAnyKey(); // WAIT
-        continue; // GOTO INPUT_LOOP_1
+        await era.waitAnyKey();
+        continue;
       }
       if (talent(t, 322) === id) {
         era.print(`${savestr(t)}已经是${itemname(id)}了`);
@@ -1225,7 +1225,7 @@ async function st_up_labo(cost, b) {
     return 0;
   }
   // 的 GOTO INPUT_LOOP（「数值太大了」后重来整段，标签在选人画面
-  // 之前）——带标签的外层循环复刻
+  // 之前——带标签的外层循环复刻
   input_loop: for (;;) {
     const picked = await pick_slave({
       intro: [
@@ -1243,8 +1243,8 @@ async function st_up_labo(cost, b) {
     // 上限检查（每项的上限公式各不相同）
     const [current, limit, label] = st_up_caps(t, b);
     if (current >= limit) {
-      era.print(label); // PRINTL
-      era.print('*请提高等级*'); // PRINTW
+      era.print(label);
+      era.print('*请提高等级*');
       await era.waitAnyKey();
       return 0;
     }
@@ -1252,17 +1252,17 @@ async function st_up_labo(cost, b) {
     let d = Math.trunc(era_flag.money / cost); // D = MONEY/C
     const local = st_up_allowance(t, b);
     if (local < d) {
-      d = local; // SIF LOCAL < D → D = LOCAL
+      d = local;
     }
     era.print(`强化${savestr(t)}多少次呢？(1-${d})`);
     // 本屏没有按钮，非数字由 rule 挡在输入框里（NaN 不会再流进下面的乘算）；
     // 上界 d 取自资金与成长点这类活数据，越界仍按它判定（见 utils/input-rule.js）
-    const times = await era.input({ rule: COUNT_RULE }); // INPUT
+    const times = await era.input({ rule: COUNT_RULE });
     if (times === 0) {
       return 0;
     }
     if (times < 1 || times > d) {
-      era.print('数值太大了。'); // PRINTL
+      era.print('数值太大了。');
       // 提示后等键再重画（ADR-0009：换屏前的输出先经按键确认）
       await era.waitAnyKey();
       continue input_loop; // GOTO INPUT_LOOP（重来整段）
@@ -1316,7 +1316,7 @@ async function set_free_train() {
   }
   era.print('请输入新的自由局部调教项目。');
   era.print('发送空白将会重置。');
-  // ere 侧补的输入 0 说明（#567：引擎不受理空提交，0 是「不输入」的等价输入）
+  // ere 侧补的输入 0 说明（引擎不受理空提交，0 是「不输入」的等价输入）
   era.print('（输入 0 重置）');
   // 刺青／自由局部调教是玩家自己写的字符串，规则给不出约束；这一轮没有打印
   // 按钮，默认（白名单为空）就是自由输入
@@ -1341,8 +1341,8 @@ async function trans_specialtalent() {
         '或者爱慕改为淫乱',
         '不过必须要满足 爱慕淫乱的条件哦',
       ],
-      mode: 2, // CALL LIFE_LIST(NO_PAGE,2,NUM_PAGE)
-      master: false, // RESULT < 1
+      mode: 2,
+      master: false,
     });
     if (picked.cancelled) {
       return 0;
@@ -1383,12 +1383,12 @@ async function summon_slave() {
   era.print('还需要消耗30的等级和30个肉便器');
   era.drawLine(); // DRAWLINE
   if (cflag(MASTER, 9) < 30) {
-    era.print('等级不足'); // PRINTW
+    era.print('等级不足');
     await era.waitAnyKey();
     return 0;
   }
   if (era_flag.meat_toilet_count < 30) {
-    era.print('肉便器数量不足'); // PRINTW
+    era.print('肉便器数量不足');
     await era.waitAnyKey();
     return 0;
   }
@@ -1402,7 +1402,7 @@ async function summon_slave() {
   }
   for (const id of candidates) era.printButton(csv_name(id), id);
   era.printButton('- 不生成', 0);
-  const result = await era.input(); // INPUT
+  const result = await era.input();
   if (result === 0) {
     return 0;
   }
@@ -1421,7 +1421,7 @@ async function summon_slave() {
   );
   await print_wait(
     `各个素质均有相符后耗费30个肉便器将${savestr(new_cid)}解放出来`,
-  ); // WAIT
+  );
   return 1;
 }
 
@@ -1456,7 +1456,7 @@ async function penis_remodel() {
     era.printButton(`- ${label}`, index);
   }
   era.printButton('- 我再想想', LABO_BACK_KEY);
-  const shape = await era.input(); // INPUT
+  const shape = await era.input();
   if (shape === LABO_BACK_KEY) {
     return 0;
   }
@@ -1469,15 +1469,15 @@ async function penis_remodel() {
   return 1;
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 主入口与四页菜单（secret_labo + labo_page1-4）
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /** 第 1 页的文本行 */
 function labo_page1() {
-  era.print(''); // PRINTL
+  era.print('');
   era.print('□肉体改造');
-  era.print(''); // PRINTL
+  era.print('');
   era.printButton('- 丰胸改造               （20000点）', 0);
   era.printButton('- 平胸改造               （10000点）', 1);
   era.printButton('- 加入母乳体质           （50000点）', 2);
@@ -1494,9 +1494,9 @@ function labo_page1() {
 
 /** 第 2 页的文本行 */
 function labo_page2() {
-  era.print(''); // PRINTL
+  era.print('');
   era.print('□肉体改造');
-  era.print(''); // PRINTL
+  era.print('');
   era.printButton('- 处女膜再生术           （100000点）', 12);
   era.printButton('- 施加私处封印           （10000点）', 13);
   era.printButton('- 解除私处封印           （10000点）', 14);
@@ -1516,7 +1516,7 @@ function labo_page2() {
 /** 第 3 页的文本行 */
 function labo_page3() {
   era.print('□其他');
-  era.print(''); // PRINTL
+  era.print('');
   if ((era_item.tentacle_creature.count || 0) === 0) {
     era.printButton('- 购买触手生物           （50000点）', 50);
   }
@@ -1541,17 +1541,17 @@ function labo_page3() {
 
 /** 第 4 页的文本行 */
 function labo_page4() {
-  era.print(''); // PRINTL
+  era.print('');
   era.print('□战斗');
-  era.print(''); // PRINTL
+  era.print('');
   era.printButton('- HP＋10                 （5000点）', 70);
   era.printButton('- 气力＋10               （5000点）', 71);
   era.printButton('- 攻击＋1                （5000点）', 72);
   era.printButton('- 防御＋1                （5000点）', 73);
   era.printButton('- 赋予魔法耐性           （50000点）', 74);
-  era.print(''); // PRINTL
+  era.print('');
   era.print('□洗脑 （助手用）');
-  era.print(''); // PRINTL
+  era.print('');
   era.printButton('-【无视污垢】            （5000点）', 30);
   era.printButton('-【早泄】                （8000点）', 31);
   era.printButton('-【幼稚】                （10000点）', 32);
@@ -1602,7 +1602,7 @@ async function secret_labo(rand = default_rand) {
     );
 
     // $INPUT_LOOP
-    const result = await era.input(); // INPUT
+    const result = await era.input();
     if (result === 0) {
       await modify_bustup(rand);
     } else if (result === 1) {
@@ -1689,7 +1689,7 @@ async function secret_labo(rand = default_rand) {
       // 「哪一支在拦」
       if (era_flag.human_realm_fallen === 0 && charanum() > 60) {
         era.print('勇者数量过多');
-        await era.waitAnyKey(); // PRINTW
+        await era.waitAnyKey();
       } else if (
         era_flag.elf_realm_conquered === 0 &&
         era_flag.dragon_realm_conquered === 0 &&
@@ -1739,8 +1739,7 @@ async function secret_labo(rand = default_rand) {
     }
     // 四页印出的编号（0-25、30-33、50-56/59/60/64-68、70-74）与页脚
     // 997/999/998 在链上各有一支，没有落空的值可接——缺省支已删除
-    // （#953：编号只由本屏打印产生，引擎只回传打印过的编号）
-    // GOTO DRAW_PAGE
+    // （编号只由本屏打印产生，引擎只回传打印过的编号）
   }
 }
 

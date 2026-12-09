@@ -1,28 +1,27 @@
 /**
- * @file 队伍战斗（issue #175，阶段 3 H6）：勇者队伍 vs 怪物。
+ * @file 队伍战斗：勇者队伍 vs 怪物。
  *
  * 勇者会掉 HP/气力、会投降（death_check 写 CFLAG:1 = 0）、run_dungeon
  * 主循环据此刻 BREAK 并走 get_down_enemy。
- * 说明（有意偏离，均注明依据）：
- *   - **SAVESTR 无引擎通道**（#171 钉下）：名字承载一律 `callname:${id}:-1`
- *     （#5 决议），统一走 utils/callname-utils 的 chara_name；
- *   - ere 无全局 RAND 序列（#117），随机经注入的 rand 掷出（run_dungeon
+ *   - **SAVESTR 无引擎通道**（钉下）：名字承载一律 `callname:${id}:-1`
+ *统一走 utils/callname-utils 的 chara_name
+ *   - ere 无全局 RAND 序列，随机经注入的 rand 掷出（run_dungeon
  *     第二参先例）。**死赋值处的 RAND 消费照掷**（ATK_TURN =
- *     RAND:3 之后无读者）——PRNG 序列逐位确定是种子化回归测试的
- *     前提（#173 mulberry32 先例）；
- *   - 全局 A/B/C/X/Y/Z/W/TURN 的换手改显式传参与返回值（#5 决议
- *     第六条）：A/ATKER → atker 参数，W 数组 → equip-lookup 的装备记录
- *     对象；#343 起 MAGIC 收到显式施法者、目标列头和 D:20 共享槽；
- *   - **战斗状态是普通对象**（#883）：一列 = ere/system/dungeon/battle-state.js 的
+ *     RAND:3 之后无读者——PRNG 序列逐位确定是种子化回归测试的
+ *     前提（mulberry32 先例）
+ *   - 全局 A/B/C/X/Y/Z/W/TURN 的换手改显式传参与返回值
+ *     第六条：A/ATKER → atker 参数，W 数组 → equip-lookup 的装备记录
+ *     对象； MAGIC 收到显式施法者、目标列头和 D:20 共享槽
+ *   - **战斗状态是普通对象**：一列 = ere/system/dungeon/battle-state.js 的
  *     具名字段对象，列号就是原来的列头 ÷ 100。写者是 monster-data，本文件
  *     是主要读者；偏移读写（`head + 3` 那套）已全部撤除；
  *   - PRINT/PRINTFORM 不换行、PRINTL/PRINTFORML 换行：同一显示行
  *     的拼接（技能标签 + 攻击演出 + 结果）归并为一次 era.print（引擎
- *     print 每调用一行，dungeon.js 先例）。skill_extra_bonus 的行内
+ *     print 每调用一行，dungeon.js 先例。skill_extra_bonus 的行内
  *     PRINTFORM 因此改为**返回标签串**，由攻击函数拼行；
  *   - SETFONT/SETCOLORBYNAME/BAR/STRLENS 对齐、立绘 HTML_PRINT 无 era
- *     通道或按需后补（#68 起 printProgress 可代 BAR，参数显示段以
- *     文本近似并注明）：玩家可见的行序与文案完全一致，字宽对齐与配色不做；
+ *     通道或按需后补（printProgress 可代 BAR，参数显示段以
+ *     文本近似并注明：玩家可见的行序与文案完全一致，字宽对齐与配色不做；
  *   - FLAG:5 & 32（战斗日志显示）的显示开关逐处保留——夹具与 e2e 的
  *     FLAG:5 缺省 0，战斗数值行为不依赖该位；
  *   - 逐段注释保留原样（日文分支标记不译），行号引用已删除。
@@ -33,7 +32,7 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
+const { pad_left } = require('#/utils/display-width'); // 对齐补位 NBSP 化
 const { default_rand } = require('#/utils/numeric');
 const { chara_name } = require('#/utils/callname-utils');
 const { karma } = require('#/system/chara/chara-stats');
@@ -64,12 +63,12 @@ const {
 // 对象取用，读属性发生在调用期。
 const ravish_mod = require('#/kojo/kojo-dungeon-ravish');
 // 自动调教的真身在 train 域；本文件只转发（调用点与测试都在本文件的导出上
-// 替换，故经模块对象取用，读属性发生在调用期）。
+// 替换，故经模块对象取用，读属性发生在调用期。
 const autotrain_mod = require('#/system/train/autotrain');
-// H9（#178）任务真身：QUEST_BATTLE_SET / RESULT_QUEST 经模块对象引用
+// 任务真身：QUEST_BATTLE_SET / RESULT_QUEST 经模块对象引用
 // （对比测试可替换导出）。dungeon-quest 回引本文件的 CAMPAIGN_MONSTER_LIST
 // 走函数内延迟 require——两侧只一处顶层引用，无环（dungeon.js ↔
-// battle_mod 同构）。
+// battle_mod 同构。
 const quest_mod = require('#/system/dungeon/dungeon-quest');
 const {
   select_benki_menu,
@@ -80,21 +79,21 @@ const { EQUIP_EFFECT } = require('#/data/equip-const');
 const { SETTING_MASK } = require('#/data/setting-const');
 
 /**
- * CAMPAIGN_MONSTER_LIST_{FLAG:400} 族：战役迷宫的出现怪物表（#469，
- * 决议 #7）。键是 FLAG:400，声明空间 {1}（page-campaign.js 文件头同款
- * 依据）；实现在 ere/page/page-campaign-1.js 注册。whenMissing
+ * CAMPAIGN_MONSTER_LIST_{FLAG:400} 族：战役迷宫的出现怪物表
+ * 决议）。键是 FLAG:400，声明空间 {1}（page-campaign.js 文件头同款
+ * 依据；实现在 ere/page/page-campaign-1.js 注册。whenMissing
  * 预置 190（骸骨缺省）。族与入口的真身在 dungeon-campaign.js：迷宫主流程、
  * 任务、房间三处都要用，而它们互相顶层 require。
  */
 
 // —— 跨域转发与缺省实现（真身在其它域，经模块对象引用避免循环依赖）——
 
-// quest_battle_set / result_quest：#178（H9）
+// quest_battle_set / result_quest
 // 起为真身 ere/system/dungeon/dungeon-quest.js 的 quest_battle_set / result_quest
 // （调用点经模块对象 quest_mod 引用，见文件头）。
 
 /**
- * before_autotrain（#508 起真身）：
+ * before_autotrain（真身）
  * 自动调教前置——SOURCE / delta 清零。真身在 ere/system/train/autotrain.js，
  * 调用点直调（浏览器/测试可替换导出，同 SOURCE_CHECK_AUTO 一族的先例）。
  * @returns {Promise<number>} 恒 return 0（调用点不消费）
@@ -104,9 +103,9 @@ async function before_autotrain() {
 }
 
 /**
- * source_check_auto（调教域工单，#461 起真身）：自动调教结算。真身在
+ * source_check_auto（调教域，真身）：自动调教结算。真身在
  * ere/system/train/autotrain.js（转发给 source-check 的结算钩子并补一次
- * nextTurnInTrain），迷宫各调用点与测试都在本文件的导出上取它，故这里
+ * nextTurnInTrain，迷宫各调用点与测试都在本文件的导出上取它，故这里
  * 保留同名转发。
  * @returns {Promise<void>} 无 RESULT 消费
  */
@@ -135,9 +134,9 @@ async function victory_koujo(cid) {
 }
 
 /**
- * victory_ryouzyoku（#182 H13）：胜利后的
+ * victory_ryouzyoku：胜利后的
  * 凌辱事件（「間違いが起こる」）。真身在 ere/kojo/kojo-dungeon-ravish.js，
- * 经模块对象调用（测试可替换导出断言被调，#184 先例）。
+ * 经模块对象调用（测试可替换导出断言被调）。
  * @param {number} atker 胜者
  * @param {(n: number) => number} [rand] RAND:N 随机源
  * @returns {Promise<void>} 无 RESULT 消费
@@ -147,7 +146,7 @@ async function victory_ryouzyoku(atker, rand) {
 }
 
 /**
- * ryouzyoku（#182 H13）：败者的凌辱事件
+ * ryouzyoku：败者的凌辱事件
  * （FLAG:5 & 1 配置位）。真身在 ere/kojo/kojo-dungeon-ravish.js，经模块
  * 对象调用。
  * @param {number} atker 败北勇者
@@ -367,7 +366,7 @@ function skill_extra_bonus(arg0, rand) {
 
   if (EraChara.get(arg0).talent.ninjutsu === 1 && rand(100) < 60) {
     // 忍術：属性按能力者素质固定（RAND:5 掷点被覆盖——
-    // LOCAL:1 = RAND:5 在有能力者时立即改写；ere 侧照掷保持 PRNG 序列）
+    // LOCAL:1 = RAND:5 在有能力者时立即改写；ere 侧照掷保持 PRNG 序列
     let kind = rand(5);
     if (EraChara.get(arg0).talent.fire_affinity !== 0) {
       kind = 0; // 火之能力者
@@ -541,13 +540,13 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
   // 一応代入（A / TARGET）
   era_flag.target = arg0;
 
-  // 肉便器用（PLAY_TYPE——#217 真身：以 RAND:DICE 抽调教指令号）
+  // 肉便器用（PLAY_TYPE——真身：以 RAND:DICE 抽调教指令号）
   const play_type = select_benki_menu(arg0, '战斗', rand);
 
   // PLAYER = 0——本函数无读者，不落变量（死赋值，注释留痕）
 
   // 肛门虫（TALENT:193）自动调教三连（CALL com13_auto——
-  // 真身 ere/system/train/autotrain.js，#500）
+  // 真身 ere/system/train/autotrain.js
   if (EraChara.get(arg0).talent.anal_worm !== 0) {
     await before_autotrain();
     autotrain_mod.com13_auto();
@@ -574,7 +573,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
     }
     def = rand(Math.max(def * 30, 1));
   }
-  // DEF += CFLAG:0:9——仕様変更にてオミット（注释态，不移植）
+  // DEF += CFLAG:0:9——仕様変更にてオミット（注释态，不实现）
 
   // X = 群れの防御力（个体防 × 数量）
   const herd_def = def * target.count;
@@ -598,7 +597,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
   const w = { 存储编号: EraChara.get(arg0).cflag.weapon };
   if (w.存储编号 <= 0) {
     w.存储编号 = 40;
-    EraChara.get(arg0).cflag.weapon = 40; // CFLAG:550（跨域写走门面，#71/#72）
+    EraChara.get(arg0).cflag.weapon = 40; // CFLAG:550（跨域写走门面）
   }
 
   // 查表与素质强化
@@ -614,7 +613,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
     let line = skill_tag;
     if (benki) {
       // 作为肉便器的XX以（NAME_BENKI_MENU 的类型名）进行了诱惑！！
-      // CALL name_benki_menu,PLAY_TYPE（#217 真身：返回类型名拼行）
+      // CALL name_benki_menu,PLAY_TYPE（真身：返回类型名拼行）
       line += `作为肉便器的${chara_name(arg0)}以${name_benki_menu(play_type)}进行了诱惑！！`;
     } else {
       line += `勇者${chara_name(arg0)}使用${
@@ -803,7 +802,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
   // 死亡怪物計算
   era_flag.benki_common_sense += killed;
   if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0 && boss_flag === 0) {
-    // Z == 1 的先导（…但是，）——Z 即 CFLAG:570（配下怪物号 >= 100 或 0），
+    // Z == 1 的先导（…但是）——Z 即 CFLAG:570（配下怪物号 >= 100 或 0），
     // 恒非 1，不可达（文件头注释）
     if (killed > 0) {
       era.print(
@@ -851,7 +850,7 @@ async function enemy_attack(arg0, arg1, rand, move_ctx = {}) {
 
 /**
  * slave_monster_attack：配下怪物侧的攻击（打防御怪物列，
- * 不打勇者）。勇者的配下（CFLAG:570 >= 100）且配下列（列号 3）有效
+ * 不打勇者）。勇者的配下（CFLAG:570 >= 100）且配下列（列号 3有效
  * 时发动。
  * @param {(n: number) => number} rand RAND:N 随机源
  * @returns {Promise<number>} 0 = 通常 / 1 = 列全灭
@@ -966,10 +965,10 @@ async function slave_monster_attack(rand) {
 
 /**
  * monster_attack：怪物侧的攻击（打勇者的气力；HP 的扣减
- * 在 defence_chara_extra_dmg 内）。
+ * 在 defence_chara_extra_dmg 内。
  *
  * 选列循环停在存活列上（与 enemy_attack / slave_monster_attack /
- * death_check 同构），随后读该列的数量与攻击力槽——怪物攻击按 数量 × 攻撃
+ * death_check 同构，随后读该列的数量与攻击力槽——怪物攻击按 数量 × 攻撃
  * 对勇者造成
  * HP 扣减（DEFENCE_CHARA_EXTRA_DMG 内）与气力扣减。
  *
@@ -1111,7 +1110,7 @@ async function death_check(arg0) {
       break;
     }
     // Z = CFLAG:570（配下怪物号；主循环 Z == 1 的读者恒假——这里的比较
-    // 键是怪物识别号，不是配下怪物号的域，文件头注释）
+    // 键是怪物识别号，不是配下怪物号的域，文件头注释
     const z = EraChara.get(arg0).cflag.subjugated_monster;
     // 装備効果(支配) = 9
     if (equip_check(arg0, EQUIP_EFFECT.DOMINATE) > 0 && z < column.id) {
@@ -1192,7 +1191,6 @@ async function victory_get(arg0, rand) {
     await era.waitAnyKey();
   }
 
-  // CALL karma, (ARG:0), -5
   karma(arg0, -5);
 
   // CALL add_ex_item, -1, (ARG:0), 0（缺省 0 = 没找到）
@@ -1223,10 +1221,10 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
 
   // === 対戦相手選択 ===
   if (era_flag.map_2d_mode === 1) {
-    // 2Dフィールド用処理。ほぼ廃止——M:2 无通道、2D 线随 H12（#185），
+    // 2Dフィールド用処理。ほぼ廃止——M:2 无通道、2D 线随
     // 结构保留（空分支 + 注释），怪物选召不发生
   } else if (EraChara.get(arg0).cflag.state === 12) {
-    // イベントダンジョン（战役；#469 起真身）
+    // イベントダンジョン（战役；真身）
     for (let count = 0; count < 4; count += 1) {
       const local = await campaign_monster_list(
         EraChara.get(arg0).cflag.invasion_floor,
@@ -1428,7 +1426,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
       era.print(
         ` 防 ${EraChara.get(arg0).cflag.defense}${sidea > 0 ? `  | 防 ${EraChara.get(sidea).cflag.defense}` : ''}${sideb > 0 ? `  | 防 ${EraChara.get(sideb).cflag.defense}` : ''}`,
       );
-      // 立绘 HTML_PRINT 无通道，不移植
+      // 立绘 HTML_PRINT 无通道，不实现
       era.drawLine();
       era.print('VS');
       await era.waitAnyKey();
@@ -1511,8 +1509,8 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
     // ATK_TURN += 1——死赋值（无读者），不写入（文件头注释）
   }
 
-  // クエスト结算——#178 真身起两个分支第一次可达（此前 QUEST_FLAG
-  // 恒 0）：任务战斗（quest_flag === 2）按战果 SUCCESS 走成功/失败结算
+  // クエスト结算——真身起两个分支第一次可达（此前 QUEST_FLAG
+  // 恒 0）：任务战斗（quest_flag === 2按战果 SUCCESS 走成功/失败结算
   if (quest_flag === 2 && success.v === 1) {
     await quest_mod.result_quest(arg0, '成功', rand);
   }

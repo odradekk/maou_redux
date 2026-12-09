@@ -539,7 +539,7 @@ module.exports = era_exflag;
 // —— 手写区（重新生成不会触碰）——
 //
 // 本表寻址是 `exflag:N`（也接受 `exflag:中文名`，见 yml/ExFlag.yml 表头），
-// 以此处为准。逐条语义与证据见 yml/ExFlag.yml 内注释（人工产物，#113），
+// 以此处为准。逐条语义与证据见 yml/ExFlag.yml 内注释（人工产物）
 // 本包装层不再复述。
 //
 // 威望（prestige，寻址 exflag:99）的两个关键量点：

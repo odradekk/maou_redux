@@ -158,9 +158,7 @@ export default [
   {
     desc: 'M109 标题新游戏漏盖版本戳（init_portcflag 调用删除）',
     file: 'ere/page/page-title.js',
-    find: `      // 移植版自建（issue #67）：给刚加入的角色盖移植数据版本戳
-      // （portcflag 扩展表，每个加入点 addCharacter 之后都调它）
-      init_portcflag(0);`,
+    find: '      // 本实现自建：给刚加入的角色盖实现数据版本戳\n      // （portcflag 扩展表，每个加入点 addCharacter 之后都调它）\n      init_portcflag(0);',
     replace: '      // 变异：portcflag 版本戳不盖',
     tests: ['page-title'],
     must_mention: 'portcflag:0:0',
@@ -406,7 +404,7 @@ export default [
     // 的是条件整支的存在：删掉后新档永远到不了 ENDING_1（循环不停止）
     desc: 'M220 人间界结局条件整支删除（#120 端到端：新档循环永不停止）',
     file: 'ere/system/invasion/invasion-check.js',
-    find: "  // 人间界：FLAG:81 >= 10000 && FLAG:82 == 0 → ENDING_1\n  if (\n    era_flag.human_realm_invasion >= 10000 &&\n    era_flag.human_realm_fallen === 0\n  ) {\n    // 结局演出以转场目标离开（#852 起是返回值）：选「退出」时是回标题的\n    // TITLE，原样上抛——威望 +10 与 PRINTL 不再执行（这一局结束了）；选\n    // [0] 继续时演出返回 0，落到下面照常结算\n    const ended = await ending_1();\n    if (is_state(ended)) {\n      return ended;\n    }\n    era_exflag.prestige = era_exflag.prestige + 10; // EX_FLAG:99 += 10\n    era.print('声望+10'); // PRINTL\n    return;\n  }",
+    find: "  // 人间界：FLAG:81 >= 10000 && FLAG:82 == 0 → ENDING_1\n  if (\n    era_flag.human_realm_invasion >= 10000 &&\n    era_flag.human_realm_fallen === 0\n  ) {\n    // 结局演出以转场目标离开（是返回值）：选「退出」时是回标题的\n    // TITLE，原样上抛——威望 +10 与 PRINTL 不再执行（这一局结束了）；选\n    // [0] 继续时演出返回 0，落到下面照常结算\n    const ended = await ending_1();\n    if (is_state(ended)) {\n      return ended;\n    }\n    era_exflag.prestige = era_exflag.prestige + 10; // EX_FLAG:99 += 10\n    era.print('声望+10');\n    return;\n  }",
     replace: `  // 变异：人间界条件整支删除
   if (false) {
     return;
@@ -577,15 +575,7 @@ export default [
   {
     desc: 'M253 读档后仍执行 EVENTSHOP 链（skip_eventshop 开关被拆——读回来的在售状态被初始化覆盖，见 system-flow.md）',
     file: 'ere/page/page-shop.js',
-    find: `  if (!skip_eventshop) {
-    // EVENTSHOP 链（普通档是本文件的处理器；口上总开关的 #PRI 档在
-    // kojo/kojo-system.js——#PRI 先跑，见 EVENTSHOP 注册处的说明）。
-    // 链里的转场目标是返回值，忽略就等于丢掉它，故照例上抛
-    const shop_pending = await emit(EVENT.SHOP);
-    if (is_state(shop_pending)) {
-      return shop_pending;
-    }
-  }`,
+    find: '  if (!skip_eventshop) {\n    // EVENTSHOP 链（普通档是本文件的处理器；口上总开关的 #PRI 档在\n    // kojo/kojo-system.js——#PRI 先跑，见 EVENTSHOP 注册处的说明。\n    // 链里的转场目标是返回值，忽略就等于丢掉它，故照例上抛\n    const shop_pending = await emit(EVENT.SHOP);\n    if (is_state(shop_pending)) {\n      return shop_pending;\n    }\n  }',
     replace: `  // 变异：跳过开关被拆，一律执行 EVENTSHOP 链
   const shop_pending = await emit(EVENT.SHOP);
   if (is_state(shop_pending)) {
@@ -987,7 +977,7 @@ export default [
   {
     desc: 'M17610 简单确认支在确认之前就扣钱（取消也扣了钱）',
     file: 'ere/page/page-item-shop.js',
-    find: `  // 購入確認（0 好的 / 1 不要）。#572 起两项升格为按钮，白名单就是这两枚，`,
+    find: '  // 購入確認（0 好的 / 1 不要）。两项升格为按钮，白名单就是这两枚',
     replace: `  era_flag.money -= item_price(bought); // 变异：确认之前就扣钱
   // 購入確認（0 好的 / 1 不要）。#572 起两项升格为按钮，白名单就是这两枚，`,
     tests: ['item-shop', 'page-shop-loop'],
@@ -1593,7 +1583,7 @@ export default [
   {
     desc: 'M8409 ABILITY_UP_CORE 结束键编号（999 → 997）',
     file: 'ere/page/page-ability-up.js',
-    find: '    if (result === BACK_KEY) {\n      // 结束',
+    find: '    if (result === BACK_KEY) {\n      // 商店内、非调教期调用，tflag 桶不存在——见 ability-check.js 文件头',
     replace: '    if (result === MENU_ENEMY) {\n      // 变异：结束键编号错',
     tests: ['page-ability-up'],
     must_mention: '999 收尾三件',
@@ -1864,7 +1854,7 @@ export default [
   {
     desc: 'M9721 [0] 委派 start_campaign() 丢失',
     file: 'ere/page/page-invasion.js',
-    find: '    if (result === 0) {\n      // 人间界：复用出兵流程；其内部的 RESTART（出兵路线里的\n      // [999] 返回等）原样透传，由 invasion() 的外层循环回到入口分派\n      return await start_campaign(rand, HUMAN_WORLD);\n    }',
+    find: '    if (result === 0) {\n      // 人间界：复用出兵流程；其内部的 RESTART（出兵路线里的\n      // [999] 返回等原样透传，由 invasion 的外层循环回到入口分派\n      return await start_campaign(rand, HUMAN_WORLD);\n    }',
     replace:
       '    if (result === 0) {\n      return 0; // 变异：委派丢失\n    }',
     tests: ['page-invasion'],
@@ -1873,7 +1863,7 @@ export default [
   {
     desc: 'M9722 invasion() 分派条件反向（FLAG:82）',
     file: 'ere/page/page-invasion.js',
-    find: '      era_flag.human_realm_fallen !== 0\n        ? await post_conquest_menu(rand) // IF FLAG:82：地上征服后菜单（#468）\n        : await start_campaign(rand); // ELSE：目标区域默认人间界',
+    find: '      era_flag.human_realm_fallen !== 0\n        ? await post_conquest_menu(rand) // IF FLAG:82：地上征服后菜单\n        : await start_campaign(rand); // ELSE：目标区域默认人间界',
     replace:
       '      era_flag.human_realm_fallen === 0\n        ? await post_conquest_menu(rand) // 变异：分派条件反向\n        : await start_campaign(rand);',
     tests: ['page-invasion'],
@@ -2428,7 +2418,7 @@ export default [
   {
     desc: 'M10759 [0] MONSTER_DATA 的队列参数改坏（line 0 改 1）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '        monster_data(i, 0, 0, -1, -1, rand); // CALL MONSTER_DATA, MON_ID, 0, 0',
+    find: '        monster_data(i, 0, 0, -1, -1, rand);',
     replace: '        monster_data(i, 1, 0, -1, -1, rand); // 变异：队列改坏',
     tests: ['page-invasion'],
     must_mention: 'SINKOU 累加后 /20',
@@ -2436,7 +2426,7 @@ export default [
   {
     desc: 'M10760 [0] 威望失败档的返回改坏（RETURN 1 改 0）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: "      if (tier.failed) {\n        era.print('侵攻失败'); // PRINTW\n        await era.waitAnyKey();\n        return 1; // 与魔力分支同款的早退（不结算、不消耗后续流程）\n      }",
+    find: "      if (tier.failed) {\n        era.print('侵攻失败');\n        await era.waitAnyKey();\n        return 1; // 与魔力分支同款的早退（不结算、不消耗后续流程）\n      }",
     replace:
       "      if (tier.failed) {\n        era.print('侵攻失败'); // PRINTW\n        await era.waitAnyKey();\n        return 0; // 变异：不耗回合\n      }",
     tests: ['page-invasion'],
@@ -2445,7 +2435,7 @@ export default [
   {
     desc: 'M10761 [0] 战力提示行文案改坏（怪物的战斗力 → 战斗力）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: "      }\n      era.print('怪物的战斗力　' + sinkou + '点'); // PRINTFORMW",
+    find: "      }\n      era.print('怪物的战斗力　' + sinkou + '点');",
     replace:
       "      }\n      era.print('战斗力　' + sinkou + '点'); // 变异：漏「怪物的」",
     tests: ['page-invasion'],
@@ -2463,7 +2453,7 @@ export default [
   {
     desc: 'M10763 [0] 结果段战利品倍率改坏（×10 改 ×5）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '    era.print(`得到了${sinkou * 10}点的战利品！`); // PRINTFORMW',
+    find: '    era.print(`得到了${sinkou * 10}点的战利品！`);',
     replace:
       '    era.print(`得到了${sinkou * 5}点的战利品！`); // 变异：倍率改坏',
     tests: ['page-invasion'],
@@ -2472,7 +2462,7 @@ export default [
   {
     desc: 'M10764 [0] 结果段资金入账漏掉（MONEY += SINKOU*10 改 += 1）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '    era.print(`得到了${sinkou * 10}点的战利品！`); // PRINTFORMW\n    await era.waitAnyKey();\n    era_flag.money += sinkou * 10;',
+    find: '    era.print(`得到了${sinkou * 10}点的战利品！`);\n    await era.waitAnyKey();\n    era_flag.money += sinkou * 10;',
     replace:
       '    era.print(`得到了${sinkou * 10}点的战利品！`); // PRINTFORMW\n    await era.waitAnyKey();\n    era_flag.money += 1;',
     tests: ['page-invasion'],
@@ -2490,7 +2480,7 @@ export default [
   {
     desc: 'M10766 [3] 掠夺战力来源改坏（气力 /25 改 /20）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: "      sinkou = Math.floor(EraChara.get(0).base.willpower / 25);\n      EraChara.get(0).base.willpower = Math.floor(\n        EraChara.get(0).base.willpower / 2,\n      );\n      era.print('魔王的力量　' + sinkou + '点'); // PRINTFORMW",
+    find: "      sinkou = Math.floor(EraChara.get(0).base.willpower / 25);\n      EraChara.get(0).base.willpower = Math.floor(\n        EraChara.get(0).base.willpower / 2,\n      );\n      era.print('魔王的力量　' + sinkou + '点');",
     replace:
       "      sinkou = Math.floor(EraChara.get(0).base.willpower / 20);\n      EraChara.get(0).base.willpower = Math.floor(\n        EraChara.get(0).base.willpower / 2,\n      );\n      era.print('魔王的力量　' + sinkou + '点'); // PRINTFORMW",
     tests: ['page-invasion'],
@@ -2499,7 +2489,7 @@ export default [
   {
     desc: 'M10767 [3] 掠夺路线不扣气力（BASE:0:1 /= 2 整行删除）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: "      sinkou = Math.floor(EraChara.get(0).base.willpower / 25);\n      EraChara.get(0).base.willpower = Math.floor(\n        EraChara.get(0).base.willpower / 2,\n      );\n      era.print('魔王的力量　' + sinkou + '点'); // PRINTFORMW",
+    find: "      sinkou = Math.floor(EraChara.get(0).base.willpower / 25);\n      EraChara.get(0).base.willpower = Math.floor(\n        EraChara.get(0).base.willpower / 2,\n      );\n      era.print('魔王的力量　' + sinkou + '点');",
     replace:
       "      sinkou = Math.floor(EraChara.get(0).base.willpower / 25);\n      // 变异：不扣气力\n      era.print('魔王的力量　' + sinkou + '点'); // PRINTFORMW",
     tests: ['page-invasion'],
@@ -2551,7 +2541,7 @@ export default [
   {
     desc: 'M10773 [3] 善恶值减量改坏（KARMA -5 改 -1）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '  karma(yusya_i, -5); // CALL KARMA, YUSYA_I, -5',
+    find: '  karma(yusya_i, -5);',
     replace: '  karma(yusya_i, -1); // 变异：减量改坏',
     tests: ['page-invasion'],
     must_mention: 'karma -5',
@@ -2604,7 +2594,7 @@ export default [
   {
     desc: 'M10779 [3] 派遣条件：孕妇开关的位号改坏（FLAG:5 位 10 改位 11）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '  // 配置页的 [10] 开关）\n  if (\n    EraChara.get(cid).talent.pregnant === 1 &&\n    getbit(era_flag.game_settings, SETTING_BIT.PREGNANCY_INTERCEPT) === 0\n  ) {',
+    find: '  // 配置页的 [10] 开关\n  if (\n    EraChara.get(cid).talent.pregnant === 1 &&\n    getbit(era_flag.game_settings, SETTING_BIT.PREGNANCY_INTERCEPT) === 0\n  ) {',
     replace:
       '  // 配置页的 [10] 开关）\n  if (\n    EraChara.get(cid).talent.pregnant === 1 &&\n    getbit(era_flag.game_settings, SETTING_BIT.SELF_INTRO) === 0\n  ) {',
     tests: ['page-invasion'],
@@ -2613,7 +2603,7 @@ export default [
   {
     desc: 'M10780 [3] 派遣条件：孕妇开关的取值条件反向（=== 0 改 === 1）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '  // 配置页的 [10] 开关）\n  if (\n    EraChara.get(cid).talent.pregnant === 1 &&\n    getbit(era_flag.game_settings, SETTING_BIT.PREGNANCY_INTERCEPT) === 0\n  ) {',
+    find: '  // 配置页的 [10] 开关\n  if (\n    EraChara.get(cid).talent.pregnant === 1 &&\n    getbit(era_flag.game_settings, SETTING_BIT.PREGNANCY_INTERCEPT) === 0\n  ) {',
     replace:
       '  // 配置页的 [10] 开关）\n  if (\n    EraChara.get(cid).talent.pregnant === 1 &&\n    getbit(era_flag.game_settings, SETTING_BIT.PREGNANCY_INTERCEPT) === 1\n  ) {',
     tests: ['page-invasion'],
@@ -2765,7 +2755,7 @@ export default [
   {
     desc: 'M10798 SEIEI 会心一击的概率改坏（RAND:5 == 0 改 == 1）',
     file: 'ere/system/invasion/invasion-event.js',
-    find: '      const crit = rand(5) === 0; // RAND:5',
+    find: '      const crit = rand(5) === 0;',
     replace: '      const crit = rand(5) === 1; // 变异：概率档改坏',
     tests: ['page-invasion'],
     must_mention: '血量/攻防套算',
@@ -2907,7 +2897,7 @@ export default [
   {
     desc: 'M10815 [2] 结果段的战利品倍数改坏（SINKOU × 5 改 × 10）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '    era.print(`得到了${sinkou * 5}点的战利品！`); // PRINTFORMW',
+    find: '    era.print(`得到了${sinkou * 5}点的战利品！`);',
     replace:
       '    era.print(`得到了${sinkou * 10}点的战利品！`); // 变异：倍数改坏',
     tests: ['page-invasion'],
@@ -2925,7 +2915,7 @@ export default [
   {
     desc: 'M10817 [2] 结果段的善恶值改坏（KARMA -50 改 -5）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '  karma(yusya_i, -50); // CALL KARMA, YUSYA_I, -50',
+    find: '  karma(yusya_i, -50);',
     replace: '  karma(yusya_i, -5); // 变异：善恶值改坏',
     tests: ['page-invasion'],
     must_mention: '结果段',
@@ -2933,7 +2923,7 @@ export default [
   {
     desc: 'M10818 [2] 结果段的抓捕概率改坏（RAND:100 < 9 改 < 5）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: "  if (rand(100) < 9) {\n    era.print('好像抓到了负隅顽抗的勇者…………'); // PRINTFORMW",
+    find: "  if (rand(100) < 9) {\n    era.print('好像抓到了负隅顽抗的勇者…………');",
     replace:
       "  if (rand(100) < 5) {\n    era.print('好像抓到了负隅顽抗的勇者…………'); // 变异：概率改坏",
     tests: ['page-invasion'],
@@ -2959,7 +2949,7 @@ export default [
   {
     desc: 'M10821 [2] 已征服来路的战利品倍数改坏（强制征收 ×5 改 ×4）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '    era.print(`强制征收了${sinkou * 5}点！`); // PRINTFORMW\n    await era.waitAnyKey();\n    era_flag.money += sinkou * 5;',
+    find: '    era.print(`强制征收了${sinkou * 5}点！`);\n    await era.waitAnyKey();\n    era_flag.money += sinkou * 5;',
     replace:
       '    era.print(`强制征收了${sinkou * 5}点！`); // PRINTFORMW\n    await era.waitAnyKey();\n    era_flag.money += sinkou * 4; // 变异：倍数改坏',
     tests: ['page-invasion'],
@@ -2994,7 +2984,7 @@ export default [
   {
     desc: 'M10825 FORT 强攻成功的减员比例改坏（× 9 / 10 改 × 8 / 10）',
     file: 'ere/system/invasion/invasion-event.js',
-    find: '      state.sinkou = Math.trunc((state.sinkou * 9) / 10);\n      await era.waitAnyKey(); // WAIT',
+    find: '      state.sinkou = Math.trunc((state.sinkou * 9) / 10);\n      await era.waitAnyKey();',
     replace:
       '      state.sinkou = Math.trunc((state.sinkou * 8) / 10); // 变异：比例改坏\n      await era.waitAnyKey(); // WAIT',
     tests: ['page-invasion'],
@@ -3054,7 +3044,7 @@ export default [
   {
     desc: 'M10832 FORT 绕路平安档的减员比例改坏（× 9 / 10 改 × 8 / 10）',
     file: 'ere/system/invasion/invasion-event.js',
-    find: "      state.sinkou = Math.trunc((state.sinkou * 9) / 10);\n      era.print('怪物数量减少了10%'); // PRINTFORMW",
+    find: "      state.sinkou = Math.trunc((state.sinkou * 9) / 10);\n      era.print('怪物数量减少了10%');",
     replace:
       "      state.sinkou = Math.trunc((state.sinkou * 8) / 10); // 变异：比例改坏\n      era.print('怪物数量减少了10%'); // PRINTFORMW",
     tests: ['page-invasion'],
@@ -3252,7 +3242,7 @@ export default [
   {
     desc: 'M10859 [0] 结果段的凌辱地区号写死 1（地区号分派丢失）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '  // CALL INVASION_RYOUZYOKU, <地区号>, SINKOU（#470 的真身）\n  await invasion_ryouzyoku(region.ravish_area, sinkou, rand);',
+    find: '  // CALL INVASION_RYOUZYOKU, <地区号>, SINKOU（真身）\n  await invasion_ryouzyoku(region.ravish_area, sinkou, rand);',
     replace:
       '  // 变异：凌辱地区号写死 1\n  await invasion_ryouzyoku(1, sinkou, rand);',
     tests: ['page-invasion'],
@@ -4500,8 +4490,7 @@ export default [
   {
     desc: 'M12900 设置页 [26]/[28] 入口复活（MOD 开关与立绘开关按钮打回——#638 按 #574 删除的判不移植入口不得回潮）',
     file: 'ere/page/page-config.js',
-    find: `    // [26] MOD开关与 [28] 立绘开关：MOD 子系统与立绘系统均判不移植（#542），
-    // 缺内容的入口随占位机制一并删除（#638 按 #574「缺内容的去掉入口」）`,
+    find: '    // [26] MOD开关与 [28] 立绘开关：MOD 子系统与立绘系统均判不实现\n    // 缺内容的入口随占位机制一并删除（「缺内容的去掉入口」）',
     replace: `    // 变异：入口复活
     era.printButton('MOD开关', 26);
     era.printButton('立绘开关 　　　　 　　 　现在：OFF', 28);`,
@@ -4511,9 +4500,7 @@ export default [
   {
     desc: 'M12901 主菜单 999 调试入口复活（提示行+等键打回——#638 删除的 DEBUG_MENU_U 分支不得回潮）',
     file: 'ere/page/page-shop.js',
-    find: `  // 调试菜单入口（作者的调试工具）自 #542 判不移植、#638 起随占位
-  // 机制一并删除：主菜单不印 [999] 按钮，引擎的输入白名单（#130）本就
-  // 送不到这里。`,
+    find: '  // 调试菜单入口（作者的调试工具）自判不实现、随占位\n  // 机制一并删除：主菜单不印 [999] 按钮，引擎的输入白名单本就\n  // 送不到这里。',
     replace: `  if (result === 999) {
     era.print('（调试菜单不在移植范围。）');
     await era.waitAnyKey();
@@ -4525,7 +4512,7 @@ export default [
   {
     desc: 'M12908 征服后菜单 [1001] AGENT_MENU 分支复活（提示行打回——#638 删除的入口不得回潮）',
     file: 'ere/page/page-invasion.js',
-    find: '    // 的 ELSEIF RESULT == 1001 分支随 #638 删除（#103：',
+    find: '    // 的 ELSEIF RESULT == 1001 分支随',
     replace:
       "    if (result === 1001) {\n      era.print('（代理人菜单不在移植范围。）');\n      await era.waitAnyKey();\n      return 0;\n    }\n    // 的 ELSEIF RESULT == 1001 分支随 #638 删除（#103：",
     tests: ['page-invasion'],
@@ -4644,7 +4631,7 @@ export default [
   {
     desc: 'M13203 invasion_check 的天神宫死分支复活（#652 删除的 EX_FLAG:101 条件被接回）',
     file: 'ere/system/invasion/invasion-check.js',
-    find: "    era.print('声望+10'); // PRINTL\n    return;\n  }\n}",
+    find: "    era.print('声望+10');\n    return;\n  }\n}",
     replace:
       "    era.print('声望+10'); // PRINTL\n    return;\n  }\n  // 变异：天神宫组复活\n  if (era_exflag.shrine_invasion >= 10000 && era_exflag.shrine_stage === 0) {\n    await require('#/system/ending/ending-screen').end10_55();\n    era_exflag.prestige = era_exflag.prestige + 10;\n    era.print('声望+10'); // PRINTL\n  }\n}",
     tests: ['page-ending'],
@@ -5150,9 +5137,7 @@ export default [
   {
     desc: 'M14468 装备品列表每轮换屏调用删除',
     file: 'ere/page/page-tailor.js',
-    find: `    // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
-    await change_screen();
-    // 选槽（装饰 A [1] / 装饰 B [2]）——按钮化（PR #53 通则），编号 1/2 保持`,
+    find: '    // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）\n    await change_screen();\n    // 选槽（装饰 A [1] / 装饰 B [2]）——按钮化，编号 1/2 保持',
     replace: `    // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
     // 选槽（装饰 A [1] / 装饰 B [2]）——按钮化（PR #53 通则），编号 1/2 保持`,
     tests: ['page-tailor', 'subpage-clear-screen'],
@@ -5400,9 +5385,7 @@ export default [
   {
     desc: 'M14517 增强流行的支付播报等键删除（播报未读就被菜单换屏清掉）',
     file: 'ere/page/page-invasion.js',
-    find: `      // 支付与效果播报在回菜单换屏前经按键确认（ADR-0009）
-      await era.waitAnyKey();
-      continue; // GOTO INPUT_LOOP`,
+    find: '      // 支付与效果播报在回菜单换屏前经按键确认（ADR-0009）\n      await era.waitAnyKey();\n      continue;',
     replace: `      // 支付与效果播报在回菜单换屏前经按键确认（ADR-0009）
       continue; // GOTO INPUT_LOOP`,
     tests: ['subpage-clear-screen'],
@@ -5413,9 +5396,7 @@ export default [
   {
     desc: 'M14518 延长流行的支付播报等键删除（播报未读就被菜单换屏清掉）',
     file: 'ere/page/page-invasion.js',
-    find: `      // 支付与播报在回菜单换屏前经按键确认（ADR-0009）
-      await era.waitAnyKey();
-      continue; // GOTO INPUT_LOOP`,
+    find: '      // 支付与播报在回菜单换屏前经按键确认（ADR-0009）\n      await era.waitAnyKey();\n      continue;',
     replace: `      // 支付与播报在回菜单换屏前经按键确认（ADR-0009）
       continue; // GOTO INPUT_LOOP`,
     tests: ['subpage-clear-screen'],

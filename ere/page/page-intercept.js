@@ -1,31 +1,29 @@
 /**
- * @file 迎击派遣：intercept（issue #397 / N13 段 3）。
+ * @file 迎击派遣：intercept（段 3）。
  *
  * 调用点：page/page-shop.js 的 usershop [104] 分支。
  *
- * 三个子画面逐一移植：角色列表（$INPUT_LOOP_MAIN0）→ 迎击设定
+ * 三个子画面逐一实现：角色列表（$INPUT_LOOP_MAIN0）→ 迎击设定
  * （$INPUT_LOOP_MAIN，派遣对象、出发阶层、随行行动、道具补给、出击）
  * → 出发阶层设定（$INPUT_LOOP_4）与行动设定（$INPUT_LOOP_3）。
  *
- * 移植说明（有意偏离，均注明依据）：
  *
  * 1. **资格判断收在一处**：同一段七条 filter 原本写了两遍（列表过滤
- *    与输入检查各一份），两份必须同步改。本移植抽成
+ *    与输入检查各一份，两份必须同步改。本实现抽成
  *    `reject_reason(cid)`（0 = 可派遣，否则给出原因码），列表过滤与输入检查
  *    共用；检查的提示文案按原因码分派（六条 PRINTW/PRINTFORMW）。
  *
  * 2. **列表开窗按命中序号**（同 page-life-list.js 文件头第 7 条的修正）：
  *    `LIST_POS` 扫描起点 + `T_LCOUNT` 计数窗在按值传递下翻不动页，
- *    本移植按命中序号开窗。
  *
- * 3. **子画面的选项按钮化**（PR #53 通则，page-select-target.js 同款）：
+ * 3. **子画面的选项按钮化**（page-select-target.js 同款）
  *    出发层 1-9、行动 0-5、迎击设定 0/1/2/998/999 都改 `era.printButton`。
  *    **等级不足的动作用途项仍渲染成灰显的 `[---] （魔王等级不足）`
  *    纯文本**，不渲染成按钮——于是六个等级门检查
  *    在 ere 侧不可达（引擎只回传已打印按钮的编号）；门的阈值与档名由
  *    `WORK_GATES` 一处提供，渲染与检查共用（判断条件本身仍被渲染侧用例覆盖）。
  *
- * 4. **随机源显式化**：`CALL ADD_EX_ITEM, -1, SELECT , 2` 与
+ * 4. **随机源显式化**：`CALL ADD_EX_ITEM, -1, SELECT, 2` 与
  *    gohoubi_request 的 `RAND:3` 都吃随机。ere 侧 `add_ex_item` 本就带
  *    `rand` 形参（dungeon/ex-item.js），本函数照 juel-check 的既有做法把
  *    `rand` 提到形参上（缺省均匀随机），测试注入定值序。
@@ -98,7 +96,7 @@ const ROOM_LEVEL_MAX = 3;
 const DARK_SEA_GREEN = '#8fbc8f';
 /** SETCOLOR 80,80,80（等级不足的灰显） */
 
-/** CFLAG 读数缺省处理（#13） */
+/** CFLAG 读数缺省处理*/
 function cflag(cid, idx) {
   return EraChara.get(cid).cflag.get(idx) || 0;
 }
@@ -115,15 +113,15 @@ function ex_talent(cid, idx) {
 
 /**
  * 派遣资格判断（同一段七条 filter，输入检查
- * 逐条镜像）。返回原因码；0 = 可派遣。
+ * 逐条镜像。返回原因码；0 = 可派遣。
  *
  * 七条（顺序固定）：濒死 → 魔王自己 → 非待机 → 未驯服（CFLAG:0 == 0
- * 且 TALENT:254 == 0）→ 孕妇（且未开「孕妇可出征」位）→ 近卫兵 →
+ * 且 TALENT:254 == 0）→ 孕妇（且未开「孕妇可出征」位→ 近卫兵 →
  * 后代（且未开「后代可出征」位）。
  *
  * @param {number} cid 角色 ID
  * @returns {number|string} 0 或原因码（'BASE'/'MASTER'/'BUSY'/'UNTAMED'/
- *   'PREGNANT'/'GUARD'/'CHILD'）
+ *   'PREGNANT'/'GUARD'/'CHILD'
  */
 function reject_reason(cid) {
   if ((EraChara.get(cid).base.get(0) || 0) < 1) return 'BASE';
@@ -186,7 +184,7 @@ function draw_settings(select, floor, work, item_get) {
     `道具的补给　　- ${item_get === 1 ? `全副整装(要${EQUIP_COST}G)` : '裸奔吧，奴隶！'}`,
     2,
   );
-  era.print(''); // PRINTL
+  era.print('');
   // SETCOLORBYNAME DarkSeaGreen → RESETCOLOR（只染这一枚按钮）
   era.printButton('去吧！皮卡丘！', GO_KEY, { color: DARK_SEA_GREEN });
   era.printButton('返回', LIST_BACK_KEY);
@@ -274,8 +272,8 @@ async function pick_action(select, floor) {
     const result = await era.input();
 
     // 可送达的键只有 [0]、五档 work（1-5；等级不足的那几档是 disabled、不进
-    // 白名单）与 [999]，原先「负值 / 等级门 / 大于档数」三道检查都没有受理面，
-    // 已随 #953 删除——本循环每轮都重画，不存在没被按钮约束的输入轮
+    // 白名单与 [999]，原先「负值 / 等级门 / 大于档数」三道检查都没有受理面，
+    // 已已删除——本循环每轮都重画，不存在没被按钮约束的输入轮
     if (result === 1) {
       await print_wait('得到了在地下城中对怪物们卖淫的许可');
     } else if (result === 2) {
@@ -324,7 +322,7 @@ async function intercept(rand = default_rand) {
   // $INPUT_LOOP_MAIN0（绘制 + 分发）
   // 的页码缓存（LIST_POS / PREV_PAGE / PREV_LIST_POS）与
   // PREV_PAGE = NO_PAGE 在 ere 侧没有消费者：列表按命中序号开窗（文件头
-  // 第 2 条），与 ability_up 同款处置。
+  // 第 2 条，与 ability_up 同款处置。
   main0: for (;;) {
     // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
     await change_screen();
@@ -357,7 +355,7 @@ async function intercept(rand = default_rand) {
 
     // $INPUT_LOOP_2
     for (;;) {
-      const result = await era.input(); // INPUT
+      const result = await era.input();
       if (result === LIST_BACK_KEY) {
         return 0; // （返回键）
       }
@@ -375,14 +373,14 @@ async function intercept(rand = default_rand) {
       }
 
       // 检查（与列表过滤同一判断条件；实机上只有「金钱不足」一支可达
-      // ——列表按钮即输入集，其余拒因对应的角色根本没画出来）
+      // ——列表按钮即输入集，其余拒因对应的角色根本没画出来
       const reason = reject_reason(result);
       if (reason !== 0) {
         const message = REJECT_MESSAGES[reason];
         if (message) {
           await print_wait(message(result));
         }
-        continue; // GOTO INPUT_LOOP_2
+        continue;
       }
       // 売却可之外的派遣要花钱
       if (
@@ -417,19 +415,19 @@ async function intercept(rand = default_rand) {
           continue main0; // 返回列表
         }
         if (choice === 0) {
-          floor = await pick_floor(select); // GOTO INPUT_LOOP_4
+          floor = await pick_floor(select);
           // WORK == 3 的前置检查（失败回迎击设定）
           if (work === 3 && !(await facility_expandable(floor))) {
             continue;
           }
-          continue; // GOTO INPUT_LOOP_MAIN
+          continue;
         }
         if (choice === 1) {
-          const picked = await pick_action(select, floor); // GOTO INPUT_LOOP_3
+          const picked = await pick_action(select, floor);
           if (picked !== 0) {
             work = picked; // WORK = RESULT
           }
-          continue; // GOTO INPUT_LOOP_MAIN
+          continue;
         }
         if (choice === 2 && item_get === 0) {
           // 买补给：两道资金检查
@@ -458,7 +456,7 @@ async function intercept(rand = default_rand) {
       }
 
       // 出撃決定
-      // 跨域写走属主域门面（#71/#90 结论；下表同）
+      // 跨域写走属主域门面（结论；下表同）
       EraChara.get(select).cflag.set(1, 3); // CFLAG:SELECT:1 = 3（迎击中）
       EraChara.get(select).cflag.set(500, work); // CFLAG:500
       EraChara.get(select).cflag.set(501, floor); // CFLAG:501
@@ -494,7 +492,7 @@ async function intercept(rand = default_rand) {
         }
       }
 
-      await gohoubi_request(select, rand); // CALL GOHOUBI_REQUEST, SELECT
+      await gohoubi_request(select, rand);
       return 0; // （GOHOUBI_REQUEST + RETURN 0）
     }
   }

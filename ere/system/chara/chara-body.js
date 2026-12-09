@@ -1,13 +1,13 @@
 /**
- * @file 角色身高、体重、三围、年龄与种族年龄的生成（issue #332、#385）。
+ * @file 角色身高、体重、三围、年龄与种族年龄的生成。
  *
  * 若干段落只作为本文件内部的计算步骤（三围生成 / 年龄取点），不扩大公开 API。
- * normal_point_pickup 由 #385 随 char_age_generate 实现——它是后者的取点
- * 步骤，不是独立入口；char_bust_regenerate_wapped 不在该工单范围，后来
+ * normal_point_pickup 由随 char_age_generate 实现——它是后者的取点
+ * 步骤，不是独立入口；char_bust_regenerate_wapped 不在该范围，后来
  * 在本文件另行实现。
  *
- * config_age_setting 与 race_config 已随 #547 实现为 ere/page/page-config-age.js
- * （配置界面）；cup_size 已随 #390 实现。
+ * config_age_setting 与 race_config 已随 为 ere/page/page-config-age.js
+ * （配置界面）；cup_size 已随。
  */
 
 const EraChara = require('#/era-utils/era-chara');
@@ -188,7 +188,7 @@ function under_bust(cid, height) {
  * @param {number} source_age 年龄（char_age_generate 或调用方直传）
  * @param {number} height 身高（×100 精度）
  * @param {(n: number) => number} rand 随机源
- * @returns {[number, number, number]} [胸围, 下胸围, 胸围差]（均 ×100 精度）
+ * @returns {[number, number, number]} [胸围,下胸围,胸围差]（均 ×100 精度）
  */
 function char_bust_generate(cid, source_age, height, rand) {
   const t = (index) => EraChara.get(cid).talent.get(index) || 0;
@@ -252,11 +252,11 @@ function char_bust_generate(cid, source_age, height, rand) {
 }
 
 /**
- * 种族年龄表的取槽（FLAG:26/27 的 base-1000 打包整数；#105 决议四改为数组
- * 承载：槽 0-5 落 种族年龄设定_0、槽 6-7 落 种族年龄设定_1，低位在前）。
+ * 种族年龄表的取槽（FLAG:26/27 的 base-1000 打包整数；四改为数组
+ * 承载：槽 0-5 落 种族年龄设定_0、槽 6-7 落 种族年龄设定_1，低位在前。
  *
  * 槽 8 及以后越出数组承载，一律返回 0（槽 8 只在种族编号 12 上出现，见
- * race_id_of）。
+ * race_id_of。
  *
  * @param {number} slot 槽号（race_id_of 的返回值）
  * @returns {number} 该槽的三位设定值（百位算法档 / 十位数量级 / 个位倍数）
@@ -299,7 +299,7 @@ function unpack_race_config(raw) {
 
 /**
  * 种族编号（TALENT:314）→ 解包后的档位三元组（先取槽，未设定种族（槽号
- * -1）时按档位 1 处理，再拆三位）。
+ * -1时按档位 1 处理，再拆三位。
  * @param {number} race_no TALENT:314
  * @returns {{cla: number, deg: number, num: number}} 档位、数量级、倍数
  */
@@ -315,7 +315,7 @@ function digit_count(value) {
 
 /**
  * normal_point_pickup：从中值附近的 5 个点按 1,3,9,3,1 的权重取点（模拟
- * 正态分布）。
+ * 正态分布。
  *
  * roll = rand(17) + 1 落在 [1,17]，五条分支已穷尽，故不造一个永远不会走
  * 的 else。
@@ -390,11 +390,11 @@ function race_age_generate(human_age, race_no, rand = default_rand) {
 
 /**
  * human_age_generate：种族年龄 → 人类换算年龄（种族年龄表的反向换算，
- * 月替时随种族年龄 +1 重算 CFLAG:451）。
+ * 月替时随种族年龄 +1 重算 CFLAG:451。
  *
  * 小数倍档用 `(race_age * 10 + 5) / …` 的整型式做四舍五入；档位 2 起的三个
  * 随机档没有唯一反解，回落直接取种族年龄（CFLAG:452，调用点手头的是
- * CFLAG:451 的人类年龄）。
+ * CFLAG:451 的人类年龄。
  *
  * @param {number} race_age 种族年龄（调用点传 CFLAG:452）
  * @param {number} cid 角色 ID
@@ -424,15 +424,15 @@ function human_age_generate(race_age, cid) {
  * char_age_generate：按经历推算并生成人类年龄与种族年龄。
  *
  * 顺序是三条互相覆盖的约束：经历推算值（char_age_expect + 17，夹到
- * [12,35]）→ 近正态取点（±2）→ 家族成员的年龄（见下方分支）→ 后代固定
+ * [12,35]）→ 近正态取点（±2）→ 家族成员的年龄（见下方分支→ 后代固定
  * 10 岁。人类年龄 ≤ 14 时补盖未熟（TALENT:135，train 域，经门面写）。
  *
  * **家族分支按 rf_all 返回的关系码分档**（1 兄 / 2 姊 → 取小；3 弟 / 4 妹 →
- * 取大；5 父 / 6 母 → 压到成员年龄 −6 以上；7 儿 / 8 娘 → 抬到成员年龄 + 6），
+ * 取大；5 父 / 6 母 → 压到成员年龄 −6 以上；7 儿 / 8 娘 → 抬到成员年龄 + 6，
  * 对全体家族成员生效。
  * @param {number} cid 角色 ID
  * @param {(n: number) => number} [rand] 随机源
- * @returns {number[]} [人类换算年龄, 种族年龄]
+ * @returns {number[]} [人类换算年龄,种族年龄]
  */
 function char_age_generate(cid, rand = default_rand) {
   const t = (index) => EraChara.get(cid).talent.get(index) || 0;
@@ -443,7 +443,7 @@ function char_age_generate(cid, rand = default_rand) {
   age = normal_point_pickup(age, rand);
 
   // 家族成员的年龄约束。rf_all 的第三实参（return_type）为真时
-  // 成对返回 [成员角色号, 关系码]，分支按关系码分档。
+  // 成对返回 [成员角色号,关系码]，分支按关系码分档。
   for (const [member, relation] of rf_all(cid, -1, true)) {
     const member_age = EraChara.get(member).cflag.get(451) || 0; // CFLAG:451 年齢
     if (relation === 1 || relation === 2) age = Math.min(age, member_age);
@@ -505,7 +505,7 @@ function char_body_generate_wapped(cid, rand = default_rand) {
  * CFLAG:453（身高）任一缺失时退化为全身重生成；否则只重算胸围、
  * 只写 CFLAG:455，不碰 458/459——**不要**改用 `char_size_generate`
  * 的 mode=1 分支代替：那条分支额外做了四项素质加成（t(100)&&t(110)、
- * t(99)、exp:60、t(130)&&t(119)），本函数没有这些，两者不等价。
+ * t(99)、exp:60、t(130)&&t(119)，本函数没有这些，两者不等价。
  *
  * @param {number} cid 角色 ID
  * @param {(n: number) => number} [rand] 随机源
@@ -531,7 +531,7 @@ function char_bust_regenerate_wapped(cid, rand = default_rand) {
  * @param {number} [source_age=0] 人类换算年龄；0 表示委托年龄生成
  * @param {number} [mode=0] 0=全部生成，1=只重算胸围及其体重差
  * @param {(n: number) => number} [rand] 随机源
- * @returns {number[]} [年龄, 种族年龄, 身高, 体重, 胸围, 腰围, 臀围]
+ * @returns {number[]} [年龄,种族年龄,身高,体重,胸围,腰围,臀围]
  */
 function char_size_generate(
   cid,
@@ -656,7 +656,7 @@ const CUP_LETTERS = [
  * 整除 25 得 cal_var；cal_var ≤ 1 一律「-」，2..29 查 28 档字母表。
  *
  * cal_var ≥ 30 越出字母表时取空串——正常数据下该档不可达（生成上限正好
- * 落在 Z = 29，见 char_bust_generate 的各档加成上沿）。
+ * 落在 Z = 29，见 char_bust_generate 的各档加成上沿。
  *
  * @param {number} cid 角色 ID
  * @returns {string} 罩杯字母；cal_var ≤ 1 时 `'-'`

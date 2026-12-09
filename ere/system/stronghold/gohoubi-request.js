@@ -1,26 +1,26 @@
 /**
- * @file 奖赏请求：gohoubi_request（issue #397 / N13 段 3）。
+ * @file 奖赏请求：gohoubi_request（段 3）。
  *
  * 调用点：page/page-intercept.js 的 intercept（出击决定）。
  *
  * == 跨边：口上侧 gohoubi_request_koujo 的调用面 ==
  *
- * 调用侧与口上侧实现是一对，而口上侧实装属于 #403（N19）、本轮没派。
- * 这张工单把调用面的形状定死在这里，写进 `ere/kojo/kojo-dungeon-after.js` 的
+ * 调用侧与口上侧实现是一对，而口上侧实装属于、本轮没派。
+ * 本实现把调用面的形状定死在这里，写进 `ere/kojo/kojo-dungeon-after.js` 的
  * `gohoubi_request_koujo(cid)`（口上侧入口在 ere/kojo/kojo-dungeon-after.js，
- * 签名与参数形状由这张工单冻结，#403 接上时只换函数体、不该再改签名）：
+ * 签名与参数形状由冻结，接上时只换函数体、不该再改签名
  *
- *   - **形参只有一个 `cid`**（派遣对象）。ere 侧按 #5 决议的等价改写把角色
+ *   - **形参只有一个 `cid`**（派遣对象）。ere 侧按 的等价改写把角色
  *     显式传参（kojo-dungeon-after.js 的 gohoubi_after_koujo/osioski_koujo
- *     同款）；
+ *     同款；
  *   - **奖赏内容不入参**：K 侧实现读的是 `CFLAG:cid:504`（奖赏请求的种类，
- *     0-9），本函数写的就是它，所以 #403 的包装函数不需要第二个
+ *     0-9，本函数写的就是它，所以的包装函数不需要第二个
  *     形参——`gohoubi_after_koujo(cid, choice)` 之所以多一个 choice，是因为
- *     它那条链的 TFLAG:18 在 ere 引擎里没有据点期落点（#179 实测），
+ *     它那条链的 TFLAG:18 在 ere 引擎里没有据点期落点（实测）
  *     与这里不同；
  *   - **返回 0**（调用方不读）。
  *
- * == 本函数的移植说明 ==
+ * == 本函数的实现说明 ==
  *
  * - 派遣对象经显式形参传递，不设跨函数的全局暂存通道（见上）；
  * - `WISH` 的三档判断条件：TALENT:136（女装/伪娘）→ RAND:3 + 1；
@@ -35,7 +35,7 @@ const EraChara = require('#/era-utils/era-chara');
 const { gohoubi_request_koujo } = require('#/kojo/kojo-dungeon-after');
 const { default_rand } = require('#/utils/numeric');
 
-/** TALENT 读数缺省 0（#13） */
+/** TALENT 读数缺省 0*/
 function talent(cid, idx) {
   return EraChara.get(cid).talent.get(idx) || 0;
 }
@@ -44,10 +44,10 @@ function talent(cid, idx) {
  * gohoubi_request：派遣前的奖赏请求。
  *
  * 结果写进 `CFLAG:cid:504`（奖赏请求的种类），随后交口上侧
- * `gohoubi_request_koujo(cid)`（这张工单冻结的调用面，见文件头）。
+ * `gohoubi_request_koujo(cid)`。
  *
  * @param {number} arg0 派遣对象（intercept 传入选中的角色）
- * @param {(n: number) => number} [rand] 随机源（[0, n) 整数；缺省均匀随机）
+ * @param {(n: number) => number} [rand] 随机源（[0, n) 整数；缺省均匀随机
  * @returns {Promise<number>} 0（调用方不读）
  */
 async function gohoubi_request(arg0, rand = default_rand) {

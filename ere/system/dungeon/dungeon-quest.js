@@ -1,28 +1,27 @@
 /**
- * @file 任务系统（issue #178，阶段 3 H9）：全量 17 函数。
+ * @file 任务系统：全量 17 函数。
  *
  * 任务状态槽（CFLAG，dungeon 属主域内）：
  *   534 受注状态（0=无 1=受注中 bit1=成功完结 bit2=失败完结）
  *   535 报酬类型（1=资金 2=道德 3=道具）/ 536 障碍位图（bit0 BOSS、1 陷阱、
- *   2 时限、3 大量敌人、4 性要求、5 假任务）/ 537 任务类型（1-3）、
+ *   2 时限、3 大量敌人、4 性要求、5 假任务）/ 537 任务类型（1-3、
  *   538 讨伐对象怪物 ID / 539 受注计数（回合）/ 540 任务人称变体（0-4）
  *
- * 说明（有意偏离，均注明依据）：
  *   - **角色变量省略角色号 = TARGET**：quest_bitch 系的初吻/失贞写点
  *     （CFLAG:16/-1 判定、EXP:0、TALENT:0、CFLAG:15）全部读
  *     era_flag.target——调用时点的残留值
  *     （有意如此，见文件尾注释）；
- *   - %SAVESTR:ARG% 承载名前，走 callname（#5 决议，dungeon.js 先例）；
- *     %ITEMNAME:MON_ID% 是裸 Item.yml 名，era.get(`itemname:id`)（#175
- *     monster_list 段同款；拼接名才是 monstername）；
+ *   - %SAVESTR:ARG% 承载名前，走 callname（dungeon.js 先例）
+ *     %ITEMNAME:MON_ID% 是裸 Item.yml 名，era.get(`itemname:id`)
+ *     monster_list 段同款；拼接名才是 monstername；
  *   - 战斗状态走 ere/system/dungeon/battle-state.js 的普通对象（monster-data 是
- *     唯一写者，本文件按列号读）；
+ *     唯一写者，本文件按列号读；
  *   - 全局 A（陷阱段换手）/ RESULT（QUEST_ON）/ ARGS（RESULT_QUEST
- *     的出参改写）改显式传参与返回值（#5 决议第六条）；ARGS 是
+ *     的出参改写改显式传参与返回值；ARGS 是
  *     引用传参，ere 侧以返回值 { args } 传出，调用方不消费也保留；
- *   - ere 无全局 RAND 序列（#117），掷点经注入 rand（缺省 Math.random，
+ *   - ere 无全局 RAND 序列，掷点经注入 rand（缺省 Math.random
  *     dungeon-battle.js 先例）；**死赋值处的 RAND 照掷**（PRNG 序列
- *     逐位确定是种子化回归测试的前提，#175 文件头同款）；
+ *     逐位确定是种子化回归测试的前提，文件头同款
  *   - 逐段注释保留原样（日文分支标记不译），行号引用已删除。
  */
 
@@ -37,7 +36,7 @@ const {
   BATTLE_COLUMN,
   battle_column,
 } = require('#/system/dungeon/battle-state');
-// 陷阱真身（#176）：quest_battle_set 的障碍陷阱三选一。
+// 陷阱真身：quest_battle_set 的障碍陷阱三选一。
 const trap_mod = require('#/system/dungeon/dungeon-trap');
 // 战役讨伐对象表的真身在 dungeon-campaign.js（不带战斗模块的重依赖）。
 const { campaign_monster_list } = require('#/system/dungeon/dungeon-campaign');
@@ -59,10 +58,10 @@ function setbit(v, n) {
  * set_quest：任务受注与上次任务的清算。
  *
  * 勇者队伍回城时由 dungeon_town 调用（必须在 town_pt_planning 之后——
- * 讨伐对象 RAND:(CFLAG:520) 读计划段刚写入的目标阶层）。
+ * 讨伐对象 RAND:(CFLAG:520) 读计划段刚写入的目标阶层。
  * 每个成员：完结态先清算（成功按报酬类型 1/2/3 发放；失败无报酬清 534），
  * 再在 534 == 0 时抽新任务（报酬 → 六个障碍位 → 任务类型与人称 → 讨伐
- * 对象 → 受注计数）。
+ * 对象 → 受注计数。
  *
  * @param {number} arg 队长（ARG:0；同伴经 CFLAG:531/532 编入）
  * @param {(n: number) => number} [rand] RAND:N 随机源（缺省均匀随机）
@@ -71,7 +70,7 @@ function setbit(v, n) {
 async function set_quest(arg, rand = default_rand) {
   const rand_n = rand;
   // クエスト禁止（FLAG:8 位 3 = 游戏设置 2 的任务开关，enter-enemy.js
-  // 同款裸读；角色信息页的受注显示同判此位）
+  // 同款裸读；角色信息页的受注显示同判此位
   if (getbit(era_flag.adventurer_flags, 3) !== 0) {
     return 0;
   }
@@ -102,19 +101,19 @@ async function set_quest(arg, rand = default_rand) {
         // お金
         const local = EraChara.get(cid).cflag.level * 10 + 100;
         era.print(`${chara_name(cid)}完成了任务、获得了资金${local}！`);
-        await era.waitAnyKey(); // PRINTFORMW
+        await era.waitAnyKey();
         EraChara.get(cid).cflag.money += local; // CFLAG:580 += LOCAL
       } else if (reward === 2) {
         // 道德
         const local = 10;
         era.print(`${chara_name(cid)}完成了任务、道德提升了${local}！`);
-        await era.waitAnyKey(); // PRINTFORMW
-        karma(cid, local); // CALL KARMA, (PM:LCOUNT), LOCAL
+        await era.waitAnyKey();
+        karma(cid, local);
       } else if (reward === 3) {
         // 道具
         era.print(`${chara_name(cid)}完成了任务！`);
-        await era.waitAnyKey(); // PRINTFORMW
-        await ex_item_mod.add_ex_item(-3, cid, 1); // CALL ADD_EX_ITEM, -3, (PM:LCOUNT), 1
+        await era.waitAnyKey();
+        await ex_item_mod.add_ex_item(-3, cid, 1);
       }
       EraChara.get(cid).cflag.accepted_quest = 0;
     }
@@ -154,7 +153,7 @@ async function set_quest(arg, rand = default_rand) {
 
     // 討伐対象（モンスターID）
     if (EraChara.get(cid).cflag.state === 12) {
-      // 戦役（CFLAG:1 == 12）：怪物表由战役侧给出（#469 起真身）
+      // 戦役（CFLAG:1 == 12）：怪物表由战役侧给出（真身）
       const monid = await campaign_monster_list(
         EraChara.get(cid).cflag.invasion_floor,
         rand_n,
@@ -162,7 +161,7 @@ async function set_quest(arg, rand = default_rand) {
       EraChara.get(cid).cflag.quest_target_monster = monid;
     } else {
       // 常规：目标阶层 × 10 + 种类 0-4 + 100（RAND:0 恒 0，阶层 0 时
-      // 讨伐对象落在 100-104 的第一层段）
+      // 讨伐对象落在 100-104 的第一层段
       const local = rand_n(EraChara.get(cid).cflag.target_floor);
       EraChara.get(cid).cflag.quest_target_monster =
         local * 10 + rand_n(5) + 100;
@@ -195,7 +194,7 @@ async function set_quest(arg, rand = default_rand) {
  *
  * @param {number} arg 队长（ARG:0）
  * @param {string} args 成败初值（"成功" / "失败"；ARGS 引用传参，
- *   函数内可被覆写——出参经返回值传出）
+ *   函数内可被覆写——出参经返回值传出
  * @param {(n: number) => number} [rand] RAND:N 随机源（缺省均匀随机）
  * @returns {Promise<number>} 恒 return 1
  */
@@ -244,14 +243,14 @@ async function result_quest(arg, args, rand = default_rand) {
     let args_local = args;
     if (getbit(EraChara.get(cid).cflag.quest_obstacle_bits, 5) !== 0) {
       era.print('看来是接了个假任务……');
-      await era.waitAnyKey(); // PRINTW
+      await era.waitAnyKey();
       args_local = '失败';
     }
 
     // 受注カウンタ消滅（超时同覆写）
     if (EraChara.get(cid).cflag.quest_accept_count < 1) {
       era.print('看来是没有赶上……');
-      await era.waitAnyKey(); // PRINTW
+      await era.waitAnyKey();
       args_local = '失败';
     }
 
@@ -260,13 +259,13 @@ async function result_quest(arg, args, rand = default_rand) {
 
     // 完结位（bit1 成功 / bit2 失败）
     if (args_local === '失败') {
-      era.print('-任务失败-'); // PRINTFORML
+      era.print('-任务失败-');
       EraChara.get(cid).cflag.accepted_quest = setbit(
         EraChara.get(cid).cflag.accepted_quest,
         2,
       );
     } else {
-      era.print('*任务成功*'); // PRINTFORML
+      era.print('*任务成功*');
       EraChara.get(cid).cflag.accepted_quest = setbit(
         EraChara.get(cid).cflag.accepted_quest,
         1,
@@ -294,7 +293,7 @@ function quest_victim(type, v) {
 
 /**
  * 「失敗」态的 9 档凌辱结局文本（RAND:10/9/…/2 逐档掷点，先掷先中；
- * 末二档判 ITEM:22 野狗）。掷点顺序有意保留（每档独立 RAND:N，未中才掷下一档）。
+ * 末二档判 ITEM:22 野狗）。掷点顺序有意保留（每档独立 RAND:N，未中才掷下一档。
  * @param {(n: number) => number} rand_n
  * @returns {string} 一行结局文本（含 PRINTL 的行首「被…的」后半）
  */
@@ -375,12 +374,12 @@ function quest_fail_tail3(rand_n) {
  * quest_select：任务文本分发。
  *
  * ARGS 四态：セット→「设定」（掷定类型 537 与人称 540；字面「セット」是
- * 内部协议值非玩家可见，按简体锁落简体——角色信息页工单同此）/ 成功 /
+ * 内部协议值非玩家可见，按简体锁落简体——角色信息页同此/ 成功 /
  * 失败 / 名前。
  * QUEST_LINE：0 = 全份（TYPE 段 + LINE2 障碍明细 + LINE3 讨伐对象行，
  *   各自换行、末尾 WAIT）；1 = 仅任务名（不换行，角色信息页的
  *   行内拼接用）；2 = 仅障碍聚合（不换行）；3 = 仅讨伐对象（不
- *   换行）。LINE2/LINE3 段在 `IF ARGS == "名前"` 块内——
+ *   换行。LINE2/LINE3 段在 `IF ARGS == "名前"` 块内——
  *   セット/成功/失敗 态不落一行障碍/讨伐对象；
  *   唯 quest_line 3 的 GOTO $LINE3 越过判定直落块内（见下）。
  *
@@ -403,7 +402,7 @@ async function quest_select(arg, args, quest_line = 0, rand = default_rand) {
   }
 
   // MON_ID = CFLAG:ARG:538（セット态时是上一任务残留，但 LINE3 段
-  // 受名前态判定、セット 不消费它——残留值无读者）
+  // 受名前态判定、セット 不消费它——残留值无读者
   const mon_id = EraChara.get(arg).cflag.quest_target_monster;
   const mon_name = era.get(`itemname:${mon_id}`) ?? ''; // %ITEMNAME:MON_ID%
 
@@ -421,11 +420,11 @@ async function quest_select(arg, args, quest_line = 0, rand = default_rand) {
         era.print(
           `被${mon_name}掳走的${quest_victim(1, EraChara.get(arg).cflag.quest_victim_variant)}`,
         );
-        era.print(quest_fail_tail(rand_n)); // ;PRINT は（注释态的接续词不落）
+        era.print(quest_fail_tail(rand_n)); //;PRINT は（注释态的接续词不落）
       } else if (args === '名前') {
         // 名段 + ]（两次 PRINT 不换行 = 同一显示行，归并为
         // 一次 print——dungeon.js 文件头先例；quest_line 1 供
-        // 角色信息页行内拼接，不落换行符）
+        // 角色信息页行内拼接，不落换行符
         era.print(
           `任务[被掳走的${quest_victim(1, EraChara.get(arg).cflag.quest_victim_variant)}]`,
         );
@@ -471,7 +470,6 @@ async function quest_select(arg, args, quest_line = 0, rand = default_rand) {
     } else {
       return 0;
     }
-    // SIF QUEST_LINE == 1 → LINEEND
     if (quest_line === 1) {
       return 1;
     }
@@ -481,7 +479,7 @@ async function quest_select(arg, args, quest_line = 0, rand = default_rand) {
   //    GOTO 跳过 IF 判定直落块内——args 非名前也执行讨伐对象行 ——
   if (quest_line === 3) {
     if (mon_id === 0) {
-      return 1; // GOTO LINEEND
+      return 1;
     }
     era.print(`*讨伐对象是${mon_name}`); // PRINTFORM（不换行）
     return 1;
@@ -509,7 +507,7 @@ async function quest_select(arg, args, quest_line = 0, rand = default_rand) {
       }
     } else {
       // 聚合形式（角色信息页的行内拼接；SIF CFLAG:536
-      // 检查——无障碍时「*任务会有」也不打）
+      // 检查——无障碍时「*任务会有」也不打
       if (q536 !== 0) {
         const parts = [];
         const labels = ['BOSS战', '陷阱', '时限', '大量敌人', '性要求'];
@@ -521,19 +519,18 @@ async function quest_select(arg, args, quest_line = 0, rand = default_rand) {
         era.print(`*任务会有${parts.join('/')}`); // PRINTFORM（不换行）
       }
     }
-    // SIF QUEST_LINE == 2 → LINEEND
     if (quest_line === 2) {
       return 1;
     }
 
     // —— $LINE3：讨伐对象行（名前 态内；quest_line 3 经上方
-    //    GOTO 分支独立进入）——
+    //    GOTO 分支独立进入——
     if (mon_id === 0) {
-      return 1; // GOTO LINEEND
+      return 1;
     }
     if (quest_line === 0) {
-      era.print(`*讨伐对象是${mon_name}`); // PRINTFORML
-      await era.waitAnyKey(); // SIF QUEST_LINE == 0 → WAIT
+      era.print(`*讨伐对象是${mon_name}`);
+      await era.waitAnyKey();
     } else {
       era.print(`*讨伐对象是${mon_name}`); // PRINTFORM（不换行）
     }
@@ -546,7 +543,7 @@ async function quest_select(arg, args, quest_line = 0, rand = default_rand) {
 /**
  * quest_battle_set：任务战斗判定与敌方设置。
  *
- * 每场普通战斗前由 dungeon_party_battle 调用（#178 起为真身）。对每个成员：受注计数 -1（> 0 时）；1/3 掷点命中且
+ * 每场普通战斗前由 dungeon_party_battle 调用（为真身）。对每个成员：受注计数 -1（> 0 时）；1/3 掷点命中且
  * 受注中（534 == 1）且 E 列号持有讨伐对象时进入任务战斗——按障碍位改
  * 写 E 第三列（boss 化 / 15 只）或先掷陷阱；性要求位（bit4）另算交涉值，
  * 掷过 100 即以 quest_bitch 完结任务并 RETURN 1（跳过普通战斗）。
@@ -614,14 +611,14 @@ async function quest_battle_set(arg0, rand = default_rand) {
     }
 
     // それは罠が仕掛けてある（全局 A 换手 PM:LCOUNT，A 的
-    // 暂存/恢复即陷阱受者的指定；ere 侧经第一参数显式传）
+    // 暂存/恢复即陷阱受者的指定；ere 侧经第一参数显式传
     if (getbit(q536, 1) !== 0) {
       if (rand_n(3) === 0) {
-        await trap_mod.arrow_trap(cid, rand_n); // CALL arrow_trap
+        await trap_mod.arrow_trap(cid, rand_n);
       } else if (rand_n(2) === 0) {
-        await trap_mod.oil_trap(cid, rand_n); // CALL oil_trap
+        await trap_mod.oil_trap(cid, rand_n);
       } else {
-        await trap_mod.all_down_trap(cid, rand_n); // CALL all_down_trap
+        await trap_mod.all_down_trap(cid, rand_n);
       }
     }
 
@@ -633,7 +630,7 @@ async function quest_battle_set(arg0, rand = default_rand) {
 
     // それは性奉仕を要求される
     if (getbit(q536, 4) !== 0) {
-      era.print('看来敌人提出了性方面的需求进行着交涉……'); // PRINTL
+      era.print('看来敌人提出了性方面的需求进行着交涉……');
       let local = 100;
       // 娼婦 / 奴隷（出身位 TALENT:315 的值 5 / 20）
       const origin = EraChara.get(cid).talent.pre_hero_life;
@@ -656,14 +653,14 @@ async function quest_battle_set(arg0, rand = default_rand) {
       if (rand_n(local) > 100) {
         // 交涉成立——性奉侍完结任务，跳过普通战斗
         await quest_bitch(cid, rand_n);
-        era.print('*任务成功*'); // PRINTFORML
+        era.print('*任务成功*');
         EraChara.get(cid).cflag.accepted_quest = setbit(
           EraChara.get(cid).cflag.accepted_quest,
           1,
         );
         return 1;
       }
-      era.print(`${chara_name(cid)}用愤怒的话语回绝了`); // PRINTFORML
+      era.print(`${chara_name(cid)}用愤怒的话语回绝了`);
     }
   }
 
@@ -675,9 +672,9 @@ async function quest_battle_set(arg0, rand = default_rand) {
  * 12 个类型段，最后做失贞判定。
  *
  * 初吻/失贞写点（CFLAG:16 == -1 → 995、EXP:0 > 0 且 TALENT:0 == 1 →
- * TALENT:0 = 0 + CFLAG:15 = 104）是省略角色号写法 → 读 era_flag.target
+ * TALENT:0 = 0 + CFLAG:15 = 104是省略角色号写法 → 读 era_flag.target
  * （文件头结论）。调用时点 target 是战斗链的残留值（run_dungeon 开头设的
- * 队长，或更近的攻击者换手）——同样读 TARGET 残留，有意保留。
+ * 队长，或更近的攻击者换手——同样读 TARGET 残留，有意保留。
  *
  * @param {number} arg 奉侍者（ARG:0）
  * @param {(n: number) => number} [rand] RAND:N 随机源（缺省均匀随机）
@@ -700,7 +697,7 @@ async function quest_bitch(arg, rand = default_rand) {
     12: horse_quest_bitch, // 馬
   };
 
-  // 三列按凌辱类型分派（;一応モンスター数の確認——数量 > 0）
+  // 三列按凌辱类型分派（一応モンスター数の確認——数量 > 0）
   for (let column = 0; column < 3; column += 1) {
     const row = battle_column(column);
     const monnum = row.count; // 该列怪物数
@@ -715,14 +712,14 @@ async function quest_bitch(arg, rand = default_rand) {
   }
 
   // 失贞判定（省略角色号 → TARGET；104 = 初体验对象「怪物」，
-  // CFLAG:15/16 属主 train、TALENT:0 属主 chara——跨域写一律走门面）
+  // CFLAG:15/16 属主 train、TALENT:0 属主 chara——跨域写一律走门面
   const t = era_flag.target;
   if (
     EraChara.get(t).exp.vagina_exp > 0 &&
     EraChara.get(t).talent.virgin === 1
   ) {
     EraChara.get(t).talent.virgin = 0; // TALENT:0 = 0（处女素质消去）
-    era.print('【处女丧失】'); // PRINTL
+    era.print('【处女丧失】');
     EraChara.get(t).cflag.first_sex_partner = 104; // CFLAG:15 = 104
   }
 
@@ -731,7 +728,7 @@ async function quest_bitch(arg, rand = default_rand) {
 
 /**
  * 各类型段共用的初吻判定（段内 `SIF CFLAG:16 == -1 / CFLAG:16 = 995`
- * ——省略角色号 → TARGET，995 = 初吻对象「怪物的阴茎」；train 属主门面）。
+ * ——省略角色号 → TARGET，995 = 初吻对象「怪物的阴茎」；train 属主门面。
  */
 function first_kiss_check() {
   const t = era_flag.target;
@@ -757,7 +754,7 @@ async function orc_quest_bitch(arg, column, rand_n) {
   EraChara.get(arg).exp.oral_exp += monnum; // EXP:ARG:22（口交）
   EraChara.get(arg).exp.semen_exp += monnum; // EXP:ARG:20（精液）
   first_kiss_check(); // ファーストキス
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 1;
 }
 
@@ -772,11 +769,11 @@ async function slime_quest_bitch(arg, column, rand_n) {
   const mon_name = era.get(`itemname:${monid}`) ?? '';
   era.print(`${chara_name(arg)}服从了命令、${mon_name}慢慢地`);
   if (EraChara.get(arg).talent.futanari) {
-    era.print('将阴茎插了进去……'); // PRINTL
+    era.print('将阴茎插了进去……');
     era.print(`阴茎点数+${monnum}`);
     EraChara.get(arg).jewel.clitoris += monnum; // JUEL:ARG:0
   } else {
-    era.print('将腰沉了下去……'); // PRINTL
+    era.print('将腰沉了下去……');
     era.print(`阴核点数+${monnum}`);
     EraChara.get(arg).jewel.clitoris += monnum; // JUEL:ARG:0（两分支同槽）
   }
@@ -796,7 +793,7 @@ async function insect_quest_bitch(arg, column, rand_n) {
     era.print(`阴茎点数+${monnum}`);
     EraChara.get(arg).jewel.clitoris += monnum;
   } else {
-    era.print('私处经验+1'); // PRINTL
+    era.print('私处经验+1');
     EraChara.get(arg).exp.vagina_exp += 1; // EXP:ARG:0 += 1
   }
   await era.waitAnyKey();
@@ -831,7 +828,7 @@ async function syokusyu_quest_bitch(arg, column, rand_n) {
     era.print(`阴茎点数+${monnum}`);
     EraChara.get(arg).jewel.clitoris += monnum;
   } else {
-    era.print('私处经验+1'); // PRINTL
+    era.print('私处经验+1');
     era.print(`阴核点数+${monnum}`);
     EraChara.get(arg).exp.vagina_exp += 1;
     EraChara.get(arg).jewel.clitoris += monnum;
@@ -848,11 +845,11 @@ async function faily_quest_bitch(arg, column, rand_n) {
   const mon_name = era.get(`itemname:${monid}`) ?? '';
   era.print(`${chara_name(arg)}服从了命令、对${mon_name}`);
   if (EraChara.get(arg).talent.futanari) {
-    era.print('用阴茎摩擦了起来……'); // PRINTL
+    era.print('用阴茎摩擦了起来……');
     era.print(`阴茎点数+${monnum}`);
     EraChara.get(arg).jewel.clitoris += monnum;
   } else {
-    era.print('用阴蒂摩擦了起来……'); // PRINTL
+    era.print('用阴蒂摩擦了起来……');
     era.print(`阴核点数+${monnum}`);
     EraChara.get(arg).jewel.clitoris += monnum;
   }
@@ -902,11 +899,11 @@ async function girl_quest_bitch(arg, column, rand_n) {
   const mon_name = era.get(`itemname:${monid}`) ?? '';
   era.print(`${chara_name(arg)}服从了命令、与${mon_name}`);
   if (EraChara.get(arg).talent.futanari) {
-    era.print('交尾了……'); // PRINTL
+    era.print('交尾了……');
     era.print(`阴茎点数+${monnum}`);
     EraChara.get(arg).jewel.clitoris += monnum;
   } else {
-    era.print('交合在了一起……'); // PRINTL
+    era.print('交合在了一起……');
     era.print(`阴核点数+${monnum}`);
     EraChara.get(arg).jewel.clitoris += monnum;
   }
@@ -933,7 +930,7 @@ async function beast_quest_bitch(arg, column, rand_n) {
   EraChara.get(arg).exp.semen_exp += monnum;
   EraChara.get(arg).exp.bestiality_exp += monnum; // EXP:ARG:56（兽奸）
   first_kiss_check(); // ファーストキス
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 1;
 }
 
@@ -967,7 +964,7 @@ async function horse_quest_bitch(arg, column, rand_n) {
   EraChara.get(arg).exp.semen_exp += monnum;
   EraChara.get(arg).exp.bestiality_exp += monnum; // EXP:ARG:56（兽奸）
   first_kiss_check(); // ファーストキス
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 1;
 }
 

@@ -1,26 +1,25 @@
 /**
- * @file 示众台 pillory（issue #400 / N16）。
+ * @file 示众台 pillory。
  *
  * 调用点 event-nextday.js 的角色事件段（每角色每日）——
  * `ere/event/event-nextday.js` 的 run_event_nextday 逐角色调用本函数。
  * 单独成文件是因为行里绝大部分是**文本表**（涂鸦、素质台词、叙述），
  * 与主文件的判定逻辑不同类。
  *
- * 移植说明：
+ * 实现说明：
  *   - 状态门：`CFLAG:1 != 8`（示众台状态以外）即早退；
  *   - 使用次数（COUNT_F/A/B/V/S/Z）是 #DIM 局部量，按 JS 局部处理；
  *     `RAND:N` 一律经形参注入（缺省 Math.random，测试注入定值序）；
  *   - 涂鸦与台词的 SELECTCASE 一律按表驱动（同一维度一条表），表序即 CASE 序；
  *   - `LOCALS`（局部字符串）跨「职业十连」与尾部 SELECTCASE 使用（靠
- *     LOCAL/LOCALS 这两个内建局部量传递），此处落一个 JS 局部变量；
- *   - `%SHE()%` 是招式函数（男人→他 / 其余→她；文本校正的
- *     纯函数，随这张工单内联）；
+ *     LOCAL/LOCALS 这两个内建局部量传递，此处落一个 JS 局部变量；
+ *   - `%SHE%` 是招式函数（男人→他 / 其余→她；文本校正的
  *   - 跨边：`CALL CAMPAIGN_EXP_PILLORY` 未实现（无对应真身，不产生输出）；
  *     `CALL IN_VAGINA_SYOKU_TO_T` / `CONCEPTION_CHECK_SYOKU_TO_T`
- *     在 ere/system/pregnancy.js 已有真身 → 直接调用（#400 接入）。
+ *     在 ere/system/pregnancy.js 已有真身 → 直接调用。
  *
- * 正文已搬进 `.kojo`（#899）：只收「不写变量、条件只读」的显示段（开篇、
- * 围观姿态、反抗叙述、涂鸦、素质标签、通用十四句、正字里程碑）；状态写入、
+ * 正文已搬进 `.kojo`：只收「不写变量、条件只读」的显示段（开篇
+ * 围观姿态、反抗叙述、涂鸦、素质标签、通用十四句、正字里程碑；状态写入、
  * 循环、加权随机（先掷 RAND:3 再掷 RAND:2 一类）与经验/珠结算仍在 JS。
  * 随机选择也留在 JS——JS 照旧用注入的 rand 掷点，篇目按掷点选文本，测试的
  * 定序随机源与上界探针不受影响。
@@ -241,7 +240,7 @@ async function pillory(rand = default_rand) {
   // 高姿态
   // 涂鸦标签：每支独立判断，迁移前 CASE 里的男人/处女/妊娠过滤随条件一起
   // 留在同一份字典里。随机选择留在 JS——各支只在分支成立时掷（与迁移前的
-  // 消费顺序一致），掷点经字典交给篇目分档选文本。
+  // 消费顺序一致，掷点经字典交给篇目分档选文本。
   const tag = {
     t15: Boolean(talent(15)),
     t21or22: Boolean(talent(22) || talent(21)),
@@ -401,11 +400,10 @@ async function pillory(rand = default_rand) {
     era.print(`${line}』`);
   }
   // 正字里程碑与总结句。迁移前的 PRINTL 只结束上面那一串 `PRINT 『…』`
-  // 拼起来的一行（PRINT 不换行），**不是空行**（#597）；ere 侧每段涂鸦
+  // 拼起来的一行（PRINT 不换行），**不是空行**；ere 侧每段涂鸦
   // 各自一次 print，「同一条涂鸦行被拆成多行」是既有写法差异（不在这张
-  // 工单范围）
   pillory_kojo['tally-milestones']({ ...dict, c661: cflag(661) });
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   era.print(''); // 空行
 
   // 侵犯叙述（兽奸 / A&V / A / 其余四支）
@@ -564,7 +562,7 @@ async function pillory(rand = default_rand) {
     `${name}的身体，被弄了${cflag(661) + cflag(662) + cflag(663) + cflag(664) + cflag(665)}次，精液流得到处都是……`,
   );
 
-  // 战役经验结算（#469 起真身）：全体
+  // 战役经验结算（真身）：全体
   // 派遣中（CFLAG:1 == 12）的角色按本次示众台平均凌辱次数获得战斗经验
   if (era_flag.hero_campaign_active >= 1) {
     const exp_gain =
@@ -584,7 +582,7 @@ async function pillory(rand = default_rand) {
     // 两次等键都要还原，少一次玩家就少一次确认
     await era.waitAnyKey();
   }
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
 
   // 精神达到极限则解放（第二支条件被第一支吞掉，不可达，照写）
   if ((EraChara.get(cid).jewel.get(100) || 0) > 120 + cflag(9) * 40) {
@@ -606,7 +604,6 @@ async function pillory(rand = default_rand) {
   }
 
   if (count_v > 0) {
-    // 妊娠チェック（被调方是 #401 交付的真身，这张工单接入）
     EraChara.get(cid).cflag.set(
       107,
       EraChara.get(cid).cflag.get(107) + count_v,

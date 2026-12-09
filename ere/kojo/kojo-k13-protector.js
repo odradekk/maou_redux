@@ -1,7 +1,7 @@
 /* eslint-disable no-irregular-whitespace, no-dupe-else-if */
 /**
- * @file 庇护者性格口上 K13：EVENTTRAIN 主体 + 指令口上（issue #244；
- *       「口上存在标志」一档随 #859 删除——分发按 `get_kojo_num` 的编号查工厂）。
+ * @file 庇护者性格口上 K13：EVENTTRAIN 主体 + 指令口上
+ *       「口上存在标志」一档已删除——分发按 `get_kojo_num` 的编号查工厂。
  *
  * == 头部检查（KOJO_MESSAGE_COM_13，与模板七条不同） ==
  *
@@ -10,13 +10,13 @@
  * COLOSSEUM_KOJO_13, return 0。ASSI 检查未实现（助手调教时照常出声）；
  * TALENT:9 与 TEQUIP:90 本函数不读。
  *
- * == 指令口上（#864） ==
+ * == 指令口上 ==
  *
  * 指令口上不再是一个按 SELECTCOM 逐段 if 的巨型函数：每个指令一个
  * `com_<编号>` 方法，由工厂的 `run_select_com` 按训练指令枚举
  * （`TRAIN_COMMAND` / `ADVANCED_TRAIN_COMMAND`）反查；上面四道检查搬进
- * `header_checks()`，共用读取面由 `bind_ctx(rand)` 提供（本文件原有同名函数，
- * 补上 `clitoris_word` 一项）。模块导出的 `kojo_message_com_13` 是薄壳，走
+ * `header_checks`，共用读取面由 `bind_ctx(rand)` 提供（本文件原有同名函数，
+ * 补上 `clitoris_word` 一项。模块导出的 `kojo_message_com_13` 是薄壳，走
  * 基类模板方法（头部检查 → 指令方法）。
  *
  * == 混写条件的读法（运算符序列同层不交叉） ==
@@ -30,10 +30,10 @@
  * == EVENTEND 淫乱体力>=500 分支的返回值 ==
  *
  * 该分支出完台词后没有单独 return 1，落到函数末尾的 return 0。事件分发的
- * emit() 不读处理器返回值，返回 0 与返回 1 在游戏内不可区分，故不补
+ * emit 不读处理器返回值，返回 0 与返回 1 在游戏内不可区分，故不补
  * return 1。
  *
- * SELL_MATURO_K0 成熟出售真身已随 #338 接通。
+ * SELL_MATURO_K0 成熟出售真身已 接通。
  */
 
 'use strict';
@@ -270,9 +270,9 @@ async function eventtrain_k13(rand) {
     EraChara.get(target).cflag.set(201, 6);
     return 1;
   } else if (era_flag.assi < 0) {
-    await k13_kojo2(rand); // CALL K13_KOJO2
+    await k13_kojo2(rand);
   } else {
-    await k13_kojo2(rand); // CALL K13_KOJO2
+    await k13_kojo2(rand);
   }
 }
 
@@ -1714,7 +1714,7 @@ async function self_kojo_k13(ctx, rand) {
       await sell_maturo_k0(target, {
         rand,
         price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0
+      });
     }
   }
 
@@ -2268,10 +2268,10 @@ async function ntr_koujo_k13(rand, P) {
       k13_ntr_kojo['ntr-7']({ SELF: sc() });
       // 同一行输出：无后缀 PRINTFORM/PRINT 连续
       // 不换行（后面的 PRINTW 才收行）。武器名两档的条件提到语句外、
-      // 文本留在输出语句里（一条输出语句对应一整行台词，#600）
+      // 文本留在输出语句里（一条输出语句对应一整行台词）
       const king_has_penis =
         era_flag.crazylord_gender == 0 || era_flag.crazylord_gender == 2;
-      // #625：这一行有两条互斥 PRINTW 终点。前缀段归文本序第一支的
+      // 这一行有两条互斥 PRINTW 终点。前缀段归文本序第一支的
       // 拼接基准，另一支改用同一个前缀
       // 变量——非前缀行的语句里不能再写那些字面量
       const rape_prefix =
@@ -2311,7 +2311,7 @@ async function ntr_koujo_k13(rand, P) {
       k13_ntr_kojo['ntr-11']({ SELF: sc() });
       // 同一行输出：无后缀 PRINT 连续不换行，末行
       // PRINTL 才收行。武器名两档的条件提到语句外当取值、文本留在
-      // 输出语句里（#625）
+      // 输出语句里
       const king_has_penis =
         era_flag.crazylord_gender == 0 || era_flag.crazylord_gender == 2;
       await era.print(
@@ -2321,7 +2321,7 @@ async function ntr_koujo_k13(rand, P) {
       );
 
       // 同一行输出：IF 两支互斥（ELSE 支），
-      // 末行 PRINTL 收行——条件提到语句外当取值、文本留在输出语句里（#625）
+      // 末行 PRINTL 收行——条件提到语句外当取值、文本留在输出语句里
       const regen_hymen =
         EraChara.get(target).talent.get(157) &&
         EraChara.get(target).exp.get(60) >= 1;
@@ -2331,7 +2331,7 @@ async function ntr_koujo_k13(rand, P) {
           : `尚未经人事的小穴、蛮横地抽插着、`) + `纯洁的赤印将地板染红了。`,
       );
       // 同一行输出：SIF TALENT:157
-      // 只护住紧跟的一段，武器名两档互斥（#625）
+      // 只护住紧跟的一段，武器名两档互斥
       const has_hymen = EraChara.get(target).talent.get(157);
       await era.printAndWait(
         (has_hymen ? `（老公……抱歉……最终还是……）` : '') +
@@ -2369,7 +2369,7 @@ async function ntr_koujo_k13(rand, P) {
     ) {
       // 同一行输出：无后缀 PRINTFORM 连续不换行，末行
       // PRINTFORML 才收行。SIF TALENT:157 只护住后一段——条件
-      // 提到语句外当取值，文本留在输出语句里（#625）
+      // 提到语句外当取值，文本留在输出语句里
       const has_hymen = EraChara.get(target).talent.get(157);
       await era.print(
         `「昂${heart(1)}　` +
@@ -2563,7 +2563,7 @@ async function gohoubi_request_koujo_k13(cid) {
   ) {
     // 同一行输出：无后缀 PRINTFORM/PRINT 连续
     // 不换行，末行 PRINTFORMW 才收行。兽名三档的条件提到
-    // 语句外当取值、文本留在输出语句里（#625）
+    // 语句外当取值、文本留在输出语句里
     const beast_word =
       EraChara.get(a).cflag.get(504) == 1
         ? '犬'
@@ -2716,7 +2716,7 @@ async function osioki_koujo_k13(cid, choice) {
  * gobi_koujo_k13：语尾口上（ARG:0 分档 0-5）。
  *
  * 文字在常量表 ere/data/gobi-koujo-const.js 的 13 号行；这里只留分发族
- * 的注册点，行内拼接由调用方做（#570）。迁 .kojo 后这一层随族一起删。
+ * 的注册点，行内拼接由调用方做。迁 .kojo 后这一层随族一起删。
  *
  * @param {number} arg_0 情绪档位
  * @param {(n: number) => number} [rand] RAND:N 随机源（默认支三选一可注入）
@@ -2727,25 +2727,25 @@ function gobi_koujo_k13(arg_0, rand) {
 }
 
 /**
- * 庇护者的口上子类（#857，与 KojoK4 / KojoK19 同款：钩子各自转交本文件的口上本体）。
+ * 庇护者的口上子类（KojoK4 / KojoK19 同款：钩子各自转交本文件的口上本体）。
  *
  * 每个钩子都是**一行转交、实参原样透传**：迁移前族注册的第二参就是这些本体
  * （`self_kojo_family.register(13, self_kojo_k13)` 之类），所以调用形状与台词
  * 本体一字未动。本类因此成了「K13 在哪些时机说话」的唯一清单。
  *
- * == 指令口上为什么拆成方法（#864） ==
+ * == 指令口上为什么拆成方法 ==
  *
  * 原巨型 `kojo_message_com_13` 的函数体按 SELECTCOM 拆成 `com_<编号>` 方法：
  * 方法里只留原来 `if (era_flag.selectcom == N) { ... }` 的内部语句，分派由
- * `select_com()` 一行转交工厂的 `run_select_com`。同一编号的 TEQUIP
+ * `select_com` 一行转交工厂的 `run_select_com`。同一编号的 TEQUIP
  * 有/无两条链按原顺序合进同一个方法；四道头部检查按原顺序搬进
- * `header_checks()`。模块导出的 `kojo_message_com_13` 改成薄壳，走基类
+ * `header_checks`。模块导出的 `kojo_message_com_13` 改成薄壳，走基类
  * 模板方法，与工厂入口同一条路径。
  *
  * == 三处实参适配 ==
  *
  * `gohoubi_after_koujo` / `osioski_koujo` 的本体沿用三参旧形状（第一位是旧引擎的
- * 全局随机源，已不用），族的签名是 (cid, choice)；`gohoubi_request_koujo` 迁移前
+ * 全局随机源，已不用，族的签名是 (cid, choice)；`gohoubi_request_koujo` 迁移前
  * 注册的是零参闭包（本体不收实参）。三处原本都写在注册处，适配现在落在钩子上。
  */
 class KojoK13 extends KojoBase {
@@ -2766,12 +2766,12 @@ class KojoK13 extends KojoBase {
     }
 
     if (EraChara.get(target).tequip.get(89)) {
-      await this.dog_kojo(rand_n); // CALL DOG_KOJO_13
+      await this.dog_kojo(rand_n);
       return false;
     }
 
     if (EraChara.get(target).tequip.get(55)) {
-      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_13
+      await this.colosseum_kojo(rand_n);
       return false;
     }
 
@@ -2779,7 +2779,7 @@ class KojoK13 extends KojoBase {
   }
 
   /**
-   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法（#862）。
+   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法。
    * 没有对应方法的指令静默返回 0，与拆分前没有命中分支一致。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
@@ -2878,8 +2878,8 @@ class KojoK13 extends KojoBase {
   }
 
   /**
-   * EVENTTRAIN：调教开始时的口上（#859 起由工厂按性格编号分发一次，
-   * 不再每个性格各注册一份处理器）。
+   * EVENTTRAIN：调教开始时的口上（由工厂按性格编号分发一次
+   * 不再每个性格各注册一份处理器。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
    */
@@ -3799,7 +3799,7 @@ class KojoK13 extends KojoBase {
           } else {
             // 同一行输出：无后缀 PRINT 连续
             // 不换行，末行 PRINTFORMW 才收行。三档 RAND 互斥——写成取值表达式
-            // （惰性求值，抽签顺序与次数不变），文本留在输出语句里（#625）
+            // （惰性求值，抽签顺序与次数不变），文本留在输出语句里
             await era.printAndWait(
               `「亲爱的…请原谅……` +
                 (rand_n(3) == 0
@@ -3896,7 +3896,7 @@ class KojoK13 extends KojoBase {
             // 与动作、心形、以及各自的收行尾段同属一行。
             // 前缀与各支的长片段提到语句外当局部量，收行行只按自己那一支的行号作基准；
             // 归给普查那一组的那一支把区间内的字面量留在语句里
-            // （#625，同 k7 的 talk_front 写法）
+            // （同 k7 的 talk_front 写法）
             const moan_front = `「哈啊…请您`;
             const act_is_insert = rand_n(2) == 0; // 动作抽签（顺序第 2）
             const moan_act = act_is_insert
@@ -3929,7 +3929,7 @@ class KojoK13 extends KojoBase {
                 );
               }
             } else {
-              // 同属上一行的另一支（#625）
+              // 同属上一行的另一支
               await era.printAndWait(
                 moan_front +
                   moan_act +
@@ -3944,7 +3944,7 @@ class KojoK13 extends KojoBase {
             k13_com_kojo['com-21-13']();
             await k13_com_kojo['com-21-14']();
           } else {
-            // 同组的一整行（#625）
+            // 同组的一整行
             await era.printAndWait(
               `「亲爱的…请原谅……` +
                 (rand_n(3) == 0
@@ -3969,7 +3969,6 @@ class KojoK13 extends KojoBase {
           // `PRINT 「有感觉了什么的……` 是三条互斥 PRINTW 终点共同的
           // 前缀行（无后缀不换行）：前缀提到语句外当局部量，各支只按自己那一支
           // 的行号作基准；前缀行归第一支的拼接基准（普查的「前缀 + 文本序第一支」组要能
-          // 清）（#625）
           const moan_front_1709 = `「有感觉了什么的……`;
           if (rand_n(3) == 0) {
             await k13_com_kojo['com-21-17']();
@@ -3982,7 +3981,7 @@ class KojoK13 extends KojoBase {
           // 是两条互斥的前缀行，与正文和两条
           // 互斥收行尾段同属一行。两处抽签按先后一次抽完，
           // 前缀与尾段提到语句外当局部量，整行归普查那一组的
-          // 拼接基准，字面量留在输出语句里（#625）
+          // 拼接基准，字面量留在输出语句里
           const shame_if = rand_n(3) == 0; // 头部抽签
           const shame_heart = rand_n(3) == 0; // 收尾抽签
           await era.printAndWait(
@@ -6069,7 +6068,7 @@ class KojoK13 extends KojoBase {
   }
 }
 /**
- * 兼容导出（#862）：口上测试直调本函数驱动头部检查与指令分支。
+ * 兼容导出：口上测试直调本函数驱动头部检查与指令分支。
  * 与工厂入口同一条路径：基类模板方法 → header_checks → select_com。
  * 适配器不是口上本体——指令口上的接线由工厂的 run_select_com 完成。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -6078,8 +6077,8 @@ class KojoK13 extends KojoBase {
 const kojo_message_com_13 = async (rand) =>
   new KojoK13(13).kojo_message_com(rand);
 
-// 模块装载即登记口上类（#859 起这是本模块唯一的启动副作用：分发按键查工厂，
-// 事件接线在 kojo-system.js 一处完成）。
+// 模块装载即登记口上类（这是本模块唯一的启动副作用：分发按键查工厂
+// 事件接线在 kojo-system.js 一处完成。
 register_kojo(13, KojoK13);
 
 module.exports = {

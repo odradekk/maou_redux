@@ -1,20 +1,20 @@
 /**
- * @file 角色离队与归队（issue #405）：调教对象/助手离队时的存档描述串序列化
+ * @file 角色离队与归队：调教对象/助手离队时的存档描述串序列化
  * + 队伍/据点引用清理 + 除名，以及归队时的反序列化与重建。
  *
  * 调用点是结局追加数据的角色移除（`EVENT_CHARA_LEAVE(85, GETCHARA(33))`），
- * 在 #404（N20）范围内。这张工单只落函数真身，签名定死：`event_chara_leave(arg,
+ * 在范围内。本实现只落函数真身，签名定死：`event_chara_leave(arg
  * cid)` 与该调用点的两个实参一一对应（ARG 字面量 85、cid = 扁平化角色 ID，
- * #21），N20 接入时不需要再改参数形状。`event_chara_return` 没有调用者
+ *，接入时不需要再改参数形状。`event_chara_return` 没有调用者
  * ——它是配对提供的归队函数，签名不受任何调用方约束。
  *
- * 四条实现结论（均是这张工单实测发现，工单简报未列出）：
+ * 四条实现结论
  *
- * 一、STR 字符串表按 issue #5 判「丢弃」——与 RESULTS/CDFLAG/TA/TB 同组，
- *     ere 没有对应表，也不该为了这一对函数新开一张（新开等于推翻 #5）。
+ * 一、STR 字符串表按 判「丢弃」——与 RESULTS/CDFLAG/TA/TB 同组
+ *     ere 没有对应表，也不该为了这一对函数新开一张（新开等于推翻）。
  *     但 event_chara_leave 恰恰把 STR:ARG 当跨调用持久存储用——这正是
- *     #5 决议第 3 条明确列出、要逐个甄别的风险（「移植每个函数时需确认它是否
- *     真的依赖跨调用残留」）。处置：不新开表，把 STR:ARG 的角色改造成
+ *     明确列出、要逐个甄别的风险（「实现每个函数时需确认它是否
+ *     真的依赖跨调用残留」。处置：不新开表，把 STR:ARG 的角色改造成
  *     JS 返回值——`event_chara_leave` 把要写进 STR:ARG 的描述串直接
  *     `return`，是否持久化交给调用方；`arg` 形参保留但函数体不使用，
  *     只为与调用点字面量 85 的签名形状一致。
@@ -22,29 +22,28 @@
  * 二、`event_chara_return` 没有调用者，且描述串写到一半就结束了——最后一行
  *     是 `STR:ARG = `（无右值、无 RETURN，`od -c` 核对过不是读取工具的问题）。
  *     截断点前最后一句语义完整（「若未生成过身体数据则调用身体生成」），
- *     本移植在此收尾，不构造截断之后的半句。
  *
  * 三、旧实现的反序列化下标整体错位一格——自带的 bug，非本项目误读。
  *     event_chara_leave 用 "_" 拼出 13 段（0=NO / 1=CFLAG:9 等级 /
  *     2=NICKNAME / 3=ABL / 4=BASE / 5=MAXBASE / 6=CFLAG /
  *     7=EXP / 8=EQUIP / 9=JUEL / 10=TALENT / 11=MARK / 12=CSTR，SPLIT 后从
- *     0 起序），但 event_chara_return 通篇按 `LOCALS:1`=NO、
+ *     0 起序，但 event_chara_return 通篇按 `LOCALS:1`=NO、
  *     `LOCALS:3`=NAME、`LOCALS:4`=ABL……逐项 +1 地读，`LOCALS:2`（本该是
- *     等级）从未被读取。这不是任何文档化的 SPLIT 变体，是单纯的下标
+ *     等级从未被读取。这不是任何文档化的 SPLIT 变体，是单纯的下标
  *     笔误——逐字复刻会让函数把 ABL 数据写进等级、BASE 数据写进
  *     ABL……产出的角色状态是纯垃圾，且因为零调用者、没有样本能验证这
- *     坨垃圾「对不对」。本移植按 event_chara_leave 实际写出的位置
+ *     坨垃圾「对不对」。本实现按 event_chara_leave 实际写出的位置
  *     （0-based）读回，让这对函数第一次成为可用、可测的原地往返；这处
  *     偏离不影响任何外部可观察行为——复刻的对象（一个从未被调用过的
- *     函数）根本不存在可观察行为。
+ *     函数根本不存在可观察行为。
  *
  * 四、`CALL PARTY_CHAR_DEL` 之前的 FLAG:1/FLAG:2 第二次调整（"前回の助手・
  *     調教対象より前だった場合减算"，`SIF FLAG:1==CHARA THEN FLAG:1=0` /
- *     `SIF FLAG:2>CHARA THEN FLAG:2=0`）与 ere/system/dungeon/dungeon-party.js
+ *     `SIF FLAG:2>CHARA THEN FLAG:2=0`与 ere/system/dungeon/dungeon-party.js
  *     的 party_char_del 重排段是同一种事故：依赖删除后注册号前移的补偿
- *     写法，ere 扁平化（#21）下角色号=预设号、removeCharacter 不重排，此段
- *     实现即会误杀活引用——按该文件先例同判「死代码不移植」（该文件头有
- *     同款说明）。FLAG:1 的这一行还可独立证实不可达：它紧跟在同条件
+ *     写法，ere 扁平化下角色号=预设号、removeCharacter 不重排，此段
+ *     实现即会误杀活引用——按该文件先例同判「死代码不实现」（该文件头有
+ *     同款说明。FLAG:1 的这一行还可独立证实不可达：它紧跟在同条件
  *     `FLAG:1==CHARA→-1` 之后，此时 FLAG:1 已不可能仍等于 CHARA。
  */
 
@@ -53,12 +52,12 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { char_body_generate_wapped } = require('#/system/chara/chara-body'); // #385 起真身
+const { char_body_generate_wapped } = require('#/system/chara/chara-body');
 const { party_char_del } = require('#/system/dungeon/dungeon-party');
 const { st_up } = require('#/system/dungeon/dungeon-lvup');
 
 // VARSIZE("<表>") 的 ere 等价物：旧引擎按 CSV 声明容量枚举，ere 没有「表
-// 容量」查询（issue #5 决议：稀疏声明，不追求容量对齐）。容量按实测的
+// 容量」查询（稀疏声明，不追求容量对齐）。容量按实测的
 // 最大字面量下标留余量（如 TALENT 声明 10000、实际字面量下标约 320），
 // 此余量不影响归档完整性。
 const WALK_BOUND = {
@@ -120,14 +119,14 @@ function decode_table(cid, table, segment, is_string = false) {
  * 引用清理 + 除名。
  *
  * @param {number} arg STR 槽位号（ere 不落 STR 表，见文件头一；仅为
- *   与调用点的签名形状一致而保留，函数体内不使用）
- * @param {number} cid 离队角色 ID（#21 扁平化直传）
+ *   与调用点的签名形状一致而保留，函数体内不使用
+ * @param {number} cid 离队角色 ID（扁平化直传）
  * @returns {string} 描述串；调用方按需持久化
  *
  */
 // eslint-disable-next-line no-unused-vars -- arg 仅为调用点签名占位，见文件头一
 function event_chara_leave(arg, cid) {
-  // NO_等级_呼び名 前缀（#21：角色号本就是预设号，NO:CHARA = cid）
+  // NO_等级_呼び名 前缀（角色号本就是预设号，NO:CHARA = cid）
   const level = EraChara.get(cid).cflag.get(9);
   const nickname = EraChara.get(cid).callname ?? '';
 
@@ -149,7 +148,7 @@ function event_chara_leave(arg, cid) {
   ].join('_');
 
   // 前回の助手・調教対象だった場合はフラグを空に（第二次「减算」
-  // 调整是删除重排残留，按 dungeon-party.js 先例不移植，见文件头四）
+  // 调整是删除重排残留，按 dungeon-party.js 先例不实现，见文件头四
   if (era_flag.last_train_target === cid) {
     era_flag.last_train_target = -1;
   }
@@ -157,7 +156,7 @@ function event_chara_leave(arg, cid) {
     era_flag.last_assistant = -1;
   }
 
-  // 队伍/据点引用清理（party_char_del 已实现，issue #172）
+  // 队伍/据点引用清理（party_char_del 已实现）
   party_char_del(cid);
   // 除名
   era.removeCharacter(cid);
@@ -175,21 +174,21 @@ function event_chara_leave(arg, cid) {
  * @param {string} descriptor `event_chara_leave` 的返回值
  * @param {number} [setlv=0] 归队后的最低等级（默认 0）
  * @param {(n: number) => number} [rand] ST_UP 掷骰的随机源（透传给
- *   `st_up`，缺省见 dungeon-lvup.js）
+ *   `st_up`，缺省见 dungeon-lvup.js
  * @returns {number} 归队角色 ID（本函数额外返回 cid
- *   供调用方链式使用，不影响忽略返回值的既有调用形状）
+ *   供调用方链式使用，不影响忽略返回值的既有调用形状
  */
 function event_chara_return(descriptor, setlv = 0, rand) {
   const parts = String(descriptor ?? '').split('_');
-  const cid = Number(parts[0]); // NO:CHARA（#21：角色号=预设号）
+  const cid = Number(parts[0]); // NO:CHARA（角色号=预设号）
   const archived_level = Number(parts[1] || 0);
   const nickname = parts[2] ?? '';
 
   // 空白キャラを作成 + NO 指定（ADDVOIDCHARA + NO:CHARA = … → ere
-  // 扁平化下即 addCharacter(cid)，复用原预设，#21）
+  // 扁平化下即 addCharacter(cid)，复用原预设
   era.addCharacter(cid);
 
-  // 名前の設定（名字与称呼同值，#5 决议统一落 callname 表的 -1/-2 两槽）
+  // 名前の設定（名字与称呼同值，统一落 callname 表的 -1/-2 两槽）
   EraChara.get(cid).name = nickname;
   EraChara.get(cid).callname = nickname;
 
@@ -204,12 +203,11 @@ function event_chara_return(descriptor, setlv = 0, rand) {
   decode_table(cid, 'talent', parts[10]);
   decode_table(cid, 'mark', parts[11]);
   decode_table(cid, 'cstr', parts[12], true);
-  // 无对应行——等级段从未被读回，本移植按 event_chara_leave
   // 实际写出位置补上，见文件头三
   EraChara.get(cid).cflag.set(9, archived_level);
 
   // 侵入階層/侵攻度/侵攻中設定リセット（前两个各归属 dungeon/
-  // event 域，走门面已有具名字段；CFLAG:1 角色状态同样走门面具名字段）
+  // event 域，走门面已有具名字段；CFLAG:1 角色状态同样走门面具名字段
   EraChara.get(cid).cflag.set(501, 0);
   EraChara.get(cid).cflag.set(502, 0);
   EraChara.get(cid).cflag.set(1, 0);
@@ -227,8 +225,8 @@ function event_chara_return(descriptor, setlv = 0, rand) {
   EraChara.get(cid).base.set(0, EraChara.get(cid).maxbase.get(0));
   EraChara.get(cid).base.set(1, EraChara.get(cid).maxbase.get(1));
 
-  // 身体データ未生成なら生成（#385 起真身；此处只判年龄，
-  // FLAG:5 位 12/15 的闸门在函数内部）
+  // 身体データ未生成なら生成（真身；此处只判年龄
+  // FLAG:5 位 12/15 的闸门在函数内部
   if (EraChara.get(cid).cflag.get(451) === 0) {
     char_body_generate_wapped(cid, rand);
   }

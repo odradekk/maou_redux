@@ -1,9 +1,9 @@
 /**
- * @file 角色生成的转发层（issue #170）：全库 30 余处调用点走本层的名字，
+ * @file 角色生成的转发层：全库 30 余处调用点走本层的名字
  * 真身在 ere/system/chara/chara-make.js。
  *
- * 转发不折叠（工单验收第 2 条）：调用点的名字稳定在转发层上，真身可随
- * 后续的工单替换。目标角色与实参一律显式传递（#5 决议第六条），不依赖
+ * 转发不折叠：调用点的名字稳定在转发层上，真身可随
+ * 后续的替换。目标角色与实参一律显式传递，不依赖
  * 隐式指针。
  */
 
@@ -36,7 +36,6 @@ async function char_make(cid, arg0 = 0, arg1 = 0, rand) {
  * @returns {void}
  */
 function naming(cid) {
-  // #384 起为真身
   chara_name_define(cid);
 }
 
@@ -45,7 +44,7 @@ function naming(cid) {
  * @returns {void}
  */
 function name_reset() {
-  // cn_rebuild（#384 起真身）
+  // cn_rebuild（真身）
   cn_rebuild();
 }
 
@@ -62,7 +61,7 @@ async function set_char_cloth(cid, rand) {
 
 /**
  * char_make_inport：异国勇者判定——rand(arg0) != 0 时返回 0（非异国），
- * 否则交给真身 chara_make_inport（#394 起，ere/system/chara/chara-make-inport.js）。
+ * 否则交给真身 chara_make_inport（ere/system/chara/chara-make-inport.js）。
  *
  * @param {number} [arg0] 判定分母（缺省 1：rand(1) 恒为 0，判定恒通过）
  * @param {(n: number) => number} [rand] RAND:N 随机源（透传，判定式与真身共用）
@@ -93,5 +92,5 @@ module.exports = {
   set_char_cloth,
   char_make_inport,
   char_inherit,
-  char_init, // 真身即 ere/system/chara/chara-init.js（#118），转发层 re-export
+  char_init, // 真身即 ere/system/chara/chara-init.js，转发层 re-export
 };

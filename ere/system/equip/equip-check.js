@@ -11,7 +11,7 @@ const { equip_database } = require('#/system/equip/equip-lookup');
 /**
  * equip_check：算出角色两枚装饰（CFLAG:551/552）里、效果列等于
  * 效果号 的装备强度合计。效果号走显式参数（W:8 = 效果号、W:3 = 比对列、
- * W:2 = 累计列）；调用点的效果号见各处注释：回合结算 4/13/5/13/6/10/14/
+ * W:2 = 累计列；调用点的效果号见各处注释：回合结算 4/13/5/13/6/10/14/
  * 9/15，weapon_restore 2/11/7/8。
  *
  * 空槽 -1 与未装备（引擎缺省 0 = 装饰戒指、效果 0）都不贡献强度；武装
@@ -22,7 +22,6 @@ const { equip_database } = require('#/system/equip/equip-lookup');
  * @returns {number} RESULT：强度合计（无匹配为 0）
  */
 function equip_check(cid, effect_no) {
-  // SIF A < 0 RETURN 0
   if (cid < 0) {
     return 0;
   }
@@ -32,7 +31,6 @@ function equip_check(cid, effect_no) {
   for (const slot of [551, 552]) {
     const w = { 存储编号: EraChara.get(cid).cflag.get(slot) };
     if (equip_database(w) && w.效果 === effect_no) {
-      // SIF W:3 == W:8 → LOCAL += W:2
       total += w.强度;
     }
   }

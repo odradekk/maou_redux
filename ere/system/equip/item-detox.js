@@ -1,5 +1,5 @@
 /**
- * @file 道具除虫处理（issue #333）。
+ * @file 道具除虫处理。
  */
 
 'use strict';

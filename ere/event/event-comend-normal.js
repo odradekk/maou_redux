@@ -1,5 +1,5 @@
 /**
- * @file 指令结束事件 EVENTCOMEND 的**无属性档**定义（issue #401）。
+ * @file 指令结束事件 EVENTCOMEND 的**无属性档**定义。
  *
  * == 链上保留事件名的多定义 ==
  *
@@ -18,12 +18,12 @@
  *
  * 一次性让步位：目标**没有**膣经验、**有**肛经验、且看重贞操时，认为她
  * 「守住贞操的话，后面被进攻一下也不是不能接受」（CFLAG:TARGET:100 = 1，
- * ere 里唯一写点），此后本函数不再重复播报。这位旗标的读者在指令侧
+ * ere 里唯一写点，此后本函数不再重复播报。这位旗标的读者在指令侧
  * （肛门系指令用它放宽自发的抵抗），本次只落写点。
  *
- * CFLAG:100 的属主就是 event（#832 已删除的 ownership 区段表），本文件在
+ * CFLAG:100 的属主就是 event（已删除的 ownership 区段表），本文件在
  * ere/event/，属域内写——裸寻址合规（该下标没有门面字段，正因为没有跨域
- * 写者需要具名通道）。
+ * 写者需要具名通道。
  */
 
 const era = require('#/era-electron');
@@ -42,7 +42,6 @@ async function handle_comend() {
     return 0;
   }
 
-  // IF EXP:0 == 0 && EXP:1 > 0 && TALENT:30
   //    EXP:0 私处经验（没有膣经验）/ EXP:1 肛门经验（有肛经验）/ TALENT:30 看重贞操
   if (
     EraChara.get(target).exp.get(0) === 0 &&
@@ -57,7 +56,7 @@ async function handle_comend() {
 }
 
 /**
- * 本模块的事件处理器：由 system/flow/startup.js 的装配表按顺序调用 register()
+ * 本模块的事件处理器：由 system/flow/startup.js 的装配表按顺序调用 register
  * 注册（模块装载本身不注册，装配顺序见该文件）。
  */
 function register() {

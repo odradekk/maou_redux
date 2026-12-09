@@ -1,43 +1,43 @@
 /**
- * @file 口上基类（#854）：一个钩子一个方法，默认不输出。
+ * @file 口上基类：一个钩子一个方法，默认不输出。
  *
  * == 为什么有这一层 ==
  *
  * 口上原来是「22 个分发族 + 每性格一个巨型函数」：同一个时机在每份口上文件里
  * 各写一遍，未注册的组合静默失声，新增一套口上只能继续复制。官方写法是
  * 基类 + 每性格子类 + 工厂（`dev-guides/14-lines.md` 的「方法三：改造入口
- * 函数」）：子类实现哪个钩子就覆盖哪个方法，没实现的落到基类。
+ * 函数」：子类实现哪个钩子就覆盖哪个方法，没实现的落到基类。
  *
  * 基类的默认值是**不输出**：钩子回答的是「这个时机要不要说话」，默认不说话。
- * 迁移完成后（#855–#858 把各性格迁成子类、删掉分发族）这就是「该性格在这个
+ * 迁移完成后（–把各性格迁成子类、删掉分发族）这就是「该性格在这个
  * 时机没有口上」的最终形态。通用地文（如「和角色寒暄了一会」）属于具体钩子
  * 的默认实现，等真有钩子需要时再补——本票要求输出零变化，不预铺。
  *
  * == 钩子名单与实参 ==
  *
  * 钩子名 = 分发族名小写 = 分发族入口名（三者在过渡期必须对齐：
- * `run_kojo` 用族名反查方法名）。实参沿用 #213 定下的 handler 契约——
- * 迁移时把旧 handler 原样挪成方法即可；#860 起需要「调用方目标角色」的钩子
+ * `run_kojo` 用族名反查方法名。实参沿用定下的 handler 契约——
+ * 迁移时把旧 handler 原样挪成方法即可；需要「调用方目标角色」的钩子
  * 把**参数对象放在第一个实参**（`ctx.target`，由 run_kojo 的 with_context
- * 组装），不再临时改写 TARGET；奖惩三钩子历来收 cid 实参：
+ * 组装，不再临时改写 TARGET；奖惩三钩子历来收 cid 实参：
  *
  *   kojo_message_com(rand)                  指令口上（模板方法，见下）
  *   select_com(rand)                        指令分支体（子类覆盖这个，不覆盖上面那个）
- *   header_checks()                         七道头部检查；false = 本回合不响
+ *   header_checks                         七道头部检查；false = 本回合不响
  *   kojo_message_palamcng(rand)             参数变动口上
  *   kojo_message_markcng(rand)              刻印取得口上
  *   self_kojo(ctx, rand)                    调教后事件口上：ctx.q = 自慰妄想对象，
  *                                           ctx.s = 调教后加做次数、
  *                                           ctx.masturbation_count = 自慰次数、
- *                                           ctx.sale_price = 出售价（#860 起由调用
- *                                           方显式传参，不再靠跨模块全局）
+ *                                           ctx.sale_price = 出售价（由调用
+ *                                           方显式传参，不再靠跨模块全局
  *   dog_kojo(rand)                          兽奸专用（由头部检查岔入）
- *   colosseum_kojo()                        死斗场专用（同上）
+ *   colosseum_kojo                        死斗场专用（同上）
  *   benki_koujo(rand)                       便器口上
  *   dungeon_victory(ctx, rand)              迷宫胜利（ctx.target = 目标角色）
  *   dungeon_attack(ctx, rand)               迷宫被攻击（同上）
- *   dungeon_ryouzyoku()                     迷宫凌辱前
- *   dungeon_ryouzyoku_after()               迷宫凌辱后
+ *   dungeon_ryouzyoku                     迷宫凌辱前
+ *   dungeon_ryouzyoku_after               迷宫凌辱后
  *   ntr_koujo(rand, p)                      NTR（p = 旧引擎的全局 P）
  *   exucution_koujo(event_no)               处刑（处分方式编号）
  *   museum_koujo(event_no)                  博物馆（雕像）（展品号）
@@ -53,14 +53,14 @@
  *   event_end(rand)                         EVENTEND：调教结束时的口上
  *
  * 实参只写在这张表里：基类的默认实现不读实参，方法上不写形参（写了就是
- * ESLint 的死参数）；子类覆盖时按这张表写形参。
+ * ESLint 的死参数；子类覆盖时按这张表写形参。
  *
  * == 指令口上为什么是模板方法 ==
  *
  * `kojo_message_com` 只做「头部检查 → 指令分支」两段，子类**不要覆盖它**：
  * 覆盖了就绕过了七道头部检查。各性格的检查集不同（K4 五道、K1 七道且顺序
- * 互异，见 `test/kojo-system.test.js` 的 #213 契约），所以检查本身留在子类的
- * `header_checks()` 里，而「先查后说」这一步由基类固定。
+ * 互异，见 `test/kojo-system.test.js` 的契约，所以检查本身留在子类的
+ * `header_checks` 里，而「先查后说」这一步由基类固定。
  */
 
 /**

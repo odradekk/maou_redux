@@ -1,5 +1,5 @@
 /**
- * @file 月替处理 EVENTNEXTMONTH（issue #115：日期翻页的月份回绕）。
+ * @file 月替处理 EVENTNEXTMONTH（日期翻页的月份回绕）。
  *
  * 日期语义：DAY:1 是当前月、DAY:2 是当前日；2 月闰月不考虑；不存在的日期
  * 一律按各月末日成立回绕。
@@ -9,15 +9,15 @@
  *
  * 实现说明：
  *   - 回绕语义照写，包括两处「特性」：2 月从 28 天直接跳 3 月（29 日瞬间
- *     换月，玩家不会看到 2 月 29 日）；12 月走大月溢出（DAY:2 > 31）而非
- *     12 月专属日数。#103 查明的嘉德线缺陷（DAY:1 被当天数用，END10_15~19
- *     永不可达）正是这颗 DAY:1 的月份语义——此处保留月份回绕，那处误用
+ *     换月，玩家不会看到 2 月 29 日）；12 月走大月溢出（DAY:2 > 31而非
+ *     12 月专属日数。查明的嘉德线缺陷（DAY:1 被当天数用，END10_15~19
+ *     永不可达正是这颗 DAY:1 的月份语义——此处保留月份回绕，那处误用
  *     的本体在结局检查侧。
  *   - 12 月支的年龄增长循环跳过 0 号位（魔王不涨年龄；event-first.js 给
- *     魔王的 CFLAG:0:451 = 21 因此恒定）。ere 侧按 #114 先例以
+ *     魔王的 CFLAG:0:451 = 21 因此恒定。ere 侧按 以
  *     cid === 0 等价跳过。
- *   - human_age_generate（ere/system/chara/chara-body.js，自 #385 起为真身；种族
- *     年龄→人类年龄的换算，读 TALENT:314 种族与 FLAG:26/27 开局配置）——
+ *   - human_age_generate（ere/system/chara/chara-body.js，为真身；种族
+ *     年龄→人类年龄的换算，读 TALENT:314 种族与 FLAG:26/27 开局配置——
  *     CFLAG:451 从此落真实换算值，不再恒 0。
  *   - 循环开头清返回值的习语不落；ere 侧函数直接调用，没有跨函数返回值
  *     机制。
@@ -26,11 +26,11 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-const { human_age_generate } = require('#/system/chara/chara-body'); // #385 起真身
+const { human_age_generate } = require('#/system/chara/chara-body');
 
 /**
  * 月替处理：各月末日则换月（被 EVENTTURNEND 的 #PRI 档在
- * DAY:2 > 28 时调用；见文件头的调用前提）。
+ * DAY:2 > 28 时调用；见文件头的调用前提。
  */
 async function run_event_nextmonth() {
   // 2 月：29 日即换 3 月（调用前提保证 DAY:2 >= 29，故无日条件）

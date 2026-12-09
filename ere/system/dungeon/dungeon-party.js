@@ -1,32 +1,30 @@
 /**
- * @file 队伍编组（issue #172，阶段 3 H3）：迷宫勇者队伍的结成 / 加入 /
+ * @file 队伍编组：迷宫勇者队伍的结成 / 加入 /
  *     离队 / 除名。
  *
  * 队伍数据全在 CFLAG 530-533（まとめ「パーティー関連」）：
  * 530 行動終了フラグ（行动完了，同伴以此追随队长）、531 仲間A、532 仲間B、
  * 533 リーダー記憶（队长记忆）——属主 dungeon，本文件域内裸寻址即合法
- * （#70）。
  *
- * 说明（有意偏离，均注明依据）：
- *   - **SAVESTR 无引擎通道**（#171 用引擎实测钉下，钉子在
- *     test/static-table-coverage.test.js 的「savestr 族不存在」用例）：三段
- *     寻址 `savestr:0:1` 连 era.error 都不给、完全静默丢弃，直接移植的后果是
- *     全部演出文本空白。名字承载一律走 `callname:${id}:-1`（#5 决议）；
- *   - `FOR CHARID, 0, CHARANUM` 按注册序号迭代，ere 扁平化（#21）
- *     下角色号 = 预设号，迭代改 `era.getAddedCharacters()`（键升序，夹具
- *     与引擎同序）；从 1 起的循环以 `charid === 0` 跳过魔王等价；
- *   - **party_char_del 的重排段不移植**：DELCHARA 后注册号整体前移，
+ *   - **SAVESTR 无引擎通道**（用引擎实测钉下，钉子在
+ *     test/static-table-coverage.test.js 的「savestr 族不存在」用例：三段
+ *     寻址 `savestr:0:1` 连 era.error 都不给、完全静默丢弃，直接实现的后果是
+ *     全部演出文本空白。名字承载一律走 `callname:${id}:-1`
+ *   - `FOR CHARID, 0, CHARANUM` 按注册序号迭代，ere 扁平化
+ *     下角色号 = 预设号，迭代改 `era.getAddedCharacters`（键升序，夹具
+ *     与引擎同序；从 1 起的循环以 `charid === 0` 跳过魔王等价；
+ *   - **party_char_del 的重排段不实现**：DELCHARA 后注册号整体前移，
  *     531/532/533 里大于被删号的引用要跟着 -1；ere 的角色号是预设号、
- *     removeCharacter 后**不重排**（#21），直接移植重排会把活引用改写成
+ *     removeCharacter 后**不重排**，直接实现重排会把活引用改写成
  *     不存在的号——按死代码处理，注释保留原文说明；
  *   - party_del 对 CFLAG:601（结婚对象，属主 chara）的清零经门面
- *     chara(cid).chara.结婚对象（#172 补名），search_family 查找配偶
+ *     chara(cid).chara.结婚对象（补名），search_family 查找配偶
  *     后清除双方记录；
  *   - PRINTFORMW 一行 + 读键，ere 侧 era.print + era.waitAnyKey
  *     （引擎 print 每调用一行，同一显示行的拼接归并为一次 print）；
  *   - `SIF CFLAG:CHARID:533 == 0 && CHARID == NEW` 的「自己成为队长」与
  *     FINALIZE 段的补设定是两处不同的演出（后者为潜入奴隶号更小时
- *     search_free 条件失效的补丁），逐字分开保留。
+ *     search_free 条件失效的补丁，逐字分开保留。
  */
 
 const era = require('#/era-electron');
@@ -91,7 +89,7 @@ function party_unite() {
  * 条件：非行动完了、与搜索者同阶层（CFLAG:501）、非狂王独行（CFLAG:800
  * == 4）、自己没有同伴（531/532 均空）、且状态与搜索者同型（CFLAG:1 相等
  * ——同为侵攻 2 或同为迎击 3）；迎击中的潜入工作奴隶（CFLAG:1 == 3 且
- * CFLAG:500 == 4）额外可入队（忍び寄る潜入工作の魔の手）。
+ * CFLAG:500 == 4）额外可入队（忍び寄る潜入工作の魔の手。
  * @param {number} floor 阶层（ARG:0）
  * @param {number} caller 搜索者角色号（ARG:1，状态基准）
  * @returns {number} 可入队的角色号；0 = 未找到
@@ -140,7 +138,7 @@ function search_free(floor, caller) {
 /**
  * party_join 的单枠劝诱（仲間A / 仲間B 的同构段）。
  * 找到人则填枠、置行动完了与队长记忆并播报；找不到返回 false（GOTO
- * FINALIZE——跳过仲間B 直落循环尾的 FINALIZE 段）。
+ * FINALIZE——跳过仲間B 直落循环尾的 FINALIZE 段。
  * @param {number} charid 劝诱者（队长候选）
  * @param {number} slot 枠位（531 仲間A / 532 仲間B）
  * @param {number} floor 阶层
@@ -153,7 +151,7 @@ async function try_join_slot(charid, slot, floor) {
   // フリーの勇者を勧誘する
   const new_member = search_free(floor, charid);
   if (new_member === 0) {
-    return false; // SIF RESULT == 0 → GOTO FINALIZE
+    return false;
   }
   if (EraChara.get(charid).cflag.leader_memory === 0 && charid === new_member) {
     // 自己填进空枠且尚无队长记忆 → 成为队长
@@ -290,15 +288,15 @@ function party_del(cid) {
  *
  * 先走 party_del 解除本人的队伍关系，再修正残余引用。重排循环
  * （531/532/533 大于被删号者 -1）依赖 DELCHARA 后注册号前移，
- * **ere 扁平化（#21）下角色号 = 预设号、removeCharacter 不重排**，直接移植会
- * 把活引用改写成不存在的号——按死代码不移植（文件头）。
+ * **ere 扁平化下角色号 = 预设号、removeCharacter 不重排**，直接实现会
+ * 把活引用改写成不存在的号——按死代码不实现（文件头）。
  *
  * @param {number} cid 被除名角色（ARG:0）
  * @returns {void} 恒 return 0
  */
 function party_char_del(cid) {
   party_del(cid);
-  // 注册号重排段：#21 扁平化下无对应语义，不移植（文件头）
+  // 注册号重排段：扁平化下无对应语义，不实现（文件头）
 }
 
 module.exports = {

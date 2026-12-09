@@ -1,16 +1,16 @@
 /* eslint-disable no-irregular-whitespace, no-dupe-else-if, no-unreachable */
 /**
- * @file 嘉德（K903）完整口上（issue #249）。
+ * @file 嘉德（K903）完整口上。
  *
  * EX_TALENT:103 经 GET_EX_KOJO_NUM 映成 LOCAL=1003，分发键为 903。
  *
- * == 指令口上（#864） ==
+ * == 指令口上 ==
  *
  * 指令口上不再是一个按 SELECTCOM 逐段 if 的巨型函数：每个指令一个
  * `com_<编号>` 方法，由工厂的 `run_select_com` 按训练指令枚举
  * （`TRAIN_COMMAND` / `ADVANCED_TRAIN_COMMAND`）反查；共用读取面由
  * `bind_ctx(rand)` 提供，五道头部检查（口塞 / 失神 / 兽奸 / 触手 / 死斗场）
- * 搬进 `header_checks()`。模块导出的 `kojo_message_com_903` 是薄壳，走基类
+ * 搬进 `header_checks`。模块导出的 `kojo_message_com_903` 是薄壳，走基类
  * 模板方法（头部检查 → 指令方法）。
  */
 
@@ -51,7 +51,7 @@ const k903_gohoubi_request_kojo = require('#/kojo/kojo-k903-garde/gohoubi-reques
 const k903_gohoubi_after_kojo = require('#/kojo/kojo-k903-garde/gohoubi-after.kojo');
 const k903_osioki_kojo = require('#/kojo/kojo-k903-garde/osioki.kojo');
 const k903_com_kojo = require('#/kojo/kojo-k903-garde/com.kojo');
-// 旧引擎数值变量未声明时为 0；EraElectron 原始 API 返回 undefined（#13）。
+// 旧引擎数值变量未声明时为 0；EraElectron 原始 API 返回 undefined。
 
 // EVENTTRAIN NORMAL 档：调教开始口上。
 async function handle_train() {
@@ -1563,7 +1563,7 @@ async function self_kojo_k903(ctx, rand) {
       await sell_maturo_k0(target, {
         rand,
         price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0
+      });
     }
   }
 
@@ -2057,7 +2057,7 @@ async function colosseum_kojo_903() {
   // 死斗场 SC31/21/27 三处同型的武器名：
   // TALENT:ASSI:121/122 有则「阴茎」，否则持假阳具时补
   // 「假阳具」，两段都不出时为空串。
-  // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）
+  // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
   const assi_has_penis =
     EraChara.get(assi).talent.get(121) == 1 ||
     EraChara.get(assi).talent.get(122) == 1;
@@ -2100,7 +2100,7 @@ async function colosseum_kojo_903() {
       await k903_colosseum_kojo['colosseum-7']();
       // 同一行输出：无后缀 PRINTFORM/PRINT 连续
       // 不换行，末行 PRINTFORMW 才收行。两条 SIF 互斥——条件提到
-      // 语句外当取值（assi_has_penis/assi_has_toy），文本留在输出语句里（#625）
+      // 语句外当取值（assi_has_penis/assi_has_toy），文本留在输出语句里
       await era.printAndWait(
         `${assi_name}把` +
           (assi_has_penis ? '阴茎' : assi_has_toy ? '假阳具' : '') +
@@ -2127,7 +2127,7 @@ async function colosseum_kojo_903() {
   if (era_flag.selectcom == 21) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k903_colosseum_kojo['colosseum-11']();
-      // 同组的一整行（#625）
+      // 同组的一整行
       await era.printAndWait(
         `${assi_name}听到悲鸣，更加兴奋了，继续用` +
           (assi_has_penis ? '阴茎' : assi_has_toy ? '假阳具' : '') +
@@ -2144,7 +2144,7 @@ async function colosseum_kojo_903() {
   if (era_flag.selectcom == 27) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k903_colosseum_kojo['colosseum-14']();
-      // 同组的一整行（#625）
+      // 同组的一整行
       await era.printAndWait(
         `${assi_name}听到悲鸣，更加兴奋了，继续用` +
           (assi_has_penis ? '阴茎' : assi_has_toy ? '假阳具' : '') +
@@ -2389,7 +2389,7 @@ async function gohoubi_request_koujo_k903(cid) {
     // 同一行输出：无后缀 PRINTFORM/PRINT 连续
     // 不换行，末行 PRINTFORMW 才收行。兽名三档里后两档读
     // 的是从未赋值的 Y（= 0，缺陷按原样保留）——条件提到语句外当取值、文本留在
-    // 输出语句里（#625）
+    // 输出语句里
     const beast_word =
       EraChara.get(a).cflag.get(504) == 1
         ? '狗狗'
@@ -2538,7 +2538,7 @@ async function osioki_koujo_k903(cid, choice) {
  * gobi_koujo_k903：语尾口上（ARG:0 分档 0-5）。
  *
  * 文字在常量表 ere/data/gobi-koujo-const.js 的 903 号行；这里只留分发族
- * 的注册点，行内拼接由调用方做（#570）。迁 .kojo 后这一层随族一起删。
+ * 的注册点，行内拼接由调用方做。迁 .kojo 后这一层随族一起删。
  *
  * @param {number} arg0 情绪档位
  * @param {(n: number) => number} [rand] RAND:N 随机源（默认支三选一可注入）
@@ -2549,7 +2549,7 @@ function gobi_koujo_k903(arg0, rand) {
 }
 
 /**
- * 指令口上共用的读取面（#862）：各 com_<编号> 方法按需取用。
+ * 指令口上共用的读取面：各 com_<编号> 方法按需取用。
  *
  * 与原巨型函数开头的局部变量同义，只是每次调用取一次当前状态。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -2564,7 +2564,7 @@ function bind_ctx(rand) {
 }
 
 /**
- * 嘉德的口上子类（#857，与 KojoK4 / KojoK19 同款：钩子各自转交本文件的口上本体）。
+ * 嘉德的口上子类（KojoK4 / KojoK19 同款：钩子各自转交本文件的口上本体）。
  *
  * 每个钩子都是**一行转交、实参原样透传**：迁移前族注册的第二参就是这些本体
  * （`benki_koujo_family.register(903, benki_koujo_k903)` 之类），所以调用形状与
@@ -2572,23 +2572,23 @@ function bind_ctx(rand) {
  *
  * == 为什么继承 KojoBase 而不是 KojoK19 ==
  *
- * K904 继承 K19 是因为两者是同一套台词的两个入口（#858：只差素质、存在标志与
- * 语尾行号三处；前两处已随 #859 失去读者，见 kojo-k19-fia.js 的文件头）。K903 是嘉德自己的 7,881 行台词，与 K19 没有共享正文，也没有
+ * K904 继承 K19 是因为两者是同一套台词的两个入口（只差素质、存在标志与
+ * 语尾行号三处；前两处已 失去读者，见 kojo-k19-fia.js 的文件头。K903 是嘉德自己的 7,881 行台词，与 K19 没有共享正文，也没有
  * 可收成差异点的成员——套一层只换来一个空壳。
  *
- * == 指令口上为什么拆成方法（#864） ==
+ * == 指令口上为什么拆成方法 ==
  *
  * 原巨型 `kojo_message_com_903` 的函数体按 SELECTCOM 拆成 `com_<编号>` 方法：
  * 方法里只留原来 `if (era_flag.selectcom == N) { ... }` 的内部语句，分派由
- * `select_com()` 一行转交工厂的 `run_select_com`。同一编号的 TEQUIP
+ * `select_com` 一行转交工厂的 `run_select_com`。同一编号的 TEQUIP
  * 有/无两条链按原顺序合进同一个方法；五道头部检查按原顺序搬进
- * `header_checks()`。模块导出的 `kojo_message_com_903` 改成薄壳，走基类
+ * `header_checks`。模块导出的 `kojo_message_com_903` 改成薄壳，走基类
  * 模板方法，与工厂入口同一条路径。
  *
  * == 三处实参适配 ==
  *
  * `gohoubi_after_koujo` / `osioski_koujo` 的本体沿用三参旧形状（第一位是旧引擎的
- * 全局随机源，已不用），族的签名是 (cid, choice)；`gohoubi_request_koujo` 迁移前
+ * 全局随机源，已不用，族的签名是 (cid, choice)；`gohoubi_request_koujo` 迁移前
  * 注册的是零参闭包（本体不收实参）。三处原本都写在注册处，适配现在落在钩子上。
  */
 class KojoK903 extends KojoBase {
@@ -2626,7 +2626,7 @@ class KojoK903 extends KojoBase {
   }
 
   /**
-   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法（#862）。
+   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法。
    * 没有对应方法的指令静默返回 0，与拆分前没有命中分支一致。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
@@ -2725,8 +2725,8 @@ class KojoK903 extends KojoBase {
   }
 
   /**
-   * EVENTTRAIN：调教开始时的口上（#859 起由工厂按性格编号分发一次，
-   * 不再每个性格各注册一份处理器）。
+   * EVENTTRAIN：调教开始时的口上（由工厂按性格编号分发一次
+   * 不再每个性格各注册一份处理器。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
    */
@@ -5489,7 +5489,7 @@ class KojoK903 extends KojoBase {
   }
 }
 /**
- * 兼容导出（#862）：口上测试直调本函数驱动头部检查与指令分支。
+ * 兼容导出：口上测试直调本函数驱动头部检查与指令分支。
  * 与工厂入口同一条路径：基类模板方法 → header_checks → select_com。
  * 适配器不是口上本体——指令口上的接线由工厂的 run_select_com 完成。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -5498,8 +5498,8 @@ class KojoK903 extends KojoBase {
 const kojo_message_com_903 = async (rand) =>
   new KojoK903(903).kojo_message_com(rand);
 
-// 模块装载即登记口上类（#859 起这是本模块唯一的启动副作用：分发按键查工厂，
-// 事件接线在 kojo-system.js 一处完成）。
+// 模块装载即登记口上类（这是本模块唯一的启动副作用：分发按键查工厂
+// 事件接线在 kojo-system.js 一处完成。
 register_kojo(903, KojoK903);
 
 module.exports = {

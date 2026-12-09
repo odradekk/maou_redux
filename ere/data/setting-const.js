@@ -1,11 +1,11 @@
 /**
- * @file FLAG:5（开局设置位图，devkit 名 `game_settings`）的位定义（issue #838）。
+ * @file FLAG:5（开局设置位图，devkit 名 `game_settings`）的位定义。
  *
  * 位含义与设置页（page-config.js）的开关一一对应；开局值 17179934119 由
  * event-first.js 写入。取值是存档格式的一部分，不动。
  *
  * 位 35/36 超出 JS 位运算的 32 位，读侧一律用除法/算术（见
- * page-usercom.js、autotrain.js 的注释）；SETTING_MASK 对这两位的值是
+ * page-usercom.js、autotrain.js 的注释；SETTING_MASK 对这两位的值是
  * 2 ** 35 / 2 ** 36 的普通数，`&` 会把它们截断，读侧要用
  * `Math.floor(v / SETTING_MASK.X) % 2` 或保持原有的算术写法。
  */

@@ -65,7 +65,7 @@ module.exports = era_modsave;
 // 变量语义补注（语义 + 来源，AGENTS.md「变量语义必须注释」）：
 //
 //   prostitution_effect 卖淫影响  SAVEDATA（随游戏存档，魔改新增，无声明
-//       默认值 → 新档 0）。0=【负面】卖淫经验压低奴隶售价（默认设置）、
+//       默认值 → 新档 0）。0=【负面】卖淫经验压低奴隶售价（默认设置、
 //       1=【正面】抬高售价、2=【无影响】。设置页 [29] 按 0→1→2 循环。
 //       ere 消费点：ere/system/stronghold/sale.js、ere/system/train/
 //       ablup.js（auto_ablup，0 档跳过自动提升 37 卖淫中毒）、

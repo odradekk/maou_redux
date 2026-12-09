@@ -1,55 +1,55 @@
 /**
- * @file 指令结算事件 SOURCE_CHECK 的处理器（issue #45：爱抚可达路径；
- * issue #461：自动调教入口 SOURCE_CHECK_AUTO）。
+ * @file 指令结算事件 SOURCE_CHECK 的处理器（爱抚可达路径
+ *自动调教入口 SOURCE_CHECK_AUTO。
  *
- * 与引擎的职责划分（app.asar 的 nextTurnInTrain 实证，#44）：
+ * 与引擎的职责划分（app.asar 的 nextTurnInTrain）
  *   - UP/DOWN 的 ere 等价物是 delta 表。本模块只把 UP 累加进 delta、并在
  *     PALAM_UP_CHECK 里把 DOWN 折成 delta 的有符号减法（`delta = UP - DOWN`）
  *     供展示；**palam 的加算与 delta 的清零全部归引擎的 nextTurnInTrain**，
- *     本模块不写 palam、不清 delta（#874）。手工再做一次就是双重累加——#461
+ *     本模块不写 palam、不清 delta。手工再做一次就是双重累加——
  *     漏清一处时出过同性质的问题；
  *   - LOSEBASE 的 ere 等价物是 deltabase 的负值（com0 写 -5/-50）。本模块
  *     只写 deltabase；**base 的加算、钳 0..maxbase 与 deltabase 的清零归引擎
- *     nextTurnInTrain**（#875，与 palam/delta 同型）。损耗条这类「结算之后才
+ *     nextTurnInTrain**（palam/delta 同型）。损耗条这类「结算之后才
  *     成立」的显示读 base_settled（base + deltabase）；
  *   - NOWEX 的 ex 合并留给引擎（EX_CHECK 只写 nowex，不手动加 ex——引擎
  *     nextTurnInTrain 的 nowex→ex 成为唯一一次合并，数值等价于旧引擎的
- *     EX += …）。
+ *     EX += …。
  *
- * 可达性判断（哪些分支整支未实现，依据写在 issue #45）：
- *   - 避孕套判定（TEQUIP:35/36）已随 #461 落真身；装备持续效果组
+ * 可达性判断（哪些分支整支未实现，依据写在）
+ *   - 避孕套判定（TEQUIP:35/36）已 落真身；装备持续效果组
  *     的各装备位是否已有真身由 equip_com_family
  *     按位判定；
  *   - SOURCE_LESBIAN/GAY_SEX_CHECK（SUB2）：预设角色清一色女性 + 主人是
  *     男人（Chara0），两分支当前不可达，
  *   - INCEST 的 CFLAG:21–25 解码、普通无亲族早退与 SUB1 的源乘算已实现；
  *   - target_ejac_check／target_wormbaby_check
- *     （蠕虫出产检查）已随 #462 实现：原登记「TALENT:121/190/191 无预
+ *     （蠕虫出产检查）已随：原登记「TALENT:121/190/191 无预
  *     设，不可达」只查了 45 个固定预设，漏查动态创建角色/婚姻日程——
  *     chara-make.js 可设 TALENT:121/122，marriage-day.js 可设
  *     （母乳检查）
- *     已随 #462 实现：原登记「TALENT:130 无预设，不可达」同样只查了固定
- *     预设——com-caress.js 的 event_junyu（#219 J9 授乳指令）
+ *     已随：原登记「TALENT:130 无预设，不可达」同样只查了固定
+ *     预设——com-caress.js 的 event_junyu（授乳指令）
  *     与 marriage-day.js（婚姻日程批量赋质）均是真实写入点；
- *   - SEIIN_START 与失神组（PASSOUT_CHECK/TEXT/OUTDOOR）已随 #216（J6）
+ *   - SEIIN_START 与失神组（PASSOUT_CHECK/TEXT/OUTDOOR）已
  *     落真身（system/train/seiin.js 与 passout.js）；pissing_ecst_check
  *     （漏尿绝顶/灵魂错位减益）已随
- *     #462 实现：前者门槛 TEQUIP:22（com-special.js 的 COM52 指令置 1，
- *     com-hardcore.js 只是清零点）/TALENT:57（event-nextday.js）均有现成
+ *前者门槛 TEQUIP:22（com-special.js 的 COM52 指令置 1
+ *     com-hardcore.js 只是清零点）/TALENT:57（event-nextday.js均有现成
  *     写入点；后者登记记错了变量，实际读 EX_TALENT:0，无任何检查、
  *     恒定执行；
- *   - exp_got_check 已随 #462 实现：原登记「生效分支门槛
+ *   - exp_got_check 已随：原登记「生效分支门槛
  *     在爱抚写入面下全为 0」已过期——com-caress.js/com-hardcore.js 均已
- *     写 TFLAG:100；sokuochi_check 已随 #462 实现：原登记
+ *     写 TFLAG:100；sokuochi_check 已随：原登记
  *     「TALENT:73 无预设，不可达」不准确——turnend-settle.js:222（容易陷落
- *     戒指结算）是真实写入点，只查 45 个固定预设漏查了该处；
- *   - 膣内射精チェック已随 #221 J11 实现：目标侧避孕套、
+ *     戒指结算是真实写入点，只查 45 个固定预设漏查了该处；
+ *   - 膣内射精チェック已 实现：目标侧避孕套
  *     主人/助手/兽奸/死斗场/触手与逆侵犯的计数链按原 if/else-if 顺序结算；
  *   - KOJO_MESSAGE_PALAMCNG / MARKCNG（FLAG:7 > 0 才达）：分发层
- *     已随 #232 实现；K1 真身注册，其余性格 = TRYCALL 落空（静默）；
- *     指令口上 KOJO_MESSAGE_COM已随 #46 接真身。
+ *     已随；K1 真身注册，其余性格 = TRYCALL 落空（静默）
+ *     指令口上 KOJO_MESSAGE_COM已 接真身。
  * 其余无条件代码（含全部 SOURCE_CHECK_UP_*、UP_TALENT 两函数、PLAYER/
- * MASTER_SKILL、EX_CHECK、MARK_GOT、MASTER_FLAG 的好感度累积）都在爱抚
+ * MASTER_SKILL、EX_CHECK、MARK_GOT、MASTER_FLAG 的好感度累积都在爱抚
  * 的执行路径上，每条指令都会跑到。
  */
 
@@ -59,7 +59,7 @@ const era_flag = require('#/era-utils/era-flag');
 const era_tflag = require('#/era-utils/era-tflag');
 const { settle_ejaculation_gauge } = require('#/system/train/calc-ejaculation');
 const { train_message_a } = require('#/system/train/train-message');
-const { NBSP } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
+const { NBSP } = require('#/utils/display-width'); // 对齐补位 NBSP 化
 const { MASTER } = require('#/utils/master');
 const { default_rand, idiv, times } = require('#/utils/numeric');
 const { base_settled } = require('#/utils/train-settle');
@@ -92,11 +92,11 @@ const { EXPLV } = require('#/data/exp-level-const');
 const { CLOTH_BIT } = require('#/data/chara-const');
 // —— 结算上下文：目标 / 调教者的变量读写助手 ——
 //
-// 原为模块级 let cid / player 加一组读它们的闭包（#90/#70 的读侧约定）：
+// 原为模块级 let cid / player 加一组读它们的闭包（读侧约定）
 // handle_source_check 在入口赋值、模块内所有段共用，是跨函数隐式传值。
 // 现在每次结算创建一个显式上下文对象（变量助手与 DOWN 累加器都挂在上面），
 // 逐函数作为第一个参数传下去；函数入口「const { … } = ctx」后，函数体
-// 与改前逐字相同（#881）。
+// 与改前逐字相同。
 //
 // @param {number} target 调教目标（TARGET）
 // @param {number} player 调教者（PLAYER）
@@ -129,21 +129,18 @@ function make_check_context(target, player) {
   return ctx;
 }
 
-// —— 变量助手为什么仍在（#90 的读侧约定，别当漏网） ——
+// —— 变量助手为什么仍在（读侧约定，别当漏网） ——
 
-// #90 只把**跨域写**改走当时的域门面（门面已随 #832 删除，现在跨域写
-// 一律走开发套件的动态访问器）；上下文里的变量助手承载其余约 900 次调用，
+// 一律走开发套件的动态访问器；上下文里的变量助手承载其余约 900 次调用，
 // 活着的理由：
-//   1. 读侧全部留此——读点高度分散（#70/#72 实测跨域读 42,741 次，强制
-//      具名 = 约 4.3 万处样板被口上转译器再复制一万次）；
+//   1. 读侧全部留此——读点高度分散（/实测跨域读 42,741 次，强制
+//      具名 = 约 4.3 万处样板被口上转译器再复制一万次；
 //   2. 写侧助手（set_src/add_up/set_up/add_lose/set_lose）吃**变量下标**
 //      （`src(0)` 到 `set_up(k, …)` 的 k 是循环变量），具名属性写法在结构
 //      上无法承载；静态检查也判不了动态下标，这不是漏判。
 // 何时该死：source-check 拆域票（把 SOURCE_CHECK 从 event 域拆进 train
-// 域）或读侧全量迁移票。届时 97.7% 的字面量调用改具名访问器；残留的 4 个
+// 域或读侧全量迁移票。届时 97.7% 的字面量调用改具名访问器；残留的 4 个
 // 循环点（[91,92] 素质组、[4,5,6,8,10,11,12,13] 感情减半、ORDER 结算序、
-// count 0-4 射精系）是字面量列表与真计数器，展开与否届时裁——这张票不碰
-// （工单的统计：小尾巴，不是主命题）。
 
 // —— 调教者侧的源修正 ——
 
@@ -161,7 +158,7 @@ function source_sex_check(ctx) {
 // （ABL:22）、百合中毒（ABL:33）与调教者的同名两项共四段乘算级联，末尾
 // 调教者克制（TALENT:PLAYER:20）令疼痛/达成感减半。ABL:PLAYER:33 的档位
 // 从 ==1 起算，ELSE 同时保底处理 0 与 ≥5（与其余三段「0 为最低档、ELSE 只
-// 保底处理 ≥5」的写法不对称，照写不改）。
+// 保底处理 ≥5」的写法不对称，照写不改。
 function source_lesbian_sex_check(ctx) {
   const { src, set_src, abl, pabl, ptal } = ctx;
   if (abl(22) === 0) {
@@ -501,7 +498,7 @@ function player_skill_check(ctx) {
     set_src(14, times(src(14), 0.8));
   }
   // 调教者的 ABL:技巧阶梯——无条件执行（爱抚路径实测：
-  // 黄金样本的 阴核 300 = 1200 ×0.50，即技巧 0 档）
+  // 黄金样本的 阴核 300 = 1200 ×0.50，即技巧 0 档
   const rates = [0.5, 0.8, 1.0, 1.2, 1.5, 2.0];
   const rate = pabl(12) >= 5 ? rates[5] : rates[pabl(12)];
   set_src(0, times(src(0), rate));
@@ -583,10 +580,10 @@ function incest_sex_check(ctx) {
   }
 }
 
-// lost_virgin_check（#216 J6 真身）：检查条件逐项对应（TALENT:0 ==
+// lost_virgin_check（真身）：检查条件逐项对应（TALENT:0 ==
 // 0 || TFLAG:19 == 0 早退）；正文 = 处女丧失记录（初体验相手 CFLAG:15 与
-// 近亲代码）、摄影/刻印旗、爱情源的乘算。触发位 TFLAG:19 由插入系指令
-// （COMF8/11/20-23/34/64/81/83/120/121/128-134）置位——族票实现前游玩
+// 近亲代码、摄影/刻印旗、爱情源的乘算。触发位 TFLAG:19 由插入系指令
+// （COMF8/11/20-23/34/64/81/83/120/121/128-134）置位——族实现前游玩
 // 不可达，测试可驱动（与 SEIIN 的 TFLAG:0 随 J12 同型）。
 // INCEST 使用 system/train/incest.js 的共用真身；TFLAG:14 由该函数写回。
 function lost_virgin_check(ctx) {
@@ -605,10 +602,10 @@ function lost_virgin_check(ctx) {
   }
 
   const r = era_flag.player; // R = NO:PLAYER
-  incest(cid, player); // CALL INCEST
+  incest(cid, player);
 
   // 初体验相手记录（CFLAG:15 属主 train 直写；+1 存 character no，
-  // 300+ 近亲代码——与 COM_AFTER_*_SEX 的表不同组，两处各表同构）
+  // 300+ 近亲代码——与 COM_AFTER_*_SEX 的表不同组，两处各表同构
   if (EraChara.get(cid).cflag.get(15) === 0) {
     EraChara.get(cid).cflag.set(15, era_flag.player + 1);
     EraChara.get(cid).cstr.set(3, EraChara.get(era_flag.player).name ?? '');
@@ -646,8 +643,8 @@ function lost_virgin_check(ctx) {
     }
   }
 
-  // 反抗刻印回避与爱情源乘算（TALENT:85 爱慕 / 76 淫乱 /
-  // 助手相性 200+；150 属 system 走门面）
+  // 反抗刻印回避与爱情源乘算（TALENT:85 爱慕 / 76 淫乱
+  // 助手相性 200+；150 属 system 走门面
   if (era_flag.player === MASTER && tal(85)) {
     era_tflag.set(150, 1);
     set_src(3, times(src(3), 2.0));
@@ -668,7 +665,7 @@ function lost_virgin_check(ctx) {
 
 // —— SOURCE_CHECK_UP_*：SOURCE → UP（delta）的换算（SYSTEM_SOURCE） ——
 
-// 欲情对快乐系数的共用阶梯：[[档, 率], ...] 按序判 <，末项保底处理（≥ 末档）；
+// 欲情对快乐系数的共用阶梯：[[档,率], ...] 按序判 <，末项保底处理（≥ 末档）；
 // TFLAG:201 = 1 是自动调教的特例档（恒 1.0）
 function desire_rate(ctx, table) {
   const { palam, tflag } = ctx;
@@ -757,7 +754,7 @@ const DENY_LADDER = [
 // —— 四条 SOURCE_CHECK_UP_* 的差异全集与运行器 ——
 //
 // 四版逐行同构，差异只有参数：敏感/钝感素质对、欲情系数表、欲望梯子（Ａ 版
-// 独立）、域特异素质、淫部位标记与倍率、ABL 门槛位、扇出目标。以下是这些
+// 独立、域特异素质、淫部位标记与倍率、ABL 门槛位、扇出目标。以下是这些
 // 参数的描述表；四版同款的环节（否定抑鬱路、域素质的三路放大、ABL 门槛放大）
 // 写在 apply_source_check 里。
 
@@ -824,7 +821,7 @@ const SOURCE_DESCRIPTORS = {
     ],
     busts: null,
   },
-  // 胸围素质组按档乘算乳房快感的源——先于 local0/local1 取值，快Ｂ/欲情/
+  // 胸围素质组按档乘算乳房快感的源——先于 local0/local1 取值，快Ｂ/欲情
   // 抑鬱三路同随胸围增减；这一档命中顺序停在表序第一位命中的素质
   b: {
     source: 17,
@@ -1374,7 +1371,7 @@ function up_talent_cva_check(ctx) {
 }
 
 // up_talent_check（尾接妊娠恐怖与反抗刻印段）：全量逐字（TEQUIP/TFLAG/target 读取，
-// 未落表的键读 0 自然跳过）
+// 未落表的键读 0 自然跳过
 function up_talent_check(ctx) {
   const { cid, tal, ptal, up, set_up, tflag } = ctx;
   if (EraChara.get(cid).tequip.get(21)) {
@@ -1593,7 +1590,7 @@ async function ex_check_up(ctx) {
   let ex_f = 0;
   const LV4 = PALAMLV[4]; // 10000
 
-  // 四档阈值：[倍率, 阈值倍数]，名称按部位
+  // 四档阈值：[倍率,阈值倍数]，名称按部位
   const check_part = (up_id, palam_id, names) => {
     const total = up(up_id) + palam(palam_id);
     let grade = 0;
@@ -1655,7 +1652,7 @@ async function ex_check_up(ctx) {
 
   ecst_check(ex_c + ex_v + ex_a + ex_b + ex_f);
   // 精饮绝顶（J6 真身，system/train/seiin.js；TFLAG:0 口内射精由
-  // 奉仕系指令置位——J12 前游玩不可达，检查自守）
+  // 奉仕系指令置位——J12 前游玩不可达，检查自守
   await seiin_start();
 
   // 多重绝顶的倍率与宣告（组数分档：五重 12 倍 / 四重 8 倍 / 三重 4 倍 / 双 2 倍）
@@ -1998,13 +1995,13 @@ function target_ejac_check(ctx) {
 
 // target_milk_check：调教对象喷乳检查。
 // 检查 TALENT:130（母乳体质）为 0 时早退——原登记「无预设不可达」不准确：
-// event_junyu（ere/system/train/com-caress.js，#219 J9 授乳指令）
+// event_junyu（ere/system/train/com-caress.js，授乳指令）
 // 与 marriage-day.js（婚姻日程批量赋质）均是真实写入
 // 点。乘算级联（克制/接受快感/淫乱化/否定快感/乳房敏感/媚药/利尿剂/调教者
-// 幼儿退行/调教者幼稚/贫乳/绝壁）后按 BASE:3/MAXBASE:3 比值分大量/普通两
+// 幼儿退行/调教者幼稚/贫乳/绝壁后按 BASE:3/MAXBASE:3 比值分大量/普通两
 // 档，SOURCE:12/13 分档表与 target_ejac_check 完全相同（两函数同一张表）；
 // EXP:54、STAIN:5、TFLAG:11/35、NOWEX:5（两档共用同一计数器，与
-// target_ejac_check 大量射精档同一格；EX:5 由回合结算折入一次）。
+// target_ejac_check 大量射精档同一格；EX:5 由回合结算折入一次。
 function target_milk_check(ctx) {
   const { cid, src, set_src, tal, up, add_lose } = ctx;
   if (!EraChara.get(cid).talent.get(130)) {
@@ -2157,8 +2154,8 @@ function target_milk_check(ctx) {
 }
 
 // target_wormbaby_check：调教对象蠕虫出产检查。检查
-// TALENT:190/191（私处/直肠产卵）均为 0 时早退；乘算级联（克制/接受快感/
-// 淫乱化/否定快感/媚药，比 TARGET_EJAC_CHECK 少利尿剂/安全套两项）后按
+// TALENT:190/191（私处/直肠产卵）均为 0 时早退；乘算级联（克制/接受快感
+// 淫乱化/否定快感/媚药，比 TARGET_EJAC_CHECK 少利尿剂/安全套两项后按
 // LOCAL 固定阈值分大量/普通出产两档，SOURCE:12/13 分档表与
 // TARGET_EJAC_CHECK 完全相同（两函数同一张表）；EXP:60、TFLAG:120/121。
 async function target_wormbaby_check(ctx) {
@@ -2270,7 +2267,7 @@ async function target_wormbaby_check(ctx) {
 }
 
 // pissing_ecst_check：绝顶漏尿检查。TFLAG:29（绝顶强度
-// 累计）× TEQUIP:22（利尿剂）/ TALENT:57（漏尿癖）五档 if/else-if 级联，
+// 累计）× TEQUIP:22（利尿剂）/ TALENT:57（漏尿癖五档 if/else-if 级联，
 // 档位越高越倾向清空 TEQUIP:22；≥失禁档（2 档起）弄脏 STAIN:2/3 并调用
 // SOILING_CLOTH_NO1，微量失禁档（1 档）只弄脏不调用。
 async function pissing_ecst_check(ctx) {
@@ -2316,7 +2313,7 @@ async function pissing_ecst_check(ctx) {
 }
 
 // exp_got_check：三段独立分档经验检查（各自的
-// UP:11/UP:12/UP:6 折减互不干扰，用块级作用域各自隔离 grade/local）。
+// UP:11/UP:12/UP:6 折减互不干扰，用块级作用域各自隔离 grade/local。
 // 段 1 侍奉快乐经验：UP:7 档位先放大快乐 UP 总和，仅 TFLAG:100 为真时
 // 才进 6 档阈值判定；段 2 A（肛门）快乐经验：只看 UP:2，无 TFLAG:100
 // 检查；段 3 被虐/施虐快乐经验：快乐 UP 总和为 0 时回退 UP:5，LOCAL 与
@@ -2516,10 +2513,10 @@ function exp_got_check(ctx) {
 // sokuochi_check：容易陷落（TALENT:73）角色的 ABL 自动
 // 升级。12 组同构的「ELSEIF 5 档阈值链」，仅条件来源（UP/EXP 下标）、
 // 目标 ABL、可选的钝感封印（TALENT:101/103/105/107 的 &2 位）、可选的前置
-// ABL 门槛不同，本函数用同一个 bump() 承载条件比较、赋值、返回命中档位，
+// ABL 门槛不同，本函数用同一个 bump 承载条件比较、赋值、返回命中档位，
 // 12 组各自的调用点保持逐段一致的顺序。ELSEIF 链语义：从 LV1 起
 // 依次检查，命中第一个满足门槛的档位就赋值并停止，不会一次跳多档（当前
-// ABL 已达到的档位其 `abl < lv` 恒假，被自然跳过，不需要额外处理）。
+// ABL 已达到的档位其 `abl < lv` 恒假，被自然跳过，不需要额外处理。
 function sokuochi_check(ctx) {
   const { cid, tal, up } = ctx;
   if (!tal(73)) {
@@ -2652,8 +2649,8 @@ function sokuochi_check(ctx) {
 
 // auto_num_check：自动调教的 UP 倍率修正，按 CFLAG:667
 // （自动调教回数）八档阈值统一乘算 UP:0-10/14（跳过 11-13/15-16）。唯一
-// 调用方 source_check_auto 已随 #461 实现（本模块下方 on(...)，迷宫侧
-// 调用点 dungeon-battle.js）；不复用结算上下文，显式接收 target
+// 调用方 source_check_auto 已随 （本模块下方 on(...)，迷宫侧
+// 调用点 dungeon-battle.js；不复用结算上下文，显式接收 target
 // （test/source-check.test.js 以参数直接驱动）。
 function auto_num_check(target) {
   const rate = EraChara.get(target).cflag.get(667);
@@ -2935,8 +2932,8 @@ function pain_damage_check_up(ctx) {
 
 // —— 显示（show_source / palam_up_check / 条 / palam_message） ——
 
-// figure_indent_2：N 逐档补位（每小一档一格；#577 起补 NBSP，
-// 半角空格在引擎里会被合并，算式列对不齐）
+// figure_indent_2：N 逐档补位（每小一档一格；补 NBSP
+// 半角空格在引擎里会被合并，算式列对不齐
 function figure_indent_2(n) {
   let s = '';
   if (n < 100000) {
@@ -3019,7 +3016,7 @@ function show_source(ctx) {
 }
 
 // soul_dislocation_debuff：灵魂错位等级（EX_TALENT:0，
-// TRANSFER_SOUL 施加，见 chara-soul-transfer.js）每级令 SOURCE:0-18 缩水
+// TRANSFER_SOUL 施加，见 chara-soul-transfer.js每级令 SOURCE:0-18 缩水
 // 15%，无任何检查、恒定执行。
 function soul_dislocation_debuff(ctx) {
   const { cid, src, set_src } = ctx;
@@ -3030,9 +3027,9 @@ function soul_dislocation_debuff(ctx) {
 }
 
 // palam_message：参数状态短语（返回串，拼在行尾——
-// 调用后紧跟 PRINTL，同一行）。描述的是**结算后的值**：由调用方把 post
+// 调用后紧跟 PRINTL，同一行。描述的是**结算后的值**：由调用方把 post
 // 传进来。自己读 palam 表拿到的是结算前的旧值，会把「+N 之后的状态」显示
-// 成「+N 之前的状态」（#874：结算交给引擎后 palam 在打印时还没被加算）
+// 成「+N 之前的状态」（结算交给引擎后 palam 在打印时还没被加算）
 function palam_message(id, p) {
   switch (id) {
     case 3:
@@ -3136,7 +3133,7 @@ function palam_message(id, p) {
 // 展示行仍是「旧值 + UP - DOWN = 结算后的值」，但**不写 palam**：本轮变动
 // 全部留在 delta 里（DOWN 折成有符号的减法），由引擎 nextTurnInTrain 在
 // 回合末加算并清零 delta。手工写 palam 或手工清 delta 都会让引擎那一步变成
-// 重复累加或空转（#874；#461 漏清一处时出过同性质的问题）。
+// 重复累加或空转（漏清一处时出过同性质的问题）。
 function palam_up_check(ctx) {
   const { cid, tal, palam, up, down } = ctx;
   // FOR UPCOUNT,0,16 的 UPID 序（0,1,2,14,3,4,...,13,15）
@@ -3177,7 +3174,6 @@ function palam_up_check(ctx) {
   }
   // 折 DOWN 必须在打印与分隔线**之后**：分隔线的判据读 `up(k)`，而 fold_down
   // 会把 `up(k)` 改成 `UP - DOWN`——DOWN 大于 UP 的判据序号会变成负数，
-  // 有条件的那条分隔线就静默少画（#874 返工，与改动前对照实测少一条）。
   for (const upid of ORDER) {
     if (down(upid) > 0) {
       fold_down(ctx, upid);
@@ -3186,14 +3182,14 @@ function palam_up_check(ctx) {
 }
 
 // palam_up_check_mini：自动调教专用的静默版——不打印任何行（三处
-// PRINT/CALL PALAM_MESSAGE_MINI 均不移植）。UPID 序与完整版 palam_up_check
+// PRINT/CALL PALAM_MESSAGE_MINI 均不实现。UPID 序与完整版 palam_up_check
 // 相同（0,1,2,14,3,…,13,15）：14 号位稳快乐在 C/V/A 之后，15 号（CSTR:7 的
-// 癖好名）收尾。与完整版一样只把 DOWN 折进 delta，palam 的加算与 delta 的
+// 癖好名收尾。与完整版一样只把 DOWN 折进 delta，palam 的加算与 delta 的
 // 清零归引擎 nextTurnInTrain（见文件头的职责划分）。
 //
 // ORDER 必须收全所有可能带 DOWN 的序号：DOWN 只在折进 delta 时被消费，
-// 漏一个就等于这条减值静默失效。末位收 15 的来历另见 #461（ORDER 漏 15 会让
-// delta:15 残留到下一次结算，等于未生效的收益意外实现）。
+// 漏一个就等于这条减值静默失效。末位收 15 的来历另（ORDER 漏 15 会让
+// delta:15 残留到下一次结算，等于未生效的收益意外实现。
 function palam_up_check_mini(ctx) {
   const { up, down } = ctx;
   const ORDER = [0, 1, 2, 14, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15];
@@ -3205,7 +3201,7 @@ function palam_up_check_mini(ctx) {
 }
 
 // loselife_bar / losevital_bar：损耗条（32 格）。返回串，
-// 与其后的「 -N 」由调用方拼成一行（同行累积）
+// 与其后的「-N」由调用方拼成一行（同行累积）
 function loss_bar(label, base, maxbase, loss, vital_variant) {
   if (maxbase <= 0) {
     return '';
@@ -3229,14 +3225,14 @@ function loss_bar(label, base, maxbase, loss, vital_variant) {
 
 // —— source_check 主体 ——
 //
-// SOURCE_CHECK（手动调教，issue #45）与 SOURCE_CHECK_AUTO（自动调教，issue
-// #461）走同一个处理器：AUTO 走的是同一串步骤的子序列，差别只有「哪几段整段
+// SOURCE_CHECK（手动调教）与 SOURCE_CHECK_AUTO（自动调教，issue
+//走同一个处理器：AUTO 走的是同一串步骤的子序列，差别只有「哪几段整段
 // 不出现」与「哪几处条件换成 AUTO 专属门槛」。前者按 `auto` 分段，后者在条件
 // 里写。两条路径各写一份时，任何一处换算的改动都要改两处，改漏的那处只有
-// 自动调教路径看得见（#876）。
+// 自动调教路径看得见。
 //
 // @param {boolean} [auto] true = 自动调教路径（EVENT_AUTOTRAIN 与迷宫的
-//   source_check_auto）：不含口上、装备链、服装减益、近亲/处女判定、失神
+//   source_check_auto：不含口上、装备链、服装减益、近亲/处女判定、失神
 //   与结算展示，逐段差异见各分段注释。
 async function handle_source_check(auto = false) {
   const ctx = make_check_context(era_flag.target, era_flag.player);
@@ -3244,14 +3240,14 @@ async function handle_source_check(auto = false) {
 
   if (!auto) {
     // 指令口上（SIF FLAG:7 > 0 / CALL KOJO_MESSAGE_COM——真身在
-    // kojo/kojo-system.js，#46：总开关 + 存在判定 + 性格分发，K3/K5 已实现）
+    // kojo/kojo-system.js，总开关 + 存在判定 + 性格分发，K3/K5 已实现
     if (era_flag.kojo_switch > 0) {
       await kojo_message_com();
     }
 
-    // 避孕套判定（#461 落真身）。谁在戴：TEQUIP:35（主人避孕套，属
+    // 避孕套判定（落真身）。谁在戴：TEQUIP:35（主人避孕套，属
     // event 域，本域内直写）/ TEQUIP:36（助手避孕套，属 train 域，跨域写走
-    // #461 新补门面）命中同一组射精类 TFLAG 即清位。TFLAG:0/1/2/4/5/7/8/9
+    //新补门面命中同一组射精类 TFLAG 即清位。TFLAG:0/1/2/4/5/7/8/9
     // 属 train 域、TFLAG:18 属 dungeon 域，读写均走各自门面
     // （game.train.*/game.dungeon.*）。
     const condom_ejac_hit = () =>
@@ -3295,7 +3291,7 @@ async function handle_source_check(auto = false) {
 
     // 避孕套判定·助手射精（同段内独立 IF，紧接上段）：与上面「调教者是谁」
     // 的条件无关，TEQUIP:36 若已被上一段清零则本段条件自然不成立（段内
-    // 顺序执行，照写）
+    // 顺序执行，照写
     if (
       EraChara.get(cid).tequip.get(36) &&
       era_tflag.get(6) &&
@@ -3309,13 +3305,13 @@ async function handle_source_check(auto = false) {
     }
 
     // CUSTOMDRAWLINE ‥ —— ere 的 drawLine 是实线（实机参数只按类型取值，不按名匹配；
-    // 见 issue #45；TRAIN_MESSAGE_B/A 的同类分隔线同此）
+    // 见；TRAIN_MESSAGE_B/A 的同类分隔线同此
     era.drawLine();
 
-    // 装备持续效果组（SIF TEQUIP:n / CALL EQUIP_COM<n> 链，#223
-    // 接通）：按链序遍历装备位。EQUIP_COM_CHAIN 的每个号都已注册进
+    // 装备持续效果组（SIF TEQUIP:n / CALL EQUIP_COM<n> 链
+    // 接通：按链序遍历装备位。EQUIP_COM_CHAIN 的每个号都已注册进
     // equip_com_family（道具/SM/特殊/重度/触手各族的 EQUIP_COM 注册），链上
-    // 不再有缺失位——缺位回落分支随占位机制一并删除（#638）
+    // 不再有缺失位——缺位回落分支随占位机制一并删除
     for (const [bit, com] of EQUIP_COM_CHAIN) {
       if (!EraChara.get(cid).tequip.get(bit)) {
         continue;
@@ -3325,7 +3321,7 @@ async function handle_source_check(auto = false) {
   }
 
   // 调教者侧检查：三段里的 SOURCE_SEX_CHECK 只在手动路径（自动调教从
-  // PLAYER_SKILL_CHECK 直接起步）
+  // PLAYER_SKILL_CHECK 直接起步
   if (!auto) {
     source_sex_check(ctx);
   }
@@ -3400,7 +3396,7 @@ async function handle_source_check(auto = false) {
   // 绝顶
   await ex_check_up(ctx);
 
-  // 调教对象的射精/喷乳/蠕虫出産（#462 真身化，三个检查的检查真身自带早退）
+  // 调教对象的射精/喷乳/蠕虫出産（真身化，三个检查的检查真身自带早退）
   target_ejac_check(ctx);
   target_milk_check(ctx);
   await target_wormbaby_check(ctx);
@@ -3437,7 +3433,7 @@ async function handle_source_check(auto = false) {
 
   if (auto) {
     // 自动调教次数的倍率（旧注释：放在绝顶处理之后会绝顶过度，
-    // 故放在这里；因此本函数不影响 EX_CHECK_UP 的判定）
+    // 故放在这里；因此本函数不影响 EX_CHECK_UP 的判定
     auto_num_check(cid);
   } else {
     // 相性（感情系：恭顺/欲情/习得/反感/不快/抑郁）
@@ -3458,12 +3454,12 @@ async function handle_source_check(auto = false) {
     }
 
     // TFLAG:59 = PREVCOM（读的是**旧值**——PREVCOM 的更新在其后，
-    // ere 侧由回合循环承载，见 train-loop.js 步骤 13）
+    // ere 侧由回合循环承载，见 train-loop.js 步骤 13
     era_tflag.set(59, era_flag.prevcom);
   }
 
   // 气力 0 的感情减半与损耗加倍（手动路径与 AUTO 同款，AUTO 侧照写没有
-  // TFLAG:201 豁免）
+  // TFLAG:201 豁免
   if (EraChara.get(cid).base.get(1) <= 0) {
     for (const k of [3, 4, 5, 7, 9, 13]) {
       set_up(k, idiv(up(k), 2));
@@ -3475,7 +3471,7 @@ async function handle_source_check(auto = false) {
     // 灵魂错位
     soul_dislocation_debuff(ctx);
     // 失神检查（J6 真身，system/train/passout.js——TFLAG:899 的写入
-    // 路径，#213 七道检查第四道的置位者）
+    // 路径，七道检查第四道的置位者
     await passout_check();
     // 野外 PLAY 中失神 → 解除并带回
     if (EraChara.get(cid).tequip.get(54) > 0 && era_tflag.get(899) > 0) {
@@ -3488,7 +3484,7 @@ async function handle_source_check(auto = false) {
 
   // 体力气力扣减只写 deltabase——base 的加算、钳 0..maxbase 与 deltabase 的
   // 清零归引擎 nextTurnInTrain（本回合的 loop 第 13 步紧接在 SOURCE_CHECK
-  // 之后），手工再做一次就是双重扣减。损耗值只给下面的损耗条用，AUTO 不显示
+  // 之后，手工再做一次就是双重扣减。损耗值只给下面的损耗条用，AUTO 不显示
   // 损耗条，不取这份快照
   let lose0 = 0;
   let lose1 = 0;
@@ -3614,7 +3610,7 @@ async function handle_source_check(auto = false) {
   await pissing_ecst_check(ctx);
 
   if (!auto) {
-    // 参数变动口上（FLAG:7，#46/#232）
+    // 参数变动口上（FLAG:7）
     if (era_flag.kojo_switch > 0) {
       await kojo_message_palamcng();
     }
@@ -3661,9 +3657,9 @@ async function handle_source_check(auto = false) {
   era_tflag.set(50, era_flag.assiplay ? 1 : 0);
 
   // 体力气力损耗条（含濒死/死亡星标；死亡档显示 BAR 0）——条与
-  // 「 -N 」拼为一行（PRINT/PRINTFORM 同行累积 + PRINTL 收行）。
+  // 「-N」拼为一行（PRINT/PRINTFORM 同行累积 + PRINTL 收行）。
   // 损耗值用快照；读数用结算后的值（base + deltabase，引擎 nextTurnInTrain
-  // 在此之前不会写 base）
+  // 在此之前不会写 base
   const base0 = base_settled(cid, 0);
   const base1 = base_settled(cid, 1);
   const max0 = EraChara.get(cid).maxbase.get(0);
@@ -3691,12 +3687,12 @@ async function handle_source_check(auto = false) {
   await era.waitAnyKey();
 }
 
-// SOURCE_CHECK_AUTO（issue #461）：自动调教入口。
+// SOURCE_CHECK_AUTO：自动调教入口。
 //
 // 与手动路径共用上面这一个处理器，序列差异全在那里按 `auto` 分段（口上、
 // EQUIP_COM 链、服装减益、近亲/处女判定、SOURCE_SEX_CHECK、「同一指令连续」
 // 减半、两处相性梯度、TFLAG:59、灵魂错位与失神、挿しっぱ判定、结算展示与
-// 损耗条、参数变动的逐行打印）。
+// 损耗条、参数变动的逐行打印。
 const handle_source_check_auto = () => handle_source_check(true);
 
 module.exports = {

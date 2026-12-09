@@ -389,7 +389,7 @@ export default [
   {
     desc: 'M11767 LOOK_INFO_LOVE 收尾丢弃语尾（#570：喜び语尾接在物品行末）',
     file: look,
-    find: '    s.add(`${await gobi_koujo(1)}」 `); // 喜び语尾 + PRINTL 」 同一行',
+    find: '    s.add(`${await gobi_koujo(1)}」 `); // 喜び语尾 + PRINTL」 同一行',
     replace: "    s.add('」 '); // 变异：丢弃语尾",
     tests: ['look'],
     must_mention: '最后一项物品与「♪」 」同一行',
@@ -433,7 +433,7 @@ export default [
   {
     desc: 'M11776 LOOK_INFO_LOVE 收尾另起一行（#570 返工：原本接在物品行末）',
     file: look,
-    find: '    s.add(`${await gobi_koujo(1)}」 `); // 喜び语尾 + PRINTL 」 同一行',
+    find: '    s.add(`${await gobi_koujo(1)}」 `); // 喜び语尾 + PRINTL」 同一行',
     replace: '    era.print(`${await gobi_koujo(1)}」 `); // 变异：另起一行',
     tests: ['look'],
     must_mention: '语尾不得另起一行',
@@ -730,7 +730,7 @@ export default [
   {
     desc: 'M11939 LOOK_INFO_LOVE 喜好收尾的语尾档 1 改成 0（喜 → 默认）',
     file: look,
-    find: '    s.add(`${await gobi_koujo(1)}」 `); // 喜び语尾 + PRINTL 」 同一行',
+    find: '    s.add(`${await gobi_koujo(1)}」 `); // 喜び语尾 + PRINTL」 同一行',
     replace: '    s.add(`${await gobi_koujo(0)}」 `); // 变异：收尾档 1 → 0',
     tests: ['look'],
     must_mention: '喜好收尾（喜 → 1）',

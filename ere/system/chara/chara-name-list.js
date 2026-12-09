@@ -1,5 +1,5 @@
 /**
- * @file 固定名列表：查表实现（issue #388、#835）。
+ * @file 固定名列表：查表实现。
  *
  * 固定名列表是「编号 → 名字」的常量表，数据在
  * ere/data/chara-name-const.js。它不进静态数据：每个存档都带着同样的
@@ -30,9 +30,9 @@ const LIST_CHARA_NAME_SIZE = 5500;
  * 查表：按固定名编号取名字。
  *
  * @param {number} nid 固定名编号（声明范围 0-5499，稀疏——只有 3,264 个
- *   编号落进了表里，其余在此返回空串）
+ *   编号落进了表里，其余在此返回空串
  * @returns {string} 查到的名字；编号不在表里时空串（未命中时的默认名缺省
- *   处理在 chara_name_define，不在本函数）
+ *   处理在 chara_name_define，不在本函数
  */
 function get_fixed_chara_name(nid) {
   return LIST_CHARA_NAME[nid] ?? '';

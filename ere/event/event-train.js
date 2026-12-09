@@ -1,5 +1,5 @@
 /**
- * @file 调教开始事件 EVENTTRAIN 的处理器（issue #44，#PRI 档真身）。
+ * @file 调教开始事件 EVENTTRAIN 的处理器（#PRI 档真身）。
  *
  * EVENTTRAIN 是事件函数（口上模块后续会往链上挂自己的定义）；本处理器
  * 是 #PRI 档定义，在 system/flow/startup.js 的装配表里注册。直线赋值逐项
@@ -28,7 +28,7 @@ async function handle_train_pri() {
   EraChara.get(0).base.set(4, 0);
 
   // REPEAT 200：TFLAG:0..199 清 0（引擎建表时已清过一遍静态条目，
-  // 这里照写第二层清零）
+  // 这里照写第二层清零
   for (let i = 0; i < 200; i += 1) {
     era_tflag.set(i, 0);
   }
@@ -60,7 +60,7 @@ async function handle_train_pri() {
 }
 
 /**
- * 本模块的事件处理器：由 system/flow/startup.js 的装配表按顺序调用 register()
+ * 本模块的事件处理器：由 system/flow/startup.js 的装配表按顺序调用 register
  * 注册（模块装载本身不注册，装配顺序见该文件）。
  */
 function register() {

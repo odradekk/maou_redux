@@ -4,14 +4,14 @@
  * 页码分支（page 形参）：
  *   -2 贡品时 / -1 调教时 / 0 首页 / 1 状态 / 2 外观 / 3 素质条件。
  *   4 自我介绍页无实现、调用方只传 -2/-1/0-3，那个空 default 判不到、
- *   已删除（#954；九个调用点的实参见文件头与分发处的注释）。
+ *   已删除（九个调用点的实参见文件头与分发处的注释）。
  * **进入即换 TARGET、退出即恢复**（进入换入目标、退出恢复为进入前的
- * 值）：look_info 等被调段按 TARGET 取语尾口上，不换的话
+ * 值：look_info 等被调段按 TARGET 取语尾口上，不换的话
  * 调用方（如开局形象确认的 -2 页）会拿魔王的口上编号打出一排语尾占位、
- * 战役路径则会沿用上一次调教对象的口上（#565 返工第 2 条引擎实测）；
+ * 战役路径则会沿用上一次调教对象的口上（第 2 条引擎实测）
  * 换手用 try/finally，献祭分支的 continue/return 也走恢复。
  * 显式 cid 形参承载目标角色（换入与换出的目标值相等——
- * 包装层存的就是进入时的 TARGET）。
+ * 包装层存的就是进入时的 TARGET。
  *
  * 实现取舍（各条注明依据）：
  *   - 不再补行到固定页高：原版末尾按 `REPEAT (MIN_LINES - L_LCOUNT)` 补空行，
@@ -20,29 +20,29 @@
  *   - 献祭完成分支（状态位 = STATE_SACRIFICED）的三个无通道点：
  *       · 取窗口背景色决定横幅用白字还是黑字——引擎没有
  *         背景色的读取通道，改以 `background` 形参承载（缺省 `0x000000`，
- *         即本作默认背景），`hex_to_dec` / `color_judgment_wor_b` 两个函数
+ *         即本作默认背景，`hex_to_dec` / `color_judgment_wor_b` 两个函数
  *         本身保留实现并用例直驱；
  *       · 加粗开关——引擎无字体样式通道，整段不镜像；
  *       · 输入回环的就地清行重绘——项目通例不做（page-chara-info.js
- *         文件头同款），列表用 `for(;;)` 重画；
+ *         文件头同款，列表用 `for(;;)` 重画；
  *     `directToHomePage` 标记只在本函数里写、无人读，故不落表，改为
  *     返回值 `1` 传达「直接回首页」——show_chara_info 的三个调用点都
  *     丢弃返回值，行为等价；
  *   - 献祭后的重画用外层 `for(;;)` 承载（`shadow` 就是进入时的
- *     cid，重新开始等价于原地重画）；
+ *     cid，重新开始等价于原地重画；
  *   - 序号世界改角色 ID 世界（项目通例）：名单循环遍历
- *     `era.getAddedCharacters()`，打印与接受的都是角色 ID；名单行的快捷键
+ *     `era.getAddedCharacters`，打印与接受的都是角色 ID；名单行的快捷键
  *     与同屏的固定编号（六个条件键 [1000]-[1005]、返回 [999]）共存——后代
  *     ID 因此必须落在固定编号之上（chara-pregnancy.js 的 FIRST_CHILD_ID =
- *     100000，issue #560 的决定；静态检查见 test/child-id-collision.test.js），
+ *     100000，的决定；静态检查见 test/child-id-collision.test.js
  *     而预设 ID 在固定编号**之下**，撞号面只剩「预设 ID × 同屏固定按钮」：
- *   - **名单轮的 `[100] 返回` 改 [999]（#586）**：预设 100「怪物的女儿」能以
+ *   - **名单轮的 `[100] 返回` 改 [999]**：预设 100「怪物的女儿」能以
  *     ID 100 加入，与返回键的 [100] 撞号后这个角色选不中。选点与备选修法的
  *     理由见 LIST_RETURN 的注释；出口轮不打角色行，保留 [100]。
  *   - page 4（自我介绍页）无实现：九个调用点分别传 -2（贡品信息页与形象
- *     确认，六处）、-1（来袭勇者信息，以及调教侧不传页号时的缺省值）与
+ *     确认，六处）、-1（来袭勇者信息，以及调教侧不传页号时的缺省值与
  *     名册个人页的 0-3（翻页键把 `sub_page` 钳在 0-3）；那个空 default
- *     判不到、已删除（#954；page-chara-info.js 的翻页键与此处互相印证）。
+ *     判不到、已删除（page-chara-info.js 的翻页键与此处互相印证）。
  */
 
 const era = require('#/era-electron');
@@ -108,25 +108,24 @@ const LIST_COLORS = new Map([
 /** 已献祭星标的琥珀色（rgb(255,200,0)） */
 const SACRIFICED_COLOR = '#ffc800';
 /**
- * 名单轮的「返回」编号。**#586 起有意改用** 999：
+ * 名单轮的「返回」编号。**有意改用** 999
  * 预设 ID 上界 777 < 999 < 本页条件键的下界 1000，既避开全部预设 ID，也避开
  * 后代 ID 段（≥ FIRST_CHILD_ID = 100000）；它同时是项目其余列表页「返回」的
  * 通用编号，且那些页面同样与角色行同屏（page-chara-info.js 的退出名册、
- * sale.js、chara-marriage.js、page-ability-up.js）——本页
+ * sale.js、chara-marriage.js、page-ability-up.js——本页
  * 只是并入既有惯例，不是新造编号。
  *
  * 为什么必须离开 100：名单轮的角色行以**角色 ID** 作快捷键（项目通例，见
- * 文件头「序号世界改角色 ID 世界」），而预设 100「怪物的女儿」能以 ID 100
+ * 文件头「序号世界改角色 ID 世界」，而预设 100「怪物的女儿」能以 ID 100
  * 加入——生命摇篮 `char_create`（chara-custom.js）在输入不落进 1-16 /
  * 21-30 / 37-60 三段时直接当预设编号，
  * 在 yml/Chara100.yml 在库时 `era.addCharacter(100)` 即成功；
  * 该轮的输入是自由输入（菜单全是纯文本、之前还有一次等键清空白名单，
  * docs/research/plaintext-options.md 的 B 类；该输入同样落进「透传当
- * 预设编号」的放行分支，预设来源见 test/chara-outer.test.js）。死亡苏生的
- * `resulection()`（page-shop-labo.js）是第二条理论入口（输入 199 → 预设
- * 100），但它的前置 flag:1099 死亡登记要求该角色先加入过，属二次路径。
+ * 预设编号」的放行分支，预设来源见 test/chara-outer.test.js。死亡苏生的
+ * `resulection`（page-shop-labo.js）是第二条理论入口（输入 199 → 预设
+ * 100，但它的前置 flag:1099 死亡登记要求该角色先加入过，属二次路径。
  * 两枚按钮同编号时，`result === 100` 的返回分支先命中，这个角色就选不中
- * （#586）。
  *
  * 为什么不改角色行的编号：给行快捷键加偏移（显示与输入分离）会让**整屏**行的
  * 编号都变成非 ID 的合成数，与名册/批量处刑/目标选择三页「显示 ID、输入 ID」
@@ -205,7 +204,7 @@ function dashes() {
 
 /**
  * 献祭完成分支。**只由 `cflag:1 == STATE_SACRIFICED` 进入**，写点在
- * page-shop-labo.js 的献祭召唤分支（#398 的范围）。
+ * page-shop-labo.js 的献祭召唤分支（范围）。
  *
  * @param {number} cid 角色 ID（即 shadow）
  * @param {number} background 背景色（引擎无读取通道，缺省黑）
@@ -246,22 +245,24 @@ async function sacrifice_flow(cid, background) {
     // 不再用 era.setColor 改全局默认色，中途异常也不会把颜色带出去）
     const banner_color = `rgb(${dec[1]},${dec[2]},${dec[3]})`;
     era.setAlign('center'); // 居中
-    // 横幅第一行：分割线 + ` 魔王之影 『 … 』 ` + 分割线 +
+    // 横幅第一行：分割线 + ` 魔王之影 『…』 ` + 分割线 +
     // 尾随两个空格 + 两个换行——头一个 \n 收行，第二个是
-    // 两行横幅之间的真空行（#615）
+
+    // 两行横幅之间的真空行
     era.print(
       `${dashes()} 魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}  `,
       { color: banner_color },
     );
     era.println(); // 第二个 \n：横幅之间的真空行
     // 横幅第二行：分割线 + `< 完 全 召 唤 >` + 分割线与尾随两个空格——
-    // 三段是同一显示行（#615：此前被拆成三行）
+    // 三段是同一显示行（此前被拆成三行）
     era.print(`${dashes()}< 完 全 召 唤 >${dashes()}  `, {
       color: banner_color,
     });
     era.setAlign('left'); // 左对齐
-    // 三处跨域写已随开发套件迁移改走动态访问器（属主见 #832 已删除的
-    // ownership 区段表："1"（invasion）/"700"（chara）/"820"（chara）/"80"（flag））
+    // 三处跨域写已随开发套件迁移改走动态访问器（属主域：invasion 的 cflag:1、
+    // chara 的 cflag:700 / cflag:820）
+
     EraChara.get(shadow).cflag.set(1, 0);
     EraChara.get(shadow).cflag.set(700, 1);
     EraChara.get(shadow).cflag.set(820, 666666);
@@ -272,7 +273,7 @@ async function sacrifice_flow(cid, background) {
   }
 
   // 未满 30：给两个出口（各是「空两行 + 文案」）
-  // 两枚都是**真按钮**（PR #53 通则，#530 补齐本文件剩余几处）：引擎的 input
+  // 两枚都是**真按钮**（补齐本文件剩余几处）：引擎的 input
   // 只接受本轮打印过的按钮快捷键，纯文本的 ` [N] 文字 ` 行玩家敲不进编号。
   // 正文不写 `[N]`（引擎按 showAcc 自动拼，自带会显示成 `[10] [ 10] …`）。
   era.println();
@@ -307,8 +308,8 @@ async function sacrifice_flow(cid, background) {
       ) {
         continue;
       }
-      // 名单行做成真按钮（PR #53 通则：`[N] 文字` + 键盘输入的惯用法
-      // 升级为 era.printButton）——引擎的 input 只接受本轮打印过的按钮快捷键，
+      // 名单行做成真按钮（`[N] 文字` + 键盘输入的惯用法
+      // 升级为 era.printButton——引擎的 input 只接受本轮打印过的按钮快捷键，
       // 纯文本行玩家敲不进编号，这一支就成了死路。
       const state = cflag(id, 1);
       const color = cflag(id, 700) ? SACRIFICED_COLOR : LIST_COLORS.get(state);
@@ -329,10 +330,10 @@ async function sacrifice_flow(cid, background) {
     }
     era.println();
     era.println();
-    // ` [100] 返回 ` 的编号 #586 起改 999（LIST_RETURN 的注释）——真按钮
-    // （#530）。**这一轮的白名单非空**：名单行与六个条件键都在上面打印过了，
+    // ` [100] 返回 ` 的编号 改 999（LIST_RETURN 的注释）——真按钮
+    //**这一轮的白名单非空**：名单行与六个条件键都在上面打印过了
     // 纯文本行必然被引擎拒收（夹具当场抛「输入不合法」，见
-    // test/chara-info-show.test.js 的 #530 用例）。
+    // test/chara-info-show.test.js 的用例。
     era.printButton('返回', LIST_RETURN);
     // 返回文本之后不补空行（输入停在这一行）
 
@@ -360,7 +361,7 @@ async function sacrifice_flow(cid, background) {
       if (!SACRIFICABLE_STATES.includes(picked_state)) {
         // 其余状态一律不可操作（这一分支里另有一层
         // `cflag == 2` 的重复条件，恒假——上面已经拦过
-        // STATE_HERO，只实现可达分支）
+        // STATE_HERO，只实现可达分支
         era.print(`该状态不可操作：${picked_state}`);
         // 提示后等键再重画名单（ADR-0009：换屏前的输出先经按键确认）
         await era.waitAnyKey();
@@ -370,8 +371,8 @@ async function sacrifice_flow(cid, background) {
       era.println();
       era.print(`确定要将 ${chara_name(result)} 献祭？（*将永远失去这个奴隶）`);
       era.println();
-      // 两个选项也是真按钮（#530）：本轮白名单为空时它们「碰巧」能用（自由
-      // 输入），一旦上面多打一枚按钮就成了死路——按通则一律按钮化
+      // 两个选项也是真按钮：本轮白名单为空时它们「碰巧」能用（自由
+      // 输入，一旦上面多打一枚按钮就成了死路——按通则一律按钮化
       era.printButton('献祭', 1);
       era.println();
       era.printButton('终止', 0);
@@ -424,7 +425,7 @@ function sacrifice_chara(shadow, target_id, page) {
  * @param {(n: number) => number} [rand] 随机源（交给身体数据生成）
  * @param {number} [background] 背景色（仅献祭分支用）
  * @returns {Promise<number>} 常规路径返回 0（「直接回首页」以返回值 1
- *   传达，见文件头；调用方当前都丢弃返回值）
+ *   传达，见文件头；调用方当前都丢弃返回值
  */
 async function show_chara_info(
   cid,
@@ -539,7 +540,7 @@ async function show_chara_info_body(cid, page, rand, background) {
         show_talent_condition(cid);
         era.drawLine();
         // 按 TALENTNAME 的 74 / 78 / 75 / 77 取（弄乳狂、性爱狂、
-        // 尻穴狂、自慰狂——编号不是升序，顺序是既有显示契约）
+        // 尻穴狂、自慰狂——编号不是升序，顺序是既有显示契约
         era.print(
           `※ ${era.get('talentname:74') ?? ''}、${era.get('talentname:78') ?? ''}、${era.get('talentname:75') ?? ''}、${era.get('talentname:77') ?? ''}每获得一项，其他素质的获得要求便会上升，素质获得后条件将会隐藏；`,
         );
@@ -547,7 +548,7 @@ async function show_chara_info_body(cid, page, rand, background) {
         break;
       // 不在 -2/-1/0-3 里的页号没有实现：九个调用点（enter-enemy 的 -1、
       // 贡品与形象确认的六处 -2、调教侧的能力表示用缺省 -1、名册页的
-      // 0-3——翻页键把 sub_page 钳在 0-3）都传不进来，空 default 删掉了
+      // 0-3——翻页键把 sub_page 钳在 0-3都传不进来，空 default 删掉了
     }
 
     // 末页不补空行（见文件头「不再补行到固定页高」）

@@ -1,18 +1,17 @@
 /**
- * @file 2D 地下城模式的地图组件（issue #181，阶段 3 H12）：八个函数。
+ * @file 2D 地下城模式的地图组件：八个函数。
  *
- * 说明（有意偏离，均注明依据）：
  *   - DA/DB/DC 的承载与 [y][x] 维度约定见 labo.js 文件头（本文件是 DB 的
- *     清零方之一与 DC 的产地）；
+ *     清零方之一与 DC 的产地；
  *   - 坐标协议 P:0/P:1（chip 系函数的隐式输入）经显式传参 (x, y)
- *     （#5 决议第六条）；X/Y 全局在 unit_check 内只是暂存，不落变量；
+ *X/Y 全局在 unit_check 内只是暂存，不落变量
  *   - REPEAT CHARANUM 按已加入序号迭代，ere 侧按角色 ID 迭代
- *     （era.getAddedCharacters()，turnend-settle.js 先例）——unit_check
+ *     （era.getAddedCharacters，turnend-settle.js 先例）——unit_check
  *     返回的「キャラNo」按消费端语义（CFLAG:RESULT:1、SAVESTR:B 均按其
- *     寻址）改回角色 ID；
+ *     寻址改回角色 ID；
  *   - SETFONT "ＭＳ ゴシック" 无 era API 通道，以注释标记跳过
  *     （BARL 先例）——数值行为不受影响，仅渲染字体；
- *   - WAIT → era.waitAnyKey()；一行 32 chip 归并为一次 era.print(段数组)
+ *   - WAIT → era.waitAnyKey；一行 32 chip 归并为一次 era.print(段数组)
  *     （labo.js 文件头同款）；
  *   - mon_check 在兵力不足时清掉该格的 DB（村娘扫荡无兵怪物），这一副作用
  *     保留。
@@ -46,7 +45,7 @@ function unit_check(x, y) {
       EraChara.get(cid).cflag.state !== 2 &&
       EraChara.get(cid).cflag.state !== 3
     ) {
-      continue; // SIF … CONTINUE
+      continue;
     }
     const ux = EraChara.get(cid).cflag.grid_x; // X = CFLAG:COUNT:510
     if (ux < 0) {
@@ -57,7 +56,7 @@ function unit_check(x, y) {
       continue;
     }
     if (ux === x && uy === y) {
-      return cid; // RETURN COUNT
+      return cid;
     }
   }
   return -1;
@@ -116,7 +115,7 @@ function vil_check(x, y) {
  * @returns {{color?: string, content: string}[]} 一个格子的输出段
  */
 function c_out_mon(arg0) {
-  // ;いろ文字出力(怪物)
+  //;いろ文字出力(怪物)
   const color = {
     10: '#e16745',
     9: '#e16745',
@@ -144,7 +143,7 @@ function c_out_mon(arg0) {
     0: '０',
   }[arg0];
   return color === undefined
-    ? [{ content: ',' }] // CASEELSE
+    ? [{ content: ',' }]
     : [{ color, content: `${ch},` }];
 }
 
@@ -157,26 +156,26 @@ function c_out_mon(arg0) {
  * @returns {{color?: string, content: string}[]} 一个格子的输出段
  */
 function chip_draw(x, y) {
-  // ;マップチップ描画
+  //;マップチップ描画
   if (x === 16 && y === 16) {
-    return [{ content: '凸,' }]; // PRINT 凸 / PRINT ,
+    return [{ content: '凸,' }]; // PRINT 凸 / PRINT,
   }
 
-  const unit = unit_check(x, y); // CALL unit_check
+  const unit = unit_check(x, y);
   if (unit >= 0) {
     if (EraChara.get(unit).cflag.state === 2) {
-      return [{ color: '#c83232', content: '@,' }]; // SETCOLOR 200,50,50 → PRINT ＠ / PRINT ,
+      return [{ color: '#c83232', content: '@,' }]; // SETCOLOR 200,50,50 → PRINT ＠ / PRINT,
     }
     return [{ content: '@,' }];
   }
 
-  const mon = mon_check(x, y); // CALL mon_check
+  const mon = mon_check(x, y);
   if (mon > 0) {
-    return c_out_mon(mon); // CALL c_out_mon(RESULT)
+    return c_out_mon(mon);
   }
 
   if (vil_check(x, y) > 0) {
-    return [{ content: '凹,' }]; // PRINTFORM 凹 / PRINT ,
+    return [{ content: '凹,' }]; // PRINTFORM 凹 / PRINT,
   }
 
   return c_out(Math.trunc(da_get(y, x) / 32)); // LOCAL:2 = DA/32 → c_out
@@ -188,19 +187,19 @@ function chip_draw(x, y) {
  */
 async function geo_output_2() {
   // SETFONT "ＭＳ ゴシック"——无 era API 通道，跳过（文件头）
-  // ;マップを出力
+  //;マップを出力
   for (let y = 0; y < 32; y += 1) {
     const row = [];
     for (let x = 0; x < 32; x += 1) {
       row.push(...chip_draw(x, y)); // P:0/P:1 → 显式传参
     }
     // 的 PRINTL 只结束这一行的 32 个 chip_draw `PRINT` 串（PRINT 不换
-    // 行），**不是空行**——ere 的 print 一次调用即一行，别再补（#597）
+    // 行，**不是空行**——ere 的 print 一次调用即一行，别再补
     era.print(row);
   }
   // SETFONT 复原同样无通道，跳过
 
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
 }
 
 /**
@@ -220,7 +219,7 @@ function set_vil(rand) {
 
   for (let i = 0; i < 4; i += 1) {
     // REPEAT 4——LOCAL:0 = y、LOCAL:1 = x（vil_check 读 DC:(P:1):(P:0)
-    // 的同维解释，文件头）
+    // 的同维解释，文件头
     const y = rand_n(32);
     const x = rand_n(32);
     if (y === 16 && x === 16) {

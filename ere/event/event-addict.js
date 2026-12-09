@@ -1,31 +1,30 @@
 /**
- * @file 媚药中毒关联事件（issue #405）：残留度衰减、禁断症状、中毒/疯狂/废人
+ * @file 媚药中毒关联事件：残留度衰减、禁断症状、中毒/疯狂/废人
  * 三级取得判定。
  *
- * 调用点（每角色每日、无条件）在 #400（N16）范围内，
- * 这张工单只落函数真身，签名定死为 `aphrodisiac_addict(cid, rand)`——
- * 接入随该票。
+ * 调用点（每角色每日、无条件）在范围内
+ * 本实现只落函数真身，签名定死为 `aphrodisiac_addict(cid, rand)`——
  *
- * 移植说明：
+ * 实现说明：
  *   - suffer_from_withdrawal 的七级恶化梯子按「离散度 W」分七段
  *     （<5/<10/<15/<20/<25/<30/其余），但 **<15 与 <20 两段候选列表逐字
  *     相同**（均为 抵抗/悲观/淡漠/失宠 四选一），合并成一段 `<20` 不改变
  *     任何可观察行为——保留冗余分支会让 15 这个边界值成为「改了也不会有
- *     用例变红」的死边界，与工单验收标准（字面量改动必须有用例能抓）相
+
  *     悖，故按等价简化处理，只留可观察差异。
  *   - `PRECIPITATE_WITHDRAWAL_BE_A_WRECK` 的准入条件读 `TALENT:9`（崩坏），
- *     生效动作也写 `TALENT:9`——播报【崩坏】与实际获得一致（#650 修复：
- *     原先误写未声明的 TALENT:19，提示看得到、实际不生效）；
+ *     生效动作也写 `TALENT:9`——播报【崩坏】与实际获得一致
+ *     原先误写未声明的 TALENT:19，提示看得到、实际不生效；
  *   - `RAND:100`/`RAND:50`/`RAND:3` 等经 `rand(n)` 形参注入（[0,n) 整数，
- *     缺省 Math.random，测试注入定值序，juel-check.js 同款先例）；
- *   - U/V/W 是旧引擎全局标量（issue #5 决议第 3 条：A-Z 类临时变量按 JS
- *     局部变量处理），`precipitate_withdrawal` 与 `suffer_from_withdrawal`
+ *     缺省 Math.random，测试注入定值序，juel-check.js 同款先例；
+ *   - U/V/W 是旧引擎全局标量（第 3 条：A-Z 类临时变量按 JS
+ *     局部变量处理，`precipitate_withdrawal` 与 `suffer_from_withdrawal`
  *     之间靠它们隐式传值——ere 侧显式改成参数与返回值；
  *   - CFLAG:1 = 角色状态（0=調教中/默认待机…2=侵攻中，同 event-sabbath.js
- *     文件头证据）；DAY（裸，日循环总天数）落 era_flag.day_count（#5 决议，
- *     flag:10000）；
+ *     文件头证据）；DAY（裸，日循环总天数落 era_flag.day_count
+ *     flag:10000；
  *   - SAVESTR:TARGET → chara_name、CALLNAME:MASTER → chara_nickname(0)
- *     （#5 决议，MASTER = 角色 0）。
+ *     （MASTER = 角色 0）。
  */
 
 'use strict';
@@ -60,7 +59,7 @@ function set_cflag(cid, n, v) {
  *
  * @param {number} cid 角色 ID（本函数隐式指向 TARGET）
  * @param {(n: number) => number} [rand] 随机源（[0,n) 整数；缺省
- *   均匀随机，测试注入定值序）——透传给 `precipitate_withdrawal`
+ *   均匀随机，测试注入定值序——透传给 `precipitate_withdrawal`
  * @returns {Promise<void>}
  */
 async function aphrodisiac_addict(cid, rand = default_rand) {
@@ -96,7 +95,7 @@ async function aphrodisiac_addict(cid, rand = default_rand) {
   }
 
   // 取得判定：媚药中毒（TALENT:86 容易上瘾时门槛 9，否则 12；
-  // 门槛来源与 TALENT:72 的关系照代码字面量搬运，不重新推导语义）
+  // 门槛来源与 TALENT:72 的关系照代码字面量搬运，不重新推导语义
   if (
     ((talent(cid, 86) === 0 && cflag(cid, 31) >= 12) ||
       (talent(cid, 72) && cflag(cid, 31) >= 9)) &&
@@ -159,9 +158,9 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
   // 持有媚药道具（ITEM:26）时可喂服免除本轮
   if (era_item.aphrodisiac.count) {
     era.print(`给予${chara_name(cid)}媚药吗？`);
-    // #710：两枚确认键改成按钮（正文的 `- ` 是既有文案，编号由引擎按
-    // showAcc 拼）。此处紧接 input，中间没有等键，按钮点得动；本屏只有
-    // 0/1，原先「其余值重问」的回边没有受理面（#953）
+    // 两枚确认键改成按钮（正文的 `- ` 是既有文案，编号由引擎按
+    // showAcc 拼。此处紧接 input，中间没有等键，按钮点得动；本屏只有
+    // 0/1，原先「其余值重问」的回边没有受理面
     era.printButton('- 好的', 0);
     era.printButton('- 不要', 1);
     // [1] 不要：落到下面「无媚药」的处理
@@ -200,7 +199,7 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
   }
 
   // [治疗][献身的]持ちの看护人数（仅待机中计入，注释与条件
-  // 字面量一致按代码搬运，见 event-sabbath.js 文件头 CFLAG:1 语义说明）
+  // 字面量一致按代码搬运，见 event-sabbath.js 文件头 CFLAG:1 语义说明
   let u = 0;
   for (const other of era.getAddedCharacters()) {
     if ((talent(other, 117) || talent(other, 63)) && cflag(other, 1) === 0) {

@@ -1,12 +1,11 @@
 /**
- * @file 后代素质继承：调度骨架与三条继承规则（issue #332 建壳，#384 落真身）。
+ * @file 后代素质继承：调度骨架与三条继承规则（建壳，落真身）。
  *
- * 移植说明（有意偏离既有行为，均注明依据）：
  *
  *   - **素质编号走 Talent.yml 的序号**：按 yml/Talent.yml 的 id 落序号
  *     （私处封印 273、恋母情结 140、恋父情结 141、萝莉控 142、正太控 143、
  *     母性 155、父性 156、人妻 157、男人婆 79、讨厌男人 82、未熟 135、
- *     娇小 100、男人 122、扶她 121）。EX_TALENT:2（后代）与 EX_TALENT:1 另有前缀。
+ *     娇小 100、男人 122、扶她 121）。EX_TALENT:2（后代与 EX_TALENT:1 另有前缀。
  *
  *   - **私处封印的清零写给当前 TARGET（era_flag.target）而非 child**：调用点
  *     上 TARGET 即新生成的子代，两者等价，保留既有写法。
@@ -15,7 +14,7 @@
  *     `60,150` 与 `82,143` 保留既有数据——表内 79/82 与 143 同时出现两次不是
  *     手误，重复对只会在第一次命中时决定清哪一侧，第二次再看时已有一侧为 0。
  *
- *   - 随机数经 rand 参数逐层透传（#117：ere 无全局随机序列），缺省均匀随机。
+ *   - 随机数经 rand 参数逐层透传（ere 无全局随机序列），缺省均匀随机。
  */
 
 const EraChara = require('#/era-utils/era-chara');
@@ -38,7 +37,7 @@ const PAIRS = [
  * chara_make_inherit：令角色 child 继承 parent_a 与 parent_b（可选）的素质。
  *
  * 不继承的段：崩坏、口上、调教素质、种族、职业、经历（排除项见下方两处
- * continue 的判定行）。
+ * continue 的判定行。
  *
  * @param {number} child 子代角色 ID
  * @param {number} parent_a 第一亲本角色 ID
@@ -76,7 +75,7 @@ function chara_make_inherit(
     EraChara.get(child).talent.get(122) || // TALENT:男人
     !EraChara.get(child).talent.get(0) // TALENT:处女
   ) {
-    // 写当前 TARGET（era_flag.target），见文件头「移植说明」条
+    // 写当前 TARGET（era_flag.target），见文件头「实现说明」条
     EraChara.get(era_flag.target).talent.set(273, 0);
   }
 

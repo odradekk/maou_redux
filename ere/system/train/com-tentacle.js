@@ -1,15 +1,15 @@
 /**
  * @file 调教指令「触手与自由调教」族：com100–109 / 150 / 208 真身 +
  * able100–109 / 150 / 208 可用性判定 + TRAIN_MESSAGE_A/B 分支 +
- * equip_com100 / 108 持续效果 + syokusyu_milk（issue #227 / J17）。
+ * equip_com100 / 108 持续效果 + syokusyu_milk。
  *
  * == JUMP 语义 ==
  *
  *   - COM101-107/109 尾 JUMP 不改写 SELECTCOM（TRAIN_MESSAGE_B 仍走触手号
- *     分支）。目标 11/13-17 未移植 → COM_MISSING；44/46 已由 com-sm.js
- *     注册。COM11/13-17 同样未注册（#220 在飞）。
- *   - COM208 先改写 SELECTCOM 再 JUMP COM31/5/21/27。COM5/21/27 已移植；
- *     COM31 未移植 → COM_MISSING（#222 在飞）。
+ *     分支。目标 11/13-17 未实现 → COM_MISSING；44/46 已由 com-sm.js
+ *     注册。COM11/13-17 同样未注册（飞）。
+ *   - COM208 先改写 SELECTCOM 再 JUMP COM31/5/21/27。COM5/21/27 已实现；
+ *     COM31 未实现 → COM_MISSING（飞）。
  *
  * == 变量承载 ==
  *
@@ -365,8 +365,8 @@ async function com150({ target, player }) {
 async function com208({ target, player, assi }, rand = default_rand) {
   // 延迟读取：主启动图的死斗场族注册（COM200-207）仍仅由 com-colosseum
   // 自己负责；本族只在 COM208 真身里复用其死斗场结算 helper。顶层 require
-  // 会让 main-loop 漏装时模块仍被间接拉进来，#274/#282 接入锁与 M1249
-  // 一起失明（#288 全树检查抓到现存这一处，与 #233/#234 同一写法）。
+  // 会让 main-loop 漏装时模块仍被间接拉进来，/锁与 M1249
+  // 一起失明（全树检查抓到现存这一处，与/同一写法）。
   const {
     arena_slave_point,
     com_after_arena,
@@ -397,7 +397,7 @@ async function com208({ target, player, assi }, rand = default_rand) {
   }
 
   for (;;) {
-    // 菜单项全是整行 PRINTL——按钮之间不补空行（#595）
+    // 菜单项全是整行 PRINTL——按钮之间不补空行
     era.print('对哪里进行凌辱？');
     era.printButton('- 嘴巴', 0);
     era.printButton('- 胸部', 1);
@@ -435,7 +435,7 @@ async function com208({ target, player, assi }, rand = default_rand) {
 
 /**
  * syokusyu_milk：触手榨乳触发的母乳体质获得。
- * 调用点在 equip_com16（ere/system/train/com-toy.js——#548 起换真身调用）。
+ * 调用点在 equip_com16（ere/system/train/com-toy.js——换真身调用）。
  * @returns {Promise<number>}
  */
 async function syokusyu_milk() {
@@ -523,7 +523,7 @@ async function equip_com100() {
   }
   era_flag.tentacle_round += 1;
   const t_final = era_flag.tentacle_round;
-  era.print(`触手经验＋${t_final}`); // PRINT + PRINTVL
+  era.print(`触手经验＋${t_final}`);
   EraChara.get(target).exp.set(55, EraChara.get(target).exp.get(55) + t_final); // EXP:55
   era_flag.tentacle_round = 0;
   return 1;
@@ -647,7 +647,7 @@ train_message_b_family.register(150, async () => {
   }
   era.print(`${chara_name(era_flag.player)}向${tail}`); // PRINTFORM 链
   // 裸 PRINTL 只收尾上面那条拼行（前一条没有换行）——不是空行，
-  // 这里不补 print（#595）
+  // 这里不补 print
 });
 
 train_message_a_family.register(150, async () => {

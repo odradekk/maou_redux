@@ -1,13 +1,13 @@
 /**
- * @file 特殊素质获得判定（issue #405）：调教/据点侧信息达标后追加素质与
+ * @file 特殊素质获得判定：调教/据点侧信息达标后追加素质与
  * 强制体变的检查。
  *
  * 两处调用（回合结算与调教主循环，见下方调用点注释）都传 SEIIN（有无射精，
- * 后续 `EXP:0` 增量判定用），本文件函数签名与既有调用一致（默认参数按原样保留），
+ * 后续 `EXP:0` 增量判定用），本文件函数签名与既有调用一致（默认参数按原样保留，
  * 不改任何调用点。
  *
- * 移植说明：
- *   - 「TARGET 不是已加入角色」的越界检查按 #21 扁平化的 ID 语义改写
+ * 实现说明：
+ *   - 「TARGET 不是已加入角色」的越界检查 扁平化的 ID 语义改写
  *     （page-select-target.js 先例）：判「cid 不在已加入角色列表」；
  *   - 全篇 `%TALENTNAME:n%`/`%EX_TALENTNAME:n%` 一律走名字表运行时查询
  *     （`talentname:n`/`ex_talentname(n)`），不硬编码中文标签——
@@ -15,17 +15,17 @@
  *     真相源；
  *   - **闘姫の修得段（`EXP:76 → TALENT:188`）是死代码**：它紧邻的上一句是
  *     无条件 `CALL CHECK_SPECIALSKIL_BODYSHIFT` + `RETURN 0`（核对过其上
- *     全部 IF/ENDIF 均已闭合，两行是顶层无条件语句），此后的闘姫判定永远
+ *     全部 IF/ENDIF 均已闭合，两行是顶层无条件语句，此后的闘姫判定永远
  *     执行不到；全库唯一给 `TALENT:188` 赋值的地方就是这段死代码，「争斗
- *     女王」素质因此在旧实现里事实上从未被授予。移植不构造这段不可达
+ *     女王」素质因此在旧实现里事实上从未被授予。实现不构造这段不可达
  *     逻辑（与 `END31` 同类死代码处置方式一致：不实现，
- *     登记说明）；
+ *     登记说明；
  *   - `PRECIPITATE_WITHDRAWAL_BE_A_WRECK` 式的「门槛与生效素质错位」在本
  *     文件不存在，但**「強化素質」段的 101/103 两个移除走 PRINTFORMW（等
- *     键），105/107 两个走 PRINTFORM（不等键）**——字面量如此，保留这一
+ *     键），105/107 两个走 PRINTFORM（不等键**——字面量如此，保留这一
  *     不对称；
  *   - CFLAG:9 之外没有其他跨函数残留依赖，TARGET 全部显式改成 `cid` 参数
- *     （issue #5 决议第 6 条：函数内部一律参数化，不读全局角色指针）。
+ *     （第 6 条：函数内部一律参数化，不读全局角色指针）。
  */
 
 'use strict';
@@ -115,8 +115,8 @@ function remove_dislike_talents_20_21(cid) {
 
 /**
  * 【压抑(32)】【抵抗(34)】【嫉妒(84)】的组合消失渲染。84 号分支打印
- * 84 号自身的名字——与移除的素质一致（#650 修复：原先误打印 32 号的
- * 名字「压抑」）。
+ * 84 号自身的名字——与移除的素质一致（原先误打印 32 号的
+ * 名字「压抑」。
  */
 function remove_dislike_talents_32_34_84(cid) {
   if (talent(cid, 32) || talent(cid, 34) || talent(cid, 84)) {
@@ -141,10 +141,10 @@ function remove_dislike_talents_32_34_84(cid) {
 
 /**
  * 【贞操封印(273)】力量消失后的解封选择（同形式两处，
- * 两个输入循环各一份）。
+ * 两个输入循环各一份。
  *
- * #710：两枚选项改成按钮（正文的 `- ` 是既有文案，编号由引擎按 showAcc
- * 拼）。printAndWait 的两次等键都在按钮之前，最后的等键之后才打印按钮，
+ * 两枚选项改成按钮（正文的 `- ` 是既有文案，编号由引擎按 showAcc
+ * 拼。printAndWait 的两次等键都在按钮之前，最后的等键之后才打印按钮，
  * 编号在本轮的按钮集里点得动；越界输入由引擎当场拒收，重问分支因此
  * 结构性不可达（结构保留）。
  */
@@ -170,7 +170,7 @@ async function offer_release_seal(cid) {
 /** 玛奥（预设角色 17）的替身判定（同形式两处） */
 async function check_mao_avatar(cid) {
   if (cid === 17) {
-    // #21：角色号=预设号，NO:TARGET==17 直译为 cid===17
+    // 角色号=预设号，NO:TARGET==17 直译为 cid===17
     EraChara.get(cid).ex_talent.set(3, 1);
     await era.printAndWait(
       `${chara_name(cid)}一阵眩晕、似乎拥有了【${ex_talentname(3)}】的素质……`,
@@ -490,7 +490,7 @@ async function fetish_talents(cid) {
 
 /**
  * 特殊性感素质：阴蒂/私处/肛门/乳房「狂」系四选一（SEXSKILL
- * 系统）。两重「已集齐四个」检查（外层 SIF、内层 SEXSKILL_COUNT==4）
+ * 系统）。两重「已集齐四个」检查（外层 SIF、内层 SEXSKILL_COUNT==4
  * 效果相同，合并为一次判定。
  */
 async function arousal_specialty(cid) {
@@ -769,10 +769,10 @@ async function constant_arousal(cid) {
 async function forced_semen_liking(cid, seiin) {
   // 逐字是 `IF TFLAG:110 && TALENT:47 == 0 && SEIIN`。**ERE 侧有意调整
   // 了三个操作数的次序**：EraElectron 的 tflag 桶随 endTrain 销毁（旧引擎
-  // 里它始终在场），而回合结算 EVENTTURNEND 正是调教外的调用点、SEIIN 取
+  // 里它始终在场，而回合结算 EVENTTURNEND 正是调教外的调用点、SEIIN 取
   // 默认 0——照原序先读 TFLAG:110 会直接抛 key error。
   // `&&` 的结论与次序无关，先判 SEIIN 的短路结果与原序逐字等价（SEIIN 为 0
-  // 时两支都是「不习得」），顺带把「调教外不读 tflag」这条引擎约束显式化。
+  // 时两支都是「不习得」，顺带把「调教外不读 tflag」这条引擎约束显式化。
   // 另一处调用点（调教主循环）传 SEIIN = 1，在调教期内、tflag 在场。
   if (!seiin || !era_tflag.get(110) || talent(cid, 47) !== 0) {
     return;
@@ -938,11 +938,11 @@ async function check_specialskil_bodyshift(cid) {
  *
  * @param {number} cid 角色 ID（事件循环的当前目标）
  * @param {number} [seiin=0] 有无射精（默认 0；强制精饮绝顶次数
- *   超过阈值时由调用方置真，见 forced_semen_liking 的门槛判定）
+ *   超过阈值时由调用方置真，见 forced_semen_liking 的门槛判定
  * @returns {Promise<number>} 0
  */
 async function check_specialskil(cid, seiin = 0) {
-  // 「TARGET 不是已加入角色」的越界检查——#21 扁平化后按「不在已加入
+  // 「TARGET 不是已加入角色」的越界检查——扁平化后按「不在已加入
   // 角色列表」判定（page-select-target.js 先例）
   if (!era.getAddedCharacters().includes(cid)) {
     return 0;

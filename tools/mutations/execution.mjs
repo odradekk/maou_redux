@@ -1014,7 +1014,7 @@ export default [
   {
     desc: 'M11380 自動處刑1：漏 NAME_RESET',
     file: 'ere/event/event-execution-batch.js',
-    find: '    reset_names: true, // CALL NAME_RESET',
+    find: '    reset_names: true,',
     replace: '    reset_names: false, // CALL NAME_RESET',
     tests: ['event-execution-batch'],
     must_mention: '自動處刑1：装备回收、除名、威望、勋章与经验、称呼重建',
@@ -1158,7 +1158,7 @@ export default [
   {
     desc: 'M11398 名单屏：[121] 显示时多画一个空行（PRINTLC 不换行，按钮后只该有一个）',
     file: 'ere/event/event-execution-batch.js',
-    find: "        era.printButton('选择处刑方式', BATCH_METHOD_KEY); // 有可处刑目标时才显示\n        era.println(); // PRINTL\n      } else {",
+    find: "        era.printButton('选择处刑方式', BATCH_METHOD_KEY); // 有可处刑目标时才显示\n        era.println();\n      } else {",
     replace:
       "        era.printButton('选择处刑方式', BATCH_METHOD_KEY); // 有可处刑目标时才显示\n        era.println(); // PRINTL\n        era.println(); // 变异：多一个空行\n      } else {",
     tests: ['event-execution-batch'],
@@ -1420,7 +1420,7 @@ export default [
   {
     desc: 'M12125 凌辱致死分支的空行删除（上一行已收尾，空行由它来）',
     file: 'ere/event/event-public-execution.js',
-    find: "    // 凌辱致死支的空行：上一行已带等待结束，这里补一个空行（#597）\n    era.println();\n    fate = '凌辱致死';\n",
+    find: "    // 凌辱致死支的空行：上一行已带等待结束，这里补一个空行\n    era.println();\n    fate = '凌辱致死';\n",
     replace: "    // 变异：凌辱致死分支的空行删除\n    fate = '凌辱致死';\n",
     tests: ['event-execution'],
     must_mention: '凌辱致死支：勋章播报之前的空行不许删',

@@ -1,37 +1,35 @@
 /**
  * @file 改名交互：角色信息页的「改名 / 还原名字」按钮与输入流程
- * （issue #384，N2）。
  *
  * 调用点：ere/page/page-chara-info.js——「改名 / 还原名字」两个按钮
  * （show_button_name_edit）与两条交互分支（chara_info_name_edit）。
  *
- * 移植说明（有意偏离既有行为，均注明依据）：
  *   - **`era.setColor('#646464')` 后以 `era.setColor('')` 复原**：SDK
  *     `setColor` 的空参即恢复默认色（era-electron.js:537-541「Set default
- *     text color」）。灰值与 event-execution.js:120、page-chara-info.js:243
- *     同款（#175 先例）。注：ere 侧 `setColor` 设的是全局默认色、由紧邻的
+ *     text color」。灰值与 event-execution.js:120、page-chara-info.js:243
+ *     同款。注：ere 侧 `setColor` 设的是全局默认色、由紧邻的
  *     `printButton` 消费，随即复原——只染灰按钮正文。
  *
  *   - **按钮正文不写 `[{num}]` 前缀**：引擎的 `printButton` 自动拼
  *     `[快捷键] `（`showAcc` 默认真，app.asar 渲染层），手写前缀会渲染成
- *     `[0] [0] 改名`（#170 的 PR #30 实录）。`num` 因此只作 `accelerator`
+ *     `[0] [0] 改名`（实录）。`num` 因此只作 `accelerator`
  *     实参。尾部那个全角空格原样保留：引擎渲染层折叠连续空白
  *     （`.replace(/\s+/g, ' ')`，而 JS 正则的 `\s` 匹配全角空格 U+3000），
  *     把它折成半角——折叠是引擎的事。
  *
  *   - **`strlens(input) > 16` 按码点计数**：`strlens` 见下方（码点计数，
- *     全角一字算 1）。长度阈值是 16 个码点；报错话术里的「全角八字」是
+ *     全角一字算 1。长度阈值是 16 个码点；报错话术里的「全角八字」是
  *     提示措辞，不与判断条件联动。
  *
  *   - **一人称重设的检查 `一人称档位 >= 99`**：450 是一人称档位（门面
  *     `chara(cid).chara.一人称档位`；档位语义见 chara-self-call.js 的
- *     random_self_call）。
+ *     random_self_call。
  *
  *   - **返回 NAME_EDIT_HERO 的防御分支保留**：那是「侵攻中的勇者不该看到
  *     按钮、但输入仍能到达」的分支，返回值被调用点忽略。
  *
  *   - **空输入的语义**：引擎不受理空提交、又把 `''` 与 `"0"` 都归一成数值
- *     0，「不输入」在 ere 里只能以输入 0 表达。#567 统一决定 0 视为空输入
+ *     0，「不输入」在 ere 里只能以输入 0 表达。统一决定 0 视为空输入
  *     （条件见 ere/utils/input-text.js），名字不变更支因此可达。
  */
 
@@ -52,7 +50,7 @@ const NAME_EDIT_NURSERY = 3;
 const NAME_EDIT_BLOCKED = 4;
 
 /**
- * 码点计数的长度测量（全角一字算 1）。见文件头「移植说明」条。
+ * 码点计数的长度测量（全角一字算 1）。见文件头「实现说明」条。
  * @param {string} text
  * @returns {number}
  */
@@ -142,7 +140,7 @@ async function chara_info_name_edit(arg, reset = 0) {
   for (;;) {
     era.print(`${era.get(`callname:${arg}:-2`) ?? ''}的新名字是？`);
     // 引擎把回传值按 getNumber 归一（'' 与 "0" 都成数值 0，夹具同款），且
-    // 不受理空提交；按 #567 的结论 0 视为空输入，经 input_text 还原成空串
+    // 不受理空提交；的结论 0 视为空输入，经 input_text 还原成空串
     // 后走「名字没有变更」支（两条依据的完整注记见 ere/utils/input-text.js）。
     const input = input_text(await era.input());
     if (strlens(input) > 16) {
@@ -166,7 +164,7 @@ async function chara_info_name_edit(arg, reset = 0) {
     await random_self_call(arg); // 一人称設定
   }
   // 改名播报与一人称设定的输出在回名册前经按键确认（名册循环换屏会清掉
-  // 本屏，ADR-0009）；无输出时不会真等，玩家按键次数不变
+  // 本屏，ADR-0009；无输出时不会真等，玩家按键次数不变
   await era.waitAnyKey();
   return 0;
 }

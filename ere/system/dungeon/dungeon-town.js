@@ -1,30 +1,29 @@
 /**
- * @file 城镇事件（issue #178，阶段 3 H9）：全量 15 函数。
+ * @file 城镇事件：全量 15 函数。
  *
- * 勇者资产完整流程（简报第 5 条）：CFLAG:580 所持金（dungeon 门面「所持金」）、
- * CFLAG:582 借款（patch 门面「借款」，#176 建）、CFLAG:581 战利品换金
+ * 勇者资产完整流程（简报第 5 条）：CFLAG:580 所持金（dungeon 门面「所持金」）
+ * CFLAG:582 借款（patch 门面「借款」，建）、CFLAG:581 战利品换金
  * 槽（dungeon 属主域内裸寻址）。担保人债务与借款利息同走 582。
  *
- * 说明（有意偏离，均注明依据）：
  *   - **角色变量省略角色号 = TARGET**（省略角色号寻址，TARGET 换手后
- *     CFLAG:16 与 CFLAG:TARGET:9 同指）。本文件三处依赖它，且不设
+ *     CFLAG:16 与 CFLAG:TARGET:9 同指。本文件三处依赖它，且不设
  *     TARGET 就读（残留值）：fi_funding 的素质/善恶/等级补正、town_hensai
  *     的还款比例分档（SELECTCASE CFLAG:151）、town_pt_party 的预算收集
  *     （CFLAG:580）——全部读 era_flag.target 的当前值（flag:10005，可
- *     预置可断言）。保留的怪异行为：援助金按 TARGET 的出身算而不是
+ *     预置可断言。保留的怪异行为：援助金按 TARGET 的出身算而不是
  *     每个成员自己的、预算收集对每人都读同一个人的钱袋；
  *   - town_pt_dayevent / town_pt_party 演出段显式 `TARGET = PM:LCOUNT`
- *     ——镜像为 era_flag.target 写（#5 决议第六条）；
+ *     ——镜像为 era_flag.target 写
  *   - %SAVESTR:PM% = SAVESTR:(PM:0)（数组名省略下标即取第 0 元）——队长名，
- *     chara_name(pm[0])；名字承载一律 callname（#5 决议）；
+ *     chara_name(pm[0])；名字承载一律 callname
  *   - 整数除法向零截断：`CFLAG:582 / 10`（负数）、`LOCAL /= 100`
  *     均 Math.trunc（-1234/10 = -123，不是 floor 的 -124）；
  *   - LIMIT(X, min, max) = MIN(MAX(X, min), max)——town_hensai 的
  *     LIMIT(LOCAL, 100, 580/2) 在所持金 < 200 时 min > max，结果取 max
  *     （580/2，可 < 100）：先 MAX 后 MIN 的求值序；
- *   - ere 无全局 RAND 序列（#117），掷点经注入 rand（缺省 Math.random）；
+ *   - ere 无全局 RAND 序列，掷点经注入 rand（缺省 Math.random）
  *   - PRINT/PRINTFORM 不换行与 PRINTL/PRINTFORML 换行的行拼接归并（引擎
- *     print 每调用一行，dungeon.js 文件头先例）——本文件 SETCOLORBYNAME
+ *     print 每调用一行，dungeon.js 文件头先例——本文件 SETCOLORBYNAME
  *     的彩色数值段按「行文本 + 数值 + 行尾」拼为一次 print，配色不做；
  *   - 逐段注释保留原样（日文分支标记不译），行号引用已删除。
  */
@@ -34,14 +33,14 @@
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-// H10（#179）真身：lvup（CALL lvup, PM:LOCAL）
+// 真身：lvup（CALL lvup, PM:LOCAL）
 const { lvup } = require('#/system/dungeon/dungeon-lvup');
-// 这张工单（#178）真身：set_quest（受注，必须在 PLANNING 之后——读
-// CFLAG:520 目标阶层）
+// 本实现真身：set_quest（受注，必须在 PLANNING 之后——读
+// CFLAG:520 目标阶层
 const quest_mod = require('#/system/dungeon/dungeon-quest');
-// L10（#341）真身：dungeon_town_lover（城镇日常恋人事件）。
+// L10 真身：dungeon_town_lover（城镇日常恋人事件）。
 const lovers_mod = require('#/system/dungeon/dungeon-lovers');
-// L13（#344）真身：sell_ex_item / add_ex_item。
+// L13 真身：sell_ex_item / add_ex_item。
 const ex_item_mod = require('#/system/dungeon/ex-item');
 const autotrain_mod = require('#/system/train/autotrain');
 // 自动调教前置与结算经模块对象引用——测试可替换导出断言被调。
@@ -49,13 +48,13 @@ const {
   before_autotrain,
   source_check_auto,
 } = require('#/system/dungeon/dungeon-battle');
-// H15（#184）真身：heroine_bitch（城镇侧卖春入口；log_try_bitch 的
-// 'TOWN' 档随 H16 #185 齐备）。经模块对象引用，测试可替换导出。
+// 真身：heroine_bitch（城镇侧卖春入口；log_try_bitch 的
+// 'TOWN' 档随 齐备。经模块对象引用，测试可替换导出。
 const bitch_mod = require('#/kojo/kojo-dungeon-bitch');
 const { default_rand } = require('#/utils/numeric');
 const { SETTING_MASK } = require('#/data/setting-const');
 const { chara_name } = require('#/utils/callname-utils');
-/** 名字承载（#5 决议；savestr 通道不存在，dungeon.js 先例） */
+/** 名字承载（savestr 通道不存在，dungeon.js 先例）*/
 
 /** 队伍编成（PM:0 队长 / PM:1 仲間A CFLAG:531 / PM:2 仲間B CFLAG:532） */
 function party_of(arg) {
@@ -66,7 +65,7 @@ function party_of(arg) {
   ];
 }
 
-// —— 城镇主流程与各段（#500 起本文件无域内存根）——
+// —— 城镇主流程与各段（本文件无域内存根）——
 
 /**
  * dungeon_town：勇者撤到迷宫外时的城镇事件主流程。
@@ -97,7 +96,7 @@ async function dungeon_town(arg0, rand = default_rand) {
     await town_pt_rest(pm[0], pm[1], pm[2], rand_n);
   }
 
-  // レベルアップ（全员 CALL lvup——#179 真身）
+  // レベルアップ（全员 CALL lvup——真身）
   for (let local = 0; local < 3; local += 1) {
     if (pm[local] > 0) {
       await lvup(pm[local], rand_n);
@@ -126,7 +125,7 @@ async function dungeon_town(arg0, rand = default_rand) {
   await town_pt_party(pm[0], pm[1], pm[2], rand_n);
   // 今後宴会以降の処理が実装される可能性があるのでいちおう中断判定
   // （RESULT == 0 = 宴会流局——读取 CALL 的 RESULT；ere 侧经返回值。
-  //   流局时 A = ARG:0; RETURN 0，与走到尾等价，仅注释留痕）
+  //   流局时 A = ARG:0; RETURN 0，与走到尾等价，仅注释留痕
   return 0; // A = ARG:0; RETURN 0
 }
 
@@ -186,16 +185,16 @@ async function town_pt_funding(pm0, pm1, pm2, rand_n) {
     }
     const cid = pm[lcount];
     EraChara.get(cid).cflag.money += local; // CFLAG:580 += LOCAL
-    ex_item_mod.sell_ex_item(cid, rand_n); // CALL sell_ex_item
-    town_sell(cid); // CALL town_sell
-    await town_hoshounin(cid); // CALL town_hoshounin
-    await town_hensai(cid); // CALL town_hensai
+    ex_item_mod.sell_ex_item(cid, rand_n);
+    town_sell(cid);
+    await town_hoshounin(cid);
+    await town_hensai(cid);
     // 手持ちが少ないと借金する
     if (EraChara.get(cid).cflag.money < 10000) {
       await town_loan(cid, rand_n);
     }
-    // ダンジョン外売春（#184 真身；log_try_bitch 的 'TOWN' 档
-    // 随 #185 已齐备）
+    // ダンジョン外売春（真身；log_try_bitch 的 'TOWN' 档
+    //  已齐备
     await bitch_mod.heroine_bitch(cid, rand_n);
   }
 }
@@ -221,7 +220,7 @@ function fi_pt_funding(pm0, pm1, pm2) {
  * **ARG 只用于空位检查**（ARG <= 0 返 0）；全部补正读的是省略角色号的
  * TALENT/CFLAG → TARGET 残留（文件头结论）——有意保留：队伍每人的援助
  * 额实际都按 TARGET 一人的出身/善恶/等级计算（enter-enemy.js 的初期
- * 金钱七条修正与之同构、彼处读生成者本人）。
+ * 金钱七条修正与之同构、彼处读生成者本人。
  * @param {number} arg 成员位
  * @returns {number} 援助金
  */
@@ -235,7 +234,7 @@ function fi_funding(arg) {
   const tv = (n) => EraChara.get(t).talent.get(n);
 
   // 素質補正——高人气ボーナス（TALENT:高人气 名字寻址 →
-  // id 126，yml/Talent.yml；ere 侧数字下标 + 注释，门面生成物同惯例）
+  // id 126，yml/Talent.yml；ere 侧数字下标 + 注释，门面生成物同惯例
   if (tv(126) !== 0) {
     local += 1000;
   }
@@ -315,11 +314,11 @@ async function town_hoshounin(arg) {
  *
  * 三段：① 有债务（582 ≠ 0）先加高利贷利息（债务 / 10 向零截断）；② 债务
  * < -500 时还款额按 **TARGET 的善恶值**分档（负债 1/2 ～ 1/9，省略角色号
- * 写法——文件头结论），-500 ～ -1 之间固定还 500，无债直接返回；③ 还款
+ * 写法——文件头结论，-500 ～ -1 之间固定还 500，无债直接返回；③ 还款
  * 额取整到百（下限 100、上限所持金半额——所持金 < 200 时上限 < 下限，
- * LIMIT 先 MAX 后 MIN，结果取上限），且不超过债务与所持金半额。
+ * LIMIT 先 MAX 后 MIN，结果取上限，且不超过债务与所持金半额。
  *
- * 边界（验收「还不起时的分支」）：所持金 < 200 时还款额 = 580/2 取整百
+ * 边界：所持金 < 200 时还款额 = 580/2 取整百
  * （可能为 0），MIN 再钳——最多把一半现金还进去；债务 < 500 时还款额
  * ≤ |582|，债务清零。
  *
@@ -345,7 +344,7 @@ async function town_hensai(arg) {
   let local;
   if (EraChara.get(arg).cflag.debt < -500) {
     // 返済額をカルマ依存で変動（負債的 1/2～1/9；1/4 相当于
-    // カルマ 130～81——**SELECTCASE CFLAG:151 省略角色号 → TARGET**）
+    // カルマ 130～81——**SELECTCASE CFLAG:151 省略角色号 → TARGET**
     const karma_v = EraChara.get(era_flag.target).cflag.karma;
     let div;
     if (karma_v > 180) {
@@ -373,7 +372,7 @@ async function town_hensai(arg) {
   }
 
   // 上限下限処理（上限 = 手持ち的 1/2；返却意志ありなら最低 100
-  // 保証；小銭は変なので 100 単位に切り詰め）
+  // 保証；小銭は変なので 100 単位に切り詰め
   const cash = EraChara.get(arg).cflag.money; // CFLAG:580
   local = Math.min(Math.max(local, 100), Math.trunc(cash / 2)); // LIMIT
   local = Math.trunc(local / 100) * 100; // /= 100; *= 100
@@ -439,12 +438,12 @@ async function town_pt_shopping(pm0, pm1, pm2, rand_n = default_rand) {
     }
     await town_shopping(pm[lcount], rand_n);
   }
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
 }
 
 /**
  * town_shopping：个人采购。所持金 ≥ 3000 才买（add_ex_item
- * -3 补给购买），RESULT 非 0（买到）时扣 500。
+ * -3 补给购买），RESULT 非 0（买到时扣 500。
  * @param {number} arg 角色
  * @param {(n: number) => number} rand_n RAND:N 随机源
  * @returns {Promise<number>} 恒 return 0
@@ -457,7 +456,7 @@ async function town_shopping(arg, rand_n = default_rand) {
   if (EraChara.get(arg).cflag.money < 3000) {
     return 0;
   }
-  const bought = await ex_item_mod.add_ex_item(-3, arg, 1, rand_n); // CALL add_ex_item
+  const bought = await ex_item_mod.add_ex_item(-3, arg, 1, rand_n);
   // 代金を支払う（RESULT 非 0 才扣款）
   if (bought) {
     EraChara.get(arg).cflag.money -= 500;
@@ -472,7 +471,7 @@ async function town_shopping(arg, rand_n = default_rand) {
  * 分支（按队伍最深到达/平均善恶/负债加权）：英雄类素质（自信家 161 /
  * 高贵 163 / 冷静 164 / 恶女 166）直奔 8 层；重度借债（LOAN_MIN ≤ 档 0
  * 或人均收支 ≤ 档 1）直奔深潜（GOAL = FLOOR_MAX + 1，与 1/4 掷点的
- * INTO_DEEPER 同目标；同检查的 ELSEIF 分支恒不达，不实现）；
+ * INTO_DEEPER 同目标；同检查的 ELSEIF 分支恒不达，不实现；
  * 中度借债走浅层（FLOOR_PT/2 与 FLOOR_MIN 取小、至少 1）；无债或各档
  * 掷中（1/4、1/3、1/2）时 INTO_DEEPER（FLOOR_MAX + 1）；其余慎重层
  * （FLOOR_MAX/2 与 FLOOR_PT 取大、至少 1）。
@@ -645,7 +644,7 @@ async function town_pt_planning(pm0, pm1, pm2, rand_n) {
     EraChara.get(cid).cflag.target_floor = goal; // CFLAG:520 = GOAL（目标阶层）
     EraChara.get(cid).cflag.invasion_floor = start_floor; // CFLAG:501 = START_FLOOR
   }
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
 
   return 0;
 }
@@ -655,12 +654,12 @@ async function town_pt_planning(pm0, pm1, pm2, rand_n) {
  *
  * 预算收集段读的是 **TARGET 残留的 CFLAG:580**（省略角色号——文件头
  * 结论）：每人份的飲み代全按同一个人的钱袋算（支付判定曾修过的是支付段，
- * 收集段仍是 TARGET 读），支付段则显式扣本人的 580——收集与支付不对称。
+ * 收集段仍是 TARGET 读，支付段则显式扣本人的 580——收集与支付不对称。
  * 无预算（SUMARRAY(COST) == 0）流局：A = PM:0; RETURN 0（TARGET 未动）。
  *
  * お楽しみタイム按 TARGET（此处已显式换手为各成员）的善恶/素质走分支：
  * karma > 50 早睡；karma ≤ 50 恒进第二分支（`CFLAG:151 <= 50` 在该世界
- * 恒真）——其内层按素质走嫖妓（百合气质/扶她/男 → 自动调教三连）或
+ * 恒真）——其内层按素质走嫖妓（百合气质/扶她/男 → 自动调教三连或
  * 少年风俗（正太控）或无输出。**祈祷分支（圣女·神官·巫女 + KARMA +1）
  * 与醉睡分支恒不达**（见函数体内注释）。末尾 TARGET 恢复暂存值。
  *
@@ -698,7 +697,7 @@ async function town_pt_party(pm0, pm1, pm2, rand_n) {
       }
       EraChara.get(pm[lcount]).cflag.money -= cost[lcount]; // 显式本人
     }
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
   } else {
     return 0; // お流れ（A = PM:0; RETURN 0——TARGET 未动）
   }
@@ -721,7 +720,7 @@ async function town_pt_party(pm0, pm1, pm2, rand_n) {
       // カルマが高い場合
       era.print('为了备战冒险早早就寝了……');
       // ELSEIF CFLAG:151 > 80 && TALENT:122——恒不达（> 80 蕴含
-      // > 50，上一分支已抓走；下文同为「早早就寝」），不镜像，注释留痕
+      // > 50，上一分支已抓走；下文同为「早早就寝」，不镜像，注释留痕
     } else if (karma_v <= 50 || (karma_v <= 80 && man)) {
       const abl22 = EraChara.get(t).abl.lesbian_temper; // 百合气质
       if (abl22 > 1 || futanari || man) {
@@ -742,7 +741,7 @@ async function town_pt_party(pm0, pm1, pm2, rand_n) {
         }
         // 愛撫自動調教（扶她或男——扶她两连）
         if (futanari || man) {
-          autotrain_mod.com0_auto(); // CALL com0_auto
+          autotrain_mod.com0_auto();
         }
         await source_check_auto();
       } else if (EraChara.get(t).talent.shotacon) {
@@ -751,11 +750,11 @@ async function town_pt_party(pm0, pm1, pm2, rand_n) {
           chara_name(t) + '到以和少年做嘿嘿嘿的事为卖点的店里玩乐去了……',
         );
         await before_autotrain();
-        autotrain_mod.com0_auto(); // CALL com0_auto
+        autotrain_mod.com0_auto();
         await source_check_auto();
       }
       // ELSEIF TALENT:122 && ABL:23 > 1——**恒不达**（蕴含
-      // TALENT:122，第一分支的 `|| TALENT:122` 已把所有男人抓走）。
+      // TALENT:122，第一分支的 `|| TALENT:122` 已把所有男人抓走。
       // 内层 IF TALENT:143（少年风俗）/ ELSEIF
       // ABL:20 > 2（空 PRINT）随之不可达，不镜像，注释留痕
       //
@@ -764,7 +763,7 @@ async function town_pt_party(pm0, pm1, pm2, rand_n) {
       // 的左半 `CFLAG:151 <= 50` 在该世界恒真、分支 3 恒中，分支 4/5 无世界
       // 可达（`TALENT:315 == 12 || (202 神官 &&
       // 122 男 && CFLAG:5 > 100) || (202 && (121 || !122)) || 206 巫女`
-      // 的祈祷条件与「醉醺醺地睡着了」从未执行）。不镜像，注释留痕——
+      // 的祈祷条件与「醉醺醺地睡着了」从未执行。不镜像，注释留痕——
       // KARMA +1 的调用点随之不可达
     }
   }
@@ -776,7 +775,7 @@ async function town_pt_party(pm0, pm1, pm2, rand_n) {
 
 /**
  * town_pt_dayevent：日常段。每人换手 TARGET 后走恋人事件
- * （dungeon_town_lover——#341 真身）。
+ * （dungeon_town_lover——真身）。
  * @param {number} pm0 队长 @param {number} pm1 仲間A @param {number} pm2 仲間B
  * @returns {Promise<number>} 恒 return 0
  */
@@ -788,7 +787,7 @@ async function town_pt_dayevent(pm0, pm1, pm2) {
       continue;
     }
     era_flag.target = pm[lcount]; // TARGET = PM:LCOUNT
-    await lovers_mod.dungeon_town_lover(pm[lcount]); // CALL dungeon_town_lover
+    await lovers_mod.dungeon_town_lover(pm[lcount]);
   }
   return 0;
 }

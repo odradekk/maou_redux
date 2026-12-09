@@ -4,10 +4,10 @@
  * 名称与色彩是数据（ere/data/equip-database-const.js 的名称表），本文件只承载
  * 「拆码 → 前缀 + 名 + +强度」的显示行为。SETCOLORBYNAME LightSalmon …
  * RESETCOLOR 的 ere 等价物 = 片段自带 color（CSS 色名直通渲染层，
- * page-main-menu.js 的 yellow 先例）。
+ * page-main-menu.js 的 yellow 先例。
  *
  * 两种出口（引擎每次 print 调用即结束一行，单行多段输出必须合成一次
- * 调用）：`equip_weapon_spans`/`equip_ring_spans` 只产片段数组，供调用方与
+ * 调用：`equip_weapon_spans`/`equip_ring_spans` 只产片段数组，供调用方与
  * 前后文拼成**一次** era.print；`print_equiptype_weapon`/`print_equiptype_ring`
  * 是独立调用点（整行只有装备名）用的整行出口。两者返回值恒 0，
  * 调用方只取输出、不读返回值。

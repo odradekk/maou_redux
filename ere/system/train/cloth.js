@@ -1,21 +1,21 @@
 /**
  * @file 服装系统的状态机：着衣位的初始化、调教后处理、再着衣与失禁弄脏
- * （issue #215 J5）。本文件归 train 域（50 处 CFLAG 持久写入、
- * 调教后处理 / 弄脏 / 洗涤的消费者全在调教流程内）。
+ *本文件归 train 域（50 处 CFLAG 持久写入
+ * 调教后处理 / 弄脏 / 洗涤的消费者全在调教流程内。
  *
  * == 变量承载 ==
  *
  *   - CFLAG:40 着衣状態位域（&1 内裤 &2 胸罩 &4 上装 &8 下装·裙
- *     &16 下装·裤 &64 特别服装）；41 上衣类型；42 特别服装类型；
+ *     &16 下装·裤 &64 特别服装；41 上衣类型；42 特别服装类型；
  *     43-47 各部位洗濯/废弃状态；48 内裤穿旧度；
  *   - TFLAG:45 调教中的一时弄脏标志（&1 内裤 &2 内裤处理 &4 下装
- *     &8 下装处理 &16 特别服装 &32 特别服装处理）——调教域表，桶随
+ *     &8 下装处理 &16 特别服装 &32 特别服装处理——调教域表，桶随
  *     beginTrain 建、endTrain 删；
  *   - 写入通道的域归属：40/41/43/45-48 属主 train（本文件 train 域内
- *     直写）；42 属主 chara——AFTERTRAIN_CLOTH 的写经 chara(cid).chara.
- *     特别服装类型 门面（#71，#832 已删除的 ownership 区段表 "42"）。
+ *     直写；42 属主 chara——AFTERTRAIN_CLOTH 的写经 chara(cid).chara.
+ *     特别服装类型 门面（已删除的 ownership 区段表 "42"）。
  *
- * == TFLAG:45 的调教外通道（#179 TFLAG:18 同样处置） ==
+ * == TFLAG:45 的调教外通道（TFLAG:18 同样处置） ==
  *
  * 唯一的调教外消费链是日程推进的尿床分支（run_event_nextday 侧）：
  * soiling_cloth_no1 置位、紧随的 aftertrain_cloth 消费。ere
@@ -24,10 +24,10 @@
  * 在 ere 侧由参数链代位：soiling_cloth_no1/no2 返回置位掩码，调教外调用
  * 传 { in_train: false } 跳过 tflag 写入，aftertrain_cloth 经第二参
  * soiled_mask 接收（tflag:45 的写入只在调教期内存活，endTrain 删表即消除
- * 残留——#179 结论）。**给后续工单的提醒：在日程推进侧实现尿床事件时，
+ * 残留——结论。**给后续的提醒：在日程推进侧实现尿床事件时
  * 读 soiling 返回值传 aftertrain 的 mask 参数，不要碰 tflag:45。**已知的
  * 语义边界：TFLAG:45 的未处理位（如 CFLAG:46 != 0 时滞留的 &4）在调教期
- * 结束时随 endTrain 删表一并消失，不会残留到日程段——按 #179 的等价
+ * 结束时随 endTrain 删表一并消失，不会残留到日程段—— 的等价
  * 结论接受，不补通道。
  *
  * == 洗涤与洗衣状态（CFLAG:43-47 的正值语义已废弃） ==
@@ -36,9 +36,8 @@
  * 状态（43/45/46/47 ≥ 1 的正值），洗过的衣物下次 wearing_cloth_able /
  * re_clothed 即可穿回，无需购新重置。负值状态保留语义：-2 废弃
  * （调教后处理的丢弃分支）、-3 撕破（指令 111）、-1 没收。CFLAG:48（内裤
- * 穿旧度）无写点，恒 0。
+ * 穿旧度无写点，恒 0。
  *
- * 本文件全函数真身；
  * 消费方（pissing_ecst_check / 指令 46・85 文本 / 尿床事件）各自接入。
  */
 
@@ -54,7 +53,7 @@ const { chara_name } = require('#/utils/callname-utils');
 const { clothtype_main2_text } = require('#/utils/clothtype-utils');
 const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
 
-// —— 读数缺省处理（未声明下标 undefined → 0，#13；包装层 getter 一律 || 0） ——
+// —— 读数缺省处理（未声明下标 undefined → 0；包装层 getter 一律 || 0） ——
 
 const worn = (cid) => EraChara.get(cid).cflag.get(40); // CFLAG:40 位域
 const set_worn = (cid, v) => EraChara.get(cid).cflag.set(40, v);
@@ -73,7 +72,7 @@ function or_tflag45(mask, bit, in_train) {
 /**
  * wearing_cloth_all：着衣位的初始化。CFLAG:41/42 都未设定时直接返回；
  * 否则先全裸、再按类型装位。
- * @param {number} cid 角色 ID（显式传参，#5 决议第六条）
+ * @param {number} cid 角色 ID（显式传参）
  * @returns {number} 0 = 无既定服装、1 = 已初始化
  */
 function wearing_cloth_all(cid) {
@@ -167,7 +166,7 @@ function wearing_cloth_able(cid) {
   let bits = before;
   // 洗濯中（≥1）/没收（-1）/废弃（-2）的部位不可着用——逐部位检查
   // 命中才写 CFLAG:40（-= 位），全不命中时**不写**（未写与写 0 在
-  // undefined 读数上有别，测试可见）
+  // undefined 读数上有别，测试可见
   if (EraChara.get(cid).cflag.get(43) !== 0) {
     bits -= bits & CLOTH_BIT.PANTY;
   }
@@ -230,10 +229,10 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
   ) {
     // オムツの場合の特殊処理（换新 / 洗涤的选择）
     era.print(`花费50p为${name}换尿布吗？`);
-    // #710：两枚确认键改成按钮；正文的 `- ` 是既有文案（编号后第一格是
-    // 分隔符，全项目 `[n] - …` 一族同款），编号由引擎按 showAcc 拼。
+    // 两枚确认键改成按钮；正文的 `- ` 是既有文案（编号后第一格是
+    // 分隔符，全项目 `[n] - …` 一族同款，编号由引擎按 showAcc 拼。
     // 此处紧接 input，中间没有等键，按钮点得动；本屏的键只有 0/1 且两支
-    // 各有出口，原先「其余输入 → 重问」的回边没有受理面（#953）。
+    // 各有出口，原先「其余输入 → 重问」的回边没有受理面。
     era.printButton('- 好的', 0);
     era.printButton('- 不要', 1);
     const result = await era.input();
@@ -247,7 +246,7 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
       if (talent(cid, 135) === 0) {
         // 未熟以外：耻情点数＋500（PALAMNAME:8 = 耻情）；
         // 本句与上句连续输出、各占一行，之间不是空行——
-        // 不补 println（#595）
+        // 不补 println
         era.print(`${era.get('palamname:8') ?? ''}点数＋500`);
         const juel8 = EraChara.get(cid).jewel.get(8); // JUEL:8
         EraChara.get(cid).jewel.set(8, juel8 + 500);
@@ -397,7 +396,7 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
   }
   // （此处曾有一条「内衣也脱掉了 → 类型 0」的追加分支：外层 if 对
   // 非零（含 -1）恒真、41==0 时判断条件又恒假，两支都到不了——不可达死
-  // 分支，已删除）
+  // 分支，已删除
 
   // —— ダメになった特別コスは削除 ——
   if (special_type(cid)) {
@@ -431,7 +430,7 @@ async function re_clothed(cid) {
 
 /**
  * 失禁弄脏的下装句前缀（soiling_cloth_no1 / no2 共用：弄脏物名不同
- * ——尿与污物，串内容一致由调用方拼）。
+ * ——尿与污物，串内容一致由调用方拼。
  * @param {number} cid 角色 ID
  * @returns {string} 「…正穿着<类型><裙子/下身>」的前半句
  */
@@ -451,7 +450,7 @@ function soiled_lower_prefix(cid) {
  * @param {number} cid 角色 ID
  * @param {object} [opts]
  * @param {boolean} [opts.in_train] 调教内调用（缺省 true：置位落
- *   TFLAG:45）。调教外（尿床链）传 false——文件头「TFLAG:45 的调教外
+ *   TFLAG:45）。调教外（尿床链传 false——文件头「TFLAG:45 的调教外
  *   通道」节。
  * @returns {Promise<number>} 置位后的掩码
  *   （调教外调用方把它传给 aftertrain_cloth）

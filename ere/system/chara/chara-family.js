@@ -1,9 +1,9 @@
 /**
- * @file 家族关系设置（issue #349，阶段 5a L18）。
+ * @file 家族关系设置（阶段 5a L18）。
  *
  * search_family 的 CFLAG:605/601/610 是十进制压缩数据：个位为关系，
  * 十位为成为勇者前的生活，千位为性格（TALENT-160），十万位起为家族
- * 构成。候选遍历使用 getAddedCharacters()，覆盖全部已加入角色。
+ * 构成。候选遍历使用 getAddedCharacters，覆盖全部已加入角色。
  *
  * c_relation 仍保存对角 NID，检查/重建接口保留，但修复只需按当前已加入
  * ID 重写对角标识——ere 的角色 ID 稳定，不存在横轴随增删排序移动的错位。
@@ -13,7 +13,7 @@
 
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
-const { pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
+const { pad_display } = require('#/utils/display-width'); // 对齐补位 NBSP 化
 const { nid_get_type } = require('#/system/chara/chara-name-type');
 const { default_rand } = require('#/utils/numeric');
 
@@ -555,7 +555,7 @@ function family_birth_to_dad(child, father, rand = default_rand) {
 /**
  * char_age_expect：根据素质与经历推算相对年龄（返回值域约 (-16, +30)）。
  *
- * 真身落在本文件（#349 先实现，供 family_register_slave 使用），#385 起
+ * 真身落在本文件（先实现，供 family_register_slave 使用）
  * 由 ere/system/chara/chara-body.js 复用——同一函数不复制第二份。读取一律按
  * cid 显式寻址 talent/exp 变量表。
  *

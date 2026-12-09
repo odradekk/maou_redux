@@ -1,11 +1,10 @@
 /**
- * @file 外观定制页与外观编码分发（issue #392，N8 段 2）。
+ * @file 外观定制页与外观编码分发（段 2）。
  *
- * 调用面：同一工单的 ere/system/chara/chara-custom2.js 的 char_custom 主循环
+ * 调用面：同一的 ere/system/chara/chara-custom2.js 的 char_custom 主循环
  * （`char_custom_look_page(page - 3)` 与
- * `char_custom_look_deal(result)` 两处调用）。
+ * `char_custom_look_deal(result)` 两处调用。
  *
- * 移植说明（有意偏离既有行为，均注明依据）：
  *
  *   - **TARGET 隐式读写显式化**：`TALENT:头发颜色` 这类无角色段的寻址
  *     一律指 TARGET，本文件以 cid 形参承载；只有三处
@@ -29,7 +28,7 @@
  *     `SETCOLORBYNAME GRAY` 是字符流排版的字符色，EraElectron 按钮色的等价物
  *     是 el-button 的 --el-button-text-color（page-ablup.js 的 GRAY 同值
  *     #808080；menu-button.js 文件头第 2 条：命名色在 hover 态会拼出非法值，
- *     必须十六进制串）。
+ *     必须十六进制串。
  */
 
 'use strict';
@@ -334,7 +333,7 @@ const T_成为勇者的契机 = 316;
 const T_喜欢的东西 = 317;
 const T_种族2 = 319;
 
-/** 读取素质（#13：未声明下标读回 undefined，默认 0） */
+/** 读取素质（未声明下标读回 undefined，默认 0）*/
 function talent(cid, index) {
   return EraChara.get(cid).talent.get(index) || 0;
 }
@@ -358,7 +357,7 @@ function disp_width(text) {
  *
  * 两个可观察的排版常量：`L_LEN >= 80` 换行（宽度按显示宽度累加，
  * 每项额外 +2 的间隔）与 `L_EXCEED > 10` 早退（**累计**空串数，
- * 不是连续段——L_EXCEED 从不在非空项上重置）。
+ * 不是连续段——L_EXCEED 从不在非空项上重置。
  *
  * @param {string[]} arr 名字表（`#DIMS REF`）
  * @param {number} val 选中项的表内序号（越界即无选中项）
@@ -374,9 +373,9 @@ function print_arr_group(arr, val, idx) {
       return;
     }
     // 每格宽度按**本行**的格数均分（栅格满行 24 列，引擎 getValidWidth 的
-    // 缺省与上限都是 24）。宽度必须在冲行这一刻才算：本行在循环里还会再长，
+    // 缺省与上限都是 24。宽度必须在冲行这一刻才算：本行在循环里还会再长，
     // 早算或先占位（0）都会被引擎按缺省列宽渲染——换行冲出的那些行曾整行
-    // 拿到 width: 0（#392 二轮验收实测）
+    // 拿到 width: 0
     const width = Math.floor(GRID_COLUMNS / row.length);
     era.printMultiColumns(
       row.map((cell) => ({
@@ -415,7 +414,7 @@ function print_arr_group(arr, val, idx) {
   }
   flush();
   // 的 PRINTL 只结束最后一格行（行首 PRINTV "  " 起头、按钮逐格
-  // 续拼），不产生空行——ere 的 printMultiColumns 自成一行。空表或
+  // 续拼，不产生空行——ere 的 printMultiColumns 自成一行。空表或
   // 早退时旧写法剩下的是一条两空格行（本文件不搬运行首缩进，见文件头），ere
   // 侧零输出，属同一条登记在案的排版差异
 }
@@ -473,7 +472,6 @@ function char_custom_look_page(arg, cid = era_flag.target) {
     return;
   }
 
-  // ELSEIF ARG == 1
   era.print('■=== 魅力点 ===■');
   print_arr_group(ARR_魅力点, talent(cid, T_魅力点), 31);
 
@@ -512,7 +510,7 @@ function char_custom_look_page(arg, cid = era_flag.target) {
     print_arr_group(ARR_种族, talent(cid, T_种族), 1);
   }
 
-  // `IF TALENT:314 == 9` 是空块（原地注释），不移植
+  // `IF TALENT:314 == 9` 是空块（原地注释），不实现
 }
 
 /**
@@ -532,7 +530,7 @@ function pubic_index(value) {
   if (value >= 100 && value <= 150) return 4;
   if (value >= 150 && value <= 200) return 5;
   if (value >= 201 && value <= 500) return 6;
-  return 7; // CASEELSE
+  return 7;
 }
 
 /**

@@ -2718,7 +2718,7 @@ test('写经门面 条目表寻址串的字面量 era.set/add 清零', () => {
     'EraChara.get(cid).talent.set(0, 0);',
     'era_tflag.set(150, 1);',
     'era_tflag.set(32, era_tflag.get(32) | 1);',
-    'incest(cid, player); // CALL INCEST',
+    'incest(cid, player);',
   ]) {
     assert.ok(text.includes(sample), `应包含访问器写 ${sample}`);
   }

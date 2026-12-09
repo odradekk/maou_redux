@@ -1,19 +1,19 @@
 /**
  * @file 肛交系共用子程序：调教者射精检查与事后处理。
  *
- * 调用方（J11 性交系 / J15 助手与蕾丝 / J16 重度调教族工单）的接口面：
- *   - com_ejac_player_analsex(rand) / com_after_anal_sex() → Promise<void>，
- *     rand = (n) => [0, n) 整数（缺省均匀随机，#117 决议）
+ * 调用方（性交系 / 助手与蕾丝 / 重度调教族）的接口面
+ *   - com_ejac_player_analsex(rand) / com_after_anal_sex → Promise<void>，
+ *     rand = (n) => [0, n) 整数（缺省均匀随机
  *
  * 变量语义见 com-vaginasex.js 头注（同族）；肛交特有：CFLAG:102 = 妊娠
  * 相手（1 主人 / 2 助手 / 4 死斗场下层居民 / 5 犬 / 6 怪物触手，属主
- * event——train 侧写经 chara(cid).event 门面）；TALENT:340 = 异常妊娠体质。
+ * event——train 侧写经 chara(cid).event 门面；TALENT:340 = 异常妊娠体质。
  *
  * 与 V 版（com-vaginasex.js）的同位差异（两版有意不同，勿对齐）：
  *   - 润滑乘率表（0.40/0.70/1.00/1.30/1.60，V 版 0.6/0.8/1.0/1.2/1.4）；
  *   - 安全套减率 0.50（V 版 0.60）；经验分档看 EXP:1/53（V 版 0/52）；
  *   - 射精文案无部位分支（膣内受精判定 CFLAG:113 = -1 不存在，代之以
- *     肛内异常妊娠 CFLAG:113 = 3，判 TALENT:340）；
+ *     肛内异常妊娠 CFLAG:113 = 3，判 TALENT:340；
  *   - 27（後背位）无顺从乘率、26（正常位肛交）有——与 V 版相反的拼法。
  */
 
@@ -128,7 +128,7 @@ async function com_ejac_player_analsex(rand) {
   );
 
   // 肛内异常妊娠（大量 / 通常，TALENT:340 异常妊娠体质；
-  // CFLAG:109 异常妊娠许可时概率更高：大量 1/3（否则 1/5）、通常 1/5（否则 1/10））
+  // CFLAG:109 异常妊娠许可时概率更高：大量 1/3（否则 1/5）、通常 1/5（否则 1/10）
   const anal_pregnancy = (heavy) => {
     if (EraChara.get(cid).cflag.get(109)) {
       if (rand_n(heavy ? 3 : 5) === 0 && tal(cid, 340)) {
@@ -220,7 +220,7 @@ async function com_after_anal_sex() {
   }
 
   // 爱情经验（対面座位 28 的 4 档单独成支——旧实现把 28 的档位写进
-  // 26 的分支体内，28 永远走不到它；此处按档位表的本意落支）
+  // 26 的分支体内，28 永远走不到它；此处按档位表的本意落支
   let e;
   if (era_flag.selectcom === 26) {
     e = 3;

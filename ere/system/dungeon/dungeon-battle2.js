@@ -1,21 +1,20 @@
 /**
- * @file 单挑·迎击与潜入（issue #175，阶段 3 H6）：勇者与元勇者的战斗。
+ * @file 单挑·迎击与潜入：勇者与元勇者的战斗。
  *
  * 与 ere/system/dungeon/dungeon-battle.js 是两套战斗：那边的
  * dungeon_party_battle 是侵攻勇者 vs 迷宫怪物，这边是**迎击**（勇者 vs
- * 元勇者/奴隶，run_dungeon 迎击分支 CFLAG:1 == 3 时调用）。防御怪物列（E:0-299）
+ * 元勇者/奴隶，run_dungeon 迎击分支 CFLAG:1 == 3 时调用）。防御怪物列（E:0-299
  * 在本战斗里承载「奴隶的援护怪物」（生成时恒 boss 化一只）。
  *
- * 说明（有意偏离，均注明依据；通用条目见 dungeon-battle.js 文件头）：
  *   - RETURN 的多值出口（RETURN 2 时以全局 B 带出败者号）改为返回
- *     `{ result, loser }`（#5 决议第六条：全局换手显式传参）；run_dungeon 的
+ *     `{ result, loser }`（全局换手显式传参）；run_dungeon 的
  *     消费点据此取 battle2.loser（B，败者号）；
  *   - speed_plus2 的「A/B 换手查装备」（靠改写全局 A 让 equip_check
- *     查对手的写法）改为对两人各查一次；
+ *     查对手的写法改为对两人各查一次；
  *   - duel_attack 的 X:1（3/4）无读者；随后 CALL magic
- *     省略参数，TARGET_TYPE 因此为 0。#343 显式传 A/B，但保留这两个缺陷；
+ *     省略参数，TARGET_TYPE 因此为 0。显式传 A/B，但保留这两个缺陷
  *   - 「奇襲成功！！」是漏译（同函数已译「偷袭成功！！」），
- *     按 #60 归一为简体「奇袭成功！！」；
+ *      归一为简体「奇袭成功！！」
  *   - %SHE(ARG)% / %阴核(ARG)%（三行纯函数）
  *     已内联（dungeon-battle.js 的 she 与本文件的阴核词）。
  */
@@ -48,7 +47,7 @@ const { EQUIP_EFFECT } = require('#/data/equip-const');
 const { SETTING_MASK } = require('#/data/setting-const');
 const { chara_name } = require('#/utils/callname-utils');
 
-/** 名字承载（#5 决议） */
+/** 名字承载*/
 
 /** 阴核(ARG) 称呼（已内联） */
 function clitoris_word(cid) {
@@ -58,7 +57,7 @@ function clitoris_word(cid) {
 // —— 跨域转发与辅助函数 ——
 
 /**
- * pc_ryou（#182 H13）：败者被凌辱的演出
+ * pc_ryou：败者被凌辱的演出
  * （对人格斗败北，FLAG:5 & 1 配置位）。真身在 ere/kojo/kojo-dungeon-ravish
  * .js，经模块对象调用。
  * @param {number} arg0 魔王側
@@ -160,7 +159,7 @@ function speed_plus2(a, b, rand) {
   let speed_y = rand(6);
 
   // 双方同款素质（奇袭 243 / 恶魔翅膀 245 / 迅速 258 / 霍比特
-  // 314==10 / 矮人 314==11）
+  // 314==10 / 矮人 314==11
   for (const [cid, side] of [
     [a, 'x'],
     [b, 'y'],
@@ -229,7 +228,7 @@ function attack_chara_extra_dmg_battle2(
   );
 
   // DEF = 相手の防御力（单分支 IF，无 ELSE——条件假时 DEF 保持入参
-  // dmg 计算前的 0 初值语义，保留）
+  // dmg 计算前的 0 初值语义，保留
   let def = 0;
   if (EraChara.get(arg2).cflag.defense < EraChara.get(arg0).cflag.attack) {
     def = EraChara.get(arg2).cflag.defense;
@@ -274,7 +273,7 @@ function attack_chara_extra_dmg_battle2(
   }
 
   // 先手かつ奇襲なら防御値減少（漏译「奇襲成功！！」，
-  // 按 #60 归一简体，文件头）
+  //  归一简体，文件头
   if (arg1 === 0 && EraChara.get(arg0).talent.surprise_attack === 1) {
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.print('奇袭成功！！');
@@ -316,7 +315,7 @@ function attack_chara_extra_dmg_battle2(
  * @param {number} arg1 先后手（0 先手 / 1 后手 / 2 先制）
  * @param {number} arg2 对象
  * @param {number} arg3 战斗种别（0 勇者→奴隶 / 1 奴隶→勇者 / 2 圣灵→奴隶 /
- *   3 奴隶→圣灵）
+ *   3 奴隶→圣灵
  * @param {(n: number) => number} rand RAND:N 随机源
  * @returns {Promise<number>} 0 = 通常 / 999 = 中断（MAGIC 的 target_type 1 分支产物，当前战斗恒 0）
  */
@@ -326,7 +325,7 @@ async function duel_attack(arg0, arg1, arg2, arg3, rand, move_ctx = {}) {
   era_flag.target = arg0;
 
   // 肛门虫（TALENT:193）自动调教三连（CALL com13_auto——
-  // 真身 ere/system/train/autotrain.js，#500）
+  // 真身 ere/system/train/autotrain.js
   if (EraChara.get(arg0).talent.anal_worm !== 0) {
     await battle.before_autotrain();
     const com13_auto = autotrain_mod.com13_auto;
@@ -384,7 +383,7 @@ async function duel_attack(arg0, arg1, arg2, arg3, rand, move_ctx = {}) {
   const w = { 存储编号: EraChara.get(arg0).cflag.weapon };
   if (w.存储编号 <= 0) {
     w.存储编号 = 40;
-    EraChara.get(arg0).cflag.weapon = 40; // CFLAG:550（跨域写走门面，#71/#72）
+    EraChara.get(arg0).cflag.weapon = 40; // CFLAG:550（跨域写走门面）
   }
 
   // 攻击演出（行内拼接）。ere 不经 PRINT_EQUIPTYPE_WEAPON，
@@ -458,7 +457,7 @@ async function duel_attack(arg0, arg1, arg2, arg3, rand, move_ctx = {}) {
   }
 
   // DMG = (攻 - 防) × 2（BATTLE2 版的初值，随后被 EXTRA_DMG_BATTLE2
-  // 重算——保留两次计算）
+  // 重算——保留两次计算
   let dmg =
     (EraChara.get(arg0).cflag.attack - EraChara.get(arg2).cflag.defense) * 2;
 
@@ -506,7 +505,7 @@ async function duel_attack(arg0, arg1, arg2, arg3, rand, move_ctx = {}) {
 
 /**
  * slave_monster_attack_to_enemy：奴隶配下怪物的攻击（打勇者，
- * HP 与气力一起扣）。
+ * HP 与气力一起扣。
  * @param {number} arg0 奴隶
  * @param {number} arg1 勇者
  * @returns {Promise<number>} 恒 return 0
@@ -795,7 +794,6 @@ async function spy_battle(arg0, arg1, rand) {
   EraChara.get(arg1).base.stamina -= hdmg;
   EraChara.get(arg1).base.willpower -= mdmg;
 
-  // CALL karma, ARG:1, KDMG
   karma(arg1, kdmg);
 
   if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
@@ -805,7 +803,7 @@ async function spy_battle(arg0, arg1, rand) {
 
 /**
  * dungeon_spy：潜入中奴隶的特别行动（不直接攻击，专念
- * 工作活动）。run_dungeon 的 CFLAG:530 == 1 且 CFLAG:1 == 3 提前返回内调用
+ * 工作活动。run_dungeon 的 CFLAG:530 == 1 且 CFLAG:1 == 3 提前返回内调用
  * （dungeon.js 的接入点），dungeon_battle2_party 的
  * CFLAG:500 == 4 分支也调这里。
  * @param {number} arg0 潜入奴隶
@@ -972,8 +970,8 @@ async function dungeon_spy(arg0, rand) {
         era.print(`和${chara_name(enemy)}`);
       }
       era.print('回来吗？');
-      // #710：两枚确认键改成按钮（正文的 `- ` 是既有文案，编号由引擎按
-      // showAcc 拼）。此处紧接 input，中间没有等键，按钮点得动。
+      // 两枚确认键改成按钮（正文的 `- ` 是既有文案，编号由引擎按
+      // showAcc 拼。此处紧接 input，中间没有等键，按钮点得动。
       era.printButton('- 好的', 0);
       era.printButton('- 不要', 1);
       const answer = await era.input();
@@ -1023,8 +1021,8 @@ async function dungeon_spy(arg0, rand) {
  * @param {(n: number) => number} [rand] RAND:N 随机源（缺省均匀随机）
  * @returns {Promise<{result: number, loser: number}>} RETURN 与全局 B：
  *   result 1 = 迎击方败北（CFLAG:1 == 0 或 9）/ 2 = 勇者侧败者（loser =
- *   败者号，run_dungeon 读的 B）/ 0 = 无事结束。loser 仅在 result == 2 时
- *   有意义（显式传参替代全局 B 换手，#5 决议第六条）
+ *   败者号，run_dungeon 读的 B/ 0 = 无事结束。loser 仅在 result == 2 时
+ *   有意义（显式传参替代全局 B 换手）
  */
 async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
   const rand_n = rand ?? default_rand;
@@ -1110,7 +1108,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
 
   // === 先制攻撃フェイズ ===
   // 奴隷側の先制（現在奴隷同士でパーティーを組まないため
-  // 最初の一人で抜ける——BREAK）
+  // 最初の一人で抜ける——BREAK
   for (let turn = 0; turn < 3; turn += 1) {
     let atker;
     if (turn === 0) {
@@ -1158,7 +1156,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
       continue;
     }
     // select_slave 的注释段——现在の仕様では奴隷配下が盾に
-    // なるためコメントアウト，结构保留不移植
+    // なるためコメントアウト，结构保留不实现
     if (
       EraChara.get(defer).talent.initiative === 1 &&
       EraChara.get(defer).cflag.rest_flag & 32
@@ -1225,7 +1223,6 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
     // 旧判据是「返回值 >= 99」：选中时返回值是数量槽地址（99/199/299），
     // 没选中时返回奴隶号本身——于是奴隶号 >= 99 也会走进怪物分支。列号制
     // 下第一种来源消失了，第二种照样存在，所以这里把两种来源分开写、行为
-    // 照旧（这条量纲混淆是缺陷，另开工单修）。
     let atker = arg0;
     if (minion_column >= 0 || arg0 >= 99) {
       atker = defer;

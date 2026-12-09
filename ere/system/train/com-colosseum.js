@@ -1,12 +1,12 @@
 /**
  * @file 调教指令 200–207「死斗场与怪物」族：com_family 的 200–207 号指令 +
- * 可用性判定 + train_message_a/b 分支（issue #230 / 阶段 4 轴 A J20）。
+ * 可用性判定 + train_message_a/b 分支（阶段 4 轴 A）。
  *
  * == 本族的三个结构事实 ==
  *
  * 1. **跨族战斗接口**：com_after_arena、arena_slave_point、arena_assi_point
  *    均由本模块导出，其他指令族可直接复用。
- *    触手族（J17 #227）调用前两者，
+ *    触手族调用前两者
  *    不需要另外实现陷落检查与奴隶战斗点计算。
  * 2. **死斗场无装备持续效果注册**：source-check.js 按装备链顺序遍历
  *    11/13-19/43-47/49/53-59/89/90/98，
@@ -28,7 +28,7 @@
  *   - CFLAG:0:9 是**字面角色 0**（魔王等级）。战斗段按魔王等级缩放、可用性
  *     门槛（CFLAG:PLAYER:9）按调教者等级判——两处等级有意不对称。
  *
- * == 凌辱菜单的按钮输入（PR #53） ==
+ * == 凌辱菜单的按钮输入 ==
  *
  * ere 引擎在画面有按钮时拒收非按钮输入，因此菜单使用 printButton。
  * 快捷键沿用指令编号，引擎自动为正文拼上 `[n] ` 前缀，
@@ -81,7 +81,7 @@ const { PBAND } = require('#/data/train-const');
 
 // 凌辱标题的主体・动作分隔（＜助手・口交＞ 一族的间隔号）：全角「・」是
 // 标题排版的组成部分——lang-table.js 的 EXEMPT_STRINGS 有本字面量的整串
-// 豁免（#212/#213 的 COMPOUND_SEP 同款处置，动态拼名走本常量）
+// 豁免（COMPOUND_SEP 同款处置，动态拼名走本常量）
 const MONSTER_SEP = '・';
 
 const add_lose = (cid, k, v) => EraChara.get(cid).deltabase.add(k, -v);
@@ -114,7 +114,7 @@ async function com200({ target }) {
     EraChara.get(target).delta.add(10, a * 20); // UP:10（恐怖）
     EraChara.get(target).source.add(14, a * 5); // SOURCE:14（逃离）
   }
-  // T = 0 —— 死写（全库无读者），不移植
+  // T = 0 —— 死写（全库无读者），不实现
   return 1;
 }
 
@@ -223,9 +223,9 @@ function assi_can_penetrate(assi) {
 
 /**
  * 凌辱指令分发：先回填 selectcom，再调用对应指令。
- * 别族指令（#219/#221/#222/#224）经 com_family 调用，不另注册；
+ * 别族指令经 com_family 调用，不另注册
  * 缺失时返回 whenMissing: 0（执行失败），
- * 调用方随即取消本回合（#7 决议：缺失值由调用点声明）。
+ * 调用方随即取消本回合（缺失值由调用点声明）。
  *
  * @param {number} com 指令号（L_I）
  * @returns {Promise<number>} 子指令的 RETURN 值
@@ -316,7 +316,7 @@ async function com201({ target, player, assi }, rand = default_rand) {
       EraChara.get(assi).talent.get(83) === 1);
   for (;;) {
     // 每个按钮自成一行，
-    // 相互之间不补空行（#595）。
+    // 相互之间不补空行。
     era.print('对哪里进行凌辱？');
     if (penetrator) {
       era.printButton('- 嘴巴', 0); // [0]
@@ -339,7 +339,7 @@ async function com201({ target, player, assi }, rand = default_rand) {
         return 0; // 口交実行不可
       }
       // 死斗场収入（LOSEBASE:0 × 5 + RAND:RESULT；过滤后 RESULT 恒 1，
-      // RAND:1 恒 0——按算式照写）
+      // RAND:1 恒 0——按算式照写
       era_tflag.add(402, lose_base(target, 0) * 5 + rand(com_result));
     } else if (result === 1) {
       // 助手・胸爱抚（无実行不可检查——COM5 支无結果検査行）
@@ -382,7 +382,7 @@ async function com201({ target, player, assi }, rand = default_rand) {
  * @property {string} label PRINTL 的怪物名
  * @property {(level: number, weak: boolean) => number} open_lose0 开战
  *   LOSEBASE:0（203-206 的体力枯竭 /=4 折减经 monster_lose0，weak =
- *   BASE:0 <= 0）
+ *   BASE:0 <= 0
  * @property {(level: number) => number} open_lose1 开战 LOSEBASE:1
  * @property {(level: number) => number} threshold 败北线（slave_point < 之即败北）
  * @property {[number|string, number|string]} extra_lose 败北追加
@@ -420,7 +420,7 @@ const MONSTER_CONFIGS = {
     label: '霉菌犬',
     open_lose0: (level, weak) => monster_lose0(level, weak),
     open_lose1: (level) => level * 20,
-    threshold: (level) => 2 * level, // IF RESULT < (2 * CFLAG:0:9)
+    threshold: (level) => 2 * level,
     extra_lose: ['level', 'level'], // [L9, L9]
     income: (lose0) => lose0 * 2,
     lose_no_stamina: '霉菌犬压着筋疲力尽的{t}扭动着腰。',
@@ -446,7 +446,7 @@ const MONSTER_CONFIGS = {
     label: '腐烂猪',
     open_lose0: (level, weak) => monster_lose0(idiv(level * 25, 10), weak),
     open_lose1: (level) => level * 20,
-    threshold: (level) => 4 * level, // IF RESULT < (4 * CFLAG:0:9)
+    threshold: (level) => 4 * level,
     extra_lose: ['level*2', 'level*2'],
     income: (lose0) => lose0 * 4,
     lose_no_stamina:
@@ -483,7 +483,7 @@ function monster_extra(cfg, level) {
 }
 
 // 999「暂时放过」的哨兵（与子指令失败 0 / 凌辱成立 1 区分——monster_com
-// 按它返回 0 作废整条指令，与 COM201 的放过出口一致）
+// 按它返回 0 作废整条指令，与 COM201 的放过出口一致
 const RETIRE = Symbol('MONSTER_RETIRE');
 
 /**
@@ -503,7 +503,7 @@ async function monster_insult_menu({ target, player, assi }, cfg, rand) {
     EraChara.get(target).cflag.get(42) !== 79;
   for (;;) {
     // 202–206 号指令共用此菜单，每个按钮自成一行，
-    // 按钮之间不补空行（#595）。
+    // 按钮之间不补空行。
     era.print('对哪里进行凌辱？');
     era.printButton('- 嘴巴', 0); // [0]（无条件）
     era.printButton('- 胸部', 1); // [1]（无条件）
@@ -551,7 +551,7 @@ async function monster_insult_menu({ target, player, assi }, cfg, rand) {
       era_tflag.add(402, cfg.income(lose_base(target, 0)) + rand(com_result));
     } else if (result === COLOSSEUM_PASS_KEY) {
       // 暂时放过：整条指令作废（monster_com 按 RETIRE 返回 0，
-      // 与 COM201 的放过出口一致）
+      // 与 COM201 的放过出口一致
       era.print(`${chara_name(MASTER)}${cfg.retire}`);
       await era.waitAnyKey();
       return RETIRE;
@@ -697,7 +697,7 @@ async function monster_ejaculation({ target }) {
     [1.0, 1.1, 1.2, 1.3, 1.4, 1.5][lust_level === -1 ? 5 : lust_level],
   );
   // SELECTCOM 倍率（キス=6 归零 / 背后位=21 / 肛交=27 / 手淫=30 /
-  // 口交=31 / 骑乘位=34 / 其余归零）
+  // 口交=31 / 骑乘位=34 / 其余归零
   if (selectcom === 6) {
     b = 0;
   } else if (selectcom === 21) {
@@ -845,7 +845,7 @@ async function com207({ target, player, assi }) {
 
   // —— 凌辱菜单（三个分支均尾调用 51 号指令）——
   for (;;) {
-    // 每个按钮自成一行，按钮之间不补空行（#595）
+    // 每个按钮自成一行，按钮之间不补空行
     era.print('把粘液灌到哪里？？');
     era.printButton('- 嘴巴', 0);
     if (!EraChara.get(target).talent.get(122)) {
@@ -916,7 +916,7 @@ com_able_family.register(200, async () => {
     return 0;
   }
   // 其余互斥装备（野外/兽奸/使役/触手/淋浴/新妻/浴室/羞耻——
-  // 54/89 与上表重复；重复检查无害）
+  // 54/89 与上表重复；重复检查无害
   if (tequip(54)) {
     return 0;
   }
@@ -986,7 +986,7 @@ for (const [com, min_level] of [
 }
 
 // —— 202–206 号指令注册（配置差异见 MONSTER_CONFIGS；206 独有的扩张经验块
-// 通过标记接入）——
+// 通过标记接入——
 for (const [com, cfg] of Object.entries(MONSTER_CONFIGS)) {
   com_family.register(Number(com), (com_context, rand) =>
     monster_com(com_context, Number(com), cfg, rand),
@@ -998,7 +998,7 @@ com_family.register(200, com200);
 com_family.register(201, com201);
 com_family.register(207, com207);
 
-// —— train_message_a/b 分支（#209 决定 6：族内消息由本族注册）——
+// —— train_message_a/b 分支（6：族内消息由本族注册）——
 
 /**
  * train_message_b_200：SELECTCOM == 200 的 B 文分支。
@@ -1018,7 +1018,7 @@ async function train_message_b_200() {
   }
 
   // 进入分支的服装前缀检查 CFLAG:40 的位 64/28，以及 CFLAG:42 是否 ≤ 50；
-  // ere/utils/clothtype-utils.js 的取值函数（#215）返回服装名字，
+  // ere/utils/clothtype-utils.js 的取值函数返回服装名字
   // 在此拼成整行，与 com0 的服装条件一致。
   const cloth_bits = EraChara.get(target).cflag.get(40);
   const special_type = EraChara.get(target).cflag.get(42);

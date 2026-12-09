@@ -1,5 +1,5 @@
 /**
- * @file 经验一览的渲染（juel-check.js 交互循环的首屏调用，issue #47）。
+ * @file 经验一览的渲染（juel-check.js 交互循环的首屏调用）。
  *
  * 切换角色的调用（临时换目标）归别的调用方（角色信息画面）；
  * juel-check.js 侧不带实参调用（= 当前目标），本文件以显式 cid 形参
@@ -7,7 +7,7 @@
  *
  * 初吻/初体验括号行的检查值语义：CFLAG:16（初吻对象）在角色生成路径
  * 置 -1；角色生成的 -1 置位实现前，未声明读值 undefined 经 `|| 0`
- * 当 0 处理（显示「[初吻对象：不明]」，黄金样本差异登记 #47）。
+ * 当 0 处理（显示「[初吻对象：不明]」，黄金样本差异登记）。
  *
  * 放在 train 域而不是 page/：首屏由 system/train/juel-check.js 的交互循环
  * 调用，系统层不该为了一屏渲染去 require 页面层；页面层的展示画面反过来
@@ -37,7 +37,7 @@ const EXP_NAME_LIMIT = 8;
 function kiss_bracket(cid) {
   const flag = EraChara.get(cid).cflag.get(16); // 未声明 → 按 0
   if (flag <= -1) {
-    return ''; // IF CFLAG:16 > -1
+    return '';
   }
   const partner = EraChara.get(cid).cstr.get(4) ?? '';
   if (flag === 0) {
@@ -89,7 +89,7 @@ function kiss_bracket(cid) {
 function first_experience_bracket(cid) {
   const flag = EraChara.get(cid).cflag.get(15);
   if (flag <= 0) {
-    return ''; // IF CFLAG:15 > 0
+    return '';
   }
   if (flag === 101) {
     return '[初体验对象：蠕虫]';
@@ -108,7 +108,7 @@ function first_experience_bracket(cid) {
   }
   const local = flag - 1;
   if (local === 0) {
-    // SAVESTR:0 = 魔王的存档名（#5 决议：callname 承载）
+    // SAVESTR:0 = 魔王的存档名（callname 承载）
     return `[初体验对象：${chara_name(0)}]`;
   }
   return `[初体验对象：${EraChara.get(cid).cstr.get(3) ?? ''}]`;
@@ -118,7 +118,7 @@ function first_experience_bracket(cid) {
  * show_info_exp：非零经验一览（4 列）+ 等级行 + 初吻/初体验括号行。
  *
  * 一览是「每行 4 项、每项名字格 + 右对齐数值格 + 间距格」的网格（24 列 =
- * 4 × (3 + 2 + 1)，列结构见 utils/text-grid.js）：列位置由格宽决定，不再用
+ * 4 × (3 + 2 + 1)，列结构见 utils/text-grid.js：列位置由格宽决定，不再用
  * 补位函数把字符串凑成定宽。
  *
  * @param {number} cid 调教目标
@@ -126,7 +126,7 @@ function first_experience_bracket(cid) {
 function show_info_exp(cid) {
   const cells = [];
   // 序号 0-81 逐项过（82 项固定上界——名字表的断档处
-  // EXP 恒 0，被零值检查跳过；ere 侧名字表缺的序号直接跳，等价）
+  // EXP 恒 0，被零值检查跳过；ere 侧名字表缺的序号直接跳，等价
   const keys = era.get('expkeys') || [];
   for (let id = 0; id < 82; id += 1) {
     if (!keys.includes(id)) {
@@ -134,10 +134,10 @@ function show_info_exp(cid) {
     }
     const value = EraChara.get(cid).exp.get(id);
     if (value === 0) {
-      continue; // SIF EXP:COUNT == 0 → CONTINUE
+      continue;
     }
     // 名字列宽 8 是原版 %SUBSTRING(EXPNAME,0,8)% 的截断（名字表里最长的
-    // 「调教自慰经验」正好 8 显示宽）；格内不再补位
+    // 「调教自慰经验」正好 8 显示宽；格内不再补位
     const name = era.get(`expname:${id}`) ?? '';
     cells.push(...name_value_cells(slice_display(name, EXP_NAME_LIMIT), value));
   }
@@ -163,7 +163,7 @@ function show_info_exp(cid) {
     total = lv * lv * 5 + lv * 5 - 10 + battle_exp;
   }
   // （SAVESTR:TARGET = 角色存档名，callname 承载；行首全角空格以
-  // \u3000 转义书写，见上方说明）
+  // \u3000 转义书写，见上方说明
   era.print(
     `\u3000${chara_name(cid)}当前是Lv${lv}，战斗经验值总计${total}点，本级经验：${battle_exp}/${need}`,
   );

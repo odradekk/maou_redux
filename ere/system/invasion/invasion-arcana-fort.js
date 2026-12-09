@@ -1,13 +1,13 @@
 /**
- * @file 圣灵骑士堡垒攻略（issue #470，阶段 5c Q13 侵略残余·3）。
+ * @file 圣灵骑士堡垒攻略（阶段 5c Q13 侵略残余·3）。
  *
  * 东南西北四门各一名圣灵骑士守将（FLAG:92 位掩码：&1 东·黑方片 / &2 南·
- * 银黑桃 / &4 西·白梅花 / &8 北·金红桃，预设号东 22 西 23 南 21 北 20）。
+ * 银黑桃 / &4 西·白梅花 / &8 北·金红桃，预设号东 22 西 23 南 21 北 20。
  * 玩家选一个奴隶去攻打：赢了俘虏对方入队、拿钱、拿牌（FLAG:92 置位）；
  * 四门全下（FLAG:92 == 15）后菜单只剩总结叙述。战斗本体是
- * ere/system/invasion/invasion-arcana-battle.js 的 arcana_battle（同一张工单一并实现）。
+ * ere/system/invasion/invasion-arcana-battle.js 的 arcana_battle（同一张一并实现）。
  *
- * 移植说明（有意保留的写法差异）：
+ * 实现说明（有意保留的写法差异）：
  *   - 勇者选择列表的非妊娠分支里，无效输入（RESULT < 0、越界）GOTO
  *     INPUT_LOOP1——跳进**妊娠出撃可**分支的循环头，列表改按无妊娠
  *     过滤重渲染、且后续选择也按该过滤
@@ -17,23 +17,23 @@
  *     **这两条检查与妊娠分支内的同款在
  *     EraElectron 都是引擎死路径**：列表项与 1000/999/1001 都以
  *     printButton 输出，引擎渲染层只回传本轮已打印按钮的快捷键，越界值
- *     根本送不到游戏代码（#130；page-invasion.js 的同款结论见
- *     test/page-invasion.test.js）。保留该写法不是为了实跑。
+ *     根本送不到游戏代码（page-invasion.js 的同款结论见
+ *     test/page-invasion.test.js。保留该写法不是为了实跑。
  *   - 候选行的 [可以攻击] 着色段（SETCOLOR 255,100,100）无引擎
  *     通道；条件 CFLAG:0 > 1 && COUNT != 0 对候选过滤（CFLAG:0 == 2）
  *     恒真，按恒真并入行文本。列宽对齐（%SAVESTR:COUNT,12,LEFT% 等）
  *     不镜像，page-select-target.js 的行文本先例。
  *   - TARGET = A_ARCANA 的全局换手被 wearing_cloth_able 的形参吸收
- *     （#5 决议第六条）；战斗侧 duel_attack 自管 target。
+ *战斗侧 duel_attack 自管 target。
  *   - SAVESTR:A = %NAME:A% 在 ere 侧是 no-op——
- *     callname:-1 已是名前（#5 决议；enter-enemy.js 文件头同款说明），
+ *     callname:-1 已是名前（enter-enemy.js 文件头同款说明）
  *     CSTR:1 照写。
  *   - A_ARCANA = CHARANUM - 1（敗北側同式）在扁平化
- *     模型（#21）下角色号 = 预设号，直接用 a_arcana（chara-custom.js
- *     char_append 先例）。
- *   - 跨域写一律走门面（#71；本文件属 invasion 域）：FLAG:92（era_flag.
+ *     模型下角色号 = 预设号，直接用 a_arcana（chara-custom.js
+ *     char_append 先例。
+ *   - 跨域写一律走门面（本文件属 invasion 域）：FLAG:92（era_flag.
  *     arcana_fort_stage）、MONEY/EX_FLAG:4444（era_flag.money /
- *     era_exflag.legit_money，#175 的镜像对）、CFLAG:1/状态、CFLAG:550/6/
+ *     era_exflag.legit_money，的镜像对、CFLAG:1/状态、CFLAG:550/6/
  *     15/CSTR:1/451-457（chara 门面）、ABL:31（train）、EXP:0/5/10
  *     （dungeon）、FLAG:1/2（game.event，狂王线败北清槽）、BASE:0/1
  *     （dungeon）。FLAG:5/60/500 只读。
@@ -65,14 +65,14 @@ const { arcana_battle } = require('#/system/invasion/invasion-arcana-battle');
 const { default_rand } = require('#/utils/numeric');
 const { SETTING_MASK } = require('#/data/setting-const');
 const { chara_name } = require('#/utils/callname-utils');
-/** 名字承载（#5 决议：SAVESTR:x ↔ callname:x:-1） */
+/** 名字承载（SAVESTR:x ↔ callname:x:-1）*/
 
 /** 每页候选数（#DIM NUM_PAGE = 26） */
 const NUM_PAGE = 26;
 
 /**
  * 勇者选择候选条件（非妊娠版比妊娠允许版多一条
- * TALENT:153 == 0）：状态 0/7 + 爱(85)或淫乱(76) + 种族(CFLAG:0) == 2 +
+ * TALENT:153 == 0：状态 0/7 + 爱(85)或淫乱(76) + 种族(CFLAG:0) == 2 +
  * 非魔王。开场侦察用同一条件、无妊娠项。
  * @param {number} cid 候选角色
  * @param {boolean} pregnant_ok 妊娠者可出击（GETBIT(FLAG:5,10)）
@@ -122,7 +122,7 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
     }
     if (stage === 14 || stage === 13 || stage === 11 || stage === 7) {
       // 捕獲３人：只剩一位（PRINT×N 接收尾的 PRINTW 是
-      // **同一条显示行**，ere 侧拼成一串再打一次）
+      // **同一条显示行**，ere 侧拼成一串再打一次
       let last_one = '';
       if ((stage & 1) === 0) {
         last_one += '黑方片';
@@ -202,7 +202,7 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
   era.print('要向哪个堡垒派遣刺客呢？必须打倒圣灵骑士才算胜利。');
   await era.waitAnyKey();
   // 已攻占的门不是按钮（PRINTL [*] 文本行），输入对应编号会被
-  // 引擎拒收（#130；文件头「引擎死路径」条）
+  // 引擎拒收（文件头「引擎死路径」条）
   if ((stage & 1) !== 0) {
     era.print('[*] - 东方堡垒（已攻占）');
   } else {

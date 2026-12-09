@@ -1,8 +1,8 @@
 /* eslint-disable no-irregular-whitespace, no-dupe-else-if */
 /**
- * @file 俱乐部性格口上 K10：EVENTTRAIN 主体 + 指令口上（issue #241）。
+ * @file 俱乐部性格口上 K10：EVENTTRAIN 主体 + 指令口上。
  *
- * 「口上存在标志」一档（EVENTTRAIN #PRI 置位、EVENTEND #LATER 清零）随 #859
+ * 「口上存在标志」一档（EVENTTRAIN #PRI 置位、EVENTEND #LATER 清零）
  * 删除：分发改由工厂按 `get_kojo_num` 的编号取实例，模块装没装就是标志本身。
  * == 头部七道检查（kojo_message_com_10，与 K3/K7 顺序不同） ==
  *
@@ -22,28 +22,28 @@
  * == ntr_koujo_k10 ==
  *
  * P 由外部调用方传入（K1/K3/K5/K7 同族先例），本文件内暂无调用点——与
- * 其余已实现的 K 文件同构现状，不属这张工单的缺陷。
+ * 其余已实现的 K 文件同构现状，不属本实现的缺陷。
  *
  * == 空台词槽 ==
  *
  * MUSEUM_KOUJO_K10（展品编号）、BANISHMENT_KOUJO_K10（处分号）、
  * GROTESQUE_KOUJO_K10（处分方式）都有未填写正文的台词档（哪些档为空见
- * 各函数头），这些档输出空行，不代填台词。
+ * 各函数头，这些档输出空行，不代填台词。
  *
- * SELL_MATURO_K0 成熟出售真身已随 #338 接通。
+ * SELL_MATURO_K0 成熟出售真身已 接通。
  *
- * == 口上子类（#856） ==
+ * == 口上子类 ==
  *
  * 文件末尾的 KojoK10 是口上基类（`ere/kojo/kojo-base.js`）的子类：钩子各自转交
  * 本文件的口上本体，注册进工厂后由 `run_kojo` 取实例执行。台词本体没有搬家
- * （#891/#892 迁 .kojo 时整体替换），本票只把「K10 在哪个时机说话」收成一张清单。
+ * （迁 .kojo 时整体替换），本票只把「K10 在哪个时机说话」收成一张清单。
  *
- * == 指令口上（#863） ==
+ * == 指令口上 ==
  *
  * 指令口上不再是一个按 SELECTCOM 逐段 if 的巨型函数：每个指令一个
  * `com_<编号>` 方法，由工厂的 `run_select_com` 按训练指令枚举
  * （`TRAIN_COMMAND` / `ADVANCED_TRAIN_COMMAND`）反查；头部检查收在
- * `header_checks()`，共用读取面由 `bind_ctx(rand)` 提供。模块导出的
+ * `header_checks`，共用读取面由 `bind_ctx(rand)` 提供。模块导出的
  * `kojo_message_com_10` 是薄壳，走基类模板方法（头部检查 → 指令方法）。
  *
  */
@@ -91,7 +91,7 @@ const k10_com_kojo = require('#/kojo/kojo-k10-club/com.kojo');
 
 // EVENTTRAIN NORMAL 档：调教开始时的口上。CFLAG:201 状态机——
 // 初调教（0）→ 魔族化仅一次（<5 且未魔族化）→ NTR 再捕获（>=1 &&
-// CFLAG:650==1）→ 屈服刻印 Lv1/2/3（各一次）→ 淫乱 → 爱慕 → 简易助手
+// CFLAG:650==1）→ 屈服刻印 Lv1/2/3（各一次→ 淫乱 → 爱慕 → 简易助手
 // 分支（NO:ASSI 直判 20/21/22）→ 二回目以降调 k10_kojo2。
 async function handle_train() {
   const target = era_flag.target;
@@ -115,14 +115,14 @@ async function handle_train() {
 
     if (EraChara.get(target).talent.get(314) == 9) {
       await k10_event_train_kojo['event-train-1']({ TARGET: target_name });
-      // 的两项 → 按钮（PR #53 通则，正文不写 [编号]；#572）
-      era.printButton('- 直不起来。', 0); // （「- 」属于正文）
+      // 的两项 → 按钮（正文不写 [编号]）
+      era.printButton('- 直不起来。', 0); // （「-」属于正文）
       era.printButton('- 就是这样才好。', 1);
       let result0;
       for (;;) {
         result0 = await era.input(); // $INPUT_LOOP / INPUT
         if (result0 < 0 || result0 > 1) {
-          continue; // GOTO INPUT_LOOP
+          continue;
         }
         break;
       }
@@ -131,10 +131,8 @@ async function handle_train() {
       } else if (result0 == 1) {
         await k10_event_train_kojo['event-train-3']({ TARGET: target_name });
       }
-      // CFLAG:201  = 1（变量语义：CFLAG 族，201）
       EraChara.get(target).cflag.set(201, 1);
 
-      // CFLAG:370  = 1（变量语义：CFLAG 族，370）
       EraChara.get(target).cflag.set(370, 1);
     } else {
       await k10_event_train_kojo['event-train-4']({
@@ -148,7 +146,7 @@ async function handle_train() {
       for (;;) {
         result1 = await era.input(); // $INPUT_LOOP1 / INPUT
         if (result1 < 0 || result1 > 1) {
-          continue; // GOTO INPUT_LOOP1
+          continue;
         }
         break;
       }
@@ -158,7 +156,6 @@ async function handle_train() {
         await k10_event_train_kojo['event-train-6']({ TARGET: target_name });
       }
     }
-    // CFLAG:201  = 1（变量语义：CFLAG 族，201）
     EraChara.get(target).cflag.set(201, 1);
     return 1;
   } else if (
@@ -171,7 +168,6 @@ async function handle_train() {
     era.drawLine();
     await k10_event_train_kojo['event-train-7']({ TARGET: target_name });
 
-    // CFLAG:370  = 2（变量语义：CFLAG 族，370）
     EraChara.get(target).cflag.set(370, 2);
     return 1;
   } else if (
@@ -188,7 +184,6 @@ async function handle_train() {
         TARGET: target_name,
       });
 
-      // CFLAG:650  = 0（变量语义：CFLAG 族，650）
       EraChara.get(target).cflag.set(650, 0);
     } else {
       era.drawLine();
@@ -197,7 +192,6 @@ async function handle_train() {
         TARGET: target_name,
       });
 
-      // CFLAG:650  = 0（变量语义：CFLAG 族，650）
       EraChara.get(target).cflag.set(650, 0);
     }
     return 1;
@@ -210,7 +204,6 @@ async function handle_train() {
       TARGET: target_name,
       PLAYER: player_name,
     });
-    // CFLAG:201  = 2（变量语义：CFLAG 族，201）
     EraChara.get(target).cflag.set(201, 2);
     return 1;
   } else if (
@@ -222,7 +215,6 @@ async function handle_train() {
       TARGET: target_name,
       PLAYER: player_name,
     });
-    // CFLAG:201  = 3（变量语义：CFLAG 族，201）
     EraChara.get(target).cflag.set(201, 3);
     return 1;
   } else if (
@@ -232,7 +224,6 @@ async function handle_train() {
   ) {
     era.drawLine();
     await k10_event_train_kojo['event-train-12']({ TARGET: target_name });
-    // CFLAG:201  = 4（变量语义：CFLAG 族，201）
     EraChara.get(target).cflag.set(201, 4);
     return 1;
   } else if (
@@ -251,7 +242,6 @@ async function handle_train() {
     } else {
       await k10_event_train_kojo['event-train-15']({ TARGET: target_name });
     }
-    // CFLAG:201  = 5（变量语义：CFLAG 族，201）
     EraChara.get(target).cflag.set(201, 5);
     return 1;
   } else if (
@@ -269,7 +259,6 @@ async function handle_train() {
       } else {
         await k10_event_train_kojo['event-train-18']({ TARGET: target_name });
       }
-      // CFLAG:201  = 6（变量语义：CFLAG 族，201）
       EraChara.get(target).cflag.set(201, 6);
       return 1;
     } else if (EraChara.get(target).cflag.get(370) == 2) {
@@ -279,7 +268,6 @@ async function handle_train() {
       } else {
         await k10_event_train_kojo['event-train-21']({ TARGET: target_name });
       }
-      // CFLAG:201  = 6（变量语义：CFLAG 族，201）
       EraChara.get(target).cflag.set(201, 6);
       return 1;
     } else {
@@ -287,7 +275,6 @@ async function handle_train() {
         TARGET: target_name,
         PLAYER: player_name,
       });
-      // CFLAG:201  = 6（变量语义：CFLAG 族，201）
       EraChara.get(target).cflag.set(201, 6);
       return 1;
     }
@@ -302,7 +289,6 @@ async function handle_train() {
       TARGET: target_name,
       PLAYER: player_name,
     });
-    // CFLAG:201  = 7（变量语义：CFLAG 族，201）
     EraChara.get(target).cflag.set(201, 7);
     return 1;
   } else if (
@@ -318,7 +304,6 @@ async function handle_train() {
         TARGET: target_name,
         PLAYER: player_name,
       });
-      // CFLAG:201  = 8（变量语义：CFLAG 族，201）
       EraChara.get(target).cflag.set(201, 8);
       return 1;
     } else if (EraChara.get(target).cflag.get(370) == 2) {
@@ -326,12 +311,10 @@ async function handle_train() {
         TARGET: target_name,
         PLAYER: player_name,
       });
-      // CFLAG:201  = 8（变量语义：CFLAG 族，201）
       EraChara.get(target).cflag.set(201, 8);
       return 1;
     } else {
       await k10_event_train_kojo['event-train-26']({ TARGET: target_name });
-      // CFLAG:201  = 8（变量语义：CFLAG 族，201）
       EraChara.get(target).cflag.set(201, 8);
       return 1;
     }
@@ -341,7 +324,6 @@ async function handle_train() {
   ) {
     era.drawLine();
     await k10_event_train_kojo['event-train-27']({ TARGET: target_name });
-    // CFLAG:201  = 9（变量语义：CFLAG 族，201）
     EraChara.get(target).cflag.set(201, 9);
     return 1;
   } else if (EraChara.get(target).talent.get(9) == 1) {
@@ -363,7 +345,6 @@ async function handle_train() {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:202  = 2（变量语义：CFLAG 族，202）
         EraChara.get(target).cflag.set(202, 2);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -374,21 +355,19 @@ async function handle_train() {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:202  = 2（变量语义：CFLAG 族，202）
         EraChara.get(target).cflag.set(202, 2);
       } else {
         await k10_event_train_kojo['event-train-30']({
           ASSISTANT: assi_name,
           TARGET: target_name,
         });
-        // CFLAG:202  = 1（变量语义：CFLAG 族，202）
         EraChara.get(target).cflag.set(202, 1);
       }
       return 1;
     } else if (
       // `CFLAG:202 == 1 && FLAG:7 == 2 && TALENT:85 == 1 || TALENT:76 == 1`
       // 同层混写：旧引擎的 && 与 || 同优先级、左结合，读作
-      // `(三项 && ) || 淫乱`——`||` 之后没有 `&&`，两种读法同值（#517）。
+      // `(三项 && ) || 淫乱`——`||` 之后没有 `&&`，两种读法同值。
       // 本文件另两处同形（202/203/204 三阶）。
       (EraChara.get(target).cflag.get(202) == 1 &&
         era_flag.kojo_switch == 2 &&
@@ -400,14 +379,12 @@ async function handle_train() {
           ASSISTANT: assi_name,
           TARGET: target_name,
         });
-        // CFLAG:202  = 2（变量语义：CFLAG 族，202）
         EraChara.get(target).cflag.set(202, 2);
       } else if (EraChara.get(target).talent.get(76) == 1) {
         await k10_event_train_kojo['event-train-32']({
           ASSISTANT: assi_name,
           TARGET: target_name,
         });
-        // CFLAG:202  = 2（变量语义：CFLAG 族，202）
         EraChara.get(target).cflag.set(202, 2);
       }
       return 1;
@@ -448,7 +425,6 @@ async function handle_train() {
           ASSISTANT: assi_name,
           TARGET: target_name,
         });
-        // CFLAG:203  = 2（变量语义：CFLAG 族，203）
         EraChara.get(target).cflag.set(203, 2);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -459,14 +435,12 @@ async function handle_train() {
           PLAYER: player_name,
           ASSISTANT: assi_name,
         });
-        // CFLAG:203  = 2（变量语义：CFLAG 族，203）
         EraChara.get(target).cflag.set(203, 2);
       } else {
         await k10_event_train_kojo['event-train-38']({
           ASSISTANT: assi_name,
           TARGET: target_name,
         });
-        // CFLAG:203  = 1（变量语义：CFLAG 族，203）
         EraChara.get(target).cflag.set(203, 1);
       }
       return 1;
@@ -481,14 +455,12 @@ async function handle_train() {
           ASSISTANT: assi_name,
           TARGET: target_name,
         });
-        // CFLAG:203  = 2（变量语义：CFLAG 族，203）
         EraChara.get(target).cflag.set(203, 2);
       } else if (EraChara.get(target).talent.get(76) == 1) {
         await k10_event_train_kojo['event-train-40']({
           TARGET: target_name,
           ASSISTANT: assi_name,
         });
-        // CFLAG:203  = 2（变量语义：CFLAG 族，203）
         EraChara.get(target).cflag.set(203, 2);
       }
       return 1;
@@ -529,7 +501,6 @@ async function handle_train() {
           ASSISTANT: assi_name,
           PLAYER: player_name,
         });
-        // CFLAG:204  = 2（变量语义：CFLAG 族，204）
         EraChara.get(target).cflag.set(204, 2);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -541,7 +512,6 @@ async function handle_train() {
           TARGET: target_name,
           TIME_WORD: time_word,
         });
-        // CFLAG:204  = 2（变量语义：CFLAG 族，204）
         EraChara.get(target).cflag.set(204, 2);
       } else {
         await k10_event_train_kojo['event-train-46']({
@@ -549,7 +519,6 @@ async function handle_train() {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:204  = 1（变量语义：CFLAG 族，204）
         EraChara.get(target).cflag.set(204, 1);
       }
       return 1;
@@ -566,7 +535,6 @@ async function handle_train() {
           TIME_WORD: time_word,
         });
 
-        // CFLAG:204  = 2（变量语义：CFLAG 族，204）
         EraChara.get(target).cflag.set(204, 2);
       } else if (EraChara.get(target).talent.get(76) == 1) {
         await k10_event_train_kojo['event-train-48']({
@@ -574,7 +542,6 @@ async function handle_train() {
           ASSISTANT: assi_name,
           TARGET: target_name,
         });
-        // CFLAG:204  = 2（变量语义：CFLAG 族，204）
         EraChara.get(target).cflag.set(204, 2);
       }
       return 1;
@@ -880,7 +847,7 @@ async function handle_end() {
 }
 
 /**
- * 指令口上共用的读取面（#863）：各 com_<编号> 方法按需取用。
+ * 指令口上共用的读取面：各 com_<编号> 方法按需取用。
  *
  * 与原巨型函数开头的局部变量同义，只是每次调用取一次当前状态。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -905,7 +872,7 @@ function bind_ctx(rand) {
 
 /**
  * dog_kojo_10：兽奸PLAY专用口上（TEQUIP:89 时由 kojo_message_com_10
- * 头部检查岔入）。全篇为未填写正文的模板骨架（与 K9 的 dog_kojo_9 相同），
+ * 头部检查岔入）。全篇为未填写正文的模板骨架（与 K9 的 dog_kojo_9 相同，
  * 输出语句全部落为空字符串；爱抚 CFLAG:301 起的分支状态机与
  * kojo_message_com_10 同构，计数器照常推进。
  */
@@ -920,7 +887,6 @@ async function dog_kojo_10(rand) {
       } else {
         await era.printAndWait('');
       }
-      // CFLAG:301  = 1（变量语义：CFLAG 族，301）
       EraChara.get(target).cflag.set(301, 1);
       return 0;
     } else {
@@ -929,42 +895,36 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(301) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:301  = 7（变量语义：CFLAG 族，301）
         EraChara.get(target).cflag.set(301, 7);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:301  = 6（变量语义：CFLAG 族，301）
         EraChara.get(target).cflag.set(301, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:301  = 5（变量语义：CFLAG 族，301）
         EraChara.get(target).cflag.set(301, 5);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:301  = 4（变量语义：CFLAG 族，301）
         EraChara.get(target).cflag.set(301, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 2 &&
         (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:301  = 3（变量语义：CFLAG 族，301）
         EraChara.get(target).cflag.set(301, 3);
       } else if (
         EraChara.get(target).mark.get(2) <= 1 &&
         (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:301  = 2（变量语义：CFLAG 族，301）
         EraChara.get(target).cflag.set(301, 2);
       }
       return 0;
@@ -978,7 +938,6 @@ async function dog_kojo_10(rand) {
       } else {
         await era.printAndWait('');
       }
-      // CFLAG:302  = 1（变量语义：CFLAG 族，302）
       EraChara.get(target).cflag.set(302, 1);
       return 0;
     } else {
@@ -987,35 +946,30 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(302) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:302  = 6（变量语义：CFLAG 族，302）
         EraChara.get(target).cflag.set(302, 6);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:302  = 5（变量语义：CFLAG 族，302）
         EraChara.get(target).cflag.set(302, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:302  = 4（变量语义：CFLAG 族，302）
         EraChara.get(target).cflag.set(302, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:302  = 3（变量语义：CFLAG 族，302）
         EraChara.get(target).cflag.set(302, 3);
       } else if (
         EraChara.get(target).cflag.get(302) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await era.printAndWait('');
-        // CFLAG:302  = 2（变量语义：CFLAG 族，302）
         EraChara.get(target).cflag.set(302, 2);
       }
       return 0;
@@ -1029,7 +983,6 @@ async function dog_kojo_10(rand) {
       } else {
         await era.printAndWait('');
       }
-      // CFLAG:TARGET:306  = 1（变量语义：CFLAG 族，TARGET:306）
       EraChara.get(target).cflag.set(306, 1);
       return 0;
     } else {
@@ -1038,35 +991,30 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(306) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:306  = 6（变量语义：CFLAG 族，306）
         EraChara.get(target).cflag.set(306, 6);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(306) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:306  = 5（变量语义：CFLAG 族，306）
         EraChara.get(target).cflag.set(306, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(306) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:306  = 4（变量语义：CFLAG 族，306）
         EraChara.get(target).cflag.set(306, 4);
       } else if (
         EraChara.get(target).abl.get(1) >= 3 &&
         (EraChara.get(target).cflag.get(306) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:306  = 3（变量语义：CFLAG 族，306）
         EraChara.get(target).cflag.set(306, 3);
       } else if (
         EraChara.get(target).cflag.get(306) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await era.printAndWait('');
-        // CFLAG:306  = 2（变量语义：CFLAG 族，306）
         EraChara.get(target).cflag.set(306, 2);
       }
       return 0;
@@ -1087,7 +1035,6 @@ async function dog_kojo_10(rand) {
       } else {
         await era.printAndWait('');
       }
-      // CFLAG:307  = 1（变量语义：CFLAG 族，307）
       EraChara.get(target).cflag.set(307, 1);
       return 0;
     } else if (EraChara.get(target).cflag.get(307) == 0) {
@@ -1100,7 +1047,6 @@ async function dog_kojo_10(rand) {
       } else {
         await era.printAndWait('');
       }
-      // CFLAG:307  = 1（变量语义：CFLAG 族，307）
       EraChara.get(target).cflag.set(307, 1);
       return 0;
     } else {
@@ -1109,35 +1055,30 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(307) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:307  = 6（变量语义：CFLAG 族，307）
         EraChara.get(target).cflag.set(307, 6);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:307  = 5（变量语义：CFLAG 族，307）
         EraChara.get(target).cflag.set(307, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:307  = 4（变量语义：CFLAG 族，307）
         EraChara.get(target).cflag.set(307, 4);
       } else if (
         EraChara.get(target).abl.get(10) >= 2 &&
         (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:307  = 3（变量语义：CFLAG 族，307）
         EraChara.get(target).cflag.set(307, 3);
       } else if (
         EraChara.get(target).cflag.get(307) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await era.printAndWait('');
-        // CFLAG:307  = 2（变量语义：CFLAG 族，307）
         EraChara.get(target).cflag.set(307, 2);
       }
       return 0;
@@ -1155,7 +1096,6 @@ async function dog_kojo_10(rand) {
       } else {
         await era.printAndWait('');
       }
-      // CFLAG:TARGET:310  = 1（变量语义：CFLAG 族，TARGET:310）
       EraChara.get(target).cflag.set(310, 1);
       return 0;
     } else {
@@ -1164,35 +1104,30 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(310) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:310  = 6（变量语义：CFLAG 族，310）
         EraChara.get(target).cflag.set(310, 6);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:310  = 5（变量语义：CFLAG 族，310）
         EraChara.get(target).cflag.set(310, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:310  = 4（变量语义：CFLAG 族，310）
         EraChara.get(target).cflag.set(310, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:310  = 3（变量语义：CFLAG 族，310）
         EraChara.get(target).cflag.set(310, 3);
       } else if (
         EraChara.get(target).cflag.get(310) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await era.printAndWait('');
-        // CFLAG:310  = 2（变量语义：CFLAG 族，310）
         EraChara.get(target).cflag.set(310, 2);
       }
       return 0;
@@ -1222,7 +1157,6 @@ async function dog_kojo_10(rand) {
           await era.printAndWait('');
         }
       }
-      // CFLAG:322  = 1（变量语义：CFLAG 族，322）
       EraChara.get(target).cflag.set(322, 1);
       return 0;
     } else {
@@ -1237,7 +1171,6 @@ async function dog_kojo_10(rand) {
         } else {
           await era.printAndWait('');
         }
-        // CFLAG:322  = 7（变量语义：CFLAG 族，322）
         EraChara.get(target).cflag.set(322, 7);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -1250,7 +1183,6 @@ async function dog_kojo_10(rand) {
         } else {
           await era.printAndWait('');
         }
-        // CFLAG:322  = 6（变量语义：CFLAG 族，322）
         EraChara.get(target).cflag.set(322, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -1263,7 +1195,6 @@ async function dog_kojo_10(rand) {
         } else {
           await era.printAndWait('');
         }
-        // CFLAG:322  = 5（变量语义：CFLAG 族，322）
         EraChara.get(target).cflag.set(322, 5);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -1271,14 +1202,12 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:322  = 4（变量语义：CFLAG 族，322）
         EraChara.get(target).cflag.set(322, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:322  = 3（变量语义：CFLAG 族，322）
         EraChara.get(target).cflag.set(322, 3);
       } else if (
         EraChara.get(target).cflag.get(322) <= 1 ||
@@ -1286,7 +1215,6 @@ async function dog_kojo_10(rand) {
       ) {
         await era.printAndWait('');
 
-        // CFLAG:322  = 2（变量语义：CFLAG 族，322）
         EraChara.get(target).cflag.set(322, 2);
       }
       return 0;
@@ -1304,7 +1232,6 @@ async function dog_kojo_10(rand) {
       } else {
         await era.printAndWait('');
       }
-      // CFLAG:TARGET:328  = 1（变量语义：CFLAG 族，TARGET:328）
       EraChara.get(target).cflag.set(328, 1);
       return 0;
     } else {
@@ -1318,7 +1245,6 @@ async function dog_kojo_10(rand) {
         } else {
           await era.printAndWait('');
         }
-        // CFLAG:328  = 7（变量语义：CFLAG 族，328）
         EraChara.get(target).cflag.set(328, 7);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -1330,7 +1256,6 @@ async function dog_kojo_10(rand) {
         } else {
           await era.printAndWait('');
         }
-        // CFLAG:328  = 6（变量语义：CFLAG 族，328）
         EraChara.get(target).cflag.set(328, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -1342,28 +1267,24 @@ async function dog_kojo_10(rand) {
         } else {
           await era.printAndWait('');
         }
-        // CFLAG:328  = 5（变量语义：CFLAG 族，328）
         EraChara.get(target).cflag.set(328, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:328  = 4（变量语义：CFLAG 族，328）
         EraChara.get(target).cflag.set(328, 4);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:328  = 3（变量语义：CFLAG 族，328）
         EraChara.get(target).cflag.set(328, 3);
       } else if (
         EraChara.get(target).cflag.get(328) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await era.printAndWait('');
-        // CFLAG:328  = 2（变量语义：CFLAG 族，328）
         EraChara.get(target).cflag.set(328, 2);
       }
       return 0;
@@ -1381,7 +1302,6 @@ async function dog_kojo_10(rand) {
       } else {
         await era.printAndWait('');
       }
-      // CFLAG:TARGET:331  = 1（变量语义：CFLAG 族，TARGET:331）
       EraChara.get(target).cflag.set(331, 1);
       return 0;
     } else {
@@ -1395,7 +1315,6 @@ async function dog_kojo_10(rand) {
         } else {
           await era.printAndWait('');
         }
-        // CFLAG:331  = 7（变量语义：CFLAG 族，331）
         EraChara.get(target).cflag.set(331, 7);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -1407,7 +1326,6 @@ async function dog_kojo_10(rand) {
         } else {
           await era.printAndWait('');
         }
-        // CFLAG:331  = 6（变量语义：CFLAG 族，331）
         EraChara.get(target).cflag.set(331, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -1419,7 +1337,6 @@ async function dog_kojo_10(rand) {
         } else {
           await era.printAndWait('');
         }
-        // CFLAG:331  = 5（变量语义：CFLAG 族，331）
         EraChara.get(target).cflag.set(331, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -1427,21 +1344,18 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:331  = 4（变量语义：CFLAG 族，331）
         EraChara.get(target).cflag.set(331, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:331  = 3（变量语义：CFLAG 族，331）
         EraChara.get(target).cflag.set(331, 3);
       } else if (
         EraChara.get(target).cflag.get(331) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await era.printAndWait('');
-        // CFLAG:331  = 2（变量语义：CFLAG 族，331）
         EraChara.get(target).cflag.set(331, 2);
       }
       return 0;
@@ -1459,7 +1373,6 @@ async function dog_kojo_10(rand) {
       } else {
         await era.printAndWait('');
       }
-      // CFLAG:TARGET:332  = 1（变量语义：CFLAG 族，TARGET:332）
       EraChara.get(target).cflag.set(332, 1);
       return 0;
     } else {
@@ -1469,7 +1382,6 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(332) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:332  = 7（变量语义：CFLAG 族，332）
         EraChara.get(target).cflag.set(332, 7);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -1477,14 +1389,12 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(332) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:332  = 6（变量语义：CFLAG 族，332）
         EraChara.get(target).cflag.set(332, 6);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(332) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:332  = 5（变量语义：CFLAG 族，332）
         EraChara.get(target).cflag.set(332, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -1493,7 +1403,6 @@ async function dog_kojo_10(rand) {
       ) {
         await era.print('');
         await era.printAndWait('');
-        // CFLAG:332  = 4（变量语义：CFLAG 族，332）
         EraChara.get(target).cflag.set(332, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -1501,14 +1410,12 @@ async function dog_kojo_10(rand) {
       ) {
         await era.print('');
         await era.printAndWait('');
-        // CFLAG:332  = 3（变量语义：CFLAG 族，332）
         EraChara.get(target).cflag.set(332, 3);
       } else if (
         EraChara.get(target).cflag.get(332) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await era.printAndWait('');
-        // CFLAG:332  = 2（变量语义：CFLAG 族，332）
         EraChara.get(target).cflag.set(332, 2);
       }
       return 0;
@@ -1538,7 +1445,6 @@ async function dog_kojo_10(rand) {
           await era.printAndWait('');
         }
       }
-      // CFLAG:TARGET:335  = 1（变量语义：CFLAG 族，TARGET:335）
       EraChara.get(target).cflag.set(335, 1);
       return 0;
     } else {
@@ -1553,7 +1459,6 @@ async function dog_kojo_10(rand) {
         } else {
           await era.printAndWait('');
         }
-        // CFLAG:335  = 7（变量语义：CFLAG 族，335）
         EraChara.get(target).cflag.set(335, 7);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -1568,7 +1473,6 @@ async function dog_kojo_10(rand) {
         } else {
           await era.printAndWait('');
         }
-        // CFLAG:335  = 6（变量语义：CFLAG 族，335）
         EraChara.get(target).cflag.set(335, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -1583,7 +1487,6 @@ async function dog_kojo_10(rand) {
         } else {
           await era.printAndWait('');
         }
-        // CFLAG:335  = 5（变量语义：CFLAG 族，335）
         EraChara.get(target).cflag.set(335, 5);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -1599,7 +1502,6 @@ async function dog_kojo_10(rand) {
         } else {
           await era.printAndWait('');
         }
-        // CFLAG:335  = 4（变量语义：CFLAG 族，335）
         EraChara.get(target).cflag.set(335, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -1607,14 +1509,12 @@ async function dog_kojo_10(rand) {
       ) {
         await era.print('');
         await era.printAndWait('');
-        // CFLAG:335  = 3（变量语义：CFLAG 族，335）
         EraChara.get(target).cflag.set(335, 3);
       } else if (
         EraChara.get(target).cflag.get(335) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await era.printAndWait('');
-        // CFLAG:335  = 2（变量语义：CFLAG 族，335）
         EraChara.get(target).cflag.set(335, 2);
       }
       return 0;
@@ -1628,7 +1528,6 @@ async function dog_kojo_10(rand) {
       } else {
         await era.printAndWait('');
       }
-      // CFLAG:TARGET:338  = 1（变量语义：CFLAG 族，TARGET:338）
       EraChara.get(target).cflag.set(338, 1);
       return 0;
     } else {
@@ -1638,7 +1537,6 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(338) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:338  = 6（变量语义：CFLAG 族，338）
         EraChara.get(target).cflag.set(338, 6);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -1646,7 +1544,6 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:338  = 5（变量语义：CFLAG 族，338）
         EraChara.get(target).cflag.set(338, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -1654,21 +1551,18 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.print('');
-        // CFLAG:338  = 4（变量语义：CFLAG 族，338）
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:338  = 3（变量语义：CFLAG 族，338）
         EraChara.get(target).cflag.set(338, 3);
       } else if (
         EraChara.get(target).cflag.get(338) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await era.printAndWait('');
-        // CFLAG:338  = 2（变量语义：CFLAG 族，338）
         EraChara.get(target).cflag.set(338, 2);
       }
       return 0;
@@ -1686,7 +1580,6 @@ async function dog_kojo_10(rand) {
       } else {
         await era.printAndWait('');
       }
-      // CFLAG:TARGET:344  = 1（变量语义：CFLAG 族，TARGET:344）
       EraChara.get(target).cflag.set(344, 1);
       return 0;
     } else {
@@ -1695,7 +1588,6 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(344) <= 9 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:TARGET:344  = 10（变量语义：CFLAG 族，TARGET:344）
         EraChara.get(target).cflag.set(344, 10);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -1703,7 +1595,6 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(344) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:TARGET:344  = 9（变量语义：CFLAG 族，TARGET:344）
         EraChara.get(target).cflag.set(344, 9);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -1711,14 +1602,12 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(344) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:TARGET:344  = 8（变量语义：CFLAG 族，TARGET:344）
         EraChara.get(target).cflag.set(344, 8);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(344) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:TARGET:344  = 7（变量语义：CFLAG 族，TARGET:344）
         EraChara.get(target).cflag.set(344, 7);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -1726,7 +1615,6 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(344) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:TARGET:344  = 6（变量语义：CFLAG 族，TARGET:344）
         EraChara.get(target).cflag.set(344, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -1734,28 +1622,24 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(344) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:TARGET:344  = 5（变量语义：CFLAG 族，TARGET:344）
         EraChara.get(target).cflag.set(344, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(344) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:TARGET:344  = 4（变量语义：CFLAG 族，TARGET:344）
         EraChara.get(target).cflag.set(344, 4);
       } else if (
         EraChara.get(target).abl.get(21) >= 3 &&
         (EraChara.get(target).cflag.get(344) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await era.printAndWait('');
-        // CFLAG:TARGET:344  = 3（变量语义：CFLAG 族，TARGET:344）
         EraChara.get(target).cflag.set(344, 3);
       } else if (
         EraChara.get(target).cflag.get(344) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await era.printAndWait('');
-        // CFLAG:TARGET:344  = 2（变量语义：CFLAG 族，TARGET:344）
         EraChara.get(target).cflag.set(344, 2);
       }
       return 0;
@@ -1769,28 +1653,24 @@ async function dog_kojo_10(rand) {
       (EraChara.get(target).cflag.get(338) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
-      // CFLAG:444  = 4（变量语义：CFLAG 族，444）
       EraChara.get(target).cflag.set(444, 4);
     } else if (
       EraChara.get(target).talent.get(76) == 1 &&
       (EraChara.get(target).cflag.get(338) < 3 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
-      // CFLAG:444  = 3（变量语义：CFLAG 族，444）
       EraChara.get(target).cflag.set(444, 3);
     } else if (
       EraChara.get(target).talent.get(85) == 1 &&
       (EraChara.get(target).cflag.get(338) < 2 || era_flag.kojo_switch == 2)
     ) {
       await era.printAndWait('');
-      // CFLAG:444  = 2（变量语义：CFLAG 族，444）
       EraChara.get(target).cflag.set(444, 2);
     } else if (
       EraChara.get(target).cflag.get(444) < 1 ||
       era_flag.kojo_switch == 2
     ) {
       await era.printAndWait('');
-      // CFLAG:444  = 1（变量语义：CFLAG 族，444）
       EraChara.get(target).cflag.set(444, 1);
     }
     return 0;
@@ -1809,7 +1689,6 @@ async function dog_kojo_10(rand) {
           await era.printAndWait('');
         }
       }
-      // CFLAG:357  = 1（变量语义：CFLAG 族，357）
       EraChara.get(target).cflag.set(357, 1);
       return 0;
     } else {
@@ -1820,7 +1699,6 @@ async function dog_kojo_10(rand) {
             era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait('');
-          // CFLAG:357  = 5（变量语义：CFLAG 族，357）
           EraChara.get(target).cflag.set(357, 5);
         } else if (
           EraChara.get(target).talent.get(76) == 1 &&
@@ -1828,7 +1706,6 @@ async function dog_kojo_10(rand) {
             era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait('');
-          // CFLAG:357  = 4（变量语义：CFLAG 族，357）
           EraChara.get(target).cflag.set(357, 4);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -1836,14 +1713,12 @@ async function dog_kojo_10(rand) {
             era_flag.kojo_switch == 2)
         ) {
           await era.printAndWait('');
-          // CFLAG:357  = 3（变量语义：CFLAG 族，357）
           EraChara.get(target).cflag.set(357, 3);
         } else if (
           EraChara.get(target).cflag.get(357) <= 1 ||
           era_flag.kojo_switch == 2
         ) {
           await era.printAndWait('');
-          // CFLAG:357  = 2（变量语义：CFLAG 族，357）
           EraChara.get(target).cflag.set(357, 2);
         }
       }
@@ -1910,7 +1785,6 @@ async function kojo_message_palamcng_10(rand) {
         await k10_palamcng_kojo['palamcng-4']();
       }
     }
-    // CFLAG:TARGET:221  = 1（变量语义：CFLAG 族，TARGET:221）
     EraChara.get(target).cflag.set(221, 1);
   }
 
@@ -1930,7 +1804,6 @@ async function kojo_message_palamcng_10(rand) {
         await k10_palamcng_kojo['palamcng-8']({ TARGET: target_name });
       }
     }
-    // CFLAG:222  = 1（变量语义：CFLAG 族，222）
     EraChara.get(target).cflag.set(222, 1);
   }
 
@@ -1942,7 +1815,6 @@ async function kojo_message_palamcng_10(rand) {
     } else {
       await k10_palamcng_kojo['palamcng-10']();
     }
-    // CFLAG:223  = 1（变量语义：CFLAG 族，223）
     EraChara.get(target).cflag.set(223, 1);
   }
 
@@ -1954,7 +1826,6 @@ async function kojo_message_palamcng_10(rand) {
     } else {
       await k10_palamcng_kojo['palamcng-12']();
     }
-    // CFLAG:224  = 1（变量语义：CFLAG 族，224）
     EraChara.get(target).cflag.set(224, 1);
   }
 
@@ -1973,7 +1844,6 @@ async function kojo_message_palamcng_10(rand) {
         PLAYER: player_name,
       });
     }
-    // CFLAG:225  = 1（变量语义：CFLAG 族，225）
     EraChara.get(target).cflag.set(225, 1);
   }
 
@@ -1988,7 +1858,6 @@ async function kojo_message_palamcng_10(rand) {
     } else {
       await k10_palamcng_kojo['palamcng-17']({ TARGET: target_name });
     }
-    // CFLAG:TARGET:226  = 1（变量语义：CFLAG 族，TARGET:226）
     EraChara.get(target).cflag.set(226, 1);
   } else if (
     EraChara.get(target).nowex.get(1) > 0 &&
@@ -2020,7 +1889,6 @@ async function kojo_message_palamcng_10(rand) {
     } else {
       await k10_palamcng_kojo['palamcng-23']({ TARGET: target_name });
     }
-    // CFLAG:227  = 1（变量语义：CFLAG 族，227）
     EraChara.get(target).cflag.set(227, 1);
   } else if (
     EraChara.get(target).nowex.get(2) > 0 &&
@@ -2044,7 +1912,6 @@ async function kojo_message_palamcng_10(rand) {
     } else {
       await k10_palamcng_kojo['palamcng-28']({ TARGET: target_name });
     }
-    // CFLAG:TARGET:228  = 1（变量语义：CFLAG 族，TARGET:228）
     EraChara.get(target).cflag.set(228, 1);
   }
 
@@ -2082,7 +1949,6 @@ async function kojo_message_palamcng_10(rand) {
         await k10_palamcng_kojo['palamcng-34']({ TARGET: target_name });
       }
     }
-    // CFLAG:TARGET:229  = 1（变量语义：CFLAG 族，TARGET:229）
     EraChara.get(target).cflag.set(229, 1);
   }
 }
@@ -2129,7 +1995,6 @@ async function kojo_message_markcng_10(rand) {
     } else {
       await k10_markcng_kojo['markcng-2']({ TARGET: target_name });
     }
-    // CFLAG:297  = 1（变量语义：CFLAG 族，297）
     EraChara.get(target).cflag.set(297, 1);
   }
 
@@ -2139,13 +2004,11 @@ async function kojo_message_markcng_10(rand) {
     } else {
       await k10_markcng_kojo['markcng-4']({ TARGET: target_name });
     }
-    // CFLAG:298  = 1（变量语义：CFLAG 族，298）
     EraChara.get(target).cflag.set(298, 1);
   }
 
   if (era_tflag.get(24) == 3 && EraChara.get(target).cflag.get(299) == 0) {
     await k10_markcng_kojo['markcng-5']({ TARGET: target_name });
-    // CFLAG:299  = 1（变量语义：CFLAG 族，299）
     EraChara.get(target).cflag.set(299, 1);
   }
 
@@ -2155,7 +2018,6 @@ async function kojo_message_markcng_10(rand) {
     } else {
       await k10_markcng_kojo['markcng-7']();
     }
-    // CFLAG:300  = 1（变量语义：CFLAG 族，300）
     EraChara.get(target).cflag.set(300, 1);
   }
 }
@@ -2243,7 +2105,6 @@ async function self_kojo_k10(ctx, rand) {
         );
 
         await k10_self_kojo['self-13']({ TARGET: target_name });
-        // CFLAG:261  = 7（变量语义：CFLAG 族，261）
         EraChara.get(target).cflag.set(261, 7);
       } else if (
         EraChara.get(target).talent.get(85) &&
@@ -2256,14 +2117,12 @@ async function self_kojo_k10(ctx, rand) {
         );
 
         await k10_self_kojo['self-15']({ TARGET: target_name });
-        // CFLAG:261  = 6（变量语义：CFLAG 族，261）
         EraChara.get(target).cflag.set(261, 6);
       } else if (
         EraChara.get(target).talent.get(76) &&
         (EraChara.get(target).cflag.get(261) < 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_self_kojo['self-16']({ TARGET: target_name });
-        // CFLAG:261  = 5（变量语义：CFLAG 族，261）
         EraChara.get(target).cflag.set(261, 5);
       } else if (
         EraChara.get(target).talent.get(85) &&
@@ -2275,28 +2134,24 @@ async function self_kojo_k10(ctx, rand) {
         );
 
         await k10_self_kojo['self-18']();
-        // CFLAG:261  = 4（变量语义：CFLAG 族，261）
         EraChara.get(target).cflag.set(261, 4);
       } else if (
         EraChara.get(target).talent.get(74) == 1 &&
         (EraChara.get(target).cflag.get(261) < 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_self_kojo['self-19']({ TARGET: target_name });
-        // CFLAG:261  = 3（变量语义：CFLAG 族，261）
         EraChara.get(target).cflag.set(261, 3);
       } else if (
         EraChara.get(target).abl.get(31) >= 3 &&
         (EraChara.get(target).cflag.get(261) < 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_self_kojo['self-20']({ TARGET: target_name });
-        // CFLAG:261  = 2（变量语义：CFLAG 族，261）
         EraChara.get(target).cflag.set(261, 2);
       } else if (
         EraChara.get(target).cflag.get(261) < 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_self_kojo['self-21']();
-        // CFLAG:261  = 1（变量语义：CFLAG 族，261）
         EraChara.get(target).cflag.set(261, 1);
       }
     }
@@ -2316,7 +2171,6 @@ async function self_kojo_k10(ctx, rand) {
         TARGET: target_name,
         ASSISTANT: assi_name,
       });
-      // CFLAG:262  = 5（变量语义：CFLAG 族，262）
       EraChara.get(target).cflag.set(262, 5);
     } else if (
       EraChara.get(target).talent.get(85) &&
@@ -2326,7 +2180,6 @@ async function self_kojo_k10(ctx, rand) {
         TARGET: target_name,
         ASSISTANT: assi_name,
       });
-      // CFLAG:262  = 4（变量语义：CFLAG 族，262）
       EraChara.get(target).cflag.set(262, 4);
     } else if (
       EraChara.get(target).abl.get(33) >= 3 &&
@@ -2336,7 +2189,6 @@ async function self_kojo_k10(ctx, rand) {
         TARGET: target_name,
         ASSISTANT: assi_name,
       });
-      // CFLAG:262  = 3（变量语义：CFLAG 族，262）
       EraChara.get(target).cflag.set(262, 3);
     } else if (
       EraChara.get(target).abl.get(22) >= 3 &&
@@ -2346,7 +2198,6 @@ async function self_kojo_k10(ctx, rand) {
         TARGET: target_name,
         ASSISTANT: assi_name,
       });
-      // CFLAG:262  = 2（变量语义：CFLAG 族，262）
       EraChara.get(target).cflag.set(262, 2);
     } else if (
       EraChara.get(target).cflag.get(262) < 1 ||
@@ -2356,7 +2207,6 @@ async function self_kojo_k10(ctx, rand) {
         TARGET: target_name,
         ASSISTANT: assi_name,
       });
-      // CFLAG:262  = 1（变量语义：CFLAG 族，262）
       EraChara.get(target).cflag.set(262, 1);
     }
   }
@@ -2372,7 +2222,6 @@ async function self_kojo_k10(ctx, rand) {
         TARGET: target_name,
         PLAYER: player_name,
       });
-      // CFLAG:263  = 3（变量语义：CFLAG 族，263）
       EraChara.get(target).cflag.set(263, 3);
     } else if (
       EraChara.get(target).talent.get(85) &&
@@ -2382,7 +2231,6 @@ async function self_kojo_k10(ctx, rand) {
         TARGET: target_name,
         PLAYER: player_name,
       });
-      // CFLAG:263  = 3（变量语义：CFLAG 族，263）
       EraChara.get(target).cflag.set(263, 3);
     } else if (
       EraChara.get(target).abl.get(16) >= 5 &&
@@ -2392,14 +2240,12 @@ async function self_kojo_k10(ctx, rand) {
         TARGET: target_name,
         PLAYER: player_name,
       });
-      // CFLAG:263  = 2（变量语义：CFLAG 族，263）
       EraChara.get(target).cflag.set(263, 2);
     } else if (
       EraChara.get(target).cflag.get(263) < 1 ||
       era_flag.kojo_switch == 2
     ) {
       await k10_self_kojo['self-32']();
-      // CFLAG:263  = 1（变量语义：CFLAG 族，263）
       EraChara.get(target).cflag.set(263, 1);
     }
   }
@@ -2416,7 +2262,6 @@ async function self_kojo_k10(ctx, rand) {
       if (s >= 3) {
         await era.printAndWait(`${target_name}被中出${s}回露出了满足的表情………`);
       }
-      // CFLAG:264  = 2（变量语义：CFLAG 族，264）
       EraChara.get(target).cflag.set(264, 2);
     } else if (
       EraChara.get(target).cflag.get(264) < 1 ||
@@ -2430,7 +2275,6 @@ async function self_kojo_k10(ctx, rand) {
         `然后在结束时往${target_name}的两腿之间播撒了${s}回份的精液………`,
       );
 
-      // CFLAG:264  = 1（变量语义：CFLAG 族，264）
       EraChara.get(target).cflag.set(264, 1);
     }
   }
@@ -2445,11 +2289,9 @@ async function self_kojo_k10(ctx, rand) {
           TARGET: target_name,
           MASTER: master_name,
         });
-        // CFLAG:265  = 2（变量语义：CFLAG 族，265）
         EraChara.get(target).cflag.set(265, 2);
       } else {
         await k10_self_kojo['self-36']({ TARGET: target_name });
-        // CFLAG:265  = 1（变量语义：CFLAG 族，265）
         EraChara.get(target).cflag.set(265, 1);
       }
     }
@@ -2473,7 +2315,7 @@ async function self_kojo_k10(ctx, rand) {
       await sell_maturo_k0(target, {
         rand,
         price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0
+      });
     }
   }
 
@@ -2518,7 +2360,6 @@ async function self_kojo_k10(ctx, rand) {
       } else {
         await k10_self_kojo['self-48']();
       }
-      // CFLAG:271  = 1（变量语义：CFLAG 族，271）
       EraChara.get(target).cflag.set(271, 1);
     } else {
       if (EraChara.get(target).talent.get(9) == 1) {
@@ -2559,7 +2400,6 @@ async function self_kojo_k10(ctx, rand) {
       } else {
         await k10_self_kojo['self-56']();
       }
-      // CFLAG:271  = 1（变量语义：CFLAG 族，271）
       EraChara.get(target).cflag.set(271, 1);
     }
   }
@@ -2576,7 +2416,6 @@ async function self_kojo_k10(ctx, rand) {
       } else {
         await k10_self_kojo['self-59']();
       }
-      // CFLAG:272  = 1（变量语义：CFLAG 族，272）
       EraChara.get(target).cflag.set(272, 1);
     } else {
       if (EraChara.get(target).talent.get(9) == 1) {
@@ -2589,7 +2428,6 @@ async function self_kojo_k10(ctx, rand) {
       } else {
         await k10_self_kojo['self-62']();
       }
-      // CFLAG:272  = 1（变量语义：CFLAG 族，272）
       EraChara.get(target).cflag.set(272, 1);
     }
   }
@@ -2605,7 +2443,6 @@ async function self_kojo_k10(ctx, rand) {
         await k10_self_kojo['self-64']({ TARGET: target_name });
       }
     }
-    // CFLAG:273  = 1（变量语义：CFLAG 族，273）
     EraChara.get(target).cflag.set(273, 1);
   }
 
@@ -2616,7 +2453,6 @@ async function self_kojo_k10(ctx, rand) {
     ) {
       await k10_self_kojo['self-65']();
     }
-    // CFLAG:274  = 1（变量语义：CFLAG 族，274）
     EraChara.get(target).cflag.set(274, 1);
   }
 
@@ -2628,7 +2464,6 @@ async function self_kojo_k10(ctx, rand) {
     }
   }
 
-  // TFLAG:13  = 0（变量语义：TFLAG 族，13）
   kojo_event.first_kiss_event = 0;
 
   return 0;
@@ -2636,7 +2471,7 @@ async function self_kojo_k10(ctx, rand) {
 
 /**
  * dungeon_ryouzyoku_k10：迷宫凌辱开场口上（ryouzyoku_kojo_family 分派，
- * era_flag.target 已由调用方设为凌辱对象）。
+ * era_flag.target 已由调用方设为凌辱对象。
  */
 async function dungeon_ryouzyoku_k10() {
   const target = era_flag.target;
@@ -2854,7 +2689,7 @@ async function benki_koujo_k10(rand) {
 /**
  * colosseum_kojo_10：死斗场本地函数（非 family 分发，由
  * kojo_message_com_10 头部检查 TEQUIP:55 直接调用，K3 colosseum_kojo_3
- * 同构先例）。SELECTCOM 55/56 两支。
+ * 同构先例。SELECTCOM 55/56 两支。
  */
 async function colosseum_kojo_10(rand) {
   void rand;
@@ -2899,14 +2734,14 @@ async function colosseum_kojo_10(rand) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k10_colosseum_kojo['colosseum-7']();
       // 同一行输出：无后缀 PRINTFORM + 两条 SIF 的 PRINT
-      // + 收行的 PRINTFORMW（#622）。SIF 条件提到语句外当条件、文本留在输出语句里
+      // + 收行的 PRINTFORMW。SIF 条件提到语句外当条件、文本留在输出语句里
       const assi_has_penis =
         EraChara.get(assi).talent.get(121) == 1 ||
         EraChara.get(assi).talent.get(122) == 1;
       const assi_has_strap =
         EraChara.get(assi).talent.get(121) != 1 &&
         EraChara.get(assi).talent.get(122) != 1 &&
-        era_item.dildo.count == 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）
+        era_item.dildo.count == 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
       await era.printAndWait(
         `${assi_name}` +
           (assi_has_penis ? `坚硬的雄性器` : '') +
@@ -2934,14 +2769,14 @@ async function colosseum_kojo_10(rand) {
   if (era_flag.selectcom == 21) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k10_colosseum_kojo['colosseum-11']();
-      // 与初回同型（#622）
+      // 与初回同型
       const assi_has_penis =
         EraChara.get(assi).talent.get(121) == 1 ||
         EraChara.get(assi).talent.get(122) == 1;
       const assi_has_strap =
         EraChara.get(assi).talent.get(121) != 1 &&
         EraChara.get(assi).talent.get(122) != 1 &&
-        era_item.dildo.count == 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）
+        era_item.dildo.count == 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
       await era.printAndWait(
         `${assi_name}听着${target_name}的悲鸣` +
           (assi_has_penis ? `用坚硬的雄性器` : '') +
@@ -2960,14 +2795,14 @@ async function colosseum_kojo_10(rand) {
   if (era_flag.selectcom == 27) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k10_colosseum_kojo['colosseum-15']();
-      // 与初回同型（#622）
+      // 与初回同型
       const assi_has_penis =
         EraChara.get(assi).talent.get(121) == 1 ||
         EraChara.get(assi).talent.get(122) == 1;
       const assi_has_strap =
         EraChara.get(assi).talent.get(121) != 1 &&
         EraChara.get(assi).talent.get(122) != 1 &&
-        era_item.dildo.count == 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）
+        era_item.dildo.count == 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
       await era.printAndWait(
         `${assi_name}听着${target_name}的悲鸣` +
           (assi_has_penis ? `用坚硬的雄性器` : '') +
@@ -2993,7 +2828,7 @@ async function colosseum_kojo_10(rand) {
 
 /**
  * ntr_koujo_k10：NTR 再捕获口上（K1/K3/K5/K7 同族先例，
- * P 由外部调用方传入，本文件内暂无调用点——与其余 K 文件同构现状）。
+ * P 由外部调用方传入，本文件内暂无调用点——与其余 K 文件同构现状。
  */
 async function ntr_koujo_k10(rand, P) {
   const rand_n = rand ?? default_rand;
@@ -3003,10 +2838,8 @@ async function ntr_koujo_k10(rand, P) {
   P = P ?? 0;
 
   if (EraChara.get(target).cflag.get(650) == 0) {
-    // CFLAG:650  = 1（变量语义：CFLAG 族，650）
     EraChara.get(target).cflag.set(650, 1);
 
-    // CFLAG:657  = RAND:3 + 1（变量语义：CFLAG 族，657）
     EraChara.get(target).cflag.set(657, rand_n(3) + 1);
   }
 
@@ -3019,7 +2852,6 @@ async function ntr_koujo_k10(rand, P) {
     } else {
       await k10_ntr_kojo['ntr-2']({ TARGET: target_name });
     }
-    // CFLAG:651  = 1（变量语义：CFLAG 族，651）
     EraChara.get(target).cflag.set(651, 1);
   } else if (P == 2) {
     if (
@@ -3030,10 +2862,8 @@ async function ntr_koujo_k10(rand, P) {
     } else {
       await k10_ntr_kojo['ntr-4']();
     }
-    // CFLAG:652  = 1（变量语义：CFLAG 族，652）
     EraChara.get(target).cflag.set(652, 1);
 
-    // CFLAG:657 + = 1（变量语义：CFLAG 族，657 +）
     EraChara.get(target).cflag.set(
       657,
       EraChara.get(target).cflag.get(657) + 1,
@@ -3049,7 +2879,6 @@ async function ntr_koujo_k10(rand, P) {
     } else {
       await k10_ntr_kojo['ntr-7']();
     }
-    // CFLAG:653  = 1（变量语义：CFLAG 族，653）
     EraChara.get(target).cflag.set(653, 1);
   } else if (P == 4) {
     if (
@@ -3060,10 +2889,8 @@ async function ntr_koujo_k10(rand, P) {
     } else {
       await k10_ntr_kojo['ntr-9']();
     }
-    // CFLAG:654  = 1（变量语义：CFLAG 族，654）
     EraChara.get(target).cflag.set(654, 1);
 
-    // CFLAG:657 + = 1（变量语义：CFLAG 族，657 +）
     EraChara.get(target).cflag.set(
       657,
       EraChara.get(target).cflag.get(657) + 1,
@@ -3077,7 +2904,6 @@ async function ntr_koujo_k10(rand, P) {
     } else {
       await k10_ntr_kojo['ntr-11']();
     }
-    // CFLAG:655  = 1（变量语义：CFLAG 族，655）
     EraChara.get(target).cflag.set(655, 1);
   } else if (P == 6) {
     if (
@@ -3088,7 +2914,6 @@ async function ntr_koujo_k10(rand, P) {
     } else {
       await k10_ntr_kojo['ntr-13']({ TARGET: target_name });
     }
-    // CFLAG:656  = 1（变量语义：CFLAG 族，656）
     EraChara.get(target).cflag.set(656, 1);
   } else if (P == 7) {
     if (
@@ -3100,7 +2925,6 @@ async function ntr_koujo_k10(rand, P) {
       await k10_ntr_kojo['ntr-15']({ TARGET: target_name });
     }
 
-    // CFLAG:657 + = 1（变量语义：CFLAG 族，657 +）
     EraChara.get(target).cflag.set(
       657,
       EraChara.get(target).cflag.get(657) + 1,
@@ -3203,7 +3027,7 @@ async function public_exucution_koujo_k10(event_no) {
 
 /**
  * grotesque_koujo_k10：猎奇处刑口上（处分方式，取值 0-6 与处刑选项
- * 一一对应）。七档均为未填写正文的台词槽，输出空行；处刑场景文本由
+ * 一一对应。七档均为未填写正文的台词槽，输出空行；处刑场景文本由
  * 通用处刑流程（ere/event/event-grotesque.js）统一输出。
  */
 async function grotesque_koujo_k10(event_no) {
@@ -3243,7 +3067,7 @@ async function enterenemy_koujo_k10(ctx, rand) {
 /**
  * gohoubi_request_koujo_k10：商店奖赏请求口上。
  * CFLAG:A:504（要求奖赏）分支，A 恒为当前调教目标（K3 kojo-k3-noble.js
- * 的 gohoubi_request_koujo_k3 先例）。
+ * 的 gohoubi_request_koujo_k3 先例。
  */
 async function gohoubi_request_koujo_k10(cid) {
   const a = cid;
@@ -3256,7 +3080,7 @@ async function gohoubi_request_koujo_k10(cid) {
     EraChara.get(a).cflag.get(504) == 3
   ) {
     // 同一行输出：无后缀 PRINTFORM + IF/ELSEIF 的
-    // PRINT（互斥三支）+ 收行的 PRINTFORMW（#622）。条件提到语句外、文本留在语句里
+    // PRINT（互斥三支）+ 收行的 PRINTFORMW。条件提到语句外、文本留在语句里
     const reward = EraChara.get(a).cflag.get(504);
     await era.printAndWait(
       `「人家想和` +
@@ -3296,7 +3120,7 @@ async function gohoubi_request_koujo_k10(cid) {
 /**
  * gohoubi_after_koujo_k10：战果奖赏口上（gohoubi_after_koujo_family 分派
  * 前置 TARGET = A）。choice 即 TFLAG:18（0=空手而归/1=有勋章未
- * 兑换/2=已兑换奖赏，按 CFLAG:A:504 再分支）。
+ * 兑换/2=已兑换奖赏，按 CFLAG:A:504 再分支。
  */
 async function gohoubi_after_koujo_k10(cid, choice) {
   const a = cid;
@@ -3410,7 +3234,7 @@ async function osioki_koujo_k10(cid, choice) {
  * gobi_koujo_k10：语尾口上（ARG:0 分档 0-5）。
  *
  * 文字在常量表 ere/data/gobi-koujo-const.js 的 10 号行；这里只留分发族
- * 的注册点，行内拼接由调用方做（#570）。迁 .kojo 后这一层随族一起删。
+ * 的注册点，行内拼接由调用方做。迁 .kojo 后这一层随族一起删。
  *
  * @param {number} arg0 情绪档位
  * @param {(n: number) => number} [rand] RAND:N 随机源（默认支三选一可注入）
@@ -3421,21 +3245,21 @@ function gobi_koujo_k10(arg0, rand) {
 }
 
 /**
- * K10 俱乐部的口上子类（#856：与 KojoK4/K2 同款，钩子各自转交本文件的口上本体）。
+ * K10 俱乐部的口上子类（KojoK4/K2 同款，钩子各自转交本文件的口上本体）。
  *
  * 每个钩子都是一行转交：迁移前族注册的第二参就是这些本体
  * （`benki_koujo_family.register(10, benki_koujo_k10)` 之类），实参原样透传，
  * 所以调用形状与台词本体一字未动。奖赏请求 / 奖赏结算后 / 惩罚结算后三处的族
  * 实参与本体形参位不同，转交时照搬迁移前注册适配器的实参表（本体首个 rand 位
- * 由调用方留空）。
+ * 由调用方留空。
  *
  * 本类因此成了「K10 在哪些时机说话」的唯一清单——没有覆盖的钩子落到基类的默认
  * 实现（不输出）。兽奸与死斗场两个钩子没有分发入口（由 kojo_message_com_10 的
- * 头部检查岔入本文件的真身），这里只作声明。
+ * 头部检查岔入本文件的真身，这里只作声明。
  *
- * == 头部检查（#863） ==
+ * == 头部检查 ==
  *
- * 迁移前巨型函数前段的检查现在住在 `header_checks()`（顺序与集合照旧），由基类
+ * 迁移前巨型函数前段的检查现在住在 `header_checks`（顺序与集合照旧），由基类
  * 模板方法先查后分支；存量用例直调模块导出的 `kojo_message_com_10` 薄壳，
  * 走同一条路径。
  */
@@ -3484,7 +3308,7 @@ class KojoK10 extends KojoBase {
   }
 
   /**
-   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法（#863）。
+   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法。
    * 没有对应方法的指令静默返回 0，与拆分前没有命中分支一致。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 指令口上返回值
@@ -3583,8 +3407,8 @@ class KojoK10 extends KojoBase {
   }
 
   /**
-   * EVENTTRAIN：调教开始时的口上（#859 起由工厂按性格编号分发一次，
-   * 不再每个性格各注册一份处理器）。
+   * EVENTTRAIN：调教开始时的口上（由工厂按性格编号分发一次
+   * 不再每个性格各注册一份处理器。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
    */
@@ -3597,7 +3421,7 @@ class KojoK10 extends KojoBase {
     return handle_end(rand);
   }
 
-  // ===== 指令口上：一个 COM 一个方法（#863，由工厂按枚举反查）=====
+  // ===== 指令口上：一个 COM 一个方法（由工厂按枚举反查）=====
 
   /** COM 0：爱抚 */
   async com_0(rand) {
@@ -3608,7 +3432,6 @@ class KojoK10 extends KojoBase {
       } else {
         await k10_com_kojo['com-0-2']();
       }
-      // CFLAG:301  = 1（变量语义：CFLAG 族，301）
       EraChara.get(target).cflag.set(301, 1);
       return 0;
     } else {
@@ -3617,21 +3440,18 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-0-3']({ TARGET: target_name });
-        // CFLAG:301  = 6（变量语义：CFLAG 族，301）
         EraChara.get(target).cflag.set(301, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-0-4']({ TARGET: target_name });
-        // CFLAG:301  = 5（变量语义：CFLAG 族，301）
         EraChara.get(target).cflag.set(301, 5);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-0-5']({ TARGET: target_name });
-        // CFLAG:301  = 4（变量语义：CFLAG 族，301）
         EraChara.get(target).cflag.set(301, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 2 &&
@@ -3641,14 +3461,12 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:301  = 3（变量语义：CFLAG 族，301）
         EraChara.get(target).cflag.set(301, 3);
       } else if (
         EraChara.get(target).mark.get(2) <= 1 &&
         (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-0-7']({ TARGET: target_name });
-        // CFLAG:301  = 2（变量语义：CFLAG 族，301）
         EraChara.get(target).cflag.set(301, 2);
       }
       return 0;
@@ -3664,7 +3482,6 @@ class KojoK10 extends KojoBase {
       } else {
         await k10_com_kojo['com-1-2']({ TARGET: target_name });
       }
-      // CFLAG:302  = 1（变量语义：CFLAG 族，302）
       EraChara.get(target).cflag.set(302, 1);
       return 0;
     } else {
@@ -3676,28 +3493,24 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:302  = 5（变量语义：CFLAG 族，302）
         EraChara.get(target).cflag.set(302, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-1-4']({ TARGET: target_name });
-        // CFLAG:302  = 4（变量语义：CFLAG 族，302）
         EraChara.get(target).cflag.set(302, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-1-5']({ TARGET: target_name });
-        // CFLAG:302  = 3（变量语义：CFLAG 族，302）
         EraChara.get(target).cflag.set(302, 3);
       } else if (
         EraChara.get(target).cflag.get(302) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-1-6']({ TARGET: target_name });
-        // CFLAG:302  = 2（变量语义：CFLAG 族，302）
         EraChara.get(target).cflag.set(302, 2);
       }
       return 0;
@@ -3709,7 +3522,6 @@ class KojoK10 extends KojoBase {
     const { target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).cflag.get(303) == 0) {
       await k10_com_kojo['com-2-1']({ TARGET: target_name });
-      // CFLAG:TARGET:303  = 1（变量语义：CFLAG 族，TARGET:303）
       EraChara.get(target).cflag.set(303, 1);
       return 0;
     } else {
@@ -3723,7 +3535,7 @@ class KojoK10 extends KojoBase {
           EraChara.get(target).tequip.get(49)) &&
         (EraChara.get(target).cflag.get(303) <= 6 || era_flag.kojo_switch == 2)
       ) {
-        // 同一行输出：无后缀 PRINT + IF 首支的 PRINTFORM 收行（#622）。
+        // 同一行输出：无后缀 PRINT + IF 首支的 PRINTFORM 收行。
         // 各支自带收行，前缀在分支外取值；首支那句把整行写在一起
         const anal_prefix = `「啊嗯～、啊啊～`;
         if (EraChara.get(target).talent.get(76)) {
@@ -3749,7 +3561,6 @@ class KojoK10 extends KojoBase {
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k10_com_kojo['com-2-4']({ TARGET: target_name });
         }
-        // CFLAG:303  = 7（变量语义：CFLAG 族，303）
         EraChara.get(target).cflag.set(303, 7);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -3757,7 +3568,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(303) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-2-5']({ TARGET: target_name });
-        // CFLAG:303  = 6（变量语义：CFLAG 族，303）
         EraChara.get(target).cflag.set(303, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -3771,7 +3581,6 @@ class KojoK10 extends KojoBase {
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k10_com_kojo['com-2-7']({ TARGET: target_name });
         }
-        // CFLAG:303  = 5（变量语义：CFLAG 族，303）
         EraChara.get(target).cflag.set(303, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -3779,7 +3588,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(303) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-2-8']({ TARGET: target_name });
-        // CFLAG:303  = 4（变量语义：CFLAG 族，303）
         EraChara.get(target).cflag.set(303, 4);
       } else if (
         P >= PALAMLV[2] &&
@@ -3790,14 +3598,12 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:303  = 3（变量语义：CFLAG 族，303）
         EraChara.get(target).cflag.set(303, 3);
       } else if (
         EraChara.get(target).cflag.get(223) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-2-10']({ TARGET: target_name });
-        // CFLAG:303  = 2（变量语义：CFLAG 族，303）
         EraChara.get(target).cflag.set(303, 2);
       }
       return 0;
@@ -3809,7 +3615,6 @@ class KojoK10 extends KojoBase {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).cflag.get(304) == 0) {
       await k10_com_kojo['com-3-1']({ TARGET: target_name });
-      // CFLAG:TARGET:304  = 1（变量语义：CFLAG 族，TARGET:304）
       EraChara.get(target).cflag.set(304, 1);
       return 0;
     } else {
@@ -3819,7 +3624,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(304) <= 10 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-3-2']({ TARGET: target_name });
-        // CFLAG:304  = 11（变量语义：CFLAG 族，304）
         EraChara.get(target).cflag.set(304, 11);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -3836,7 +3640,6 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
           });
         }
-        // CFLAG:304  = 10（变量语义：CFLAG 族，304）
         EraChara.get(target).cflag.set(304, 10);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -3853,7 +3656,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-3-8']({ TARGET: target_name });
         }
-        // CFLAG:304  = 9（变量语义：CFLAG 族，304）
         EraChara.get(target).cflag.set(304, 9);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -3868,7 +3670,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-3-10']({ TARGET: target_name });
         }
-        // CFLAG:304  = 8（变量语义：CFLAG 族，304）
         EraChara.get(target).cflag.set(304, 8);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -3876,7 +3677,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(304) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-3-11']({ TARGET: target_name });
-        // CFLAG:304  = 7（变量语义：CFLAG 族，304）
         EraChara.get(target).cflag.set(304, 7);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -3896,7 +3696,6 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
           });
         }
-        // CFLAG:304  = 6（变量语义：CFLAG 族，304）
         EraChara.get(target).cflag.set(304, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -3913,7 +3712,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-3-17']({ TARGET: target_name });
         }
-        // CFLAG:304  = 5（变量语义：CFLAG 族，304）
         EraChara.get(target).cflag.set(304, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -3928,7 +3726,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-3-19']({ TARGET: target_name });
         }
-        // CFLAG:304  = 4（变量语义：CFLAG 族，304）
         EraChara.get(target).cflag.set(304, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -3943,7 +3740,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-3-21']({ TARGET: target_name });
         }
-        // CFLAG:304  = 3（变量语义：CFLAG 族，304）
         EraChara.get(target).cflag.set(304, 3);
       } else if (
         EraChara.get(target).cflag.get(304) <= 1 ||
@@ -3954,7 +3750,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-3-23']({ TARGET: target_name });
         }
-        // CFLAG:304  = 2（变量语义：CFLAG 族，304）
         EraChara.get(target).cflag.set(304, 2);
       }
       return 0;
@@ -3970,7 +3765,6 @@ class KojoK10 extends KojoBase {
       } else {
         await k10_com_kojo['com-4-2']({ TARGET: target_name });
       }
-      // CFLAG:TARGET:305  = 1（变量语义：CFLAG 族，TARGET:305）
       EraChara.get(target).cflag.set(305, 1);
       return 0;
     } else {
@@ -3979,7 +3773,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(305) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-4-3']({ PLAYER: player_name });
-        // CFLAG:305  = 5（变量语义：CFLAG 族，305）
         EraChara.get(target).cflag.set(305, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -3989,21 +3782,18 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:305  = 4（变量语义：CFLAG 族，305）
         EraChara.get(target).cflag.set(305, 4);
       } else if (
         EraChara.get(target).abl.get(0) >= 3 &&
         (EraChara.get(target).cflag.get(305) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-4-5']({ TARGET: target_name });
-        // CFLAG:305  = 3（变量语义：CFLAG 族，305）
         EraChara.get(target).cflag.set(305, 3);
       } else if (
         EraChara.get(target).cflag.get(305) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-4-6']();
-        // CFLAG:305  = 2（变量语义：CFLAG 族，305）
         EraChara.get(target).cflag.set(305, 2);
       }
       return 0;
@@ -4019,7 +3809,6 @@ class KojoK10 extends KojoBase {
       } else {
         await k10_com_kojo['com-5-2']();
       }
-      // CFLAG:TARGET:306  = 1（变量语义：CFLAG 族，TARGET:306）
       EraChara.get(target).cflag.set(306, 1);
       return 0;
     } else {
@@ -4035,7 +3824,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-5-3']({ TARGET: target_name });
-          // CFLAG:306  = 5（变量语义：CFLAG 族，306）
           EraChara.get(target).cflag.set(306, 5);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -4043,7 +3831,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-5-4']({ TARGET: target_name });
-          // CFLAG:306  = 4（变量语义：CFLAG 族，306）
           EraChara.get(target).cflag.set(306, 4);
         } else if (
           EraChara.get(target).abl.get(1) >= 3 &&
@@ -4051,14 +3838,12 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-5-5']();
-          // CFLAG:306  = 3（变量语义：CFLAG 族，306）
           EraChara.get(target).cflag.set(306, 3);
         } else if (
           EraChara.get(target).cflag.get(306) <= 1 ||
           era_flag.kojo_switch == 2
         ) {
           await k10_com_kojo['com-5-6']();
-          // CFLAG:306  = 2（变量语义：CFLAG 族，306）
           EraChara.get(target).cflag.set(306, 2);
         }
       } else {
@@ -4068,7 +3853,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-5-7']({ TARGET: target_name });
-          // CFLAG:306  = 5（变量语义：CFLAG 族，306）
           EraChara.get(target).cflag.set(306, 5);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -4076,7 +3860,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-5-8']({ TARGET: target_name });
-          // CFLAG:306  = 4（变量语义：CFLAG 族，306）
           EraChara.get(target).cflag.set(306, 4);
         } else if (
           EraChara.get(target).abl.get(1) >= 3 &&
@@ -4084,14 +3867,12 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-5-9']({ TARGET: target_name });
-          // CFLAG:306  = 3（变量语义：CFLAG 族，306）
           EraChara.get(target).cflag.set(306, 3);
         } else if (
           EraChara.get(target).cflag.get(306) <= 1 ||
           era_flag.kojo_switch == 2
         ) {
           await k10_com_kojo['com-5-10']({ TARGET: target_name });
-          // CFLAG:306  = 2（变量语义：CFLAG 族，306）
           EraChara.get(target).cflag.set(306, 2);
         }
       }
@@ -4129,7 +3910,6 @@ class KojoK10 extends KojoBase {
       } else {
         await k10_com_kojo['com-6-3']({ TARGET: target_name });
       }
-      // CFLAG:307  = 1（变量语义：CFLAG 族，307）
       EraChara.get(target).cflag.set(307, 1);
       return 0;
     } else if (EraChara.get(target).cflag.get(307) == 0) {
@@ -4146,7 +3926,6 @@ class KojoK10 extends KojoBase {
       } else {
         await k10_com_kojo['com-6-6']();
       }
-      // CFLAG:307  = 1（变量语义：CFLAG 族，307）
       EraChara.get(target).cflag.set(307, 1);
       return 0;
     } else {
@@ -4158,7 +3937,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:307  = 5（变量语义：CFLAG 族，307）
         EraChara.get(target).cflag.set(307, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -4175,21 +3953,18 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-6-11']();
         }
-        // CFLAG:307  = 4（变量语义：CFLAG 族，307）
         EraChara.get(target).cflag.set(307, 4);
       } else if (
         EraChara.get(target).abl.get(10) >= 2 &&
         (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-6-12']({ TARGET: target_name });
-        // CFLAG:307  = 3（变量语义：CFLAG 族，307）
         EraChara.get(target).cflag.set(307, 3);
       } else if (
         EraChara.get(target).cflag.get(307) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-6-13']({ TARGET: target_name });
-        // CFLAG:307  = 2（变量语义：CFLAG 族，307）
         EraChara.get(target).cflag.set(307, 2);
       }
       return 0;
@@ -4210,7 +3985,6 @@ class KojoK10 extends KojoBase {
       } else {
         await k10_com_kojo['com-7-3']({ TARGET: target_name });
       }
-      // CFLAG:TARGET:308  = 1（变量语义：CFLAG 族，TARGET:308）
       EraChara.get(target).cflag.set(308, 1);
       return 0;
     } else {
@@ -4221,14 +3995,12 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(308) <= 6 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-7-4']({ TARGET: target_name });
-        // CFLAG:306  = 7（变量语义：CFLAG 族，306）
         EraChara.get(target).cflag.set(306, 7);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(308) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-7-5']({ TARGET: target_name });
-        // CFLAG:306  = 6（变量语义：CFLAG 族，306）
         EraChara.get(target).cflag.set(306, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -4237,28 +4009,24 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(308) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-7-6']({ TARGET: target_name });
-        // CFLAG:306  = 5（变量语义：CFLAG 族，306）
         EraChara.get(target).cflag.set(306, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(308) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-7-7']({ TARGET: target_name });
-        // CFLAG:306  = 4（变量语义：CFLAG 族，306）
         EraChara.get(target).cflag.set(306, 4);
       } else if (
         EraChara.get(target).abl.get(17) >= 3 &&
         (EraChara.get(target).cflag.get(308) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-7-8']({ TARGET: target_name });
-        // CFLAG:306  = 3（变量语义：CFLAG 族，306）
         EraChara.get(target).cflag.set(306, 3);
       } else if (
         EraChara.get(target).cflag.get(306) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-7-9']({ TARGET: target_name });
-        // CFLAG:306  = 2（变量语义：CFLAG 族，306）
         EraChara.get(target).cflag.set(306, 2);
       }
       return 0;
@@ -4279,7 +4047,6 @@ class KojoK10 extends KojoBase {
       } else {
         await k10_com_kojo['com-8-3']({ TARGET: target_name });
       }
-      // CFLAG:TARGET:309  = 1（变量语义：CFLAG 族，TARGET:309）
       EraChara.get(target).cflag.set(309, 1);
       return 0;
     } else {
@@ -4288,7 +4055,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(309) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-8-4']({ TARGET: target_name });
-        // CFLAG:309  = 5（变量语义：CFLAG 族，309）
         EraChara.get(target).cflag.set(309, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -4296,21 +4062,18 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(309) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-8-5']({ TARGET: target_name });
-        // CFLAG:309  = 4（变量语义：CFLAG 族，309）
         EraChara.get(target).cflag.set(309, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(309) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-8-6']({ TARGET: target_name });
-        // CFLAG:309  = 3（变量语义：CFLAG 族，309）
         EraChara.get(target).cflag.set(309, 3);
       } else if (
         EraChara.get(target).cflag.get(309) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-8-7']({ TARGET: target_name });
-        // CFLAG:309  = 2（变量语义：CFLAG 族，309）
         EraChara.get(target).cflag.set(309, 2);
       }
       return 0;
@@ -4328,7 +4091,6 @@ class KojoK10 extends KojoBase {
       } else {
         await k10_com_kojo['com-9-3']();
       }
-      // CFLAG:TARGET:310  = 1（变量语义：CFLAG 族，TARGET:310）
       EraChara.get(target).cflag.set(310, 1);
       return 0;
     } else {
@@ -4337,7 +4099,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-9-4']();
-        // CFLAG:310  = 5（变量语义：CFLAG 族，310）
         EraChara.get(target).cflag.set(310, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -4347,21 +4108,18 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:310  = 4（变量语义：CFLAG 族，310）
         EraChara.get(target).cflag.set(310, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-9-6']();
-        // CFLAG:310  = 3（变量语义：CFLAG 族，310）
         EraChara.get(target).cflag.set(310, 3);
       } else if (
         EraChara.get(target).cflag.get(310) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-9-7']();
-        // CFLAG:310  = 2（变量语义：CFLAG 族，310）
         EraChara.get(target).cflag.set(310, 2);
       }
       return 0;
@@ -4382,7 +4140,6 @@ class KojoK10 extends KojoBase {
       } else {
         await k10_com_kojo['com-10-3']();
       }
-      // CFLAG:TARGET:311  = 1（变量语义：CFLAG 族，TARGET:311）
       EraChara.get(target).cflag.set(311, 1);
       return 0;
     } else {
@@ -4391,7 +4148,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(311) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-10-4']();
-        // CFLAG:311  = 5（变量语义：CFLAG 族，311）
         EraChara.get(target).cflag.set(311, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -4399,21 +4155,18 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(311) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-10-5']({ TARGET: target_name });
-        // CFLAG:311  = 4（变量语义：CFLAG 族，311）
         EraChara.get(target).cflag.set(311, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(311) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-10-6']({ TARGET: target_name });
-        // CFLAG:311  = 3（变量语义：CFLAG 族，311）
         EraChara.get(target).cflag.set(311, 3);
       } else if (
         EraChara.get(target).cflag.get(311) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-10-7']();
-        // CFLAG:311  = 2（变量语义：CFLAG 族，311）
         EraChara.get(target).cflag.set(311, 2);
       }
       return 0;
@@ -4445,7 +4198,6 @@ class KojoK10 extends KojoBase {
             await k10_com_kojo['com-11-6']();
           }
         }
-        // CFLAG:312  = 1（变量语义：CFLAG 族，312）
         EraChara.get(target).cflag.set(312, 1);
         return 0;
       } else {
@@ -4456,7 +4208,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-11-7']({ TARGET: target_name });
-          // CFLAG:312  = 5（变量语义：CFLAG 族，312）
           EraChara.get(target).cflag.set(312, 5);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -4465,7 +4216,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-11-8']({ TARGET: target_name });
-          // CFLAG:312  = 4（变量语义：CFLAG 族，312）
           EraChara.get(target).cflag.set(312, 4);
         } else if (
           EraChara.get(target).abl.get(2) >= 3 &&
@@ -4473,14 +4223,12 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-11-9']({ TARGET: target_name });
-          // CFLAG:312  = 3（变量语义：CFLAG 族，312）
           EraChara.get(target).cflag.set(312, 3);
         } else if (
           EraChara.get(target).cflag.get(312) <= 1 ||
           era_flag.kojo_switch == 2
         ) {
           await k10_com_kojo['com-11-10']({ TARGET: target_name });
-          // CFLAG:312  = 2（变量语义：CFLAG 族，312）
           EraChara.get(target).cflag.set(312, 2);
         }
         return 0;
@@ -4491,21 +4239,18 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(372) < 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-11-11']();
-        // CFLAG:372  = 3（变量语义：CFLAG 族，372）
         EraChara.get(target).cflag.set(372, 3);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(372) < 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-11-12']();
-        // CFLAG:372  = 2（变量语义：CFLAG 族，372）
         EraChara.get(target).cflag.set(372, 2);
       } else if (
         EraChara.get(target).cflag.get(372) < 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-11-13']();
-        // CFLAG:372  = 1（变量语义：CFLAG 族，372）
         EraChara.get(target).cflag.set(372, 1);
       }
       return 0;
@@ -4520,7 +4265,6 @@ class KojoK10 extends KojoBase {
         PLAYER: player_name,
         TARGET: target_name,
       });
-      // CFLAG:313  = 1（变量语义：CFLAG 族，313）
       EraChara.get(target).cflag.set(313, 1);
       return 0;
     } else {
@@ -4529,28 +4273,24 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(313) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-12-2']({ TARGET: target_name });
-        // CFLAG:313  = 5（变量语义：CFLAG 族，313）
         EraChara.get(target).cflag.set(313, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(313) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-12-3']({ TARGET: target_name });
-        // CFLAG:313  = 4（变量语义：CFLAG 族，313）
         EraChara.get(target).cflag.set(313, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(313) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-12-4']({ TARGET: target_name });
-        // CFLAG:313  = 3（变量语义：CFLAG 族，313）
         EraChara.get(target).cflag.set(313, 3);
       } else if (
         EraChara.get(target).cflag.get(313) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-12-5']({ TARGET: target_name });
-        // CFLAG:313  = 2（变量语义：CFLAG 族，313）
         EraChara.get(target).cflag.set(313, 2);
       }
       return 0;
@@ -4569,7 +4309,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-13-3']({ TARGET: target_name });
         }
-        // CFLAG:TARGET:314  = 1（变量语义：CFLAG 族，TARGET:314）
         EraChara.get(target).cflag.set(314, 1);
         return 0;
       } else {
@@ -4580,7 +4319,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-13-4']({ TARGET: target_name });
-          // CFLAG:314  = 6（变量语义：CFLAG 族，314）
           EraChara.get(target).cflag.set(314, 6);
         } else if (
           EraChara.get(target).talent.get(76) == 1 &&
@@ -4591,7 +4329,6 @@ class KojoK10 extends KojoBase {
             TARGET: target_name,
             PLAYER: player_name,
           });
-          // CFLAG:314  = 6（变量语义：CFLAG 族，314）
           EraChara.get(target).cflag.set(314, 6);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -4603,7 +4340,6 @@ class KojoK10 extends KojoBase {
             TARGET: target_name,
             PLAYER: player_name,
           });
-          // CFLAG:314  = 5（变量语义：CFLAG 族，314）
           EraChara.get(target).cflag.set(314, 5);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -4611,7 +4347,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-13-7']({ TARGET: target_name });
-          // CFLAG:314  = 4（变量语义：CFLAG 族，314）
           EraChara.get(target).cflag.set(314, 4);
         } else if (
           EraChara.get(target).abl.get(3) >= 3 &&
@@ -4619,14 +4354,12 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-13-8']({ TARGET: target_name });
-          // CFLAG:314  = 3（变量语义：CFLAG 族，314）
           EraChara.get(target).cflag.set(314, 3);
         } else if (
           EraChara.get(target).cflag.get(314) <= 1 ||
           era_flag.kojo_switch == 2
         ) {
           await k10_com_kojo['com-13-9']({ TARGET: target_name });
-          // CFLAG:314  = 2（变量语义：CFLAG 族，314）
           EraChara.get(target).cflag.set(314, 2);
         }
         return 0;
@@ -4637,28 +4370,24 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(374) < 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-13-10']();
-        // CFLAG:374  = 4（变量语义：CFLAG 族，374）
         EraChara.get(target).cflag.set(374, 4);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(374) < 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-13-11']();
-        // CFLAG:374  = 3（变量语义：CFLAG 族，374）
         EraChara.get(target).cflag.set(374, 3);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(374) < 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-13-12']();
-        // CFLAG:374  = 2（变量语义：CFLAG 族，374）
         EraChara.get(target).cflag.set(374, 2);
       } else if (
         EraChara.get(target).cflag.get(374) < 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-13-13']();
-        // CFLAG:374  = 1（变量语义：CFLAG 族，374）
         EraChara.get(target).cflag.set(374, 1);
       }
       return 0;
@@ -4671,7 +4400,6 @@ class KojoK10 extends KojoBase {
     if (EraChara.get(target).tequip.get(15)) {
       if (EraChara.get(target).cflag.get(316) == 0) {
         await k10_com_kojo['com-15-1']({ TARGET: target_name });
-        // CFLAG:316  = 1（变量语义：CFLAG 族，316）
         EraChara.get(target).cflag.set(316, 1);
         return 0;
       } else {
@@ -4681,7 +4409,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-15-2']({ TARGET: target_name });
-          // CFLAG:316  = 4（变量语义：CFLAG 族，316）
           EraChara.get(target).cflag.set(316, 4);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -4689,14 +4416,12 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-15-3']({ TARGET: target_name });
-          // CFLAG:316  = 3（变量语义：CFLAG 族，316）
           EraChara.get(target).cflag.set(316, 3);
         } else if (
           EraChara.get(target).cflag.get(316) <= 1 ||
           era_flag.kojo_switch == 2
         ) {
           await k10_com_kojo['com-15-4']({ TARGET: target_name });
-          // CFLAG:316  = 2（变量语义：CFLAG 族，316）
           EraChara.get(target).cflag.set(316, 2);
         }
         return 0;
@@ -4707,21 +4432,18 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(376) < 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-15-5']();
-        // CFLAG:376  = 3（变量语义：CFLAG 族，376）
         EraChara.get(target).cflag.set(376, 3);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(376) < 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-15-6']();
-        // CFLAG:376  = 2（变量语义：CFLAG 族，376）
         EraChara.get(target).cflag.set(376, 2);
       } else if (
         EraChara.get(target).cflag.get(376) < 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-15-7']();
-        // CFLAG:376  = 1（变量语义：CFLAG 族，376）
         EraChara.get(target).cflag.set(376, 1);
       }
       return 0;
@@ -4740,7 +4462,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-16-3']();
         }
-        // CFLAG:317  = 1（变量语义：CFLAG 族，317）
         EraChara.get(target).cflag.set(317, 1);
         return 0;
       } else {
@@ -4750,7 +4471,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-16-4']({ TARGET: target_name });
-          // CFLAG:317  = 4（变量语义：CFLAG 族，317）
           EraChara.get(target).cflag.set(317, 4);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -4758,14 +4478,12 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-16-5']({ TARGET: target_name });
-          // CFLAG:317  = 3（变量语义：CFLAG 族，317）
           EraChara.get(target).cflag.set(317, 3);
         } else if (
           EraChara.get(target).cflag.get(317) <= 1 ||
           era_flag.kojo_switch == 2
         ) {
           await k10_com_kojo['com-16-6']({ TARGET: target_name });
-          // CFLAG:317  = 2（变量语义：CFLAG 族，317）
           EraChara.get(target).cflag.set(317, 2);
         }
         return 0;
@@ -4776,21 +4494,18 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(377) < 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-16-7']();
-        // CFLAG:377  = 3（变量语义：CFLAG 族，377）
         EraChara.get(target).cflag.set(377, 3);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(377) < 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-16-8']();
-        // CFLAG:377  = 2（变量语义：CFLAG 族，377）
         EraChara.get(target).cflag.set(377, 2);
       } else if (
         EraChara.get(target).cflag.get(377) < 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-16-9']();
-        // CFLAG:377  = 1（变量语义：CFLAG 族，377）
         EraChara.get(target).cflag.set(377, 1);
       }
       return 0;
@@ -4809,7 +4524,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-17-3']();
         }
-        // CFLAG:318  = 1（变量语义：CFLAG 族，318）
         EraChara.get(target).cflag.set(318, 1);
         return 0;
       } else {
@@ -4819,7 +4533,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-17-4']({ TARGET: target_name });
-          // CFLAG:318  = 4（变量语义：CFLAG 族，318）
           EraChara.get(target).cflag.set(318, 4);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -4827,14 +4540,12 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-17-5']({ TARGET: target_name });
-          // CFLAG:318  = 3（变量语义：CFLAG 族，318）
           EraChara.get(target).cflag.set(318, 3);
         } else if (
           EraChara.get(target).cflag.get(318) <= 1 ||
           era_flag.kojo_switch == 2
         ) {
           await k10_com_kojo['com-17-6']({ TARGET: target_name });
-          // CFLAG:318  = 2（变量语义：CFLAG 族，318）
           EraChara.get(target).cflag.set(318, 2);
         }
         return 0;
@@ -4845,21 +4556,18 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(378) < 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-17-7']({ TARGET: target_name });
-        // CFLAG:378  = 3（变量语义：CFLAG 族，378）
         EraChara.get(target).cflag.set(378, 3);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(378) < 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-17-8']();
-        // CFLAG:378  = 2（变量语义：CFLAG 族，378）
         EraChara.get(target).cflag.set(378, 2);
       } else if (
         EraChara.get(target).cflag.get(378) < 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-17-9']();
-        // CFLAG:378  = 1（变量语义：CFLAG 族，378）
         EraChara.get(target).cflag.set(378, 1);
       }
       return 0;
@@ -4878,7 +4586,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-19-3']();
         }
-        // CFLAG:TARGET:320  = 1（变量语义：CFLAG 族，TARGET:320）
         EraChara.get(target).cflag.set(320, 1);
         return 0;
       } else {
@@ -4889,7 +4596,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-19-4']();
-          // CFLAG:320  = 7（变量语义：CFLAG 族，320）
           EraChara.get(target).cflag.set(320, 7);
         } else if (
           EraChara.get(target).talent.get(76) == 1 &&
@@ -4897,7 +4603,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-19-5']();
-          // CFLAG:320  = 6（变量语义：CFLAG 族，320）
           EraChara.get(target).cflag.set(320, 6);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -4906,7 +4611,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-19-6']();
-          // CFLAG:320  = 5（变量语义：CFLAG 族，320）
           EraChara.get(target).cflag.set(320, 5);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -4914,7 +4618,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-19-7']();
-          // CFLAG:320  = 4（变量语义：CFLAG 族，320）
           EraChara.get(target).cflag.set(320, 4);
         } else if (
           EraChara.get(target).abl.get(3) >= 3 &&
@@ -4922,14 +4625,12 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-19-8']();
-          // CFLAG:320  = 3（变量语义：CFLAG 族，320）
           EraChara.get(target).cflag.set(320, 3);
         } else if (
           EraChara.get(target).cflag.get(320) <= 1 ||
           era_flag.kojo_switch == 2
         ) {
           await k10_com_kojo['com-19-9']();
-          // CFLAG:320  = 2（变量语义：CFLAG 族，320）
           EraChara.get(target).cflag.set(320, 2);
         }
         return 0;
@@ -4940,28 +4641,24 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(379) < 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-19-10']();
-        // CFLAG:379  = 4（变量语义：CFLAG 族，379）
         EraChara.get(target).cflag.set(379, 4);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(379) < 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-19-11']();
-        // CFLAG:379  = 3（变量语义：CFLAG 族，379）
         EraChara.get(target).cflag.set(379, 3);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(379) < 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-19-12']();
-        // CFLAG:379  = 2（变量语义：CFLAG 族，379）
         EraChara.get(target).cflag.set(379, 2);
       } else if (
         EraChara.get(target).cflag.get(379) < 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-19-13']();
-        // CFLAG:379  = 1（变量语义：CFLAG 族，379）
         EraChara.get(target).cflag.set(379, 1);
       }
       return 0;
@@ -5021,7 +4718,6 @@ class KojoK10 extends KojoBase {
           });
         }
       }
-      // CFLAG:321  = 1（变量语义：CFLAG 族，321）
       EraChara.get(target).cflag.set(321, 1);
       return 0;
     } else {
@@ -5054,7 +4750,6 @@ class KojoK10 extends KojoBase {
             await k10_com_kojo['com-20-14']();
           }
         }
-        // CFLAG:321  = 6（变量语义：CFLAG 族，321）
         EraChara.get(target).cflag.set(321, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -5085,7 +4780,6 @@ class KojoK10 extends KojoBase {
             await k10_com_kojo['com-20-20']();
           }
         }
-        // CFLAG:321  = 5（变量语义：CFLAG 族，321）
         EraChara.get(target).cflag.set(321, 5);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -5096,7 +4790,6 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:321  = 4（变量语义：CFLAG 族，321）
         EraChara.get(target).cflag.set(321, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -5106,7 +4799,6 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:321  = 3（变量语义：CFLAG 族，321）
         EraChara.get(target).cflag.set(321, 3);
       } else if (
         EraChara.get(target).cflag.get(321) <= 1 ||
@@ -5116,7 +4808,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:321  = 2（变量语义：CFLAG 族，321）
         EraChara.get(target).cflag.set(321, 2);
       }
       return 0;
@@ -5170,7 +4861,6 @@ class KojoK10 extends KojoBase {
           await k10_com_kojo['com-21-8']({ TARGET: target_name });
         }
       }
-      // CFLAG:322  = 1（变量语义：CFLAG 族，322）
       EraChara.get(target).cflag.set(322, 1);
       return 0;
     } else {
@@ -5200,7 +4890,6 @@ class KojoK10 extends KojoBase {
             await k10_com_kojo['com-21-14']({ PLAYER: player_name });
           }
         }
-        // CFLAG:322  = 6（变量语义：CFLAG 族，322）
         EraChara.get(target).cflag.set(322, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -5231,7 +4920,6 @@ class KojoK10 extends KojoBase {
             await k10_com_kojo['com-21-20']();
           }
         }
-        // CFLAG:322  = 5（变量语义：CFLAG 族，322）
         EraChara.get(target).cflag.set(322, 5);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -5239,21 +4927,18 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-21-21']({ TARGET: target_name });
-        // CFLAG:322  = 4（变量语义：CFLAG 族，322）
         EraChara.get(target).cflag.set(322, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-21-22']({ TARGET: target_name });
-        // CFLAG:322  = 3（变量语义：CFLAG 族，322）
         EraChara.get(target).cflag.set(322, 3);
       } else if (
         EraChara.get(target).cflag.get(322) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-21-23']({ TARGET: target_name });
-        // CFLAG:322  = 2（变量语义：CFLAG 族，322）
         EraChara.get(target).cflag.set(322, 2);
       }
       return 0;
@@ -5287,7 +4972,6 @@ class KojoK10 extends KojoBase {
           });
         }
       }
-      // CFLAG:323  = 1（变量语义：CFLAG 族，323）
       EraChara.get(target).cflag.set(323, 1);
       return 0;
     } else {
@@ -5326,7 +5010,6 @@ class KojoK10 extends KojoBase {
             await k10_com_kojo['com-22-10']();
           }
         }
-        // CFLAG:323  = 6（变量语义：CFLAG 族，323）
         EraChara.get(target).cflag.set(323, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -5360,7 +5043,6 @@ class KojoK10 extends KojoBase {
             await k10_com_kojo['com-22-17']();
           }
         }
-        // CFLAG:323  = 5（变量语义：CFLAG 族，323）
         EraChara.get(target).cflag.set(323, 5);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -5371,7 +5053,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:323  = 4（变量语义：CFLAG 族，323）
         EraChara.get(target).cflag.set(323, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -5381,7 +5062,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:323  = 3（变量语义：CFLAG 族，323）
         EraChara.get(target).cflag.set(323, 3);
       } else if (
         EraChara.get(target).cflag.get(323) <= 1 ||
@@ -5391,7 +5071,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:323  = 2（变量语义：CFLAG 族，323）
         EraChara.get(target).cflag.set(323, 2);
       }
       return 0;
@@ -5437,7 +5116,6 @@ class KojoK10 extends KojoBase {
           });
         }
       }
-      // CFLAG:324  = 1（变量语义：CFLAG 族，324）
       EraChara.get(target).cflag.set(324, 1);
       return 0;
     } else {
@@ -5479,7 +5157,6 @@ class KojoK10 extends KojoBase {
         ) {
           await k10_com_kojo['com-23-13']({ TARGET: target_name });
         }
-        // CFLAG:324  = 6（变量语义：CFLAG 族，324）
         EraChara.get(target).cflag.set(324, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -5516,7 +5193,6 @@ class KojoK10 extends KojoBase {
         ) {
           await k10_com_kojo['com-23-20']({ TARGET: target_name });
         }
-        // CFLAG:324  = 5（变量语义：CFLAG 族，324）
         EraChara.get(target).cflag.set(324, 5);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -5524,7 +5200,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(324) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-23-21']({ TARGET: target_name });
-        // CFLAG:324  = 4（变量语义：CFLAG 族，324）
         EraChara.get(target).cflag.set(324, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -5534,14 +5209,12 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:324  = 3（变量语义：CFLAG 族，324）
         EraChara.get(target).cflag.set(324, 3);
       } else if (
         EraChara.get(target).cflag.get(324) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-23-23']();
-        // CFLAG:324  = 2（变量语义：CFLAG 族，324）
         EraChara.get(target).cflag.set(324, 2);
       }
       return 0;
@@ -5569,7 +5242,6 @@ class KojoK10 extends KojoBase {
           await k10_com_kojo['com-24-6']();
         }
       }
-      // CFLAG:325  = 1（变量语义：CFLAG 族，325）
       EraChara.get(target).cflag.set(325, 1);
       return 0;
     } else {
@@ -5581,7 +5253,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:325  = 5（变量语义：CFLAG 族，325）
         EraChara.get(target).cflag.set(325, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -5591,7 +5262,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:325  = 4（变量语义：CFLAG 族，325）
         EraChara.get(target).cflag.set(325, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -5602,14 +5272,12 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:325  = 3（变量语义：CFLAG 族，325）
         EraChara.get(target).cflag.set(325, 3);
       } else if (
         EraChara.get(target).cflag.get(325) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-24-10']({ TARGET: target_name });
-        // CFLAG:325  = 2（变量语义：CFLAG 族，325）
         EraChara.get(target).cflag.set(325, 2);
       }
       return 0;
@@ -5627,7 +5295,6 @@ class KojoK10 extends KojoBase {
       } else {
         await k10_com_kojo['com-25-3']();
       }
-      // CFLAG:326  = 1（变量语义：CFLAG 族，326）
       EraChara.get(target).cflag.set(326, 1);
       return 0;
     } else {
@@ -5643,7 +5310,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:326  = 5（变量语义：CFLAG 族，326）
         EraChara.get(target).cflag.set(326, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -5656,7 +5322,6 @@ class KojoK10 extends KojoBase {
         if (EraChara.get(player).talent.get(122)) {
           await k10_com_kojo['com-25-8']();
         }
-        // CFLAG:326  = 4（变量语义：CFLAG 族，326）
         EraChara.get(target).cflag.set(326, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -5670,7 +5335,6 @@ class KojoK10 extends KojoBase {
         if (EraChara.get(player).talent.get(122)) {
           await k10_com_kojo['com-25-10']();
         }
-        // CFLAG:326  = 3（变量语义：CFLAG 族，326）
         EraChara.get(target).cflag.set(326, 3);
       } else if (
         EraChara.get(target).cflag.get(326) <= 1 ||
@@ -5684,7 +5348,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:326  = 2（变量语义：CFLAG 族，326）
         EraChara.get(target).cflag.set(326, 2);
       }
       return 0;
@@ -5723,7 +5386,6 @@ class KojoK10 extends KojoBase {
           });
         }
       }
-      // CFLAG:TARGET:327  = 1（变量语义：CFLAG 族，TARGET:327）
       EraChara.get(target).cflag.set(327, 1);
       return 0;
     } else {
@@ -5737,7 +5399,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-26-8']({ TARGET: target_name });
         }
-        // CFLAG:327  = 7（变量语义：CFLAG 族，327）
         EraChara.get(target).cflag.set(327, 7);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -5747,7 +5408,6 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:327  = 6（变量语义：CFLAG 族，327）
         EraChara.get(target).cflag.set(327, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -5759,7 +5419,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-26-11']({ TARGET: target_name });
         }
-        // CFLAG:327  = 5（变量语义：CFLAG 族，327）
         EraChara.get(target).cflag.set(327, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -5769,14 +5428,12 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:327  = 4（变量语义：CFLAG 族，327）
         EraChara.get(target).cflag.set(327, 4);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(327) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-26-13']({ TARGET: target_name });
-        // CFLAG:327  = 3（变量语义：CFLAG 族，327）
         EraChara.get(target).cflag.set(327, 3);
       } else if (
         EraChara.get(target).cflag.get(327) <= 1 ||
@@ -5786,7 +5443,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:327  = 2（变量语义：CFLAG 族，327）
         EraChara.get(target).cflag.set(327, 2);
       }
       return 0;
@@ -5825,7 +5481,6 @@ class KojoK10 extends KojoBase {
           });
         }
       }
-      // CFLAG:TARGET:328  = 1（变量语义：CFLAG 族，TARGET:328）
       EraChara.get(target).cflag.set(328, 1);
       return 0;
     } else {
@@ -5842,7 +5497,6 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
           });
         }
-        // CFLAG:328  = 7（变量语义：CFLAG 族，328）
         EraChara.get(target).cflag.set(328, 7);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -5852,7 +5506,6 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:328  = 6（变量语义：CFLAG 族，328）
         EraChara.get(target).cflag.set(328, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -5867,14 +5520,12 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
           });
         }
-        // CFLAG:328  = 5（变量语义：CFLAG 族，328）
         EraChara.get(target).cflag.set(328, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-27-12']({ TARGET: target_name });
-        // CFLAG:328  = 4（变量语义：CFLAG 族，328）
         EraChara.get(target).cflag.set(328, 4);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
@@ -5884,7 +5535,6 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:328  = 3（变量语义：CFLAG 族，328）
         EraChara.get(target).cflag.set(328, 3);
       } else if (
         EraChara.get(target).cflag.get(328) <= 1 ||
@@ -5894,7 +5544,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:328  = 2（变量语义：CFLAG 族，328）
         EraChara.get(target).cflag.set(328, 2);
       }
       return 0;
@@ -5942,7 +5591,6 @@ class KojoK10 extends KojoBase {
           });
         }
       }
-      // CFLAG:TARGET:329  = 1（变量语义：CFLAG 族，TARGET:329）
       EraChara.get(target).cflag.set(329, 1);
       return 0;
     } else {
@@ -5959,7 +5607,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-28-8']({ TARGET: target_name });
         }
-        // CFLAG:329  = 7（变量语义：CFLAG 族，329）
         EraChara.get(target).cflag.set(329, 7);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -5969,7 +5616,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:329  = 6（变量语义：CFLAG 族，329）
         EraChara.get(target).cflag.set(329, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -5987,7 +5633,6 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
           });
         }
-        // CFLAG:329  = 5（变量语义：CFLAG 族，329）
         EraChara.get(target).cflag.set(329, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -5997,7 +5642,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:329  = 4（变量语义：CFLAG 族，329）
         EraChara.get(target).cflag.set(329, 4);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
@@ -6007,7 +5651,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:329  = 3（变量语义：CFLAG 族，329）
         EraChara.get(target).cflag.set(329, 3);
       } else if (
         EraChara.get(target).cflag.get(329) <= 1 ||
@@ -6017,7 +5660,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:329  = 2（变量语义：CFLAG 族，329）
         EraChara.get(target).cflag.set(329, 2);
       }
       return 0;
@@ -6056,7 +5698,6 @@ class KojoK10 extends KojoBase {
           });
         }
       }
-      // CFLAG:TARGET:330  = 1（变量语义：CFLAG 族，TARGET:330）
       EraChara.get(target).cflag.set(330, 1);
       return 0;
     } else {
@@ -6073,7 +5714,6 @@ class KojoK10 extends KojoBase {
             TARGET: target_name,
           });
         }
-        // CFLAG:330  = 7（变量语义：CFLAG 族，330）
         EraChara.get(target).cflag.set(330, 7);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -6083,7 +5723,6 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:330  = 6（变量语义：CFLAG 族，330）
         EraChara.get(target).cflag.set(330, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6098,7 +5737,6 @@ class KojoK10 extends KojoBase {
             TARGET: target_name,
           });
         }
-        // CFLAG:330  = 5（变量语义：CFLAG 族，330）
         EraChara.get(target).cflag.set(330, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6108,14 +5746,12 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:330  = 4（变量语义：CFLAG 族，330）
         EraChara.get(target).cflag.set(330, 4);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(330) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-29-13']({ TARGET: target_name });
-        // CFLAG:330  = 3（变量语义：CFLAG 族，330）
         EraChara.get(target).cflag.set(330, 3);
       } else if (
         EraChara.get(target).cflag.get(330) <= 1 ||
@@ -6125,7 +5761,6 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:330  = 2（变量语义：CFLAG 族，330）
         EraChara.get(target).cflag.set(330, 2);
       }
 
@@ -6156,7 +5791,6 @@ class KojoK10 extends KojoBase {
         TARGET: target_name,
         PLAYER: player_name,
       });
-      // CFLAG:TARGET:331  = 1（变量语义：CFLAG 族，TARGET:331）
       EraChara.get(target).cflag.set(331, 1);
       return 0;
     } else {
@@ -6170,7 +5804,6 @@ class KojoK10 extends KojoBase {
             TARGET: target_name,
             PLAYER: player_name,
           });
-          // CFLAG:331  = 6（变量语义：CFLAG 族，331）
           EraChara.get(target).cflag.set(331, 6);
         } else {
           await k10_com_kojo['com-30-3']({
@@ -6178,7 +5811,6 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
           });
 
-          // CFLAG:331  = 7（变量语义：CFLAG 族，331）
           EraChara.get(target).cflag.set(331, 7);
         }
       } else if (
@@ -6189,7 +5821,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:331  = 6（变量语义：CFLAG 族，331）
         EraChara.get(target).cflag.set(331, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6208,7 +5839,6 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
           });
         }
-        // CFLAG:331  = 5（变量语义：CFLAG 族，331）
         EraChara.get(target).cflag.set(331, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6219,7 +5849,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:331  = 4（变量语义：CFLAG 族，331）
         EraChara.get(target).cflag.set(331, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -6229,7 +5858,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:331  = 3（变量语义：CFLAG 族，331）
         EraChara.get(target).cflag.set(331, 3);
       } else if (
         EraChara.get(target).cflag.get(331) <= 1 ||
@@ -6239,7 +5867,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:331  = 2（变量语义：CFLAG 族，331）
         EraChara.get(target).cflag.set(331, 2);
       }
       return 0;
@@ -6254,7 +5881,6 @@ class KojoK10 extends KojoBase {
         TARGET: target_name,
         PLAYER: player_name,
       });
-      // CFLAG:TARGET:332  = 1（变量语义：CFLAG 族，TARGET:332）
       EraChara.get(target).cflag.set(332, 1);
       return 0;
     } else {
@@ -6264,7 +5890,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-31-2']({ TARGET: target_name });
-        // CFLAG:332  = 6（变量语义：CFLAG 族，332）
         EraChara.get(target).cflag.set(332, 6);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -6274,7 +5899,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:332  = 5（变量语义：CFLAG 族，332）
         EraChara.get(target).cflag.set(332, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6285,14 +5909,12 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:332  = 4（变量语义：CFLAG 族，332）
         EraChara.get(target).cflag.set(332, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-31-5']({ TARGET: target_name });
-        // CFLAG:332  = 3（变量语义：CFLAG 族，332）
         EraChara.get(target).cflag.set(332, 3);
       } else if (
         EraChara.get(target).cflag.get(332) <= 1 ||
@@ -6302,7 +5924,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:332  = 2（变量语义：CFLAG 族，332）
         EraChara.get(target).cflag.set(332, 2);
       }
       return 0;
@@ -6317,7 +5938,6 @@ class KojoK10 extends KojoBase {
       EraChara.get(target).talent.get(109)
     ) {
       await k10_com_kojo['com-32-1']({ TARGET: target_name });
-      // CFLAG:TARGET:333  = 1（变量语义：CFLAG 族，TARGET:333）
       EraChara.get(target).cflag.set(333, 1);
       return 0;
     } else {
@@ -6336,7 +5956,6 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
           });
         }
-        // CFLAG:333  = 6（变量语义：CFLAG 族，333）
         EraChara.get(target).cflag.set(333, 6);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -6345,7 +5964,6 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).talent.get(109)
       ) {
         await k10_com_kojo['com-32-4']({ TARGET: target_name });
-        // CFLAG:333  = 5（变量语义：CFLAG 族，333）
         EraChara.get(target).cflag.set(333, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6363,7 +5981,6 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
           });
         }
-        // CFLAG:333  = 4（变量语义：CFLAG 族，333）
         EraChara.get(target).cflag.set(333, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -6372,7 +5989,6 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).talent.get(109)
       ) {
         await k10_com_kojo['com-32-8']({ TARGET: target_name });
-        // CFLAG:333  = 3（变量语义：CFLAG 族，333）
         EraChara.get(target).cflag.set(333, 3);
       } else if (
         (EraChara.get(target).cflag.get(333) <= 1 ||
@@ -6380,7 +5996,6 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).talent.get(109)
       ) {
         await k10_com_kojo['com-32-9']({ TARGET: target_name });
-        // CFLAG:333  = 2（变量语义：CFLAG 族，333）
         EraChara.get(target).cflag.set(333, 2);
       }
       return 0;
@@ -6392,7 +6007,6 @@ class KojoK10 extends KojoBase {
     const { target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).cflag.get(334) == 0) {
       await k10_com_kojo['com-33-1']({ TARGET: target_name });
-      // CFLAG:TARGET:334  = 1（变量语义：CFLAG 族，TARGET:334）
       EraChara.get(target).cflag.set(334, 1);
       return 0;
     } else {
@@ -6405,14 +6019,12 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:334  = 6（变量语义：CFLAG 族，334）
         EraChara.get(target).cflag.set(334, 6);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(334) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-33-3']({ TARGET: target_name });
-        // CFLAG:334  = 5（变量语义：CFLAG 族，334）
         EraChara.get(target).cflag.set(334, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6423,7 +6035,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:334  = 4（变量语义：CFLAG 族，334）
         EraChara.get(target).cflag.set(334, 4);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6433,7 +6044,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:334  = 3（变量语义：CFLAG 族，334）
         EraChara.get(target).cflag.set(334, 3);
       } else if (
         EraChara.get(target).cflag.get(334) <= 1 ||
@@ -6443,7 +6053,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:334  = 2（变量语义：CFLAG 族，334）
         EraChara.get(target).cflag.set(334, 2);
       }
       return 0;
@@ -6497,7 +6106,6 @@ class KojoK10 extends KojoBase {
           await k10_com_kojo['com-34-8']({ TARGET: target_name });
         }
       }
-      // CFLAG:TARGET:335  = 1（变量语义：CFLAG 族，TARGET:335）
       EraChara.get(target).cflag.set(335, 1);
       return 0;
     } else {
@@ -6532,7 +6140,6 @@ class KojoK10 extends KojoBase {
             TARGET: target_name,
           });
         }
-        // CFLAG:335  = 6（变量语义：CFLAG 族，335）
         EraChara.get(target).cflag.set(335, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6574,7 +6181,6 @@ class KojoK10 extends KojoBase {
             TARGET: target_name,
           });
         }
-        // CFLAG:335  = 5（变量语义：CFLAG 族，335）
         EraChara.get(target).cflag.set(335, 5);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -6592,7 +6198,6 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
           });
         }
-        // CFLAG:335  = 4（变量语义：CFLAG 族，335）
         EraChara.get(target).cflag.set(335, 4);
       } else if (
         EraChara.get(target).mark.get(2) == 3 &&
@@ -6602,14 +6207,12 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:335  = 3（变量语义：CFLAG 族，335）
         EraChara.get(target).cflag.set(335, 3);
       } else if (
         EraChara.get(target).cflag.get(335) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-34-28']({ TARGET: target_name });
-        // CFLAG:335  = 2（变量语义：CFLAG 族，335）
         EraChara.get(target).cflag.set(335, 2);
       }
       return 0;
@@ -6624,7 +6227,6 @@ class KojoK10 extends KojoBase {
         TARGET: target_name,
         PLAYER: player_name,
       });
-      // CFLAG:TARGET:336  = 1（变量语义：CFLAG 族，TARGET:336）
       EraChara.get(target).cflag.set(336, 1);
       return 0;
     } else {
@@ -6637,7 +6239,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:336  = 5（变量语义：CFLAG 族，336）
         EraChara.get(target).cflag.set(336, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6648,7 +6249,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:336  = 4（变量语义：CFLAG 族，336）
         EraChara.get(target).cflag.set(336, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -6658,7 +6258,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:336  = 3（变量语义：CFLAG 族，336）
         EraChara.get(target).cflag.set(336, 3);
       } else if (
         EraChara.get(target).cflag.get(336) <= 1 ||
@@ -6668,7 +6267,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:336  = 2（变量语义：CFLAG 族，336）
         EraChara.get(target).cflag.set(336, 2);
       }
       return 0;
@@ -6716,7 +6314,6 @@ class KojoK10 extends KojoBase {
           });
         }
       }
-      // CFLAG:TARGET:337  = 1（变量语义：CFLAG 族，TARGET:337）
       EraChara.get(target).cflag.set(337, 1);
       return 0;
     } else {
@@ -6733,14 +6330,12 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
           });
         }
-        // CFLAG:337  = 7（变量语义：CFLAG 族，337）
         EraChara.get(target).cflag.set(337, 7);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(337) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-36-9']({ TARGET: target_name });
-        // CFLAG:337  = 6（变量语义：CFLAG 族，337）
         EraChara.get(target).cflag.set(337, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6758,14 +6353,12 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
           });
         }
-        // CFLAG:337  = 5（变量语义：CFLAG 族，337）
         EraChara.get(target).cflag.set(337, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(337) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-36-12']({ TARGET: target_name });
-        // CFLAG:337  = 4（变量语义：CFLAG 族，337）
         EraChara.get(target).cflag.set(337, 4);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
@@ -6775,14 +6368,12 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:337  = 3（变量语义：CFLAG 族，337）
         EraChara.get(target).cflag.set(337, 3);
       } else if (
         EraChara.get(target).cflag.get(337) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-36-14']({ TARGET: target_name });
-        // CFLAG:337  = 2（变量语义：CFLAG 族，337）
         EraChara.get(target).cflag.set(337, 2);
       }
       return 0;
@@ -6794,7 +6385,6 @@ class KojoK10 extends KojoBase {
     const { target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).cflag.get(338) == 0) {
       await k10_com_kojo['com-37-1']();
-      // CFLAG:TARGET:338  = 1（变量语义：CFLAG 族，TARGET:338）
       EraChara.get(target).cflag.set(338, 1);
       return 0;
     } else {
@@ -6807,7 +6397,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:338  = 5（变量语义：CFLAG 族，338）
         EraChara.get(target).cflag.set(338, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6815,7 +6404,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-37-3']({ TARGET: target_name });
-        // CFLAG:338  = 4（变量语义：CFLAG 族，338）
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -6825,7 +6413,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:338  = 3（变量语义：CFLAG 族，338）
         EraChara.get(target).cflag.set(338, 3);
       } else if (
         EraChara.get(target).cflag.get(338) <= 1 ||
@@ -6835,7 +6422,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:338  = 2（变量语义：CFLAG 族，338）
         EraChara.get(target).cflag.set(338, 2);
       }
       return 0;
@@ -6847,7 +6433,6 @@ class KojoK10 extends KojoBase {
     const { target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).cflag.get(341) == 0) {
       await k10_com_kojo['com-40-1']();
-      // CFLAG:TARGET:341  = 1（变量语义：CFLAG 族，TARGET:341）
       EraChara.get(target).cflag.set(341, 1);
       return 0;
     } else {
@@ -6857,7 +6442,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(341) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-40-2']({ TARGET: target_name });
-        // CFLAG:TARGET:341  = 5（变量语义：CFLAG 族，TARGET:341）
         EraChara.get(target).cflag.set(341, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6868,7 +6452,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:TARGET:341  = 4（变量语义：CFLAG 族，TARGET:341）
         EraChara.get(target).cflag.set(341, 4);
       } else if (
         EraChara.get(target).mark.get(0) == 3 &&
@@ -6876,14 +6459,12 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(341) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-40-4']({ TARGET: target_name });
-        // CFLAG:TARGET:341  = 3（变量语义：CFLAG 族，TARGET:341）
         EraChara.get(target).cflag.set(341, 3);
       } else if (
         EraChara.get(target).cflag.get(341) <= 1 &&
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-40-5']({ TARGET: target_name });
-        // CFLAG:TARGET:341  = 2（变量语义：CFLAG 族，TARGET:341）
         EraChara.get(target).cflag.set(341, 2);
       }
       return 0;
@@ -6898,7 +6479,6 @@ class KojoK10 extends KojoBase {
         PLAYER: player_name,
         TARGET: target_name,
       });
-      // CFLAG:TARGET:342  = 1（变量语义：CFLAG 族，TARGET:342）
       EraChara.get(target).cflag.set(342, 1);
       return 0;
     } else {
@@ -6908,7 +6488,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(342) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-41-2']({ TARGET: target_name });
-        // CFLAG:TARGET:342  = 9（变量语义：CFLAG 族，TARGET:342）
         EraChara.get(target).cflag.set(342, 9);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -6916,7 +6495,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(342) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-41-3']({ TARGET: target_name });
-        // CFLAG:TARGET:342  = 8（变量语义：CFLAG 族，TARGET:342）
         EraChara.get(target).cflag.set(342, 8);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -6926,7 +6504,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:TARGET:342  = 7（变量语义：CFLAG 族，TARGET:342）
         EraChara.get(target).cflag.set(342, 7);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6934,7 +6511,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(342) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-41-5']({ TARGET: target_name });
-        // CFLAG:TARGET:342  = 6（变量语义：CFLAG 族，TARGET:342）
         EraChara.get(target).cflag.set(342, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -6942,14 +6518,12 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(342) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-41-6']({ TARGET: target_name });
-        // CFLAG:TARGET:342  = 5（变量语义：CFLAG 族，TARGET:342）
         EraChara.get(target).cflag.set(342, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(342) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-41-7']({ PLAYER: player_name });
-        // CFLAG:TARGET:342  = 4（变量语义：CFLAG 族，TARGET:342）
         EraChara.get(target).cflag.set(342, 4);
       } else if (
         EraChara.get(target).abl.get(21) >= 3 &&
@@ -6959,14 +6533,12 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:TARGET:342  = 3（变量语义：CFLAG 族，TARGET:342）
         EraChara.get(target).cflag.set(342, 3);
       } else if (
         EraChara.get(target).cflag.get(335) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-41-9']({ PLAYER: player_name });
-        // CFLAG:TARGET:342  = 2（变量语义：CFLAG 族，TARGET:342）
         EraChara.get(target).cflag.set(342, 2);
       }
       return 0;
@@ -6978,7 +6550,6 @@ class KojoK10 extends KojoBase {
     const { target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).cflag.get(343) == 0) {
       await k10_com_kojo['com-42-1']();
-      // CFLAG:TARGET:343  = 1（变量语义：CFLAG 族，TARGET:343）
       EraChara.get(target).cflag.set(343, 1);
       return 0;
     } else {
@@ -6988,7 +6559,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(343) <= 8 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-42-2']({ TARGET: target_name });
-        // CFLAG:TARGET:343  = 9（变量语义：CFLAG 族，TARGET:343）
         EraChara.get(target).cflag.set(343, 9);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -6996,7 +6566,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(343) <= 7 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-42-3']({ TARGET: target_name });
-        // CFLAG:TARGET:343  = 8（变量语义：CFLAG 族，TARGET:343）
         EraChara.get(target).cflag.set(343, 8);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -7006,7 +6575,6 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:TARGET:343  = 7（变量语义：CFLAG 族，TARGET:343）
         EraChara.get(target).cflag.set(343, 7);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -7014,7 +6582,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(343) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-42-5']({ TARGET: target_name });
-        // CFLAG:TARGET:343  = 6（变量语义：CFLAG 族，TARGET:343）
         EraChara.get(target).cflag.set(343, 6);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -7022,7 +6589,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(343) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-42-6']({ TARGET: target_name });
-        // CFLAG:TARGET:343  = 5（变量语义：CFLAG 族，TARGET:343）
         EraChara.get(target).cflag.set(343, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -7032,21 +6598,18 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:TARGET:343  = 4（变量语义：CFLAG 族，TARGET:343）
         EraChara.get(target).cflag.set(343, 4);
       } else if (
         EraChara.get(target).abl.get(21) >= 3 &&
         (EraChara.get(target).cflag.get(343) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-42-8']({ TARGET: target_name });
-        // CFLAG:TARGET:343  = 3（变量语义：CFLAG 族，TARGET:343）
         EraChara.get(target).cflag.set(343, 3);
       } else if (
         EraChara.get(target).cflag.get(343) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-42-9']();
-        // CFLAG:TARGET:343  = 2（变量语义：CFLAG 族，TARGET:343）
         EraChara.get(target).cflag.set(343, 2);
       }
       return 0;
@@ -7059,7 +6622,6 @@ class KojoK10 extends KojoBase {
     if (EraChara.get(target).tequip.get(43)) {
       if (EraChara.get(target).cflag.get(344) == 0) {
         await k10_com_kojo['com-43-1']();
-        // CFLAG:TARGET:344  = 1（变量语义：CFLAG 族，TARGET:344）
         EraChara.get(target).cflag.set(344, 1);
         return 0;
       } else {
@@ -7070,7 +6632,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-43-2']();
-          // CFLAG:TARGET:344  = 9（变量语义：CFLAG 族，TARGET:344）
           EraChara.get(target).cflag.set(344, 9);
         } else if (
           EraChara.get(target).talent.get(76) == 1 &&
@@ -7079,7 +6640,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-43-3']();
-          // CFLAG:TARGET:344  = 8（变量语义：CFLAG 族，TARGET:344）
           EraChara.get(target).cflag.set(344, 8);
         } else if (
           EraChara.get(target).talent.get(76) == 1 &&
@@ -7087,7 +6647,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-43-4']();
-          // CFLAG:TARGET:344  = 7（变量语义：CFLAG 族，TARGET:344）
           EraChara.get(target).cflag.set(344, 7);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -7096,7 +6655,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-43-5']();
-          // CFLAG:TARGET:344  = 6（变量语义：CFLAG 族，TARGET:344）
           EraChara.get(target).cflag.set(344, 6);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -7105,7 +6663,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-43-6']();
-          // CFLAG:TARGET:344  = 5（变量语义：CFLAG 族，TARGET:344）
           EraChara.get(target).cflag.set(344, 5);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -7113,7 +6670,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-43-7']();
-          // CFLAG:TARGET:344  = 4（变量语义：CFLAG 族，TARGET:344）
           EraChara.get(target).cflag.set(344, 4);
         } else if (
           EraChara.get(target).abl.get(21) >= 3 &&
@@ -7121,14 +6677,12 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-43-8']();
-          // CFLAG:TARGET:344  = 3（变量语义：CFLAG 族，TARGET:344）
           EraChara.get(target).cflag.set(344, 3);
         } else if (
           EraChara.get(target).cflag.get(344) <= 1 ||
           era_flag.kojo_switch == 2
         ) {
           await k10_com_kojo['com-43-9']();
-          // CFLAG:TARGET:344  = 2（变量语义：CFLAG 族，TARGET:344）
           EraChara.get(target).cflag.set(344, 2);
         }
         return 0;
@@ -7139,21 +6693,18 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(380) < 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-43-10']();
-        // CFLAG:380  = 3（变量语义：CFLAG 族，380）
         EraChara.get(target).cflag.set(380, 3);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(380) < 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-43-11']();
-        // CFLAG:380  = 2（变量语义：CFLAG 族，380）
         EraChara.get(target).cflag.set(380, 2);
       } else if (
         EraChara.get(target).cflag.get(380) < 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-43-12']();
-        // CFLAG:380  = 1（变量语义：CFLAG 族，380）
         EraChara.get(target).cflag.set(380, 1);
       }
       return 0;
@@ -7166,7 +6717,6 @@ class KojoK10 extends KojoBase {
     if (EraChara.get(target).tequip.get(44)) {
       if (EraChara.get(target).cflag.get(345) == 0) {
         await k10_com_kojo['com-44-1']();
-        // CFLAG:TARGET:345  = 1（变量语义：CFLAG 族，TARGET:345）
         EraChara.get(target).cflag.set(345, 1);
         return 0;
       } else {
@@ -7177,7 +6727,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-44-2']();
-          // CFLAG:TARGET:345  = 9（变量语义：CFLAG 族，TARGET:345）
           EraChara.get(target).cflag.set(345, 9);
         } else if (
           EraChara.get(target).talent.get(76) == 1 &&
@@ -7186,7 +6735,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-44-3']();
-          // CFLAG:TARGET:345  = 8（变量语义：CFLAG 族，TARGET:345）
           EraChara.get(target).cflag.set(345, 8);
         } else if (
           EraChara.get(target).talent.get(76) == 1 &&
@@ -7194,7 +6742,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-44-4']();
-          // CFLAG:TARGET:345  = 7（变量语义：CFLAG 族，TARGET:345）
           EraChara.get(target).cflag.set(345, 7);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -7203,7 +6750,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-44-5']();
-          // CFLAG:TARGET:345  = 6（变量语义：CFLAG 族，TARGET:345）
           EraChara.get(target).cflag.set(345, 6);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -7212,7 +6758,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-44-6']();
-          // CFLAG:TARGET:345  = 5（变量语义：CFLAG 族，TARGET:345）
           EraChara.get(target).cflag.set(345, 5);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -7220,7 +6765,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-44-7']();
-          // CFLAG:TARGET:345  = 4（变量语义：CFLAG 族，TARGET:345）
           EraChara.get(target).cflag.set(345, 4);
         } else if (
           EraChara.get(target).abl.get(21) >= 3 &&
@@ -7228,14 +6772,12 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-44-8']();
-          // CFLAG:TARGET:345  = 3（变量语义：CFLAG 族，TARGET:345）
           EraChara.get(target).cflag.set(345, 3);
         } else if (
           EraChara.get(target).cflag.get(345) <= 1 ||
           era_flag.kojo_switch == 2
         ) {
           await k10_com_kojo['com-44-9']();
-          // CFLAG:TARGET:345  = 2（变量语义：CFLAG 族，TARGET:345）
           EraChara.get(target).cflag.set(345, 2);
         }
         return 0;
@@ -7246,21 +6788,18 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-44-10']();
-        // CFLAG:385  = 2（变量语义：CFLAG 族，385）
         EraChara.get(target).cflag.set(385, 2);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-44-11']();
-        // CFLAG:385  = 2（变量语义：CFLAG 族，385）
         EraChara.get(target).cflag.set(385, 2);
       } else if (
         EraChara.get(target).cflag.get(385) < 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-44-12']();
-        // CFLAG:385  = 1（变量语义：CFLAG 族，385）
         EraChara.get(target).cflag.set(385, 1);
       }
       return 0;
@@ -7273,7 +6812,6 @@ class KojoK10 extends KojoBase {
     if (EraChara.get(target).tequip.get(45)) {
       if (EraChara.get(target).cflag.get(346) == 0) {
         await k10_com_kojo['com-45-1']();
-        // CFLAG:TARGET:346  = 1（变量语义：CFLAG 族，TARGET:346）
         EraChara.get(target).cflag.set(346, 1);
         return 0;
       } else {
@@ -7289,7 +6827,6 @@ class KojoK10 extends KojoBase {
           } else {
             await k10_com_kojo['com-45-4']({ TARGET: target_name });
           }
-          // CFLAG:TARGET:346  = 9（变量语义：CFLAG 族，TARGET:346）
           EraChara.get(target).cflag.set(346, 9);
         } else if (
           EraChara.get(target).talent.get(76) == 1 &&
@@ -7298,7 +6835,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-45-5']();
-          // CFLAG:TARGET:346  = 8（变量语义：CFLAG 族，TARGET:346）
           EraChara.get(target).cflag.set(346, 8);
         } else if (
           EraChara.get(target).talent.get(76) == 1 &&
@@ -7306,7 +6842,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-45-6']();
-          // CFLAG:TARGET:346  = 7（变量语义：CFLAG 族，TARGET:346）
           EraChara.get(target).cflag.set(346, 7);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -7315,7 +6850,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-45-7']();
-          // CFLAG:TARGET:346  = 6（变量语义：CFLAG 族，TARGET:346）
           EraChara.get(target).cflag.set(346, 6);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -7324,7 +6858,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-45-8']();
-          // CFLAG:TARGET:346  = 5（变量语义：CFLAG 族，TARGET:346）
           EraChara.get(target).cflag.set(346, 5);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -7332,7 +6865,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-45-9']();
-          // CFLAG:TARGET:346  = 4（变量语义：CFLAG 族，TARGET:346）
           EraChara.get(target).cflag.set(346, 4);
         } else if (
           EraChara.get(target).abl.get(21) >= 3 &&
@@ -7340,14 +6872,12 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-45-10']();
-          // CFLAG:TARGET:346  = 3（变量语义：CFLAG 族，TARGET:346）
           EraChara.get(target).cflag.set(346, 3);
         } else if (
           EraChara.get(target).cflag.get(346) <= 1 ||
           era_flag.kojo_switch == 2
         ) {
           await k10_com_kojo['com-45-11']();
-          // CFLAG:TARGET:346  = 2（变量语义：CFLAG 族，TARGET:346）
           EraChara.get(target).cflag.set(346, 2);
         }
         return 0;
@@ -7358,21 +6888,18 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(386) < 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-45-12']();
-        // CFLAG:386  = 3（变量语义：CFLAG 族，386）
         EraChara.get(target).cflag.set(386, 3);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(386) < 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-45-13']();
-        // CFLAG:386  = 2（变量语义：CFLAG 族，386）
         EraChara.get(target).cflag.set(386, 2);
       } else if (
         EraChara.get(target).cflag.get(386) < 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-45-14']();
-        // CFLAG:386  = 1（变量语义：CFLAG 族，386）
         EraChara.get(target).cflag.set(386, 1);
       }
       return 0;
@@ -7385,7 +6912,6 @@ class KojoK10 extends KojoBase {
     if (EraChara.get(target).tequip.get(46)) {
       if (EraChara.get(target).cflag.get(347) == 0) {
         await k10_com_kojo['com-46-1']({ PLAYER: player_name });
-        // CFLAG:TARGET:347  = 1（变量语义：CFLAG 族，TARGET:347）
         EraChara.get(target).cflag.set(347, 1);
         return 0;
       } else {
@@ -7397,7 +6923,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-46-2']({ TARGET: target_name });
-          // CFLAG:347  = 7（变量语义：CFLAG 族，347）
           EraChara.get(target).cflag.set(347, 7);
         } else if (
           EraChara.get(target).talent.get(76) == 1 &&
@@ -7405,7 +6930,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-46-3']({ TARGET: target_name });
-          // CFLAG:347  = 6（变量语义：CFLAG 族，347）
           EraChara.get(target).cflag.set(347, 6);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -7415,7 +6939,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-46-4']({ TARGET: target_name });
-          // CFLAG:347  = 5（变量语义：CFLAG 族，347）
           EraChara.get(target).cflag.set(347, 5);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -7423,7 +6946,6 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-46-5']({ TARGET: target_name });
-          // CFLAG:347  = 4（变量语义：CFLAG 族，347）
           EraChara.get(target).cflag.set(347, 4);
         } else if (
           EraChara.get(target).abl.get(3) >= 3 &&
@@ -7432,14 +6954,12 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-46-6']({ TARGET: target_name });
-          // CFLAG:347  = 3（变量语义：CFLAG 族，347）
           EraChara.get(target).cflag.set(347, 3);
         } else if (
           EraChara.get(target).cflag.get(347) <= 1 ||
           era_flag.kojo_switch == 2
         ) {
           await k10_com_kojo['com-46-7']({ TARGET: target_name });
-          // CFLAG:347  = 2（变量语义：CFLAG 族，347）
           EraChara.get(target).cflag.set(347, 2);
         }
         return 0;
@@ -7452,7 +6972,6 @@ class KojoK10 extends KojoBase {
     const { target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).cflag.get(356) == 0) {
       await k10_com_kojo['com-55-1']({ TARGET: target_name });
-      // CFLAG:356  = 1（变量语义：CFLAG 族，356）
       EraChara.get(target).cflag.set(356, 1);
     } else {
       if (
@@ -7461,7 +6980,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(356) <= 5 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-55-2']({ TARGET: target_name });
-        // CFLAG:356  = 6（变量语义：CFLAG 族，356）
         EraChara.get(target).cflag.set(356, 6);
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
@@ -7471,7 +6989,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:356  = 5（变量语义：CFLAG 族，356）
         EraChara.get(target).cflag.set(356, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -7479,21 +6996,18 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(356) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-55-4']({ TARGET: target_name });
-        // CFLAG:356  = 4（变量语义：CFLAG 族，356）
         EraChara.get(target).cflag.set(356, 4);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(356) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-55-5']({ TARGET: target_name });
-        // CFLAG:356  = 3（变量语义：CFLAG 族，356）
         EraChara.get(target).cflag.set(356, 3);
       } else if (
         EraChara.get(target).cflag.get(356) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-55-6']({ TARGET: target_name });
-        // CFLAG:356  = 2（变量语义：CFLAG 族，356）
         EraChara.get(target).cflag.set(356, 2);
       }
     }
@@ -7564,7 +7078,7 @@ class KojoK10 extends KojoBase {
           EraChara.get(target).abl.get(17) >= 5
         ) {
           // 同一行输出：无后缀 PRINTFORM + SIF 的 PRINTFORM
-          // + 收行的 PRINTFORML（#622）。SIF 条件提到语句外当条件、文本留在语句里
+          // + 收行的 PRINTFORML。SIF 条件提到语句外当条件、文本留在语句里
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
           await era.print(
             `${target_name}将自己的本名、至今为止的性经验` +
@@ -7572,7 +7086,6 @@ class KojoK10 extends KojoBase {
               `都微笑地讲了出来……`,
           );
           await k10_com_kojo['com-56-2']({ TARGET: target_name });
-          // TFLAG:32 | = 2（变量语义：TFLAG 族，32 |）
           era_tflag.set(32, era_tflag.get(32) | 2);
         } else if (
           EraChara.get(target).param.get(5) >= PALAMLV[4] &&
@@ -7580,7 +7093,6 @@ class KojoK10 extends KojoBase {
             EraChara.get(target).abl.get(11) >= 5)
         ) {
           await k10_com_kojo['com-56-3']({ TARGET: target_name });
-          // TFLAG:32 | = 2（变量语义：TFLAG 族，32 |）
           era_tflag.set(32, era_tflag.get(32) | 2);
         } else if (
           EraChara.get(target).talent.get(85) ||
@@ -7589,14 +7101,13 @@ class KojoK10 extends KojoBase {
           EraChara.get(target).abl.get(17) >= 2
         ) {
           await k10_com_kojo['com-56-4']({ TARGET: target_name });
-          // TFLAG:32 | = 2（变量语义：TFLAG 族，32 |）
           era_tflag.set(32, era_tflag.get(32) | 2);
         } else {
           await k10_com_kojo['com-56-5']({ TARGET: target_name });
         }
       } else {
         // 无后缀 PRINTFORM 前缀（和%SAVESTR:PLAYER%），与 IF 链首支的
-        // 收行同属一行（#622）。各支自带收行，前缀在分支外取值
+        // 收行同属一行。各支自带收行，前缀在分支外取值
         const chat_prefix = `在和${player_name}`;
         // 快感装备（11/13/14/15/16/17 任一）→「带着快乐的语调」、
         // 痛苦装备（44/49）→「带着痛苦的语调」
@@ -7637,7 +7148,7 @@ class KojoK10 extends KojoBase {
           EraChara.get(target).param.get(5) >= PALAMLV[4]
         ) {
           // 同一行输出：无后缀 PRINTFORM + IF/ELSEIF 的
-          // PRINT（互斥两支）+ 收行的 PRINTFORML（#622）
+          // PRINT（互斥两支）+ 收行的 PRINTFORML
           await era.print(
             chat_prefix +
               `会话的过程中，${target_name}` +
@@ -7669,7 +7180,6 @@ class KojoK10 extends KojoBase {
           );
         }
       }
-      // CFLAG:357  = 1（变量语义：CFLAG 族，357）
       EraChara.get(target).cflag.set(357, 1);
       return 0;
     } else {
@@ -7685,7 +7195,6 @@ class KojoK10 extends KojoBase {
           era_tflag.get(60)
         ) {
           await k10_com_kojo['com-56-8']({ TARGET: target_name });
-          // TFLAG:32 | = 2（变量语义：TFLAG 族，32 |）
           era_tflag.set(32, era_tflag.get(32) | 2);
         } else if (
           EraChara.get(target).param.get(5) >= PALAMLV[4] &&
@@ -7694,14 +7203,13 @@ class KojoK10 extends KojoBase {
           era_tflag.get(60)
         ) {
           await k10_com_kojo['com-56-9']({ TARGET: target_name });
-          // TFLAG:32 | = 2（变量语义：TFLAG 族，32 |）
           era_tflag.set(32, era_tflag.get(32) | 2);
         } else if (
           rand_n(3) == 0 &&
           (EraChara.get(target).talent.get(89) ||
             EraChara.get(target).abl.get(17) >= 5)
         ) {
-          // 与初回同型（#622）
+          // 与初回同型
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
           await era.print(
             `${target_name}将自己的本名、至今为止的性经验` +
@@ -7709,7 +7217,6 @@ class KojoK10 extends KojoBase {
               `都微笑地讲了出来……`,
           );
           await k10_com_kojo['com-56-10']({ TARGET: target_name });
-          // TFLAG:32 | = 2（变量语义：TFLAG 族，32 |）
           era_tflag.set(32, era_tflag.get(32) | 2);
         } else if (
           EraChara.get(target).param.get(5) >= PALAMLV[4] &&
@@ -7717,7 +7224,6 @@ class KojoK10 extends KojoBase {
             EraChara.get(target).abl.get(11) >= 5)
         ) {
           await k10_com_kojo['com-56-11']({ TARGET: target_name });
-          // TFLAG:32 | = 2（变量语义：TFLAG 族，32 |）
           era_tflag.set(32, era_tflag.get(32) | 2);
         } else if (
           EraChara.get(target).talent.get(85) ||
@@ -7726,13 +7232,12 @@ class KojoK10 extends KojoBase {
           EraChara.get(target).abl.get(17) >= 2
         ) {
           await k10_com_kojo['com-56-12']({ TARGET: target_name });
-          // TFLAG:32 | = 2（变量语义：TFLAG 族，32 |）
           era_tflag.set(32, era_tflag.get(32) | 2);
         } else {
           await k10_com_kojo['com-56-13']({ TARGET: target_name });
         }
       } else {
-        // 与初回同型（#622）：无后缀 PRINTFORM 前缀与 IF 链首支的
+        // 与初回同型：无后缀 PRINTFORM 前缀与 IF 链首支的
         // 收行同属一行，各支自带收行、前缀在分支外取值
         const chat_prefix = `在和${master_name}`;
         // 快感装备→「带着快乐的语调」、痛苦装备→「带着痛苦的语调」
@@ -7772,7 +7277,7 @@ class KojoK10 extends KojoBase {
             EraChara.get(target).talent.get(85)) &&
           EraChara.get(target).param.get(5) >= PALAMLV[4]
         ) {
-          // 与初回同型（#622）
+          // 与初回同型
           await era.print(
             chat_prefix +
               `会话的过程中，${target_name}` +
@@ -7814,7 +7319,6 @@ class KojoK10 extends KojoBase {
     if (EraChara.get(target).talent.get(109)) {
       if (EraChara.get(target).cflag.get(360) == 0) {
         await k10_com_kojo['com-123-1']({ TARGET: target_name });
-        // CFLAG:TARGET:360  = 1（变量语义：CFLAG 族，TARGET:360）
         EraChara.get(target).cflag.set(360, 1);
         return 0;
       } else {
@@ -7827,7 +7331,6 @@ class KojoK10 extends KojoBase {
             TARGET: target_name,
             PLAYER: player_name,
           });
-          // CFLAG:360  = 5（变量语义：CFLAG 族，360）
           EraChara.get(target).cflag.set(360, 5);
         } else if (
           EraChara.get(target).talent.get(85) == 1 &&
@@ -7838,7 +7341,6 @@ class KojoK10 extends KojoBase {
             TARGET: target_name,
             PLAYER: player_name,
           });
-          // CFLAG:360  = 4（变量语义：CFLAG 族，360）
           EraChara.get(target).cflag.set(360, 4);
         } else if (
           EraChara.get(target).abl.get(16) >= 3 &&
@@ -7846,14 +7348,12 @@ class KojoK10 extends KojoBase {
             era_flag.kojo_switch == 2)
         ) {
           await k10_com_kojo['com-123-4']({ TARGET: target_name });
-          // CFLAG:360  = 3（变量语义：CFLAG 族，360）
           EraChara.get(target).cflag.set(360, 3);
         } else if (
           EraChara.get(target).cflag.get(360) <= 1 ||
           era_flag.kojo_switch == 2
         ) {
           await k10_com_kojo['com-123-5']({ TARGET: target_name });
-          // CFLAG:360  = 2（变量语义：CFLAG 族，360）
           EraChara.get(target).cflag.set(360, 2);
         }
         return 0;
@@ -7866,7 +7366,6 @@ class KojoK10 extends KojoBase {
     const { target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).cflag.get(361) == 0) {
       await k10_com_kojo['com-125-1']({ TARGET: target_name });
-      // CFLAG:TARGET:361  = 1（变量语义：CFLAG 族，TARGET:361）
       EraChara.get(target).cflag.set(361, 1);
       return 0;
     } else {
@@ -7878,7 +7377,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:361  = 5（变量语义：CFLAG 族，361）
         EraChara.get(target).cflag.set(361, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -7888,21 +7386,18 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:361  = 4（变量语义：CFLAG 族，361）
         EraChara.get(target).cflag.set(361, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(361) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-125-4']({ TARGET: target_name });
-        // CFLAG:361  = 3（变量语义：CFLAG 族，361）
         EraChara.get(target).cflag.set(361, 3);
       } else if (
         EraChara.get(target).cflag.get(361) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-125-5']({ TARGET: target_name });
-        // CFLAG:361  = 2（变量语义：CFLAG 族，361）
         EraChara.get(target).cflag.set(361, 2);
       }
       return 0;
@@ -7917,7 +7412,6 @@ class KojoK10 extends KojoBase {
         TARGET: target_name,
         PLAYER: player_name,
       });
-      // CFLAG:TARGET:362  = 1（变量语义：CFLAG 族，TARGET:362）
       EraChara.get(target).cflag.set(362, 1);
       return 0;
     } else {
@@ -7933,12 +7427,10 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
             TARGET: target_name,
           });
-          // CFLAG:331  = 6（变量语义：CFLAG 族，331）
           EraChara.get(target).cflag.set(331, 6);
         } else {
           await k10_com_kojo['com-126-3']({ TARGET: target_name });
         }
-        // CFLAG:362  = 5（变量语义：CFLAG 族，362）
         EraChara.get(target).cflag.set(362, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -7948,21 +7440,18 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:362  = 4（变量语义：CFLAG 族，362）
         EraChara.get(target).cflag.set(362, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(362) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-126-5']({ TARGET: target_name });
-        // CFLAG:362  = 3（变量语义：CFLAG 族，362）
         EraChara.get(target).cflag.set(362, 3);
       } else if (
         EraChara.get(target).cflag.get(362) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-126-6']({ TARGET: target_name });
-        // CFLAG:362  = 2（变量语义：CFLAG 族，362）
         EraChara.get(target).cflag.set(362, 2);
       }
       return 0;
@@ -7977,7 +7466,6 @@ class KojoK10 extends KojoBase {
         TARGET: target_name,
         PLAYER: player_name,
       });
-      // CFLAG:TARGET:363  = 1（变量语义：CFLAG 族，TARGET:363）
       EraChara.get(target).cflag.set(363, 1);
       return 0;
     } else {
@@ -7986,28 +7474,24 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(363) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-127-2']({ TARGET: target_name });
-        // CFLAG:363  = 5（变量语义：CFLAG 族，363）
         EraChara.get(target).cflag.set(363, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(363) <= 3 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-127-3']({ TARGET: target_name });
-        // CFLAG:363  = 4（变量语义：CFLAG 族，363）
         EraChara.get(target).cflag.set(363, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(363) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-127-4']({ TARGET: target_name });
-        // CFLAG:363  = 3（变量语义：CFLAG 族，363）
         EraChara.get(target).cflag.set(363, 3);
       } else if (
         EraChara.get(target).cflag.get(363) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-127-5']({ TARGET: target_name });
-        // CFLAG:363  = 2（变量语义：CFLAG 族，363）
         EraChara.get(target).cflag.set(363, 2);
       }
       return 0;
@@ -8022,7 +7506,6 @@ class KojoK10 extends KojoBase {
         TARGET: target_name,
         PLAYER: player_name,
       });
-      // CFLAG:TARGET:364  = 1（变量语义：CFLAG 族，TARGET:364）
       EraChara.get(target).cflag.set(364, 1);
       return 0;
     } else {
@@ -8034,7 +7517,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:364  = 5（变量语义：CFLAG 族，364）
         EraChara.get(target).cflag.set(364, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -8044,21 +7526,18 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:364  = 4（变量语义：CFLAG 族，364）
         EraChara.get(target).cflag.set(364, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(364) <= 2 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-69-4']({ TARGET: target_name });
-        // CFLAG:364  = 3（变量语义：CFLAG 族，364）
         EraChara.get(target).cflag.set(364, 3);
       } else if (
         EraChara.get(target).cflag.get(364) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
         await k10_com_kojo['com-69-5']({ TARGET: target_name });
-        // CFLAG:364  = 2（变量语义：CFLAG 族，364）
         EraChara.get(target).cflag.set(364, 2);
       }
       return 0;
@@ -8073,7 +7552,6 @@ class KojoK10 extends KojoBase {
         TARGET: target_name,
         PLAYER: player_name,
       });
-      // CFLAG:TARGET:365  = 1（变量语义：CFLAG 族，TARGET:365）
       EraChara.get(target).cflag.set(365, 1);
       return 0;
     } else {
@@ -8085,7 +7563,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:365  = 5（变量语义：CFLAG 族，365）
         EraChara.get(target).cflag.set(365, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -8095,7 +7572,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:365  = 4（变量语义：CFLAG 族，365）
         EraChara.get(target).cflag.set(365, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -8105,7 +7581,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:365  = 3（变量语义：CFLAG 族，365）
         EraChara.get(target).cflag.set(365, 3);
       } else if (
         EraChara.get(target).cflag.get(363) <= 1 ||
@@ -8115,7 +7590,6 @@ class KojoK10 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        // CFLAG:365  = 2（变量语义：CFLAG 族，365）
         EraChara.get(target).cflag.set(365, 2);
       }
       return 0;
@@ -8139,7 +7613,6 @@ class KojoK10 extends KojoBase {
       } else {
         await k10_com_kojo['com-80-3']();
       }
-      // CFLAG:TARGET:381  = 1（变量语义：CFLAG 族，TARGET:381）
       EraChara.get(target).cflag.set(381, 1);
       return 0;
     } else {
@@ -8148,7 +7621,6 @@ class KojoK10 extends KojoBase {
         (EraChara.get(target).cflag.get(381) <= 4 || era_flag.kojo_switch == 2)
       ) {
         await k10_com_kojo['com-80-4']({ TARGET: target_name });
-        // CFLAG:381  = 5（变量语义：CFLAG 族，381）
         EraChara.get(target).cflag.set(381, 5);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -8159,7 +7631,6 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:381  = 4（变量语义：CFLAG 族，381）
         EraChara.get(target).cflag.set(381, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -8169,7 +7640,6 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:381  = 3（变量语义：CFLAG 族，381）
         EraChara.get(target).cflag.set(381, 3);
       } else if (
         EraChara.get(target).cflag.get(381) <= 1 ||
@@ -8179,7 +7649,6 @@ class KojoK10 extends KojoBase {
           PLAYER: player_name,
           TARGET: target_name,
         });
-        // CFLAG:381  = 2（变量语义：CFLAG 族，381）
         EraChara.get(target).cflag.set(381, 2);
       }
       return 0;
@@ -8189,7 +7658,7 @@ class KojoK10 extends KojoBase {
   /** COM 87：穿环 */
   async com_87(rand) {
     const { target, target_name } = bind_ctx(rand);
-    const p = piercing_state.p; // 跨 CALL TRAIN_MESSAGE_B 存活的全局单字母变量 p（com87() 写入，见 piercing-state.js，K7 kojo-k7-heart.js 先例）
+    const p = piercing_state.p; // 跨 CALL TRAIN_MESSAGE_B 存活的全局单字母变量 p（com87 写入，见 piercing-state.js，K7 kojo-k7-heart.js 先例）
 
     if (EraChara.get(target).cflag.get(348) == 0) {
       if (era_flag.assi > 0 && era_flag.assiplay) {
@@ -8282,7 +7751,6 @@ class KojoK10 extends KojoBase {
           await k10_com_kojo['com-87-28']({ TARGET: target_name });
         }
       }
-      // CFLAG:TARGET:348  = 1（变量语义：CFLAG 族，TARGET:348）
       EraChara.get(target).cflag.set(348, 1);
       return 0;
     } else {
@@ -8318,7 +7786,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-87-36']({ TARGET: target_name });
         }
-        // CFLAG:348  = 4（变量语义：CFLAG 族，348）
         EraChara.get(target).cflag.set(348, 4);
       } else if (
         EraChara.get(target).talent.get(85) == 1 &&
@@ -8350,7 +7817,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-87-44']({ TARGET: target_name });
         }
-        // CFLAG:348  = 3（变量语义：CFLAG 族，348）
         EraChara.get(target).cflag.set(348, 3);
       } else if (
         EraChara.get(target).cflag.get(348) <= 1 ||
@@ -8382,7 +7848,6 @@ class KojoK10 extends KojoBase {
         } else {
           await k10_com_kojo['com-87-52']({ TARGET: target_name });
         }
-        // CFLAG:348  = 2（变量语义：CFLAG 族，348）
         EraChara.get(target).cflag.set(348, 2);
       }
     }
@@ -8391,7 +7856,7 @@ class KojoK10 extends KojoBase {
 }
 
 /**
- * 兼容导出（#863）：口上测试直调本函数驱动头部检查与指令分支。
+ * 兼容导出：口上测试直调本函数驱动头部检查与指令分支。
  * 与工厂入口同一条路径：基类模板方法 → header_checks → select_com。
  * 适配器不是口上本体——指令口上的接线由工厂的 run_select_com 完成。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -8400,8 +7865,8 @@ class KojoK10 extends KojoBase {
 const kojo_message_com_10 = async (rand) =>
   new KojoK10(10).kojo_message_com(rand);
 
-// 模块装载即登记口上类（#859 起这是本模块唯一的启动副作用：分发按键查工厂，
-// 事件接线在 kojo-system.js 一处完成）。
+// 模块装载即登记口上类（这是本模块唯一的启动副作用：分发按键查工厂
+// 事件接线在 kojo-system.js 一处完成。
 register_kojo(10, KojoK10);
 
 module.exports = {

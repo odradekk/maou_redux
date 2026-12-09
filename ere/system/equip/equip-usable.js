@@ -9,7 +9,7 @@ const EraChara = require('#/era-utils/era-chara');
 
 /**
  * 职业素质（TALENT:200-208）→ 可用武器识别号表（IF 链
- * 按书写序判定、首个命中即定）。TALENT:204（肉便器）不在链上——
+ * 按书写序判定、首个命中即定）。TALENT:204（肉便器不在链上——
  * 落到函数尾的隐式 RETURNF 0，与「无任何职业素质」同途。
  */
 const JOB_WEAPON_TABLE = [

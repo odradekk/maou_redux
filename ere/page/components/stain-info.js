@@ -14,7 +14,7 @@
  * 扶她也非男人时不显示；私处位（3）与乳房位（5）在男人（TALENT:122）时
  * 不显示。助手段另有整段检查：ASSI < 0 时整段不打印。
  *
- * 收尾等键：`await era.waitAnyKey()`。
+ * 收尾等键：`await era.waitAnyKey`。
  */
 
 const era = require('#/era-electron');

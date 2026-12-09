@@ -2,19 +2,18 @@
  * @file 素质达成条件的明细画面（show_talent_condition 与 19 个 stc_* 辅助）。
  *
  * **这个文件的唯一调用方是 show_chara_info**（page-chara-info-show.js），所以
- * 它与那个文件同一张工单——拆开会让一张工单交付一个没人调的文件（#390 的
- * 立项理由）。
+ * 它与那个文件同一张——拆开会让一张交付一个没人调的文件
+ * 立项理由。
  *
  * 版面由黄金样本钉死（勇者考狄利亚的整屏）：
  *   `爱慕条件： [好感度 100%]  [顺从   Lv3]   [侍奉精神 Lv3] …`
  * 用例逐字复现那 19 行。
  *
  * **stc_printc 的补位长度按 Shift-JIS 字节算**：全角 2、半角 1（含方括号
- * 本身）——`[好感度 100%]` 是 13 字节，补到 15 得 2 个空格，与黄金样本一致；
+ * 本身——`[好感度 100%]` 是 13 字节，补到 15 得 2 个空格，与黄金样本一致；
  * 按字符数算会得到 5 个空格。等价物就是 display-width 的 `display_width`
  * （同一把尺子）。
  *
- * 有意偏离：
  *   - 染色/复位的有状态配色按「每个片段自带色」承载
  *     （look.js 的 Spans、equip-print.js 的两种出口同款）；补位空格与被补的
  *     文本同色（复位本来就在补位输出之后），`COLOR.default` 与复位一样
@@ -80,7 +79,7 @@ const T_EXPERIENCE = 315; // 成为勇者前的生活（== 5 是元妓女档）
 
 /**
  * stc_seiin_check 的素质修正表（十四条条件增量）。
- * 每项：`[素质编号, 增量]`，基础值 50。
+ * 每项：`[素质编号,增量]`，基础值 50。
  * 13 刚强 +4 / 24 保守的 +4 / 25 乐观的 −2 / 26 悲观的 +2 / 27 戒备森严 +5 /
  * 32 压抑 +4 / 33 开放 −2 / 61 不怕污臭 −2 / 62 反感污臭 +2 / 70 接受快感 −2 /
  * 71 否定快感 +4 / 72 容易上瘾 −5 / 80 倒错的 −2 / 76 淫乱 −20。
@@ -397,7 +396,7 @@ function show_talent_condition(cid) {
         COLOR.true,
       );
     }
-    end_row(row); // PRINTL
+    end_row(row);
   }
 
   // —— 爱慕条件（未获得 爱慕 与 求爱 时）——
@@ -631,7 +630,7 @@ function show_talent_condition(cid) {
     `[饮精绝顶${pad_left(String(stc_seiin_check(cid)), 4)}]`,
     t(T_LIKE_SPERM) !== 0 ? COLOR.true : COLOR.false,
   );
-  end_row(row); // PRINTFORML
+  end_row(row);
 
   // —— 妓女 / 倾城 ——
   if (t(T_PROSTITUTE) === 0) {
@@ -653,7 +652,7 @@ function show_talent_condition(cid) {
     stc_say_exp(row, cid, 74, t(T_EXPERIENCE) === 5 ? 160 : 200);
     stc_sayno_mark(row, cid, 3);
   }
-  end_row(row); // PRINTL
+  end_row(row);
 
   // —— 盲从（两段素质条件各用【】包起来）——
   stc_lab_tal(row, cid, T_OBEDIENT);
@@ -668,7 +667,7 @@ function show_talent_condition(cid) {
   stc_say_abl(row, cid, 10, 5);
   put(row, '】');
   stc_sayno_mark(row, cid, 3);
-  end_row(row); // PRINTL
+  end_row(row);
 }
 
 module.exports = {

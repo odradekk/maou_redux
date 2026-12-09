@@ -2,7 +2,7 @@
  * @file 调教指令 20–29「性交系」族：阴道性交、逆强奸与肛交的指令真身、
  * 可用性检查、TRAIN_MESSAGE_A/B 及 get_adv_com 派生规则。
  *
- * J11（issue #221）。COM20–23 是阴道性交，24/25 是目标侵犯调教者，26–29
+ *COM20–23 是阴道性交，24/25 是目标侵犯调教者，26–29
  * 是肛交。没有 20–29 号的装备持续效果，故本文件不注册。
  *
  * 指令函数的第一参是回合上下文 `{ target, player, assi }`：回合循环在
@@ -118,7 +118,7 @@ function reverse_lust_level(cid) {
 
 /**
  * JUMPFORM COM{RESULT}：升格目标已全部注册进 com_family（升格表能返回的
- * 每个号都有真身），直调目标号并透传返回值；whenMissing 1 即「目标缺失
+ * 每个号都有真身，直调目标号并透传返回值；whenMissing 1 即「目标缺失
  * 时返回 1」（本不该发生，防御语义）。
  * @param {number} id 升格后的 COM 号
  * @returns {Promise<number>}
@@ -1340,7 +1340,7 @@ adv_com_family.register(20, async (rand) => {
   // 混写：&& 与 || 同优先级、左结合，读作
   // `((…128…) || (…129…) || TFLAG:59==130) && PREVCOM ∈ {128,129}`。
   // 前两个分支本身已含 PREVCOM ∈ {128,129}，故左结合与 C 式「&& 优先」在此
-  // 一切取值上同值，保留上式的显式括号结构（#517）。
+  // 一切取值上同值，保留上式的显式括号结构。
   if (
     same_trainer() &&
     ((prev2 === 128 && prev === 129) ||
@@ -1900,12 +1900,12 @@ async function message_b29() {
 
 // —— TRAIN_MESSAGE_A：姿势反应的三支 ——
 //
-// **公共段不在这里**（#402 合流）：绝顶行与射精附文、性交射精两个分支、绝顶余韵、
+// **公共段不在这里**（合流）：绝顶行与射精附文、性交射精两个分支、绝顶余韵
 // 处女尾段都已落在 train-message.js 的公共段（在 SELECTCOM 分发
 // 之前无条件跑）。本模块此前另有一份公共段拷贝（message_a_orgasm /
 // message_a_ejaculation / message_a_orgasm_afterglow / message_a_virgin_tail
 // 与共享壳 train_message_a_sex_common，其中后者还导出给 com-service 的 34/36
-// 与 com-advanced 的 120-135 复用）——两边同时输出会把同一行打两遍，故整份
+// 与 com-advanced 的 120-135 复用——两边同时输出会把同一行打两遍，故整份
 // 删除；本模块的 A 注册只留「按指令分派」的姿势反应。
 
 function message_a_position() {
@@ -1915,7 +1915,7 @@ function message_a_position() {
   // `SELECTCOM == 20 || SELECTCOM == 26 && TFLAG:899 <= 1`（及 22/28、23/29）
   // 按「&& 与 || 同优先级、左结合」读作 `(20 || 26) && 失神检查`
   // 等三式——**六条指令都吃失神检查**，不是 C 式「&& 优先」的「20 无条件、
-  // 26 才吃检查」（#517）。
+  // 26 才吃检查」。
   const passout_guard = get('tflag:899') <= 1;
   const position_group =
     ((com === 20 || com === 26) && passout_guard) ||

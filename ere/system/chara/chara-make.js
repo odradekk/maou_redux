@@ -1,46 +1,45 @@
 /**
- * @file 角色生成管线（issue #170，阶段 3 H1）：随机生成一名完整角色。
+ * @file 角色生成管线：随机生成一名完整角色。
  *
  * 调用入口是转发层 ere/system/chara/char-make.js（ere 侧 30 余处
- * 调用点走转发层的名字，不折叠）。
+ * 调用点走转发层的名字，不折叠。
  *
- * 移植说明（有意偏离既有行为，均注明依据）：
- *   - **rand_chara_make 的非异国分支边界**（#494，还原既有行为）：性格/发色
+ *   - **rand_chara_make 的非异国分支边界**（还原既有行为）：性格/发色
  *     写入、形象确认循环、FLAG 搬迁、FLAG:402 与 chara_make 都在非异国
  *     分支体内；异国路径只有三行。本文件曾把整段放在 if/else 之外，已归位
  *     （收下播报的「异国的」前缀也随之区分两路），详见 rand_chara_make 的
  *     JSDoc；
- *   - **战役招募的勇者位只从未被占用的位里抽**（#483 结论·方案 2，见
- *     pick_free_hero_slot）：既有写法会取到已占用的位，并在同号上追加一位同
- *     模板角色。**限制在移植层、不在引擎**（#483 结论对工单前提的勘误）：
- *     引擎 `addCharacter([角色号, 预设号])` 本可分离两者，
- *     代价是 ere 现在把角色号直接当预设号用（#21 的扁平化），一旦分离，所有
+ *   - **战役招募的勇者位只从未被占用的位里抽**（结论·方案 2，见
+ *     pick_free_hero_slot：既有写法会取到已占用的位，并在同号上追加一位同
+ *     模板角色。**限制在实现层、不在引擎**
+ *     引擎 `addCharacter([角色号,预设号])` 本可分离两者，
+ *     代价是 ere 现在把角色号直接当预设号用（扁平化），一旦分离，所有
  *     按角色号判身份的地方——22 个口上模块的分发、角色表查询、事件判定——
  *     都要改走一个目前不存在的预设号回指字段；衡量后不取，改为只抽空位，
  *     玩家育成过的角色因此不会被重置回预设。偏离只限一次 rand 的取值范围，
  *     16 位全满时走失败分支；
- *   - 角色一律显式传参（#5 决议第六条：指针不隐式读全局），
+ *   - 角色一律显式传参（指针不隐式读全局）
  *     look_set / wearing_cloth_able 直接拿 cid，不经全局变量换手；
  *   - 通常角色的 template_id == cid；复制预设生成的后代由第四参数传入预设号，
  *     使同一预设可生成多个稳定 ID 的角色。
  *   - 魔王恒角色 ID 0（CONTEXT.md），cm_st_ace 的魔王等级读 cflag:0:9；
- *   - 冒險者性別（原文用字）自 #547 落
+ *   - 冒險者性別（原文用字）自落
  *     yml/Global.yml id 3：era_global.adventurer_gender（开局重置 -1，
- *     设置页 [27] 六档循环），cm_gender 的六分支全可达；
- *   - 赤森奴隶仅在 rand_chara_make() 的战役招募模式内为真（#469 起真身），
+ *     设置页 [27] 六档循环，cm_gender 的六分支全可达；
+ *   - 赤森奴隶仅在 rand_chara_make 的战役招募模式内为真（真身）
  *     且该模式下传给本函数的角色恒是刚加入的非后代（EX_TALENT:2 恒 0，由
- *     调用链决定，非本函数负责保证）——`!EX_TALENT:2 || 赤森奴隶` 化简为
- *     !EX_TALENT:2 因此仍然成立，不随 #469 改动；
- *   - ere 无全局随机序列（#117 决议），随机数全部经注入的 rand_n
+ *     调用链决定，非本函数负责保证——`!EX_TALENT:2 || 赤森奴隶` 化简为
+ *     !EX_TALENT:2 因此仍然成立，不 改动
+ *   - ere 无全局随机序列，随机数全部经注入的 rand_n
  *     掷出（缺省均匀随机，测试注入定值序——ere/system/chara/chara-init.js 先例）；
- *   - 跨域写走门面（#71：属主域门面 setter；本文件属 chara 域，
+ *   - 跨域写走门面（属主域门面 setter；本文件属 chara 域
  *     talent:1/135（train）、talent:11/20/21/22/26/27/30/32/34/52/57/71/82/84
  *     （event）、talent:113（dungeon）、talent:125（stronghold）、cflag:1
  *     （invasion）、cflag:11/12/501/508（dungeon）、cflag:502（event）、
  *     cflag:15/16/41/45/46（train）、cflag:120（patch）、cflag:570（system）、
  *     abl:17/21（system）、abl:20（train）、exp:0/5/10/80（dungeon）、
  *     base:0/1（dungeon）是跨域写）。其余（talent/cflag 的 chara 属主
- *     下标、exp:60）域内裸寻址即合法，读全部放行（#70）；
+ *     下标、exp:60域内裸寻址即合法，读全部放行
  *   - cm_family_talent 的 search_family 已接家族检索真身，找到
  *     家族成员后进入素质继承块。
  */
@@ -59,14 +58,14 @@ const {
   set_haircolor,
   choose_charasteristic,
   choose_haircolor,
-} = require('#/system/chara/chara-and-hair'); // #392 起真身
+} = require('#/system/chara/chara-and-hair');
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 const { is_male } = require('#/utils/chara-utils');
-// wearing_cloth_able 自 #215（J5）起为真身（ere/system/train/cloth.js）
+// wearing_cloth_able 为真身（ere/system/train/cloth.js）
 const { wearing_cloth_able } = require('#/system/train/cloth');
 const era_flag = require('#/era-utils/era-flag');
-const era_global = require('#/era-utils/era-global'); // #547：冒險者性別（global:3）
+const era_global = require('#/era-utils/era-global'); // 冒險者性別（global:3）
 const { add_chara_ex } = require('#/system/chara/chara-ex');
 const {
   family_register,
@@ -77,13 +76,13 @@ const {
   chara_name_random_define,
   cn_rebuild,
 } = require('#/system/chara/chara-name');
-const { random_self_call } = require('#/system/chara/chara-self-call'); // #383 起真身
-const { char_body_generate_wapped } = require('#/system/chara/chara-body'); // #385 起真身
-const { look_set } = require('#/system/chara/look'); // #389 起真身
-const { chara_first_exp } = require('#/system/chara/chara-first-exp'); // #394 起真身
+const { random_self_call } = require('#/system/chara/chara-self-call');
+const { char_body_generate_wapped } = require('#/system/chara/chara-body');
+const { look_set } = require('#/system/chara/look');
+const { chara_first_exp } = require('#/system/chara/chara-first-exp');
 const { party_char_del } = require('#/system/dungeon/dungeon-party');
 const { SETTING_MASK } = require('#/data/setting-const');
-const { st_up } = require('#/system/dungeon/dungeon-lvup'); // #565 起接入
+const { st_up } = require('#/system/dungeon/dungeon-lvup');
 
 /**
  * chara_make：随机生成一名完整角色。
@@ -96,9 +95,9 @@ const { st_up } = require('#/system/dungeon/dungeon-lvup'); // #565 起接入
  *
  * @param {number} cid 角色 ID
  * @param {number} [arg1] 性格设定（160-180 直设；其余值含缺省 0 走随机；
- *   enter-enemy 传 998 即「无指定」）
+ *   enter-enemy 传 998 即「无指定」
  * @param {number} [arg2] 种族设定（cm_look 的实参；缺省 0）
- * @param {(n: number) => number} [rand] 随机源（[0,n) 整数），
+ * @param {(n: number) => number} [rand] 随机源（[0,n) 整数，
  *   缺省均匀随机，测试注入定值序
  * @param {number} [template_id] 复制预设时的预设号；通常角色等于 cid
  * @returns {Promise<number>} 角色号
@@ -185,12 +184,12 @@ async function chara_make(cid, arg1 = 0, arg2 = 0, rand, template_id = cid) {
   // コスチューム
   await cm_cloth(cid, rand_n);
 
-  // 一人称の設定（ere/system/chara/chara-self-call.js 的 #383 实现复用）
-  await random_self_call(cid); // #546 起为 async（MODE 1 的输入等待）
+  // 一人称の設定（ere/system/chara/chara-self-call.js 的 复用）
+  await random_self_call(cid); // 为 async（MODE 1 的输入等待）
 
   // 年齢/身長表示设定（FLAG:5 位 12/15）时生成身体数据（真身自
-  // #385 起在 ere/system/chara/chara-body.js；此处只判 FLAG:5，不判身体数据
-  // 是否已有——函数内部的检查条件与此处同源）
+  // 在 ere/system/chara/chara-body.js；此处只判 FLAG:5，不判身体数据
+  // 是否已有——函数内部的检查条件与此处同源
   const settings = era_flag.game_settings || 0; // FLAG:5 开局设置位图
   if (
     (settings & SETTING_MASK.SHOW_AGE) !== 0 ||
@@ -227,9 +226,9 @@ async function cm_base(cid) {
   const t = (n) => (EraChara.get(cid).talent.get(n) || 0) !== 0;
   const tv = (n) => EraChara.get(cid).talent.get(n) || 0;
 
-  // 职业基础四维（CFLAG:11 攻击力 / 12 防御力 / 13 基础攻击 /
+  // 职业基础四维（CFLAG:11 攻击力 / 12 防御力 / 13 基础攻击
   // 14 基础防御；talent:200 战士、205 骑士、201 魔法师、206 巫女、
-  // 202 神官、207 忍者、203 盗贼、208 弓手、212 魔物使、220 精英）
+  // 202 神官、207 忍者、203 盗贼、208 弓手、212 魔物使、220 精英
   if (t(200) || t(205)) {
     // 战士&骑士
     EraChara.get(cid).cflag.set(11, 20);
@@ -496,7 +495,7 @@ async function cm_virgin(cid, rand_n) {
  *
  * 逐块按「一次掷骰 + 独立 if 链」组织，块间顺序即掷骰顺序
  * （注入定值序的测试依赖此顺序）。跨域写（event/train/dungeon/stronghold
- * 属主）走门面，其余域内裸写（文件头）。
+ * 属主）走门面，其余域内裸写（文件头。
  *
  * @param {number} cid 角色 ID
  * @param {(n: number) => number} rand_n 随机源
@@ -1046,8 +1045,8 @@ async function cm_skill(cid, rand_n) {
  * @param {(n: number) => number} rand_n 随机源
  */
 async function cm_look(cid, arg, rand_n) {
-  // look_set 直接拿 cid（#5 决议第六条：指针不隐式读全局），
-  // 真身自 #389 起在 ere/system/chara/look.js。
+  // look_set 直接拿 cid（指针不隐式读全局）
+  // 真身在 ere/system/chara/look.js。
   look_set(cid, arg, rand_n);
 
   // 白虎（125）连同阴毛状态（310）/ 阴毛生长极限（311）
@@ -1066,7 +1065,7 @@ async function cm_look(cid, arg, rand_n) {
  *
  * @param {number} cid 角色 ID
  * @param {(n: number) => number} [rand_n] 随机源（透传给 st_up 的
- *   掷骰；缺省均匀随机——st_up 的缺省同款，#565 起接入）
+ *   掷骰；缺省均匀随机——st_up 的缺省同款，接入
  */
 async function cm_st(cid, rand_n) {
   if (
@@ -1301,7 +1300,7 @@ async function cm_ns_exp(cid, rand_n) {
   const t = (n) => EraChara.get(cid).talent.get(n) || 0;
 
   // 出産経験：TALENT:320 编码的女儿/儿子数（%1000/100 与
-  // %10000/1000 位）
+  // %10000/1000 位
   let p = 0;
   const local = t(320) % 10;
   if (local === 0 && t(157) === 1 && rand_n(2) === 0) {
@@ -1348,7 +1347,7 @@ async function cm_ns_exp(cid, rand_n) {
     EraChara.get(cid).exp.set(0, 0);
   }
 
-  // 初体验（#394 起真身，ere/system/chara/chara-first-exp.js），
+  // 初体验（真身，ere/system/chara/chara-first-exp.js）
   // 显式传 cid 与随机源。
   chara_first_exp(cid, rand_n);
 
@@ -1568,7 +1567,7 @@ async function cm_cloth(cid, rand_n) {
   } else if (tv(220)) {
     // 精英（220）：与性别无关——职业素质（200-208）都没有的人才落到这支，
     // 原注释「男精英分支不可达」说的是并不存在的男精英支，这支对女性精英
-    // 同样可达（#954；test/chara-make.test.js 的「精英无职业素质」用例钉住）
+    // 同样可达（test/chara-make.test.js 的「精英无职业素质」用例钉住）
     if (rand_n(6) === 0) {
       r = 203;
     } else if (rand_n(5) === 0) {
@@ -1599,8 +1598,8 @@ async function cm_cloth(cid, rand_n) {
   EraChara.get(cid).cflag.set(46, 0); // CFLAG:46
   r = 0;
 
-  // wearing_cloth_able 直接拿 cid（#5 决议第六条：指针不隐式读全局）；
-  // #215（J5）起为真身（ere/system/train/cloth.js）
+  // wearing_cloth_able 直接拿 cid（指针不隐式读全局）
+  // 为真身（ere/system/train/cloth.js）
   wearing_cloth_able(cid);
 
   // 眼镜素质配眼镜饰品
@@ -1615,18 +1614,18 @@ async function cm_cloth(cid, rand_n) {
 const HERO_SLOT_IDS = Array.from({ length: 16 }, (_, i) => i + 1);
 
 /**
- * 战役招募的勇者位抽取（#483 结论·方案 2）：只在未被占用的勇者位里抽一位。
+ * 战役招募的勇者位抽取（结论·方案 2）：只在未被占用的勇者位里抽一位。
  *
  * 既有写法直接在 1-16 里掷，会取到已占用的位，同号添加会**追加**一位同模板
- * 角色（原角色不动）。ere 把角色号直接当预设号用（#21 的扁平化），
- * 同号双角色在**移植层**不可表达（引擎支持按 [角色号, 预设号] 添加，代价见
- * 文件头 #483 条目），同号情形只能是「原地重置重募」——会把玩家育成过的该号奴隶
+ * 角色（原角色不动）。ere 把角色号直接当预设号用（扁平化）
+ * 同号双角色在**实现层**不可表达（引擎支持按 [角色号,预设号] 添加，代价见
+ * 文件头 目，同号情形只能是「原地重置重募」——会把玩家育成过的该号奴隶
  * 重置回预设。故战役招募改为先收集空位、再于候选表内抽一次。
  *
- * **不循环重掷**：重掷会多消耗随机数，打乱测试注入的定值序，也让 #458 要录
+ * **不循环重掷**：重掷会多消耗随机数，打乱测试注入的定值序，也让要录
  * 的输出比对样本难以复现。
  *
- * @param {(n: number) => number} rand_n 随机源（[0,n) 整数）
+ * @param {(n: number) => number} rand_n 随机源（[0,n) 整数
  * @returns {number} 抽中的勇者位（1-16）；候选为空（16 位全满）时 0——调用点
  *   据此走失败分支
  */
@@ -1643,55 +1642,55 @@ function pick_free_hero_slot(rand_n) {
  * rand_chara_make：随机挑一名勇者加入队伍，并走一遍
  * 人工确认（换一个 / 改性格 / 改发色 / 收下）。
  *
- * 开局调一次（初始奴隶的随机路径）。移植边界：
+ * 开局调一次（初始奴隶的随机路径）。实现边界：
  *
  *   - **性格与发色的显示 / 设置 / 选择以真身实现**：在
- *     ere/system/chara/chara-and-hair.js（#392）。本文件是它们**唯一**的调用方
+ *     ere/system/chara/chara-and-hair.js。本文件是它们**唯一**的调用方
  *     （ere 侧 grep 实测）。
  *
- *   - **赤森奴隶**经形参 `campaign_slave` 注入（#469 起真身；调用点在
- *     招募分支临时置位）：既有条件「勇者位未被占用，或赤森奴隶」的后半截在
- *     ere 侧的落点是**勇者位的选法**——战役招募改走 `pick_free_hero_slot()`
- *     （#483 结论·方案 2：只从未被占用的位里抽，见该函数的注释），
+ *   - **赤森奴隶**经形参 `campaign_slave` 注入（真身；调用点在
+ *     招募分支临时置位：既有条件「勇者位未被占用，或赤森奴隶」的后半截在
+ *     ere 侧的落点是**勇者位的选法**——战役招募改走 `pick_free_hero_slot`
+ *     （结论·方案 2：只从未被占用的位里抽，见该函数的注释）
  *     占用判定本身对两条路径一致；文案分支与「算了，不选了」
  *     （answer === 3 && campaign_slave）都按 `campaign_slave` 走真实分支。
  *
- *   - **在场判定用 `getAddedCharacters()`**：#21 的扁平化下没有「已定义
+ *   - **在场判定用 `getAddedCharacters`**：的扁平化下没有「已定义
  *     但未加入」这一档，`chara:${id}` 读到对象只说明静态表里有这个预设、
  *     不代表在场，故用出场名单判定。
  *
- *   - 一律显式传参，不经全局对象（#5 决议第六条）；在场判定用
- *     `getAddedCharacters()`（见上）。
+ *   - 一律显式传参，不经全局对象；在场判定用
+ *     `getAddedCharacters`（见上）。
  *
  *   - **新角色的角色号就是刚加入的那位的号（即 `chara_id`），不是「第几个
- *     加入」**（#487）。不能用「人数 - 1」推算：角色号与预设号同值（#21），
- *     `getAddedCharacters()` 返回的是**按角色号升序**的已加入名单（引擎
- *     `Object.keys(this.data.base).map(Number)`，整数键升序枚举），
+ *     加入」**。不能用「人数 - 1」推算：角色号与预设号同值
+ *     `getAddedCharacters` 返回的是**按角色号升序**的已加入名单（引擎
+ *     `Object.keys(this.data.base).map(Number)`，整数键升序枚举，
  *     「人数 - 1」只在编制恰好连号时偶然相等，故一律直接用角色号。
  *     异国勇者分支同理由 `char_make_inport` 的返回值（它内部加入的那位）
  *     给出，本函数不自行推算。
  *
  *   - 调 chara_make 只给性格实参（xingge），种族设定缺省 0；性格值从
  *     GENERAL_CHARASTERISTICS 表取（表在 ere/system/chara/chara-and-hair.js，
- *     未落 yml），角色不在表内时按 -1（无指定）。
+ *     未落 yml），角色不在表内时按 -1（无指定。
  *   - **性格/发色的预设写入、形象确认循环、FLAG:1/2 搬迁、FLAG:402 与
- *     chara_make 调用，整段都在非异国分支内**（#494）；异国路径只做三行
+ *     chara_make 调用，整段都在非异国分支内**；异国路径只做三行
  *     就直落收尾。早先的实现在这里偏离过（整段放在 if/else 之外），后果是
  *     异国勇者导入后名单记录带来的性格/发色被预设值覆盖、白跑一轮形象
  *     确认、并多写一次 FLAG:402。
  *
- *   - **「异国的」前缀按 `inport_cid` 拼**（#494）：判 `inport_cid` 是否
+ *   - **「异国的」前缀按 `inport_cid` 拼**：判 `inport_cid` 是否
  *     为 0；收下播报因此两条路径各有各的文案。
  *
  *   - **char_make_inport 经参数注入**：它的真身在转发层
  *     ere/system/chara/char-make.js（它自己 require 本文件），本文件反向 require 会
- *     成环；而转发层不许折叠（#170 验收第 2 条）。`char_make_inport` 因此
+ *     成环；而转发层不许折叠。`char_make_inport` 因此
  *     是本函数的形参，调用方从转发层取——与 `rand` 同样处理。异国判定在
  *     占用判定之后、非异国分支之前，**两条路径（开局初始奴隶与战役
- *     招募）都会跑**，调用点因此一律要传（#494 补上了战役那一处）。
+ *     招募）都会跑**，调用点因此一律要传（补上了战役那一处。
  *
- * @param {(n: number) => number} [rand] 随机源（[0,n) 整数）
- * @param {() => Promise<number>} [char_make_inport] 异国勇者判定
+ * @param {(n: number) => number} [rand] 随机源（[0,n) 整数
+ * @param { => Promise<number>} [char_make_inport] 异国勇者判定
  *   （转发层 ere/system/chara/char-make.js 的实现）：0 = 非异国，> 0 = 新建的
  *   异国勇者的角色号；缺省视为判定不通过（返回 0）
  * @param {boolean} [campaign_slave] 赤森奴隶：招募战役
@@ -1701,9 +1700,9 @@ function pick_free_hero_slot(rand_n) {
  *   状态，由调用方持有：character = 上一次的性格档（-1 = 未定义）、
  *   haircolor = 上一次的发色档（0 = 未选）。同一次游玩的下一次招募沿用
  *   上一次的选择（character !== -1 → set_charasteristic、haircolor > 0 →
- *   set_haircolor）；本函数就地回写这两个字段，调用方下一次把同一个对象
- *   传回来即可（战役招募在 campaign_menu 的会话内保留；#881 之前是模块级
- *   静态量，模块加载即初值 0）。xingge 是本函数内的临时值，不跨调用
+ *   set_haircolor；本函数就地回写这两个字段，调用方下一次把同一个对象
+ *   传回来即可（战役招募在 campaign_menu 的会话内保留；之前是模块级
+ *   静态量，模块加载即初值 0。xingge 是本函数内的临时值，不跨调用
  * @returns {Promise<number>} 新角色的角色号；
  *   16 位占满与「算了，不选了」给 0——战役招募下
  *   16 位全满同样落前者（候选表为空，见 pick_free_hero_slot）
@@ -1721,10 +1720,10 @@ async function rand_chara_make(
     // 名字用 chara_id 而非 chara：后者是本文件顶部 import 的 chara 门面
     //
     // 勇者位 1-16。普通路径掷 1-16；战役招募
-    // 改走 pick_free_hero_slot（#483 结论·方案 2：只从未被占用的位里抽），
+    // 改走 pick_free_hero_slot（结论·方案 2：只从未被占用的位里抽）
     // 它给 0 表示 16 位全满——下方 `chara_id !== 0` 不成立，直接走
     // 失败分支（page/page-campaign.js 的招募分支对返回 0 已处理，
-    // 且在扣 100 气力之前）
+    // 且在扣 100 气力之前
     const chara_id = campaign_slave
       ? pick_free_hero_slot(rand_n)
       : rand_n(16) + 1;
@@ -1734,23 +1733,21 @@ async function rand_chara_make(
     // 掷中已占用的勇者位就走失败文案
     if (chara_id !== 0 && !era.getAddedCharacters().includes(chara_id)) {
       // 异国勇者判定：非异国时返回 0，异国时是那个新角色的角色号
-      // （#487：判定结果一路用到底，本函数不自行推算）
+      // （判定结果一路用到底，本函数不自行推算）
       const inport_cid = await inport_check();
       let newchara;
       if (inport_cid === 0) {
         // 不是异国勇者（異国の勇者ではない）：新建一位，
         // 再走性格/发色写入、形象确认、FLAG 搬迁与 chara_make。**这一整段都在
-        // 本分支内**（#494）；异国路径只做三行就直落收尾。
+        // 本分支内**；异国路径只做三行就直落收尾。
         //
-        // ⚠ 有意偏离既有行为（#483 结论·方案 2）：既有写法在角色号已被占用时
         // **追加**一位同模板角色（原角色不动）；而 ere 把角色号
-        // 直接当预设号用（#21 的扁平化），同号双角色在移植层不可表达（引擎
-        // `addCharacter([角色号, 预设号])` 本可分离两者，代价见文件头 #483
-        // 条目），引擎对**同号单参**的语义是「从 data.no 滤出后重推 + 全表
+        // 直接当预设号用（扁平化），同号双角色在实现层不可表达（引擎
+        // `addCharacter([角色号,预设号])` 本可分离两者，代价见文件头
+        // 条目，引擎对**同号单参**的语义是「从 data.no 滤出后重推 + 全表
         // （base/abl/talent/cflag/exp/relation…）按预设重置」（app.asar 实测，
         // 夹具只镜像了前半段，见 test/helpers/era-fixture.js 的 addCharacter
-        // 段），于是同号情形只剩「原地重置重募」——玩家育成过的该号奴隶会被
-        // 重置回预设。这张工单因此把战役招募的勇者位选法改为只从未被占用的
+        // 段，于是同号情形只剩「原地重置重募」——玩家育成过的该号奴隶会被
         // 位里抽（pick_free_hero_slot），偏离只限于一次 rand 的取值范围：本
         // 行不再可能落在已被占用的位子上。
         era.addCharacter(chara_id); // 加入角色
@@ -1769,9 +1766,9 @@ async function rand_chara_make(
         }
 
         // 形象确认循环（改性格 / 改发色 / 继续）
-        // 性格与发色的显示段两段同构，显示/设置/选择自 #392 起是真身。
+        // 性格与发色的显示段两段同构，显示/设置/选择是真身。
         /** 本次确认选定的性格设定值（查 GENERAL_CHARASTERISTICS 表，调
-         * chara_make 时传入；循环内逐轮覆盖，break 后取最后一轮） */
+         * chara_make 时传入；循环内逐轮覆盖，break 后取最后一轮 */
         let xingge = 0;
         for (;;) {
           // 赤森奴隶按招募场景切换文案
@@ -1780,12 +1777,11 @@ async function rand_chara_make(
           } else {
             era.print('呃……面前的勇者，是这个形象的……');
           }
-          // 性格：[0] 行**按钮化**（PR #53 通则：era 的 input 只收本轮
-          // 打印过的按钮快捷键；纯文本 `[N] ` 行在实机敲不进——#565 返工第 1
-          // 条引擎实测「只收 100」）。按钮正文按「印象 ： + 名字」拼一行：
+          // 性格：[0] 行**按钮化**（era 的 input 只收本轮
+          // 条引擎实测「只收 100」。按钮正文按「印象： + 名字」拼一行：
           // 名字经 charasteristic_index 查询 +
           // talentname 直取，不经会打印的 show_*（printButton 独占一行，名字
-          // 必须进正文）。行尾由按钮行承接，不再补空 print
+          // 必须进正文。行尾由按钮行承接，不再补空 print
           let shown = charasteristic_index(newchara); // 查询性格档
           if (shown === -1) {
             // 未定义则随机补设再查
@@ -1810,7 +1806,7 @@ async function rand_chara_make(
           );
 
           // 发色：与性格同构（talent 直取 ARR_HAIRCOLOR，不经会打印
-          // 的 show_haircolor；行尾由按钮行承接）
+          // 的 show_haircolor；行尾由按钮行承接
           if (talent(newchara, 300) === 0) {
             // 未定义（0 号空串）则随机补设
             set_random_haircolor(newchara, rand_n);
@@ -1823,8 +1819,8 @@ async function rand_chara_make(
 
           // 分隔线 + 魔王真眼，[100] 同为按钮（三个输入面一个不缺）。
           // 正文不写 [100] 前缀，引擎按 showAcc 自拼。此前版本只有 [100]
-          // 是按钮、[0]/[1] 是纯文本——引擎 useRule 生效后实机只收 100（验收
-          // 第 1 条实测），性格被钉死在表 0 项；三条一起按钮化才完整
+          //
+          // 第 1 条实测，性格被钉死在表 0 项；三条一起按钮化才完整
           era.printButton(
             '你发动了魔王真眼，深入探究更进一步的详细素质……',
             100,
@@ -1852,8 +1848,8 @@ async function rand_chara_make(
         // TARGET/ASSI 只按「上一次调教对象/助手」读回，不做下标前移：
         // 新角色总在登记末尾，前移没有可指的对象；ere 的角色号也不是
         // 登记序。动的是 FLAG:1/FLAG:2（「上一次的
-        // 调教对象」，event-end.js:68-69 的同款槽位），跨域写走 game 域门面
-        // （#71；属主域是 event）。
+        // 调教对象」，event-end.js:68-69 的同款槽位，跨域写走 game 域门面
+        // （属主域是 event）。
         era_flag.target = era_flag.last_train_target; // TARGET = FLAG:1
         era_flag.assi = era_flag.last_assistant; // ASSI = FLAG:2
 
@@ -1868,13 +1864,13 @@ async function rand_chara_make(
         newchara = inport_cid; // 新角色的角色号
       }
       // 异国与否只用于收下播报的「异国的」前缀；等价物是 `inport_cid`
-      // （0 = 非异国），收下分支的播报据此拼前缀（#494）。
+      // （0 = 非异国），收下分支的播报据此拼前缀。
 
-      // show_chara_info（#390 真身）：**页码
-      // 是 -2（贡品信息：身体数据 + 外貌）**；#390 起
-      // 串线，审查 #565 订正。**惰性 require**：本文件顶层
+      // show_chara_info（真身）：**页码
+      // 是 -2（贡品信息：身体数据 + 外貌）**
+      // 串线。**惰性 require**：本文件顶层
       // 引入会把 page-chara-info-show 及其整条链（含 dungeon-quest ↔
-      // dungeon-battle 的既有环）提前拉起来，dungeon-quest 会变成半成品；
+      // dungeon-battle 的既有环提前拉起来，dungeon-quest 会变成半成品；
       // 只有这一条形象确认支路用得到，就在用到处取。
       await require('#/page/page-chara-info-show').show_chara_info(
         newchara,
@@ -1882,12 +1878,12 @@ async function rand_chara_make(
         rand_n,
       );
 
-      // 两个/三个选项都做成**真按钮**（PR #53 通则）：引擎的 input 只接受本轮
+      // 两个/三个选项都做成**真按钮**：引擎的 input 只接受本轮
       // 打印过的按钮快捷键，纯文本的 `[N] 文字` 行玩家敲不进编号
-      // （#130/#530）。实机表现是整条战役线卡死在这里（#530）。
+      //实机表现是整条战役线卡死在这里。
       // 三/两个选项排在同一行，按钮用 printMultiColumns 保持一行布局，
       // 24 列均分。**正文不写 `[N]` 前缀**：引擎按 showAcc 自动拼，自带会显示成 `[1] [1] 不，换一个`
-      // （AGENTS.md 硬约束，PR #30 踩过）。
+      // （AGENTS.md 硬约束，踩过）。
       if (campaign_slave) {
         era.print('这位挑选出来的奴隶，您还满意吗？');
         era.printMultiColumns([

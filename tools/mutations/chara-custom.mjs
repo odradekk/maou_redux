@@ -600,7 +600,7 @@ export default [
   {
     desc: 'M11837 初吻提示行的输入 0 说明改坏（玩家看不到「不输入」的替代操作）',
     file: 'ere/system/chara/chara-custom2.js',
-    find: `        // ere 侧补的输入 0 说明（#567：引擎不受理空提交，0 是「不输入」的可达形式）\n        era.print('（输入 0 随机生成初吻对象）');`,
+    find: "        // ere 侧补的输入 0 说明（引擎不受理空提交，0 是「不输入」的可达形式）\n        era.print('（输入 0 随机生成初吻对象）');",
     replace: `        // 变异：初吻的输入 0 说明删除`,
     tests: ['chara-custom2'],
     must_mention: 'ere 侧补的输入 0 说明（#567）',
@@ -608,7 +608,7 @@ export default [
   {
     desc: 'M11843 初体验提示行的输入 0 说明改坏（同一文案两处各钉一条，删一处不再共享断言）',
     file: 'ere/system/chara/chara-custom2.js',
-    find: `          // ere 侧补的输入 0 说明（#567：引擎不受理空提交，0 是「不输入」的可达形式）\n          era.print('（输入 0 随机生成初体验对象）');`,
+    find: "          // ere 侧补的输入 0 说明（引擎不受理空提交，0 是「不输入」的可达形式）\n          era.print('（输入 0 随机生成初体验对象）');",
     replace: `          // 变异：初体验的输入 0 说明删除`,
     tests: ['chara-custom2'],
     must_mention: 'ere 侧补的输入 0 说明（#567）',
