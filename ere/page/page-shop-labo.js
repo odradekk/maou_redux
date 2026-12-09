@@ -164,19 +164,6 @@ const { change_screen } = require('#/utils/screen-change');
 /** 选人列表的每页行数（45 处 `#DIM NUM_PAGE = 23`） */
 const NUM_PAGE = 23;
 
-// ————————————————————————
-// 画面骨架：提示、选人、确认、条目驱动
-// ————————————————————————
-
-/**
- * `PRINTW` 的等价物：print 一行 + 等键（page-tailor.js:138 的 print_wait 同款）。
- * @param {string} text 提示正文
- */
-async function print_wait(text) {
-  era.print(text);
-  await era.waitAnyKey();
-}
-
 /**
  * 「改造前先付费」的公共流程：`MONEY < C` → PRINTW + RETURN 0。
  * @param {number} price 价格
@@ -185,7 +172,7 @@ async function print_wait(text) {
  */
 async function require_money(price, poor) {
   if (era_flag.money < price) {
-    await print_wait(poor);
+    await era.printAndWait(poor);
     return false;
   }
   return true;
@@ -945,12 +932,12 @@ async function resulection() {
   }
   // 一次能持有的奴隶数上限
   if (charanum() > 30) {
-    await print_wait('这个世界好像已经没有亡者容身之所了');
+    await era.printAndWait('这个世界好像已经没有亡者容身之所了');
     return 0;
   }
   if (settings_bitmap() !== 9 && charanum() > 10) {
     // FLAG:5 != 9
-    await print_wait('这个世界好像已经没有亡者容身之所了');
+    await era.printAndWait('这个世界好像已经没有亡者容身之所了');
     return 0;
   }
   if (revive_candidates().length === 0) {
@@ -1419,7 +1406,7 @@ async function summon_slave() {
   era.print(
     '请找出 种族・性格・理由・成为勇者前的生活・发色・瞳色 其中一项有与之共通的奴隶做成肉便器',
   );
-  await print_wait(
+  await era.printAndWait(
     `各个素质均有相符后耗费30个肉便器将${savestr(new_cid)}解放出来`,
   );
   return 1;

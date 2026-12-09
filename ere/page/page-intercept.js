@@ -161,13 +161,6 @@ const REJECT_MESSAGES = {
   GUARD: () => '待着身边的才叫近卫嘛。',
   CHILD: () => '毕竟是自己的孩子，怎么忍心随意放手嘛。',
 };
-
-/** 校验类提示（PRINTW 习语，见文件头第 5 条） */
-async function print_wait(text) {
-  era.print(text);
-  await era.waitAnyKey();
-}
-
 /**
  * 迎击设定的绘制。
  * @param {number} select 派遣对象
@@ -275,27 +268,27 @@ async function pick_action(select, floor) {
     // 白名单与 [999]，原先「负值 / 等级门 / 大于档数」三道检查都没有受理面，
     // 已已删除——本循环每轮都重画，不存在没被按钮约束的输入轮
     if (result === 1) {
-      await print_wait('得到了在地下城中对怪物们卖淫的许可');
+      await era.printAndWait('得到了在地下城中对怪物们卖淫的许可');
     } else if (result === 2) {
-      await print_wait('将进行陷阱的补充作业');
+      await era.printAndWait('将进行陷阱的补充作业');
     } else if (result === 3) {
       // 扩张设施：两道前置检查 + 资金检查
       if (!(await facility_expandable(floor))) {
         return 0; // GOTO INPUT_LOOP_MAIN——回迎击设定，WORK 不变
       }
-      await print_wait(
+      await era.printAndWait(
         `${floor}层的${era.get(`itemname:${era_flag.get(floor + ROOM_ID_BASE) ?? 0}`) ?? ''}扩张需要${EQUIP_COST}资金。`,
       );
       if (era_flag.money < EQUIP_COST) {
-        await print_wait('* 魔王大人，你怎么这么穷 *');
+        await era.printAndWait('* 魔王大人，你怎么这么穷 *');
         return 0;
       }
     } else if (result === 4) {
-      await print_wait('对勇者队伍的潜入工作进行中');
+      await era.printAndWait('对勇者队伍的潜入工作进行中');
     } else if (result === 5) {
-      await print_wait('在迎击的过程中进行了训练并得到了经验值');
+      await era.printAndWait('在迎击的过程中进行了训练并得到了经验值');
     } else {
-      await print_wait('得到了收入');
+      await era.printAndWait('得到了收入');
     }
     return result; // WORK = RESULT
   }
@@ -378,7 +371,7 @@ async function intercept(rand = default_rand) {
       if (reason !== 0) {
         const message = REJECT_MESSAGES[reason];
         if (message) {
-          await print_wait(message(result));
+          await era.printAndWait(message(result));
         }
         continue;
       }
@@ -388,7 +381,7 @@ async function intercept(rand = default_rand) {
         talent(result, 254) === 1 &&
         era_flag.money < DISPATCH_COST
       ) {
-        await print_wait(`金钱不足，${chara_name(result)}无视了你的命令`);
+        await era.printAndWait(`金钱不足，${chara_name(result)}无视了你的命令`);
         continue;
       }
       // 支付提示（真正扣款在出击决定里）
@@ -432,14 +425,14 @@ async function intercept(rand = default_rand) {
         if (choice === 2 && item_get === 0) {
           // 买补给：两道资金检查
           if (era_flag.money < EQUIP_COST) {
-            await print_wait('* 魔王大人，你怎么这么穷 *');
+            await era.printAndWait('* 魔王大人，你怎么这么穷 *');
             continue;
           }
           if (
             cflag(select, 0) === 0 &&
             era_flag.money < DISPATCH_COST + EQUIP_COST
           ) {
-            await print_wait('* 魔王大人，你怎么这么穷 *');
+            await era.printAndWait('* 魔王大人，你怎么这么穷 *');
             continue;
           }
           item_get = 1;

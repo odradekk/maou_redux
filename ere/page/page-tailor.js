@@ -147,13 +147,6 @@ function abl(cid, idx) {
 async function wait() {
   await era.waitAnyKey();
 }
-
-/** 校验类提示（打印一行后等任意键） */
-async function print_wait(text) {
-  era.print(text);
-  await era.waitAnyKey();
-}
-
 // —— 四张物品表（if/elseif 链的逐条转写）——
 
 /**
@@ -537,7 +530,7 @@ function life_list_tailor() {
 async function tailor_casual(cid) {
   const price = CASUAL_PRICE;
   if (era_flag.money < price) {
-    await print_wait('钱不够！');
+    await era.printAndWait('钱不够！');
     return { a: 0, c: 0, r: 0, s: 0 };
   }
   for (;;) {
@@ -571,7 +564,7 @@ async function tailor_casual(cid) {
 async function tailor_normal(cid) {
   const price = NORMAL_PRICE;
   if (era_flag.money < price) {
-    await print_wait('钱不够！');
+    await era.printAndWait('钱不够！');
     return { a: 0, c: 0, r: 0, s: 0 };
   }
   let page = 0; // の P
@@ -635,7 +628,7 @@ async function tailor_normal(cid) {
 async function tailor_normal_special(cid) {
   const price = SPECIAL_PRICE;
   if (era_flag.money < price) {
-    await print_wait('钱不够！');
+    await era.printAndWait('钱不够！');
     return { a: 0, c: 0, r: 0, s: 0 };
   }
   let page = 0;
@@ -736,7 +729,7 @@ async function tailor_accessory(cid) {
 async function tailor_underware() {
   const price = UNDERWARE_PRICE;
   if (era_flag.money < price) {
-    await print_wait('钱不够！');
+    await era.printAndWait('钱不够！');
     return { a: 0, c: 0, r: 0, s: 0 };
   }
   return { a: KIND_UNDERWARE, c: price, r: 0, s: 0 };
@@ -749,7 +742,7 @@ async function tailor_underware() {
 async function tailor_diaper() {
   const price = DIAPER_PRICE;
   if (era_flag.money < price) {
-    await print_wait('钱不够！');
+    await era.printAndWait('钱不够！');
     return { a: 0, c: 0, r: 0, s: 0 };
   }
   return { a: KIND_DIAPER, c: price, r: 0, s: 0 };
@@ -829,7 +822,7 @@ async function pick_enhance_amount() {
       continue;
     }
     if (era_flag.money < result * ENHANCE_UNIT) {
-      await print_wait('钱不够！！');
+      await era.printAndWait('钱不够！！');
       return null;
     }
     return result; // Y:2 = RESULT
@@ -1132,7 +1125,7 @@ async function purchase_guard(cid, picked) {
     return true; // A == 0 → 回主菜单（各子菜单的取消都走这支）
   }
   if (a === KIND_ACCESSORY && cflag(cid, 49)) {
-    await print_wait('不解开贞操带的话，无法穿戴其他装备！');
+    await era.printAndWait('不解开贞操带的话，无法穿戴其他装备！');
     return true;
   }
   if (era_flag.money < c) {
@@ -1141,7 +1134,7 @@ async function purchase_guard(cid, picked) {
     return true;
   }
   if (abl(cid, 10) < s) {
-    await print_wait('拒绝穿戴。');
+    await era.printAndWait('拒绝穿戴。');
     return true;
   }
   return false;
