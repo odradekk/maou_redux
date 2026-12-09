@@ -125,9 +125,9 @@ async function handle_train() {
   }
 
   // 初調教時 CFLAG:201 == 0
-  if (EraChara.get(target).cflag.get(201) == 0) {
+  if (EraChara.get(target).cflag.get(201) === 0) {
     era.drawLine();
-    if (EraChara.get(target).talent.get(314) == 9) {
+    if (EraChara.get(target).talent.get(314) === 9) {
       await k8_event_train_kojo['event-train-1']({
         TARGET: target_name,
         PLAYER: player_name,
@@ -146,10 +146,10 @@ async function handle_train() {
     // 魔族化（１回のみ）初回調教後魔族化、陥落前
   } else if (
     EraChara.get(target).cflag.get(201) < 5 &&
-    EraChara.get(target).cflag.get(370) == 0 &&
-    EraChara.get(target).talent.get(314) == 9 &&
-    EraChara.get(target).talent.get(85) == 0 &&
-    EraChara.get(target).talent.get(76) == 0
+    EraChara.get(target).cflag.get(370) === 0 &&
+    EraChara.get(target).talent.get(314) === 9 &&
+    EraChara.get(target).talent.get(85) === 0 &&
+    EraChara.get(target).talent.get(76) === 0
   ) {
     await k8_event_train_kojo['event-train-3']({
       TARGET: target_name,
@@ -161,7 +161,7 @@ async function handle_train() {
     // NTR再捕獲
   } else if (
     EraChara.get(target).cflag.get(201) >= 1 &&
-    EraChara.get(target).cflag.get(650) == 1
+    EraChara.get(target).cflag.get(650) === 1
   ) {
     if (
       EraChara.get(target).talent.get(85) ||
@@ -183,7 +183,7 @@ async function handle_train() {
     // 屈服刻印Lv1
   } else if (
     EraChara.get(target).cflag.get(201) < 2 &&
-    EraChara.get(target).mark.get(2) == 1
+    EraChara.get(target).mark.get(2) === 1
   ) {
     era.drawLine();
     await k8_event_train_kojo['event-train-6']({
@@ -196,7 +196,7 @@ async function handle_train() {
     // 屈服刻印Lv2
   } else if (
     EraChara.get(target).cflag.get(201) < 3 &&
-    EraChara.get(target).mark.get(2) == 2
+    EraChara.get(target).mark.get(2) === 2
   ) {
     era.drawLine();
     await k8_event_train_kojo['event-train-7']({
@@ -209,8 +209,8 @@ async function handle_train() {
     // 屈服刻印Lv3
   } else if (
     EraChara.get(target).cflag.get(201) < 4 &&
-    EraChara.get(target).mark.get(2) == 3 &&
-    EraChara.get(target).talent.get(85) == 0
+    EraChara.get(target).mark.get(2) === 3 &&
+    EraChara.get(target).talent.get(85) === 0
   ) {
     era.drawLine();
     await k8_event_train_kojo['event-train-8']({
@@ -223,16 +223,16 @@ async function handle_train() {
     // 淫乱
   } else if (
     EraChara.get(target).cflag.get(201) < 5 &&
-    EraChara.get(target).talent.get(85) == 0 &&
-    EraChara.get(target).talent.get(76) == 1 &&
-    EraChara.get(target).talent.get(314) != 9
+    EraChara.get(target).talent.get(85) === 0 &&
+    EraChara.get(target).talent.get(76) === 1 &&
+    EraChara.get(target).talent.get(314) !== 9
   ) {
     era.drawLine();
     await k8_event_train_kojo['event-train-9']({
       TARGET: target_name,
       PLAYER: player_name,
     });
-    if (EraChara.get(target).talent.get(0) == 1) {
+    if (EraChara.get(target).talent.get(0) === 1) {
       await k8_event_train_kojo['event-train-10']({
         TARGET: target_name,
         PLAYER: player_name,
@@ -248,30 +248,30 @@ async function handle_train() {
 
     // 淫乱+魔族化
   } else if (
-    EraChara.get(target).talent.get(314) == 9 &&
+    EraChara.get(target).talent.get(314) === 9 &&
     EraChara.get(target).cflag.get(201) < 6 &&
-    EraChara.get(target).talent.get(85) == 0 &&
-    EraChara.get(target).talent.get(76) == 1
+    EraChara.get(target).talent.get(85) === 0 &&
+    EraChara.get(target).talent.get(76) === 1
   ) {
     era.drawLine();
 
-    if (EraChara.get(target).cflag.get(370) == 1) {
+    if (EraChara.get(target).cflag.get(370) === 1) {
       // 調教前から魔族
       await k8_event_train_kojo['event-train-12']({ TARGET: target_name });
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         await k8_event_train_kojo['event-train-13']({ TARGET: target_name });
       } else {
         await k8_event_train_kojo['event-train-14']({ TARGET: target_name });
       }
       EraChara.get(target).cflag.set(201, 6); // CFLAG:201 = 6
       return 1;
-    } else if (EraChara.get(target).cflag.get(370) == 2) {
+    } else if (EraChara.get(target).cflag.get(370) === 2) {
       // 初回調教後に魔族
       await k8_event_train_kojo['event-train-15']({
         TARGET: target_name,
         PLAYER: player_name,
       });
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         await k8_event_train_kojo['event-train-16']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -297,16 +297,16 @@ async function handle_train() {
     // 爱慕
   } else if (
     EraChara.get(target).cflag.get(201) < 7 &&
-    EraChara.get(target).talent.get(85) == 1 &&
-    EraChara.get(target).talent.get(314) != 9 &&
-    EraChara.get(target).talent.get(76) == 0
+    EraChara.get(target).talent.get(85) === 1 &&
+    EraChara.get(target).talent.get(314) !== 9 &&
+    EraChara.get(target).talent.get(76) === 0
   ) {
     era.drawLine();
     await k8_event_train_kojo['event-train-19']({
       TARGET: target_name,
       PLAYER: player_name,
     });
-    if (EraChara.get(target).talent.get(0) == 1) {
+    if (EraChara.get(target).talent.get(0) === 1) {
       await k8_event_train_kojo['event-train-20']({ TARGET: target_name });
     } else {
       await k8_event_train_kojo['event-train-21']({ TARGET: target_name });
@@ -316,44 +316,44 @@ async function handle_train() {
 
     // 爱慕+魔族化
   } else if (
-    EraChara.get(target).talent.get(314) == 9 &&
+    EraChara.get(target).talent.get(314) === 9 &&
     EraChara.get(target).cflag.get(201) < 8 &&
-    EraChara.get(target).talent.get(85) == 1 &&
-    EraChara.get(target).talent.get(76) == 0
+    EraChara.get(target).talent.get(85) === 1 &&
+    EraChara.get(target).talent.get(76) === 0
   ) {
     era.drawLine();
 
-    if (EraChara.get(target).cflag.get(370) == 1) {
+    if (EraChara.get(target).cflag.get(370) === 1) {
       // 調教前から魔族
       // 同一行输出：SIF 的 PRINT 无后缀，与下一行 PRINTFORMW 同属一行。
       // 条件提到语句外当条件、文本留在输出语句里
       await era.printAndWait(
-        (EraChara.get(target).cflag.get(40) == 0 ? `全裸的` : '') +
+        (EraChara.get(target).cflag.get(40) === 0 ? `全裸的` : '') +
           `${target_name}单膝跪地，好像是在等待着${player_name}。`,
       );
       await k8_event_train_kojo['event-train-22']({
         TARGET: target_name,
         PLAYER: player_name,
       });
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         await k8_event_train_kojo['event-train-23']({ TARGET: target_name });
       } else {
         await k8_event_train_kojo['event-train-24']({ TARGET: target_name });
       }
       EraChara.get(target).cflag.set(201, 8); // CFLAG:201 = 8
       return 1;
-    } else if (EraChara.get(target).cflag.get(370) == 2) {
+    } else if (EraChara.get(target).cflag.get(370) === 2) {
       // 調教後に魔族
       // 与上一段同型
       await era.printAndWait(
-        (EraChara.get(target).cflag.get(40) == 0 ? `全裸的` : '') +
+        (EraChara.get(target).cflag.get(40) === 0 ? `全裸的` : '') +
           `${target_name}单膝跪地，好像是在等待着${player_name}。`,
       );
       await k8_event_train_kojo['event-train-25']({
         TARGET: target_name,
         PLAYER: player_name,
       });
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         await k8_event_train_kojo['event-train-26']({ TARGET: target_name });
       } else {
         await k8_event_train_kojo['event-train-27']({ TARGET: target_name });
@@ -369,7 +369,7 @@ async function handle_train() {
 
     // 崩坏
   } else if (
-    EraChara.get(target).talent.get(9) == 1 &&
+    EraChara.get(target).talent.get(9) === 1 &&
     EraChara.get(target).cflag.get(201) < 9
   ) {
     era.drawLine();
@@ -378,7 +378,7 @@ async function handle_train() {
     return 1;
 
     // 崩坏してたら二回目以降へ飛ぶ
-  } else if (EraChara.get(target).talent.get(9) == 1) {
+  } else if (EraChara.get(target).talent.get(9) === 1) {
     return k8_kojo2();
 
     // 助手の有無をチェック（いない場合は二回目以降へ）
@@ -386,19 +386,19 @@ async function handle_train() {
     return k8_kojo2();
 
     // 你が男じゃなかったら二回目以降
-  } else if (EraChara.get(0).talent.get(122) == 0) {
+  } else if (EraChara.get(0).talent.get(122) === 0) {
     // TALENT:MASTER:122（MASTER 恒角色 0）
     return k8_kojo2();
 
     // 簡易助手口上：金红桃（NO:ASSI == 20）
-  } else if (era_flag.assi == 20) {
+  } else if (era_flag.assi === 20) {
     const assi = era_flag.assi;
     const assi_name = chara_name(assi); // %SAVESTR:ASSI%
     era.drawLine();
 
-    if (EraChara.get(target).cflag.get(202) == 0) {
+    if (EraChara.get(target).cflag.get(202) === 0) {
       if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).cflag.get(201) >= 5
       ) {
         // 既に爱持ちで爱取得時初口上（陥落イベント）が発生済み
@@ -409,7 +409,7 @@ async function handle_train() {
         });
         EraChara.get(target).cflag.set(202, 2); // CFLAG:202 = 2
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).cflag.get(201) >= 5
       ) {
         // 既に淫乱持ちで淫乱取得時初口上（陥落イベント）が発生済み
@@ -426,7 +426,7 @@ async function handle_train() {
           PLAYER: player_name,
           ASSISTANT: assi_name,
         });
-        if (EraChara.get(target).cflag.get(16) == -1) {
+        if (EraChara.get(target).cflag.get(16) === -1) {
           // 初吻
           EraChara.get(target).cflag.set(16, 1); // CFLAG:TARGET:16 = 1
           EraChara.get(target).cstr.set(4, assi_name); // CSTR:TARGET:4 = %SAVESTR:ASSI%
@@ -442,18 +442,18 @@ async function handle_train() {
       // 同层混写：旧引擎的 && 与 || 同优先级、左结合，读作
       // `(三项 && ) || 淫乱`——`||` 之后没有 `&&`，两种读法同值。
       // 本文件另两处同形（202/203/204 三阶）。
-      (EraChara.get(target).cflag.get(202) == 1 &&
-        era_flag.kojo_switch == 2 &&
-        EraChara.get(target).talent.get(85) == 1) ||
-      EraChara.get(target).talent.get(76) == 1
+      (EraChara.get(target).cflag.get(202) === 1 &&
+        era_flag.kojo_switch === 2 &&
+        EraChara.get(target).talent.get(85) === 1) ||
+      EraChara.get(target).talent.get(76) === 1
     ) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await k8_event_train_kojo['event-train-34']({
           TARGET: target_name,
           ASSISTANT: assi_name,
         });
         EraChara.get(target).cflag.set(202, 2); // CFLAG:202 = 2
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await k8_event_train_kojo['event-train-35']({
           TARGET: target_name,
           ASSISTANT: assi_name,
@@ -464,16 +464,16 @@ async function handle_train() {
 
       // 二回目以降（三人関係成立後）
     } else if (
-      EraChara.get(target).cflag.get(202) == 2 &&
-      era_flag.kojo_switch == 2
+      EraChara.get(target).cflag.get(202) === 2 &&
+      era_flag.kojo_switch === 2
     ) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await k8_event_train_kojo['event-train-36']({
           TARGET: target_name,
           PLAYER: player_name,
           ASSISTANT: assi_name,
         });
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await k8_event_train_kojo['event-train-37']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -492,14 +492,14 @@ async function handle_train() {
     }
 
     // 簡易助手口上：（NO:ASSI == 22）
-  } else if (era_flag.assi == 22) {
+  } else if (era_flag.assi === 22) {
     const assi = era_flag.assi;
     const assi_name = chara_name(assi); // %SAVESTR:ASSI%
     era.drawLine();
 
-    if (EraChara.get(target).cflag.get(203) == 0) {
+    if (EraChara.get(target).cflag.get(203) === 0) {
       if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).cflag.get(201) >= 5
       ) {
         await k8_event_train_kojo['event-train-39']({
@@ -508,7 +508,7 @@ async function handle_train() {
         });
         EraChara.get(target).cflag.set(203, 2); // CFLAG:203 = 2
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).cflag.get(201) >= 5
       ) {
         await k8_event_train_kojo['event-train-40']({
@@ -525,18 +525,18 @@ async function handle_train() {
       }
       return 1;
     } else if (
-      (EraChara.get(target).cflag.get(203) == 1 &&
-        era_flag.kojo_switch == 2 &&
-        EraChara.get(target).talent.get(85) == 1) ||
-      EraChara.get(target).talent.get(76) == 1
+      (EraChara.get(target).cflag.get(203) === 1 &&
+        era_flag.kojo_switch === 2 &&
+        EraChara.get(target).talent.get(85) === 1) ||
+      EraChara.get(target).talent.get(76) === 1
     ) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await k8_event_train_kojo['event-train-42']({
           TARGET: target_name,
           ASSISTANT: assi_name,
         });
         EraChara.get(target).cflag.set(203, 2); // CFLAG:203 = 2
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait(
           `「呵呵呵、被魔王大人抱真是太棒了、接下来${today_or_night}跟你一起sex也行啊${heart(1)}」`,
         );
@@ -548,16 +548,16 @@ async function handle_train() {
       }
       return 1;
     } else if (
-      EraChara.get(target).cflag.get(203) == 2 &&
-      era_flag.kojo_switch == 2
+      EraChara.get(target).cflag.get(203) === 2 &&
+      era_flag.kojo_switch === 2
     ) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await k8_event_train_kojo['event-train-44']({
           TARGET: target_name,
           PLAYER: player_name,
           ASSISTANT: assi_name,
         });
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await k8_event_train_kojo['event-train-45']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -574,17 +574,17 @@ async function handle_train() {
     }
 
     // 簡易助手口上：扶她（NO:ASSI == 23，TALENT:ASSI:121 检查）
-  } else if (era_flag.assi == 23) {
+  } else if (era_flag.assi === 23) {
     const assi = era_flag.assi;
     const assi_name = chara_name(assi); // %SAVESTR:ASSI%
-    if (EraChara.get(assi).talent.get(121) == 0) {
+    if (EraChara.get(assi).talent.get(121) === 0) {
       return 0;
     }
     era.drawLine();
 
-    if (EraChara.get(target).cflag.get(204) == 0) {
+    if (EraChara.get(target).cflag.get(204) === 0) {
       if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).cflag.get(201) >= 5
       ) {
         await k8_event_train_kojo['event-train-47']({
@@ -593,7 +593,7 @@ async function handle_train() {
         });
         EraChara.get(target).cflag.set(204, 2); // CFLAG:204 = 2
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).cflag.get(201) >= 5
       ) {
         await k8_event_train_kojo['event-train-48']({
@@ -610,18 +610,18 @@ async function handle_train() {
       }
       return 1;
     } else if (
-      (EraChara.get(target).cflag.get(204) == 1 &&
-        era_flag.kojo_switch == 2 &&
-        EraChara.get(target).talent.get(85) == 1) ||
-      EraChara.get(target).talent.get(76) == 1
+      (EraChara.get(target).cflag.get(204) === 1 &&
+        era_flag.kojo_switch === 2 &&
+        EraChara.get(target).talent.get(85) === 1) ||
+      EraChara.get(target).talent.get(76) === 1
     ) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await k8_event_train_kojo['event-train-50']({
           TARGET: target_name,
           ASSISTANT: assi_name,
         });
         EraChara.get(target).cflag.set(204, 2); // CFLAG:204 = 2
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await k8_event_train_kojo['event-train-51']({
           TARGET: target_name,
           ASSISTANT: assi_name,
@@ -630,12 +630,12 @@ async function handle_train() {
       }
       return 1;
     } else if (
-      EraChara.get(target).cflag.get(204) == 2 &&
-      era_flag.kojo_switch == 2
+      EraChara.get(target).cflag.get(204) === 2 &&
+      era_flag.kojo_switch === 2
     ) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await k8_event_train_kojo['event-train-52']({ ASSISTANT: assi_name });
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await k8_event_train_kojo['event-train-53']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -673,15 +673,15 @@ async function k8_kojo2() {
   const today_or_eve = era_flag.time === 0 ? '今日' : '今宵';
 
   // 崩坏
-  if (EraChara.get(target).talent.get(9) == 1 && era_flag.kojo_switch == 2) {
+  if (EraChara.get(target).talent.get(9) === 1 && era_flag.kojo_switch === 2) {
     era.drawLine();
     await k8_event_train_kojo['repeat-1']({ TARGET: target_name });
     return 1;
 
     // 反抗刻印Lv3
   } else if (
-    EraChara.get(target).mark.get(3) == 3 &&
-    era_flag.kojo_switch == 2
+    EraChara.get(target).mark.get(3) === 3 &&
+    era_flag.kojo_switch === 2
   ) {
     era.drawLine();
     await k8_event_train_kojo['repeat-2']({ TARGET: target_name });
@@ -689,8 +689,8 @@ async function k8_kojo2() {
 
     // 屈服刻印Lv0
   } else if (
-    EraChara.get(target).mark.get(2) == 0 &&
-    era_flag.kojo_switch == 2
+    EraChara.get(target).mark.get(2) === 0 &&
+    era_flag.kojo_switch === 2
   ) {
     era.drawLine();
     await k8_event_train_kojo['repeat-3']({ TARGET: target_name });
@@ -698,8 +698,8 @@ async function k8_kojo2() {
 
     // 屈服刻印Lv1
   } else if (
-    EraChara.get(target).mark.get(2) == 1 &&
-    era_flag.kojo_switch == 2
+    EraChara.get(target).mark.get(2) === 1 &&
+    era_flag.kojo_switch === 2
   ) {
     era.drawLine();
     await k8_event_train_kojo['repeat-4']({ TARGET: target_name });
@@ -707,8 +707,8 @@ async function k8_kojo2() {
 
     // 屈服刻印Lv2
   } else if (
-    EraChara.get(target).mark.get(2) == 2 &&
-    era_flag.kojo_switch == 2
+    EraChara.get(target).mark.get(2) === 2 &&
+    era_flag.kojo_switch === 2
   ) {
     era.drawLine();
     await k8_event_train_kojo['repeat-5']({ TARGET: target_name });
@@ -716,10 +716,10 @@ async function k8_kojo2() {
 
     // 屈服刻印Lv3＋爱/淫乱無し
   } else if (
-    EraChara.get(target).mark.get(2) == 3 &&
-    EraChara.get(target).talent.get(85) == 0 &&
-    EraChara.get(target).talent.get(76) == 0 &&
-    era_flag.kojo_switch == 2
+    EraChara.get(target).mark.get(2) === 3 &&
+    EraChara.get(target).talent.get(85) === 0 &&
+    EraChara.get(target).talent.get(76) === 0 &&
+    era_flag.kojo_switch === 2
   ) {
     era.drawLine();
     await k8_event_train_kojo['repeat-6']({
@@ -730,26 +730,26 @@ async function k8_kojo2() {
 
     // 淫乱（服分岐 + 魔族分岐）
   } else if (
-    EraChara.get(target).talent.get(76) == 1 &&
-    era_flag.kojo_switch == 2
+    EraChara.get(target).talent.get(76) === 1 &&
+    era_flag.kojo_switch === 2
   ) {
     era.drawLine();
 
     // 服分岐優先（着衣設定無しの場合は進む）
-    if (era_flag.clothing_system != 0) {
+    if (era_flag.clothing_system !== 0) {
       if (
         EraChara.get(target).cflag.get(40) & 28 &&
-        EraChara.get(target).cflag.get(41) == 1
+        EraChara.get(target).cflag.get(41) === 1
       ) {
         // 普段着・スカートタイプ（模板未填写：此装束无台词，保持空输出）
       } else if (
         EraChara.get(target).cflag.get(40) & 28 &&
-        EraChara.get(target).cflag.get(41) == 101
+        EraChara.get(target).cflag.get(41) === 101
       ) {
         // 普段着・ズボンタイプ（模板未填写：此装束无台词，保持空输出）
       } else if (
         EraChara.get(target).cflag.get(40) & 28 &&
-        EraChara.get(target).cflag.get(41) == 209
+        EraChara.get(target).cflag.get(41) === 209
       ) {
         // メイド服
         await k8_event_train_kojo['repeat-7']({ TARGET: target_name });
@@ -766,14 +766,14 @@ async function k8_kojo2() {
         return 1;
       } else if (
         EraChara.get(target).cflag.get(40) & 28 &&
-        EraChara.get(target).cflag.get(41) == 203
+        EraChara.get(target).cflag.get(41) === 203
       ) {
         // 妓女のドレス
         await k8_event_train_kojo['repeat-9']({ TARGET: target_name });
         return 1;
       } else if (
         EraChara.get(target).cflag.get(40) & 28 &&
-        EraChara.get(target).cflag.get(41) == 254
+        EraChara.get(target).cflag.get(41) === 254
       ) {
         // バニースーツ
         await era.printAndWait(
@@ -785,25 +785,25 @@ async function k8_kojo2() {
     }
 
     // 魔族
-    if (EraChara.get(target).talent.get(314) == 9) {
-      if (rand_n(3) == 0) {
+    if (EraChara.get(target).talent.get(314) === 9) {
+      if (rand_n(3) === 0) {
         await k8_event_train_kojo['repeat-11']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_event_train_kojo['repeat-12']();
       } else {
         await k8_event_train_kojo['repeat-13']();
       }
     } else {
       // それ以外
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_event_train_kojo['repeat-14']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_event_train_kojo['repeat-15']();
       } else {
         await k8_event_train_kojo['repeat-16']();
@@ -813,33 +813,33 @@ async function k8_kojo2() {
 
     // 爱慕（服分岐 + 魔族分岐）
   } else if (
-    EraChara.get(target).talent.get(85) == 1 &&
-    era_flag.kojo_switch == 2
+    EraChara.get(target).talent.get(85) === 1 &&
+    era_flag.kojo_switch === 2
   ) {
     era.drawLine();
 
     // 服分岐優先
-    if (era_flag.clothing_system != 0) {
+    if (era_flag.clothing_system !== 0) {
       if (
         EraChara.get(target).cflag.get(40) & 28 &&
-        EraChara.get(target).cflag.get(41) == 1
+        EraChara.get(target).cflag.get(41) === 1
       ) {
         // 普段着・スカートタイプ（模板未填写：此装束无台词，保持空输出）
       } else if (
         EraChara.get(target).cflag.get(40) & 28 &&
-        EraChara.get(target).cflag.get(41) == 101
+        EraChara.get(target).cflag.get(41) === 101
       ) {
         // 普段着・ズボンタイプ（模板未填写：此装束无台词，保持空输出）
       } else if (
         EraChara.get(target).cflag.get(40) & 28 &&
-        EraChara.get(target).cflag.get(41) == 209
+        EraChara.get(target).cflag.get(41) === 209
       ) {
         // メイド服
         await k8_event_train_kojo['repeat-17']({ TARGET: target_name });
         return 1;
       } else if (
         EraChara.get(target).cflag.get(40) & 28 &&
-        EraChara.get(target).cflag.get(41) == 203
+        EraChara.get(target).cflag.get(41) === 203
       ) {
         // 妓女のドレス
         await k8_event_train_kojo['repeat-18']({ TARGET: target_name });
@@ -850,7 +850,7 @@ async function k8_kojo2() {
         return 1;
       } else if (
         EraChara.get(target).cflag.get(40) & 28 &&
-        EraChara.get(target).cflag.get(41) == 254
+        EraChara.get(target).cflag.get(41) === 254
       ) {
         // バニースーツ
         await era.printAndWait(
@@ -862,13 +862,13 @@ async function k8_kojo2() {
     }
 
     // 魔族
-    if (EraChara.get(target).talent.get(314) == 9) {
-      if (rand_n(3) == 0) {
+    if (EraChara.get(target).talent.get(314) === 9) {
+      if (rand_n(3) === 0) {
         await k8_event_train_kojo['repeat-21']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_event_train_kojo['repeat-22']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -878,12 +878,12 @@ async function k8_kojo2() {
       }
     } else {
       // それ以外
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_event_train_kojo['repeat-24']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_event_train_kojo['repeat-25']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -914,16 +914,16 @@ async function handle_end() {
   }
 
   // 崩坏
-  if (EraChara.get(target).talent.get(9) == 1 && era_flag.kojo_switch == 2) {
+  if (EraChara.get(target).talent.get(9) === 1 && era_flag.kojo_switch === 2) {
     era.drawLine();
     await k8_event_end_kojo['event-end-1']({ TARGET: target_name });
     return 1;
 
     // 反抗刻印Lv3+爱無
   } else if (
-    EraChara.get(target).mark.get(3) == 3 &&
-    EraChara.get(target).talent.get(76) == 0 &&
-    EraChara.get(target).talent.get(85) == 0
+    EraChara.get(target).mark.get(3) === 3 &&
+    EraChara.get(target).talent.get(76) === 0 &&
+    EraChara.get(target).talent.get(85) === 0
   ) {
     era.drawLine();
     await k8_event_end_kojo['event-end-2']({
@@ -935,8 +935,8 @@ async function handle_end() {
     // 屈服刻印Lv1以下+爱無
   } else if (
     EraChara.get(target).mark.get(2) <= 1 &&
-    EraChara.get(target).talent.get(76) == 0 &&
-    EraChara.get(target).talent.get(85) == 0
+    EraChara.get(target).talent.get(76) === 0 &&
+    EraChara.get(target).talent.get(85) === 0
   ) {
     era.drawLine();
     await k8_event_end_kojo['event-end-3']({
@@ -947,9 +947,9 @@ async function handle_end() {
 
     // 屈服刻印Lv2+爱無
   } else if (
-    EraChara.get(target).mark.get(2) == 2 &&
-    EraChara.get(target).talent.get(76) == 0 &&
-    EraChara.get(target).talent.get(85) == 0
+    EraChara.get(target).mark.get(2) === 2 &&
+    EraChara.get(target).talent.get(76) === 0 &&
+    EraChara.get(target).talent.get(85) === 0
   ) {
     era.drawLine();
     await k8_event_end_kojo['event-end-4']({ TARGET: target_name });
@@ -957,9 +957,9 @@ async function handle_end() {
 
     // 屈服刻印Lv3+爱無
   } else if (
-    EraChara.get(target).mark.get(2) == 3 &&
-    EraChara.get(target).talent.get(76) == 0 &&
-    EraChara.get(target).talent.get(85) == 0
+    EraChara.get(target).mark.get(2) === 3 &&
+    EraChara.get(target).talent.get(76) === 0 &&
+    EraChara.get(target).talent.get(85) === 0
   ) {
     era.drawLine();
     await k8_event_end_kojo['event-end-5']({ TARGET: target_name });
@@ -967,7 +967,7 @@ async function handle_end() {
 
     // 淫乱(体力500以上)
   } else if (
-    EraChara.get(target).talent.get(76) == 1 &&
+    EraChara.get(target).talent.get(76) === 1 &&
     EraChara.get(target).base.get(0) >= 500
   ) {
     era.drawLine();
@@ -976,7 +976,7 @@ async function handle_end() {
 
     // 淫乱(体力500未満)
   } else if (
-    EraChara.get(target).talent.get(76) == 1 &&
+    EraChara.get(target).talent.get(76) === 1 &&
     EraChara.get(target).base.get(0) <= 500
   ) {
     era.drawLine();
@@ -985,7 +985,7 @@ async function handle_end() {
 
     // 爱慕(体力500以上)
   } else if (
-    EraChara.get(target).talent.get(85) == 1 &&
+    EraChara.get(target).talent.get(85) === 1 &&
     EraChara.get(target).base.get(0) >= 500
   ) {
     era.drawLine();
@@ -994,7 +994,7 @@ async function handle_end() {
 
     // 爱慕(体力500未満)
   } else if (
-    EraChara.get(target).talent.get(85) == 1 &&
+    EraChara.get(target).talent.get(85) === 1 &&
     EraChara.get(target).base.get(0) <= 500
   ) {
     era.drawLine();
@@ -1041,9 +1041,9 @@ async function dog_kojo_8(rand) {
   const target = era_flag.target;
   const rand_n = rand ?? default_rand;
 
-  if (era_flag.selectcom == 0) {
+  if (era_flag.selectcom === 0) {
     // 兽奸爱撫 CFLAG:301
-    if (EraChara.get(target).cflag.get(301) == 0) {
+    if (EraChara.get(target).cflag.get(301) === 0) {
       // 初めて（台词未填写，输出空行）
       if (EraChara.get(target).mark.get(2) >= 2) {
         await era.printAndWait(''); // 屈服刻印Lv2以上
@@ -1053,43 +1053,43 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(301, 1);
       return 0;
     } else if (
-      EraChara.get(target).talent.get(136) == 1 &&
-      (EraChara.get(target).cflag.get(301) <= 6 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(136) === 1 &&
+      (EraChara.get(target).cflag.get(301) <= 6 || era_flag.kojo_switch === 2)
     ) {
       // 牝犬
       await era.printAndWait('');
       EraChara.get(target).cflag.set(301, 7);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await era.printAndWait('');
       EraChara.get(target).cflag.set(301, 6);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await era.printAndWait('');
       EraChara.get(target).cflag.set(301, 5);
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await era.printAndWait('');
       EraChara.get(target).cflag.set(301, 4);
     } else if (
-      EraChara.get(target).mark.get(2) == 2 &&
-      (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 2 &&
+      (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv2
       await era.printAndWait('');
       EraChara.get(target).cflag.set(301, 3);
     } else if (
       EraChara.get(target).mark.get(2) <= 1 &&
-      (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch === 2)
     ) {
       // それ以外
       await era.printAndWait('');
@@ -1098,11 +1098,11 @@ async function dog_kojo_8(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 1) {
+  if (era_flag.selectcom === 1) {
     // 兽奸舔阴 CFLAG:302
-    if (EraChara.get(target).cflag.get(302) == 0) {
+    if (EraChara.get(target).cflag.get(302) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         await era.printAndWait(''); // 处女
       } else {
         await era.printAndWait(''); // それ以外
@@ -1110,36 +1110,36 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(302, 1);
       return 0;
     } else if (
-      EraChara.get(target).talent.get(136) == 1 &&
-      (EraChara.get(target).cflag.get(302) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(136) === 1 &&
+      (EraChara.get(target).cflag.get(302) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 牝犬
       await era.printAndWait('');
       EraChara.get(target).cflag.set(302, 6);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await era.printAndWait('');
       EraChara.get(target).cflag.set(302, 5);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await era.printAndWait('');
       EraChara.get(target).cflag.set(302, 4);
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await era.printAndWait('');
       EraChara.get(target).cflag.set(302, 3);
     } else if (
       EraChara.get(target).cflag.get(302) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（屈服刻印Lv3未満）
       await era.printAndWait('');
@@ -1148,11 +1148,11 @@ async function dog_kojo_8(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 5) {
+  if (era_flag.selectcom === 5) {
     // 兽奸胸爱撫 CFLAG:306
-    if (EraChara.get(target).cflag.get(306) == 0) {
+    if (EraChara.get(target).cflag.get(306) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(85) == 1) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait(''); // 爱慕
       } else {
         await era.printAndWait(''); // それ以外（爱無し）
@@ -1160,36 +1160,36 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(306, 1);
       return 0;
     } else if (
-      EraChara.get(target).talent.get(136) == 1 &&
-      (EraChara.get(target).cflag.get(306) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(136) === 1 &&
+      (EraChara.get(target).cflag.get(306) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 牝犬
       await era.printAndWait('');
       EraChara.get(target).cflag.set(306, 6);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(306) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(306) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await era.printAndWait('');
       EraChara.get(target).cflag.set(306, 5);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(306) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(306) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await era.printAndWait('');
       EraChara.get(target).cflag.set(306, 4);
     } else if (
       EraChara.get(target).abl.get(1) >= 3 &&
-      (EraChara.get(target).cflag.get(306) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(306) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // B感觉Lv3以上
       await era.printAndWait('');
       EraChara.get(target).cflag.set(306, 3);
     } else if (
       EraChara.get(target).cflag.get(306) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（爱無し、B感觉Lv3未満）
       await era.printAndWait('');
@@ -1198,28 +1198,28 @@ async function dog_kojo_8(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 6) {
+  if (era_flag.selectcom === 6) {
     // 兽奸キス CFLAG:307
-    if (EraChara.get(target).cflag.get(307) == 0 && era_tflag.get(13)) {
+    if (EraChara.get(target).cflag.get(307) === 0 && era_tflag.get(13)) {
       // 初吻
-      if (EraChara.get(target).talent.get(136) == 1) {
+      if (EraChara.get(target).talent.get(136) === 1) {
         await era.printAndWait(''); // 牝犬
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait(''); // 淫乱
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait(''); // 爱慕
       } else {
         await era.printAndWait(''); // それ以外
       }
       EraChara.get(target).cflag.set(307, 1);
       return 0;
-    } else if (EraChara.get(target).cflag.get(307) == 0) {
+    } else if (EraChara.get(target).cflag.get(307) === 0) {
       // （調教で和）初めて
-      if (EraChara.get(target).talent.get(136) == 1) {
+      if (EraChara.get(target).talent.get(136) === 1) {
         await era.printAndWait(''); // 牝犬
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait(''); // 淫乱
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait(''); // 爱慕
       } else {
         await era.printAndWait(''); // それ以外
@@ -1227,36 +1227,36 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(307, 1);
       return 0;
     } else if (
-      EraChara.get(target).talent.get(136) == 1 &&
-      (EraChara.get(target).cflag.get(307) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(136) === 1 &&
+      (EraChara.get(target).cflag.get(307) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 二回目以降·牝犬
       await era.printAndWait('');
       EraChara.get(target).cflag.set(307, 6);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await era.printAndWait('');
       EraChara.get(target).cflag.set(307, 5);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await era.printAndWait('');
       EraChara.get(target).cflag.set(307, 4);
     } else if (
       EraChara.get(target).abl.get(10) >= 2 &&
-      (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 顺从Lv2以上
       await era.printAndWait('');
       EraChara.get(target).cflag.set(307, 3);
     } else if (
       EraChara.get(target).cflag.get(307) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await era.printAndWait('');
@@ -1265,15 +1265,15 @@ async function dog_kojo_8(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 9) {
+  if (era_flag.selectcom === 9) {
     // 兽奸舔肛 CFLAG:310
-    if (EraChara.get(target).cflag.get(310) == 0) {
+    if (EraChara.get(target).cflag.get(310) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(136) == 1) {
+      if (EraChara.get(target).talent.get(136) === 1) {
         await era.printAndWait(''); // 牝犬
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait(''); // 淫乱
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait(''); // 爱慕
       } else {
         await era.printAndWait(''); // それ以外（爱無し）
@@ -1281,36 +1281,36 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(310, 1);
       return 0;
     } else if (
-      EraChara.get(target).talent.get(136) == 1 &&
-      (EraChara.get(target).cflag.get(310) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(136) === 1 &&
+      (EraChara.get(target).cflag.get(310) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 牝犬
       await era.printAndWait('');
       EraChara.get(target).cflag.set(310, 6);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await era.printAndWait('');
       EraChara.get(target).cflag.set(310, 5);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await era.printAndWait('');
       EraChara.get(target).cflag.set(310, 4);
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await era.printAndWait('');
       EraChara.get(target).cflag.set(310, 3);
     } else if (
       EraChara.get(target).cflag.get(310) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（屈服刻印Lv3未満）
       await era.printAndWait('');
@@ -1319,28 +1319,28 @@ async function dog_kojo_8(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 21) {
+  if (era_flag.selectcom === 21) {
     // 兽奸背后位 CFLAG:322
-    if (EraChara.get(target).cflag.get(322) == 0) {
+    if (EraChara.get(target).cflag.get(322) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         // 处女
-        if (EraChara.get(target).talent.get(136) == 1) {
+        if (EraChara.get(target).talent.get(136) === 1) {
           await era.printAndWait(''); // 牝犬
-        } else if (EraChara.get(target).talent.get(76) == 1) {
+        } else if (EraChara.get(target).talent.get(76) === 1) {
           await era.printAndWait(''); // 淫乱
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await era.printAndWait(''); // 爱慕
         } else {
           await era.printAndWait(''); // それ以外
         }
       } else {
         // 非处女
-        if (EraChara.get(target).talent.get(136) == 1) {
+        if (EraChara.get(target).talent.get(136) === 1) {
           await era.printAndWait(''); // 牝犬
-        } else if (EraChara.get(target).talent.get(76) == 1) {
+        } else if (EraChara.get(target).talent.get(76) === 1) {
           await era.printAndWait(''); // 淫乱
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await era.printAndWait(''); // 爱慕
         } else {
           await era.printAndWait(''); // それ以外
@@ -1349,62 +1349,62 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(322, 1);
       return 0;
     } else if (
-      EraChara.get(target).talent.get(136) == 1 &&
-      (EraChara.get(target).cflag.get(322) <= 6 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(136) === 1 &&
+      (EraChara.get(target).cflag.get(322) <= 6 || era_flag.kojo_switch === 2)
     ) {
       // 牝犬（RAND:3 三选一，三档台词均未填写，输出空行）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await era.printAndWait('');
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       EraChara.get(target).cflag.set(322, 7);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await era.printAndWait('');
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       EraChara.get(target).cflag.set(322, 6);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await era.printAndWait('');
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       EraChara.get(target).cflag.set(322, 5);
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
+      EraChara.get(target).mark.get(2) === 3 &&
       EraChara.get(target).abl.get(2) >= 3 &&
-      (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3＋V感觉Lv3以上
       await era.printAndWait('');
       EraChara.get(target).cflag.set(322, 4);
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await era.printAndWait('');
       EraChara.get(target).cflag.set(322, 3);
     } else if (
       EraChara.get(target).cflag.get(322) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await era.printAndWait('');
@@ -1413,15 +1413,15 @@ async function dog_kojo_8(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 27) {
+  if (era_flag.selectcom === 27) {
     // 兽奸背后位アナル CFLAG:328
-    if (EraChara.get(target).cflag.get(328) == 0) {
+    if (EraChara.get(target).cflag.get(328) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(136) == 1) {
+      if (EraChara.get(target).talent.get(136) === 1) {
         await era.printAndWait(''); // 牝犬
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait(''); // 淫乱
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait(''); // 爱慕
       } else {
         await era.printAndWait(''); // それ以外（爱無し）
@@ -1429,58 +1429,58 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(328, 1);
       return 0;
     } else if (
-      EraChara.get(target).talent.get(136) == 1 &&
+      EraChara.get(target).talent.get(136) === 1 &&
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch === 2)
     ) {
       // 牝犬＋A感觉Lv3以上（RAND:2 二选一，两档台词均未填写，输出空行）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       EraChara.get(target).cflag.set(328, 7);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋A感觉Lv3以上
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       EraChara.get(target).cflag.set(328, 6);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋A感觉Lv3以上
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       EraChara.get(target).cflag.set(328, 5);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await era.printAndWait('');
       EraChara.get(target).cflag.set(328, 4);
     } else if (
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // A感觉Lv3以上
       await era.printAndWait('');
       EraChara.get(target).cflag.set(328, 3);
     } else if (
       EraChara.get(target).cflag.get(328) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（爱無し、A感觉Lv3未満）
       await era.printAndWait('');
@@ -1489,13 +1489,13 @@ async function dog_kojo_8(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 30) {
+  if (era_flag.selectcom === 30) {
     // 兽奸手淫 CFLAG:331
-    if (EraChara.get(target).cflag.get(331) == 0) {
+    if (EraChara.get(target).cflag.get(331) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait(''); // 淫乱
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait(''); // 爱慕
       } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait(''); // 侍奉精神Lv3以上
@@ -1505,59 +1505,59 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(331, 1);
       return 0;
     } else if (
-      EraChara.get(target).talent.get(136) == 1 &&
+      EraChara.get(target).talent.get(136) === 1 &&
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(331) <= 6 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(331) <= 6 || era_flag.kojo_switch === 2)
     ) {
       // 牝犬＋侍奉精神Lv3以上（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       EraChara.get(target).cflag.set(331, 7);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋侍奉精神Lv3以上
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       EraChara.get(target).cflag.set(331, 6);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(16) >= 5 &&
-      (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋侍奉精神Lv5
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       EraChara.get(target).cflag.set(331, 5);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋侍奉精神Lv3以上
       await era.printAndWait('');
       EraChara.get(target).cflag.set(331, 4);
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 侍奉精神Lv3以上
       await era.printAndWait('');
       EraChara.get(target).cflag.set(331, 3);
     } else if (
       EraChara.get(target).cflag.get(331) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（侍奉精神Lv3未満）
       await era.printAndWait('');
@@ -1566,13 +1566,13 @@ async function dog_kojo_8(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 31) {
+  if (era_flag.selectcom === 31) {
     // 兽奸口交 CFLAG:332
-    if (EraChara.get(target).cflag.get(332) == 0) {
+    if (EraChara.get(target).cflag.get(332) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait(''); // 淫乱
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait(''); // 爱慕
       } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait(''); // 侍奉精神Lv3以上
@@ -1582,32 +1582,32 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(332, 1);
       return 0;
     } else if (
-      EraChara.get(target).talent.get(136) == 1 &&
+      EraChara.get(target).talent.get(136) === 1 &&
       EraChara.get(target).abl.get(16) >= 5 &&
-      (EraChara.get(target).cflag.get(332) <= 6 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(332) <= 6 || era_flag.kojo_switch === 2)
     ) {
       // 牝犬＋侍奉精神Lv5
       await era.printAndWait('');
       EraChara.get(target).cflag.set(332, 7);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(16) >= 5 &&
-      (EraChara.get(target).cflag.get(332) <= 5 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(332) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋侍奉精神Lv5
       await era.printAndWait('');
       EraChara.get(target).cflag.set(332, 6);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(332) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(332) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await era.printAndWait('');
       EraChara.get(target).cflag.set(332, 5);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(16) >= 5 &&
-      (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋侍奉精神Lv5
       await era.print('');
@@ -1615,7 +1615,7 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(332, 4);
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 侍奉精神Lv3以上
       await era.print('');
@@ -1623,7 +1623,7 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(332, 3);
     } else if (
       EraChara.get(target).cflag.get(332) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（侍奉精神Lv3未満）
       await era.printAndWait('');
@@ -1632,28 +1632,28 @@ async function dog_kojo_8(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 34) {
+  if (era_flag.selectcom === 34) {
     // 兽奸骑乘位 CFLAG:335
-    if (EraChara.get(target).cflag.get(335) == 0) {
+    if (EraChara.get(target).cflag.get(335) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         // 处女
-        if (EraChara.get(target).talent.get(136) == 1) {
+        if (EraChara.get(target).talent.get(136) === 1) {
           await era.printAndWait(''); // 牝犬
-        } else if (EraChara.get(target).talent.get(76) == 1) {
+        } else if (EraChara.get(target).talent.get(76) === 1) {
           await era.printAndWait(''); // 淫乱
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await era.printAndWait(''); // 爱慕
         } else {
           await era.printAndWait(''); // それ以外（爱無し）
         }
       } else {
         // 非处女
-        if (EraChara.get(target).talent.get(136) == 1) {
+        if (EraChara.get(target).talent.get(136) === 1) {
           await era.printAndWait(''); // 牝犬
-        } else if (EraChara.get(target).talent.get(76) == 1) {
+        } else if (EraChara.get(target).talent.get(76) === 1) {
           await era.printAndWait(''); // 淫乱
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await era.printAndWait(''); // 爱慕
         } else {
           await era.printAndWait(''); // それ以外
@@ -1662,67 +1662,67 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(335, 1);
       return 0;
     } else if (
-      EraChara.get(target).talent.get(136) == 1 &&
-      (EraChara.get(target).cflag.get(335) <= 6 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(136) === 1 &&
+      (EraChara.get(target).cflag.get(335) <= 6 || era_flag.kojo_switch === 2)
     ) {
       // 牝犬（RAND:3 三选一）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await era.printAndWait('');
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       EraChara.get(target).cflag.set(335, 7);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱（RAND:4 四选一）
-      if (rand_n(4) == 0) {
+      if (rand_n(4) === 0) {
         await era.printAndWait('');
-      } else if (rand_n(3) == 0) {
+      } else if (rand_n(3) === 0) {
         await era.printAndWait('');
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       EraChara.get(target).cflag.set(335, 6);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕（RAND:4 四选一，首档 PRINTFORML，其余 PRINTFORMW）
-      if (rand_n(4) == 0) {
+      if (rand_n(4) === 0) {
         await era.print('');
-      } else if (rand_n(3) == 0) {
+      } else if (rand_n(3) === 0) {
         await era.printAndWait('');
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       EraChara.get(target).cflag.set(335, 5);
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
+      EraChara.get(target).mark.get(2) === 3 &&
       EraChara.get(target).abl.get(2) >= 3 &&
-      (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3＋V感觉Lv3以上（RAND:4 四选一）
-      if (rand_n(4) == 0) {
+      if (rand_n(4) === 0) {
         await era.printAndWait('');
-      } else if (rand_n(3) == 0) {
+      } else if (rand_n(3) === 0) {
         await era.printAndWait('');
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       EraChara.get(target).cflag.set(335, 4);
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await era.print('');
@@ -1730,7 +1730,7 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(335, 3);
     } else if (
       EraChara.get(target).cflag.get(335) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（爱無し、顺从Lv5未満——注释写"顺从"，实际条件只看 CFLAG 取值）
       await era.printAndWait('');
@@ -1739,9 +1739,9 @@ async function dog_kojo_8(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 37) {
+  if (era_flag.selectcom === 37) {
     // 兽奸肛门侍奉 CFLAG:338
-    if (EraChara.get(target).cflag.get(338) == 0) {
+    if (EraChara.get(target).cflag.get(338) === 0) {
       // 初めて
       if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait(''); // 侍奉精神Lv3以上
@@ -1751,39 +1751,39 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(338, 1);
       return 0;
     } else if (
-      EraChara.get(target).talent.get(136) == 1 &&
+      EraChara.get(target).talent.get(136) === 1 &&
       EraChara.get(target).abl.get(16) >= 5 &&
-      (EraChara.get(target).cflag.get(338) <= 5 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(338) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 牝犬＋侍奉精神Lv5
       await era.printAndWait('');
       EraChara.get(target).cflag.set(338, 6);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(16) >= 5 &&
-      (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋侍奉精神Lv5
       await era.printAndWait('');
       EraChara.get(target).cflag.set(338, 5);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(16) >= 5 &&
-      (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋侍奉精神Lv5（仅一句 PRINTFORML，无 PRINTFORMW 收尾）
       await era.print('');
       EraChara.get(target).cflag.set(338, 4);
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 侍奉精神Lv3以上
       await era.printAndWait('');
       EraChara.get(target).cflag.set(338, 3);
     } else if (
       EraChara.get(target).cflag.get(338) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（侍奉精神Lv3未満）
       await era.printAndWait('');
@@ -1792,15 +1792,15 @@ async function dog_kojo_8(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 43 && EraChara.get(target).tequip.get(43)) {
+  if (era_flag.selectcom === 43 && EraChara.get(target).tequip.get(43)) {
     // 兽奸眼罩 開始時 CFLAG:344
-    if (EraChara.get(target).cflag.get(344) == 0) {
+    if (EraChara.get(target).cflag.get(344) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(136) == 1) {
+      if (EraChara.get(target).talent.get(136) === 1) {
         await era.printAndWait(''); // 牝犬
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait(''); // 淫乱
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait(''); // 爱慕
       } else {
         await era.printAndWait(''); // それ以外
@@ -1808,68 +1808,68 @@ async function dog_kojo_8(rand) {
       EraChara.get(target).cflag.set(344, 1);
       return 0;
     } else if (
-      EraChara.get(target).talent.get(136) == 1 &&
-      (EraChara.get(target).cflag.get(344) <= 9 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(136) === 1 &&
+      (EraChara.get(target).cflag.get(344) <= 9 || era_flag.kojo_switch === 2)
     ) {
       // 牝犬
       await era.printAndWait('');
       EraChara.get(target).cflag.set(344, 10);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(21) >= 5 &&
-      (EraChara.get(target).cflag.get(344) <= 8 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(344) <= 8 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋受虐狂っ気Lv5以上
       await era.printAndWait('');
       EraChara.get(target).cflag.set(344, 9);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(21) >= 3 &&
-      (EraChara.get(target).cflag.get(344) <= 7 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(344) <= 7 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋受虐狂っ気Lv3以上
       await era.printAndWait('');
       EraChara.get(target).cflag.set(344, 8);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(344) <= 6 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(344) <= 6 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await era.printAndWait('');
       EraChara.get(target).cflag.set(344, 7);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(21) >= 5 &&
-      (EraChara.get(target).cflag.get(344) <= 5 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(344) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋受虐狂っ気Lv5以上
       await era.printAndWait('');
       EraChara.get(target).cflag.set(344, 6);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(21) >= 3 &&
-      (EraChara.get(target).cflag.get(344) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(344) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋受虐狂っ気Lv3以上
       await era.printAndWait('');
       EraChara.get(target).cflag.set(344, 5);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(344) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(344) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await era.printAndWait('');
       EraChara.get(target).cflag.set(344, 4);
     } else if (
       EraChara.get(target).abl.get(21) >= 3 &&
-      (EraChara.get(target).cflag.get(344) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(344) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 受虐狂っ気Lv3以上
       await era.printAndWait('');
       EraChara.get(target).cflag.set(344, 3);
     } else if (
       EraChara.get(target).cflag.get(344) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await era.printAndWait('');
@@ -1877,34 +1877,34 @@ async function dog_kojo_8(rand) {
     }
     return 0;
   } else if (
-    era_flag.selectcom == 43 &&
-    EraChara.get(target).tequip.get(43) == 0
+    era_flag.selectcom === 43 &&
+    EraChara.get(target).tequip.get(43) === 0
   ) {
     // 兽奸眼罩 終了時 CFLAG:444
     if (
-      EraChara.get(target).talent.get(136) == 1 &&
-      (EraChara.get(target).cflag.get(444) < 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(136) === 1 &&
+      (EraChara.get(target).cflag.get(444) < 3 || era_flag.kojo_switch === 2)
     ) {
       // 牝犬
       await era.printAndWait('');
       EraChara.get(target).cflag.set(444, 4);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(444) < 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(444) < 3 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await era.printAndWait('');
       EraChara.get(target).cflag.set(444, 3);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(444) < 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(444) < 2 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await era.printAndWait('');
       EraChara.get(target).cflag.set(444, 2);
     } else if (
       EraChara.get(target).cflag.get(444) < 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await era.printAndWait('');
@@ -1913,17 +1913,17 @@ async function dog_kojo_8(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 56) {
+  if (era_flag.selectcom === 56) {
     // 兽奸会話 CFLAG:357（源注释：狗不能对话，仅有自我介绍）
-    if (EraChara.get(target).cflag.get(357) == 0) {
+    if (EraChara.get(target).cflag.get(357) === 0) {
       // 初めて
       if (EraChara.get(target).tequip.get(53)) {
         // ビデオ自己紹介
-        if (EraChara.get(target).talent.get(136) == 1) {
+        if (EraChara.get(target).talent.get(136) === 1) {
           await era.printAndWait(''); // 牝犬
-        } else if (EraChara.get(target).talent.get(76) == 1) {
+        } else if (EraChara.get(target).talent.get(76) === 1) {
           await era.printAndWait(''); // 淫乱
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await era.printAndWait(''); // 爱慕
         } else {
           await era.printAndWait(''); // それ以外
@@ -1934,26 +1934,26 @@ async function dog_kojo_8(rand) {
     } else if (EraChara.get(target).tequip.get(53)) {
       // 二回目以降·ビデオ自己紹介（无摄像分支时直接跳过，不打印任何文本）
       if (
-        EraChara.get(target).talent.get(136) == 1 &&
-        (EraChara.get(target).cflag.get(357) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(136) === 1 &&
+        (EraChara.get(target).cflag.get(357) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait(''); // 牝犬
         EraChara.get(target).cflag.set(357, 5);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(357) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(357) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait(''); // 淫乱
         EraChara.get(target).cflag.set(357, 4);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(357) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(357) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait(''); // 爱慕
         EraChara.get(target).cflag.set(357, 3);
       } else if (
         EraChara.get(target).cflag.get(357) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await era.printAndWait(''); // それ以外
         EraChara.get(target).cflag.set(357, 2);
@@ -1991,7 +1991,7 @@ async function kojo_message_palamcng_8(rand) {
     return 0;
   }
 
-  if (EraChara.get(target).talent.get(9) == 1) {
+  if (EraChara.get(target).talent.get(9) === 1) {
     return 0;
   }
 
@@ -2009,10 +2009,10 @@ async function kojo_message_palamcng_8(rand) {
 
   // 初めて润滑がLV2超えた CFLAG:221
   p = EraChara.get(target).param.get(3) + EraChara.get(target).delta.get(3);
-  if (p > PALAMLV[2] && EraChara.get(target).cflag.get(221) == 0) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+  if (p > PALAMLV[2] && EraChara.get(target).cflag.get(221) === 0) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       // 爱慕
-      if (era_flag.selectcom == 50) {
+      if (era_flag.selectcom === 50) {
         // 润滑液を使った場合
         await k8_palamcng_kojo['palamcng-1']();
       } else {
@@ -2021,7 +2021,7 @@ async function kojo_message_palamcng_8(rand) {
       }
     } else {
       // それ以外
-      if (era_flag.selectcom == 50) {
+      if (era_flag.selectcom === 50) {
         // 润滑液を使った場合
         await k8_palamcng_kojo['palamcng-3']();
       } else {
@@ -2034,10 +2034,10 @@ async function kojo_message_palamcng_8(rand) {
 
   // 初めて欲情がLV2超えた CFLAG:222
   p = EraChara.get(target).param.get(5) + EraChara.get(target).delta.get(5);
-  if (p > PALAMLV[2] && EraChara.get(target).cflag.get(222) == 0) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+  if (p > PALAMLV[2] && EraChara.get(target).cflag.get(222) === 0) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       // 爱慕
-      if (era_flag.selectcom == 51) {
+      if (era_flag.selectcom === 51) {
         // 媚药を使った場合
         await k8_palamcng_kojo['palamcng-5']();
       } else {
@@ -2046,7 +2046,7 @@ async function kojo_message_palamcng_8(rand) {
       }
     } else {
       // それ以外
-      if (era_flag.selectcom == 51) {
+      if (era_flag.selectcom === 51) {
         // 媚药を使った場合
         await k8_palamcng_kojo['palamcng-7']();
       } else {
@@ -2059,8 +2059,8 @@ async function kojo_message_palamcng_8(rand) {
 
   // 初めて耻情がLV2超えた CFLAG:223
   p = EraChara.get(target).param.get(8) + EraChara.get(target).delta.get(8); // PALAM:8 走 param 动态访问器
-  if (p > PALAMLV[2] && EraChara.get(target).cflag.get(223) == 0) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+  if (p > PALAMLV[2] && EraChara.get(target).cflag.get(223) === 0) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       // 爱慕
       await k8_palamcng_kojo['palamcng-9']();
     } else {
@@ -2072,8 +2072,8 @@ async function kojo_message_palamcng_8(rand) {
 
   // 初めて恐怖がLV2超えた CFLAG:224
   p = EraChara.get(target).param.get(10) + EraChara.get(target).delta.get(10); // PALAM:10 走 param 动态访问器
-  if (p > PALAMLV[2] && EraChara.get(target).cflag.get(224) == 0) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+  if (p > PALAMLV[2] && EraChara.get(target).cflag.get(224) === 0) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       // 爱慕
       await k8_palamcng_kojo['palamcng-11']();
     } else {
@@ -2086,9 +2086,9 @@ async function kojo_message_palamcng_8(rand) {
   // 初めて阴蒂绝顶 CFLAG:225
   if (
     EraChara.get(target).nowex.get(0) > 0 &&
-    EraChara.get(target).cflag.get(225) == 0
+    EraChara.get(target).cflag.get(225) === 0
   ) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       // 爱慕
       await k8_palamcng_kojo['palamcng-13']({ TARGET: target_name });
     } else {
@@ -2101,12 +2101,12 @@ async function kojo_message_palamcng_8(rand) {
   // 初めて私处绝顶 CFLAG:226
   if (
     EraChara.get(target).nowex.get(1) > 0 &&
-    EraChara.get(target).cflag.get(226) == 0
+    EraChara.get(target).cflag.get(226) === 0
   ) {
-    if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).talent.get(76) === 1) {
       // 淫乱
       await k8_palamcng_kojo['palamcng-15']({ TARGET: target_name });
-    } else if (EraChara.get(target).talent.get(85) == 1) {
+    } else if (EraChara.get(target).talent.get(85) === 1) {
       // 爱慕
       await k8_palamcng_kojo['palamcng-16']({
         TARGET: target_name,
@@ -2119,25 +2119,25 @@ async function kojo_message_palamcng_8(rand) {
     EraChara.get(target).cflag.set(226, 1); // CFLAG:TARGET:226 = 1
   } else if (
     EraChara.get(target).nowex.get(1) > 0 &&
-    EraChara.get(target).cflag.get(226) == 1
+    EraChara.get(target).cflag.get(226) === 1
   ) {
     // 私处绝顶二度目以降
-    if (EraChara.get(target).talent.get(76) == 1 && era_tflag.get(60) == 1) {
+    if (EraChara.get(target).talent.get(76) === 1 && era_tflag.get(60) === 1) {
       // 淫乱+挿しっぱ无
       await k8_palamcng_kojo['palamcng-18']({
         TARGET: target_name,
         PLAYER: player_name,
       });
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      era_tflag.get(60) == 1
+      EraChara.get(target).talent.get(85) === 1 &&
+      era_tflag.get(60) === 1
     ) {
       // 爱慕+挿しっぱ无
       await k8_palamcng_kojo['palamcng-19']({
         TARGET: target_name,
         PLAYER: player_name,
       });
-    } else if (era_tflag.get(60) == 1) {
+    } else if (era_tflag.get(60) === 1) {
       // 刺しっぱ无
       await k8_palamcng_kojo['palamcng-20']({
         TARGET: target_name,
@@ -2149,12 +2149,12 @@ async function kojo_message_palamcng_8(rand) {
   // 初めて肛门绝顶 CFLAG:227
   if (
     EraChara.get(target).nowex.get(2) > 0 &&
-    EraChara.get(target).cflag.get(227) == 0
+    EraChara.get(target).cflag.get(227) === 0
   ) {
-    if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).talent.get(76) === 1) {
       // 淫乱
       await k8_palamcng_kojo['palamcng-21']({ TARGET: target_name });
-    } else if (EraChara.get(target).talent.get(85) == 1) {
+    } else if (EraChara.get(target).talent.get(85) === 1) {
       // 爱慕
       await k8_palamcng_kojo['palamcng-22']({ TARGET: target_name });
     } else {
@@ -2164,16 +2164,16 @@ async function kojo_message_palamcng_8(rand) {
     EraChara.get(target).cflag.set(227, 1); // CFLAG:227 = 1
   } else if (
     EraChara.get(target).nowex.get(2) > 0 &&
-    EraChara.get(target).cflag.get(227) == 1
+    EraChara.get(target).cflag.get(227) === 1
   ) {
     // 肛门绝顶二度目以降
-    if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).talent.get(76) === 1) {
       // 淫乱
       await k8_palamcng_kojo['palamcng-24']({
         TARGET: target_name,
         PLAYER: player_name,
       });
-    } else if (EraChara.get(target).talent.get(85) == 1) {
+    } else if (EraChara.get(target).talent.get(85) === 1) {
       // 爱慕
       await k8_palamcng_kojo['palamcng-25']({ TARGET: target_name });
     } else {
@@ -2185,9 +2185,9 @@ async function kojo_message_palamcng_8(rand) {
   // 初めて乳房绝顶 CFLAG:228
   if (
     EraChara.get(target).nowex.get(3) > 0 &&
-    EraChara.get(target).cflag.get(228) == 0
+    EraChara.get(target).cflag.get(228) === 0
   ) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       // 爱慕
       await k8_palamcng_kojo['palamcng-27']({
         TARGET: target_name,
@@ -2203,15 +2203,15 @@ async function kojo_message_palamcng_8(rand) {
     EraChara.get(target).cflag.set(228, 1); // CFLAG:TARGET:228 = 1
   } else if (
     EraChara.get(target).nowex.get(3) > 0 &&
-    EraChara.get(target).cflag.get(228) == 1
+    EraChara.get(target).cflag.get(228) === 1
   ) {
     // 乳房绝顶二度目以降
-    if (EraChara.get(target).talent.get(78) == 1) {
+    if (EraChara.get(target).talent.get(78) === 1) {
       // 弄乳狂
       await k8_palamcng_kojo['palamcng-29']();
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_palamcng_kojo['palamcng-30']();
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_palamcng_kojo['palamcng-31']();
       } else {
         await k8_palamcng_kojo['palamcng-32']();
@@ -2223,12 +2223,12 @@ async function kojo_message_palamcng_8(rand) {
   // 处女喪失(处女のみ) CFLAG:229
   a_up =
     EraChara.get(target).delta.get(11) + EraChara.get(target).delta.get(12); // A = UP:11 + UP:12
-  if (era_tflag.get(3) == 1 && EraChara.get(target).cflag.get(229) == 0) {
-    if (era_tflag.get(20) == 1) {
+  if (era_tflag.get(3) === 1 && EraChara.get(target).cflag.get(229) === 0) {
+    if (era_tflag.get(20) === 1) {
       // 主人による处女喪失
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (a_up < 500 || era_tflag.get(150) == 1)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (a_up < 500 || era_tflag.get(150) === 1)
       ) {
         // 淫乱かつ反抗刻印取得せず
         await k8_palamcng_kojo['palamcng-34']({
@@ -2236,8 +2236,8 @@ async function kojo_message_palamcng_8(rand) {
           PLAYER: player_name,
         });
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (a_up < 500 || era_tflag.get(150) == 1)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (a_up < 500 || era_tflag.get(150) === 1)
       ) {
         // 爱かつ反抗刻印取得せず
         await k8_palamcng_kojo['palamcng-35']({
@@ -2253,13 +2253,13 @@ async function kojo_message_palamcng_8(rand) {
       }
     } else {
       // 主人以外による处女喪失
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         await k8_palamcng_kojo['palamcng-37']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         await k8_palamcng_kojo['palamcng-38']({ TARGET: target_name });
       } else {
@@ -2300,7 +2300,7 @@ async function kojo_message_markcng_8() {
     return 0;
   }
 
-  if (EraChara.get(target).talent.get(9) == 1) {
+  if (EraChara.get(target).talent.get(9) === 1) {
     return 0;
   }
 
@@ -2309,8 +2309,8 @@ async function kojo_message_markcng_8() {
   }
 
   // 苦痛刻印Lv3取得 CFLAG:297
-  if (era_tflag.get(22) == 3 && EraChara.get(target).cflag.get(297) == 0) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+  if (era_tflag.get(22) === 3 && EraChara.get(target).cflag.get(297) === 0) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       // 爱慕
       await k8_markcng_kojo['markcng-1']({ TARGET: target_name });
     } else {
@@ -2321,8 +2321,8 @@ async function kojo_message_markcng_8() {
   }
 
   // 快乐刻印Lv3取得 CFLAG:298
-  if (era_tflag.get(23) == 3 && EraChara.get(target).cflag.get(298) == 0) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+  if (era_tflag.get(23) === 3 && EraChara.get(target).cflag.get(298) === 0) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       // 爱慕
       await k8_markcng_kojo['markcng-3']({
         TARGET: target_name,
@@ -2336,14 +2336,14 @@ async function kojo_message_markcng_8() {
   }
 
   // 屈服刻印Lv3取得 CFLAG:299
-  if (era_tflag.get(24) == 3 && EraChara.get(target).cflag.get(299) == 0) {
+  if (era_tflag.get(24) === 3 && EraChara.get(target).cflag.get(299) === 0) {
     await k8_markcng_kojo['markcng-5']({ TARGET: target_name });
     EraChara.get(target).cflag.set(299, 1); // CFLAG:299 = 1
   }
 
   // 反抗刻印Lv3取得 CFLAG:300
-  if (era_tflag.get(21) == 3 && EraChara.get(target).cflag.get(300) == 0) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+  if (era_tflag.get(21) === 3 && EraChara.get(target).cflag.get(300) === 0) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       // 爱慕
       await k8_markcng_kojo['markcng-6']();
     } else {
@@ -2832,7 +2832,7 @@ async function dungeon_ryouzyoku_k8() {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
 
-  if (EraChara.get(target).talent.get(0) == 1) {
+  if (EraChara.get(target).talent.get(0) === 1) {
     // 处女
     await k8_dungeon_ryouzyoku_kojo['dungeon-ryouzyoku-1']({
       TARGET: target_name,
@@ -2856,7 +2856,7 @@ async function dungeon_ryouzyoku_after_k8() {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
 
-  if (EraChara.get(target).talent.get(0) == 1) {
+  if (EraChara.get(target).talent.get(0) === 1) {
     // 处女
     await k8_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-1']();
 
@@ -2930,9 +2930,9 @@ async function dungeon_victory_k8(ctx, rand) {
   const rand_n = rand ?? default_rand;
 
   // 決め台詞
-  if (rand_n(3) == 0) {
+  if (rand_n(3) === 0) {
     await k8_dungeon_victory_kojo['dungeon-victory-1']();
-  } else if (rand_n(2) == 0) {
+  } else if (rand_n(2) === 0) {
     await k8_dungeon_victory_kojo['dungeon-victory-2']();
   } else {
     await k8_dungeon_victory_kojo['dungeon-victory-3']();
@@ -2963,19 +2963,19 @@ async function dungeon_attack_k8(ctx, rand) {
   const rand_n = rand ?? default_rand;
 
   // 侵攻中
-  if (EraChara.get(target).cflag.get(1) == 2) {
-    if (rand_n(3) == 0) {
+  if (EraChara.get(target).cflag.get(1) === 2) {
+    if (rand_n(3) === 0) {
       await k8_dungeon_attack_kojo['dungeon-attack-1']();
-    } else if (rand_n(2) == 0) {
+    } else if (rand_n(2) === 0) {
       await k8_dungeon_attack_kojo['dungeon-attack-2']();
     } else {
       await k8_dungeon_attack_kojo['dungeon-attack-3']();
     }
   } else {
     // 迎撃中
-    if (rand_n(3) == 0) {
+    if (rand_n(3) === 0) {
       await k8_dungeon_attack_kojo['dungeon-attack-4']();
-    } else if (rand_n(2) == 0) {
+    } else if (rand_n(2) === 0) {
       await k8_dungeon_attack_kojo['dungeon-attack-5']();
     } else {
       await k8_dungeon_attack_kojo['dungeon-attack-6']();
@@ -3000,9 +3000,9 @@ async function benki_koujo_k8(rand) {
   const a = era_flag.target;
   const target_name = chara_name(a); // %SAVESTR:TARGET%
 
-  if (era_flag.benki_behavior == 0) {
+  if (era_flag.benki_behavior === 0) {
     // 最下层居民凌辱
-    if (EraChara.get(a).talent.get(76) == 1) {
+    if (EraChara.get(a).talent.get(76) === 1) {
       // 淫乱
       await k8_benki_kojo['benki-1']();
     } else if (EraChara.get(a).talent.get(85)) {
@@ -3015,9 +3015,9 @@ async function benki_koujo_k8(rand) {
       // それ以外
       await k8_benki_kojo['benki-4']();
     }
-  } else if (era_flag.benki_behavior == 1) {
+  } else if (era_flag.benki_behavior === 1) {
     // レズ便器
-    if (EraChara.get(a).talent.get(76) == 1) {
+    if (EraChara.get(a).talent.get(76) === 1) {
       // 淫乱
       await k8_benki_kojo['benki-5']();
     } else if (EraChara.get(a).talent.get(85)) {
@@ -3030,9 +3030,9 @@ async function benki_koujo_k8(rand) {
       // それ以外
       await k8_benki_kojo['benki-8']();
     }
-  } else if (era_flag.benki_behavior == 2) {
+  } else if (era_flag.benki_behavior === 2) {
     // 獣姦
-    if (EraChara.get(a).talent.get(76) == 1) {
+    if (EraChara.get(a).talent.get(76) === 1) {
       // 淫乱
       await k8_benki_kojo['benki-9']();
     } else if (EraChara.get(a).talent.get(85)) {
@@ -3045,9 +3045,9 @@ async function benki_koujo_k8(rand) {
       // それ以外
       await k8_benki_kojo['benki-12']();
     }
-  } else if (era_flag.benki_behavior == 3) {
+  } else if (era_flag.benki_behavior === 3) {
     // A+Vプレイ
-    if (EraChara.get(a).talent.get(76) == 1) {
+    if (EraChara.get(a).talent.get(76) === 1) {
       // 淫乱
       await k8_benki_kojo['benki-13']();
     } else if (EraChara.get(a).talent.get(85)) {
@@ -3060,9 +3060,9 @@ async function benki_koujo_k8(rand) {
       // それ以外
       await k8_benki_kojo['benki-16']();
     }
-  } else if (era_flag.benki_behavior == 4) {
+  } else if (era_flag.benki_behavior === 4) {
     // Vプレイ
-    if (EraChara.get(a).talent.get(76) == 1) {
+    if (EraChara.get(a).talent.get(76) === 1) {
       // 淫乱
       await k8_benki_kojo['benki-17']();
     } else if (EraChara.get(a).talent.get(85)) {
@@ -3075,9 +3075,9 @@ async function benki_koujo_k8(rand) {
       // それ以外
       await k8_benki_kojo['benki-20']();
     }
-  } else if (era_flag.benki_behavior == 5) {
+  } else if (era_flag.benki_behavior === 5) {
     // Aプレイ
-    if (EraChara.get(a).talent.get(76) == 1) {
+    if (EraChara.get(a).talent.get(76) === 1) {
       // 淫乱
       await k8_benki_kojo['benki-21']();
     } else if (EraChara.get(a).talent.get(85)) {
@@ -3109,7 +3109,7 @@ async function colosseum_kojo_8() {
   const assi = era_flag.assi;
   const assi_name = chara_name(assi); // %SAVESTR:ASSI%
 
-  if (era_flag.selectcom == 55) {
+  if (era_flag.selectcom === 55) {
     // 放置PLAY
     if (EraChara.get(target).base.get(1) <= 0) {
       await k8_colosseum_kojo['colosseum-1']({ TARGET: target_name }); // 气力０以下
@@ -3119,7 +3119,7 @@ async function colosseum_kojo_8() {
     return 0;
   }
 
-  if (era_flag.selectcom == 56) {
+  if (era_flag.selectcom === 56) {
     // 交谈
     if (EraChara.get(target).base.get(1) <= 0) {
       // 气力０以下
@@ -3141,19 +3141,19 @@ async function colosseum_kojo_8() {
     return 0;
   }
 
-  if (era_flag.selectcom == 31) {
+  if (era_flag.selectcom === 31) {
     // 口交
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k8_colosseum_kojo['colosseum-7']();
       // 同一行输出：无后缀 PRINTFORM + 两条 SIF 的 PRINT
       // + 收行的 PRINTFORMW。SIF 条件提到语句外当条件、文本留在输出语句里
       const assi_has_penis =
-        EraChara.get(assi).talent.get(121) == 1 ||
-        EraChara.get(assi).talent.get(122) == 1;
+        EraChara.get(assi).talent.get(121) === 1 ||
+        EraChara.get(assi).talent.get(122) === 1;
       const assi_has_strap =
-        EraChara.get(assi).talent.get(121) != 1 &&
-        EraChara.get(assi).talent.get(122) != 1 &&
-        era_item.dildo.count == 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
+        EraChara.get(assi).talent.get(121) !== 1 &&
+        EraChara.get(assi).talent.get(122) !== 1 &&
+        era_item.dildo.count === 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
       await era.printAndWait(
         `${assi_name}因为` +
           (assi_has_penis ? `阴茎` : '') +
@@ -3166,7 +3166,7 @@ async function colosseum_kojo_8() {
     return 0;
   }
 
-  if (era_flag.selectcom == 5) {
+  if (era_flag.selectcom === 5) {
     // 胸爱撫
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k8_colosseum_kojo['colosseum-9']({
@@ -3179,18 +3179,18 @@ async function colosseum_kojo_8() {
     return 0;
   }
 
-  if (era_flag.selectcom == 21) {
+  if (era_flag.selectcom === 21) {
     // 背后位
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k8_colosseum_kojo['colosseum-11']();
       // 与上一段同型
       const assi_has_penis =
-        EraChara.get(assi).talent.get(121) == 1 ||
-        EraChara.get(assi).talent.get(122) == 1;
+        EraChara.get(assi).talent.get(121) === 1 ||
+        EraChara.get(assi).talent.get(122) === 1;
       const assi_has_strap =
-        EraChara.get(assi).talent.get(121) != 1 &&
-        EraChara.get(assi).talent.get(122) != 1 &&
-        era_item.dildo.count == 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
+        EraChara.get(assi).talent.get(121) !== 1 &&
+        EraChara.get(assi).talent.get(122) !== 1 &&
+        era_item.dildo.count === 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
       await era.printAndWait(
         `${assi_name}一边听着${target_name}的悲鸣用` +
           (assi_has_penis ? `阴茎` : '') +
@@ -3198,7 +3198,7 @@ async function colosseum_kojo_8() {
           `毫不留情的蹂躏着${target_name}的腔内。`,
       );
       await k8_colosseum_kojo['colosseum-12']({ TARGET: target_name });
-    } else if (era_tflag.get(400) == 206) {
+    } else if (era_tflag.get(400) === 206) {
       // 巨魔（TFLAG:400 死斗场敌种 == 206，era_tflag 动态访问器）
       await k8_colosseum_kojo['colosseum-13']({ TARGET: target_name });
     } else {
@@ -3207,18 +3207,18 @@ async function colosseum_kojo_8() {
     return 0;
   }
 
-  if (era_flag.selectcom == 27) {
+  if (era_flag.selectcom === 27) {
     // 背后位アナル
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k8_colosseum_kojo['colosseum-15']();
       // 与上一段同型
       const assi_has_penis =
-        EraChara.get(assi).talent.get(121) == 1 ||
-        EraChara.get(assi).talent.get(122) == 1;
+        EraChara.get(assi).talent.get(121) === 1 ||
+        EraChara.get(assi).talent.get(122) === 1;
       const assi_has_strap =
-        EraChara.get(assi).talent.get(121) != 1 &&
-        EraChara.get(assi).talent.get(122) != 1 &&
-        era_item.dildo.count == 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
+        EraChara.get(assi).talent.get(121) !== 1 &&
+        EraChara.get(assi).talent.get(122) !== 1 &&
+        era_item.dildo.count === 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
       await era.printAndWait(
         `${assi_name}一边听着${target_name}的悲鸣。一边用` +
           (assi_has_penis ? `阴茎` : '') +
@@ -3226,7 +3226,7 @@ async function colosseum_kojo_8() {
           `一般毫不留情的继续蹂躏着${target_name}的肛门。`,
       );
       await k8_colosseum_kojo['colosseum-16']({ TARGET: target_name });
-    } else if (era_tflag.get(400) == 206) {
+    } else if (era_tflag.get(400) === 206) {
       // 巨魔
       await k8_colosseum_kojo['colosseum-17']({ TARGET: target_name });
     } else {
@@ -3235,7 +3235,7 @@ async function colosseum_kojo_8() {
     return 0;
   }
 
-  if (era_flag.selectcom == 51) {
+  if (era_flag.selectcom === 51) {
     // 媚药史莱姆
     await k8_colosseum_kojo['colosseum-19']();
     return 0;
@@ -3270,16 +3270,16 @@ async function ntr_koujo_k8(rand, p_arg = 0) {
   // 「无后缀 PRINTFORM … PRINT 收行」的同一条输出里，写成取值三元并进输出语句，
   // 用拼接基准列出整段（此前逐处展开成 IF/ELSE 会让同一行被拆成三条输出）
   const futa = () =>
-    era_flag.crazylord_gender == 0 || era_flag.crazylord_gender == 2;
+    era_flag.crazylord_gender === 0 || era_flag.crazylord_gender === 2;
   const inran_or_aibo =
     EraChara.get(target).talent.get(76) || EraChara.get(target).talent.get(85);
 
   // NTRフラグ
-  if (EraChara.get(target).cflag.get(650) == 0) {
+  if (EraChara.get(target).cflag.get(650) === 0) {
     EraChara.get(target).cflag.set(650, 1); // CFLAG:650 = 1
   }
 
-  if (p == 1) {
+  if (p === 1) {
     // 处女喪失
     if (inran_or_aibo) {
       // 陥落済
@@ -3300,7 +3300,7 @@ async function ntr_koujo_k8(rand, p_arg = 0) {
       await k8_ntr_kojo['ntr-3']({ TARGET: target_name });
     }
     EraChara.get(target).cflag.set(651, 1); // CFLAG:651 = 1
-  } else if (p == 2) {
+  } else if (p === 2) {
     // 处女アナルプレイ
     if (inran_or_aibo) {
       await k8_ntr_kojo['ntr-4']({ TARGET: target_name });
@@ -3317,7 +3317,7 @@ async function ntr_koujo_k8(rand, p_arg = 0) {
       );
     }
     EraChara.get(target).cflag.set(652, 1); // CFLAG:652 = 1
-  } else if (p == 3) {
+  } else if (p === 3) {
     // 獣姦ショー
     if (EraChara.get(target).talent.get(136)) {
       await k8_ntr_kojo['ntr-6']({ TARGET: target_name });
@@ -3327,7 +3327,7 @@ async function ntr_koujo_k8(rand, p_arg = 0) {
       await k8_ntr_kojo['ntr-8']({ TARGET: target_name });
     }
     EraChara.get(target).cflag.set(653, 1); // CFLAG:653 = 1
-  } else if (p == 4) {
+  } else if (p === 4) {
     // Vプレイ
     if (inran_or_aibo) {
       await k8_ntr_kojo['ntr-9']();
@@ -3346,7 +3346,7 @@ async function ntr_koujo_k8(rand, p_arg = 0) {
       await k8_ntr_kojo['ntr-12']({ TARGET: target_name });
     }
     EraChara.get(target).cflag.set(654, 1); // CFLAG:654 = 1
-  } else if (p == 5) {
+  } else if (p === 5) {
     // VA乱交プレイ
     if (inran_or_aibo) {
       await k8_ntr_kojo['ntr-13']({ TARGET: target_name, PLAYER: player_name });
@@ -3357,13 +3357,13 @@ async function ntr_koujo_k8(rand, p_arg = 0) {
       // 这一处只判 FLAG:500 == 0（与上文各处的 0 或 2 不同）
       await era.print(
         `${target_name}的蜜裂和肛门被` +
-          (era_flag.crazylord_gender == 0
+          (era_flag.crazylord_gender === 0
             ? `阴茎搅动着、精液不停的溢了出来………`
             : `假阳具搅动着、爱液不停的溢了出来………`),
       );
     }
     EraChara.get(target).cflag.set(655, 1); // CFLAG:655 = 1
-  } else if (p == 6) {
+  } else if (p === 6) {
     // 公衆便女
     if (inran_or_aibo) {
       await k8_ntr_kojo['ntr-15']({ TARGET: target_name });
@@ -3371,7 +3371,7 @@ async function ntr_koujo_k8(rand, p_arg = 0) {
       await k8_ntr_kojo['ntr-16']({ TARGET: target_name });
     }
     EraChara.get(target).cflag.set(656, 1); // CFLAG:656 = 1
-  } else if (p == 7) {
+  } else if (p === 7) {
     // 狂王性欲処理
     if (inran_or_aibo) {
       await k8_ntr_kojo['ntr-17']({ TARGET: target_name });
@@ -3379,11 +3379,11 @@ async function ntr_koujo_k8(rand, p_arg = 0) {
       await k8_ntr_kojo['ntr-18']({ TARGET: target_name });
     }
     EraChara.get(target).cflag.set(657, 1); // CFLAG:657 = 1
-  } else if (p == 20) {
+  } else if (p === 20) {
     // NTR公開出産（本支不记位）
     if (inran_or_aibo) {
       // CFLAG:102 妊娠相手：1 = 主人
-      if (EraChara.get(target).cflag.get(102) == 1) {
+      if (EraChara.get(target).cflag.get(102) === 1) {
         await k8_ntr_kojo['ntr-19']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -3410,16 +3410,16 @@ async function ntr_koujo_k8(rand, p_arg = 0) {
  * @param {number} event_no 处分方式编号（分发体显式传入）
  */
 async function exucution_koujo_k8(event_no) {
-  if (event_no == 4) {
+  if (event_no === 4) {
     // 肉便器刑
     await k8_execution_kojo['execution-1']();
-  } else if (event_no == 5) {
+  } else if (event_no === 5) {
     // 戦闘員化
     await k8_execution_kojo['execution-2']();
-  } else if (event_no == 6) {
+  } else if (event_no === 6) {
     // 晒し台刑
     await k8_execution_kojo['execution-3']();
-  } else if (event_no == 7) {
+  } else if (event_no === 7) {
     // 記憶を消して解放する（台词未填写）
     await era.printAndWait('');
   }
@@ -3438,34 +3438,34 @@ async function exucution_koujo_k8(event_no) {
  * @param {number} event_no 展品编号（分发体显式传入）
  */
 async function museum_koujo_k8(event_no) {
-  if (event_no == 0) {
+  if (event_no === 0) {
     // 石化
     await k8_museum_kojo['museum-1']();
-  } else if (event_no == 1) {
+  } else if (event_no === 1) {
     // 剥製化
     await k8_museum_kojo['museum-2']();
-  } else if (event_no == 21) {
+  } else if (event_no === 21) {
     // 蝋人形化（模板未填台词；档值 21 实际不触发，见函数头）
     await era.printAndWait('');
-  } else if (event_no == 3) {
+  } else if (event_no === 3) {
     // 人形化(マネキン)
     await era.printAndWait('');
-  } else if (event_no == 4) {
+  } else if (event_no === 4) {
     // 人形化(球体間接)
     await era.printAndWait('');
-  } else if (event_no == 5) {
+  } else if (event_no === 5) {
     // 金属化
     await era.printAndWait('');
-  } else if (event_no == 6) {
+  } else if (event_no === 6) {
     // 氷像化
     await era.printAndWait('');
-  } else if (event_no == 7) {
+  } else if (event_no === 7) {
     // 宝石化
     await era.printAndWait('');
-  } else if (event_no == 8) {
+  } else if (event_no === 8) {
     // 家具化
     await era.printAndWait('');
-  } else if (event_no == 9) {
+  } else if (event_no === 9) {
     // 絵画封印
     await era.printAndWait('');
   }
@@ -3480,19 +3480,19 @@ async function museum_koujo_k8(event_no) {
  * @param {number} event_no 处分号（分发体显式传入）
  */
 async function banishment_koujo_k8(event_no) {
-  if (event_no == 0) {
+  if (event_no === 0) {
     // 追放
     await k8_banishment_kojo['banishment-1']();
-  } else if (event_no == 1) {
+  } else if (event_no === 1) {
     // 男体化（台词未填写）
     await era.printAndWait('');
-  } else if (event_no == 2) {
+  } else if (event_no === 2) {
     // 記憶消去
     await era.printAndWait('');
-  } else if (event_no == 3) {
+  } else if (event_no === 3) {
     // 小動物化
     await era.printAndWait('');
-  } else if (event_no == 4) {
+  } else if (event_no === 4) {
     // 元の生活に戻す
     await era.printAndWait('');
   }
@@ -3508,13 +3508,13 @@ async function banishment_koujo_k8(event_no) {
  * @param {number} event_no 处分号（分发体显式传入）
  */
 async function public_exucution_koujo_k8(event_no) {
-  if (event_no == 0) {
+  if (event_no === 0) {
     // 陵辱処刑
     await k8_public_execution_kojo['public-execution-1']();
-  } else if (event_no == 1) {
+  } else if (event_no === 1) {
     // 絞首刑
     await k8_public_execution_kojo['public-execution-2']();
-  } else if (event_no == 2) {
+  } else if (event_no === 2) {
     // 魂粉砕（模板未填台词，输出空行）
     await era.printAndWait('');
   }
@@ -3530,25 +3530,25 @@ async function public_exucution_koujo_k8(event_no) {
  * @param {number} event_no 处分方式编号（分发体显式传入）
  */
 async function grotesque_koujo_k8(event_no) {
-  if (event_no == 0) {
+  if (event_no === 0) {
     // 四肢切断刑
     await era.printAndWait('');
-  } else if (event_no == 1) {
+  } else if (event_no === 1) {
     // 内臓陵辱刑
     await era.printAndWait('');
-  } else if (event_no == 2) {
+  } else if (event_no === 2) {
     // ギロチン刑
     await era.printAndWait('');
-  } else if (event_no == 3) {
+  } else if (event_no === 3) {
     // 火あぶりの刑
     await era.printAndWait('');
-  } else if (event_no == 4) {
+  } else if (event_no === 4) {
     // 食肉刑
     await era.printAndWait('');
-  } else if (event_no == 5) {
+  } else if (event_no === 5) {
     // 死霊化
     await era.printAndWait('');
-  } else if (event_no == 6) {
+  } else if (event_no === 6) {
     // ゾンビ化
     await era.printAndWait('');
   }
@@ -3566,10 +3566,10 @@ async function enterenemy_koujo_k8(ctx, rand) {
   void rand;
   const a = ctx.target;
 
-  if (EraChara.get(a).talent.get(76) == 1) {
+  if (EraChara.get(a).talent.get(76) === 1) {
     // 淫乱
     await k8_enterenemy_kojo['enterenemy-1']();
-  } else if (EraChara.get(a).talent.get(85) == 1) {
+  } else if (EraChara.get(a).talent.get(85) === 1) {
     // 爱慕
     await k8_enterenemy_kojo['enterenemy-2']();
   } else {
@@ -3591,35 +3591,41 @@ async function gohoubi_request_koujo_k8(cid) {
   const a_name = chara_name(a); // %SAVESTR:A%
   const gohoubi = EraChara.get(a).cflag.get(504);
 
-  if (gohoubi == 0) {
+  if (gohoubi === 0) {
     // お金
     await k8_gohoubi_request_kojo['gohoubi-request-1']({ TARGET_A: a_name });
-  } else if (gohoubi == 1 || gohoubi == 2 || gohoubi == 3) {
+  } else if (gohoubi === 1 || gohoubi === 2 || gohoubi === 3) {
     // 獣姦要求
     // 同一行输出：无后缀 PRINTFORM + IF/ELSEIF 的
     // PRINT（互斥三支）+ 收行的 PRINTFORMW。条件提到语句外、文本留在语句里
     await era.printAndWait(
       `「我呢，想要和` +
-        (gohoubi == 1 ? `犬` : gohoubi == 2 ? `猪` : gohoubi == 3 ? `马` : '') +
+        (gohoubi === 1
+          ? `犬`
+          : gohoubi === 2
+            ? `猪`
+            : gohoubi === 3
+              ? `马`
+              : '') +
         `交尾的那种${heart(1)}」`,
     );
     await k8_gohoubi_request_kojo['gohoubi-request-2']({ TARGET_A: a_name });
-  } else if (gohoubi == 4) {
+  } else if (gohoubi === 4) {
     // キス
     await k8_gohoubi_request_kojo['gohoubi-request-3']();
-  } else if (gohoubi == 5) {
+  } else if (gohoubi === 5) {
     // セックス
     await k8_gohoubi_request_kojo['gohoubi-request-4']({ TARGET_A: a_name });
-  } else if (gohoubi == 6) {
+  } else if (gohoubi === 6) {
     // ザーメン
     await k8_gohoubi_request_kojo['gohoubi-request-5']({ TARGET_A: a_name });
-  } else if (gohoubi == 7) {
+  } else if (gohoubi === 7) {
     // 乱交
     await k8_gohoubi_request_kojo['gohoubi-request-6']({ TARGET_A: a_name });
-  } else if (gohoubi == 8) {
+  } else if (gohoubi === 8) {
     // 小水
     await k8_gohoubi_request_kojo['gohoubi-request-7']({ TARGET_A: a_name });
-  } else if (gohoubi == 9) {
+  } else if (gohoubi === 9) {
     // 童贞狩り
     await k8_gohoubi_request_kojo['gohoubi-request-8']({ TARGET_A: a_name });
   }
@@ -3647,44 +3653,44 @@ async function gohoubi_after_koujo_k8(cid, choice) {
   const a_name = chara_name(a); // %SAVESTR:A%
   const gohoubi = EraChara.get(a).cflag.get(504);
 
-  if (choice == 0) {
+  if (choice === 0) {
     // 放置PLAY
     await k8_gohoubi_after_kojo['gohoubi-after-1']();
-  } else if (choice == 1) {
+  } else if (choice === 1) {
     // 勲章授与
     await k8_gohoubi_after_kojo['gohoubi-after-2']();
-  } else if (choice == 2) {
-    if (gohoubi == 0) {
+  } else if (choice === 2) {
+    if (gohoubi === 0) {
       // お金を渡す
       await k8_gohoubi_after_kojo['gohoubi-after-3']();
-    } else if (gohoubi == 1) {
+    } else if (gohoubi === 1) {
       // 犬と獣姦（两支同文）
-      if (EraChara.get(a).talent.get(0) == 1) {
+      if (EraChara.get(a).talent.get(0) === 1) {
         // 处女
         await k8_gohoubi_after_kojo['gohoubi-after-4']();
       } else {
         await k8_gohoubi_after_kojo['gohoubi-after-5']();
       }
-    } else if (gohoubi == 2) {
+    } else if (gohoubi === 2) {
       // 豚と獣姦（两支同文）
-      if (EraChara.get(a).talent.get(0) == 1) {
+      if (EraChara.get(a).talent.get(0) === 1) {
         // 处女
         await k8_gohoubi_after_kojo['gohoubi-after-6']();
       } else {
         await k8_gohoubi_after_kojo['gohoubi-after-7']();
       }
-    } else if (gohoubi == 3) {
+    } else if (gohoubi === 3) {
       // 馬と獣姦（两支同文）
-      if (EraChara.get(a).talent.get(0) == 1) {
+      if (EraChara.get(a).talent.get(0) === 1) {
         // 处女
         await k8_gohoubi_after_kojo['gohoubi-after-8']();
       } else {
         await k8_gohoubi_after_kojo['gohoubi-after-9']();
       }
-    } else if (gohoubi == 4) {
+    } else if (gohoubi === 4) {
       // キス
       await k8_gohoubi_after_kojo['gohoubi-after-10']({ TARGET_A: a_name });
-    } else if (gohoubi == 5) {
+    } else if (gohoubi === 5) {
       // セックス（两支同文）
       if (EraChara.get(a).abl.get(2) > EraChara.get(a).abl.get(3)) {
         // 膣とペニス
@@ -3693,21 +3699,21 @@ async function gohoubi_after_koujo_k8(cid, choice) {
         // アナルとペニス
         await k8_gohoubi_after_kojo['gohoubi-after-12']();
       }
-    } else if (gohoubi == 6) {
+    } else if (gohoubi === 6) {
       // ザーメン
       await k8_gohoubi_after_kojo['gohoubi-after-13']();
-    } else if (gohoubi == 7) {
+    } else if (gohoubi === 7) {
       // 乱交（两支同文）
-      if (EraChara.get(a).talent.get(0) == 1) {
+      if (EraChara.get(a).talent.get(0) === 1) {
         // 处女
         await k8_gohoubi_after_kojo['gohoubi-after-14']();
       } else {
         await k8_gohoubi_after_kojo['gohoubi-after-15']();
       }
-    } else if (gohoubi == 8) {
+    } else if (gohoubi === 8) {
       // おしっこ
       await k8_gohoubi_after_kojo['gohoubi-after-16']();
-    } else if (gohoubi == 9) {
+    } else if (gohoubi === 9) {
       // 童贞狩り
       if (EraChara.get(a).abl.get(2) > EraChara.get(a).abl.get(3)) {
         // 膣
@@ -3738,10 +3744,10 @@ async function gohoubi_after_koujo_k8(cid, choice) {
 async function osioki_koujo_k8(cid, choice) {
   const a = cid;
 
-  if (choice == 0) {
+  if (choice === 0) {
     // 放置PLAY
     await k8_osioki_kojo['osioki-1']();
-  } else if (choice == 1) {
+  } else if (choice === 1) {
     // 弱電気椅子刑
     if (EraChara.get(a).abl.get(21) >= 3) {
       // 受虐狂っ気Lv3以上
@@ -3749,7 +3755,7 @@ async function osioki_koujo_k8(cid, choice) {
     } else {
       await k8_osioki_kojo['osioki-3']();
     }
-  } else if (choice == 2) {
+  } else if (choice === 2) {
     // 路上自慰刑
     if (EraChara.get(a).abl.get(17) >= 4) {
       // 露出癖Lv4以上
@@ -3757,7 +3763,7 @@ async function osioki_koujo_k8(cid, choice) {
     } else {
       await k8_osioki_kojo['osioki-5']();
     }
-  } else if (choice == 3) {
+  } else if (choice === 3) {
     // 路上脱糞刑
     if (EraChara.get(a).abl.get(17) >= 6) {
       // 露出癖Lv6以上
@@ -3765,7 +3771,7 @@ async function osioki_koujo_k8(cid, choice) {
     } else {
       await k8_osioki_kojo['osioki-7']();
     }
-  } else if (choice == 4) {
+  } else if (choice === 4) {
     // 鞭打ち刑
     if (EraChara.get(a).abl.get(21) >= 3) {
       // 受虐狂っ気Lv3以上
@@ -3773,27 +3779,27 @@ async function osioki_koujo_k8(cid, choice) {
     } else {
       await k8_osioki_kojo['osioki-9']();
     }
-  } else if (choice == 5) {
+  } else if (choice === 5) {
     // 人間小便器刑
     if (
-      EraChara.get(a).talent.get(88) == 1 ||
-      EraChara.get(a).talent.get(76) == 1
+      EraChara.get(a).talent.get(88) === 1 ||
+      EraChara.get(a).talent.get(76) === 1
     ) {
       // 受虐狂or淫乱
       await k8_osioki_kojo['osioki-10']();
     } else {
       await k8_osioki_kojo['osioki-11']();
     }
-  } else if (choice == 6) {
+  } else if (choice === 6) {
     // トイレ掃除刑
     await k8_osioki_kojo['osioki-12']();
-  } else if (choice == 7) {
+  } else if (choice === 7) {
     // ご飯抜き刑
     await k8_osioki_kojo['osioki-13']();
-  } else if (choice == 8) {
+  } else if (choice === 8) {
     // 媚药放置刑
     await k8_osioki_kojo['osioki-14']();
-  } else if (choice == 9) {
+  } else if (choice === 9) {
     // 未定
     await k8_osioki_kojo['osioki-15']();
   }
@@ -3848,7 +3854,7 @@ class KojoK8 extends KojoBase {
       return false;
     }
     // 口塞着用時は口上をスキップする
-    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
+    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom !== 45) {
       return false;
     }
     // 失神時は口上をスキップする
@@ -3866,7 +3872,7 @@ class KojoK8 extends KojoBase {
       return false;
     }
     // 崩坏した場合は口上をスキップする
-    if (EraChara.get(target).talent.get(9) == 1) {
+    if (EraChara.get(target).talent.get(9) === 1) {
       return false;
     }
     // 触手調教中は口上をスキップする
@@ -3996,7 +4002,7 @@ class KojoK8 extends KojoBase {
   async com_0(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 爱撫 CFLAG:301
-    if (EraChara.get(target).cflag.get(301) == 0) {
+    if (EraChara.get(target).cflag.get(301) === 0) {
       // 初めて
       if (EraChara.get(target).mark.get(2) >= 2) {
         await k8_com_kojo['com-0-1']();
@@ -4008,8 +4014,8 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-0-3']({
@@ -4018,8 +4024,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(301, 6); // CFLAG:301 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-0-4']({
@@ -4028,8 +4034,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(301, 5); // CFLAG:301 = 5
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await k8_com_kojo['com-0-5']({
@@ -4038,8 +4044,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(301, 4); // CFLAG:301 = 4
     } else if (
-      EraChara.get(target).mark.get(2) == 2 &&
-      (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 2 &&
+      (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv2
       await k8_com_kojo['com-0-6']({
@@ -4049,7 +4055,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(301, 3); // CFLAG:301 = 3
     } else if (
       EraChara.get(target).mark.get(2) <= 1 &&
-      (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch === 2)
     ) {
       // それ以外
       await k8_com_kojo['com-0-7']({
@@ -4065,9 +4071,9 @@ class KojoK8 extends KojoBase {
   async com_1(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 舔阴 CFLAG:302
-    if (EraChara.get(target).cflag.get(302) == 0) {
+    if (EraChara.get(target).cflag.get(302) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         await k8_com_kojo['com-1-1']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -4080,8 +4086,8 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-1-3']({
@@ -4090,8 +4096,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(302, 5); // CFLAG:302 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-1-4']({
@@ -4100,8 +4106,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(302, 4); // CFLAG:302 = 4
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await k8_com_kojo['com-1-5']({
@@ -4111,7 +4117,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(302, 3); // CFLAG:302 = 3
     } else if (
       EraChara.get(target).cflag.get(302) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（屈服刻印Lv3未満）
       await k8_com_kojo['com-1-6']({
@@ -4127,7 +4133,7 @@ class KojoK8 extends KojoBase {
   async com_2(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 阿纳尔爱撫 CFLAG:303
-    if (EraChara.get(target).cflag.get(303) == 0) {
+    if (EraChara.get(target).cflag.get(303) === 0) {
       // 初めて
       if (EraChara.get(target).abl.get(3) >= 3) {
         await k8_com_kojo['com-2-1']({
@@ -4148,9 +4154,9 @@ class KojoK8 extends KojoBase {
       const P =
         EraChara.get(target).param.get(3) + EraChara.get(target).delta.get(3); // P = PALAM:3 + UP:3
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         P >= PALAMLV[2] &&
-        (EraChara.get(target).cflag.get(303) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(303) <= 6 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱+润滑Lv2以上
         await k8_com_kojo['com-2-3']();
@@ -4163,17 +4169,17 @@ class KojoK8 extends KojoBase {
         });
         EraChara.get(target).cflag.set(303, 7); // CFLAG:303 = 7
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         P < PALAMLV[2] &&
-        (EraChara.get(target).cflag.get(303) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(303) <= 5 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱+润滑Lv2未満
         await k8_com_kojo['com-2-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(303, 6); // CFLAG:303 = 6
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         P >= PALAMLV[2] &&
-        (EraChara.get(target).cflag.get(303) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(303) <= 4 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕+润滑Lv2以上
         await k8_com_kojo['com-2-7']();
@@ -4186,9 +4192,9 @@ class KojoK8 extends KojoBase {
         });
         EraChara.get(target).cflag.set(303, 5); // CFLAG:303 = 5
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         P < PALAMLV[2] &&
-        (EraChara.get(target).cflag.get(303) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(303) <= 3 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕+润滑Lv2未満
         await k8_com_kojo['com-2-10']({ TARGET: target_name });
@@ -4196,7 +4202,7 @@ class KojoK8 extends KojoBase {
       } else if (
         P >= PALAMLV[2] &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(303) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(303) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // 润滑Lv2以上＋A感覚Lv3以上
         await k8_com_kojo['com-2-11']({
@@ -4206,7 +4212,7 @@ class KojoK8 extends KojoBase {
         EraChara.get(target).cflag.set(303, 3); // CFLAG:303 = 3
       } else if (
         EraChara.get(target).cflag.get(303) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外（爱無し、润滑Lv2未満、A感覚Lv3未満）
         await k8_com_kojo['com-2-12']({
@@ -4223,7 +4229,7 @@ class KojoK8 extends KojoBase {
   async com_3(rand) {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 自慰 CFLAG:304
-    if (EraChara.get(target).cflag.get(304) == 0) {
+    if (EraChara.get(target).cflag.get(304) === 0) {
       // 初めて
       await k8_com_kojo['com-3-1']({ TARGET: target_name });
       EraChara.get(target).cflag.set(304, 1); // CFLAG:TARGET:304 = 1
@@ -4231,22 +4237,22 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      EraChara.get(target).talent.get(0) == 1 &&
-      (EraChara.get(target).cflag.get(304) <= 8 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      EraChara.get(target).talent.get(0) === 1 &&
+      (EraChara.get(target).cflag.get(304) <= 8 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋处女
       await k8_com_kojo['com-3-2']({ TARGET: target_name });
       EraChara.get(target).cflag.set(304, 9); // CFLAG:304 = 9
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(31) >= 3 &&
-      (EraChara.get(target).cflag.get(304) <= 7 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(304) <= 7 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋自慰中毒Lv3以上（RAND:3 三选一）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-3-3']({ TARGET: target_name });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-3-4']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -4256,21 +4262,21 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(304, 8); // CFLAG:304 = 8
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(31) < 3 &&
-      (EraChara.get(target).cflag.get(304) <= 6 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(304) <= 6 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋自慰中毒Lv3未満（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-3-6']({ TARGET: target_name });
       } else {
         await k8_com_kojo['com-3-7']({ TARGET: target_name });
       }
       EraChara.get(target).cflag.set(304, 7); // CFLAG:304 = 7
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      EraChara.get(target).talent.get(0) == 1 &&
-      (EraChara.get(target).cflag.get(304) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      EraChara.get(target).talent.get(0) === 1 &&
+      (EraChara.get(target).cflag.get(304) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋处女
       await k8_com_kojo['com-3-8']({
@@ -4279,38 +4285,38 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(304, 6); // CFLAG:304 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(31) >= 3 &&
-      (EraChara.get(target).cflag.get(304) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(304) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋自慰中毒Lv3以上（RAND:3 三选一）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-3-9']({ TARGET: target_name });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-3-10']({ TARGET: target_name });
       } else {
         await k8_com_kojo['com-3-11']({ TARGET: target_name });
       }
       EraChara.get(target).cflag.set(304, 5); // CFLAG:304 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(31) < 3 &&
-      (EraChara.get(target).cflag.get(304) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(304) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋自慰中毒Lv3未満（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-3-12']({ TARGET: target_name });
       } else {
         await k8_com_kojo['com-3-13']({ TARGET: target_name });
       }
       EraChara.get(target).cflag.set(304, 4); // CFLAG:304 = 4
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
+      EraChara.get(target).mark.get(2) === 3 &&
       EraChara.get(target).abl.get(31) >= 1 &&
-      (EraChara.get(target).cflag.get(304) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(304) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3+自慰中毒Lv1以上（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-3-14']({ TARGET: target_name });
       } else {
         await k8_com_kojo['com-3-15']({ TARGET: target_name });
@@ -4318,10 +4324,10 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(304, 3); // CFLAG:304 = 3
     } else if (
       EraChara.get(target).cflag.get(304) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（爱無し、自慰中毒Lv1未満，RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-3-16']({ TARGET: target_name });
       } else {
         await k8_com_kojo['com-3-17']({ TARGET: target_name });
@@ -4336,19 +4342,19 @@ class KojoK8 extends KojoBase {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 胸爱撫 CFLAG:306
     const milk_body =
-      EraChara.get(target).talent.get(130) == 1 &&
+      EraChara.get(target).talent.get(130) === 1 &&
       EraChara.get(target).param.get(5) > PALAMLV[3] &&
-      EraChara.get(target).tequip.get(16) == 0 &&
-      EraChara.get(target).tequip.get(15) == 0; // 母乳体质有效条件
-    if (EraChara.get(target).cflag.get(306) == 0) {
+      EraChara.get(target).tequip.get(16) === 0 &&
+      EraChara.get(target).tequip.get(15) === 0; // 母乳体质有效条件
+    if (EraChara.get(target).cflag.get(306) === 0) {
       // 初めて
       if (milk_body) {
-        if (EraChara.get(target).talent.get(78) == 1) {
+        if (EraChara.get(target).talent.get(78) === 1) {
           await k8_com_kojo['com-5-1']();
         } else {
           await k8_com_kojo['com-5-2']();
         }
-      } else if (EraChara.get(target).talent.get(78) == 1) {
+      } else if (EraChara.get(target).talent.get(78) === 1) {
         // 弄乳狂
         await k8_com_kojo['com-5-3']({ TARGET: target_name });
       } else {
@@ -4360,9 +4366,9 @@ class KojoK8 extends KojoBase {
     // 二回目以降
     if (milk_body) {
       if (
-        EraChara.get(target).talent.get(78) == 1 &&
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(306) <= 7 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(78) === 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(306) <= 7 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱+弄乳狂
         await k8_com_kojo['com-5-5']({
@@ -4371,8 +4377,8 @@ class KojoK8 extends KojoBase {
         });
         EraChara.get(target).cflag.set(306, 4); // CFLAG:306 = 4
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(306) <= 6 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(306) <= 6 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         await k8_com_kojo['com-5-6']({
@@ -4381,9 +4387,9 @@ class KojoK8 extends KojoBase {
         });
         EraChara.get(target).cflag.set(306, 7); // CFLAG:306 = 7
       } else if (
-        EraChara.get(target).talent.get(78) == 1 &&
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(306) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(78) === 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(306) <= 5 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕+弄乳狂
         await k8_com_kojo['com-5-7']({
@@ -4392,8 +4398,8 @@ class KojoK8 extends KojoBase {
         });
         EraChara.get(target).cflag.set(306, 6); // CFLAG:306 = 6
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(306) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(306) <= 4 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         await k8_com_kojo['com-5-8']({
@@ -4402,8 +4408,8 @@ class KojoK8 extends KojoBase {
         });
         EraChara.get(target).cflag.set(306, 5); // CFLAG:306 = 5
       } else if (
-        EraChara.get(target).talent.get(78) == 1 &&
-        (EraChara.get(target).cflag.get(306) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(78) === 1 &&
+        (EraChara.get(target).cflag.get(306) <= 3 || era_flag.kojo_switch === 2)
       ) {
         // 弄乳狂
         await k8_com_kojo['com-5-9']({
@@ -4413,7 +4419,7 @@ class KojoK8 extends KojoBase {
         EraChara.get(target).cflag.set(306, 4); // CFLAG:306 = 4
       } else if (
         EraChara.get(target).abl.get(1) >= 3 &&
-        (EraChara.get(target).cflag.get(306) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(306) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // B感覚Lv3以上
         await k8_com_kojo['com-5-10']({
@@ -4423,7 +4429,7 @@ class KojoK8 extends KojoBase {
         EraChara.get(target).cflag.set(306, 3); // CFLAG:306 = 3
       } else if (
         EraChara.get(target).cflag.get(306) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外（爱無し、B感覚Lv3未満）
         await k8_com_kojo['com-5-11']({
@@ -4434,9 +4440,9 @@ class KojoK8 extends KojoBase {
       }
     } else {
       if (
-        EraChara.get(target).talent.get(78) == 1 &&
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(306) <= 7 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(78) === 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(306) <= 7 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱+弄乳狂
         await k8_com_kojo['com-5-12']({
@@ -4445,8 +4451,8 @@ class KojoK8 extends KojoBase {
         });
         EraChara.get(target).cflag.set(306, 4); // CFLAG:306 = 4
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(306) <= 6 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(306) <= 6 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         await k8_com_kojo['com-5-13']({
@@ -4455,9 +4461,9 @@ class KojoK8 extends KojoBase {
         });
         EraChara.get(target).cflag.set(306, 7); // CFLAG:306 = 7
       } else if (
-        EraChara.get(target).talent.get(78) == 1 &&
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(306) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(78) === 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(306) <= 5 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕+弄乳狂
         await k8_com_kojo['com-5-14']({
@@ -4466,8 +4472,8 @@ class KojoK8 extends KojoBase {
         });
         EraChara.get(target).cflag.set(306, 6); // CFLAG:306 = 6
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(306) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(306) <= 4 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         await k8_com_kojo['com-5-15']({
@@ -4476,15 +4482,15 @@ class KojoK8 extends KojoBase {
         });
         EraChara.get(target).cflag.set(306, 5); // CFLAG:306 = 5
       } else if (
-        EraChara.get(target).talent.get(78) == 1 &&
-        (EraChara.get(target).cflag.get(306) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(78) === 1 &&
+        (EraChara.get(target).cflag.get(306) <= 3 || era_flag.kojo_switch === 2)
       ) {
         // 弄乳狂
         await k8_com_kojo['com-5-16']({ TARGET: target_name });
         EraChara.get(target).cflag.set(306, 4); // CFLAG:306 = 4
       } else if (
         EraChara.get(target).abl.get(1) >= 3 &&
-        (EraChara.get(target).cflag.get(306) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(306) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // B感覚Lv3以上
         await k8_com_kojo['com-5-17']({
@@ -4494,7 +4500,7 @@ class KojoK8 extends KojoBase {
         EraChara.get(target).cflag.set(306, 3); // CFLAG:306 = 3
       } else if (
         EraChara.get(target).cflag.get(306) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外（爱無し、B感覚Lv3未満）
         await k8_com_kojo['com-5-18']({
@@ -4511,13 +4517,13 @@ class KojoK8 extends KojoBase {
   async com_6(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 接吻 CFLAG:307
-    if (EraChara.get(target).cflag.get(307) == 0 && era_tflag.get(13)) {
+    if (EraChara.get(target).cflag.get(307) === 0 && era_tflag.get(13)) {
       // 初吻（主人调教）
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        era_flag.assi == 0 &&
-        EraChara.get(target).tequip.get(89) == 0 &&
-        EraChara.get(target).tequip.get(90) == 0
+        EraChara.get(target).talent.get(76) === 1 &&
+        era_flag.assi === 0 &&
+        EraChara.get(target).tequip.get(89) === 0 &&
+        EraChara.get(target).tequip.get(90) === 0
       ) {
         // 淫乱かつ主人
         await k8_com_kojo['com-6-1']({
@@ -4525,10 +4531,10 @@ class KojoK8 extends KojoBase {
           PLAYER: player_name,
         });
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        era_flag.assi == 0 &&
-        EraChara.get(target).tequip.get(89) == 0 &&
-        EraChara.get(target).tequip.get(90) == 0
+        EraChara.get(target).talent.get(85) === 1 &&
+        era_flag.assi === 0 &&
+        EraChara.get(target).tequip.get(89) === 0 &&
+        EraChara.get(target).tequip.get(90) === 0
       ) {
         // 爱かつ主人
         await k8_com_kojo['com-6-2']({
@@ -4544,15 +4550,15 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(307, 1); // CFLAG:307 = 1
       return 0;
-    } else if (EraChara.get(target).cflag.get(307) == 0) {
+    } else if (EraChara.get(target).cflag.get(307) === 0) {
       // （調教で）初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         await k8_com_kojo['com-6-4']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         await k8_com_kojo['com-6-5']({
           TARGET: target_name,
@@ -4570,8 +4576,8 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-6-7']({
@@ -4580,8 +4586,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(307, 5); // CFLAG:307 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-6-8']({
@@ -4591,7 +4597,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(307, 4); // CFLAG:307 = 4
     } else if (
       EraChara.get(target).abl.get(10) >= 2 &&
-      (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 顺从Lv2以上
       await k8_com_kojo['com-6-9']({
@@ -4601,7 +4607,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(307, 3); // CFLAG:307 = 3
     } else if (
       EraChara.get(target).cflag.get(307) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-6-10']({
@@ -4617,12 +4623,12 @@ class KojoK8 extends KojoBase {
   async com_7(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 自己扒开 CFLAG:308
-    if (EraChara.get(target).cflag.get(308) == 0) {
+    if (EraChara.get(target).cflag.get(308) === 0) {
       // 初めて
       const virgin_hidden =
-        EraChara.get(target).talent.get(0) == 1 &&
-        EraChara.get(target).exp.get(0) == 0; // TALENT:0==1 && EXP:0==0（处女且未破处）
-      if (EraChara.get(target).talent.get(76) == 1) {
+        EraChara.get(target).talent.get(0) === 1 &&
+        EraChara.get(target).exp.get(0) === 0; // TALENT:0==1 && EXP:0==0（处女且未破处）
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         await k8_com_kojo['com-7-1']({
           TARGET: target_name,
@@ -4631,7 +4637,7 @@ class KojoK8 extends KojoBase {
         if (virgin_hidden) {
           await k8_com_kojo['com-7-2']();
         }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         await k8_com_kojo['com-7-3']({ TARGET: target_name });
         if (virgin_hidden) {
@@ -4649,11 +4655,11 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     const virgin_hidden =
-      EraChara.get(target).talent.get(0) == 1 &&
-      EraChara.get(target).exp.get(0) == 0; // TALENT:0==1 && EXP:0==0
+      EraChara.get(target).talent.get(0) === 1 &&
+      EraChara.get(target).exp.get(0) === 0; // TALENT:0==1 && EXP:0==0
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(308) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(308) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-7-7']({
@@ -4665,8 +4671,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(308, 5); // CFLAG:308 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(308) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(308) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-7-9']({
@@ -4679,7 +4685,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(308, 4); // CFLAG:308 = 4
     } else if (
       EraChara.get(target).abl.get(17) >= 3 &&
-      (EraChara.get(target).cflag.get(308) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(308) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 露出癖Lv3以上
       await k8_com_kojo['com-7-11']({
@@ -4692,7 +4698,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(308, 3); // CFLAG:308 = 3
     } else if (
       EraChara.get(target).cflag.get(308) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（爱無し、露出癖Lv3未満）
       await k8_com_kojo['com-7-13']({
@@ -4711,13 +4717,13 @@ class KojoK8 extends KojoBase {
   async com_8(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 插入手指 CFLAG:309
-    if (EraChara.get(target).cflag.get(309) == 0) {
+    if (EraChara.get(target).cflag.get(309) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await k8_com_kojo['com-8-1']();
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        EraChara.get(target).talent.get(85) == 1
+        EraChara.get(target).mark.get(2) === 3 &&
+        EraChara.get(target).talent.get(85) === 1
       ) {
         await k8_com_kojo['com-8-2']();
       } else {
@@ -4728,8 +4734,8 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(309) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(309) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-8-4']({
@@ -4738,9 +4744,9 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(309, 5); // CFLAG:309 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(309) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(309) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋屈服刻印Lv3
       await k8_com_kojo['com-8-5']({
@@ -4749,8 +4755,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(309, 4); // CFLAG:309 = 4
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(309) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(309) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await k8_com_kojo['com-8-6']({
@@ -4760,7 +4766,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(309, 3); // CFLAG:309 = 3
     } else if (
       EraChara.get(target).cflag.get(309) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-8-7']();
@@ -4773,11 +4779,11 @@ class KojoK8 extends KojoBase {
   async com_9(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 舔肛 CFLAG:310
-    if (EraChara.get(target).cflag.get(310) == 0) {
+    if (EraChara.get(target).cflag.get(310) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await k8_com_kojo['com-9-1']();
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await k8_com_kojo['com-9-2']();
       } else {
         await k8_com_kojo['com-9-3']();
@@ -4787,8 +4793,8 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-9-4']({
@@ -4797,8 +4803,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(310, 5); // CFLAG:310 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-9-5']({
@@ -4807,8 +4813,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(310, 4); // CFLAG:310 = 4
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await k8_com_kojo['com-9-6']({
@@ -4818,7 +4824,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(310, 3); // CFLAG:310 = 3
     } else if (
       EraChara.get(target).cflag.get(310) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（屈服刻印Lv3未満）
       await k8_com_kojo['com-9-7']({
@@ -4834,13 +4840,13 @@ class KojoK8 extends KojoBase {
   async com_10(rand) {
     const { target, target_name } = bind_ctx(rand);
     // 振动宝石 CFLAG:311
-    if (EraChara.get(target).cflag.get(311) == 0) {
+    if (EraChara.get(target).cflag.get(311) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await k8_com_kojo['com-10-1']();
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        EraChara.get(target).talent.get(85) == 1
+        EraChara.get(target).mark.get(2) === 3 &&
+        EraChara.get(target).talent.get(85) === 1
       ) {
         await k8_com_kojo['com-10-2']();
       } else {
@@ -4851,30 +4857,30 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(311) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(311) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-10-4']({ TARGET: target_name });
       EraChara.get(target).cflag.set(311, 5); // CFLAG:311 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(311) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(311) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋屈服刻印Lv3
       await k8_com_kojo['com-10-5']({ TARGET: target_name });
       EraChara.get(target).cflag.set(311, 4); // CFLAG:311 = 4
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(311) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(311) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await k8_com_kojo['com-10-6']({ TARGET: target_name });
       EraChara.get(target).cflag.set(311, 3); // CFLAG:311 = 3
     } else if (
       EraChara.get(target).cflag.get(311) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-10-7']({ TARGET: target_name });
@@ -4888,22 +4894,22 @@ class KojoK8 extends KojoBase {
     const { target, target_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(11)) {
       // 壶虫 CFLAG:312（開始時）
-      if (EraChara.get(target).cflag.get(312) == 0) {
+      if (EraChara.get(target).cflag.get(312) === 0) {
         // 初めて
-        if (EraChara.get(target).talent.get(0) == 1) {
+        if (EraChara.get(target).talent.get(0) === 1) {
           // 处女
-          if (EraChara.get(target).talent.get(76) == 1) {
+          if (EraChara.get(target).talent.get(76) === 1) {
             await k8_com_kojo['com-11-1']();
-          } else if (EraChara.get(target).talent.get(85) == 1) {
+          } else if (EraChara.get(target).talent.get(85) === 1) {
             await k8_com_kojo['com-11-2']();
           } else {
             await k8_com_kojo['com-11-3']();
           }
         } else {
           // 非处女
-          if (EraChara.get(target).talent.get(76) == 1) {
+          if (EraChara.get(target).talent.get(76) === 1) {
             await k8_com_kojo['com-11-4']();
-          } else if (EraChara.get(target).talent.get(85) == 1) {
+          } else if (EraChara.get(target).talent.get(85) === 1) {
             await k8_com_kojo['com-11-5']();
           } else {
             await k8_com_kojo['com-11-6']();
@@ -4914,8 +4920,8 @@ class KojoK8 extends KojoBase {
       }
       // 二回目以降
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(312) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(312) <= 4 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         if (EraChara.get(target).abl.get(2) >= 3) {
@@ -4924,8 +4930,8 @@ class KojoK8 extends KojoBase {
         await k8_com_kojo['com-11-8']({ TARGET: target_name });
         EraChara.get(target).cflag.set(312, 5); // CFLAG:312 = 5
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(312) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(312) <= 3 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         if (EraChara.get(target).abl.get(2) >= 3) {
@@ -4935,37 +4941,37 @@ class KojoK8 extends KojoBase {
         EraChara.get(target).cflag.set(312, 4); // CFLAG:312 = 4
       } else if (
         EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(312) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(312) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // V感覚Lv3以上
         await k8_com_kojo['com-11-11']({ TARGET: target_name });
         EraChara.get(target).cflag.set(312, 3); // CFLAG:312 = 3
       } else if (
         EraChara.get(target).cflag.get(312) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外
         await k8_com_kojo['com-11-12']({ TARGET: target_name });
         EraChara.get(target).cflag.set(312, 2); // CFLAG:312 = 2
       }
       return 0;
-    } else if (EraChara.get(target).tequip.get(11) == 0) {
+    } else if (EraChara.get(target).tequip.get(11) === 0) {
       // 壶虫 脱着時 CFLAG:372
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(372) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(372) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k8_com_kojo['com-11-13']();
         EraChara.get(target).cflag.set(372, 3); // CFLAG:372 = 3
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(372) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(372) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k8_com_kojo['com-11-14']();
         EraChara.get(target).cflag.set(372, 2); // CFLAG:372 = 2
       } else if (
         EraChara.get(target).cflag.get(372) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k8_com_kojo['com-11-15']();
         EraChara.get(target).cflag.set(372, 1); // CFLAG:372 = 1
@@ -4979,11 +4985,11 @@ class KojoK8 extends KojoBase {
   async com_12(rand) {
     const { target, target_name } = bind_ctx(rand);
     // 振动杖 CFLAG:313
-    if (EraChara.get(target).cflag.get(313) == 0) {
+    if (EraChara.get(target).cflag.get(313) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await k8_com_kojo['com-12-1']();
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await k8_com_kojo['com-12-2']();
       } else {
         await k8_com_kojo['com-12-3']();
@@ -4993,29 +4999,29 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(313) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(313) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-12-4']({ TARGET: target_name });
       EraChara.get(target).cflag.set(313, 5); // CFLAG:313 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(313) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(313) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-12-5']({ TARGET: target_name });
       EraChara.get(target).cflag.set(313, 4); // CFLAG:313 = 4
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(313) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(313) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await k8_com_kojo['com-12-6']({ TARGET: target_name });
       EraChara.get(target).cflag.set(313, 3); // CFLAG:313 = 3
     } else if (
       EraChara.get(target).cflag.get(313) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-12-7']({ TARGET: target_name });
@@ -5029,11 +5035,11 @@ class KojoK8 extends KojoBase {
     const { target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(13)) {
       // 肛门虫 CFLAG:314（開始時）
-      if (EraChara.get(target).cflag.get(314) == 0) {
+      if (EraChara.get(target).cflag.get(314) === 0) {
         // 初めて
-        if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k8_com_kojo['com-13-1']({ TARGET: target_name });
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k8_com_kojo['com-13-2']({ TARGET: target_name });
         } else if (EraChara.get(target).abl.get(3) >= 3) {
           // それ以外·A感覚Lv3以上
@@ -5049,45 +5055,45 @@ class KojoK8 extends KojoBase {
       }
       // 二回目以降
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(314) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(314) <= 6 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱＋A感覚Lv3以上
         await k8_com_kojo['com-13-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(314, 6); // CFLAG:314 = 6
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(314) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(314) <= 5 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         await k8_com_kojo['com-13-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(314, 6); // CFLAG:314 = 6
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(314) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(314) <= 4 || era_flag.kojo_switch === 2)
       ) {
         // 爱＋A感覚Lv3以上
         await k8_com_kojo['com-13-7']({ TARGET: target_name });
         EraChara.get(target).cflag.set(314, 5); // CFLAG:314 = 5
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(314) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(314) <= 3 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         await k8_com_kojo['com-13-8']({ TARGET: target_name });
         EraChara.get(target).cflag.set(314, 4); // CFLAG:314 = 4
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(314) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(314) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // A感覚Lv3以上
         await k8_com_kojo['com-13-9']({ TARGET: target_name });
         EraChara.get(target).cflag.set(314, 3); // CFLAG:314 = 3
       } else if (
         EraChara.get(target).cflag.get(314) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外
         await k8_com_kojo['com-13-10']({
@@ -5097,29 +5103,29 @@ class KojoK8 extends KojoBase {
         EraChara.get(target).cflag.set(314, 2); // CFLAG:314 = 2
       }
       return 0;
-    } else if (EraChara.get(target).tequip.get(13) == 0) {
+    } else if (EraChara.get(target).tequip.get(13) === 0) {
       // 肛门虫 脱着時 CFLAG:374
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(374) < 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(374) < 4 || era_flag.kojo_switch === 2)
       ) {
         await k8_com_kojo['com-13-11']();
         EraChara.get(target).cflag.set(374, 4); // CFLAG:374 = 4
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(374) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(374) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k8_com_kojo['com-13-12']();
         EraChara.get(target).cflag.set(374, 3); // CFLAG:374 = 3
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(374) < 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(374) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k8_com_kojo['com-13-13']();
         EraChara.get(target).cflag.set(374, 2); // CFLAG:374 = 2
       } else if (
         EraChara.get(target).cflag.get(374) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k8_com_kojo['com-13-14']();
         EraChara.get(target).cflag.set(374, 1); // CFLAG:374 = 1
@@ -5134,11 +5140,11 @@ class KojoK8 extends KojoBase {
     const { target, target_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(14)) {
       // 阴蒂夹 CFLAG:315（開始時）
-      if (EraChara.get(target).cflag.get(315) == 0) {
+      if (EraChara.get(target).cflag.get(315) === 0) {
         // 初めて
-        if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k8_com_kojo['com-14-1']();
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k8_com_kojo['com-14-2']();
         } else {
           await k8_com_kojo['com-14-3']({ TARGET: target_name });
@@ -5148,45 +5154,45 @@ class KojoK8 extends KojoBase {
       }
       // 二回目以降
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(315) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(315) <= 3 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         await k8_com_kojo['com-14-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(315, 4); // CFLAG:315 = 4
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(315) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(315) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         await k8_com_kojo['com-14-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(315, 3); // CFLAG:315 = 3
       } else if (
         EraChara.get(target).cflag.get(315) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外
         await k8_com_kojo['com-14-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(315, 2); // CFLAG:315 = 2
       }
       return 0;
-    } else if (EraChara.get(target).tequip.get(14) == 0) {
+    } else if (EraChara.get(target).tequip.get(14) === 0) {
       // 阴蒂夹 脱着時 CFLAG:375
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(375) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(375) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k8_com_kojo['com-14-7']();
         EraChara.get(target).cflag.set(375, 3); // CFLAG:375 = 3
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(375) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(375) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k8_com_kojo['com-14-8']();
         EraChara.get(target).cflag.set(375, 2); // CFLAG:375 = 2
       } else if (
         EraChara.get(target).cflag.get(375) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k8_com_kojo['com-14-9']();
         EraChara.get(target).cflag.set(375, 1); // CFLAG:375 = 1
@@ -5201,11 +5207,11 @@ class KojoK8 extends KojoBase {
     const { target, target_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(15)) {
       // 乳头夹 CFLAG:316（開始時）
-      if (EraChara.get(target).cflag.get(316) == 0) {
+      if (EraChara.get(target).cflag.get(316) === 0) {
         // 初めて
-        if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k8_com_kojo['com-15-1']();
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k8_com_kojo['com-15-2']();
         } else {
           await k8_com_kojo['com-15-3']({ TARGET: target_name });
@@ -5215,68 +5221,68 @@ class KojoK8 extends KojoBase {
       }
       // 二回目以降
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).talent.get(78) == 1 &&
-        (EraChara.get(target).cflag.get(316) <= 6 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        EraChara.get(target).talent.get(78) === 1 &&
+        (EraChara.get(target).cflag.get(316) <= 6 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱+弄乳狂
         await k8_com_kojo['com-15-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(316, 7); // CFLAG:316 = 7
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(316) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(316) <= 5 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         await k8_com_kojo['com-15-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(316, 6); // CFLAG:316 = 6
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(78) == 1 &&
-        (EraChara.get(target).cflag.get(316) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        EraChara.get(target).talent.get(78) === 1 &&
+        (EraChara.get(target).cflag.get(316) <= 4 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕+弄乳狂
         await k8_com_kojo['com-15-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(316, 5); // CFLAG:316 = 5
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(316) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(316) <= 3 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         await k8_com_kojo['com-15-7']({ TARGET: target_name });
         EraChara.get(target).cflag.set(316, 4); // CFLAG:316 = 4
       } else if (
-        EraChara.get(target).talent.get(78) == 1 &&
-        (EraChara.get(target).cflag.get(317) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(78) === 1 &&
+        (EraChara.get(target).cflag.get(317) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // 弄乳狂
         await k8_com_kojo['com-15-8']({ TARGET: target_name });
         EraChara.get(target).cflag.set(316, 3); // CFLAG:316 = 3
       } else if (
         EraChara.get(target).cflag.get(316) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外
         await k8_com_kojo['com-15-9']({ TARGET: target_name });
         EraChara.get(target).cflag.set(316, 2); // CFLAG:316 = 2
       }
       return 0;
-    } else if (EraChara.get(target).tequip.get(15) == 0) {
+    } else if (EraChara.get(target).tequip.get(15) === 0) {
       // 乳头夹 脱着時 CFLAG:376
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(376) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(376) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k8_com_kojo['com-15-10']({ TARGET: target_name });
         EraChara.get(target).cflag.set(376, 3); // CFLAG:376 = 3
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(376) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(376) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k8_com_kojo['com-15-11']({ TARGET: target_name });
         EraChara.get(target).cflag.set(376, 2); // CFLAG:376 = 2
       } else if (
         EraChara.get(target).cflag.get(376) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k8_com_kojo['com-15-12']({ TARGET: target_name });
         EraChara.get(target).cflag.set(376, 1); // CFLAG:376 = 1
@@ -5291,11 +5297,11 @@ class KojoK8 extends KojoBase {
     const { target, target_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(16)) {
       // 榨乳器（母乳体质のみ） CFLAG:317（開始時）
-      if (EraChara.get(target).cflag.get(317) == 0) {
+      if (EraChara.get(target).cflag.get(317) === 0) {
         // 初めて
-        if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k8_com_kojo['com-16-1']({ TARGET: target_name });
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k8_com_kojo['com-16-2']({ TARGET: target_name });
         } else {
           await k8_com_kojo['com-16-3']({ TARGET: target_name });
@@ -5305,68 +5311,68 @@ class KojoK8 extends KojoBase {
       }
       // 二回目以降
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).talent.get(78) == 1 &&
-        (EraChara.get(target).cflag.get(317) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        EraChara.get(target).talent.get(78) === 1 &&
+        (EraChara.get(target).cflag.get(317) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱+弄乳狂
         await k8_com_kojo['com-16-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(317, 7); // CFLAG:317 = 7
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(317) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(317) <= 3 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         await k8_com_kojo['com-16-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(317, 6); // CFLAG:317 = 6
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(78) == 1 &&
-        (EraChara.get(target).cflag.get(317) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        EraChara.get(target).talent.get(78) === 1 &&
+        (EraChara.get(target).cflag.get(317) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕+弄乳狂
         await k8_com_kojo['com-16-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(317, 5); // CFLAG:317 = 5
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(317) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(317) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         await k8_com_kojo['com-16-7']({ TARGET: target_name });
         EraChara.get(target).cflag.set(317, 4); // CFLAG:317 = 4
       } else if (
-        EraChara.get(target).talent.get(78) == 1 &&
-        (EraChara.get(target).cflag.get(317) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(78) === 1 &&
+        (EraChara.get(target).cflag.get(317) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // 弄乳狂
         await k8_com_kojo['com-16-8']({ TARGET: target_name });
         EraChara.get(target).cflag.set(317, 3); // CFLAG:317 = 3
       } else if (
         EraChara.get(target).cflag.get(317) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外
         await k8_com_kojo['com-16-9']({ TARGET: target_name });
         EraChara.get(target).cflag.set(317, 2); // CFLAG:317 = 2
       }
       return 0;
-    } else if (EraChara.get(target).tequip.get(16) == 0) {
+    } else if (EraChara.get(target).tequip.get(16) === 0) {
       // 榨乳器 脱着時 CFLAG:377
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(377) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(377) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k8_com_kojo['com-16-10']();
         EraChara.get(target).cflag.set(377, 3); // CFLAG:377 = 3
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(377) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(377) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k8_com_kojo['com-16-11']();
         EraChara.get(target).cflag.set(377, 2); // CFLAG:377 = 2
       } else if (
         EraChara.get(target).cflag.get(377) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k8_com_kojo['com-16-12']();
         EraChara.get(target).cflag.set(377, 1); // CFLAG:377 = 1
@@ -5381,11 +5387,11 @@ class KojoK8 extends KojoBase {
     const { target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(19)) {
       // 肛珠 CFLAG:320（開始時）
-      if (EraChara.get(target).cflag.get(320) == 0) {
+      if (EraChara.get(target).cflag.get(320) === 0) {
         // 初めて
-        if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k8_com_kojo['com-19-1']({ TARGET: target_name });
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k8_com_kojo['com-19-2']({ TARGET: target_name });
         } else if (EraChara.get(target).abl.get(3) >= 3) {
           // それ以外·肛门感觉Lv3以上
@@ -5398,38 +5404,38 @@ class KojoK8 extends KojoBase {
       }
       // 二回目以降
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(320) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(320) <= 6 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱＋A感覚Lv3以上
         await k8_com_kojo['com-19-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(320, 7); // CFLAG:320 = 7
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(320) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(320) <= 5 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         await k8_com_kojo['com-19-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(320, 6); // CFLAG:320 = 6
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(320) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(320) <= 4 || era_flag.kojo_switch === 2)
       ) {
         // 爱＋A感覚Lv3以上
         await k8_com_kojo['com-19-7']({ TARGET: target_name });
         EraChara.get(target).cflag.set(320, 5); // CFLAG:320 = 5
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(320) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(320) <= 3 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         await k8_com_kojo['com-19-8']({ TARGET: target_name });
         EraChara.get(target).cflag.set(320, 4); // CFLAG:320 = 4
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(320) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(320) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // A感覚Lv3以上
         await k8_com_kojo['com-19-9']({
@@ -5439,7 +5445,7 @@ class KojoK8 extends KojoBase {
         EraChara.get(target).cflag.set(320, 3); // CFLAG:320 = 3
       } else if (
         EraChara.get(target).cflag.get(320) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外
         await k8_com_kojo['com-19-10']({
@@ -5449,29 +5455,29 @@ class KojoK8 extends KojoBase {
         EraChara.get(target).cflag.set(320, 2); // CFLAG:320 = 2
       }
       return 0;
-    } else if (EraChara.get(target).tequip.get(19) == 0) {
+    } else if (EraChara.get(target).tequip.get(19) === 0) {
       // 肛珠 脱着時 CFLAG:379
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(379) < 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(379) < 4 || era_flag.kojo_switch === 2)
       ) {
         await k8_com_kojo['com-19-11']({ TARGET: target_name });
         EraChara.get(target).cflag.set(379, 4); // CFLAG:379 = 4
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(379) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(379) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k8_com_kojo['com-19-12']({ TARGET: target_name });
         EraChara.get(target).cflag.set(379, 3); // CFLAG:379 = 3
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(379) < 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(379) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k8_com_kojo['com-19-13']({ TARGET: target_name });
         EraChara.get(target).cflag.set(379, 2); // CFLAG:379 = 2
       } else if (
         EraChara.get(target).cflag.get(379) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k8_com_kojo['com-19-14']({ TARGET: target_name });
         EraChara.get(target).cflag.set(379, 1); // CFLAG:379 = 1
@@ -5485,18 +5491,18 @@ class KojoK8 extends KojoBase {
   async com_20(rand) {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 正常位 CFLAG:321
-    if (EraChara.get(target).cflag.get(321) == 0) {
+    if (EraChara.get(target).cflag.get(321) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         // 处女
-        if (EraChara.get(target).talent.get(314) == 9) {
+        if (EraChara.get(target).talent.get(314) === 9) {
           // 魔族
-          if (EraChara.get(target).talent.get(76) == 1) {
+          if (EraChara.get(target).talent.get(76) === 1) {
             await k8_com_kojo['com-20-1']({
               TARGET: target_name,
               PLAYER: player_name,
             });
-          } else if (EraChara.get(target).talent.get(85) == 1) {
+          } else if (EraChara.get(target).talent.get(85) === 1) {
             await k8_com_kojo['com-20-2']({
               TARGET: target_name,
               PLAYER: player_name,
@@ -5507,13 +5513,13 @@ class KojoK8 extends KojoBase {
               PLAYER: player_name,
             });
           }
-        } else if (EraChara.get(target).talent.get(76) == 1) {
+        } else if (EraChara.get(target).talent.get(76) === 1) {
           // 人間
           await k8_com_kojo['com-20-4']({
             TARGET: target_name,
             PLAYER: player_name,
           });
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k8_com_kojo['com-20-5']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -5524,13 +5530,13 @@ class KojoK8 extends KojoBase {
             PLAYER: player_name,
           });
         }
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         // 非处女
         await k8_com_kojo['com-20-7']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await k8_com_kojo['com-20-8']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5546,11 +5552,11 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(321) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(321) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱（RAND:3 三选一，各分支内嵌 ABL:2 分档）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-20-10']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5558,7 +5564,7 @@ class KojoK8 extends KojoBase {
         if (EraChara.get(target).abl.get(2) >= 3) {
           await k8_com_kojo['com-20-11']();
         }
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-20-12']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5587,11 +5593,11 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(321, 6); // CFLAG:321 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(321) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(321) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕（RAND:3 三选一，各分支内嵌 ABL:2 分档）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-20-18']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5599,7 +5605,7 @@ class KojoK8 extends KojoBase {
         if (EraChara.get(target).abl.get(2) >= 3) {
           await k8_com_kojo['com-20-19']();
         }
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-20-20']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5620,12 +5626,12 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(321, 5); // CFLAG:321 = 5
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
+      EraChara.get(target).mark.get(2) === 3 &&
       EraChara.get(target).abl.get(2) >= 3 &&
-      (EraChara.get(target).cflag.get(321) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(321) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3＋V感覚Lv3以上（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-20-25']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5638,8 +5644,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(321, 4); // CFLAG:321 = 4
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(321) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(321) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await k8_com_kojo['com-20-27']({
@@ -5649,7 +5655,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(321, 3); // CFLAG:321 = 3
     } else if (
       EraChara.get(target).cflag.get(321) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-20-28']({
@@ -5665,18 +5671,18 @@ class KojoK8 extends KojoBase {
   async com_21(rand) {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 背后位 CFLAG:322
-    if (EraChara.get(target).cflag.get(322) == 0) {
+    if (EraChara.get(target).cflag.get(322) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         // 处女
-        if (EraChara.get(target).talent.get(314) == 9) {
+        if (EraChara.get(target).talent.get(314) === 9) {
           // 魔族
-          if (EraChara.get(target).talent.get(76) == 1) {
+          if (EraChara.get(target).talent.get(76) === 1) {
             await k8_com_kojo['com-21-1']({
               TARGET: target_name,
               PLAYER: player_name,
             });
-          } else if (EraChara.get(target).talent.get(85) == 1) {
+          } else if (EraChara.get(target).talent.get(85) === 1) {
             await k8_com_kojo['com-21-2']({
               TARGET: target_name,
               PLAYER: player_name,
@@ -5687,13 +5693,13 @@ class KojoK8 extends KojoBase {
               PLAYER: player_name,
             });
           }
-        } else if (EraChara.get(target).talent.get(76) == 1) {
+        } else if (EraChara.get(target).talent.get(76) === 1) {
           // 人間
           await k8_com_kojo['com-21-4']({
             TARGET: target_name,
             PLAYER: player_name,
           });
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k8_com_kojo['com-21-5']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -5704,13 +5710,13 @@ class KojoK8 extends KojoBase {
             PLAYER: player_name,
           });
         }
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         // 非处女
         await k8_com_kojo['com-21-7']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await k8_com_kojo['com-21-8']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5726,11 +5732,11 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱（RAND:3 三选一，各分支内嵌 ABL:2 分档）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-21-10']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5743,7 +5749,7 @@ class KojoK8 extends KojoBase {
         } else {
           await k8_com_kojo['com-21-12']();
         }
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-21-13']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5772,11 +5778,11 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(322, 6); // CFLAG:322 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕（RAND:3 三选一，各分支内嵌 ABL:2 分档）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-21-19']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5789,7 +5795,7 @@ class KojoK8 extends KojoBase {
         } else {
           await k8_com_kojo['com-21-21']({ TARGET: target_name });
         }
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-21-22']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5818,12 +5824,12 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(322, 5); // CFLAG:322 = 5
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
+      EraChara.get(target).mark.get(2) === 3 &&
       EraChara.get(target).abl.get(2) >= 3 &&
-      (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3＋V感覚Lv3以上（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-21-28']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5836,8 +5842,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(322, 4); // CFLAG:322 = 4
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await k8_com_kojo['com-21-30']({
@@ -5847,7 +5853,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(322, 3); // CFLAG:322 = 3
     } else if (
       EraChara.get(target).cflag.get(322) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-21-31']({
@@ -5863,18 +5869,18 @@ class KojoK8 extends KojoBase {
   async com_22(rand) {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 对面座位 CFLAG:323（初めて分支无种族细分，仅处女/非处女两档）
-    if (EraChara.get(target).cflag.get(323) == 0) {
+    if (EraChara.get(target).cflag.get(323) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         // 处女（模板未填写：无台词，输出空行）
         await era.printAndWait('');
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         // 非处女
         await k8_com_kojo['com-22-1']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await k8_com_kojo['com-22-2']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5890,11 +5896,11 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(323) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(323) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱（RAND:3 三选一，各分支内嵌 ABL:2 分档）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-22-4']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5907,7 +5913,7 @@ class KojoK8 extends KojoBase {
         } else {
           await k8_com_kojo['com-22-6']();
         }
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-22-7']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5939,11 +5945,11 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(323, 6); // CFLAG:323 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(323) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(323) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕（RAND:3 三选一，各分支内嵌 ABL:2 分档）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-22-13']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5956,7 +5962,7 @@ class KojoK8 extends KojoBase {
         } else {
           await k8_com_kojo['com-22-15']();
         }
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-22-16']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -5988,12 +5994,12 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(323, 5); // CFLAG:323 = 5
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
+      EraChara.get(target).mark.get(2) === 3 &&
       EraChara.get(target).abl.get(2) >= 3 &&
-      (EraChara.get(target).cflag.get(323) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(323) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3＋V感覚Lv3以上（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-22-22']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6006,8 +6012,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(323, 4); // CFLAG:323 = 4
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(323) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(323) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await k8_com_kojo['com-22-24']({
@@ -6017,7 +6023,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(323, 3); // CFLAG:323 = 3
     } else if (
       EraChara.get(target).cflag.get(323) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-22-25']({
@@ -6033,18 +6039,18 @@ class KojoK8 extends KojoBase {
   async com_23(rand) {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 背面座位 CFLAG:324（初めて分支无种族细分，同 22；二回目含 TEQUIP:57 镜子加成）
-    if (EraChara.get(target).cflag.get(324) == 0) {
+    if (EraChara.get(target).cflag.get(324) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         // 处女（模板未填写：无台词，输出空行）
         await k8_com_kojo['com-23-1']();
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         // 非处女
         await k8_com_kojo['com-23-2']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await k8_com_kojo['com-23-3']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6060,11 +6066,11 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(324) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(324) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱（RAND:3 三选一，各分支内嵌 ABL:2 分档；末尾接 TEQUIP:57 镜子加成）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-23-5']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6080,7 +6086,7 @@ class KojoK8 extends KojoBase {
             PLAYER: player_name,
           });
         }
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-23-8']({ TARGET: target_name });
         if (EraChara.get(target).abl.get(2) >= 3) {
           await k8_com_kojo['com-23-9']({ TARGET: target_name });
@@ -6111,11 +6117,11 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(324, 6); // CFLAG:324 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(324) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(324) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕（RAND:3 三选一，各分支内嵌 ABL:2 分档；末尾接 TEQUIP:57 镜子加成）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-23-15']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6131,7 +6137,7 @@ class KojoK8 extends KojoBase {
             PLAYER: player_name,
           });
         }
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-23-18']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6168,12 +6174,12 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(324, 5); // CFLAG:324 = 5
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
+      EraChara.get(target).mark.get(2) === 3 &&
       EraChara.get(target).abl.get(2) >= 3 &&
-      (EraChara.get(target).cflag.get(324) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(324) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3＋V感覚Lv3以上（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-23-25']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6186,8 +6192,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(324, 4); // CFLAG:324 = 4
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(324) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(324) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await k8_com_kojo['com-23-27']({
@@ -6197,7 +6203,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(324, 3); // CFLAG:324 = 3
     } else if (
       EraChara.get(target).cflag.get(324) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-23-28']({
@@ -6213,9 +6219,9 @@ class KojoK8 extends KojoBase {
   async com_26(rand) {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 正常位肛交 CFLAG:327（无处女判定，按 A感覚/ABL:3 分档；二回目细分 7 档）
-    if (EraChara.get(target).cflag.get(327) == 0) {
+    if (EraChara.get(target).cflag.get(327) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k8_com_kojo['com-26-1']({
@@ -6228,7 +6234,7 @@ class KojoK8 extends KojoBase {
             PLAYER: player_name,
           });
         }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k8_com_kojo['com-26-3']({
@@ -6260,11 +6266,11 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降（七档：淫乱+A感觉Lv3以上 7 / 淫乱 6 / 爱+A感觉Lv3以上 5 / 爱慕 4 / A感觉Lv3以上 3 / それ以外 2）
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(327) <= 6 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(327) <= 6 || era_flag.kojo_switch === 2)
     ) {
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-26-7']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6277,8 +6283,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(327, 7); // CFLAG:327 = 7
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(327) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(327) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-26-9']({
@@ -6287,12 +6293,12 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(327, 6); // CFLAG:327 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(327) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(327) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋A感覚Lv3以上（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-26-10']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6305,8 +6311,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(327, 5); // CFLAG:327 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(327) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(327) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-26-12']({
@@ -6316,7 +6322,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(327, 4); // CFLAG:327 = 4
     } else if (
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(327) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(327) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // A感覚Lv3以上
       await k8_com_kojo['com-26-13']({
@@ -6326,7 +6332,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(327, 3); // CFLAG:327 = 3
     } else if (
       EraChara.get(target).cflag.get(327) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（爱無し、A感覚Lv3未満）
       await k8_com_kojo['com-26-14']({
@@ -6342,9 +6348,9 @@ class KojoK8 extends KojoBase {
   async com_27(rand) {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 背后位アナル CFLAG:328（结构同 26：无处女判定，按 A感覚/ABL:3 分档，二回目细分 7 档）
-    if (EraChara.get(target).cflag.get(328) == 0) {
+    if (EraChara.get(target).cflag.get(328) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k8_com_kojo['com-27-1']({
@@ -6357,7 +6363,7 @@ class KojoK8 extends KojoBase {
             PLAYER: player_name,
           });
         }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k8_com_kojo['com-27-3']({
@@ -6389,11 +6395,11 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降（七档，结构同 26）
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch === 2)
     ) {
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-27-7']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6406,8 +6412,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(328, 7); // CFLAG:328 = 7
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-27-9']({
@@ -6416,12 +6422,12 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(328, 6); // CFLAG:328 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋A感覚Lv3以上（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-27-10']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6434,8 +6440,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(328, 5); // CFLAG:328 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-27-12']({
@@ -6445,7 +6451,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(328, 4); // CFLAG:328 = 4
     } else if (
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // A感覚Lv3以上
       await k8_com_kojo['com-27-13']({
@@ -6455,7 +6461,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(328, 3); // CFLAG:328 = 3
     } else if (
       EraChara.get(target).cflag.get(328) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（爱無し、A感覚Lv3未満）
       await k8_com_kojo['com-27-14']({
@@ -6471,9 +6477,9 @@ class KojoK8 extends KojoBase {
   async com_28(rand) {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 对面座位アナル CFLAG:329（结构同 26/27：无处女判定，按 A感覚/ABL:3 分档，二回目细分 7 档）
-    if (EraChara.get(target).cflag.get(329) == 0) {
+    if (EraChara.get(target).cflag.get(329) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k8_com_kojo['com-28-1']({
@@ -6486,7 +6492,7 @@ class KojoK8 extends KojoBase {
             PLAYER: player_name,
           });
         }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k8_com_kojo['com-28-3']({
@@ -6518,11 +6524,11 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降（七档，结构同 26/27）
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(329) <= 6 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(329) <= 6 || era_flag.kojo_switch === 2)
     ) {
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-28-7']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6535,8 +6541,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(329, 7); // CFLAG:329 = 7
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(329) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(329) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-28-9']({
@@ -6545,12 +6551,12 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(329, 6); // CFLAG:329 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(329) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(329) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋A感覚Lv3以上（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-28-10']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6563,8 +6569,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(329, 5); // CFLAG:329 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(329) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(329) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-28-12']({
@@ -6574,7 +6580,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(329, 4); // CFLAG:329 = 4
     } else if (
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(329) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(329) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // A感覚Lv3以上
       await k8_com_kojo['com-28-13']({
@@ -6584,7 +6590,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(329, 3); // CFLAG:329 = 3
     } else if (
       EraChara.get(target).cflag.get(329) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（爱無し、A感覚Lv3未満）
       await k8_com_kojo['com-28-14']({
@@ -6601,9 +6607,9 @@ class KojoK8 extends KojoBase {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 背面座位肛交 CFLAG:330（结构同 26-28：无处女判定，按 A感覚/ABL:3 分档，二回目细分 7 档；
     // 首尾各接一段 TEQUIP:57 镜子 + ABL:17 羞耻PLAY 加成
-    if (EraChara.get(target).cflag.get(330) == 0) {
+    if (EraChara.get(target).cflag.get(330) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k8_com_kojo['com-29-1']({
@@ -6616,7 +6622,7 @@ class KojoK8 extends KojoBase {
             PLAYER: player_name,
           });
         }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k8_com_kojo['com-29-3']({
@@ -6669,11 +6675,11 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降（七档，结构同 26-28；末尾同样接羞耻PLAY 加成）
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(330) <= 6 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(330) <= 6 || era_flag.kojo_switch === 2)
     ) {
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-29-11']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6686,8 +6692,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(330, 7); // CFLAG:330 = 7
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(330) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(330) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-29-13']({
@@ -6696,12 +6702,12 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(330, 6); // CFLAG:330 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(330) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(330) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋A感覚Lv3以上（RAND:2 二选一，第二分支内再嵌一次 RAND:2）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-29-14']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6711,14 +6717,14 @@ class KojoK8 extends KojoBase {
           TARGET: target_name,
           PLAYER: player_name,
         });
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k8_com_kojo['com-29-16']({ TARGET: target_name });
         }
       }
       EraChara.get(target).cflag.set(330, 5); // CFLAG:330 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(330) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(330) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-29-17']({
@@ -6728,7 +6734,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(330, 4); // CFLAG:330 = 4
     } else if (
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(330) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(330) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // A感覚Lv3以上
       await k8_com_kojo['com-29-18']({
@@ -6738,7 +6744,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(330, 3); // CFLAG:330 = 3
     } else if (
       EraChara.get(target).cflag.get(330) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（爱無し、A感覚Lv3未満）
       await k8_com_kojo['com-29-19']({
@@ -6775,15 +6781,15 @@ class KojoK8 extends KojoBase {
   async com_30(rand) {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 手淫 CFLAG:331（无 A感覚 分档，按 TALENT/侍奉精神 ABL:16 分档）
-    if (EraChara.get(target).cflag.get(331) == 0) {
+    if (EraChara.get(target).cflag.get(331) === 0) {
       // 初めて（单层：无 ABL:3 细分）
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         await k8_com_kojo['com-30-1']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         await k8_com_kojo['com-30-2']({
           TARGET: target_name,
@@ -6807,12 +6813,12 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降（七档）
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(331) <= 6 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(331) <= 6 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋侍奉精神Lv3以上（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-30-5']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6825,8 +6831,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(331, 7); // CFLAG:331 = 7
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-30-7']({
@@ -6835,12 +6841,12 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(331, 6); // CFLAG:331 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(16) >= 5 &&
-      (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋侍奉精神Lv5（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-30-8']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6853,9 +6859,9 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(331, 5); // CFLAG:331 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋侍奉精神Lv3以上
       await k8_com_kojo['com-30-10']({
@@ -6865,7 +6871,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(331, 4); // CFLAG:331 = 4
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 侍奉精神Lv3以上
       await k8_com_kojo['com-30-11']({
@@ -6875,7 +6881,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(331, 3); // CFLAG:331 = 3
     } else if (
       EraChara.get(target).cflag.get(331) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（侍奉精神Lv3未満）
       await k8_com_kojo['com-30-12']({
@@ -6891,15 +6897,15 @@ class KojoK8 extends KojoBase {
   async com_31(rand) {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 口交 CFLAG:332（无 A感覚 分档，四档；二回目以降淫乱/爱慕分支各接 RAND:3→RAND:2 双层三选一）
-    if (EraChara.get(target).cflag.get(332) == 0) {
+    if (EraChara.get(target).cflag.get(332) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         await k8_com_kojo['com-31-1']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         await k8_com_kojo['com-31-2']({
           TARGET: target_name,
@@ -6923,16 +6929,16 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降（四档）
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(332) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(332) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱（RAND:3→RAND:2 双层三选一）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-31-5']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-31-6']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6945,16 +6951,16 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(332, 5); // CFLAG:332 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕（RAND:3→RAND:2 双层三选一）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-31-8']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-31-9']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -6968,7 +6974,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(332, 4); // CFLAG:332 = 4
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 侍奉精神Lv3以上
       await k8_com_kojo['com-31-11']({
@@ -6978,7 +6984,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(332, 3); // CFLAG:332 = 3
     } else if (
       EraChara.get(target).cflag.get(332) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（侍奉精神Lv3未満）
       await k8_com_kojo['com-31-12']({
@@ -6994,15 +7000,15 @@ class KojoK8 extends KojoBase {
   async com_32(rand) {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 乳交 CFLAG:333（八档：TALENT:78 弄乳狂与 TALENT:76/85 组合出更高档；初めて 单层五分）
-    if (EraChara.get(target).cflag.get(333) == 0) {
+    if (EraChara.get(target).cflag.get(333) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(78) == 1) {
+      if (EraChara.get(target).talent.get(78) === 1) {
         // 弄乳狂
         await k8_com_kojo['com-32-1']({ TARGET: target_name });
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         await k8_com_kojo['com-32-2']({ TARGET: target_name });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         await k8_com_kojo['com-32-3']({
           TARGET: target_name,
@@ -7026,12 +7032,12 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降（八档）
     if (
-      EraChara.get(target).talent.get(78) == 1 &&
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(333) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(78) === 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(333) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 弄乳狂+淫乱（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-32-6']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -7041,19 +7047,19 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(333, 8); // CFLAG:333 = 8
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(333) <= 6 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(333) <= 6 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-32-8']({ TARGET: target_name });
       EraChara.get(target).cflag.set(333, 7); // CFLAG:333 = 7
     } else if (
-      EraChara.get(target).talent.get(78) == 1 &&
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(333) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(78) === 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(333) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 弄乳狂+爱（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-32-9']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -7063,8 +7069,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(333, 6); // CFLAG:333 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(333) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(333) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-32-11']({
@@ -7073,11 +7079,11 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(333, 5); // CFLAG:333 = 5
     } else if (
-      EraChara.get(target).talent.get(78) == 1 &&
-      (EraChara.get(target).cflag.get(333) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(78) === 1 &&
+      (EraChara.get(target).cflag.get(333) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 弄乳狂（RAND:2 二选一）
-      if (rand_n(2) == 0) {
+      if (rand_n(2) === 0) {
         await k8_com_kojo['com-32-12']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -7091,7 +7097,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(333, 4); // CFLAG:333 = 4
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(333) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(333) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 侍奉精神Lv3以上
       await k8_com_kojo['com-32-14']({
@@ -7101,7 +7107,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(333, 3); // CFLAG:333 = 3
     } else if (
       EraChara.get(target).cflag.get(333) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（侍奉精神Lv3未満）
       await k8_com_kojo['com-32-15']({
@@ -7117,12 +7123,12 @@ class KojoK8 extends KojoBase {
   async com_33(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 股间性交 CFLAG:334（无 RAND；二回目以降五档，顶两档额外要求 TALENT:0 处女）
-    if (EraChara.get(target).cflag.get(334) == 0) {
+    if (EraChara.get(target).cflag.get(334) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         await k8_com_kojo['com-33-1']();
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱有り
         await k8_com_kojo['com-33-2']();
       } else {
@@ -7134,9 +7140,9 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降（五档）
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      EraChara.get(target).talent.get(0) == 1 &&
-      (EraChara.get(target).cflag.get(334) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      EraChara.get(target).talent.get(0) === 1 &&
+      (EraChara.get(target).cflag.get(334) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱+处女
       await k8_com_kojo['com-33-4']({
@@ -7145,8 +7151,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(334, 6); // CFLAG:334 = 6
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(334) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(334) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-33-5']({
@@ -7155,9 +7161,9 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(334, 5); // CFLAG:334 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      EraChara.get(target).talent.get(0) == 1 &&
-      (EraChara.get(target).cflag.get(334) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      EraChara.get(target).talent.get(0) === 1 &&
+      (EraChara.get(target).cflag.get(334) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱有り+处女
       await k8_com_kojo['com-33-6']({
@@ -7166,8 +7172,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(334, 4); // CFLAG:334 = 4
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(334) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(334) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 爱有り
       await k8_com_kojo['com-33-7']({
@@ -7177,7 +7183,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(334, 3); // CFLAG:334 = 3
     } else if (
       EraChara.get(target).cflag.get(334) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（爱無し）
       await k8_com_kojo['com-33-8']({ TARGET: target_name });
@@ -7191,18 +7197,18 @@ class KojoK8 extends KojoBase {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 骑乘位 CFLAG:335（初めて 三层嵌套 处女×种族×性格 → 9 落点，同 20/21；
     // 二回目以降七档：淫乱+V感覚Lv3以上(8)/淫乱(7)/爱+V感覚Lv3以上(6)/爱慕(5)/屈服刻印Lv3+V感覚Lv3以上(4)/屈服刻印Lv3(3)/それ以外(2)
-    if (EraChara.get(target).cflag.get(335) == 0) {
+    if (EraChara.get(target).cflag.get(335) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         // 处女
-        if (EraChara.get(target).talent.get(314) == 9) {
+        if (EraChara.get(target).talent.get(314) === 9) {
           // 魔族
-          if (EraChara.get(target).talent.get(76) == 1) {
+          if (EraChara.get(target).talent.get(76) === 1) {
             await k8_com_kojo['com-34-1']({
               TARGET: target_name,
               PLAYER: player_name,
             });
-          } else if (EraChara.get(target).talent.get(85) == 1) {
+          } else if (EraChara.get(target).talent.get(85) === 1) {
             await k8_com_kojo['com-34-2']({
               TARGET: target_name,
               PLAYER: player_name,
@@ -7215,12 +7221,12 @@ class KojoK8 extends KojoBase {
           }
         } else {
           // 非魔族（种族分支同 3639，仅文本略去"我的魔族小穴"等种族用词）
-          if (EraChara.get(target).talent.get(76) == 1) {
+          if (EraChara.get(target).talent.get(76) === 1) {
             await k8_com_kojo['com-34-4']({
               TARGET: target_name,
               PLAYER: player_name,
             });
-          } else if (EraChara.get(target).talent.get(85) == 1) {
+          } else if (EraChara.get(target).talent.get(85) === 1) {
             await k8_com_kojo['com-34-5']({
               TARGET: target_name,
               PLAYER: player_name,
@@ -7234,12 +7240,12 @@ class KojoK8 extends KojoBase {
         }
       } else {
         // 非处女
-        if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k8_com_kojo['com-34-7']({
             TARGET: target_name,
             PLAYER: player_name,
           });
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k8_com_kojo['com-34-8']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -7256,22 +7262,22 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降（七档）
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(2) >= 3 &&
-      (EraChara.get(target).cflag.get(335) <= 7 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(335) <= 7 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱+V感覚Lv3以上（RAND:4→RAND:3→RAND:2 三层四选一）
-      if (rand_n(4) == 0) {
+      if (rand_n(4) === 0) {
         await k8_com_kojo['com-34-10']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (rand_n(3) == 0) {
+      } else if (rand_n(3) === 0) {
         await k8_com_kojo['com-34-11']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-34-12']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -7281,8 +7287,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(335, 8); // CFLAG:335 = 8
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(335) <= 6 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(335) <= 6 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-34-14']({
@@ -7291,22 +7297,22 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(335, 7); // CFLAG:335 = 7
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(2) >= 3 &&
-      (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 爱+V感覚Lv3以上（RAND:4→RAND:3→RAND:2 三层四选一）
-      if (rand_n(4) == 0) {
+      if (rand_n(4) === 0) {
         await k8_com_kojo['com-34-15']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (rand_n(3) == 0) {
+      } else if (rand_n(3) === 0) {
         await k8_com_kojo['com-34-16']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-34-17']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -7319,8 +7325,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(335, 6); // CFLAG:335 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-34-19']({
@@ -7329,14 +7335,14 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(335, 5); // CFLAG:335 = 5
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
+      EraChara.get(target).mark.get(2) === 3 &&
       EraChara.get(target).abl.get(2) >= 3 &&
-      (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3＋V感覚Lv3以上（RAND:3→RAND:2 二层三选一）
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-34-20']({ TARGET: target_name });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-34-21']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -7349,8 +7355,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(335, 4); // CFLAG:335 = 4
     } else if (
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 屈服刻印Lv3
       await k8_com_kojo['com-34-23']({
@@ -7360,7 +7366,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(335, 3); // CFLAG:335 = 3
     } else if (
       EraChara.get(target).cflag.get(335) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-34-24']({
@@ -7376,7 +7382,7 @@ class KojoK8 extends KojoBase {
   async com_35(rand) {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 全身擦洗 CFLAG:336（无 A感覚 分档，四档；侍奉精神Lv3以上（三档）内嵌一条 SIF 独立于 CFLAG 推进）
-    if (EraChara.get(target).cflag.get(336) == 0) {
+    if (EraChara.get(target).cflag.get(336) === 0) {
       // 初めて
       if (EraChara.get(target).abl.get(16) >= 3) {
         // 侍奉精神Lv3以上
@@ -7390,9 +7396,9 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降（四档）
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(16) >= 5 &&
-      (EraChara.get(target).cflag.get(336) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(336) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋侍奉精神Lv5
       await k8_com_kojo['com-35-3']({
@@ -7401,9 +7407,9 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(336, 5); // CFLAG:336 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(16) >= 5 &&
-      (EraChara.get(target).cflag.get(336) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(336) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋侍奉精神Lv5
       await k8_com_kojo['com-35-4']({
@@ -7413,20 +7419,20 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(336, 4); // CFLAG:336 = 4
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(336) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(336) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 侍奉精神Lv3以上（SIF 独立分支，仅台词条件出现，CFLAG 推进不受影响）
       await k8_com_kojo['com-35-5']({
         TARGET: target_name,
         PLAYER: player_name,
       });
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-35-6']();
       }
       EraChara.get(target).cflag.set(336, 3); // CFLAG:336 = 3
     } else if (
       EraChara.get(target).cflag.get(336) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-35-7']({
@@ -7442,9 +7448,9 @@ class KojoK8 extends KojoBase {
   async com_36(rand) {
     const { target, target_name, player_name, rand_n } = bind_ctx(rand);
     // 骑乘位肛交 CFLAG:337（无处女判定，按 A感觉/ABL:3 分档；二回目细分 7 档，结构同 SELECTCOM 26-29）
-    if (EraChara.get(target).cflag.get(337) == 0) {
+    if (EraChara.get(target).cflag.get(337) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k8_com_kojo['com-36-1']({
@@ -7457,7 +7463,7 @@ class KojoK8 extends KojoBase {
             PLAYER: player_name,
           });
         }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k8_com_kojo['com-36-3']({
@@ -7489,16 +7495,16 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降（七档：淫乱+A感觉Lv3以上 7 / 淫乱 6 / 爱+A感觉Lv3以上 5 / 爱慕 4 / A感觉Lv3以上 3 / それ以外 2）
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(337) <= 6 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(337) <= 6 || era_flag.kojo_switch === 2)
     ) {
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-36-7']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-36-8']({ TARGET: target_name });
       } else {
         await k8_com_kojo['com-36-9']({
@@ -7508,8 +7514,8 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(337, 7); // CFLAG:337 = 7
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(337) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(337) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-36-10']({
@@ -7518,24 +7524,24 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(337, 6); // CFLAG:337 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(337) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(337) <= 4 || era_flag.kojo_switch === 2)
     ) {
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k8_com_kojo['com-36-11']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k8_com_kojo['com-36-12']({ TARGET: target_name });
       } else {
         await k8_com_kojo['com-36-13']({ TARGET: target_name });
       }
       EraChara.get(target).cflag.set(337, 5); // CFLAG:337 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(337) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(337) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-36-14']({
@@ -7545,7 +7551,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(337, 4); // CFLAG:337 = 4
     } else if (
       EraChara.get(target).abl.get(3) >= 3 &&
-      (EraChara.get(target).cflag.get(337) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(337) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // A感觉Lv3以上
       await k8_com_kojo['com-36-15']({
@@ -7555,7 +7561,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(337, 3); // CFLAG:337 = 3
     } else if (
       EraChara.get(target).cflag.get(337) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（爱無し、A感觉Lv3未满）
       await k8_com_kojo['com-36-16']({
@@ -7571,7 +7577,7 @@ class KojoK8 extends KojoBase {
   async com_37(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 肛门侍奉 CFLAG:338（无 A感觉/淫乱-爱慕 初めて分档，结构同 SELECTCOM 35 的二回目四档）
-    if (EraChara.get(target).cflag.get(338) == 0) {
+    if (EraChara.get(target).cflag.get(338) === 0) {
       // 初めて
       if (EraChara.get(target).abl.get(16) >= 3) {
         // 侍奉精神Lv3以上
@@ -7585,9 +7591,9 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降（四档：淫乱＋侍奉精神Lv5(5)/爱＋侍奉精神Lv5(4)/侍奉精神Lv3以上(3)/それ以外(2)）
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(16) >= 5 &&
-      (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋侍奉精神Lv5
       await k8_com_kojo['com-37-3']({
@@ -7596,9 +7602,9 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(338, 5); // CFLAG:338 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(16) >= 5 &&
-      (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋侍奉精神Lv5
       await k8_com_kojo['com-37-4']({
@@ -7608,7 +7614,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(338, 4); // CFLAG:338 = 4
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 侍奉精神Lv3以上
       await k8_com_kojo['com-37-5']({
@@ -7618,7 +7624,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(338, 3); // CFLAG:338 = 3
     } else if (
       EraChara.get(target).cflag.get(338) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（侍奉精神Lv3未满）
       await k8_com_kojo['com-37-6']({
@@ -7634,7 +7640,7 @@ class KojoK8 extends KojoBase {
   async com_40(rand) {
     const { target, target_name } = bind_ctx(rand);
     // 打屁股 CFLAG:341（初めて 单档；二回目以降四档，受虐狂っ気/ABL:21）
-    if (EraChara.get(target).cflag.get(341) == 0) {
+    if (EraChara.get(target).cflag.get(341) === 0) {
       // 初めて
       await k8_com_kojo['com-40-1']();
       EraChara.get(target).cflag.set(341, 1); // CFLAG:TARGET:341 = 1
@@ -7642,32 +7648,32 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降（四档：淫乱＋受虐狂っ気Lv3(5)/爱＋受虐狂っ気Lv3(4)/苦痛刻印Lv3+屈服刻印Lv3(3)/それ以外(2)）
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(21) >= 3 &&
-      (EraChara.get(target).cflag.get(341) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(341) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋受虐狂っ気Lv3
       await k8_com_kojo['com-40-2']({ TARGET: target_name });
       EraChara.get(target).cflag.set(341, 5); // CFLAG:TARGET:341 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(21) >= 3 &&
-      (EraChara.get(target).cflag.get(341) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(341) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋受虐狂っ気Lv3
       await k8_com_kojo['com-40-3']({ TARGET: target_name });
       EraChara.get(target).cflag.set(341, 4); // CFLAG:TARGET:341 = 4
     } else if (
-      EraChara.get(target).mark.get(0) == 3 &&
-      EraChara.get(target).mark.get(2) == 3 &&
-      (EraChara.get(target).cflag.get(341) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).mark.get(0) === 3 &&
+      EraChara.get(target).mark.get(2) === 3 &&
+      (EraChara.get(target).cflag.get(341) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 苦痛刻印Lv3+屈服刻印Lv3
       await k8_com_kojo['com-40-4']({ TARGET: target_name });
       EraChara.get(target).cflag.set(341, 3); // CFLAG:TARGET:341 = 3
     } else if (
       EraChara.get(target).cflag.get(341) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-40-5']({ TARGET: target_name });
@@ -7680,7 +7686,7 @@ class KojoK8 extends KojoBase {
   async com_41(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 鞭 CFLAG:342（初めて 单档；二回目以降八档，受虐狂っ気/ABL:21 三级门槛叠 淫乱/爱/单独）
-    if (EraChara.get(target).cflag.get(342) == 0) {
+    if (EraChara.get(target).cflag.get(342) === 0) {
       // 初めて
       await k8_com_kojo['com-41-1']({
         TARGET: target_name,
@@ -7691,9 +7697,9 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(21) >= 5 &&
-      (EraChara.get(target).cflag.get(342) <= 8 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(342) <= 8 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋受虐狂っ気Lv5以上
       await k8_com_kojo['com-41-2']({
@@ -7702,9 +7708,9 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(342, 9); // CFLAG:TARGET:342 = 9
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(21) >= 3 &&
-      (EraChara.get(target).cflag.get(342) <= 7 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(342) <= 7 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋受虐狂っ気Lv3以上
       await k8_com_kojo['com-41-3']({
@@ -7713,8 +7719,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(342, 8); // CFLAG:TARGET:342 = 8
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(342) <= 6 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(342) <= 6 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-41-4']({
@@ -7723,9 +7729,9 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(342, 7); // CFLAG:TARGET:342 = 7
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(21) >= 5 &&
-      (EraChara.get(target).cflag.get(342) <= 5 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(342) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋受虐狂っ気Lv5以上
       await k8_com_kojo['com-41-5']({
@@ -7734,9 +7740,9 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(342, 6); // CFLAG:TARGET:342 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(21) >= 3 &&
-      (EraChara.get(target).cflag.get(342) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(342) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋受虐狂っ気Lv3以上
       await k8_com_kojo['com-41-6']({
@@ -7745,8 +7751,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(342, 5); // CFLAG:TARGET:342 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(342) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(342) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-41-7']({
@@ -7756,7 +7762,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(342, 4); // CFLAG:TARGET:342 = 4
     } else if (
       EraChara.get(target).abl.get(21) >= 3 &&
-      (EraChara.get(target).cflag.get(342) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(342) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 受虐狂っ気Lv3以上
       await k8_com_kojo['com-41-8']({
@@ -7766,7 +7772,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(342, 3); // CFLAG:TARGET:342 = 3
     } else if (
       EraChara.get(target).cflag.get(342) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-41-9']({
@@ -7782,7 +7788,7 @@ class KojoK8 extends KojoBase {
   async com_42(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 针 CFLAG:343（初めて 单档；二回目以降八档，结构同 SELECTCOM 41 鞭）
-    if (EraChara.get(target).cflag.get(343) == 0) {
+    if (EraChara.get(target).cflag.get(343) === 0) {
       // 初めて
       await k8_com_kojo['com-42-1']();
       EraChara.get(target).cflag.set(343, 1); // CFLAG:TARGET:343 = 1
@@ -7790,9 +7796,9 @@ class KojoK8 extends KojoBase {
     }
     // 二回目以降
     if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(21) >= 5 &&
-      (EraChara.get(target).cflag.get(343) <= 8 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(343) <= 8 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋受虐狂っ気Lv5以上
       await k8_com_kojo['com-42-2']({
@@ -7801,9 +7807,9 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(343, 9); // CFLAG:TARGET:343 = 9
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).abl.get(21) >= 3 &&
-      (EraChara.get(target).cflag.get(343) <= 7 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(343) <= 7 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱＋受虐狂っ気Lv3以上
       await k8_com_kojo['com-42-3']({
@@ -7812,16 +7818,16 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(343, 8); // CFLAG:TARGET:343 = 8
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(343) <= 6 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(343) <= 6 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-42-4']({ TARGET: target_name });
       EraChara.get(target).cflag.set(343, 7); // CFLAG:TARGET:343 = 7
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(21) >= 5 &&
-      (EraChara.get(target).cflag.get(343) <= 5 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(343) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋受虐狂っ気Lv5以上
       await k8_com_kojo['com-42-5']({
@@ -7830,30 +7836,30 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(343, 6); // CFLAG:TARGET:343 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(21) >= 3 &&
-      (EraChara.get(target).cflag.get(343) <= 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(343) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋受虐狂っ気Lv3以上
       await k8_com_kojo['com-42-6']({ TARGET: target_name });
       EraChara.get(target).cflag.set(343, 5); // CFLAG:TARGET:343 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(343) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(343) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-42-7']({ TARGET: target_name });
       EraChara.get(target).cflag.set(343, 4); // CFLAG:TARGET:343 = 4
     } else if (
       EraChara.get(target).abl.get(21) >= 3 &&
-      (EraChara.get(target).cflag.get(343) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(343) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 受虐狂っ気Lv3以上
       await k8_com_kojo['com-42-8']({ TARGET: target_name });
       EraChara.get(target).cflag.set(343, 3); // CFLAG:TARGET:343 = 3
     } else if (
       EraChara.get(target).cflag.get(343) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-42-9']({ TARGET: target_name });
@@ -7867,7 +7873,7 @@ class KojoK8 extends KojoBase {
     const { target, target_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(43)) {
       // 眼罩 CFLAG:344（開始時，TEQUIP:43 已装）
-      if (EraChara.get(target).cflag.get(344) == 0) {
+      if (EraChara.get(target).cflag.get(344) === 0) {
         // 初めて
         await k8_com_kojo['com-43-1']({ TARGET: target_name });
         EraChara.get(target).cflag.set(344, 1); // CFLAG:TARGET:344 = 1
@@ -7875,86 +7881,86 @@ class KojoK8 extends KojoBase {
       }
       // 二回目以降（八档：淫乱/爱两支各叠受虐狂っ気Lv5以上/Lv3以上/单独三级，加受虐狂っ気Lv3以上与それ以外）
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(344) <= 8 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(344) <= 8 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱＋受虐狂っ気Lv5以上
         await k8_com_kojo['com-43-2']();
         EraChara.get(target).cflag.set(344, 9); // CFLAG:TARGET:344 = 9
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(344) <= 7 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(344) <= 7 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱＋受虐狂っ気Lv3以上
         await k8_com_kojo['com-43-3']();
         EraChara.get(target).cflag.set(344, 8); // CFLAG:TARGET:344 = 8
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(344) <= 6 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(344) <= 6 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         await k8_com_kojo['com-43-4']();
         EraChara.get(target).cflag.set(344, 7); // CFLAG:TARGET:344 = 7
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(344) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(344) <= 5 || era_flag.kojo_switch === 2)
       ) {
         // 爱＋受虐狂っ気Lv5以上
         await k8_com_kojo['com-43-5']();
         EraChara.get(target).cflag.set(344, 6); // CFLAG:TARGET:344 = 6
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(344) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(344) <= 4 || era_flag.kojo_switch === 2)
       ) {
         // 爱＋受虐狂っ気Lv3以上
         await k8_com_kojo['com-43-6']();
         EraChara.get(target).cflag.set(344, 5); // CFLAG:TARGET:344 = 5
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(344) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(344) <= 3 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         await k8_com_kojo['com-43-7']();
         EraChara.get(target).cflag.set(344, 4); // CFLAG:TARGET:344 = 4
       } else if (
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(344) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(344) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // 受虐狂っ気Lv3以上
         await k8_com_kojo['com-43-8']();
         EraChara.get(target).cflag.set(344, 3); // CFLAG:TARGET:344 = 3
       } else if (
         EraChara.get(target).cflag.get(344) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外
         await k8_com_kojo['com-43-9']();
         EraChara.get(target).cflag.set(344, 2); // CFLAG:TARGET:344 = 2
       }
       return 0;
-    } else if (EraChara.get(target).tequip.get(43) == 0) {
+    } else if (EraChara.get(target).tequip.get(43) === 0) {
       // 眼罩 CFLAG:380（終了時，TEQUIP:43 已摘下；三档台词相同，仅推进门槛/CFLAG 不同）
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(380) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(380) < 3 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         await k8_com_kojo['com-43-10']();
         EraChara.get(target).cflag.set(380, 3); // CFLAG:380 = 3
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(380) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(380) < 2 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         await k8_com_kojo['com-43-11']();
         EraChara.get(target).cflag.set(380, 2); // CFLAG:380 = 2
       } else if (
         EraChara.get(target).cflag.get(380) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外
         await k8_com_kojo['com-43-12']();
@@ -7970,7 +7976,7 @@ class KojoK8 extends KojoBase {
     const { target, target_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(44)) {
       // 绳子 CFLAG:345（開始時，TEQUIP:44 已装；结构同 SELECTCOM 43 眼罩八档）
-      if (EraChara.get(target).cflag.get(345) == 0) {
+      if (EraChara.get(target).cflag.get(345) === 0) {
         // 初めて
         await k8_com_kojo['com-44-1']();
         EraChara.get(target).cflag.set(345, 1); // CFLAG:TARGET:345 = 1
@@ -7978,86 +7984,86 @@ class KojoK8 extends KojoBase {
       }
       // 二回目以降
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(345) <= 8 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(345) <= 8 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱＋受虐狂っ気Lv5以上
         await k8_com_kojo['com-44-2']({ TARGET: target_name });
         EraChara.get(target).cflag.set(345, 9); // CFLAG:TARGET:345 = 9
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(345) <= 7 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(345) <= 7 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱＋受虐狂っ気Lv3以上
         await k8_com_kojo['com-44-3']({ TARGET: target_name });
         EraChara.get(target).cflag.set(345, 8); // CFLAG:TARGET:345 = 8
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(345) <= 6 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(345) <= 6 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         await k8_com_kojo['com-44-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(345, 7); // CFLAG:TARGET:345 = 7
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(345) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(345) <= 5 || era_flag.kojo_switch === 2)
       ) {
         // 爱＋受虐狂っ気Lv5以上
         await k8_com_kojo['com-44-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(345, 6); // CFLAG:TARGET:345 = 6
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(345) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(345) <= 4 || era_flag.kojo_switch === 2)
       ) {
         // 爱＋受虐狂っ気Lv3以上
         await k8_com_kojo['com-44-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(345, 5); // CFLAG:TARGET:345 = 5
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(345) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(345) <= 3 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         await k8_com_kojo['com-44-7']({ TARGET: target_name });
         EraChara.get(target).cflag.set(345, 4); // CFLAG:TARGET:345 = 4
       } else if (
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(345) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(345) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // 受虐狂っ気Lv3以上
         await k8_com_kojo['com-44-8']({ TARGET: target_name });
         EraChara.get(target).cflag.set(345, 3); // CFLAG:TARGET:345 = 3
       } else if (
         EraChara.get(target).cflag.get(345) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外
         await k8_com_kojo['com-44-9']();
         EraChara.get(target).cflag.set(345, 2); // CFLAG:TARGET:345 = 2
       }
       return 0;
-    } else if (EraChara.get(target).tequip.get(44) == 0) {
+    } else if (EraChara.get(target).tequip.get(44) === 0) {
       // 绳子 CFLAG:385（終了時，TEQUIP:44 已解开；淫乱/爱慕同档 <2，それ以外 <1）
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         await k8_com_kojo['com-44-10']();
         EraChara.get(target).cflag.set(385, 2); // CFLAG:385 = 2
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         await k8_com_kojo['com-44-11']();
         EraChara.get(target).cflag.set(385, 2); // CFLAG:385 = 2
       } else if (
         EraChara.get(target).cflag.get(385) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外
         await k8_com_kojo['com-44-12']();
@@ -8075,7 +8081,7 @@ class KojoK8 extends KojoBase {
       // 口塞 CFLAG:346（開始時，TEQUIP:45 已装；结构同 SC43/44 八档，
       // 上六档各嵌一层 IF TEQUIP:43（眼罩）分岔追加句尾——PRINTFORM 不换行不等待，
       // 接续的 PRINTW 才等待，两者拼成一整句
-      if (EraChara.get(target).cflag.get(346) == 0) {
+      if (EraChara.get(target).cflag.get(346) === 0) {
         // 初めて
         await k8_com_kojo['com-45-1']();
         EraChara.get(target).cflag.set(346, 1); // CFLAG:TARGET:346 = 1
@@ -8083,9 +8089,9 @@ class KojoK8 extends KojoBase {
       }
       // 二回目以降
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(346) <= 8 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(346) <= 8 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱＋受虐狂っ気Lv5以上
         await k8_com_kojo['com-45-2']();
@@ -8103,9 +8109,9 @@ class KojoK8 extends KojoBase {
         }
         EraChara.get(target).cflag.set(346, 9); // CFLAG:TARGET:346 = 9
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(346) <= 7 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(346) <= 7 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱＋受虐狂っ気Lv3以上
         await k8_com_kojo['com-45-3']();
@@ -8120,8 +8126,8 @@ class KojoK8 extends KojoBase {
         }
         EraChara.get(target).cflag.set(346, 8); // CFLAG:TARGET:346 = 8
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(346) <= 6 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(346) <= 6 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         await k8_com_kojo['com-45-4']();
@@ -8138,9 +8144,9 @@ class KojoK8 extends KojoBase {
         }
         EraChara.get(target).cflag.set(346, 7); // CFLAG:TARGET:346 = 7
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(346) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(346) <= 5 || era_flag.kojo_switch === 2)
       ) {
         // 爱＋受虐狂っ気Lv5以上
         await k8_com_kojo['com-45-5']();
@@ -8155,9 +8161,9 @@ class KojoK8 extends KojoBase {
         }
         EraChara.get(target).cflag.set(346, 6); // CFLAG:TARGET:346 = 6
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(346) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(346) <= 4 || era_flag.kojo_switch === 2)
       ) {
         // 爱＋受虐狂っ気Lv3以上
         await k8_com_kojo['com-45-6']();
@@ -8172,8 +8178,8 @@ class KojoK8 extends KojoBase {
         }
         EraChara.get(target).cflag.set(346, 5); // CFLAG:TARGET:346 = 5
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(346) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(346) <= 3 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         await k8_com_kojo['com-45-7']();
@@ -8191,7 +8197,7 @@ class KojoK8 extends KojoBase {
         EraChara.get(target).cflag.set(346, 4); // CFLAG:TARGET:346 = 4
       } else if (
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(346) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(346) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // 受虐狂っ気Lv3以上
         await k8_com_kojo['com-45-8']();
@@ -8207,32 +8213,32 @@ class KojoK8 extends KojoBase {
         EraChara.get(target).cflag.set(346, 3); // CFLAG:TARGET:346 = 3
       } else if (
         EraChara.get(target).cflag.get(346) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外
         await k8_com_kojo['com-45-9']({ TARGET: target_name });
         EraChara.get(target).cflag.set(346, 2); // CFLAG:TARGET:346 = 2
       }
       return 0;
-    } else if (EraChara.get(target).tequip.get(45) == 0) {
+    } else if (EraChara.get(target).tequip.get(45) === 0) {
       // 口塞 CFLAG:386（終了時，TEQUIP:45 已取下；三档台词相同，仅推进门槛/CFLAG 不同）
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(386) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(386) < 3 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         await k8_com_kojo['com-45-10']({ TARGET: target_name });
         EraChara.get(target).cflag.set(386, 3); // CFLAG:386 = 3
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(386) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(386) < 2 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         await k8_com_kojo['com-45-11']({ TARGET: target_name });
         EraChara.get(target).cflag.set(386, 2); // CFLAG:386 = 2
       } else if (
         EraChara.get(target).cflag.get(386) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外
         await k8_com_kojo['com-45-12']({ TARGET: target_name });
@@ -8248,7 +8254,7 @@ class KojoK8 extends KojoBase {
     const { target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(46)) {
       // 灌肠肛塞 CFLAG:347（開始時，TEQUIP:46 已装；无終了時分支，仅此一档）
-      if (EraChara.get(target).cflag.get(347) == 0) {
+      if (EraChara.get(target).cflag.get(347) === 0) {
         // 初めて
         await k8_com_kojo['com-46-1']({
           TARGET: target_name,
@@ -8259,10 +8265,10 @@ class KojoK8 extends KojoBase {
       }
       // 二回目以降（六档：淫乱＋A感觉Lv3以上＋受虐狂っ気Lv3以上(7)/淫乱(6)/爱＋A感觉Lv3以上＋受虐狂っ気Lv3以上(5)/爱慕(4)/A感觉Lv3以上＋受虐狂っ気Lv3以上(3)/それ以外(2)）
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(347) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(347) <= 6 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱＋A感觉Lv3以上＋受虐狂っ気Lv3以上
         await k8_com_kojo['com-46-2']({
@@ -8271,24 +8277,24 @@ class KojoK8 extends KojoBase {
         });
         EraChara.get(target).cflag.set(347, 7); // CFLAG:347 = 7
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(347) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(347) <= 5 || era_flag.kojo_switch === 2)
       ) {
         // 淫乱
         await k8_com_kojo['com-46-3']({ TARGET: target_name });
         EraChara.get(target).cflag.set(347, 6); // CFLAG:347 = 6
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(347) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(347) <= 4 || era_flag.kojo_switch === 2)
       ) {
         // 爱＋A感觉Lv3以上＋受虐狂っ気Lv3以上
         await k8_com_kojo['com-46-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(347, 5); // CFLAG:347 = 5
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(347) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(347) <= 3 || era_flag.kojo_switch === 2)
       ) {
         // 爱慕
         await k8_com_kojo['com-46-5']({
@@ -8299,14 +8305,14 @@ class KojoK8 extends KojoBase {
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(347) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(347) <= 2 || era_flag.kojo_switch === 2)
       ) {
         // A感觉Lv3以上＋受虐狂っ気Lv3以上
         await k8_com_kojo['com-46-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(347, 3); // CFLAG:347 = 3
       } else if (
         EraChara.get(target).cflag.get(347) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         // それ以外
         await k8_com_kojo['com-46-7']({
@@ -8324,12 +8330,12 @@ class KojoK8 extends KojoBase {
   async com_55(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 放置PLAY CFLAG:356
-    if (EraChara.get(target).cflag.get(356) == 0) {
+    if (EraChara.get(target).cflag.get(356) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(85) == 1) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         await k8_com_kojo['com-55-1']({ TARGET: target_name });
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         await k8_com_kojo['com-55-2']({ TARGET: target_name });
       } else {
@@ -8338,9 +8344,9 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(356, 1); // CFLAG:356 = 1
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
       EraChara.get(target).param.get(5) >= PALAMLV[3] &&
-      (EraChara.get(target).cflag.get(356) <= 5 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(356) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 二回目以降·淫乱＋欲情Lv3以上
       await k8_com_kojo['com-55-4']({
@@ -8349,16 +8355,16 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(356, 6); // CFLAG:356 = 6
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(356) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(356) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       await k8_com_kojo['com-55-5']({ TARGET: target_name });
       EraChara.get(target).cflag.set(356, 5); // CFLAG:356 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).param.get(5) >= PALAMLV[3] &&
-      (EraChara.get(target).cflag.get(356) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(356) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋欲情Lv3以上
       await k8_com_kojo['com-55-6']({
@@ -8367,8 +8373,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(356, 4); // CFLAG:356 = 4
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(356) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(356) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-55-7']({
@@ -8378,7 +8384,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(356, 3); // CFLAG:356 = 3
     } else if (
       EraChara.get(target).cflag.get(356) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-55-8']({ TARGET: target_name });
@@ -8446,9 +8452,9 @@ class KojoK8 extends KojoBase {
     const equip_pain =
       EraChara.get(target).tequip.get(44) ||
       EraChara.get(target).tequip.get(49);
-    if (EraChara.get(target).cflag.get(357) == 0) {
+    if (EraChara.get(target).cflag.get(357) === 0) {
       // 初めて
-      if (EraChara.get(target).tequip.get(53) == 1) {
+      if (EraChara.get(target).tequip.get(53) === 1) {
         // ビデオ自己紹介
         await k8_com_kojo['com-56-1']({
           TARGET: target_name,
@@ -8549,7 +8555,7 @@ class KojoK8 extends KojoBase {
       return 0;
     }
     // 二回目以降（不更新 CFLAG:357，此后每次都走这里）
-    if (EraChara.get(target).tequip.get(53) == 1) {
+    if (EraChara.get(target).tequip.get(53) === 1) {
       // ビデオ自己紹介
       await k8_com_kojo['com-56-7']({
         TARGET: target_name,
@@ -8572,7 +8578,7 @@ class KojoK8 extends KojoBase {
         await k8_com_kojo['com-56-9']({ TARGET: target_name });
         era_tflag.set(32, era_tflag.get(32) | 2); // TFLAG:32 |= 2
       } else if (
-        rand_n(3) == 0 &&
+        rand_n(3) === 0 &&
         (EraChara.get(target).talent.get(89) ||
           EraChara.get(target).abl.get(17) >= 5)
       ) {
@@ -8665,15 +8671,15 @@ class KojoK8 extends KojoBase {
   async com_69(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 六九式 CFLAG:364
-    if (EraChara.get(target).cflag.get(364) == 0) {
+    if (EraChara.get(target).cflag.get(364) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         await k8_com_kojo['com-69-1']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         await k8_com_kojo['com-69-2']({
           TARGET: target_name,
@@ -8695,8 +8701,8 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(364, 1); // CFLAG:TARGET:364 = 1
       return 0;
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(364) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(364) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 二回目以降·淫乱
       await k8_com_kojo['com-69-5']({
@@ -8705,8 +8711,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(364, 5); // CFLAG:364 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(364) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(364) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-69-6']({
@@ -8716,7 +8722,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(364, 4); // CFLAG:364 = 4
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(364) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(364) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 侍奉精神Lv3以上
       await k8_com_kojo['com-69-7']({
@@ -8726,7 +8732,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(364, 3); // CFLAG:364 = 3
     } else if (
       EraChara.get(target).cflag.get(364) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（侍奉精神Lv3未満）
       await k8_com_kojo['com-69-8']({
@@ -8742,9 +8748,9 @@ class KojoK8 extends KojoBase {
   async com_80(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 强制口交 CFLAG:381（初めて 3 档，二回目 4 档，档位结构不对称）
-    if (EraChara.get(target).cflag.get(381) == 0) {
+    if (EraChara.get(target).cflag.get(381) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         await k8_com_kojo['com-80-1']({
           TARGET: target_name,
@@ -8763,8 +8769,8 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(381, 1); // CFLAG:TARGET:381 = 1
       return 0;
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(381) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(381) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 二回目以降·淫乱
       await k8_com_kojo['com-80-4']({
@@ -8773,9 +8779,9 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(381, 5); // CFLAG:381 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
       EraChara.get(target).abl.get(16) >= 5 &&
-      (EraChara.get(target).cflag.get(381) <= 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(381) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱＋侍奉精神Lv5
       await k8_com_kojo['com-80-5']({
@@ -8785,7 +8791,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(381, 4); // CFLAG:381 = 4
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(381) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(381) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 侍奉精神Lv3以上
       await k8_com_kojo['com-80-6']({
@@ -8795,7 +8801,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(381, 3); // CFLAG:381 = 3
     } else if (
       EraChara.get(target).cflag.get(381) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       await k8_com_kojo['com-80-7']({ TARGET: target_name });
@@ -8809,12 +8815,12 @@ class KojoK8 extends KojoBase {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 乳夹口交 CFLAG:360
     const big_breast = () =>
-      EraChara.get(target).talent.get(110) == 1 ||
-      EraChara.get(target).talent.get(114) == 1 ||
-      EraChara.get(target).talent.get(119) == 1; // TALENT:110/114/119（巨乳系）
-    if (EraChara.get(target).cflag.get(360) == 0) {
+      EraChara.get(target).talent.get(110) === 1 ||
+      EraChara.get(target).talent.get(114) === 1 ||
+      EraChara.get(target).talent.get(119) === 1; // TALENT:110/114/119（巨乳系）
+    if (EraChara.get(target).cflag.get(360) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(78) == 1) {
+      if (EraChara.get(target).talent.get(78) === 1) {
         // 弄乳狂
         await k8_com_kojo['com-123-1']({
           TARGET: target_name,
@@ -8830,9 +8836,9 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(360, 1); // CFLAG:TARGET:360 = 1
       return 0;
     } else if (
-      EraChara.get(target).talent.get(78) == 1 &&
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(360) <= 7 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(78) === 1 &&
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(360) <= 7 || era_flag.kojo_switch === 2)
     ) {
       // 二回目以降·弄乳狂+淫乱
       if (big_breast()) {
@@ -8844,8 +8850,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(360, 8); // CFLAG:360 = 8
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(360) <= 6 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(360) <= 6 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       if (big_breast()) {
@@ -8857,9 +8863,9 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(360, 7); // CFLAG:360 = 7
     } else if (
-      EraChara.get(target).talent.get(78) == 1 &&
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(360) <= 5 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(78) === 1 &&
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(360) <= 5 || era_flag.kojo_switch === 2)
     ) {
       // 弄乳狂+爱
       if (big_breast()) {
@@ -8871,8 +8877,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(360, 6); // CFLAG:360 = 6
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(360) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(360) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       if (big_breast()) {
@@ -8884,8 +8890,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(360, 5); // CFLAG:360 = 5
     } else if (
-      EraChara.get(target).talent.get(78) == 1 &&
-      (EraChara.get(target).cflag.get(360) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(78) === 1 &&
+      (EraChara.get(target).cflag.get(360) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 弄乳狂
       await k8_com_kojo['com-123-12']({
@@ -8898,14 +8904,14 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(360, 4); // CFLAG:360 = 4
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(360) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(360) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 侍奉精神Lv3以上
       await k8_com_kojo['com-123-14']({ TARGET: target_name });
       EraChara.get(target).cflag.set(360, 3); // CFLAG:360 = 3
     } else if (
       EraChara.get(target).cflag.get(360) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（侍奉精神Lv3未満）
       await k8_com_kojo['com-123-15']({
@@ -8921,15 +8927,15 @@ class KojoK8 extends KojoBase {
   async com_125(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 口交时自慰 CFLAG:361
-    if (EraChara.get(target).cflag.get(361) == 0) {
+    if (EraChara.get(target).cflag.get(361) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         await k8_com_kojo['com-125-1']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         await k8_com_kojo['com-125-2']({
           TARGET: target_name,
@@ -8951,8 +8957,8 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(361, 1); // CFLAG:TARGET:361 = 1
       return 0;
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(361) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(361) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 二回目以降·淫乱
       await k8_com_kojo['com-125-5']({
@@ -8961,8 +8967,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(361, 5); // CFLAG:361 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(361) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(361) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-125-6']({
@@ -8972,7 +8978,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(361, 4); // CFLAG:361 = 4
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(361) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(361) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 侍奉精神Lv3以上
       await k8_com_kojo['com-125-7']({
@@ -8982,7 +8988,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(361, 3); // CFLAG:361 = 3
     } else if (
       EraChara.get(target).cflag.get(361) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（侍奉精神Lv3未満）
       await k8_com_kojo['com-125-8']({
@@ -8998,15 +9004,15 @@ class KojoK8 extends KojoBase {
   async com_126(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 手搓口交 CFLAG:362
-    if (EraChara.get(target).cflag.get(362) == 0) {
+    if (EraChara.get(target).cflag.get(362) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         await k8_com_kojo['com-126-1']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         await k8_com_kojo['com-126-2']({
           TARGET: target_name,
@@ -9022,8 +9028,8 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(362, 1); // CFLAG:TARGET:362 = 1
       return 0;
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(362) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(362) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 二回目以降·淫乱
       await k8_com_kojo['com-126-5']({
@@ -9032,8 +9038,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(362, 5); // CFLAG:362 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(362) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(362) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-126-6']({
@@ -9043,14 +9049,14 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(362, 4); // CFLAG:362 = 4
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(362) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(362) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 侍奉精神Lv3以上
       await k8_com_kojo['com-126-7']({ TARGET: target_name });
       EraChara.get(target).cflag.set(362, 3); // CFLAG:362 = 3
     } else if (
       EraChara.get(target).cflag.get(362) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（侍奉精神Lv3未満）
       await k8_com_kojo['com-126-8']({ TARGET: target_name });
@@ -9063,15 +9069,15 @@ class KojoK8 extends KojoBase {
   async com_127(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 真空口交 CFLAG:363
-    if (EraChara.get(target).cflag.get(363) == 0) {
+    if (EraChara.get(target).cflag.get(363) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         await k8_com_kojo['com-127-1']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         await k8_com_kojo['com-127-2']({
           TARGET: target_name,
@@ -9092,8 +9098,8 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(363, 1); // CFLAG:TARGET:363 = 1
       return 0;
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(363) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(363) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 二回目以降·淫乱
       await k8_com_kojo['com-127-5']({
@@ -9102,8 +9108,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(363, 5); // CFLAG:363 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(363) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(363) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-127-6']({
@@ -9113,7 +9119,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(363, 4); // CFLAG:363 = 4
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(363) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(363) <= 2 || era_flag.kojo_switch === 2)
     ) {
       await k8_com_kojo['com-127-7']({
         TARGET: target_name,
@@ -9122,7 +9128,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(363, 3); // CFLAG:363 = 3
     } else if (
       EraChara.get(target).cflag.get(363) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（侍奉精神Lv3未満）
       await k8_com_kojo['com-127-8']({
@@ -9138,15 +9144,15 @@ class KojoK8 extends KojoBase {
   async com_124(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 深喉 CFLAG:365（二回目以降四档）
-    if (EraChara.get(target).cflag.get(365) == 0) {
+    if (EraChara.get(target).cflag.get(365) === 0) {
       // 初めて
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         await k8_com_kojo['com-124-1']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         await k8_com_kojo['com-124-2']({
           TARGET: target_name,
@@ -9168,8 +9174,8 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(365, 1); // CFLAG:TARGET:365 = 1
       return 0;
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(365) <= 4 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(365) <= 4 || era_flag.kojo_switch === 2)
     ) {
       // 二回目以降·淫乱
       await k8_com_kojo['com-124-5']({
@@ -9178,8 +9184,8 @@ class KojoK8 extends KojoBase {
       });
       EraChara.get(target).cflag.set(365, 5); // CFLAG:365 = 5
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(365) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(365) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       await k8_com_kojo['com-124-6']({
@@ -9189,7 +9195,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(365, 4); // CFLAG:365 = 4
     } else if (
       EraChara.get(target).abl.get(16) >= 3 &&
-      (EraChara.get(target).cflag.get(365) <= 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(365) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 侍奉精神Lv3以上
       await k8_com_kojo['com-124-7']({
@@ -9199,7 +9205,7 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(365, 3); // CFLAG:365 = 3
     } else if (
       EraChara.get(target).cflag.get(365) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外（侍奉精神Lv3未満）
       await k8_com_kojo['com-124-8']({
@@ -9216,22 +9222,22 @@ class KojoK8 extends KojoBase {
     const { target, target_name, player_name } = bind_ctx(rand);
     // 穿环 CFLAG:348
     const P = piercing_state.p; // COM87 跨模块存活态（piercing-state.js 写入，此处只读）
-    if (EraChara.get(target).cflag.get(348) == 0) {
+    if (EraChara.get(target).cflag.get(348) === 0) {
       // 初めて
       if (era_flag.assi > 0 && era_flag.assiplay) {
         // 助手（此档不打印，PRINTFORM 无参数）
         await era.print('');
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         // 淫乱
         if (EraChara.get(target).cflag.get(7) & P) {
           await k8_com_kojo['com-87-1']({ TARGET: target_name });
-          if (P == 1) {
+          if (P === 1) {
             await k8_com_kojo['com-87-2']({ TARGET: target_name });
-          } else if (P == 2) {
+          } else if (P === 2) {
             await k8_com_kojo['com-87-3']({ TARGET: target_name });
-          } else if (P == 4) {
+          } else if (P === 4) {
             await k8_com_kojo['com-87-4']({ TARGET: target_name });
-          } else if (P == 8) {
+          } else if (P === 8) {
             if (
               EraChara.get(target).talent.get(121) ||
               EraChara.get(target).talent.get(122)
@@ -9240,27 +9246,27 @@ class KojoK8 extends KojoBase {
             } else {
               await k8_com_kojo['com-87-6']({ TARGET: target_name });
             }
-          } else if (P == 16) {
+          } else if (P === 16) {
             await k8_com_kojo['com-87-7']({ TARGET: target_name });
-          } else if (P == 32) {
+          } else if (P === 32) {
             await k8_com_kojo['com-87-8']({ TARGET: target_name });
-          } else if (P == 64) {
+          } else if (P === 64) {
             await k8_com_kojo['com-87-9']({ TARGET: target_name });
           }
         } else {
           await k8_com_kojo['com-87-10']({ TARGET: target_name });
         }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         // 爱慕
         if (EraChara.get(target).cflag.get(7) & P) {
           await k8_com_kojo['com-87-11']({ TARGET: target_name });
-          if (P == 1) {
+          if (P === 1) {
             await k8_com_kojo['com-87-12']({ TARGET: target_name });
-          } else if (P == 2) {
+          } else if (P === 2) {
             await k8_com_kojo['com-87-13']({ TARGET: target_name });
-          } else if (P == 4) {
+          } else if (P === 4) {
             await k8_com_kojo['com-87-14']({ TARGET: target_name });
-          } else if (P == 8) {
+          } else if (P === 8) {
             if (
               EraChara.get(target).talent.get(121) ||
               EraChara.get(target).talent.get(122)
@@ -9269,12 +9275,12 @@ class KojoK8 extends KojoBase {
             } else {
               await k8_com_kojo['com-87-16']({ TARGET: target_name });
             }
-          } else if (P == 16) {
+          } else if (P === 16) {
             // 两条无后缀 PRINTFORM 同属一行
             await k8_com_kojo['com-87-17']({ TARGET: target_name });
-          } else if (P == 32) {
+          } else if (P === 32) {
             await k8_com_kojo['com-87-18']({ TARGET: target_name });
-          } else if (P == 64) {
+          } else if (P === 64) {
             await k8_com_kojo['com-87-19']({ TARGET: target_name });
           }
         } else {
@@ -9284,13 +9290,13 @@ class KojoK8 extends KojoBase {
         // それ以外
         if (EraChara.get(target).cflag.get(7) & P) {
           await k8_com_kojo['com-87-21']({ TARGET: target_name });
-          if (P == 1) {
+          if (P === 1) {
             await k8_com_kojo['com-87-22']({ TARGET: target_name });
-          } else if (P == 2) {
+          } else if (P === 2) {
             await k8_com_kojo['com-87-23']({ TARGET: target_name });
-          } else if (P == 4) {
+          } else if (P === 4) {
             await k8_com_kojo['com-87-24']({ TARGET: target_name });
-          } else if (P == 8) {
+          } else if (P === 8) {
             if (
               EraChara.get(target).talent.get(121) ||
               EraChara.get(target).talent.get(122)
@@ -9299,17 +9305,17 @@ class KojoK8 extends KojoBase {
             } else {
               await k8_com_kojo['com-87-26']({ TARGET: target_name });
             }
-          } else if (P == 16) {
+          } else if (P === 16) {
             await k8_com_kojo['com-87-27']({
               TARGET: target_name,
               PLAYER: player_name,
             });
-          } else if (P == 32) {
+          } else if (P === 32) {
             await k8_com_kojo['com-87-28']({
               TARGET: target_name,
               PLAYER: player_name,
             });
-          } else if (P == 64) {
+          } else if (P === 64) {
             await k8_com_kojo['com-87-29']({ TARGET: target_name });
           }
         } else {
@@ -9322,19 +9328,19 @@ class KojoK8 extends KojoBase {
       // 二回目以降·助手（此档不打印，PRINTFORM 无参数；不更新 CFLAG:348）
       await era.print('');
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(348) <= 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(348) <= 3 || era_flag.kojo_switch === 2)
     ) {
       // 淫乱
       if (EraChara.get(target).cflag.get(7) & P) {
         await k8_com_kojo['com-87-31']({ TARGET: target_name });
-        if (P == 1) {
+        if (P === 1) {
           await k8_com_kojo['com-87-32']({ TARGET: target_name });
-        } else if (P == 2) {
+        } else if (P === 2) {
           await k8_com_kojo['com-87-33']({ TARGET: target_name });
-        } else if (P == 4) {
+        } else if (P === 4) {
           await k8_com_kojo['com-87-34']({ TARGET: target_name });
-        } else if (P == 8) {
+        } else if (P === 8) {
           if (
             EraChara.get(target).talent.get(121) ||
             EraChara.get(target).talent.get(122)
@@ -9343,11 +9349,11 @@ class KojoK8 extends KojoBase {
           } else {
             await k8_com_kojo['com-87-36']({ TARGET: target_name });
           }
-        } else if (P == 16) {
+        } else if (P === 16) {
           await k8_com_kojo['com-87-37']({ TARGET: target_name });
-        } else if (P == 32) {
+        } else if (P === 32) {
           await k8_com_kojo['com-87-38']({ TARGET: target_name });
-        } else if (P == 64) {
+        } else if (P === 64) {
           await k8_com_kojo['com-87-39']({ TARGET: target_name });
         }
       } else {
@@ -9355,19 +9361,19 @@ class KojoK8 extends KojoBase {
       }
       EraChara.get(target).cflag.set(348, 4); // CFLAG:348 = 4
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(348) <= 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(348) <= 2 || era_flag.kojo_switch === 2)
     ) {
       // 爱慕
       if (EraChara.get(target).cflag.get(7) & P) {
         await k8_com_kojo['com-87-41']({ TARGET: target_name });
-        if (P == 1) {
+        if (P === 1) {
           await k8_com_kojo['com-87-42']({ TARGET: target_name });
-        } else if (P == 2) {
+        } else if (P === 2) {
           await k8_com_kojo['com-87-43']({ TARGET: target_name });
-        } else if (P == 4) {
+        } else if (P === 4) {
           await k8_com_kojo['com-87-44']({ TARGET: target_name });
-        } else if (P == 8) {
+        } else if (P === 8) {
           if (
             EraChara.get(target).talent.get(121) ||
             EraChara.get(target).talent.get(122)
@@ -9376,12 +9382,12 @@ class KojoK8 extends KojoBase {
           } else {
             await k8_com_kojo['com-87-46']({ TARGET: target_name });
           }
-        } else if (P == 16) {
+        } else if (P === 16) {
           // 两条无后缀 PRINTFORM 同属一行
           await k8_com_kojo['com-87-47']({ TARGET: target_name });
-        } else if (P == 32) {
+        } else if (P === 32) {
           await k8_com_kojo['com-87-48']({ TARGET: target_name });
-        } else if (P == 64) {
+        } else if (P === 64) {
           await k8_com_kojo['com-87-49']({ TARGET: target_name });
         }
       } else {
@@ -9390,18 +9396,18 @@ class KojoK8 extends KojoBase {
       EraChara.get(target).cflag.set(348, 3); // CFLAG:348 = 3
     } else if (
       EraChara.get(target).cflag.get(348) <= 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       // それ以外
       if (EraChara.get(target).cflag.get(7) & P) {
         await k8_com_kojo['com-87-51']({ TARGET: target_name });
-        if (P == 1) {
+        if (P === 1) {
           await k8_com_kojo['com-87-52']({ TARGET: target_name });
-        } else if (P == 2) {
+        } else if (P === 2) {
           await k8_com_kojo['com-87-53']({ TARGET: target_name });
-        } else if (P == 4) {
+        } else if (P === 4) {
           await k8_com_kojo['com-87-54']({ TARGET: target_name });
-        } else if (P == 8) {
+        } else if (P === 8) {
           if (
             EraChara.get(target).talent.get(121) ||
             EraChara.get(target).talent.get(122)
@@ -9410,17 +9416,17 @@ class KojoK8 extends KojoBase {
           } else {
             await k8_com_kojo['com-87-56']({ TARGET: target_name });
           }
-        } else if (P == 16) {
+        } else if (P === 16) {
           await k8_com_kojo['com-87-57']({
             TARGET: target_name,
             PLAYER: player_name,
           });
-        } else if (P == 32) {
+        } else if (P === 32) {
           await k8_com_kojo['com-87-58']({
             TARGET: target_name,
             PLAYER: player_name,
           });
-        } else if (P == 64) {
+        } else if (P === 64) {
           await k8_com_kojo['com-87-59']({ TARGET: target_name });
         }
       } else {
