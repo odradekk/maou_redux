@@ -73,22 +73,25 @@ async function death_check4(atker, defer) {
   const crazy = era_flag.game_settings & SETTING_MASK.NTR;
   if (EraChara.get(atker).base.stamina <= 0 && crazy) {
     era.print(`${chara_name(atker)}在圣灵骑士前力竭倒下了。`);
-    era.print(`${chara_name(defer)}把她抱起来并带回了狂王的城堡。`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `${chara_name(defer)}把她抱起来并带回了狂王的城堡。`,
+    );
     EraChara.get(atker).cflag.state = 9;
     return 1;
   }
   if (EraChara.get(atker).base.stamina <= 300 && crazy) {
     era.print(`${chara_name(atker)}感觉到生命垂危，投降求饶了。`);
-    era.print(`${chara_name(defer)}把她绑起来并带回了狂王的城堡。`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `${chara_name(defer)}把她绑起来并带回了狂王的城堡。`,
+    );
     EraChara.get(atker).cflag.state = 9;
     return 1;
   }
   if (EraChara.get(atker).base.willpower <= 0 && crazy) {
     era.print(`${chara_name(atker)}失去了战意，丢掉武器投降了。`);
-    era.print(`${chara_name(defer)}把她绑起来并带回了狂王的城堡。`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `${chara_name(defer)}把她绑起来并带回了狂王的城堡。`,
+    );
     EraChara.get(atker).cflag.state = 9;
     return 1;
   }
@@ -101,15 +104,17 @@ async function death_check4(atker, defer) {
   }
   if (EraChara.get(atker).base.stamina <= 300) {
     era.print(`${chara_name(atker)}感觉到生命垂危，投降求饶了。`);
-    era.print(`${chara_name(defer)}怜悯着倒下的她，把她赶到了堡垒外。`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `${chara_name(defer)}怜悯着倒下的她，把她赶到了堡垒外。`,
+    );
     EraChara.get(atker).cflag.state = 0;
     return 1;
   }
   if (EraChara.get(atker).base.willpower <= 0) {
     era.print(`${chara_name(atker)}失去了战意，丢掉武器投降了。`);
-    era.print(`${chara_name(defer)}怜悯着倒下的她，把她赶到了堡垒外。`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `${chara_name(defer)}怜悯着倒下的她，把她赶到了堡垒外。`,
+    );
     EraChara.get(atker).cflag.state = 0;
     return 1;
   }
@@ -130,8 +135,7 @@ async function arcana_battle(atker, defer, rand, move_ctx = {}) {
 
   // 開場演出（FLAG:5 位 5 详细战斗显示）
   if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-    era.print('* 一对一单挑！*');
-    await era.waitAnyKey();
+    await era.printAndWait('* 一对一单挑！*');
     era.drawLine();
   }
 
@@ -169,15 +173,13 @@ async function arcana_battle(atker, defer, rand, move_ctx = {}) {
       era.print(
         `攻击${EraChara.get(atker).cflag.attack} 防御${EraChara.get(atker).cflag.defense}`,
       );
-      era.print('VS');
-      await era.waitAnyKey();
+      await era.printAndWait('VS');
       era.print(chara_name(defer));
       era.print('HP');
       era.print('气力');
-      era.print(
+      await era.printAndWait(
         `攻击${EraChara.get(defer).cflag.attack} 防御${EraChara.get(defer).cflag.defense}`,
       );
-      await era.waitAnyKey();
     }
 
     // 先制（旧処理の場所）——只剩显示检查内的一条 DRAWLINE

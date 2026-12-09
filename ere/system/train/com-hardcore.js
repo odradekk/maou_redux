@@ -1474,11 +1474,9 @@ async function com87({ target, player }) {
 
     const v = PIERCING_INSTALL_V[p];
     judge_tail(parts, state.a, v);
-    era.print(parts.join(''));
-    await era.waitAnyKey();
+    await era.printAndWait(parts.join(''));
     if (state.a < v) {
-      era.print('激烈的抵抗，没能装上。');
-      await era.waitAnyKey();
+      await era.printAndWait('激烈的抵抗，没能装上。');
       return 0;
     }
   }
@@ -1826,8 +1824,7 @@ async function equip_com89() {
     }
 
     if (e) {
-      era.print('(善恶值减少:-1)');
-      await era.waitAnyKey();
+      await era.printAndWait('(善恶值减少:-1)');
       karma(target, -1);
     }
   }

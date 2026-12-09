@@ -613,8 +613,12 @@ test('NTR_PLAY：特别服装和私处封印均能独立进入肛交影像', asy
     await current.ntr.ntr_play(17, seq([]));
     assert.equal(current.fixture.store.get('juel:17:2'), 2000);
     assert.equal(current.fixture.store.get('juel:17:5'), 2500);
+    // 早退支不触达 ntr_play 末尾的裸 waitAnyKey（无新输出 → 记为 waited:false）；
+    // 夹具自 #842 起把 printAndWait 的内部等待也记进 waits，故以「有没有未
+    // 真等的等待」代替原来的「有没有显式 waitAnyKey」区分
     assert(
-      !current.fixture.inputs_consumed.some(({ api }) => api === 'waitAnyKey'),
+      !current.fixture.waits.some((wait) => !wait.waited),
+      '早退分支不触达末尾的裸等键',
     );
   }
 
@@ -660,9 +664,9 @@ test('NTR_PLAY：破处与兽交影像的全部数值和早退行为可观测', 
   assert.equal(virgin.fixture.store.get('cflag:17:15'), 105);
   assert.equal(virgin.fixture.store.get('talent:17:280'), 1);
   assert.equal(virgin.fixture.store.get('cstr:17:17'), '狂王的纹章');
-  assert(
-    !virgin.fixture.inputs_consumed.some(({ api }) => api === 'waitAnyKey'),
-  );
+  // 早退支不触达 ntr_play 末尾的裸 waitAnyKey（#842 起用 waited 标记区分，
+  // 见上一处同款断言的说明）
+  assert(!virgin.fixture.waits.some((wait) => !wait.waited));
 
   for (const [man, config, vaginal, anal, inner] of [
     [0, 0, 20, 0, 0],
@@ -685,9 +689,9 @@ test('NTR_PLAY：破处与兽交影像的全部数值和早退行为可观测', 
     assert.equal(current.fixture.store.get('juel:17:1') || 0, man ? 0 : 4000);
     assert.equal(current.fixture.store.get('juel:17:5'), 5000);
     assert.equal(current.fixture.store.get('cflag:17:106') || 0, inner);
-    assert(
-      !current.fixture.inputs_consumed.some(({ api }) => api === 'waitAnyKey'),
-    );
+    // 早退支不触达 ntr_play 末尾的裸 waitAnyKey（#842 起用 waited 标记区分，
+    // 见本文件前两处同款断言的说明）
+    assert(!current.fixture.waits.some((wait) => !wait.waited));
   }
 });
 

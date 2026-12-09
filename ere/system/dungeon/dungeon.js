@@ -874,8 +874,7 @@ async function dungeon_battle_hero(ctx) {
     // 无敌人开关（FLAG:5 & 16）或战斗未发生：
     // 経験値増加（CFLAG:MASTER:9 魔王等级，MASTER 恒角色 0）
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-      era.print('因为没有敌人所以进行了训练。（经验值增加）');
-      await era.waitAnyKey();
+      await era.printAndWait('因为没有敌人所以进行了训练。（经验值增加）');
     }
     EraChara.get(arg0).exp.battle_exp += EraChara.get(0).cflag.level;
     if (ctx.sidea > 0) {
@@ -915,8 +914,7 @@ async function dungeon_hero_fight(ctx) {
       (ctx.sidea > 0 || ctx.sideb > 0)
     ) {
       era.print(`${leader_name}背叛了同伴，开始透露她们的位置。`);
-      era.print('带着谄媚的神情出卖着同伴，拼死地乞求着饶命……');
-      await era.waitAnyKey();
+      await era.printAndWait('带着谄媚的神情出卖着同伴，拼死地乞求着饶命……');
       if (ctx.sidea > 0 && EraChara.get(ctx.sidea).cflag.state === 2) {
         EraChara.get(ctx.sidea).cflag.state = 0;
       }
@@ -969,8 +967,7 @@ async function dungeon_betrayal(ctx) {
     await get_down_enemy(arg0);
     if (ctx.sidea > 0 || ctx.sideb > 0) {
       era.print(`${leader_name}背叛了同伴，开始透露她们的位置。`);
-      era.print('似乎想把同伴当成投诚的礼物……');
-      await era.waitAnyKey();
+      await era.printAndWait('似乎想把同伴当成投诚的礼物……');
       if (ctx.sidea > 0 && EraChara.get(ctx.sidea).cflag.state === 2) {
         EraChara.get(ctx.sidea).cflag.state = 0;
       }
@@ -1031,8 +1028,7 @@ async function dungeon_battle_campaign(ctx) {
   if (ctx.no_battle > 0) {
     // 戦闘未発生フラグ
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-      era.print('因没有敌人而自己进行了训练（经验值增加）');
-      await era.waitAnyKey();
+      await era.printAndWait('因没有敌人而自己进行了训练（经验值增加）');
     }
     EraChara.get(arg0).exp.battle_exp += EraChara.get(0).cflag.level;
     if (ctx.sidea > 0) {
@@ -1134,8 +1130,7 @@ async function dungeon_training(ctx) {
     EraChara.get(0).cflag.level > 0
   ) {
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-      era.print(`${leader_name}和怪物们进行了训练（经验值增加）`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${leader_name}和怪物们进行了训练（经验值增加）`);
     }
     EraChara.get(arg0).exp.battle_exp += EraChara.get(0).cflag.level;
     // 訓練行動と合わせて1.5倍に増加（CFLAG:500 == 5）
@@ -1151,8 +1146,7 @@ async function dungeon_training(ctx) {
   ) {
     // 迎撃時の訓練行動
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-      era.print(`${leader_name}和怪物们进行了训练（经验值增加）`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${leader_name}和怪物们进行了训练（经验值增加）`);
     }
     EraChara.get(arg0).exp.battle_exp += EraChara.get(0).cflag.level;
   }
@@ -1168,59 +1162,49 @@ async function dungeon_key_search(ctx) {
     EraChara.get(arg0).cflag.chastity_key_found === 0
   ) {
     era.println();
-    era.print(
+    await era.printAndWait(
       `探索${mapc}的时候，在洞穴角落里发现了发光的东西。${leader_name}在意地把它捡起来了。`,
     );
-    await era.waitAnyKey();
     // ELSEIF 链（RAND:2 掷选，首个命中后短路）——每个分支条件
     // 字面相同（RAND:2 == 0），ere 侧以顺序 if + 提前收尾等价改写：掷中
     // 即打印读键并结束，未掷中继续掷下一分支（与 ELSEIF 短路同语义）
     if (rand_n(2) === 0) {
-      era.print(
+      await era.printAndWait(
         `………是个旧奖章么，这种东西没有价值啊。${leader_name}把它丢掉了。`,
       );
-      await era.waitAnyKey();
     } else {
       if (rand_n(2) === 0) {
-        era.print(
+        await era.printAndWait(
           `………是个被压坏了的戒指么，想必是哪个被怪物袭击的牺牲者的吧。${leader_name}把它丢掉了。`,
         );
-        await era.waitAnyKey();
       } else {
         if (rand_n(2) === 0) {
-          era.print(
+          await era.printAndWait(
             `………罐头的盖子么，这种东西没有价值啊。${leader_name}把它丢掉了。`,
           );
-          await era.waitAnyKey();
         } else {
           if (rand_n(2) === 0) {
-            era.print(
+            await era.printAndWait(
               `………金属片啊，想必是铠甲或者盾牌的碎片吧。${leader_name}把它丢掉了。`,
             );
-            await era.waitAnyKey();
           } else {
             if (rand_n(2) === 0) {
-              era.print('………注意到有细细的线连着诱导陷阱的机关！');
-              await era.waitAnyKey();
-              era.print(
+              await era.printAndWait('………注意到有细细的线连着诱导陷阱的机关！');
+              await era.printAndWait(
                 `但是机关却没有发动，似乎是时间久远已经坏掉了。${leader_name}咒骂着把它丢掉了。`,
               );
-              await era.waitAnyKey();
             } else {
               if (rand_n(2) === 0) {
-                era.print(
+                await era.printAndWait(
                   `………是脏了的钻戒吗。但是对${leader_name}来说，完全是多余的东西。`,
                 );
-                await era.waitAnyKey();
               } else {
-                era.print(
+                await era.printAndWait(
                   `………没有看错，是那时候被${chara_name(0)}丢掉的贞操带钥匙。${leader_name}终于找到了贞操带钥匙！`,
                 );
-                await era.waitAnyKey();
-                era.print(
+                await era.printAndWait(
                   `${leader_name}带着陶醉的神情，郑重地把它放到怀里了………（${leader_name}拿着贞操带钥匙）`,
                 );
-                await era.waitAnyKey();
                 EraChara.get(arg0).cflag.chastity_key_found = 1; // CFLAG:50 = 1（event 属主门面）
               }
             }
@@ -1406,20 +1390,18 @@ async function dungeon_rest_phase(ctx) {
   // 勇者に紛れ込んだ奴隷が暗躍します（同伴是迎击奴隶 3 时，
   // 熟睡后对同伴降善恶值
   if (ctx.sidea > 0 && EraChara.get(ctx.sidea).cflag.state === 3) {
-    era.print(
+    await era.printAndWait(
       `${chara_name(ctx.sidea)}在大家都熟睡后开始了奇妙的仪式……（同伴的善良值-1）`,
     );
-    await era.waitAnyKey();
     karma(arg0, -1);
     if (ctx.sideb > 0) {
       karma(ctx.sideb, -1);
     }
   }
   if (ctx.sideb > 0 && EraChara.get(ctx.sideb).cflag.state === 3) {
-    era.print(
+    await era.printAndWait(
       `${chara_name(ctx.sideb)}在大家都熟睡后开始了奇妙的仪式……（同伴的善良值-1）`,
     );
-    await era.waitAnyKey();
     karma(arg0, -1);
     if (ctx.sidea > 0) {
       karma(ctx.sidea, -1);
@@ -1461,8 +1443,7 @@ async function dungeon_rest_phase(ctx) {
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.println();
       era.drawLine();
-      era.print(`${leader_name}躲起来休息。`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${leader_name}躲起来休息。`);
       era.drawLine();
       era.println();
     }

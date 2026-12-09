@@ -329,8 +329,7 @@ async function settle_in_train_window(target_pool) {
       const name = era.get(`callname:${cid}:-1`) ?? '';
       era.print(`${name}手上的粉红色戒指发出诡异的粉色光芒`);
       era.print(`戒指的魔力永久地改变了${name}的身体和心灵`);
-      era.print(`${name}身体变得敏感，心中充满了欲望。`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${name}身体变得敏感，心中充满了欲望。`);
       EraChara.get(cid).talent.set(73, 1); // TALENT:A:73 = 1
       if ((EraChara.get(cid).jewel.get(5) || 0) < 10000) {
         EraChara.get(cid).jewel.add(5, Math.floor(fall_ring / 2)); // 按等级欲情
@@ -344,8 +343,7 @@ async function settle_in_train_window(target_pool) {
     ) {
       const name = era.get(`callname:${cid}:-1`) ?? '';
       era.print(`${name}手上的粉红色戒指发出诡异的粉色光芒`);
-      era.print(`${name}对情欲的渴求变的更强了。`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${name}对情欲的渴求变的更强了。`);
       if ((EraChara.get(cid).jewel.get(5) || 0) < 10000) {
         EraChara.get(cid).jewel.add(5, Math.floor(fall_ring / 2));
       }
@@ -353,10 +351,9 @@ async function settle_in_train_window(target_pool) {
       const name = era.get(`callname:${cid}:-1`) ?? '';
       era.print(`${name}手上的粉红色戒指发出诡异的粉色光芒`);
       era.print(`然而戒指的魔力对${name}完全没有产生任何效果`);
-      era.print(
+      await era.printAndWait(
         `${name}用不屑的眼神看了一眼戒指，「在黑暗的地方大概还能照明用吧。」`,
       );
-      await era.waitAnyKey();
     }
 
     // 攻击/防御增加的装备效果（W:8 = 7/8）已并入 weapon_restore，本档不重复结算
@@ -449,10 +446,9 @@ async function settle_in_train_window(target_pool) {
         era.print(`${name}手上的灰色戒指发出奇异的魔法波动`);
         era.print(`一个声音在${name}的脑内不断重复，服从……服从……服从……`);
         era.print(`然而${name}凭借自己强大的意志力无视了戒指的魔法`);
-        era.print(
+        await era.printAndWait(
           `${name}用不屑的眼神看了一眼戒指，「看起来倒是还挺漂亮的。」`,
         );
-        await era.waitAnyKey();
       } else if (
         brainwash > 0 &&
         EraChara.get(cid).cflag.get(1) === 2 &&
@@ -465,8 +461,7 @@ async function settle_in_train_window(target_pool) {
         era.print(
           `${name}的眼神变得空洞，完全忘记了讨伐魔王的事情，自动向魔王的士兵投降了。`,
         );
-        era.print(`${name}成了魔王的俘虏。`);
-        await era.waitAnyKey();
+        await era.printAndWait(`${name}成了魔王的俘虏。`);
         EraChara.get(cid).cflag.set(506, 1); // CFLAG:506 = 1
         EraChara.get(cid).cflag.set(507, 0); // CFLAG:507 = 0
         party_del(cid);
@@ -479,8 +474,7 @@ async function settle_in_train_window(target_pool) {
         const name = era.get(`callname:${cid}:-1`) ?? '';
         era.print(`${name}手上的灰色戒指发出奇异的魔法波动`);
         era.print(`一个声音在${name}的脑内不断重复，服从……服从……服从……`);
-        era.print(`${name}对魔王的顺从程度增加了`);
-        await era.waitAnyKey();
+        await era.printAndWait(`${name}对魔王的顺从程度增加了`);
         EraChara.get(cid).abl.set(10, EraChara.get(cid).abl.get(10) + 1); // ABL:A:10 += 1
       } else if (
         brainwash > 0 &&
@@ -489,8 +483,9 @@ async function settle_in_train_window(target_pool) {
       ) {
         const name = era.get(`callname:${cid}:-1`) ?? '';
         era.print(`${name}手上的灰色戒指发出奇异的魔法波动`);
-        era.print(`但是戒指的魔力似乎不足以再提升${name}的顺从程度了。`);
-        await era.waitAnyKey();
+        await era.printAndWait(
+          `但是戒指的魔力似乎不足以再提升${name}的顺从程度了。`,
+        );
       }
     }
 
@@ -659,10 +654,8 @@ async function settle_in_train_window(target_pool) {
   // -10）即战役失败。播报文案写「体力耗尽」，判定用的是气力（BASE:MASTER:1
   // ——文案与判定变量的这一不一致按现状保留。
   if (era_flag.hero_campaign_active >= 1 && EraChara.get(0).base.get(1) <= 0) {
-    era.print(`***${chara_name(0)}的体力耗尽了***`);
-    await era.waitAnyKey();
-    era.print('战役结束了');
-    await era.waitAnyKey();
+    await era.printAndWait(`***${chara_name(0)}的体力耗尽了***`);
+    await era.printAndWait('战役结束了');
     era_flag.hero_campaign_active = 0;
     EraChara.get(0).base.set(1, 1);
     for (const cid of era.getAddedCharacters()) {
@@ -729,8 +722,7 @@ async function decay_invasion_degree(region, spec) {
     if (spec.degree() > 0) {
       spec.write(spec.degree() - default_rand(100));
       era.print(spec.resist_text);
-      era.print(spec.lost_text);
-      await era.waitAnyKey(); // PRINTW 的读键
+      await era.printAndWait(spec.lost_text); // PRINTW 的读键
       if (spec.degree() < 0) {
         spec.write(0);
       }
@@ -741,8 +733,7 @@ async function decay_invasion_degree(region, spec) {
     if (spec.degree() > 100) {
       spec.write(spec.degree() - default_rand(100));
       era.print(spec.reconquer_resist_text);
-      era.print(spec.reconquer_lost_text);
-      await era.waitAnyKey();
+      await era.printAndWait(spec.reconquer_lost_text);
       if (spec.degree() < 100) {
         spec.write(100);
       }

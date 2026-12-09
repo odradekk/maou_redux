@@ -247,8 +247,7 @@ async function comseq_register() {
   era.drawLine();
   await comseq_show();
   era.drawLine();
-  era.print('调教菜单登录完毕'); // PRINTW（print + 等键——夹具对等待
-  await era.waitAnyKey(); // 的观测统一走 waitAnyKey，PRINTW 的既有约定
+  await era.printAndWait('调教菜单登录完毕'); // 的观测统一走 waitAnyKey，PRINTW 的既有约定 // PRINTW（print + 等键——夹具对等待
   era_tflag.set(204, 0);
   return 0;
 }
@@ -292,8 +291,7 @@ async function comseq_train() {
   era.drawLine();
   await comseq_show();
   era.drawLine();
-  era.print('开始自动执行调教指令'); // PRINTFORMW（print + 等键）
-  await era.waitAnyKey();
+  await era.printAndWait('开始自动执行调教指令'); // PRINTFORMW（print + 等键）
   era_tflag.set(224, COMSEQ_ACTIVE);
   const prevcom_saved = era_flag.prevcom; // PREVCOM 待避（只存不改）
   const length = era_flag.order_menu_length;
@@ -321,8 +319,7 @@ async function comseq_train() {
     era_tflag.set(224, 0); // 不可实行 → 旗标复位
     // PRINTL（整行自成一行，不补空行——）；这条报文没有后续结算输出
     // 尾部补等键，保证下一轮回合画面换屏时它已被按键确认（ADR-0009）
-    era.print('所登录的指令目前无法实行');
-    await era.waitAnyKey();
+    await era.printAndWait('所登录的指令目前无法实行');
   }
   era_flag.prevcom = prevcom_saved; // PREVCOM 恢复
   return pending;

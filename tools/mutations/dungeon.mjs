@@ -493,9 +493,9 @@ export default [
   {
     desc: 'M628 osioski 电椅刑恍惚分支的屈服点数删（JUEL:6 加算）',
     file: 'ere/system/dungeon/dungeon-after.js',
-    find: '      era.print(`屈服点数+${local11}`);\n      await era.waitAnyKey();\n      EraChara.get(cid).jewel.submission += local11; // JUEL:6 屈服\n    } else {\n      era.print(`${name}哭叫着，在电击的痛苦中漏出了小便。`);',
+    find: '      await era.printAndWait(`屈服点数+${local11}`);\n      EraChara.get(cid).jewel.submission += local11; // JUEL:6 屈服\n    } else {\n      await era.printAndWait(`${name}哭叫着，在电击的痛苦中漏出了小便。`);',
     replace:
-      '      era.print(`屈服点数+${local11}`);\n      await era.waitAnyKey();\n      // 变异：屈服加算删\n    } else {\n      era.print(`${name}哭叫着，在电击的痛苦中漏出了小便。`);',
+      '      await era.printAndWait(`屈服点数+${local11}`);\n      // 变异：屈服加算删\n    } else {\n      era.print(`${name}哭叫着，在电击的痛苦中漏出了小便。`);',
     tests: ['dungeon-after'],
     must_mention: '屈服点数 400',
   },
@@ -1608,9 +1608,9 @@ export default [
   {
     desc: 'M6860 野狗私处经验写到肛门经验',
     file: 'ere/system/dungeon/monster-play.js',
-    find: '  EraChara.get(cid).exp.vagina_exp += y; // EXP:A:0 = 私处经验\n  await print_wait(`兽奸经验+${y}`);\n  EraChara.get(cid).exp.bestiality_exp += y; // EXP:A:56 = 兽奸经验\n  EraChara.get(cid).cflag.dog_vaginal_ejaculation += y;',
+    find: '  EraChara.get(cid).exp.vagina_exp += y; // EXP:A:0 = 私处经验\n  await era.printAndWait(`兽奸经验+${y}`);\n  EraChara.get(cid).exp.bestiality_exp += y; // EXP:A:56 = 兽奸经验\n  EraChara.get(cid).cflag.dog_vaginal_ejaculation += y;',
     replace:
-      '  EraChara.get(cid).exp.anal_exp += y; // 变异：写错经验\n  await print_wait(`兽奸经验+${y}`);\n  EraChara.get(cid).exp.bestiality_exp += y; // EXP:A:56 = 兽奸经验\n  EraChara.get(cid).cflag.dog_vaginal_ejaculation += y;',
+      '  EraChara.get(cid).exp.anal_exp += y; // 变异：写错经验\n  await era.printAndWait(`兽奸经验+${y}`);\n  EraChara.get(cid).exp.bestiality_exp += y; // EXP:A:56 = 兽奸经验\n  EraChara.get(cid).cflag.dog_vaginal_ejaculation += y;',
     tests: ['monster-play'],
     must_mention: '野狗、魔兽与马分支',
   },
@@ -1653,17 +1653,18 @@ export default [
   {
     desc: 'M6865 兽人两种结算分支反转',
     file: 'ere/system/dungeon/monster-play.js',
-    find: '  await print_wait(greetings[rand(5)]);\n  if (rand(2) === 0) {',
-    replace: '  await print_wait(greetings[rand(5)]);\n  if (rand(2) !== 0) {',
+    find: '  await era.printAndWait(greetings[rand(5)]);\n  if (rand(2) === 0) {',
+    replace:
+      '  await era.printAndWait(greetings[rand(5)]);\n  if (rand(2) !== 0) {',
     tests: ['monster-play'],
     must_mention: '兽人分支按第二骰',
   },
   {
     desc: 'M6866 兽人口交经验写错槽',
     file: 'ere/system/dungeon/monster-play.js',
-    find: "    EraChara.get(cid).exp.oral_exp += y; // EXP:A:22 = 口交经验\n    EraChara.get(cid).exp.semen_exp += y; // EXP:A:20 = 精液经验\n  } else {\n    await print_wait('『大家，一起向魔王大人齐射…！』');",
+    find: "    EraChara.get(cid).exp.oral_exp += y; // EXP:A:22 = 口交经验\n    EraChara.get(cid).exp.semen_exp += y; // EXP:A:20 = 精液经验\n  } else {\n    await era.printAndWait('『大家，一起向魔王大人齐射…！』');",
     replace:
-      "    EraChara.get(cid).exp.service_pleasure_exp += y; // 变异：写错经验\n    EraChara.get(cid).exp.semen_exp += y; // EXP:A:20 = 精液经验\n  } else {\n    await print_wait('『大家，一起向魔王大人齐射…！』');",
+      "    EraChara.get(cid).exp.service_pleasure_exp += y; // 变异：写错经验\n    EraChara.get(cid).exp.semen_exp += y; // EXP:A:20 = 精液经验\n  } else {\n    await era.printAndWait('『大家，一起向魔王大人齐射…！』');",
     tests: ['monster-play'],
     must_mention: '兽人分支按第二骰',
   },
@@ -1714,9 +1715,9 @@ export default [
   {
     desc: 'M6872 男魔族两种结算分支反转',
     file: 'ere/system/dungeon/monster-play.js',
-    find: "  await print_wait('『真，真的可以吗！？魔王大人！…真不敢相信…』');\n  if (rand(2) === 0) {",
+    find: "  await era.printAndWait('『真，真的可以吗！？魔王大人！…真不敢相信…』');\n  if (rand(2) === 0) {",
     replace:
-      "  await print_wait('『真，真的可以吗！？魔王大人！…真不敢相信…』');\n  if (rand(2) !== 0) {",
+      "  await era.printAndWait('『真，真的可以吗！？魔王大人！…真不敢相信…』');\n  if (rand(2) !== 0) {",
     tests: ['monster-play'],
     must_mention: '妖精、巨人、男女魔族',
   },
@@ -1731,8 +1732,8 @@ export default [
   {
     desc: 'M6874 食脑魔错误消费死代码随机数',
     file: 'ere/system/dungeon/monster-play.js',
-    find: '  void rand;\n  await print_wait',
-    replace: '  rand(40); // 变异：执行死代码随机数\n  await print_wait',
+    find: '  void rand;\n  await era.printAndWait',
+    replace: '  rand(40); // 变异：执行死代码随机数\n  await era.printAndWait',
     tests: ['monster-play'],
     must_mention: '食脑魔保留无条件返回',
   },

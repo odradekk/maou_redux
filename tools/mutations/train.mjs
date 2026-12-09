@@ -1188,21 +1188,9 @@ export default [
   {
     desc: 'M843 GET_EXP_BENKI_MENU 的正常位私处经验删（EXP:0 不写）',
     file: 'ere/system/train/benki.js',
-    find: `get_palam[7] += Math.floor(play / 3); // 正常位/後背位/対面座位/背面座位
-      get_palam[1] += play;
-      era.print(\`私处经验+\${Math.floor(play / 10)}\`);
-      await era.waitAnyKey(); // 输出后等键
-      EraChara.get(arg0).exp.set(
-        0,
-        EraChara.get(arg0).exp.get(0) + Math.floor(play / 10),
-      );
-      break;`,
-    replace: `      get_palam[7] += Math.floor(play / 3); // 正常位/後背位/対面座位/背面座位
-      get_palam[1] += play;
-      era.print(\`私处经验+\${Math.floor(play / 10)}\`);
-      await era.waitAnyKey(); // 输出后等键
-      // 变异：私处经验写删
-      break;`,
+    find: 'get_palam[7] += Math.floor(play / 3); // 正常位/後背位/対面座位/背面座位\n      get_palam[1] += play;\n      await era.printAndWait(`私处经验+${Math.floor(play / 10)}`); // 输出后等键\n      EraChara.get(arg0).exp.set(\n        0,\n        EraChara.get(arg0).exp.get(0) + Math.floor(play / 10),\n      );\n      break;',
+    replace:
+      '      get_palam[7] += Math.floor(play / 3); // 正常位/後背位/対面座位/背面座位\n      get_palam[1] += play;\n      await era.printAndWait(`私处经验+${Math.floor(play / 10)}`); // 输出后等键\n      // 变异：私处经验写删\n      break;',
     tests: ['benki'],
     must_mention: '私处经验写',
   },
@@ -1757,15 +1745,7 @@ export default [
   {
     desc: 'M996 com111 史莱姆/贞操带徒手检查删（剥ぎ取れない支直落 L:0 撕破）',
     file: 'ere/system/train/com-cloth.js',
-    find: `    if (
-      result === 10 &&
-      worn(target) & CLOTH_BIT.SPECIAL &&
-      (special_type(target) === 11 || special_type(target) === 79)
-    ) {
-      era.print(\`\${clothtype_special_text(target)}被徒手撕破了。\`);
-      await era.waitAnyKey();
-      return 0;
-    }`,
+    find: '    if (\n      result === 10 &&\n      worn(target) & CLOTH_BIT.SPECIAL &&\n      (special_type(target) === 11 || special_type(target) === 79)\n    ) {\n      await era.printAndWait(`${clothtype_special_text(target)}被徒手撕破了。`);\n      return 0;\n    }',
     replace: `    // 变异：徒手检查整块删（直落 L:0 撕破）`,
     tests: ['com-cloth'],
     must_mention: '撕不动直接退出',
@@ -1773,7 +1753,7 @@ export default [
   {
     desc: 'M997 com111 撕完全裸收尾删（不退出改重绘菜单）',
     file: 'ere/system/train/com-cloth.js',
-    find: "    if (worn(target) === 0) {\n      era.print('（已经全裸，撕无可撕）');\n      // 前一条提示已结束当前行，此处再输出一个空行\n      era.print('');\n      await era.waitAnyKey();\n      return 0;\n    }",
+    find: "    if (worn(target) === 0) {\n      era.print('（已经全裸，撕无可撕）');\n      // 前一条提示已结束当前行，此处再输出一个空行\n      await era.printAndWait('');\n      return 0;\n    }",
     replace: `    // 变异：全裸收尾删`,
     tests: ['com-cloth'],
     must_mention: '撕完全裸 → RETURN 0',
@@ -2515,9 +2495,9 @@ export default [
   {
     desc: 'M1025 com201 的 999 暂时放过改 RETURN 1',
     file: 'ere/system/train/com-colosseum.js',
-    find: '      await era.waitAnyKey();\n      return 0;\n    } else {\n      continue;',
+    find: '      await era.printAndWait(\n        `${chara_name(MASTER)}叫${chara_name(assi)}退下了……`,\n      );\n      return 0;\n    } else {\n      continue; // GOTO INPUT_LOOP_0（引擎层拒收代位，防御性保留）',
     replace:
-      '      await era.waitAnyKey();\n      return 1; // 变异：放过不作废回合\n    } else {\n      continue;',
+      '      await era.printAndWait(\n        `${chara_name(MASTER)}叫${chara_name(assi)}退下了……`,\n      );\n      return 1; // 变异：放过不作废回合\n    } else {\n      continue; // GOTO INPUT_LOOP_0（引擎层拒收代位，防御性保留）',
     tests: ['com-colosseum'],
     must_mention: '暂时放过 RETURN 0',
   },
@@ -3048,9 +3028,9 @@ export default [
   {
     desc: 'M1279 BEFORETRAIN: 省略设定早退失效（FLAG:6&1 不再返回 0）（#218）',
     file: 'ere/event/event-beforetrain.js',
-    find: '  // 調教テキスト省略設定の場合 (FLAG:6 & 1)\n  if ((era_flag.train_text_omitted || 0) & 1) {\n    era.print(`${target_name}的第${train_count}次调教开始了。`);\n    await era.waitAnyKey();\n    return 0;\n  }',
+    find: '  // 調教テキスト省略設定の場合 (FLAG:6 & 1)\n  if ((era_flag.train_text_omitted || 0) & 1) {\n    await era.printAndWait(`${target_name}的第${train_count}次调教开始了。`);\n    return 0;\n  }',
     replace:
-      '  // 变异：省略设定不早退\n  if ((era_flag.train_text_omitted || 0) & 1) {\n    era.print(`${target_name}的第${train_count}次调教开始了。`);\n    await era.waitAnyKey();\n  }',
+      '  // 变异：省略设定不早退\n  if ((era_flag.train_text_omitted || 0) & 1) {\n    await era.printAndWait(`${target_name}的第${train_count}次调教开始了。`);\n  }',
     tests: ['event-beforetrain'],
     must_mention: '省略设定（FLAG:6 & 1）只输出一句并返回 0',
   },
@@ -9797,9 +9777,9 @@ export default [
   {
     desc: 'M12052 COM_REGISTER「无法实行」行之后补回空行（提示行是整行输出）',
     file: 'ere/system/train/com-register.js',
-    find: "    era.print('所登录的指令目前无法实行');",
+    find: "    await era.printAndWait('所登录的指令目前无法实行');",
     replace:
-      "    era.print('所登录的指令目前无法实行'); // PRINTL\n    era.println(); // 变异：无法实行行之后补回空行",
+      "    await era.printAndWait('所登录的指令目前无法实行'); // PRINTL\n    era.println(); // 变异：无法实行行之后补回空行",
     tests: ['com-register'],
     must_mention: '拒绝文案之后不得补空行',
   },
@@ -9848,16 +9828,16 @@ export default [
   {
     desc: 'M12058 com73 剪发菜单前的真空行移出 >100 分支（短发路径本应跳过它）',
     file: 'ere/system/train/com-assistant.js',
-    find: "    // 这条空行输出只在长发路径可达——短发（TALENT:302 ≤ 100）时整个\n    // 剪发菜单被跳过，故放在 >100 分支里\n    era.print('');\n  }\n\n  for (;;) {\n    era.print(`把${t_name}的头发弄成什么样子？`);",
+    find: '    // 这条空行输出只在长发路径可达——短发（TALENT:302 ≤ 100）时整个\n    // 剪发菜单被跳过，故放在 >100 分支里\n    era.println();\n  }\n\n  for (;;) {\n    era.print(`把${t_name}的头发弄成什么样子？`);',
     replace:
-      "  }\n  era.print(''); // 变异：真空行移出 >100 分支（短发也落空行）\n  for (;;) {\n    era.print(`把${t_name}的头发弄成什么样子？`);",
+      '  }\n  era.println(); // 变异：真空行移出 >100 分支（短发也落空行）\n  for (;;) {\n    era.print(`把${t_name}的头发弄成什么样子？`);',
     tests: ['com-assistant'],
     must_mention: '短发时菜单之前没有空行',
   },
   {
     desc: 'M12059 com73 剪发菜单前的真空行删除（它是真行，删掉即少一行）',
     file: 'ere/system/train/com-assistant.js',
-    find: "    // 这条空行输出只在长发路径可达——短发（TALENT:302 ≤ 100）时整个\n    // 剪发菜单被跳过，故放在 >100 分支里\n    era.print('');",
+    find: '    // 这条空行输出只在长发路径可达——短发（TALENT:302 ≤ 100）时整个\n    // 剪发菜单被跳过，故放在 >100 分支里\n    era.println();',
     replace: '    // 变异：真空行删除',
     tests: ['com-assistant'],
     must_mention: '菜单之前是那次裸输出的真空行',
@@ -9866,7 +9846,7 @@ export default [
   {
     desc: 'M12046 run_benki 开头的真空行删除（函数开头的空内容输出是真行）',
     file: 'ere/system/train/benki.js',
-    find: "  // —— 空行 + 分隔线 ——\n  // 开头的空内容输出只收尾上一行（前一条输出已收行）→ 真空行\n  era.print('');",
+    find: '  // —— 空行 + 分隔线 ——\n  // 开头的空内容输出只收尾上一行（前一条输出已收行）→ 真空行\n  era.println();',
     replace: '  // 变异：:50 的真空行删除',
     tests: ['benki'],
     must_mention: '函数开头的真空行在场',
@@ -9874,7 +9854,7 @@ export default [
   {
     desc: 'M12047 run_benki 出口的真空行删除（空内容等键落在分隔线收行之后）',
     file: 'ere/system/train/benki.js',
-    find: "  // 出口：分隔线 + 空行等键 + TARGET 还原\n  era.drawLine();\n  // 这条空内容输出落在分隔线已收行之后 → 真空行 + 等键\n  era.print('');",
+    find: "  // 出口：分隔线 + 空行等键 + TARGET 还原\n  era.drawLine();\n  // 这条空内容输出落在分隔线已收行之后 → 真空行 + 等键\n  await era.printAndWait('');",
     replace: `  // 出口：分隔线 + 空行等键 + TARGET 还原
   era.drawLine();
   // 变异：真空行删除`,
@@ -9884,7 +9864,7 @@ export default [
   {
     desc: 'M12060 com111 撕破分支后的真空行删除（PRINTL 已收行）',
     file: 'ere/system/train/com-cloth.js',
-    find: "      // 前一条提示已结束当前行，此处再输出一个空行\n      era.print('');",
+    find: "      // 前一条提示已结束当前行，此处再输出一个空行\n      await era.printAndWait('');",
     replace: '      // 变异：:161 的真空行删除',
     tests: ['com-cloth'],
     must_mention: '那次裸输出的真空行',
@@ -9892,7 +9872,7 @@ export default [
   {
     desc: 'M12061 com110 菜单页的真空行删除（菜单已收行，它是真行）',
     file: 'ere/system/train/com-cloth.js',
-    find: "      // 移动到撕破衣服；菜单输出已经结束当前行，\n      // 此处再输出一个空行。\n      era.print('');",
+    find: '      // 移动到撕破衣服；菜单输出已经结束当前行，\n      // 此处再输出一个空行。\n      era.println();',
     replace: '      // 变异：:313 的真空行删除',
     tests: ['com-cloth'],
     must_mention: 'com111 菜单之前是那次裸输出的真空行',
@@ -9900,7 +9880,7 @@ export default [
   {
     desc: 'M12062 com110 撕破页的真空行删除（各分支输出已收行，它是真行）',
     file: 'ere/system/train/com-cloth.js',
-    find: "    era.print(''); // 各分支输出已结束当前行，再补一个空行",
+    find: '    era.println(); // 各分支输出已结束当前行，再补一个空行',
     replace: '    // 变异：:321 的真空行删除',
     tests: ['com-cloth'],
     must_mention: 'com110 重绘前有空行',
@@ -9916,7 +9896,7 @@ export default [
   {
     desc: 'M12064 passout 快感失神的真空行删除（台词行已收行）',
     file: 'ere/system/train/passout.js',
-    find: "        era.print('「噢哈啊啊啊啊啊啊啊！！…啊啊……哈……喔…♪」');\n      }\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.print('');",
+    find: "        era.print('「噢哈啊啊啊啊啊啊啊！！…啊啊……哈……喔…♪」');\n      }\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.println();",
     replace: `        era.print('「噢哈啊啊啊啊啊啊啊！！…啊啊……哈……喔…♪」');
       }
       // 变异：:244 的真空行删除`,
@@ -9926,7 +9906,7 @@ export default [
   {
     desc: 'M12065 passout 未醒分支的真空行删除（分支外的空内容输出）',
     file: 'ere/system/train/passout.js',
-    find: "    } else {\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.print('');",
+    find: '    } else {\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.println();',
     replace: `    } else {
       // 变异：:280 的真空行删除`,
     tests: ['passout'],
@@ -9935,7 +9915,7 @@ export default [
   {
     desc: 'M12066 com111 真空行删除（撕破分支已收行，它是真行）',
     file: 'ere/system/train/com-cloth.js',
-    find: "    era.print(''); // 撕破分支输出已结束当前行，再补一个空行",
+    find: '    era.println(); // 撕破分支输出已结束当前行，再补一个空行',
     replace: '    // 变异：:166 的真空行删除',
     tests: ['com-cloth'],
     must_mention: '那次裸输出的真空行',
@@ -9943,7 +9923,7 @@ export default [
   {
     desc: 'M12067 passout 苦痛失神的真空行删除（台词行已收行）',
     file: 'ere/system/train/passout.js',
-    find: "      // 恐怖失神\n      if (gagged()) {\n        era.print('「不行了～～～～！！！…放、放过……我……吧」');\n      }\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.print('');",
+    find: "      // 恐怖失神\n      if (gagged()) {\n        era.print('「不行了～～～～！！！…放、放过……我……吧」');\n      }\n      // 空内容输出落在上一行已收行之后 → 真空行\n      era.println();",
     replace: `      // 恐怖失神
       if (gagged()) {
         era.print('「不行了～～～～！！！…放、放过……我……吧」');
@@ -10477,9 +10457,8 @@ export default [
   {
     desc: 'M13001 ＜奴隶陷落＞行的等键删（五行统一 PRINTW 被破）',
     file: 'ere/system/train/com-colosseum.js',
-    find: `        era.print('＜奴隶陷落＞');
-        await era.waitAnyKey(); // PRINTW（五体统一等键）`,
-    replace: `        era.print('＜奴隶陷落＞');`,
+    find: "        await era.printAndWait('＜奴隶陷落＞'); // PRINTW（五体统一等键）",
+    replace: "        era.print('＜奴隶陷落＞'); // PRINTW（五体统一等键）",
     tests: ['com-colosseum'],
     must_mention: '202 同形对照',
   },
@@ -10652,11 +10631,8 @@ export default [
   {
     desc: 'M14519 「所登录的指令目前无法实行」等键删除（播报未读就被回合画面换屏清掉）',
     file: 'ere/system/train/com-register.js',
-    find: `    era.print('所登录的指令目前无法实行');
-    await era.waitAnyKey();
-  }`,
-    replace: `    era.print('所登录的指令目前无法实行');
-  }`,
+    find: "    await era.printAndWait('所登录的指令目前无法实行');\n  }",
+    replace: "    era.print('所登录的指令目前无法实行');\n  }",
     tests: ['com-register'],
     must_mention: 'comseq_train：拒绝播报在回合画面换屏前先经按键确认（#724）',
   },

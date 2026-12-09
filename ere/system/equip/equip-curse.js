@@ -99,19 +99,16 @@ async function remove_curse(w, cid, rng = default_rand) {
     EraChara.get(cid).talent.get(207) === 0 &&
     rng(3) === 0
   ) {
-    era.print(`${name}解咒失败了！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${name}解咒失败了！`);
     return 1;
   }
   // ELSEIF RAND:8 == 0 → 失败
   if (rng(8) === 0) {
-    era.print(`${name}解咒失败了！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${name}解咒失败了！`);
     return 1;
   }
 
-  era.print(`${name}解咒成功。`);
-  await era.waitAnyKey();
+  await era.printAndWait(`${name}解咒成功。`);
 
   // 解咒产物按 D = RAND:100 的阶梯换新识别号
   const d = rng(100);

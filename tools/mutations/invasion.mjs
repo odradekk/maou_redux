@@ -246,16 +246,17 @@ export default [
   {
     desc: 'M10328 无候选提示行改坏',
     file: 'ere/system/invasion/invasion-arcana-fort.js',
-    find: "era.print('*没有可以攻击的勇士*');",
-    replace: "era.print('*没有可以攻击的勇者*');",
+    find: "await era.printAndWait('*没有可以攻击的勇士*');",
+    replace: "await era.printAndWait('*没有可以攻击的勇者*');",
     tests: ['invasion-arcana-fort'],
     must_mention: '*没有可以攻击的勇士*',
   },
   {
     desc: 'M10329 四门全破的总结叙述文案改坏',
     file: 'ere/system/invasion/invasion-arcana-fort.js',
-    find: "era.print('圣灵骑士全部都被打倒了，四个据点也都被攻陷了。');",
-    replace: "era.print('圣灵骑士全部都被打倒了，四个据点都陷落了。');",
+    find: "await era.printAndWait('圣灵骑士全部都被打倒了，四个据点也都被攻陷了。');",
+    replace:
+      "await era.printAndWait('圣灵骑士全部都被打倒了，四个据点都陷落了。');",
     tests: ['invasion-arcana-fort'],
     must_mention: '圣灵骑士全部都被打倒了，四个据点也都被攻陷了。',
   },

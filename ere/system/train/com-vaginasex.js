@@ -516,8 +516,7 @@ async function com_after_vagina_sex(rand) {
   call_incest();
   if (tal(player, 1)) {
     EraChara.get(player).talent.set(1, 0); // （属主 train）
-    era.print('【童贞丧失】');
-    await era.waitAnyKey();
+    await era.printAndWait('【童贞丧失】');
     if (EraChara.get(player).cflag.get(15) === 0) {
       EraChara.get(player).cflag.set(15, cid + 1); // NO:TARGET + 1
       EraChara.get(player).cstr.set(3, chara_name(cid));
@@ -670,8 +669,7 @@ async function com_after_extra_sex() {
   call_incest();
   if (tal(player, 1)) {
     EraChara.get(player).talent.set(1, 0);
-    era.print('【童贞丧失】'); // 提示 使用简体
-    await era.waitAnyKey();
+    await era.printAndWait('【童贞丧失】'); // 提示 使用简体
     if (EraChara.get(player).cflag.get(15) === 0) {
       EraChara.get(player).cflag.set(15, cid + 1);
       EraChara.get(player).cstr.set(3, chara_name(cid));

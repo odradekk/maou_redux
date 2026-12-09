@@ -164,13 +164,11 @@ function render_dispatch_page(no_page, candidate_ids) {
 async function recruit_campaign_slave(rand, appearance) {
   // 前置校验
   if (EraChara.get(0).base.get(1) < 100) {
-    era.print('*气力不足！*');
-    await era.waitAnyKey();
+    await era.printAndWait('*气力不足！*');
     return;
   }
   if (era.getAddedCharacters().length > 80) {
-    era.print('*奴隶数已达上限，请处决几个*');
-    await era.waitAnyKey();
+    await era.printAndWait('*奴隶数已达上限，请处决几个*');
     return;
   }
   // 赤森奴隶=1 CALL RAND_CHARA_MAKE 赤森奴隶=0 —— campaign_slave
@@ -244,23 +242,19 @@ async function dispatch_campaign_slave(no_page) {
     }
     if ((EraChara.get(result).talent.get(talent_slot) || 0) === 0) {
       const slot_name = era.get(`talentname:${talent_slot}`) || '';
-      era.print(`无法派遣没有【${slot_name}】的奴隶`);
-      await era.waitAnyKey();
+      await era.printAndWait(`无法派遣没有【${slot_name}】的奴隶`);
       continue;
     }
     if (EraChara.get(result).talent.get(292)) {
-      era.print(`由于${chara_name(result)}是魔王之影而无法派遣`);
-      await era.waitAnyKey();
+      await era.printAndWait(`由于${chara_name(result)}是魔王之影而无法派遣`);
       continue;
     }
     if (EraChara.get(result).cflag.get(1) === 12) {
-      era.print(`${chara_name(result)}已经被派遣了`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${chara_name(result)}已经被派遣了`);
       continue;
     }
     if (EraChara.get(result).cflag.get(1) !== 0) {
-      era.print(`${chara_name(result)}当前无法被派遣`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${chara_name(result)}当前无法被派遣`);
       continue;
     }
     // 派遣：状态位 + 楼层/进度四个 CFLAG 重置
@@ -269,8 +263,7 @@ async function dispatch_campaign_slave(no_page) {
     EraChara.get(result).cflag.set(507, 0);
     EraChara.get(result).cflag.set(520, 0);
     EraChara.get(result).cflag.set(521, 1);
-    era.print(`派遣了${chara_name(result)}`);
-    await era.waitAnyKey();
+    await era.printAndWait(`派遣了${chara_name(result)}`);
   }
 }
 

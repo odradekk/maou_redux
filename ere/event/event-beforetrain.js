@@ -95,8 +95,7 @@ async function pritrain_message() {
   }
   // 調教テキスト省略設定の場合 (FLAG:6 & 1)
   if ((era_flag.train_text_omitted || 0) & 1) {
-    era.print(`${target_name}的第${train_count}次调教开始了。`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${target_name}的第${train_count}次调教开始了。`);
     return 0;
   }
 
@@ -110,7 +109,7 @@ async function pritrain_message() {
   // 初調教時
   if (train_count === 1) {
     first_train_kojo.opening({ ...kojo_dict(target), SHE: she(target) });
-    era.print(''); // 空行：开场句已收尾，此行补空行
+    era.println(); // 空行：开场句已收尾，此行补空行
 
     if ((era_flag.clothing_system || 0) !== 0) {
       pritrain_message_clothed(target);
@@ -120,7 +119,7 @@ async function pritrain_message() {
 
     if (EraChara.get(target).talent.get(23)) {
       // 容易好奇/好奇心
-      era.print(''); // 空行：好奇分支的对比句之前补空行
+      era.println(); // 空行：好奇分支的对比句之前补空行
       first_train_kojo.curiosity(kojo_dict(target));
     }
 
@@ -323,28 +322,25 @@ async function pritrain_message() {
   if (assi > 0) {
     const assi_name = chara_name(assi);
     const player_name = chara_name(era_flag.player);
-    era.print('');
+    era.println();
     if (
       EraChara.get(assi).talent.get(76) &&
       (EraChara.get(assi).abl.get(20) || 0) >= 3
     ) {
       // 淫乱 + 抖S气质>=3
-      era.print(
+      await era.printAndWait(
         `${player_name}的助手${assi_name}用舌头轻舔嘴唇，津津有味地看着${target_name}，好像在考虑如何凌辱${target_name}。`,
       );
-      await era.waitAnyKey();
     } else if (
       EraChara.get(assi).talent.get(85) &&
       (EraChara.get(assi).abl.get(20) || 0) >= 3
     ) {
       // 爱慕 + 抖S气质>=3
-      era.print(
+      await era.printAndWait(
         `助手${assi_name}抱着${player_name}的手臂，微笑地看着即将被调教的${target_name}。一边在${player_name}耳边轻轻地说着什么，一边指着${target_name}呵呵地笑着。`,
       );
-      await era.waitAnyKey();
     } else {
-      era.print(`${player_name}的身边站着助手${assi_name}。`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${player_name}的身边站着助手${assi_name}。`);
     }
   }
 

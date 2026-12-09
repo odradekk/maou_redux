@@ -515,6 +515,8 @@ test('交互循环：选 999 退出，收尾三查全走真身（#565：check_sp
   assert.deepEqual(fixture.inputs_consumed, [
     { api: 'waitAnyKey' }, // 读键（结算表后）
     { api: 'input', value: 999 }, // 输入 999 退出
+    { api: 'waitAnyKey' }, // 收尾三查内的 printAndWait 内部等待（#842）
+    { api: 'waitAnyKey' },
   ]);
   assert.ok(
     fixture.text_lines().some((line) => line.includes('生育了太多异种的孩子')),

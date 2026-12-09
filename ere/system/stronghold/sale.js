@@ -70,8 +70,7 @@ async function check_sellassiable(cid = era_flag.target) {
 
   const name = chara_name(cid);
   if ((EraChara.get(cid).cflag.sale_and_assistant || 0) <= 0) {
-    era.print(`${name}可以卖掉了`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${name}可以卖掉了`);
     EraChara.get(cid).cflag.sale_and_assistant = 1;
   }
 
@@ -83,8 +82,7 @@ async function check_sellassiable(cid = era_flag.target) {
       ability(22) >= 3) ||
     (ability(10) >= 5 && ability(11) >= 4);
   if (assistable && (EraChara.get(cid).cflag.sale_and_assistant || 0) <= 1) {
-    era.print(`${name}可以做调教助手了`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${name}可以做调教助手了`);
     EraChara.get(cid).cflag.sale_and_assistant = 2;
   }
   return 0;
@@ -457,8 +455,7 @@ async function sale_chara(
       await kojo_event.with_self_kojo_event(6, () =>
         self_kojo(rand, undefined, true, { sale_price: price }),
       );
-      era.print(`${name}以${price}点卖掉了。`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${name}以${price}点卖掉了。`);
       era_flag.money += price;
       era_exflag.legit_money += price;
       if (
@@ -505,8 +502,7 @@ async function long_good_bye(cid = era_flag.target) {
     era.print(
       `${EraChara.get(other).talent.never_cries ? '' : '泪眼朦胧了。'}视在脱离视野之前，`,
     );
-    era.print('甚至在离开视野之后，也一直在目送着。');
-    await era.waitAnyKey();
+    await era.printAndWait('甚至在离开视野之后，也一直在目送着。');
 
     if (EraChara.get(other).talent.in_love) stress -= 120;
     if (EraChara.get(other).talent.lewd) stress -= 60;
@@ -521,8 +517,9 @@ async function long_good_bye(cid = era_flag.target) {
       const name = chara_nickname(other);
       era.print(`${name}在目瞪口呆的表情中，`);
       era.print(`${name}心里什么东西坏掉了……`);
-      era.print(`${name}的精神【${static_name('talent', 9)}】了。`);
-      await era.waitAnyKey();
+      await era.printAndWait(
+        `${name}的精神【${static_name('talent', 9)}】了。`,
+      );
       if (EraChara.get(other).talent.in_love || 0) {
         era.print(`${name}的【${static_name('talent', 85)}】失去了。`);
         EraChara.get(other).talent.in_love = 0;
@@ -594,8 +591,9 @@ async function chara_sale({
       return SALE_BACK_KEY;
     }
     if (EraChara.get(selected).cflag.favorite) {
-      era.print(`${chara_name(selected)}在你的收藏列表里，不能卖掉。`);
-      await era.waitAnyKey();
+      await era.printAndWait(
+        `${chara_name(selected)}在你的收藏列表里，不能卖掉。`,
+      );
       continue;
     }
 
@@ -654,8 +652,7 @@ async function sell_milk() {
   era.print(`${target_name}的母乳价值${price}点。`);
   era_flag.money += price;
   era_exflag.legit_money += price;
-  era.print(`所持金增加了${price}点。`);
-  await era.waitAnyKey();
+  await era.printAndWait(`所持金增加了${price}点。`);
   return 0;
 }
 
@@ -671,8 +668,7 @@ async function sell_fightmoney() {
   const income_points = Math.min(era_tflag.get(402), MAX_FIGHT_INCOME);
   era_tflag.set(402, income_points);
   const price = income_points * 5;
-  era.print(`从死斗场的观战费中获得${price}点收入`);
-  await era.waitAnyKey();
+  await era.printAndWait(`从死斗场的观战费中获得${price}点收入`);
   era_flag.money += price;
   era_exflag.legit_money += price;
   era_tflag.set(402, 0);

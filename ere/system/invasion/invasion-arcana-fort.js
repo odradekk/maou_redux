@@ -110,14 +110,11 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
   if (stage !== 0) {
     if (stage === 15) {
       // 四门全破
-      era.print('圣灵骑士全部都被打倒了，四个据点也都被攻陷了。');
-      await era.waitAnyKey();
-      era.print('然后，你得到了四张独特的牌，有何作用呢？');
-      await era.waitAnyKey();
-      era.print(
+      await era.printAndWait('圣灵骑士全部都被打倒了，四个据点也都被攻陷了。');
+      await era.printAndWait('然后，你得到了四张独特的牌，有何作用呢？');
+      await era.printAndWait(
         '（作为狂王的情妇及亲卫队长，也许在金红桃身上能得到一点情报？）',
       );
-      await era.waitAnyKey();
       return 0;
     }
     if (stage === 14 || stage === 13 || stage === 11 || stage === 7) {
@@ -148,8 +145,7 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
       stage === 12
     ) {
       // 捕獲２人
-      era.print('现在打倒了两位圣灵骑士，还剩下两个堡垒……');
-      await era.waitAnyKey();
+      await era.printAndWait('现在打倒了两位圣灵骑士，还剩下两个堡垒……');
     } else if (stage === 1 || stage === 2 || stage === 4 || stage === 8) {
       // 捕獲１人（同为 PRINT×N + PRINTW 串成的同一条显示行）
       let knight_name = '';
@@ -171,36 +167,34 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
     }
   } else {
     // 初回：俘虏情报 + 有无可派刺客（侦察条件无妊娠项）
-    era.print(
+    await era.printAndWait(
       '有俘虏说，狂王的亲卫队【圣灵骑士】正在为进攻你的地下城而在东南西北四个堡垒里特训着。',
     );
-    await era.waitAnyKey();
-    era.print(
+    await era.printAndWait(
       '其它的俘虏也有提起，圣灵骑士正在为封印你的整个地下城而进行了某种仪式。',
     );
-    await era.waitAnyKey();
-    era.print('其它不同种族的人，也都或多或少地提到【圣灵骑士堡垒】这东西。');
-    await era.waitAnyKey();
-    era.print('听起来像是有意传播的谣言呢。');
-    await era.waitAnyKey();
+    await era.printAndWait(
+      '其它不同种族的人，也都或多或少地提到【圣灵骑士堡垒】这东西。',
+    );
+    await era.printAndWait('听起来像是有意传播的谣言呢。');
     if (era.getAddedCharacters().some((cid) => is_candidate(cid, true))) {
-      era.print('但是，从中看出机会的你反而命令你的奴隶去捕捉圣灵骑士……');
-      await era.waitAnyKey();
+      await era.printAndWait(
+        '但是，从中看出机会的你反而命令你的奴隶去捕捉圣灵骑士……',
+      );
     } else {
-      era.print(
+      await era.printAndWait(
         '圣灵骑士全是一骑当千的高手，手下的怪物想必去到也只有被秒杀的份了吧。',
       );
-      await era.waitAnyKey();
-      era.print('要把这样的猛士抓回来调教，看来必须派遣刺客才行……');
-      await era.waitAnyKey();
+      await era.printAndWait(
+        '要把这样的猛士抓回来调教，看来必须派遣刺客才行……',
+      );
       return 0;
     }
   }
 
   // === 東西南北の門 ===
   era.drawLine();
-  era.print('要向哪个堡垒派遣刺客呢？必须打倒圣灵骑士才算胜利。');
-  await era.waitAnyKey();
+  await era.printAndWait('要向哪个堡垒派遣刺客呢？必须打倒圣灵骑士才算胜利。');
   // 已攻占的门不是按钮（PRINTL [*] 文本行），输入对应编号会被
   // 引擎拒收（文件头「引擎死路径」条）
   if ((stage & 1) !== 0) {
@@ -259,8 +253,7 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
     .filter((cid) => is_candidate(cid, pregnant_ok));
   if (candidates.length === 0) {
     // *没有可以攻击的勇士*
-    era.print('*没有可以攻击的勇士*');
-    await era.waitAnyKey();
+    await era.printAndWait('*没有可以攻击的勇士*');
     return 0;
   }
   // MAX_PAGE（0 起；翻转后不重算——文件头）
@@ -337,8 +330,7 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
     EraChara.get(y_arcana).talent.white_club !== 0;
   const naked = EraChara.get(y_arcana).cflag.clothing_state === 0;
   const print_w = async (text) => {
-    era.print(text);
-    await era.waitAnyKey();
+    await era.printAndWait(text);
   };
   if (tmp_arcana === 0) {
     // 東の砦 黑方片
@@ -513,8 +505,7 @@ async function arcana_fort(rand = default_rand, move_ctx = {}) {
     const gain = 1000 * EraChara.get(a_arcana).cflag.level;
     era_flag.money += gain;
     era_exflag.legit_money += gain;
-    era.print(`获得了${gain}G！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`获得了${gain}G！`);
     // 的 PRINT 而且 与各门的 PRINTW 牌是同一条显示行
     // 各门的牌、台词与 FLAG:92 置位；CHAR_SIZE_GENERATE 的
     // 人类换算年龄（東 21 / 西 27 / 南 24 / 北 18）

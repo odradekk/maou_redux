@@ -822,8 +822,7 @@ async function dungeon_spy(arg0, rand) {
   // 開場演出（コンフィグ「戦闘ログでのSKIP中断」位 9）
   if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
     era.drawLine();
-    era.print('*魔爪悄悄地伸向了勇者的队伍……*');
-    await era.waitAnyKey(true);
+    await era.printAndWait('*魔爪悄悄地伸向了勇者的队伍……*');
     era.drawLine();
   }
 
@@ -1091,8 +1090,7 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
   }
 
   if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-    era.print('*发生了战斗！*');
-    await era.waitAnyKey();
+    await era.printAndWait('*发生了战斗！*');
     era.drawLine();
   }
 
@@ -1192,12 +1190,10 @@ async function dungeon_battle2_party(arg0, rand, move_ctx = {}) {
         ` 气 ${EraChara.get(arg0).base.willpower}/${EraChara.get(arg0).maxbase.willpower}`,
       );
       era.print(` 攻 ${EraChara.get(arg0).cflag.attack}`);
-      era.print(` 防 ${EraChara.get(arg0).cflag.defense}`);
-      await era.waitAnyKey();
+      await era.printAndWait(` 防 ${EraChara.get(arg0).cflag.defense}`);
       battle.monster_list();
       await era.waitAnyKey();
-      era.print('--- VS ---');
-      await era.waitAnyKey();
+      await era.printAndWait('--- VS ---');
       era.drawLine();
       era.print(
         ` ${chara_name(enemy)}${sidea > 0 ? `  | ${chara_name(sidea)}` : ''}${sideb > 0 ? `  | ${chara_name(sideb)}` : ''}`,

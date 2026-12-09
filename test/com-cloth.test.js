@@ -23,6 +23,7 @@ const { test } = require('node:test');
 const { create_era_fixture } = require('./helpers/era-fixture');
 const { join_slave_chara, preset_chara_0 } = require('./helpers/chara');
 const { com_context } = require('./helpers/com-context');
+const { text_lines_with_blanks } = require('./helpers/blank-lines');
 
 // CFLAG:40 着衣位域
 const PANTY = 1;
@@ -526,7 +527,7 @@ test('com111：两截上撕破（L:3，位 4 消 + CFLAG:45 = -3）', async () =
     1,
     '100 → RETURN 1',
   );
-  const lines = text_lines(fixture);
+  const lines = text_lines_with_blanks(fixture);
   assert.ok(lines.includes('撕破衣服'), '菜单头行');
   assert.ok(lines.includes('现在温妮的外貌是，紧身衣＆裙甲的姿态。'));
   assert.ok(
@@ -708,7 +709,7 @@ test('com110 [9]：com111 返回 0（19 返回）→ com110 重绘菜单；返�
     await back.com_family.call(110, { args: [com_context(back.era_flag)] }),
     0,
   );
-  const lines = text_lines(back.fixture);
+  const lines = text_lines_with_blanks(back.fixture);
   assert.ok(lines.includes('撕破衣服'), '菜单切换后 com111 菜单在场');
   assert.equal(
     lines.filter((l) => l === '穿脱衣服').length,
@@ -735,7 +736,7 @@ test('com110 [9]：com111 返回 0（19 返回）→ com110 重绘菜单；返�
     0,
     'com111 算了 → com110 退出',
   );
-  const q = text_lines(quit.fixture);
+  const q = text_lines_with_blanks(quit.fixture);
   assert.equal(q.filter((l) => l === '穿脱衣服').length, 1, '退出前不再重绘');
 });
 

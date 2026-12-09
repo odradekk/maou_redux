@@ -209,15 +209,13 @@ async function enter_enemy(arg0 = 0, rand) {
     if ((settings & SETTING_MASK.HERO_ENHANCE) !== 0) {
       // FLAG:60 勇者基礎レベル補正（event 域内直写）
       era_flag.add(60, 1);
-      era.print(
+      await era.printAndWait(
         `勇者基础等级校正后现在是等级${era_flag.hero_base_level_bonus || 0}`,
       );
-      await era.waitAnyKey();
     }
   } else {
     // 同号角色已在场，取消本次来袭。
-    era.print('出于对魔王的恐惧，勇者没有出现。');
-    await era.waitAnyKey();
+    await era.printAndWait('出于对魔王的恐惧，勇者没有出现。');
     return 0;
   }
 
@@ -333,10 +331,9 @@ async function k_11_lily(rand_n = default_rand) {
   era.print(
     '某一天，魔王复活了，妹妹也同时下落不明。姐姐像是发疯一般地四处寻找，也拜托了勇者，却还是找不到妹妹。',
   );
-  era.print(
+  await era.printAndWait(
     '又过了半年，姐姐终于下定了决心，前往魔王的地下城。一只手拿着提灯，另一只手握着勇者丢弃的旧剑。',
   );
-  await era.waitAnyKey();
   era.println(); // 空行：叙述与点名之间隔一行
   era.print(`村娘${name}开始了地下城的攻略！`);
   era.drawLine({ isSolid: true });
@@ -423,8 +420,7 @@ async function k_34_crazylord(rand_n) {
   era.print(
     '既是她，也不是她…………但不管如何，她带着再次封印你的斗志，向你冲过来了！！',
   );
-  era.print(''); // PRINTW（空）
-  await era.waitAnyKey();
+  await era.printAndWait(''); // PRINTW（空）
   era.println(); // 空行：叙述与点名之间隔一行
   era.print(`狂王的替身${name}`); // 称号与名字同一行
   era.print('开始了地下城的攻略！');

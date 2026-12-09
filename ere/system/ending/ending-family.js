@@ -169,8 +169,7 @@ async function run_steps(steps, ctx) {
     } else if (op === 'l') {
       era.print(interpolate(a));
     } else if (op === 'w') {
-      era.print(interpolate(a));
-      await era.waitAnyKey();
+      await era.printAndWait(interpolate(a));
     } else if (op === 'btn') {
       // 选项按钮：一枚一条。正文不写 [编号] 前缀（引擎按 showAcc 拼）
       // **按钮打印后不再等键**——任何一次成功回传都会清空按钮白名单，在

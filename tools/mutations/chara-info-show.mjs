@@ -711,11 +711,9 @@ export default [
   {
     desc: 'M14516 「该状态不可操作」提示等键删除（提示未读就被名单重画清掉）',
     file: 'ere/page/page-chara-info-show.js',
-    find: `        // 提示后等键再重画名单（ADR-0009：换屏前的输出先经按键确认）
-        await era.waitAnyKey();
-        continue; // 重画名单`,
-    replace: `        // 提示后等键再重画名单（ADR-0009：换屏前的输出先经按键确认）
-        continue; // 重画名单`,
+    find: '        await era.printAndWait(`该状态不可操作：${picked_state}`);\n        // 提示后等键再重画名单（ADR-0009：换屏前的输出先经按键确认）\n        continue; // 重画名单',
+    replace:
+      '        era.print(`该状态不可操作：${picked_state}`);\n        // 提示后等键再重画名单（ADR-0009：换屏前的输出先经按键确认）\n        continue; // 重画名单',
     tests: ['chara-info-show'],
     must_mention:
       '献祭名单等键：该状态不可操作的提示在重画前先经按键确认（#724）',

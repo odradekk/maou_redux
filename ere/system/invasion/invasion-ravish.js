@@ -93,7 +93,7 @@ async function invasion_ryouzyoku(area, sinkou, rand = default_rand) {
     } else if (row.rape_type === 12) {
       await horse_inv(area, point, rand);
     }
-    era.print(''); // PRINTL（空行分隔）
+    era.println(); // PRINTL（空行分隔）
   }
 
   return 0;

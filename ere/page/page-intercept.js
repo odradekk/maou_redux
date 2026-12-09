@@ -161,13 +161,6 @@ const REJECT_MESSAGES = {
   GUARD: () => '待着身边的才叫近卫嘛。',
   CHILD: () => '毕竟是自己的孩子，怎么忍心随意放手嘛。',
 };
-
-/** 校验类提示（PRINTW 习语，见文件头第 5 条） */
-async function print_wait(text) {
-  era.print(text);
-  await era.waitAnyKey();
-}
-
 /**
  * 迎击设定的绘制。
  * @param {number} select 派遣对象
@@ -184,7 +177,7 @@ function draw_settings(select, floor, work, item_get) {
     `道具的补给　　- ${item_get === 1 ? `全副整装(要${EQUIP_COST}G)` : '裸奔吧，奴隶！'}`,
     2,
   );
-  era.print('');
+  era.println();
   // SETCOLORBYNAME DarkSeaGreen → RESETCOLOR（只染这一枚按钮）
   era.printButton('去吧！皮卡丘！', GO_KEY, { color: DARK_SEA_GREEN });
   era.printButton('返回', LIST_BACK_KEY);
@@ -226,18 +219,16 @@ async function pick_floor(select) {
 async function facility_expandable(floor) {
   const room = era_flag.get(floor + ROOM_ID_BASE) || 0;
   if (room === 0) {
-    era.print(`${floor}层没有任何设施`);
+    await era.printAndWait(`${floor}层没有任何设施`);
     // 提示后等键再回迎击设定（ADR-0009：换屏前的输出先经按键确认）
-    await era.waitAnyKey();
     return false;
   }
   const level = era_flag.get(floor + ROOM_ID_BASE + ROOM_LEVEL_OFFSET) || 0;
   if (level === ROOM_LEVEL_MAX) {
-    era.print(
+    await era.printAndWait(
       `${floor}层的${era.get(`itemname:${room}`) ?? ''}已经扩张到极限了。`,
     );
     // 提示后等键再回迎击设定（ADR-0009：换屏前的输出先经按键确认）
-    await era.waitAnyKey();
     return false;
   }
   return true;
@@ -275,27 +266,27 @@ async function pick_action(select, floor) {
     // 白名单与 [999]，原先「负值 / 等级门 / 大于档数」三道检查都没有受理面，
     // 已已删除——本循环每轮都重画，不存在没被按钮约束的输入轮
     if (result === 1) {
-      await print_wait('得到了在地下城中对怪物们卖淫的许可');
+      await era.printAndWait('得到了在地下城中对怪物们卖淫的许可');
     } else if (result === 2) {
-      await print_wait('将进行陷阱的补充作业');
+      await era.printAndWait('将进行陷阱的补充作业');
     } else if (result === 3) {
       // 扩张设施：两道前置检查 + 资金检查
       if (!(await facility_expandable(floor))) {
         return 0; // GOTO INPUT_LOOP_MAIN——回迎击设定，WORK 不变
       }
-      await print_wait(
+      await era.printAndWait(
         `${floor}层的${era.get(`itemname:${era_flag.get(floor + ROOM_ID_BASE) ?? 0}`) ?? ''}扩张需要${EQUIP_COST}资金。`,
       );
       if (era_flag.money < EQUIP_COST) {
-        await print_wait('* 魔王大人，你怎么这么穷 *');
+        await era.printAndWait('* 魔王大人，你怎么这么穷 *');
         return 0;
       }
     } else if (result === 4) {
-      await print_wait('对勇者队伍的潜入工作进行中');
+      await era.printAndWait('对勇者队伍的潜入工作进行中');
     } else if (result === 5) {
-      await print_wait('在迎击的过程中进行了训练并得到了经验值');
+      await era.printAndWait('在迎击的过程中进行了训练并得到了经验值');
     } else {
-      await print_wait('得到了收入');
+      await era.printAndWait('得到了收入');
     }
     return result; // WORK = RESULT
   }
@@ -378,7 +369,7 @@ async function intercept(rand = default_rand) {
       if (reason !== 0) {
         const message = REJECT_MESSAGES[reason];
         if (message) {
-          await print_wait(message(result));
+          await era.printAndWait(message(result));
         }
         continue;
       }
@@ -388,16 +379,15 @@ async function intercept(rand = default_rand) {
         talent(result, 254) === 1 &&
         era_flag.money < DISPATCH_COST
       ) {
-        await print_wait(`金钱不足，${chara_name(result)}无视了你的命令`);
+        await era.printAndWait(`金钱不足，${chara_name(result)}无视了你的命令`);
         continue;
       }
       // 支付提示（真正扣款在出击决定里）
       if (cflag(result, 0) === 0) {
         era.print('支付了金钱');
       }
-      era.print(`*${chara_name(result)}作为你的爪牙外出迎击了*`); // 原版是 PRINTW
+      await era.printAndWait(`*${chara_name(result)}作为你的爪牙外出迎击了*`); // 原版是 PRINTW
       // 播报后等键再进迎击设定（ADR-0009：换屏前的输出先经按键确认）
-      await era.waitAnyKey();
       select = result;
 
       // 进入迎击设定
@@ -432,14 +422,14 @@ async function intercept(rand = default_rand) {
         if (choice === 2 && item_get === 0) {
           // 买补给：两道资金检查
           if (era_flag.money < EQUIP_COST) {
-            await print_wait('* 魔王大人，你怎么这么穷 *');
+            await era.printAndWait('* 魔王大人，你怎么这么穷 *');
             continue;
           }
           if (
             cflag(select, 0) === 0 &&
             era_flag.money < DISPATCH_COST + EQUIP_COST
           ) {
-            await print_wait('* 魔王大人，你怎么这么穷 *');
+            await era.printAndWait('* 魔王大人，你怎么这么穷 *');
             continue;
           }
           item_get = 1;
@@ -484,9 +474,8 @@ async function intercept(rand = default_rand) {
           }
         }
         if (got === 0) {
-          era.print('补给已满，资金被退还了。');
+          await era.printAndWait('补给已满，资金被退还了。');
           // 退款播报在回主菜单换屏前经按键确认（ADR-0009）
-          await era.waitAnyKey();
           era_flag.money += EQUIP_COST;
           era_exflag.legit_money += EQUIP_COST;
         }

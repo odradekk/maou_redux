@@ -1049,8 +1049,7 @@ async function order122(com_context) {
   const y = dirty_penalty_122(com_context);
   if (y) add_dirty_check(parts, state, cid, y);
   judge_tail(parts, state.a, 20);
-  era.print(parts.join(''));
-  await era.waitAnyKey();
+  await era.printAndWait(parts.join(''));
   return state.a >= 20;
 }
 
@@ -1220,8 +1219,7 @@ async function order123(com_context, y) {
   }
   if (y) add_dirty_check(parts, state, cid, y);
   judge_tail(parts, state.a, 36);
-  era.print(parts.join(''));
-  await era.waitAnyKey();
+  await era.printAndWait(parts.join(''));
   return state.a >= 36;
 }
 
@@ -1442,8 +1440,7 @@ async function order124(com_context, y) {
   }
   if (y) add_dirty_check(parts, state, cid, y);
   judge_tail(parts, state.a, 40);
-  era.print(parts.join(''));
-  await era.waitAnyKey();
+  await era.printAndWait(parts.join(''));
   return state.a >= 40;
 }
 
@@ -1663,8 +1660,7 @@ async function order125(com_context, y) {
   if (tequip(cid, 11)) v += 5;
   if (tequip(cid, 13)) v += 5;
   judge_tail(parts, state.a, v);
-  era.print(parts.join(''));
-  await era.waitAnyKey();
+  await era.printAndWait(parts.join(''));
   return state.a >= v;
 }
 
@@ -3407,8 +3403,7 @@ async function order135(com_context) {
   let v = 33;
   if (tequip(cid, 53)) v += 10;
   judge_tail(parts, state.a, v);
-  era.print(parts.join(''));
-  await era.waitAnyKey();
+  await era.printAndWait(parts.join(''));
   return state.a >= v;
 }
 

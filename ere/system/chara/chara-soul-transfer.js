@@ -292,9 +292,8 @@ async function transfer_soul(cid, mode = 0, rand = default_rand) {
   }
   EraChara.get(cid).ex_talent.set(0, debuff);
   EraChara.get(0).ex_talent.set(0, 0);
-  era.print(`${chara_name(cid)}陷入了【${ex_talentname(0)}】`);
+  await era.printAndWait(`${chara_name(cid)}陷入了【${ex_talentname(0)}】`);
   // 转移播报在回名册前经按键确认（名册循环换屏会清掉本屏，ADR-0009）
-  await era.waitAnyKey();
 
   return 0;
 }

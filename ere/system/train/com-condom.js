@@ -53,20 +53,17 @@ async function condom_settings() {
       return 0;
     }
     if (result === 0) {
-      era.print('每次确认。');
-      await era.waitAnyKey();
+      await era.printAndWait('每次确认。');
       EraChara.get(cid).cflag.set(61, 0);
       return 0;
     }
     if (result === 1) {
-      era.print('使用安全套。');
-      await era.waitAnyKey();
+      await era.printAndWait('使用安全套。');
       EraChara.get(cid).cflag.set(61, 1);
       return 0;
     }
     if (result === 2) {
-      era.print(`和${name}直接做。`);
-      await era.waitAnyKey();
+      await era.printAndWait(`和${name}直接做。`);
       EraChara.get(cid).cflag.set(61, 2);
       return 0;
     }

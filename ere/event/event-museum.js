@@ -44,7 +44,7 @@ async function museum(a, rand_n = default_rand) {
   let line = '';
 
   await era.printAndWait('要制作成什么样的展品呢？');
-  era.print('');
+  era.println();
   const exhibits = [
     '石像',
     '标本',
@@ -60,7 +60,7 @@ async function museum(a, rand_n = default_rand) {
   for (const [index, exhibit] of exhibits.entries()) {
     era.printButton(exhibit, index);
   }
-  era.print('');
+  era.println();
 
   // 受理集比按钮集多一个未显示的 100，用 rule 写进正则由引擎拦下其余值
   // （见 utils/input-rule.js）。

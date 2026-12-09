@@ -233,10 +233,7 @@ function create_era_fixture() {
   // 已查实、有意不镜像的分歧（#91 起逐条冻结在 tools/engine-contract-ledger.mjs，
   // 检查器两项检查守「只能变短、不许过期失效」；disableClear 短路 #91 起已镜像，
   // 见 clear 处）：setBack/setOverlay 的独立
-  //   置位（游戏代码未用这两个 API）；fromClear/useRule（渲染层簿记参数）；
-  //   printAndWait 的内部等待（引擎 =
-  //   print + waitAnyKey 两步组合）不进 inputs_consumed——注入点对「等待」的
-  //   观测统一走显式 waitAnyKey 的记录，该契约由 fixture 用例钉住。
+  //   置位（游戏代码未用这两个 API）；fromClear/useRule（渲染层簿记参数）。
   let allow_wait = false;
   // —— 全局默认文字色的镜像（#843）——
   // 渲染层 app.vue：`U.register('setColor', e => defaultSetting.value.color = e)`，
@@ -249,9 +246,11 @@ function create_era_fixture() {
   // 引擎 isContinue 由渲染层 input 回包的 continue 字段维护（右键快进态）；
   // 夹具的 take_input 只回纯值，以本旋钮代位（默认 false = 非快进）
   let is_continue = false;
-  // 全部 waitAnyKey 调用的观测记录（含未等待的）：{waited, rows_at_wait,
-  // forced}。rows_at_wait = 调用瞬间的行数——「等待发生时屏幕上最新的是
-  // 哪一行」的直接证据（#73：分发期输出必须在重绘前被玩家看到）
+  // 全部等待的观测记录：{waited, rows_at_wait, forced}（含未等待的）。
+  // 显式 waitAnyKey 与 printAndWait 的内部等待记录形状一致（#842：两者在
+  // 引擎里是同一个 waitAnyKey，测试不区分来源）。rows_at_wait = 调用瞬间的
+  // 行数——「等待发生时屏幕上最新的是哪一行」的直接证据（#73：分发期输出
+  // 必须在重绘前被玩家看到）
   const waits = [];
   // —— 未读输出检查（#721）——
   // 换屏规则（ADR-0009）配套的检查：整屏清空不许抹掉玩家还没按键确认过的
@@ -450,18 +449,20 @@ function create_era_fixture() {
     push_row([make_text_entry(apply_dict(content, config?.dict), config)]);
   // 引擎 printAndWait = print + await waitAnyKey()（app.asar 逐字），print
   // 刚置位 allowWait → 必等键 → 任何一次回传都清空合法输入集（#130）。
-  // 内部等待自 #557 起占重叠窗口（同引擎的 IPC 往返），但观测面维持既定
-  // 契约：不进 waits / inputs_consumed（见上「已查实、有意不镜像的分歧」）
+  // 内部等待自 #557 起占重叠窗口（同引擎的 IPC 往返）。观测面与显式
+  // print + await waitAnyKey **逐项相同**（#842）：waits / inputs_consumed
+  // 各记一条（形状与 waitAnyKey 的完全一致）、allowWait 消费清零、确认边界
+  // 推进——这样两种写法在测试里不可区分，批量替换才不改变任何断言。
   era.printAndWait = async (content, config) => {
     begin_wait('printAndWait');
     const returned = push_row([
       make_text_entry(apply_dict(content, config?.dict), config),
     ]);
     input_rules.length = 0;
-    // 内部等待在引擎里必然真等（print 刚置位 allowWait）并消费一次按键：
-    // 确认边界推进到刚推入的行为止。观测面维持既定契约不进 waits /
-    // inputs_consumed（见上「有意不镜像的分歧」），这里只动未读输出检查的
-    // 边界，不动 allow_wait
+    // 内部等待在引擎里必然真等（print 刚置位 allowWait）并消费一次按键
+    allow_wait = false;
+    waits.push({ waited: true, rows_at_wait: total_rows, forced: false });
+    inputs_consumed.push({ api: 'waitAnyKey' });
     confirmed_row_count = total_rows;
     await settle_wait();
     return returned;
@@ -2283,8 +2284,9 @@ function create_era_fixture() {
     logs,
     /** 音乐事件记录 [{api: 'play'|'stop'|'resume', ...}]（issue #69） */
     music,
-    /** 全部 waitAnyKey 调用记录 [{waited, rows_at_wait, forced}]（含跳过的；
-     *  rows_at_wait = 调用瞬间的行数，#73 分发期可见性的直接证据） */
+    /** 全部等待记录 [{waited, rows_at_wait, forced}]（含跳过的；显式
+     *  waitAnyKey 与 printAndWait 的内部等待形状一致，#842）。rows_at_wait =
+     *  调用瞬间的行数，#73 分发期可见性的直接证据 */
     waits,
     /** 每次整屏清空抹掉的未读行 [{row, type, text}]（#721）：「上一次输入
      *  之后打印、且不是输入回显」的行被整屏清空时逐条记录；换屏规则

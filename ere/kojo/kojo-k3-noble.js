@@ -162,7 +162,7 @@ async function eventtrain_k3(rand) {
           TARGET: target_name,
           SELF: sc(),
         });
-        era.print('');
+        era.println();
         await k3_event_train_kojo['event-train-4']({
           TARGET: target_name,
           SELF: sc(),
@@ -386,11 +386,11 @@ async function eventtrain_k3(rand) {
         TARGET: target_name,
         SELF: sc(),
       });
-      era.print('');
+      era.println();
       await k3_event_train_kojo['event-train-37']({ SELF: sc() });
     } else {
       await k3_event_train_kojo['event-train-38']({ TARGET: target_name });
-      era.print('');
+      era.println();
       await k3_event_train_kojo['event-train-39']();
     }
     EraChara.get(target).cflag.set(201, 7);
@@ -409,7 +409,7 @@ async function eventtrain_k3(rand) {
         SELF: sc(),
         MASTER: master_name,
       });
-      era.print('');
+      era.println();
       await k3_event_train_kojo['event-train-42']({
         TARGET: target_name,
         SELF: sc(),
@@ -2445,7 +2445,7 @@ async function self_kojo_k3(ctx, rand) {
     } else {
       await k3_self_kojo['self-28']({ SELF: sc() });
     }
-    era.print('');
+    era.println();
     if (EraChara.get(target).talent.get(122) !== 1) {
       await sell_maturo_k0(target, {
         rand,
@@ -5439,7 +5439,7 @@ class KojoK3 extends KojoBase {
                 SELF: sc(),
                 PLAYER: player_name,
               });
-              era.print('');
+              era.println();
               await k3_com_kojo['com-21-8']();
             }
           }
@@ -7672,7 +7672,7 @@ class KojoK3 extends KojoBase {
       } else {
         await k3_com_kojo['com-55-4']({ TARGET: target_name });
       }
-      era.print('');
+      era.println();
 
       if (EraChara.get(target).tequip.get(11)) {
         await k3_com_kojo['com-55-5']({ TARGET: target_name });
@@ -7769,7 +7769,7 @@ class KojoK3 extends KojoBase {
         await k3_com_kojo['com-55-22']({ TARGET: target_name });
         EraChara.get(target).cflag.set(356, 2);
       }
-      era.print('');
+      era.println();
 
       if (EraChara.get(target).tequip.get(11)) {
         await k3_com_kojo['com-55-23']({ TARGET: target_name });
@@ -8214,7 +8214,7 @@ class KojoK3 extends KojoBase {
 
     if (EraChara.get(target).cflag.get(348) === 0) {
       if (era_flag.assi > 0 && era_flag.assiplay) {
-        era.print('');
+        era.println();
       } else if (EraChara.get(target).talent.get(76) === 1) {
         if (EraChara.get(target).cflag.get(7) & p) {
           await k3_com_kojo['com-87-1']({ TARGET: target_name });
@@ -8329,7 +8329,7 @@ class KojoK3 extends KojoBase {
       return 0;
     } else {
       if (era_flag.assi > 0 && era_flag.assiplay) {
-        era.print('');
+        era.println();
       } else if (
         EraChara.get(target).talent.get(76) === 1 &&
         (EraChara.get(target).cflag.get(348) <= 3 || era_flag.kojo_switch === 2)
