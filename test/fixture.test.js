@@ -960,7 +960,7 @@ test('printAndWait 输出计入 lines', async () => {
 test('printAndWait 的内部等待与显式 print + waitAnyKey 记录一致（#842）', async () => {
   // 引擎 printAndWait = print + waitAnyKey 两步组合（app.asar 逐字）。夹具把
   // 内部等待按同一个 waitAnyKey 记录，两种写法在观测面上不可区分——批量替换
-  // 才不需要改任何断言。
+  // 才不需要改任何断言。via 是唯一的来源标记，只用于需要区分来源的断言。
   const pair = create_era_fixture();
   pair.era.print('按任意键继续');
   await pair.era.waitAnyKey();
@@ -968,7 +968,20 @@ test('printAndWait 的内部等待与显式 print + waitAnyKey 记录一致（#8
   const combined = create_era_fixture();
   await combined.era.printAndWait('按任意键继续');
 
-  assert.deepEqual(combined.waits, pair.waits);
+  const strip = (record) => ({
+    waited: record.waited,
+    rows_at_wait: record.rows_at_wait,
+    forced: record.forced,
+  });
+  assert.deepEqual(combined.waits.map(strip), pair.waits.map(strip));
+  assert.deepEqual(
+    combined.waits.map((record) => record.via),
+    ['printAndWait'],
+  );
+  assert.deepEqual(
+    pair.waits.map((record) => record.via),
+    ['explicit'],
+  );
   assert.deepEqual(combined.inputs_consumed, pair.inputs_consumed);
   assert.equal(combined.allow_wait, pair.allow_wait);
   assert.equal(combined.era.getLineCount(), pair.era.getLineCount());
@@ -982,7 +995,7 @@ test('waitAnyKey：无输出跳过；有输出才等键并清零', async () => {
   // 钉住「等了和没等」的区分（#73 发回：夹具必须镜像 allowWait）。
   await fixture.era.waitAnyKey();
   assert.deepEqual(fixture.waits, [
-    { waited: false, rows_at_wait: 0, forced: false },
+    { waited: false, rows_at_wait: 0, forced: false, via: 'explicit' },
   ]);
   assert.deepEqual(fixture.inputs_consumed, []);
 
@@ -1153,7 +1166,7 @@ test('等待重叠：无输出跳过的 waitAnyKey 不占窗口', async () => {
   const fixture = create_era_fixture();
   await fixture.era.waitAnyKey(); // 空屏：引擎条件式短路，没等
   assert.deepEqual(fixture.waits, [
-    { waited: false, rows_at_wait: 0, forced: false },
+    { waited: false, rows_at_wait: 0, forced: false, via: 'explicit' },
   ]);
   fixture.set_inputs(3);
   assert.equal(await fixture.era.input(), 3); // 不抛：没等就没窗口

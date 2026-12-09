@@ -451,8 +451,9 @@ function create_era_fixture() {
   // 刚置位 allowWait → 必等键 → 任何一次回传都清空合法输入集（#130）。
   // 内部等待自 #557 起占重叠窗口（同引擎的 IPC 往返）。观测面与显式
   // print + await waitAnyKey **逐项相同**（#842）：waits / inputs_consumed
-  // 各记一条（形状与 waitAnyKey 的完全一致）、allowWait 消费清零、确认边界
-  // 推进——这样两种写法在测试里不可区分，批量替换才不改变任何断言。
+  // 各记一条、allowWait 消费清零、确认边界推进——这样两种写法在测试里
+  // 不可区分，批量替换才不改变任何断言。waits 里的 via 保留「这一等是
+  // 哪来的」：要断言「末尾有一次显式等待」时仍能区分（#842 收尾）。
   era.printAndWait = async (content, config) => {
     begin_wait('printAndWait');
     const returned = push_row([
@@ -461,7 +462,12 @@ function create_era_fixture() {
     input_rules.length = 0;
     // 内部等待在引擎里必然真等（print 刚置位 allowWait）并消费一次按键
     allow_wait = false;
-    waits.push({ waited: true, rows_at_wait: total_rows, forced: false });
+    waits.push({
+      waited: true,
+      rows_at_wait: total_rows,
+      forced: false,
+      via: 'printAndWait',
+    });
     inputs_consumed.push({ api: 'waitAnyKey' });
     confirmed_row_count = total_rows;
     await settle_wait();
@@ -1515,7 +1521,12 @@ function create_era_fixture() {
   era.waitAnyKey = async (force) => {
     const waited = allow_wait || Boolean(force);
     allow_wait = false;
-    waits.push({ waited, rows_at_wait: total_rows, forced: Boolean(force) });
+    waits.push({
+      waited,
+      rows_at_wait: total_rows,
+      forced: Boolean(force),
+      via: 'explicit',
+    });
     if (!waited) {
       return undefined; // 引擎条件式短路：没等，没有等待就没有窗口
     }

@@ -163,6 +163,15 @@ function create_engine_side() {
 // —— 夹具侧适配器：同一接口，走夹具的镜像与观测面 ——
 function create_fixture_side() {
   const fixture = create_era_fixture();
+  // 契约只看引擎可见的三个字段；via 是夹具自己的来源标记（#842），不比
+  const wait_view = () => {
+    const record = fixture.waits[fixture.waits.length - 1];
+    return {
+      waited: record.waited,
+      rows_at_wait: record.rows_at_wait,
+      forced: record.forced,
+    };
+  };
   return {
     fixture,
     print: (t) => fixture.era.print(t),
@@ -171,17 +180,14 @@ function create_fixture_side() {
     input: (config) => fixture.era.input(config),
     async wait_any_key(force) {
       await fixture.era.waitAnyKey(force);
-      return { ...fixture.waits[fixture.waits.length - 1] };
+      return wait_view();
     },
     async clear(line_count) {
       const waits_before = fixture.waits.length;
       const returned = await fixture.era.clear(line_count);
       return {
         returned,
-        wait:
-          fixture.waits.length > waits_before
-            ? { ...fixture.waits[fixture.waits.length - 1] }
-            : null,
+        wait: fixture.waits.length > waits_before ? wait_view() : null,
       };
     },
     snapshot() {

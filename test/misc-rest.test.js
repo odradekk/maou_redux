@@ -382,7 +382,14 @@ test('NTR_PLAY：兽交与四种常规影像保留各自副作用和末尾等待
     await current.ntr.ntr_play(17, seq([1, item.pick]));
     assert.equal(current.fixture.store.get(item.exp[0]), item.exp[1]);
     assert.equal(current.fixture.store.get(item.cflag[0]), item.cflag[1]);
-    assert.equal(current.fixture.inputs_consumed.at(-1)?.api, 'waitAnyKey');
+    // 末尾那次等待必须是显式 waitAnyKey 调用（不是某条 printAndWait 的内部等待）：
+    // 统一记录后两种等待形状相同，只靠 api 名区分不出来（#842 收尾）。这次
+    // 调用可能因 allowWait 已清零而短路（waited=false），但调用本身必须在。
+    assert.equal(
+      current.fixture.waits.at(-1)?.via,
+      'explicit',
+      '末尾是显式 waitAnyKey',
+    );
   }
 });
 

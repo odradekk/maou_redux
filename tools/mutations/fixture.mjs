@@ -585,32 +585,9 @@ export default [
   {
     desc: 'M12352 夹具 printAndWait 不占重叠窗口（内部等待立即完成——漏写 await 的后续照样拿到预置输入）',
     file: 'test/helpers/era-fixture.js',
-    find: `  era.printAndWait = async (content, config) => {
-    begin_wait('printAndWait');
-    const returned = push_row([
-      make_text_entry(apply_dict(content, config?.dict), config),
-    ]);
-    input_rules.length = 0;
-    // 内部等待在引擎里必然真等（print 刚置位 allowWait）并消费一次按键
-    allow_wait = false;
-    waits.push({ waited: true, rows_at_wait: total_rows, forced: false });
-    inputs_consumed.push({ api: 'waitAnyKey' });
-    confirmed_row_count = total_rows;
-    await settle_wait();
-    return returned;
-  };`,
-    replace: `  era.printAndWait = async (content, config) => {
-    // 变异：内部等待不占窗口
-    const returned = push_row([
-      make_text_entry(apply_dict(content, config?.dict), config),
-    ]);
-    input_rules.length = 0;
-    allow_wait = false;
-    waits.push({ waited: true, rows_at_wait: total_rows, forced: false });
-    inputs_consumed.push({ api: 'waitAnyKey' });
-    confirmed_row_count = total_rows;
-    return returned;
-  };`,
+    find: "  era.printAndWait = async (content, config) => {\n    begin_wait('printAndWait');\n    const returned = push_row([\n      make_text_entry(apply_dict(content, config?.dict), config),\n    ]);\n    input_rules.length = 0;\n    // 内部等待在引擎里必然真等（print 刚置位 allowWait）并消费一次按键\n    allow_wait = false;\n    waits.push({\n      waited: true,\n      rows_at_wait: total_rows,\n      forced: false,\n      via: 'printAndWait',\n    });\n    inputs_consumed.push({ api: 'waitAnyKey' });\n    confirmed_row_count = total_rows;\n    await settle_wait();\n    return returned;\n  };",
+    replace:
+      "  era.printAndWait = async (content, config) => {\n    // 变异：内部等待不占窗口\n    const returned = push_row([\n      make_text_entry(apply_dict(content, config?.dict), config),\n    ]);\n    input_rules.length = 0;\n    // 内部等待在引擎里必然真等（print 刚置位 allowWait）并消费一次按键\n    allow_wait = false;\n    waits.push({\n      waited: true,\n      rows_at_wait: total_rows,\n      forced: false,\n      via: 'printAndWait',\n    });\n    inputs_consumed.push({ api: 'waitAnyKey' });\n    confirmed_row_count = total_rows;\n    return returned;\n  };",
     tests: ['fixture'],
     must_mention: '漏写 await',
   },

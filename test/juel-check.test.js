@@ -512,16 +512,18 @@ test('交互循环：选 999 退出，收尾三查全走真身（#565：check_sp
 
   await fixture.load_module('system/train/juel-check').run_juel_check();
 
+  // 先断言「真身被调到」的可观察产出：等待序列的断言在下面，若先炸会盖住
+  // 这一条，变异检测就拿不到证明被测行为的输出（#842 收尾）
+  assert.ok(
+    fixture.text_lines().some((line) => line.includes('生育了太多异种的孩子')),
+    'check_specialskil 真身必须真的被调到（体变检查的播报）',
+  );
   assert.deepEqual(fixture.inputs_consumed, [
     { api: 'waitAnyKey' }, // 读键（结算表后）
     { api: 'input', value: 999 }, // 输入 999 退出
     { api: 'waitAnyKey' }, // 收尾三查内的 printAndWait 内部等待（#842）
     { api: 'waitAnyKey' },
   ]);
-  assert.ok(
-    fixture.text_lines().some((line) => line.includes('生育了太多异种的孩子')),
-    'check_specialskil 真身必须真的被调到（体变检查的播报）',
-  );
   assert.equal(
     fixture.store.get('talent:31:158'),
     1,
