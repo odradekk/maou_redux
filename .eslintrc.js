@@ -30,5 +30,16 @@ module.exports = {
         trailingComma: 'all',
       },
     ],
+    // 同步输出 API 立即返回，await 只是多一个微任务（#842）：等待语义一律由
+    // printAndWait / waitAnyKey / input / delay 与存档系列承担。
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector:
+          'AwaitExpression[argument.callee.object.name="era"][argument.callee.property.name=/^(print|println|printButton|printMultiColumns|printInColRows|printImage|printWholeImage|printLineChart|printProgress|drawLine|replaceText|replaceInColRows|notify|setToBottom|setAlign)$/]',
+        message:
+          '同步输出 API 不需要 await（#842）：需要等键请用 era.printAndWait / era.waitAnyKey。',
+      },
+    ],
   },
 };

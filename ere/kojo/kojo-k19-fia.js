@@ -1554,7 +1554,7 @@ async function dungeon_victory_k19(ctx, rand) {
   const rand_n = rand ?? default_rand;
   if (EraChara.get(a).talent.get(76) == 1) {
     await k19_dungeon_victory_kojo['dungeon-victory-1']();
-    await era.print('');
+    era.println();
 
     if (rand_n(2) == 0) {
       await k19_dungeon_victory_kojo['dungeon-victory-2']();
@@ -1573,7 +1573,7 @@ async function dungeon_victory_k19(ctx, rand) {
     }
   } else if (EraChara.get(a).talent.get(85) == 1) {
     await k19_dungeon_victory_kojo['dungeon-victory-6']({ SELF: sc() });
-    await era.print('');
+    era.println();
 
     if (rand_n(2) == 0) {
       await k19_dungeon_victory_kojo['dungeon-victory-7']({ SELF: sc() });
@@ -1592,7 +1592,7 @@ async function dungeon_victory_k19(ctx, rand) {
     }
   } else {
     await k19_dungeon_victory_kojo['dungeon-victory-11']();
-    await era.print('');
+    era.println();
 
     if (rand_n(2)) {
       await k19_dungeon_victory_kojo['dungeon-victory-12']({ SELF: sc() });
@@ -6038,7 +6038,7 @@ class KojoK19 extends KojoBase {
       } else {
         await k19_com_kojo['com-55-3']();
       }
-      await era.print('');
+      era.println();
 
       if (EraChara.get(target).tequip.get(11)) {
         await k19_com_kojo['com-55-4']({ TARGET: target_name });
@@ -6126,7 +6126,7 @@ class KojoK19 extends KojoBase {
         await k19_com_kojo['com-55-20']();
         EraChara.get(target).cflag.set(356, 2);
       }
-      await era.print('');
+      era.println();
 
       if (EraChara.get(target).tequip.get(11)) {
         await k19_com_kojo['com-55-21']({ TARGET: target_name });
@@ -6277,7 +6277,7 @@ class KojoK19 extends KojoBase {
           const overwhelmed_by_pain =
             EraChara.get(target).tequip.get(44) ||
             EraChara.get(target).tequip.get(49);
-          await era.print(
+          era.print(
             `${target_name}一边压抑着` +
               (overwhelmed_by_tool
                 ? '快乐的'
@@ -6402,7 +6402,7 @@ class KojoK19 extends KojoBase {
             EraChara.get(target).abl.get(11) >= 5) &&
           era_tflag.get(60)
         ) {
-          await era.print(
+          era.print(
             player_prefix +
               `${target_name}开心的朝着${master_name}撒着娇，对着${master_name}说着色色的话语。`,
           );
@@ -6424,7 +6424,7 @@ class KojoK19 extends KojoBase {
           const overwhelmed_by_pain =
             EraChara.get(target).tequip.get(44) ||
             EraChara.get(target).tequip.get(49);
-          await era.print(
+          era.print(
             player_prefix +
               `${target_name}一边压抑着` +
               (overwhelmed_by_tool
@@ -6436,7 +6436,7 @@ class KojoK19 extends KojoBase {
           );
         } else if (EraChara.get(target).talent.get(76) == 1) {
           // （同一行的另一条互斥尾段，前缀用同一个变量）
-          await era.print(
+          era.print(
             player_prefix +
               `${target_name}一边这么说着，一边对着${master_name}露出了重要的地方。`,
           );
@@ -6447,7 +6447,7 @@ class KojoK19 extends KojoBase {
           EraChara.get(target).abl.get(10) >= 5
         ) {
           // （同一行的另一条互斥尾段，前缀用同一个变量）
-          await era.print(
+          era.print(
             player_prefix +
               `${target_name}开心的朝着${master_name}撒着娇，说着色色的话语。`,
           );
@@ -6457,14 +6457,14 @@ class KojoK19 extends KojoBase {
           EraChara.get(target).abl.get(10) >= 3
         ) {
           // （同一行的另一条互斥尾段，前缀用同一个变量）
-          await era.print(
+          era.print(
             player_prefix +
               `${target_name}大口大口的喘着气，小小的身体因为快感而像触电一样痉挛个不停。`,
           );
           await k19_com_kojo['com-56-32']();
         } else {
           // （同一行的另一条互斥尾段，前缀用同一个变量）
-          await era.print(player_prefix + `${target_name}乖巧的低着头听着。`);
+          era.print(player_prefix + `${target_name}乖巧的低着头听着。`);
         }
         return 0;
       }

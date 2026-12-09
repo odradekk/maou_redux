@@ -18,6 +18,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
+const { text_lines_with_blanks } = require('./helpers/blank-lines');
 
 /** 税収日（DAY:2 == 10 || 20 || 30） */
 const TAX_DAYS = [10, 20, 30];
@@ -81,7 +82,7 @@ test('税収日：整个 1..31 只有 10/20/30 三天产出，其余日子一行
 
 test('税収日：开场文案与「收税」分隔块逐字输出', async () => {
   const fixture = await run_tax();
-  const lines = fixture.text_lines();
+  const lines = text_lines_with_blanks(fixture);
   assert.deepEqual(lines.slice(0, 4), [
     '今天宜收税，宜鬼畜，宜调教，宜激烈做爱；忌纯爱，忌良心发现……',
     '',

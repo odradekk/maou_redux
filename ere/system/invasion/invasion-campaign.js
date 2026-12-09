@@ -208,10 +208,9 @@ async function medal_bonus(cid = 0) {
   }
   // 等：%CALLNAME:ARG% 取自呼び名（callname:cid:-2）。全角空格不能进
   // 模板串（no-irregular-whitespace），按既有先例拼普通字符串字面量
-  era.print(
+  await era.printAndWait(
     chara_nickname(cid) + '的勋章补正　x' + (tier.bonus / 100).toFixed(2),
-  );
-  await era.waitAnyKey(); // PRINTFORMW 的 WAIT
+  ); // PRINTFORMW 的 WAIT
   return tier.bonus;
 }
 
@@ -236,8 +235,7 @@ async function apply_prestige_tier(sinkou) {
   if (prestige <= 40 && prestige > 20) {
     // 动荡不安：÷4（PRINTW 的等键落在「侵攻战斗力减少」之后）
     era.print('威望值是【动荡不安】');
-    era.print('侵攻战斗力减少');
-    await era.waitAnyKey();
+    await era.printAndWait('侵攻战斗力减少');
     return { sinkou: Math.floor(sinkou / 4), failed: false };
   }
   if (prestige <= 60 && prestige > 40) {
@@ -379,8 +377,7 @@ async function pick_hero(state, rejected) {
   max_page -= 1;
   // 没有候选人：PRINTW + RESTART
   if (candidates === 0) {
-    era.print('没有勇者可进行侵攻。');
-    await era.waitAnyKey();
+    await era.printAndWait('没有勇者可进行侵攻。');
     return RESTART;
   }
   // $INPUT_LOOP_TMPO3
@@ -483,14 +480,12 @@ async function monster_result_section(region, inkou, rand) {
   if (MONSTER_CONQUERED_AREAS.includes(region.area) && conquered) {
     // 人间界/精灵/龙/天界（已征服）：封顶 100000 + 强制征收
     sinkou = Math.min(sinkou, 10000 * 10);
-    era.print(`强制征收了${sinkou * 10}点！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`强制征收了${sinkou * 10}点！`);
     era_flag.money += sinkou * 10;
     era_exflag.legit_money += sinkou * 10;
   } else {
     // 未征服（五地区含天神宫都已列入已征服分支，走到这里即未征服）
-    era.print(`得到了${sinkou * 10}点的战利品！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`得到了${sinkou * 10}点的战利品！`);
     era_flag.money += sinkou * 10;
     era_exflag.legit_money += sinkou * 10;
   }
@@ -503,11 +498,9 @@ async function monster_result_section(region, inkou, rand) {
   await invasion_ryouzyoku(region.ravish_area, sinkou, rand);
   // 5% 概率抓到负隅顽抗的勇者（GET_ENEMY 返回 0 = 人数上限早退）
   if (rand(100) < 5) {
-    era.print('好像抓到了负隅顽抗的勇者…………');
-    await era.waitAnyKey();
+    await era.printAndWait('好像抓到了负隅顽抗的勇者…………');
     if ((await get_enemy(rand)) === 0) {
-      era.print('犒赏士兵，捕获到的勇者被赏赐给部下了。');
-      await era.waitAnyKey();
+      await era.printAndWait('犒赏士兵，捕获到的勇者被赏赐给部下了。');
     }
   }
 }
@@ -529,27 +522,23 @@ async function monster_result_section(region, inkou, rand) {
 async function raid_result_section(region, yusya_i, inkou) {
   const conquered = era_flag.get(region.sindo) !== 0;
   let sinkou = inkou;
-  era.print(
+  await era.printAndWait(
     `${chara_name(yusya_i)}得到了魔王的力量！${region.name}被掠夺了。（善恶值:-5）`,
   ); // （PRINTFORM + PRINT 地区名 + PRINTW）
-  await era.waitAnyKey();
   karma(yusya_i, -5);
   if (conquered) {
     // （已征服）：封顶 100000 + 强行征收到
     sinkou = Math.min(sinkou, 10000 * 10);
-    era.print(`强行征收到了${sinkou}点！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`强行征收到了${sinkou}点！`);
   } else {
     // （未征服）
-    era.print(`获得了${sinkou}点的战利品！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`获得了${sinkou}点的战利品！`);
   }
   era_flag.money += sinkou; // MONEY += SINKOU
   era_exflag.legit_money += sinkou; // EX_FLAG:4444 +=
   const exp_gain = Math.floor(sinkou / 20); // SINKOU / 20
   EraChara.get(yusya_i).exp.battle_exp += exp_gain;
-  era.print(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);
-  await era.waitAnyKey();
+  await era.printAndWait(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);
   // 侵攻度条 + DRAWLINE + WAIT（进度条一律读 FLAG:AREA）
   era.drawLine();
   print_progress_line(region.result_label, region_progress(region), 10000);
@@ -578,10 +567,9 @@ async function raid_result_section(region, yusya_i, inkou) {
 async function brute_result_section(region, yusya_i, inkou, rand) {
   const conquered = era_flag.get(region.sindo) !== 0;
   let sinkou = inkou;
-  era.print(
+  await era.printAndWait(
     `${chara_name(yusya_i)}带着怪物到达了${region.name}，尽可能地施暴着。（善良值:-50）`,
   ); // （PRINTFORM + PRINT 地区名 + PRINTW）
-  await era.waitAnyKey();
   karma(yusya_i, -50);
   // 七档性格旁白（降序 ELSEIF，命中即止）
   const personality = [
@@ -614,30 +602,25 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
   if (personality === undefined) {
     era.println();
   } else {
-    era.print(personality[1]); // PRINTFORMW 的等键
-    await era.waitAnyKey();
+    await era.printAndWait(personality[1]); // PRINTFORMW 的等键
   }
   if (conquered) {
     // （已征服）：封顶 100000 + 强制征收 ×5 + 经验 /2
     sinkou = Math.min(sinkou, 10000 * 10);
-    era.print(`强制征收了${sinkou * 5}点！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`强制征收了${sinkou * 5}点！`);
     era_flag.money += sinkou * 5;
     era_exflag.legit_money += sinkou * 5;
     const exp_gain = Math.trunc(sinkou / 2);
     EraChara.get(yusya_i).exp.battle_exp += exp_gain;
-    era.print(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);
   } else {
     // （未征服）
-    era.print(`得到了${sinkou * 5}点的战利品！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`得到了${sinkou * 5}点的战利品！`);
     era_flag.money += sinkou * 5;
     era_exflag.legit_money += sinkou * 5;
     const exp_gain = Math.trunc(sinkou / 2);
     EraChara.get(yusya_i).exp.battle_exp += exp_gain;
-    era.print(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);
   }
   // 侵攻度条 + DRAWLINE + WAIT（进度条一律读 FLAG:AREA）
   era.drawLine();
@@ -649,13 +632,11 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
   // 9% 概率抓到负隅顽抗的勇者（比 [0] 的 5% 高；GET_ENEMY 之后
   // 无条件 `EX_FLAG:99 += 1`，与 [0] 的「只在该行之下」不同
   if (rand(100) < 9) {
-    era.print('好像抓到了负隅顽抗的勇者…………');
-    await era.waitAnyKey();
+    await era.printAndWait('好像抓到了负隅顽抗的勇者…………');
     const captured = await get_enemy(rand);
     era_exflag.prestige = era_exflag.prestige + 1; // EX_FLAG:99 += 1
     if (captured === 0) {
-      era.print('犒赏士兵，捕获到的勇者被赏赐给部下了。');
-      await era.waitAnyKey();
+      await era.printAndWait('犒赏士兵，捕获到的勇者被赏赐给部下了。');
     }
   }
 }
@@ -784,12 +765,10 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
       const tier = await apply_prestige_tier(sinkou);
       sinkou = tier.sinkou;
       if (tier.failed) {
-        era.print('侵攻失败');
-        await era.waitAnyKey();
+        await era.printAndWait('侵攻失败');
         return 1; // 与魔力分支同款的早退（不结算、不消耗后续流程）
       }
-      era.print('怪物的战斗力　' + sinkou + '点');
-      await era.waitAnyKey();
+      await era.printAndWait('怪物的战斗力　' + sinkou + '点');
     } else if (inv_type === 2) {
       // ===== [2] 勇者带三分之一的怪物出兵 =====
       const picked = await pick_hero(page_state, brute_rejected);
@@ -815,17 +794,15 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
         era.set(`item:${i}`, third * 2); // ITEM:MON_ID *= 2
       }
       sinkou = Math.trunc(sinkou / 20);
-      era.print('怪物的战斗力　' + sinkou + '点');
-      await era.waitAnyKey();
+      await era.printAndWait('怪物的战斗力　' + sinkou + '点');
       // 勇者补正（CFLAG:YUSYA_I:9 = 等级；这里是三格全角空格）
       const brute_bonus = EraChara.get(yusya_i).cflag.level + 100; // TMP2_I
-      era.print(
+      await era.printAndWait(
         '勇者补正　　　x' +
           Math.floor(brute_bonus / 100) +
           '.' +
           String(brute_bonus % 100).padStart(2, '0'),
       );
-      await era.waitAnyKey();
       sinkou = Math.trunc((sinkou * brute_bonus) / 100);
       // 勋章补正（传勇者号——的 medal_bonus 签名接实参）
       sinkou = Math.trunc((sinkou * (await medal_bonus(yusya_i))) / 100);
@@ -849,17 +826,15 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
       EraChara.get(0).base.willpower = Math.floor(
         EraChara.get(0).base.willpower / 2,
       );
-      era.print('魔王的力量　' + sinkou + '点');
-      await era.waitAnyKey();
+      await era.printAndWait('魔王的力量　' + sinkou + '点');
       // 勇者补正（CFLAG:YUSYA_I:9 = 等级）
       const hero_bonus = EraChara.get(yusya_i).cflag.level + 100; // TMP2_I
-      era.print(
+      await era.printAndWait(
         '勇者补正　x' +
           Math.floor(hero_bonus / 100) +
           '.' +
           String(hero_bonus % 100).padStart(2, '0'),
       );
-      await era.waitAnyKey();
       sinkou = Math.floor((sinkou * hero_bonus) / 100);
       // 勋章补正（传勇者号——的 medal_bonus 签名接实参）
       sinkou = Math.floor((sinkou * (await medal_bonus(yusya_i))) / 100);
@@ -875,14 +850,12 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
       const tier = await apply_prestige_tier(sinkou);
       sinkou = tier.sinkou;
       if (tier.failed) {
-        era.print('侵攻失败');
-        await era.waitAnyKey();
+        await era.printAndWait('侵攻失败');
         return 1;
       }
       // PRINTFORMW 战斗力（行首对齐的全角空格在字符串字面量里——模板串
       // 会被 no-irregular-whitespace 拦下
-      era.print('战斗力　' + sinkou + '点');
-      await era.waitAnyKey();
+      await era.printAndWait('战斗力　' + sinkou + '点');
     }
     break; // 路线走完，进共通段
   }
@@ -890,35 +863,30 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
   // ===== 共通処理 =====
   // 魔王补正：CFLAG:0:9 是百分比加成（+20 → x1.20），新档 0
   const maou_bonus = EraChara.get(0).cflag.level + 100;
-  era.print(
+  await era.printAndWait(
     '魔王补正　　　x' +
       Math.floor(maou_bonus / 100) +
       '.' +
       String(maou_bonus % 100).padStart(2, '0'),
   );
-  await era.waitAnyKey();
   sinkou = Math.floor((sinkou * maou_bonus) / 100);
   // 知识补正（魔王的素质，新档均无）
   if (EraChara.get(0).talent.demon_knowledge === 1) {
-    era.print('魔界知识补正　x1.50');
-    await era.waitAnyKey();
+    await era.printAndWait('魔界知识补正　x1.50');
     sinkou = Math.floor((sinkou * 150) / 100);
   }
   if (EraChara.get(0).talent.succubus_knowledge === 1) {
-    era.print('淫魔知识补正　x1.20');
-    await era.waitAnyKey();
+    await era.printAndWait('淫魔知识补正　x1.20');
     sinkou = Math.floor((sinkou * 120) / 100);
   }
   if (EraChara.get(0).talent.bug_knowledge === 1) {
-    era.print('魔虫知识补正　x1.10');
-    await era.waitAnyKey();
+    await era.printAndWait('魔虫知识补正　x1.10');
     sinkou = Math.floor((sinkou * 110) / 100);
   }
   // 勋章补正（真身：EXP:0:81 分档，本世界 > 5 枚时真有数值差）
   sinkou = Math.floor((sinkou * (await medal_bonus())) / 100);
   // PRINTFORMW 合计
-  era.print('合计　' + sinkou + '点');
-  await era.waitAnyKey();
+  await era.printAndWait('合计　' + sinkou + '点');
 
   // SINKOU 按引用传入传出（`#DIM REF SINKOU`）：FORT/CHALLENGE 的
   // 强攻/潜入/绕路会按比例削减它，改动经 state 回到这里。
@@ -952,8 +920,7 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
   } else {
     // ===== 魔力结果段 =====
     // %SAVESTR:MASTER%的魔力爆发出来了！
-    era.print(`${chara_name(0)}的魔力爆发出来了！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${chara_name(0)}的魔力爆发出来了！`);
     // 威力分档的演出文本
     const burst =
       sinkou < 100
@@ -967,8 +934,7 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
               : sinkou < 1200
                 ? `${sinkou}点魔力形成剧毒气体，令骑士团窒息！`
                 : `${sinkou}点魔力形成纯粹能量，将城市吞没！`;
-    era.print(burst);
-    await era.waitAnyKey();
+    await era.printAndWait(burst);
     era.drawLine();
     // 经验值段（未征服走 ELSE 分支，已征服走各自分支的
     // 100000 封顶——五个地区的两分支只差封顶，经验同为 SINKOU/2。战斗
@@ -978,8 +944,7 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
       exp_sinkou = Math.min(exp_sinkou, 10000 * 10);
     }
     const exp_gain = Math.floor(exp_sinkou / 2);
-    era.print(`${chara_name(0)}得到了${exp_gain}点经验值！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${chara_name(0)}得到了${exp_gain}点经验值！`);
     EraChara.get(0).exp.battle_exp += exp_gain; // EXP:0:80（魔王的侵略经验）
     era.drawLine();
     // 侵攻度条（读点一律是 FLAG 侧，见 region_progress）

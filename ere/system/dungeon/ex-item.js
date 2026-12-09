@@ -591,10 +591,9 @@ async function add_ex_item(kind, cid, source, rand = default_rand) {
       continue;
     }
     EraChara.get(cid).cflag.set(slot, item_no);
-    era.print(
+    await era.printAndWait(
       `${appraise_text}${chara_name(cid)}将${ex_item_name(item_no)}${source === 1 ? '买下了' : '入手了'}`,
     );
-    await era.waitAnyKey();
     return item_no;
   }
   return 0;

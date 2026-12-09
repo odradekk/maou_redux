@@ -156,8 +156,7 @@ async function try_join_slot(charid, slot, floor) {
   if (EraChara.get(charid).cflag.leader_memory === 0 && charid === new_member) {
     // 自己填进空枠且尚无队长记忆 → 成为队长
     const name = EraChara.get(charid).name ?? '';
-    era.print(`${name}成为队伍的队长了！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${name}成为队伍的队长了！`);
   }
   // 枠に入れて、行動完了と、リーダー記憶と、初期化を行う
   EraChara.get(charid).cflag.set(slot, new_member);
@@ -168,8 +167,7 @@ async function try_join_slot(charid, slot, floor) {
   if (charid !== new_member) {
     const leader_name = EraChara.get(charid).name ?? '';
     const member_name = EraChara.get(new_member).name ?? '';
-    era.print(`${member_name}加入了${leader_name}的队伍！`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${member_name}加入了${leader_name}的队伍！`);
   }
   return true;
 }
@@ -217,8 +215,7 @@ async function party_join() {
       EraChara.get(charid).cflag.companion_a !== 0
     ) {
       const name = EraChara.get(charid).name ?? '';
-      era.print(`${name}成为队伍的队长了！`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${name}成为队伍的队长了！`);
       EraChara.get(charid).cflag.leader_memory = charid;
     }
   }

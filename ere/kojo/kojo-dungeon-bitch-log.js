@@ -505,9 +505,9 @@ async function log_bitch_hand(arg, place, kyaku, rand = default_rand) {
                 : EraChara.get(arg).talent.get(166)
                   ? ['「要仔细闻哦…」']
                   : ['「睾丸也要弄哦」'];
-      await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
+      era.print(lines[rand_n(lines.length)]); // PRINTDATAL
     } else {
-      await era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
+      era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
     }
   } else {
     // 街中客
@@ -545,9 +545,9 @@ async function log_bitch_hand(arg, place, kyaku, rand = default_rand) {
                 : EraChara.get(arg).talent.get(166)
                   ? ['「好好看着肉棒啊」']
                   : ['「不错不错」'];
-      await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
+      era.print(lines[rand_n(lines.length)]); // PRINTDATAL
     } else {
-      await era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
+      era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
     }
   }
   // 固定地の文
@@ -627,9 +627,9 @@ async function log_bitch_oral(arg, place, kyaku, rand = default_rand) {
                 : EraChara.get(arg).talent.get(166)
                   ? ['「别用上牙来咬啊」']
                   : ['「哦哦……感觉不错呢」'];
-      await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
+      era.print(lines[rand_n(lines.length)]); // PRINTDATAL
     } else {
-      await era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
+      era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
     }
   } else {
     // 街中客
@@ -664,9 +664,9 @@ async function log_bitch_oral(arg, place, kyaku, rand = default_rand) {
                 : EraChara.get(arg).talent.get(166)
                   ? ['「哦吼，好怕怕哦」']
                   : ['「这不是很熟练么」'];
-      await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
+      era.print(lines[rand_n(lines.length)]); // PRINTDATAL
     } else {
-      await era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
+      era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
     }
   }
   // 固定地の文
@@ -820,9 +820,9 @@ async function log_bitch_les(arg, place, kyaku, rand = default_rand) {
                       '「唔呼呼~还要再指名哦」',
                       '「快乐就是我们的教义」',
                     ];
-      await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
+      era.print(lines[rand_n(lines.length)]); // PRINTDATAL
     } else {
-      await era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
+      era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
     }
   } else {
     // 街中女性客
@@ -854,9 +854,9 @@ async function log_bitch_les(arg, place, kyaku, rand = default_rand) {
                 : EraChara.get(arg).talent.get(166)
                   ? ['「请骂我吧！」']
                   : ['「可以喜欢我吗？」'];
-      await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
+      era.print(lines[rand_n(lines.length)]); // PRINTDATAL
     } else {
-      await era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
+      era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
     }
   }
   // 固定地の文（上文已覆盖）
@@ -1021,9 +1021,9 @@ async function log_bitch_anal(arg, place, kyaku, rand = default_rand) {
                       '「在干嘛啊，快点把屁股露出来。」',
                       '「后庭在一开一合地喘息着……！」',
                     ];
-      await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
+      era.print(lines[rand_n(lines.length)]); // PRINTDATAL
     } else {
-      await era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
+      era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
     }
   } else {
     // 街中客
@@ -1055,9 +1055,9 @@ async function log_bitch_anal(arg, place, kyaku, rand = default_rand) {
                 : EraChara.get(arg).talent.get(166)
                   ? ['「随便你怎么哭喊也可以哦！」']
                   : ['「哈哈，多多关照！」'];
-      await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
+      era.print(lines[rand_n(lines.length)]); // PRINTDATAL
     } else {
-      await era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
+      era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
     }
   }
   // 固定地の文（源繁体已归一）
@@ -1256,9 +1256,9 @@ async function log_bitch_sex(arg, place, kyaku, rand = default_rand) {
                       '「在干嘛啊，快把屁股露出来。」',
                       '「给我‘啊啊’地叫出来啊……！」',
                     ];
-      await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
+      era.print(lines[rand_n(lines.length)]); // PRINTDATAL
     } else {
-      await era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
+      era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
     }
   } else {
     // 街中客
@@ -1290,9 +1290,9 @@ async function log_bitch_sex(arg, place, kyaku, rand = default_rand) {
                 : EraChara.get(arg).talent.get(166)
                   ? ['「真是难以抗拒你的诱惑啊～」']
                   : ['「挣了多少钱啊？　嗯？」'];
-      await era.print(lines[rand_n(lines.length)]); // PRINTDATAL
+      era.print(lines[rand_n(lines.length)]); // PRINTDATAL
     } else {
-      await era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
+      era.print(picks[kyaku][rand_n(picks[kyaku].length)]); // PRINTDATAL
     }
   }
   // 固定地の文（源繁体已归一）

@@ -118,35 +118,35 @@ async function orc_ryou_man(arg, mon_num, rand) {
     if (EraChara.get(arg).cflag.get(131) > 5) {
       // 隷属状態
       if (EraChara.get(arg).talent.get(13)) {
-        await era.print('毫无犹豫、'); // 素直
+        era.print('毫无犹豫、'); // 素直
       } else if (EraChara.get(arg).talent.get(14)) {
-        await era.print('小心翼翼地、'); // 大人しい
+        era.print('小心翼翼地、'); // 大人しい
       } else if (EraChara.get(arg).talent.get(17)) {
-        await era.print('一边土下座扭着腰部的'); // プライド低い
+        era.print('一边土下座扭着腰部的'); // プライド低い
       } else if (EraChara.get(arg).talent.get(35)) {
-        await era.print('期待与羞耻将脸染红的'); // 恥じらい
+        era.print('期待与羞耻将脸染红的'); // 恥じらい
       } else {
-        await era.print('面露期待的');
+        era.print('面露期待的');
       }
     } else if (EraChara.get(arg).cflag.get(131) > 2) {
       // 中畏怖状態
       if (EraChara.get(arg).talent.get(13)) {
-        await era.print('老实遵从于兽人的'); // 素直
+        era.print('老实遵从于兽人的'); // 素直
       } else if (EraChara.get(arg).talent.get(14)) {
-        await era.print('煞有其事地、'); // 大人しい
+        era.print('煞有其事地、'); // 大人しい
       } else if (EraChara.get(arg).talent.get(17)) {
-        await era.print('不住向阴茎献媚的'); // プライド低い
+        era.print('不住向阴茎献媚的'); // プライド低い
       } else if (EraChara.get(arg).talent.get(35)) {
-        await era.print('面对阴茎羞红了脸的'); // 恥じらい
+        era.print('面对阴茎羞红了脸的'); // 恥じらい
       } else {
-        await era.print('已然无法反抗的');
+        era.print('已然无法反抗的');
       }
     } else {
       // 初见的畏惧反应
       if (EraChara.get(arg).talent.get(11)) {
         // 反抗的
         // 拼成一行：PRINTFORM + PRINTFORML
-        await era.print(
+        era.print(
           `带着反抗的目光看着它们，其中一只兽人对他怒喝了一声，恐怖点数+${mon_num * 10}`,
         );
         EraChara.get(arg).jewel.set(
@@ -156,7 +156,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
       } else if (EraChara.get(arg).talent.get(13)) {
         // 素直
         // 拼成一行：PRINTFORM + PRINTFORML
-        await era.print(
+        era.print(
           `迫于兽人的威胁，他衡量了一下得失之后，老实地接受了屈辱的命运……听天由命地流泪，耻情点数+${mon_num * 10}`,
         );
         EraChara.get(arg).jewel.set(
@@ -216,9 +216,9 @@ async function orc_ryou_man(arg, mon_num, rand) {
         `兽人抵受不住他那灵活的舌头，射在${arg_name}的嘴里了。`,
       );
       mon_num *= 2; // 舌使いボーナス
-      await era.print('奉仕持续了下去……');
+      era.print('奉仕持续了下去……');
     } else {
-      await era.print(
+      era.print(
         tongue_front_81 +
           (EraChara.get(arg).talent.get(21)
             ? '像工作一样地奉仕着，'
@@ -235,8 +235,8 @@ async function orc_ryou_man(arg, mon_num, rand) {
       );
     }
 
-    await era.print(`口交经验+${mon_num}`);
-    await era.print(`精液经验+${mon_num}`);
+    era.print(`口交经验+${mon_num}`);
+    era.print(`精液经验+${mon_num}`);
     EraChara.get(arg).exp.set(22, EraChara.get(arg).exp.get(22) + mon_num); // EXP:ARG:22 口交经验
     EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + mon_num); // EXP:ARG:20 精液经验
 
@@ -277,7 +277,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
     ); // PRINTDATA（DATAFORM 五选一）
     // CFLAG:42 == 83（眼镜）是纯读，提到语句外当取值。
     const glasses = EraChara.get(arg).cflag.get(42) === 83;
-    await era.print(
+    era.print(
       '兽人的' +
         penis +
         `插进了${arg_name}的喉咙深处，射精的同时喷溅出来的精液在${arg_name}的` +
@@ -296,7 +296,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
       // 刚强
       await era.printAndWait(`${arg_name}咬着嘴唇忍受着凌辱……`);
       await era.printAndWait('在那刚强的脸上，精液无情地飞撒着。');
-      await era.print(`苦痛点数+${mon_num * 10}`);
+      era.print(`苦痛点数+${mon_num * 10}`);
       EraChara.get(arg).jewel.set(
         9,
         EraChara.get(arg).jewel.get(9) + mon_num * 10,
@@ -309,7 +309,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
       await era.printAndWait('在凌辱开始不久后，渐渐地听到了妩媚的娇喘声。');
       await era.printAndWait('『喔！这家伙有感觉了哦！』');
       await era.printAndWait(`${arg_name}被快感冲击着，忍不住主动扭着腰。`);
-      await era.print(`欲情点数+${mon_num * 10}`);
+      era.print(`欲情点数+${mon_num * 10}`);
       EraChara.get(arg).jewel.set(
         5,
         EraChara.get(arg).jewel.get(5) + mon_num * 10,
@@ -326,7 +326,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
     // 条件提到语句外当取值、片段文本留在输出语句里。
     // 阴毛状态是纯读，提到语句外当取值。
     const pubic = EraChara.get(arg).talent.get('阴毛状态');
-    await era.print(
+    era.print(
       `兽人们把润滑液涂在了${arg_name}的` +
         (EraChara.get(arg).talent.get('魅力点') === 21
           ? '漂亮的'
@@ -348,7 +348,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
 
     // 拼成一行：「在…的」与体型分档都不
     // 换行，末段的 PRINTL 收行。
-    await era.print(
+    era.print(
       `在${arg_name}的` +
         (EraChara.get(arg).talent.get(99)
           ? '魁梧的身体上'
@@ -372,14 +372,14 @@ async function orc_ryou_man(arg, mon_num, rand) {
       `他用空洞的眼神望向地下城那阴暗的天花板，眼里完全失去了焦点。`,
     );
 
-    await era.print(`苦痛点数+${mon_num * 10}`);
+    era.print(`苦痛点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       9,
       EraChara.get(arg).jewel.get(9) + mon_num * 10,
     ); // JUEL:ARG:9 苦痛
-    await era.print(`肛门经验+${mon_num}`);
-    await era.print(`口交经验+${mon_num}`);
-    await era.print(`精液经验+${mon_num}`);
+    era.print(`肛门经验+${mon_num}`);
+    era.print(`口交经验+${mon_num}`);
+    era.print(`精液经验+${mon_num}`);
     EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
     EraChara.get(arg).exp.set(22, EraChara.get(arg).exp.get(22) + mon_num); // EXP:ARG:22 口交经验
     EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + mon_num); // EXP:ARG:20 精液经验
@@ -431,7 +431,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
         `${arg_name}的脸犹如发烧一般，不停地重复着上述行为。`,
       );
       await era.printAndWait('好像因为被视奸，而有了感觉。');
-      await era.print(`耻情点数+${mon_num * 10}`);
+      era.print(`耻情点数+${mon_num * 10}`);
       EraChara.get(arg).jewel.set(
         8,
         EraChara.get(arg).jewel.get(8) + mon_num * 10,
@@ -443,7 +443,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
       await era.printAndWait(`${arg_name}好像因为被骂而有了感觉。`);
       await era.printAndWait('『明明就是母猪，还说自己是冒险者！』');
       await era.printAndWait(`${arg_name}连眼神都湿润了～`);
-      await era.print(`欲情点数+${mon_num * 10}`);
+      era.print(`欲情点数+${mon_num * 10}`);
       EraChara.get(arg).jewel.set(
         5,
         EraChara.get(arg).jewel.get(5) + mon_num * 10,
@@ -463,15 +463,15 @@ async function orc_ryou_man(arg, mon_num, rand) {
     if (EraChara.get(arg).talent.get(17)) {
       // プライド低い
       await era.printAndWait(`${arg_name}抛弃了自尊心，拼命地求饶着。`);
-      await era.print(`屈服点数+${mon_num * 10}`);
+      era.print(`屈服点数+${mon_num * 10}`);
       EraChara.get(arg).jewel.set(
         6,
         EraChara.get(arg).jewel.get(6) + mon_num * 10,
       ); // JUEL:ARG:6 屈服
     }
 
-    await era.print(`耻情点数+${mon_num * 10}`);
-    await era.print(`屈服点数+${mon_num * 10}`);
+    era.print(`耻情点数+${mon_num * 10}`);
+    era.print(`屈服点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       8,
       EraChara.get(arg).jewel.get(8) + mon_num * 10,
@@ -498,7 +498,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
       // 害怕疼痛
       await era.printAndWait('「好痛……不要啊……呜哇哇哇哇哇哇！」');
       await era.printAndWait(`${arg_name}受不了痛楚，高声哭喊着。`);
-      await era.print(`苦痛点数+${mon_num * 10}`);
+      era.print(`苦痛点数+${mon_num * 10}`);
       EraChara.get(arg).jewel.set(
         9,
         EraChara.get(arg).jewel.get(9) + mon_num * 10,
@@ -511,16 +511,16 @@ async function orc_ryou_man(arg, mon_num, rand) {
       await era.printAndWait(
         `难道自己是个潜在的性变态？这么想着，${arg_name}对自身的反应感到害怕。`,
       );
-      await era.print(`欲情点数+${mon_num * 10}`);
+      era.print(`欲情点数+${mon_num * 10}`);
       EraChara.get(arg).jewel.set(
         5,
         EraChara.get(arg).jewel.get(5) + mon_num * 10,
       ); // JUEL:ARG:5 欲情
     }
 
-    await era.print(`肛门经验+${mon_num}`);
-    await era.print(`苦痛点数+${mon_num * 10}`);
-    await era.print(`恐怖点数+${mon_num * 10}`);
+    era.print(`肛门经验+${mon_num}`);
+    era.print(`苦痛点数+${mon_num * 10}`);
+    era.print(`恐怖点数+${mon_num * 10}`);
     EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
     EraChara.get(arg).jewel.set(
       9,
@@ -552,7 +552,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
         '『别这么快就去了啊！老子都不知道操哭多少人了。』',
       );
       await era.printAndWait(`${arg_name}呼出了炽热的气息，双腿直抖着。`);
-      await era.print(`欲情点数+${mon_num * 10}`);
+      era.print(`欲情点数+${mon_num * 10}`);
       EraChara.get(arg).jewel.set(
         5,
         EraChara.get(arg).jewel.get(5) + mon_num * 10,
@@ -563,9 +563,9 @@ async function orc_ryou_man(arg, mon_num, rand) {
       await era.printAndWait(`${arg_name}用冰冷的目光瞪了兽人们一眼。`);
     }
 
-    await era.print(`肛门经验+${mon_num}`);
-    await era.print(`口交经验+${mon_num}`);
-    await era.print(`精液经验+${mon_num}`);
+    era.print(`肛门经验+${mon_num}`);
+    era.print(`口交经验+${mon_num}`);
+    era.print(`精液经验+${mon_num}`);
     EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
     EraChara.get(arg).exp.set(22, EraChara.get(arg).exp.get(22) + mon_num); // EXP:ARG:22 口交经验
     EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + mon_num); // EXP:ARG:20 精液经验
@@ -590,9 +590,9 @@ async function slime_ryou_man(arg, mon_num, rand) {
   if (rand_n(6) === 0) {
     // 黏液侵犯
     await era.printAndWait(`黏液侵犯着${arg_name}的嘴巴和肛门，并灌入了黏液。`);
-    await era.print(`肛门经验+${mon_num}`);
-    await era.print(`苦痛点数+${mon_num * 10}`);
-    await era.print(`恐怖点数+${mon_num * 10}`);
+    era.print(`肛门经验+${mon_num}`);
+    era.print(`苦痛点数+${mon_num * 10}`);
+    era.print(`恐怖点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       9,
       EraChara.get(arg).jewel.get(9) + mon_num * 10,
@@ -608,8 +608,8 @@ async function slime_ryou_man(arg, mon_num, rand) {
     await era.printAndWait(
       `${arg_name}感觉呼吸困难，正挣扎着，突然呼吸又顺畅了。但一部分的黏液已经借机流入了他的内脏，从内部蹂躏着他。`,
     );
-    await era.print(`苦痛点数+${mon_num * 10}`);
-    await era.print(`恐怖点数+${mon_num * 10}`);
+    era.print(`苦痛点数+${mon_num * 10}`);
+    era.print(`恐怖点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       9,
       EraChara.get(arg).jewel.get(9) + mon_num * 10,
@@ -635,9 +635,9 @@ async function slime_ryou_man(arg, mon_num, rand) {
     } else {
       await era.printAndWait('冒险者在肛虐的痛苦中癫狂地惨叫着。');
     }
-    await era.print(`肛门经验+${mon_num}`);
-    await era.print(`苦痛点数+${mon_num * 10}`);
-    await era.print(`恐怖点数+${mon_num * 10}`);
+    era.print(`肛门经验+${mon_num}`);
+    era.print(`苦痛点数+${mon_num * 10}`);
+    era.print(`恐怖点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       9,
       EraChara.get(arg).jewel.get(9) + mon_num * 10,
@@ -653,8 +653,8 @@ async function slime_ryou_man(arg, mon_num, rand) {
     await era.printAndWait(
       `${arg_name}腹部运劲，将黏液喷出肛门，但依然有大量的黏液流入体内。`,
     );
-    await era.print(`耻情点数+${mon_num * 10}`);
-    await era.print(`屈服点数+${mon_num * 10}`);
+    era.print(`耻情点数+${mon_num * 10}`);
+    era.print(`屈服点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       8,
       EraChara.get(arg).jewel.get(8) + mon_num * 10,
@@ -672,9 +672,9 @@ async function slime_ryou_man(arg, mon_num, rand) {
     await era.printAndWait(
       '但是大量的黏液一下子又从肛门里汹涌地喷出来了，膝盖一软又跪倒在地。',
     );
-    await era.print(`肛门经验+${mon_num}`);
-    await era.print(`苦痛点数+${mon_num * 10}`);
-    await era.print(`恐怖点数+${mon_num * 10}`);
+    era.print(`肛门经验+${mon_num}`);
+    era.print(`苦痛点数+${mon_num * 10}`);
+    era.print(`恐怖点数+${mon_num * 10}`);
     EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
     EraChara.get(arg).jewel.set(
       9,
@@ -714,8 +714,8 @@ async function insect_ryou_man(arg, mon_num, rand) {
     // 嘴巴产卵
     await era.printAndWait('『叽吱叽吱叽吱……』');
     await era.printAndWait(`${arg_name}的嘴巴被输卵管插入了，被播下了卵。`);
-    await era.print(`苦痛点数+${mon_num * 10}`);
-    await era.print(`恐怖点数+${mon_num * 10}`);
+    era.print(`苦痛点数+${mon_num * 10}`);
+    era.print(`恐怖点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       9,
       EraChara.get(arg).jewel.get(9) + mon_num * 10,
@@ -734,7 +734,7 @@ async function insect_ryou_man(arg, mon_num, rand) {
     await era.printAndWait(
       `${mon_num}只节肢动物轮流扑在${arg_name}身上，从臀部到背部全被卵覆盖了。`,
     );
-    await era.print(`肛门经验+${mon_num}`);
+    era.print(`肛门经验+${mon_num}`);
     EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
   }
   await era.waitAnyKey();
@@ -760,8 +760,8 @@ async function ivy_ryou_man(arg, mon_num, rand) {
     await era.printAndWait(
       `${arg_name}呼吸困难，痛苦挣扎着，被开放的时候，忍不住粗声地喘息。`,
     );
-    await era.print(`苦痛点数+${mon_num * 10}`);
-    await era.print(`恐怖点数+${mon_num * 10}`);
+    era.print(`苦痛点数+${mon_num * 10}`);
+    era.print(`恐怖点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       9,
       EraChara.get(arg).jewel.get(9) + mon_num * 10,
@@ -777,9 +777,9 @@ async function ivy_ryou_man(arg, mon_num, rand) {
       `${arg_name}的肛门被蹂躏着，发出了喊破喉咙的惨叫声。`,
     );
     await era.printAndWait('藤蔓吸收到了足够的养分，一下子从直肠里连根拔走。');
-    await era.print(`肛门经验+${mon_num}`);
-    await era.print(`苦痛点数+${mon_num * 10}`);
-    await era.print(`恐怖点数+${mon_num * 10}`);
+    era.print(`肛门经验+${mon_num}`);
+    era.print(`苦痛点数+${mon_num * 10}`);
+    era.print(`恐怖点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       9,
       EraChara.get(arg).jewel.get(9) + mon_num * 10,
@@ -813,7 +813,7 @@ async function syokusyu_ryou_man(arg, mon_num, rand) {
     await era.printAndWait(
       `${arg_name}的喉咙被大量的体液灌入，呛到了。不久，他的意识开始模糊了。`,
     );
-    await era.print(`欲情点数+${mon_num * 10}`);
+    era.print(`欲情点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       5,
       EraChara.get(arg).jewel.get(5) + mon_num * 10,
@@ -827,8 +827,8 @@ async function syokusyu_ryou_man(arg, mon_num, rand) {
     await era.printAndWait(
       '不一会儿，全身肌肉都松弛了，大量的浑浊体液从肛门流出。',
     );
-    await era.print(`肛门经验+${mon_num}`);
-    await era.print(`欲情点数+${mon_num * 10}`);
+    era.print(`肛门经验+${mon_num}`);
+    era.print(`欲情点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       5,
       EraChara.get(arg).jewel.get(5) + mon_num * 10,
@@ -843,8 +843,8 @@ async function syokusyu_ryou_man(arg, mon_num, rand) {
     await era.printAndWait(
       '……不久，地上滴落的液体里，开始出现了触手体液之外的东西。',
     );
-    await era.print(`肛门经验+${mon_num}`);
-    await era.print(`欲情点数+${mon_num * 10}`);
+    era.print(`肛门经验+${mon_num}`);
+    era.print(`欲情点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       5,
       EraChara.get(arg).jewel.get(5) + mon_num * 10,
@@ -860,7 +860,7 @@ async function syokusyu_ryou_man(arg, mon_num, rand) {
     await era.printAndWait(
       `不久之后，${arg_name}母乳开始无法抑制地从乳头喷出。`,
     );
-    await era.print('喷奶经验+1');
+    era.print('喷奶经验+1');
     EraChara.get(arg).exp.set(54, EraChara.get(arg).exp.get(54) + 1); // EXP:ARG:54 喷奶经验
   }
   await era.printAndWait(`触手经验+${mon_num}`);
@@ -887,9 +887,9 @@ async function faily_ryou_man(arg, mon_num, rand) {
     await era.printAndWait('妖精拿出了一根和自己身高相等的假阳具。');
     await era.printAndWait('『小哥哥来享受这边的穴吧！』');
     await era.printAndWait(`${arg_name}的惨叫回响在洞窟里……`);
-    await era.print(`肛门经验+${mon_num}`);
-    await era.print(`苦痛点数+${mon_num * 10}`);
-    await era.print(`恐怖点数+${mon_num * 10}`);
+    era.print(`肛门经验+${mon_num}`);
+    era.print(`苦痛点数+${mon_num * 10}`);
+    era.print(`恐怖点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       9,
       EraChara.get(arg).jewel.get(9) + mon_num * 10,
@@ -905,9 +905,9 @@ async function faily_ryou_man(arg, mon_num, rand) {
     await era.printAndWait(
       `${arg_name}的后处被妖精钻入了。妖精对他的反应感到相当有趣，不断地玩弄着后处内的皱褶。`,
     );
-    await era.print(`肛门经验+${mon_num}`);
-    await era.print(`苦痛点数+${mon_num * 10}`);
-    await era.print(`恐怖点数+${mon_num * 10}`);
+    era.print(`肛门经验+${mon_num}`);
+    era.print(`苦痛点数+${mon_num * 10}`);
+    era.print(`恐怖点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       9,
       EraChara.get(arg).jewel.get(9) + mon_num * 10,
@@ -984,13 +984,13 @@ async function giant_ryou_man(arg, mon_num, rand) {
 
   if (mon_num === 1) {
     // 单只巨人
-    await era.print('『喝下去哦』');
-    await era.print(
+    era.print('『喝下去哦』');
+    era.print(
       `${arg_name}侍奉着一只巨人，不过怎么张嘴都吞不进巨人的阴茎，只能舔舐着。`,
     );
-    await era.print('绝顶了的巨人，把精液从头到脚浇了他一身。');
-    await era.print('口交经验+1');
-    await era.print('精液经验+1');
+    era.print('绝顶了的巨人，把精液从头到脚浇了他一身。');
+    era.print('口交经验+1');
+    era.print('精液经验+1');
     EraChara.get(arg).exp.set(22, EraChara.get(arg).exp.get(22) + 1); // EXP:ARG:22 口交经验
     EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + 1); // EXP:ARG:20 精液经验
 
@@ -1023,8 +1023,8 @@ async function giant_ryou_man(arg, mon_num, rand) {
       mon_num *= 2;
     }
 
-    await era.print(`口交经验+${mon_num}`);
-    await era.print(`精液经验+${mon_num}`);
+    era.print(`口交经验+${mon_num}`);
+    era.print(`精液经验+${mon_num}`);
     EraChara.get(arg).exp.set(22, EraChara.get(arg).exp.get(22) + mon_num); // EXP:ARG:22 口交经验
     EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + mon_num); // EXP:ARG:20 精液经验
 
@@ -1052,17 +1052,17 @@ async function giant_ryou_man(arg, mon_num, rand) {
       await era.printAndWait(
         `${arg_name}被巨人抓着四肢，那不设防的肛门，又一次被巨人的巨根插入了……`,
       );
-      await era.print(`恐怖点数+${mon_num * 10}`);
+      era.print(`恐怖点数+${mon_num * 10}`);
       EraChara.get(arg).jewel.set(
         10,
         EraChara.get(arg).jewel.get(10) + mon_num * 10,
       ); // JUEL:ARG:10 恐怖
     }
 
-    await era.print(`肛门经验+${mon_num}`);
-    await era.print(`精液经验+${mon_num}`);
-    await era.print(`肛门扩张经验+${mon_num}`);
-    await era.print('异常经验+1');
+    era.print(`肛门经验+${mon_num}`);
+    era.print(`精液经验+${mon_num}`);
+    era.print(`肛门扩张经验+${mon_num}`);
+    era.print('异常经验+1');
     EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
     EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + mon_num); // EXP:ARG:20 精液经验
     EraChara.get(arg).exp.set(50, EraChara.get(arg).exp.get(50) + 1); // EXP:ARG:50 异常经验
@@ -1089,14 +1089,14 @@ async function giant_ryou_man(arg, mon_num, rand) {
       await era.printAndWait(
         `巨人把他的头抓起来，那张满脸精液的脸上，再也见不到反抗的意思了。`,
       );
-      await era.print(`恐怖点数+${mon_num * 10}`);
+      era.print(`恐怖点数+${mon_num * 10}`);
       EraChara.get(arg).jewel.set(
         10,
         EraChara.get(arg).jewel.get(10) + mon_num * 10,
       ); // JUEL:ARG:10 恐怖
     }
 
-    await era.print(`精液经验+${mon_num * 10}`);
+    era.print(`精液经验+${mon_num * 10}`);
     EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + mon_num * 10); // EXP:ARG:20 精液经验
   }
   await era.waitAnyKey();
@@ -1174,8 +1174,8 @@ async function man_ryou_man(arg, mon_num, rand) {
     );
     await era.printAndWait('『嘴巴张开点！鸡鸡都被你弄脏了，弄干净！』');
     await era.printAndWait(`${arg_name}依照吩咐，用嘴巴侍奉着阴茎……`);
-    await era.print(`口交经验+${mon_num}`);
-    await era.print(`精液经验+${mon_num}`);
+    era.print(`口交经验+${mon_num}`);
+    era.print(`精液经验+${mon_num}`);
     EraChara.get(arg).exp.set(22, EraChara.get(arg).exp.get(22) + mon_num); // EXP:ARG:22 口交经验
     EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + mon_num); // EXP:ARG:20 精液经验
 
@@ -1234,9 +1234,9 @@ async function man_ryou_man(arg, mon_num, rand) {
       await era.printAndWait(`${arg_name}美丽的白皙肌肤被精液玷污了……`); // 白皙
     }
 
-    await era.print(`肛门经验+${mon_num}`);
-    await era.print(`口交经验+${mon_num}`);
-    await era.print(`精液经验+${mon_num}`);
+    era.print(`肛门经验+${mon_num}`);
+    era.print(`口交经验+${mon_num}`);
+    era.print(`精液经验+${mon_num}`);
     EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
     EraChara.get(arg).exp.set(22, EraChara.get(arg).exp.get(22) + mon_num); // EXP:ARG:22 口交经验
     EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + mon_num); // EXP:ARG:20 精液经验
@@ -1267,17 +1267,17 @@ async function man_ryou_man(arg, mon_num, rand) {
       await era.printAndWait(
         `${arg_name}因自己拉出的东西的味道而皱起眉头，羞愧欲死。`,
       );
-      await era.print(`苦痛点数+${mon_num * 10}`);
+      era.print(`苦痛点数+${mon_num * 10}`);
       EraChara.get(arg).jewel.set(
         9,
         EraChara.get(arg).jewel.get(9) + mon_num * 10,
       ); // JUEL:ARG:9 苦痛
     }
 
-    await era.print(`耻情点数+${mon_num * 10}`);
-    await era.print(`屈服点数+${mon_num * 10}`);
-    await era.print('自慰经验+1');
-    await era.print('调教自慰经验+1');
+    era.print(`耻情点数+${mon_num * 10}`);
+    era.print(`屈服点数+${mon_num * 10}`);
+    era.print('自慰经验+1');
+    era.print('调教自慰经验+1');
     EraChara.get(arg).jewel.set(
       8,
       EraChara.get(arg).jewel.get(8) + mon_num * 10,
@@ -1315,8 +1315,8 @@ async function man_ryou_man(arg, mon_num, rand) {
       // Y += 10 —— 死代码（同上）
     }
 
-    await era.print(`苦痛点数+${mon_num * 10}`);
-    await era.print(`恐怖点数+${mon_num * 10}`);
+    era.print(`苦痛点数+${mon_num * 10}`);
+    era.print(`恐怖点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       9,
       EraChara.get(arg).jewel.get(9) + mon_num * 10,
@@ -1343,7 +1343,7 @@ async function man_ryou_man(arg, mon_num, rand) {
       await era.printAndWait(
         `${arg_name}拼命地重复着淫乱的话语乞求饶命，美丽的脸庞在恐惧和淫媚中扭曲了……`,
       );
-      await era.print(`屈服点数+${mon_num * 10}`);
+      era.print(`屈服点数+${mon_num * 10}`);
       EraChara.get(arg).jewel.set(
         6,
         EraChara.get(arg).jewel.get(6) + mon_num * 10,
@@ -1352,15 +1352,15 @@ async function man_ryou_man(arg, mon_num, rand) {
     if (EraChara.get(arg).abl.get(21) > 0) {
       // 抖M气质
       await era.printAndWait(`说着过激的言语，${arg_name}的心里产生了情欲。`);
-      await era.print(`欲情点数+${mon_num * 10}`);
+      era.print(`欲情点数+${mon_num * 10}`);
       EraChara.get(arg).jewel.set(
         5,
         EraChara.get(arg).jewel.get(5) + mon_num * 10,
       ); // JUEL:ARG:5 欲情
     }
 
-    await era.print(`肛门经验+${mon_num}`);
-    await era.print(`精液经验+${mon_num}`);
+    era.print(`肛门经验+${mon_num}`);
+    era.print(`精液经验+${mon_num}`);
     EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
     EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + mon_num); // EXP:ARG:20 精液经验
   }
@@ -1438,15 +1438,15 @@ async function beast_ryou_man(arg, mon_num, rand) {
   if (EraChara.get(arg).talent.get(314) === 2) {
     // 人狼
     await era.printAndWait(`身为狼人的${arg_name}貌似不太反感和野兽做爱……`);
-    await era.print(`欲情点数+${mon_num * 10}`);
+    era.print(`欲情点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       5,
       EraChara.get(arg).jewel.get(5) + mon_num * 10,
     ); // JUEL:ARG:5 欲情
   }
-  await era.print(`肛门经验+${mon_num}`);
-  await era.print(`苦痛点数+${mon_num * 10}`);
-  await era.print(`恐怖点数+${mon_num * 10}`);
+  era.print(`肛门经验+${mon_num}`);
+  era.print(`苦痛点数+${mon_num * 10}`);
+  era.print(`恐怖点数+${mon_num * 10}`);
   EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
   EraChara.get(arg).jewel.set(9, EraChara.get(arg).jewel.get(9) + mon_num * 10); // JUEL:ARG:9 苦痛
   EraChara.get(arg).jewel.set(
@@ -1522,8 +1522,8 @@ async function brain_ryou_man(arg, mon_num, rand) {
     await era.printAndWait('食脑魔咬住冒险者的头，开始支配他的精神。');
     await era.printAndWait('「啊…啊…啊…啊…啊……」');
     await era.printAndWait(`${arg_name}眼珠上翻，伸出舌头，脱粪了。`);
-    await era.print(`肛门经验+${mon_num * 10}`);
-    await era.print('异常经验+1');
+    era.print(`肛门经验+${mon_num * 10}`);
+    era.print('异常经验+1');
     EraChara.get(arg).exp.set(50, EraChara.get(arg).exp.get(50) + 1); // EXP:ARG:50 异常经验
     EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num * 10); // EXP:ARG:1 肛门经验
   } else {
@@ -1536,7 +1536,7 @@ async function brain_ryou_man(arg, mon_num, rand) {
     );
     await era.printAndWait(`${arg_name}被过度的快感弄失禁了，成了废人。`);
     await era.printAndWait('幸好，躯干还是完好的。');
-    await era.print('异常经验+1');
+    era.print('异常经验+1');
     EraChara.get(arg).exp.set(50, EraChara.get(arg).exp.get(50) + 1); // EXP:ARG:50 异常经验
   }
   await era.waitAnyKey();
@@ -1613,14 +1613,14 @@ async function horse_ryou_man(arg, mon_num, rand) {
   if (EraChara.get(arg).talent.get(314) === 2) {
     // 人狼
     await era.printAndWait(`身为狼人的${arg_name}貌似不太反感和马做爱……`);
-    await era.print(`欲情点数+${mon_num * 10}`);
+    era.print(`欲情点数+${mon_num * 10}`);
     EraChara.get(arg).jewel.set(
       5,
       EraChara.get(arg).jewel.get(5) + mon_num * 10,
     ); // JUEL:ARG:5 欲情
   }
-  await era.print(`肛门经验+${mon_num}`);
-  await era.print(`精液经验+${mon_num}`);
+  era.print(`肛门经验+${mon_num}`);
+  era.print(`精液经验+${mon_num}`);
   await era.printAndWait(`兽奸经验+${mon_num}`);
   EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
   EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + mon_num); // EXP:ARG:20 精液经验

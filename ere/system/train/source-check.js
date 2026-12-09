@@ -3631,8 +3631,7 @@ async function handle_source_check(auto = false) {
 
   if (!auto) {
     // PRINTW ‥×39（读键；点线逐字）
-    era.print('‥'.repeat(39));
-    await era.waitAnyKey();
+    await era.printAndWait('‥'.repeat(39));
   }
 
   // 源一览

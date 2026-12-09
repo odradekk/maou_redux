@@ -100,19 +100,20 @@ async function set_quest(arg, rand = default_rand) {
       if (reward === 1) {
         // お金
         const local = EraChara.get(cid).cflag.level * 10 + 100;
-        era.print(`${chara_name(cid)}完成了任务、获得了资金${local}！`);
-        await era.waitAnyKey();
+        await era.printAndWait(
+          `${chara_name(cid)}完成了任务、获得了资金${local}！`,
+        );
         EraChara.get(cid).cflag.money += local; // CFLAG:580 += LOCAL
       } else if (reward === 2) {
         // 道德
         const local = 10;
-        era.print(`${chara_name(cid)}完成了任务、道德提升了${local}！`);
-        await era.waitAnyKey();
+        await era.printAndWait(
+          `${chara_name(cid)}完成了任务、道德提升了${local}！`,
+        );
         karma(cid, local);
       } else if (reward === 3) {
         // 道具
-        era.print(`${chara_name(cid)}完成了任务！`);
-        await era.waitAnyKey();
+        await era.printAndWait(`${chara_name(cid)}完成了任务！`);
         await ex_item_mod.add_ex_item(-3, cid, 1);
       }
       EraChara.get(cid).cflag.accepted_quest = 0;
@@ -236,21 +237,18 @@ async function result_quest(arg, args, rand = default_rand) {
     }
 
     // PRINTW *クエスト結果*
-    era.print('*任务结果*');
-    await era.waitAnyKey();
+    await era.printAndWait('*任务结果*');
 
     // 偽の依頼（ARGS 覆写为 失敗；引用传参改局部变量）
     let args_local = args;
     if (getbit(EraChara.get(cid).cflag.quest_obstacle_bits, 5) !== 0) {
-      era.print('看来是接了个假任务……');
-      await era.waitAnyKey();
+      await era.printAndWait('看来是接了个假任务……');
       args_local = '失败';
     }
 
     // 受注カウンタ消滅（超时同覆写）
     if (EraChara.get(cid).cflag.quest_accept_count < 1) {
-      era.print('看来是没有赶上……');
-      await era.waitAnyKey();
+      await era.printAndWait('看来是没有赶上……');
       args_local = '失败';
     }
 
@@ -529,8 +527,7 @@ async function quest_select(arg, args, quest_line = 0, rand = default_rand) {
       return 1;
     }
     if (quest_line === 0) {
-      era.print(`*讨伐对象是${mon_name}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`*讨伐对象是${mon_name}`);
     } else {
       era.print(`*讨伐对象是${mon_name}`); // PRINTFORM（不换行）
     }
@@ -598,8 +595,7 @@ async function quest_battle_set(arg0, rand = default_rand) {
     }
 
     // PRINTW *任务戦闘発生*
-    era.print('*任务战斗发生*');
-    await era.waitAnyKey();
+    await era.printAndWait('*任务战斗发生*');
     quest_on = 2;
 
     const q536 = EraChara.get(cid).cflag.quest_obstacle_bits;
@@ -924,8 +920,7 @@ async function beast_quest_bitch(arg, column, rand_n) {
   );
   era.print(`口交经验+${monnum}`);
   era.print(`精液经验+${monnum}`);
-  era.print(`兽奸经验+${monnum}`);
-  await era.waitAnyKey(); // PRINTFORMW 獣姦経験
+  await era.printAndWait(`兽奸经验+${monnum}`); // PRINTFORMW 獣姦経験
   EraChara.get(arg).exp.oral_exp += monnum;
   EraChara.get(arg).exp.semen_exp += monnum;
   EraChara.get(arg).exp.bestiality_exp += monnum; // EXP:ARG:56（兽奸）
@@ -958,8 +953,7 @@ async function horse_quest_bitch(arg, column, rand_n) {
   );
   era.print(`口交经验+${monnum}`);
   era.print(`精液经验+${monnum}`);
-  era.print(`兽奸经验+${monnum}`);
-  await era.waitAnyKey(); // PRINTFORMW 獣姦経験
+  await era.printAndWait(`兽奸经验+${monnum}`); // PRINTFORMW 獣姦経験
   EraChara.get(arg).exp.oral_exp += monnum;
   EraChara.get(arg).exp.semen_exp += monnum;
   EraChara.get(arg).exp.bestiality_exp += monnum; // EXP:ARG:56（兽奸）

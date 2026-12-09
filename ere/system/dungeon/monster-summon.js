@@ -48,7 +48,7 @@ function add_monsters(id, count) {
 
 /** summon_monster_master：魔王生产固定近卫兵。 */
 function summon_monster_master(arg = 0, rand = default_rand) {
-  era.print('');
+  era.println();
   era.drawLine();
   const count = rand(3) + 1;
   const id = 191 + rand(3);

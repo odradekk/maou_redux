@@ -316,13 +316,11 @@ async function sengen_video(rand = default_rand) {
       // sengen_video_bonus 的返回值即回写后的投放数
       const placed = sengen_video_bonus(count, 0, rand);
       if (placed >= 1) {
-        era.print(`成功投放${placed}部水晶球`);
-        await era.waitAnyKey(); // PRINTFORMW 的 WAIT
+        await era.printAndWait(`成功投放${placed}部水晶球`); // PRINTFORMW 的 WAIT
         era_exflag.crystal_ball_popularity += placed;
         era_exflag.crystal_ball_expire += placed;
       } else {
-        era.print('投放，似乎失败了。');
-        await era.waitAnyKey(); // PRINTFORMW 的 WAIT
+        await era.printAndWait('投放，似乎失败了。'); // PRINTFORMW 的 WAIT
       }
       // 分支出口已各自等键（PRINTFORMW 的 WAIT），回菜单换屏前无未读输出
       continue;
@@ -362,8 +360,7 @@ async function sengen_video(rand = default_rand) {
       const base = count;
       const placed = sengen_video_bonus(count, 1, rand);
       if (placed >= 1) {
-        era.print(`成功投放${placed}部水晶球`);
-        await era.waitAnyKey(); // PRINTFORMW 的 WAIT
+        await era.printAndWait(`成功投放${placed}部水晶球`); // PRINTFORMW 的 WAIT
         era_exflag.crystal_ball_popularity += placed;
         era_exflag.crystal_ball_expire += placed;
         if (base * 5000 < era_flag.money) {
@@ -390,8 +387,7 @@ async function sengen_video(rand = default_rand) {
         // 犒赏播报在回菜单换屏前经按键确认（ADR-0009）
         await era.waitAnyKey();
       } else {
-        era.print('投放，似乎失败了。');
-        await era.waitAnyKey(); // PRINTFORMW 的 WAIT
+        await era.printAndWait('投放，似乎失败了。'); // PRINTFORMW 的 WAIT
       }
       continue;
     }
@@ -435,9 +431,8 @@ async function sengen_video(rand = default_rand) {
       if (rand(2) === 0) grown = times(grown, 1.2);
       if (grown > before * 2) grown = before * 2;
       era_exflag.crystal_ball_popularity = grown;
-      era.print('因为剪辑出了更多的版本，投放效果增强了');
+      await era.printAndWait('因为剪辑出了更多的版本，投放效果增强了');
       // 支付与效果播报在回菜单换屏前经按键确认（ADR-0009）
-      await era.waitAnyKey();
       continue;
     }
 
@@ -472,9 +467,8 @@ async function sengen_video(rand = default_rand) {
       if (grown > before + 5) grown = before + 5;
       if (grown - before < 1) grown = before + 1;
       era_exflag.crystal_ball_expire = grown;
-      era.print('流行时间延长了');
+      await era.printAndWait('流行时间延长了');
       // 支付与播报在回菜单换屏前经按键确认（ADR-0009）
-      await era.waitAnyKey();
       continue;
     }
 

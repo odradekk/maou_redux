@@ -23,6 +23,7 @@ const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
 const { preset_chara_0, join_slave_chara } = require('./helpers/chara');
+const { text_lines_with_blanks } = require('./helpers/blank-lines');
 
 /** 所有掷骰恒 0（WALK = 0：不推进） */
 const zero = () => 0;
@@ -119,8 +120,10 @@ async function capture(fixture, run, spec, rounds) {
   return {
     rand_calls: t.calls,
     prints: fixture.text_lines(),
+    // #842 起 print('') 记成 println 的 br 条目；等键基线里的空行断言看这份
+    prints_with_blanks: text_lines_with_blanks(fixture),
     writes: fixture.var_writes.map((w) => [w.name, w.value]),
-    waits: fixture.waits.length,
+    waits: fixture.waits.length, // 含 printAndWait 的内部等待（#842 起与显式 waitAnyKey 同记录）
   };
 }
 
@@ -138,7 +141,7 @@ const DUNGEON_CASES = [
       20, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 260, 36, 1, 5, 5, 9, 3, 3,
       3, 3, 3, 3, 3, 3, 5, 1, 5, 10, 10, 3, 2, 1, 4,
     ],
-    waits: 5,
+    waits: 9,
     prints: [
       '阿尔回到了地下城外面。',
       '阿尔卖掉了5个道具，获得了1000点资金。',
@@ -409,7 +412,7 @@ const DUNGEON_CASES = [
       20, 10, 10, 10, 10, 10, 10, 3, 2, 3, 2, 10, 2, 6, 3, 2, 15, 36, 1, 5, 40,
       5, 9, 1,
     ],
-    waits: 3,
+    waits: 7,
     prints: [
       '探索地下城的时候，在洞穴角落里发现了发光的东西。阿尔在意地把它捡起来了。',
       '………是个旧奖章么，这种东西没有价值啊。阿尔把它丢掉了。',
@@ -459,7 +462,7 @@ const DUNGEON_CASES = [
       20, 10, 10, 10, 10, 10, 10, 3, 2, 3, 2, 10, 2, 2, 2, 2, 2, 2, 6, 3, 2, 15,
       36, 1, 5, 40, 5, 9, 1,
     ],
-    waits: 4,
+    waits: 8,
     prints: [
       '探索地下城的时候，在洞穴角落里发现了发光的东西。阿尔在意地把它捡起来了。',
       '………没有看错，是那时候被你丢掉的贞操带钥匙。阿尔终于找到了贞操带钥匙！',
@@ -562,7 +565,7 @@ const DUNGEON_CASES = [
       20, 10, 10, 10, 10, 10, 10, 3, 2, 10, 10, 10, 10, 10, 10, 4, 11, 3, 2, 10,
       3, 2, 15, 36, 1, 5, 40, 5, 9, 1,
     ],
-    waits: 1,
+    waits: 5,
     prints: [
       '阿尔卖掉了5个道具，获得了1000点资金。',
       '现持武器是剑，等级0',
@@ -991,7 +994,11 @@ for (const kase of BENKI_CASES) {
       kase.rounds,
     );
     assert.deepEqual(actual.rand_calls, kase.rand_calls, '随机上界的消费顺序');
-    assert.deepEqual(actual.prints, kase.prints, '输出行');
+    assert.deepEqual(
+      actual.prints_with_blanks,
+      kase.prints,
+      '输出行（空行按 println 的 br 条目计入）',
+    );
     assert.deepEqual(actual.writes, kase.writes, '变量写序列');
     assert.equal(actual.waits, kase.waits, '等键次数');
   });

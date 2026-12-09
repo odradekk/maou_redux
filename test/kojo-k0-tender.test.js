@@ -22,6 +22,7 @@ const {
   register_handlers,
 } = require('./helpers/event-registration');
 const { join_slave_chara, preset_chara_0 } = require('./helpers/chara');
+const { text_lines_with_blanks } = require('./helpers/blank-lines');
 
 // 口上正文已搬进 .kojo（#895）：装载篇目要用引擎自己的解析器（#891 的夹具
 // 链路），无引擎环境整文件跳过；跳过数记在 test/engine-skip-baseline.txt。
@@ -4115,7 +4116,7 @@ test('放置PLAY首次：淫乱，推进到 1 / 壶虫 SIF', async () => {
     f.store.set('talent:31:76', 1);
   });
   await speak_k0(fixture);
-  assert.deepEqual(fixture.text_lines(), [
+  assert.deepEqual(text_lines_with_blanks(fixture), [
     '「嗯…那、那个…请…再调教我吧………♪」',
     '琼好像还很欲求不满的样子………',
     '',
@@ -4144,7 +4145,7 @@ test('放置PLAY二次：淫乱+欲情写 6 / 阈值闸 / 耗尽仍 PRINTL', asy
     f.store.set('cflag:31:356', 1);
   });
   await speak_k0(r0);
-  assert.deepEqual(r0.text_lines(), [
+  assert.deepEqual(text_lines_with_blanks(r0), [
     '「啊啊～…主人…求、求你了…请不要不理我…嗯！」',
     '琼露出发情般的表情向你撒娇…………',
     '',
@@ -4175,7 +4176,11 @@ test('放置PLAY二次：淫乱+欲情写 6 / 阈值闸 / 耗尽仍 PRINTL', asy
     f.store.set('flag:7', 1);
   });
   await speak_k0(exhausted);
-  assert.deepEqual(exhausted.text_lines(), [''], '耗尽档仍 PRINTL，不是全静音');
+  assert.deepEqual(
+    text_lines_with_blanks(exhausted),
+    [''],
+    '耗尽档仍 PRINTL，不是全静音',
+  );
   assert.equal(exhausted.store.get('cflag:31:356'), 6);
 
   const low_palam = await setup_k0((f) => {

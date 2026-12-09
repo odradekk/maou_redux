@@ -12,6 +12,7 @@ const assert = require('node:assert/strict');
 const { test: node_test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
+const { text_lines_with_blanks } = require('./helpers/blank-lines');
 const { load_engine_bundle } = require('./helpers/engine-bundle');
 
 // 三个市场的末路正文已搬进 .kojo（#900）：执行正文要引擎自己的解析器（#891 的
@@ -765,16 +766,23 @@ test('SELL_MATURO_K1：反抗刻印、魔族、高价随机支生成结局并交
     0,
   );
 
-  assert.deepEqual(fixture.text_lines().slice(0, 4), [
+  assert.deepEqual(text_lines_with_blanks(fixture).slice(0, 4), [
     '食脑魔的诸侯买下温妮之后………',
     '………',
     '……',
     '…',
   ]);
-  assert(fixture.text_lines().includes('脑子被改造，成为了唯命是从的奴隶。'));
+  assert(
+    text_lines_with_blanks(fixture).includes(
+      '脑子被改造，成为了唯命是从的奴隶。',
+    ),
+  );
   assert.equal(fixture.store.get('videoarchive:0'), '脑改造指挥官温妮');
   assert.equal(fixture.store.get('tstr:30'), '', 'VIDEO_MATURO 消费标题暂存');
-  assert.equal(fixture.text_lines().at(-2), '就这样，你和温妮再也没有见面……');
+  assert.equal(
+    text_lines_with_blanks(fixture).at(-2),
+    '就这样，你和温妮再也没有见面……',
+  );
 });
 
 test('SELL_MATURO_K1：未显式给售价时直接使用 ESTIMATE_CHARA 的结果', async () => {

@@ -549,9 +549,9 @@ export default [
   {
     desc: 'M6628 SELL_MILK 漏记非作弊资金',
     file: 'ere/system/stronghold/sale.js',
-    find: '  era_flag.money += price;\n  era_exflag.legit_money += price;\n  era.print(`所持金增加了${price}点。`);',
+    find: '  era_flag.money += price;\n  era_exflag.legit_money += price;\n  await era.printAndWait(`所持金增加了${price}点。`);',
     replace:
-      '  era_flag.money += price;\n  era_exflag.legit_money += 0;\n  era.print(`所持金增加了${price}点。`);',
+      '  era_flag.money += price;\n  era_exflag.legit_money += 0;\n  await era.printAndWait(`所持金增加了${price}点。`);',
     tests: ['sale'],
     must_mention: '按经验、素质和助手话术',
   },

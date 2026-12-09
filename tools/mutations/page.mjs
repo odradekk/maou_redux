@@ -1908,9 +1908,9 @@ export default [
   {
     desc: 'M10100 招募：气力不足检查失效（<100 改 <0，#469）',
     file: 'ere/page/page-campaign.js',
-    find: "  if (EraChara.get(0).base.get(1) < 100) {\n    era.print('*气力不足！*');\n    await era.waitAnyKey();\n    return;\n  }",
+    find: "  if (EraChara.get(0).base.get(1) < 100) {\n    await era.printAndWait('*气力不足！*');\n    return;\n  }",
     replace:
-      "  if (EraChara.get(0).base.get(1) < 0) {\n    era.print('*气力不足！*');\n    await era.waitAnyKey();\n    return;\n  }",
+      "  if (EraChara.get(0).base.get(1) < 0) {\n    await era.printAndWait('*气力不足！*');\n    return;\n  }",
     tests: ['page-campaign'],
     must_mention: '气力不足（BASE:MASTER:1 < 100）拒绝',
   },
@@ -1943,7 +1943,7 @@ export default [
   {
     desc: 'M10104 派遣：魔王之影检查删除（#469）',
     file: 'ere/page/page-campaign.js',
-    find: '    if (EraChara.get(result).talent.get(292)) {\n      era.print(`由于${chara_name(result)}是魔王之影而无法派遣`);\n      await era.waitAnyKey();\n      continue;\n    }',
+    find: '    if (EraChara.get(result).talent.get(292)) {\n      await era.printAndWait(`由于${chara_name(result)}是魔王之影而无法派遣`);\n      continue;\n    }',
     replace: '    // 变异：魔王之影检查删除',
     tests: ['page-campaign'],
     must_mention: '魔王之影',
@@ -1951,18 +1951,18 @@ export default [
   {
     desc: 'M10105 派遣：已派遣检查失效（=== 12 改 === 120，#469）',
     file: 'ere/page/page-campaign.js',
-    find: '    if (EraChara.get(result).cflag.get(1) === 12) {\n      era.print(`${chara_name(result)}已经被派遣了`);\n      await era.waitAnyKey();\n      continue;\n    }',
+    find: '    if (EraChara.get(result).cflag.get(1) === 12) {\n      await era.printAndWait(`${chara_name(result)}已经被派遣了`);\n      continue;\n    }',
     replace:
-      '    if (EraChara.get(result).cflag.get(1) === 120) {\n      era.print(`${chara_name(result)}已经被派遣了`); // 变异：条件失效\n      await era.waitAnyKey();\n      continue;\n    }',
+      '    if (EraChara.get(result).cflag.get(1) === 120) {\n      await era.printAndWait(`${chara_name(result)}已经被派遣了`); // 变异：条件失效\n      continue;\n    }',
     tests: ['page-campaign'],
     must_mention: '已经被派遣了',
   },
   {
     desc: 'M10106 派遣：其他状态检查反转（!== 0 改 === 0，把待机者误挡、其他状态放行，#469）',
     file: 'ere/page/page-campaign.js',
-    find: '    if (EraChara.get(result).cflag.get(1) !== 0) {\n      era.print(`${chara_name(result)}当前无法被派遣`);\n      await era.waitAnyKey();\n      continue;\n    }',
+    find: '    if (EraChara.get(result).cflag.get(1) !== 0) {\n      await era.printAndWait(`${chara_name(result)}当前无法被派遣`);\n      continue;\n    }',
     replace:
-      '    if (EraChara.get(result).cflag.get(1) === 0) {\n      era.print(`${chara_name(result)}当前无法被派遣`); // 变异：条件反转\n      await era.waitAnyKey();\n      continue;\n    }',
+      '    if (EraChara.get(result).cflag.get(1) === 0) {\n      await era.printAndWait(`${chara_name(result)}当前无法被派遣`); // 变异：条件反转\n      continue;\n    }',
     tests: ['page-campaign'],
     must_mention: '其他状态（CFLAG:1 == 2，侵攻中）',
   },
@@ -2185,9 +2185,7 @@ export default [
   {
     desc: 'M10729 勋章补正提示不打印（PRINTFORMW 整支删除，#502）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: `  era.print(
-    chara_nickname(cid) + '的勋章补正　x' + (tier.bonus / 100).toFixed(2),
-  );`,
+    find: "  await era.printAndWait(\n    chara_nickname(cid) + '的勋章补正　x' + (tier.bonus / 100).toFixed(2),\n  );",
     replace: '  // 变异：补正提示不打印',
     tests: ['page-invasion'],
     must_mention: 'medal_bonus 提示',
@@ -2317,10 +2315,9 @@ export default [
   {
     desc: 'M10748 MEDAL_BONUS 的补正提示后不等键（PRINTFORMW 的 WAIT 删除）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: `  await era.waitAnyKey(); // PRINTFORMW 的 WAIT
-  return tier.bonus;`,
-    replace: `  // 变异：补正提示后不等键
-  return tier.bonus;`,
+    find: "  await era.printAndWait(\n    chara_nickname(cid) + '的勋章补正　x' + (tier.bonus / 100).toFixed(2),\n  ); // PRINTFORMW 的 WAIT\n  return tier.bonus;",
+    replace:
+      "  era.print(\n    chara_nickname(cid) + '的勋章补正　x' + (tier.bonus / 100).toFixed(2),\n  ); // 变异：补正提示后不等键\n  return tier.bonus;",
     tests: ['page-invasion'],
     must_mention: 'medal_bonus 提示后等键（PRINTFORMW）',
   },
@@ -2329,27 +2326,27 @@ export default [
   {
     desc: 'M10749 [1] 投放成功支不等键（PRINTFORMW 删除）',
     file: 'ere/page/page-invasion.js',
-    find: '        await era.waitAnyKey(); // PRINTFORMW 的 WAIT\n        era_exflag.crystal_ball_popularity += placed;\n        era_exflag.crystal_ball_expire += placed;\n      } else {',
+    find: '        await era.printAndWait(`成功投放${placed}部水晶球`); // PRINTFORMW 的 WAIT\n        era_exflag.crystal_ball_popularity += placed;\n        era_exflag.crystal_ball_expire += placed;\n      } else {',
     replace:
-      '        // 变异：成功投放后不等键\n        era_exflag.crystal_ball_popularity += placed;\n        era_exflag.crystal_ball_expire += placed;\n      } else {',
+      '        era.print(`成功投放${placed}部水晶球`); // 变异：成功投放后不等键\n        era_exflag.crystal_ball_popularity += placed;\n        era_exflag.crystal_ball_expire += placed;\n      } else {',
     tests: ['page-invasion'],
     must_mention: '成功投放后等键（PRINTFORMW）',
   },
   {
     desc: 'M10750 [1] 投放失败支不等键（PRINTFORMW 删除）',
     file: 'ere/page/page-invasion.js',
-    find: "        era_exflag.crystal_ball_expire += placed;\n      } else {\n        era.print('投放，似乎失败了。');\n        await era.waitAnyKey(); // PRINTFORMW 的 WAIT",
+    find: "        await era.printAndWait('投放，似乎失败了。'); // PRINTFORMW 的 WAIT\n      }\n      // 分支出口已各自等键（PRINTFORMW 的 WAIT），回菜单换屏前无未读输出\n      continue;",
     replace:
-      "        era_exflag.crystal_ball_expire += placed;\n      } else {\n        era.print('投放，似乎失败了。');\n        // 变异：投放失败后不等键",
+      "        era.print('投放，似乎失败了。'); // 变异：投放失败后不等键\n      }\n      // 分支出口已各自等键（PRINTFORMW 的 WAIT），回菜单换屏前无未读输出\n      continue;",
     tests: ['page-invasion'],
     must_mention: '投放失败后等键（PRINTFORMW）',
   },
   {
     desc: 'M10751 [2] 奸商代理成功支不等键（PRINTFORMW 删除）',
     file: 'ere/page/page-invasion.js',
-    find: '        await era.waitAnyKey(); // PRINTFORMW 的 WAIT\n        era_exflag.crystal_ball_popularity += placed;\n        era_exflag.crystal_ball_expire += placed;\n        if (base * 5000 < era_flag.money) {',
+    find: '        await era.printAndWait(`成功投放${placed}部水晶球`); // PRINTFORMW 的 WAIT\n        era_exflag.crystal_ball_popularity += placed;\n        era_exflag.crystal_ball_expire += placed;\n        if (base * 5000 < era_flag.money) {',
     replace:
-      '        // 变异：奸商成功投放后不等键\n        era_exflag.crystal_ball_popularity += placed;\n        era_exflag.crystal_ball_expire += placed;\n        if (base * 5000 < era_flag.money) {',
+      '        era.print(`成功投放${placed}部水晶球`); // 变异：奸商成功投放后不等键\n        era_exflag.crystal_ball_popularity += placed;\n        era_exflag.crystal_ball_expire += placed;\n        if (base * 5000 < era_flag.money) {',
     tests: ['page-invasion'],
     must_mention: '奸商成功投放后等键（PRINTFORMW）',
   },
@@ -2426,18 +2423,18 @@ export default [
   {
     desc: 'M10760 [0] 威望失败档的返回改坏（RETURN 1 改 0）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: "      if (tier.failed) {\n        era.print('侵攻失败');\n        await era.waitAnyKey();\n        return 1; // 与魔力分支同款的早退（不结算、不消耗后续流程）\n      }",
+    find: "      if (tier.failed) {\n        await era.printAndWait('侵攻失败');\n        return 1; // 与魔力分支同款的早退（不结算、不消耗后续流程）\n      }",
     replace:
-      "      if (tier.failed) {\n        era.print('侵攻失败'); // PRINTW\n        await era.waitAnyKey();\n        return 0; // 变异：不耗回合\n      }",
+      "      if (tier.failed) {\n        await era.printAndWait('侵攻失败'); // PRINTW\n        return 0; // 变异：不耗回合\n      }",
     tests: ['page-invasion'],
     must_mention: '侵攻失败早退',
   },
   {
     desc: 'M10761 [0] 战力提示行文案改坏（怪物的战斗力 → 战斗力）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: "      }\n      era.print('怪物的战斗力　' + sinkou + '点');",
+    find: "      }\n      await era.printAndWait('怪物的战斗力　' + sinkou + '点');",
     replace:
-      "      }\n      era.print('战斗力　' + sinkou + '点'); // 变异：漏「怪物的」",
+      "      }\n      await era.printAndWait('战斗力　' + sinkou + '点'); // 变异：漏「怪物的」",
     tests: ['page-invasion'],
     must_mention: '怪物的战斗力',
   },
@@ -2453,18 +2450,18 @@ export default [
   {
     desc: 'M10763 [0] 结果段战利品倍率改坏（×10 改 ×5）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '    era.print(`得到了${sinkou * 10}点的战利品！`);',
+    find: '    await era.printAndWait(`得到了${sinkou * 10}点的战利品！`);',
     replace:
-      '    era.print(`得到了${sinkou * 5}点的战利品！`); // 变异：倍率改坏',
+      '    await era.printAndWait(`得到了${sinkou * 5}点的战利品！`); // 变异：倍率改坏',
     tests: ['page-invasion'],
     must_mention: '未征服 → 战利品',
   },
   {
     desc: 'M10764 [0] 结果段资金入账漏掉（MONEY += SINKOU*10 改 += 1）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '    era.print(`得到了${sinkou * 10}点的战利品！`);\n    await era.waitAnyKey();\n    era_flag.money += sinkou * 10;',
+    find: '    await era.printAndWait(`得到了${sinkou * 10}点的战利品！`);\n    era_flag.money += sinkou * 10;',
     replace:
-      '    era.print(`得到了${sinkou * 10}点的战利品！`); // PRINTFORMW\n    await era.waitAnyKey();\n    era_flag.money += 1;',
+      '    await era.printAndWait(`得到了${sinkou * 10}点的战利品！`); // PRINTFORMW\n    era_flag.money += 1;',
     tests: ['page-invasion'],
     must_mention: 'MONEY += SINKOU*10',
   },
@@ -2480,18 +2477,18 @@ export default [
   {
     desc: 'M10766 [3] 掠夺战力来源改坏（气力 /25 改 /20）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: "      sinkou = Math.floor(EraChara.get(0).base.willpower / 25);\n      EraChara.get(0).base.willpower = Math.floor(\n        EraChara.get(0).base.willpower / 2,\n      );\n      era.print('魔王的力量　' + sinkou + '点');",
+    find: "      sinkou = Math.floor(EraChara.get(0).base.willpower / 25);\n      EraChara.get(0).base.willpower = Math.floor(\n        EraChara.get(0).base.willpower / 2,\n      );\n      await era.printAndWait('魔王的力量　' + sinkou + '点');",
     replace:
-      "      sinkou = Math.floor(EraChara.get(0).base.willpower / 20);\n      EraChara.get(0).base.willpower = Math.floor(\n        EraChara.get(0).base.willpower / 2,\n      );\n      era.print('魔王的力量　' + sinkou + '点'); // PRINTFORMW",
+      "      sinkou = Math.floor(EraChara.get(0).base.willpower / 20);\n      EraChara.get(0).base.willpower = Math.floor(\n        EraChara.get(0).base.willpower / 2,\n      );\n      await era.printAndWait('魔王的力量　' + sinkou + '点'); // PRINTFORMW",
     tests: ['page-invasion'],
     must_mention: '掠夺路线 SINKOU/20',
   },
   {
     desc: 'M10767 [3] 掠夺路线不扣气力（BASE:0:1 /= 2 整行删除）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: "      sinkou = Math.floor(EraChara.get(0).base.willpower / 25);\n      EraChara.get(0).base.willpower = Math.floor(\n        EraChara.get(0).base.willpower / 2,\n      );\n      era.print('魔王的力量　' + sinkou + '点');",
+    find: "      sinkou = Math.floor(EraChara.get(0).base.willpower / 25);\n      EraChara.get(0).base.willpower = Math.floor(\n        EraChara.get(0).base.willpower / 2,\n      );\n      await era.printAndWait('魔王的力量　' + sinkou + '点');",
     replace:
-      "      sinkou = Math.floor(EraChara.get(0).base.willpower / 25);\n      // 变异：不扣气力\n      era.print('魔王的力量　' + sinkou + '点'); // PRINTFORMW",
+      "      sinkou = Math.floor(EraChara.get(0).base.willpower / 25);\n      // 变异：不扣气力\n      await era.printAndWait('魔王的力量　' + sinkou + '点'); // PRINTFORMW",
     tests: ['page-invasion'],
     must_mention: 'BASE:0:1 /= 2',
   },
@@ -2612,8 +2609,9 @@ export default [
   {
     desc: 'M10781 [3] 无候选早退的条件反向（=== 0 改 < 0）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: "  if (candidates === 0) {\n    era.print('没有勇者可进行侵攻。');",
-    replace: "  if (candidates < 0) {\n    era.print('没有勇者可进行侵攻。');",
+    find: "  if (candidates === 0) {\n    await era.printAndWait('没有勇者可进行侵攻。');",
+    replace:
+      "  if (candidates < 0) {\n    await era.printAndWait('没有勇者可进行侵攻。');",
     tests: ['page-invasion'],
     must_mention: '预置输入已耗尽',
   },
@@ -2897,18 +2895,18 @@ export default [
   {
     desc: 'M10815 [2] 结果段的战利品倍数改坏（SINKOU × 5 改 × 10）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '    era.print(`得到了${sinkou * 5}点的战利品！`);',
+    find: '    await era.printAndWait(`得到了${sinkou * 5}点的战利品！`);',
     replace:
-      '    era.print(`得到了${sinkou * 10}点的战利品！`); // 变异：倍数改坏',
+      '    await era.printAndWait(`得到了${sinkou * 10}点的战利品！`); // 变异：倍数改坏',
     tests: ['page-invasion'],
     must_mention: '结果段',
   },
   {
     desc: 'M10816 [2] 结果段的经验除数改坏（SINKOU / 2 改 / 4）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '    const exp_gain = Math.trunc(sinkou / 2);\n    EraChara.get(yusya_i).exp.battle_exp += exp_gain;\n    era.print(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);\n    await era.waitAnyKey();\n  }\n  // 侵攻度条 + DRAWLINE + WAIT（进度条一律读 FLAG:AREA）',
+    find: '    const exp_gain = Math.trunc(sinkou / 2);\n    EraChara.get(yusya_i).exp.battle_exp += exp_gain;\n    await era.printAndWait(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);\n  }\n  // 侵攻度条 + DRAWLINE + WAIT（进度条一律读 FLAG:AREA）',
     replace:
-      '    const exp_gain = Math.trunc(sinkou / 4);\n    EraChara.get(yusya_i).exp.battle_exp += exp_gain; // 变异：除数改坏\n    era.print(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);\n    await era.waitAnyKey();\n  }\n  // 侵攻度条 + DRAWLINE + WAIT（进度条一律读 FLAG:AREA）',
+      '    const exp_gain = Math.trunc(sinkou / 4);\n    EraChara.get(yusya_i).exp.battle_exp += exp_gain; // 变异：除数改坏\n    await era.printAndWait(`${chara_name(yusya_i)}获得了${exp_gain}点经验值！`);\n  }\n  // 侵攻度条 + DRAWLINE + WAIT（进度条一律读 FLAG:AREA）',
     tests: ['page-invasion'],
     must_mention: '结果段',
   },
@@ -2923,9 +2921,9 @@ export default [
   {
     desc: 'M10818 [2] 结果段的抓捕概率改坏（RAND:100 < 9 改 < 5）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: "  if (rand(100) < 9) {\n    era.print('好像抓到了负隅顽抗的勇者…………');",
+    find: "  if (rand(100) < 9) {\n    await era.printAndWait('好像抓到了负隅顽抗的勇者…………');",
     replace:
-      "  if (rand(100) < 5) {\n    era.print('好像抓到了负隅顽抗的勇者…………'); // 变异：概率改坏",
+      "  if (rand(100) < 5) {\n    await era.printAndWait('好像抓到了负隅顽抗的勇者…………'); // 变异：概率改坏",
     tests: ['page-invasion'],
     must_mention: '结果段',
   },
@@ -2949,9 +2947,9 @@ export default [
   {
     desc: 'M10821 [2] 已征服来路的战利品倍数改坏（强制征收 ×5 改 ×4）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '    era.print(`强制征收了${sinkou * 5}点！`);\n    await era.waitAnyKey();\n    era_flag.money += sinkou * 5;',
+    find: '    await era.printAndWait(`强制征收了${sinkou * 5}点！`);\n    era_flag.money += sinkou * 5;',
     replace:
-      '    era.print(`强制征收了${sinkou * 5}点！`); // PRINTFORMW\n    await era.waitAnyKey();\n    era_flag.money += sinkou * 4; // 变异：倍数改坏',
+      '    await era.printAndWait(`强制征收了${sinkou * 5}点！`); // PRINTFORMW\n    era_flag.money += sinkou * 4; // 变异：倍数改坏',
     tests: ['page-invasion'],
     must_mention: '封顶',
   },
@@ -3044,9 +3042,9 @@ export default [
   {
     desc: 'M10832 FORT 绕路平安档的减员比例改坏（× 9 / 10 改 × 8 / 10）',
     file: 'ere/system/invasion/invasion-event.js',
-    find: "      state.sinkou = Math.trunc((state.sinkou * 9) / 10);\n      era.print('怪物数量减少了10%');",
+    find: "      state.sinkou = Math.trunc((state.sinkou * 9) / 10);\n      await era.printAndWait('怪物数量减少了10%');",
     replace:
-      "      state.sinkou = Math.trunc((state.sinkou * 8) / 10); // 变异：比例改坏\n      era.print('怪物数量减少了10%'); // PRINTFORMW",
+      "      state.sinkou = Math.trunc((state.sinkou * 8) / 10); // 变异：比例改坏\n      await era.printAndWait('怪物数量减少了10%'); // PRINTFORMW",
     tests: ['page-invasion'],
     must_mention: '绕路',
   },
@@ -5385,9 +5383,9 @@ export default [
   {
     desc: 'M14517 增强流行的支付播报等键删除（播报未读就被菜单换屏清掉）',
     file: 'ere/page/page-invasion.js',
-    find: '      // 支付与效果播报在回菜单换屏前经按键确认（ADR-0009）\n      await era.waitAnyKey();\n      continue;',
-    replace: `      // 支付与效果播报在回菜单换屏前经按键确认（ADR-0009）
-      continue; // GOTO INPUT_LOOP`,
+    find: "      await era.printAndWait('因为剪辑出了更多的版本，投放效果增强了');\n      // 支付与效果播报在回菜单换屏前经按键确认（ADR-0009）\n      continue;",
+    replace:
+      "      era.print('因为剪辑出了更多的版本，投放效果增强了');\n      // 支付与效果播报在回菜单换屏前经按键确认（ADR-0009）\n      continue;",
     tests: ['subpage-clear-screen'],
     must_mention:
       '影像投放等键：增强与延长流行的支付播报在回菜单换屏前先经按键确认（#724）',
@@ -5396,9 +5394,9 @@ export default [
   {
     desc: 'M14518 延长流行的支付播报等键删除（播报未读就被菜单换屏清掉）',
     file: 'ere/page/page-invasion.js',
-    find: '      // 支付与播报在回菜单换屏前经按键确认（ADR-0009）\n      await era.waitAnyKey();\n      continue;',
-    replace: `      // 支付与播报在回菜单换屏前经按键确认（ADR-0009）
-      continue; // GOTO INPUT_LOOP`,
+    find: "      await era.printAndWait('流行时间延长了');\n      // 支付与播报在回菜单换屏前经按键确认（ADR-0009）\n      continue;",
+    replace:
+      "      era.print('流行时间延长了');\n      // 支付与播报在回菜单换屏前经按键确认（ADR-0009）\n      continue;",
     tests: ['subpage-clear-screen'],
     must_mention:
       '影像投放等键：增强与延长流行的支付播报在回菜单换屏前先经按键确认（#724）',

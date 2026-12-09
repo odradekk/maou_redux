@@ -214,8 +214,9 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
   // —— 特別コス ——
   if (special_type(cid) !== 0 && (mask() & 32) !== 0) {
     // 被拿去扔掉了（一行 + 等键）
-    era.print(`（${name}的${get_clothtype_special(cid)}被拿去扔掉了）`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `（${name}的${get_clothtype_special(cid)}被拿去扔掉了）`,
+    );
     EraChara.get(cid).cflag.set(42, 0); // CFLAG:42 = 0
     set_mask(mask() - 32);
     if (worn(cid) & CLOTH_BIT.SPECIAL) {
@@ -254,8 +255,7 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
       await era.waitAnyKey();
     } else {
       // [1] 把尿布拿去洗了
-      era.print(`（把${name}的尿布拿去洗了）`);
-      await era.waitAnyKey();
+      await era.printAndWait(`（把${name}的尿布拿去洗了）`);
       // 洗衣状态不再设置：洗涤即时完成，尿布下次着衣即可穿回
       set_mask(mask() - 16);
       if (worn(cid) & CLOTH_BIT.SPECIAL) {
@@ -268,8 +268,9 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
     EraChara.get(cid).cflag.get(47) === 0
   ) {
     // 特別コスの洗濯
-    era.print(`（${name}的${get_clothtype_special(cid)}被拿去洗了）`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `（${name}的${get_clothtype_special(cid)}被拿去洗了）`,
+    );
     // 洗衣状态不再设置：洗涤即时完成，下次着衣即可穿回
     set_mask(mask() - 16);
     if (worn(cid) & CLOTH_BIT.SPECIAL) {
@@ -286,8 +287,7 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
     } else if (main_type(cid) <= 200) {
       line += '的下身'; // （201+ 无后缀）
     }
-    era.print(`${line}被拿去扔掉了）`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${line}被拿去扔掉了）`);
     if (main_type(cid) >= 201) {
       // 全身衣装は上下一緒に消える
       EraChara.get(cid).cflag.set(41, 0);
@@ -326,8 +326,7 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
     } else if (main_type(cid) <= 200) {
       line += '的下身';
     }
-    era.print(`${line}被拿去洗了）`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${line}被拿去洗了）`);
     if (main_type(cid) >= 201) {
       // 全身衣装は上下とも洗濯（洗衣状态不再设置，只收穿着位）
       let bits = worn(cid);
@@ -358,8 +357,7 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
   // —— パンツ ——
   if ((mask() & 2) !== 0) {
     // 内衣被拿去扔掉了
-    era.print(`（${name}的内衣被拿去扔掉了）`);
-    await era.waitAnyKey();
+    await era.printAndWait(`（${name}的内衣被拿去扔掉了）`);
     EraChara.get(cid).cflag.set(43, -2);
     if (worn(cid) & CLOTH_BIT.PANTY) {
       set_worn(cid, worn(cid) - CLOTH_BIT.PANTY);
@@ -367,8 +365,7 @@ async function aftertrain_cloth(cid, soiled_mask = undefined) {
     set_mask(mask() - 2);
   } else if ((mask() & 1) !== 0 && EraChara.get(cid).cflag.get(43) === 0) {
     // 内衣被拿去洗了
-    era.print(`（${name}的内衣被拿去洗了）`);
-    await era.waitAnyKey();
+    await era.printAndWait(`（${name}的内衣被拿去洗了）`);
     // 洗衣状态不再设置：洗涤即时完成，下次着衣即可穿回
     if (worn(cid) & CLOTH_BIT.PANTY) {
       set_worn(cid, worn(cid) - CLOTH_BIT.PANTY);
@@ -421,8 +418,7 @@ async function re_clothed(cid) {
     const before = worn(cid);
     wearing_cloth_able(cid);
     if (worn(cid) > before) {
-      era.print(`（${chara_name(cid)}把被脱掉的衣服又穿上了）`);
-      await era.waitAnyKey();
+      await era.printAndWait(`（${chara_name(cid)}把被脱掉的衣服又穿上了）`);
     }
   }
   return 1;

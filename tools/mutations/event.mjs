@@ -182,8 +182,8 @@ export default [
   {
     desc: 'M54 PRINTW 点线错一（39 改 38）',
     file: 'ere/system/train/source-check.js',
-    find: "  era.print('‥'.repeat(39));",
-    replace: "  era.print('‥'.repeat(38));",
+    find: "  await era.printAndWait('‥'.repeat(39));",
+    replace: "  await era.printAndWait('‥'.repeat(38));",
     tests: ['source-check'],
     must_mention: '结算块的 39 字点线',
   },
@@ -549,9 +549,7 @@ export default [
   {
     desc: 'M350 恐惧早退被拆（演出文本与 RETURN 0 全没了）',
     file: 'ere/event/enter-enemy.js',
-    find: `    era.print('出于对魔王的恐惧，勇者没有出现。');
-    await era.waitAnyKey();
-    return 0;`,
+    find: "    await era.printAndWait('出于对魔王的恐惧，勇者没有出现。');\n    return 0;",
     replace: '    return 1; // 变异：恐惧早退被拆',
     tests: ['enter-enemy'],
     // 变异下用例第一条断言（ret）先红，文本断言不再执行——must_mention
@@ -652,8 +650,9 @@ export default [
   {
     desc: 'M445 ending_2 封印播报的读键删除（PRINTFORMW 不等键）',
     file: 'ere/system/ending/ending-screen.js',
-    find: '  await era.waitAnyKey(); // PRINTFORMW 的读键',
-    replace: '  // 变异：PRINTFORMW 的读键删',
+    find: '  await era.printAndWait(\n    `*勇者${target_name}封印了魔王，被后人歌颂为传说中的勇者*`,\n  ); // PRINTFORMW 的读键',
+    replace:
+      '  era.print(\n    `*勇者${target_name}封印了魔王，被后人歌颂为传说中的勇者*`,\n  ); // 变异：PRINTFORMW 的读键删',
     tests: ['page-ending'],
     must_mention: 'PRINTFORMW 读键在前',
   },
@@ -1168,8 +1167,9 @@ export default [
   {
     desc: 'M8219 ending_input CASE 1 的继续分支：收尾文本被改写',
     file: 'ere/system/ending/ending-screen.js',
-    find: "        era.print('魔王的传说，还将继续......');",
-    replace: "        era.print('魔王的传说，还没有结束。'); // PRINTW",
+    find: "        await era.printAndWait('魔王的传说，还将继续......');",
+    replace:
+      "        await era.printAndWait('魔王的传说，还没有结束。'); // PRINTW",
     tests: ['endcheck'],
     must_mention: '继续分支可见',
   },
@@ -3332,7 +3332,7 @@ export default [
   {
     desc: 'M12118 魔族化 152 支的空行删除（前一句已收尾，空行由它来）',
     file: 'ere/event/event-nextday.js',
-    find: "    era.print(''); // PRINTFORML（空行）\n  } else {",
+    find: '    era.println(); // PRINTFORML（空行）\n  } else {',
     replace: '    // 变异：末句后的空行删除\n  } else {',
     tests: ['event-nextday'],
     must_mention: '末句的空行在末句之后（末尾恰有一个空行）',
@@ -3340,7 +3340,7 @@ export default [
   {
     desc: 'M12119 魔族化 140 支的空行删除（前一句已收尾，空行由它来）',
     file: 'ere/event/event-nextday.js',
-    find: "    era.print(''); // PRINTFORML（空行）\n  }\n",
+    find: '    era.println(); // PRINTFORML（空行）\n  }\n',
     replace: '    // 变异：末句后的空行删除\n  }\n',
     tests: ['event-nextday'],
     must_mention: '末句的空行在末句之后（末尾恰有一个空行）',
@@ -3359,7 +3359,7 @@ export default [
   {
     desc: 'M12128 初调教开场的空行删除（开场句已收尾，空行由它来）',
     file: 'ere/event/event-beforetrain.js',
-    find: "    era.print(''); // 空行：开场句已收尾，此行补空行",
+    find: '    era.println(); // 空行：开场句已收尾，此行补空行',
     replace: '    // 变异：初调教开场的空行删除',
     tests: ['event-beforetrain'],
     must_mention: '初调教开场：这一行之后是真空行（不许删）',
@@ -3587,9 +3587,9 @@ export default [
   {
     desc: 'M13105 EVENTCOMEND：助手死亡代词回退成目标侧',
     file: 'ere/event/event-comend.js',
-    find: '    era.print(`对${she(era_flag.assi)}做什么都不再有反应了……`);',
+    find: '    await era.printAndWait(`对${she(era_flag.assi)}做什么都不再有反应了……`);',
     replace:
-      '    era.print(`对${she(era_flag.target)}做什么都不再有反应了……`);',
+      '    await era.printAndWait(`对${she(era_flag.target)}做什么都不再有反应了……`);',
     tests: ['event-comend'],
     must_mention: '分支 3：助手体力 <= 0 → 助手死亡消息',
   },

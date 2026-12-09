@@ -720,9 +720,8 @@ async function use_exp_item(count) {
     }
     // 卖却済み・臨死中的角色不可选
     if ((EraChara.get(result).cflag.get(1) || 0) !== 0) {
-      era.print('此人物尚不可选择');
+      await era.printAndWait('此人物尚不可选择');
       // 提示后等键再重画选人屏（ADR-0009：换屏前的输出先经按键确认）
-      await era.waitAnyKey();
       continue;
     }
     // 经验值到手（RESULT == 0 即魔王，MASTER 也是 0）
@@ -918,16 +917,14 @@ async function use_item(bought) {
       (EraChara.get(result).base.get(0) || 0) ===
         (EraChara.get(result).maxbase.get(0) || 0)
     ) {
-      era.print(`${chara_name(result)}的体力已经达到了最大值`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${chara_name(result)}的体力已经达到了最大值`);
       continue;
     }
     // 否定点数已是 0 时熏香用不了
     if (bought === 31 && (EraChara.get(result).jewel.get(100) || 0) < 1) {
-      era.print(
+      await era.printAndWait(
         `${chara_name(result)}的${era.get('palamname:100') ?? ''}点数已经不能再减少了`,
       );
-      await era.waitAnyKey();
       continue;
     }
     // 没有【爱慕】或没有寿命限制时 WG 电池用不了
@@ -936,8 +933,7 @@ async function use_item(bought) {
       ((EraChara.get(result).base.get(10) || 0) === 0 ||
         (EraChara.get(result).talent.get(85) || 0) === 0)
     ) {
-      era.print(`${chara_name(result)}已经不受寿命限制了`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${chara_name(result)}已经不受寿命限制了`);
       continue;
     }
     // 妊娠中・育儿中的角色用不了排卵促进剂
@@ -1062,7 +1058,7 @@ async function technique_of_master(f) {
     return 1;
   }
   era_flag.skill_talent_item_count = era_flag.skill_talent_item_count + 1;
-  era.print(''); // 空行
+  era.println(); // 空行
   const remaining = f - (era_flag.skill_talent_item_count || 0);
   era.print(`为了提高技巧LV，需要 ${remaining} 个。`);
   era.print('买光剩余的吗？');

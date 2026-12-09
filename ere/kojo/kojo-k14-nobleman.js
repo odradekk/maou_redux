@@ -881,14 +881,14 @@ async function dog_kojo_14(rand) {
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 3);
       } else if (
@@ -959,7 +959,7 @@ async function dog_kojo_14(rand) {
         (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
-          await era.print('');
+          era.println();
         } else if (rand_n(3) == 0) {
           await era.printAndWait('');
         } else if (rand_n(2) == 0) {
@@ -987,7 +987,7 @@ async function dog_kojo_14(rand) {
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(335, 3);
       } else if (
@@ -1030,7 +1030,7 @@ async function dog_kojo_14(rand) {
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -1908,7 +1908,7 @@ async function benki_koujo_k14(rand) {
     }
   } else if (era_flag.benki_behavior == 6) {
     if (era_flag.benki_common_sense == 1) {
-      await era.print('');
+      era.println();
     } else if (
       EraChara.get(target).talent.get(122) &&
       era_flag.benki_common_sense == 1
@@ -2452,9 +2452,9 @@ async function osioski_koujo_k14(cid, choice) {
       await era.printAndWait('');
     }
   } else if (era_tflag.get(18) == 6) {
-    await era.print('');
+    era.println();
   } else if (era_tflag.get(18) == 7) {
-    await era.print('');
+    era.println();
   } else if (era_tflag.get(18) == 8) {
     await era.printAndWait('');
   } else if (era_tflag.get(18) == 9) {
@@ -4173,14 +4173,14 @@ class KojoK14 extends KojoBase {
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 3);
       } else if (
@@ -4351,7 +4351,7 @@ class KojoK14 extends KojoBase {
         (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
-          await era.print('');
+          era.println();
         } else if (rand_n(3) == 0) {
           await era.printAndWait('');
         } else if (rand_n(2) == 0) {
@@ -4379,7 +4379,7 @@ class KojoK14 extends KojoBase {
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(335, 3);
       } else if (
@@ -4525,7 +4525,7 @@ class KojoK14 extends KojoBase {
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&

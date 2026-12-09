@@ -75,7 +75,7 @@ async function k15_kojo2() {
     return 1;
   } else if (EraChara.get(target).mark.get(2) == 0 && kojo_on == 2) {
     era.drawLine();
-    await era.print(
+    era.print(
       [
         '「可以劳驾尊贵的魔王大人优雅且安静地滚开吗？」',
         '「也许，换一只猴子来代替您来调教，效果会更好呢？」',
@@ -175,7 +175,7 @@ async function handle_train() {
       await era.printAndWait('');
       await k15_event_train_kojo['event-train-5']({ TARGET: target_name });
     }
-    await era.print('');
+    era.println();
     await k15_event_train_kojo['event-train-6']({ SELF: sc() });
     if (
       !(
@@ -358,7 +358,7 @@ async function handle_end() {
     EraChara.get(target).base.get(0) <= 500
   ) {
     era.drawLine();
-    await era.print(
+    era.print(
       [
         `「呼……只有魔王大人能把${sc()}弄成这样乱七八糟的样子呢~」`,
         `「嗯啊…啊…嗯…真不愧是魔王大人，${sc()}被调教到腰都软了呢~」`,
@@ -381,7 +381,7 @@ async function handle_end() {
     EraChara.get(target).base.get(0) <= 500
   ) {
     era.drawLine();
-    await era.print(
+    era.print(
       [
         `「唔…好想就这样一直和您合而为一啊…！」`,
         `「${sc()}这体力真是不行，不知您觉得还满意吗？」`,
@@ -693,7 +693,7 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).talent.get(136) == 1 &&
         (EraChara.get(target).cflag.get(322) <= 6 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「好想受精♡……啊啊……请……请灌满…精液吧…啊啊……嗯啊啊～♡」`,
             `「嗯啊啊～狗狗大人的肉棒！…全都进来了♡…啊啊……嗯啊啊～♡」`,
@@ -706,7 +706,7 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「嗯嗯～啊啊……狗狗的…进的好深呢♡♡…啊啊……嗯啊啊～♡」`,
             `「嗯啊啊～好烫啊……狗狗的肉棒♡……啊啊……嗯啊啊～♡」`,
@@ -719,7 +719,7 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「嗯嗯…啊…不…不可以射在里面……啊啊……嗯啊啊……」`,
             `「嗯啊啊…好烫…狗狗的肉棒…不…不……啊啊……嗯啊啊……」`,
@@ -745,7 +745,7 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).cflag.get(322) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
-        await era.print(
+        era.print(
           [
             `「走开！去死啊！啊啊！啊啊啊！！」`,
             `「不！不要啊……住手！……啊啊啊！！」`,
@@ -778,7 +778,7 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「好棒♡……好棒啊……屁股…是…狗狗大人的形状了…啊啊……嗯啊啊～♡」`,
             `「嗯啊啊～狗狗大人的肉棒！…全都进来了♡…啊啊……嗯啊啊～♡」`,
@@ -792,7 +792,7 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「嗯嗯～啊啊……狗狗的…插进屁股里面了♡♡…啊啊……嗯啊啊～♡」`,
             `「嗯啊啊～好烫啊……狗狗的肉棒♡……啊啊……嗯啊啊～♡」`,
@@ -806,7 +806,7 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「嗯嗯…啊…后面…好奇怪…不…不可以……啊啊……嗯啊啊……」`,
             `「嗯啊啊…好烫…狗狗的肉棒…不…不……啊啊……嗯啊啊……」`,
@@ -819,7 +819,7 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).talent.get(85) == 1 &&
         (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「嗯嗯…啊…后面……啊啊……嗯啊啊……」`,
             `「嗯啊啊…进……进来了……啊啊……嗯啊啊……」`,
@@ -838,7 +838,7 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).cflag.get(328) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
-        await era.print(
+        era.print(
           [
             `「走开！去死啊！啊啊！啊啊啊！！」`,
             `「不！不要啊……住手！……啊啊啊！！」`,
@@ -962,14 +962,14 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).abl.get(16) == 5 &&
         (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 3);
       } else if (
@@ -1040,7 +1040,7 @@ async function dog_kojo_15(rand) {
         (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
-          await era.print('');
+          era.println();
         } else if (rand_n(3) == 0) {
           await era.printAndWait('');
         } else if (rand_n(2) == 0) {
@@ -1068,7 +1068,7 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(335, 3);
       } else if (
@@ -1111,7 +1111,7 @@ async function dog_kojo_15(rand) {
         EraChara.get(target).abl.get(16) == 5 &&
         (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -1761,7 +1761,7 @@ async function self_kojo_k15(ctx, rand) {
 
   if (kojo_event.first_kiss_event == 5) {
     if (EraChara.get(target).cflag.get(265) < 1 || era_flag.kojo_switch == 2) {
-      await era.print(
+      era.print(
         [
           `「夜晚好冷，想跟魔王大人一起睡呢……」`,
           `「一起睡的话，可以做做『运动』也可以相拥取暖，不觉得是个好主意吗？」`,
@@ -2845,7 +2845,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「啊……好…好舒服……这样子……摸的话…会…会很快高潮的…嗯…啊啊～♡」`,
             `「啊……嗯啊啊～身体好热……变得好想要了呢～♡」`,
@@ -2862,7 +2862,7 @@ class KojoK15 extends KojoBase {
           era_flag.kojo_switch == 2) &&
         !era_flag.assiplay
       ) {
-        await era.print(
+        era.print(
           [
             `「嗯……好…好舒服……请随意地……抚摸……嗯…啊啊～♡」`,
             `「啊……嗯啊啊～身体好热……好喜欢被这样子抚摸～♡」`,
@@ -2895,7 +2895,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).mark.get(2) <= 1 &&
         (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「住手！这么摸很恶心……不……」`,
             `「技术这么差！难道没有自觉吗？」`,
@@ -2949,7 +2949,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).cflag.get(302) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
-        await era.print(
+        era.print(
           [
             `「恶心死了！滚开啊！」`,
             `「不要！可恶！走开啊！听不懂人话吗！」`,
@@ -3016,7 +3016,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).cflag.get(303) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
-        await era.print(
+        era.print(
           [
             `「恶心死了！这么喜欢屁股的话，不会摸你自己的吗！」`,
             `「不要！可恶！走开啊！听不懂人话吗！」`,
@@ -3182,13 +3182,13 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(1) >= 3 &&
         (EraChara.get(target).cflag.get(306) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「不！不要再捏乳头了！会……唔～嗯……啊啊啊～」`,
             `「不！不要再揉胸部了！会……唔～嗯……啊啊啊～」`,
           ][rand_n(2)],
         ); // PRINTDATAL
-        await era.print(
+        era.print(
           [
             `${target_name}扭动着身体想要抵抗那异样的快感……`,
             `揉捏胸部似乎让${target_name}非常有感觉的样子……`,
@@ -3199,7 +3199,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).cflag.get(306) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
-        await era.print(
+        era.print(
           [
             `「不要！可恶！走开啊！听不懂人话吗！」`,
             `「可恶！做的事情真是令人作呕！」`,
@@ -3916,7 +3916,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(321) <= 5 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「果然……这种快感……是最……最棒的了♡嗯…嗯啊啊啊～♡♡」`,
             `「还……还要啊！……唔……好……好棒……快……快点啊♡嗯…嗯啊啊啊～♡♡」`,
@@ -3936,14 +3936,14 @@ class KojoK15 extends KojoBase {
             PLAYER: player_name,
           });
         } else {
-          await era.print(
+          era.print(
             [
               `「好……好厉害……还……还想要……嗯…嗯啊啊啊～♡♡」`,
               `「想要……魔王大人的孩子…请……请射在里面吧？…嗯…啊啊啊～♡♡」`,
               `「这里是…属于魔王大人的……请…请打上精液的印记～♡♡」`,
             ][rand_n(3)],
           ); // PRINTDATAL
-          await era.print(
+          era.print(
             [
               `${target_name}被心爱的魔王大人拥抱，不自觉地说着肉麻的情话……`,
               `能跟心爱的魔王大人交合，${target_name}露出了幸福无比的笑容……`,
@@ -3957,14 +3957,14 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(2) >= 3 &&
         (EraChara.get(target).cflag.get(321) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「好…好奇怪……再这样动会……唔！嗯……啊…啊啊啊！」`,
             `「太……太深了……这……这是什么！唔！……啊…啊啊啊！」`,
             `「明明……不想要的……但……但是……啊…啊啊啊！」`,
           ][rand_n(3)],
         ); // PRINTDATAL
-        await era.print(
+        era.print(
           [
             `${target_name}脸上带着异样的嫣红，似乎渐渐从性交中得到了快感……`,
             `${target_name}像是在忍耐着什么一样，渐渐发出了断断续续的呻吟……`,
@@ -3976,7 +3976,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(321) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「不…不要……再这样动会……唔！嗯……啊…啊啊啊！」`,
             `「太……太深了……不……不行！嗯……啊…啊啊啊！」`,
@@ -3988,14 +3988,14 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).cflag.get(321) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
-        await era.print(
+        era.print(
           [
             `「不！不要…放开${sc()}！出去！拔出去啊！…啊……啊啊！」`,
             `「这种侵犯很有意思吗？混……混帐…！不！不要啊！！」`,
             `「不！不要过来！唔！啊啊！不行……啊啊啊！！」`,
           ][rand_n(3)],
         ); // PRINTDATAL
-        await era.print(
+        era.print(
           [
             `${target_name}发出了凄惨的悲鸣……`,
             `挣扎无用的${target_name}流下了屈辱的泪水……`,
@@ -4053,7 +4053,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「果然……从后面来……是最……最深的了♡嗯…嗯啊啊啊～♡♡」`,
             `「还……还要啊！……唔……好……好棒……快……快点啊♡嗯…嗯啊啊啊～♡♡」`,
@@ -4073,14 +4073,14 @@ class KojoK15 extends KojoBase {
             PLAYER: player_name,
           });
         } else {
-          await era.print(
+          era.print(
             [
               `「好……好厉害……还……还想要……嗯…嗯啊啊啊～♡♡」`,
               `「想要……魔王大人的孩子…请……请射在里面吧？…嗯…啊啊啊～♡♡」`,
               `「这里是…属于魔王大人的……请…请打上精液的印记～♡♡」`,
             ][rand_n(3)],
           ); // PRINTDATAL
-          await era.print(
+          era.print(
             [
               `${target_name}被心爱的魔王大人拥抱，不自觉地说着肉麻的情话……`,
               `能跟心爱的魔王大人交合，${target_name}露出了幸福无比的笑容……`,
@@ -4094,14 +4094,14 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(2) >= 3 &&
         (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「好…好奇怪……再这样动会……唔！嗯……啊…啊啊啊！」`,
             `「太……太深了……这……这是什么！唔！……啊…啊啊啊！」`,
             `「明明……不想要的……但……但是……啊…啊啊啊！」`,
           ][rand_n(3)],
         ); // PRINTDATAL
-        await era.print(
+        era.print(
           [
             `${target_name}脸上带着异样的嫣红，似乎渐渐从性交中得到了快感……`,
             `${target_name}像是在忍耐着什么一样，渐渐发出了断断续续的呻吟……`,
@@ -4113,7 +4113,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「不…不要……再这样动会……唔！嗯……啊…啊啊啊！」`,
             `「太……太深了……不……不行！嗯……啊…啊啊啊！」`,
@@ -4125,14 +4125,14 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).cflag.get(322) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
-        await era.print(
+        era.print(
           [
             `「不！不要…放开${sc()}！出去！拔出去啊！…啊……啊啊！」`,
             `「这种侵犯很有意思吗？混……混帐…！不！不要啊！！」`,
             `「不！不要过来！唔！啊啊！不行……啊啊啊！！」`,
           ][rand_n(3)],
         ); // PRINTDATAL
-        await era.print(
+        era.print(
           [
             `${target_name}发出了凄惨的悲鸣……`,
             `挣扎无用的${target_name}流下了屈辱的泪水……`,
@@ -4196,7 +4196,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(323) <= 5 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「果然……这种快感……是最……最棒的了♡嗯…嗯啊啊啊～♡♡」`,
             `「还……还要啊！……唔……好……好棒……快……快点啊♡嗯…嗯啊啊啊～♡♡」`,
@@ -4216,14 +4216,14 @@ class KojoK15 extends KojoBase {
             PLAYER: player_name,
           });
         } else {
-          await era.print(
+          era.print(
             [
               `「好……好厉害……还……还想要……嗯…嗯啊啊啊～♡♡」`,
               `「想要……魔王大人的孩子…请……请射在里面吧？…嗯…啊啊啊～♡♡」`,
               `「这里是…属于魔王大人的……请…请打上精液的印记～♡♡」`,
             ][rand_n(3)],
           ); // PRINTDATAL
-          await era.print(
+          era.print(
             [
               `${target_name}被心爱的魔王大人拥抱，不自觉地说着肉麻的情话……`,
               `能跟心爱的魔王大人交合，${target_name}露出了幸福无比的笑容……`,
@@ -4237,14 +4237,14 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(2) >= 3 &&
         (EraChara.get(target).cflag.get(323) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「好…好奇怪……再这样动会……唔！嗯……啊…啊啊啊！」`,
             `「太……太深了……这……这是什么！唔！……啊…啊啊啊！」`,
             `「明明……不想要的……但……但是……啊…啊啊啊！」`,
           ][rand_n(3)],
         ); // PRINTDATAL
-        await era.print(
+        era.print(
           [
             `${target_name}脸上带着异样的嫣红，似乎渐渐从性交中得到了快感……`,
             `${target_name}像是在忍耐着什么一样，渐渐发出了断断续续的呻吟……`,
@@ -4256,7 +4256,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(323) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「不…不要……再这样动会……唔！嗯……啊…啊啊啊！」`,
             `「太……太深了……不……不行！嗯……啊…啊啊啊！」`,
@@ -4268,14 +4268,14 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).cflag.get(323) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
-        await era.print(
+        era.print(
           [
             `「不！不要…放开${sc()}！出去！拔出去啊！…啊……啊啊！」`,
             `「这种侵犯很有意思吗？混……混帐…！不！不要啊！！」`,
             `「不！不要过来！唔！啊啊！不行……啊啊啊！！」`,
           ][rand_n(3)],
         ); // PRINTDATAL
-        await era.print(
+        era.print(
           [
             `${target_name}发出了凄惨的悲鸣……`,
             `挣扎无用的${target_name}流下了屈辱的泪水……`,
@@ -4333,7 +4333,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(324) <= 5 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「果然……从后面来……是最……最深的了♡嗯…嗯啊啊啊～♡♡」`,
             `「还……还要啊！……唔……好……好棒……快……快点啊♡嗯…嗯啊啊啊～♡♡」`,
@@ -4353,14 +4353,14 @@ class KojoK15 extends KojoBase {
             PLAYER: player_name,
           });
         } else {
-          await era.print(
+          era.print(
             [
               `「好……好厉害……还……还想要……嗯…嗯啊啊啊～♡♡」`,
               `「想要……魔王大人的孩子…请……请射在里面吧？…嗯…啊啊啊～♡♡」`,
               `「这里是…属于魔王大人的……请…请打上精液的印记～♡♡」`,
             ][rand_n(3)],
           ); // PRINTDATAL
-          await era.print(
+          era.print(
             [
               `${target_name}被心爱的魔王大人拥抱，不自觉地说着肉麻的情话……`,
               `能跟心爱的魔王大人交合，${target_name}露出了幸福无比的笑容……`,
@@ -4374,14 +4374,14 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(2) >= 3 &&
         (EraChara.get(target).cflag.get(324) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「好…好奇怪……再这样动会……唔！嗯……啊…啊啊啊！」`,
             `「太……太深了……这……这是什么！唔！……啊…啊啊啊！」`,
             `「明明……不想要的……但……但是……啊…啊啊啊！」`,
           ][rand_n(3)],
         ); // PRINTDATAL
-        await era.print(
+        era.print(
           [
             `${target_name}脸上带着异样的嫣红，似乎渐渐从性交中得到了快感……`,
             `${target_name}像是在忍耐着什么一样，渐渐发出了断断续续的呻吟……`,
@@ -4393,7 +4393,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(324) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「不…不要……再这样动会……唔！嗯……啊…啊啊啊！」`,
             `「太……太深了……不……不行！嗯……啊…啊啊啊！」`,
@@ -4405,14 +4405,14 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).cflag.get(324) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
-        await era.print(
+        era.print(
           [
             `「不！不要…放开${sc()}！出去！拔出去啊！…啊……啊啊！」`,
             `「这种侵犯很有意思吗？混……混帐…！不！不要啊！！」`,
             `「不！不要过来！唔！啊啊！不行……啊啊啊！！」`,
           ][rand_n(3)],
         ); // PRINTDATAL
-        await era.print(
+        era.print(
           [
             `${target_name}发出了凄惨的悲鸣……`,
             `挣扎无用的${target_name}流下了屈辱的泪水……`,
@@ -4462,7 +4462,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(327) <= 6 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「后面…被…塞得满满的感觉……真是…太棒了♡嗯…嗯啊啊啊～♡♡」`,
             `「弄…弄坏也……可以…用力……还……还要♡嗯…嗯啊啊啊～♡♡」`,
@@ -4475,7 +4475,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(327) <= 5 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「真是…喜…喜欢……用这里吗？…唔…嗯啊…啊啊～♡♡」`,
             `「不…不要……太…用力哦…就…就是这样♡嗯…嗯啊啊啊～♡♡」`,
@@ -4492,14 +4492,14 @@ class KojoK15 extends KojoBase {
         if (era_flag.assiplay) {
           await k15_com_kojo['com-26-7']({ TARGET: target_name });
         } else {
-          await era.print(
+          era.print(
             [
               `「嗯！呀！抱…抱歉…实在…是因为…太舒服了…嗯♡…嗯啊…啊啊～♡♡」`,
               `「啊～因为…是魔王大人……所以即使是……这种地方也……嗯♡…嗯啊…啊啊～♡♡」`,
               `「这里…也…想要热腾腾的……啊！${sc()}…真是太贪心了…嗯♡…嗯啊…啊啊～♡♡」`,
             ][rand_n(3)],
           ); // PRINTDATAL
-          await era.print(
+          era.print(
             [
               `来自后穴的快感，让${target_name}恍惚失神甚至语无论次了起来……`,
               `${target_name}因为后穴的快感，一边呻吟一边向${player_name}求饶着……`,
@@ -4518,14 +4518,14 @@ class KojoK15 extends KojoBase {
             PLAYER: player_name,
           });
         } else {
-          await era.print(
+          era.print(
             [
               `「啊！魔王大人…喜…喜欢这里吗？那…那么……用坏了也没关系♡嗯…嗯啊啊啊～♡♡」`,
               `「虽然…用…这里…承欢……很羞耻…但是…只要您喜欢的话……${sc()}……嗯♡…嗯啊…啊啊～♡♡」`,
               `「用这个…污秽的地方……伺候尊贵的魔王大人…真的可以吗？……嗯♡…嗯啊…啊啊～♡♡」`,
             ][rand_n(3)],
           ); // PRINTDATAL
-          await era.print(
+          era.print(
             [
               `比起自己肉体的愉悦，${target_name}似乎先顾虑着${player_name}的感受……`,
               `${target_name}努力地摆动着腰身，竭尽全力地想要让${player_name}觉得舒服……`,
@@ -4538,7 +4538,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(327) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「不…不要……屁股…感觉好奇怪啊…唔！嗯……啊…啊啊啊！」`,
             `「太……太深了……不……不行！嗯……啊…啊啊啊！」`,
@@ -4550,14 +4550,14 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).cflag.get(327) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
-        await era.print(
+        era.print(
           [
             `「喜欢侵犯屁股的变态！去死！……唔！……不……好痛！……啊啊！」`,
             `「拔…拔出去啊！好痛！不…不要再进来了！……啊！……啊啊！」`,
             `「不！不要啊！要……要坏掉了……唔！……不……好痛！……啊啊！」`,
           ][rand_n(3)],
         ); // PRINTDATAL
-        await era.print(
+        era.print(
           [
             `${target_name}发出了凄惨的悲鸣……`,
             `挣扎无用的${target_name}流下了屈辱的泪水……`,
@@ -4605,7 +4605,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「后面…被…塞得满满的感觉……真是…太棒了♡嗯…嗯啊啊啊～♡♡」`,
             `「弄…弄坏也……可以…用力……还……还要♡嗯…嗯啊啊啊～♡♡」`,
@@ -4618,7 +4618,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「真是…喜…喜欢……用这里吗？…唔…嗯啊…啊啊～♡♡」`,
             `「不…不要……太…用力哦…就…就是这样♡嗯…嗯啊啊啊～♡♡」`,
@@ -4635,14 +4635,14 @@ class KojoK15 extends KojoBase {
         if (era_flag.assiplay) {
           await k15_com_kojo['com-27-7']({ TARGET: target_name });
         } else {
-          await era.print(
+          era.print(
             [
               `「嗯！呀！抱…抱歉…实在…是因为…太舒服了…嗯♡…嗯啊…啊啊～♡♡」`,
               `「啊～因为…是魔王大人……所以即使是……这种地方也……嗯♡…嗯啊…啊啊～♡♡」`,
               `「这里…也…想要热腾腾的……啊！${sc()}…真是太贪心了…嗯♡…嗯啊…啊啊～♡♡」`,
             ][rand_n(3)],
           ); // PRINTDATAL
-          await era.print(
+          era.print(
             [
               `来自后穴的快感，让${target_name}恍惚失神甚至语无论次了起来……`,
               `${target_name}因为后穴的快感，一边呻吟一边向${player_name}求饶着……`,
@@ -4661,14 +4661,14 @@ class KojoK15 extends KojoBase {
             PLAYER: player_name,
           });
         } else {
-          await era.print(
+          era.print(
             [
               `「啊！魔王大人…喜…喜欢这里吗？那…那么……用坏了也没关系♡嗯…嗯啊啊啊～♡♡」`,
               `「虽然…用…这里…承欢……很羞耻…但是…只要您喜欢的话……${sc()}……嗯♡…嗯啊…啊啊～♡♡」`,
               `「用这个…污秽的地方……伺候尊贵的魔王大人…真的可以吗？……嗯♡…嗯啊…啊啊～♡♡」`,
             ][rand_n(3)],
           ); // PRINTDATAL
-          await era.print(
+          era.print(
             [
               `比起自己肉体的愉悦，${target_name}似乎先顾虑着${player_name}的感受……`,
               `${target_name}努力地摆动着腰身，竭尽全力地想要让${player_name}觉得舒服……`,
@@ -4681,7 +4681,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「不…不要……屁股…感觉好奇怪啊…唔！嗯……啊…啊啊啊！」`,
             `「太……太深了……不……不行！嗯……啊…啊啊啊！」`,
@@ -4693,14 +4693,14 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).cflag.get(328) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
-        await era.print(
+        era.print(
           [
             `「喜欢侵犯屁股的变态！去死！……唔！……不……好痛！……啊啊！」`,
             `「拔…拔出去啊！好痛！不…不要再进来了！……啊！……啊啊！」`,
             `「不！不要啊！要……要坏掉了……唔！……不……好痛！……啊啊！」`,
           ][rand_n(3)],
         ); // PRINTDATAL
-        await era.print(
+        era.print(
           [
             `${target_name}发出了凄惨的悲鸣……`,
             `挣扎无用的${target_name}流下了屈辱的泪水……`,
@@ -4747,7 +4747,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(329) <= 6 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「后面…被…塞得满满的感觉……真是…太棒了♡嗯…嗯啊啊啊～♡♡」`,
             `「弄…弄坏也……可以…用力……还……还要♡嗯…嗯啊啊啊～♡♡」`,
@@ -4760,7 +4760,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(329) <= 5 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「真是…喜…喜欢……用这里吗？…唔…嗯啊…啊啊～♡♡」`,
             `「不…不要……太…用力哦…就…就是这样♡嗯…嗯啊啊啊～♡♡」`,
@@ -4776,14 +4776,14 @@ class KojoK15 extends KojoBase {
         if (era_flag.assiplay) {
           await k15_com_kojo['com-28-5']({ TARGET: target_name });
         } else {
-          await era.print(
+          era.print(
             [
               `「嗯！呀！抱…抱歉…实在…是因为…太舒服了…嗯♡…嗯啊…啊啊～♡♡」`,
               `「啊～因为…是魔王大人……所以即使是……这种地方也……嗯♡…嗯啊…啊啊～♡♡」`,
               `「这里…也…想要热腾腾的……啊！${sc()}…真是太贪心了…嗯♡…嗯啊…啊啊～♡♡」`,
             ][rand_n(3)],
           ); // PRINTDATAL
-          await era.print(
+          era.print(
             [
               `来自后穴的快感，让${target_name}恍惚失神甚至语无论次了起来……`,
               `${target_name}因为后穴的快感，一边呻吟一边向${player_name}求饶着……`,
@@ -4802,14 +4802,14 @@ class KojoK15 extends KojoBase {
             PLAYER: player_name,
           });
         } else {
-          await era.print(
+          era.print(
             [
               `「啊！魔王大人…喜…喜欢这里吗？那…那么……用坏了也没关系♡嗯…嗯啊啊啊～♡♡」`,
               `「虽然…用…这里…承欢……很羞耻…但是…只要您喜欢的话……${sc()}……嗯♡…嗯啊…啊啊～♡♡」`,
               `「用这个…污秽的地方……伺候尊贵的魔王大人…真的可以吗？……嗯♡…嗯啊…啊啊～♡♡」`,
             ][rand_n(3)],
           ); // PRINTDATAL
-          await era.print(
+          era.print(
             [
               `比起自己肉体的愉悦，${target_name}似乎先顾虑着${player_name}的感受……`,
               `${target_name}努力地摆动着腰身，竭尽全力地想要让${player_name}觉得舒服……`,
@@ -4822,7 +4822,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(329) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「不…不要……屁股…感觉好奇怪啊…唔！嗯……啊…啊啊啊！」`,
             `「太……太深了……不……不行！嗯……啊…啊啊啊！」`,
@@ -4834,14 +4834,14 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).cflag.get(329) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
-        await era.print(
+        era.print(
           [
             `「喜欢侵犯屁股的变态！去死！……唔！……不……好痛！……啊啊！」`,
             `「拔…拔出去啊！好痛！不…不要再进来了！……啊！……啊啊！」`,
             `「不！不要啊！要……要坏掉了……唔！……不……好痛！……啊啊！」`,
           ][rand_n(3)],
         ); // PRINTDATAL
-        await era.print(
+        era.print(
           [
             `${target_name}发出了凄惨的悲鸣……`,
             `挣扎无用的${target_name}流下了屈辱的泪水……`,
@@ -4886,7 +4886,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(330) <= 6 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「后面…被…塞得满满的感觉……真是…太棒了♡嗯…嗯啊啊啊～♡♡」`,
             `「弄…弄坏也……可以…用力……还……还要♡嗯…嗯啊啊啊～♡♡」`,
@@ -4899,7 +4899,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(330) <= 5 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「真是…喜…喜欢……用这里吗？…唔…嗯啊…啊啊～♡♡」`,
             `「不…不要……太…用力哦…就…就是这样♡嗯…嗯啊啊啊～♡♡」`,
@@ -4915,14 +4915,14 @@ class KojoK15 extends KojoBase {
         if (era_flag.assiplay) {
           await k15_com_kojo['com-29-5']({ TARGET: target_name });
         } else {
-          await era.print(
+          era.print(
             [
               `「嗯！呀！抱…抱歉…实在…是因为…太舒服了…嗯♡…嗯啊…啊啊～♡♡」`,
               `「啊～因为…是魔王大人……所以即使是……这种地方也……嗯♡…嗯啊…啊啊～♡♡」`,
               `「这里…也…想要热腾腾的……啊！${sc()}…真是太贪心了…嗯♡…嗯啊…啊啊～♡♡」`,
             ][rand_n(3)],
           ); // PRINTDATAL
-          await era.print(
+          era.print(
             [
               `来自后穴的快感，让${target_name}恍惚失神甚至语无论次了起来……`,
               `${target_name}因为后穴的快感，一边呻吟一边向${player_name}求饶着……`,
@@ -4941,14 +4941,14 @@ class KojoK15 extends KojoBase {
             PLAYER: player_name,
           });
         } else {
-          await era.print(
+          era.print(
             [
               `「啊！魔王大人…喜…喜欢这里吗？那…那么……用坏了也没关系♡嗯…嗯啊啊啊～♡♡」`,
               `「虽然…用…这里…承欢……很羞耻…但是…只要您喜欢的话……${sc()}……嗯♡…嗯啊…啊啊～♡♡」`,
               `「用这个…污秽的地方……伺候尊贵的魔王大人…真的可以吗？……嗯♡…嗯啊…啊啊～♡♡」`,
             ][rand_n(3)],
           ); // PRINTDATAL
-          await era.print(
+          era.print(
             [
               `比起自己肉体的愉悦，${target_name}似乎先顾虑着${player_name}的感受……`,
               `${target_name}努力地摆动着腰身，竭尽全力地想要让${player_name}觉得舒服……`,
@@ -4961,7 +4961,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(3) >= 3 &&
         (EraChara.get(target).cflag.get(330) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「不…不要……屁股…感觉好奇怪啊…唔！嗯……啊…啊啊啊！」`,
             `「太……太深了……不……不行！嗯……啊…啊啊啊！」`,
@@ -4973,14 +4973,14 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).cflag.get(330) <= 1 ||
         era_flag.kojo_switch == 2
       ) {
-        await era.print(
+        era.print(
           [
             `「喜欢侵犯屁股的变态！去死！……唔！……不……好痛！……啊啊！」`,
             `「拔…拔出去啊！好痛！不…不要再进来了！……啊！……啊啊！」`,
             `「不！不要啊！要……要坏掉了……唔！……不……好痛！……啊啊！」`,
           ][rand_n(3)],
         ); // PRINTDATAL
-        await era.print(
+        era.print(
           [
             `${target_name}发出了凄惨的悲鸣……`,
             `挣扎无用的${target_name}流下了屈辱的泪水……`,
@@ -5124,7 +5124,7 @@ class KojoK15 extends KojoBase {
           era_flag.kojo_switch == 2) &&
         !era_flag.assiplay
       ) {
-        await era.print(
+        era.print(
           [
             `「嗯…咕啾……唔…好……好喜欢……魔王大人的………♡」`,
             `「嗯…咕啾……唔……魔王大人……舒服吗………♡」`,
@@ -5182,7 +5182,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(333) <= 5 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「嗯啊～啊啊♡……光是用这里摩擦……就舒服到…想要高潮呢～♡♡」`,
             `「啊啊…变得好大…这么烫♡……快点啊……好想要呢～♡♡」`,
@@ -5207,7 +5207,7 @@ class KojoK15 extends KojoBase {
             PLAYER: player_name,
           });
         } else {
-          await era.print(
+          era.print(
             [
               `「能服侍魔王大人实在是太幸福了！……嗯啊！这个热度……好棒……好舒服呢～♡♡」`,
               `「魔王大人觉得舒服吗？${sc()}觉得很舒服哦！似乎……一直做下去也可以呢～♡♡」`,
@@ -5353,7 +5353,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「嗯…哈啊…好…好棒♡…快…快点…射进来啊♡…嗯…嗯啊……啊啊♡♡」`,
             `「嗯…啊啊♡……顶……顶进来了♡……好…好烫……还…还要！…嗯♡……啊啊♡♡」`,
@@ -5378,7 +5378,7 @@ class KojoK15 extends KojoBase {
             MASTER: master_name,
           });
         } else {
-          await era.print(
+          era.print(
             [
               `「魔王大人……觉得舒服吗？如果想要快一点……${sc()}…${sc()}也……嗯……啊啊♡」`,
               `「嗯…啊啊……顶……顶进来了♡……魔王大人…${sc()}……${sc()}……嗯♡……啊啊♡♡」`,
@@ -5396,7 +5396,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(2) >= 3 &&
         (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print(
+        era.print(
           [
             `「唔…不……不要这么…顶…${sc()}…${sc()}会……嗯……啊啊……不……」`,
             `「嗯…啊啊……顶……顶进来了……好…深……不……不行……啊啊」`,
@@ -5530,7 +5530,7 @@ class KojoK15 extends KojoBase {
           await k15_com_kojo['com-36-8']();
           await k15_com_kojo['com-36-9']({ TARGET: target_name, SELF: sc() });
         } else {
-          await era.print(
+          era.print(
             [
               `「魔王大人…太…太棒了♡…抱…抱歉…要…要高潮了♡……啊……啊啊啊♡♡」`,
               `「嗯…啊啊……顶……顶进来了♡……魔王大人…请…请射在里面♡……嗯♡……啊啊♡♡」`,
@@ -5556,7 +5556,7 @@ class KojoK15 extends KojoBase {
             MASTER: master_name,
           });
         } else {
-          await era.print(
+          era.print(
             [
               `「魔王大人……觉得舒服吗？如果想要快一点……${sc()}…${sc()}也……嗯……啊啊♡」`,
               `「嗯…啊啊……顶……顶进来了♡……魔王大人…${sc()}……${sc()}……嗯♡……啊啊♡♡」`,
@@ -5613,7 +5613,7 @@ class KojoK15 extends KojoBase {
         EraChara.get(target).abl.get(16) == 5 &&
         (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&

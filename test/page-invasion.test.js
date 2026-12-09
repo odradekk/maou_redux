@@ -36,6 +36,7 @@ const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
 const { register_handlers } = require('./helpers/event-registration');
+const { text_lines_with_blanks } = require('./helpers/blank-lines');
 
 // 组一个窄路径开局世界：魔王气力、威望、人间界侵攻度、征服标记
 function make_world(
@@ -2842,7 +2843,12 @@ test('[2] 勇者出兵：怪物消耗三分之一、勇者补正、结果段', a
 });
 
 test('[2] 性格旁白七档 + 未命中空的 PRINTL', async () => {
+  // #842 起 print('') 统一成 println()，空行一律记成 br；命中分支没有 ELSE 的
+  // 那条 PRINTL 空行，所以用「命中档的空行数」当基准，ELSE 档应比它多一条。
+  const blank_count = (f) =>
+    f.lines_history.filter((line) => line.type === 'br').length;
   const talents = [160, 161, 162, 163, 164, 165, 166];
+  let hit_blanks;
   for (const talent of talents) {
     const fixture = create_era_fixture();
     make_world(fixture);
@@ -2851,24 +2857,22 @@ test('[2] 性格旁白七档 + 未命中空的 PRINTL', async () => {
     seed_brute_hero(fixture, 1);
     fixture.store.set(`talent:1:${talent}`, 1);
     await run_invasion(fixture, [2, 1], knob({ 100: 99 }));
+    const blanks = blank_count(fixture);
+    if (hit_blanks === undefined) hit_blanks = blanks;
     assert.equal(
-      fixture.lines_history.filter((line) => line.type === 'br').length,
-      0,
+      blanks,
+      hit_blanks,
       `TALENT:${talent} 命中时走 PRINTFORMW，不落 ELSE 的空 PRINTL`,
     );
   }
-  // 七档都不命中 → ELSE 的 PRINTL（一个空行）
+  // 七档都不命中 → ELSE 的 PRINTL（多一个空行）
   const plain = create_era_fixture();
   make_world(plain);
   plain.store.set('base:0:0', 10000);
   plain.store.set('item:hold:100', 600);
   seed_brute_hero(plain, 1);
   await run_invasion(plain, [2, 1], knob({ 100: 99 }));
-  assert.equal(
-    plain.lines_history.filter((line) => line.type === 'br').length,
-    1,
-    'ELSE → PRINTL',
-  );
+  assert.equal(blank_count(plain), hit_blanks + 1, 'ELSE → PRINTL');
 
   // 慈爱档的全文
   const loving = create_era_fixture();
@@ -3074,7 +3078,7 @@ test('FORT [1] 全军强攻：40/40/20 三档与 SINKOU 的按引用改写', asy
   assert.equal(win.ret, 0, 'RETURN 0');
   assert.equal(win.state.sinkou, 90, 'SINKOU * 9 / 10');
   assert.deepEqual(
-    win.fixture.text_lines().slice(3),
+    text_lines_with_blanks(win.fixture).slice(3),
     [
       '魔王军向着城堡发起了最为猛烈的进攻，在付出较小的代价后攻破了城堡的一角。',
       '城堡中的人类军队仓皇外逃，被城堡外的魔王军尽数剿灭、',

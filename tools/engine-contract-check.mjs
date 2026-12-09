@@ -56,7 +56,6 @@ const RENDERER_MAP_RE = /^js\/app\.[0-9a-f]+\.js\.map$/;
  * 变短。消化现有条目 = 删条目；新增分歧确需冻结，必须显式改这份常量。
  */
 const LEDGER_BASELINE = [
-  'printAndWait-internal-wait',
   'setback-setoverlay-rearm',
   'input-continue-field',
   'waitanykey-input-roundtrip',

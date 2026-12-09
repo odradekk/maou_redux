@@ -38,8 +38,7 @@ const { EVENT } = require('#/data/event-name-const');
 const { palam_settled } = require('#/data/palam-level-const');
 
 async function handle_end_later(settlement) {
-  era.print('调教结束了。');
-  await era.waitAnyKey();
+  await era.printAndWait('调教结束了。');
 
   // 角色復位（读 train 循环暂存的 T:10/11/12）。
   // MASTER = T:10 —— ere 侧 MASTER 不是变量而是常量约定（恒角色 0，
@@ -113,13 +112,11 @@ async function handle_end_later(settlement) {
 
   // 善恶值増減（EX:1 私处绝顶 / EX:2 肛门绝顶，零指令下恒 0）
   if (EraChara.get(era_flag.target).ex.get(1)) {
-    era.print('(私处绝顶使善恶值:-1)');
-    await era.waitAnyKey(); // PRINTW 的读键
+    await era.printAndWait('(私处绝顶使善恶值:-1)'); // PRINTW 的读键
     karma(era_flag.target, -1);
   }
   if (EraChara.get(era_flag.target).ex.get(2)) {
-    era.print('(肛门绝顶使善恶值:-2)');
-    await era.waitAnyKey();
+    await era.printAndWait('(肛门绝顶使善恶值:-2)');
     karma(era_flag.target, -2);
   }
 

@@ -591,10 +591,10 @@ export default [
       make_text_entry(apply_dict(content, config?.dict), config),
     ]);
     input_rules.length = 0;
-    // 内部等待在引擎里必然真等（print 刚置位 allowWait）并消费一次按键：
-    // 确认边界推进到刚推入的行为止。观测面维持既定契约不进 waits /
-    // inputs_consumed（见上「有意不镜像的分歧」），这里只动未读输出检查的
-    // 边界，不动 allow_wait
+    // 内部等待在引擎里必然真等（print 刚置位 allowWait）并消费一次按键
+    allow_wait = false;
+    waits.push({ waited: true, rows_at_wait: total_rows, forced: false });
+    inputs_consumed.push({ api: 'waitAnyKey' });
     confirmed_row_count = total_rows;
     await settle_wait();
     return returned;
@@ -605,6 +605,9 @@ export default [
       make_text_entry(apply_dict(content, config?.dict), config),
     ]);
     input_rules.length = 0;
+    allow_wait = false;
+    waits.push({ waited: true, rows_at_wait: total_rows, forced: false });
+    inputs_consumed.push({ api: 'waitAnyKey' });
     confirmed_row_count = total_rows;
     return returned;
   };`,

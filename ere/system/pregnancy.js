@@ -476,7 +476,7 @@ async function child_care_chara(arg) {
 
   // 你去了该角色的育儿室。
   await era.printAndWait(`你去了${chara_name(arg)}的育儿室。`);
-  era.print(''); // 空行
+  era.println(); // 空行
   era_flag.target = arg; // TARGET = ARG
   await kojo_event.with_self_kojo_event(13, () =>
     self_kojo(undefined, undefined, true),

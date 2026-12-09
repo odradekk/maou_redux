@@ -321,7 +321,9 @@ test('BANISHMENT：选项 1 对女性可选——施予男性化的诅咒（#650
   await banishment(31, seq([0]));
 
   assert.deepEqual(
-    fixture.inputs_consumed.map(({ value }) => value),
+    fixture.inputs_consumed
+      .filter(({ api }) => api === 'input')
+      .map(({ value }) => value),
     [1],
   );
   assert(
@@ -341,7 +343,9 @@ test('BANISHMENT：选项 1 对男性仍拒绝并提示，再接受普通流放'
   await banishment(31, seq([0]));
 
   assert.deepEqual(
-    fixture.inputs_consumed.map(({ value }) => value),
+    fixture.inputs_consumed
+      .filter(({ api }) => api === 'input')
+      .map(({ value }) => value),
     [1, 0],
   );
   assert(fixture.text_lines().includes('温妮已经是男性了。换个手段吧。'));

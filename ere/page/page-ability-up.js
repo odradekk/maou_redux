@@ -169,8 +169,7 @@ function draw_list(select_menu, no_page) {
  * @param {string} text
  */
 async function print_guard(text) {
-  era.print(text);
-  await era.waitAnyKey();
+  await era.printAndWait(text);
 }
 
 /**

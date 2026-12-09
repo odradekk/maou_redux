@@ -381,13 +381,11 @@ async function com208({ target, player, assi }, rand = default_rand) {
   era_tflag.set(402, era_tflag.get(402) + rand(slave_point)); // TFLAG:402 += RAND:RESULT
   const threshold = 10 * EraChara.get(0).cflag.get(9); // 字面角色 0
   if (slave_point < threshold) {
-    era.print(`${chara_name(target)}被触手弄的手足无措。`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${chara_name(target)}被触手弄的手足无措。`);
     add_lose(target, 0, 10);
     add_lose(target, 1, 200);
   } else {
-    era.print(`${chara_name(target)}一瞬间就把触手打倒了。`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${chara_name(target)}一瞬间就把触手打倒了。`);
   }
 
   era_tflag.set(400, 208); // TFLAG:400

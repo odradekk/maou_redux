@@ -86,8 +86,7 @@ async function campaign_set_1() {
     '用不了多久咒森也会开始向魔王领地派兵吧。然后、将她们也化为棋子吧――',
   ];
   for (const line of lines) {
-    era.print(line);
-    await era.waitAnyKey();
+    await era.printAndWait(line);
   }
   return 1;
 }
@@ -265,8 +264,7 @@ async function campaign_story_1() {
   const lines = STORY_LINES_BY_PROGRESS[era_flag.campaign_story_progress];
   if (lines) {
     for (const line of lines) {
-      era.print(line.replace('{master}', master));
-      await era.waitAnyKey();
+      await era.printAndWait(line.replace('{master}', master));
     }
   }
   return 1;
@@ -290,28 +288,20 @@ const ENDING_LINES = [
 async function campaign_ending_1() {
   const master = chara_name(0); // %SAVESTR:MASTER%
   for (const line of ENDING_LINES) {
-    era.print(line);
-    await era.waitAnyKey();
+    await era.printAndWait(line);
   }
-  era.print(''); // PRINTW（空白等键行）
-  await era.waitAnyKey();
-  era.print('――水晶球映出的报告到这就结束了');
-  await era.waitAnyKey();
-  era.print('这次的远征或许以失败告终了');
-  await era.waitAnyKey();
-  era.print('但是、世界仍有尚未发掘的事物');
-  await era.waitAnyKey();
-  era.print(`为了进行下一次远征、${master}再次链接了水晶球――`);
-  await era.waitAnyKey();
-  era.print('――');
-  await era.waitAnyKey();
+  await era.printAndWait(''); // PRINTW（空白等键行）
+  await era.printAndWait('――水晶球映出的报告到这就结束了');
+  await era.printAndWait('这次的远征或许以失败告终了');
+  await era.printAndWait('但是、世界仍有尚未发掘的事物');
+  await era.printAndWait(`为了进行下一次远征、${master}再次链接了水晶球――`);
+  await era.printAndWait('――');
   // FONTBOLD 战役名 + FONTREGULAR 副标题（終）——与 campaign_name_1
   // 共用两段文本常量，此处额外拼「（终）」收尾
-  era.print([
+  await era.printAndWait([
     { content: NAME_BOLD, fontWeight: 'bold' },
     { content: `${NAME_REGULAR}（终）` },
   ]);
-  await era.waitAnyKey();
   return 1;
 }
 campaign_ending_family.register(1, campaign_ending_1);

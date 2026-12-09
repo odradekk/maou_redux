@@ -1401,14 +1401,14 @@ async function dog_kojo_10(rand) {
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 3);
       } else if (
@@ -1479,7 +1479,7 @@ async function dog_kojo_10(rand) {
         (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
       ) {
         if (rand_n(4) == 0) {
-          await era.print('');
+          era.println();
         } else if (rand_n(3) == 0) {
           await era.printAndWait('');
         } else if (rand_n(2) == 0) {
@@ -1507,7 +1507,7 @@ async function dog_kojo_10(rand) {
         EraChara.get(target).mark.get(2) == 3 &&
         (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(335, 3);
       } else if (
@@ -1550,7 +1550,7 @@ async function dog_kojo_10(rand) {
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
       ) {
-        await era.print('');
+        era.println();
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
@@ -2056,7 +2056,7 @@ async function self_kojo_k10(ctx, rand) {
 
       // Q = 3（跳过 AFTERTRAIN_MASTURBATION_CHECK 后续 Q==1/Q==2 分支）
       Q = 3;
-      await era.print('');
+      era.println();
       await k10_self_kojo['self-2']({ MASTER: master_name });
 
       if (
@@ -2083,7 +2083,7 @@ async function self_kojo_k10(ctx, rand) {
       }
 
       if (EraChara.get(target).cflag.get(657) == 0) {
-        await era.print('');
+        era.println();
         await k10_self_kojo['self-9']({ TARGET: target_name });
       }
     } else if (Q == 1) {
@@ -2310,7 +2310,7 @@ async function self_kojo_k10(ctx, rand) {
     } else {
       await k10_self_kojo['self-40']();
     }
-    await era.print('');
+    era.println();
     if (EraChara.get(target).talent.get(122) != 1) {
       await sell_maturo_k0(target, {
         rand,
@@ -2503,21 +2503,21 @@ async function dungeon_ryouzyoku_after_k10() {
     });
 
     if (EraChara.get(target).exp.get(1) > 20) {
-      await era.print('');
+      era.println();
       await k10_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-2']({
         TARGET: target_name,
       });
     }
 
     if (EraChara.get(target).exp.get(22) > 20) {
-      await era.print('');
+      era.println();
       await k10_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-3']({
         TARGET: target_name,
       });
     }
 
     if (EraChara.get(target).exp.get(20) > 20) {
-      await era.print('');
+      era.println();
       await k10_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-4']({
         TARGET: target_name,
       });
@@ -2528,28 +2528,28 @@ async function dungeon_ryouzyoku_after_k10() {
     });
 
     if (EraChara.get(target).exp.get(0) > 20) {
-      await era.print('');
+      era.println();
       await k10_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-6']({
         TARGET: target_name,
       });
     }
 
     if (EraChara.get(target).exp.get(1) > 20) {
-      await era.print('');
+      era.println();
       await k10_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-7']({
         TARGET: target_name,
       });
     }
 
     if (EraChara.get(target).exp.get(22) > 20) {
-      await era.print('');
+      era.println();
       await k10_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-8']({
         TARGET: target_name,
       });
     }
 
     if (EraChara.get(target).exp.get(20) > 20) {
-      await era.print('');
+      era.println();
       await k10_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-9']({
         TARGET: target_name,
       });
@@ -7011,7 +7011,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(356, 2);
       }
     }
-    await era.print('');
+    era.println();
 
     if (EraChara.get(target).tequip.get(11)) {
       await k10_com_kojo['com-55-7']({ TARGET: target_name });
@@ -7080,7 +7080,7 @@ class KojoK10 extends KojoBase {
           // 同一行输出：无后缀 PRINTFORM + SIF 的 PRINTFORM
           // + 收行的 PRINTFORML。SIF 条件提到语句外当条件、文本留在语句里
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
+          era.print(
             `${target_name}将自己的本名、至今为止的性经验` +
               (masturbation ? `甚至自慰时想的什么` : '') +
               `都微笑地讲了出来……`,
@@ -7137,7 +7137,7 @@ class KojoK10 extends KojoBase {
             EraChara.get(target).abl.get(11) >= 5) &&
           era_tflag.get(60)
         ) {
-          await era.print(
+          era.print(
             chat_prefix +
               `会话的过程中，${target_name}扭动着腰叫嚷着淫猥的话语。`,
           );
@@ -7149,7 +7149,7 @@ class KojoK10 extends KojoBase {
         ) {
           // 同一行输出：无后缀 PRINTFORM + IF/ELSEIF 的
           // PRINT（互斥两支）+ 收行的 PRINTFORML
-          await era.print(
+          era.print(
             chat_prefix +
               `会话的过程中，${target_name}` +
               (equip_pleasure
@@ -7164,18 +7164,18 @@ class KojoK10 extends KojoBase {
           EraChara.get(target).talent.get(85) ||
           EraChara.get(target).abl.get(10) >= 5
         ) {
-          await era.print(
+          era.print(
             chat_prefix + `会话的过程中，${target_name}交谈还算融洽的样子。`,
           );
         } else if (
           EraChara.get(target).param.get(4) >= PALAMLV[2] ||
           EraChara.get(target).abl.get(10) >= 3
         ) {
-          await era.print(
+          era.print(
             chat_prefix + `会话的过程中，${target_name}时不时会给出一些回应。`,
           );
         } else {
-          await era.print(
+          era.print(
             chat_prefix + `会话的过程中，${target_name}一副心不在焉的样子…`,
           );
         }
@@ -7211,7 +7211,7 @@ class KojoK10 extends KojoBase {
         ) {
           // 与初回同型
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
+          era.print(
             `${target_name}将自己的本名、至今为止的性经验` +
               (masturbation ? `甚至手淫时想到的什么` : '') +
               `都微笑地讲了出来……`,
@@ -7267,7 +7267,7 @@ class KojoK10 extends KojoBase {
             EraChara.get(target).abl.get(11) >= 5) &&
           era_tflag.get(60)
         ) {
-          await era.print(
+          era.print(
             chat_prefix +
               `会话的过程中，${target_name}扭动着腰叫嚷着淫猥的话语。`,
           );
@@ -7278,7 +7278,7 @@ class KojoK10 extends KojoBase {
           EraChara.get(target).param.get(5) >= PALAMLV[4]
         ) {
           // 与初回同型
-          await era.print(
+          era.print(
             chat_prefix +
               `会话的过程中，${target_name}` +
               (equip_pleasure
@@ -7293,18 +7293,18 @@ class KojoK10 extends KojoBase {
           EraChara.get(target).talent.get(85) ||
           EraChara.get(target).abl.get(10) >= 5
         ) {
-          await era.print(
+          era.print(
             chat_prefix + `会话的过程中，${target_name}交谈还算融洽的样子。`,
           );
         } else if (
           EraChara.get(target).param.get(4) >= PALAMLV[2] ||
           EraChara.get(target).abl.get(10) >= 3
         ) {
-          await era.print(
+          era.print(
             chat_prefix + `会话的过程中，${target_name}时不时会给出一些回应。`,
           );
         } else {
-          await era.print(
+          era.print(
             chat_prefix + `会话的过程中，${target_name}一副心不在焉的样子…`,
           );
         }
@@ -7680,7 +7680,7 @@ class KojoK10 extends KojoBase {
             ) {
               await k10_com_kojo['com-87-6']({ TARGET: target_name });
             } else {
-              await era.print('');
+              era.println();
             }
           } else if (p == 16) {
             await k10_com_kojo['com-87-7']({ TARGET: target_name });
@@ -7709,7 +7709,7 @@ class KojoK10 extends KojoBase {
             ) {
               await k10_com_kojo['com-87-15']();
             } else {
-              await era.print('');
+              era.println();
             }
           } else if (p == 16) {
             await k10_com_kojo['com-87-16']({ TARGET: target_name });
@@ -7738,7 +7738,7 @@ class KojoK10 extends KojoBase {
             ) {
               await k10_com_kojo['com-87-24']({ TARGET: target_name });
             } else {
-              await era.print('');
+              era.println();
             }
           } else if (p == 16) {
             await k10_com_kojo['com-87-25']({ TARGET: target_name });
@@ -7755,7 +7755,7 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (era_flag.assi > 0 && era_flag.assiplay) {
-        await era.print('');
+        era.println();
       } else if (
         EraChara.get(target).talent.get(76) == 1 &&
         (EraChara.get(target).cflag.get(348) <= 3 || era_flag.kojo_switch == 2)
@@ -7774,7 +7774,7 @@ class KojoK10 extends KojoBase {
             ) {
               await k10_com_kojo['com-87-32']({ TARGET: target_name });
             } else {
-              await era.print('');
+              era.println();
             }
           } else if (p == 16) {
             await k10_com_kojo['com-87-33']({ TARGET: target_name });
@@ -7805,7 +7805,7 @@ class KojoK10 extends KojoBase {
             ) {
               await k10_com_kojo['com-87-40']();
             } else {
-              await era.print('');
+              era.println();
             }
           } else if (p == 16) {
             await k10_com_kojo['com-87-41']({ TARGET: target_name });
@@ -7836,7 +7836,7 @@ class KojoK10 extends KojoBase {
             ) {
               await k10_com_kojo['com-87-48']({ TARGET: target_name });
             } else {
-              await era.print('');
+              era.println();
             }
           } else if (p == 16) {
             await k10_com_kojo['com-87-49']({ TARGET: target_name });

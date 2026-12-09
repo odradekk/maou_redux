@@ -339,8 +339,8 @@ test('equip_com11：满月产卵写 dungeon 门面、等待两次并置 TFLAG:19
   assert.equal(world.fixture.store.get('talent:31:190'), 1);
   assert.equal(
     world.fixture.waits.length,
-    0,
-    '夹具的 printAndWait 内部等待不入显式 waits',
+    2,
+    '两处 printAndWait 的内部等待与显式 waitAnyKey 记录一致（#842）',
   );
   const texts = world.fixture.text_lines();
   assert.ok(

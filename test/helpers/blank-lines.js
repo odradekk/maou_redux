@@ -126,8 +126,24 @@ function assert_no_blank_after(fixture, needle, label) {
   );
 }
 
+/**
+ * 把整段演出压成「文本行」数组，空行统一记成空串：`println` 落成 `br`、
+ * `print('')` 落成空文本条目，两者在显示上都是空行，断言空行位置时用这份
+ * 视图（#842 起同步代码把 `print('')` 统一成 `println()`，两种记录都不该漏）。
+ * @param {{lines: object[]}} fixture 夹具
+ * @returns {string[]} 每行的纯文本，空行为 ''
+ */
+function text_lines_with_blanks(fixture) {
+  return fixture.lines
+    .map((line) =>
+      line.type === 'text' ? line.text : line.type === 'br' ? '' : undefined,
+    )
+    .filter((text) => text !== undefined);
+}
+
 module.exports = {
   is_blank,
+  text_lines_with_blanks,
   assert_one_blank_after,
   assert_one_blank_before,
   assert_trailing_blank,

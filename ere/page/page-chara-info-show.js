@@ -362,9 +362,8 @@ async function sacrifice_flow(cid, background) {
         // 其余状态一律不可操作（这一分支里另有一层
         // `cflag == 2` 的重复条件，恒假——上面已经拦过
         // STATE_HERO，只实现可达分支
-        era.print(`该状态不可操作：${picked_state}`);
+        await era.printAndWait(`该状态不可操作：${picked_state}`);
         // 提示后等键再重画名单（ADR-0009：换屏前的输出先经按键确认）
-        await era.waitAnyKey();
         continue; // 重画名单
       }
       // 献祭确认
@@ -378,8 +377,7 @@ async function sacrifice_flow(cid, background) {
       era.printButton('终止', 0);
       const confirm = await era.input();
       if (confirm === 1) {
-        era.print(`${chara_name(result)} 成为了祭品之一`);
-        await era.waitAnyKey();
+        await era.printAndWait(`${chara_name(result)} 成为了祭品之一`);
         sacrifice_chara(shadow, result, page);
       }
       continue; // 重画名单

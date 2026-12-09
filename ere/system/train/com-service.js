@@ -173,8 +173,7 @@ async function service_order(title, threshold, build) {
   const state = { a, s };
   const context = build(parts, state);
   judge_tail(parts, state.a, threshold);
-  era.print(parts.join(''));
-  await era.waitAnyKey();
+  await era.printAndWait(parts.join(''));
   return { ...context, a: state.a, passed: state.a >= threshold };
 }
 

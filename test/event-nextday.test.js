@@ -23,7 +23,10 @@ const { test } = require('node:test');
 const { create_era_fixture } = require('./helpers/era-fixture');
 const { register_handlers } = require('./helpers/event-registration');
 const { join_slave_chara } = require('./helpers/chara');
-const { assert_one_blank_after } = require('./helpers/blank-lines');
+const {
+  assert_one_blank_after,
+  text_lines_with_blanks,
+} = require('./helpers/blank-lines');
 const { load_engine_bundle } = require('./helpers/engine-bundle');
 
 // 示众台（pillory）的纯展示正文已搬进 .kojo（#899）：装载篇目要用引擎自己的
@@ -1746,7 +1749,11 @@ test('遛狗（DOG_WALK）：没有【野良犬】道具时整场早退', async 
   const mod = with_noitem.load_module('event/event-nextday');
 
   await mod.dog_walk(() => 0);
-  assert.notEqual(with_noitem.text_lines().length, 0, 'NOITEM 非 0 时不再早退');
+  assert.notEqual(
+    text_lines_with_blanks(with_noitem).length,
+    0,
+    'NOITEM 非 0 时不再早退',
+  );
 });
 
 test('遛狗（DOG_WALK）：只有魔王一人时自己带狗散步并早退', async () => {
@@ -1757,7 +1764,7 @@ test('遛狗（DOG_WALK）：只有魔王一人时自己带狗散步并早退', 
   const { dog_walk } = fixture.load_module('event/event-nextday');
 
   assert.equal(await dog_walk(() => 0), 0, 'CHARANUM - 1 == 0 → 返回 0');
-  const texts = fixture.text_lines();
+  const texts = text_lines_with_blanks(fixture);
   assert(texts.includes('你带了野狗去散步。'), '魔王自己散步的播报');
   assert.equal(texts.length, 2, '空行 + 播报两行（PRINTL + PRINTFORMW）');
 });

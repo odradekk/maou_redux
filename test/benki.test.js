@@ -30,6 +30,7 @@ const {
   register_handlers,
 } = require('./helpers/event-registration');
 const { preset_chara_0, join_slave_chara } = require('./helpers/chara');
+const { is_blank } = require('./helpers/blank-lines');
 
 const { load_engine_bundle } = require('./helpers/engine-bundle');
 
@@ -424,15 +425,13 @@ test('#595 run_benki：入口空行＋分割线与收尾空行（收尾等键）
   const { fixture, mod } = setup_benki();
   await mod.run_benki(31, seq_rand(0));
   // 函数开头的空内容输出落在已收行的空行上（调用方输出均以换行收尾）→ 真空行；
-  // 其后紧跟分割线
-  assert.equal(fixture.lines[0].type, 'text', '函数开头的真空行在场');
-  assert.equal(fixture.lines[0].text, '', '函数开头的真空行');
+  // 其后紧跟分割线（#842 起空内容输出记成 println 的 br 条目）
+  assert.ok(is_blank(fixture.lines[0]), '函数开头的真空行在场');
   assert.equal(fixture.lines[1].type, 'divider', '分割线紧随');
 
   // 分割线之后的收尾空内容输出——真空行 + 等键
   const last = fixture.lines.at(-1);
-  assert.equal(last.type, 'text', '收尾的真空行在场');
-  assert.equal(last.text, '', '收尾的真空行');
+  assert.ok(is_blank(last), '收尾的真空行在场');
   assert.equal(
     fixture.waits.at(-1)?.rows_at_wait,
     last.row + 1,

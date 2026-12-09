@@ -193,12 +193,12 @@ async function sell_maturo_k0(cid = era_flag.target, { price, rand } = {}) {
     EraChara.get(family_id).cstr.family_fate = `${ending}${target_name}`;
   }
   era_tstr.set(30, `${ending}${target_name}`);
-  await era.print('');
+  era.println();
   await k0_kojo['sell_maturo_k0_1']({
     MASTER: String(master_name),
     TARGET: String(target_name),
   });
-  await era.print('');
+  era.println();
   video_maturo(cid);
   return 0;
 }

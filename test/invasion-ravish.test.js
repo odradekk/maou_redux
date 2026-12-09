@@ -22,6 +22,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
 const { create_era_fixture } = require('./helpers/era-fixture');
+const { text_lines_with_blanks } = require('./helpers/blank-lines');
 
 /** 按上界取值的确定性随机源（缺省 1 = 所有 `RAND:N == 0` 检查不命中） */
 function knob(overrides = {}) {
@@ -59,7 +60,7 @@ test('分发：三列各抽一怪、写 E: 列、按凌辱类型调旁白、列�
     assert.equal(fixture.battle(column).count, 1, `${column} 列怪物数 1`);
     assert.equal(fixture.battle(column).id, 110, `${column} 列怪物番号`);
   }
-  const texts = fixture.text_lines();
+  const texts = text_lines_with_blanks(fixture);
   assert.equal(
     texts.filter((line) => line === '兽人的凌辱开始了。').length,
     3,
