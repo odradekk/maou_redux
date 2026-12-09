@@ -261,7 +261,8 @@ event-train-36:
 - 「那么过来吧…♡ %SELF_ASSI%会好好疼爱你的…♡」
 
 event-train-37:
-- 『哈哈～…这位姐姐干起来真是爽过头了啊…♡』
+- content: 『哈哈～…这位姐姐干起来真是爽过头了啊…♡』
+  color: %TEXT_COLOR%
 
 event-train-38:
 - 一看见%MASTER%所带来的%ASSI%，%TARGET%就露出了有点惊讶的表情。
@@ -270,7 +271,8 @@ event-train-38:
 - 「呵呵呵…就比一比你和%SELF%、谁更爱着主人吧♡」
 
 event-train-39:
-- 『虽然很明显是一边倒的胜负…但还是想让你充分明白这一点、这位姐姐♡』
+- content: 『虽然很明显是一边倒的胜负…但还是想让你充分明白这一点、这位姐姐♡』
+  color: %TEXT_COLOR%
 
 event-train-40:
 - 一看到%MASTER%所带来的%ASSI%，%TARGET%的脸就僵住了。
@@ -278,7 +280,8 @@ event-train-40:
 - "%ASSI%一边看着害怕着的%TARGET%一边笑了笑。"
 
 event-train-41:
-- 『勇者大人啊…和我一起玩一会儿吧…？』
+- content: 『勇者大人啊…和我一起玩一会儿吧…？』
+  color: %TEXT_COLOR%
 
 event-train-42:
 - 『既然已经坏了…再弄坏一点也没问题吧★』
@@ -288,7 +291,8 @@ event-train-43:
 - 已经整理好着装的%TARGET%对%ASSI%笑了笑。
 
 event-train-44:
-- 『才、才不是因为那个原因呢…只是想和姐姐比试一下而已！』
+- content: 『才、才不是因为那个原因呢…只是想和姐姐比试一下而已！』
+  color: %TEXT_COLOR%
 
 event-train-45:
 - 「额呵呵～…今天也要两个人一起好好侍奉亲爱的主人呢♡」
@@ -299,7 +303,8 @@ event-train-46:
 - "%TARGET%目光如水、声音中难掩兴奋之情。"
 
 event-train-47:
-- 『嗯～…和主人一起把姐姐彻彻底底的侵犯吧…♡』
+- content: 『嗯～…和主人一起把姐姐彻彻底底的侵犯吧…♡』
+  color: %TEXT_COLOR%
 
 event-train-48:
 - 「啊…真棒呢…%SELF%…想和更多更多的人做爱呢…来吧…来吧♡」
@@ -311,7 +316,8 @@ event-train-49:
 - "%TARGET%回想起了被%ASSI%玩弄的事情，身体颤抖不已。"
 
 event-train-50:
-- 『只是和我一起玩玩而已嘛…再玩玩吧…勇者大人…♡』
+- content: 『只是和我一起玩玩而已嘛…再玩玩吧…勇者大人…♡』
+  color: %TEXT_COLOR%
 
 event-train-51:
 - 前勇者手足无措的被少女推倒了………

@@ -155,9 +155,10 @@ async function handle_train(rand) {
     ) {
       era.drawLine();
       await k1_event_train_kojo['event-train-12'](dict);
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-13'](dict);
-      era.setColor('');
+      await k1_event_train_kojo['event-train-13']({
+        ...dict,
+        TEXT_COLOR: '#ffccff',
+      });
       await k1_event_train_kojo['event-train-14'](dict);
 
       EraChara.get(target).cflag.set(650, 0);
@@ -205,17 +206,17 @@ async function handle_train(rand) {
     EraChara.get(target).talent.get(314) !== 9
   ) {
     era.drawLine();
-    era.setColor('#ffccff');
-    await k1_event_train_kojo['event-train-19']();
-    era.setColor('');
+    await k1_event_train_kojo['event-train-19']({ TEXT_COLOR: '#ffccff' });
     await k1_event_train_kojo['event-train-20'](dict);
-    era.setColor('#ffccff');
-    await k1_event_train_kojo['event-train-21'](dict);
-    era.setColor('');
+    await k1_event_train_kojo['event-train-21']({
+      ...dict,
+      TEXT_COLOR: '#ffccff',
+    });
     await k1_event_train_kojo['event-train-22'](dict);
-    era.setColor('#ffccff');
-    await k1_event_train_kojo['event-train-23'](dict);
-    era.setColor('');
+    await k1_event_train_kojo['event-train-23']({
+      ...dict,
+      TEXT_COLOR: '#ffccff',
+    });
     await k1_event_train_kojo['event-train-24'](dict);
     EraChara.get(target).cflag.set(201, 5);
     return 1;
@@ -228,65 +229,40 @@ async function handle_train(rand) {
     era.drawLine();
 
     if (EraChara.get(target).cflag.get(370) === 1) {
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-25']();
-      era.setColor('');
+      await k1_event_train_kojo['event-train-25']({ TEXT_COLOR: '#ffccff' });
       await k1_event_train_kojo['event-train-26'](dict);
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-27']();
-      if (EraChara.get(target).talent.get(0) === 1) {
-        era.setColor('#ffccff');
-      }
-      await k1_event_train_kojo['event-train-28']();
-      era.setColor('');
+      await k1_event_train_kojo['event-train-27']({ TEXT_COLOR: '#ffccff' });
+      await k1_event_train_kojo['event-train-28']({ TEXT_COLOR: '#ffccff' });
       if (EraChara.get(target).talent.get(0) === 1) {
         await k1_event_train_kojo['event-train-29'](dict);
       }
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-30']();
-      era.setColor('');
+      await k1_event_train_kojo['event-train-30']({ TEXT_COLOR: '#ffccff' });
       await k1_event_train_kojo['event-train-31'](dict);
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-32']();
-      era.setColor('');
+      await k1_event_train_kojo['event-train-32']({ TEXT_COLOR: '#ffccff' });
       await k1_event_train_kojo['event-train-33'](dict);
-      era.setColor('');
       EraChara.get(target).cflag.set(201, 6);
       return 1;
     } else if (EraChara.get(target).cflag.get(370) === 2) {
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-34']();
-      era.setColor('');
+      await k1_event_train_kojo['event-train-34']({ TEXT_COLOR: '#ffccff' });
       await k1_event_train_kojo['event-train-35'](dict);
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-36']();
-      era.setColor('');
-      if (EraChara.get(target).talent.get(0) === 1) {
-        era.setColor('#ffccff');
-      }
-      await k1_event_train_kojo['event-train-37']();
-      era.setColor('');
+      await k1_event_train_kojo['event-train-36']({ TEXT_COLOR: '#ffccff' });
+      await k1_event_train_kojo['event-train-37']({ TEXT_COLOR: '#ffccff' });
       if (EraChara.get(target).talent.get(0) === 1) {
         await k1_event_train_kojo['event-train-38'](dict);
       }
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-39'](dict);
-      era.setColor('');
+      await k1_event_train_kojo['event-train-39']({
+        ...dict,
+        TEXT_COLOR: '#ffccff',
+      });
       await k1_event_train_kojo['event-train-40'](dict);
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-41']();
-      era.setColor('');
+      await k1_event_train_kojo['event-train-41']({ TEXT_COLOR: '#ffccff' });
       await k1_event_train_kojo['event-train-42'](dict);
       EraChara.get(target).cflag.set(201, 6);
       return 1;
     } else {
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-43']();
-      era.setColor('');
+      await k1_event_train_kojo['event-train-43']({ TEXT_COLOR: '#ffccff' });
       await k1_event_train_kojo['event-train-44'](dict);
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-45']();
-      era.setColor('');
+      await k1_event_train_kojo['event-train-45']({ TEXT_COLOR: '#ffccff' });
       await k1_event_train_kojo['event-train-46'](dict);
       EraChara.get(target).cflag.set(201, 6);
       return 1;
@@ -297,17 +273,17 @@ async function handle_train(rand) {
     EraChara.get(target).talent.get(314) !== 9
   ) {
     era.drawLine();
-    era.setColor('#ffccff');
-    await k1_event_train_kojo['event-train-47']();
-    era.setColor('');
+    await k1_event_train_kojo['event-train-47']({ TEXT_COLOR: '#ffccff' });
     await k1_event_train_kojo['event-train-48'](dict);
-    era.setColor('#ffccff');
-    await k1_event_train_kojo['event-train-49'](dict);
-    era.setColor('');
+    await k1_event_train_kojo['event-train-49']({
+      ...dict,
+      TEXT_COLOR: '#ffccff',
+    });
     await k1_event_train_kojo['event-train-50'](dict);
-    era.setColor('#ffccff');
-    await k1_event_train_kojo['event-train-51'](dict);
-    era.setColor('');
+    await k1_event_train_kojo['event-train-51']({
+      ...dict,
+      TEXT_COLOR: '#ffccff',
+    });
     await k1_event_train_kojo['event-train-52'](dict);
     EraChara.get(target).cflag.set(201, 7);
     return 1;
@@ -320,51 +296,45 @@ async function handle_train(rand) {
     era.drawLine();
 
     if (EraChara.get(target).cflag.get(370) === 1) {
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-53']();
-      era.setColor('');
+      await k1_event_train_kojo['event-train-53']({ TEXT_COLOR: '#ffccff' });
       await k1_event_train_kojo['event-train-54'](dict);
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-55'](dict);
-      era.setColor('');
+      await k1_event_train_kojo['event-train-55']({
+        ...dict,
+        TEXT_COLOR: '#ffccff',
+      });
       await k1_event_train_kojo['event-train-56'](dict);
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-57']();
-      era.setColor('');
+      await k1_event_train_kojo['event-train-57']({ TEXT_COLOR: '#ffccff' });
       await k1_event_train_kojo['event-train-58'](dict);
       EraChara.get(target).cflag.set(201, 8);
-      era.setColor('');
       return 1;
     } else if (EraChara.get(target).cflag.get(370) === 2) {
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-59']();
-      era.setColor('');
+      await k1_event_train_kojo['event-train-59']({ TEXT_COLOR: '#ffccff' });
       await k1_event_train_kojo['event-train-60'](dict);
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-61'](dict);
-      era.setColor('');
+      await k1_event_train_kojo['event-train-61']({
+        ...dict,
+        TEXT_COLOR: '#ffccff',
+      });
       await k1_event_train_kojo['event-train-62'](dict);
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-63'](dict);
-      era.setColor('');
+      await k1_event_train_kojo['event-train-63']({
+        ...dict,
+        TEXT_COLOR: '#ffccff',
+      });
       await k1_event_train_kojo['event-train-64'](dict);
       EraChara.get(target).cflag.set(201, 8);
-      era.setColor('');
       return 1;
     } else {
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-65'](dict);
-      era.setColor('');
+      await k1_event_train_kojo['event-train-65']({
+        ...dict,
+        TEXT_COLOR: '#ffccff',
+      });
       await k1_event_train_kojo['event-train-66'](dict);
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-67'](dict);
-      era.setColor('');
+      await k1_event_train_kojo['event-train-67']({
+        ...dict,
+        TEXT_COLOR: '#ffccff',
+      });
       await k1_event_train_kojo['event-train-68'](dict);
-      era.setColor('#ffccff');
-      await k1_event_train_kojo['event-train-69']();
-      era.setColor('');
+      await k1_event_train_kojo['event-train-69']({ TEXT_COLOR: '#ffccff' });
       EraChara.get(target).cflag.set(201, 8);
-      era.setColor('');
       return 1;
     }
   } else if (
@@ -389,13 +359,14 @@ async function handle_train(rand) {
           EraChara.get(target).talent.get(76) === 1 &&
           EraChara.get(target).cflag.get(201) >= 5
         ) {
-          era.setColor('#ffccff');
-          await k1_event_train_kojo['event-train-72']();
-          era.setColor('');
+          await k1_event_train_kojo['event-train-72']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k1_event_train_kojo['event-train-73'](dict);
-          era.setColor('#ffccff');
-          await k1_event_train_kojo['event-train-74'](dict);
-          era.setColor('');
+          await k1_event_train_kojo['event-train-74']({
+            ...dict,
+            TEXT_COLOR: '#ffccff',
+          });
           await k1_event_train_kojo['event-train-75'](dict);
           if (EraChara.get(assi).talent.get(76) === 1) {
             await k1_event_train_kojo['event-train-76'](dict);
@@ -405,36 +376,37 @@ async function handle_train(rand) {
           EraChara.get(target).cflag.get(201) >= 7
         ) {
           await k1_event_train_kojo['event-train-77'](dict);
-          era.setColor('#ffccff');
-          await k1_event_train_kojo['event-train-78']();
-          era.setColor('');
+          await k1_event_train_kojo['event-train-78']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k1_event_train_kojo['event-train-79'](dict);
-          era.setColor('#ffccff');
-          await k1_event_train_kojo['event-train-80']();
-          era.setColor('');
+          await k1_event_train_kojo['event-train-80']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k1_event_train_kojo['event-train-81'](dict);
 
           if (EraChara.get(assi).talent.get(85) === 1) {
             await k1_event_train_kojo['event-train-82'](dict);
-            era.setColor('#ffccff');
-            await k1_event_train_kojo['event-train-83']();
-            era.setColor('');
+            await k1_event_train_kojo['event-train-83']({
+              TEXT_COLOR: '#ffccff',
+            });
             await k1_event_train_kojo['event-train-84']();
           } else {
-            era.setColor('#ffccff');
-            await k1_event_train_kojo['event-train-85'](dict);
-            era.setColor('');
+            await k1_event_train_kojo['event-train-85']({
+              ...dict,
+              TEXT_COLOR: '#ffccff',
+            });
             await k1_event_train_kojo['event-train-86'](dict);
           }
         } else {
           await k1_event_train_kojo['event-train-87'](dict);
-          era.setColor('#ffccff');
-          await k1_event_train_kojo['event-train-88']();
-          era.setColor('');
+          await k1_event_train_kojo['event-train-88']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k1_event_train_kojo['event-train-89'](dict);
-          era.setColor('#ffccff');
-          await k1_event_train_kojo['event-train-90']();
-          era.setColor('');
+          await k1_event_train_kojo['event-train-90']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k1_event_train_kojo['event-train-91'](dict);
         }
         EraChara.get(target).cflag.set(202, 1);
@@ -447,56 +419,59 @@ async function handle_train(rand) {
           await k1_event_train_kojo['event-train-92']();
         } else if (EraChara.get(target).talent.get(85) === 1) {
           await k1_event_train_kojo['event-train-93'](dict);
-          era.setColor('#ffccff');
-          await k1_event_train_kojo['event-train-94']();
-          era.setColor('');
+          await k1_event_train_kojo['event-train-94']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k1_event_train_kojo['event-train-95'](dict);
-          era.setColor('#ffccff');
-          await k1_event_train_kojo['event-train-96']();
-          era.setColor('');
+          await k1_event_train_kojo['event-train-96']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k1_event_train_kojo['event-train-97'](dict);
 
           if (EraChara.get(target).abl.get(17) >= 3) {
             await k1_event_train_kojo['event-train-98'](dict);
-            era.setColor('#ffccff');
-            await k1_event_train_kojo['event-train-99'](dict);
-            era.setColor('');
+            await k1_event_train_kojo['event-train-99']({
+              ...dict,
+              TEXT_COLOR: '#ffccff',
+            });
             await k1_event_train_kojo['event-train-100']();
           } else if (EraChara.get(target).abl.get(17) >= 1) {
             await k1_event_train_kojo['event-train-101'](dict);
-            era.setColor('#ffccff');
-            await k1_event_train_kojo['event-train-102']();
-            era.setColor('');
+            await k1_event_train_kojo['event-train-102']({
+              TEXT_COLOR: '#ffccff',
+            });
             await k1_event_train_kojo['event-train-103']();
           } else {
             await k1_event_train_kojo['event-train-104'](dict);
-            era.setColor('#ffccff');
-            await k1_event_train_kojo['event-train-105']();
-            era.setColor('');
+            await k1_event_train_kojo['event-train-105']({
+              TEXT_COLOR: '#ffccff',
+            });
             await k1_event_train_kojo['event-train-106']();
           }
         } else if (EraChara.get(target).talent.get(76) === 1) {
           await k1_event_train_kojo['event-train-107'](dict);
-          era.setColor('#ffccff');
-          await k1_event_train_kojo['event-train-108'](dict);
-          era.setColor('');
+          await k1_event_train_kojo['event-train-108']({
+            ...dict,
+            TEXT_COLOR: '#ffccff',
+          });
           await k1_event_train_kojo['event-train-109'](dict);
           if (EraChara.get(assi).talent.get(76) === 1) {
             await k1_event_train_kojo['event-train-110']();
           }
-          era.setColor('#ffccff');
-          await k1_event_train_kojo['event-train-111'](dict);
-          era.setColor('');
+          await k1_event_train_kojo['event-train-111']({
+            ...dict,
+            TEXT_COLOR: '#ffccff',
+          });
           await k1_event_train_kojo['event-train-112'](dict);
         } else {
           await k1_event_train_kojo['event-train-113'](dict);
-          era.setColor('#ffccff');
-          await k1_event_train_kojo['event-train-114']();
-          era.setColor('');
+          await k1_event_train_kojo['event-train-114']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k1_event_train_kojo['event-train-115'](dict);
-          era.setColor('#ffccff');
-          await k1_event_train_kojo['event-train-116']();
-          era.setColor('');
+          await k1_event_train_kojo['event-train-116']({
+            TEXT_COLOR: '#ffccff',
+          });
 
           if (EraChara.get(target).abl.get(33) >= 3) {
             await k1_event_train_kojo['event-train-117'](dict);
@@ -640,65 +615,45 @@ async function k1_kojo2(rand) {
 
     if (EraChara.get(target).talent.get(314) === 9) {
       if (rand_n(3) === 0) {
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-12']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-12']({ TEXT_COLOR: '#ffccff' });
         await k1_event_train_kojo['repeat-13'](dict);
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-14']();
-        if (EraChara.get(target).talent.get(77) === 1) {
-          era.setColor('#ffccff');
-        }
-        await k1_event_train_kojo['repeat-15'](dict);
-        era.setColor('');
-        era.setColor('');
+        await k1_event_train_kojo['repeat-14']({ TEXT_COLOR: '#ffccff' });
+        await k1_event_train_kojo['repeat-15']({
+          ...dict,
+          TEXT_COLOR: '#ffccff',
+        });
       } else if (rand_n(2) === 0) {
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-16']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-16']({ TEXT_COLOR: '#ffccff' });
         await k1_event_train_kojo['repeat-17'](dict);
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-18']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-18']({ TEXT_COLOR: '#ffccff' });
       } else {
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-19']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-19']({ TEXT_COLOR: '#ffccff' });
         await k1_event_train_kojo['repeat-20'](dict);
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-21']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-21']({ TEXT_COLOR: '#ffccff' });
       }
     } else {
       if (rand_n(3) === 0) {
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-22']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-22']({ TEXT_COLOR: '#ffccff' });
         await k1_event_train_kojo['repeat-23'](dict);
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-24']();
-        if (EraChara.get(target).talent.get(77) === 1) {
-          era.setColor('#ffccff');
-        }
-        await k1_event_train_kojo['repeat-25'](dict);
-        era.setColor('');
-        era.setColor('');
+        await k1_event_train_kojo['repeat-24']({ TEXT_COLOR: '#ffccff' });
+        await k1_event_train_kojo['repeat-25']({
+          ...dict,
+          TEXT_COLOR: '#ffccff',
+        });
       } else if (rand_n(2) === 0) {
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-26']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-26']({ TEXT_COLOR: '#ffccff' });
         await k1_event_train_kojo['repeat-27'](dict);
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-28'](dict);
-        era.setColor('');
+        await k1_event_train_kojo['repeat-28']({
+          ...dict,
+          TEXT_COLOR: '#ffccff',
+        });
       } else {
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-29'](dict);
-        era.setColor('');
+        await k1_event_train_kojo['repeat-29']({
+          ...dict,
+          TEXT_COLOR: '#ffccff',
+        });
         await k1_event_train_kojo['repeat-30'](dict);
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-31']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-31']({ TEXT_COLOR: '#ffccff' });
       }
     }
     return 1;
@@ -710,59 +665,44 @@ async function k1_kojo2(rand) {
 
     if (EraChara.get(target).talent.get(314) === 9) {
       if (rand_n(3) === 0) {
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-32']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-32']({ TEXT_COLOR: '#ffccff' });
         await k1_event_train_kojo['repeat-33'](dict);
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-34']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-34']({ TEXT_COLOR: '#ffccff' });
       } else if (rand_n(2) === 0) {
         await k1_event_train_kojo['repeat-35'](dict);
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-36']();
+        await k1_event_train_kojo['repeat-36']({ TEXT_COLOR: '#ffccff' });
         if (EraChara.get(target).talent.get(77) === 1) {
-          await k1_event_train_kojo['repeat-37']();
+          await k1_event_train_kojo['repeat-37']({ TEXT_COLOR: '#ffccff' });
         }
-        await k1_event_train_kojo['repeat-38']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-38']({ TEXT_COLOR: '#ffccff' });
       } else {
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-39']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-39']({ TEXT_COLOR: '#ffccff' });
         await k1_event_train_kojo['repeat-40'](dict);
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-41']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-41']({ TEXT_COLOR: '#ffccff' });
       }
     } else {
       if (rand_n(3) === 0) {
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-42']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-42']({ TEXT_COLOR: '#ffccff' });
         await k1_event_train_kojo['repeat-43'](dict);
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-44']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-44']({ TEXT_COLOR: '#ffccff' });
       } else if (rand_n(2) === 0) {
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-45']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-45']({ TEXT_COLOR: '#ffccff' });
         await k1_event_train_kojo['repeat-46'](dict);
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-47']();
-        era.setColor('');
+        await k1_event_train_kojo['repeat-47']({ TEXT_COLOR: '#ffccff' });
       } else {
         await k1_event_train_kojo['repeat-48'](dict);
-        era.setColor('#ffccff');
-        await k1_event_train_kojo['repeat-49']();
+        await k1_event_train_kojo['repeat-49']({ TEXT_COLOR: '#ffccff' });
         if (EraChara.get(target).talent.get(77) === 1) {
-          await k1_event_train_kojo['repeat-50'](dict);
+          await k1_event_train_kojo['repeat-50']({
+            ...dict,
+            TEXT_COLOR: '#ffccff',
+          });
         }
-        await k1_event_train_kojo['repeat-51'](dict);
-        era.setColor('');
+        await k1_event_train_kojo['repeat-51']({
+          ...dict,
+          TEXT_COLOR: '#ffccff',
+        });
       }
-      era.setColor('');
     }
     return 1;
   }
@@ -828,13 +768,9 @@ async function handle_end() {
     era.drawLine();
 
     if (EraChara.get(target).talent.get(314) === 9) {
-      era.setColor('#ffccff');
-      await k1_event_end_kojo['event-end-6']();
-      era.setColor('');
+      await k1_event_end_kojo['event-end-6']({ TEXT_COLOR: '#ffccff' });
     } else {
-      era.setColor('#ffccff');
-      await k1_event_end_kojo['event-end-7']();
-      era.setColor('');
+      await k1_event_end_kojo['event-end-7']({ TEXT_COLOR: '#ffccff' });
     }
     return 1;
   } else if (
@@ -844,13 +780,9 @@ async function handle_end() {
     era.drawLine();
 
     if (EraChara.get(target).talent.get(314) === 9) {
-      era.setColor('#ffccff');
-      await k1_event_end_kojo['event-end-8']();
-      era.setColor('');
+      await k1_event_end_kojo['event-end-8']({ TEXT_COLOR: '#ffccff' });
     } else {
-      era.setColor('#ffccff');
-      await k1_event_end_kojo['event-end-9']();
-      era.setColor('');
+      await k1_event_end_kojo['event-end-9']({ TEXT_COLOR: '#ffccff' });
     }
     return 1;
   } else if (
@@ -860,13 +792,9 @@ async function handle_end() {
     era.drawLine();
 
     if (EraChara.get(target).talent.get(314) === 9) {
-      era.setColor('#ffccff');
-      await k1_event_end_kojo['event-end-10']();
-      era.setColor('');
+      await k1_event_end_kojo['event-end-10']({ TEXT_COLOR: '#ffccff' });
     } else {
-      era.setColor('#ffccff');
-      await k1_event_end_kojo['event-end-11']();
-      era.setColor('');
+      await k1_event_end_kojo['event-end-11']({ TEXT_COLOR: '#ffccff' });
     }
     return 1;
   } else if (
@@ -876,13 +804,9 @@ async function handle_end() {
     era.drawLine();
 
     if (EraChara.get(target).talent.get(314) === 9) {
-      era.setColor('#ffccff');
-      await k1_event_end_kojo['event-end-12']();
-      era.setColor('');
+      await k1_event_end_kojo['event-end-12']({ TEXT_COLOR: '#ffccff' });
     } else {
-      era.setColor('#ffccff');
-      await k1_event_end_kojo['event-end-13']();
-      era.setColor('');
+      await k1_event_end_kojo['event-end-13']({ TEXT_COLOR: '#ffccff' });
     }
     return 1;
   }

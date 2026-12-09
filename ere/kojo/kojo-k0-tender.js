@@ -450,26 +450,22 @@ async function eventtrain_normal_k0(rand) {
           EraChara.get(target).cflag.get(201) >= 5
         ) {
           await k0_event_train_kojo['event-train-36'](dict);
-          if (EraChara.get(assi).talent.get(76) === 1) {
-            era.setColor('#ffccff');
-          }
-          await k0_event_train_kojo['event-train-37']();
-          era.setColor('');
+          await k0_event_train_kojo['event-train-37']({
+            TEXT_COLOR: '#ffccff',
+          });
         } else if (
           EraChara.get(target).talent.get(85) === 1 &&
           EraChara.get(target).cflag.get(201) >= 7
         ) {
           await k0_event_train_kojo['event-train-38'](dict);
-          if (EraChara.get(assi).talent.get(85) === 1) {
-            era.setColor('#ffccff');
-          }
-          await k0_event_train_kojo['event-train-39']();
-          era.setColor('');
+          await k0_event_train_kojo['event-train-39']({
+            TEXT_COLOR: '#ffccff',
+          });
         } else {
           await k0_event_train_kojo['event-train-40'](dict);
-          era.setColor('#ffccff');
-          await k0_event_train_kojo['event-train-41']();
-          era.setColor('');
+          await k0_event_train_kojo['event-train-41']({
+            TEXT_COLOR: '#ffccff',
+          });
         }
         EraChara.get(target).cflag.set(202, 1);
         return 1;
@@ -481,25 +477,21 @@ async function eventtrain_normal_k0(rand) {
           await k0_event_train_kojo['event-train-42']();
         } else if (EraChara.get(target).talent.get(85) === 1) {
           await k0_event_train_kojo['event-train-43'](dict);
-          if (EraChara.get(assi).talent.get(85) === 1) {
-            era.setColor('#ffccff');
-          }
-          await k0_event_train_kojo['event-train-44']();
-          era.setColor('');
+          await k0_event_train_kojo['event-train-44']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k0_event_train_kojo['event-train-45'](dict);
         } else if (EraChara.get(target).talent.get(76) === 1) {
           await k0_event_train_kojo['event-train-46'](dict);
-          if (EraChara.get(assi).talent.get(76) === 1) {
-            era.setColor('#ffccff');
-          }
-          await k0_event_train_kojo['event-train-47']();
-          era.setColor('');
+          await k0_event_train_kojo['event-train-47']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k0_event_train_kojo['event-train-48'](dict);
         } else {
           await k0_event_train_kojo['event-train-49'](dict);
-          era.setColor('#ffccff');
-          await k0_event_train_kojo['event-train-50']();
-          era.setColor('');
+          await k0_event_train_kojo['event-train-50']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k0_event_train_kojo['event-train-51']();
         }
         return 1;

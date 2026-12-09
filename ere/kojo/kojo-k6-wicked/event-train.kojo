@@ -198,7 +198,8 @@ event-train-39:
 - divider: true
 
 event-train-40:
-- 『诶？主人，这个人，看起来已经被玩坏掉了的样子呢～』
+- content: 『诶？主人，这个人，看起来已经被玩坏掉了的样子呢～』
+  color: %TEXT_COLOR%
 
 event-train-41:
 - 的确如此，%TARGET%的精神已经崩溃了，只是呆呆地凝视着%ASSISTANT%………
@@ -211,7 +212,8 @@ event-train-42:
 - '%ASSISTANT%趁机突袭一下子就把%TARGET%推倒在地。'
 
 event-train-43:
-- 『啊哈哈♪…是这样哟…主人说的，或者说姐姐想要反抗…我么？』
+- content: 『啊哈哈♪…是这样哟…主人说的，或者说姐姐想要反抗…我么？』
+  color: %TEXT_COLOR%
 
 event-train-44:
 - 房间里回响起%TARGET%有些愉快意味的惨叫声………
@@ -223,13 +225,15 @@ event-train-45:
 - 「另外…魔王大人原来喜欢这样的孩子吗？」
 
 event-train-46:
-- 『不要介意啦～我和姐姐一样都被魔王大人疼爱着呢～主人可是要我来调教姐姐大人哦～」
+- content: 『不要介意啦～我和姐姐一样都被魔王大人疼爱着呢～主人可是要我来调教姐姐大人哦～」
+  color: %TEXT_COLOR%
 
 event-train-47:
 - '%ASSISTANT%一边说着这样的话，一边趁%TARGET%不备推倒了她………'
 
 event-train-48:
-- 『放心啦，大家都是魔王大人调教出来的哟～魔王大人可是说，把你当做我今天的奖品呢～』
+- content: 『放心啦，大家都是魔王大人调教出来的哟～魔王大人可是说，把你当做我今天的奖品呢～』
+  color: %TEXT_COLOR%
 
 event-train-49:
 - '%ASSISTANT%说着这样的话推倒了%TARGET%………'
@@ -242,10 +246,12 @@ event-train-50:
 - '%ASSISTANT%毫不留情地捏住%TARGET%的脸，把自己的脸靠过去说道。'
 
 event-train-51:
-- 『喂喂我亲爱的勇者大人～♪主人说今天我可以调教你哦～所以，你不听话的话我会很难办呢～♪』
+- content: 『喂喂我亲爱的勇者大人～♪主人说今天我可以调教你哦～所以，你不听话的话我会很难办呢～♪』
+  color: %TEXT_COLOR%
 
 event-train-52:
-- 『被玩坏掉的家伙还真是无趣啊…』
+- content: 『被玩坏掉的家伙还真是无趣啊…』
+  color: %TEXT_COLOR%
 
 event-train-53:
 - '%ASSISTANT%一边说着一边拉着%TARGET%的头发向上提起。好像是在考虑怎么取乐的样子………'
@@ -255,7 +261,8 @@ event-train-54:
 - '%TARGET%想起%ASSISTANT%上次对自己“温柔”的调教，脸变得通红一片。'
 
 event-train-55:
-- 『就是那样哟～姐姐今天的反应也非常可爱呢～♪』
+- content: 『就是那样哟～姐姐今天的反应也非常可爱呢～♪』
+  color: %TEXT_COLOR%
 
 event-train-56:
 - '%ASSISTANT%露出与少女年龄不相称的淫靡表情，温柔地抚摸着%TARGET%的头发。'
@@ -267,13 +274,15 @@ event-train-57:
 - '%TARGET%想起%ASSISTANT%上次对自己“激烈”的调教，脸变得通红一片。'
 
 event-train-58:
-- 『对哦～想要听到姐姐可爱的声音所以就又来了呢～♪』
+- content: 『对哦～想要听到姐姐可爱的声音所以就又来了呢～♪』
+  color: %TEXT_COLOR%
 
 event-train-59:
 - '%ASSISTANT%把手放在%TARGET%肩上，舌头舔舐起对方的嘴唇。'
 
 event-train-60:
-- 『啊哈哈哈！在主人来之前先送你一份礼物吧～♪』
+- content: 『啊哈哈哈！在主人来之前先送你一份礼物吧～♪』
+  color: %TEXT_COLOR%
 
 event-train-61:
 - '%TARGET%就这样被推倒了。'
@@ -285,7 +294,8 @@ event-train-62:
 - '%TARGET%一边回忆着与%ASSISTANT%的交合一边骂着。'
 
 event-train-63:
-- 『啊哈哈！可爱的姐姐！今天我也来满足你了哦～要把姐姐给灌得满满的呢～♪』
+- content: 『啊哈哈！可爱的姐姐！今天我也来满足你了哦～要把姐姐给灌得满满的呢～♪』
+  color: %TEXT_COLOR%
 
 event-train-64:
 - '%TARGET%还没反应过来就被%ASSISTANT%给推倒了………'

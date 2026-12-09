@@ -477,7 +477,6 @@ function flush_talent_row(row) {
     );
     row.cells = [];
   }
-  era.setColor(''); // RESETCOLOR
 }
 
 /**

@@ -398,9 +398,9 @@ async function eventtrain_k6(rand) {
     if (EraChara.get(assi).talent.get(165)) {
       if (EraChara.get(target).cflag.get(202) === 0) {
         if (EraChara.get(target).talent.get(9) === 1) {
-          era.setColor('#ffccff'); // SETCOLOR 255,204,255
-          await k6_event_train_kojo['event-train-40']();
-          era.setColor(''); // RESETCOLOR
+          await k6_event_train_kojo['event-train-40']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k6_event_train_kojo['event-train-41']({
             TARGET: target_name,
             ASSISTANT: assi_name,
@@ -415,9 +415,9 @@ async function eventtrain_k6(rand) {
             PLAYER: player_name,
             ASSISTANT: assi_name,
           });
-          era.setColor('#ffccff'); // SETCOLOR 255,204,255
-          await k6_event_train_kojo['event-train-43']();
-          era.setColor(''); // RESETCOLOR
+          await k6_event_train_kojo['event-train-43']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k6_event_train_kojo['event-train-44']({ TARGET: target_name });
         } else if (
           EraChara.get(target).talent.get(85) === 1 &&
@@ -433,17 +433,17 @@ async function eventtrain_k6(rand) {
             EraChara.get(assi).talent.get(85) === 1 ||
             EraChara.get(assi).talent.get(76) === 1
           ) {
-            era.setColor('#ffccff'); // SETCOLOR 255,204,255
-            await k6_event_train_kojo['event-train-46']();
-            era.setColor(''); // RESETCOLOR
+            await k6_event_train_kojo['event-train-46']({
+              TEXT_COLOR: '#ffccff',
+            });
             await k6_event_train_kojo['event-train-47']({
               TARGET: target_name,
               ASSISTANT: assi_name,
             });
           } else {
-            era.setColor('#ffccff'); // SETCOLOR 255,204,255
-            await k6_event_train_kojo['event-train-48']();
-            era.setColor(''); // RESETCOLOR
+            await k6_event_train_kojo['event-train-48']({
+              TEXT_COLOR: '#ffccff',
+            });
             await k6_event_train_kojo['event-train-49']({
               TARGET: target_name,
               ASSISTANT: assi_name,
@@ -456,9 +456,9 @@ async function eventtrain_k6(rand) {
             PLAYER: player_name,
             ASSISTANT: assi_name,
           });
-          era.setColor('#ffccff'); // SETCOLOR 255,204,255
-          await k6_event_train_kojo['event-train-51']();
-          era.setColor(''); // RESETCOLOR
+          await k6_event_train_kojo['event-train-51']({
+            TEXT_COLOR: '#ffccff',
+          });
         }
         EraChara.get(target).cflag.set(202, 1);
         return 1;
@@ -467,9 +467,9 @@ async function eventtrain_k6(rand) {
         era_flag.kojo_switch === 2
       ) {
         if (EraChara.get(target).talent.get(9) === 1) {
-          era.setColor('#ffccff'); // SETCOLOR 255,204,255
-          await k6_event_train_kojo['event-train-52']();
-          era.setColor(''); // RESETCOLOR
+          await k6_event_train_kojo['event-train-52']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k6_event_train_kojo['event-train-53']({
             TARGET: target_name,
             ASSISTANT: assi_name,
@@ -480,9 +480,9 @@ async function eventtrain_k6(rand) {
             SELF: sc(),
             ASSISTANT: assi_name,
           });
-          era.setColor('#ffccff'); // SETCOLOR 255,204,255
-          await k6_event_train_kojo['event-train-55']();
-          era.setColor(''); // RESETCOLOR
+          await k6_event_train_kojo['event-train-55']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k6_event_train_kojo['event-train-56']({
             TARGET: target_name,
             SELF: sc(),
@@ -495,16 +495,16 @@ async function eventtrain_k6(rand) {
             SELF: sc(),
             ASSISTANT: assi_name,
           });
-          era.setColor('#ffccff'); // SETCOLOR 255,204,255
-          await k6_event_train_kojo['event-train-58']();
-          era.setColor(''); // RESETCOLOR
+          await k6_event_train_kojo['event-train-58']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k6_event_train_kojo['event-train-59']({
             TARGET: target_name,
             ASSISTANT: assi_name,
           });
-          era.setColor('#ffccff'); // SETCOLOR 255,204,255
-          await k6_event_train_kojo['event-train-60']();
-          era.setColor(''); // RESETCOLOR
+          await k6_event_train_kojo['event-train-60']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k6_event_train_kojo['event-train-61']({
             TARGET: target_name,
             SELF: sc(),
@@ -517,9 +517,9 @@ async function eventtrain_k6(rand) {
             TARGET: target_name,
             ASSISTANT: assi_name,
           });
-          era.setColor('#ffccff'); // SETCOLOR 255,204,255
-          await k6_event_train_kojo['event-train-63']();
-          era.setColor(''); // RESETCOLOR
+          await k6_event_train_kojo['event-train-63']({
+            TEXT_COLOR: '#ffccff',
+          });
           await k6_event_train_kojo['event-train-64']({
             TARGET: target_name,
             ASSISTANT: assi_name,

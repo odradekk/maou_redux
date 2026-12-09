@@ -65,8 +65,10 @@ event-train-12:
 - 在看到那个水晶球之后%TARGET%的脸色大变。
 
 event-train-13:
-- 「这种事情不是真的…%SELF%的意志不是真的…%SELF%的意志不可能是真的!」
-- 「是、是的...那个卑鄙的狂王用药物....所以.....所以求你了.....原谅我.....」
+- content: 「这种事情不是真的…%SELF%的意志不是真的…%SELF%的意志不可能是真的!」
+  color: %TEXT_COLOR%
+- content: 「是、是的...那个卑鄙的狂王用药物....所以.....所以求你了.....原谅我.....」
+  color: %TEXT_COLOR%
 
 event-train-14:
 - "%TARGET%混乱的体态是因为使用了药物之类的东西还是因为%TARGET%的身体贪图快感%MASTER%马上就看得出来。看着%TARGET%慌乱不已尝试掩盖的样子、%MASTER%就嫉妒的要发疯了………"
@@ -91,146 +93,177 @@ event-train-18:
 - 「啊、魔王大人....今天真是温柔呢………」
 
 event-train-19:
-- 「是的...主人…♡」
+- content: 「是的...主人…♡」
+  color: %TEXT_COLOR%
 
 event-train-20:
 - "%TARGET%眼睛里带着浓浓的春意、迫切的看着你………"
 
 event-train-21:
-- 「今天的主人好棒…有好多～好棒的侍奉要我来做呢...♡」」
-- 「%SELF%果然和主人一起最让人心情舒畅了…花心的话可是不行的哦」
+- content: 「今天的主人好棒…有好多～好棒的侍奉要我来做呢...♡」」
+  color: %TEXT_COLOR%
+- content: 「%SELF%果然和主人一起最让人心情舒畅了…花心的话可是不行的哦」
+  color: %TEXT_COLOR%
 
 event-train-22:
 - "%TARGET%为了增加和阴茎的摩擦、她紧紧抱住了你的身体。"
 
 event-train-23:
-- 「啊…要让我说感觉的话…%SELF%因为主人最能让我快乐了♡♡♡」
+- content: 「啊…要让我说感觉的话…%SELF%因为主人最能让我快乐了♡♡♡」
+  color: %TEXT_COLOR%
 
 event-train-24:
 - 用甜美的声音献媚、%TARGET%的脑中满是令人愉悦的事情………
 
 event-train-25:
-- 「是的...主人…♡」
+- content: 「是的...主人…♡」
+  color: %TEXT_COLOR%
 
 event-train-26:
 - "%TARGET%是以前完全无法想象的发情的目光………"
 
 event-train-27:
-- 「已经…完全忍不下去了…子宫已经习惯了这种美妙的感觉了啊…好想要、好想要主人的精液啊………♡」
+- content: 「已经…完全忍不下去了…子宫已经习惯了这种美妙的感觉了啊…好想要、好想要主人的精液啊………♡」
+  color: %TEXT_COLOR%
 
 event-train-28:
-- 「处女...处女膜已经早就交给主人了呢…♡ 这是主人专用的阴道、请用吧♡」
+- content: 「处女...处女膜已经早就交给主人了呢…♡ 这是主人专用的阴道、请用吧♡」
+  color: %TEXT_COLOR%
 
 event-train-29:
 - "%TARGET%用双手张开了沾满爱液的阴唇给%MASTER%看。"
 
 event-train-30:
-- 「啊啊..这具身体要为主人提供服务了呢…♡」
-- 「全力在侍奉啊…♡ 满满的...好开心…♡」
+- content: 「啊啊..这具身体要为主人提供服务了呢…♡」
+  color: %TEXT_COLOR%
+- content: 「全力在侍奉啊…♡ 满满的...好开心…♡」
+  color: %TEXT_COLOR%
 
 event-train-31:
 - 脸上带着能融化一切的笑容%TARGET%紧紧地抱住了%MASTER%。
 
 event-train-32:
-- 「这种色情的身体习惯…非常幸福呢…♡」
+- content: 「这种色情的身体习惯…非常幸福呢…♡」
+  color: %TEXT_COLOR%
 
 event-train-33:
 - "%TARGET%反复调教的结果体现出来了、她完全被情欲支配了"
 - 调教前的魔族改造向好的方向发展了呢………
 
 event-train-34:
-- 「是的..主人尽管…♡」
+- content: 「是的..主人尽管…♡」
+  color: %TEXT_COLOR%
 
 event-train-35:
 - 但是她的样子很奇怪%TARGET%用着发情的目光看着%MASTER%………
 
 event-train-36:
-- 「想要主人的精液…♡ 好想要的说…♡」
+- content: 「想要主人的精液…♡ 好想要的说…♡」
+  color: %TEXT_COLOR%
 
 event-train-37:
-- 「阴道想要精液…♡ 这是主人专用的阴道请插进来吧♡」
+- content: 「阴道想要精液…♡ 这是主人专用的阴道请插进来吧♡」
+  color: %TEXT_COLOR%
 
 event-train-38:
 - "%TARGET%用双手张开了沾满爱液的阴唇给%MASTER%看。"
 
 event-train-39:
-- 「终于...终于明白了的说…%SELF%的身体…似乎想侍奉您呢…♡」
-- 「那样的主人永远不会腻呢…满满的…真是满满的侍奉啊…希望可以把我灌满的色色的东西啊♡」
+- content: 「终于...终于明白了的说…%SELF%的身体…似乎想侍奉您呢…♡」
+  color: %TEXT_COLOR%
+- content: 「那样的主人永远不会腻呢…满满的…真是满满的侍奉啊…希望可以把我灌满的色色的东西啊♡」
+  color: %TEXT_COLOR%
 
 event-train-40:
 - 脸上带着能融化一切的笑容%TARGET%张开双臂紧紧搂住%MASTER%。
 
 event-train-41:
-- 「能够变成魔族…真的是太好了呢…♡」」
+- content: 「能够变成魔族…真的是太好了呢…♡」」
+  color: %TEXT_COLOR%
 
 event-train-42:
 - "%TARGET%反复调教的结果体现出来了、她完全被情欲支配了。"
 - 魔化改造向好的方向发展了呢………
 
 event-train-43:
-- 「主人♡ 真的谢谢你呢♡」
+- content: 「主人♡ 真的谢谢你呢♡」
+  color: %TEXT_COLOR%
 
 event-train-44:
 - 一进入房间、%TARGET%就欢呼着跳上了后背…看来她一直在门口等着你的到来………
 
 event-train-45:
-- 「因为成为魔族…就能一直...一直…对主人进行满满的侍奉了呢♡」
-- 「呵呵...♡ 谢谢主人♡…谢谢♡」
-- 「魔族的胸部..魔族的阴道...魔族的肛门…全都是用来侍奉主人的东西呢♡」
-- 「快点...快点…抱着我啊…已经…已经忍不住了…一起来做爱做的事情吧！♡」
+- content: 「因为成为魔族…就能一直...一直…对主人进行满满的侍奉了呢♡」
+  color: %TEXT_COLOR%
+- content: 「呵呵...♡ 谢谢主人♡…谢谢♡」
+  color: %TEXT_COLOR%
+- content: 「魔族的胸部..魔族的阴道...魔族的肛门…全都是用来侍奉主人的东西呢♡」
+  color: %TEXT_COLOR%
+- content: 「快点...快点…抱着我啊…已经…已经忍不住了…一起来做爱做的事情吧！♡」
+  color: %TEXT_COLOR%
 
 event-train-46:
 - "%TARGET%对于自己的兴奋的感情已经完全控制不住了、两只魔眼更是绽放着光芒………"
 
 event-train-47:
-- 「啊…是您啊…主人…」
+- content: 「啊…是您啊…主人…」
+  color: %TEXT_COLOR%
 
 event-train-48:
 - "%TARGET%和原来的样子有点不太一样………"
 
 event-train-49:
-- 「%SELF_FIRST%、%SELF%请听我说…！」
+- content: 「%SELF_FIRST%、%SELF%请听我说…！」
+  color: %TEXT_COLOR%
 
 event-train-50:
 - "%TARGET%仿佛像对待恋人一样随意的抱住了你………"
 
 event-train-51:
-- 「那个…%SELF%…主人的话…真的好喜欢…我爱你！………」
-- 「对%SELF%的爱慕、并不是什么假话…」
+- content: 「那个…%SELF%…主人的话…真的好喜欢…我爱你！………」
+  color: %TEXT_COLOR%
+- content: 「对%SELF%的爱慕、并不是什么假话…」
+  color: %TEXT_COLOR%
 
 event-train-52:
 - "%TARGET%为了更好地抱住你、她撒娇一样的把脸颊紧贴着你………"
 
 event-train-53:
-- 「这样…居然会有这样的感觉…那么…讨厌这样吗………真的讨厌这样吗？」
+- content: 「这样…居然会有这样的感觉…那么…讨厌这样吗………真的讨厌这样吗？」
+  color: %TEXT_COLOR%
 
 event-train-54:
 - "%TARGET%和平时的样子有些不同。"
 - 注意到了%MASTER%的到来、好像坚定了什么决心、开口了。
 
 event-train-55:
-- 「%SELF_FIRST%、%SELF%…那、那个…主人…对你的话…好、好像喜欢上了呢………」
+- content: 「%SELF_FIRST%、%SELF%…那、那个…主人…对你的话…好、好像喜欢上了呢………」
+  color: %TEXT_COLOR%
 
 event-train-56:
 - "%TARGET%说出的那句话连她自己都感觉吃惊………"
 
 event-train-57:
-- 「啊…啊…啊啊啊、真的真的很喜欢…很爱你！」
-- 「能一直呆在你脚下…就算只是一只宠物…那也好啊………」
+- content: 「啊…啊…啊啊啊、真的真的很喜欢…很爱你！」
+  color: %TEXT_COLOR%
+- content: 「能一直呆在你脚下…就算只是一只宠物…那也好啊………」
+  color: %TEXT_COLOR%
 
 event-train-58:
 - "%TARGET%满溢的感情已经按捺不住了、泪水夺眶而出。"
 - 因为多次的调教和魔族的本能、%TARGET%深爱着%MASTER%………
 
 event-train-59:
-- 「没有办法回到故乡也好…好不容易放弃了………」
+- content: 「没有办法回到故乡也好…好不容易放弃了………」
+  color: %TEXT_COLOR%
 
 event-train-60:
 - "%TARGET%的样子和以前不太一样。"
 - 注意到了%MASTER%的到来、好像坚定了什么决心、开口了。
 
 event-train-61:
-- 「终于明白了%SELF%的归宿是哪里…那就是…这里啊………」
+- content: 「终于明白了%SELF%的归宿是哪里…那就是…这里啊………」
+  color: %TEXT_COLOR%
 
 event-train-62:
 - "%TARGET%走近%MASTER%、充满爱意的把手放在了胸膛上。"
@@ -238,26 +271,31 @@ event-train-62:
 - 要是真的话真想立刻抱抱这个女孩啊、她忍住了抱上来的冲动、自说自话道………
 
 event-train-63:
-- 「现在的主人…是%SELF%活下去的动力…♡」
-- 「最喜欢的主人…满足的侍奉、所以离不开了呢…对吧…？」
+- content: 「现在的主人…是%SELF%活下去的动力…♡」
+  color: %TEXT_COLOR%
+- content: 「最喜欢的主人…满足的侍奉、所以离不开了呢…对吧…？」
+  color: %TEXT_COLOR%
 
 event-train-64:
 - 因为多次的调教和魔族的本能、%TARGET%深爱着%MASTER%………
 
 event-train-65:
-- 「啊啊啊…%SELF%…真的变成魔族了…已经回不了头了啊…♡」
+- content: 「啊啊啊…%SELF%…真的变成魔族了…已经回不了头了啊…♡」
+  color: %TEXT_COLOR%
 
 event-train-66:
 - "%TARGET%高兴的连眼泪都流了出来………"
 
 event-train-67:
-- 「不过这样一来…%SELF%我永远离不开了………」
+- content: 「不过这样一来…%SELF%我永远离不开了………」
+  color: %TEXT_COLOR%
 
 event-train-68:
 - "%TARGET%只是羞涩的笑了一下、就抱住了………"
 
 event-train-69:
-- 「哼哼、一定要更努力呢…亲爱的…♡」
+- content: 「哼哼、一定要更努力呢…亲爱的…♡」
+  color: %TEXT_COLOR%
 
 event-train-70:
 - "%TARGET%露出了一种奇怪的表情自言自语着该如何是好。"
@@ -268,13 +306,15 @@ event-train-71:
 - 『…主人、这个人坏掉了...』
 
 event-train-72:
-- 「诶…今天是主人和另外一个人一起来调教吗？」
+- content: 「诶…今天是主人和另外一个人一起来调教吗？」
+  color: %TEXT_COLOR%
 
 event-train-73:
 - "%TARGET%对着第一次见到的少女舔着嘴唇。作为助手%MASTER%简单介绍了一下%ASSI%。"
 
 event-train-74:
-- 「哈哈…就是那个孩子来调教%SELF%吗？」
+- content: 「哈哈…就是那个孩子来调教%SELF%吗？」
+  color: %TEXT_COLOR%
 
 event-train-75:
 - 她笑出了声来、%ASSI%有一点生气、皱起了眉头。
@@ -287,14 +327,16 @@ event-train-77:
 - "%TARGET%看到%MASTER%带来的少女不由得大声呵斥起来。"
 
 event-train-78:
-- 「啊…啊…这个孩子…啊！」
+- content: 「啊…啊…这个孩子…啊！」
+  color: %TEXT_COLOR%
 
 event-train-79:
 - "%TARGET%斜睨着、仿佛稍微许可了。看着这种态度%ASSI%不满的上前一步。"
 - 『说什么呢我的姐姐、我们还都是主人的奴隶啊…这有什么值得自豪的么…？』
 
 event-train-80:
-- 「嘛、虽说是奴隶…可是你这样的孩子…那一位…那个………」
+- content: 「嘛、虽说是奴隶…可是你这样的孩子…那一位…那个………」
+  color: %TEXT_COLOR%
 
 event-train-81:
 - 好像想起了自己”奴隶”的立场、%TARGET%不再说什么了。
@@ -305,13 +347,15 @@ event-train-82:
 - "%ASSI%说着、舔着嘴唇压倒了%TARGET%。"
 
 event-train-83:
-- 「啊、这样的…不要…住手啊………」
+- content: 「啊、这样的…不要…住手啊………」
+  color: %TEXT_COLOR%
 
 event-train-84:
 - 『我可爱的姐姐啊…好啊、我会好好的调教你、但是在主人面前我们还是公平竞争吧。♡』
 
 event-train-85:
-- 「那样的…%SELF_FIRST%、%SELF%并不是…那样的…嫉妒什么的………！」
+- content: 「那样的…%SELF_FIRST%、%SELF%并不是…那样的…嫉妒什么的………！」
+  color: %TEXT_COLOR%
 
 event-train-86:
 - 『我可爱的姐姐啊…好啊、我会好好的调教你、但是在主人面前我们还是公平竞争吧。♡』
@@ -321,7 +365,8 @@ event-train-87:
 - 今天的%MASTER%拉着助手%ASSI%一起来了。
 
 event-train-88:
-- 「啊…这个孩子难道说来自附近的村庄………她姐姐哭着求我”请帮我找一下、我求你了”！」
+- content: 「啊…这个孩子难道说来自附近的村庄………她姐姐哭着求我”请帮我找一下、我求你了”！」
+  color: %TEXT_COLOR%
 
 event-train-89:
 - 『这样啊…我姐姐的事早忘记了呢…』
@@ -330,7 +375,8 @@ event-train-89:
 - "%ASSI%掐着%TARGET%的乳房尽情扭起来。"
 
 event-train-90:
-- 「呃…呃…呃…啊啊啊啊！」
+- content: 「呃…呃…呃…啊啊啊啊！」
+  color: %TEXT_COLOR%
 
 event-train-91:
 - 一边看着%TARGET%痛苦的悲鸣%ASSI%翘起了嘴角。
@@ -343,14 +389,16 @@ event-train-93:
 - 今天的%MASTER%拉着助手%ASSI%一起来了。
 
 event-train-94:
-- 「啊啊啊…还…带着这个孩子过来了啊………」
+- content: 「啊啊啊…还…带着这个孩子过来了啊………」
+  color: %TEXT_COLOR%
 
 event-train-95:
 - "%TARGET%想着闭上了眼睛。"
 - 『不要移开双眼啊…我可是很喜欢我可爱的姐姐的说♡』
 
 event-train-96:
-- 「啊啊啊…！是不行的哦…停、快停下………」
+- content: 「啊啊啊…！是不行的哦…停、快停下………」
+  color: %TEXT_COLOR%
 
 event-train-97:
 - "%TARGET%在%MASTER%的眼前被少女捉弄………"
@@ -361,7 +409,8 @@ event-train-98:
 - "%TARGET%一边红着脸坐在地上双腿像M字一样打开一边挺着腰诱惑%MASTER%。"
 
 event-train-99:
-- 「啊啊啊…看啊…主人啊…%SELF%的小穴…只是被主人看到就变得黏糊糊的了啊………」
+- content: 「啊啊啊…看啊…主人啊…%SELF%的小穴…只是被主人看到就变得黏糊糊的了啊………」
+  color: %TEXT_COLOR%
 
 event-train-100:
 - 『哈哈、姐姐很可爱哟…棒极了♡』
@@ -371,7 +420,8 @@ event-train-101:
 - "%ASSI%从后面抱住%TARGET%、把她的胸从下面抬了起来展示给%MASTER%。"
 
 event-train-102:
-- 「啊啊啊…啊啊啊啊啊啊啊啊…被看到喽…被主人看到喽………♡」
+- content: 「啊啊啊…啊啊啊啊啊啊啊啊…被看到喽…被主人看到喽………♡」
+  color: %TEXT_COLOR%
 
 event-train-103:
 - 『哈、姐姐很可爱哟…♡』
@@ -381,7 +431,8 @@ event-train-104:
 - "%ASSI%从后面抱住把双腿拉开了、采取了展现给%MASTER%的姿势。"
 
 event-train-105:
-- 「啊啊啊…不行啦…快停下吧！」
+- content: 「啊啊啊…不行啦…快停下吧！」
+  color: %TEXT_COLOR%
 
 event-train-106:
 - 『嗯、还需要更多的调教么？』
@@ -390,7 +441,8 @@ event-train-107:
 - 今天的%MASTER%拉着助手%ASSI%一起来了。
 
 event-train-108:
-- 「哈…今天也来了呢%ASSI%酱♡」
+- content: 「哈…今天也来了呢%ASSI%酱♡」
+  color: %TEXT_COLOR%
 
 event-train-109:
 - "%TARGET%一边咬着嘴唇一边淫乱的弯起了嘴角。"
@@ -399,7 +451,8 @@ event-train-110:
 - 『嗯、今天也要”玩”哟…要做到爽够了为止呦♡』
 
 event-train-111:
-- 「啊啊…来啊…来啊…%ASSI%尽管来吧…♡」
+- content: 「啊啊…来啊…来啊…%ASSI%尽管来吧…♡」
+  color: %TEXT_COLOR%
 
 event-train-112:
 - 看到少女的%TARGET%热情的张开双手求欢、%MASTER%对从现在开始的表演兴奋不已………
@@ -408,7 +461,8 @@ event-train-113:
 - 今天的%MASTER%拉着助手%ASSI%一起来了。
 
 event-train-114:
-- 「还把那孩子带过来什么的…啊、真是不知羞耻！」
+- content: 「还把那孩子带过来什么的…啊、真是不知羞耻！」
+  color: %TEXT_COLOR%
 
 event-train-115:
 - 少女的面前、不想破坏强硬姿态的%TARGET%看着%MASTER%微微地笑了笑。
@@ -416,7 +470,8 @@ event-train-115:
 - "%ASSI%露出了好色的笑容把脸贴近了%TARGET%的面前。"
 
 event-train-116:
-- 「那、那种事怎么可能………」
+- content: 「那、那种事怎么可能………」
+  color: %TEXT_COLOR%
 
 event-train-117:
 - "%TARGET%一边说着一边双眼湿润露出眼馋的样子。"
@@ -477,122 +532,150 @@ repeat-11:
 - 「%SELF_FIRST%、%SELF%的…不检点的淫乱肛门…喜欢…你、你侵犯………」
 
 repeat-12:
-- 「哈♡ 主人啊…你来了啊…♡」
+- content: 「哈♡ 主人啊…你来了啊…♡」
+  color: %TEXT_COLOR%
 
 repeat-13:
 - "%TARGET%的眼神闪烁着兴奋的光辉………"
 
 repeat-14:
-- 「侍奉♡侍奉♡…好好的侍奉主人的身体♡」
+- content: 「侍奉♡侍奉♡…好好的侍奉主人的身体♡」
+  color: %TEXT_COLOR%
 
 repeat-15:
-- 「喂♡…快点…享受%SELF%淫乱的魔族肛门满满的侍奉吧♡」
+- content: 「喂♡…快点…享受%SELF%淫乱的魔族肛门满满的侍奉吧♡」
+  color: %TEXT_COLOR%
 
 repeat-16:
-- 「喂喂、主人…♡」
+- content: 「喂喂、主人…♡」
+  color: %TEXT_COLOR%
 
 repeat-17:
 - "%TARGET%满意的用翅膀呼呼的漂浮在房间里等着你………"
 
 repeat-18:
-- 「就这样在空中做爱可以么？ 非常的舒服吧………哎、因为很累不喜欢？ 哎呦…真是可惜」
+- content: 「就这样在空中做爱可以么？ 非常的舒服吧………哎、因为很累不喜欢？ 哎呦…真是可惜」
+  color: %TEXT_COLOR%
 
 repeat-19:
-- 「啊、主人啊♡ 让我好好的侍奉你吧♡」
+- content: 「啊、主人啊♡ 让我好好的侍奉你吧♡」
+  color: %TEXT_COLOR%
 
 repeat-20:
 - "%TARGET%像狗一样伸长舌头舔着你的脸旋转………"
 
 repeat-21:
-- 「呼…这种味道啊…主人也发情了啊♡ 侍奉有意义了啊♡」
+- content: 「呼…这种味道啊…主人也发情了啊♡ 侍奉有意义了啊♡」
+  color: %TEXT_COLOR%
 
 repeat-22:
-- 「主人啊…让我更多的侍奉你吧…♡」
+- content: 「主人啊…让我更多的侍奉你吧…♡」
+  color: %TEXT_COLOR%
 
 repeat-23:
 - "%TARGET%抱着你用娇滴滴的声音轻轻说道………"
 
 repeat-24:
-- 「嘴巴…乳房…任何地方都可以侍奉主人哦♡」
+- content: 「嘴巴…乳房…任何地方都可以侍奉主人哦♡」
+  color: %TEXT_COLOR%
 
 repeat-25:
-- 「啊哈啊♡…特别是%SELF%淫乱的肛门…很舒服的说♡」
+- content: 「啊哈啊♡…特别是%SELF%淫乱的肛门…很舒服的说♡」
+  color: %TEXT_COLOR%
 
 repeat-26:
-- 「啊啊啊…太好了…今天主人来了呢…♡」
+- content: 「啊啊啊…太好了…今天主人来了呢…♡」
+  color: %TEXT_COLOR%
 
 repeat-27:
 - "%TARGET%在确认你来了的一瞬间就跑了过来。"
 - 好像发情那样…可以看见躺在床上自慰弄出来的污渍一样的东西………
 
 repeat-28:
-- 「哈♡…请摸%SELF%的这里哦…随时都准备着被你玩弄呢…」
+- content: 「哈♡…请摸%SELF%的这里哦…随时都准备着被你玩弄呢…」
+  color: %TEXT_COLOR%
 
 repeat-29:
-- 「咿嗼…真的主人%SELF%没有你性欲就消不下去呢…♡」
+- content: 「咿嗼…真的主人%SELF%没有你性欲就消不下去呢…♡」
+  color: %TEXT_COLOR%
 
 repeat-30:
 - "%TARGET%高兴的说、一副随你玩弄的样子………"
 
 repeat-31:
-- 「很多的侍奉呢♡」
+- content: 「很多的侍奉呢♡」
+  color: %TEXT_COLOR%
 
 repeat-32:
-- 「啊…小穴…一直在等着你哟…♡」
+- content: 「啊…小穴…一直在等着你哟…♡」
+  color: %TEXT_COLOR%
 
 repeat-33:
 - "%TARGET%很害羞的不停地扭着腰………"
 
 repeat-34:
-- 「今年H的很多啦、啊？啊？」
+- content: 「今年H的很多啦、啊？啊？」
+  color: %TEXT_COLOR%
 
 repeat-35:
 - "%TARGET%向着你夸张的飞扑过来了………"
 
 repeat-36:
-- 「我已经不行了…等不急了啦…身体变得热的不得了了啊♪」
+- content: 「我已经不行了…等不急了啦…身体变得热的不得了了啊♪」
+  color: %TEXT_COLOR%
 
 repeat-37:
-- 「啊啊啊…哎呀…只是嗅到你肛门的味道…随意玩弄我吧…♡」
+- content: 「啊啊啊…哎呀…只是嗅到你肛门的味道…随意玩弄我吧…♡」
+  color: %TEXT_COLOR%
 
 repeat-38:
-- 「哈…哈…嗯、已经不行了…忍不住了………♡」
+- content: 「哈…哈…嗯、已经不行了…忍不住了………♡」
+  color: %TEXT_COLOR%
 
 repeat-39:
-- 「嗯…今天有好好的老实等待呢………！」
+- content: 「嗯…今天有好好的老实等待呢………！」
+  color: %TEXT_COLOR%
 
 repeat-40:
 - "%TARGET%红着脸不停的相互摩擦着大腿根部………"
 
 repeat-41:
-- 「所以…给我更多的奖赏吧…啊？」
+- content: 「所以…给我更多的奖赏吧…啊？」
+  color: %TEXT_COLOR%
 
 repeat-42:
-- 「还不是太迟。好像自慰啊」
+- content: 「还不是太迟。好像自慰啊」
+  color: %TEXT_COLOR%
 
 repeat-43:
 - "%TARGET%半开玩笑的语气扑哧一笑把身体交给了你………"
 
 repeat-44:
-- 「更多…舒服的事吧…啊？」
+- content: 「更多…舒服的事吧…啊？」
+  color: %TEXT_COLOR%
 
 repeat-45:
-- 「今天也要疼爱我啊、主人」
+- content: 「今天也要疼爱我啊、主人」
+  color: %TEXT_COLOR%
 
 repeat-46:
 - "%TARGET%用恋人般的动作对你问道………"
 
 repeat-47:
-- 「哈…已经变大了啊…♡」
+- content: 「哈…已经变大了啊…♡」
+  color: %TEXT_COLOR%
 
 repeat-48:
 - "%TARGET%抱住你然后撒娇道………"
 
 repeat-49:
-- 「更多、蜡啊」
+- content: 「更多、蜡啊」
+  color: %TEXT_COLOR%
 
 repeat-50:
-- 「%SELF%的…菊、肛门啊…啊、肛门…痛的不行啊………♡」
+- content: 「%SELF%的…菊、肛门啊…啊、肛门…痛的不行啊………♡」
+  color: %TEXT_COLOR%
 
 repeat-51:
-- 「%SELF%已经忍不住了………♪」
+- content: 「%SELF%已经忍不住了………♪」
+  color: %TEXT_COLOR%

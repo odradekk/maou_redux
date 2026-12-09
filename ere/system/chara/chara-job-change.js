@@ -182,11 +182,7 @@ function check_able_to_job_change(arg) {
 function show_button_job_change(num, arg) {
   const able = check_able_to_job_change(arg); // LOCAL
   if (able === JOB_CHANGE_HERO) return 0; // 侵攻中の勇者ならボタン自体を表示しない
-  if (able !== 0) {
-    era.setColor('#646464'); // 奴隷で実行不可なら灰色にする
-  }
   era.printButton('转职\u3000', num);
-  era.setColor(''); // 恢复默认色
   return 0; // （打印与色值复位之后收尾）
 }
 

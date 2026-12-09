@@ -1304,6 +1304,66 @@ test('printButton 记录 config.color（按钮明暗断言的落点）', () => {
   assert.equal(normal.color, undefined);
 });
 
+// —— 全局默认文字色的观察面（#843）——
+//
+// 渲染层 app.vue 的取色规则：文本行/文本格
+// `safeUndefinedCheck(data.config.color, defaultSetting.color)`，按钮格只取
+// `data.config.color`。夹具按这条规则把「输出实际显示成什么颜色」记进
+// `lines[i].color`——setColor 历史写法与 config.color 新写法因此可以逐行对照。
+
+test('文本行记录有效颜色：显式 config.color 优先，否则回落全局默认色', () => {
+  const fixture = create_era_fixture();
+  fixture.era.print('默认色');
+  fixture.era.setColor('#ffccff');
+  fixture.era.print('染粉');
+  fixture.era.print('显式覆盖', { color: '#123456' });
+  fixture.era.printAndWait('仍是粉');
+  fixture.era.setColor('');
+  fixture.era.print('复原');
+
+  assert.deepEqual(
+    fixture.lines.map((line) => line.color),
+    [undefined, '#ffccff', '#123456', '#ffccff', ''],
+    '显式值优先；undefined 回落全局默认；空串是有效值（渲染为不设色）',
+  );
+  assert.deepEqual(
+    fixture.calls.filter((call) => call.api === 'setColor'),
+    [
+      { api: 'setColor', args: ['#ffccff'] },
+      { api: 'setColor', args: [''] },
+    ],
+  );
+});
+
+test('按钮格不消费全局默认色（渲染层按钮映射直接取 config.color）', () => {
+  const fixture = create_era_fixture();
+  fixture.era.setColor('#646464');
+  fixture.era.printButton('灰不灰？', 1);
+  fixture.era.printMultiColumns([
+    { type: 'button', content: '格内按钮', accelerator: 2 },
+  ]);
+
+  assert.deepEqual(
+    fixture.lines.map((line) => line.color),
+    [undefined, undefined],
+    'setColor 不着按钮——只能靠 config.color',
+  );
+});
+
+test('文本格同样按引擎规则回落全局默认色', () => {
+  const fixture = create_era_fixture();
+  fixture.era.setColor('#ffccff');
+  fixture.era.printMultiColumns([
+    { type: 'text', content: '回落' },
+    { type: 'text', content: '显式', config: { color: '#123456' } },
+  ]);
+
+  assert.deepEqual(
+    fixture.lines.map((line) => line.color),
+    ['#ffccff', '#123456'],
+  );
+});
+
 test('drawLine 记录线型（isSolid → solid，默认 dashed）', () => {
   const fixture = create_era_fixture();
   fixture.era.drawLine({ isSolid: true });

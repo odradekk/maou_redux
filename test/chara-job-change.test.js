@@ -2,8 +2,13 @@
  * @file ere/system/chara/chara-job-change.js 的行为测试（issue #393，N9）。
  *
  * 缝 = test/helpers/era-fixture.js。判定与按钮外观照 chara-name-edit.test.js
- * 的读法（`rendered` 看引擎拼的快捷键前缀，染灰看 `setColor` 调用序列——
- * 夹具不把颜色带进按钮，见该文件头）。
+ * 的读法（`rendered` 看引擎拼的快捷键前缀）。
+ *
+ * #843 起不可用档不再改全局默认色（原 `era.setColor('#646464')`）：
+ * 引擎渲染层的按钮取色只读 `config.color`（app.vue 的 getButtonObject），
+ * 全局默认色只作用于文本行/文本格（getTextObject 的
+ * `safeUndefinedCheck(data.config.color, defaultSetting.color)`）——那对
+ * setColor 从来没有把按钮染灰，删掉不改变玩家可见输出。
  */
 
 'use strict';
@@ -74,15 +79,15 @@ test('check_able_to_job_change：五档判定的先后与边界——表驱动�
 
 // —— show_button_job_change ——
 
-test('show_button_job_change：侵攻中不渲染；其余三档渲染同一按钮，只有不可用档染灰', () => {
-  // [标签, 状态, 等级, 期望的 setColor 调用序列]
+test('show_button_job_change：侵攻中不渲染；其余三档渲染同一按钮，不着色也不动全局默认色', () => {
+  // [标签, 状态, 等级, 是否渲染]
   const table = [
-    ['侵攻中：按钮整个不出现', 2, 99, []],
-    ['可用：不染灰，仍以复原色调用收尾', 0, 50, ['']],
-    ['等级不足：先染灰再复原', 0, 49, ['#646464', '']],
-    ['状态占用：先染灰再复原', 1, 50, ['#646464', '']],
+    ['侵攻中：按钮整个不出现', 2, 99, false],
+    ['可用', 0, 50, true],
+    ['等级不足', 0, 49, true],
+    ['状态占用', 1, 50, true],
   ];
-  for (const [label, state, level, expected_colors] of table) {
+  for (const [label, state, level, shown] of table) {
     const fixture = create_era_fixture();
     add_chara(fixture, 1);
     fixture.store.set('cflag:1:1', state);
@@ -90,9 +95,13 @@ test('show_button_job_change：侵攻中不渲染；其余三档渲染同一按�
 
     load(fixture).show_button_job_change(2, 1);
 
-    assert.deepEqual(color_calls(fixture), expected_colors, label);
-    if (expected_colors.length > 0) {
-      assert.equal(buttons(fixture)[0].rendered, '[2] 转职 ', `${label}：正文`);
+    assert.deepEqual(color_calls(fixture), [], `${label}：不再改全局默认色`);
+    if (shown) {
+      const [button] = buttons(fixture);
+      assert.equal(button.rendered, '[2] 转职 ', `${label}：正文`);
+      assert.equal(button.color, undefined, `${label}：按钮不带 config.color`);
+    } else {
+      assert.deepEqual(buttons(fixture), [], `${label}：不渲染`);
     }
   }
 });

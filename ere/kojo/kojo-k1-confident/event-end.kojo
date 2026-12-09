@@ -21,25 +21,33 @@ event-end-5:
 - 「哈哈…太好了…」
 
 event-end-6:
-- 「啊、真是的…身体好热啊…忍不住的快感………」
+- content: 「啊、真是的…身体好热啊…忍不住的快感………」
+  color: %TEXT_COLOR%
 
 event-end-7:
-- 「你的侍奉不够的哟～ 来更多各种各样的吧♡」
+- content: 「你的侍奉不够的哟～ 来更多各种各样的吧♡」
+  color: %TEXT_COLOR%
 
 event-end-8:
-- 「啊啊啊…太好了………♡」
+- content: 「啊啊啊…太好了………♡」
+  color: %TEXT_COLOR%
 
 event-end-9:
-- 「哈…哈…你满足了呢…♡」
+- content: 「哈…哈…你满足了呢…♡」
+  color: %TEXT_COLOR%
 
 event-end-10:
-- 「啊啊啊…我还想要更多啊………」
+- content: 「啊啊啊…我还想要更多啊………」
+  color: %TEXT_COLOR%
 
 event-end-11:
-- 「更加激烈地也可以啊？　唔呼呼」
+- content: 「更加激烈地也可以啊？　唔呼呼」
+  color: %TEXT_COLOR%
 
 event-end-12:
-- 「哈…啊…已经…脑海之中…乱七八糟的…啊…啊啊啊…♡」
+- content: 「哈…啊…已经…脑海之中…乱七八糟的…啊…啊啊啊…♡」
+  color: %TEXT_COLOR%
 
 event-end-13:
-- 「还…完全没关系…可以继续呢………♡」
+- content: 「还…完全没关系…可以继续呢………♡」
+  color: %TEXT_COLOR%

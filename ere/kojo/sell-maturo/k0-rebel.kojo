@@ -41,10 +41,12 @@ rebel_matu_lt100k_runaway_1:
 - 双眼都被小刀挖掉了。
 
 rebel_matu_lt100k_runaway_2:
-- 「那位客人……来看看这个吧？双目失明不可能逃走哦！」
+- content: 「那位客人……来看看这个吧？双目失明不可能逃走哦！」
+  color: %TEXT_COLOR%
 
 rebel_matu_lt100k_runaway_3:
-- 「知道逃脱的奴隶会怎么样吗？哎呀，即使不知道也马上会知道了哦！」
+- content: 「知道逃脱的奴隶会怎么样吗？哎呀，即使不知道也马上会知道了哦！」
+  color: %TEXT_COLOR%
 
 rebel_matu_lt100k_runaway_4:
 - "%TARGET%在奴隶小屋准备转运奴隶的时候试图逃走。"
@@ -52,7 +54,8 @@ rebel_matu_lt100k_runaway_4:
 - 右脚的脚跟被挑断了，其它奴隶看得心惊胆颤。
 
 rebel_matu_lt100k_runaway_5:
-- 「这样，以后都别想逃跑了…」
+- content: 「这样，以后都别想逃跑了…」
+  color: %TEXT_COLOR%
 
 rebel_matu_lt100k_butcher_1:
 - 尚拥有反抗心的%TARGET%在市场上引起暴动，把前来视察的地方领主的脸刮伤了。
@@ -64,7 +67,8 @@ rebel_matu_lt100k_butcher_2:
 - 就这样，%TARGET%的肉以一斤500点的价格在市面上出售了。
 
 rebel_matu_lt100k_butcher_3:
-- 「知道逃脱的奴隶会怎么样吗？哎呀，即使不知道也马上会知道了哦！」
+- content: 「知道逃脱的奴隶会怎么样吗？哎呀，即使不知道也马上会知道了哦！」
+  color: %TEXT_COLOR%
 
 rebel_matu_lt100k_butcher_4:
 - 逃走失败的%TARGET%被绑在手术台上，看来马上要进行什么变态的改造。
@@ -78,7 +82,8 @@ rebel_other_ge100k_1:
 - …
 
 rebel_other_ge100k_taxidermy_1:
-- 「客人客人！过来看过来挑啊！这里可是有好东西哦！？」
+- content: 「客人客人！过来看过来挑啊！这里可是有好东西哦！？」
+  color: %TEXT_COLOR%
 
 rebel_other_ge100k_taxidermy_2:
 - 被叫住的客人是和贩子相熟的商人，被引入帐篷里了。
@@ -86,7 +91,8 @@ rebel_other_ge100k_taxidermy_2:
 - 不过%TARGET%的眼神里，却没有生命的灵光，因为已经是个标本了。
 
 rebel_other_ge100k_taxidermy_3:
-- 「我和你熟才告诉你啊～这孩子咬舌自尽了！就这么讨厌当奴隶么……」
+- content: 「我和你熟才告诉你啊～这孩子咬舌自尽了！就这么讨厌当奴隶么……」
+  color: %TEXT_COLOR%
 
 rebel_other_ge100k_arena_1:
 - "%TARGET%作为死斗场的角斗士在战斗着。"
@@ -118,7 +124,8 @@ rebel_other_lt100k_1:
 - …
 
 rebel_other_lt100k_furniture_1:
-- 「哈哈～像你这种沉默不语的最可爱了！」
+- content: 「哈哈～像你这种沉默不语的最可爱了！」
+  color: %TEXT_COLOR%
 
 rebel_other_lt100k_furniture_2:
 - 即将对%TARGET%进行手术的男人笑着说。
@@ -126,10 +133,12 @@ rebel_other_lt100k_furniture_2:
 - 完全没有听到任何的抗议，因为舌头已经被拔掉了。
 
 rebel_other_lt100k_furniture_3:
-- 「呃呃，这张桌子，应该能卖个好价钱………」
+- content: 「呃呃，这张桌子，应该能卖个好价钱………」
+  color: %TEXT_COLOR%
 
 rebel_other_lt100k_furniture_4:
-- 「哈哈～像你这种沉默不语的最可爱了！」
+- content: 「哈哈～像你这种沉默不语的最可爱了！」
+  color: %TEXT_COLOR%
 
 rebel_other_lt100k_furniture_5:
 - 即将为%TARGET%进行手术的男人笑着说。
@@ -137,7 +146,8 @@ rebel_other_lt100k_furniture_5:
 - 舌头也被拔掉了，手脚则作为椅子的装饰被粘合在椅子上。
 
 rebel_other_lt100k_furniture_6:
-- 「呃呃，这张椅子，应该能卖个好价钱………」
+- content: 「呃呃，这张椅子，应该能卖个好价钱………」
+  color: %TEXT_COLOR%
 
 rebel_other_lt100k_butcher_1:
 - 尚拥有反抗心的%TARGET%在市场上引起暴动，把前来视察的地方领主的脸刮伤了。
@@ -149,7 +159,8 @@ rebel_other_lt100k_butcher_2:
 - 就这样%TARGET%的肉以一斤500点的价格在市面上出售了。
 
 rebel_other_lt100k_butcher_3:
-- 「知道逃脱的奴隶会怎么样吗？哎呀，即使不知道也马上会知道了哦」
+- content: 「知道逃脱的奴隶会怎么样吗？哎呀，即使不知道也马上会知道了哦」
+  color: %TEXT_COLOR%
 
 rebel_other_lt100k_butcher_4:
 - 逃走失败的%TARGET%被绑在手术台上，看来马上要进行什么变态的改造。

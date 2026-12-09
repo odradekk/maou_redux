@@ -106,20 +106,20 @@ async function rebel_matu_lt100k_runaway({ rand_n, target_name }) {
     await k0_rebel_kojo['rebel_matu_lt100k_runaway_1']({
       TARGET: String(target_name),
     });
-    era.setColor('#990000');
-    await k0_rebel_kojo['rebel_matu_lt100k_runaway_2']({});
-    era.setColor();
+    await k0_rebel_kojo['rebel_matu_lt100k_runaway_2']({
+      TEXT_COLOR: '#990000',
+    });
     ending = '瞎子奴隶';
   } else {
-    era.setColor('#990000');
-    await k0_rebel_kojo['rebel_matu_lt100k_runaway_3']({});
-    era.setColor();
+    await k0_rebel_kojo['rebel_matu_lt100k_runaway_3']({
+      TEXT_COLOR: '#990000',
+    });
     await k0_rebel_kojo['rebel_matu_lt100k_runaway_4']({
       TARGET: String(target_name),
     });
-    era.setColor('#990000');
-    await k0_rebel_kojo['rebel_matu_lt100k_runaway_5']({});
-    era.setColor();
+    await k0_rebel_kojo['rebel_matu_lt100k_runaway_5']({
+      TEXT_COLOR: '#990000',
+    });
     ending = '瘸子奴隶';
   }
   return ending;
@@ -143,9 +143,9 @@ async function rebel_matu_lt100k_butcher({ cid, target_name }) {
     });
     ending = '肉品';
   } else {
-    era.setColor('#990000');
-    await k0_rebel_kojo['rebel_matu_lt100k_butcher_3']({});
-    era.setColor();
+    await k0_rebel_kojo['rebel_matu_lt100k_butcher_3']({
+      TEXT_COLOR: '#990000',
+    });
     await k0_rebel_kojo['rebel_matu_lt100k_butcher_4']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
@@ -188,15 +188,15 @@ async function rebel_other_ge100k(ctx) {
 /** rebel_other_ge100k_taxidermy：魔界中央奴隶市场买下；结局 标本。 */
 async function rebel_other_ge100k_taxidermy({ target_name }) {
   let ending = '';
-  era.setColor('#990000');
-  await k0_rebel_kojo['rebel_other_ge100k_taxidermy_1']({});
-  era.setColor();
+  await k0_rebel_kojo['rebel_other_ge100k_taxidermy_1']({
+    TEXT_COLOR: '#990000',
+  });
   await k0_rebel_kojo['rebel_other_ge100k_taxidermy_2']({
     TARGET: String(target_name),
   });
-  era.setColor('#990000');
-  await k0_rebel_kojo['rebel_other_ge100k_taxidermy_3']({});
-  era.setColor();
+  await k0_rebel_kojo['rebel_other_ge100k_taxidermy_3']({
+    TEXT_COLOR: '#990000',
+  });
   ending = '标本';
   return ending;
 }
@@ -267,28 +267,28 @@ async function rebel_other_lt100k(ctx) {
 async function rebel_other_lt100k_furniture({ cid, rand_n, target_name }) {
   let ending = '';
   if (rand_n(2) == 0) {
-    era.setColor('#990000');
-    await k0_rebel_kojo['rebel_other_lt100k_furniture_1']({});
-    era.setColor();
+    await k0_rebel_kojo['rebel_other_lt100k_furniture_1']({
+      TEXT_COLOR: '#990000',
+    });
     await k0_rebel_kojo['rebel_other_lt100k_furniture_2']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
     });
-    era.setColor('#990000');
-    await k0_rebel_kojo['rebel_other_lt100k_furniture_3']({});
-    era.setColor();
+    await k0_rebel_kojo['rebel_other_lt100k_furniture_3']({
+      TEXT_COLOR: '#990000',
+    });
     ending = '活着的桌子';
   } else {
-    era.setColor('#990000');
-    await k0_rebel_kojo['rebel_other_lt100k_furniture_4']({});
-    era.setColor();
+    await k0_rebel_kojo['rebel_other_lt100k_furniture_4']({
+      TEXT_COLOR: '#990000',
+    });
     await k0_rebel_kojo['rebel_other_lt100k_furniture_5']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
     });
-    era.setColor('#990000');
-    await k0_rebel_kojo['rebel_other_lt100k_furniture_6']({});
-    era.setColor();
+    await k0_rebel_kojo['rebel_other_lt100k_furniture_6']({
+      TEXT_COLOR: '#990000',
+    });
     ending = '活着的椅子';
   }
   return ending;
@@ -312,9 +312,9 @@ async function rebel_other_lt100k_butcher({ cid, target_name }) {
     });
     ending = '肉品';
   } else {
-    era.setColor('#990000');
-    await k0_rebel_kojo['rebel_other_lt100k_butcher_3']({});
-    era.setColor();
+    await k0_rebel_kojo['rebel_other_lt100k_butcher_3']({
+      TEXT_COLOR: '#990000',
+    });
     await k0_rebel_kojo['rebel_other_lt100k_butcher_4']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
