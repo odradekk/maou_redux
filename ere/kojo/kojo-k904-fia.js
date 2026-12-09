@@ -35,7 +35,7 @@ class KojoK904 extends KojoK19 {
    * @returns {boolean} true = 这套口上归目标角色
    */
   is_own_kojo(target) {
-    return EraChara.get(target).ex_talent.get(104) == 1;
+    return EraChara.get(target).ex_talent.get(104) === 1;
   }
 
   /** 语尾取自常量表的 904 号行（K19 用 19 号行；两行文字当前逐字相同） */

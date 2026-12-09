@@ -204,12 +204,12 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
 
   if (
     cid === 0 &&
-    EraChara.get(cid).talent.bitch == 0 &&
+    EraChara.get(cid).talent.bitch === 0 &&
     (EraChara.get(cid).abl.bestiality_addiction <= 1 ||
       EraChara.get(cid).cflag.spousal_love < 50)
   ) {
     await marriage_day_dog_sec1(ctx);
-  } else if (EraChara.get(cid).talent.bitch == 1) {
+  } else if (EraChara.get(cid).talent.bitch === 1) {
     await marriage_day_dog_sec2(ctx);
   } else if (
     EraChara.get(cid).abl.bestiality_addiction >= 1 ||
@@ -229,7 +229,10 @@ async function marriage_day_dog(cid, y = 1, rand = default_rand) {
 //
 async function marriage_day_you(cid, y = 1) {
   const ctx = { cid, y };
-  if (EraChara.get(cid).cflag.state != 0 || EraChara.get(0).cflag.state != 0) {
+  if (
+    EraChara.get(cid).cflag.state !== 0 ||
+    EraChara.get(0).cflag.state !== 0
+  ) {
     return y;
   }
 
@@ -238,9 +241,9 @@ async function marriage_day_you(cid, y = 1) {
     MASTER: String(chara_name(0)),
   });
 
-  if (EraChara.get(cid).talent.in_love == 1) {
+  if (EraChara.get(cid).talent.in_love === 1) {
     await marriage_day_you_sec1(ctx);
-  } else if (EraChara.get(cid).talent.lewd == 1) {
+  } else if (EraChara.get(cid).talent.lewd === 1) {
     await marriage_day_you_sec2(ctx);
   } else if (EraChara.get(cid).abl.obedience >= 3) {
     await marriage_day_you_sec3(ctx);
@@ -323,14 +326,14 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
     MARRIAGE: String(marriage_name(cid)),
   });
 
-  if (cid == 0 && EraChara.get(cid).cflag.spousal_love < 40) {
-    if (rand(2) == 0) {
+  if (cid === 0 && EraChara.get(cid).cflag.spousal_love < 40) {
+    if (rand(2) === 0) {
       if (
-        EraChara.get(cid).talent.vagina_seal == 1 ||
-        (EraChara.get(cid).cflag.special_costume_type == 79 &&
+        EraChara.get(cid).talent.vagina_seal === 1 ||
+        (EraChara.get(cid).cflag.special_costume_type === 79 &&
           EraChara.get(cid).cflag.clothing_state & 64 &&
           era_flag.clothing_system) ||
-        EraChara.get(cid).talent.male == 1
+        EraChara.get(cid).talent.male === 1
       ) {
         await marriage_orc_kojo['orc_marriage_day_2']({
           TARGET: String(chara_name(cid)),
@@ -389,8 +392,8 @@ async function orc_marriage_day(cid, y = 1, rand = default_rand) {
       TARGET: String(chara_name(cid)),
     });
     if (
-      EraChara.get(cid).talent.vagina_seal == 1 ||
-      EraChara.get(cid).talent.male == 1
+      EraChara.get(cid).talent.vagina_seal === 1 ||
+      EraChara.get(cid).talent.male === 1
     ) {
       await marriage_orc_kojo['orc_marriage_day_18']({
         TARGET: String(chara_name(cid)),
@@ -508,30 +511,30 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
   });
 
   if (
-    EraChara.get(cid).talent.virgin == 0 &&
-    EraChara.get(cid).talent.male == 0
+    EraChara.get(cid).talent.virgin === 0 &&
+    EraChara.get(cid).talent.male === 0
   ) {
     if (
-      rand(10) == 0 &&
+      rand(10) === 0 &&
       EraChara.get(cid).abl.lust >= 5 &&
-      EraChara.get(cid).talent.pregnant == 0 &&
-      EraChara.get(cid).talent.lactation_body == 0
+      EraChara.get(cid).talent.pregnant === 0 &&
+      EraChara.get(cid).talent.lactation_body === 0
     ) {
       await insect_marriage_day_sec5(ctx);
     } else if (
-      rand(5) == 0 &&
+      rand(5) === 0 &&
       EraChara.get(cid).abl.lust >= 5 &&
-      EraChara.get(cid).talent.pregnant == 0 &&
-      EraChara.get(cid).talent.lactation_body == 1 &&
-      EraChara.get(cid).talent.maternal == 0
+      EraChara.get(cid).talent.pregnant === 0 &&
+      EraChara.get(cid).talent.lactation_body === 1 &&
+      EraChara.get(cid).talent.maternal === 0
     ) {
       await insect_marriage_day_sec6(ctx);
     } else if (
       rand(5) <= 1 &&
       EraChara.get(cid).abl.lust >= 5 &&
-      EraChara.get(cid).talent.pregnant == 0 &&
-      EraChara.get(cid).talent.maternal == 1 &&
-      EraChara.get(cid).talent.lactation_body == 1 &&
+      EraChara.get(cid).talent.pregnant === 0 &&
+      EraChara.get(cid).talent.maternal === 1 &&
+      EraChara.get(cid).talent.lactation_body === 1 &&
       EraChara.get(cid).abl.lust <= 9
     ) {
       await insect_marriage_day_sec1(ctx);
@@ -539,71 +542,71 @@ async function insect_marriage_day(cid, y = 1, rand = default_rand) {
       await insect_marriage_day_sec2(ctx);
     } else if (
       rand(5) <= 2 &&
-      EraChara.get(cid).abl.lust == 10 &&
-      EraChara.get(cid).talent.pregnant == 0 &&
-      EraChara.get(cid).talent.maternal == 1 &&
-      EraChara.get(cid).talent.lactation_body == 1 &&
-      EraChara.get(cid).talent.prostitute == 1 &&
-      EraChara.get(cid).talent.courtesan == 1 &&
-      EraChara.get(cid).talent.silver_tongue == 1 &&
-      (EraChara.get(cid).talent.songstress == 0 ||
-        EraChara.get(cid).talent.dancer == 0 ||
-        EraChara.get(cid).talent.charisma == 0 ||
-        EraChara.get(cid).talent.popular == 0)
+      EraChara.get(cid).abl.lust === 10 &&
+      EraChara.get(cid).talent.pregnant === 0 &&
+      EraChara.get(cid).talent.maternal === 1 &&
+      EraChara.get(cid).talent.lactation_body === 1 &&
+      EraChara.get(cid).talent.prostitute === 1 &&
+      EraChara.get(cid).talent.courtesan === 1 &&
+      EraChara.get(cid).talent.silver_tongue === 1 &&
+      (EraChara.get(cid).talent.songstress === 0 ||
+        EraChara.get(cid).talent.dancer === 0 ||
+        EraChara.get(cid).talent.charisma === 0 ||
+        EraChara.get(cid).talent.popular === 0)
     ) {
       await insect_marriage_day_sec3(ctx);
       y = ctx.y;
     } else if (
       EraChara.get(cid).cflag.spousal_love >= 10 &&
-      EraChara.get(cid).abl.lust == 10 &&
-      EraChara.get(cid).abl.prostitution_addiction == 10 &&
-      EraChara.get(cid).talent.pregnant == 0 &&
-      EraChara.get(cid).talent.maternal == 1 &&
-      EraChara.get(cid).talent.lactation_body == 1 &&
-      EraChara.get(cid).talent.prostitute == 1 &&
-      EraChara.get(cid).talent.silver_tongue == 1 &&
-      EraChara.get(cid).talent.songstress == 1 &&
-      EraChara.get(cid).talent.dancer == 1 &&
-      EraChara.get(cid).talent.courtesan == 1 &&
-      EraChara.get(cid).talent.charisma == 1 &&
-      EraChara.get(cid).talent.popular == 1 &&
-      EraChara.get(cid).talent.breeding_bed == 0
+      EraChara.get(cid).abl.lust === 10 &&
+      EraChara.get(cid).abl.prostitution_addiction === 10 &&
+      EraChara.get(cid).talent.pregnant === 0 &&
+      EraChara.get(cid).talent.maternal === 1 &&
+      EraChara.get(cid).talent.lactation_body === 1 &&
+      EraChara.get(cid).talent.prostitute === 1 &&
+      EraChara.get(cid).talent.silver_tongue === 1 &&
+      EraChara.get(cid).talent.songstress === 1 &&
+      EraChara.get(cid).talent.dancer === 1 &&
+      EraChara.get(cid).talent.courtesan === 1 &&
+      EraChara.get(cid).talent.charisma === 1 &&
+      EraChara.get(cid).talent.popular === 1 &&
+      EraChara.get(cid).talent.breeding_bed === 0
     ) {
       y += 20;
       await marriage_insect_kojo['insect_marriage_day_33']({
         TARGET: String(chara_name(cid)),
       });
-      if (EraChara.get(cid).talent.warrior == 1) {
+      if (EraChara.get(cid).talent.warrior === 1) {
         EraChara.get(cid).talent.warrior = 0;
       }
-      if (EraChara.get(cid).talent.mage == 1) {
+      if (EraChara.get(cid).talent.mage === 1) {
         EraChara.get(cid).talent.mage = 0;
       }
-      if (EraChara.get(cid).talent.priest == 1) {
+      if (EraChara.get(cid).talent.priest === 1) {
         EraChara.get(cid).talent.priest = 0;
       }
-      if (EraChara.get(cid).talent.thief == 1) {
+      if (EraChara.get(cid).talent.thief === 1) {
         EraChara.get(cid).talent.thief = 0;
       }
-      if (EraChara.get(cid).talent.cum_dump == 1) {
+      if (EraChara.get(cid).talent.cum_dump === 1) {
         EraChara.get(cid).talent.cum_dump = 0;
       }
-      if (EraChara.get(cid).talent.knight == 1) {
+      if (EraChara.get(cid).talent.knight === 1) {
         EraChara.get(cid).talent.knight = 0;
       }
-      if (EraChara.get(cid).talent.shrine_maiden == 1) {
+      if (EraChara.get(cid).talent.shrine_maiden === 1) {
         EraChara.get(cid).talent.shrine_maiden = 0;
       }
-      if (EraChara.get(cid).talent.ninja == 1) {
+      if (EraChara.get(cid).talent.ninja === 1) {
         EraChara.get(cid).talent.ninja = 0;
       }
-      if (EraChara.get(cid).talent.archer == 1) {
+      if (EraChara.get(cid).talent.archer === 1) {
         EraChara.get(cid).talent.archer = 0;
       }
       await marriage_insect_kojo['insect_marriage_day_34']({
         TARGET: String(chara_name(cid)),
       });
-      if (EraChara.get(cid).talent.breeding_bed == 0) {
+      if (EraChara.get(cid).talent.breeding_bed === 0) {
         EraChara.get(cid).talent.breeding_bed = 1;
       }
       await marriage_insect_kojo['insect_marriage_day_35']({
@@ -767,11 +770,11 @@ async function syokusyu_marriage_day(cid, y = 1) {
   });
 
   if (
-    EraChara.get(cid).talent.vagina_seal == 1 ||
-    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+    EraChara.get(cid).talent.vagina_seal === 1 ||
+    (EraChara.get(cid).cflag.special_costume_type === 79 &&
       EraChara.get(cid).cflag.clothing_state & 64 &&
       era_flag.clothing_system) ||
-    EraChara.get(cid).talent.male == 1
+    EraChara.get(cid).talent.male === 1
   ) {
     era.print(
       `${clitoris_word(cid)},乳房,肛门点数+${EraChara.get(cid).cflag.spousal_love * 10 * y + 10}`,
@@ -855,7 +858,7 @@ async function faily_marriage_day(cid, y = 1, rand = default_rand) {
   EraChara.get(cid).exp.abnormal_exp += y;
   EraChara.get(cid).exp.masochist_pleasure_exp += y;
   EraChara.get(cid).exp.orgasm_exp += y;
-  if (rand(10) == 0) {
+  if (rand(10) === 0) {
     await faily_marriage_day_sec1(ctx);
     y = ctx.y;
   }
@@ -921,7 +924,7 @@ async function man_marriage_day(cid, y = 1, rand = default_rand) {
   if (cid === 0 && EraChara.get(cid).cflag.spousal_love < 55) {
     await man_marriage_day_sec3(ctx);
   } else if (
-    EraChara.get(cid).talent.lewd == 1 ||
+    EraChara.get(cid).talent.lewd === 1 ||
     EraChara.get(cid).cflag.spousal_love > 50
   ) {
     await man_marriage_day_sec1(ctx);
@@ -955,33 +958,33 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
   });
 
   if (EraChara.get(cid).talent.male || EraChara.get(cid).talent.futanari) {
-    if (EraChara.get(cid).talent.penis_state == 2) {
+    if (EraChara.get(cid).talent.penis_state === 2) {
       if (
-        marriage_partner_status(cid) == 0 &&
-        rand(10) == 0 &&
+        marriage_partner_status(cid) === 0 &&
+        rand(10) === 0 &&
         era_flag.game_settings & SETTING_MASK.NTR
       ) {
         EraChara.get(cid).cflag.spouse_status = 1;
-      } else if (marriage_partner_status(cid) == 1 && rand(10) == 0) {
+      } else if (marriage_partner_status(cid) === 1 && rand(10) === 0) {
         EraChara.get(cid).cflag.spouse_status = 2;
-      } else if (marriage_partner_status(cid) == 1 && rand(9) == 0) {
+      } else if (marriage_partner_status(cid) === 1 && rand(9) === 0) {
         EraChara.get(cid).cflag.spouse_status = 0;
-      } else if (marriage_partner_status(cid) == 2 && rand(10) == 0) {
+      } else if (marriage_partner_status(cid) === 2 && rand(10) === 0) {
         EraChara.get(cid).cflag.spouse_status = 3;
-      } else if (marriage_partner_status(cid) == 2 && rand(9) == 0) {
+      } else if (marriage_partner_status(cid) === 2 && rand(9) === 0) {
         EraChara.get(cid).cflag.spouse_status = 0;
       }
 
       if (
-        marriage_partner_status(cid) == 2 ||
-        marriage_partner_status(cid) == 3
+        marriage_partner_status(cid) === 2 ||
+        marriage_partner_status(cid) === 3
       ) {
         await marriage_girl_kojo['girl_marriage_day_2']({
           PARTNER_AGE: String(partner_age),
           MARRIAGE: String(marriage_name(cid)),
           TARGET: String(chara_name(cid)),
         });
-      } else if (rand(2) == 0) {
+      } else if (rand(2) === 0) {
         await marriage_girl_kojo['girl_marriage_day_3']({
           TARGET: String(chara_name(cid)),
           PARTNER_AGE: String(partner_age),
@@ -994,8 +997,8 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
           MARRIAGE: String(marriage_name(cid)),
         });
       }
-    } else if (EraChara.get(cid).talent.penis_state == 1) {
-      if (rand(2) == 0) {
+    } else if (EraChara.get(cid).talent.penis_state === 1) {
+      if (rand(2) === 0) {
         await marriage_girl_kojo['girl_marriage_day_5']({
           TARGET: String(chara_name(cid)),
           PARTNER_AGE: String(partner_age),
@@ -1008,14 +1011,14 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
           MARRIAGE: String(marriage_name(cid)),
         });
       }
-    } else if (EraChara.get(cid).talent.penis_state == 4) {
+    } else if (EraChara.get(cid).talent.penis_state === 4) {
       await marriage_girl_kojo['girl_marriage_day_7']({
         TARGET: String(chara_name(cid)),
         PARTNER_AGE: String(partner_age),
         MARRIAGE: String(marriage_name(cid)),
       });
     } else {
-      if (rand(2) == 0) {
+      if (rand(2) === 0) {
         await marriage_girl_kojo['girl_marriage_day_8']({
           TARGET: String(chara_name(cid)),
         });
@@ -1028,7 +1031,7 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
       }
     }
   } else if (EraChara.get(cid).abl.lesbian_addiction >= 1 || cid === 0) {
-    if (rand(2) == 0) {
+    if (rand(2) === 0) {
       await marriage_girl_kojo['girl_marriage_day_10']({
         TARGET: String(chara_name(cid)),
         PARTNER_AGE: String(partner_age),
@@ -1066,24 +1069,27 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
     EraChara.get(cid).exp.abnormal_exp += y;
   }
 
-  if (marriage_partner_status(cid) == 1) {
+  if (marriage_partner_status(cid) === 1) {
     await marriage_girl_kojo['girl_marriage_day_15']({
       TARGET: String(chara_name(cid)),
       MARRIAGE: String(marriage_name(cid)),
     });
-  } else if (marriage_partner_status(cid) == 2) {
+  } else if (marriage_partner_status(cid) === 2) {
     await marriage_girl_kojo['girl_marriage_day_16']({
       TARGET: String(chara_name(cid)),
       MARRIAGE: String(marriage_name(cid)),
     });
-  } else if (marriage_partner_status(cid) == 3) {
+  } else if (marriage_partner_status(cid) === 3) {
     await marriage_girl_kojo['girl_marriage_day_17']({
       TARGET: String(chara_name(cid)),
       MARRIAGE: String(marriage_name(cid)),
     });
   }
 
-  if (marriage_partner_status(cid) == 2 || marriage_partner_status(cid) == 3) {
+  if (
+    marriage_partner_status(cid) === 2 ||
+    marriage_partner_status(cid) === 3
+  ) {
     await girl_marriage_day_sec1(ctx);
   } else if (EraChara.get(cid).talent.male) {
     era.print(`阴茎点数+${y * 10}`);
@@ -1098,7 +1104,7 @@ async function girl_marriage_day(cid, y = 1, rand = default_rand) {
     await girl_marriage_day_sec3(ctx);
   }
 
-  if (marriage_partner_status(cid) == 3 && rand(10)) {
+  if (marriage_partner_status(cid) === 3 && rand(10)) {
     await marriage_girl_kojo['girl_marriage_day_30']({
       TARGET: String(chara_name(cid)),
       MARRIAGE: String(marriage_name(cid)),
@@ -1119,7 +1125,7 @@ async function beast_marriage_day(cid, y = 1) {
     MARRIAGE: String(marriage_name(cid)),
   });
 
-  if (EraChara.get(cid).talent.bitch == 1 || cid === 0) {
+  if (EraChara.get(cid).talent.bitch === 1 || cid === 0) {
     await beast_marriage_day_sec1(ctx);
   } else if (
     EraChara.get(cid).abl.bestiality_addiction >= 1 ||
@@ -1152,7 +1158,7 @@ async function brain_marriage_day(cid, y = 1, rand = default_rand) {
   } else if (EraChara.get(cid).cflag.lover) {
     fantasy = LOVER_NAMES.get(EraChara.get(cid).cflag.lover) || '恋人';
   } else if (
-    EraChara.get(cid).talent.pre_hero_life == 21 ||
+    EraChara.get(cid).talent.pre_hero_life === 21 ||
     EraChara.get(cid).talent.married_woman
   ) {
     fantasy = '在故乡等待的伴侣';
@@ -1169,12 +1175,12 @@ async function brain_marriage_day(cid, y = 1, rand = default_rand) {
     TARGET: String(chara_name(cid)),
     MARRIAGE: String(marriage_name(cid)),
   });
-  if (EraChara.get(cid).talent.incontinence_fetish == 1 || rand(20) == 0) {
+  if (EraChara.get(cid).talent.incontinence_fetish === 1 || rand(20) === 0) {
     await marriage_brain_kojo['brain_marriage_day_2']({
       MARRIAGE: String(marriage_name(cid)),
       TARGET: String(chara_name(cid)),
     });
-    if (EraChara.get(cid).talent.incontinence_fetish == 0) {
+    if (EraChara.get(cid).talent.incontinence_fetish === 0) {
       await marriage_brain_kojo['brain_marriage_day_3']({
         TARGET: String(chara_name(cid)),
         TALENT_NAME: String(talent_name(57)),
@@ -1232,14 +1238,14 @@ async function horse_marriage_day(cid, y = 1, rand = default_rand) {
     MARRIAGE: String(marriage_name(cid)),
   });
 
-  if (EraChara.get(cid).talent.bitch == 1 || cid === 0) {
-    if (rand(2) == 0) {
+  if (EraChara.get(cid).talent.bitch === 1 || cid === 0) {
+    if (rand(2) === 0) {
       if (
-        EraChara.get(cid).talent.vagina_seal == 1 ||
-        (EraChara.get(cid).cflag.special_costume_type == 79 &&
+        EraChara.get(cid).talent.vagina_seal === 1 ||
+        (EraChara.get(cid).cflag.special_costume_type === 79 &&
           EraChara.get(cid).cflag.clothing_state & 64 &&
           era_flag.clothing_system) ||
-        EraChara.get(cid).talent.male == 1
+        EraChara.get(cid).talent.male === 1
       ) {
         await marriage_horse_kojo['horse_marriage_day_2']({
           TARGET: String(chara_name(cid)),
@@ -1441,7 +1447,7 @@ async function insect_marriage_day_sec1(ctx) {
   EraChara.get(cid).exp.masochist_pleasure_exp += y;
   if (
     EraChara.get(cid).abl.lust >= 8 &&
-    EraChara.get(cid).talent.prostitute == 0
+    EraChara.get(cid).talent.prostitute === 0
   ) {
     await marriage_insect_kojo['insect_marriage_day_15']({
       TARGET: String(chara_name(cid)),
@@ -1450,58 +1456,58 @@ async function insect_marriage_day_sec1(ctx) {
   }
   if (
     EraChara.get(cid).abl.lust >= 8 &&
-    EraChara.get(cid).talent.prostitute == 0
+    EraChara.get(cid).talent.prostitute === 0
   ) {
     EraChara.get(cid).talent.prostitute = 1;
   }
 
   if (
     EraChara.get(cid).abl.lust >= 9 &&
-    EraChara.get(cid).talent.courtesan == 0
+    EraChara.get(cid).talent.courtesan === 0
   ) {
     if (
-      EraChara.get(cid).talent.vagina_spawn == 1 ||
-      EraChara.get(cid).talent.rectal_spawn == 1 ||
-      EraChara.get(cid).talent.worm == 1 ||
-      EraChara.get(cid).talent.worm == 1
+      EraChara.get(cid).talent.vagina_spawn === 1 ||
+      EraChara.get(cid).talent.rectal_spawn === 1 ||
+      EraChara.get(cid).talent.worm === 1 ||
+      EraChara.get(cid).talent.worm === 1
     ) {
       await marriage_insect_kojo['insect_marriage_day_16']({
         TARGET: String(chara_name(cid)),
       });
-      if (EraChara.get(cid).talent.vagina_spawn == 1) {
+      if (EraChara.get(cid).talent.vagina_spawn === 1) {
         await marriage_insect_kojo['insect_marriage_day_17']({
           TARGET: String(chara_name(cid)),
           TALENT_NAME: String(talent_name(190)),
         });
       }
-      if (EraChara.get(cid).talent.rectal_spawn == 1) {
+      if (EraChara.get(cid).talent.rectal_spawn === 1) {
         await marriage_insect_kojo['insect_marriage_day_18']({
           TARGET: String(chara_name(cid)),
           TALENT_NAME: String(talent_name(191)),
         });
       }
-      if (EraChara.get(cid).talent.worm == 1) {
+      if (EraChara.get(cid).talent.worm === 1) {
         await marriage_insect_kojo['insect_marriage_day_19']({
           TARGET: String(chara_name(cid)),
           TALENT_NAME: String(talent_name(192)),
         });
       }
-      if (EraChara.get(cid).talent.anal_worm == 1) {
+      if (EraChara.get(cid).talent.anal_worm === 1) {
         await marriage_insect_kojo['insect_marriage_day_20']({
           TARGET: String(chara_name(cid)),
           TALENT_NAME: String(talent_name(193)),
         });
       }
-      if (EraChara.get(cid).talent.vagina_spawn == 1) {
+      if (EraChara.get(cid).talent.vagina_spawn === 1) {
         EraChara.get(cid).talent.vagina_spawn = 0;
       }
-      if (EraChara.get(cid).talent.rectal_spawn == 1) {
+      if (EraChara.get(cid).talent.rectal_spawn === 1) {
         EraChara.get(cid).talent.rectal_spawn = 0;
       }
-      if (EraChara.get(cid).talent.worm == 1) {
+      if (EraChara.get(cid).talent.worm === 1) {
         EraChara.get(cid).talent.worm = 0;
       }
-      if (EraChara.get(cid).talent.anal_worm == 1) {
+      if (EraChara.get(cid).talent.anal_worm === 1) {
         EraChara.get(cid).talent.anal_worm = 0;
       }
     }
@@ -1519,8 +1525,8 @@ async function insect_marriage_day_sec1(ctx) {
 async function insect_marriage_day_sec2(ctx) {
   const { cid } = ctx;
   if (
-    EraChara.get(cid).abl.lust == 10 &&
-    EraChara.get(cid).talent.silver_tongue == 0
+    EraChara.get(cid).abl.lust === 10 &&
+    EraChara.get(cid).talent.silver_tongue === 0
   ) {
     await marriage_insect_kojo['insect_marriage_day_22']({
       TARGET: String(chara_name(cid)),
@@ -1528,8 +1534,8 @@ async function insect_marriage_day_sec2(ctx) {
     });
   }
   if (
-    EraChara.get(cid).abl.lust == 10 &&
-    EraChara.get(cid).talent.silver_tongue == 0
+    EraChara.get(cid).abl.lust === 10 &&
+    EraChara.get(cid).talent.silver_tongue === 0
   ) {
     EraChara.get(cid).talent.silver_tongue = 1;
   }
@@ -1549,7 +1555,7 @@ async function insect_marriage_day_sec3(ctx) {
   await marriage_insect_kojo['insect_marriage_day_25']({});
 
   if (
-    EraChara.get(cid).talent.charisma == 0 &&
+    EraChara.get(cid).talent.charisma === 0 &&
     EraChara.get(cid).abl.prostitution_addiction >= 6
   ) {
     await marriage_insect_kojo['insect_marriage_day_26']({
@@ -1558,13 +1564,13 @@ async function insect_marriage_day_sec3(ctx) {
     });
   }
   if (
-    EraChara.get(cid).talent.charisma == 0 &&
+    EraChara.get(cid).talent.charisma === 0 &&
     EraChara.get(cid).abl.prostitution_addiction >= 6
   ) {
     EraChara.get(cid).talent.charisma = 0;
   }
   if (
-    EraChara.get(cid).talent.popular == 0 &&
+    EraChara.get(cid).talent.popular === 0 &&
     EraChara.get(cid).abl.prostitution_addiction >= 8
   ) {
     await marriage_insect_kojo['insect_marriage_day_27']({
@@ -1573,35 +1579,35 @@ async function insect_marriage_day_sec3(ctx) {
     });
   }
   if (
-    EraChara.get(cid).talent.popular == 0 &&
+    EraChara.get(cid).talent.popular === 0 &&
     EraChara.get(cid).abl.prostitution_addiction >= 8
   ) {
     EraChara.get(cid).talent.popular = 1;
   }
   if (
-    EraChara.get(cid).talent.songstress == 0 &&
-    EraChara.get(cid).abl.prostitution_addiction == 10
+    EraChara.get(cid).talent.songstress === 0 &&
+    EraChara.get(cid).abl.prostitution_addiction === 10
   ) {
     await marriage_insect_kojo['insect_marriage_day_28']({
       TARGET: String(chara_name(cid)),
       TALENT_NAME: String(talent_name(185)),
     });
   }
-  if (EraChara.get(cid).talent.songstress == 0) {
+  if (EraChara.get(cid).talent.songstress === 0) {
     EraChara.get(cid).talent.songstress = 1;
   }
 
   if (
-    EraChara.get(cid).talent.dancer == 0 &&
-    EraChara.get(cid).abl.prostitution_addiction == 10
+    EraChara.get(cid).talent.dancer === 0 &&
+    EraChara.get(cid).abl.prostitution_addiction === 10
   ) {
     marriage_insect_kojo['insect_marriage_day_29']({
       TARGET: String(chara_name(cid)),
     });
   }
   if (
-    EraChara.get(cid).talent.dancer == 0 &&
-    EraChara.get(cid).abl.prostitution_addiction == 10
+    EraChara.get(cid).talent.dancer === 0 &&
+    EraChara.get(cid).abl.prostitution_addiction === 10
   ) {
     await marriage_insect_kojo['insect_marriage_day_30']({
       TARGET: String(chara_name(cid)),
@@ -1609,8 +1615,8 @@ async function insect_marriage_day_sec3(ctx) {
     });
   }
   if (
-    EraChara.get(cid).talent.dancer == 0 &&
-    EraChara.get(cid).abl.prostitution_addiction == 10
+    EraChara.get(cid).talent.dancer === 0 &&
+    EraChara.get(cid).abl.prostitution_addiction === 10
   ) {
     EraChara.get(cid).talent.dancer = 1;
   }
@@ -1697,7 +1703,7 @@ async function giant_marriage_day_sec1(ctx) {
     TARGET: String(chara_name(cid)),
     MARRIAGE: String(marriage_name(cid)),
   });
-  if (rand(2) == 0) {
+  if (rand(2) === 0) {
     await giant_marriage_day_sec6(ctx);
   } else {
     await giant_marriage_day_sec7(ctx);
@@ -1745,11 +1751,11 @@ async function man_marriage_day_sec1(ctx) {
   }
 
   if (
-    EraChara.get(cid).talent.vagina_seal == 1 ||
-    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+    EraChara.get(cid).talent.vagina_seal === 1 ||
+    (EraChara.get(cid).cflag.special_costume_type === 79 &&
       EraChara.get(cid).cflag.clothing_state & 64 &&
       era_flag.clothing_system) ||
-    EraChara.get(cid).talent.male == 1
+    EraChara.get(cid).talent.male === 1
   ) {
     await marriage_man_kojo['man_marriage_day_6']({
       DESCRIPTION: String(description),
@@ -1818,10 +1824,10 @@ async function man_marriage_day_sec1(ctx) {
 async function man_marriage_day_sec2(ctx) {
   const { cid, partner_age, rand, y } = ctx;
   if (
-    EraChara.get(cid).talent.shotacon == 1 &&
+    EraChara.get(cid).talent.shotacon === 1 &&
     EraChara.get(cid).abl.lust >= 4
   ) {
-    if (rand(5) == 0 && EraChara.get(cid).talent.scorns_chastity == 1) {
+    if (rand(5) === 0 && EraChara.get(cid).talent.scorns_chastity === 1) {
       await marriage_man_kojo['man_marriage_day_10']({
         PARTNER_AGE: String(partner_age),
         MARRIAGE: String(marriage_name(cid)),
@@ -1853,10 +1859,10 @@ async function man_marriage_day_sec2(ctx) {
       EraChara.get(cid).exp.abnormal_exp += y * 3;
     }
   } else if (
-    EraChara.get(cid).talent.father_complex == 1 &&
+    EraChara.get(cid).talent.father_complex === 1 &&
     EraChara.get(cid).abl.lust >= 4
   ) {
-    if (rand(5) == 0 && EraChara.get(cid).talent.scorns_chastity == 1) {
+    if (rand(5) === 0 && EraChara.get(cid).talent.scorns_chastity === 1) {
       await marriage_man_kojo['man_marriage_day_12']({
         PARTNER_AGE: String(partner_age),
         MARRIAGE: String(marriage_name(cid)),
@@ -1874,7 +1880,7 @@ async function man_marriage_day_sec2(ctx) {
         EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
       EraChara.get(cid).exp.prostitution_exp += y * 5;
     }
-    if (rand(5) <= 1 || EraChara.get(cid).talent.masochist == 1) {
+    if (rand(5) <= 1 || EraChara.get(cid).talent.masochist === 1) {
       await marriage_man_kojo['man_marriage_day_13']({
         TARGET: String(chara_name(cid)),
         PARTNER_AGE: String(partner_age),
@@ -1901,7 +1907,7 @@ async function girl_marriage_day_sec1(ctx) {
   await marriage_girl_kojo['girl_marriage_day_18']({
     TARGET: String(chara_name(cid)),
   });
-  if (rand(2) == 0 && EraChara.get(cid).talent.sadist == 0) {
+  if (rand(2) === 0 && EraChara.get(cid).talent.sadist === 0) {
     await marriage_girl_kojo['girl_marriage_day_19']({
       TARGET: String(chara_name(cid)),
     });
@@ -1935,11 +1941,11 @@ async function girl_marriage_day_sec1(ctx) {
 async function girl_marriage_day_sec2(ctx) {
   const { cid, partner_age, rand, y } = ctx;
   if (
-    (EraChara.get(cid).talent.scorns_chastity == 1 ||
-      EraChara.get(cid).talent.bisexual == 1 ||
-      EraChara.get(cid).talent.exhibitionist == 1 ||
+    (EraChara.get(cid).talent.scorns_chastity === 1 ||
+      EraChara.get(cid).talent.bisexual === 1 ||
+      EraChara.get(cid).talent.exhibitionist === 1 ||
       EraChara.get(cid).abl.lust >= 3) &&
-    rand(2) == 0
+    rand(2) === 0
   ) {
     await marriage_girl_kojo['girl_marriage_day_22']({
       TARGET: String(chara_name(cid)),
@@ -1956,11 +1962,11 @@ async function girl_marriage_day_sec2(ctx) {
       EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
     EraChara.get(cid).exp.prostitution_exp += y * 2;
   } else if (
-    EraChara.get(cid).talent.lewd == 1 ||
-    EraChara.get(cid).talent.prostitute == 1 ||
-    EraChara.get(cid).talent.courtesan == 1 ||
-    has_regular_customer(cid) == 1 ||
-    is_courting(cid) == 1
+    EraChara.get(cid).talent.lewd === 1 ||
+    EraChara.get(cid).talent.prostitute === 1 ||
+    EraChara.get(cid).talent.courtesan === 1 ||
+    has_regular_customer(cid) === 1 ||
+    is_courting(cid) === 1
   ) {
     await marriage_girl_kojo['girl_marriage_day_23']({
       TARGET: String(chara_name(cid)),
@@ -1979,8 +1985,8 @@ async function girl_marriage_day_sec2(ctx) {
   }
 
   if (
-    (EraChara.get(cid).talent.sadist == 1 ||
-      EraChara.get(cid).talent.little_devil == 1) &&
+    (EraChara.get(cid).talent.sadist === 1 ||
+      EraChara.get(cid).talent.little_devil === 1) &&
     rand(10) <= 6
   ) {
     await marriage_girl_kojo['girl_marriage_day_24']({
@@ -1994,7 +2000,7 @@ async function girl_marriage_day_sec2(ctx) {
     await era.printAndWait(`施虐,异常经验+${y * 3}`);
     EraChara.get(cid).exp.sadist_pleasure_exp += y * 2;
     EraChara.get(cid).exp.abnormal_exp += y * 2;
-  } else if (EraChara.get(cid).talent.masochist == 1) {
+  } else if (EraChara.get(cid).talent.masochist === 1) {
     await marriage_girl_kojo['girl_marriage_day_25']({
       TARGET: String(chara_name(cid)),
       PARTNER_AGE: String(partner_age),
@@ -2018,11 +2024,11 @@ async function girl_marriage_day_sec2(ctx) {
 async function girl_marriage_day_sec3(ctx) {
   const { cid, partner_age, rand, y } = ctx;
   if (
-    (EraChara.get(cid).talent.scorns_chastity == 1 ||
-      EraChara.get(cid).talent.bisexual == 1 ||
-      EraChara.get(cid).talent.exhibitionist == 1 ||
+    (EraChara.get(cid).talent.scorns_chastity === 1 ||
+      EraChara.get(cid).talent.bisexual === 1 ||
+      EraChara.get(cid).talent.exhibitionist === 1 ||
       EraChara.get(cid).abl.lust >= 3) &&
-    rand(2) == 0
+    rand(2) === 0
   ) {
     await marriage_girl_kojo['girl_marriage_day_26']({
       TARGET: String(chara_name(cid)),
@@ -2039,11 +2045,11 @@ async function girl_marriage_day_sec3(ctx) {
       EraChara.get(cid).cflag.spousal_love * 5 * y + 5;
     EraChara.get(cid).exp.prostitution_exp += y * 2;
   } else if (
-    EraChara.get(cid).talent.lewd == 1 ||
-    EraChara.get(cid).talent.prostitute == 1 ||
-    EraChara.get(cid).talent.courtesan == 1 ||
-    has_regular_customer(cid) == 1 ||
-    is_courting(cid) == 1
+    EraChara.get(cid).talent.lewd === 1 ||
+    EraChara.get(cid).talent.prostitute === 1 ||
+    EraChara.get(cid).talent.courtesan === 1 ||
+    has_regular_customer(cid) === 1 ||
+    is_courting(cid) === 1
   ) {
     await marriage_girl_kojo['girl_marriage_day_27']({
       TARGET: String(chara_name(cid)),
@@ -2062,8 +2068,8 @@ async function girl_marriage_day_sec3(ctx) {
   }
 
   if (
-    (EraChara.get(cid).talent.sadist == 1 ||
-      EraChara.get(cid).talent.little_devil == 1) &&
+    (EraChara.get(cid).talent.sadist === 1 ||
+      EraChara.get(cid).talent.little_devil === 1) &&
     rand(10) <= 6
   ) {
     await marriage_girl_kojo['girl_marriage_day_28']({
@@ -2077,7 +2083,7 @@ async function girl_marriage_day_sec3(ctx) {
     await era.printAndWait(`施虐,异常经验+${y * 3}`);
     EraChara.get(cid).exp.sadist_pleasure_exp += y * 2;
     EraChara.get(cid).exp.abnormal_exp += y * 2;
-  } else if (EraChara.get(cid).talent.masochist == 1) {
+  } else if (EraChara.get(cid).talent.masochist === 1) {
     await marriage_girl_kojo['girl_marriage_day_29']({
       TARGET: String(chara_name(cid)),
       PARTNER_AGE: String(partner_age),
@@ -2136,7 +2142,7 @@ async function orc_marriage_day_sec1(ctx) {
   const { cid, rand } = ctx;
   let { y } = ctx;
   y = 10 + EraChara.get(cid).abl.lust + EraChara.get(cid).abl.service_skill;
-  if (rand(2) == 0) {
+  if (rand(2) === 0) {
     let description = chara_name(cid);
 
     if (EraChara.get(cid).abl.exhibitionism >= 3) {
@@ -2147,8 +2153,8 @@ async function orc_marriage_day_sec1(ctx) {
       description += '已经非常坦然了。';
     }
     if (
-      EraChara.get(cid).talent.vagina_seal == 1 ||
-      EraChara.get(cid).talent.male == 1
+      EraChara.get(cid).talent.vagina_seal === 1 ||
+      EraChara.get(cid).talent.male === 1
     ) {
       description += '用手指撑开肛门，';
     } else {
@@ -2158,7 +2164,7 @@ async function orc_marriage_day_sec1(ctx) {
       DESCRIPTION: String(description),
       MARRIAGE: String(marriage_name(cid)),
     });
-    if (rand(2) == 0) {
+    if (rand(2) === 0) {
       await marriage_orc_kojo['orc_marriage_day_9']({});
     } else {
       await marriage_orc_kojo['orc_marriage_day_10']({});
@@ -2172,8 +2178,8 @@ async function orc_marriage_day_sec1(ctx) {
       MARRIAGE: String(marriage_name(cid)),
     });
     if (
-      EraChara.get(cid).talent.vagina_seal == 1 ||
-      EraChara.get(cid).talent.male == 1
+      EraChara.get(cid).talent.vagina_seal === 1 ||
+      EraChara.get(cid).talent.male === 1
     ) {
       era.print(`肛门,性交,口交,精液经验+${y + 5}`);
       EraChara.get(cid).exp.vagina_exp += y + 5;
@@ -2610,17 +2616,17 @@ async function faily_marriage_day_sec1(ctx) {
     MARRIAGE: String(marriage_name(cid)),
     TARGET: String(chara_name(cid)),
   });
-  if (EraChara.get(cid).talent.charming == 0) {
+  if (EraChara.get(cid).talent.charming === 0) {
     EraChara.get(cid).talent.charming = 1;
     await marriage_faily_kojo['faily_marriage_day_4']({
       TALENT_NAME: String(talent_name(91)),
     });
-  } else if (EraChara.get(cid).talent.mysterious_charm == 0) {
+  } else if (EraChara.get(cid).talent.mysterious_charm === 0) {
     EraChara.get(cid).talent.mysterious_charm = 1;
     await marriage_faily_kojo['faily_marriage_day_5']({
       TALENT_NAME: String(talent_name(92)),
     });
-  } else if (EraChara.get(cid).talent.intimidating == 0) {
+  } else if (EraChara.get(cid).talent.intimidating === 0) {
     EraChara.get(cid).talent.intimidating = 1;
     await marriage_faily_kojo['faily_marriage_day_6']({
       TALENT_NAME: String(talent_name(93)),
@@ -2637,7 +2643,7 @@ async function giant_marriage_day_sec3(ctx) {
   const { cid, y } = ctx;
   if (
     EraChara.get(cid).talent.vagina_seal ||
-    EraChara.get(cid).talent.male == 1
+    EraChara.get(cid).talent.male === 1
   ) {
     await marriage_giant_kojo['giant_marriage_day_2']({
       TARGET: String(chara_name(cid)),
@@ -2663,10 +2669,10 @@ async function giant_marriage_day_sec3(ctx) {
 /** giant_marriage_day_sec4：giant_marriage_day 拆出的第 4 段。 */
 async function giant_marriage_day_sec4(ctx) {
   const { cid, rand, y } = ctx;
-  if (rand(2) == 0) {
+  if (rand(2) === 0) {
     if (
       EraChara.get(cid).talent.vagina_seal ||
-      EraChara.get(cid).talent.male == 1
+      EraChara.get(cid).talent.male === 1
     ) {
       await marriage_giant_kojo['giant_marriage_day_18']({
         TARGET: String(chara_name(cid)),
@@ -2724,7 +2730,7 @@ async function giant_marriage_day_sec4(ctx) {
     });
     if (
       EraChara.get(cid).talent.vagina_seal ||
-      EraChara.get(cid).talent.male == 1
+      EraChara.get(cid).talent.male === 1
     ) {
       await marriage_giant_kojo['giant_marriage_day_22']({
         TARGET: String(chara_name(cid)),
@@ -2842,11 +2848,11 @@ async function giant_marriage_day_sec5(ctx) {
 async function marriage_day_dog_sec1(ctx) {
   const { cid, y } = ctx;
   if (
-    EraChara.get(cid).talent.vagina_seal == 1 ||
-    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+    EraChara.get(cid).talent.vagina_seal === 1 ||
+    (EraChara.get(cid).cflag.special_costume_type === 79 &&
       EraChara.get(cid).cflag.clothing_state & 64 &&
       era_flag.clothing_system) ||
-    EraChara.get(cid).talent.male == 1
+    EraChara.get(cid).talent.male === 1
   ) {
     await marriage_dog_kojo['marriage_day_dog_2']({
       TARGET: String(chara_name(cid)),
@@ -2876,7 +2882,7 @@ async function marriage_day_dog_sec2(ctx) {
     description += '满心欢喜地';
   }
 
-  if (EraChara.get(cid).talent.race == 2) {
+  if (EraChara.get(cid).talent.race === 2) {
     description += '摇着尾巴';
   } else {
     description += '摇着屁股';
@@ -2887,22 +2893,22 @@ async function marriage_day_dog_sec2(ctx) {
   }
 
   if (
-    EraChara.get(cid).talent.vagina_seal == 1 ||
-    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+    EraChara.get(cid).talent.vagina_seal === 1 ||
+    (EraChara.get(cid).cflag.special_costume_type === 79 &&
       EraChara.get(cid).cflag.clothing_state & 64 &&
       era_flag.clothing_system) ||
-    EraChara.get(cid).talent.male == 1
+    EraChara.get(cid).talent.male === 1
   ) {
     description += '用肛门';
   }
 
   description += '和野狗';
 
-  if (rand(3) == 0) {
+  if (rand(3) === 0) {
     await marriage_dog_kojo['marriage_day_dog_8']({
       DESCRIPTION: String(description),
     });
-  } else if (rand(2) == 0) {
+  } else if (rand(2) === 0) {
     await marriage_dog_kojo['marriage_day_dog_9']({
       DESCRIPTION: String(description),
     });
@@ -2913,11 +2919,11 @@ async function marriage_day_dog_sec2(ctx) {
   }
 
   if (
-    EraChara.get(cid).talent.vagina_seal == 1 ||
-    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+    EraChara.get(cid).talent.vagina_seal === 1 ||
+    (EraChara.get(cid).cflag.special_costume_type === 79 &&
       EraChara.get(cid).cflag.clothing_state & 64 &&
       era_flag.clothing_system) ||
-    EraChara.get(cid).talent.male == 1
+    EraChara.get(cid).talent.male === 1
   ) {
     marriage_dog_kojo['marriage_day_dog_11']({ Y: String(y) });
     EraChara.get(cid).exp.anal_exp += y;
@@ -2949,11 +2955,11 @@ async function marriage_day_dog_sec2(ctx) {
 async function marriage_day_dog_sec3(ctx) {
   const { cid, y } = ctx;
   if (
-    EraChara.get(cid).talent.vagina_seal == 1 ||
-    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+    EraChara.get(cid).talent.vagina_seal === 1 ||
+    (EraChara.get(cid).cflag.special_costume_type === 79 &&
       EraChara.get(cid).cflag.clothing_state & 64 &&
       era_flag.clothing_system) ||
-    EraChara.get(cid).talent.male == 1
+    EraChara.get(cid).talent.male === 1
   ) {
     await marriage_dog_kojo['marriage_day_dog_17']({
       TARGET: String(chara_name(cid)),
@@ -2990,7 +2996,7 @@ async function marriage_day_dog_sec3(ctx) {
 /** marriage_day_dog_sec4：marriage_day_dog 拆出的第 4 段。 */
 async function marriage_day_dog_sec4(ctx) {
   const { cid, y } = ctx;
-  if (EraChara.get(cid).talent.rebellious == 1) {
+  if (EraChara.get(cid).talent.rebellious === 1) {
     await marriage_dog_kojo['marriage_day_dog_25']({
       TARGET: String(chara_name(cid)),
     });
@@ -3000,7 +3006,7 @@ async function marriage_day_dog_sec4(ctx) {
     );
     EraChara.get(cid).jewel.submission +=
       EraChara.get(cid).cflag.spousal_love * y + 10;
-  } else if (EraChara.get(cid).talent.firm == 1) {
+  } else if (EraChara.get(cid).talent.firm === 1) {
     await marriage_dog_kojo['marriage_day_dog_26']({
       TARGET: String(chara_name(cid)),
     });
@@ -3011,8 +3017,8 @@ async function marriage_day_dog_sec4(ctx) {
     EraChara.get(cid).jewel.submission +=
       EraChara.get(cid).cflag.spousal_love * y + 10;
   } else if (
-    EraChara.get(cid).talent.frank == 1 ||
-    EraChara.get(cid).talent.favorite_thing == 12
+    EraChara.get(cid).talent.frank === 1 ||
+    EraChara.get(cid).talent.favorite_thing === 12
   ) {
     await marriage_dog_kojo['marriage_day_dog_27']({
       TARGET: String(chara_name(cid)),
@@ -3042,7 +3048,7 @@ async function marriage_day_dog_sec4(ctx) {
 /** marriage_day_dog_sec5：marriage_day_dog 拆出的第 5 段。 */
 async function marriage_day_dog_sec5(ctx) {
   const { cid, y } = ctx;
-  if (EraChara.get(cid).talent.rebellious == 1) {
+  if (EraChara.get(cid).talent.rebellious === 1) {
     await marriage_dog_kojo['marriage_day_dog_29']({
       TARGET: String(chara_name(cid)),
     });
@@ -3052,7 +3058,7 @@ async function marriage_day_dog_sec5(ctx) {
     );
     EraChara.get(cid).jewel.submission +=
       EraChara.get(cid).cflag.spousal_love * 2 * y + 2;
-  } else if (EraChara.get(cid).talent.firm == 1) {
+  } else if (EraChara.get(cid).talent.firm === 1) {
     await marriage_dog_kojo['marriage_day_dog_30']({
       TARGET: String(chara_name(cid)),
     });
@@ -3063,8 +3069,8 @@ async function marriage_day_dog_sec5(ctx) {
     EraChara.get(cid).jewel.obedience +=
       EraChara.get(cid).cflag.spousal_love * 2 * y + 2;
   } else if (
-    EraChara.get(cid).talent.frank == 1 ||
-    EraChara.get(cid).talent.favorite_thing == 12
+    EraChara.get(cid).talent.frank === 1 ||
+    EraChara.get(cid).talent.favorite_thing === 12
   ) {
     await marriage_dog_kojo['marriage_day_dog_31']({
       TARGET: String(chara_name(cid)),
@@ -3096,28 +3102,28 @@ async function faily_marriage_day_sec2(ctx) {
     TARGET: String(chara_name(cid)),
   });
 
-  if (EraChara.get(cid).talent.charisma == 1) {
+  if (EraChara.get(cid).talent.charisma === 1) {
     y += 1;
   }
-  if (EraChara.get(cid).talent.popular == 1) {
+  if (EraChara.get(cid).talent.popular === 1) {
     y += 1;
   }
-  if (EraChara.get(cid).talent.prostitute == 1) {
+  if (EraChara.get(cid).talent.prostitute === 1) {
     y += 1;
   }
-  if (EraChara.get(cid).talent.courtesan == 1) {
+  if (EraChara.get(cid).talent.courtesan === 1) {
     y += 1;
   }
-  if (EraChara.get(cid).talent.silver_tongue == 1) {
+  if (EraChara.get(cid).talent.silver_tongue === 1) {
     y += 1;
   }
-  if (has_regular_customer(cid) == 1) {
+  if (has_regular_customer(cid) === 1) {
     y += 1;
   }
-  if (EraChara.get(cid).talent.songstress == 1) {
+  if (EraChara.get(cid).talent.songstress === 1) {
     y += 1;
   }
-  if (EraChara.get(cid).talent.dancer == 1) {
+  if (EraChara.get(cid).talent.dancer === 1) {
     y += 1;
   }
   await era.printAndWait(
@@ -3131,7 +3137,7 @@ async function faily_marriage_day_sec2(ctx) {
   if (
     EraChara.get(cid).abl.prostitution_addiction >= 4 &&
     EraChara.get(cid).abl.lust >= 3 &&
-    EraChara.get(cid).talent.prostitute == 0
+    EraChara.get(cid).talent.prostitute === 0
   ) {
     await marriage_faily_kojo['faily_marriage_day_8']({
       TARGET: String(chara_name(cid)),
@@ -3141,7 +3147,7 @@ async function faily_marriage_day_sec2(ctx) {
   if (
     EraChara.get(cid).abl.prostitution_addiction >= 4 &&
     EraChara.get(cid).abl.lust >= 4 &&
-    EraChara.get(cid).talent.prostitute == 0
+    EraChara.get(cid).talent.prostitute === 0
   ) {
     EraChara.get(cid).talent.prostitute = 1;
   }
@@ -3149,7 +3155,7 @@ async function faily_marriage_day_sec2(ctx) {
   if (
     EraChara.get(cid).abl.prostitution_addiction >= 4 &&
     EraChara.get(cid).abl.lust >= 4 &&
-    EraChara.get(cid).talent.courtesan == 0
+    EraChara.get(cid).talent.courtesan === 0
   ) {
     await marriage_faily_kojo['faily_marriage_day_9']({
       TARGET: String(chara_name(cid)),
@@ -3159,7 +3165,7 @@ async function faily_marriage_day_sec2(ctx) {
   if (
     EraChara.get(cid).abl.prostitution_addiction >= 4 &&
     EraChara.get(cid).abl.lust >= 4 &&
-    EraChara.get(cid).talent.courtesan == 0
+    EraChara.get(cid).talent.courtesan === 0
   ) {
     EraChara.get(cid).talent.courtesan = 1;
   }
@@ -3167,7 +3173,7 @@ async function faily_marriage_day_sec2(ctx) {
   if (
     EraChara.get(cid).abl.prostitution_addiction >= 5 &&
     EraChara.get(cid).abl.lust >= 4 &&
-    EraChara.get(cid).talent.courtesan == 0
+    EraChara.get(cid).talent.courtesan === 0
   ) {
     await marriage_faily_kojo['faily_marriage_day_10']({
       TARGET: String(chara_name(cid)),
@@ -3177,7 +3183,7 @@ async function faily_marriage_day_sec2(ctx) {
   if (
     EraChara.get(cid).abl.prostitution_addiction >= 4 &&
     EraChara.get(cid).abl.lust >= 4 &&
-    EraChara.get(cid).talent.courtesan == 0
+    EraChara.get(cid).talent.courtesan === 0
   ) {
     EraChara.get(cid).talent.courtesan = 1;
   }
@@ -3185,8 +3191,8 @@ async function faily_marriage_day_sec2(ctx) {
   if (
     EraChara.get(cid).abl.prostitution_addiction >= 5 &&
     EraChara.get(cid).abl.lust >= 5 &&
-    EraChara.get(cid).talent.virgin == 0 &&
-    EraChara.get(cid).talent.male == 0
+    EraChara.get(cid).talent.virgin === 0 &&
+    EraChara.get(cid).talent.male === 0
   ) {
     await faily_marriage_day_sec3(ctx);
     await faily_marriage_day_sec4(ctx);
@@ -3198,11 +3204,11 @@ async function faily_marriage_day_sec2(ctx) {
 async function man_marriage_day_sec3(ctx) {
   const { cid, partner_age, y } = ctx;
   if (
-    EraChara.get(cid).talent.vagina_seal == 1 ||
-    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+    EraChara.get(cid).talent.vagina_seal === 1 ||
+    (EraChara.get(cid).cflag.special_costume_type === 79 &&
       EraChara.get(cid).cflag.clothing_state & 64 &&
       era_flag.clothing_system) ||
-    EraChara.get(cid).talent.male == 1
+    EraChara.get(cid).talent.male === 1
   ) {
     await marriage_man_kojo['man_marriage_day_2']({
       TARGET: String(chara_name(cid)),
@@ -3233,11 +3239,11 @@ async function man_marriage_day_sec3(ctx) {
 async function man_marriage_day_sec4(ctx) {
   const { cid, partner_age, y } = ctx;
   if (
-    EraChara.get(cid).talent.vagina_seal == 1 ||
-    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+    EraChara.get(cid).talent.vagina_seal === 1 ||
+    (EraChara.get(cid).cflag.special_costume_type === 79 &&
       EraChara.get(cid).cflag.clothing_state & 64 &&
       era_flag.clothing_system) ||
-    EraChara.get(cid).talent.male == 1
+    EraChara.get(cid).talent.male === 1
   ) {
     await marriage_man_kojo['man_marriage_day_14']({
       TARGET: String(chara_name(cid)),
@@ -3312,11 +3318,11 @@ async function man_marriage_day_sec4(ctx) {
 async function man_marriage_day_sec5(ctx) {
   const { cid, y } = ctx;
   if (
-    EraChara.get(cid).talent.vagina_seal == 1 ||
-    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+    EraChara.get(cid).talent.vagina_seal === 1 ||
+    (EraChara.get(cid).cflag.special_costume_type === 79 &&
       EraChara.get(cid).cflag.clothing_state & 64 &&
       era_flag.clothing_system) ||
-    EraChara.get(cid).talent.male == 1
+    EraChara.get(cid).talent.male === 1
   ) {
     await marriage_man_kojo['man_marriage_day_18']({
       TARGET: String(chara_name(cid)),
@@ -3397,7 +3403,7 @@ async function faily_marriage_day_sec3(ctx) {
   });
 
   if (
-    EraChara.get(cid).talent.charisma == 0 &&
+    EraChara.get(cid).talent.charisma === 0 &&
     EraChara.get(cid).abl.prostitution_addiction >= 6
   ) {
     await marriage_faily_kojo['faily_marriage_day_13']({
@@ -3406,13 +3412,13 @@ async function faily_marriage_day_sec3(ctx) {
     });
   }
   if (
-    EraChara.get(cid).talent.charisma == 0 &&
+    EraChara.get(cid).talent.charisma === 0 &&
     EraChara.get(cid).abl.prostitution_addiction >= 6
   ) {
     EraChara.get(cid).talent.charisma = 0;
   }
   if (
-    EraChara.get(cid).talent.popular == 0 &&
+    EraChara.get(cid).talent.popular === 0 &&
     EraChara.get(cid).abl.prostitution_addiction >= 8
   ) {
     await marriage_faily_kojo['faily_marriage_day_14']({
@@ -3421,35 +3427,35 @@ async function faily_marriage_day_sec3(ctx) {
     });
   }
   if (
-    EraChara.get(cid).talent.popular == 0 &&
+    EraChara.get(cid).talent.popular === 0 &&
     EraChara.get(cid).abl.prostitution_addiction >= 8
   ) {
     EraChara.get(cid).talent.popular = 1;
   }
   if (
-    EraChara.get(cid).talent.songstress == 0 &&
-    EraChara.get(cid).abl.prostitution_addiction == 10
+    EraChara.get(cid).talent.songstress === 0 &&
+    EraChara.get(cid).abl.prostitution_addiction === 10
   ) {
     await marriage_faily_kojo['faily_marriage_day_15']({
       TARGET: String(chara_name(cid)),
       TALENT_NAME: String(talent_name(185)),
     });
   }
-  if (EraChara.get(cid).talent.songstress == 0) {
+  if (EraChara.get(cid).talent.songstress === 0) {
     EraChara.get(cid).talent.songstress = 1;
   }
 
   if (
-    EraChara.get(cid).talent.dancer == 0 &&
-    EraChara.get(cid).abl.prostitution_addiction == 10
+    EraChara.get(cid).talent.dancer === 0 &&
+    EraChara.get(cid).abl.prostitution_addiction === 10
   ) {
     marriage_faily_kojo['faily_marriage_day_16']({
       TARGET: String(chara_name(cid)),
     });
   }
   if (
-    EraChara.get(cid).talent.dancer == 0 &&
-    EraChara.get(cid).abl.prostitution_addiction == 10
+    EraChara.get(cid).talent.dancer === 0 &&
+    EraChara.get(cid).abl.prostitution_addiction === 10
   ) {
     await marriage_faily_kojo['faily_marriage_day_17']({
       TARGET: String(chara_name(cid)),
@@ -3457,8 +3463,8 @@ async function faily_marriage_day_sec3(ctx) {
     });
   }
   if (
-    EraChara.get(cid).talent.dancer == 0 &&
-    EraChara.get(cid).abl.prostitution_addiction == 10
+    EraChara.get(cid).talent.dancer === 0 &&
+    EraChara.get(cid).abl.prostitution_addiction === 10
   ) {
     EraChara.get(cid).talent.dancer = 1;
   }
@@ -3688,11 +3694,11 @@ async function giant_marriage_day_sec7(ctx) {
 async function beast_marriage_day_sec1(ctx) {
   const { cid, y } = ctx;
   if (
-    EraChara.get(cid).talent.vagina_seal == 1 ||
-    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+    EraChara.get(cid).talent.vagina_seal === 1 ||
+    (EraChara.get(cid).cflag.special_costume_type === 79 &&
       EraChara.get(cid).cflag.clothing_state & 64 &&
       era_flag.clothing_system) ||
-    EraChara.get(cid).talent.male == 1
+    EraChara.get(cid).talent.male === 1
   ) {
     await marriage_beast_kojo['beast_marriage_day_2']({
       TARGET: String(chara_name(cid)),
@@ -3762,11 +3768,11 @@ async function beast_marriage_day_sec1(ctx) {
 async function beast_marriage_day_sec2(ctx) {
   const { cid, y } = ctx;
   if (
-    EraChara.get(cid).talent.vagina_seal == 1 ||
-    (EraChara.get(cid).cflag.special_costume_type == 79 &&
+    EraChara.get(cid).talent.vagina_seal === 1 ||
+    (EraChara.get(cid).cflag.special_costume_type === 79 &&
       EraChara.get(cid).cflag.clothing_state & 64 &&
       era_flag.clothing_system) ||
-    EraChara.get(cid).talent.male == 1
+    EraChara.get(cid).talent.male === 1
   ) {
     await marriage_beast_kojo['beast_marriage_day_6']({
       TARGET: String(chara_name(cid)),

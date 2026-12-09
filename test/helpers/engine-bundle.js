@@ -346,6 +346,10 @@ function create_chara_loader({ extended_tables = {} } = {}) {
             default:
               second = toLowerCase(row[1]);
               value = row[2];
+              // 放宽比较是引擎原文：空单元格在 YAML/CSV 解析里可能落成 null
+              // 也可能落成 undefined，这里要同时命中两者（=== null 会漏掉
+              // undefined，兜底就不生效了）。余下是引擎语句的逐句转写。
+              // eslint-disable-next-line eqeqeq
               null != value || (value = 'cstr' === mapped ? '' : 1);
               if (static_data[mapped]) {
                 second = safeUndefinedCheck(

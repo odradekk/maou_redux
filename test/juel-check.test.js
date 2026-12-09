@@ -512,8 +512,10 @@ test('交互循环：选 999 退出，收尾三查全走真身（#565：check_sp
 
   await fixture.load_module('system/train/juel-check').run_juel_check();
 
-  // 先断言「真身被调到」的可观察产出：等待序列的断言在下面，若先炸会盖住
-  // 这一条，变异检测就拿不到证明被测行为的输出（#842 收尾）
+  // 先断文本产出，再断输入序列：收尾三查少一查时，只有这里的播报能指认
+  // 是 check_specialskil 没走真身；输入条数断言会先抛，把这条带原因的断言
+  // 挡在后面（夹具自 #842 起把 printAndWait 的内部等待也记进 inputs_consumed，
+  // 三查全走与缺一查在条数上差 2，但说不出缺的是哪一查）
   assert.ok(
     fixture.text_lines().some((line) => line.includes('生育了太多异种的孩子')),
     'check_specialskil 真身必须真的被调到（体变检查的播报）',

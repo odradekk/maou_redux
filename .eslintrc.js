@@ -21,6 +21,11 @@ module.exports = {
     },
   ],
   rules: {
+    // #846：全库的 == / != 已改成严格相等。不设 { null: 'ignore' }——全仓没有
+    // 需要「同时命中 null 与 undefined」的宽松判定；唯一一处是引擎源码的逐句
+    // 转写（test/helpers/engine-bundle.js 里的空单元格兜底），在那一行原地用
+    // 禁行注释写明理由。
+    eqeqeq: 'error',
     'prettier/prettier': [
       'warn',
       {

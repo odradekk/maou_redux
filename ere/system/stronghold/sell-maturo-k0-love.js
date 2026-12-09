@@ -23,20 +23,20 @@ async function love_matu_ge1m(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔王军将军';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.ninja == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.ninja === 1
   ) {
     buyer = '魔界贵族';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '堕落神的神官长';
     route = 1;
@@ -59,7 +59,7 @@ async function love_matu_ge1m(ctx) {
 /** love_matu_ge1m_general：魔王军将军买下；结局 性奴隶。 */
 async function love_matu_ge1m_general({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.sex_maniac == 1) {
+  if (EraChara.get(cid).talent.sex_maniac === 1) {
     await k0_love_kojo['love_matu_ge1m_general_1']({
       TARGET: String(target_name),
     });
@@ -76,9 +76,9 @@ async function love_matu_ge1m_general({ cid, target_name }) {
 async function love_matu_ge1m_noble({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_love_kojo['love_matu_ge1m_noble_1']({
       TARGET: String(target_name),
@@ -96,7 +96,7 @@ async function love_matu_ge1m_noble({ cid, target_name }) {
 /** love_matu_ge1m_high_priest：堕落神的神官长买下；结局 菊奴女神官 / 性奴女神官。 */
 async function love_matu_ge1m_high_priest({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.anal_maniac == 1) {
+  if (EraChara.get(cid).talent.anal_maniac === 1) {
     await k0_love_kojo['love_matu_ge1m_high_priest_1']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
@@ -136,20 +136,20 @@ async function love_matu_ge500k(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '黑帮首领';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.ninja == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.ninja === 1
   ) {
     buyer = '魔界地方领主';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '堕落神的神殿';
     route = 1;
@@ -172,7 +172,7 @@ async function love_matu_ge500k(ctx) {
 /** love_matu_ge500k_gang_boss：黑帮首领买下；结局 黑老大的情人。 */
 async function love_matu_ge500k_gang_boss({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.thief == 1) {
+  if (EraChara.get(cid).talent.thief === 1) {
     await k0_love_kojo['love_matu_ge500k_gang_boss_1']({
       TARGET: String(target_name),
     });
@@ -190,9 +190,9 @@ async function love_matu_ge500k_gang_boss({ cid, target_name }) {
 async function love_matu_ge500k_lord({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_love_kojo['love_matu_ge500k_lord_1']({
       TARGET: String(target_name),
@@ -210,7 +210,7 @@ async function love_matu_ge500k_lord({ cid, target_name }) {
 /** love_matu_ge500k_temple：堕落神的神殿买下；结局 邪神殿的菊奴 / 邪神殿的性奴。 */
 async function love_matu_ge500k_temple({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.anal_maniac == 1) {
+  if (EraChara.get(cid).talent.anal_maniac === 1) {
     await k0_love_kojo['love_matu_ge500k_temple_1']({
       TARGET: String(target_name),
     });
@@ -227,7 +227,7 @@ async function love_matu_ge500k_temple({ cid, target_name }) {
 /** love_matu_ge500k_merchant：魔界的大商人买下；结局 肉便器 / 商人的情人。 */
 async function love_matu_ge500k_merchant({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.cum_dump == 1) {
+  if (EraChara.get(cid).talent.cum_dump === 1) {
     await k0_love_kojo['love_matu_ge500k_merchant_1']({
       TARGET: String(target_name),
     });
@@ -248,20 +248,20 @@ async function love_matu_ge100k(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔王军的士官';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.mage == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.mage === 1
   ) {
     buyer = '魔界学院';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '魔界大农场';
     route = 1;
@@ -284,7 +284,7 @@ async function love_matu_ge100k(ctx) {
 /** love_matu_ge100k_officer：魔王军的士官买下；结局 士官的性奴。 */
 async function love_matu_ge100k_officer({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.sex_maniac == 1) {
+  if (EraChara.get(cid).talent.sex_maniac === 1) {
     await k0_love_kojo['love_matu_ge100k_officer_1']({
       TARGET: String(target_name),
     });
@@ -301,9 +301,9 @@ async function love_matu_ge100k_officer({ cid, target_name }) {
 async function love_matu_ge100k_academy({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_love_kojo['love_matu_ge100k_academy_1']({
       TARGET: String(target_name),
@@ -321,7 +321,7 @@ async function love_matu_ge100k_academy({ cid, target_name }) {
 /** love_matu_ge100k_farm：魔界大农场买下；结局 大农场主的性奴隶。 */
 async function love_matu_ge100k_farm({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.anal_maniac == 1) {
+  if (EraChara.get(cid).talent.anal_maniac === 1) {
     await k0_love_kojo['love_matu_ge100k_farm_1']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
@@ -339,7 +339,7 @@ async function love_matu_ge100k_farm({ cid, target_name }) {
 /** love_matu_ge100k_dealer：魔界商人买下；结局 肉便器 / 魔改肉块。 */
 async function love_matu_ge100k_dealer({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.cum_dump == 1) {
+  if (EraChara.get(cid).talent.cum_dump === 1) {
     await k0_love_kojo['love_matu_ge100k_dealer_1']({
       TARGET: String(target_name),
     });
@@ -360,20 +360,20 @@ async function love_matu_lt100k(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔界的矿山主';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.ninja == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.ninja === 1
   ) {
     buyer = '魔界的酒吧';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '魔界的农场';
     route = 1;
@@ -396,7 +396,7 @@ async function love_matu_lt100k(ctx) {
 /** love_matu_lt100k_mine_owner：魔界的矿山主买下；结局 矿山性奴。 */
 async function love_matu_lt100k_mine_owner({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.sex_maniac == 1) {
+  if (EraChara.get(cid).talent.sex_maniac === 1) {
     await k0_love_kojo['love_matu_lt100k_mine_owner_1']({
       TARGET: String(target_name),
     });
@@ -413,9 +413,9 @@ async function love_matu_lt100k_mine_owner({ cid, target_name }) {
 async function love_matu_lt100k_bar({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_love_kojo['love_matu_lt100k_bar_1']({
       TARGET: String(target_name),
@@ -434,7 +434,7 @@ async function love_matu_lt100k_bar({ cid, target_name }) {
 /** love_matu_lt100k_farm：魔界的农场买下；结局 农场主的性奴 / 农奴的共妻。 */
 async function love_matu_lt100k_farm({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.anal_maniac == 1) {
+  if (EraChara.get(cid).talent.anal_maniac === 1) {
     await k0_love_kojo['love_matu_lt100k_farm_1']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
@@ -453,7 +453,7 @@ async function love_matu_lt100k_farm({ cid, target_name }) {
 /** love_matu_lt100k_toilet：街角的公厕买下；结局 肉便器。 */
 async function love_matu_lt100k_toilet({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.cum_dump == 1) {
+  if (EraChara.get(cid).talent.cum_dump === 1) {
     await k0_love_kojo['love_matu_lt100k_toilet_1']({
       TARGET: String(target_name),
     });
@@ -474,20 +474,20 @@ async function love_other_ge1m(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔王军的将军';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.ninja == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.ninja === 1
   ) {
     buyer = '魔界贵族';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '堕落神的神官长';
     route = 1;
@@ -510,7 +510,7 @@ async function love_other_ge1m(ctx) {
 /** love_other_ge1m_general：魔王军的将军买下；结局 魔界将军的性奴。 */
 async function love_other_ge1m_general({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.sex_maniac == 1) {
+  if (EraChara.get(cid).talent.sex_maniac === 1) {
     await k0_love_kojo['love_other_ge1m_general_1']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
@@ -528,9 +528,9 @@ async function love_other_ge1m_general({ cid, target_name }) {
 async function love_other_ge1m_noble({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_love_kojo['love_other_ge1m_noble_1']({
       TARGET: String(target_name),
@@ -548,7 +548,7 @@ async function love_other_ge1m_noble({ cid, target_name }) {
 /** love_other_ge1m_high_priest：堕落神的神官长买下；结局 菊奴女神官 / 性奴女神官。 */
 async function love_other_ge1m_high_priest({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.anal_maniac == 1) {
+  if (EraChara.get(cid).talent.anal_maniac === 1) {
     await k0_love_kojo['love_other_ge1m_high_priest_1']({
       TARGET: String(target_name),
     });
@@ -588,20 +588,20 @@ async function love_other_ge500k(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '黑帮首领';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.ninja == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.ninja === 1
   ) {
     buyer = '魔界地方领主';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '堕落神的神殿';
     route = 1;
@@ -624,7 +624,7 @@ async function love_other_ge500k(ctx) {
 /** love_other_ge500k_gang_boss：黑帮首领买下；结局 驯化的宠物。 */
 async function love_other_ge500k_gang_boss({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.thief == 1) {
+  if (EraChara.get(cid).talent.thief === 1) {
     await k0_love_kojo['love_other_ge500k_gang_boss_1']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
@@ -642,9 +642,9 @@ async function love_other_ge500k_gang_boss({ cid, target_name }) {
 async function love_other_ge500k_lord({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_love_kojo['love_other_ge500k_lord_1']({
       TARGET: String(target_name),
@@ -662,7 +662,7 @@ async function love_other_ge500k_lord({ cid, target_name }) {
 /** love_other_ge500k_temple：堕落神的神殿买下；结局 神殿的菊奴 / 神殿的性奴。 */
 async function love_other_ge500k_temple({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.anal_maniac == 1) {
+  if (EraChara.get(cid).talent.anal_maniac === 1) {
     await k0_love_kojo['love_other_ge500k_temple_1']({
       TARGET: String(target_name),
     });
@@ -680,7 +680,7 @@ async function love_other_ge500k_temple({ cid, target_name }) {
 /** love_other_ge500k_merchant：魔界的大商人买下；结局 肉便器 / 大商人的宠物。 */
 async function love_other_ge500k_merchant({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.cum_dump == 1) {
+  if (EraChara.get(cid).talent.cum_dump === 1) {
     await k0_love_kojo['love_other_ge500k_merchant_1']({
       TARGET: String(target_name),
     });
@@ -701,20 +701,20 @@ async function love_other_ge100k(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔王军的士官';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.mage == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.mage === 1
   ) {
     buyer = '魔界学院';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '魔界大农场';
     route = 1;
@@ -737,7 +737,7 @@ async function love_other_ge100k(ctx) {
 /** love_other_ge100k_officer：魔王军的士官买下；结局 士官的性奴。 */
 async function love_other_ge100k_officer({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.sex_maniac == 1) {
+  if (EraChara.get(cid).talent.sex_maniac === 1) {
     await k0_love_kojo['love_other_ge100k_officer_1']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
@@ -755,9 +755,9 @@ async function love_other_ge100k_officer({ cid, target_name }) {
 async function love_other_ge100k_academy({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_love_kojo['love_other_ge100k_academy_1']({
       TARGET: String(target_name),
@@ -776,7 +776,7 @@ async function love_other_ge100k_academy({ cid, target_name }) {
 /** love_other_ge100k_farm：魔界大农场买下；结局 农场主的菊奴 / 农场主的性奴。 */
 async function love_other_ge100k_farm({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.anal_maniac == 1) {
+  if (EraChara.get(cid).talent.anal_maniac === 1) {
     await k0_love_kojo['love_other_ge100k_farm_1']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
@@ -794,7 +794,7 @@ async function love_other_ge100k_farm({ cid, target_name }) {
 /** love_other_ge100k_dealer：魔界商人买下；结局 肉便器。 */
 async function love_other_ge100k_dealer({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.cum_dump == 1) {
+  if (EraChara.get(cid).talent.cum_dump === 1) {
     await k0_love_kojo['love_other_ge100k_dealer_1']({});
   } else {
     await k0_love_kojo['love_other_ge100k_dealer_2']({
@@ -812,20 +812,20 @@ async function love_other_lt100k(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔界的矿山主';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.ninja == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.ninja === 1
   ) {
     buyer = '魔界的酒吧';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '魔界的农场';
     route = 1;
@@ -850,7 +850,7 @@ async function love_other_lt100k(ctx) {
 /** love_other_lt100k_mine_owner：魔界的矿山主买下；结局 矿山性奴。 */
 async function love_other_lt100k_mine_owner({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.sex_maniac == 1) {
+  if (EraChara.get(cid).talent.sex_maniac === 1) {
     await k0_love_kojo['love_other_lt100k_mine_owner_1']({
       TARGET: String(target_name),
     });
@@ -868,9 +868,9 @@ async function love_other_lt100k_mine_owner({ cid, target_name }) {
 async function love_other_lt100k_bar({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_love_kojo['love_other_lt100k_bar_1']({
       TARGET: String(target_name),
@@ -890,9 +890,9 @@ async function love_other_lt100k_bar({ cid, target_name }) {
 async function love_other_lt100k_farm({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_love_kojo['love_other_lt100k_farm_1']({
       TARGET: String(target_name),
@@ -910,7 +910,7 @@ async function love_other_lt100k_farm({ cid, target_name }) {
 /** love_other_lt100k_toilet：街角的公厕买下；结局 沿用族末行赋值。 */
 async function love_other_lt100k_toilet({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.cum_dump == 1) {
+  if (EraChara.get(cid).talent.cum_dump === 1) {
     await k0_love_kojo['love_other_lt100k_toilet_1']({
       TARGET: String(target_name),
     });

@@ -2027,7 +2027,7 @@ export default [
   {
     desc: 'M6904 非主角误入野狗的主角专属分支',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '    cid === 0 &&\n    EraChara.get(cid).talent.bitch == 0 &&\n    (EraChara.get(cid).abl.bestiality_addiction <= 1 ||',
+    find: '    cid === 0 &&\n    EraChara.get(cid).talent.bitch === 0 &&\n    (EraChara.get(cid).abl.bestiality_addiction <= 1 ||',
     replace:
       '    cid >= 0 && // 变异：所有角色都视为 A == 0\n    EraChara.get(cid).talent.bitch == 0 &&\n    (EraChara.get(cid).abl.bestiality_addiction <= 1 || EraChara.get(cid).cflag.spousal_love < 50)',
     tests: ['marriage-day'],
@@ -2087,9 +2087,15 @@ export default [
   {
     desc: 'M6910 魔王未声明状态误阻断共同生活',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '  if (EraChara.get(cid).cflag.state != 0 || EraChara.get(0).cflag.state != 0) {',
-    replace:
-      "  if (EraChara.get(cid).cflag.state != 0 || era.get('cflag:0:9998') != 0) { // 变异：未声明值不兜零",
+    find: `  if (
+    EraChara.get(cid).cflag.state !== 0 ||
+    EraChara.get(0).cflag.state !== 0
+  ) {`,
+    replace: `  if (
+    EraChara.get(cid).cflag.state != 0 ||
+    era.get('cflag:0:9998') != 0
+  ) {
+    // 变异：未声明值不兜零`,
     tests: ['marriage-day'],
     // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
     engine: true,
@@ -2120,7 +2126,7 @@ export default [
   {
     desc: 'M6913 男性配偶高爱情分支颠倒私处封印',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: "    description += '和睦地相拥着，';\n  }\n\n  if (\n    EraChara.get(cid).talent.vagina_seal == 1 ||",
+    find: "    description += '和睦地相拥着，';\n  }\n\n  if (\n    EraChara.get(cid).talent.vagina_seal === 1 ||",
     replace:
       "    description += '和睦地相拥着，';\n  }\n\n  if (\n    EraChara.get(cid).talent.vagina_seal == 0 || // 变异：颠倒私处封印",
     tests: ['marriage-day'],
@@ -2175,7 +2181,7 @@ export default [
   {
     desc: 'M6918 触手把未封印女性误判为封印分支',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '    EraChara.get(cid).talent.male == 1\n  ) {\n    era.print(\n      `${clitoris_word(cid)},乳房,肛门点数+',
+    find: '    EraChara.get(cid).talent.male === 1\n  ) {\n    era.print(\n      `${clitoris_word(cid)},乳房,肛门点数+',
     replace:
       '    EraChara.get(cid).talent.male == 0 // 变异：颠倒身体分流\n  ) {\n    era.print(\n      `${clitoris_word(cid)},乳房,肛门点数+',
     tests: ['marriage-day'],
@@ -2186,7 +2192,7 @@ export default [
   {
     desc: 'M6919 妖精教学随机范围扩大',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '  if (rand(10) == 0) {\n    await faily_marriage_day_sec1(ctx);',
+    find: '  if (rand(10) === 0) {\n    await faily_marriage_day_sec1(ctx);',
     replace:
       '  if (rand(10) <= 1) { // 变异：扩大教学随机范围\n    await faily_marriage_day_sec1(ctx);',
     tests: ['marriage-day'],
@@ -2197,7 +2203,7 @@ export default [
   {
     desc: 'M6920 兽类高爱情错误要求同时具备兽奸中毒',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '.get(cid).talent.male || EraChara.get(cid).talent.futanari) {\n    if (EraChara.get(cid).talent.penis_state == 2) {\n      if (\n        marriage_partner_status(cid) == 0 &&\n        rand(10) == 0 &&\n        era_flag.game_settings & SETTING_MASK.NTR\n      ) {\n        EraChara.get(cid).cflag.spouse_status = 1;\n      } else if (marriage_partner_status(cid) == 1 && rand(10) == 0) {',
+    find: '.get(cid).talent.male || EraChara.get(cid).talent.futanari) {\n    if (EraChara.get(cid).talent.penis_state === 2) {\n      if (\n        marriage_partner_status(cid) === 0 &&\n        rand(10) === 0 &&\n        era_flag.game_settings & SETTING_MASK.NTR\n      ) {\n        EraChara.get(cid).cflag.spouse_status = 1;\n      } else if (marriage_partner_status(cid) === 1 && rand(10) === 0) {',
     replace:
       '} else if (EraChara.get(cid).abl.bestiality_addiction >= 1 && EraChara.get(cid).cflag.spousal_love > 40) { // 变异：错用且\n    if (\n      EraChara.get(cid).talent.vagina_seal == 1 ||\n      (EraChara.get(cid).cflag.special_costume_type == 79 &&\n        EraChara.get(cid).cflag.clothing_state & 64 &&\n        era_flag.clothing_system) ||\n      EraChara.get(cid).talent.male == 1\n    ) {\n      await era.printAndWait(\n        `${chara_name(cid)}如牝犬一般吐着舌头兴奋地扭动腰肢迎接着${marriage_name(cid)}。`,',
     tests: ['marriage-day'],
@@ -2208,7 +2214,7 @@ export default [
   {
     desc: 'M6921 脑寄生扩大漏尿随机命中范围',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '  if (EraChara.get(cid).talent.incontinence_fetish == 1 || rand(20) == 0) {',
+    find: '  if (EraChara.get(cid).talent.incontinence_fetish === 1 || rand(20) === 0) {',
     replace:
       '  if (EraChara.get(cid).talent.incontinence_fetish == 1 || rand(20) <= 1) { // 变异：扩大漏尿随机范围',
     tests: ['marriage-day'],
@@ -2219,7 +2225,7 @@ export default [
   {
     desc: 'M6922 马匹把饮精随机误判为交合',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '  if (EraChara.get(cid).talent.bitch == 1 || cid === 0) {\n    if (rand(2) == 0) {\n      if (',
+    find: '  if (EraChara.get(cid).talent.bitch === 1 || cid === 0) {\n    if (rand(2) === 0) {\n      if (',
     replace:
       '  if (EraChara.get(cid).talent.bitch == 1 || cid === 0) {\n    if (rand(2) <= 1) { // 变异：饮精随机误入交合\n      if (',
     tests: ['marriage-day'],

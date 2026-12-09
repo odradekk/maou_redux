@@ -787,7 +787,7 @@ async function self_kojo_k0(ctx, _rand) {
   }
 
   if (kojo_event.first_kiss_event === 11) {
-    if ((EraChara.get(target).cflag.get(271) || 0) == 0) {
+    if ((EraChara.get(target).cflag.get(271) || 0) === 0) {
       if (EraChara.get(target).talent.get(9) === 1) {
         await k0_self_kojo_kojo['self-kojo-31'](dict);
       } else if (
@@ -807,7 +807,7 @@ async function self_kojo_k0(ctx, _rand) {
         } else {
           await k0_self_kojo_kojo['self-kojo-37']();
         }
-      } else if ((EraChara.get(target).cflag.get(102) || 0) == 7) {
+      } else if ((EraChara.get(target).cflag.get(102) || 0) === 7) {
         await k0_self_kojo_kojo['self-kojo-38']();
       } else {
         await k0_self_kojo_kojo['self-kojo-39']();
@@ -833,7 +833,7 @@ async function self_kojo_k0(ctx, _rand) {
         } else {
           await k0_self_kojo_kojo['self-kojo-46']();
         }
-      } else if ((EraChara.get(target).cflag.get(102) || 0) == 7) {
+      } else if ((EraChara.get(target).cflag.get(102) || 0) === 7) {
         await k0_self_kojo_kojo['self-kojo-47']();
       } else {
         await k0_self_kojo_kojo['self-kojo-48']();
@@ -842,7 +842,7 @@ async function self_kojo_k0(ctx, _rand) {
   }
 
   if (kojo_event.first_kiss_event === 12) {
-    if ((EraChara.get(target).cflag.get(272) || 0) == 0) {
+    if ((EraChara.get(target).cflag.get(272) || 0) === 0) {
       if (EraChara.get(target).talent.get(9) === 1) {
         await k0_self_kojo_kojo['self-kojo-49'](dict);
       } else if (
@@ -862,7 +862,7 @@ async function self_kojo_k0(ctx, _rand) {
         } else {
           await k0_self_kojo_kojo['self-kojo-55'](dict);
         }
-      } else if ((EraChara.get(target).cflag.get(102) || 0) == 7) {
+      } else if ((EraChara.get(target).cflag.get(102) || 0) === 7) {
         await k0_self_kojo_kojo['self-kojo-56']();
       } else {
         await k0_self_kojo_kojo['self-kojo-57']();
@@ -888,7 +888,7 @@ async function self_kojo_k0(ctx, _rand) {
         } else {
           await k0_self_kojo_kojo['self-kojo-64'](dict);
         }
-      } else if ((EraChara.get(target).cflag.get(102) || 0) == 7) {
+      } else if ((EraChara.get(target).cflag.get(102) || 0) === 7) {
         await k0_self_kojo_kojo['self-kojo-65']();
       } else {
         await k0_self_kojo_kojo['self-kojo-66']();

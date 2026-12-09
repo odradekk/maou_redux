@@ -94,8 +94,8 @@ async function choose_market(cid, price, rand) {
 
 /** k0_route：按反抗刻印、爱慕、淫乱、常态与种族、售价给出末路编号。 */
 function k0_route(cid, price) {
-  if (EraChara.get(cid).mark.resistance_mark == 3) {
-    if (EraChara.get(cid).talent.race == 9) {
+  if (EraChara.get(cid).mark.resistance_mark === 3) {
+    if (EraChara.get(cid).talent.race === 9) {
       if (price >= 100000) {
         return 'rebel_matu_ge100k';
       } else {
@@ -109,7 +109,7 @@ function k0_route(cid, price) {
       }
     }
   } else if (EraChara.get(cid).talent.in_love) {
-    if (EraChara.get(cid).talent.race == 9) {
+    if (EraChara.get(cid).talent.race === 9) {
       if (price >= 1000000) {
         return 'love_matu_ge1m';
       } else if (price >= 500000) {
@@ -131,7 +131,7 @@ function k0_route(cid, price) {
       }
     }
   } else if (EraChara.get(cid).talent.lewd) {
-    if (EraChara.get(cid).talent.race == 9) {
+    if (EraChara.get(cid).talent.race === 9) {
       if (price >= 1000000) {
         return 'lewd_matu_ge1m';
       } else if (price >= 500000) {
@@ -153,7 +153,7 @@ function k0_route(cid, price) {
       }
     }
   } else {
-    if (EraChara.get(cid).talent.race == 9) {
+    if (EraChara.get(cid).talent.race === 9) {
       if (price >= 500000) {
         return 'normal_matu_ge500k';
       } else if (price >= 100000) {

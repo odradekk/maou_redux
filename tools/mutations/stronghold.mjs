@@ -923,7 +923,7 @@ export default [
   {
     desc: 'M6834 K4 出售口上绕过调教外事件上下文',
     file: 'ere/kojo/kojo-k4-stoic.js',
-    find: '  if (kojo_event.first_kiss_event == 6) {',
+    find: '  if (kojo_event.first_kiss_event === 6) {',
     replace: "  if ((era.get('tflag:13') || 0) == 6) {",
     tests: ['sale-chara'],
     engine: true, // 守护用例（sale-chara 的 K4 出售口上）在 .kojo 迁移后引擎门控
@@ -932,7 +932,7 @@ export default [
   {
     desc: 'M6835 K7 出售口上绕过调教外事件上下文',
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: '  if (kojo_event.first_kiss_event == 6) {',
+    find: '  if (kojo_event.first_kiss_event === 6) {',
     replace: "  if ((era.get('tflag:13') || 0) == 6) {",
     tests: ['sale-chara'],
     must_mention: 'K4/K7 在调教外从事件上下文取得出售事件码',

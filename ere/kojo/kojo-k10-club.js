@@ -100,20 +100,20 @@ async function handle_train() {
   const assi = era_flag.assi; // NO:ASSI（ere 角色 ID 直接对应）
   const assi_name = chara_name(assi); // %SAVESTR:ASSI%
   const master = 0; // MASTER 恒为角色 0（K1 kojo-k1-confident.js 先例）
-  const time_word = era_flag.time == 0 ? '今日' : '今夜'; // 「TIME == 0 ? 今日 # 今夜」三目（K7 先例，page-main-menu.js 的 TIME 惯例）
+  const time_word = era_flag.time === 0 ? '今日' : '今夜'; // 「TIME == 0 ? 今日 # 今夜」三目（K7 先例，page-main-menu.js 的 TIME 惯例）
 
   if ((era_flag.kojo_switch || 0) <= 0) {
     return 0;
   }
 
-  if (EraChara.get(target).talent.get(121) != 1) {
+  if (EraChara.get(target).talent.get(121) !== 1) {
     return 0;
   }
 
-  if (EraChara.get(target).cflag.get(201) == 0) {
+  if (EraChara.get(target).cflag.get(201) === 0) {
     era.drawLine();
 
-    if (EraChara.get(target).talent.get(314) == 9) {
+    if (EraChara.get(target).talent.get(314) === 9) {
       await k10_event_train_kojo['event-train-1']({ TARGET: target_name });
       // 的两项 → 按钮（正文不写 [编号]）
       era.printButton('- 直不起来。', 0); // （「-」属于正文）
@@ -126,9 +126,9 @@ async function handle_train() {
         }
         break;
       }
-      if (result0 == 0) {
+      if (result0 === 0) {
         await k10_event_train_kojo['event-train-2']({ TARGET: target_name });
-      } else if (result0 == 1) {
+      } else if (result0 === 1) {
         await k10_event_train_kojo['event-train-3']({ TARGET: target_name });
       }
       EraChara.get(target).cflag.set(201, 1);
@@ -150,9 +150,9 @@ async function handle_train() {
         }
         break;
       }
-      if (result1 == 0) {
+      if (result1 === 0) {
         await k10_event_train_kojo['event-train-5']({ TARGET: target_name });
-      } else if (result1 == 1) {
+      } else if (result1 === 1) {
         await k10_event_train_kojo['event-train-6']({ TARGET: target_name });
       }
     }
@@ -160,10 +160,10 @@ async function handle_train() {
     return 1;
   } else if (
     EraChara.get(target).cflag.get(201) < 5 &&
-    EraChara.get(target).cflag.get(370) == 0 &&
-    EraChara.get(target).talent.get(314) == 9 &&
-    EraChara.get(target).talent.get(85) == 0 &&
-    EraChara.get(target).talent.get(76) == 0
+    EraChara.get(target).cflag.get(370) === 0 &&
+    EraChara.get(target).talent.get(314) === 9 &&
+    EraChara.get(target).talent.get(85) === 0 &&
+    EraChara.get(target).talent.get(76) === 0
   ) {
     era.drawLine();
     await k10_event_train_kojo['event-train-7']({ TARGET: target_name });
@@ -172,7 +172,7 @@ async function handle_train() {
     return 1;
   } else if (
     EraChara.get(target).cflag.get(201) >= 1 &&
-    EraChara.get(target).cflag.get(650) == 1
+    EraChara.get(target).cflag.get(650) === 1
   ) {
     if (
       EraChara.get(target).talent.get(85) ||
@@ -197,7 +197,7 @@ async function handle_train() {
     return 1;
   } else if (
     EraChara.get(target).cflag.get(201) < 2 &&
-    EraChara.get(target).mark.get(2) == 1
+    EraChara.get(target).mark.get(2) === 1
   ) {
     era.drawLine();
     await k10_event_train_kojo['event-train-10']({
@@ -208,7 +208,7 @@ async function handle_train() {
     return 1;
   } else if (
     EraChara.get(target).cflag.get(201) < 3 &&
-    EraChara.get(target).mark.get(2) == 2
+    EraChara.get(target).mark.get(2) === 2
   ) {
     era.drawLine();
     await k10_event_train_kojo['event-train-11']({
@@ -219,8 +219,8 @@ async function handle_train() {
     return 1;
   } else if (
     EraChara.get(target).cflag.get(201) < 4 &&
-    EraChara.get(target).mark.get(2) == 3 &&
-    EraChara.get(target).talent.get(85) == 0
+    EraChara.get(target).mark.get(2) === 3 &&
+    EraChara.get(target).talent.get(85) === 0
   ) {
     era.drawLine();
     await k10_event_train_kojo['event-train-12']({ TARGET: target_name });
@@ -228,16 +228,16 @@ async function handle_train() {
     return 1;
   } else if (
     EraChara.get(target).cflag.get(201) < 5 &&
-    EraChara.get(target).talent.get(85) == 0 &&
-    EraChara.get(target).talent.get(76) == 1 &&
-    EraChara.get(target).talent.get(314) != 9
+    EraChara.get(target).talent.get(85) === 0 &&
+    EraChara.get(target).talent.get(76) === 1 &&
+    EraChara.get(target).talent.get(314) !== 9
   ) {
     era.drawLine();
     await k10_event_train_kojo['event-train-13']({
       TARGET: target_name,
       PLAYER: player_name,
     });
-    if (EraChara.get(target).talent.get(0) == 1) {
+    if (EraChara.get(target).talent.get(0) === 1) {
       await k10_event_train_kojo['event-train-14']({ TARGET: target_name });
     } else {
       await k10_event_train_kojo['event-train-15']({ TARGET: target_name });
@@ -245,25 +245,25 @@ async function handle_train() {
     EraChara.get(target).cflag.set(201, 5);
     return 1;
   } else if (
-    EraChara.get(target).talent.get(314) == 9 &&
+    EraChara.get(target).talent.get(314) === 9 &&
     EraChara.get(target).cflag.get(201) < 6 &&
-    EraChara.get(target).talent.get(85) == 0 &&
-    EraChara.get(target).talent.get(76) == 1
+    EraChara.get(target).talent.get(85) === 0 &&
+    EraChara.get(target).talent.get(76) === 1
   ) {
     era.drawLine();
 
-    if (EraChara.get(target).cflag.get(370) == 1) {
+    if (EraChara.get(target).cflag.get(370) === 1) {
       await k10_event_train_kojo['event-train-16']({ TARGET: target_name });
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         await k10_event_train_kojo['event-train-17']({ TARGET: target_name });
       } else {
         await k10_event_train_kojo['event-train-18']({ TARGET: target_name });
       }
       EraChara.get(target).cflag.set(201, 6);
       return 1;
-    } else if (EraChara.get(target).cflag.get(370) == 2) {
+    } else if (EraChara.get(target).cflag.get(370) === 2) {
       await k10_event_train_kojo['event-train-19']({ TARGET: target_name });
-      if (EraChara.get(target).talent.get(0) == 1) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         await k10_event_train_kojo['event-train-20']({ TARGET: target_name });
       } else {
         await k10_event_train_kojo['event-train-21']({ TARGET: target_name });
@@ -280,9 +280,9 @@ async function handle_train() {
     }
   } else if (
     EraChara.get(target).cflag.get(201) < 7 &&
-    EraChara.get(target).talent.get(85) == 1 &&
-    EraChara.get(target).talent.get(314) != 9 &&
-    EraChara.get(target).talent.get(76) == 0
+    EraChara.get(target).talent.get(85) === 1 &&
+    EraChara.get(target).talent.get(314) !== 9 &&
+    EraChara.get(target).talent.get(76) === 0
   ) {
     era.drawLine();
     await k10_event_train_kojo['event-train-23']({
@@ -292,21 +292,21 @@ async function handle_train() {
     EraChara.get(target).cflag.set(201, 7);
     return 1;
   } else if (
-    EraChara.get(target).talent.get(314) == 9 &&
+    EraChara.get(target).talent.get(314) === 9 &&
     EraChara.get(target).cflag.get(201) < 8 &&
-    EraChara.get(target).talent.get(85) == 1 &&
-    EraChara.get(target).talent.get(76) == 0
+    EraChara.get(target).talent.get(85) === 1 &&
+    EraChara.get(target).talent.get(76) === 0
   ) {
     era.drawLine();
 
-    if (EraChara.get(target).cflag.get(370) == 1) {
+    if (EraChara.get(target).cflag.get(370) === 1) {
       await k10_event_train_kojo['event-train-24']({
         TARGET: target_name,
         PLAYER: player_name,
       });
       EraChara.get(target).cflag.set(201, 8);
       return 1;
-    } else if (EraChara.get(target).cflag.get(370) == 2) {
+    } else if (EraChara.get(target).cflag.get(370) === 2) {
       await k10_event_train_kojo['event-train-25']({
         TARGET: target_name,
         PLAYER: player_name,
@@ -319,25 +319,25 @@ async function handle_train() {
       return 1;
     }
   } else if (
-    EraChara.get(target).talent.get(9) == 1 &&
+    EraChara.get(target).talent.get(9) === 1 &&
     EraChara.get(target).cflag.get(201) < 9
   ) {
     era.drawLine();
     await k10_event_train_kojo['event-train-27']({ TARGET: target_name });
     EraChara.get(target).cflag.set(201, 9);
     return 1;
-  } else if (EraChara.get(target).talent.get(9) == 1) {
+  } else if (EraChara.get(target).talent.get(9) === 1) {
     await k10_kojo2(); // 崩坏した場合は二回目以降へ
   } else if (era_flag.assi < 0) {
     await k10_kojo2(); // 助手なしは二回目以降へ
-  } else if (EraChara.get(master).talent.get(122) == 0) {
+  } else if (EraChara.get(master).talent.get(122) === 0) {
     await k10_kojo2(); // 你が男じゃなかったら二回目以降へ
-  } else if (assi == 20) {
+  } else if (assi === 20) {
     era.drawLine();
 
-    if (EraChara.get(target).cflag.get(202) == 0) {
+    if (EraChara.get(target).cflag.get(202) === 0) {
       if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).cflag.get(201) >= 5
       ) {
         await k10_event_train_kojo['event-train-28']({
@@ -347,7 +347,7 @@ async function handle_train() {
         });
         EraChara.get(target).cflag.set(202, 2);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).cflag.get(201) >= 5
       ) {
         await k10_event_train_kojo['event-train-29']({
@@ -369,18 +369,18 @@ async function handle_train() {
       // 同层混写：旧引擎的 && 与 || 同优先级、左结合，读作
       // `(三项 && ) || 淫乱`——`||` 之后没有 `&&`，两种读法同值。
       // 本文件另两处同形（202/203/204 三阶）。
-      (EraChara.get(target).cflag.get(202) == 1 &&
-        era_flag.kojo_switch == 2 &&
-        EraChara.get(target).talent.get(85) == 1) ||
-      EraChara.get(target).talent.get(76) == 1
+      (EraChara.get(target).cflag.get(202) === 1 &&
+        era_flag.kojo_switch === 2 &&
+        EraChara.get(target).talent.get(85) === 1) ||
+      EraChara.get(target).talent.get(76) === 1
     ) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await k10_event_train_kojo['event-train-31']({
           ASSISTANT: assi_name,
           TARGET: target_name,
         });
         EraChara.get(target).cflag.set(202, 2);
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await k10_event_train_kojo['event-train-32']({
           ASSISTANT: assi_name,
           TARGET: target_name,
@@ -389,16 +389,16 @@ async function handle_train() {
       }
       return 1;
     } else if (
-      EraChara.get(target).cflag.get(202) == 2 &&
-      era_flag.kojo_switch == 2
+      EraChara.get(target).cflag.get(202) === 2 &&
+      era_flag.kojo_switch === 2
     ) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await k10_event_train_kojo['event-train-33']({
           ASSISTANT: assi_name,
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await k10_event_train_kojo['event-train-34']({
           ASSISTANT: assi_name,
           TARGET: target_name,
@@ -412,12 +412,12 @@ async function handle_train() {
       });
       return 1;
     }
-  } else if (assi == 21) {
+  } else if (assi === 21) {
     era.drawLine();
 
-    if (EraChara.get(target).cflag.get(203) == 0) {
+    if (EraChara.get(target).cflag.get(203) === 0) {
       if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).cflag.get(201) >= 5
       ) {
         await k10_event_train_kojo['event-train-36']({
@@ -427,7 +427,7 @@ async function handle_train() {
         });
         EraChara.get(target).cflag.set(203, 2);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).cflag.get(201) >= 5
       ) {
         await k10_event_train_kojo['event-train-37']({
@@ -445,18 +445,18 @@ async function handle_train() {
       }
       return 1;
     } else if (
-      (EraChara.get(target).cflag.get(203) == 1 &&
-        era_flag.kojo_switch == 2 &&
-        EraChara.get(target).talent.get(85) == 1) ||
-      EraChara.get(target).talent.get(76) == 1
+      (EraChara.get(target).cflag.get(203) === 1 &&
+        era_flag.kojo_switch === 2 &&
+        EraChara.get(target).talent.get(85) === 1) ||
+      EraChara.get(target).talent.get(76) === 1
     ) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await k10_event_train_kojo['event-train-39']({
           ASSISTANT: assi_name,
           TARGET: target_name,
         });
         EraChara.get(target).cflag.set(203, 2);
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await k10_event_train_kojo['event-train-40']({
           TARGET: target_name,
           ASSISTANT: assi_name,
@@ -465,16 +465,16 @@ async function handle_train() {
       }
       return 1;
     } else if (
-      EraChara.get(target).cflag.get(203) == 2 &&
-      era_flag.kojo_switch == 2
+      EraChara.get(target).cflag.get(203) === 2 &&
+      era_flag.kojo_switch === 2
     ) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await k10_event_train_kojo['event-train-41']({
           TARGET: target_name,
           PLAYER: player_name,
           ASSISTANT: assi_name,
         });
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await k10_event_train_kojo['event-train-42']({
           ASSISTANT: assi_name,
           TARGET: target_name,
@@ -488,12 +488,12 @@ async function handle_train() {
       });
       return 1;
     }
-  } else if (assi == 22) {
+  } else if (assi === 22) {
     era.drawLine();
 
-    if (EraChara.get(target).cflag.get(204) == 0) {
+    if (EraChara.get(target).cflag.get(204) === 0) {
       if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).cflag.get(201) >= 5
       ) {
         await k10_event_train_kojo['event-train-44']({
@@ -503,7 +503,7 @@ async function handle_train() {
         });
         EraChara.get(target).cflag.set(204, 2);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).cflag.get(201) >= 5
       ) {
         await k10_event_train_kojo['event-train-45']({
@@ -523,12 +523,12 @@ async function handle_train() {
       }
       return 1;
     } else if (
-      (EraChara.get(target).cflag.get(204) == 1 &&
-        era_flag.kojo_switch == 2 &&
-        EraChara.get(target).talent.get(85) == 1) ||
-      EraChara.get(target).talent.get(76) == 1
+      (EraChara.get(target).cflag.get(204) === 1 &&
+        era_flag.kojo_switch === 2 &&
+        EraChara.get(target).talent.get(85) === 1) ||
+      EraChara.get(target).talent.get(76) === 1
     ) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await k10_event_train_kojo['event-train-47']({
           ASSISTANT: assi_name,
           TARGET: target_name,
@@ -536,7 +536,7 @@ async function handle_train() {
         });
 
         EraChara.get(target).cflag.set(204, 2);
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await k10_event_train_kojo['event-train-48']({
           PLAYER: player_name,
           ASSISTANT: assi_name,
@@ -546,16 +546,16 @@ async function handle_train() {
       }
       return 1;
     } else if (
-      EraChara.get(target).cflag.get(204) == 2 &&
-      era_flag.kojo_switch == 2
+      EraChara.get(target).cflag.get(204) === 2 &&
+      era_flag.kojo_switch === 2
     ) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await k10_event_train_kojo['event-train-49']({
           TARGET: target_name,
           ASSISTANT: assi_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await k10_event_train_kojo['event-train-50']({
           ASSISTANT: assi_name,
           TARGET: target_name,
@@ -584,29 +584,29 @@ async function k10_kojo2(rand) {
   const target_name = chara_name(target); // %SAVESTR:TARGET%
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   const glasses_word =
-    EraChara.get(target).cflag.get(41) == 83 ? '扶了扶眼镜' : '向这边转了过来'; // (CFLAG:42 == 83) ? 扶了扶眼镜 # 向这边转了过来
+    EraChara.get(target).cflag.get(41) === 83 ? '扶了扶眼镜' : '向这边转了过来'; // (CFLAG:42 == 83) ? 扶了扶眼镜 # 向这边转了过来
 
-  if (EraChara.get(target).talent.get(9) == 1 && era_flag.kojo_switch == 2) {
+  if (EraChara.get(target).talent.get(9) === 1 && era_flag.kojo_switch === 2) {
     era.drawLine();
     await k10_event_train_kojo['repeat-1']({ TARGET: target_name });
     return 1;
   } else if (
-    EraChara.get(target).mark.get(2) == 0 &&
-    era_flag.kojo_switch == 2
+    EraChara.get(target).mark.get(2) === 0 &&
+    era_flag.kojo_switch === 2
   ) {
     era.drawLine();
     await k10_event_train_kojo['repeat-2']({ TARGET: target_name });
     return 1;
   } else if (
-    EraChara.get(target).mark.get(2) == 1 &&
-    era_flag.kojo_switch == 2
+    EraChara.get(target).mark.get(2) === 1 &&
+    era_flag.kojo_switch === 2
   ) {
     era.drawLine();
     await k10_event_train_kojo['repeat-3']({ TARGET: target_name });
     return 1;
   } else if (
-    EraChara.get(target).mark.get(2) == 2 &&
-    era_flag.kojo_switch == 2
+    EraChara.get(target).mark.get(2) === 2 &&
+    era_flag.kojo_switch === 2
   ) {
     era.drawLine();
     await k10_event_train_kojo['repeat-4']({
@@ -615,14 +615,14 @@ async function k10_kojo2(rand) {
     });
     return 1;
   } else if (
-    EraChara.get(target).mark.get(2) == 3 &&
-    EraChara.get(target).talent.get(85) == 0 &&
-    EraChara.get(target).talent.get(76) == 0 &&
-    era_flag.kojo_switch == 2
+    EraChara.get(target).mark.get(2) === 3 &&
+    EraChara.get(target).talent.get(85) === 0 &&
+    EraChara.get(target).talent.get(76) === 0 &&
+    era_flag.kojo_switch === 2
   ) {
     era.drawLine();
 
-    if (EraChara.get(target).mark.get(3) == 3 && era_flag.kojo_switch == 2) {
+    if (EraChara.get(target).mark.get(3) === 3 && era_flag.kojo_switch === 2) {
       await k10_event_train_kojo['repeat-5']({
         TARGET: target_name,
         GLASSES_WORD: glasses_word,
@@ -632,33 +632,33 @@ async function k10_kojo2(rand) {
     }
     return 1;
   } else if (
-    EraChara.get(target).talent.get(76) == 1 &&
-    era_flag.kojo_switch == 2
+    EraChara.get(target).talent.get(76) === 1 &&
+    era_flag.kojo_switch === 2
   ) {
     era.drawLine();
 
-    if (era_flag.clothing_system != 0) {
+    if (era_flag.clothing_system !== 0) {
       if (
         !(
           EraChara.get(target).cflag.get(40) & 28 &&
-          EraChara.get(target).cflag.get(41) == 1
+          EraChara.get(target).cflag.get(41) === 1
         )
       ) {
         if (
           !(
             EraChara.get(target).cflag.get(40) & 28 &&
-            EraChara.get(target).cflag.get(41) == 101
+            EraChara.get(target).cflag.get(41) === 101
           )
         ) {
           if (
             EraChara.get(target).cflag.get(40) & 28 &&
-            EraChara.get(target).cflag.get(41) == 209
+            EraChara.get(target).cflag.get(41) === 209
           ) {
             await k10_event_train_kojo['repeat-7']({ TARGET: target_name });
             return 1;
           } else if (
             EraChara.get(target).cflag.get(40) & 28 &&
-            EraChara.get(target).cflag.get(41) == 203
+            EraChara.get(target).cflag.get(41) === 203
           ) {
             await k10_event_train_kojo['repeat-8']({
               TARGET: target_name,
@@ -667,7 +667,7 @@ async function k10_kojo2(rand) {
             return 1;
           } else if (
             EraChara.get(target).cflag.get(40) & 28 &&
-            EraChara.get(target).cflag.get(41) == 254
+            EraChara.get(target).cflag.get(41) === 254
           ) {
             await k10_event_train_kojo['repeat-9']({ TARGET: target_name });
             return 1;
@@ -676,18 +676,18 @@ async function k10_kojo2(rand) {
       }
     }
 
-    if (EraChara.get(target).talent.get(314) == 9) {
-      if (rand_n(3) == 0) {
+    if (EraChara.get(target).talent.get(314) === 9) {
+      if (rand_n(3) === 0) {
         await k10_event_train_kojo['repeat-10']({ TARGET: target_name });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k10_event_train_kojo['repeat-11']({ TARGET: target_name });
       } else {
         await k10_event_train_kojo['repeat-12']({ TARGET: target_name });
       }
     } else {
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k10_event_train_kojo['repeat-13']({ TARGET: target_name });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k10_event_train_kojo['repeat-14']({ TARGET: target_name });
       } else {
         await k10_event_train_kojo['repeat-15']({ TARGET: target_name });
@@ -695,33 +695,33 @@ async function k10_kojo2(rand) {
     }
     return 1;
   } else if (
-    EraChara.get(target).talent.get(85) == 1 &&
-    era_flag.kojo_switch == 2
+    EraChara.get(target).talent.get(85) === 1 &&
+    era_flag.kojo_switch === 2
   ) {
     era.drawLine();
 
-    if (era_flag.clothing_system != 0) {
+    if (era_flag.clothing_system !== 0) {
       if (
         !(
           EraChara.get(target).cflag.get(40) & 28 &&
-          EraChara.get(target).cflag.get(41) == 1
+          EraChara.get(target).cflag.get(41) === 1
         )
       ) {
         if (
           !(
             EraChara.get(target).cflag.get(40) & 28 &&
-            EraChara.get(target).cflag.get(41) == 101
+            EraChara.get(target).cflag.get(41) === 101
           )
         ) {
           if (
             EraChara.get(target).cflag.get(40) & 28 &&
-            EraChara.get(target).cflag.get(41) == 209
+            EraChara.get(target).cflag.get(41) === 209
           ) {
             await k10_event_train_kojo['repeat-16']({ TARGET: target_name });
             return 1;
           } else if (
             EraChara.get(target).cflag.get(40) & 28 &&
-            EraChara.get(target).cflag.get(41) == 203
+            EraChara.get(target).cflag.get(41) === 203
           ) {
             await k10_event_train_kojo['repeat-17']({
               TARGET: target_name,
@@ -730,7 +730,7 @@ async function k10_kojo2(rand) {
             return 1;
           } else if (
             EraChara.get(target).cflag.get(40) & 28 &&
-            EraChara.get(target).cflag.get(41) == 254
+            EraChara.get(target).cflag.get(41) === 254
           ) {
             await k10_event_train_kojo['repeat-18']({ TARGET: target_name });
             return 1;
@@ -739,10 +739,10 @@ async function k10_kojo2(rand) {
       }
     }
 
-    if (EraChara.get(target).talent.get(314) == 9) {
-      if (rand_n(3) == 0) {
+    if (EraChara.get(target).talent.get(314) === 9) {
+      if (rand_n(3) === 0) {
         await k10_event_train_kojo['repeat-19']({ TARGET: target_name });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k10_event_train_kojo['repeat-20']({ TARGET: target_name });
       } else {
         await k10_event_train_kojo['repeat-21']({
@@ -751,9 +751,9 @@ async function k10_kojo2(rand) {
         });
       }
     } else {
-      if (rand_n(3) == 0) {
+      if (rand_n(3) === 0) {
         await k10_event_train_kojo['repeat-22']({ TARGET: target_name });
-      } else if (rand_n(2) == 0) {
+      } else if (rand_n(2) === 0) {
         await k10_event_train_kojo['repeat-23']({ TARGET: target_name });
       } else {
         await k10_event_train_kojo['repeat-24']({
@@ -781,62 +781,62 @@ async function handle_end() {
     return 0;
   }
 
-  if (EraChara.get(target).talent.get(9) == 1 && era_flag.kojo_switch == 2) {
+  if (EraChara.get(target).talent.get(9) === 1 && era_flag.kojo_switch === 2) {
     era.drawLine();
     await k10_event_end_kojo['event-end-1']();
     return 1;
   } else if (
     EraChara.get(target).mark.get(2) <= 1 &&
-    EraChara.get(target).talent.get(76) == 0 &&
-    EraChara.get(target).talent.get(85) == 0
+    EraChara.get(target).talent.get(76) === 0 &&
+    EraChara.get(target).talent.get(85) === 0
   ) {
     era.drawLine();
     await k10_event_end_kojo['event-end-2']({ TARGET: target_name });
     return 1;
   } else if (
-    EraChara.get(target).mark.get(2) == 2 &&
-    EraChara.get(target).talent.get(76) == 0 &&
-    EraChara.get(target).talent.get(85) == 0
+    EraChara.get(target).mark.get(2) === 2 &&
+    EraChara.get(target).talent.get(76) === 0 &&
+    EraChara.get(target).talent.get(85) === 0
   ) {
     era.drawLine();
     await k10_event_end_kojo['event-end-3']({ TARGET: target_name });
     return 1;
   } else if (
-    EraChara.get(target).mark.get(2) == 3 &&
-    EraChara.get(target).talent.get(76) == 0 &&
-    EraChara.get(target).talent.get(85) == 0
+    EraChara.get(target).mark.get(2) === 3 &&
+    EraChara.get(target).talent.get(76) === 0 &&
+    EraChara.get(target).talent.get(85) === 0
   ) {
     era.drawLine();
 
-    if (EraChara.get(target).mark.get(3) == 3 && era_flag.kojo_switch == 2) {
+    if (EraChara.get(target).mark.get(3) === 3 && era_flag.kojo_switch === 2) {
       await k10_event_end_kojo['event-end-4']({ TARGET: target_name });
     } else {
       await k10_event_end_kojo['event-end-5']({ TARGET: target_name });
     }
     return 1;
   } else if (
-    EraChara.get(target).talent.get(76) == 1 &&
+    EraChara.get(target).talent.get(76) === 1 &&
     EraChara.get(target).base.get(0) >= 500
   ) {
     era.drawLine();
     await k10_event_end_kojo['event-end-6']({ TARGET: target_name });
     return 1;
   } else if (
-    EraChara.get(target).talent.get(76) == 1 &&
+    EraChara.get(target).talent.get(76) === 1 &&
     EraChara.get(target).base.get(0) <= 500
   ) {
     era.drawLine();
     await k10_event_end_kojo['event-end-7']({ TARGET: target_name });
     return 1;
   } else if (
-    EraChara.get(target).talent.get(85) == 1 &&
+    EraChara.get(target).talent.get(85) === 1 &&
     EraChara.get(target).base.get(0) >= 500
   ) {
     era.drawLine();
     await k10_event_end_kojo['event-end-8']({ TARGET: target_name });
     return 1;
   } else if (
-    EraChara.get(target).talent.get(85) == 1 &&
+    EraChara.get(target).talent.get(85) === 1 &&
     EraChara.get(target).base.get(0) <= 500
   ) {
     era.drawLine();
@@ -880,8 +880,8 @@ async function dog_kojo_10(rand) {
   const rand_n = rand ?? default_rand;
   const target = era_flag.target;
 
-  if (era_flag.selectcom == 0) {
-    if (EraChara.get(target).cflag.get(301) == 0) {
+  if (era_flag.selectcom === 0) {
+    if (EraChara.get(target).cflag.get(301) === 0) {
       if (EraChara.get(target).mark.get(2) >= 2) {
         await era.printAndWait('');
       } else {
@@ -891,38 +891,38 @@ async function dog_kojo_10(rand) {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(136) == 1 &&
-        (EraChara.get(target).cflag.get(301) <= 6 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(136) === 1 &&
+        (EraChara.get(target).cflag.get(301) <= 6 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(301, 7);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(301, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(301, 5);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(301, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 2 &&
-        (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 2 &&
+        (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(301, 3);
       } else if (
         EraChara.get(target).mark.get(2) <= 1 &&
-        (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(301, 2);
@@ -931,9 +931,9 @@ async function dog_kojo_10(rand) {
     }
   }
 
-  if (era_flag.selectcom == 1) {
-    if (EraChara.get(target).cflag.get(302) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
+  if (era_flag.selectcom === 1) {
+    if (EraChara.get(target).cflag.get(302) === 0) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
@@ -942,32 +942,32 @@ async function dog_kojo_10(rand) {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(136) == 1 &&
-        (EraChara.get(target).cflag.get(302) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(136) === 1 &&
+        (EraChara.get(target).cflag.get(302) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(302, 6);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(302, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(302, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(302, 3);
       } else if (
         EraChara.get(target).cflag.get(302) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(302, 2);
@@ -976,9 +976,9 @@ async function dog_kojo_10(rand) {
     }
   }
 
-  if (era_flag.selectcom == 5) {
-    if (EraChara.get(target).cflag.get(306) == 0) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+  if (era_flag.selectcom === 5) {
+    if (EraChara.get(target).cflag.get(306) === 0) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
@@ -987,32 +987,32 @@ async function dog_kojo_10(rand) {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(136) == 1 &&
-        (EraChara.get(target).cflag.get(306) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(136) === 1 &&
+        (EraChara.get(target).cflag.get(306) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(306, 6);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(306) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(306) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(306, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(306) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(306) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(306, 4);
       } else if (
         EraChara.get(target).abl.get(1) >= 3 &&
-        (EraChara.get(target).cflag.get(306) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(306) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(306, 3);
       } else if (
         EraChara.get(target).cflag.get(306) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(306, 2);
@@ -1021,28 +1021,28 @@ async function dog_kojo_10(rand) {
     }
   }
 
-  if (era_flag.selectcom == 6) {
+  if (era_flag.selectcom === 6) {
     if (
-      EraChara.get(target).cflag.get(307) == 0 &&
+      EraChara.get(target).cflag.get(307) === 0 &&
       kojo_event.first_kiss_event
     ) {
-      if (EraChara.get(target).talent.get(136) == 1) {
+      if (EraChara.get(target).talent.get(136) === 1) {
         await era.printAndWait('');
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait('');
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
       }
       EraChara.get(target).cflag.set(307, 1);
       return 0;
-    } else if (EraChara.get(target).cflag.get(307) == 0) {
-      if (EraChara.get(target).talent.get(136) == 1) {
+    } else if (EraChara.get(target).cflag.get(307) === 0) {
+      if (EraChara.get(target).talent.get(136) === 1) {
         await era.printAndWait('');
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait('');
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
@@ -1051,32 +1051,32 @@ async function dog_kojo_10(rand) {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(136) == 1 &&
-        (EraChara.get(target).cflag.get(307) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(136) === 1 &&
+        (EraChara.get(target).cflag.get(307) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(307, 6);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(307, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(307, 4);
       } else if (
         EraChara.get(target).abl.get(10) >= 2 &&
-        (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(307, 3);
       } else if (
         EraChara.get(target).cflag.get(307) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(307, 2);
@@ -1085,13 +1085,13 @@ async function dog_kojo_10(rand) {
     }
   }
 
-  if (era_flag.selectcom == 9) {
-    if (EraChara.get(target).cflag.get(310) == 0) {
-      if (EraChara.get(target).talent.get(136) == 1) {
+  if (era_flag.selectcom === 9) {
+    if (EraChara.get(target).cflag.get(310) === 0) {
+      if (EraChara.get(target).talent.get(136) === 1) {
         await era.printAndWait('');
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait('');
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
@@ -1100,32 +1100,32 @@ async function dog_kojo_10(rand) {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(136) == 1 &&
-        (EraChara.get(target).cflag.get(310) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(136) === 1 &&
+        (EraChara.get(target).cflag.get(310) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(310, 6);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(310, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(310, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(310, 3);
       } else if (
         EraChara.get(target).cflag.get(310) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(310, 2);
@@ -1134,24 +1134,24 @@ async function dog_kojo_10(rand) {
     }
   }
 
-  if (era_flag.selectcom == 21) {
-    if (EraChara.get(target).cflag.get(322) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(136) == 1) {
+  if (era_flag.selectcom === 21) {
+    if (EraChara.get(target).cflag.get(322) === 0) {
+      if (EraChara.get(target).talent.get(0) === 1) {
+        if (EraChara.get(target).talent.get(136) === 1) {
           await era.printAndWait('');
-        } else if (EraChara.get(target).talent.get(76) == 1) {
+        } else if (EraChara.get(target).talent.get(76) === 1) {
           await era.printAndWait('');
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       } else {
-        if (EraChara.get(target).talent.get(136) == 1) {
+        if (EraChara.get(target).talent.get(136) === 1) {
           await era.printAndWait('');
-        } else if (EraChara.get(target).talent.get(76) == 1) {
+        } else if (EraChara.get(target).talent.get(76) === 1) {
           await era.printAndWait('');
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
@@ -1161,57 +1161,57 @@ async function dog_kojo_10(rand) {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(136) == 1 &&
-        (EraChara.get(target).cflag.get(322) <= 6 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(136) === 1 &&
+        (EraChara.get(target).cflag.get(322) <= 6 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await era.printAndWait('');
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
         EraChara.get(target).cflag.set(322, 7);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await era.printAndWait('');
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
         EraChara.get(target).cflag.set(322, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await era.printAndWait('');
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
         EraChara.get(target).cflag.set(322, 5);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).mark.get(2) === 3 &&
         EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(322, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(322, 3);
       } else if (
         EraChara.get(target).cflag.get(322) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await era.printAndWait('');
 
@@ -1221,13 +1221,13 @@ async function dog_kojo_10(rand) {
     }
   }
 
-  if (era_flag.selectcom == 27) {
-    if (EraChara.get(target).cflag.get(328) == 0) {
-      if (EraChara.get(target).talent.get(136) == 1) {
+  if (era_flag.selectcom === 27) {
+    if (EraChara.get(target).cflag.get(328) === 0) {
+      if (EraChara.get(target).talent.get(136) === 1) {
         await era.printAndWait('');
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait('');
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
@@ -1236,53 +1236,53 @@ async function dog_kojo_10(rand) {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(136) == 1 &&
+        EraChara.get(target).talent.get(136) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
         EraChara.get(target).cflag.set(328, 7);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
         EraChara.get(target).cflag.set(328, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
         EraChara.get(target).cflag.set(328, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(328, 4);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(328, 3);
       } else if (
         EraChara.get(target).cflag.get(328) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(328, 2);
@@ -1291,11 +1291,11 @@ async function dog_kojo_10(rand) {
     }
   }
 
-  if (era_flag.selectcom == 30) {
-    if (EraChara.get(target).cflag.get(331) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
+  if (era_flag.selectcom === 30) {
+    if (EraChara.get(target).cflag.get(331) === 0) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait('');
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait('');
       } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
@@ -1306,54 +1306,54 @@ async function dog_kojo_10(rand) {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(136) == 1 &&
+        EraChara.get(target).talent.get(136) === 1 &&
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(331) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(331) <= 6 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
         EraChara.get(target).cflag.set(331, 7);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
         EraChara.get(target).cflag.set(331, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
         EraChara.get(target).cflag.set(331, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(331, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(331, 3);
       } else if (
         EraChara.get(target).cflag.get(331) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(331, 2);
@@ -1362,11 +1362,11 @@ async function dog_kojo_10(rand) {
     }
   }
 
-  if (era_flag.selectcom == 31) {
-    if (EraChara.get(target).cflag.get(332) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
+  if (era_flag.selectcom === 31) {
+    if (EraChara.get(target).cflag.get(332) === 0) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait('');
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait('');
       } else if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
@@ -1377,43 +1377,43 @@ async function dog_kojo_10(rand) {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(136) == 1 &&
+        EraChara.get(target).talent.get(136) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(332) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(332) <= 6 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 7);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(332) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(332) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 6);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(332) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(332) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch === 2)
       ) {
         era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch === 2)
       ) {
         era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 3);
       } else if (
         EraChara.get(target).cflag.get(332) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(332, 2);
@@ -1422,24 +1422,24 @@ async function dog_kojo_10(rand) {
     }
   }
 
-  if (era_flag.selectcom == 34) {
-    if (EraChara.get(target).cflag.get(335) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(136) == 1) {
+  if (era_flag.selectcom === 34) {
+    if (EraChara.get(target).cflag.get(335) === 0) {
+      if (EraChara.get(target).talent.get(0) === 1) {
+        if (EraChara.get(target).talent.get(136) === 1) {
           await era.printAndWait('');
-        } else if (EraChara.get(target).talent.get(76) == 1) {
+        } else if (EraChara.get(target).talent.get(76) === 1) {
           await era.printAndWait('');
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       } else {
-        if (EraChara.get(target).talent.get(136) == 1) {
+        if (EraChara.get(target).talent.get(136) === 1) {
           await era.printAndWait('');
-        } else if (EraChara.get(target).talent.get(76) == 1) {
+        } else if (EraChara.get(target).talent.get(76) === 1) {
           await era.printAndWait('');
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
@@ -1449,70 +1449,70 @@ async function dog_kojo_10(rand) {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(136) == 1 &&
-        (EraChara.get(target).cflag.get(335) <= 6 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(136) === 1 &&
+        (EraChara.get(target).cflag.get(335) <= 6 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await era.printAndWait('');
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
         EraChara.get(target).cflag.set(335, 7);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(4) == 0) {
+        if (rand_n(4) === 0) {
           await era.printAndWait('');
-        } else if (rand_n(3) == 0) {
+        } else if (rand_n(3) === 0) {
           await era.printAndWait('');
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
         EraChara.get(target).cflag.set(335, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(4) == 0) {
+        if (rand_n(4) === 0) {
           era.println();
-        } else if (rand_n(3) == 0) {
+        } else if (rand_n(3) === 0) {
           await era.printAndWait('');
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
         EraChara.get(target).cflag.set(335, 5);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).mark.get(2) === 3 &&
         EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(4) == 0) {
+        if (rand_n(4) === 0) {
           await era.printAndWait('');
-        } else if (rand_n(3) == 0) {
+        } else if (rand_n(3) === 0) {
           await era.printAndWait('');
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
         EraChara.get(target).cflag.set(335, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch === 2)
       ) {
         era.println();
         await era.printAndWait('');
         EraChara.get(target).cflag.set(335, 3);
       } else if (
         EraChara.get(target).cflag.get(335) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(335, 2);
@@ -1521,8 +1521,8 @@ async function dog_kojo_10(rand) {
     }
   }
 
-  if (era_flag.selectcom == 37) {
-    if (EraChara.get(target).cflag.get(338) == 0) {
+  if (era_flag.selectcom === 37) {
+    if (EraChara.get(target).cflag.get(338) === 0) {
       if (EraChara.get(target).abl.get(16) >= 3) {
         await era.printAndWait('');
       } else {
@@ -1532,35 +1532,35 @@ async function dog_kojo_10(rand) {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(136) == 1 &&
+        EraChara.get(target).talent.get(136) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(338) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(338) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(338, 6);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(338, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch === 2)
       ) {
         era.println();
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(338, 3);
       } else if (
         EraChara.get(target).cflag.get(338) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(338, 2);
@@ -1569,13 +1569,13 @@ async function dog_kojo_10(rand) {
     }
   }
 
-  if (era_flag.selectcom == 43 && EraChara.get(target).tequip.get(43)) {
-    if (EraChara.get(target).cflag.get(344) == 0) {
-      if (EraChara.get(target).talent.get(136) == 1) {
+  if (era_flag.selectcom === 43 && EraChara.get(target).tequip.get(43)) {
+    if (EraChara.get(target).cflag.get(344) === 0) {
+      if (EraChara.get(target).talent.get(136) === 1) {
         await era.printAndWait('');
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         await era.printAndWait('');
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await era.printAndWait('');
       } else {
         await era.printAndWait('');
@@ -1584,60 +1584,60 @@ async function dog_kojo_10(rand) {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(136) == 1 &&
-        (EraChara.get(target).cflag.get(344) <= 9 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(136) === 1 &&
+        (EraChara.get(target).cflag.get(344) <= 9 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(344, 10);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(344) <= 8 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(344) <= 8 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(344, 9);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(344) <= 7 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(344) <= 7 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(344, 8);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(344) <= 6 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(344) <= 6 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(344, 7);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(344) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(344) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(344, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(344) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(344) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(344, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(344) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(344) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(344, 4);
       } else if (
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(344) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(344) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(344, 3);
       } else if (
         EraChara.get(target).cflag.get(344) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await era.printAndWait('');
         EraChara.get(target).cflag.set(344, 2);
@@ -1645,30 +1645,30 @@ async function dog_kojo_10(rand) {
       return 0;
     }
   } else if (
-    era_flag.selectcom == 43 &&
-    EraChara.get(target).tequip.get(43) == 0
+    era_flag.selectcom === 43 &&
+    EraChara.get(target).tequip.get(43) === 0
   ) {
     if (
-      EraChara.get(target).talent.get(136) == 1 &&
-      (EraChara.get(target).cflag.get(338) < 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(136) === 1 &&
+      (EraChara.get(target).cflag.get(338) < 3 || era_flag.kojo_switch === 2)
     ) {
       await era.printAndWait('');
       EraChara.get(target).cflag.set(444, 4);
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(338) < 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(338) < 3 || era_flag.kojo_switch === 2)
     ) {
       await era.printAndWait('');
       EraChara.get(target).cflag.set(444, 3);
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      (EraChara.get(target).cflag.get(338) < 2 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(85) === 1 &&
+      (EraChara.get(target).cflag.get(338) < 2 || era_flag.kojo_switch === 2)
     ) {
       await era.printAndWait('');
       EraChara.get(target).cflag.set(444, 2);
     } else if (
       EraChara.get(target).cflag.get(444) < 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       await era.printAndWait('');
       EraChara.get(target).cflag.set(444, 1);
@@ -1676,14 +1676,14 @@ async function dog_kojo_10(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 56) {
-    if (EraChara.get(target).cflag.get(357) == 0) {
+  if (era_flag.selectcom === 56) {
+    if (EraChara.get(target).cflag.get(357) === 0) {
       if (EraChara.get(target).tequip.get(53)) {
-        if (EraChara.get(target).talent.get(136) == 1) {
+        if (EraChara.get(target).talent.get(136) === 1) {
           await era.printAndWait('');
-        } else if (EraChara.get(target).talent.get(76) == 1) {
+        } else if (EraChara.get(target).talent.get(76) === 1) {
           await era.printAndWait('');
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
@@ -1694,29 +1694,29 @@ async function dog_kojo_10(rand) {
     } else {
       if (EraChara.get(target).tequip.get(53)) {
         if (
-          EraChara.get(target).talent.get(136) == 1 &&
+          EraChara.get(target).talent.get(136) === 1 &&
           (EraChara.get(target).cflag.get(357) <= 4 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await era.printAndWait('');
           EraChara.get(target).cflag.set(357, 5);
         } else if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           (EraChara.get(target).cflag.get(357) <= 3 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await era.printAndWait('');
           EraChara.get(target).cflag.set(357, 4);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           (EraChara.get(target).cflag.get(357) <= 2 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await era.printAndWait('');
           EraChara.get(target).cflag.set(357, 3);
         } else if (
           EraChara.get(target).cflag.get(357) <= 1 ||
-          era_flag.kojo_switch == 2
+          era_flag.kojo_switch === 2
         ) {
           await era.printAndWait('');
           EraChara.get(target).cflag.set(357, 2);
@@ -1752,7 +1752,7 @@ async function kojo_message_palamcng_10(rand) {
     return 0;
   }
 
-  if (EraChara.get(target).talent.get(9) == 1) {
+  if (EraChara.get(target).talent.get(9) === 1) {
     return 0;
   }
 
@@ -1771,15 +1771,15 @@ async function kojo_message_palamcng_10(rand) {
   const P1 =
     EraChara.get(target).param.get(3) + EraChara.get(target).delta.get(3);
 
-  if (P1 > PALAMLV[2] && EraChara.get(target).cflag.get(221) == 0) {
-    if (EraChara.get(target).talent.get(85) == 1) {
-      if (era_flag.selectcom == 50) {
+  if (P1 > PALAMLV[2] && EraChara.get(target).cflag.get(221) === 0) {
+    if (EraChara.get(target).talent.get(85) === 1) {
+      if (era_flag.selectcom === 50) {
         await k10_palamcng_kojo['palamcng-1']();
       } else {
         await k10_palamcng_kojo['palamcng-2']();
       }
     } else {
-      if (era_flag.selectcom == 50) {
+      if (era_flag.selectcom === 50) {
         await k10_palamcng_kojo['palamcng-3']();
       } else {
         await k10_palamcng_kojo['palamcng-4']();
@@ -1790,15 +1790,15 @@ async function kojo_message_palamcng_10(rand) {
 
   const P2 =
     EraChara.get(target).param.get(5) + EraChara.get(target).delta.get(5);
-  if (P2 > PALAMLV[2] && EraChara.get(target).cflag.get(222) == 0) {
-    if (EraChara.get(target).talent.get(85) == 1) {
-      if (era_flag.selectcom == 51) {
+  if (P2 > PALAMLV[2] && EraChara.get(target).cflag.get(222) === 0) {
+    if (EraChara.get(target).talent.get(85) === 1) {
+      if (era_flag.selectcom === 51) {
         await k10_palamcng_kojo['palamcng-5']();
       } else {
         await k10_palamcng_kojo['palamcng-6']({ TARGET: target_name });
       }
     } else {
-      if (era_flag.selectcom == 51) {
+      if (era_flag.selectcom === 51) {
         await k10_palamcng_kojo['palamcng-7']();
       } else {
         await k10_palamcng_kojo['palamcng-8']({ TARGET: target_name });
@@ -1809,8 +1809,8 @@ async function kojo_message_palamcng_10(rand) {
 
   const P3 =
     EraChara.get(target).param.get(8) + EraChara.get(target).delta.get(8);
-  if (P3 > PALAMLV[2] && EraChara.get(target).cflag.get(223) == 0) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+  if (P3 > PALAMLV[2] && EraChara.get(target).cflag.get(223) === 0) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       await k10_palamcng_kojo['palamcng-9']();
     } else {
       await k10_palamcng_kojo['palamcng-10']();
@@ -1820,8 +1820,8 @@ async function kojo_message_palamcng_10(rand) {
 
   const P4 =
     EraChara.get(target).param.get(10) + EraChara.get(target).delta.get(10);
-  if (P4 > PALAMLV[2] && EraChara.get(target).cflag.get(224) == 0) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+  if (P4 > PALAMLV[2] && EraChara.get(target).cflag.get(224) === 0) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       await k10_palamcng_kojo['palamcng-11']();
     } else {
       await k10_palamcng_kojo['palamcng-12']();
@@ -1831,9 +1831,9 @@ async function kojo_message_palamcng_10(rand) {
 
   if (
     EraChara.get(target).nowex.get(0) > 0 &&
-    EraChara.get(target).cflag.get(225) == 0
+    EraChara.get(target).cflag.get(225) === 0
   ) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       await k10_palamcng_kojo['palamcng-13']({
         TARGET: target_name,
         PLAYER: player_name,
@@ -1849,11 +1849,11 @@ async function kojo_message_palamcng_10(rand) {
 
   if (
     EraChara.get(target).nowex.get(1) > 0 &&
-    EraChara.get(target).cflag.get(226) == 0
+    EraChara.get(target).cflag.get(226) === 0
   ) {
-    if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).talent.get(76) === 1) {
       await k10_palamcng_kojo['palamcng-15']({ TARGET: target_name });
-    } else if (EraChara.get(target).talent.get(85) == 1) {
+    } else if (EraChara.get(target).talent.get(85) === 1) {
       await k10_palamcng_kojo['palamcng-16']({ TARGET: target_name });
     } else {
       await k10_palamcng_kojo['palamcng-17']({ TARGET: target_name });
@@ -1861,30 +1861,30 @@ async function kojo_message_palamcng_10(rand) {
     EraChara.get(target).cflag.set(226, 1);
   } else if (
     EraChara.get(target).nowex.get(1) > 0 &&
-    EraChara.get(target).cflag.get(226) == 1
+    EraChara.get(target).cflag.get(226) === 1
   ) {
-    if (EraChara.get(target).talent.get(76) == 1 && era_tflag.get(60) == 1) {
+    if (EraChara.get(target).talent.get(76) === 1 && era_tflag.get(60) === 1) {
       await k10_palamcng_kojo['palamcng-18']({ TARGET: target_name });
     } else if (
-      EraChara.get(target).talent.get(85) == 1 &&
-      era_tflag.get(60) == 1
+      EraChara.get(target).talent.get(85) === 1 &&
+      era_tflag.get(60) === 1
     ) {
       await k10_palamcng_kojo['palamcng-19']({
         TARGET: target_name,
         PLAYER: player_name,
       });
-    } else if (era_tflag.get(60) == 1) {
+    } else if (era_tflag.get(60) === 1) {
       await k10_palamcng_kojo['palamcng-20']({ TARGET: target_name });
     }
   }
 
   if (
     EraChara.get(target).nowex.get(2) > 0 &&
-    EraChara.get(target).cflag.get(227) == 0
+    EraChara.get(target).cflag.get(227) === 0
   ) {
-    if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).talent.get(76) === 1) {
       await k10_palamcng_kojo['palamcng-21']({ TARGET: target_name });
-    } else if (EraChara.get(target).talent.get(85) == 1) {
+    } else if (EraChara.get(target).talent.get(85) === 1) {
       await k10_palamcng_kojo['palamcng-22']({ TARGET: target_name });
     } else {
       await k10_palamcng_kojo['palamcng-23']({ TARGET: target_name });
@@ -1892,11 +1892,11 @@ async function kojo_message_palamcng_10(rand) {
     EraChara.get(target).cflag.set(227, 1);
   } else if (
     EraChara.get(target).nowex.get(2) > 0 &&
-    EraChara.get(target).cflag.get(227) == 1
+    EraChara.get(target).cflag.get(227) === 1
   ) {
-    if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).talent.get(76) === 1) {
       await k10_palamcng_kojo['palamcng-24']({ TARGET: target_name });
-    } else if (EraChara.get(target).talent.get(85) == 1) {
+    } else if (EraChara.get(target).talent.get(85) === 1) {
       await k10_palamcng_kojo['palamcng-25']({ TARGET: target_name });
     } else {
       await k10_palamcng_kojo['palamcng-26']({ TARGET: target_name });
@@ -1905,9 +1905,9 @@ async function kojo_message_palamcng_10(rand) {
 
   if (
     EraChara.get(target).nowex.get(3) > 0 &&
-    EraChara.get(target).cflag.get(228) == 0
+    EraChara.get(target).cflag.get(228) === 0
   ) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       await k10_palamcng_kojo['palamcng-27']({ TARGET: target_name });
     } else {
       await k10_palamcng_kojo['palamcng-28']({ TARGET: target_name });
@@ -1919,31 +1919,31 @@ async function kojo_message_palamcng_10(rand) {
   const discomfort_delta =
     EraChara.get(target).delta.get(11) + EraChara.get(target).delta.get(12);
 
-  if (era_tflag.get(3) == 1 && EraChara.get(target).cflag.get(229) == 0) {
-    if (era_tflag.get(20) == 1) {
+  if (era_tflag.get(3) === 1 && EraChara.get(target).cflag.get(229) === 0) {
+    if (era_tflag.get(20) === 1) {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (discomfort_delta < 500 || era_tflag.get(150) == 1)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (discomfort_delta < 500 || era_tflag.get(150) === 1)
       ) {
         await k10_palamcng_kojo['palamcng-29']({ TARGET: target_name });
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (discomfort_delta < 500 || era_tflag.get(150) == 1)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (discomfort_delta < 500 || era_tflag.get(150) === 1)
       ) {
         await k10_palamcng_kojo['palamcng-30']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (discomfort_delta < 500 || era_tflag.get(150) == 1) {
+      } else if (discomfort_delta < 500 || era_tflag.get(150) === 1) {
         await k10_palamcng_kojo['palamcng-31']({
           TARGET: target_name,
           PLAYER: player_name,
         });
       }
     } else {
-      if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await k10_palamcng_kojo['palamcng-32']({ TARGET: target_name });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await k10_palamcng_kojo['palamcng-33']({ TARGET: target_name });
       } else {
         await k10_palamcng_kojo['palamcng-34']({ TARGET: target_name });
@@ -1981,7 +1981,7 @@ async function kojo_message_markcng_10(rand) {
     return 0;
   }
 
-  if (EraChara.get(target).talent.get(9) == 1) {
+  if (EraChara.get(target).talent.get(9) === 1) {
     return 0;
   }
 
@@ -1989,8 +1989,8 @@ async function kojo_message_markcng_10(rand) {
     return 0;
   }
 
-  if (era_tflag.get(22) == 3 && EraChara.get(target).cflag.get(297) == 0) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+  if (era_tflag.get(22) === 3 && EraChara.get(target).cflag.get(297) === 0) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       await k10_markcng_kojo['markcng-1']({ TARGET: target_name });
     } else {
       await k10_markcng_kojo['markcng-2']({ TARGET: target_name });
@@ -1998,8 +1998,8 @@ async function kojo_message_markcng_10(rand) {
     EraChara.get(target).cflag.set(297, 1);
   }
 
-  if (era_tflag.get(23) == 3 && EraChara.get(target).cflag.get(298) == 0) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+  if (era_tflag.get(23) === 3 && EraChara.get(target).cflag.get(298) === 0) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       await k10_markcng_kojo['markcng-3']({ TARGET: target_name });
     } else {
       await k10_markcng_kojo['markcng-4']({ TARGET: target_name });
@@ -2007,13 +2007,13 @@ async function kojo_message_markcng_10(rand) {
     EraChara.get(target).cflag.set(298, 1);
   }
 
-  if (era_tflag.get(24) == 3 && EraChara.get(target).cflag.get(299) == 0) {
+  if (era_tflag.get(24) === 3 && EraChara.get(target).cflag.get(299) === 0) {
     await k10_markcng_kojo['markcng-5']({ TARGET: target_name });
     EraChara.get(target).cflag.set(299, 1);
   }
 
-  if (era_tflag.get(21) == 3 && EraChara.get(target).cflag.get(300) == 0) {
-    if (EraChara.get(target).talent.get(85) == 1) {
+  if (era_tflag.get(21) === 3 && EraChara.get(target).cflag.get(300) === 0) {
+    if (EraChara.get(target).talent.get(85) === 1) {
       await k10_markcng_kojo['markcng-6']({ TARGET: target_name });
     } else {
       await k10_markcng_kojo['markcng-7']();
@@ -2044,8 +2044,8 @@ async function self_kojo_k10(ctx, rand) {
 
   void rand_n;
 
-  if (kojo_event.first_kiss_event == 1) {
-    if (EraChara.get(target).talent.get(9) == 1) {
+  if (kojo_event.first_kiss_event === 1) {
+    if (EraChara.get(target).talent.get(9) === 1) {
       await k10_self_kojo['self-1']({ TARGET: target_name });
     } else if (EraChara.get(target).cflag.get(657) >= 1) {
       // CFLAG:657 -= 1（NTR 调教后自慰计数递减）
@@ -2060,13 +2060,13 @@ async function self_kojo_k10(ctx, rand) {
       await k10_self_kojo['self-2']({ MASTER: master_name });
 
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).talent.get(74) == 1
+        EraChara.get(target).talent.get(76) === 1 &&
+        EraChara.get(target).talent.get(74) === 1
       ) {
         await k10_self_kojo['self-3']({ TARGET: target_name });
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(74) == 1
+        EraChara.get(target).talent.get(85) === 1 &&
+        EraChara.get(target).talent.get(74) === 1
       ) {
         await k10_self_kojo['self-4']({ TARGET: target_name });
       } else if (EraChara.get(target).talent.get(76)) {
@@ -2082,22 +2082,22 @@ async function self_kojo_k10(ctx, rand) {
         await k10_self_kojo['self-8']({ TARGET: target_name });
       }
 
-      if (EraChara.get(target).cflag.get(657) == 0) {
+      if (EraChara.get(target).cflag.get(657) === 0) {
         era.println();
         await k10_self_kojo['self-9']({ TARGET: target_name });
       }
-    } else if (Q == 1) {
+    } else if (Q === 1) {
       await k10_self_kojo['self-10']({
         TARGET: target_name,
         ASSISTANT: assi_name,
       });
-    } else if (Q == 2) {
+    } else if (Q === 2) {
       await k10_self_kojo['self-11']({ TARGET: target_name });
     } else {
       if (
         EraChara.get(target).talent.get(76) &&
-        EraChara.get(target).talent.get(74) == 1 &&
-        (EraChara.get(target).cflag.get(261) < 6 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(74) === 1 &&
+        (EraChara.get(target).cflag.get(261) < 6 || era_flag.kojo_switch === 2)
       ) {
         await k10_self_kojo['self-12']({ TARGET: target_name });
         await era.printAndWait(
@@ -2108,8 +2108,8 @@ async function self_kojo_k10(ctx, rand) {
         EraChara.get(target).cflag.set(261, 7);
       } else if (
         EraChara.get(target).talent.get(85) &&
-        EraChara.get(target).talent.get(74) == 1 &&
-        (EraChara.get(target).cflag.get(261) < 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(74) === 1 &&
+        (EraChara.get(target).cflag.get(261) < 5 || era_flag.kojo_switch === 2)
       ) {
         await k10_self_kojo['self-14']();
         await era.printAndWait(
@@ -2120,13 +2120,13 @@ async function self_kojo_k10(ctx, rand) {
         EraChara.get(target).cflag.set(261, 6);
       } else if (
         EraChara.get(target).talent.get(76) &&
-        (EraChara.get(target).cflag.get(261) < 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(261) < 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_self_kojo['self-16']({ TARGET: target_name });
         EraChara.get(target).cflag.set(261, 5);
       } else if (
         EraChara.get(target).talent.get(85) &&
-        (EraChara.get(target).cflag.get(261) < 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(261) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_self_kojo['self-17']();
         await era.printAndWait(
@@ -2136,20 +2136,20 @@ async function self_kojo_k10(ctx, rand) {
         await k10_self_kojo['self-18']();
         EraChara.get(target).cflag.set(261, 4);
       } else if (
-        EraChara.get(target).talent.get(74) == 1 &&
-        (EraChara.get(target).cflag.get(261) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(74) === 1 &&
+        (EraChara.get(target).cflag.get(261) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_self_kojo['self-19']({ TARGET: target_name });
         EraChara.get(target).cflag.set(261, 3);
       } else if (
         EraChara.get(target).abl.get(31) >= 3 &&
-        (EraChara.get(target).cflag.get(261) < 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(261) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_self_kojo['self-20']({ TARGET: target_name });
         EraChara.get(target).cflag.set(261, 2);
       } else if (
         EraChara.get(target).cflag.get(261) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_self_kojo['self-21']();
         EraChara.get(target).cflag.set(261, 1);
@@ -2157,15 +2157,15 @@ async function self_kojo_k10(ctx, rand) {
     }
   }
 
-  if (kojo_event.first_kiss_event == 2) {
-    if (EraChara.get(target).talent.get(9) == 1) {
+  if (kojo_event.first_kiss_event === 2) {
+    if (EraChara.get(target).talent.get(9) === 1) {
       await k10_self_kojo['self-22']({
         ASSISTANT: assi_name,
         TARGET: target_name,
       });
     } else if (
       EraChara.get(target).talent.get(76) &&
-      (EraChara.get(target).cflag.get(262) < 5 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(262) < 5 || era_flag.kojo_switch === 2)
     ) {
       await k10_self_kojo['self-23']({
         TARGET: target_name,
@@ -2174,7 +2174,7 @@ async function self_kojo_k10(ctx, rand) {
       EraChara.get(target).cflag.set(262, 5);
     } else if (
       EraChara.get(target).talent.get(85) &&
-      (EraChara.get(target).cflag.get(262) < 4 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(262) < 4 || era_flag.kojo_switch === 2)
     ) {
       await k10_self_kojo['self-24']({
         TARGET: target_name,
@@ -2183,7 +2183,7 @@ async function self_kojo_k10(ctx, rand) {
       EraChara.get(target).cflag.set(262, 4);
     } else if (
       EraChara.get(target).abl.get(33) >= 3 &&
-      (EraChara.get(target).cflag.get(262) < 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(262) < 3 || era_flag.kojo_switch === 2)
     ) {
       await k10_self_kojo['self-25']({
         TARGET: target_name,
@@ -2192,7 +2192,7 @@ async function self_kojo_k10(ctx, rand) {
       EraChara.get(target).cflag.set(262, 3);
     } else if (
       EraChara.get(target).abl.get(22) >= 3 &&
-      (EraChara.get(target).cflag.get(262) < 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(262) < 2 || era_flag.kojo_switch === 2)
     ) {
       await k10_self_kojo['self-26']({
         TARGET: target_name,
@@ -2201,7 +2201,7 @@ async function self_kojo_k10(ctx, rand) {
       EraChara.get(target).cflag.set(262, 2);
     } else if (
       EraChara.get(target).cflag.get(262) < 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       await k10_self_kojo['self-27']({
         TARGET: target_name,
@@ -2211,12 +2211,12 @@ async function self_kojo_k10(ctx, rand) {
     }
   }
 
-  if (kojo_event.first_kiss_event == 3) {
-    if (EraChara.get(target).talent.get(9) == 1) {
+  if (kojo_event.first_kiss_event === 3) {
+    if (EraChara.get(target).talent.get(9) === 1) {
       await k10_self_kojo['self-28']({ TARGET: target_name });
     } else if (
-      EraChara.get(target).talent.get(76) == 1 &&
-      (EraChara.get(target).cflag.get(263) < 3 || era_flag.kojo_switch == 2)
+      EraChara.get(target).talent.get(76) === 1 &&
+      (EraChara.get(target).cflag.get(263) < 3 || era_flag.kojo_switch === 2)
     ) {
       await k10_self_kojo['self-29']({
         TARGET: target_name,
@@ -2225,7 +2225,7 @@ async function self_kojo_k10(ctx, rand) {
       EraChara.get(target).cflag.set(263, 3);
     } else if (
       EraChara.get(target).talent.get(85) &&
-      (EraChara.get(target).cflag.get(263) < 3 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(263) < 3 || era_flag.kojo_switch === 2)
     ) {
       await k10_self_kojo['self-30']({
         TARGET: target_name,
@@ -2234,7 +2234,7 @@ async function self_kojo_k10(ctx, rand) {
       EraChara.get(target).cflag.set(263, 3);
     } else if (
       EraChara.get(target).abl.get(16) >= 5 &&
-      (EraChara.get(target).cflag.get(263) < 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(263) < 2 || era_flag.kojo_switch === 2)
     ) {
       await k10_self_kojo['self-31']({
         TARGET: target_name,
@@ -2243,17 +2243,17 @@ async function self_kojo_k10(ctx, rand) {
       EraChara.get(target).cflag.set(263, 2);
     } else if (
       EraChara.get(target).cflag.get(263) < 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       await k10_self_kojo['self-32']();
       EraChara.get(target).cflag.set(263, 1);
     }
   }
 
-  if (kojo_event.first_kiss_event == 4) {
+  if (kojo_event.first_kiss_event === 4) {
     if (
       EraChara.get(target).abl.get(2) >= 4 &&
-      (EraChara.get(target).cflag.get(264) < 2 || era_flag.kojo_switch == 2)
+      (EraChara.get(target).cflag.get(264) < 2 || era_flag.kojo_switch === 2)
     ) {
       await k10_self_kojo['self-33']({
         TARGET: target_name,
@@ -2265,7 +2265,7 @@ async function self_kojo_k10(ctx, rand) {
       EraChara.get(target).cflag.set(264, 2);
     } else if (
       EraChara.get(target).cflag.get(264) < 1 ||
-      era_flag.kojo_switch == 2
+      era_flag.kojo_switch === 2
     ) {
       await k10_self_kojo['self-34']({
         PLAYER: player_name,
@@ -2279,11 +2279,11 @@ async function self_kojo_k10(ctx, rand) {
     }
   }
 
-  if (kojo_event.first_kiss_event == 5) {
-    if (EraChara.get(target).cflag.get(265) < 1 || era_flag.kojo_switch == 2) {
+  if (kojo_event.first_kiss_event === 5) {
+    if (EraChara.get(target).cflag.get(265) < 1 || era_flag.kojo_switch === 2) {
       if (
-        EraChara.get(target).talent.get(9) == 1 &&
-        (EraChara.get(target).cflag.get(265) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(9) === 1 &&
+        (EraChara.get(target).cflag.get(265) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_self_kojo['self-35']({
           TARGET: target_name,
@@ -2297,13 +2297,13 @@ async function self_kojo_k10(ctx, rand) {
     }
   }
 
-  if (kojo_event.first_kiss_event == 6) {
+  if (kojo_event.first_kiss_event === 6) {
     if (
       EraChara.get(target).talent.get(85) &&
       EraChara.get(target).mark.get(3) < 3
     ) {
       await k10_self_kojo['self-37']({ TARGET: target_name });
-    } else if (EraChara.get(target).mark.get(3) == 3) {
+    } else if (EraChara.get(target).mark.get(3) === 3) {
       await k10_self_kojo['self-38']({ TARGET: target_name });
     } else if (EraChara.get(target).talent.get(76)) {
       await k10_self_kojo['self-39']({ TARGET: target_name });
@@ -2311,7 +2311,7 @@ async function self_kojo_k10(ctx, rand) {
       await k10_self_kojo['self-40']();
     }
     era.println();
-    if (EraChara.get(target).talent.get(122) != 1) {
+    if (EraChara.get(target).talent.get(122) !== 1) {
       await sell_maturo_k0(target, {
         rand,
         price: ctx.sale_price || undefined,
@@ -2319,83 +2319,83 @@ async function self_kojo_k10(ctx, rand) {
     }
   }
 
-  if (kojo_event.first_kiss_event == 11) {
+  if (kojo_event.first_kiss_event === 11) {
     const cstr2 = EraChara.get(target).cstr.get(2); // %CSTR:2%（孩子生父的自定义称呼，K3 先例）
-    if (EraChara.get(target).cflag.get(271) == 0) {
-      if (EraChara.get(target).talent.get(9) == 1) {
+    if (EraChara.get(target).cflag.get(271) === 0) {
+      if (EraChara.get(target).talent.get(9) === 1) {
         await k10_self_kojo['self-41']({ TARGET: target_name });
       } else if (
         EraChara.get(target).talent.get(85) &&
-        EraChara.get(target).cflag.get(102) == 1
+        EraChara.get(target).cflag.get(102) === 1
       ) {
         await k10_self_kojo['self-42']({
           TARGET: target_name,
           MASTER: master_name,
         });
-      } else if (EraChara.get(target).cflag.get(102) == 2) {
+      } else if (EraChara.get(target).cflag.get(102) === 2) {
         await k10_self_kojo['self-43']({
           CSTR2: cstr2,
           TARGET: target_name,
           MASTER: master_name,
         });
-      } else if (EraChara.get(target).cflag.get(102) == 3) {
+      } else if (EraChara.get(target).cflag.get(102) === 3) {
         await k10_self_kojo['self-44']({
           CSTR2: cstr2,
           TARGET: target_name,
           MASTER: master_name,
         });
       } else if (
-        EraChara.get(target).cflag.get(102) == 5 &&
+        EraChara.get(target).cflag.get(102) === 5 &&
         EraChara.get(target).talent.get(136) &&
-        EraChara.get(target).cflag.get(1) != 9
+        EraChara.get(target).cflag.get(1) !== 9
       ) {
         await k10_self_kojo['self-45']();
       } else if (
-        EraChara.get(target).cflag.get(102) == 5 &&
-        EraChara.get(target).cflag.get(1) != 9
+        EraChara.get(target).cflag.get(102) === 5 &&
+        EraChara.get(target).cflag.get(1) !== 9
       ) {
         await k10_self_kojo['self-46']();
-      } else if (EraChara.get(target).cflag.get(102) == 7) {
+      } else if (EraChara.get(target).cflag.get(102) === 7) {
         await k10_self_kojo['self-47']();
       } else {
         await k10_self_kojo['self-48']();
       }
       EraChara.get(target).cflag.set(271, 1);
     } else {
-      if (EraChara.get(target).talent.get(9) == 1) {
+      if (EraChara.get(target).talent.get(9) === 1) {
         await k10_self_kojo['self-49']({ TARGET: target_name });
       } else if (
         EraChara.get(target).talent.get(85) &&
-        EraChara.get(target).cflag.get(102) == 1
+        EraChara.get(target).cflag.get(102) === 1
       ) {
         await k10_self_kojo['self-50']({
           TARGET: target_name,
           MASTER: master_name,
         });
-      } else if (EraChara.get(target).cflag.get(102) == 2) {
+      } else if (EraChara.get(target).cflag.get(102) === 2) {
         await k10_self_kojo['self-51']({
           CSTR2: cstr2,
           TARGET: target_name,
           MASTER: master_name,
         });
-      } else if (EraChara.get(target).cflag.get(102) == 3) {
+      } else if (EraChara.get(target).cflag.get(102) === 3) {
         await k10_self_kojo['self-52']({
           CSTR2: cstr2,
           TARGET: target_name,
           MASTER: master_name,
         });
       } else if (
-        EraChara.get(target).cflag.get(102) == 5 &&
+        EraChara.get(target).cflag.get(102) === 5 &&
         EraChara.get(target).talent.get(136) &&
-        EraChara.get(target).cflag.get(1) != 9
+        EraChara.get(target).cflag.get(1) !== 9
       ) {
         await k10_self_kojo['self-53']();
       } else if (
-        EraChara.get(target).cflag.get(102) == 5 &&
-        EraChara.get(target).cflag.get(1) != 9
+        EraChara.get(target).cflag.get(102) === 5 &&
+        EraChara.get(target).cflag.get(1) !== 9
       ) {
         await k10_self_kojo['self-54']();
-      } else if (EraChara.get(target).cflag.get(102) == 7) {
+      } else if (EraChara.get(target).cflag.get(102) === 7) {
         await k10_self_kojo['self-55']();
       } else {
         await k10_self_kojo['self-56']();
@@ -2404,13 +2404,13 @@ async function self_kojo_k10(ctx, rand) {
     }
   }
 
-  if (kojo_event.first_kiss_event == 12) {
-    if (EraChara.get(target).cflag.get(272) == 0) {
-      if (EraChara.get(target).talent.get(9) == 1) {
+  if (kojo_event.first_kiss_event === 12) {
+    if (EraChara.get(target).cflag.get(272) === 0) {
+      if (EraChara.get(target).talent.get(9) === 1) {
         await k10_self_kojo['self-57']({ TARGET: target_name });
       } else if (
         EraChara.get(target).talent.get(85) &&
-        EraChara.get(target).cflag.get(102) == 1
+        EraChara.get(target).cflag.get(102) === 1
       ) {
         await k10_self_kojo['self-58']();
       } else {
@@ -2418,11 +2418,11 @@ async function self_kojo_k10(ctx, rand) {
       }
       EraChara.get(target).cflag.set(272, 1);
     } else {
-      if (EraChara.get(target).talent.get(9) == 1) {
+      if (EraChara.get(target).talent.get(9) === 1) {
         await k10_self_kojo['self-60']({ TARGET: target_name });
       } else if (
         EraChara.get(target).talent.get(85) &&
-        EraChara.get(target).cflag.get(102) == 1
+        EraChara.get(target).cflag.get(102) === 1
       ) {
         await k10_self_kojo['self-61']();
       } else {
@@ -2432,7 +2432,7 @@ async function self_kojo_k10(ctx, rand) {
     }
   }
 
-  if (kojo_event.first_kiss_event == 13) {
+  if (kojo_event.first_kiss_event === 13) {
     if (
       EraChara.get(target).talent.get(85) ||
       EraChara.get(target).talent.get(76)
@@ -2446,7 +2446,7 @@ async function self_kojo_k10(ctx, rand) {
     EraChara.get(target).cflag.set(273, 1);
   }
 
-  if (kojo_event.first_kiss_event == 14) {
+  if (kojo_event.first_kiss_event === 14) {
     if (
       EraChara.get(target).talent.get(85) ||
       EraChara.get(target).talent.get(76)
@@ -2456,7 +2456,7 @@ async function self_kojo_k10(ctx, rand) {
     EraChara.get(target).cflag.set(274, 1);
   }
 
-  if (kojo_event.first_kiss_event == 999) {
+  if (kojo_event.first_kiss_event === 999) {
     if (EraChara.get(target).talent.get(85)) {
       await era.printAndWait('');
     } else {
@@ -2477,7 +2477,7 @@ async function dungeon_ryouzyoku_k10() {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
 
-  if (EraChara.get(target).talent.get(0) == 1) {
+  if (EraChara.get(target).talent.get(0) === 1) {
     await k10_dungeon_ryouzyoku_kojo['dungeon-ryouzyoku-1']({
       TARGET: target_name,
     });
@@ -2497,7 +2497,7 @@ async function dungeon_ryouzyoku_after_k10() {
   const target = era_flag.target;
   const target_name = chara_name(target); // %SAVESTR:TARGET%
 
-  if (EraChara.get(target).talent.get(0) == 1) {
+  if (EraChara.get(target).talent.get(0) === 1) {
     await k10_dungeon_ryouzyoku_after_kojo['dungeon-ryouzyoku-after-1']({
       TARGET: target_name,
     });
@@ -2566,9 +2566,9 @@ async function dungeon_victory_k10(ctx, rand) {
   const rand_n = rand ?? default_rand;
   const a = ctx.target;
 
-  if (rand_n(3) == 0) {
+  if (rand_n(3) === 0) {
     await k10_dungeon_victory_kojo['dungeon-victory-1']();
-  } else if (rand_n(2) == 0) {
+  } else if (rand_n(2) === 0) {
     await k10_dungeon_victory_kojo['dungeon-victory-2']();
   } else {
     await k10_dungeon_victory_kojo['dungeon-victory-3']();
@@ -2593,18 +2593,18 @@ async function dungeon_attack_k10(ctx, rand) {
   const rand_n = rand ?? default_rand;
   const target = ctx.target;
 
-  if (EraChara.get(target).cflag.get(1) == 2) {
-    if (rand_n(3) == 0) {
+  if (EraChara.get(target).cflag.get(1) === 2) {
+    if (rand_n(3) === 0) {
       await k10_dungeon_attack_kojo['dungeon-attack-1']();
-    } else if (rand_n(2) == 0) {
+    } else if (rand_n(2) === 0) {
       await k10_dungeon_attack_kojo['dungeon-attack-2']();
     } else {
       await k10_dungeon_attack_kojo['dungeon-attack-3']();
     }
   } else {
-    if (rand_n(3) == 0) {
+    if (rand_n(3) === 0) {
       await k10_dungeon_attack_kojo['dungeon-attack-4']();
-    } else if (rand_n(2) == 0) {
+    } else if (rand_n(2) === 0) {
       await k10_dungeon_attack_kojo['dungeon-attack-5']();
     } else {
       await k10_dungeon_attack_kojo['dungeon-attack-6']();
@@ -2621,8 +2621,8 @@ async function benki_koujo_k10(rand) {
   void rand;
   const a = era_flag.target;
 
-  if (era_flag.benki_behavior == 0) {
-    if (EraChara.get(a).talent.get(76) == 1) {
+  if (era_flag.benki_behavior === 0) {
+    if (EraChara.get(a).talent.get(76) === 1) {
       await k10_benki_kojo['benki-1']();
     } else if (EraChara.get(a).talent.get(85)) {
       await k10_benki_kojo['benki-2']();
@@ -2631,8 +2631,8 @@ async function benki_koujo_k10(rand) {
     } else {
       await k10_benki_kojo['benki-4']();
     }
-  } else if (era_flag.benki_behavior == 1) {
-    if (EraChara.get(a).talent.get(76) == 1) {
+  } else if (era_flag.benki_behavior === 1) {
+    if (EraChara.get(a).talent.get(76) === 1) {
       await k10_benki_kojo['benki-5']();
     } else if (EraChara.get(a).talent.get(85)) {
       await k10_benki_kojo['benki-6']();
@@ -2641,8 +2641,8 @@ async function benki_koujo_k10(rand) {
     } else {
       await k10_benki_kojo['benki-8']();
     }
-  } else if (era_flag.benki_behavior == 2) {
-    if (EraChara.get(a).talent.get(76) == 1) {
+  } else if (era_flag.benki_behavior === 2) {
+    if (EraChara.get(a).talent.get(76) === 1) {
       await k10_benki_kojo['benki-9']();
     } else if (EraChara.get(a).talent.get(85)) {
       await k10_benki_kojo['benki-10']();
@@ -2651,8 +2651,8 @@ async function benki_koujo_k10(rand) {
     } else {
       await k10_benki_kojo['benki-12']();
     }
-  } else if (era_flag.benki_behavior == 3) {
-    if (EraChara.get(a).talent.get(76) == 1) {
+  } else if (era_flag.benki_behavior === 3) {
+    if (EraChara.get(a).talent.get(76) === 1) {
       await k10_benki_kojo['benki-13']();
     } else if (EraChara.get(a).talent.get(85)) {
       await k10_benki_kojo['benki-14']();
@@ -2661,8 +2661,8 @@ async function benki_koujo_k10(rand) {
     } else {
       await k10_benki_kojo['benki-16']();
     }
-  } else if (era_flag.benki_behavior == 4) {
-    if (EraChara.get(a).talent.get(76) == 1) {
+  } else if (era_flag.benki_behavior === 4) {
+    if (EraChara.get(a).talent.get(76) === 1) {
       await k10_benki_kojo['benki-17']();
     } else if (EraChara.get(a).talent.get(85)) {
       await k10_benki_kojo['benki-18']();
@@ -2671,8 +2671,8 @@ async function benki_koujo_k10(rand) {
     } else {
       await k10_benki_kojo['benki-20']();
     }
-  } else if (era_flag.benki_behavior == 5) {
-    if (EraChara.get(a).talent.get(76) == 1) {
+  } else if (era_flag.benki_behavior === 5) {
+    if (EraChara.get(a).talent.get(76) === 1) {
       await k10_benki_kojo['benki-21']();
     } else if (EraChara.get(a).talent.get(85)) {
       await k10_benki_kojo['benki-22']();
@@ -2698,7 +2698,7 @@ async function colosseum_kojo_10(rand) {
   const assi = era_flag.assi;
   const assi_name = assi >= 0 ? chara_name(assi) : '';
 
-  if (era_flag.selectcom == 55) {
+  if (era_flag.selectcom === 55) {
     if (EraChara.get(target).base.get(1) <= 0) {
       await k10_colosseum_kojo['colosseum-1']({ TARGET: target_name });
     } else {
@@ -2707,7 +2707,7 @@ async function colosseum_kojo_10(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 56) {
+  if (era_flag.selectcom === 56) {
     if (EraChara.get(target).base.get(1) <= 0) {
       if (era_flag.assi > 0 && era_flag.assiplay) {
         await k10_colosseum_kojo['colosseum-3']({
@@ -2730,18 +2730,18 @@ async function colosseum_kojo_10(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 31) {
+  if (era_flag.selectcom === 31) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k10_colosseum_kojo['colosseum-7']();
       // 同一行输出：无后缀 PRINTFORM + 两条 SIF 的 PRINT
       // + 收行的 PRINTFORMW。SIF 条件提到语句外当条件、文本留在输出语句里
       const assi_has_penis =
-        EraChara.get(assi).talent.get(121) == 1 ||
-        EraChara.get(assi).talent.get(122) == 1;
+        EraChara.get(assi).talent.get(121) === 1 ||
+        EraChara.get(assi).talent.get(122) === 1;
       const assi_has_strap =
-        EraChara.get(assi).talent.get(121) != 1 &&
-        EraChara.get(assi).talent.get(122) != 1 &&
-        era_item.dildo.count == 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
+        EraChara.get(assi).talent.get(121) !== 1 &&
+        EraChara.get(assi).talent.get(122) !== 1 &&
+        era_item.dildo.count === 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
       await era.printAndWait(
         `${assi_name}` +
           (assi_has_penis ? `坚硬的雄性器` : '') +
@@ -2754,7 +2754,7 @@ async function colosseum_kojo_10(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 5) {
+  if (era_flag.selectcom === 5) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k10_colosseum_kojo['colosseum-9']({
         TARGET: target_name,
@@ -2766,17 +2766,17 @@ async function colosseum_kojo_10(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 21) {
+  if (era_flag.selectcom === 21) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k10_colosseum_kojo['colosseum-11']();
       // 与初回同型
       const assi_has_penis =
-        EraChara.get(assi).talent.get(121) == 1 ||
-        EraChara.get(assi).talent.get(122) == 1;
+        EraChara.get(assi).talent.get(121) === 1 ||
+        EraChara.get(assi).talent.get(122) === 1;
       const assi_has_strap =
-        EraChara.get(assi).talent.get(121) != 1 &&
-        EraChara.get(assi).talent.get(122) != 1 &&
-        era_item.dildo.count == 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
+        EraChara.get(assi).talent.get(121) !== 1 &&
+        EraChara.get(assi).talent.get(122) !== 1 &&
+        era_item.dildo.count === 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
       await era.printAndWait(
         `${assi_name}听着${target_name}的悲鸣` +
           (assi_has_penis ? `用坚硬的雄性器` : '') +
@@ -2784,7 +2784,7 @@ async function colosseum_kojo_10(rand) {
           `${target_name}的肛门被无慈悲的继续蹂躏着。`,
       );
       await k10_colosseum_kojo['colosseum-12']({ TARGET: target_name });
-    } else if (era_tflag.get(400) == 206) {
+    } else if (era_tflag.get(400) === 206) {
       await k10_colosseum_kojo['colosseum-13']({ TARGET: target_name });
     } else {
       await k10_colosseum_kojo['colosseum-14']({ TARGET: target_name });
@@ -2792,17 +2792,17 @@ async function colosseum_kojo_10(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 27) {
+  if (era_flag.selectcom === 27) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k10_colosseum_kojo['colosseum-15']();
       // 与初回同型
       const assi_has_penis =
-        EraChara.get(assi).talent.get(121) == 1 ||
-        EraChara.get(assi).talent.get(122) == 1;
+        EraChara.get(assi).talent.get(121) === 1 ||
+        EraChara.get(assi).talent.get(122) === 1;
       const assi_has_strap =
-        EraChara.get(assi).talent.get(121) != 1 &&
-        EraChara.get(assi).talent.get(122) != 1 &&
-        era_item.dildo.count == 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
+        EraChara.get(assi).talent.get(121) !== 1 &&
+        EraChara.get(assi).talent.get(122) !== 1 &&
+        era_item.dildo.count === 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
       await era.printAndWait(
         `${assi_name}听着${target_name}的悲鸣` +
           (assi_has_penis ? `用坚硬的雄性器` : '') +
@@ -2810,7 +2810,7 @@ async function colosseum_kojo_10(rand) {
           `${target_name}的肛门被无慈悲的继续蹂躏着。`,
       );
       await k10_colosseum_kojo['colosseum-16']({ TARGET: target_name });
-    } else if (era_tflag.get(400) == 206) {
+    } else if (era_tflag.get(400) === 206) {
       await k10_colosseum_kojo['colosseum-17']({ TARGET: target_name });
     } else {
       await k10_colosseum_kojo['colosseum-18']({ TARGET: target_name });
@@ -2818,7 +2818,7 @@ async function colosseum_kojo_10(rand) {
     return 0;
   }
 
-  if (era_flag.selectcom == 51) {
+  if (era_flag.selectcom === 51) {
     await k10_colosseum_kojo['colosseum-19']();
     return 0;
   }
@@ -2837,13 +2837,13 @@ async function ntr_koujo_k10(rand, P) {
   const player_name = chara_name(era_flag.player); // %SAVESTR:PLAYER%
   P = P ?? 0;
 
-  if (EraChara.get(target).cflag.get(650) == 0) {
+  if (EraChara.get(target).cflag.get(650) === 0) {
     EraChara.get(target).cflag.set(650, 1);
 
     EraChara.get(target).cflag.set(657, rand_n(3) + 1);
   }
 
-  if (P == 1) {
+  if (P === 1) {
     if (
       EraChara.get(target).talent.get(76) ||
       EraChara.get(target).talent.get(85)
@@ -2853,7 +2853,7 @@ async function ntr_koujo_k10(rand, P) {
       await k10_ntr_kojo['ntr-2']({ TARGET: target_name });
     }
     EraChara.get(target).cflag.set(651, 1);
-  } else if (P == 2) {
+  } else if (P === 2) {
     if (
       EraChara.get(target).talent.get(76) ||
       EraChara.get(target).talent.get(85)
@@ -2868,7 +2868,7 @@ async function ntr_koujo_k10(rand, P) {
       657,
       EraChara.get(target).cflag.get(657) + 1,
     );
-  } else if (P == 3) {
+  } else if (P === 3) {
     if (EraChara.get(target).talent.get(136)) {
       await k10_ntr_kojo['ntr-5']({ TARGET: target_name });
     } else if (
@@ -2880,7 +2880,7 @@ async function ntr_koujo_k10(rand, P) {
       await k10_ntr_kojo['ntr-7']();
     }
     EraChara.get(target).cflag.set(653, 1);
-  } else if (P == 4) {
+  } else if (P === 4) {
     if (
       EraChara.get(target).talent.get(76) ||
       EraChara.get(target).talent.get(85)
@@ -2895,7 +2895,7 @@ async function ntr_koujo_k10(rand, P) {
       657,
       EraChara.get(target).cflag.get(657) + 1,
     );
-  } else if (P == 5) {
+  } else if (P === 5) {
     if (
       EraChara.get(target).talent.get(76) ||
       EraChara.get(target).talent.get(85)
@@ -2905,7 +2905,7 @@ async function ntr_koujo_k10(rand, P) {
       await k10_ntr_kojo['ntr-11']();
     }
     EraChara.get(target).cflag.set(655, 1);
-  } else if (P == 6) {
+  } else if (P === 6) {
     if (
       EraChara.get(target).talent.get(76) ||
       EraChara.get(target).talent.get(85)
@@ -2915,7 +2915,7 @@ async function ntr_koujo_k10(rand, P) {
       await k10_ntr_kojo['ntr-13']({ TARGET: target_name });
     }
     EraChara.get(target).cflag.set(656, 1);
-  } else if (P == 7) {
+  } else if (P === 7) {
     if (
       EraChara.get(target).talent.get(76) ||
       EraChara.get(target).talent.get(85)
@@ -2929,12 +2929,12 @@ async function ntr_koujo_k10(rand, P) {
       657,
       EraChara.get(target).cflag.get(657) + 1,
     );
-  } else if (P == 20) {
+  } else if (P === 20) {
     if (
       EraChara.get(target).talent.get(76) ||
       EraChara.get(target).talent.get(85)
     ) {
-      if (EraChara.get(target).cflag.get(102) == 1) {
+      if (EraChara.get(target).cflag.get(102) === 1) {
         await k10_ntr_kojo['ntr-16']({ TARGET: target_name });
       } else {
         await k10_ntr_kojo['ntr-17']({
@@ -2955,13 +2955,13 @@ async function ntr_koujo_k10(rand, P) {
  * 台词槽，输出空行。
  */
 async function exucution_koujo_k10(event_no) {
-  if (event_no == 4) {
+  if (event_no === 4) {
     await k10_execution_kojo['execution-1']();
-  } else if (event_no == 5) {
+  } else if (event_no === 5) {
     await k10_execution_kojo['execution-2']();
-  } else if (event_no == 6) {
+  } else if (event_no === 6) {
     await k10_execution_kojo['execution-3']();
-  } else if (event_no == 7) {
+  } else if (event_no === 7) {
     await era.printAndWait('');
   }
 }
@@ -2971,25 +2971,25 @@ async function exucution_koujo_k10(event_no) {
  * 正文的台词槽，输出空行。
  */
 async function museum_koujo_k10(event_no) {
-  if (event_no == 0) {
+  if (event_no === 0) {
     await k10_museum_kojo['museum-1']();
-  } else if (event_no == 1) {
+  } else if (event_no === 1) {
     await k10_museum_kojo['museum-2']();
-  } else if (event_no == 2) {
+  } else if (event_no === 2) {
     await era.printAndWait('');
-  } else if (event_no == 3) {
+  } else if (event_no === 3) {
     await era.printAndWait('');
-  } else if (event_no == 4) {
+  } else if (event_no === 4) {
     await era.printAndWait('');
-  } else if (event_no == 5) {
+  } else if (event_no === 5) {
     await era.printAndWait('');
-  } else if (event_no == 6) {
+  } else if (event_no === 6) {
     await era.printAndWait('');
-  } else if (event_no == 7) {
+  } else if (event_no === 7) {
     await era.printAndWait('');
-  } else if (event_no == 8) {
+  } else if (event_no === 8) {
     await era.printAndWait('');
-  } else if (event_no == 9) {
+  } else if (event_no === 9) {
     await era.printAndWait('');
   }
 }
@@ -2999,15 +2999,15 @@ async function museum_koujo_k10(event_no) {
  * 台词槽，输出空行。
  */
 async function banishment_koujo_k10(event_no) {
-  if (event_no == 0) {
+  if (event_no === 0) {
     await k10_banishment_kojo['banishment-1']();
-  } else if (event_no == 1) {
+  } else if (event_no === 1) {
     await era.printAndWait('');
-  } else if (event_no == 2) {
+  } else if (event_no === 2) {
     await era.printAndWait('');
-  } else if (event_no == 3) {
+  } else if (event_no === 3) {
     await era.printAndWait('');
-  } else if (event_no == 4) {
+  } else if (event_no === 4) {
     await era.printAndWait('');
   }
 }
@@ -3016,11 +3016,11 @@ async function banishment_koujo_k10(event_no) {
  * public_exucution_koujo_k10：公开处刑口上（处分号）。
  */
 async function public_exucution_koujo_k10(event_no) {
-  if (event_no == 0) {
+  if (event_no === 0) {
     await k10_public_execution_kojo['public-execution-1']();
-  } else if (event_no == 1) {
+  } else if (event_no === 1) {
     await k10_public_execution_kojo['public-execution-2']();
-  } else if (event_no == 2) {
+  } else if (event_no === 2) {
     await era.printAndWait('');
   }
 }
@@ -3031,19 +3031,19 @@ async function public_exucution_koujo_k10(event_no) {
  * 通用处刑流程（ere/event/event-grotesque.js）统一输出。
  */
 async function grotesque_koujo_k10(event_no) {
-  if (event_no == 0) {
+  if (event_no === 0) {
     await era.printAndWait('');
-  } else if (event_no == 1) {
+  } else if (event_no === 1) {
     await era.printAndWait('');
-  } else if (event_no == 2) {
+  } else if (event_no === 2) {
     await era.printAndWait('');
-  } else if (event_no == 3) {
+  } else if (event_no === 3) {
     await era.printAndWait('');
-  } else if (event_no == 4) {
+  } else if (event_no === 4) {
     await era.printAndWait('');
-  } else if (event_no == 5) {
+  } else if (event_no === 5) {
     await era.printAndWait('');
-  } else if (event_no == 6) {
+  } else if (event_no === 6) {
     await era.printAndWait('');
   }
 }
@@ -3055,9 +3055,9 @@ async function enterenemy_koujo_k10(ctx, rand) {
   void rand;
   const a = ctx.target;
 
-  if (EraChara.get(a).talent.get(76) == 1) {
+  if (EraChara.get(a).talent.get(76) === 1) {
     await k10_enterenemy_kojo['enterenemy-1']();
-  } else if (EraChara.get(a).talent.get(85) == 1) {
+  } else if (EraChara.get(a).talent.get(85) === 1) {
     await k10_enterenemy_kojo['enterenemy-2']();
   } else {
     await k10_enterenemy_kojo['enterenemy-3']();
@@ -3072,45 +3072,45 @@ async function enterenemy_koujo_k10(ctx, rand) {
 async function gohoubi_request_koujo_k10(cid) {
   const a = cid;
 
-  if (EraChara.get(a).cflag.get(504) == 0) {
+  if (EraChara.get(a).cflag.get(504) === 0) {
     await k10_gohoubi_request_kojo['gohoubi-request-1']();
   } else if (
-    EraChara.get(a).cflag.get(504) == 1 ||
-    EraChara.get(a).cflag.get(504) == 2 ||
-    EraChara.get(a).cflag.get(504) == 3
+    EraChara.get(a).cflag.get(504) === 1 ||
+    EraChara.get(a).cflag.get(504) === 2 ||
+    EraChara.get(a).cflag.get(504) === 3
   ) {
     // 同一行输出：无后缀 PRINTFORM + IF/ELSEIF 的
     // PRINT（互斥三支）+ 收行的 PRINTFORMW。条件提到语句外、文本留在语句里
     const reward = EraChara.get(a).cflag.get(504);
     await era.printAndWait(
       `「人家想和` +
-        (reward == 1 ? `犬` : reward == 2 ? `猪` : reward == 3 ? `马` : '') +
+        (reward === 1 ? `犬` : reward === 2 ? `猪` : reward === 3 ? `马` : '') +
         `交尾试试看♪」`,
     );
     await k10_gohoubi_request_kojo['gohoubi-request-2']({
       NAME: chara_name(a),
     });
-  } else if (EraChara.get(a).cflag.get(504) == 4) {
+  } else if (EraChara.get(a).cflag.get(504) === 4) {
     await k10_gohoubi_request_kojo['gohoubi-request-3']({
       NAME: chara_name(a),
     });
-  } else if (EraChara.get(a).cflag.get(504) == 5) {
+  } else if (EraChara.get(a).cflag.get(504) === 5) {
     await k10_gohoubi_request_kojo['gohoubi-request-4']({
       NAME: chara_name(a),
     });
-  } else if (EraChara.get(a).cflag.get(504) == 6) {
+  } else if (EraChara.get(a).cflag.get(504) === 6) {
     await k10_gohoubi_request_kojo['gohoubi-request-5']({
       NAME: chara_name(a),
     });
-  } else if (EraChara.get(a).cflag.get(504) == 7) {
+  } else if (EraChara.get(a).cflag.get(504) === 7) {
     await k10_gohoubi_request_kojo['gohoubi-request-6']({
       NAME: chara_name(a),
     });
-  } else if (EraChara.get(a).cflag.get(504) == 8) {
+  } else if (EraChara.get(a).cflag.get(504) === 8) {
     await k10_gohoubi_request_kojo['gohoubi-request-7']({
       NAME: chara_name(a),
     });
-  } else if (EraChara.get(a).cflag.get(504) == 9) {
+  } else if (EraChara.get(a).cflag.get(504) === 9) {
     await k10_gohoubi_request_kojo['gohoubi-request-8']({
       NAME: chara_name(a),
     });
@@ -3125,50 +3125,50 @@ async function gohoubi_request_koujo_k10(cid) {
 async function gohoubi_after_koujo_k10(cid, choice) {
   const a = cid;
 
-  if (choice == 0) {
+  if (choice === 0) {
     await k10_gohoubi_after_kojo['gohoubi-after-1']();
-  } else if (choice == 1) {
+  } else if (choice === 1) {
     await k10_gohoubi_after_kojo['gohoubi-after-2']();
-  } else if (choice == 2) {
-    if (EraChara.get(a).cflag.get(504) == 0) {
+  } else if (choice === 2) {
+    if (EraChara.get(a).cflag.get(504) === 0) {
       await k10_gohoubi_after_kojo['gohoubi-after-3']();
-    } else if (EraChara.get(a).cflag.get(504) == 1) {
-      if (EraChara.get(a).talent.get(0) == 1) {
+    } else if (EraChara.get(a).cflag.get(504) === 1) {
+      if (EraChara.get(a).talent.get(0) === 1) {
         await k10_gohoubi_after_kojo['gohoubi-after-4']();
       } else {
         await k10_gohoubi_after_kojo['gohoubi-after-5']();
       }
-    } else if (EraChara.get(a).cflag.get(504) == 2) {
-      if (EraChara.get(a).talent.get(0) == 1) {
+    } else if (EraChara.get(a).cflag.get(504) === 2) {
+      if (EraChara.get(a).talent.get(0) === 1) {
         await k10_gohoubi_after_kojo['gohoubi-after-6']();
       } else {
         await k10_gohoubi_after_kojo['gohoubi-after-7']();
       }
-    } else if (EraChara.get(a).cflag.get(504) == 3) {
-      if (EraChara.get(a).talent.get(0) == 1) {
+    } else if (EraChara.get(a).cflag.get(504) === 3) {
+      if (EraChara.get(a).talent.get(0) === 1) {
         await k10_gohoubi_after_kojo['gohoubi-after-8']();
       } else {
         await k10_gohoubi_after_kojo['gohoubi-after-9']();
       }
-    } else if (EraChara.get(a).cflag.get(504) == 4) {
+    } else if (EraChara.get(a).cflag.get(504) === 4) {
       await k10_gohoubi_after_kojo['gohoubi-after-10']();
-    } else if (EraChara.get(a).cflag.get(504) == 5) {
+    } else if (EraChara.get(a).cflag.get(504) === 5) {
       if (EraChara.get(a).abl.get(2) > EraChara.get(a).abl.get(3)) {
         await k10_gohoubi_after_kojo['gohoubi-after-11']();
       } else {
         await k10_gohoubi_after_kojo['gohoubi-after-12']();
       }
-    } else if (EraChara.get(a).cflag.get(504) == 6) {
+    } else if (EraChara.get(a).cflag.get(504) === 6) {
       await k10_gohoubi_after_kojo['gohoubi-after-13']({ NAME: chara_name(a) });
-    } else if (EraChara.get(a).cflag.get(504) == 7) {
-      if (EraChara.get(a).talent.get(0) == 1) {
+    } else if (EraChara.get(a).cflag.get(504) === 7) {
+      if (EraChara.get(a).talent.get(0) === 1) {
         await k10_gohoubi_after_kojo['gohoubi-after-14']();
       } else {
         await k10_gohoubi_after_kojo['gohoubi-after-15']();
       }
-    } else if (EraChara.get(a).cflag.get(504) == 8) {
+    } else if (EraChara.get(a).cflag.get(504) === 8) {
       await k10_gohoubi_after_kojo['gohoubi-after-16']();
-    } else if (EraChara.get(a).cflag.get(504) == 9) {
+    } else if (EraChara.get(a).cflag.get(504) === 9) {
       if (EraChara.get(a).abl.get(2) > EraChara.get(a).abl.get(3)) {
         await k10_gohoubi_after_kojo['gohoubi-after-17']();
       } else {
@@ -3184,48 +3184,48 @@ async function gohoubi_after_koujo_k10(cid, choice) {
 async function osioki_koujo_k10(cid, choice) {
   const a = cid;
 
-  if (choice == 0) {
+  if (choice === 0) {
     await k10_osioki_kojo['osioki-1']();
-  } else if (choice == 1) {
+  } else if (choice === 1) {
     if (EraChara.get(a).abl.get(21) >= 3) {
       await k10_osioki_kojo['osioki-2']();
     } else {
       await k10_osioki_kojo['osioki-3']();
     }
-  } else if (choice == 2) {
+  } else if (choice === 2) {
     if (EraChara.get(a).abl.get(17) >= 4) {
       await k10_osioki_kojo['osioki-4']();
     } else {
       await k10_osioki_kojo['osioki-5']();
     }
-  } else if (choice == 3) {
+  } else if (choice === 3) {
     if (EraChara.get(a).abl.get(17) >= 6) {
       await k10_osioki_kojo['osioki-6']();
     } else {
       await k10_osioki_kojo['osioki-7']();
     }
-  } else if (choice == 4) {
+  } else if (choice === 4) {
     if (EraChara.get(a).abl.get(21) >= 3) {
       await k10_osioki_kojo['osioki-8']();
     } else {
       await k10_osioki_kojo['osioki-9']();
     }
-  } else if (choice == 5) {
+  } else if (choice === 5) {
     if (
-      EraChara.get(a).talent.get(88) == 1 ||
-      EraChara.get(a).talent.get(76) == 1
+      EraChara.get(a).talent.get(88) === 1 ||
+      EraChara.get(a).talent.get(76) === 1
     ) {
       await k10_osioki_kojo['osioki-10']({ NAME: chara_name(a) });
     } else {
       await k10_osioki_kojo['osioki-11']();
     }
-  } else if (choice == 6) {
+  } else if (choice === 6) {
     await k10_osioki_kojo['osioki-12']();
-  } else if (choice == 7) {
+  } else if (choice === 7) {
     await k10_osioki_kojo['osioki-13']();
-  } else if (choice == 8) {
+  } else if (choice === 8) {
     await k10_osioki_kojo['osioki-14']();
-  } else if (choice == 9) {
+  } else if (choice === 9) {
     await k10_osioki_kojo['osioki-15']();
   }
 }
@@ -3278,7 +3278,7 @@ class KojoK10 extends KojoBase {
       return false;
     }
 
-    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom != 45) {
+    if (EraChara.get(target).tequip.get(45) && era_flag.selectcom !== 45) {
       return false;
     }
 
@@ -3297,7 +3297,7 @@ class KojoK10 extends KojoBase {
       return false;
     }
 
-    if (EraChara.get(target).talent.get(9) == 1) {
+    if (EraChara.get(target).talent.get(9) === 1) {
       return false;
     }
 
@@ -3426,7 +3426,7 @@ class KojoK10 extends KojoBase {
   /** COM 0：爱抚 */
   async com_0(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(301) == 0) {
+    if (EraChara.get(target).cflag.get(301) === 0) {
       if (EraChara.get(target).mark.get(2) >= 2) {
         await k10_com_kojo['com-0-1']();
       } else {
@@ -3436,26 +3436,26 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(301) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-0-3']({ TARGET: target_name });
         EraChara.get(target).cflag.set(301, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(301) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-0-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(301, 5);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(301) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-0-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(301, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 2 &&
-        (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 2 &&
+        (EraChara.get(target).cflag.get(301) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-0-6']({
           TARGET: target_name,
@@ -3464,7 +3464,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(301, 3);
       } else if (
         EraChara.get(target).mark.get(2) <= 1 &&
-        (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-0-7']({ TARGET: target_name });
         EraChara.get(target).cflag.set(301, 2);
@@ -3476,8 +3476,8 @@ class KojoK10 extends KojoBase {
   /** COM 1：舔阴 */
   async com_1(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(302) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
+    if (EraChara.get(target).cflag.get(302) === 0) {
+      if (EraChara.get(target).talent.get(0) === 1) {
         await k10_com_kojo['com-1-1']();
       } else {
         await k10_com_kojo['com-1-2']({ TARGET: target_name });
@@ -3486,8 +3486,8 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(302) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-1-3']({
           TARGET: target_name,
@@ -3495,20 +3495,20 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(302, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(302) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-1-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(302, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(302) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-1-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(302, 3);
       } else if (
         EraChara.get(target).cflag.get(302) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-1-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(302, 2);
@@ -3520,7 +3520,7 @@ class KojoK10 extends KojoBase {
   /** COM 2：肛门爱抚 */
   async com_2(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(303) == 0) {
+    if (EraChara.get(target).cflag.get(303) === 0) {
       await k10_com_kojo['com-2-1']({ TARGET: target_name });
       EraChara.get(target).cflag.set(303, 1);
       return 0;
@@ -3533,7 +3533,7 @@ class KojoK10 extends KojoBase {
           EraChara.get(target).tequip.get(19) ||
           EraChara.get(target).tequip.get(46) ||
           EraChara.get(target).tequip.get(49)) &&
-        (EraChara.get(target).cflag.get(303) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(303) <= 6 || era_flag.kojo_switch === 2)
       ) {
         // 同一行输出：无后缀 PRINT + IF 首支的 PRINTFORM 收行。
         // 各支自带收行，前缀在分支外取值；首支那句把整行写在一起
@@ -3550,9 +3550,9 @@ class KojoK10 extends KojoBase {
           );
         }
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         P >= PALAMLV[2] &&
-        (EraChara.get(target).cflag.get(303) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(303) <= 6 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-2-3']({
           TARGET: target_name,
@@ -3563,16 +3563,16 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(303, 7);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         P < PALAMLV[2] &&
-        (EraChara.get(target).cflag.get(303) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(303) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-2-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(303, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         P >= PALAMLV[2] &&
-        (EraChara.get(target).cflag.get(303) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(303) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-2-6']({
           TARGET: target_name,
@@ -3583,16 +3583,16 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(303, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         P < PALAMLV[2] &&
-        (EraChara.get(target).cflag.get(303) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(303) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-2-8']({ TARGET: target_name });
         EraChara.get(target).cflag.set(303, 4);
       } else if (
         P >= PALAMLV[2] &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(303) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(303) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-2-9']({
           TARGET: target_name,
@@ -3601,7 +3601,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(303, 3);
       } else if (
         EraChara.get(target).cflag.get(223) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-2-10']({ TARGET: target_name });
         EraChara.get(target).cflag.set(303, 2);
@@ -3613,26 +3613,27 @@ class KojoK10 extends KojoBase {
   /** COM 3：自慰 */
   async com_3(rand) {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(304) == 0) {
+    if (EraChara.get(target).cflag.get(304) === 0) {
       await k10_com_kojo['com-3-1']({ TARGET: target_name });
       EraChara.get(target).cflag.set(304, 1);
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).talent.get(0) == 1 &&
-        (EraChara.get(target).cflag.get(304) <= 10 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        EraChara.get(target).talent.get(0) === 1 &&
+        (EraChara.get(target).cflag.get(304) <= 10 ||
+          era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-3-2']({ TARGET: target_name });
         EraChara.get(target).cflag.set(304, 11);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).talent.get(74) == 1 &&
-        (EraChara.get(target).cflag.get(304) <= 9 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        EraChara.get(target).talent.get(74) === 1 &&
+        (EraChara.get(target).cflag.get(304) <= 9 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await k10_com_kojo['com-3-3']({ TARGET: target_name });
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-3-4']({ TARGET: target_name });
         } else {
           await k10_com_kojo['com-3-5']({
@@ -3642,13 +3643,13 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(304, 10);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(31) >= 3 &&
-        (EraChara.get(target).cflag.get(304) <= 8 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(304) <= 8 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await k10_com_kojo['com-3-6']({ TARGET: target_name });
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-3-7']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -3658,11 +3659,11 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(304, 9);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(31) < 3 &&
-        (EraChara.get(target).cflag.get(304) <= 7 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(304) <= 7 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-3-9']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -3672,20 +3673,20 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(304, 8);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(0) == 1 &&
-        (EraChara.get(target).cflag.get(304) <= 6 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        EraChara.get(target).talent.get(0) === 1 &&
+        (EraChara.get(target).cflag.get(304) <= 6 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-3-11']({ TARGET: target_name });
         EraChara.get(target).cflag.set(304, 7);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(74) == 1 &&
-        (EraChara.get(target).cflag.get(304) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        EraChara.get(target).talent.get(74) === 1 &&
+        (EraChara.get(target).cflag.get(304) <= 5 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await k10_com_kojo['com-3-12']({ TARGET: target_name });
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-3-13']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -3698,13 +3699,13 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(304, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(31) >= 3 &&
-        (EraChara.get(target).cflag.get(304) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(304) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await k10_com_kojo['com-3-15']({ TARGET: target_name });
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-3-16']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -3714,11 +3715,11 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(304, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(31) < 3 &&
-        (EraChara.get(target).cflag.get(304) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(304) <= 3 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-3-18']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -3728,11 +3729,11 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(304, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).mark.get(2) === 3 &&
         EraChara.get(target).abl.get(31) >= 1 &&
-        (EraChara.get(target).cflag.get(304) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(304) <= 2 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-3-20']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -3743,9 +3744,9 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(304, 3);
       } else if (
         EraChara.get(target).cflag.get(304) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-3-22']({ TARGET: target_name });
         } else {
           await k10_com_kojo['com-3-23']({ TARGET: target_name });
@@ -3759,8 +3760,8 @@ class KojoK10 extends KojoBase {
   /** COM 4：口交(主) */
   async com_4(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(305) == 0) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+    if (EraChara.get(target).cflag.get(305) === 0) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await k10_com_kojo['com-4-1']();
       } else {
         await k10_com_kojo['com-4-2']({ TARGET: target_name });
@@ -3769,14 +3770,14 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(305) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(305) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-4-3']({ PLAYER: player_name });
         EraChara.get(target).cflag.set(305, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(305) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(305) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-4-4']({
           TARGET: target_name,
@@ -3785,13 +3786,13 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(305, 4);
       } else if (
         EraChara.get(target).abl.get(0) >= 3 &&
-        (EraChara.get(target).cflag.get(305) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(305) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-4-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(305, 3);
       } else if (
         EraChara.get(target).cflag.get(305) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-4-6']();
         EraChara.get(target).cflag.set(305, 2);
@@ -3803,8 +3804,8 @@ class KojoK10 extends KojoBase {
   /** COM 5：胸爱抚 */
   async com_5(rand) {
     const { target, target_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(306) == 0) {
-      if (EraChara.get(target).talent.get(85) == 1) {
+    if (EraChara.get(target).cflag.get(306) === 0) {
+      if (EraChara.get(target).talent.get(85) === 1) {
         await k10_com_kojo['com-5-1']();
       } else {
         await k10_com_kojo['com-5-2']();
@@ -3813,64 +3814,64 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(130) == 1 &&
+        EraChara.get(target).talent.get(130) === 1 &&
         EraChara.get(target).param.get(5) > PALAMLV[3] &&
-        EraChara.get(target).tequip.get(16) == 0 &&
-        EraChara.get(target).tequip.get(15) == 0
+        EraChara.get(target).tequip.get(16) === 0 &&
+        EraChara.get(target).tequip.get(15) === 0
       ) {
         if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           (EraChara.get(target).cflag.get(306) <= 4 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-5-3']({ TARGET: target_name });
           EraChara.get(target).cflag.set(306, 5);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           (EraChara.get(target).cflag.get(306) <= 3 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-5-4']({ TARGET: target_name });
           EraChara.get(target).cflag.set(306, 4);
         } else if (
           EraChara.get(target).abl.get(1) >= 3 &&
           (EraChara.get(target).cflag.get(306) <= 2 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-5-5']();
           EraChara.get(target).cflag.set(306, 3);
         } else if (
           EraChara.get(target).cflag.get(306) <= 1 ||
-          era_flag.kojo_switch == 2
+          era_flag.kojo_switch === 2
         ) {
           await k10_com_kojo['com-5-6']();
           EraChara.get(target).cflag.set(306, 2);
         }
       } else {
         if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           (EraChara.get(target).cflag.get(306) <= 4 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-5-7']({ TARGET: target_name });
           EraChara.get(target).cflag.set(306, 5);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           (EraChara.get(target).cflag.get(306) <= 3 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-5-8']({ TARGET: target_name });
           EraChara.get(target).cflag.set(306, 4);
         } else if (
           EraChara.get(target).abl.get(1) >= 3 &&
           (EraChara.get(target).cflag.get(306) <= 2 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-5-9']({ TARGET: target_name });
           EraChara.get(target).cflag.set(306, 3);
         } else if (
           EraChara.get(target).cflag.get(306) <= 1 ||
-          era_flag.kojo_switch == 2
+          era_flag.kojo_switch === 2
         ) {
           await k10_com_kojo['com-5-10']({ TARGET: target_name });
           EraChara.get(target).cflag.set(306, 2);
@@ -3884,24 +3885,24 @@ class KojoK10 extends KojoBase {
   async com_6(rand) {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
     if (
-      EraChara.get(target).cflag.get(307) == 0 &&
+      EraChara.get(target).cflag.get(307) === 0 &&
       kojo_event.first_kiss_event
     ) {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        era_flag.assiplay == 0 &&
-        EraChara.get(target).tequip.get(89) == 0 &&
-        EraChara.get(target).tequip.get(90) == 0
+        EraChara.get(target).talent.get(76) === 1 &&
+        era_flag.assiplay === 0 &&
+        EraChara.get(target).tequip.get(89) === 0 &&
+        EraChara.get(target).tequip.get(90) === 0
       ) {
         await k10_com_kojo['com-6-1']({
           TARGET: target_name,
           PLAYER: player_name,
         });
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        era_flag.assiplay == 0 &&
-        EraChara.get(target).tequip.get(89) == 0 &&
-        EraChara.get(target).tequip.get(90) == 0
+        EraChara.get(target).talent.get(85) === 1 &&
+        era_flag.assiplay === 0 &&
+        EraChara.get(target).tequip.get(89) === 0 &&
+        EraChara.get(target).tequip.get(90) === 0
       ) {
         await k10_com_kojo['com-6-2']({
           TARGET: target_name,
@@ -3912,13 +3913,13 @@ class KojoK10 extends KojoBase {
       }
       EraChara.get(target).cflag.set(307, 1);
       return 0;
-    } else if (EraChara.get(target).cflag.get(307) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
+    } else if (EraChara.get(target).cflag.get(307) === 0) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await k10_com_kojo['com-6-4']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await k10_com_kojo['com-6-5']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -3930,8 +3931,8 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(307) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-6-7']({
           TARGET: target_name,
@@ -3939,16 +3940,16 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(307, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(307) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-6-8']({
           TARGET: target_name,
           PLAYER: player_name,
         });
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await k10_com_kojo['com-6-9']();
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-6-10']();
         } else {
           await k10_com_kojo['com-6-11']();
@@ -3956,13 +3957,13 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(307, 4);
       } else if (
         EraChara.get(target).abl.get(10) >= 2 &&
-        (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(307) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-6-12']({ TARGET: target_name });
         EraChara.get(target).cflag.set(307, 3);
       } else if (
         EraChara.get(target).cflag.get(307) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-6-13']({ TARGET: target_name });
         EraChara.get(target).cflag.set(307, 2);
@@ -3974,10 +3975,10 @@ class KojoK10 extends KojoBase {
   /** COM 7：自己扒开 */
   async com_7(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(308) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).cflag.get(308) === 0) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await k10_com_kojo['com-7-1']({ TARGET: target_name });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await k10_com_kojo['com-7-2']({
           TARGET: target_name,
           PLAYER: player_name,
@@ -3989,42 +3990,42 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).talent.get(74) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
+        EraChara.get(target).talent.get(74) === 1 &&
         EraChara.get(target).abl.get(17) >= 3 &&
-        (EraChara.get(target).cflag.get(308) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(308) <= 6 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-7-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(306, 7);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(308) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(308) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-7-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(306, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(74) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
+        EraChara.get(target).talent.get(74) === 1 &&
         EraChara.get(target).abl.get(17) >= 3 &&
-        (EraChara.get(target).cflag.get(308) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(308) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-7-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(306, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(308) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(308) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-7-7']({ TARGET: target_name });
         EraChara.get(target).cflag.set(306, 4);
       } else if (
         EraChara.get(target).abl.get(17) >= 3 &&
-        (EraChara.get(target).cflag.get(308) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(308) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-7-8']({ TARGET: target_name });
         EraChara.get(target).cflag.set(306, 3);
       } else if (
         EraChara.get(target).cflag.get(306) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-7-9']({ TARGET: target_name });
         EraChara.get(target).cflag.set(306, 2);
@@ -4036,12 +4037,12 @@ class KojoK10 extends KojoBase {
   /** COM 8：插入手指 */
   async com_8(rand) {
     const { target, target_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(309) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).cflag.get(309) === 0) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await k10_com_kojo['com-8-1']({ TARGET: target_name });
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        EraChara.get(target).talent.get(85) == 1
+        EraChara.get(target).mark.get(2) === 3 &&
+        EraChara.get(target).talent.get(85) === 1
       ) {
         await k10_com_kojo['com-8-2']();
       } else {
@@ -4051,27 +4052,27 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(309) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(309) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-8-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(309, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(309) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(309) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-8-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(309, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(309) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(309) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-8-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(309, 3);
       } else if (
         EraChara.get(target).cflag.get(309) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-8-7']({ TARGET: target_name });
         EraChara.get(target).cflag.set(309, 2);
@@ -4083,10 +4084,10 @@ class KojoK10 extends KojoBase {
   /** COM 9：舔肛 */
   async com_9(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(310) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).cflag.get(310) === 0) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await k10_com_kojo['com-9-1']({ TARGET: target_name });
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await k10_com_kojo['com-9-2']({ TARGET: target_name });
       } else {
         await k10_com_kojo['com-9-3']();
@@ -4095,14 +4096,14 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(310) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-9-4']();
         EraChara.get(target).cflag.set(310, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(310) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-9-5']({
           TARGET: target_name,
@@ -4110,14 +4111,14 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(310, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(310) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-9-6']();
         EraChara.get(target).cflag.set(310, 3);
       } else if (
         EraChara.get(target).cflag.get(310) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-9-7']();
         EraChara.get(target).cflag.set(310, 2);
@@ -4129,12 +4130,12 @@ class KojoK10 extends KojoBase {
   /** COM 10：振动宝石 */
   async com_10(rand) {
     const { target, target_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(311) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).cflag.get(311) === 0) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await k10_com_kojo['com-10-1']();
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        EraChara.get(target).talent.get(85) == 1
+        EraChara.get(target).mark.get(2) === 3 &&
+        EraChara.get(target).talent.get(85) === 1
       ) {
         await k10_com_kojo['com-10-2']();
       } else {
@@ -4144,27 +4145,27 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(311) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(311) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-10-4']();
         EraChara.get(target).cflag.set(311, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(311) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(311) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-10-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(311, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(311) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(311) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-10-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(311, 3);
       } else if (
         EraChara.get(target).cflag.get(311) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-10-7']();
         EraChara.get(target).cflag.set(311, 2);
@@ -4177,11 +4178,11 @@ class KojoK10 extends KojoBase {
   async com_11(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(11)) {
-      if (EraChara.get(target).cflag.get(312) == 0) {
-        if (EraChara.get(target).talent.get(0) == 1) {
-          if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).cflag.get(312) === 0) {
+        if (EraChara.get(target).talent.get(0) === 1) {
+          if (EraChara.get(target).talent.get(76) === 1) {
             await k10_com_kojo['com-11-1']({ TARGET: target_name });
-          } else if (EraChara.get(target).talent.get(85) == 1) {
+          } else if (EraChara.get(target).talent.get(85) === 1) {
             await k10_com_kojo['com-11-2']({
               TARGET: target_name,
               PLAYER: player_name,
@@ -4190,9 +4191,9 @@ class KojoK10 extends KojoBase {
             await k10_com_kojo['com-11-3']({ TARGET: target_name });
           }
         } else {
-          if (EraChara.get(target).talent.get(76) == 1) {
+          if (EraChara.get(target).talent.get(76) === 1) {
             await k10_com_kojo['com-11-4']();
-          } else if (EraChara.get(target).talent.get(85) == 1) {
+          } else if (EraChara.get(target).talent.get(85) === 1) {
             await k10_com_kojo['com-11-5']();
           } else {
             await k10_com_kojo['com-11-6']();
@@ -4202,53 +4203,53 @@ class KojoK10 extends KojoBase {
         return 0;
       } else {
         if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           EraChara.get(target).abl.get(2) >= 3 &&
           (EraChara.get(target).cflag.get(312) <= 4 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-11-7']({ TARGET: target_name });
           EraChara.get(target).cflag.set(312, 5);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           EraChara.get(target).abl.get(2) >= 3 &&
           (EraChara.get(target).cflag.get(312) <= 3 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-11-8']({ TARGET: target_name });
           EraChara.get(target).cflag.set(312, 4);
         } else if (
           EraChara.get(target).abl.get(2) >= 3 &&
           (EraChara.get(target).cflag.get(312) <= 2 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-11-9']({ TARGET: target_name });
           EraChara.get(target).cflag.set(312, 3);
         } else if (
           EraChara.get(target).cflag.get(312) <= 1 ||
-          era_flag.kojo_switch == 2
+          era_flag.kojo_switch === 2
         ) {
           await k10_com_kojo['com-11-10']({ TARGET: target_name });
           EraChara.get(target).cflag.set(312, 2);
         }
         return 0;
       }
-    } else if (EraChara.get(target).tequip.get(11) == 0) {
+    } else if (EraChara.get(target).tequip.get(11) === 0) {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(372) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(372) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-11-11']();
         EraChara.get(target).cflag.set(372, 3);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(372) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(372) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-11-12']();
         EraChara.get(target).cflag.set(372, 2);
       } else if (
         EraChara.get(target).cflag.get(372) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-11-13']();
         EraChara.get(target).cflag.set(372, 1);
@@ -4260,7 +4261,7 @@ class KojoK10 extends KojoBase {
   /** COM 12：振动杖 */
   async com_12(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(313) == 0) {
+    if (EraChara.get(target).cflag.get(313) === 0) {
       await k10_com_kojo['com-12-1']({
         PLAYER: player_name,
         TARGET: target_name,
@@ -4269,26 +4270,26 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(313) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(313) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-12-2']({ TARGET: target_name });
         EraChara.get(target).cflag.set(313, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(313) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(313) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-12-3']({ TARGET: target_name });
         EraChara.get(target).cflag.set(313, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(313) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(313) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-12-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(313, 3);
       } else if (
         EraChara.get(target).cflag.get(313) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-12-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(313, 2);
@@ -4301,10 +4302,10 @@ class KojoK10 extends KojoBase {
   async com_13(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(13)) {
-      if (EraChara.get(target).cflag.get(314) == 0) {
-        if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).cflag.get(314) === 0) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k10_com_kojo['com-13-1']({ TARGET: target_name });
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k10_com_kojo['com-13-2']({ TARGET: target_name });
         } else {
           await k10_com_kojo['com-13-3']({ TARGET: target_name });
@@ -4313,17 +4314,17 @@ class KojoK10 extends KojoBase {
         return 0;
       } else {
         if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           EraChara.get(target).abl.get(3) >= 3 &&
           (EraChara.get(target).cflag.get(314) <= 6 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-13-4']({ TARGET: target_name });
           EraChara.get(target).cflag.set(314, 6);
         } else if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           (EraChara.get(target).cflag.get(314) <= 5 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-13-5']({
             TARGET: target_name,
@@ -4331,10 +4332,10 @@ class KojoK10 extends KojoBase {
           });
           EraChara.get(target).cflag.set(314, 6);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           EraChara.get(target).abl.get(3) >= 3 &&
           (EraChara.get(target).cflag.get(314) <= 4 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-13-6']({
             TARGET: target_name,
@@ -4342,50 +4343,50 @@ class KojoK10 extends KojoBase {
           });
           EraChara.get(target).cflag.set(314, 5);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           (EraChara.get(target).cflag.get(314) <= 3 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-13-7']({ TARGET: target_name });
           EraChara.get(target).cflag.set(314, 4);
         } else if (
           EraChara.get(target).abl.get(3) >= 3 &&
           (EraChara.get(target).cflag.get(314) <= 2 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-13-8']({ TARGET: target_name });
           EraChara.get(target).cflag.set(314, 3);
         } else if (
           EraChara.get(target).cflag.get(314) <= 1 ||
-          era_flag.kojo_switch == 2
+          era_flag.kojo_switch === 2
         ) {
           await k10_com_kojo['com-13-9']({ TARGET: target_name });
           EraChara.get(target).cflag.set(314, 2);
         }
         return 0;
       }
-    } else if (EraChara.get(target).tequip.get(13) == 0) {
+    } else if (EraChara.get(target).tequip.get(13) === 0) {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(374) < 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(374) < 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-13-10']();
         EraChara.get(target).cflag.set(374, 4);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(374) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(374) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-13-11']();
         EraChara.get(target).cflag.set(374, 3);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(374) < 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(374) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-13-12']();
         EraChara.get(target).cflag.set(374, 2);
       } else if (
         EraChara.get(target).cflag.get(374) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-13-13']();
         EraChara.get(target).cflag.set(374, 1);
@@ -4398,50 +4399,50 @@ class KojoK10 extends KojoBase {
   async com_15(rand) {
     const { target, target_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(15)) {
-      if (EraChara.get(target).cflag.get(316) == 0) {
+      if (EraChara.get(target).cflag.get(316) === 0) {
         await k10_com_kojo['com-15-1']({ TARGET: target_name });
         EraChara.get(target).cflag.set(316, 1);
         return 0;
       } else {
         if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           (EraChara.get(target).cflag.get(316) <= 3 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-15-2']({ TARGET: target_name });
           EraChara.get(target).cflag.set(316, 4);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           (EraChara.get(target).cflag.get(316) <= 2 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-15-3']({ TARGET: target_name });
           EraChara.get(target).cflag.set(316, 3);
         } else if (
           EraChara.get(target).cflag.get(316) <= 1 ||
-          era_flag.kojo_switch == 2
+          era_flag.kojo_switch === 2
         ) {
           await k10_com_kojo['com-15-4']({ TARGET: target_name });
           EraChara.get(target).cflag.set(316, 2);
         }
         return 0;
       }
-    } else if (EraChara.get(target).tequip.get(15) == 0) {
+    } else if (EraChara.get(target).tequip.get(15) === 0) {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(376) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(376) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-15-5']();
         EraChara.get(target).cflag.set(376, 3);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(376) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(376) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-15-6']();
         EraChara.get(target).cflag.set(376, 2);
       } else if (
         EraChara.get(target).cflag.get(376) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-15-7']();
         EraChara.get(target).cflag.set(376, 1);
@@ -4454,10 +4455,10 @@ class KojoK10 extends KojoBase {
   async com_16(rand) {
     const { target, target_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(16)) {
-      if (EraChara.get(target).cflag.get(317) == 0) {
-        if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).cflag.get(317) === 0) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k10_com_kojo['com-16-1']();
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k10_com_kojo['com-16-2']();
         } else {
           await k10_com_kojo['com-16-3']();
@@ -4466,44 +4467,44 @@ class KojoK10 extends KojoBase {
         return 0;
       } else {
         if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           (EraChara.get(target).cflag.get(317) <= 3 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-16-4']({ TARGET: target_name });
           EraChara.get(target).cflag.set(317, 4);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           (EraChara.get(target).cflag.get(317) <= 2 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-16-5']({ TARGET: target_name });
           EraChara.get(target).cflag.set(317, 3);
         } else if (
           EraChara.get(target).cflag.get(317) <= 1 ||
-          era_flag.kojo_switch == 2
+          era_flag.kojo_switch === 2
         ) {
           await k10_com_kojo['com-16-6']({ TARGET: target_name });
           EraChara.get(target).cflag.set(317, 2);
         }
         return 0;
       }
-    } else if (EraChara.get(target).tequip.get(16) == 0) {
+    } else if (EraChara.get(target).tequip.get(16) === 0) {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(377) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(377) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-16-7']();
         EraChara.get(target).cflag.set(377, 3);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(377) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(377) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-16-8']();
         EraChara.get(target).cflag.set(377, 2);
       } else if (
         EraChara.get(target).cflag.get(377) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-16-9']();
         EraChara.get(target).cflag.set(377, 1);
@@ -4516,10 +4517,10 @@ class KojoK10 extends KojoBase {
   async com_17(rand) {
     const { target, target_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(17)) {
-      if (EraChara.get(target).cflag.get(318) == 0) {
-        if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).cflag.get(318) === 0) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k10_com_kojo['com-17-1']();
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k10_com_kojo['com-17-2']();
         } else {
           await k10_com_kojo['com-17-3']();
@@ -4528,44 +4529,44 @@ class KojoK10 extends KojoBase {
         return 0;
       } else {
         if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           (EraChara.get(target).cflag.get(318) <= 3 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-17-4']({ TARGET: target_name });
           EraChara.get(target).cflag.set(318, 4);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           (EraChara.get(target).cflag.get(318) <= 2 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-17-5']({ TARGET: target_name });
           EraChara.get(target).cflag.set(318, 3);
         } else if (
           EraChara.get(target).cflag.get(318) <= 1 ||
-          era_flag.kojo_switch == 2
+          era_flag.kojo_switch === 2
         ) {
           await k10_com_kojo['com-17-6']({ TARGET: target_name });
           EraChara.get(target).cflag.set(318, 2);
         }
         return 0;
       }
-    } else if (EraChara.get(target).tequip.get(17) == 0) {
+    } else if (EraChara.get(target).tequip.get(17) === 0) {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(378) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(378) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-17-7']({ TARGET: target_name });
         EraChara.get(target).cflag.set(378, 3);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(378) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(378) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-17-8']();
         EraChara.get(target).cflag.set(378, 2);
       } else if (
         EraChara.get(target).cflag.get(378) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-17-9']();
         EraChara.get(target).cflag.set(378, 1);
@@ -4578,10 +4579,10 @@ class KojoK10 extends KojoBase {
   async com_19(rand) {
     const { target } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(19)) {
-      if (EraChara.get(target).cflag.get(320) == 0) {
-        if (EraChara.get(target).talent.get(76) == 1) {
+      if (EraChara.get(target).cflag.get(320) === 0) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k10_com_kojo['com-19-1']();
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k10_com_kojo['com-19-2']();
         } else {
           await k10_com_kojo['com-19-3']();
@@ -4590,73 +4591,73 @@ class KojoK10 extends KojoBase {
         return 0;
       } else {
         if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           EraChara.get(target).abl.get(3) >= 3 &&
           (EraChara.get(target).cflag.get(320) <= 6 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-19-4']();
           EraChara.get(target).cflag.set(320, 7);
         } else if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           (EraChara.get(target).cflag.get(320) <= 5 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-19-5']();
           EraChara.get(target).cflag.set(320, 6);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           EraChara.get(target).abl.get(3) >= 3 &&
           (EraChara.get(target).cflag.get(320) <= 4 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-19-6']();
           EraChara.get(target).cflag.set(320, 5);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           (EraChara.get(target).cflag.get(320) <= 3 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-19-7']();
           EraChara.get(target).cflag.set(320, 4);
         } else if (
           EraChara.get(target).abl.get(3) >= 3 &&
           (EraChara.get(target).cflag.get(320) <= 2 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-19-8']();
           EraChara.get(target).cflag.set(320, 3);
         } else if (
           EraChara.get(target).cflag.get(320) <= 1 ||
-          era_flag.kojo_switch == 2
+          era_flag.kojo_switch === 2
         ) {
           await k10_com_kojo['com-19-9']();
           EraChara.get(target).cflag.set(320, 2);
         }
         return 0;
       }
-    } else if (EraChara.get(target).tequip.get(19) == 0) {
+    } else if (EraChara.get(target).tequip.get(19) === 0) {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(379) < 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(379) < 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-19-10']();
         EraChara.get(target).cflag.set(379, 4);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(379) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(379) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-19-11']();
         EraChara.get(target).cflag.set(379, 3);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(379) < 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(379) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-19-12']();
         EraChara.get(target).cflag.set(379, 2);
       } else if (
         EraChara.get(target).cflag.get(379) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-19-13']();
         EraChara.get(target).cflag.set(379, 1);
@@ -4668,10 +4669,10 @@ class KojoK10 extends KojoBase {
   /** COM 20：正常位 */
   async com_20(rand) {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(321) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          if (EraChara.get(target).talent.get(314) == 9) {
+    if (EraChara.get(target).cflag.get(321) === 0) {
+      if (EraChara.get(target).talent.get(0) === 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
+          if (EraChara.get(target).talent.get(314) === 9) {
             await k10_com_kojo['com-20-1']({
               TARGET: target_name,
               PLAYER: player_name,
@@ -4682,8 +4683,8 @@ class KojoK10 extends KojoBase {
               PLAYER: player_name,
             });
           }
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          if (EraChara.get(target).talent.get(314) == 9) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
+          if (EraChara.get(target).talent.get(314) === 9) {
             await k10_com_kojo['com-20-3']({
               TARGET: target_name,
               PLAYER: player_name,
@@ -4701,12 +4702,12 @@ class KojoK10 extends KojoBase {
           });
         }
       } else {
-        if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k10_com_kojo['com-20-6']({
             TARGET: target_name,
             PLAYER: player_name,
           });
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k10_com_kojo['com-20-7']({
             PLAYER: player_name,
             TARGET: target_name,
@@ -4722,10 +4723,10 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(321) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(321) <= 5 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await k10_com_kojo['com-20-9']({
             PLAYER: player_name,
             TARGET: target_name,
@@ -4733,7 +4734,7 @@ class KojoK10 extends KojoBase {
           if (EraChara.get(target).abl.get(2) >= 3) {
             await k10_com_kojo['com-20-10']();
           }
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-20-11']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -4752,10 +4753,10 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(321, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(321) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(321) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await k10_com_kojo['com-20-15']({
             PLAYER: player_name,
             TARGET: target_name,
@@ -4763,7 +4764,7 @@ class KojoK10 extends KojoBase {
           if (EraChara.get(target).abl.get(2) >= 3) {
             await k10_com_kojo['com-20-16']();
           }
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-20-17']({
             PLAYER: player_name,
             TARGET: target_name,
@@ -4782,9 +4783,9 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(321, 5);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).mark.get(2) === 3 &&
         EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(321) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(321) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-20-21']({
           PLAYER: player_name,
@@ -4792,8 +4793,8 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(321, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(321) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(321) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-20-22']({
           PLAYER: player_name,
@@ -4802,7 +4803,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(321, 3);
       } else if (
         EraChara.get(target).cflag.get(321) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-20-23']({
           TARGET: target_name,
@@ -4817,10 +4818,10 @@ class KojoK10 extends KojoBase {
   /** COM 21：背后位 */
   async com_21(rand) {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(322) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          if (EraChara.get(target).talent.get(314) == 9) {
+    if (EraChara.get(target).cflag.get(322) === 0) {
+      if (EraChara.get(target).talent.get(0) === 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
+          if (EraChara.get(target).talent.get(314) === 9) {
             await k10_com_kojo['com-21-1']({
               TARGET: target_name,
               PLAYER: player_name,
@@ -4831,8 +4832,8 @@ class KojoK10 extends KojoBase {
               TARGET: target_name,
             });
           }
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          if (EraChara.get(target).talent.get(314) == 9) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
+          if (EraChara.get(target).talent.get(314) === 9) {
             await k10_com_kojo['com-21-3']({
               TARGET: target_name,
               PLAYER: player_name,
@@ -4850,9 +4851,9 @@ class KojoK10 extends KojoBase {
           });
         }
       } else {
-        if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k10_com_kojo['com-21-6']({ TARGET: target_name });
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k10_com_kojo['com-21-7']({
             PLAYER: player_name,
             TARGET: target_name,
@@ -4865,10 +4866,10 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(322) <= 5 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await k10_com_kojo['com-21-9']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -4876,7 +4877,7 @@ class KojoK10 extends KojoBase {
           if (EraChara.get(target).abl.get(2) >= 3) {
             await k10_com_kojo['com-21-10']({ TARGET: target_name });
           }
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-21-11']({ TARGET: target_name });
           if (EraChara.get(target).abl.get(2) >= 3) {
             await k10_com_kojo['com-21-12']();
@@ -4892,10 +4893,10 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(322, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(322) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await k10_com_kojo['com-21-15']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -4903,7 +4904,7 @@ class KojoK10 extends KojoBase {
           if (EraChara.get(target).abl.get(2) >= 3) {
             await k10_com_kojo['com-21-16']();
           }
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-21-17']({
             PLAYER: player_name,
             TARGET: target_name,
@@ -4922,21 +4923,21 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(322, 5);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).mark.get(2) === 3 &&
         EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(322) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-21-21']({ TARGET: target_name });
         EraChara.get(target).cflag.set(322, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(322) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-21-22']({ TARGET: target_name });
         EraChara.get(target).cflag.set(322, 3);
       } else if (
         EraChara.get(target).cflag.get(322) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-21-23']({ TARGET: target_name });
         EraChara.get(target).cflag.set(322, 2);
@@ -4948,22 +4949,22 @@ class KojoK10 extends KojoBase {
   /** COM 22：对面座位 */
   async com_22(rand) {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(323) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).cflag.get(323) === 0) {
+      if (EraChara.get(target).talent.get(0) === 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await era.printAndWait('');
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await era.printAndWait('');
         } else {
           await era.printAndWait('');
         }
       } else {
-        if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k10_com_kojo['com-22-1']({
             TARGET: target_name,
             PLAYER: player_name,
           });
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k10_com_kojo['com-22-2']({ PLAYER: player_name });
         } else {
           await k10_com_kojo['com-22-3']({
@@ -4976,10 +4977,10 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(323) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(323) <= 5 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await k10_com_kojo['com-22-4']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -4987,7 +4988,7 @@ class KojoK10 extends KojoBase {
           if (EraChara.get(target).abl.get(2) >= 3) {
             await k10_com_kojo['com-22-5']();
           }
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-22-6']({
             PLAYER: player_name,
             TARGET: target_name,
@@ -5012,10 +5013,10 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(323, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(323) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(323) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await k10_com_kojo['com-22-11']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -5023,7 +5024,7 @@ class KojoK10 extends KojoBase {
           if (EraChara.get(target).abl.get(2) >= 3) {
             await k10_com_kojo['com-22-12']();
           }
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-22-13']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -5045,9 +5046,9 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(323, 5);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).mark.get(2) === 3 &&
         EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(323) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(323) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-22-18']({
           TARGET: target_name,
@@ -5055,8 +5056,8 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(323, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(323) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(323) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-22-19']({
           TARGET: target_name,
@@ -5065,7 +5066,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(323, 3);
       } else if (
         EraChara.get(target).cflag.get(323) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-22-20']({
           TARGET: target_name,
@@ -5080,14 +5081,14 @@ class KojoK10 extends KojoBase {
   /** COM 23：背面座位 */
   async com_23(rand) {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(324) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).cflag.get(324) === 0) {
+      if (EraChara.get(target).talent.get(0) === 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k10_com_kojo['com-23-1']({
             PLAYER: player_name,
             TARGET: target_name,
           });
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k10_com_kojo['com-23-2']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -5099,12 +5100,12 @@ class KojoK10 extends KojoBase {
           });
         }
       } else {
-        if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k10_com_kojo['com-23-4']({
             PLAYER: player_name,
             TARGET: target_name,
           });
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k10_com_kojo['com-23-5']({
             PLAYER: player_name,
             TARGET: target_name,
@@ -5120,10 +5121,10 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(324) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(324) <= 5 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await k10_com_kojo['com-23-7']({
             PLAYER: player_name,
             TARGET: target_name,
@@ -5131,7 +5132,7 @@ class KojoK10 extends KojoBase {
           if (EraChara.get(target).abl.get(2) >= 3) {
             await k10_com_kojo['com-23-8']();
           }
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-23-9']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -5159,10 +5160,10 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(324, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(324) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(324) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(3) == 0) {
+        if (rand_n(3) === 0) {
           await k10_com_kojo['com-23-14']({
             PLAYER: player_name,
             TARGET: target_name,
@@ -5170,7 +5171,7 @@ class KojoK10 extends KojoBase {
           if (EraChara.get(target).abl.get(2) >= 3) {
             await k10_com_kojo['com-23-15']();
           }
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-23-16']({ TARGET: target_name });
           if (EraChara.get(target).abl.get(2) >= 3) {
             await k10_com_kojo['com-23-17']({
@@ -5195,15 +5196,15 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(324, 5);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).mark.get(2) === 3 &&
         EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(324) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(324) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-23-21']({ TARGET: target_name });
         EraChara.get(target).cflag.set(324, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(324) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(324) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-23-22']({
           TARGET: target_name,
@@ -5212,7 +5213,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(324, 3);
       } else if (
         EraChara.get(target).cflag.get(324) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-23-23']();
         EraChara.get(target).cflag.set(324, 2);
@@ -5224,19 +5225,19 @@ class KojoK10 extends KojoBase {
   /** COM 24：逆强奸 */
   async com_24(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(325) == 0) {
-      if (EraChara.get(target).talent.get(1) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).cflag.get(325) === 0) {
+      if (EraChara.get(target).talent.get(1) === 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k10_com_kojo['com-24-1']({ TARGET: target_name });
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k10_com_kojo['com-24-2']({ TARGET: target_name });
         } else {
           await k10_com_kojo['com-24-3']();
         }
       } else {
-        if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k10_com_kojo['com-24-4']();
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k10_com_kojo['com-24-5']();
         } else {
           await k10_com_kojo['com-24-6']();
@@ -5246,8 +5247,8 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(325) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(325) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-24-7']({
           TARGET: target_name,
@@ -5255,8 +5256,8 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(325, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(325) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(325) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-24-8']({
           TARGET: target_name,
@@ -5264,9 +5265,9 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(325, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).mark.get(2) === 3 &&
         EraChara.get(target).abl.get(0) >= 3 &&
-        (EraChara.get(target).cflag.get(325) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(325) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-24-9']({
           TARGET: target_name,
@@ -5275,7 +5276,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(325, 3);
       } else if (
         EraChara.get(target).cflag.get(325) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-24-10']({ TARGET: target_name });
         EraChara.get(target).cflag.set(325, 2);
@@ -5287,10 +5288,10 @@ class KojoK10 extends KojoBase {
   /** COM 25：逆肛门强奸 */
   async com_25(rand) {
     const { target, player, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(326) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).cflag.get(326) === 0) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await k10_com_kojo['com-25-1']();
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         await k10_com_kojo['com-25-2']();
       } else {
         await k10_com_kojo['com-25-3']();
@@ -5299,8 +5300,8 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(326) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(326) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-25-4']();
         if (EraChara.get(player).talent.get(122)) {
@@ -5312,8 +5313,8 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(326, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(326) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(326) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-25-7']({
           TARGET: target_name,
@@ -5324,9 +5325,9 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(326, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).mark.get(2) === 3 &&
         EraChara.get(target).abl.get(0) >= 3 &&
-        (EraChara.get(target).cflag.get(326) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(326) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-25-9']({
           TARGET: target_name,
@@ -5338,7 +5339,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(326, 3);
       } else if (
         EraChara.get(target).cflag.get(326) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-25-11']();
         if (EraChara.get(player).talent.get(122)) {
@@ -5357,8 +5358,8 @@ class KojoK10 extends KojoBase {
   /** COM 26：正常位肛交 */
   async com_26(rand) {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(327) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).cflag.get(327) === 0) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k10_com_kojo['com-26-1']({ TARGET: target_name });
         } else {
@@ -5367,7 +5368,7 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
           });
         }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k10_com_kojo['com-26-3']({ TARGET: target_name });
         } else {
@@ -5390,19 +5391,19 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(327) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(327) <= 6 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-26-7']({ TARGET: target_name });
         } else {
           await k10_com_kojo['com-26-8']({ TARGET: target_name });
         }
         EraChara.get(target).cflag.set(327, 7);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(327) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(327) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-26-9']({
           PLAYER: player_name,
@@ -5410,19 +5411,19 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(327, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(327) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(327) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-26-10']({ TARGET: target_name });
         } else {
           await k10_com_kojo['com-26-11']({ TARGET: target_name });
         }
         EraChara.get(target).cflag.set(327, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(327) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(327) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-26-12']({
           TARGET: target_name,
@@ -5431,13 +5432,13 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(327, 4);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(327) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(327) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-26-13']({ TARGET: target_name });
         EraChara.get(target).cflag.set(327, 3);
       } else if (
         EraChara.get(target).cflag.get(327) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-26-14']({
           TARGET: target_name,
@@ -5452,8 +5453,8 @@ class KojoK10 extends KojoBase {
   /** COM 27：背后位肛交 */
   async com_27(rand) {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(328) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).cflag.get(328) === 0) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k10_com_kojo['com-27-1']({ TARGET: target_name });
         } else {
@@ -5462,7 +5463,7 @@ class KojoK10 extends KojoBase {
             TARGET: target_name,
           });
         }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k10_com_kojo['com-27-3']({ TARGET: target_name });
         } else {
@@ -5485,11 +5486,11 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(328) <= 6 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-27-7']({ TARGET: target_name });
         } else {
           await k10_com_kojo['com-27-8']({
@@ -5499,8 +5500,8 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(328, 7);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(328) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-27-9']({
           PLAYER: player_name,
@@ -5508,11 +5509,11 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(328, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(328) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-27-10']({ TARGET: target_name });
         } else {
           await k10_com_kojo['com-27-11']({
@@ -5522,14 +5523,14 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(328, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(328) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-27-12']({ TARGET: target_name });
         EraChara.get(target).cflag.set(328, 4);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(328) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-27-13']({
           PLAYER: player_name,
@@ -5538,7 +5539,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(328, 3);
       } else if (
         EraChara.get(target).cflag.get(328) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-27-14']({
           TARGET: target_name,
@@ -5553,8 +5554,8 @@ class KojoK10 extends KojoBase {
   /** COM 28：对面座位肛交 */
   async com_28(rand) {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(329) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).cflag.get(329) === 0) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k10_com_kojo['com-28-1']({
             TARGET: target_name,
@@ -5566,7 +5567,7 @@ class KojoK10 extends KojoBase {
             TARGET: target_name,
           });
         }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k10_com_kojo['com-28-3']({
             TARGET: target_name,
@@ -5595,11 +5596,11 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(329) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(329) <= 6 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-28-7']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -5609,8 +5610,8 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(329, 7);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(329) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(329) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-28-9']({
           TARGET: target_name,
@@ -5618,11 +5619,11 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(329, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(329) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(329) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-28-10']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -5635,8 +5636,8 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(329, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(329) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(329) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-28-12']({
           TARGET: target_name,
@@ -5645,7 +5646,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(329, 4);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(329) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(329) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-28-13']({
           TARGET: target_name,
@@ -5654,7 +5655,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(329, 3);
       } else if (
         EraChara.get(target).cflag.get(329) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-28-14']({
           TARGET: target_name,
@@ -5669,8 +5670,8 @@ class KojoK10 extends KojoBase {
   /** COM 29：背面座位肛交 */
   async com_29(rand) {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(330) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).cflag.get(330) === 0) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k10_com_kojo['com-29-1']({ TARGET: target_name });
         } else {
@@ -5679,7 +5680,7 @@ class KojoK10 extends KojoBase {
             TARGET: target_name,
           });
         }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k10_com_kojo['com-29-3']({ TARGET: target_name });
         } else {
@@ -5702,11 +5703,11 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(330) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(330) <= 6 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-29-7']({ TARGET: target_name });
         } else {
           await k10_com_kojo['com-29-8']({
@@ -5716,8 +5717,8 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(330, 7);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(330) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(330) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-29-9']({
           PLAYER: player_name,
@@ -5725,11 +5726,11 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(330, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(330) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(330) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-29-10']({ TARGET: target_name });
         } else {
           await k10_com_kojo['com-29-11']({
@@ -5739,8 +5740,8 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(330, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(330) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(330) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-29-12']({
           PLAYER: player_name,
@@ -5749,13 +5750,13 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(330, 4);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(330) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(330) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-29-13']({ TARGET: target_name });
         EraChara.get(target).cflag.set(330, 3);
       } else if (
         EraChara.get(target).cflag.get(330) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-29-14']({
           PLAYER: player_name,
@@ -5786,7 +5787,7 @@ class KojoK10 extends KojoBase {
   /** COM 30：手淫 */
   async com_30(rand) {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(331) == 0) {
+    if (EraChara.get(target).cflag.get(331) === 0) {
       await k10_com_kojo['com-30-1']({
         TARGET: target_name,
         PLAYER: player_name,
@@ -5795,11 +5796,11 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-30-2']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -5814,8 +5815,8 @@ class KojoK10 extends KojoBase {
           EraChara.get(target).cflag.set(331, 7);
         }
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(331) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-30-4']({
           TARGET: target_name,
@@ -5823,12 +5824,12 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(331, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(331) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-30-5']();
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-30-6']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -5841,9 +5842,9 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(331, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(331) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-30-8']({
           TARGET: target_name,
@@ -5852,7 +5853,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(331, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(331) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-30-9']({
           TARGET: target_name,
@@ -5861,7 +5862,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(331, 3);
       } else if (
         EraChara.get(target).cflag.get(331) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-30-10']({
           TARGET: target_name,
@@ -5876,7 +5877,7 @@ class KojoK10 extends KojoBase {
   /** COM 31：口交(奴) */
   async com_31(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(332) == 0) {
+    if (EraChara.get(target).cflag.get(332) === 0) {
       await k10_com_kojo['com-31-1']({
         TARGET: target_name,
         PLAYER: player_name,
@@ -5885,15 +5886,15 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-31-2']({ TARGET: target_name });
         EraChara.get(target).cflag.set(332, 6);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-31-3']({
           TARGET: target_name,
@@ -5901,9 +5902,9 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(332, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(332) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-31-4']({
           TARGET: target_name,
@@ -5912,13 +5913,13 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(332, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(332) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-31-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(332, 3);
       } else if (
         EraChara.get(target).cflag.get(332) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-31-6']({
           TARGET: target_name,
@@ -5934,7 +5935,7 @@ class KojoK10 extends KojoBase {
   async com_32(rand) {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
     if (
-      EraChara.get(target).cflag.get(333) == 0 &&
+      EraChara.get(target).cflag.get(333) === 0 &&
       EraChara.get(target).talent.get(109)
     ) {
       await k10_com_kojo['com-32-1']({ TARGET: target_name });
@@ -5942,13 +5943,13 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(332) <= 5 ||
-          era_flag.kojo_switch == 2) &&
+          era_flag.kojo_switch === 2) &&
         EraChara.get(target).talent.get(109)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-32-2']({ TARGET: target_name });
         } else {
           await k10_com_kojo['com-32-3']({
@@ -5958,22 +5959,22 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(333, 6);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         (EraChara.get(target).cflag.get(332) <= 4 ||
-          era_flag.kojo_switch == 2) &&
+          era_flag.kojo_switch === 2) &&
         EraChara.get(target).talent.get(109)
       ) {
         await k10_com_kojo['com-32-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(333, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
         (EraChara.get(target).cflag.get(333) <= 3 ||
-          era_flag.kojo_switch == 2) &&
+          era_flag.kojo_switch === 2) &&
         EraChara.get(target).talent.get(109)
       ) {
         await k10_com_kojo['com-32-5']();
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-32-6']({ TARGET: target_name });
         } else {
           await k10_com_kojo['com-32-7']({
@@ -5985,14 +5986,14 @@ class KojoK10 extends KojoBase {
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
         (EraChara.get(target).cflag.get(333) <= 2 ||
-          era_flag.kojo_switch == 2) &&
+          era_flag.kojo_switch === 2) &&
         EraChara.get(target).talent.get(109)
       ) {
         await k10_com_kojo['com-32-8']({ TARGET: target_name });
         EraChara.get(target).cflag.set(333, 3);
       } else if (
         (EraChara.get(target).cflag.get(333) <= 1 ||
-          era_flag.kojo_switch == 2) &&
+          era_flag.kojo_switch === 2) &&
         EraChara.get(target).talent.get(109)
       ) {
         await k10_com_kojo['com-32-9']({ TARGET: target_name });
@@ -6005,15 +6006,15 @@ class KojoK10 extends KojoBase {
   /** COM 33：股间性交 */
   async com_33(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(334) == 0) {
+    if (EraChara.get(target).cflag.get(334) === 0) {
       await k10_com_kojo['com-33-1']({ TARGET: target_name });
       EraChara.get(target).cflag.set(334, 1);
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        EraChara.get(target).talent.get(0) == 1 &&
-        (EraChara.get(target).cflag.get(334) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        EraChara.get(target).talent.get(0) === 1 &&
+        (EraChara.get(target).cflag.get(334) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-33-2']({
           TARGET: target_name,
@@ -6021,15 +6022,15 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(334, 6);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(334) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(334) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-33-3']({ TARGET: target_name });
         EraChara.get(target).cflag.set(334, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        EraChara.get(target).talent.get(0) == 1 &&
-        (EraChara.get(target).cflag.get(334) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        EraChara.get(target).talent.get(0) === 1 &&
+        (EraChara.get(target).cflag.get(334) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-33-4']({
           TARGET: target_name,
@@ -6037,8 +6038,8 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(334, 4);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(334) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(334) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-33-5']({
           TARGET: target_name,
@@ -6047,7 +6048,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(334, 3);
       } else if (
         EraChara.get(target).cflag.get(334) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-33-6']({
           TARGET: target_name,
@@ -6062,10 +6063,10 @@ class KojoK10 extends KojoBase {
   /** COM 34：骑乘位 */
   async com_34(rand) {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(335) == 0) {
-      if (EraChara.get(target).talent.get(0) == 1) {
-        if (EraChara.get(target).talent.get(76) == 1) {
-          if (EraChara.get(target).talent.get(314) == 9) {
+    if (EraChara.get(target).cflag.get(335) === 0) {
+      if (EraChara.get(target).talent.get(0) === 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
+          if (EraChara.get(target).talent.get(314) === 9) {
             await k10_com_kojo['com-34-1']({
               TARGET: target_name,
               PLAYER: player_name,
@@ -6073,8 +6074,8 @@ class KojoK10 extends KojoBase {
           } else {
             await k10_com_kojo['com-34-2']({ TARGET: target_name });
           }
-        } else if (EraChara.get(target).talent.get(85) == 1) {
-          if (EraChara.get(target).talent.get(314) == 9) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
+          if (EraChara.get(target).talent.get(314) === 9) {
             await k10_com_kojo['com-34-3']({
               TARGET: target_name,
               PLAYER: player_name,
@@ -6092,12 +6093,12 @@ class KojoK10 extends KojoBase {
           });
         }
       } else {
-        if (EraChara.get(target).talent.get(76) == 1) {
+        if (EraChara.get(target).talent.get(76) === 1) {
           await k10_com_kojo['com-34-6']({
             TARGET: target_name,
             PLAYER: player_name,
           });
-        } else if (EraChara.get(target).talent.get(85) == 1) {
+        } else if (EraChara.get(target).talent.get(85) === 1) {
           await k10_com_kojo['com-34-7']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -6110,24 +6111,24 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(335) <= 5 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(4) == 0) {
+        if (rand_n(4) === 0) {
           await k10_com_kojo['com-34-9']({ TARGET: target_name });
-        } else if (rand_n(3) == 0) {
+        } else if (rand_n(3) === 0) {
           await k10_com_kojo['com-34-10']({
             TARGET: target_name,
             PLAYER: player_name,
           });
-          if (EraChara.get(target).talent.get(314) == 9) {
+          if (EraChara.get(target).talent.get(314) === 9) {
             await k10_com_kojo['com-34-11']({ TARGET: target_name });
           }
           await k10_com_kojo['com-34-12']();
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-34-13']({ TARGET: target_name });
-          if (EraChara.get(target).talent.get(314) == 9) {
+          if (EraChara.get(target).talent.get(314) === 9) {
             await k10_com_kojo['com-34-14']({ TARGET: target_name });
           }
           await k10_com_kojo['com-34-15']({
@@ -6142,25 +6143,25 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(335, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(335) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(4) == 0) {
+        if (rand_n(4) === 0) {
           await k10_com_kojo['com-34-17']({
             TARGET: target_name,
             PLAYER: player_name,
           });
-        } else if (rand_n(3) == 0) {
+        } else if (rand_n(3) === 0) {
           await k10_com_kojo['com-34-18']({
             TARGET: target_name,
             PLAYER: player_name,
           });
-          if (EraChara.get(target).talent.get(314) == 9) {
+          if (EraChara.get(target).talent.get(314) === 9) {
             await k10_com_kojo['com-34-19']({ TARGET: target_name });
           }
           await k10_com_kojo['com-34-20']();
-        } else if (rand_n(2) == 0) {
+        } else if (rand_n(2) === 0) {
           await k10_com_kojo['com-34-21']({
             PLAYER: player_name,
             TARGET: target_name,
@@ -6170,7 +6171,7 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
             TARGET: target_name,
           });
-          if (EraChara.get(target).talent.get(314) == 9) {
+          if (EraChara.get(target).talent.get(314) === 9) {
             await k10_com_kojo['com-34-23']({
               TARGET: target_name,
               PLAYER: player_name,
@@ -6183,11 +6184,11 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(335, 5);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
+        EraChara.get(target).mark.get(2) === 3 &&
         EraChara.get(target).abl.get(2) >= 3 &&
-        (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(335) <= 3 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-34-25']({
             PLAYER: player_name,
             TARGET: target_name,
@@ -6200,8 +6201,8 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(335, 4);
       } else if (
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(335) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-34-27']({
           TARGET: target_name,
@@ -6210,7 +6211,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(335, 3);
       } else if (
         EraChara.get(target).cflag.get(335) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-34-28']({ TARGET: target_name });
         EraChara.get(target).cflag.set(335, 2);
@@ -6222,7 +6223,7 @@ class KojoK10 extends KojoBase {
   /** COM 35：全身擦洗 */
   async com_35(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(336) == 0) {
+    if (EraChara.get(target).cflag.get(336) === 0) {
       await k10_com_kojo['com-35-1']({
         TARGET: target_name,
         PLAYER: player_name,
@@ -6231,9 +6232,9 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(336) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(336) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-35-2']({
           TARGET: target_name,
@@ -6241,9 +6242,9 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(336, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(336) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(336) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-35-3']({
           TARGET: target_name,
@@ -6252,7 +6253,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(336, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(336) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(336) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-35-4']({
           TARGET: target_name,
@@ -6261,7 +6262,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(336, 3);
       } else if (
         EraChara.get(target).cflag.get(336) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-35-5']({
           TARGET: target_name,
@@ -6276,8 +6277,8 @@ class KojoK10 extends KojoBase {
   /** COM 36：骑乘位肛交 */
   async com_36(rand) {
     const { rand_n, target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(337) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).cflag.get(337) === 0) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k10_com_kojo['com-36-1']({
             TARGET: target_name,
@@ -6289,7 +6290,7 @@ class KojoK10 extends KojoBase {
             PLAYER: player_name,
           });
         }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         if (EraChara.get(target).abl.get(3) >= 3) {
           await k10_com_kojo['com-36-3']({
             TARGET: target_name,
@@ -6318,11 +6319,11 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(337) <= 6 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(337) <= 6 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-36-7']({ TARGET: target_name });
         } else {
           await k10_com_kojo['com-36-8']({
@@ -6332,17 +6333,17 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(337, 7);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(337) <= 5 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(337) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-36-9']({ TARGET: target_name });
         EraChara.get(target).cflag.set(337, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(337) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(337) <= 4 || era_flag.kojo_switch === 2)
       ) {
-        if (rand_n(2) == 0) {
+        if (rand_n(2) === 0) {
           await k10_com_kojo['com-36-10']({
             PLAYER: player_name,
             TARGET: target_name,
@@ -6355,14 +6356,14 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(337, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(337) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(337) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-36-12']({ TARGET: target_name });
         EraChara.get(target).cflag.set(337, 4);
       } else if (
         EraChara.get(target).abl.get(3) >= 3 &&
-        (EraChara.get(target).cflag.get(337) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(337) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-36-13']({
           TARGET: target_name,
@@ -6371,7 +6372,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(337, 3);
       } else if (
         EraChara.get(target).cflag.get(337) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-36-14']({ TARGET: target_name });
         EraChara.get(target).cflag.set(337, 2);
@@ -6383,15 +6384,15 @@ class KojoK10 extends KojoBase {
   /** COM 37：肛门侍奉 */
   async com_37(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(338) == 0) {
+    if (EraChara.get(target).cflag.get(338) === 0) {
       await k10_com_kojo['com-37-1']();
       EraChara.get(target).cflag.set(338, 1);
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(338) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-37-2']({
           TARGET: target_name,
@@ -6399,15 +6400,15 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(338, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(338) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-37-3']({ TARGET: target_name });
         EraChara.get(target).cflag.set(338, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(338) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-37-4']({
           TARGET: target_name,
@@ -6416,7 +6417,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(338, 3);
       } else if (
         EraChara.get(target).cflag.get(338) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-37-5']({
           TARGET: target_name,
@@ -6431,22 +6432,22 @@ class KojoK10 extends KojoBase {
   /** COM 40：打屁股 */
   async com_40(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(341) == 0) {
+    if (EraChara.get(target).cflag.get(341) === 0) {
       await k10_com_kojo['com-40-1']();
       EraChara.get(target).cflag.set(341, 1);
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(341) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(341) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-40-2']({ TARGET: target_name });
         EraChara.get(target).cflag.set(341, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(341) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(341) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-40-3']({
           TARGET: target_name,
@@ -6454,15 +6455,15 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(341, 4);
       } else if (
-        EraChara.get(target).mark.get(0) == 3 &&
-        EraChara.get(target).mark.get(2) == 3 &&
-        (EraChara.get(target).cflag.get(341) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).mark.get(0) === 3 &&
+        EraChara.get(target).mark.get(2) === 3 &&
+        (EraChara.get(target).cflag.get(341) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-40-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(341, 3);
       } else if (
         EraChara.get(target).cflag.get(341) <= 1 &&
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-40-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(341, 2);
@@ -6474,7 +6475,7 @@ class KojoK10 extends KojoBase {
   /** COM 41：鞭 */
   async com_41(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(342) == 0) {
+    if (EraChara.get(target).cflag.get(342) === 0) {
       await k10_com_kojo['com-41-1']({
         PLAYER: player_name,
         TARGET: target_name,
@@ -6483,22 +6484,22 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(342) <= 8 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(342) <= 8 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-41-2']({ TARGET: target_name });
         EraChara.get(target).cflag.set(342, 9);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(342) <= 7 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(342) <= 7 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-41-3']({ TARGET: target_name });
         EraChara.get(target).cflag.set(342, 8);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(342) <= 6 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(342) <= 6 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-41-4']({
           TARGET: target_name,
@@ -6506,28 +6507,28 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(342, 7);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(342) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(342) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-41-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(342, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(342) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(342) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-41-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(342, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(342) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(342) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-41-7']({ PLAYER: player_name });
         EraChara.get(target).cflag.set(342, 4);
       } else if (
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(342) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(342) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-41-8']({
           PLAYER: player_name,
@@ -6536,7 +6537,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(342, 3);
       } else if (
         EraChara.get(target).cflag.get(335) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-41-9']({ PLAYER: player_name });
         EraChara.get(target).cflag.set(342, 2);
@@ -6548,28 +6549,28 @@ class KojoK10 extends KojoBase {
   /** COM 42：针 */
   async com_42(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(343) == 0) {
+    if (EraChara.get(target).cflag.get(343) === 0) {
       await k10_com_kojo['com-42-1']();
       EraChara.get(target).cflag.set(343, 1);
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(343) <= 8 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(343) <= 8 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-42-2']({ TARGET: target_name });
         EraChara.get(target).cflag.set(343, 9);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(343) <= 7 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(343) <= 7 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-42-3']({ TARGET: target_name });
         EraChara.get(target).cflag.set(343, 8);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(343) <= 6 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(343) <= 6 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-42-4']({
           PLAYER: player_name,
@@ -6577,22 +6578,22 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(343, 7);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(21) >= 5 &&
-        (EraChara.get(target).cflag.get(343) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(343) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-42-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(343, 6);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(343) <= 4 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(343) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-42-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(343, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(343) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(343) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-42-7']({
           PLAYER: player_name,
@@ -6601,13 +6602,13 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(343, 4);
       } else if (
         EraChara.get(target).abl.get(21) >= 3 &&
-        (EraChara.get(target).cflag.get(343) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(343) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-42-8']({ TARGET: target_name });
         EraChara.get(target).cflag.set(343, 3);
       } else if (
         EraChara.get(target).cflag.get(343) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-42-9']();
         EraChara.get(target).cflag.set(343, 2);
@@ -6620,89 +6621,89 @@ class KojoK10 extends KojoBase {
   async com_43(rand) {
     const { target } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(43)) {
-      if (EraChara.get(target).cflag.get(344) == 0) {
+      if (EraChara.get(target).cflag.get(344) === 0) {
         await k10_com_kojo['com-43-1']();
         EraChara.get(target).cflag.set(344, 1);
         return 0;
       } else {
         if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           EraChara.get(target).abl.get(21) >= 5 &&
           (EraChara.get(target).cflag.get(344) <= 8 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-43-2']();
           EraChara.get(target).cflag.set(344, 9);
         } else if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           EraChara.get(target).abl.get(21) >= 3 &&
           (EraChara.get(target).cflag.get(344) <= 7 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-43-3']();
           EraChara.get(target).cflag.set(344, 8);
         } else if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           (EraChara.get(target).cflag.get(344) <= 6 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-43-4']();
           EraChara.get(target).cflag.set(344, 7);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           EraChara.get(target).abl.get(21) >= 5 &&
           (EraChara.get(target).cflag.get(344) <= 5 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-43-5']();
           EraChara.get(target).cflag.set(344, 6);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           EraChara.get(target).abl.get(21) >= 3 &&
           (EraChara.get(target).cflag.get(344) <= 4 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-43-6']();
           EraChara.get(target).cflag.set(344, 5);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           (EraChara.get(target).cflag.get(344) <= 3 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-43-7']();
           EraChara.get(target).cflag.set(344, 4);
         } else if (
           EraChara.get(target).abl.get(21) >= 3 &&
           (EraChara.get(target).cflag.get(344) <= 2 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-43-8']();
           EraChara.get(target).cflag.set(344, 3);
         } else if (
           EraChara.get(target).cflag.get(344) <= 1 ||
-          era_flag.kojo_switch == 2
+          era_flag.kojo_switch === 2
         ) {
           await k10_com_kojo['com-43-9']();
           EraChara.get(target).cflag.set(344, 2);
         }
         return 0;
       }
-    } else if (EraChara.get(target).tequip.get(43) == 0) {
+    } else if (EraChara.get(target).tequip.get(43) === 0) {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(380) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(380) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-43-10']();
         EraChara.get(target).cflag.set(380, 3);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(380) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(380) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-43-11']();
         EraChara.get(target).cflag.set(380, 2);
       } else if (
         EraChara.get(target).cflag.get(380) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-43-12']();
         EraChara.get(target).cflag.set(380, 1);
@@ -6715,89 +6716,89 @@ class KojoK10 extends KojoBase {
   async com_44(rand) {
     const { target } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(44)) {
-      if (EraChara.get(target).cflag.get(345) == 0) {
+      if (EraChara.get(target).cflag.get(345) === 0) {
         await k10_com_kojo['com-44-1']();
         EraChara.get(target).cflag.set(345, 1);
         return 0;
       } else {
         if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           EraChara.get(target).abl.get(21) >= 5 &&
           (EraChara.get(target).cflag.get(345) <= 8 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-44-2']();
           EraChara.get(target).cflag.set(345, 9);
         } else if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           EraChara.get(target).abl.get(21) >= 3 &&
           (EraChara.get(target).cflag.get(345) <= 7 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-44-3']();
           EraChara.get(target).cflag.set(345, 8);
         } else if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           (EraChara.get(target).cflag.get(345) <= 6 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-44-4']();
           EraChara.get(target).cflag.set(345, 7);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           EraChara.get(target).abl.get(21) >= 5 &&
           (EraChara.get(target).cflag.get(345) <= 5 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-44-5']();
           EraChara.get(target).cflag.set(345, 6);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           EraChara.get(target).abl.get(21) >= 3 &&
           (EraChara.get(target).cflag.get(345) <= 4 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-44-6']();
           EraChara.get(target).cflag.set(345, 5);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           (EraChara.get(target).cflag.get(345) <= 3 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-44-7']();
           EraChara.get(target).cflag.set(345, 4);
         } else if (
           EraChara.get(target).abl.get(21) >= 3 &&
           (EraChara.get(target).cflag.get(345) <= 2 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-44-8']();
           EraChara.get(target).cflag.set(345, 3);
         } else if (
           EraChara.get(target).cflag.get(345) <= 1 ||
-          era_flag.kojo_switch == 2
+          era_flag.kojo_switch === 2
         ) {
           await k10_com_kojo['com-44-9']();
           EraChara.get(target).cflag.set(345, 2);
         }
         return 0;
       }
-    } else if (EraChara.get(target).tequip.get(44) == 0) {
+    } else if (EraChara.get(target).tequip.get(44) === 0) {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-44-10']();
         EraChara.get(target).cflag.set(385, 2);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(385) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-44-11']();
         EraChara.get(target).cflag.set(385, 2);
       } else if (
         EraChara.get(target).cflag.get(385) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-44-12']();
         EraChara.get(target).cflag.set(385, 1);
@@ -6810,16 +6811,16 @@ class KojoK10 extends KojoBase {
   async com_45(rand) {
     const { target, target_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(45)) {
-      if (EraChara.get(target).cflag.get(346) == 0) {
+      if (EraChara.get(target).cflag.get(346) === 0) {
         await k10_com_kojo['com-45-1']();
         EraChara.get(target).cflag.set(346, 1);
         return 0;
       } else {
         if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           EraChara.get(target).abl.get(21) >= 5 &&
           (EraChara.get(target).cflag.get(346) <= 8 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-45-2']();
           if (EraChara.get(target).tequip.get(43)) {
@@ -6829,75 +6830,75 @@ class KojoK10 extends KojoBase {
           }
           EraChara.get(target).cflag.set(346, 9);
         } else if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           EraChara.get(target).abl.get(21) >= 3 &&
           (EraChara.get(target).cflag.get(346) <= 7 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-45-5']();
           EraChara.get(target).cflag.set(346, 8);
         } else if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           (EraChara.get(target).cflag.get(346) <= 6 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-45-6']();
           EraChara.get(target).cflag.set(346, 7);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           EraChara.get(target).abl.get(21) >= 5 &&
           (EraChara.get(target).cflag.get(346) <= 5 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-45-7']();
           EraChara.get(target).cflag.set(346, 6);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           EraChara.get(target).abl.get(21) >= 3 &&
           (EraChara.get(target).cflag.get(346) <= 4 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-45-8']();
           EraChara.get(target).cflag.set(346, 5);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           (EraChara.get(target).cflag.get(346) <= 3 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-45-9']();
           EraChara.get(target).cflag.set(346, 4);
         } else if (
           EraChara.get(target).abl.get(21) >= 3 &&
           (EraChara.get(target).cflag.get(346) <= 2 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-45-10']();
           EraChara.get(target).cflag.set(346, 3);
         } else if (
           EraChara.get(target).cflag.get(346) <= 1 ||
-          era_flag.kojo_switch == 2
+          era_flag.kojo_switch === 2
         ) {
           await k10_com_kojo['com-45-11']();
           EraChara.get(target).cflag.set(346, 2);
         }
         return 0;
       }
-    } else if (EraChara.get(target).tequip.get(45) == 0) {
+    } else if (EraChara.get(target).tequip.get(45) === 0) {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(386) < 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(386) < 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-45-12']();
         EraChara.get(target).cflag.set(386, 3);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(386) < 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(386) < 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-45-13']();
         EraChara.get(target).cflag.set(386, 2);
       } else if (
         EraChara.get(target).cflag.get(386) < 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-45-14']();
         EraChara.get(target).cflag.set(386, 1);
@@ -6910,40 +6911,40 @@ class KojoK10 extends KojoBase {
   async com_46(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(46)) {
-      if (EraChara.get(target).cflag.get(347) == 0) {
+      if (EraChara.get(target).cflag.get(347) === 0) {
         await k10_com_kojo['com-46-1']({ PLAYER: player_name });
         EraChara.get(target).cflag.set(347, 1);
         return 0;
       } else {
         if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           EraChara.get(target).abl.get(3) >= 3 &&
           EraChara.get(target).abl.get(21) >= 3 &&
           (EraChara.get(target).cflag.get(347) <= 6 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-46-2']({ TARGET: target_name });
           EraChara.get(target).cflag.set(347, 7);
         } else if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           (EraChara.get(target).cflag.get(347) <= 5 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-46-3']({ TARGET: target_name });
           EraChara.get(target).cflag.set(347, 6);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           EraChara.get(target).abl.get(3) >= 3 &&
           EraChara.get(target).abl.get(21) >= 3 &&
           (EraChara.get(target).cflag.get(347) <= 4 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-46-4']({ TARGET: target_name });
           EraChara.get(target).cflag.set(347, 5);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           (EraChara.get(target).cflag.get(347) <= 3 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-46-5']({ TARGET: target_name });
           EraChara.get(target).cflag.set(347, 4);
@@ -6951,13 +6952,13 @@ class KojoK10 extends KojoBase {
           EraChara.get(target).abl.get(3) >= 3 &&
           EraChara.get(target).abl.get(21) >= 3 &&
           (EraChara.get(target).cflag.get(347) <= 2 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-46-6']({ TARGET: target_name });
           EraChara.get(target).cflag.set(347, 3);
         } else if (
           EraChara.get(target).cflag.get(347) <= 1 ||
-          era_flag.kojo_switch == 2
+          era_flag.kojo_switch === 2
         ) {
           await k10_com_kojo['com-46-7']({ TARGET: target_name });
           EraChara.get(target).cflag.set(347, 2);
@@ -6970,20 +6971,20 @@ class KojoK10 extends KojoBase {
   /** COM 55：放置ＰＬＡＹ */
   async com_55(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(356) == 0) {
+    if (EraChara.get(target).cflag.get(356) === 0) {
       await k10_com_kojo['com-55-1']({ TARGET: target_name });
       EraChara.get(target).cflag.set(356, 1);
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
+        EraChara.get(target).talent.get(76) === 1 &&
         EraChara.get(target).param.get(5) >= PALAMLV[3] &&
-        (EraChara.get(target).cflag.get(356) <= 5 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(356) <= 5 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-55-2']({ TARGET: target_name });
         EraChara.get(target).cflag.set(356, 6);
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(356) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(356) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-55-3']({
           TARGET: target_name,
@@ -6991,21 +6992,21 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(356, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).param.get(5) >= PALAMLV[3] &&
-        (EraChara.get(target).cflag.get(356) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(356) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-55-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(356, 4);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(356) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(356) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-55-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(356, 3);
       } else if (
         EraChara.get(target).cflag.get(356) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-55-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(356, 2);
@@ -7067,8 +7068,8 @@ class KojoK10 extends KojoBase {
   async com_56(rand) {
     const { rand_n, target, target_name, player_name, master_name } =
       bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(357) == 0) {
-      if (EraChara.get(target).tequip.get(53) == 1) {
+    if (EraChara.get(target).cflag.get(357) === 0) {
+      if (EraChara.get(target).tequip.get(53) === 1) {
         await k10_com_kojo['com-56-1']({
           PLAYER: player_name,
           TARGET: target_name,
@@ -7183,7 +7184,7 @@ class KojoK10 extends KojoBase {
       EraChara.get(target).cflag.set(357, 1);
       return 0;
     } else {
-      if (EraChara.get(target).tequip.get(53) == 1) {
+      if (EraChara.get(target).tequip.get(53) === 1) {
         await k10_com_kojo['com-56-7']({
           MASTER: master_name,
           TARGET: target_name,
@@ -7205,7 +7206,7 @@ class KojoK10 extends KojoBase {
           await k10_com_kojo['com-56-9']({ TARGET: target_name });
           era_tflag.set(32, era_tflag.get(32) | 2);
         } else if (
-          rand_n(3) == 0 &&
+          rand_n(3) === 0 &&
           (EraChara.get(target).talent.get(89) ||
             EraChara.get(target).abl.get(17) >= 5)
         ) {
@@ -7317,15 +7318,15 @@ class KojoK10 extends KojoBase {
   async com_123(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
     if (EraChara.get(target).talent.get(109)) {
-      if (EraChara.get(target).cflag.get(360) == 0) {
+      if (EraChara.get(target).cflag.get(360) === 0) {
         await k10_com_kojo['com-123-1']({ TARGET: target_name });
         EraChara.get(target).cflag.set(360, 1);
         return 0;
       } else {
         if (
-          EraChara.get(target).talent.get(76) == 1 &&
+          EraChara.get(target).talent.get(76) === 1 &&
           (EraChara.get(target).cflag.get(360) <= 4 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-123-2']({
             TARGET: target_name,
@@ -7333,9 +7334,9 @@ class KojoK10 extends KojoBase {
           });
           EraChara.get(target).cflag.set(360, 5);
         } else if (
-          EraChara.get(target).talent.get(85) == 1 &&
+          EraChara.get(target).talent.get(85) === 1 &&
           (EraChara.get(target).cflag.get(360) <= 3 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-123-3']({
             TARGET: target_name,
@@ -7345,13 +7346,13 @@ class KojoK10 extends KojoBase {
         } else if (
           EraChara.get(target).abl.get(16) >= 3 &&
           (EraChara.get(target).cflag.get(360) <= 2 ||
-            era_flag.kojo_switch == 2)
+            era_flag.kojo_switch === 2)
         ) {
           await k10_com_kojo['com-123-4']({ TARGET: target_name });
           EraChara.get(target).cflag.set(360, 3);
         } else if (
           EraChara.get(target).cflag.get(360) <= 1 ||
-          era_flag.kojo_switch == 2
+          era_flag.kojo_switch === 2
         ) {
           await k10_com_kojo['com-123-5']({ TARGET: target_name });
           EraChara.get(target).cflag.set(360, 2);
@@ -7364,14 +7365,14 @@ class KojoK10 extends KojoBase {
   /** COM 125：口交时自慰 */
   async com_125(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(361) == 0) {
+    if (EraChara.get(target).cflag.get(361) === 0) {
       await k10_com_kojo['com-125-1']({ TARGET: target_name });
       EraChara.get(target).cflag.set(361, 1);
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(361) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(361) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-125-2']({
           TARGET: target_name,
@@ -7379,8 +7380,8 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(361, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(361) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(361) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-125-3']({
           TARGET: target_name,
@@ -7389,13 +7390,13 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(361, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(361) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(361) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-125-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(361, 3);
       } else if (
         EraChara.get(target).cflag.get(361) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-125-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(361, 2);
@@ -7407,7 +7408,7 @@ class KojoK10 extends KojoBase {
   /** COM 126：手搓口交 */
   async com_126(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(362) == 0) {
+    if (EraChara.get(target).cflag.get(362) === 0) {
       await k10_com_kojo['com-126-1']({
         TARGET: target_name,
         PLAYER: player_name,
@@ -7416,12 +7417,12 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(362) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(362) <= 4 || era_flag.kojo_switch === 2)
       ) {
         if (
-          EraChara.get(target).cflag.get(331) == 7 &&
-          era_flag.prevcom == 30
+          EraChara.get(target).cflag.get(331) === 7 &&
+          era_flag.prevcom === 30
         ) {
           await k10_com_kojo['com-126-2']({
             PLAYER: player_name,
@@ -7433,8 +7434,8 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(362, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(362) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(362) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-126-4']({
           TARGET: target_name,
@@ -7443,13 +7444,13 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(362, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(362) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(362) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-126-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(362, 3);
       } else if (
         EraChara.get(target).cflag.get(362) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-126-6']({ TARGET: target_name });
         EraChara.get(target).cflag.set(362, 2);
@@ -7461,7 +7462,7 @@ class KojoK10 extends KojoBase {
   /** COM 127：真空口交 */
   async com_127(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(363) == 0) {
+    if (EraChara.get(target).cflag.get(363) === 0) {
       await k10_com_kojo['com-127-1']({
         TARGET: target_name,
         PLAYER: player_name,
@@ -7470,26 +7471,26 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(363) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(363) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-127-2']({ TARGET: target_name });
         EraChara.get(target).cflag.set(363, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(363) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(363) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-127-3']({ TARGET: target_name });
         EraChara.get(target).cflag.set(363, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(363) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(363) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-127-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(363, 3);
       } else if (
         EraChara.get(target).cflag.get(363) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-127-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(363, 2);
@@ -7501,7 +7502,7 @@ class KojoK10 extends KojoBase {
   /** COM 69：六九式 */
   async com_69(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(364) == 0) {
+    if (EraChara.get(target).cflag.get(364) === 0) {
       await k10_com_kojo['com-69-1']({
         TARGET: target_name,
         PLAYER: player_name,
@@ -7510,8 +7511,8 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(364) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(364) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-69-2']({
           TARGET: target_name,
@@ -7519,8 +7520,8 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(364, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(364) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(364) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-69-3']({
           PLAYER: player_name,
@@ -7529,13 +7530,13 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(364, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(364) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(364) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-69-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(364, 3);
       } else if (
         EraChara.get(target).cflag.get(364) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-69-5']({ TARGET: target_name });
         EraChara.get(target).cflag.set(364, 2);
@@ -7547,7 +7548,7 @@ class KojoK10 extends KojoBase {
   /** COM 124：深喉 */
   async com_124(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(365) == 0) {
+    if (EraChara.get(target).cflag.get(365) === 0) {
       await k10_com_kojo['com-124-1']({
         TARGET: target_name,
         PLAYER: player_name,
@@ -7556,8 +7557,8 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(363) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(363) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-124-2']({
           TARGET: target_name,
@@ -7565,8 +7566,8 @@ class KojoK10 extends KojoBase {
         });
         EraChara.get(target).cflag.set(365, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(363) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(363) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-124-3']({
           TARGET: target_name,
@@ -7575,7 +7576,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(365, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(363) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(363) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-124-4']({
           TARGET: target_name,
@@ -7584,7 +7585,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(365, 3);
       } else if (
         EraChara.get(target).cflag.get(363) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-124-5']({
           TARGET: target_name,
@@ -7599,8 +7600,8 @@ class KojoK10 extends KojoBase {
   /** COM 80：强制口交 */
   async com_80(rand) {
     const { target, target_name, player_name } = bind_ctx(rand);
-    if (EraChara.get(target).cflag.get(381) == 0) {
-      if (EraChara.get(target).talent.get(76) == 1) {
+    if (EraChara.get(target).cflag.get(381) === 0) {
+      if (EraChara.get(target).talent.get(76) === 1) {
         await k10_com_kojo['com-80-1']({
           PLAYER: player_name,
           TARGET: target_name,
@@ -7617,15 +7618,15 @@ class KojoK10 extends KojoBase {
       return 0;
     } else {
       if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(381) <= 4 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(381) <= 4 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-80-4']({ TARGET: target_name });
         EraChara.get(target).cflag.set(381, 5);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
+        EraChara.get(target).talent.get(85) === 1 &&
         EraChara.get(target).abl.get(16) >= 5 &&
-        (EraChara.get(target).cflag.get(381) <= 3 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(381) <= 3 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-80-5']({
           PLAYER: player_name,
@@ -7634,7 +7635,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(381, 4);
       } else if (
         EraChara.get(target).abl.get(16) >= 3 &&
-        (EraChara.get(target).cflag.get(381) <= 2 || era_flag.kojo_switch == 2)
+        (EraChara.get(target).cflag.get(381) <= 2 || era_flag.kojo_switch === 2)
       ) {
         await k10_com_kojo['com-80-6']({
           PLAYER: player_name,
@@ -7643,7 +7644,7 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(381, 3);
       } else if (
         EraChara.get(target).cflag.get(381) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         await k10_com_kojo['com-80-7']({
           PLAYER: player_name,
@@ -7660,20 +7661,20 @@ class KojoK10 extends KojoBase {
     const { target, target_name } = bind_ctx(rand);
     const p = piercing_state.p; // 跨 CALL TRAIN_MESSAGE_B 存活的全局单字母变量 p（com87 写入，见 piercing-state.js，K7 kojo-k7-heart.js 先例）
 
-    if (EraChara.get(target).cflag.get(348) == 0) {
+    if (EraChara.get(target).cflag.get(348) === 0) {
       if (era_flag.assi > 0 && era_flag.assiplay) {
         await k10_com_kojo['com-87-1']({ TARGET: target_name });
-      } else if (EraChara.get(target).talent.get(76) == 1) {
+      } else if (EraChara.get(target).talent.get(76) === 1) {
         if (EraChara.get(target).cflag.get(7) & p) {
           await k10_com_kojo['com-87-2']({ TARGET: target_name });
 
-          if (p == 1) {
+          if (p === 1) {
             await k10_com_kojo['com-87-3']({ TARGET: target_name });
-          } else if (p == 2) {
+          } else if (p === 2) {
             await k10_com_kojo['com-87-4']({ TARGET: target_name });
-          } else if (p == 4) {
+          } else if (p === 4) {
             await k10_com_kojo['com-87-5']({ TARGET: target_name });
-          } else if (p == 8) {
+          } else if (p === 8) {
             if (
               EraChara.get(target).talent.get(121) ||
               EraChara.get(target).talent.get(122)
@@ -7682,27 +7683,27 @@ class KojoK10 extends KojoBase {
             } else {
               era.println();
             }
-          } else if (p == 16) {
+          } else if (p === 16) {
             await k10_com_kojo['com-87-7']({ TARGET: target_name });
-          } else if (p == 32) {
+          } else if (p === 32) {
             await k10_com_kojo['com-87-8']();
-          } else if (p == 64) {
+          } else if (p === 64) {
             await k10_com_kojo['com-87-9']({ TARGET: target_name });
           }
         } else {
           await k10_com_kojo['com-87-10']({ TARGET: target_name });
         }
-      } else if (EraChara.get(target).talent.get(85) == 1) {
+      } else if (EraChara.get(target).talent.get(85) === 1) {
         if (EraChara.get(target).cflag.get(7) & p) {
           await k10_com_kojo['com-87-11']({ TARGET: target_name });
 
-          if (p == 1) {
+          if (p === 1) {
             await k10_com_kojo['com-87-12']({ TARGET: target_name });
-          } else if (p == 2) {
+          } else if (p === 2) {
             await k10_com_kojo['com-87-13']({ TARGET: target_name });
-          } else if (p == 4) {
+          } else if (p === 4) {
             await k10_com_kojo['com-87-14']({ TARGET: target_name });
-          } else if (p == 8) {
+          } else if (p === 8) {
             if (
               EraChara.get(target).talent.get(121) ||
               EraChara.get(target).talent.get(122)
@@ -7711,11 +7712,11 @@ class KojoK10 extends KojoBase {
             } else {
               era.println();
             }
-          } else if (p == 16) {
+          } else if (p === 16) {
             await k10_com_kojo['com-87-16']({ TARGET: target_name });
-          } else if (p == 32) {
+          } else if (p === 32) {
             await k10_com_kojo['com-87-17']({ TARGET: target_name });
-          } else if (p == 64) {
+          } else if (p === 64) {
             await k10_com_kojo['com-87-18']();
           }
         } else {
@@ -7725,13 +7726,13 @@ class KojoK10 extends KojoBase {
         if (EraChara.get(target).cflag.get(7) & p) {
           await k10_com_kojo['com-87-20']({ TARGET: target_name });
 
-          if (p == 1) {
+          if (p === 1) {
             await k10_com_kojo['com-87-21']({ TARGET: target_name });
-          } else if (p == 2) {
+          } else if (p === 2) {
             await k10_com_kojo['com-87-22']();
-          } else if (p == 4) {
+          } else if (p === 4) {
             await k10_com_kojo['com-87-23']({ TARGET: target_name });
-          } else if (p == 8) {
+          } else if (p === 8) {
             if (
               EraChara.get(target).talent.get(121) ||
               EraChara.get(target).talent.get(122)
@@ -7740,11 +7741,11 @@ class KojoK10 extends KojoBase {
             } else {
               era.println();
             }
-          } else if (p == 16) {
+          } else if (p === 16) {
             await k10_com_kojo['com-87-25']({ TARGET: target_name });
-          } else if (p == 32) {
+          } else if (p === 32) {
             await k10_com_kojo['com-87-26']({ TARGET: target_name });
-          } else if (p == 64) {
+          } else if (p === 64) {
             await k10_com_kojo['com-87-27']({ TARGET: target_name });
           }
         } else {
@@ -7757,17 +7758,17 @@ class KojoK10 extends KojoBase {
       if (era_flag.assi > 0 && era_flag.assiplay) {
         era.println();
       } else if (
-        EraChara.get(target).talent.get(76) == 1 &&
-        (EraChara.get(target).cflag.get(348) <= 3 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(76) === 1 &&
+        (EraChara.get(target).cflag.get(348) <= 3 || era_flag.kojo_switch === 2)
       ) {
         if (EraChara.get(target).cflag.get(7) & p) {
-          if (p == 1) {
+          if (p === 1) {
             await k10_com_kojo['com-87-29']({ TARGET: target_name });
-          } else if (p == 2) {
+          } else if (p === 2) {
             await k10_com_kojo['com-87-30']({ TARGET: target_name });
-          } else if (p == 4) {
+          } else if (p === 4) {
             await k10_com_kojo['com-87-31']({ TARGET: target_name });
-          } else if (p == 8) {
+          } else if (p === 8) {
             if (
               EraChara.get(target).talent.get(121) ||
               EraChara.get(target).talent.get(122)
@@ -7776,11 +7777,11 @@ class KojoK10 extends KojoBase {
             } else {
               era.println();
             }
-          } else if (p == 16) {
+          } else if (p === 16) {
             await k10_com_kojo['com-87-33']({ TARGET: target_name });
-          } else if (p == 32) {
+          } else if (p === 32) {
             await k10_com_kojo['com-87-34']();
-          } else if (p == 64) {
+          } else if (p === 64) {
             await k10_com_kojo['com-87-35']({ TARGET: target_name });
           }
         } else {
@@ -7788,17 +7789,17 @@ class KojoK10 extends KojoBase {
         }
         EraChara.get(target).cflag.set(348, 4);
       } else if (
-        EraChara.get(target).talent.get(85) == 1 &&
-        (EraChara.get(target).cflag.get(348) <= 2 || era_flag.kojo_switch == 2)
+        EraChara.get(target).talent.get(85) === 1 &&
+        (EraChara.get(target).cflag.get(348) <= 2 || era_flag.kojo_switch === 2)
       ) {
         if (EraChara.get(target).cflag.get(7) & p) {
-          if (p == 1) {
+          if (p === 1) {
             await k10_com_kojo['com-87-37']({ TARGET: target_name });
-          } else if (p == 2) {
+          } else if (p === 2) {
             await k10_com_kojo['com-87-38']({ TARGET: target_name });
-          } else if (p == 4) {
+          } else if (p === 4) {
             await k10_com_kojo['com-87-39']({ TARGET: target_name });
-          } else if (p == 8) {
+          } else if (p === 8) {
             if (
               EraChara.get(target).talent.get(121) ||
               EraChara.get(target).talent.get(122)
@@ -7807,11 +7808,11 @@ class KojoK10 extends KojoBase {
             } else {
               era.println();
             }
-          } else if (p == 16) {
+          } else if (p === 16) {
             await k10_com_kojo['com-87-41']({ TARGET: target_name });
-          } else if (p == 32) {
+          } else if (p === 32) {
             await k10_com_kojo['com-87-42']({ TARGET: target_name });
-          } else if (p == 64) {
+          } else if (p === 64) {
             await k10_com_kojo['com-87-43']();
           }
         } else {
@@ -7820,16 +7821,16 @@ class KojoK10 extends KojoBase {
         EraChara.get(target).cflag.set(348, 3);
       } else if (
         EraChara.get(target).cflag.get(348) <= 1 ||
-        era_flag.kojo_switch == 2
+        era_flag.kojo_switch === 2
       ) {
         if (EraChara.get(target).cflag.get(7) & p) {
-          if (p == 1) {
+          if (p === 1) {
             await k10_com_kojo['com-87-45']({ TARGET: target_name });
-          } else if (p == 2) {
+          } else if (p === 2) {
             await k10_com_kojo['com-87-46']();
-          } else if (p == 4) {
+          } else if (p === 4) {
             await k10_com_kojo['com-87-47']({ TARGET: target_name });
-          } else if (p == 8) {
+          } else if (p === 8) {
             if (
               EraChara.get(target).talent.get(121) ||
               EraChara.get(target).talent.get(122)
@@ -7838,11 +7839,11 @@ class KojoK10 extends KojoBase {
             } else {
               era.println();
             }
-          } else if (p == 16) {
+          } else if (p === 16) {
             await k10_com_kojo['com-87-49']({ TARGET: target_name });
-          } else if (p == 32) {
+          } else if (p === 32) {
             await k10_com_kojo['com-87-50']({ TARGET: target_name });
-          } else if (p == 64) {
+          } else if (p === 64) {
             await k10_com_kojo['com-87-51']({ TARGET: target_name });
           }
         } else {

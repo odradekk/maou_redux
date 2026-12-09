@@ -23,7 +23,7 @@ async function rebel_matu_ge100k(ctx) {
   let buyer = '';
   let route = 0;
   let ending = '';
-  if (rand_n(2) == 0) {
+  if (rand_n(2) === 0) {
     buyer = '魔界中央奴隶市场';
     route = 1;
   } else {
@@ -61,8 +61,8 @@ async function rebel_matu_ge100k_arena({ cid, target_name }) {
 async function rebel_matu_ge100k_captive({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     await k0_rebel_kojo['rebel_matu_ge100k_captive_1']({
       TARGET: String(target_name),
@@ -83,7 +83,7 @@ async function rebel_matu_lt100k(ctx) {
   let buyer = '';
   let route = 0;
   let ending = '';
-  if (rand_n(2) == 0) {
+  if (rand_n(2) === 0) {
     buyer = '魔界地方奴隶市场';
     route = 1;
   } else {
@@ -102,7 +102,7 @@ async function rebel_matu_lt100k(ctx) {
 /** rebel_matu_lt100k_runaway：魔界地方奴隶市场买下；结局 瞎子奴隶 / 瘸子奴隶。 */
 async function rebel_matu_lt100k_runaway({ rand_n, target_name }) {
   let ending = '';
-  if (rand_n(2) == 0) {
+  if (rand_n(2) === 0) {
     await k0_rebel_kojo['rebel_matu_lt100k_runaway_1']({
       TARGET: String(target_name),
     });
@@ -129,9 +129,9 @@ async function rebel_matu_lt100k_runaway({ rand_n, target_name }) {
 async function rebel_matu_lt100k_butcher({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_rebel_kojo['rebel_matu_lt100k_butcher_1']({
       TARGET: String(target_name),
@@ -161,12 +161,12 @@ async function rebel_other_ge100k(ctx) {
   let buyer = '';
   let route = 0;
   let ending = '';
-  if (EraChara.get(cid).talent.race == 5) {
+  if (EraChara.get(cid).talent.race === 5) {
     buyer = '魔界中央奴隶市场';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔界中央奴隶市场';
     route = 1;
@@ -225,8 +225,8 @@ async function rebel_other_ge100k_arena({ cid, target_name }) {
 async function rebel_other_ge100k_captive({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     await k0_rebel_kojo['rebel_other_ge100k_captive_1']({
       TARGET: String(target_name),
@@ -247,7 +247,7 @@ async function rebel_other_lt100k(ctx) {
   let buyer = '';
   let route = 0;
   let ending = '';
-  if (rand_n(2) == 0) {
+  if (rand_n(2) === 0) {
     buyer = '魔界地方奴隶市场';
     route = 1;
   } else {
@@ -266,7 +266,7 @@ async function rebel_other_lt100k(ctx) {
 /** rebel_other_lt100k_furniture：魔界地方奴隶市场买下；结局 活着的桌子 / 活着的椅子。 */
 async function rebel_other_lt100k_furniture({ cid, rand_n, target_name }) {
   let ending = '';
-  if (rand_n(2) == 0) {
+  if (rand_n(2) === 0) {
     await k0_rebel_kojo['rebel_other_lt100k_furniture_1']({
       TEXT_COLOR: '#990000',
     });
@@ -298,9 +298,9 @@ async function rebel_other_lt100k_furniture({ cid, rand_n, target_name }) {
 async function rebel_other_lt100k_butcher({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_rebel_kojo['rebel_other_lt100k_butcher_1']({
       TARGET: String(target_name),
