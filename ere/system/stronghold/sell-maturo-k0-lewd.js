@@ -23,20 +23,20 @@ async function lewd_matu_ge1m(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔界的谍报机关';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.ninja == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.ninja === 1
   ) {
     buyer = '魔界的高级妓院';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '堕落神的神官长';
     route = 1;
@@ -79,9 +79,9 @@ async function lewd_matu_ge1m_spy_agency({ cid, target_name }) {
 async function lewd_matu_ge1m_high_brothel({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_matu_ge1m_high_brothel_1']({
       TARGET: String(target_name),
@@ -102,9 +102,9 @@ async function lewd_matu_ge1m_high_brothel({ cid, target_name }) {
 async function lewd_matu_ge1m_high_priest({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_matu_ge1m_high_priest_1']({
       TARGET: String(target_name),
@@ -122,7 +122,7 @@ async function lewd_matu_ge1m_high_priest({ cid, target_name }) {
 /** lewd_matu_ge1m_magnate：魔界大富豪买下；结局 妊娠便器 / 扩张奴隶。 */
 async function lewd_matu_ge1m_magnate({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.cum_dump == 1) {
+  if (EraChara.get(cid).talent.cum_dump === 1) {
     await k0_lewd_kojo['lewd_matu_ge1m_magnate_1']({
       SHE: String(she(cid)),
       TARGET: String(target_name),
@@ -145,20 +145,20 @@ async function lewd_matu_ge500k(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔王军的高级将校';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.ninja == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.ninja === 1
   ) {
     buyer = '魔界的高级酒吧';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '堕落神的神殿';
     route = 1;
@@ -199,9 +199,9 @@ async function lewd_matu_ge500k_high_officer({ cid, target_name }) {
 async function lewd_matu_ge500k_high_bar({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_matu_ge500k_high_bar_1']({
       TARGET: String(target_name),
@@ -220,9 +220,9 @@ async function lewd_matu_ge500k_high_bar({ cid, target_name }) {
 async function lewd_matu_ge500k_temple({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_matu_ge500k_temple_1']({
       TARGET: String(target_name),
@@ -240,7 +240,7 @@ async function lewd_matu_ge500k_temple({ cid, target_name }) {
 /** lewd_matu_ge500k_busybody：魔界的好事之徒买下；结局 肉便器 / 好事者的抱枕。 */
 async function lewd_matu_ge500k_busybody({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.cum_dump == 1) {
+  if (EraChara.get(cid).talent.cum_dump === 1) {
     await k0_lewd_kojo['lewd_matu_ge500k_busybody_1']({
       TARGET: String(target_name),
     });
@@ -261,20 +261,20 @@ async function lewd_matu_ge100k(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔界的黑帮';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.ninja == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.ninja === 1
   ) {
     buyer = '魔界的妓院';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '魔界的黑酒吧';
     route = 1;
@@ -317,9 +317,9 @@ async function lewd_matu_ge100k_gang({ cid, target_name }) {
 async function lewd_matu_ge100k_brothel({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_matu_ge100k_brothel_1']({
       TARGET: String(target_name),
@@ -340,9 +340,9 @@ async function lewd_matu_ge100k_brothel({ cid, target_name }) {
 async function lewd_matu_ge100k_shady_bar({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_matu_ge100k_shady_bar_1']({
       TARGET: String(target_name),
@@ -361,7 +361,7 @@ async function lewd_matu_ge100k_shady_bar({ cid, target_name }) {
 /** lewd_matu_ge100k_casino：魔界的赌场买下；结局 赌场的肉便器 / 赌场的赠品。 */
 async function lewd_matu_ge100k_casino({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.cum_dump == 1) {
+  if (EraChara.get(cid).talent.cum_dump === 1) {
     await k0_lewd_kojo['lewd_matu_ge100k_casino_1']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
@@ -384,20 +384,20 @@ async function lewd_matu_lt100k(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔界的酒吧';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.ninja == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.ninja === 1
   ) {
     buyer = '乞丐';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '触手小屋';
     route = 1;
@@ -440,9 +440,9 @@ async function lewd_matu_lt100k_bar({ cid, target_name }) {
 async function lewd_matu_lt100k_beggar({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_matu_lt100k_beggar_1']({
       TARGET: String(target_name),
@@ -461,9 +461,9 @@ async function lewd_matu_lt100k_beggar({ cid, target_name }) {
 async function lewd_matu_lt100k_tentacle_hut({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_matu_lt100k_tentacle_hut_1']({
       TARGET: String(target_name),
@@ -482,7 +482,7 @@ async function lewd_matu_lt100k_tentacle_hut({ cid, target_name }) {
 /** lewd_matu_lt100k_toilet：公厕买下；结局 公众便所 / 公众肉便器。 */
 async function lewd_matu_lt100k_toilet({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.cum_dump == 1) {
+  if (EraChara.get(cid).talent.cum_dump === 1) {
     await k0_lewd_kojo['lewd_matu_lt100k_toilet_1']({
       TARGET: String(target_name),
     });
@@ -504,20 +504,20 @@ async function lewd_other_ge1m(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔界的间谍培训机构';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.ninja == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.ninja === 1
   ) {
     buyer = '魔界的高级妓院';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '堕落神的神官长';
     route = 1;
@@ -559,9 +559,9 @@ async function lewd_other_ge1m_spy_school({ cid, target_name }) {
 async function lewd_other_ge1m_high_brothel({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_other_ge1m_high_brothel_1']({
       TARGET: String(target_name),
@@ -582,9 +582,9 @@ async function lewd_other_ge1m_high_brothel({ cid, target_name }) {
 async function lewd_other_ge1m_high_priest({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_other_ge1m_high_priest_1']({
       TARGET: String(target_name),
@@ -603,7 +603,7 @@ async function lewd_other_ge1m_high_priest({ cid, target_name }) {
 /** lewd_other_ge1m_magnate：魔界大富豪买下；结局 肉便器 / 大富豪的收藏品。 */
 async function lewd_other_ge1m_magnate({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.cum_dump == 1) {
+  if (EraChara.get(cid).talent.cum_dump === 1) {
     await k0_lewd_kojo['lewd_other_ge1m_magnate_1']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
@@ -626,20 +626,20 @@ async function lewd_other_ge500k(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔王军的高级将校';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.ninja == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.ninja === 1
   ) {
     buyer = '魔界的高级酒吧';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '堕落神的神殿';
     route = 1;
@@ -681,9 +681,9 @@ async function lewd_other_ge500k_high_officer({ cid, target_name }) {
 async function lewd_other_ge500k_high_bar({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_other_ge500k_high_bar_1']({
       TARGET: String(target_name),
@@ -704,9 +704,9 @@ async function lewd_other_ge500k_high_bar({ cid, target_name }) {
 async function lewd_other_ge500k_temple({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_other_ge500k_temple_1']({
       TARGET: String(target_name),
@@ -724,7 +724,7 @@ async function lewd_other_ge500k_temple({ cid, target_name }) {
 /** lewd_other_ge500k_busybody：魔界的好事之徒买下；结局 马厩的肉便器 / 好事者的抱枕。 */
 async function lewd_other_ge500k_busybody({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.cum_dump == 1) {
+  if (EraChara.get(cid).talent.cum_dump === 1) {
     await k0_lewd_kojo['lewd_other_ge500k_busybody_1']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
@@ -746,20 +746,20 @@ async function lewd_other_ge100k(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔界的黑帮';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.ninja == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.ninja === 1
   ) {
     buyer = '魔界的妓院';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '魔界的黑酒吧';
     route = 1;
@@ -802,9 +802,9 @@ async function lewd_other_ge100k_gang({ cid, target_name }) {
 async function lewd_other_ge100k_brothel({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_other_ge100k_brothel_1']({
       TARGET: String(target_name),
@@ -825,9 +825,9 @@ async function lewd_other_ge100k_brothel({ cid, target_name }) {
 async function lewd_other_ge100k_shady_bar({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_other_ge100k_shady_bar_1']({
       TARGET: String(target_name),
@@ -845,7 +845,7 @@ async function lewd_other_ge100k_shady_bar({ cid, target_name }) {
 /** lewd_other_ge100k_casino：魔界的赌场买下；结局 赌场的肉便器 / 赌场的赠品。 */
 async function lewd_other_ge100k_casino({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.cum_dump == 1) {
+  if (EraChara.get(cid).talent.cum_dump === 1) {
     await k0_lewd_kojo['lewd_other_ge100k_casino_1']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
@@ -867,20 +867,20 @@ async function lewd_other_lt100k(ctx) {
   let route = 0;
   let ending = '';
   if (
-    EraChara.get(cid).talent.warrior == 1 ||
-    EraChara.get(cid).talent.thief == 1
+    EraChara.get(cid).talent.warrior === 1 ||
+    EraChara.get(cid).talent.thief === 1
   ) {
     buyer = '魔界的酒吧';
     route = 3;
   } else if (
-    EraChara.get(cid).talent.knight == 1 ||
-    EraChara.get(cid).talent.ninja == 1
+    EraChara.get(cid).talent.knight === 1 ||
+    EraChara.get(cid).talent.ninja === 1
   ) {
     buyer = '乞丐';
     route = 2;
   } else if (
-    EraChara.get(cid).talent.priest == 1 ||
-    EraChara.get(cid).talent.shrine_maiden == 1
+    EraChara.get(cid).talent.priest === 1 ||
+    EraChara.get(cid).talent.shrine_maiden === 1
   ) {
     buyer = '触手小屋';
     route = 1;
@@ -922,9 +922,9 @@ async function lewd_other_lt100k_bar({ cid, target_name }) {
 async function lewd_other_lt100k_beggar({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_other_lt100k_beggar_1']({
       TARGET: String(target_name),
@@ -942,9 +942,9 @@ async function lewd_other_lt100k_beggar({ cid, target_name }) {
 async function lewd_other_lt100k_tentacle_hut({ cid, target_name }) {
   let ending = '';
   if (
-    EraChara.get(cid).talent.large_breasts == 1 ||
-    EraChara.get(cid).talent.huge_breasts == 1 ||
-    EraChara.get(cid).talent.massive_breasts == 1
+    EraChara.get(cid).talent.large_breasts === 1 ||
+    EraChara.get(cid).talent.huge_breasts === 1 ||
+    EraChara.get(cid).talent.massive_breasts === 1
   ) {
     await k0_lewd_kojo['lewd_other_lt100k_tentacle_hut_1']({
       TARGET: String(target_name),
@@ -961,7 +961,7 @@ async function lewd_other_lt100k_tentacle_hut({ cid, target_name }) {
 /** lewd_other_lt100k_toilet：公厕买下；结局 公众肉便器。 */
 async function lewd_other_lt100k_toilet({ cid, target_name }) {
   let ending = '';
-  if (EraChara.get(cid).talent.cum_dump == 1) {
+  if (EraChara.get(cid).talent.cum_dump === 1) {
     await k0_lewd_kojo['lewd_other_lt100k_toilet_1']({
       TARGET: String(target_name),
       SHE: String(she(cid)),
