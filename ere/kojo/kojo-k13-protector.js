@@ -2427,8 +2427,6 @@ async function ntr_koujo_k13(rand, P) {
     await k13_ntr_kojo['ntr-22']();
   }
 
-  era.setColor(''); // RESETCOLOR
-
   return 0;
 }
 

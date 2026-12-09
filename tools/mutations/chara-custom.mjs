@@ -698,9 +698,9 @@ export default [
   {
     desc: 'M12086 外观分组末尾补回空行（PRINTL 只结束那一格行——行首由 PRINTV "  " 起头）',
     file: 'ere/system/chara/chara-custom3.js',
-    find: "  era.setColor(''); // RESETCOLOR（字符色复位）",
+    find: '  flush();\n  // 的 PRINTL 只结束最后一格行',
     replace:
-      "  era.println(); // 变异：多补一条空行\n  era.setColor(''); // RESETCOLOR（字符色复位）",
+      '  flush();\n  era.println(); // 变异：多补一条空行\n  // 的 PRINTL 只结束最后一格行',
     tests: ['chara-custom3'],
     must_mention: '按钮行恰好一行，末尾收尾换行不生空行',
   },
