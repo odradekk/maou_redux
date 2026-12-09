@@ -1,40 +1,39 @@
 /**
- * @file 战果口上的分发层（issue #179，阶段 3 H10）：奖赏口上与惩罚口上。
+ * @file 战果口上的分发层：奖赏口上与惩罚口上。
  *
- * 调用点：ere/system/dungeon/dungeon-after.js 的 gohoubi_after_koujo / osioski_koujo（这张工单接入）；
+ * 调用点：ere/system/dungeon/dungeon-after.js 的 gohoubi_after_koujo / osioski_koujo
  * GOHOUBI_REQUEST_KOUJO 的调用方是商店侧 ere/system/stronghold/
- * gohoubi-request.js（#397）。
+ * gohoubi-request.js。
  *
- * 与 kojo-system.js（#46）同构：分发在 ere 侧是工厂（#854 起）——per-角色
- * 实现随各自的口上票写成口上类的钩子，编号空间内缺失合法
- * （TRYCALL 落空语义，未移植的性格不发一言，工厂退回基类实例）。
+ * 与 kojo-system.js同构：分发在 ere 侧是工厂——per-角色
+ * 实现随各自的口上写成口上类的钩子，编号空间内缺失合法
+ * （TRYCALL 落空语义，未实现的性格不发一言，工厂退回基类实例）。
  *
  * 编号空间与 KOJO_MESSAGE_COM 一致（kojo-system.js 的依据在此不复述）：
  * 普通口上 0-39（性格素质 160-179 → LOCAL 100-119）、EX 口上 901-1600
- * （EX 半边未移植，LOCAL > 1000 检查恒不达，窗口保留）。
+ * （EX 半边未实现，LOCAL > 1000 检查恒不达，窗口保留）。
  *
- * 移植说明（有意偏离，均注明依据）：
- *   - **奖惩对象经 cid 参数传给口上本体**（#860 起不再临时改写 TARGET）：
+ *   - **奖惩对象经 cid 参数传给口上本体**（不再临时改写 TARGET）
  *     旧写法 SWAP LOCAL:2, TARGET → 置 cid → 调用 → SWAP 还原，中途抛异常会把
  *     改过的存档变量留在存档里；本文件的三个入口直接把 cid 交给钩子，钩子
  *     实现读参数、不读 TARGET 全局；
- *   - **奖惩选择序号改经 choice 参数传递**（这张工单的决定，引擎实测依据）：
+ *   - **奖惩选择序号改经 choice 参数传递**
  *     TFLAG:18 是双语义槽——调教期是足コキ / SYSTEM_SOURCE 的指令 flag
  *     （桶由 beginTrain 建、写读合法），调教外是本链的奖惩选择序号。ere
  *     引擎的 tflag 桶 beginTrain 建 / endTrain 删（夹具 TRAIN_ONLY_TABLES
- *     同款镜像），EVENTTURNEND 里向 tflag 的 18 号槽写入会落进缺省分支
+ *     同款镜像，EVENTTURNEND 里向 tflag 的 18 号槽写入会落进缺省分支
  *     era.error「key error in getter/setter」且写入丢失（engine-bundle
  *     驱动 setVar 的两情形探针：桶未建 → era.error + 不落盘；桶预建 →
- *     正常落）。调教期读不到奖惩残留靠「TRAIN 开始清零」，ere
+ *     正常落。调教期读不到奖惩残留靠「TRAIN 开始清零」，ere
  *     侧靠「endTrain 删表」，两者等价；被替换的只是 ere 引擎里本就不
- *     存在的「调教外写 tflag」通道。口上实现移植时读 choice 参数、不读
- *     tflag:18。**#508 补记**：本链的调用点
- *     （dungeon-after.js 的 gohoubi / osioski）自 #508 起落在回合结算的
+ *     存在的「调教外写 tflag」通道。口上实现实现时读 choice 参数、不读
+ *     tflag:18。**补记**：本链的调用点
+ *     （dungeon-after.js 的 gohoubi / osioski）落在回合结算的
  *     调教窗口内——「EVENTTURNEND 里没有 tflag 桶」这一条现状不再成立，
  *     参数链仍保持（值同、读者同，见 dungeon-after.js 文件头的补记）；
  *     直读 tflag:18 的口上实现（K14/K19/K904）都在窗口外语境，语义不变。
  *   - 存在判定（SIF FLAG:LOCAL == 0 → RETURN 0）本就注释掉，
- *     不移植；GET_KOJO_NUM 的 EX 半边同 kojo-system 的
+ *     不实现；GET_KOJO_NUM 的 EX 半边同 kojo-system 的
  *     待办说明。
  */
 
@@ -58,17 +57,17 @@ async function gohoubi_after_koujo(cid, choice) {
 /**
  * gohoubi_request_koujo：商店奖赏请求口上的入口。
  *
- * **签名与参数形状由 #397（N13）定死，函数体随 #403（N19）实现**——#403 只
+ * **签名与参数形状由定死，函数体实现**——只
  * 换函数体，签名一字未动：
  *
  *   - 形参只有 `cid`（派遣对象，调用方在调用前写好）。定义本是零参
- *     （`SWAP LOCAL:2, TARGET; TARGET = A`），ere 侧按 #5 决议的等价改写
+ *     （`SWAP LOCAL:2, TARGET; TARGET = A`），ere 侧按 的等价改写
  *     显式传参（本文件的 gohoubi_after_koujo/osioski_koujo 同款）；
  *   - 奖赏种类不入参：K 侧实现一律读 `CFLAG:cid:504`（0-9），调用方
  *     （ere/system/stronghold/gohoubi-request.js）写的就是它。
  *
- * #403 实现的函数体：GET_KOJO_NUM → 分发检查 → TRYCALLFORM
- * GOHOUBI_REQUEST_KOUJO_K{LOCAL - 100}。#860 起目标经 `[cid]` 实参交给钩子
+ * 的函数体：GET_KOJO_NUM → 分发检查 → TRYCALLFORM
+ * GOHOUBI_REQUEST_KOUJO_K{LOCAL - 100}。目标经 `[cid]` 实参交给钩子
  * 本体，不再临时改写 TARGET：K 侧实现一律把 cid 当奖惩对象使用。
  *
  * 缺席语义 = 静默（TRYCALLFORM 落空语义）：无性格编号（键 -1）或该性格
@@ -79,7 +78,7 @@ async function gohoubi_after_koujo(cid, choice) {
  * @returns {Promise<number>} 0（调用方不读）
  */
 async function gohoubi_request_koujo(cid) {
-  // 目标经 cid 交给钩子，不改写 TARGET（#860）
+  // 目标经 cid 交给钩子，不改写 TARGET
   await run_kojo('gohoubi_request_koujo', { cid, args: [cid] });
   return 0;
 }
@@ -92,7 +91,7 @@ async function gohoubi_request_koujo(cid) {
  * @returns {Promise<number>} TRYCALL 落空时的 RESULT 0（调用方不读）
  */
 async function osioski_koujo(cid, choice) {
-  // 目标经 cid 交给钩子，不改写 TARGET（#860）
+  // 目标经 cid 交给钩子，不改写 TARGET
   await run_kojo('osioski_koujo', { cid, args: [cid, choice] });
   return 0;
 }

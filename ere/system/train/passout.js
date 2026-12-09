@@ -4,26 +4,25 @@
  *
  * TFLAG 簿记：
  *   - 864-882：失神中的状态保存与计算用（864-865/866-867/877-878 等分位
- *     装备，868-876 精液/污液计数，879-882 特殊装备/媚药利尿/情景/触手）；
+ *     装备，868-876 精液/污液计数，879-882 特殊装备/媚药利尿/情景/触手；
  *   - 883-894：失神中的 UP 暂存（883-888 失神瞬间 / 889-894 失神中）；
  *   - 895：本回合是否新触发失神（1 快感 / 2 苦痛 / 3 恐怖 / 4 快感+苦痛 /
- *     6 苦痛+恐怖）；896/897/898：恐怖/绝顶/苦痛的相位（2 失神中 / 3 恢复）；
+ *     6 苦痛+恐怖）；896/897/898：恐怖/绝顶/苦痛的相位（2 失神中 / 3 恢复；
  *   - 899：失神中的指令执行回数（≥ 1 即失神中——kojo_message_com_family
- *     的第 4 道头部检查读它，#213）。
+ *     的第 4 道头部检查读它。
  *
- * 这张工单在阶段里的位置：TFLAG:899 的**写入路径**（#213 七道检查的
- * 第四道此前无真实置位者）。passout_check 是唯一写点，测试里有「写入
+ * 本实现在阶段里的位置：TFLAG:899 的**写入路径**（七道检查的
+ * 第四道此前无真实置位者。passout_check 是唯一写点，测试里有「写入
  * 路径 → 检查」的端到端证明（test/passout.test.js）。
  *
- * 实现说明（有意偏离，均注明依据）：
  *   - G / X / Y（passout_message 尾部算给 passout_palam_up 读的三个
- *     计数和）由 passout_message 作为返回值交出，passout_text 原样传给
+ *     计数和由 passout_message 作为返回值交出，passout_text 原样传给
  *     调用方，source-check 再交给 passout_palam_up——不再落模块级让。
  *     CFLAG:99 剪裁路径跳过 message 时没有值可交（全库零写点，见文件尾），
  *     passout_palam_up 按全 0 处理。
  *   - passout_text 恢复分支里一段被注释掉的调用（设 TFLAG:200 = 12 后
  *     调 self_kojo；注记理由「TFLAG:200 が中身違うのでスルー」＝此处
- *     TFLAG:200 内容不同，跳过）维持不启用——self_kojo 的分发族
+ *     TFLAG:200 内容不同，跳过维持不启用——self_kojo 的分发族
  *     （SELF_KOJO_K{n}）已由 kojo-system.js 承载，这条调用不接。
  *   - 侵犯持续骨架句的代词取对象角色 she(cid)——按对象的性别显示他/她。
  *   - FLAG:70（失神系统开关）全库零写点 → 恒 0 → 系统恒开，检查照读
@@ -57,8 +56,8 @@ const zero_up = (id, i) => EraChara.get(id).delta.set(i, 0);
  * 三条触发线：连续强绝顶（Z = NOWEX:0-3 之和 ≥ 16 两回，8% / 60%）、
  * 单回合苦痛 ≥ 7500 或累计 ≥ 15000（50%）、单回合恐怖 ≥ 5000（50%）；
  * 已失神中（TFLAG:899 ≥ 1）不重复触发。恢复判定在尾段（强绝顶 /
- * 苦痛 ≥ 5000 / 执行 4 回）。EXP:65 = 调教失神经验。
- * @param {(n: number) => number} [rand] 随机源（须返回 [0, n) 的整数）
+ * 苦痛 ≥ 5000 / 执行 4 回。EXP:65 = 调教失神经验。
+ * @param {(n: number) => number} [rand] 随机源（须返回 [0, n) 的整数
  * @returns {Promise<void>}
  */
 async function passout_check(rand) {
@@ -166,7 +165,7 @@ async function passout_text() {
   }
 
   // 失神次回起：精液/污液计数（射到哪算哪——TEQUIP:35 戴套
-  // 时计数减 1，头套不省）
+  // 时计数减 1，头套不省
   if (tflag(899) > 1) {
     if (tflag(0) + tflag(6) >= 1) {
       if (com === 80 || cflag74() === 1 || cflag74() === 2) {
@@ -329,7 +328,7 @@ async function passout_text() {
       if (gagged()) {
         era.print('「噢哈啊啊啊啊啊啊啊！！…啊啊……哈……喔…♪」');
       }
-      // 空内容输出落在上一行已收行之后 → 真空行（#595）
+      // 空内容输出落在上一行已收行之后 → 真空行
       era.print('');
       era.print(`…绝顶的快感令${chara_name(cid)}全身抽搐，当场倒下了，`);
       era.print('因为过于强烈的刺激失去了意识。');
@@ -338,7 +337,7 @@ async function passout_text() {
       if (gagged()) {
         era.print('「不行了～～～～！！！…放、放过……我……吧」');
       }
-      // 空内容输出落在上一行已收行之后 → 真空行（#595）
+      // 空内容输出落在上一行已收行之后 → 真空行
       era.print('');
       era.print(`…${chara_name(cid)}当场倒下，因为过于强烈的痛楚失去了意识。`);
     } else if (tflag(895) === 3) {
@@ -346,7 +345,7 @@ async function passout_text() {
       if (gagged()) {
         era.print('「不行了～～～～！！！…放、放过……我……吧」');
       }
-      // 空内容输出落在上一行已收行之后 → 真空行（#595）
+      // 空内容输出落在上一行已收行之后 → 真空行
       era.print('');
       era.print(`…${chara_name(cid)}当场倒下，因为过于强烈的恐惧失去了意识`);
     } else if (tflag(895) === 4) {
@@ -354,7 +353,7 @@ async function passout_text() {
       if (gagged()) {
         era.print('「噢哈啊啊啊啊啊啊啊！！…放、放过……我……吧」');
       }
-      // 空内容输出落在上一行已收行之后 → 真空行（#595）
+      // 空内容输出落在上一行已收行之后 → 真空行
       era.print('');
       era.print(`…${chara_name(cid)}全身抽搐，当场倒下了，`);
       era.print('被快感和痛楚同时冲击，失去了意识。');
@@ -363,7 +362,7 @@ async function passout_text() {
       if (gagged()) {
         era.print('「不行了～～～～！！！…放、放过……我……吧」');
       }
-      // 空内容输出落在上一行已收行之后 → 真空行（#595）
+      // 空内容输出落在上一行已收行之后 → 真空行
       era.print('');
       era.print(`…${chara_name(cid)}全身抽搐，当场倒下了，`);
       era.print('受不了无法忍耐的痛楚和恐惧，失去了意识。');
@@ -376,7 +375,7 @@ async function passout_text() {
       }
       // 此处原样保留被注释掉的 TFLAG:200 = 12 / 调 SELF_KOJO——头注
     } else {
-      // 空内容输出落在上一行已收行之后 → 真空行（#595）
+      // 空内容输出落在上一行已收行之后 → 真空行
       era.print('');
       era.print(`${chara_name(cid)}依然未醒来。`);
     }
@@ -687,7 +686,7 @@ function passout_palam_check() {
  * （G/X/Y 的乘算、处女丧失 873 的翻倍、刻印/顺从/爱慕的 Z 折扣），
  * 尾段把 896-899 复位。
  * @param {{g: number, x: number, y: number}} [passout] passout_text（或
- *   passout_message）交出的 G/X/Y 计数和；缺省全 0（CFLAG:99 剪裁路径）
+ *   passout_message）交出的 G/X/Y 计数和；缺省全 0（CFLAG:99 剪裁路径
  * @returns {void}
  */
 function passout_palam_up(passout = { g: 0, x: 0, y: 0 }) {
@@ -766,7 +765,7 @@ function passout_palam_up(passout = { g: 0, x: 0, y: 0 }) {
     f *= 2;
   }
   // 恐怖/屈服的折扣率 Z（屈服刻印 MARK:2 与顺从 ABL:10 抬 Z，
-  // 爱慕 TALENT:85 减半）
+  // 爱慕 TALENT:85 减半
   let z = 100;
   z -= EraChara.get(cid).mark.get(2) * 10;
   z -= abl(cid, 10) * 5;

@@ -1,7 +1,7 @@
 /**
  * @file 肉便器系统：run_benki（全角色每日肉便器业务）、select_benki_menu /
  * name_benki_menu / get_exp_benki_menu（战斗肉便器三段）与
- * benki_player_name（侍奉对象名）（issue #217，J7）。
+ * benki_player_name（侍奉对象名）。
  *
  * == 调用点（全库已查实） ==
  *
@@ -9,43 +9,42 @@
  *   - select_benki_menu / name_benki_menu / get_exp_benki_menu 由地下城
  *     战斗调用（ere/system/dungeon/dungeon-battle.js）；
  *   - benki_koujo（肉便器口上）由 run_benki 在五个分派段各调用一次——
- *     口上内容归口上工单（#210 决定 2）；
  *   - benki_player_name 是 run_benki 内部的行内名字函数（读 FLAG:64），
  *     benki_koujo 之外的口上文件（K0/K3/K12 等）也会调它读 FLAG:64，
  *     直接 require 使用。
  *
  * == 文本约定 ==
  *
- * 玩家可见文本按 #60 归一简体。get_exp_benki_menu 输出的参数名由
+ * 玩家可见文本 归一简体。get_exp_benki_menu 输出的参数名由
  * era.get(`palamname:${idx}`) 取引擎静态表列名（page-info-exp 先例；
- * 写到的 0/1/2/5/6/7 全部在 yml/Palam.yml 在册）。
+ * 写到的 0/1/2/5/6/7 全部在 yml/Palam.yml 在册。
  * 输出行与换行语义：era 的 print 每次调用独占一行、没有续写同一行的
  * 等价物，同一显示行的片段归并为一次输出（dungeon-battle 先例）；输出
  * 后等键用 printAndWait（内部即输出＋等键两步，夹具统一以 waitAnyKey
- * 观测）；演出中段另有单独等键点，等键与分行位置照演出原样保留。
+ * 观测；演出中段另有单独等键点，等键与分行位置照演出原样保留。
  *
  * == 随机源 ==
  *
  * 随机数取 [0, n) 整数，缺省均匀随机，经 rand_n 参数注入；select_benki_menu
  * 的骰子序列同一注入，测试用定值序固定分支——kojo 同款先例。
  *
- * == 域边界（#71 门面） ==
+ * == 域边界（门面） ==
  *
- * 本文件属 train 域。跨域写清单（#832 已删除的 ownership 区段表的实测）：
+ * 本文件属 train 域。跨域写清单（已删除的 ownership 区段表的实测）
  *   - flag:63（肉便器常识改写）属主 dungeon——写走 game.dungeon.肉便器常识改写；
  *   - exp 下标 0/1/5/20/52/53/56/80 属主 dungeon——写走 chara(cid).dungeon
  *     门面（私处经验/肛门经验/性交经验/精液经验/私处扩张经验/肛门扩张经验/
  *     兽奸经验/战斗经验）；exp 3/40/70 属主 train，域内直写（chara(cid).train
- *     门面或裸寻址均可，取门面统一）；
+ *     门面或裸寻址均可，取门面统一；
  *   - flag:62/64 属主 train，域内直写（era.set 裸寻址合法）；
- *   - juel 无所有权产物（#70 未测量）——读写不判定，裸 era.set 即合法
+ *   - juel 无所有权产物（未测量）——读写不判定，裸 era.set 即合法
  *     （dungeon-after 先例）。
- *   - **TEQUIP 只读不写**（建模归 J5，#215；这里只有判定读取）。
+ *   - **TEQUIP 只读不写**（建模归；这里只有判定读取）。
  *   - BASE:0/1 只读（体力/气力门槛）。
  *
 
- * == 拆分（#882） ==
- * == 拆分（#882） ==
+ * == 拆分 ==
+ * == 拆分 ==
  *
  * run_benki 原为 830 行的单函数。现按「门槛 → 菜单算分 → 分派判定 → 两段
  * 演出 → 五个分派各自的清算」拆成命名函数，主入口只做编排：
@@ -80,10 +79,10 @@ const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 const { CLOTH_BIT } = require('#/data/chara-const');
 const { she } = require('#/utils/chara-utils');
-/** 名字读取（#5 决议：本作里 = 名前） */
+/** 名字读取（本作里 = 名前）*/
 /** 第三人称代词（TALENT:122 男人取「他」、否则「她」） */
 
-/** 素质读取助手（带 || 0 的缺省处理，#13） */
+/** 素质读取助手（带 || 0 的缺省处理）*/
 function t(cid, idx) {
   return EraChara.get(cid).talent.get(idx);
 }
@@ -117,11 +116,11 @@ function flag63() {
  * run_benki：肉便器业务（全角色每回合）。
  *
  * 流程：门槛（角色/素质/体力/状态/育儿）→ 内容与人数清算（menu 8 槽 +
- * PLAY 人数）→ 行动分派（配信 / 兽奸 / 奉仕 / 同性爱 / 一般）→
+ * PLAY 人数）→ 行动分派（配信 / 兽奸 / 奉仕 / 同性爱 / 一般→
  * 每分派各输出演出、口上（benki_koujo）、珠/经验结算。
  *
  * @param {number} arg 角色 ID
- * @param {(n: number) => number} [rand_n] 随机源（[0, n) 整数；人数加算用 rand_n(4)）
+ * @param {(n: number) => number} [rand_n] 随机源（[0, n) 整数；人数加算用 rand_n(4)
  * @returns {Promise<number>} 恒 0
  */
 async function run_benki(arg, rand_n = default_rand) {
@@ -132,12 +131,12 @@ async function run_benki(arg, rand_n = default_rand) {
     return 0;
   }
 
-  // 行动菜单数组（10 槽）：0 奉仕 / 1 V / 2 A / 3 同性爱 /
+  // 行动菜单数组（10 槽）：0 奉仕 / 1 V / 2 A / 3 同性爱
   // 4 兽奸 / 5 露出 / 6 视频 / 7 自慰（8/9 无人消费，保留为 0）
   const menu = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
   // —— 空行 + 分隔线 ——
-  // 开头的空内容输出只收尾上一行（前一条输出已收行）→ 真空行（#595）
+  // 开头的空内容输出只收尾上一行（前一条输出已收行）→ 真空行
   era.print('');
   era.drawLine();
 
@@ -191,7 +190,7 @@ async function run_benki(arg, rand_n = default_rand) {
 
   // 出口：分隔线 + 空行等键 + TARGET 还原
   era.drawLine();
-  // 这条空内容输出落在分隔线已收行之后 → 真空行 + 等键（#595）
+  // 这条空内容输出落在分隔线已收行之后 → 真空行 + 等键
   era.print('');
   await era.waitAnyKey();
   era_flag.target = target_pool;
@@ -514,7 +513,7 @@ async function print_benki_opening(arg, menu, rand_n) {
   let extra = 0;
   // 妊娠系前置（三素质 → 三句）
   let line = benki_pregnant_head(arg);
-  // 本人外貌描写串 + 「正」（fs_bitch_looks，#185）
+  // 本人外貌描写串 + 「正」（fs_bitch_looks）
   line += `${fs_bitch_looks(arg, rand_n)}正`;
 
   // 常識改変
@@ -759,8 +758,8 @@ async function settle_benki_beast(arg, menu, play, rand_n) {
     s += '不断摩擦着魔兽的阴茎，';
     play += menu[0]; // 奉仕ボーナス
   }
-  // 奴隷の様子——上面的名字句 + 穴句与这句拼成同一条显示行（#620：
-  // 此前様子另起一行）
+  // 奴隷の様子——上面的名字句 + 穴句与这句拼成同一条显示行
+  // 此前様子另起一行
   s += t(arg, 9)
     ? '浮现出被玩坏的痴笑。' // 崩坏
     : t(arg, 136)
@@ -831,12 +830,12 @@ async function settle_benki_service(arg, menu, play, rand_n) {
     s += '主动地'; // 献身的ボーナス
     play += 1;
   }
-  // 这条输出自带换行——上面的拼行到此收尾（#615：此前把随后的
-  // 名字调用也并进同一行，少了一次换行）
+  // 这条输出自带换行——上面的拼行到此收尾（此前把随后的
+  // 名字调用也并进同一行，少了一次换行
   s += '作为侍奉用便器在地下城里服侍着'; //
   era.print(s);
 
-  // 侍奉对象名落在新行行首，与角色名拼成同一条显示行：#615 起角色名
+  // 侍奉对象名落在新行行首，与角色名拼成同一条显示行：角色名
   // 随这一行收尾，不再起始下一条穴句行
   era.print(`${benki_player_name()}${chara_name(arg)}`);
 
@@ -859,8 +858,8 @@ async function settle_benki_service(arg, menu, play, rand_n) {
     play += 1;
   }
   s += '阴茎温柔地包裹在内，'; //
-  // 奴隷の様子——上面的穴句与这句拼成同一条显示行（#620：此前様子
-  // 另起一行；两组「对底层 + 对象名 + 文案」也收在这一行里）
+  // 奴隷の様子——上面的穴句与这句拼成同一条显示行（此前様子
+  // 另起一行；两组「对底层 + 对象名 + 文案」也收在这一行里
   s +=
     flag63() === 1
       ? '一如平常的面带微笑地交欢着……' // 常識改変
@@ -878,12 +877,12 @@ async function settle_benki_service(arg, menu, play, rand_n) {
     play = 1; // 最低一人
   }
 
-  // 这条输出自带换行——清算首行到此收尾（#615：此前把对象名与
-  // 「的性欲。」并进了同一行，少了一次换行）
+  // 这条输出自带换行——清算首行到此收尾（此前把对象名与
+  // 「的性欲。」并进了同一行，少了一次换行
   era.print(`${chara_name(arg)}共处理了${play}个底层`);
 
   // 对象名 + 「的性欲。」 + 传闻拼成同一条显示行（传闻接在
-  // 「的性欲。」之后）
+  // 「的性欲。」之后
   era.print(`${benki_player_name()}的性欲。${service_rumor(arg, play)}`);
 
   // 口上前把 TARGET 切到本角色
@@ -952,7 +951,7 @@ async function settle_benki_lesbian(arg, menu, play, rand_n) {
   } else {
     s += `被${benki_player_name()}诱惑了，`; //
   }
-  // 奴隷の様子——上面的名字句 + 条件句与这句拼成同一条显示行（#620）
+  // 奴隷の様子——上面的名字句 + 条件句与这句拼成同一条显示行
   s +=
     flag63() === 1
       ? '一如平常的面带微笑地交欢着……' // 常識改変
@@ -970,7 +969,7 @@ async function settle_benki_lesbian(arg, menu, play, rand_n) {
     play = 1; // 最低一人
   }
 
-  // 这条输出自带换行——清算首行到此收尾（#615，同奉仕分派）
+  // 这条输出自带换行——清算首行到此收尾（同奉仕分派）
   era.print(`${chara_name(arg)}一共处理了${play}个`);
 
   // 对象名 + 「的性欲。」 + 传闻拼成同一条显示行
@@ -1030,7 +1029,7 @@ async function settle_benki_general(arg, menu, play, rand_n) {
   }
   era.print(s);
   // 这条空内容输出只收尾上面那条拼行——前一条没有换行，故它不是
-  // 空行，这里不补 println（#595）
+  // 空行，这里不补 println
 
   s = `${chara_name(arg)}`; //
   if (t(arg, 26) || t(arg, 10)) {
@@ -1040,7 +1039,7 @@ async function settle_benki_general(arg, menu, play, rand_n) {
     s += '主动分开双腿，'; // 看轻贞操
   }
   // 奴隷の様子（常識改変/崩坏/淫乱/爱慕/精液経験）——上面的名字句与
-  // 这句拼成同一条显示行（#620：此前様子另起一行）
+  // 这句拼成同一条显示行（此前様子另起一行）
   s +=
     flag63() === 1
       ? '像家常便饭似的一边聊着天一边交欢着……' // 常識改変
@@ -1076,8 +1075,8 @@ async function settle_benki_general(arg, menu, play, rand_n) {
     play = 1; // 最低一人
   }
 
-  // 共处理句、对象名、「的性欲。」与传闻同属一条显示行（#615：此前
-  // 拆成两行）
+  // 共处理句、对象名、「的性欲。」与传闻同属一条显示行（此前
+  // 拆成两行
   era.print(
     `${chara_name(arg)}共处理了${play}个${benki_player_name()}的性欲。${general_rumor(arg, play)}`,
   );
@@ -1267,10 +1266,10 @@ function general_rumor(cid, play) {
   return `${name}的行为不为人知。`;
 }
 
-/** 本人外貌描写（LOOKS，随 #185）。
- *  LOOKS 有 2 面骰的随机覆盖（#185 真身），随机源与 run_benki 的 rand
+/** 本人外貌描写（LOOKS）。
+ * LOOKS 有 2 面骰的随机覆盖（真身），随机源与 run_benki 的 rand
  *  同源注入，测试用定值序固定分支（LOOKS 的骰子与人数加算的随机共用
- *  同一序列，与 kojo-dungeon-bitch 的先例一致）。 */
+ *  同一序列，与 kojo-dungeon-bitch 的先例一致。 */
 function fs_bitch_looks(cid, rand_n) {
   return bitch_log_mod.fs_bitch('LOOKS', cid, rand_n);
 }
@@ -1284,7 +1283,7 @@ function fs_bitch_looks(cid, rand_n) {
  *
  * @param {number} arg 角色 ID
  * @param {string} args 参照内容（当前只有 "战斗" 一个消费方）
- * @param {(n: number) => number} [rand_n] 骰子随机源（[0, n) 整数）
+ * @param {(n: number) => number} [rand_n] 骰子随机源（[0, n) 整数
  * @returns {number} 指令号（0-38；缺省 0 爱抚）
  */
 function select_benki_menu(arg, args, rand_n = default_rand) {
@@ -1311,7 +1310,7 @@ function select_benki_menu(arg, args, rand_n = default_rand) {
       answer = 37;
       dice += 1;
     }
-    // V感覚2以上で正常位分岐（v_able——#213 真身接入）
+    // V感覚2 以上で正常位分岐（v_able——真身接入）
     if (abl(arg, 2) >= 2 && v_able(arg) === 1 && rand_n(dice) === 0) {
       answer = 20;
       dice += 1;
@@ -1371,8 +1370,8 @@ const NAME_BENKI_MENU_TABLE = {
  * name_benki_menu：PLAY 类型名。
  *
  * 调用点把名字拼进攻击演出（「以（名字）进行了诱惑」）；本函数
- * **返回名字串**而非直接输出，由调用点拼行（#215 决定 1 同款：
- * clothtype-utils 的 clothtype_text 也返回串）。
+ * **返回名字串**而非直接输出，由调用点拼行（1 同款
+ * clothtype-utils 的 clothtype_text 也返回串。
  *
  * @param {number} arg 指令号
  * @returns {string} 类型名（表外号返回空串，无对应词条即不输出）
@@ -1385,7 +1384,7 @@ function name_benki_menu(arg) {
  * get_exp_benki_menu：肉便器战斗的经验加成。
  *
  * 门槛（TALENT:204 肉便器 == 0 / TALENT:281 常识改变【战斗】== 0 → 直接
- * 返回）。按指令号把 PLAY=10 换算成 PALAM 加算（get_palam 数组），逐条
+ * 返回）。按指令号把 PLAY=10 换算成 PALAM 加算（get_palam 数组，逐条
  * 输出参数名+{n}，并全部加进 JUEL。经验（私处/肛门/口交/自慰）直接
  * EXP += PLAY/10（整数除法）。
  *

@@ -1,9 +1,9 @@
 /* eslint-disable no-irregular-whitespace */
 /**
  * @file 村娘口上 K11 莉莉：EVENTTRAIN / EVENTEND、全指令口上、兽奸与
- *       死斗场专用口上、参数/刻印/事件口上及非调教族全覆盖（issue #242）。
+ *       死斗场专用口上、参数/刻印/事件口上及非调教族全覆盖。
  *
- * 开发套件迁移（#828）：变量读写全部改走 ere/era-utils/ 的访问器，角色表
+ * 开发套件迁移：变量读写全部改走 ere/era-utils/ 的访问器，角色表
  * 用 EraChara.get(cid).<表>.get/set(序号)，一维表用 era_flag / era_tflag。
  * 例外：调教外事件码 kojo_event.first_kiss_event 是 self-kojo-event 的闭包
  * 承载属性（开发套件没有等价物），单字母全局 f 也没有对应的静态表，这两处
@@ -12,22 +12,22 @@
  * == 姉妹判定（TARGET 是姐姐莉莉，NO:ASSI == 17 是妹妹玛奥） ==
  *
  * 助手是玛奥（角色 17）时，先互标肉亲关系（CFLAG:TARGET:21 = 317
- * 姐姐、CFLAG:ASSI:21 = 224 妹妹），随后 CFLAG:201 状态机在初调教
+ * 姐姐、CFLAG:ASSI:21 = 224 妹妹，随后 CFLAG:201 状态机在初调教
  * （0）与简易助手分支都对「ASSI 是否玛奥」分叉出姉妹相认/寻妹对峙两套
  * 台词。此后素质分档（屈服刻印/淫乱/爱慕/崩坏）与其余口上文件同构。
  *
  * == K11_KOJO2 的四处调用 ==
  *
  * 崩坏后二回目以降、无助手、主人非男性（TALENT:MASTER:122==0）、助手非玛奥
- * 且无专属口上——四处 ELSEIF 分支只有一句 CALL K11_KOJO2，实现为 `await k11_kojo2();`，
+ * 且无专属口上——四处 ELSEIF 分支只有一句 CALL K11_KOJO2，实现为 `await k11_kojo2;`，
  * 返回值不读。
  *
- * == 指令口上（#863） ==
+ * == 指令口上 ==
  *
  * 指令口上不再是一个按 SELECTCOM 逐段 if 的巨型函数：每个指令一个
  * `com_<编号>` 方法，由工厂的 `run_select_com` 按训练指令枚举
  * （`TRAIN_COMMAND` / `ADVANCED_TRAIN_COMMAND`）反查；头部检查收在
- * `header_checks()`，共用读取面由 `bind_ctx(rand)` 提供。模块导出的
+ * `header_checks`，共用读取面由 `bind_ctx(rand)` 提供。模块导出的
  * `kojo_message_com_11` 是薄壳，走基类模板方法（头部检查 → 指令方法）。
  *
  */
@@ -61,7 +61,7 @@ const k11_enterenemy_kojo = require('#/kojo/kojo-k11-lily/enterenemy.kojo');
 const k11_gohoubi_request_kojo = require('#/kojo/kojo-k11-lily/gohoubi-request.kojo');
 const k11_com_kojo = require('#/kojo/kojo-k11-lily/com.kojo');
 
-/** RAND:N 的默认随机源（本文件的 on() 事件处理器不经分发注入 rand） */
+/** RAND:N 的默认随机源（本文件的 on 事件处理器不经分发注入 rand） */
 const rand_n = default_rand;
 /** MASTER 恒为角色 0（K1 kojo-k1-confident.js 同款先例） */
 const MASTER = 0;
@@ -74,7 +74,7 @@ const MASTER = 0;
  * 一次（<5 且 TALENT:314==9 未魔族化）→ NTR 再捕获（>=1 && CFLAG:650==1）
  * → 屈服刻印 Lv1/2/3（各一次）→ 淫乱（含魔族化分支）→ 爱慕（含魔族化
  * 分支）→ 崩坏 → 简易助手分支（TALENT:MASTER:122==0 或 ASSI<0 或助手
- * 非玛奥无专属口上 → K11_KOJO2；助手是玛奥 → CFLAG:202 三阶）。
+ * 非玛奥无专属口上 → K11_KOJO2；助手是玛奥 → CFLAG:202 三阶。
  */
 async function handle_train() {
   const target = era_flag.target;
@@ -355,13 +355,13 @@ async function handle_train() {
     return 1;
   } else if (EraChara.get(target).talent.get(9) == 1) {
     // 崩坏后（已崩坏，二回目以降）
-    await k11_kojo2(); // CALL K11_KOJO2
+    await k11_kojo2();
   } else if (assi < 0) {
     // 无助手
-    await k11_kojo2(); // CALL K11_KOJO2
+    await k11_kojo2();
   } else if (EraChara.get(MASTER).talent.get(122) == 0) {
     // 主人非男性时二回目以降（简易助手口上不适用）
-    await k11_kojo2(); // CALL K11_KOJO2
+    await k11_kojo2();
   } else if (assi == 17) {
     // 简易助手口上（助手是玛奥）：CFLAG:202 三阶
     era.drawLine();
@@ -523,15 +523,15 @@ async function handle_train() {
     }
   } else {
     // 口上のある助手が居ない場合（助手非玛奥，或无助手专属口上）
-    await k11_kojo2(); // CALL K11_KOJO2
+    await k11_kojo2();
   }
 }
 
 /**
  * k11_kojo2：调教开始口上的二回目以降（助手无专属口上时，或
- * 简易助手三阶都命中默认档时的通用分档）。按「崩坏 → 反抗刻印Lv3 →
+ * 简易助手三阶都命中默认档时的通用分档。按「崩坏 → 反抗刻印Lv3 →
  * 屈服刻印Lv0/1/2/3（Lv3 再按 CFLAG:202 是否见过妹妹分档）→ 淫乱（含
- * 魔族化分支）→ 爱慕（含魔族化分支）」取首个命中；FLAG:7 == 2（全量模式）
+ * 魔族化分支）→ 爱慕（含魔族化分支）」取首个命中；FLAG:7 == 2（全量模式
  * 才出声，逐档 RAND 二/三选一。
  */
 async function k11_kojo2() {
@@ -819,7 +819,7 @@ async function handle_end() {
 }
 
 /**
- * 指令口上共用的读取面（#863）：各 com_<编号> 方法按需取用。
+ * 指令口上共用的读取面：各 com_<编号> 方法按需取用。
  *
  * 与原巨型函数开头的局部变量同义，只是每次调用取一次当前状态。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -2742,7 +2742,7 @@ async function ntr_koujo_k11(_rand, p = 0) {
     ) {
       await k11_ntr_kojo['ntr-1']();
       // 同一行输出：无后缀 PRINTFORM 链，
-      // 是互斥插入段（IF），PRINTFORMW 收行（#623）
+      // 是互斥插入段（IF），PRINTFORMW 收行
       await era.printAndWait(
         `双手被抓住的${target_name}拼命挣扎着，但狂王只是哈哈大笑着用` +
           (king_has_penis ? `双腿之间的巨根` : `粗大的假阳具`) +
@@ -2750,7 +2750,7 @@ async function ntr_koujo_k11(_rand, p = 0) {
       );
       await k11_ntr_kojo['ntr-2']({ TARGET: target_name });
     } else {
-      // 与上面同型（#623）
+      // 与上面同型
       await era.printAndWait(
         `双手被抓住的${target_name}拼命挣扎着，但狂王只是哈哈大笑着用` +
           (king_has_penis ? `双腿之间的巨根` : `粗大的假阳具`) +
@@ -2765,7 +2765,7 @@ async function ntr_koujo_k11(_rand, p = 0) {
       EraChara.get(target).talent.get(85)
     ) {
       await k11_ntr_kojo['ntr-4']();
-      // 与上面同型（#623）
+      // 与上面同型
       await era.printAndWait(
         `${target_name}被` +
           (king_has_penis ? `狂王的巨根` : `粗大的假阳具`) +
@@ -2778,7 +2778,7 @@ async function ntr_koujo_k11(_rand, p = 0) {
       }
     } else {
       await k11_ntr_kojo['ntr-7']();
-      // 与上面同型（#623）
+      // 与上面同型
       await era.printAndWait(
         `${target_name}的肛门被` +
           (king_has_penis ? `狂王的巨根` : `粗大的假阳具`) +
@@ -2805,7 +2805,7 @@ async function ntr_koujo_k11(_rand, p = 0) {
       EraChara.get(target).talent.get(85)
     ) {
       await k11_ntr_kojo['ntr-12']();
-      // 同一行输出：两互斥插入段 + PRINTFORMW 收行（#623）
+      // 同一行输出：两互斥插入段 + PRINTFORMW 收行
       await era.printAndWait(
         (king_has_penis ? `狂王的巨根` : `粗大的假阳具`) +
           `持续地侵犯着${target_name}的蜜穴，${target_name}感受着交媾的快感，发出了甘甜的娇喘。`,
@@ -2817,7 +2817,7 @@ async function ntr_koujo_k11(_rand, p = 0) {
       }
     } else {
       await k11_ntr_kojo['ntr-15']();
-      // 与上面同型（#623）
+      // 与上面同型
       await era.printAndWait(
         (king_has_penis ? `狂王的巨根` : `粗大的假阳具`) +
           `持续地侵犯着${target_name}的蜜穴，${target_name}不住地呻吟着。`,
@@ -2942,7 +2942,7 @@ async function gohoubi_request_koujo_k11(cid) {
   } else if (request >= 1 && request <= 3) {
     // IF/ELSEIF 的兽名分档 + 同一行输出：
     // 两条无后缀 PRINTFORM 不换行，末行 PRINTFORMW 才收行。兽名提到语句外，
-    // 免得它落进模板字面量被当成插值记号（#600）
+    // 免得它落进模板字面量被当成插值记号
     const animal = ['', '狗', '猪', '马'][request];
     await era.printAndWait(`${name}提出了和` + animal + `进行兽交的请求`);
   } else if (request === 4) {
@@ -3157,7 +3157,7 @@ function aegi_k11(args, arg = 0, rand) {
 }
 
 /**
- * 莉莉的口上子类（#857，与 KojoK4 / KojoK19 同款：钩子各自转交本文件的口上本体）。
+ * 莉莉的口上子类（KojoK4 / KojoK19 同款：钩子各自转交本文件的口上本体）。
  *
  * 每个钩子都是**一行转交、实参原样透传**：迁移前族注册的第二参就是这些本体
  * （`benki_koujo_family.register(11, benki_koujo_k11)` 之类），所以调用形状与
@@ -3166,16 +3166,16 @@ function aegi_k11(args, arg = 0, rand) {
  * 本类没有 `gobi_koujo`：K11 没有语尾本体，也没有 GOBI_KOUJO 族注册——语尾落回
  * 基类的空串，调用方那一行照常结束（迁移前 TRYCALLFORM 落空同义）。
  *
- * == 头部检查（#863） ==
+ * == 头部检查 ==
  *
- * 迁移前巨型函数前段的检查现在住在 `header_checks()`（顺序与集合照旧），由基类
+ * 迁移前巨型函数前段的检查现在住在 `header_checks`（顺序与集合照旧），由基类
  * 模板方法先查后分支；存量用例直调模块导出的 `kojo_message_com_11` 薄壳，
  * 走同一条路径。
  *
  * == 三处实参适配 ==
  *
  * `gohoubi_after_koujo` / `osioski_koujo` 的本体沿用三参旧形状（第一位是旧引擎的
- * 全局随机源，已不用），族的签名是 (cid, choice)；`gohoubi_request_koujo` 迁移前
+ * 全局随机源，已不用，族的签名是 (cid, choice)；`gohoubi_request_koujo` 迁移前
  * 注册的是零参闭包（本体不收实参）。三处原本都写在注册处，适配现在落在钩子上。
  */
 class KojoK11 extends KojoBase {
@@ -3223,7 +3223,7 @@ class KojoK11 extends KojoBase {
   }
 
   /**
-   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法（#863）。
+   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法。
    * 没有对应方法的指令静默返回 0，与拆分前没有命中分支一致。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 指令口上返回值
@@ -3319,8 +3319,8 @@ class KojoK11 extends KojoBase {
   }
 
   /**
-   * EVENTTRAIN：调教开始时的口上（#859 起由工厂按性格编号分发一次，
-   * 不再每个性格各注册一份处理器）。
+   * EVENTTRAIN：调教开始时的口上（由工厂按性格编号分发一次
+   * 不再每个性格各注册一份处理器。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
    */
@@ -3333,7 +3333,7 @@ class KojoK11 extends KojoBase {
     return handle_end(rand);
   }
 
-  // ===== 指令口上：一个 COM 一个方法（#863，由工厂按枚举反查）=====
+  // ===== 指令口上：一个 COM 一个方法（由工厂按枚举反查）=====
 
   // IF SELECTCOM == 0（爱抚 CFLAG:301）
 
@@ -4662,7 +4662,7 @@ class KojoK11 extends KojoBase {
   }
 
   // IF SELECTCOM == 11（壶虫 CFLAG:312／着脱 CFLAG:372，
-  // TEQUIP:11 判定已装/未装两态）
+  // TEQUIP:11 判定已装/未装两态
 
   /** COM 11：壶虫 */
   async com_11(rand) {
@@ -4908,7 +4908,7 @@ class KojoK11 extends KojoBase {
   }
 
   // IF SELECTCOM == 13（肛门虫 CFLAG:314／着脱 CFLAG:374，
-  // TEQUIP:13 判定已装/未装两态）
+  // TEQUIP:13 判定已装/未装两态
 
   /** COM 13：肛门虫 */
   async com_13(rand) {
@@ -5075,7 +5075,7 @@ class KojoK11 extends KojoBase {
   }
 
   // IF SELECTCOM == 14（阴蒂夹 CFLAG:315／着脱 CFLAG:375，
-  // TEQUIP:14 判定已装/未装两态）
+  // TEQUIP:14 判定已装/未装两态
 
   /** COM 14：阴蒂夹 */
   async com_14(rand) {
@@ -5186,7 +5186,7 @@ class KojoK11 extends KojoBase {
   }
 
   // IF SELECTCOM == 15（乳头夹 CFLAG:316／着脱 CFLAG:376，
-  // TEQUIP:15 判定已装/未装两态）
+  // TEQUIP:15 判定已装/未装两态
 
   /** COM 15：乳头夹 */
   async com_15(rand) {
@@ -5297,7 +5297,7 @@ class KojoK11 extends KojoBase {
   }
 
   // IF SELECTCOM == 16（榨乳器 CFLAG:317／着脱 CFLAG:377，
-  // TEQUIP:16 判定已装/未装两态）
+  // TEQUIP:16 判定已装/未装两态
 
   /** COM 16：榨乳器 */
   async com_16(rand) {
@@ -5413,7 +5413,7 @@ class KojoK11 extends KojoBase {
   // 因此从未被判定为真，属于死代码——PRINTFORMW 台词也全部留空未填。
   // 从未执行过此分支，本文件按证据不实现任何行为，直接跳过、不占用真实指令号。
   // IF SELECTCOM == 19（肛珠 CFLAG:320／脱着 CFLAG:379，
-  // TEQUIP:19 判定已装/未装两态）
+  // TEQUIP:19 判定已装/未装两态
 
   /** COM 19：肛珠 */
   async com_19(rand) {
@@ -11036,7 +11036,7 @@ class KojoK11 extends KojoBase {
           EraChara.get(target).abl.get(17) >= 5
         ) {
           // 同一行输出：无后缀 PRINTFORM 不换行，
-          // 是 SIF 的插入段，末行 PRINTFORML 才收行（#623）
+          // 是 SIF 的插入段，末行 PRINTFORML 才收行
           const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;
           await era.print(
             `${target_name}介绍了自己的名字和迄今为止的性经验` +
@@ -11072,7 +11072,7 @@ class KojoK11 extends KojoBase {
         if (assi_mao) {
           // 同一行输出：PRINTFORM 不换行，六支的
           // PRINTFORML 各自收行。前缀提到语句外共用，
-          // 前缀留在里面会多出一段不属于本支的插值记号（#623）
+          // 前缀留在里面会多出一段不属于本支的插值记号
           const faced_first =
             EraChara.get(target).param.get(5) >= PALAMLV[4] &&
             (EraChara.get(target).talent.get(85) ||
@@ -11104,7 +11104,7 @@ class KojoK11 extends KojoBase {
             EraChara.get(target).param.get(5) >= PALAMLV[4]
           ) {
             // 同一行输出：无后缀 PRINTFORM 链，
-            // 是两个互斥插入段（IF/ELSEIF 收支），PRINTFORML 收行（#623）
+            // 是两个互斥插入段（IF/ELSEIF 收支），PRINTFORML 收行
             const excited =
               EraChara.get(target).tequip.get(11) ||
               EraChara.get(target).tequip.get(13) ||
@@ -11148,7 +11148,7 @@ class KojoK11 extends KojoBase {
           }
         } else {
           // 与上面同型：六支的 PRINTFORML 各自收行，
-          // 前缀提到语句外共用（#623）
+          // 前缀提到语句外共用
           const faced_first =
             EraChara.get(target).param.get(5) >= PALAMLV[4] &&
             (EraChara.get(target).talent.get(85) ||
@@ -11180,7 +11180,7 @@ class KojoK11 extends KojoBase {
             EraChara.get(target).param.get(5) >= PALAMLV[4]
           ) {
             // 同一行输出：无后缀 PRINTFORM 链，
-            // 是两个互斥插入段（IF/ELSEIF 收支），PRINTFORML 收行（#623）
+            // 是两个互斥插入段（IF/ELSEIF 收支），PRINTFORML 收行
             const excited =
               EraChara.get(target).tequip.get(11) ||
               EraChara.get(target).tequip.get(13) ||
@@ -11235,7 +11235,7 @@ class KojoK11 extends KojoBase {
           EraChara.get(target).talent.get(89) ||
           EraChara.get(target).abl.get(17) >= 5
         ) {
-          // 与初回同型（#623）
+          // 与初回同型
           const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;
           await era.print(
             `${target_name}介绍了自己的名字和迄今为止的性经验` +
@@ -11270,7 +11270,7 @@ class KojoK11 extends KojoBase {
       } else {
         if (assi_mao) {
           // 与初回同型：六支的 PRINTFORML 各自收行，
-          // 前缀提到语句外共用（#623）
+          // 前缀提到语句外共用
           const faced_first =
             EraChara.get(target).param.get(5) >= PALAMLV[4] &&
             (EraChara.get(target).talent.get(85) ||
@@ -11301,7 +11301,7 @@ class KojoK11 extends KojoBase {
               EraChara.get(target).talent.get(85)) &&
             EraChara.get(target).param.get(5) >= PALAMLV[4]
           ) {
-            // 同一行输出（与上面互斥插入段同型，#623）
+            // 同一行输出（上面互斥插入段同型）
             const excited =
               EraChara.get(target).tequip.get(11) ||
               EraChara.get(target).tequip.get(13) ||
@@ -11345,7 +11345,7 @@ class KojoK11 extends KojoBase {
           }
         } else {
           // 与初回同型：六支的 PRINTFORML 各自收行，
-          // 前缀提到语句外共用（#623）
+          // 前缀提到语句外共用
           const faced_first =
             EraChara.get(target).param.get(5) >= PALAMLV[4] &&
             (EraChara.get(target).talent.get(85) ||
@@ -11376,7 +11376,7 @@ class KojoK11 extends KojoBase {
               EraChara.get(target).talent.get(85)) &&
             EraChara.get(target).param.get(5) >= PALAMLV[4]
           ) {
-            // 同一行输出（与上面互斥插入段同型，#623）
+            // 同一行输出（上面互斥插入段同型）
             const excited =
               EraChara.get(target).tequip.get(11) ||
               EraChara.get(target).tequip.get(13) ||
@@ -11646,8 +11646,6 @@ class KojoK11 extends KojoBase {
       return 0;
     }
   }
-
-  // IF SELECTCOM == 64（3P CFLAG:391）
 
   /** COM 64：３Ｐ */
   async com_64(rand) {
@@ -15937,7 +15935,7 @@ class KojoK11 extends KojoBase {
 }
 
 /**
- * 兼容导出（#863）：口上测试直调本函数驱动头部检查与指令分支。
+ * 兼容导出：口上测试直调本函数驱动头部检查与指令分支。
  * 与工厂入口同一条路径：基类模板方法 → header_checks → select_com。
  * 适配器不是口上本体——指令口上的接线由工厂的 run_select_com 完成。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -15946,8 +15944,8 @@ class KojoK11 extends KojoBase {
 const kojo_message_com_11 = async (rand) =>
   new KojoK11(11).kojo_message_com(rand);
 
-// 模块装载即登记口上类（#859 起这是本模块唯一的启动副作用：分发按键查工厂，
-// 事件接线在 kojo-system.js 一处完成）。
+// 模块装载即登记口上类（这是本模块唯一的启动副作用：分发按键查工厂
+// 事件接线在 kojo-system.js 一处完成。
 register_kojo(11, KojoK11);
 
 module.exports = {

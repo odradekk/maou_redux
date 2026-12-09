@@ -68,10 +68,10 @@ module.exports = era_audio;
 //       1=据点主菜单每轮重绘时播 据点2.mp3、0=不播。声明无默认值 → 新档
 //       0=不播，开局不播即应有行为——唯一写点是设定菜单 MOD_SWITCH。
 //   bgm_volume   背景音乐音量  SAVEDATA。声明默认 66（「#DIM SAVEDATA
-//       背景音乐音量 = 66」，SETBGMVOLUME 的实参）。ere 侧无
+//       背景音乐音量 = 66」，SETBGMVOLUME 的实参。ere 侧无
 //       逐曲音量 API，值暂无消费者；声明默认值的播种随首个消费者（设定票）。
 //
 // 本表是扩展普通表（非引擎内建）：yml/Audio.yml 落静态目录即自动注册，
 // fillData 建 data 桶、saveData/resetData 随存档存清——与 #DIM SAVEDATA 的
-// 存档语义一致（表头注与引擎实证见 yml/Audio.yml）。
+// 存档语义一致（表头注与引擎见 yml/Audio.yml）。
 module.exports = era_audio;

@@ -1,33 +1,33 @@
 /**
  * @file 调教目标/助手选择画面：select_target 与 select_assi +
  * show_list_trainable / show_list_assistable 富化列 + is_trainable /
- * is_assistable / get_job_name 判定与取名（issue #44 起步，#395 补全富化列
- * 与 select_assi）。
+ * is_assistable / get_job_name 判定与取名（issue 步，补全富化列
+ * 与 select_assi。
  *
  * 实现说明（有意取舍，均注明依据）：
  *   - 越界判定按 ID 语义写为「不在已加入列表」（CONTEXT.md 的编号约定：
- *     一律用角色 ID——reset_out_of_range_pointers 的同款处理）；
+ *     一律用角色 ID——reset_out_of_range_pointers 的同款处理；
  *   - 两份列表的窗口若按「已渲染数」自增计数，翻页后起点永远算出第 1 页的
  *     同一批人。此处按序号开窗，翻页真正翻页；
  *   - 局部清行重绘与补行排版不镜像：ere 控制台是滚动视图，翻页走整屏重绘
  *     （page-title/page-shop 同款先例）；翻页游标随之退化为局部变量
  *     （调用侧从未读到被调侧的更新，缓存不生效）；
- *   - 列表行渲染为按钮（纯文本行实机点不动，PR #53 通则）；
- *     富化列（职业/等级/HP/调教回数/沦陷标签）随 #395 实现——HP 按
- *     #74 的 BASE 条 ADR 转 `(cur/max)` 数值（字符条是纯表现，语义值即
- *     数值，#74 已定），按钮自身的连续空白折叠成一个空格（引擎 showAcc
+ *   - 列表行渲染为按钮（纯文本行实机点不动）
+ *     富化列（职业/等级/HP/调教回数/沦陷标签）已删除——HP 按
+ *的 BASE 条 ADR 转 `(cur/max)` 数值（字符条是纯表现，语义值即
+ *     数值，已定），按钮自身的连续空白折叠成一个空格（引擎 showAcc
  *     公式），列宽填充因此不必复刻（同 page-dungeon-info2.js 的库存按钮
  *     先例）；沦陷标签保留方括号/尖括号记号但不染色（按钮无法给正文局部
- *     染色，整按钮染色会曲解「只染标签本身」的意图，不如不染）；
+ *     染色，整按钮染色会曲解「只染标签本身」的意图，不如不染；
  *   - 列表行的快捷键 = 角色 ID（上条），与同屏的固定编号 [1000] 上一页 /
  *     [999] 返回 / [1001] 下一页 / [1002] 其它共存——后代 ID 因此必须落在
  *     固定编号之上（chara-pregnancy.js 的 FIRST_CHILD_ID = 100000，issue
- *     #560 的决定；静态检查见 test/child-id-collision.test.js）；
+ *的决定；静态检查见 test/child-id-collision.test.js
  *   - select_assi 与 select_target 同构，仅每页人数（13 非 26）、判定
  *     函数（is_assistable）、两个特殊入口的返回码不同：[1002]「我自己上阵」
  *     显式置 ASSI=-1 后返回 0（明确选择「无助手」，非取消）；[999]
  *     「我先想想」返回 2（取消——与 select_target 的 999=返回 0 不同
- *     码，调用侧 page-shop.js 的 usershop 按返回值 == 2 判定取消）。
+ *     码，调用侧 page-shop.js 的 usershop 按返回值 == 2 判定取消。
  */
 
 const era = require('#/era-electron');
@@ -197,7 +197,7 @@ function assistable_row_text(cid) {
  * @param {number} no_page 页码（0 起）
  * @param {number} num_page 每页人数（select_target 传 26）
  * @returns {number} 可调教总人数（注意返回的是**总数**不是
- *   本页渲染数；调用侧按 < 1 判定「列表为空」取消）
+ *   本页渲染数；调用侧按 < 1 判定「列表为空」取消
  */
 function show_list_trainable(no_page, num_page) {
   const added = era.getAddedCharacters();
@@ -205,15 +205,15 @@ function show_list_trainable(no_page, num_page) {
   trainable.forEach((cid, index) => {
     // 显示窗口按可训练序号开（修正按角色号开窗的错位，见文件头）
     if (index >= no_page * num_page && index < (no_page + 1) * num_page) {
-      // 行文本 = 姓名 + 富化列（职业/LV/HP 条/调教回数/爱慕·淫乱·未沦陷/
-      // 收藏标记，#395 补全），见 trainable_row_text。
+      // 行文本 = 姓名 + 富化列（职业/LV/HP 条/调教回数/爱慕·淫乱·未沦陷
+      // 收藏标记，补全，见 trainable_row_text。
       //
       // 列表行是按钮而非纯文本（实机上纯文本行点不动，玩家只能靠猜去敲
-      // 编号；page-title、first-setting 同款先例）。快捷键 = 角色 ID，
+      // 编号；page-title、first-setting 同款先例。快捷键 = 角色 ID，
       // 输入侧的判定不变。
       //
       // 按钮正文不写 [编号] 前缀：引擎 showAcc 默认为真、自动拼成
-      // `[快捷键] 正文`，手写会得到「[17] [17] 玛奥」（PR #30 实机踩过）。
+      // `[快捷键] 正文`，手写会得到「[17] [17] 玛奥」（实机踩过）。
       era.printButton(trainable_row_text(cid), cid);
     }
   });
@@ -221,8 +221,8 @@ function show_list_trainable(no_page, num_page) {
 }
 
 /**
- * show_list_assistable：分页列出可选助手（#395，与
- * show_list_trainable 同构，判定换 is_assistable、行文本换 assistable_row_text）。
+ * show_list_assistable：分页列出可选助手
+ * show_list_trainable 同构，判定换 is_assistable、行文本换 assistable_row_text。
  *
  * @param {number} no_page 页码（0 起）
  * @param {number} num_page 每页人数（select_assi 传 13）
@@ -243,7 +243,7 @@ function show_list_assistable(no_page, num_page) {
  * select_target：调教目标选择画面。
  *
  * 分页列表 + 输入循环 + 取消路径；选中目标置 TARGET 与 FLAG:1（前回调教
- * 目标），选中可助手指针时置 ASSI 与 FLAG:2（目标画面也能挑助手）。
+ * 目标），选中可助手指针时置 ASSI 与 FLAG:2（目标画面也能挑助手。
  * 返回 0 = 取消/列表为空，1 = 选中。
  *
  * @returns {Promise<number>} 0 / 1；[1002] 其它入口进入怪物玩弄，完成后
@@ -252,7 +252,7 @@ function show_list_assistable(no_page, num_page) {
 async function select_target() {
   const num_page = 26; // 每页 26 人
   // 可调教总数 → 最大页码（0 起；空表为 -1，但首渲染即返回 0，
-  // 页码不会被用到）
+  // 页码不会被用到
   const total = era
     .getAddedCharacters()
     .filter((cid) => is_trainable(cid) === 0).length;
@@ -274,7 +274,7 @@ async function select_target() {
     // 补行对齐（CLEARLINE 排版）不镜像，见文件头
     era.drawLine();
     // [1000] 上一页 / [999] 返回 / [1002] 其它 / [1001] 下一页同行（引擎
-    // 24 列网格、每格 6 列；按钮正文不带 [编号] 前缀——引擎自动拼，PR #30）
+    // 24 列网格、每格 6 列；按钮正文不带 [编号] 前缀——引擎自动拼
     print_button_grid(
       [
         [PAGE_PREV_KEY, '- 上一页'],
@@ -292,7 +292,7 @@ async function select_target() {
       return 0;
     }
     if (result === OTHER_KEY) {
-      // 其它 → 怪物玩弄（#340 真身），返回其结果
+      // 其它 → 怪物玩弄（真身），返回其结果
       return monster_play_mod.monster_play();
     }
     if (is_trainable(result) === 0) {
@@ -326,14 +326,14 @@ async function select_target() {
 }
 
 /**
- * select_assi（#395 起接入）：助手选择画面。
+ * select_assi（接入）：助手选择画面。
  *
  * 与 select_target 同构（分页/输入循环骨架、整屏重绘的说明见文件
- * 头），三处不同：每页人数 13（非 26）；判定换 is_assistable；
+ * 头），三处不同：每页人数 13（非 26；判定换 is_assistable；
  * 两个特殊入口的返回码不同——[1002]「我自己上阵」显式置 ASSI=-1 后返回 0
  *（不是取消，是明确选择「无助手」），[999]「我先想想」返回 2（取消——与
  * select_target 的 999=返回 0 不同码，调用侧 page-shop.js 的 usershop 按
- * 返回值 == 2 判定取消）。
+ * 返回值 == 2 判定取消。
  *
  * @returns {Promise<number>} 0 = 无助手（已置 ASSI=-1）/ 1 = 选中 / 2 = 取消
  */
@@ -360,7 +360,7 @@ async function select_assi() {
     era.drawLine();
     // [1000] 上一页 / [999] 我先想想… / [1001] 下一页同处一行；[1002] 的
     // 正文有 22 字，24 列里放不下四格，单独占一行（按钮正文超出格宽时不
-    // 换行，硬挤会把相邻格压掉）。按钮正文都不带 [编号] 前缀，引擎自动拼。
+    // 换行，硬挤会把相邻格压掉。按钮正文都不带 [编号] 前缀，引擎自动拼。
     print_button_grid(
       [
         [PAGE_PREV_KEY, '- 上一页'],

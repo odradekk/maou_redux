@@ -7,16 +7,16 @@
  * 在那边。
  *
  * **进店的路径**：道具店的 [998] 键（商店循环的切店分支，只翻一个局部量）。
- * #867 之前是「把购入品指针置成 200，下一轮商店轮改画这里」，那条路已随
+ *之前是「把购入品指针置成 200，下一轮商店轮改画这里」，那条路已随
  * 循环收进 page-shop-loop.js 而消失。
  *
  * 布局映射：
  *   - `CUSTOMDRAWLINE =` 的 `=` 线以 era.drawLine({isSolid: true})
  *     近似（page-select-target.js:271 / page-save-load.js:345 先例）；
  *   - 两个 `PRINTLC`（左对齐补位、**不换行**——正确语义与勘误见
- *     CONTEXT.md「输出 API 的排版与对齐」）以 setAlign('center') 包
+ *     CONTEXT.md「输出 API 的排版与对齐」以 setAlign('center') 包
  *     一次 era.print 近似排版，随后还原 'left'（page-main-menu.js:149-174
- *     的 ALIGNMENT 先例）；
+ *     的 ALIGNMENT 先例；
  *   - SETCOLORBYNAME LightSalmon … RESETCOLOR 以片段自带
  *     color 承载（equip-print.js:32 先例，CSS 色名直通渲染层）；
  *   - 引擎每次 print 调用即一行：不换行的 PRINT/PRINTV/PRINTFORM 串
@@ -24,7 +24,7 @@
  *
  * 出口（$INPUT_LOOP 之后的提示行）分属两处：本函数是「绘制半」，由商店
  * 循环每轮调用；购买本身的循环（$INPUT_LOOP 标签、PRINT_SHOPITEM 之后接
- * 购买）在 page/page-item-shop.js 的 purchase 与三支——两个商店共用一套。
+ * 购买在 page/page-item-shop.js 的 purchase 与三支——两个商店共用一套。
  */
 
 'use strict';
@@ -35,7 +35,7 @@ const era_flag = require('#/era-utils/era-flag');
 const { print_shopitem } = require('#/page/page-item-shop');
 const { change_screen } = require('#/utils/screen-change');
 const { item_of } = require('#/utils/item-of');
-const { pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
+const { pad_display } = require('#/utils/display-width'); // 对齐补位 NBSP 化
 const { LIGHT_SALMON } = require('#/data/page-const');
 
 /** 陷阱商品段（`FOR ICOUNT_A,60,92`——上界开区间，即 60..91） */
@@ -58,7 +58,7 @@ const TO_ITEM_KEY = 997;
 const LEAVE_SHOP_KEY = 999;
 
 /**
- * 基础在售段：无检查，逐行移植。
+ * 基础在售段：无检查，逐行实现。
  * 淫魔知识（TALENT:0:327 == 1）二选一，
  * 魔虫知识（TALENT:MASTER:328 == 0）单独点亮 56，
  * `== 1` 时追加 65/79/80，戒指恒亮，
@@ -69,7 +69,7 @@ const SALES_ALWAYS = [
 ];
 const SALES_EROTIC = [64, 65, 66, 67, 68, 70, 71, 79]; // えっちな陷阱
 const SALES_SUCCUBUS_KNOWLEDGE = [54]; // 淫魔知识
-const SALES_WORM_BASE = [56]; // SIF TALENT:MASTER:328 == 0
+const SALES_WORM_BASE = [56];
 const SALES_WORM_EXTRA = [65, 79, 80]; // TALENT:MASTER:328 == 1
 const SALES_RING = [91];
 const SALES_LEVEL_TRAP = [55];
@@ -82,7 +82,7 @@ function item_name(id) {
 /**
  * saleitem_check_trap：点亮本商店的在售位。只写 1——清零是商店轮
  * EVENTSHOP 事件的 REPEAT 100（page-shop.js:95-97）与 CLEAR_SHOP 的
- * 职责（后者 #399 起在 page/page-item-shop.js）。
+ * 职责（后者 在 page/page-item-shop.js）。
  *
  * @returns {number} 恒 return 0
  */
@@ -182,7 +182,7 @@ async function item_shop_trap() {
   era.print('《可以购买在地下城里布置的陷阱》');
   era.drawLine({ isSolid: true });
   // PRINTV DAY+1 / PRINT 日 / PRINTL  午前|午后（PRINT 后的第一个
-  // 空格是语法分隔符，字面量余一个前导空格——同 DRAW_MAINMENU:64-71）
+  // 空格是语法分隔符，字面量余一个前导空格——同 DRAW_MAINMENU:64-71
   era.print(
     `${era_flag.day_count + 1}日${era_flag.time === 0 ? ' 午前' : ' 午后'}`,
   );
@@ -204,23 +204,23 @@ async function item_shop_trap() {
   }
 
   era.drawLine({ isSolid: true }); // DRAWLINE + CALL SALEITEM_CHECK_TRAP
-  saleitem_check_trap(); // CALL SALEITEM_CHECK_TRAP
+  saleitem_check_trap();
 
   // $INPUT_LOOP：购买循环的重新进入点，循环本体是 PRINT_SHOPITEM +
   // 引擎侧购买。ere 侧的重绘由商店循环（page-shop-loop.js）承担，购买
   // 本身由该循环的分派交给 page-item-shop.js 的 purchase，故此处不设标签。
 
-  // PRINT_SHOPITEM（#399 起真身，两个商店共用）
+  // PRINT_SHOPITEM（真身，两个商店共用）
   print_shopitem();
 
   // 提示行（两个键印成按钮：本屏已有商品按钮，rule 会收紧到那批
-  // 编号，纯文本的 997/999 就再也键入不进了——#130 的输入通道语义）
+  // 编号，纯文本的 997/999 就再也键入不进了——的输入通道语义
   era.print('《请输入要购买陷阱的编号》');
   era.drawLine({ isSolid: true }); // 段的 DRAWLINE
   // 两个 PRINTLC 打在同一行，紧随的 PRINTL 只结束那一行——PRINTLC
   // 左对齐补位、**不换行**，故不产生空行。ere 的 printButton 自成一行
   // （＝ PRINTLC + 收尾的 PRINTL），不再补空行（语义与勘误见 CONTEXT.md
-  // 「输出 API 的排版与对齐」）。
+  // 「输出 API 的排版与对齐」。
   era.setAlign('center'); // PRINTLC（排版近似：见 CONTEXT.md）
   era.printButton('- 普通物品', TO_ITEM_KEY);
   era.printButton('- 返回', LEAVE_SHOP_KEY);

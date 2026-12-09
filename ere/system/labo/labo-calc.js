@@ -26,11 +26,11 @@ const { MASTER } = require('#/utils/master');
 const { default_rand } = require('#/utils/numeric');
 const { SETTING_MASK } = require('#/data/setting-const');
 
-// ————————————————————————————————————————————————
-// 读数助手（跨域读放行，#70 决议；访问器的动态 get 自带缺省）
-// ————————————————————————————————————————————————
+// ————————————————————————
+// 读数助手（跨域读放行；访问器的动态 get 自带缺省）
+// ————————————————————————
 
-/** CFLAG 读数缺省（未声明下标 undefined → 0，#13） */
+/** CFLAG 读数缺省（未声明下标 undefined → 0）*/
 const cflag = (cid, idx) => EraChara.get(cid).cflag.get(idx);
 /** TALENT 读数缺省 */
 const talent = (cid, idx) => EraChara.get(cid).talent.get(idx);
@@ -103,9 +103,9 @@ function reset_medal() {
   EraChara.get(MASTER).exp.set(81, 0);
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 身体数值
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /**
  * 胸围重算（丰胸/平胸/性成熟三条流程的公共尾段）。
@@ -119,7 +119,7 @@ function reset_medal() {
  */
 function regenerated_bust(cid, rand) {
   if (cid === MASTER) {
-    return; // IF T != 0
+    return;
   }
   if (!bust_regen_enabled()) {
     return; // GETBIT(FLAG:5,12) || GETBIT(FLAG:5,15)
@@ -132,9 +132,9 @@ function regenerated_bust(cid, rand) {
 /** 阳具形状的显示名（`《巨根》` 等，0 = 普通） */
 const FUTANARI_SHAPES = ['普通', '巨根', '短小包茎', '包茎', '马阴茎'];
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 丰胸 / 平胸（各自带加价与档位递变，不走条目表）
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /**
  * 丰胸的选人检查（男性、已是超乳）。
@@ -203,7 +203,7 @@ function bustdown_guard(cid) {
 
 /**
  * 平胸的档位递降（文案与 N_BREAST_REVERSE 的档位取舍不同：超乳不再升，
- * 既有行为）。
+ * 既有行为。
  * @param {number} cid 角色 ID
  * @returns {string[]} 要打印的播报行
  */
@@ -236,9 +236,9 @@ function apply_bustdown(cid) {
   return [line];
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 形状 / 外观类改造
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /**
  * 扶她化：写入扶她素质与阳具形状。
@@ -253,7 +253,7 @@ function apply_futanari(cid, shape) {
   EraChara.get(cid).talent.set(1, 1);
   return [
     `《${savestr(cid)}获得【${talentname(121)}】了》`,
-    '阴茎的状态：', // PRINT
+    '阴茎的状态：',
     `《${FUTANARI_SHAPES[shape]}》`,
   ];
 }
@@ -271,7 +271,7 @@ const TATOO_NAME = {
 };
 
 /**
- * 刺青的刻印/消去：刺青位 CSTR:10-19 在#832 已删除的 ownership 区段表里无测量事实
+ * 刺青的刻印/消去：刺青位 CSTR:10-19 在已删除的 ownership 区段表里无测量事实
  * （cstr 表实测下标 11 个，不含 10-19），且寻址含变量段、本就是动态下标
  * ——按既有做法直写。
  * @param {number} cid 角色 ID
@@ -352,9 +352,9 @@ function apply_skin_color(cid, col) {
   return `《${savestr(cid)}的${current}变成${SKIN_NAMES[col]}了》`;
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 感觉封锁
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /** 部位号 → 钝感素质下标（`PID * 2 + 101`） */
 const PID_TALENT = [101, 103, 105, 107];
@@ -408,9 +408,9 @@ function apply_block_feeling(cid, pid) {
   return `　　《${savestr(cid)}的${part_label}被封锁了》`;
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 记忆消去
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /**
  * 记忆消去的全清：助手解除、ABL / MARK / JUEL 各 100 项、TALENT 74-78
@@ -474,9 +474,9 @@ function mark_amnesia_broken(cid) {
   EraChara.get(cid).talent.set(9, 1); // TALENT:D:9 = 1
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 能力值强化
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /** st_up_labo 的四项名称（PRINT HP / 气力 / 攻击 / 防御） */
 const ST_UP_NAMES = ['HP', '气力', '攻击', '防御'];
@@ -535,9 +535,9 @@ function apply_st_up(cid, b, times) {
   return '防御强化了。';
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 洗脑 / 触手生物
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /**
  * 洗脑的选人检查。
@@ -581,9 +581,9 @@ function buy_tentacles() {
   return `《${itemname(90)}入手了》`;
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 赋予生命 / 死者苏生
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /**
  * 赋予生命的选人检查。
@@ -612,7 +612,7 @@ function given_life_notes(cid) {
   return [
     `${savestr(cid)}并非人类、`,
     '作为那个种族的特性，原本已经远超人类的寿命',
-    '已经无法再延长了', // PRINT
+    '已经无法再延长了',
   ];
 }
 
@@ -668,14 +668,14 @@ function revive_candidates() {
  * 序号世界等于 D，ere 侧角色 ID 就是预设编号。
  *
  * 待机档归一：苏生名单是预设 1-100，其中 33 个角色的状态预设是原版的
- * 1 = 待機，而移植版四个操作页都以 0 放行（判据只有一处，见 chara-init.js
- * 的 normalize_idle_status；读档钩子走同一个函数）。
+ * 1 = 待機，而本实现四个操作页都以 0 放行（判据只有一处，见 chara-init.js
+ * 的 normalize_idle_status；读档钩子走同一个函数。
  * @param {number} preset 预设编号
  * @returns {Promise<string>} 要打印的播报行
  */
 async function apply_revive(preset) {
   era.addCharacter(preset); // ADDCHARA D
-  await add_chara_ex_defined(preset); // CALL ADDCHARA_EX, CHARANUM-1
+  await add_chara_ex_defined(preset);
   normalize_idle_status(preset);
   era_flag.set(preset + 999, -1); // FLAG:C = -1（购买标记）
   era_flag.target = preset; // TARGET = C
@@ -704,9 +704,9 @@ function apply_chastity_key(cid) {
   return [`《${savestr(cid)}的贞操带钥匙找到了》`, '《【勋章】不见了》'];
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 淫乱 ⇄ 爱慕互换
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /**
  * 淫乱 ⇄ 爱慕互换（两个方向的条件逐字保留）。
@@ -759,9 +759,9 @@ function specialtalent_swap(cid) {
   return { ok: false, lines: [`${savestr(cid)}改变失败了`] };
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 自由局部调教
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /**
  * 自由局部调教的内容设定（写入同时重置该部位的调教成果）。
@@ -780,9 +780,9 @@ function apply_free_train(cid, text) {
   return `${text}调教设定完毕。`;
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 转生
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /** 魔族类型表（TYPEDATA，11 行 × 若干列） */
 const DEMON_TYPES = [
@@ -799,7 +799,7 @@ const DEMON_TYPES = [
   [154, 152, 182], // 夜少女/魅魔/莉莉丝
 ];
 
-/** 转生附加素质（两条活代码；SKIPSTART 段不移植） */
+/** 转生附加素质（两条活代码；SKIPSTART 段不实现） */
 const DEMON_BONUS = {
   狗头人: [124, '头上长出【动物耳】了！'],
   丧尸猎犬: [124, '头上长出【动物耳】了！'],
@@ -896,7 +896,7 @@ function demon_type_of(acc) {
 function labo_dr_get_talent(cid, index, message) {
   if (!talent(cid, index)) {
     EraChara.get(cid).talent.set(index, 1); // （参数化下标）
-    return ['', `${savestr(cid)}${message}`]; // PRINTL + PRINTFORMW
+    return ['', `${savestr(cid)}${message}`];
   }
   return [];
 }
@@ -909,9 +909,9 @@ function labo_dr_get_talent(cid, index, message) {
  */
 function labo_dr_change_hair_color(cid, color) {
   if (talent(cid, 300) !== color) {
-    const before = `${savestr(cid)}的头发颜色从${hair_color_name(cid)}`; // PRINTFORM
+    const before = `${savestr(cid)}的头发颜色从${hair_color_name(cid)}`;
     EraChara.get(cid).talent.set(300, color); // TALENT:ARG:头发颜色 = ARG:1
-    return [before, `变成${hair_color_name(cid)}了`]; // PRINTFORMW
+    return [before, `变成${hair_color_name(cid)}了`];
   }
   return [];
 }
@@ -935,7 +935,7 @@ function apply_rebirth(cid, type_id, rand = default_rand) {
     `${savestr(cid)}的转生仪式成功了，已经转生为`,
     `《【魔族中的${itemname(type_id)}】了》`,
   ];
-  // 付加素質（SKIPSTART 段不移植）
+  // 付加素質（SKIPSTART 段不实现）
   const bonus = DEMON_BONUS[itemname(type_id)];
   if (bonus) {
     lines.push(...labo_dr_get_talent(cid, bonus[0], bonus[1])); // 的两支活代码
@@ -947,9 +947,9 @@ function apply_rebirth(cid, type_id, rand = default_rand) {
   return lines;
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 召唤影之仆从
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /**
  * 召唤的候选（收录编号 150-199 里预设存在且不在场的）。
@@ -976,11 +976,11 @@ function summon_candidates() {
 async function apply_summon(id) {
   era.addCharacter(id); // ADDCHARA LOCAL
   const new_cid = id;
-  await add_chara_ex_defined(new_cid); // CALL ADDCHARA_EX, CHARANUM-1
+  await add_chara_ex_defined(new_cid);
   EraChara.get(new_cid).cstr.set(1, chara_name(new_cid));
   const prev_target = era_flag.target; // LOCAL:2 = TARGET
   era_flag.target = new_cid; // TARGET = LOCAL:1
-  wearing_cloth_able(new_cid); // CALL WEARING_CLOTH_ABLE
+  wearing_cloth_able(new_cid);
   era_flag.target = prev_target; // TARGET = LOCAL:2
 
   EraChara.get(new_cid).talent.set(292, 1); // TALENT:(LOCAL:1):286-292 = 1
@@ -994,9 +994,9 @@ async function apply_summon(id) {
   return new_cid;
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 肉棒改造
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /**
  * 肉棒改造的选人检查。
@@ -1046,14 +1046,14 @@ function apply_penis_remodel(cid, shape) {
   EraChara.get(cid).talent.set(1, 1); // TALENT:T:1 = 1
   return [
     `《${savestr(cid)}获得【${talentname(121)}】了》`,
-    '肉棒的状态：', // PRINT
+    '肉棒的状态：',
     `《${FUTANARI_SHAPES[shape]}》`,
   ];
 }
 
-// ————————————————————————————————————————————————
+// ————————————————————————
 // 跨模块薄封装
-// ————————————————————————————————————————————————
+// ————————————————————————
 
 /**
  * `CALL ADDCHARA_EX`（`TRYCALLFORM CHARA_EX_{NO:ARG}` 的分发入口）：
@@ -1072,9 +1072,9 @@ async function add_chara_ex_defined(cid) {
 
 /**
  * 调教外借 TFLAG:13 传口上事件码（game.train 的既有承载：
- * 据点期没有 tflag 表，with_self_kojo_event 用调用链内的临时值承载）。
+ * 据点期没有 tflag 表，with_self_kojo_event 用调用链内的临时值承载。
  * @param {number} event 事件码
- * @param {() => Promise<unknown>} callback 口上调用
+ * @param { => Promise<unknown>} callback 口上调用
  * @returns {Promise<unknown>}
  */
 function with_self_kojo(event, callback) {

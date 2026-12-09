@@ -2,28 +2,28 @@
  * @file 调教指令 80–90「重度调教」族：拳交系、G点刺激、放尿、穿环、使役魔兽
  * PLAY、兽奸 PLAY、乳房插入的 com、com_able、train_message_a/b 分支，以及
  * get_adv_com 的 80 号规则（强制口交 → 3P）与 equip_com89（兽奸 PLAY 中
- * 持续效果）。
+ * 持续效果。
  *
- * J16（issue #226）。族编号 80-99，本工单落 80–85、87、88、89、90 十条；86（饮尿）
+ *族编号 80-99，本实现落 80–85、87、88、89、90 十条；86（饮尿）
  * 不在指令常量里（死段）、名字层恒空，其检查第 4 行即返回 0（后续判定
- * 全死码）——com-family.js 头注已定为「死段不进 DECLARED_TRAIN_IDS」，本工单
+ * 全死码——com-family.js 头注已定为「死段不进 DECLARED_TRAIN_IDS」，本实现
  * 不建 86 号实现/检查壳。84（G 点刺激）是高级 COM，只能经 8 号规则（COM8 →
- * 84，已由 com-caress.js 的 adv_rule_8 注册）升格抵达，无对应可用性检查——
- * 「未定义即视为可执行」（com-family.js 头注 #213 结论），本工单同样不建
+ * 84，已由 com-caress.js 的 adv_rule_8 注册升格抵达，无对应可用性检查——
+ * 「未定义即视为可执行」（com-family.js 头注结论），本实现同样不建
  * 84 号检查壳。
  *
- * **equip_com88 是死代码，不移植**：使役魔兽 PLAY 有约 350 行的完整持续
+ * **equip_com88 是死代码，不实现**：使役魔兽 PLAY 有约 350 行的完整持续
  * 效果实现，但 com-family.js 的 EQUIP_COM_CHAIN
  * （= source-check 结算的 SIF 链实测）里没有 TEQUIP:88 这一位——全库
  * 搜索确认没有任何调用点。TEQUIP:88 这个旗标本身是
  * 活的（数十处可用性检查用它互斥其他指令，
- * B 文多处用它切换文案），只是「使役 PLAY 期间每回合持续结算」
+ * B 文多处用它切换文案，只是「使役 PLAY 期间每回合持续结算」
  * 这个调用点从未接上。equip_com89（兽奸 PLAY，结构几乎
- * 相同）在 EQUIP_COM_CHAIN 里是 `[89, 89]`，是活代码，本工单实现。
+ * 相同在 EQUIP_COM_CHAIN 里是 `[89, 89]`，是活代码，本实现实现。
  *
  * **COM80 的「実行できるかの判定」整段是死码**：整段 `IF
  * TALENT:151` 直到尾部 `ENDIF` 才闭合（IF/ENDIF 计数验证：全文件 32 对，
- * 恰好平衡），把 COM_ORDER 调用、全部 ABL/MARK/PALAM/TALENT 加成、汚れ（Y）
+ * 恰好平衡），把 COM_ORDER 调用、全部 ABL/MARK/PALAM/TALENT 加成、汚れ（Y
  * 计算、`実行値` 判定与 WAIT、`実行できない RETURN 0` 通通包在里面。而
  * com_able80 已经在 `TALENT:151` 为真时返回 0——COM80 能被执行时
  * TALENT:151 恒为 0，这段判定从未运行过。连带地，段内计算的 Y（汚れ权重）
@@ -31,17 +31,16 @@
  * ere 侧不镜像这整段判定（无 WAIT、无失败返回 0，直接执行），Y 按其唯一
  * 可能取值 0 代入（`Y*40+100` = 100）。
  *
- * TRAIN_MESSAGE_A/B 只随本工单登记本族 ID 显式出现的 SELECTCOM 分支
+ * TRAIN_MESSAGE_A/B 只随本实现登记本族 ID 显式出现的 SELECTCOM 分支
  * （com-sex.js/com-caress.js 同款先例）：90 的乳内射精文案（CFLAG:113==1 &&
- * TFLAG:2==1/2）虽然外层不是按 SELECTCOM 分流，但 CFLAG:113 全库仅由 COM90
+ * TFLAG:2==1/2虽然外层不是按 SELECTCOM 分流，但 CFLAG:113 全库仅由 COM90
  * 置 1，故在 SELECTCOM===90 的注册点内直接判它是安全且完整的。80 的口内
- * 射精文案与 124（追加与高级族的后续工单）共享同一段文本，本工单
+ * 射精文案与 124（追加与高级族）共享同一段文本，本实现
  * 只注册 80；81-85/87-89 在 A/B 文里都没有专属分支，登记
- * 空操作占位（本身无文案，不是本工单遗漏）。
  *
  * COM87（穿环）的部位位域 P 跨 train_message_b 存活（单字母全局
  * 变量）；ere 侧口上仍按 piercing-state.js 的模块对象读取（口上侧未迁，
- * 见该文件头注）。
+ * 见该文件头注。
  */
 
 const era = require('#/era-electron');
@@ -98,7 +97,7 @@ const { NOITEM } = require('#/data/noitem-const');
 const { CLOTH_BIT, CLOTH_MASK } = require('#/data/chara-const');
 const { PBAND } = require('#/data/train-const');
 
-// —— 共享读取助手（#13：未声明下标读值得 undefined，一律 || 0 取默认值） ——
+// —— 共享读取助手（未声明下标读值得 undefined，一律 || 0 取默认值） ——
 const tal = (id, i) => EraChara.get(id).talent.get(i);
 const abl = (id, i) => Math.floor(EraChara.get(id).abl.get(i));
 const tequip = (id, i) => EraChara.get(id).tequip.get(i);
@@ -132,7 +131,7 @@ const zooko_worn = (cid) =>
 
 /**
  * 升格直跳：升格目标已全部注册进 com_family（升格表能返回的每个号都有
- * 真身），直调目标号并透传返回值；whenMissing 1 即「目标缺失时返回 1」
+ * 真身，直调目标号并透传返回值；whenMissing 1 即「目标缺失时返回 1」
  * （本不该发生，防御语义）。
  * @param {number} id 升格后的 COM 号
  * @returns {Promise<number>}
@@ -620,7 +619,7 @@ async function com80(com_context) {
   await com_ejac_player_milk(b);
 
   // 初吻（TARGET 侧的第一次口内経験记录，与 com-caress.js 的
-  // record_player_first_kiss（CFLAG:PLAYER:16）方向相反、槽位相同）
+  // record_player_first_kiss（CFLAG:PLAYER:16）方向相反、槽位相同
   if (EraChara.get(target).cflag.get(16) === -1) {
     EraChara.get(target).cflag.set(16, 201);
     era_tflag.set(13, 1);
@@ -1629,7 +1628,7 @@ async function com89({ target }) {
 
 /**
  * equip_com89：兽奸 PLAY 中的持续效果。
- * EQUIP_COM_CHAIN 的 [89, 89] 消费点（source-check 结算的 SIF 链），本族工单实现。
+ * EQUIP_COM_CHAIN 的 [89, 89] 消费点（source-check 结算的 SIF 链），本族实现。
  */
 async function equip_com89() {
   const target = era_flag.target;
@@ -2355,17 +2354,17 @@ train_message_b_family.register(90, async () => 0);
 // train_message_a（80 的口内射精文案；90 的乳内射精文案；其余无分支）
 // ============================================================
 
-// A 的射精文本属 train_message_a 的公共段（#402 合并到
-// train-message.js）：本族不再另留一份拷贝——两份同时跑会把同一行打两遍。
+// A 的射精文本属 train_message_a 的公共段（合并到
+// train-message.js：本族不再另留一份拷贝——两份同时跑会把同一行打两遍。
 // A 文对这些号没有专属分支，故显式无操作。
 async function no_message_a() {
   return 0;
 }
 
-// A 射精文本由公共段出（#402）
+// A 射精文本由公共段出
 train_message_a_family.register(80, no_message_a);
 
-// A 射精文本由公共段出（#402）
+// A 射精文本由公共段出
 train_message_a_family.register(90, no_message_a);
 
 for (const id of [81, 82, 83, 84, 85, 87, 88, 89]) {

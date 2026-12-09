@@ -1,21 +1,21 @@
 /**
  * @file 调教文本的公共头与分发族：train_message_b（指令情景描写，前）与
- * train_message_a（参数上升反应，后）（issue #213 立分发表——爱抚 0-9
- * 分支随 #219 归 com-caress.js，其余指令号分支随各自指令工单在
- * com-<族>.js 注册）。
+ * train_message_a（参数上升反应，后）（立分发表——爱抚 0-9
+ * 分支 归 com-caress.js，其余指令号分支随各自指令在
+ * com-<族>.js 注册。
  *
  * B 在前、A 在后；ere 侧同为两次直调：B 由各调教指令模块调
  * （com-<族>.js），A 由来源检查调用（ere/system/train/source-check.js）。
  *
- * == 分发表（#209 决定 6 / #213 立面） ==
+ * == 分发表（6 /立面） ==
  *
- * 平铺大文件只留公共头做骨架，各族的段跟族工单。ere 侧按族建模块
- * （com-<族>.js）：族工单把该族的 TRAIN_MESSAGE 分支注册进
+ * 平铺大文件只留公共头做骨架，各族的段跟族。ere 侧按族建模块
+ * （com-<族>.js）：族把该族的 TRAIN_MESSAGE 分支注册进
  * train_message_b_family / train_message_a_family——声明空间 = 121 段
  * 分发空间（指令号经升格可取高级号，高级号的分支同样在这两张
  * 表里）。空间外 → 显式抛错（指令号只会是 121 之一，越界即引擎对接
- * bug，不静默回落）；空间内的缺号 #45 起先落占位行，#402 收尾后全数
- * 有主，#565 起缺号语义归为零输出（无分支的号什么都不打印）。
+ * bug，不静默回落；空间内的缺号 先落占位行，收尾后全数
+ * 有主，缺号语义归为零输出（无分支的号什么都不打印）。
  * **两张表同住本文件**：A 与 B 是同一套指令号分发的两半，分发骨架、公共头
  * 与公共段都在一处，不另立第二份分发逻辑。
  *
@@ -23,7 +23,7 @@
  * 显式注册空 handler：它们本来就没有台词（零输出），落占位行反而是错的
  * （同款先例：com-caress.js 的 A 4/6/7/8/9、com-toy.js 的 A 15-19）。
  *
- * == 公共段（#402） ==
+ * == 公共段 ==
  *
  * A 的公共段不按指令号分发，而是在分发之前无条件跑：
  * 股间射精（TFLAG:9）→ 触手（TFLAG:15）→ 狗（TFLAG:16）→ 助手（TFLAG:7）
@@ -36,14 +36,14 @@
  * 的断句（如股间射精 0 分支的色名链无 ELSE）落成一行残缺文本——行数
  * 写法差见各段注释。
  *
- * == handler 签名（#219 起，族工单照此写）：async (rand) => 0 ==
+ * == handler 签名（族照此写）：async (rand) => 0 ==
  *
  * rand 是随机源（[0, n) 整数，缺省均匀随机，由本文件的两次
- * dispatch 注入——kojo_message_com / get_adv_com 同款先例）。B 分支 3/4
+ * dispatch 注入——kojo_message_com / get_adv_com 同款先例。B 分支 3/4
  * 的文案分流经它取随机，测试注入定值序固定分支。
  *
  * 占位面：本文件自身无占位——A/B 两个函数的全部指令号分支与公共段
- * 都已落真身（#402），缺号语义由文件末尾的空 handler 与族注册表共同保证。
+ * 都已落真身，缺号语义由文件末尾的空 handler 与族注册表共同保证。
  */
 
 const era = require('#/era-electron');
@@ -62,8 +62,8 @@ const { PALAMLV } = require('#/data/palam-level-const');
 const { CLOTH_BIT } = require('#/data/chara-const');
 
 /**
- * train_message_b 的分支族（指令号 → 情景描写）。族工单在 com-<族>.js
- * 注册：`train_message_b_family.register(<n>, async () => { … })`。
+ * train_message_b 的分支族（指令号 → 情景描写）。族在 com-<族>.js
+ * 注册：`train_message_b_family.register(<n>, async  => { … })`。
  */
 const train_message_b_family = new DispatchFamily(
   'TRAIN_MESSAGE_B',
@@ -78,13 +78,13 @@ const train_message_a_family = new DispatchFamily(
   DECLARED_COM_IDS,
 );
 
-// 分支缺失的哨兵：#45 起缺号走占位行；#402 收尾后空间全数有主，缺号语义
-// 归为零输出（#565 删占位回落），哨兵随之退役。
+// 分支缺失的哨兵：缺号走占位行；收尾后空间全数有主，缺号语义
+// 归为零输出（删占位回落），哨兵随之退役。
 
-/** 随机源（[0, n) 整数，缺省均匀随机；get_adv_com 同款注入形状，#219 起） */
+/** 随机源（[0, n) 整数，缺省均匀随机；get_adv_com 同款注入形状*/
 const rand_source = () => default_rand;
 
-// —— 公共段的读数缺省处理（未声明下标返回 undefined，#13） ——
+// —— 公共段的读数缺省处理（未声明下标返回 undefined） ——
 
 const tal = (cid, i) => EraChara.get(cid).talent.get(i);
 const abl = (cid, i) => EraChara.get(cid).abl.get(i);
@@ -96,7 +96,7 @@ const tflag = (i) => era_tflag.get(i);
 /**
  * 肌肤色素质 → 文案里的色名。三条互斥、按 244 → 253 → 255 的顺序取首个
  * 命中（各消费处同一顺序——yml/Talent.yml：244 恶魔肌肤 / 253 褐色
- * 肌肤 / 255 白皙）。
+ * 肌肤 / 255 白皙。
  * @param {number} cid
  * @returns {string|undefined} '蓝色' / '褐色' / '白皙'；三者皆无时 undefined
  */
@@ -116,11 +116,11 @@ function skin_color(cid) {
 /**
  * 公共段「股间性交射精」。外三层按 TFLAG:9 分支（0 = 对象
  * 射精、1 = 主人射精、2 = 主人大量射精），分支内按指令号分派（122 阴茎
- * 互捅 / 33 股间性交 / 62 双人股间），色名取对象的肌肤素质。
+ * 互捅 / 33 股间性交 / 62 双人股间，色名取对象的肌肤素质。
  *
  * 两处写法有意保留、不补字：
  *   - **0 分支的 62 支没有自己的开头**（33/62 同走一支，但前缀只补在
- *     33 上），拼出来是「〈对象〉射精出的白皙肌肤弄脏了…」；
+ *     33 上，拼出来是「〈对象〉射精出的白皙肌肤弄脏了…」；
  *   - **0 分支的色名链没有 ELSE**，无肌肤素质时整行断在
  *     「〈对象〉射精出的精液、把〈主人〉的」——1 分支与 2 分支的色名链
  *     在无素质时仍出「…的肌肤弄脏了…」，两分支写法不同，照原样保留。
@@ -205,7 +205,7 @@ function emit_intercrural_ejaculation() {
 /**
  * 公共段「狗射精」：TFLAG:16 > 0 时按指令号报灌精部位。
  * 四支互斥（21/34 私处、27 直肠、31 嘴、30 手——手上的收尾句与其余三支
- * 不同），其余指令整段静默。本段只读 TFLAG:16；写入在调教指令流程
+ * 不同，其余指令整段静默。本段只读 TFLAG:16；写入在调教指令流程
  * （本段之外；处刑流程改用显式实参，不再写它）。
  */
 function emit_dog_ejaculation() {
@@ -231,7 +231,7 @@ function emit_dog_ejaculation() {
  *
  * 羡慕句的检查是 (ABL:11 > 3 || ABL:32 > 2) && TFLAG:899 <= 1——两项
  * 素质任一满足且未失神才落句（同款条件见 com-sm.js 的 A 40-42 三指令
- * 共吃失神检查）。
+ * 共吃失神检查。
  */
 function emit_assistant_ejaculation() {
   const flag = tflag(7);
@@ -261,9 +261,9 @@ function emit_assistant_ejaculation() {
  * 共用同一张指令号分派——31/125 口交、32 乳交、68 双人口交、69 六九式、
  * 80/124 强制口交、123 乳夹口交、126 手搓口交、127 真空口交。
  * 两分支台词各一套、无归约规律，逐句各写；支内检查 = ABL:32 ≥ 3（精液
- * 中毒）、ABL:16 ≥ 3（侍奉精神）、TFLAG:899 ≥ 2（口中失神）、
+ * 中毒）、ABL:16 ≥ 3（侍奉精神）、TFLAG:899 ≥ 2（口中失神、
  * TALENT:110/114（豪乳）、TALENT:109（贫乳）、TALENT:PLAYER:121/122（主人
- * 是否扶她）。乳交支的肌肤色链**无 ELSE**：缺色时连「的」都不落。
+ * 是否扶她。乳交支的肌肤色链**无 ELSE**：缺色时连「的」都不落。
  *
  * @param {boolean} heavy true = TFLAG:0 == 2（大量射精分支）
  */
@@ -331,7 +331,7 @@ function emit_mouth_ejaculation(heavy) {
   }
 
   if (selectcom === 80 || selectcom === 124) {
-    // ：失神 ≥ 2 只吃「抓头深喉」句，与中毒/侍奉两类分开
+    //：失神 ≥ 2 只吃「抓头深喉」句，与中毒/侍奉两类分开
     if (tflag(899) >= 2) {
       era.print(
         heavy
@@ -483,7 +483,7 @@ function emit_foot_ejaculation(heavy) {
  * 放置 PLAY（射精链的末支）：PALAM:5 ≥ PALAMLV:3 才开口，
  * 三个条件各追加半句后收尾。
  *
- * **本支的实现位置是 #402 挪的**：它在射精链里位于绝顶段之前；#402 之前
+ * **本支的实现位置是挪的**：它在射精链里位于绝顶段之前；之前
  * 落在 com-special.js 的 A 分发族里——族分发在绝顶段之后执行，同回合既落
  * 「放置 PLAY」又落绝顶段时两处行序会颠倒（实机可见）。com-special.js 的
  * A55 注册随之改为显式无操作，注册保留（占位行语义）。
@@ -512,7 +512,7 @@ function emit_idle_play() {
  * 六种射精旗标（口／手／足各普通与大量两档），末尾一支是指令号 55 的
  * 放置 PLAY。**链语义 = 先命中先落、其余整支跳过**，所以不能拆成互不相干
  * 的段（同回合同时置「口射精」与「手射精」时只有前者说话；再如口分支对
- * 当前指令没有台词时，手分支一样不出声——链已被口分支吃掉）。
+ * 当前指令没有台词时，手分支一样不出声——链已被口分支吃掉。
  */
 function emit_ejaculation_chain() {
   if (tflag(0) === 1 || tflag(0) === 2) {
@@ -545,7 +545,7 @@ function emit_ejaculation_chain() {
  * **插着**分支（讲还插在里面时对象的反应，只读不写）。
  *
  * 写法有意保留：插着分支普通档把 `selectcom == 27` 写了两遍（于逻辑
- * 无影响）；抽出分支的 34（骑乘位）前缀是「阴茎拔出后、」而 20/22 是
+ * 无影响）；抽出分支的 34（骑乘位前缀是「阴茎拔出后、」而 20/22 是
  * 「阴茎拔出后、阴部处、」，两支不同样，照原样保留。
  */
 function emit_sex_ejaculation() {
@@ -641,7 +641,7 @@ function emit_sex_ejaculation() {
     }
     // 抽出分支的写回归一（两处跨域写都经 event 域门面：
     // TFLAG:31 = game.event.本次调教处女丧失、TFLAG:60 = game.event.插着不拔，
-    // 后者与 train_message_b 的尾部同一变量）
+    // 后者与 train_message_b 的尾部同一变量
     era_tflag.set(31, 0);
     era_tflag.set(60, 0);
     return;
@@ -702,7 +702,7 @@ function emit_sex_ejaculation() {
 /**
  * 性交射精链的其余分支：绝顶余韵。`TFLAG:899 <= 1` 才开口，
  * 内层五档先看「私处滴液」的两支（要求 TFLAG:19 且（蠕虫或插着）且**未
- * 穿衣**——CFLAG:40 的 16（服）与 1（内裤）位都为 0），再看 TFLAG:29 的
+ * 穿衣**——CFLAG:40 的 16（服）与 1（内裤）位都为 0，再看 TFLAG:29 的
  * 9/5/3 三档；同一 TFLAG:29 值下「滴液」支优先，穿衣时回落到普通句。
  */
 function emit_sex_orgasm_afterglow() {
@@ -733,17 +733,17 @@ function emit_sex_orgasm_afterglow() {
  * 公共段「失禁与放尿」：一条先后链。
  *   1. 失神中的两档（TFLAG:899 ≥ 2 × TFLAG:29 ≥ 3 / ≥ 1 × 有用尿具）；
  *   2. 四组衣着状态各两支（放尿 / 失禁）——尿布（CFLAG:42 == 69，且需
- *      CFLAG:40 & 64 的着ぐるみ位）、着ぐるみ（42 == 11，同需 64 位）、
+ *      CFLAG:40 & 64 的着ぐるみ位）、着ぐるみ（42 == 11，同需 64 位、
  *      服（& 16，句里嵌 clothtype_main2_text）、内裤（& 1）；
  *   3. 裸身十档：TFLAG:29 ≥ 7/5/3/1 × 尿具三态（两个都有 / 只利尿剂 /
- *      只漏尿癖）。
+ *      只漏尿癖。
  *
  * 尿具 = TEQUIP:22（利尿剂）或 TALENT:57（漏尿癖）。**「放尿」支与「失禁」支
  * 的尿具条件不同**（放尿 = 「29 ≥ 5 且有利尿剂」或「29 ≥ 3 且利尿剂＋漏尿
- * 癖」；失禁 = 「29 ≥ 3 且漏尿癖」或「29 ≥ 1 且利尿剂」），四组衣着共用同一
+ * 癖」；失禁 = 「29 ≥ 3 且漏尿癖」或「29 ≥ 1 且利尿剂」，四组衣着共用同一
  * 对条件，照原样保留。着ぐるみ两处嵌 clothtype_special_text、服支嵌
  * clothtype_main2_text——取该模块的返回串再拼接（返回值约定见
- * clothtype-utils.js 头注）。
+ * clothtype-utils.js 头注。
  */
 function emit_incontinence() {
   const target = era_flag.target;
@@ -844,7 +844,7 @@ function emit_incontinence() {
 
 /**
  * 近亲称谓表（五档 × 主人是否男人：TALENT:PLAYER:122）。
- * 键 = TFLAG:14；值 = [主人是男人时的称谓, 主人不是男人时的称谓]。
+ * 键 = TFLAG:14；值 = [主人是男人时的称谓,主人不是男人时的称谓]。
  * 没有 5 档（表亲系只列了 6），落空档时前半句整个不落。
  */
 const KIN_TITLES = {
@@ -857,7 +857,7 @@ const KIN_TITLES = {
 
 /**
  * 公共段「处女丧失与口交清洁」：三处独立条件（触手夺处、无射精
- * 夺处、野狗夺处）＋一条近亲链（TFLAG:14 × 主人是否男人）＋口交射精后的
+ * 夺处、野狗夺处）＋一条近亲链（TFLAG:14 × 主人是否男人＋口交射精后的
  * 清洁段（TFLAG:8）。五段互不排斥，按上列顺序落。
  *
  * 写法有意保留：近亲链的称谓条件链**没有 ELSE**，TFLAG:14 落空档时前半句
@@ -923,7 +923,7 @@ function emit_virginity_and_cleanup() {
  * 缺失分支零输出（无分支的号什么都不打印），空间外显式抛错（见文件头「分发表」）。
  *
  * @param {object} [order] 指令判定段要交给 B 分支的累计值（B 分支 3 读
- *   `{a, v}`：com3 判定段的累计值/门槛）。经分发族作为第二个实参透传，
+ *   `{a, v}`：com3 判定段的累计值/门槛。经分发族作为第二个实参透传，
  *   不落模块级；不传时 B3 按 0/0 处理
  * @returns {Promise<void>}
  */
@@ -933,11 +933,11 @@ async function train_message_b(order) {
     return;
   }
   // 点线分隔 ‥ —— ere 的 drawLine 是实线分隔（'‥' 点线是排版
-  // 近似，写法差见 issue #45）
+  // 近似，写法差见
   era.drawLine();
 
-  // #402 收尾后声明空间全数有主（实现或显式无操作），族内缺失不再可能
-  // 发生；即使发生，无分支的号也是零输出，这里不落占位行（#565）。
+  //收尾后声明空间全数有主（实现或显式无操作），族内缺失不再可能
+  // 发生；即使发生，无分支的号也是零输出，这里不落占位行。
   await train_message_b_family.call(era_flag.selectcom, {
     args: [rand_source(), order],
   });
@@ -1083,7 +1083,7 @@ async function train_message_a() {
   emit_incontinence(); // 失禁与放尿（TFLAG:899 / TFLAG:29 × 衣着）
   emit_virginity_and_cleanup(); // 处女丧失三处 + 近亲链 + 口交清洁
 
-  // 同 B：#402 收尾后空间全数有主，缺失语义归为零输出（#565）
+  // 同 B：收尾后空间全数有主，缺失语义归为零输出
   await train_message_a_family.call(era_flag.selectcom, {
     args: [rand_source()],
   });
@@ -1092,8 +1092,8 @@ async function train_message_a() {
 // —— 无对应分支的指令号：显式空 handler ——
 //
 // 注册它们的唯一目的是让「无分支 = 零输出」的语义对这些号保持精确
-// （缺号回落自 #565 起即零输出，显式注册让「没注册」与「注册为空」可区分：
-// 前者是漏接，后者是本来就没有台词）。先例见 com-caress.js 的 A 4/6/7/8/9
+// （缺号回落即零输出，显式注册让「没注册」与「注册为空」可区分
+// 前者是漏接，后者是本来就没有台词。先例见 com-caress.js 的 A 4/6/7/8/9
 // 与 com-toy.js 的 A 15-19。
 //   - B：55、110/111；
 //   - A：43-49、110/111（同 B）。

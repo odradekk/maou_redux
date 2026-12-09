@@ -2,35 +2,35 @@
  * @file 口上系统的公共底座：口上总开关、性格编号解析、全部口上入口的分发。
  *
  * 调用点：source-check（SIF FLAG:7 > 0 / CALL KOJO_MESSAGE_COM，
- * ere/system/train/source-check.js）。
+ * ere/system/train/source-check.js。
  *
- * == 总开关（事件链机制，#6 的真实用例） ==
+ * == 总开关（事件链机制，的真实用例） ==
  *
  *   - FLAG:7 是玩家可关的口上总开关；EVENTSHOP 与 EVENTTRAIN 的 #PRI 在其为 0
  *     时置 2（默认开，且**只补 0**：玩家显式关掉（-1）不会自开）。
  *
- * == 分发（决议 #7 的机制） ==
+ * == 分发（决议的机制） ==
  *
- * TRYCALLFORM KOJO_MESSAGE_COM_{LOCAL - 100} 改走工厂（#854 起）。编号空间 =
+ * TRYCALLFORM KOJO_MESSAGE_COM_{LOCAL - 100} 改走工厂。编号空间 =
  * 分发检查（`LOCAL >= 100 && LOCAL < 140 || LOCAL > 1000`，按
  * 「&& 与 || 同优先级、左结合」读作 `(100..139) || 1000 以上`——`||` 之后没有
- * `&&`，两种读法同值，与 `local > 1000` 并列即为窗口；#517。ere 侧整合成
- * in_kojo_window，只此一处定义）能拼出的**全部**函数名：普通口上 0-39
+ * `&&`，两种读法同值，与 `local > 1000` 并列即为窗口。ere 侧整合成
+ * in_kojo_window，只此一处定义能拼出的**全部**函数名：普通口上 0-39
  * （性格素质 160-179 → LOCAL 100-119）、EX 口上 901-1600
- * （EX_TALENT 101-800 → LOCAL 1001-1700）。空间内缺失合法（未移植的性格不
- * 发一言）：工厂对未注册编号退回基类实例，钩子一律不输出——与 TRYCALL 落空
+ * （EX_TALENT 101-800 → LOCAL 1001-1700）。空间内缺失合法（未实现的性格不
+ * 发一言：工厂对未注册编号退回基类实例，钩子一律不输出——与 TRYCALL 落空
  * 同款；重复注册启动即炸（防同名口上互相遮蔽）。
  *
- * #859 起不再有分发族（22 个 `DispatchFamily`）与「口上存在标志」
+ * 不再有分发族（22 个 `DispatchFamily`）与「口上存在标志」
  * （FLAG:100-119 / EX_FLAG:103-104）：模块装没装由工厂的注册表回答，
  * 存在标志因此没有读者，读写一并删除。
  *
- * == handler 签名（#213 定死的接触面——轴 A 十二张族票与轴 B 二十一张
- *    口上票唯一共用的一张脸，两边都对着它写） ==
+ * == handler 签名（定死的接触面——轴 A 十二族与轴 B 二十一张
+ *    口上唯一共用的一张脸，两边都对着它写 ==
  *
  *   async (rand) => 0
  *
- *   - 入参 rand：RAND:N 的随机源（(n) => [0, n) 整数；缺省均匀随机）。
+ *   - 入参 rand：RAND:N 的随机源（(n) => [0, n) 整数；缺省均匀随机。
  *     分发点以 args: [rand] 透传；handler 内部自取缺省（K3 先例）；
  *   - 返回值恒 0（TRYCALLFORM 不读返回值；契约测试锁定）；
  *   - 读取面：era_flag 的 target/player/assi/assiplay/selectcom 与
@@ -38,18 +38,18 @@
  *   - 输出面：台词用 era.printAndWait；除此之外不得有任何输出或等待；
  *   - **七道头部检查先于任何 SELECTCOM 分支**（K3/K5 实测——检查集相同、
  *     顺序按各 handler
- *     自家文件；K1 自信家（#232）顺序不同：TEQUIP:55 →（助手调教不跳过）→ TEQUIP:45
+ *     自家文件；K1 自信家顺序不同：TEQUIP:55 →（助手调教不跳过）→ TEQUIP:45
  *     → TFLAG:899 → TALENT:9 → TEQUIP:89 → TEQUIP:90。死斗场/兽奸岔真身，
  *     助手调教出台词。契约测试对跳过类检查逐条置位；助手与专用口上按
  *     各 handler 逐字拆开。
- *   - SELECTCOM 分支：指令族票（轴 A）实现一条 COM<n> 时，同一编号的
+ *   - SELECTCOM 分支：指令族（轴 A）实现一条 COM<n> 时，同一编号的
  *     台词分支在各口上 handler 内各自扩展（各 handler 随自家文件，
- *     分支序/条件照写）。
+ *     分支序/条件照写。
  *
  * == EX 口上 ==
  *
  * get_kojo_num 的 LOCAL = get_ex_kojo_num(cid)（扫
- * EX_TALENT 101-800，命中 +900）。EX_TALENT:102 映射为
+ * EX_TALENT 101-800，命中 +900。EX_TALENT:102 映射为
  * LOCAL 1002，再分发到 K902。
  */
 
@@ -74,38 +74,38 @@ const handle_shop_pri = default_kojo_switch_on;
 const handle_train_pri = default_kojo_switch_on;
 
 /**
- * 22 条 TRYCALLFORM 分发表（#403 的交付面）。
+ * 22 条 TRYCALLFORM 分发表（交付面）。
  *
  * 不进表的 5 个入口：EVENTSHOP（本文件的 on(EVENT.SHOP, …)）、
  * GET_KOJO_NUM（本文件的 get_kojo_num）与三个 **未使用**的入口
  * （KOJO_MESSAGE_COM_MASTER / _ASSI / KOJO_MESSAGE_PLAYERCHANGE——
- * 它们的 TRYCALLFORM 本就是注释态，不派发，故不进表）。
+ * 它们的 TRYCALLFORM 本就是注释态，不派发，故不进表。
  *
  * 字段：
  *   - dispatch TRYCALLFORM 拼出的函数名前缀（编号 = LOCAL - 100）
  *   - entry    ere 侧入口函数名；module 是它所在的模块（load_module 可加载名）
  *   - erb      拼名对应的函数名。**与 entry 不是大小写互转**：dispatch 前缀带 DUNGEON_
  *             的三处（VICTORY_KOUJO / ATTACK_KOUJO / ATTACK_KOUJO_B 的实际函数名
- *             是去掉 DUNGEON_ 的），OSIOKI_KOUJO 在 ere 侧沿史拼作 osioski-
+ *             是去掉 DUNGEON_ 的，OSIOKI_KOUJO 在 ere 侧沿史拼作 osioski-
  *             （各口上文件的既有拼写，不改）。
  *   - flag_guard 该入口有无 FLAG:7 总开关检查（true = 关掉口上时不派发）。
  *   - call     调用入口时的实参名（驱动方按名取值）
  *   - handler  handler 应收到的实参名（逐条对照实现，是实参契约的锁）
  *
  * **缺席语义不进表**：未命中一律静默（工厂退回基类实例的返回 0，TRYCALLFORM
- * 落空的等价物），各行没有差别。「有对应函数而没移植」的真缺口由
+ * 落空的等价物，各行没有差别。「有对应函数而没实现」的真缺口由
  * test/kojo-register-coverage.test.js 静态核对拦住。
  *
  * 实参名 → 驱动方取值：cid = 目标角色号；event_no = 事件编号（处刑方式/展品号/
- * 处分号，五族都只收它）；choice = 奖赏/惩罚选择序号；arg0 = gobi_koujo 的
+ * 处分号，五族都只收它；choice = 奖赏/惩罚选择序号；arg0 = gobi_koujo 的
  * 情绪编号；q = self_kojo 的自慰妄想对象；rand = 注入的确定性随机源；
  * ctx = run_kojo 给的参数对象（`{ target, ... }`，只给声明了 with_context
- * 的入口）。
+ * 的入口。
  *
  * 表内的行为分支（检查、TARGET 语义、缺席静默）在
  * test/event-k-dispatch.test.js 里逐条钉住——本表只管「谁派发到哪个入口」
  * 这一件事。`call` 是入口函数的实参名，`handler` 是钩子实收的实参名；
- * 需要目标角色的钩子以 ctx 开头（#860 起不再临时改写 TARGET）。
+ * 需要目标角色的钩子以 ctx 开头（不再临时改写 TARGET）。
  */
 const EVENT_K_DISPATCH_TABLE = [
   {
@@ -192,7 +192,7 @@ const EVENT_K_DISPATCH_TABLE = [
   {
     // ATTACK_KOUJO_B：与 ATTACK_KOUJO 同族同目标，
     // 差别只在 TARGET = B；
-    // 调用方在侵略域、尚未移植，本入口先实现
+    // 调用方在侵略域、尚未实现，本入口先实现
     dispatch: 'DUNGEON_ATTACK_K',
     entry: 'attack_koujo_b',
     erb: 'ATTACK_KOUJO_B',
@@ -302,7 +302,7 @@ const EVENT_K_DISPATCH_TABLE = [
   },
 ];
 
-// GOHOUBI_REQUEST_KOUJO 族不在本文件：#403 起只此一个实例，住在
+// GOHOUBI_REQUEST_KOUJO 族不在本文件：只此一个实例，住在
 // kojo-dungeon-after.js（该族的分发入口与另外两族同处，调用方在商店侧）。
 // 本文件曾有的第二份同名族是实测缺陷——同一族名两个实例会让其中一边的
 // 注册永远分不到，见 kojo-dungeon-after.js 的文件头与 test/event-k-dispatch
@@ -312,19 +312,19 @@ const EVENT_K_DISPATCH_TABLE = [
  * 分发窗口：LOCAL 落在 [100, 140) 或 (1000, ∞) 时才拼名分发——各入口
  * 都有的那条检查（kojo_message_com / self_kojo /
  * dungeon_ryouzyoku 的凌辱前与凌辱后两处 / gohoubi_after_koujo /
- * osioski_koujo 各段都有它的复写）。
+ * osioski_koujo 各段都有它的复写。
  * 键 = LOCAL - 100，窗口两端因此正好是声明编号空间的两端：普通口上 0-39
  * （LOCAL 100-139）、EX 口上 901-1600（LOCAL 1001-1700）。LOCAL 120-139
  * 现在没有产出源头（GET_KOJO_NUM 只到 119），但窗口照旧收着它们——
  * 上界 140 是**声明空间 40 格的写法**，不是可达值域。
  *
  * **只此一处定义**：全库曾有七份内联复写（本文件四处、kojo-dungeon-after
- * 两处、kojo-dungeon-ravish 一处），边界值改动没有任何用例能看见（#403
- * 验收反馈实测 `local < 140` → `< 139` 全绿）。现在由
+ * 两处、kojo-dungeon-ravish 一处，边界值改动没有任何用例能看见
+现在由
  * test/kojo-system.test.js 在 99/100、139/140、1000/1001 两侧逐点钉住，
  * 并核对声明空间恰是窗口的像。
  *
- * @param {number} local GET_KOJO_NUM() 的口上编号
+ * @param {number} local GET_KOJO_NUM 的口上编号
  * @returns {boolean} true = 进分发（键 = local - 100）
  */
 function in_kojo_window(local) {
@@ -339,8 +339,8 @@ function in_kojo_window(local) {
  * 编号 = COUNT - 60（163 高貴 → 103、165 村娘A/マオ → 105）。EX 素质
  * 101-800 先映射为 1001-1700，后命中的普通性格素质会覆盖它。
  * @param {number} [arg] 角色 ID；缺省（或负）取当前调教目标。
- *   **哨兵只认负数——0 是合法角色号（魔王），读它自己的素质**（#403 二轮
- *   验收实测：`arg <= 0` 会把 0 号的口上静默换成当前 TARGET 的口上）
+ *   **哨兵只认负数——0 是合法角色号（魔王），读它自己的素质**（二轮
+
  * @returns {number} 口上编号（普通 100-119；EX 1001-1700；无命中时 0）
  */
 function get_kojo_num(arg = -1) {
@@ -361,8 +361,8 @@ function get_kojo_num(arg = -1) {
  * `kojo_message_com` 钩子里（K4 的头部检查与指令分支见 kojo-k4-stoic.js）。
  *
  * @param {(n: number) => number} [rand] RAND:N 的随机源（返回 [0, n) 的
- *   整数；缺省均匀随机）。以参数注入而非测试钩子——随机源本就是引擎外
- *   概念（#47 的 juel-check 先例），测试注入定值序固定随机分支
+ *   整数；缺省均匀随机。以参数注入而非测试钩子——随机源本就是引擎外
+ *   概念（juel-check 先例），测试注入定值序固定随机分支
  * @returns {Promise<number>} 0（各检查处的 RETURN 0；调用方不读）
  */
 async function kojo_message_com(rand) {
@@ -377,8 +377,8 @@ async function kojo_message_com(rand) {
  * @param {(n: number) => number} [rand] RAND:N 的随机源
  * @param {number} [q] 自慰妄想对象（0 主人 / 1 助手 / 2 野狗）
  * @param {boolean} [outside_train] 调教外事件不写只在调教期存在的 TFLAG:15
- * @param {object} [leftovers] 调教后事件的遗留值（#860 起显式传参，不再靠
- *   模块级全局）：s = 调教后加做次数、masturbation_count = 自慰次数、
+ * @param {object} [leftovers] 调教后事件的遗留值（显式传参，不再靠
+ *   模块级全局：s = 调教后加做次数、masturbation_count = 自慰次数、
  *   sale_price = 出售价。缺省 0，与旧全局的初值一致
  * @returns {Promise<number>} 0
  */
@@ -406,7 +406,7 @@ async function self_kojo(rand, q, outside_train = false, leftovers = {}) {
  * 口上唯一入口：总开关 → 编号窗口 → 选口上对象 → 钩子。
  *
  * 21 条分发入口（`DOG_KOJO` / `COLOSSEUM_KOJO` 两个时机没有分发入口，由各
- * 口上文件内部直调）都走这里。性格由 `get_kojo_num` 定，对象由工厂给
+ * 口上文件内部直调都走这里。性格由 `get_kojo_num` 定，对象由工厂给
  * （`ere/kojo/kojo-base.js` 的钩子；未注册的编号是基类实例，钩子不输出）。
  *
  * 钩子名由入口显式给出，不用入口名推：两处的名字带 `_K` 后缀
@@ -419,19 +419,19 @@ async function self_kojo(rand, q, outside_train = false, leftovers = {}) {
  * **参数对象**：有的钩子要用调用方的目标角色（旧引擎的 TARGET）。这类钩子由
  * 入口传 `with_context: true`，`run_kojo` 把 `{ target, ...context }` **作为
  * 第一个实参**交给钩子——目标经参数显式传下去，不再临时改写 TARGET 再还原
- * （中途抛异常会把改过的存档变量留在存档里）。其余钩子照旧只收 #213 契约的
+ * （中途抛异常会把改过的存档变量留在存档里）。其余钩子照旧只收契约的
  * 实参，行为不变。
  *
  * @param {string} hook 钩子名（KojoBase 的方法名）
  * @param {object} [options]
  * @param {number} [options.cid=-1] 角色号（缺省/负数取当前 TARGET；0 是合法角色号）
- * @param {any[]|((id: number) => any[])} [options.args=[]] 钩子实参（= #213 的
- *   handler 契约，见 kojo-base.js 的钩子名单）；给函数时按分发键算
+ * @param {any[]|((id: number) => any[])} [options.args=[]] 钩子实参（=的
+ *   handler 契约，见 kojo-base.js 的钩子名单；给函数时按分发键算
  * @param {boolean} [options.flag_guard=false] 是否先过 FLAG:7 总开关
  * @param {Function} [options.when_disabled] 总开关关掉时的副作用（SELF_KOJO 要清 TFLAG:15）
  * @param {boolean} [options.with_context=false] 是否把参数对象作为第一个实参交给钩子
  * @param {object} [options.context] 参数对象的额外字段（与 target 合并；调用方
- *   的空值不覆盖 target）
+ *   的空值不覆盖 target
  * @returns {Promise<any>} 钩子的返回值；未命中时 0
  */
 async function run_kojo(hook, options = {}) {
@@ -452,7 +452,7 @@ async function run_kojo(hook, options = {}) {
     return 0;
   }
 
-  const local = get_kojo_num(cid); // GET_KOJO_NUM()
+  const local = get_kojo_num(cid); // GET_KOJO_NUM
   const id = in_kojo_window(local) ? local - 100 : -1;
   if (id < 0) {
     return 0;
@@ -491,7 +491,7 @@ async function benki_koujo(rand) {
  *
  * 目标角色经参数对象交给钩子（`with_context`），不再临时改写 TARGET：旧写法
  * 在调用期间改 `era_flag.target`、返回后还原，中途抛异常会把改过的存档变量
- * 留在存档里（#860）。
+ * 留在存档里。
  *
  * @param {number} [cid] 目标角色号；缺省/负数 = 当前 TARGET
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -507,7 +507,7 @@ async function victory_koujo(cid, rand) {
 
 /**
  * attack_koujo：迷宫被攻击口上入口（目标经参数对象交给钩子，理由见
- * victory_koujo）。
+ * victory_koujo。
  *
  * @param {number} [cid] 目标角色号；缺省/负数 = 当前 TARGET
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -527,11 +527,11 @@ async function attack_koujo(cid, rand) {
  * 与 attack_koujo 同族同目标（TRYCALLFORM DUNGEON_ATTACK_K{LOCAL - 100}），
  * 差别只在指针来源：attack_koujo 是 `TARGET = ARG:0` 带参，
  * attack_koujo_b 零参、吃全局 B（`TARGET = B`）。B 是侵略战斗
- * 的「被攻击方」暂存，ere 侧无单字母全局通道，按 #5 决议第六条以形参显式传入。
+ * 的「被攻击方」暂存，ere 侧无单字母全局通道，按 以形参显式传入。
  *
- * **调用方尚未移植**：`CALL ATTACK_KOUJO_B` 全库唯一一处，在
+ * **调用方尚未实现**：`CALL ATTACK_KOUJO_B` 全库唯一一处，在
  * 侵略域的 ARCANA 战斗里（FLAG:5 & 32 的台词检查内），随侵略
- * 票实现真身。本入口照 22 条分发表先实现（表是 #403 的交付面），
+ * 票实现真身。本入口照 22 条分发表先实现（表是的交付面）
  * 接入时调用方传 `B` 的取值即可，不改本签名。
  *
  * 本入口无额外检查；缺席语义取静默——与同一个钩子 attack_koujo
@@ -551,9 +551,9 @@ async function attack_koujo_b(cid, rand) {
 
 /**
  * 处刑五处（EXUCUTION / MUSEUM / BANISHMENT / PUBLIC_EXUCUTION /
- * GROTESQUE）的共同分发体——五处结构相同：`LOCAL = GET_KOJO_NUM()` →
+ * GROTESQUE的共同分发体——五处结构相同：`LOCAL = GET_KOJO_NUM` →
  * `TRYCALLFORM <钩子>_K{LOCAL - 100}`。五处都不设 TARGET（调用方自己管
- * TARGET），所以本分发体不碰它。
+ * TARGET，所以本分发体不碰它。
  *
  * 钩子实参一个：事件编号（处刑方式号 / 展品号 / 处分号）。旧引擎把这几个
  * 值写在 TFLAG:16/500/510/520/530 里，口上按性格直接读；
@@ -626,14 +626,14 @@ async function enterenemy_koujo(cid, rand) {
 
 /**
  * gobi_koujo：语尾口上。旧引擎各 K 真身用**不换行 PRINT** 把语尾
- * 写进调用方的当前行（PRINTFORM → CALL → PRINT 」同行）；
- * ere 引擎一次 era.print 即一行，「插入后再续写」没有对应写法，#570 起真身
+ * 写进调用方的当前行（PRINTFORM → CALL → PRINT」同行）；
+ * ere 引擎一次 era.print 即一行，「插入后再续写」没有对应写法，真身
  * 改为返回语尾文字、由调用方拼进行内（look.js / 迷宫凌辱两侧）。
  *
  * @param {number} arg0 情绪档位（0 默认 / 1 喜 / 2 怒 / 3 悲 / 4 恥 / 5 情けない）
  * @param {(n: number) => number} [rand] RAND:N 的随机源（默认支三选一用）
  * @returns {Promise<string>} 语尾文字；未命中（TRYCALLFORM 落空，如 K11
- *   就没有语尾函数）返回空串——调用方的行照常结束
+ *   就没有语尾函数返回空串——调用方的行照常结束
  */
 async function gobi_koujo(arg0, rand) {
   const text = await run_kojo('gobi_koujo', { args: [arg0, rand] });
@@ -644,7 +644,7 @@ async function gobi_koujo(arg0, rand) {
  * EVENTTRAIN NORMAL 档：调教开始时的口上。
  *
  * 迁移前这是 19 份口上文件各注册一份的处理器，各自查「目标身上有我的素质
- * 吗」；现在只注册一次，性格由 `get_kojo_num` 定、本体由工厂给（#859）。
+ * 吗」；现在只注册一次，性格由 `get_kojo_num` 定、本体由工厂给。
  *
  * @param {(n: number) => number} [rand] RAND:N 的随机源（EVENTTRAIN 的实参）
  * @returns {Promise<number>} 0（调用方不读）
@@ -659,7 +659,7 @@ async function handle_end(rand) {
 }
 
 /**
- * 本模块的事件处理器：由 system/flow/startup.js 的装配表按顺序调用 register()
+ * 本模块的事件处理器：由 system/flow/startup.js 的装配表按顺序调用 register
  * 注册（模块装载本身不注册，装配顺序见该文件）。
  *
  * 四处接线：总开关补 0（EVENTSHOP 与 EVENTTRAIN #PRI 各一次，原版同）、

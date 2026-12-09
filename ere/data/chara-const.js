@@ -1,5 +1,5 @@
 /**
- * @file 角色域共用常量：角色数上限、素质编号、着衣位与穿环位（issue #838）。
+ * @file 角色域共用常量：角色数上限、素质编号、着衣位与穿环位。
  *
  * CFLAG:40 着衣位域与 CFLAG:7 穿环位域原先在两个模块里各写一套位常量
  * （system/train/com-cloth.js 与 page/components/chara-appearance.js），

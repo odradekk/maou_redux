@@ -2,7 +2,7 @@
  * @file 调教期两张「记账 + 待结算增量」表的读值：体力/气力（base）与宝珠
  *     （juel）。
  *
- * 结算归引擎（#875，与 #874 的 palam/delta 同型）：
+ * 结算归引擎（palam/delta 同型）
  *   - base 与 deltabase 分居两表：本回合的 LOSEBASE 只写 deltabase（负值），
  *     base 由引擎 nextTurnInTrain 加算、按 maxbase 钳制并清零 deltabase；
  *   - juel 与 gotjuel 分居两表：本次调教的珠收益、否定抵消与能力提升的
@@ -21,7 +21,7 @@ const EraChara = require('#/era-utils/era-chara');
  * 体力/气力的「结算后的值」＝ base + 本次尚未结算的 deltabase。
  *
  * 有未结算损耗时按引擎语义钳到 [0, maxbase]（maxbase 未声明或为 0 时不
- * 钳制）；没有损耗时原样返回 base——旧的手工结算也只在有损耗时重写 base，
+ * 钳制；没有损耗时原样返回 base——旧的手工结算也只在有损耗时重写 base，
  * 保持显示与改动前逐字一致。
  *
  * @param {number} cid 角色 ID
@@ -61,7 +61,7 @@ function juel_settled(cid, index) {
  * 角色是否在引擎的调教名单里＝调教期表（含 gotjuel）是否存在。
  *
  * 能力提升的扣减要在两种上下文里各写各的表：调教窗口内写 gotjuel（等
- * endTrain 结算），调教窗口外（商店的能力值提高）没有 gotjuel 表，直接写
+ * endTrain 结算），调教窗口外（商店的能力值提高没有 gotjuel 表，直接写
  * juel。名单以引擎为准（getCharactersInTrain 读 tequip 的桶），与
  * turnend-settle.js 的 enroll_joined_characters 同一依据。
  *

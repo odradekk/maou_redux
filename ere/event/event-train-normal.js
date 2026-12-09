@@ -1,5 +1,5 @@
 /**
- * @file 调教开始事件 EVENTTRAIN 的**无属性档**定义（issue #401）。
+ * @file 调教开始事件 EVENTTRAIN 的**无属性档**定义。
  *
  * == 链上保留事件名的多定义 ==
  *
@@ -21,24 +21,24 @@
  * == 与 #PRI 那份的关系 ==
  *
  * 本体的前半与 #PRI 那份（ere/event/event-train.js）重叠（射精槽清零、
- * 调教者选择），差别只有一处：**TFLAG 的重置范围**——#PRI 那份清
+ * 调教者选择，差别只有一处：**TFLAG 的重置范围**——#PRI 那份清
  * TFLAG:0..199，本文件清 TFLAG:0..200（结束索引 201 不含）。两份都跑，
  * 后者多清一个 200。按原样保留，不合并。
  *
- * == 那 201 条写入的落法（工单硬约束六） ==
+ * == 那 201 条写入的落法（硬约束六） ==
  *
  * 一条清空语句展开成 201 个下标写入，其中 **47 个下标属主在 event 域外**
  * （train 31 / system 12 / dungeon 1 / kojo 1 / stronghold 2，逐条与
- * #832 已删除的 ownership 区段表核对过）。这 47 条已随开发套件迁移
- * （#823–#829）改走 EraChara.get().<表>.set；剩下 154 条的属主是 event
+ *已删除的 ownership 区段表核对过。这 47 条已随开发套件迁移
+ * （–）改走 EraChara.get.<表>.set；剩下 154 条的属主是 event
  * （本文件所在域），
  * 裸寻址合规，用显式下标表 + 循环清（集合逐字可审）。
- * 不用 `for (i of 0..200)` 一把清：那既瞒过静态核对、也瞒过人的复核。
+ * 不用 `for (i of 0..200)` 一把清：那既瞒过静态核对、也瞒过人的确认。
  *
  * **一份交叉验证**：迁移前生成的门面只为「有本文件之外的写者」的下标
  * 生成——201 个下标里恰好 60 个有门面字段，且 47 个跨域下标**全部**在其中
  * （另 13 个
- * 属 event 域但有域外写者）。这是本文件逐条写入的独立佐证。
+ * 属 event 域但有域外写者。这是本文件逐条写入的独立佐证。
  */
 
 const EraChara = require('#/era-utils/era-chara');
@@ -62,7 +62,7 @@ async function handle_train() {
   // TFLAG 201 个下标逐条清 0（起始 0、结束 201 不含）。分域落法见文件头
   // 「那 201 条写入的落法」。
   // —— 跨域 47 条：走属主域门面 setter（逐条核对过：
-  //    train 31 / system 12 / dungeon 1 / kojo 1 / stronghold 2）——
+  //    train 31 / system 12 / dungeon 1 / kojo 1 / stronghold 2——
   // train（31 条）
   era_tflag.set(0, 0); // tflag:0 口中射精
   era_tflag.set(1, 0); // tflag:1 手中射精
@@ -117,7 +117,6 @@ async function handle_train() {
   era_tflag.set(102, 0); // tflag:102 召唤暂存_2
   // —— 同域 154 条（属主 event）：本文件在 ere/event/，裸寻址合规。
   //    下标集合逐字列出（源语句是一条、敲成一条，但集合必须可审——
-  //    动态 i 循环会同时绕过静态核对与人的复核）——
   for (const index of [
     16, 31, 33, 36, 37, 39, 43, 44, 46, 47, 48, 49, 51, 52, 53, 54, 55, 56, 57,
     59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77,
@@ -142,7 +141,7 @@ async function handle_train() {
 }
 
 /**
- * 本模块的事件处理器：由 system/flow/startup.js 的装配表按顺序调用 register()
+ * 本模块的事件处理器：由 system/flow/startup.js 的装配表按顺序调用 register
  * 注册（模块装载本身不注册，装配顺序见该文件）。
  */
 function register() {

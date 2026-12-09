@@ -1,9 +1,8 @@
 /**
- * @file 魔的诱惑：侵攻中勇者的劝降判定与结算（issue #393，N9）。
+ * @file 魔的诱惑：侵攻中勇者的劝降判定与结算。
  *
  * 调用点：ere/page/page-chara-info.js 的「魔的诱惑」按钮与其动作分发。
  *
- * 移植说明（有意偏离既有写法，均注明依据）：
  *
  *   - **按钮正文不写 `[{NUM}]` 前缀**（同 chara-name-edit.js 的处置）：
  *     引擎 `printButton` 自动拼 `[快捷键] `，手写会渲染成 `[0] [0] 魔的诱惑`。
@@ -11,7 +10,7 @@
  *
  *   - **「文本行 ＋ 字符条」两行并成一行原生进度格**：固定 50 格的字符条
  *     没有对应通道——era 的 `printProgress` 按网格列宽排版（system/invasion/invasion-progress.js 的
- *     `print_progress_line`、components/chara-bars.js 同款先例）。标签与
+ *     `print_progress_line`、components/chara-bars.js 同款先例。标签与
  *     数值原样进格：`好感度：{n}/1000` 的两段拆成 inContent/outContent。
  *
  *   - **双输出（成功签/失败签张数）改为返回数组**：ere 无引用传参通道，
@@ -22,17 +21,17 @@
  *     全篇素质一律下标寻址（look-info.js 的头注同款）。
  *
  *   - **`MONEY` 与 `EX_FLAG:4444` 走具名访问器**（`era_flag.money` /
- *     `era_exflag.legit_money`）；跨域写经属主域门面：**三支赞助的入账
+ *     `era_exflag.legit_money`；跨域写经属主域门面：**三支赞助的入账
  *     并不相同**——「担保人」与「肉芽诅咒」两支给目标写 CFLAG:580，代还
  *     借款那一支**不写**（那笔钱直接抵了勇者的债，写的是 582），收尾因此
- *     拆成 `pay_sponsor()`（双资金同减，三支共用）与 `credit_partner()`
+ *     拆成 `pay_sponsor`（双资金同减，三支共用）与 `credit_partner`
  *     （两支共用的入账）；
  *     状态 CFLAG:1 / 新人 506 / 归城 507（invasion）、气力 BASE:0:1 与
  *     所持金 CFLAG:580（dungeon）、借款 CFLAG:582（patch）、肉芽诅咒
  *     TALENT:326（stronghold）——均为跨域写下标，写一律走属主域门面。
  *
  *   - **取 1..3 / 1..2 写作 `1 + rand(3)` / `1 + rand(2)`**（随机源返回
- *     [0, n) 的整数）。`&&`/`||` 按短路求值直译——右侧未掷的骰不消耗
+ *     [0, n) 的整数。`&&`/`||` 按短路求值直译——右侧未掷的骰不消耗
  *     随机序列，掷骰的次数因此逐次对应。
  */
 
@@ -132,7 +131,7 @@ async function temptation(arg, rand = default_rand) {
   EraChara.get(0).base.set(1, EraChara.get(0).base.get(1) - TEMPTATION_MP_COST);
 
   await temptation_try(arg, rand);
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
 
   // 結果表示
   print_bar('好感度', EraChara.get(arg).cflag.get(2) || 0, TEMPTATION_FALL);
@@ -143,7 +142,7 @@ async function temptation(arg, rand = default_rand) {
     EraChara.get(0).base.get(1) || 0,
     EraChara.get(0).maxbase.get(1) || 0,
   );
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
 
   if ((EraChara.get(arg).cflag.get(2) || 0) >= TEMPTATION_FALL) {
     // 陥落：投诚
@@ -340,7 +339,7 @@ async function temptation_try(arg, rand = default_rand) {
           era.print(`气力+${master_lv * 50}`);
           heal_base(arg, 1, master_lv * 50);
           break;
-        default: // CASE 7, 8
+        default:
           era.print(`*你赐予了${name}道具…*`);
           if ((await add_ex_item(-1, arg, 0, rand)) > 0) {
             add_affection(arg, 5);
@@ -443,7 +442,7 @@ async function sponsor_chances(arg, rand) {
     money >= SPONSOR_AMOUNT
   ) {
     // オトコでもふたなりでもなく、1/20 の確率で肉芽の呪い（肉芽诅咒
-    // 素质属 stronghold 域，写经门面）
+    // 素质属 stronghold 域，写经门面
     era.print(
       `*你向${era.get(`callname:${arg}:-1`) ?? ''}赞助了${SPONSOR_AMOUNT}点资金……*`,
     );

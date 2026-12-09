@@ -1,5 +1,5 @@
 /**
- * @file 道具商店（issue #399 / N15 段 3；#867 改成确认后付款）。
+ * @file 道具商店（段 3；改成确认后付款）。
  *
  * == 购买流程（EraElectron 没有内置的商品列表命令与购买回调，本文件自备） ==
  *
@@ -16,25 +16,24 @@
  *
  * 「扣了钱没给货」「给了货没扣钱」的中间态不存在，因此也没有退款路径——
  * 此前是先扣钱、先给货，玩家反悔时再倒着退回来（退的数额还要在五张表里各
- * 写一遍）。现在取消就是什么都没发生。
+ * 写一遍。现在取消就是什么都没发生。
  *
  * 本文件把它拆成两块：
  *
- *   - `print_shopitem()`＝列货（绘制半，含买不起的禁用）；
+ *   - `print_shopitem`＝列货（绘制半，含买不起的禁用）；
  *   - `purchase(item_id)`＝校验 + 按种类分派，由商店循环的输入分派调用
  *     （page-shop-loop.js：编号 0-99 的输入走这里——可购编号上限 100，
- *     见 SHOP_ITEM_COUNT）。
+ *     见 SHOP_ITEM_COUNT。
  *
- * == 有意偏离（逐条注明依据） ==
  *
  * 1. **ISASSI 判断条件精简**（三处 `ISASSI:COUNT == 1` 检查）。ISASSI
  *    是角色 CSV 的独立字段，本作全部 Chara CSV 都没写、也没有任何赋值
- *    路径（与 #339 在 stronghold/sale.js 的查实同一结论），故
+ *    路径（在 stronghold/sale.js 的查实同一结论），故
  *    「在岗助手持调合/秘密知识」两段恒不达：`M` 只由魔王自己的素质决定。
  *    保留这些条件会读一个没有落点的变量，精简为注释。
  * 2. **输入循环由 ere 侧承担**。商店的输入由 page-shop-loop.js 的循环 +
- *    本文件内部的 `await era.input()` 子循环承担，重绘时机定为「整屏重绘」
- *    （与 #396 陷阱商店同样的偏离，玩家可见差异是商店头两段一并重画）。
+ *    本文件内部的 `await era.input` 子循环承担，重绘时机定为「整屏重绘」
+ *    （陷阱商店同样的偏离，玩家可见差异是商店头两段一并重画）。
  * 3. **当场使用型道具不再伪造存货**。此前是「购买流程先 ITEM+1、用完后
  *    ITEM=0」，取消时把那一件收走再退钱；现在没付款就不给货，生效时也没有
  *    那一件要收——玩家的存量不因一次购买被清零。
@@ -52,14 +51,14 @@ const { trap_price } = require('#/system/dungeon/dungeon-trap');
 const { life_list } = require('#/page/page-life-list');
 const { change_screen } = require('#/utils/screen-change');
 const { chara_name } = require('#/utils/callname-utils');
-const { pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
+const { pad_display } = require('#/utils/display-width'); // 对齐补位 NBSP 化
 const { print_button_grid } = require('#/utils/button-grid');
 const { item_of } = require('#/utils/item-of');
 const { LIGHT_SALMON } = require('#/data/page-const');
 
 /**
  * 金额单位：价格与状态行按「数值 + pts.」显示（位置在后，如
- * 「(所持金：800 pts.)」）。游戏自写的文案（如「加上2025点金钱」）带的是
+ * 「(所持金：800 pts.)」）。游戏自写的文案（如「加上2025点金钱」带的是
  * 字面量「点」，与本常数无关。
  */
 const MONEY_UNIT = 'pts.';
@@ -79,7 +78,7 @@ const TARGET_PREV_KEY = 1000;
 const TARGET_NEXT_KEY = 1001;
 const TARGET_CANCEL_KEY = 999;
 
-/** TALENT 读数缺省处理（#13：未声明下标读回 undefined，按 0 计） */
+/** TALENT 读数缺省处理（未声明下标读回 undefined，按 0 计）*/
 function talent(cid, idx) {
   return EraChara.get(cid).talent.get(idx) || 0;
 }
@@ -349,16 +348,16 @@ const SECOND_GRID_SKIP = [29, 30, 31];
 /**
  * 列货：把在售商品（ITEMSALES 不为 0，标签 + 价格）列成按钮，accelerator ＝
  * 道具序号——点中即进购买流程（page-shop-loop.js 把 0-99 的输入交给
- * purchase）。
+ * purchase。
  *
  * 扫描面是引擎的 itemkeys（Item.yml 的登记序号全集，dev-guides/09-static.md
  * 「itemkeys」条），按序号升序；**价格用 ITEMPRICE**（购买流程的校验与
- * 扣款都用它，见文件头），单位取配置的 `pts.`（MONEY_UNIT）。
+ * 扣款都用它，见文件头），单位取配置的 `pts.`（MONEY_UNIT。
  *
  * 买不起的商品画成 disabled：引擎的 getButtonObject 只把 `!disabled` 的
  * accelerator 推进 inputParam.rule，而渲染层按这条规则校验键入值——所以
  * 「按不动」是引擎保证的，不是本文件再判一次（purchase 里的钱校验只剩
- * 防御直调的作用）。正文照旧带价格，玩家看得出差多少钱。
+ * 防御直调的作用。正文照旧带价格，玩家看得出差多少钱。
  */
 function print_shopitem() {
   const ids = (era.get('itemkeys') || []).slice().sort((a, b) => a - b);
@@ -374,7 +373,7 @@ function print_shopitem() {
       price > era_flag.money ? { disabled: true } : undefined,
     ]);
   }
-  // 原版 PRINT_SHOPITEM 按 PRINTC 的设置（每行 3 个）排列商品，#717 恢复
+  // 原版 PRINT_SHOPITEM 按 PRINTC 的设置（每行 3 个）排列商品，恢复
   print_button_grid(items, 3);
 }
 
@@ -472,7 +471,7 @@ const PLURAL_EXCLUDE = 90;
  * 32 号在这张名单里没有落点：它没有名字与价格（yml/Item.yml 不登记）、
  * saleitem_check 从不点亮它的在售位、apply_use_effect 也没有对应分支——
  * 补一条只能凭空造价，故不登记，只保留它在分派名单里（对账用例钉住
- * 「没有 yml 条目的分派成员只有它」）。
+ * 「没有 yml 条目的分派成员只有它」。
  */
 const USE_ITEMS = [29, 30, 31, 32, 33, 40, 41];
 
@@ -539,7 +538,7 @@ const USE_LEDGER = {
  * purchase：点中一件商品后的入口（文件头）。校验 → 按种类分派。
  *
  * 两个校验不通过时**无声退回输入**（guide 的 system-flow「判定失败 →
- * 重新输入」）：本函数直接返回，商店循环重画同一屏。买不起的商品在列货那
+ * 重新输入」：本函数直接返回，商店循环重画同一屏。买不起的商品在列货那
  * 一侧是 disabled 按钮、引擎不会送达它的编号，所以钱校验只剩防直调的
  * 作用；在售校验同理（主菜单下 0-99 的输入根本到不了这里）。
  *
@@ -555,9 +554,9 @@ async function purchase(item_id) {
   }
   // 複数持てるアイテム
   // 末段 `>= 60 && != 90` 与前面九个 `||` 同层混写：左折叠（&& 与 ||
-  // 同优先级）应读作 `(九项 || item_id >= 60) && item_id != 90`；九项都
+  // 同优先级应读作 `(九项 || item_id >= 60) && item_id != 90`；九项都
   // < 60、90 又不在九项里，左折叠与 C 式分组在一切取值上同值，故按显式
-  // 括号保留结构（#517）。
+  // 括号保留结构。
   if (
     PLURAL_ITEMS.includes(item_id) ||
     (item_id >= PLURAL_RANGE_START && item_id !== PLURAL_EXCLUDE)
@@ -575,14 +574,13 @@ async function purchase(item_id) {
  * 简单确认支：问「确定购买？」→ 扣钱 → 给货 → 逐条的结算。
  *
  * 参数里不给单价：扣款额就是 ITEMPRICE（与记账额 SIMPLE_LEDGER 同值，
- * 逐条与 yml/Item.yml 的 price 对过）。
+ * 逐条与 yml/Item.yml 的 price 对过。
  *
  * @param {number} bought 道具序号
  * @returns {Promise<number>} 1 = 成交 / 0 = 取消（一分钱没动）
  */
 async function buy_simple(bought) {
-  // 購入確認（0 好的 / 1 不要）。#572 起两项升格为按钮，白名单就是这两枚，
-  // 原先「其余 → 重问」的回边没有受理面，已随 #953 删除
+  // 購入確認（0 好的 / 1 不要）。两项升格为按钮，白名单就是这两枚
   era.print(`确定购买${item_name(bought)}？`);
   era.printButton('- 好的', 0); // （正文保留 `- `）
   era.printButton('- 不要', 1);
@@ -629,8 +627,8 @@ async function buy_simple(bought) {
     technique_of_master_up();
   }
   // 素質アイテム【淫魔知识】（54）：买完 ITEMSALES:54 熄灭——玩家自此只能
-  // 在陷阱商店买淫魔的陷阱。店不切（#867 起没有「买完自动跳陷阱店」，那正是
-  // 借购入品指针切屏的做法）：道具店的页脚就有 [998]，玩家自己按一下
+  // 在陷阱商店买淫魔的陷阱。店不切（没有「买完自动跳陷阱店」，那正是
+  // 借购入品指针切屏的做法：道具店的页脚就有 [998]，玩家自己按一下
   if (bought === 54) {
     era_exflag.legit_money -= 100000;
     EraChara.get(0).talent.set(327, 1);
@@ -677,8 +675,8 @@ function print_quantity_prompt(bought, d, with_half = true) {
  *
  * 这里是选人内循环：角色列表 + 翻页 + 选人，选中后 `EXP:RESULT:80 += E`。
  * 尾检查（`RESULT == 1000 || 1001 → 回选人循环`）在主条件之外，但两条
- * 捷径在内层已被页翻处理吃掉、其余值早被驳回，**恒不可达**，不移植
- * （逐条注明：#391 的既定处理）。
+ * 捷径在内层已被页翻处理吃掉、其余值早被驳回，**恒不可达**，不实现
+ * （逐条注明：的既定处理）。
  *
  * @param {number} count 购买数量（RESULT）
  * @returns {Promise<void>}
@@ -795,7 +793,7 @@ async function buy_plural(bought) {
     item_of(bought).count = (item_of(bought).count || 0) + result;
     era_exflag.legit_money -= a * result;
     // 成交行：买一件与买多件两套文案，各自等一次键（别在分支外再等一次，
-    // 玩家会多按一键）
+    // 玩家会多按一键
     if (result === 1) {
       era.print(`《购买了${item_name(bought)}》`);
     } else {
@@ -818,8 +816,8 @@ async function buy_plural(bought) {
     // 地址是同一个角色（MASTER = 0），故等价于上一条。ELSE 支
     // （「必须先提高魔王的等级！」，退钱退款）**恒不可达**：
     // RESULT ∈ [1, D] 且 D 已被钳到 `CFLAG:0:9 - FLAG:85`，
-    // 于是 LOCAL = FLAG:85 + RESULT <= CFLAG:0:9 恒成立——照 #391 的
-    // 既定处理精简，不移植（保留它等于留一段没有用例能站到另一侧的代码）。
+    // 于是 LOCAL = FLAG:85 + RESULT <= CFLAG:0:9 恒成立—— 的
+    // 既定处理精简，不实现（保留它等于留一段没有用例能站到另一侧的代码）。
     era.print(`《陷阱上升到Lv${result}》`);
     era_flag.trap_level = trap_level + result;
     item_of(bought).count = 0;
@@ -857,7 +855,7 @@ async function buy_plural(bought) {
  * 使用对象选择菜单的两个翻页按钮与退出键。
  *
  * 选择面是本页的角色列表（life_list；分页与行渲染归 page-life-list.js，
- * 本函数只管逐轮重画与键位分派，即选人内循环）。
+ * 本函数只管逐轮重画与键位分派，即选人内循环。
  *
  * 付款发生在选定对象之后：先问「让谁用」，该问的回答可能是取消（[999]），
  * 而取消时一分钱都还没动。此前是买下就扣钱、取消时按种类退钱。
@@ -945,7 +943,7 @@ async function use_item(bought) {
     // 妊娠中・育儿中的角色用不了排卵促进剂
     // 该段条件 `道具 == 40 && TALENT:RESULT:153 || TALENT:RESULT:154` 同层
     // 混写：该层运算符序列是「`&&` … `||`」，`||` 之后没有 `&&`，左折叠与 C 式
-    // 分组得到同一棵树——两种读法在一切取值上同值，故按显式括号保留结构（#517）。
+    // 分组得到同一棵树——两种读法在一切取值上同值，故按显式括号保留结构。
     if (
       bought === 40 &&
       ((EraChara.get(result).talent.get(153) || 0) !== 0 ||
@@ -985,7 +983,7 @@ const USE_EFFECTS = {
 function apply_use_effect(bought, cid) {
   const name = chara_name(cid);
   if (bought === 29) {
-    // 寄生回復：除虫本体在 ere/system/equip/item-detox.js（#333）
+    // 寄生回復：除虫本体在 ere/system/equip/item-detox.js
     era_exflag.legit_money -= USE_LEDGER[29];
     item_detox(cid);
     return;

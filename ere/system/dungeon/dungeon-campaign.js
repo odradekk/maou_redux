@@ -1,5 +1,5 @@
 /**
- * @file 战役 1「赤蛮咒森」的分发族与入口（#469，决议 #7）。
+ * @file 战役 1「赤蛮咒森」的分发族与入口。
  *
  * 族的键都是 FLAG:400（当前进行中的战役号）；只有 campaign_set_1 存在，
  * FLAG:400 在可达状态下只能是 0/1（各调用点先挡 < 1），declaredIds
@@ -41,7 +41,7 @@ const campaign_monster_list_family = new DispatchFamily(
  * @param {number} floor 阶层
  * @param {(n: number) => number} [rand] RAND:N 随机源，透传给
  *   CAMPAIGN_MONSTER_LIST_1 的 DICE = RAND:3（缺省均匀随机，与调用方
- *   dungeon_party_battle 共用同一注入源，保持 PRNG 序列对齐）
+ *   dungeon_party_battle 共用同一注入源，保持 PRNG 序列对齐
  * @returns {Promise<number>} 怪物 ID（FLAG:400 < 1 时恒 190）
  */
 async function campaign_monster_list(floor, rand) {
@@ -83,11 +83,10 @@ async function campaign_quest(cid) {
  * campaign_ending：战役终局演出。
  *
  * 角色复位循环无条件跑（不受 FLAG:400 < 1 早退约束，
- * FOR 循环放在 SIF 之前）：即使调用点已经用 `FLAG:400 > 0` 挡过一层，
+ * FOR 循环放在 SIF 之前：即使调用点已经用 `FLAG:400 > 0` 挡过一层，
  * 函数体自身仍保留这个无条件动作。
  *
  * 调用点传 ARG:0（队长），但函数体自身不使用，CAMPAIGN_ENDING_{n} 也不接收
- * 参数——故本移植不设形参。
  * @returns {Promise<number>} 家族调用的 RESULT（FLAG:400 < 1 时恒 0）
  */
 async function campaign_ending() {

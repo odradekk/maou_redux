@@ -1,8 +1,8 @@
 /**
- * @file 初吻与初体验的初始化（issue #394，N10）。
+ * @file 初吻与初体验的初始化。
  *
  * 调用面：唯一调用点是 ere/system/chara/chara-make.js 的 cm_ns_exp（角色生成管线
- * 里设置初体验的一句）。函数没有返回值，产物全在四个「初体验/初吻」变量上。
+ * 里设置初体验的一句。函数没有返回值，产物全在四个「初体验/初吻」变量上。
  *
  * 局部量与产物对照（局部量一律落 JS 局部，不进变量表）：
  *
@@ -21,14 +21,13 @@
  *   | 家族设定有无（编码个位）                       | `family_flag`                 |
  *   | 家族编码的低十位（配偶性别数字位）              | `family_low`                  |
  *
- * 移植说明（有意偏离，均注明依据）：
  *
- *   - **跨域写走门面**（#71）：四个产物里 CFLAG:15/16 与 CSTR:3/4 的属主都是
+ *   - **跨域写走门面**：四个产物里 CFLAG:15/16 与 CSTR:3/4 的属主都是
  *     train 域（跨域写下标），写经 `chara(cid).train`
  *     的具名访问器；四项产物的初值也走同一组 getter 取回，其余读是裸寻址
- *     （#70 跨域读放行）。
+ *     （跨域读放行）。
  *   - **婚姻段的配偶数字位三分支**抽成查表 `MARRIAGE_PARTNER`：键是家族
- *     编码万位的婚姻状态，值是内层三分支的 [称呼, 性别] 行。
+ *     编码万位的婚姻状态，值是内层三分支的 [称呼,性别] 行。
  *   - 男／扶她共用一张职业表 `JOB_PARTNER_MALE_LIKE`，女另立一张
  *     `JOB_PARTNER_FEMALE`；候选集与性别限定（gender 字段）各自维护。
  *   - **职业 8（貴族）在女表不设默认值**：链全不中时保留上一轮的候选，
@@ -47,7 +46,7 @@ const { is_male, is_futa } = require('#/utils/chara-utils');
  * 婚姻段的配偶称呼与性别。
  *
  * 键 = 婚姻状态（家族编码万位，1 已婚 / 2 离婚 / 3 重婚 / 4 再婚 / 5 未亡人）；
- * 值是内层三分支的 `[称呼, 性别]`：配偶性别数字位 ∈ {0,4,8} → 男、
+ * 值是内层三分支的 `[称呼,性别]`：配偶性别数字位 ∈ {0,4,8} → 男、
  * ∈ {1,5,7} → 扶她、其余 → 女。
  */
 const MARRIAGE_PARTNER = new Map([
@@ -94,21 +93,21 @@ const MARRIAGE_PARTNER = new Map([
 ]);
 
 /**
- * 内层三分支的取法：按配偶性别数字位选 `[称呼, 性别]` 行。
+ * 内层三分支的取法：按配偶性别数字位选 `[称呼,性别]` 行。
  * @param {number} digit 配偶性别数字位（family_low / 1000000000）
  * @returns {number} 0 = 男、1 = 扶她、2 = 女（`MARRIAGE_PARTNER` 行下标）
  */
 function marriage_branch(digit) {
   if (digit === 0 || digit === 4 || digit === 8) return 0;
   if (digit === 1 || digit === 5 || digit === 7) return 1;
-  return 2; // CASEELSE
+  return 2;
 }
 
 /**
  * 随机链：逐条掷（rand(n) == 0 即命中），命中即返回该条的值——前一条
  * 不中才掷下一条（短路求值）。
  *
- * @param {Array<[number, number]>} chain [分母, 命中值] 列表
+ * @param {Array<[number, number]>} chain [分母,命中值] 列表
  * @param {(n: number) => number} rand [0,n) 整数随机源
  * @returns {number|undefined} undefined = 全不中（默认值由调用方接）
  */
@@ -139,7 +138,7 @@ function resolve_case_label(spec, previous, rand) {
 
 /**
  * 「キスしたかもしれない職業」段的职业 → 候选对象表（键 = `TALENT:315`
- * 成为勇者前的生活）。男／扶她共用一张，女另一张。`kiss` 是该条目顺带
+ * 成为勇者前的生活。男／扶她共用一张，女另一张。`kiss` 是该条目顺带
  * 预约的初吻部位。
  */
 const JOB_PARTNER_MALE_LIKE = {
@@ -293,7 +292,7 @@ function pick_three(options, rand) {
   const roll = rand(3); // 的选择式
   if (roll === 0) return options[0];
   if (roll === 1) return options[1];
-  return options[2]; // CASEELSE
+  return options[2];
 }
 
 /**

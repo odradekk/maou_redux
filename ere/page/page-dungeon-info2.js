@@ -1,28 +1,28 @@
 /**
  * @file 地下城情报界面（情报向）：dungeon_info2 的主循环 + enemy_compare
- * 比较器 + enemy_exist2 部下一行（issue #180，阶段 3 H11）。
+ * 比较器 + enemy_exist2 部下一行。
  *
  * 入口：主菜单 [102] 地下城（ere 侧 page-shop.js usershop 的 102 分支）。
  *
  * 建设向的地下城设定界面（逐层设定的列表界面 + 2D 模式
- * 分流）无调用方，未移植；本文件是游戏内唯一的地下城界面，
+ * 分流无调用方，未实现；本文件是游戏内唯一的地下城界面，
  * 情报向（三标签页：陷阱 / 设施 / 宝物 + 部下总览）。
  *
- * 移植映射（本文件语义依据集中在此）：
+ * 实现映射（本文件语义依据集中在此）：
  *   - REDRAW 0/1（抑制逐行重绘防闪烁）无 ere 对应语义，不镜像
  *     （page-main-menu.js 同款先例）；
  *   - LINE_COUNT 预计算块与 DISPLAY_LINE 计数的唯一
  *     目的是算 CLEARLINE 的清行数（下半区高度可变，先算空白填充对齐）——
  *     ere 侧每轮绘制前换屏（ADR-0009），整块省略；
  *   - PRINTFORM 拼行的多按钮布局（每层一行：阶层钮 + 三列陷阱）→
- *     一行一钮（ere 的按钮独占一行，#73 两条 UI 结论的排版近似；功能面
- *     等价——每个可输入项都是按钮，快捷键集合不变）；
+ *     一行一钮（ere 的按钮独占一行，两条 UI 结论的排版近似；功能面
+ *     等价——每个可输入项都是按钮，快捷键集合不变；
  *   - %名,18,LEFT% 一类的等宽填充省略：引擎 showAcc 会把按钮正文里的连续
- *     空白折叠成一个空格（PR #30），填充不 survive 渲染；
- *   - 部下总览的怪物行与 [999] 返回改成按钮（#710）：逐层的 waitAnyKey 去掉
+ *     空白折叠成一个空格，填充不 survive 渲染
+ *   - 部下总览的怪物行与 [999] 返回改成按钮：逐层的 waitAnyKey 去掉
  *     （否则早先打印的按钮会被后面的等键禁用），每层的怪物按钮直接排在该层
  *     楼层头与勇者行之后，整屏一次画完（理由与取舍见 print_subordinates 的注释）；
- *   - 按钮 [100] 的状态文案「關閉/開啟」按 #60 归一为简体「关闭/开启」；
+ *   - 按钮 [100] 的状态文案「關閉/開啟」 归一为简体「关闭/开启」
  *   - 局部变量 DISPLAY_FLAG/SELECT_FLAG/DIALOGUE 是跨调用持久的
  *     #DIM（尾部手工复位），ere 侧是函数局部变量，天然复位；
  *   - enemy_exist2 尾部的护卫名单按阶层实参判断，只出在近卫层
@@ -32,7 +32,7 @@
  *     的声明注释。勇者行/护卫行是普通文本行（era.print），字符串层不经
  *     printButton 的正文合并；实机上 HTML 默认换行规则仍会折叠连续半角
  *     空格、列对齐不成立——全项目共有的表现层差异（page-invasion.js 文件
- *     头同款结论，#535 实测；比对工具两侧同款归一化），不在这张工单处理；
+ *     头同款结论，实测；比对工具两侧同款归一化，不在本实现处理
  *   - KAI_LIST = RESULT 是死写（写后无人读），省略。
  */
 
@@ -48,8 +48,8 @@ const {
   monster_setup,
   monstername,
 } = require('#/system/dungeon/monster-data');
-// MAX_NAME_LEN 的量尺与 `%,N,LEFT%` 等价物（#/utils/display-width，#390
-// 提取为公共模块）
+// MAX_NAME_LEN 的量尺与 `%,N,LEFT%` 等价物（#/utils/display-width
+// 提取为公共模块
 const {
   display_width,
   pad_display,
@@ -100,15 +100,15 @@ const INFO_BACK_KEY = 999;
 /**
  * enemy_exist2 的 `#DIM MAX_NAME_LEN = 0`：函数级静态量，
  * 初值只在程序开始时生效一次，跨调用保留；`MAX(STRLENS(…),
- * 2 格）一直决定之后所有调用的补齐宽度，勇者行与护卫行
+ * 2 格一直决定之后所有调用的补齐宽度，勇者行与护卫行
  * 共用。ere 用模块级变量实现即得同语义（模块只加载一次）。
- * **读档或回标题时这类静态量是否被清空未核实**（#563；与 #565 对
- * CHAR_MAKE 静态量的处理一致），ere 按「不清」实现——测试夹具逐用例
+ * **读档或回标题时这类静态量是否被清空未核实**（对
+ * CHAR_MAKE 静态量的处理一致，ere 按「不清」实现——测试夹具逐用例
  * purge_ere_cache，两边的差异只出现在跨存档的长会话里，且只影响排版。
  */
 let max_name_len = 0;
 
-/** FLAG:N 读：未声明下标 undefined → 0（#13） */
+/** FLAG:N 读：未声明下标 undefined → 0*/
 function flag_get(i) {
   return era_flag.get(i) || 0;
 }
@@ -132,7 +132,7 @@ function cflag_get(cid, i) {
  * enemy_compare（#FUNCTION）：部下列表的排序比较器。
  *
  * 键序（依次）：所在阶层（CFLAG:x:501，低层靠前）→ 状态类（勇者奴隶的
- * 队长 / 迎击者本体）→ 队伍攻略度（CFLAG:x:502）→ 队长优先 → 队员次序
+ * 队长 / 迎击者本体）→ 队伍攻略度（CFLAG:x:502→ 队长优先 → 队员次序
  * （CFLAG:x:531）。
  *
  * @param {number} a 角色 a
@@ -140,7 +140,6 @@ function cflag_get(cid, i) {
  * @returns {number} -1 / 0 / 1（a 排前 / 同位 / b 排前）
  */
 function enemy_compare(a, b) {
-  // SIF ARG == ARG:1 → RETURNF 0
   if (a === b) {
     return 0;
   }
@@ -149,7 +148,7 @@ function enemy_compare(a, b) {
     return cflag_get(a, 501) < cflag_get(b, 501) ? -1 : 1;
   }
   // 状态归类：迎击中（CFLAG:1 == 3）且勇者(T)配下（CFLAG:500 == 4，
-  // 即战斗状态的勇者(T)配下列）视为「潜入中 2」，其余取 CFLAG:1 原值
+  // 即战斗状态的勇者(T)配下列视为「潜入中 2」，其余取 CFLAG:1 原值
   const state_a =
     cflag_get(a, 1) === 3 && cflag_get(a, 500) === 4 ? 2 : cflag_get(a, 1);
   const state_b =
@@ -189,10 +188,10 @@ function enemy_compare(a, b) {
  * 排序经 enemy_compare 插入。纯输出、不输入。
  *
  * 首行空行：调用方进入本函数时行已经落了（show_floor 与
- * dungeon_info2 的 $PRINT 段都在 CALL 前 DRAWLINE/PRINTL），所以第一支队伍
+ * dungeon_info2 的 $PRINT 段都在 CALL 前 DRAWLINE/PRINTL，所以第一支队伍
  * 前的 `PRINTL` 落出一个空行；没有队伍时不执行，同一个空行由
- * 尾部的 `PRINTL` 落出。#615 起按这两个分支分开写（此前固定先落
- * 一个空行，两处的行数相同但代码结构对不上）。
+ * 尾部的 `PRINTL` 落出。按这两个分支分开写（此前固定先落
+ * 一个空行，两处的行数相同但代码结构对不上。
  *
  * **护卫名单只出在近卫层**：判断条件是阶层实参 `floor == 10`，
  * 1-9 层一律不追加。
@@ -220,18 +219,18 @@ async function enemy_exist2(floor) {
     // 不在侵攻（2）或迎击（3）就跳过。
     //
     // 原写法还并了一项「勇者素质 221」（读档钩子把它搬去了 EX_TALENT:1，
-    // 所以照抄的这个地址读到的恒是 0）。即使把它指回 ex_talent:1，这一项
+    // 所以照抄的这个地址读到的恒是 0。即使把它指回 ex_talent:1，这一项
     // 也不改变结果：`floor === 10` 在上面已经整轮 continue，于是
     // `(state≠0 ∧ floor=10)` 不可达，剩下的 `(state≠3 ∧ state≠2) ∧ 近卫`
     // 与「非近卫」那半正好互补——两者合起来等于「state 不是 2 也不是 3
     // 就跳过」，与近卫无关。近卫层的名单由护卫行单独打印（读的是
-    // ex_talent:1）。ADR-0008：从未生效的分支不恢复。
+    // ex_talent:1。ADR-0008：从未生效的分支不恢复。
     if (cflag_get(cid, 1) !== 2 && cflag_get(cid, 1) !== 3) {
       continue;
     }
     const name = chara_name(cid);
     // MAX_NAME_LEN = MAX(STRLENS(SAVESTR:L_CHAR), MAX_NAME_LEN)——
-    // STRLENS 按 Shift-JIS 字节计（全角 2），display_width 同尺（#563）
+    // STRLENS 按 Shift-JIS 字节计（全角 2），display_width 同尺
     max_name_len = Math.max(display_width(name), max_name_len);
     // 插入排序（enemy_compare < 0 插前）
     let inserted = false;
@@ -343,13 +342,13 @@ async function enemy_exist2(floor) {
 
 /**
  * 部下状态总览（dungeon_info2 的 $PRINT 块，输入面 [100-199] +
- * [999]）：打印所选区段的楼层头 + 怪物库存 + ENEMY_EXIST2 的勇侧行，等输入。
+ * [999]：打印所选区段的楼层头 + 怪物库存 + ENEMY_EXIST2 的勇侧行，等输入。
  * GOTO PRINT 的重画收在调用方（主循环 continue 触发换屏重画
- * 之前，先经本函数重建画面——每轮绘制前换屏，ADR-0009）。怪物库存行是按钮（#710），
+ * 之前，先经本函数重建画面——每轮绘制前换屏，ADR-0009。怪物库存行是按钮
  * 排在该层楼层头与勇者行之后；逐层 WAIT 已去掉，整屏在输入之前没有等键。
  *
  * @param {number} kai_result 主菜单输入（10-14：总览 / 1-3 层 / 4-6 层 /
- *   7-9 层 / 近卫兵）
+ *   7-9 层 / 近卫兵
  * @returns {Promise<number>} 部下一览的输入结果（100-199 = 选怪物，999 = 返回）
  */
 async function print_subordinates(kai_result) {
@@ -373,11 +372,11 @@ async function print_subordinates(kai_result) {
     }
   }
   // REPEAT 100：怪物槽 Z = 层*10 + 格（A = Z + 100 即 Item.yml 的
-  // 怪物库存段 100-199），每层第一格画楼层头。
+  // 怪物库存段 100-199，每层第一格画楼层头。
   //
-  // #710：怪物行与 [999] 返回改成按钮。原样保留逐层 WAIT 会让早先打印的
+  // 怪物行与 [999] 返回改成按钮。原样保留逐层 WAIT 会让早先打印的
   // 按钮点不动（按钮一旦打印，之后任何一次成功回传都会把它禁用，引擎按
-  // valCount 判定），#710 起把逐层的 waitAnyKey 去掉：整屏一次画完，每层的
+  // valCount 判定，把逐层的 waitAnyKey 去掉：整屏一次画完，每层的
   // 怪物按钮就排在该层楼层头与勇者行之后（版面顺序与原来一致），最后一次
   // 输入之前没有任何等键。代价是不再逐层分页（有意的取舍）；`monster_setup`
   // 返回后的重画同理不再逐层等键。
@@ -406,7 +405,6 @@ async function print_subordinates(kai_result) {
   }
   era.drawLine();
   era.printButton('返回', INFO_BACK_KEY);
-  // INPUT
   return era.input();
 }
 
@@ -415,14 +413,14 @@ async function print_subordinates(kai_result) {
  *
  * 三标签页（DISPLAY_FLAG 0/1/2 = 陷阱/设施/宝物，[900]-[902] 切换）；每页
  * 上半区是 9 层的布置矩阵（选中位图 SELECT_FLAG[0..2]，每层一位，行/列/
- * 单元/全部四类选择），下半区是当前页的库存列表或设施确认对话；尾部
+ * 单元/全部四类选择，下半区是当前页的库存列表或设施确认对话；尾部
  * [10]-[14] 部下总览、[100] 怪物迎击开关、[999] 返回。
  *
  * @returns {Promise<void>} 无返回值消费（CALL 方即主菜单分发）
  */
 async function dungeon_info2() {
   // #DIM 局部（DISPLAY_FLAG/SELECT_FLAG/COMPARE_BIT/DIALOGUE——旧
-  // 引擎里跨调用持久、靠尾部复位，ere 侧函数局部天然复位）
+  // 引擎里跨调用持久、靠尾部复位，ere 侧函数局部天然复位
   let display_flag = 0;
   const select_flag = [0, 0, 0];
   // DIALOGUE[0] = 选中的设施号（0 = 通路）；DIALOGUE[1] = 对话状态
@@ -432,7 +430,7 @@ async function dungeon_info2() {
     // CUSTOMDRAWLINE =（等号线）
     era.drawLine({ isSolid: true });
     // FONTBOLD + 三枚标签页按钮（未选中的调暗；▌ 前缀归 menu_button。
-    // FONTBOLD 的加粗无 printButton 通道，省略）
+    // FONTBOLD 的加粗无 printButton 通道，省略
     menu_button('陷 阱', TAB_TRAPS_KEY, display_flag !== 0);
     menu_button('设 施', TAB_FACILITIES_KEY, display_flag !== 1);
     menu_button('戒 指', TAB_TREASURES_KEY, display_flag !== 2);
@@ -612,9 +610,9 @@ async function dungeon_info2() {
     era.printButton('7～9层', FLOOR_7_9_KEY);
     era.printButton('近卫兵', GUARDS_KEY);
     // PRINTPLAIN 显示部下（尾部全角空格填充只服务对齐，ere 版式
-    // 已不同，取语义文本）
+    // 已不同，取语义文本
     era.print('显示部下');
-    // [100]怪物迎击 现在开启/关闭（FLAG:5 位 4 toggle；#60 归一简体）
+    // [100]怪物迎击 现在开启/关闭（FLAG:5 位 4 toggle；归一简体）
     era.printButton(
       `怪物迎击\u3000现在：${(flag_get(5) & 16) !== 0 ? '关闭' : '开启'}`,
       INTERCEPT_TOGGLE_KEY,
@@ -807,7 +805,7 @@ async function dungeon_info2() {
           continue;
         }
         // [999] 返回（或其它值——INPUT 后只判 100-199，其余落空回到
-        // 主循环 CONTINUE）
+        // 主循环 CONTINUE
         break;
       }
     }

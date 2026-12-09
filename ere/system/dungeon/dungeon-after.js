@@ -1,40 +1,38 @@
 /**
- * @file 迷宫战果结算（issue #179，阶段 3 H10）：dungeon_after 与奖惩两分支。
+ * @file 迷宫战果结算：dungeon_after 与奖惩两分支。
  *
  * 调用点：ere/system/turnend-settle.js 结算主循环（全角色每回合；随这张
- * 工单接入）。
  *
- * 说明（有意偏离，均注明依据）：
  *   - 经全局 A 传角色（CFLAG:A:1 / SAVESTR:A / EXP:A:N）的做法改为 ere
- *     侧显式传参 cid（#5 决议第六条）；RESULT（INPUT 的输入值）改局部变量；
+ *     侧显式传参 cid；RESULT（INPUT 的输入值）改局部变量
  *   - SAVESTR:A → chara_name（CONTEXT.md「称呼」：本作 SAVESTR:x = 名前）；
- *   - 奖惩两分支的选项菜单（三行、九项）自 #572 起
- *     升格为 `era.printButton`（PR #53 通则，正文不写 [编号] 前缀）。
- *     **#180 的纯文本先例不适用于此处**：那一条针对的是「WAIT 夹在选项
+ *   - 奖惩两分支的选项菜单（三行、九项）
+ *     升格为 `era.printButton`（正文不写 [编号] 前缀）。
+ *     **的纯文本先例不适用于此处**：那一条针对的是「WAIT 夹在选项
  *     之间」的界面（page-dungeon-info2.js 的逐层 WAIT），按钮会在后续回传
  *     时被清出白名单/禁用；本文件两处的 WAIT 都在菜单**之前**
  *     （gohoubi 与 osioski；选项与紧跟的 INPUT 成对），选项打印后紧接
- *     一次 `era.input()`，中途没有
+ *     一次 `era.input`，中途没有
  *     成功回传，按钮照常可点（引擎 app.asar 的 returnFromButton /
- *     getButtonObject 与 valCount 三处机制，逐字见 #180、#572 的核对）。
- *     原先「RESULT < 0 或 >= 上界就重问」的循环已删除（#953）：白名单就是
+ *     getButtonObject 与 valCount 三处机制，逐字、的核对。
+ *     原先「RESULT < 0 或 >= 上界就重问」的循环已删除：白名单就是
  *     本轮打印的那几枚按钮，越界值引擎当场拒收，重问支没有受理面；
  *   - ABL/EXP 走门面（chara 域：顺从/欲望/私处感觉/肛门感觉/露出癖/抖M
  *     气质；dungeon 域：私处/肛门/绝顶/性交/自慰/调教自慰/精液/口交/私处
- *     扩张/肛门扩张/兽奸/药物经验）；EXP:23（爱情）/EXP:81（勋章）无门面
- *     字段，裸寻址 + 注释；JUEL 表无所有权产物（#70），读写均裸寻址；
- *   - **TFLAG:18 改经 choice 参数链内传递**（这张工单的结论）：各分支开头
+ *     扩张/肛门扩张/兽奸/药物经验）；EXP:23（爱情）/EXP:81（勋章无门面
+ *     字段，裸寻址 + 注释；JUEL 表无所有权产物，读写均裸寻址
+ *   - **TFLAG:18 改经 choice 参数链内传递**：各分支开头
  *     `TFLAG:18 = N` 的 N 与 INPUT 的 RESULT 同值，唯一读者是同链的口上
  *     分发（读 TFLAG:18 选台词）——ere 引擎的 tflag 桶 beginTrain 建 /
  *     endTrain 删，当时的结论是「调教外（EVENTTURNEND）写 `tflag:18` 落进
  *     引擎缺省处理分支、era.error 且丢失」（engine-bundle 驱动 setVar 的
- *     探针实证，结论全文见 ere/kojo/kojo-dungeon-after.js 文件头）。故
+ *     探针，结论全文见 ere/kojo/kojo-dungeon-after.js 文件头。故
  *     result 直接作为第二参传给口上分发，各分支的赋值行不落、序号值
  *     原样透传；
  *     TFLAG:18 的调教期语义（足コキ / SYSTEM_SOURCE）不受影响——那
  *     些调用点桶在场，仍走 era.set。
- *     **#508 补记**：本链唯一的调用点（turnend-settle.js:163）
- *     自 #508 起落在回合结算开出的调教窗口内——`tflag:18` 在该语境下已能
+ *     **补记**：本链唯一的调用点（turnend-settle.js:163）
+ *     落在回合结算开出的调教窗口内——`tflag:18` 在该语境下已能
  *     落值，「窗口外写不落」不再是本链的现状描述。参数链保持不动：已实现、
  *     与 era.set 等价（值同、读者同），不因窗口出现回头改；后续若有人
  *     想恢复直写，注意口上侧读的是 choice 参数、不读 tflag:18；
@@ -45,8 +43,8 @@
  *     （dungeon-trap.js 先例）；
  *   - osioski 的 ELSEIF RESULT == 9 是死分支——输入循环
  *     保留结构，不另登记；
- *   - 文本的繁/日字按 #60 归一为简体（経験→经验、糞→粪、終→终、
- *     給→给、頭→头、呑→吞、幇→帮、説→说、帯→带、浄→净），玩家可见
+ *   - 文本的繁/日字 归一为简体（経験→经验、糞→粪、終→终
+ *     給→给、頭→头、呑→吞、幇→帮、説→说、帯→带、浄→净，玩家可见
  *     文本一律简体的有意识偏离。
  */
 
@@ -115,24 +113,24 @@ function osioski_reward_levels(cid) {
  *
  * 三选（[0] 应份 / [1] 勋章 / [2] 承诺之物），第三选按该奴隶要求的奖赏
  * 种类（CFLAG:x:504）分十档：0 金币（金库不足回落否定）/ 1-3 兽奸（犬・
- * 豚・馬）/ 4 接吻 / 5 性交 / 6 精液 / 7 乱交 / 8 饮尿 / 9 童贞狩。
+ * 豚・馬/ 4 接吻 / 5 性交 / 6 精液 / 7 乱交 / 8 饮尿 / 9 童贞狩。
  * 兽奸・性交・乱交・童贞狩按身体（处女或男人 → 肛门，否则私处；性交与
- * 童贞狩按私处/肛门感觉高低）分两分支，各自加算 JUEL 点数与 EXP 经验。
+ * 童贞狩按私处/肛门感觉高低分两分支，各自加算 JUEL 点数与 EXP 经验。
  * 每档结算中段 CALL gohoubi_after_koujo（口上分发，ere/kojo/
- * kojo-dungeon-after.js；未移植的性格不发一言）。
+ * kojo-dungeon-after.js；未实现的性格不发一言。
  *
  * @param {number} cid 角色 ID
  * @returns {Promise<void>} 无显式返回
  */
 async function gohoubi(cid) {
   const name = chara_name(cid);
-  era.println(); // PRINTL
+  era.println();
   era.print(`${name}打倒了勇者，凯旋而归，来到你的身边，`);
   await era.waitAnyKey();
   era.print(`请赐予${name}奖励。`);
   await era.waitAnyKey();
 
-  // 选项菜单——三行选项升格为按钮（理由见文件头，#572）
+  // 选项菜单——三行选项升格为按钮（理由见文件头）
   era.printButton('这是你应份的', 0);
   era.printButton('授予勋章', 1);
   era.printButton('赐予承诺的东西', 2);
@@ -508,7 +506,7 @@ async function gohoubi(cid) {
  * osioski：惩罚分支——败北奴隶的处罚。
  *
  * 九选（[0] 不做 / [1] 电椅 / [2] 当街自慰 / [3] 当街脱粪 / [4] 鞭 /
- * [5] 小便器 / [6] 打扫厕所 / [7] 不给吃饭 / [8] 媚药放置），部分选项按
+ * [5] 小便器 / [6] 打扫厕所 / [7] 不给吃饭 / [8] 媚药放置，部分选项按
  * 素质/能力分两分支（抖M气质・露出癖・受虐狂/淫乱），各自加算 JUEL 点数与
  * EXP 经验。每档结算中段 CALL osioski_koujo（口上分发，同上）。
  *
@@ -517,7 +515,7 @@ async function gohoubi(cid) {
  */
 async function osioski(cid) {
   const name = chara_name(cid);
-  era.println(); // PRINTL
+  era.println();
   era.print(`${name}没有发现勇者（或者是输了），失败而归`);
   await era.waitAnyKey();
   era.print(`要处罚${name}吗？`);
@@ -525,7 +523,7 @@ async function osioski(cid) {
 
   // 选项菜单（PRINT/PRINTL 三行拼行的纯文本，升格为按钮后
   // 按按钮平铺逐行渲染；行尾用于列对齐的全角空格随之失去意义，
-  // 不保留）
+  // 不保留
   era.printButton('什么也不做', 0);
   era.printButton('低压电椅刑', 1);
   era.printButton('当街自慰刑', 2);

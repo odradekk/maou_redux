@@ -1,22 +1,20 @@
 /**
- * @file 升级结算（issue #179，阶段 3 H10）：lvup 与 st_up 真身。
+ * @file 升级结算：lvup 与 st_up 真身。
  *
- * 调用点（全部随这张工单接入）：
  *   - ere/system/turnend-settle.js 结算主循环（防护判断 SIF CFLAG:A:1 != 2——
- *     侵攻中的勇者不升级，保留在调用方）；
+ *     侵攻中的勇者不升级，保留在调用方；
  *   - 同文件魔王结算（CALL lvup, 0——战斗日志 WAIT 之后）；
  *   - ere/system/chara/chara-init.js 等级段（按等级
- *     逐级 CALL st_up + 等级复位 + HP/气力拉满到上限）。
+ *     逐级 CALL st_up + 等级复位 + HP/气力拉满到上限。
  *
- * 说明（有意偏离，均注明依据）：
  *   - 经验曲线的注释失真：注释写「魔王必要经验值 = LV * 100 + 10」而
  *     代码是 LOCAL:0 = CFLAG:9 * 10 + 10（LV * 10 + 10）。以代码为准，
  *     注释保留并在此指明——曲线按代码；
  *   - NAME:MASTER / SAVESTR:ARG 都承载名前（CONTEXT.md「称呼」：本作把
- *     SAVESTR:x 赋成 %NAME:x%，两者同值），统一 chara_name（#5 决议）；
- *   - ere 无全局 RAND 序列（#117 决议），st_up 的六处掷骰经注入 rand_n
+ *     SAVESTR:x 赋成 %NAME:x%，两者同值，统一 chara_name
+ *   - ere 无全局 RAND 序列，st_up 的六处掷骰经注入 rand_n
  *     掷出（缺省 Math.random；turnend 调用点不注入——结算循环的随机量
- *     本就逐回合独立，测试经模块替换注入）；
+ *     本就逐回合独立，测试经模块替换注入；
  *   - CFLAG:9（等级）无门面字段，裸寻址 + 注释（page-info-exp.js 先例）；
  *     CFLAG:13/14 走 chara 门面「基础攻击/基础防御」，EXP:80 走 dungeon
  *     门面「战斗经验」；
@@ -36,14 +34,14 @@ const { chara_name } = require('#/utils/callname-utils');
  *
  * 等级 +1、基础攻击/防御各 +1，再按掷骰与种族素质补正（RAND:2 二选一、
  * DAY >= 100 与战术/肌肉型素质各补 RAND:3 / RAND:2、竜族/矮人/史莱姆/
- * 触手各族补正），最后体力/气力上限各 +10。
+ * 触手各族补正，最后体力/气力上限各 +10。
  *
  * @param {number} cid 角色 ID
  * @param {(n: number) => number} [rand] RAND:N 的随机源（缺省均匀随机）
  * @returns {number} 0（恒 return 0；调用方不读）
  */
 function st_up(cid, rand = default_rand) {
-  // 等级与攻防各 +1（CFLAG:9 / :13 / :14，后两者走门面）
+  // 等级与攻防各 +1（CFLAG:9 /:13 /:14，后两者走门面）
   const lv = EraChara.get(cid).cflag.level + 1; // CFLAG:9（读点裸寻址）
   EraChara.get(cid).cflag.level = lv; // CFLAG:9 写点走门面（chara 域属主）
   EraChara.get(cid).cflag.base_attack += 1; // CFLAG:13

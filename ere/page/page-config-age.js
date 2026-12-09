@@ -1,30 +1,30 @@
 /**
- * @file 设置页的年龄/三围子菜单与种族年龄编辑器（issue #547）。
+ * @file 设置页的年龄/三围子菜单与种族年龄编辑器。
  *
- * 两个配置界面段（年龄/三围开关、种族年龄编辑）自 chara-body 域拆到本文件（chara-body.js 只承载生成算法）；编辑对象是同一张种族年龄表（FLAG:26/27 的数组承载，#105 决议四），读写经 game.chara.种族年龄设定_0/1 门面（#71）。
+ * 两个配置界面段（年龄/三围开关、种族年龄编辑）自 chara-body 域拆到本文件（chara-body.js 只承载生成算法）；编辑对象是同一张种族年龄表（FLAG:26/27 的数组承载，四），读写经 game.chara.种族年龄设定_0/1 门面。
  *
  * 四类有意取舍（前两类沿 page-config.js 文件头的既有结论）：
  *
  * - 颜色不镜像：当前档高亮（0,255,80）、次要说明（40,128,255）、无效选项
  *   灰字（112,112,112）都是纯视觉状态；可读信息由 ON/OFF 文字与当前档
  *   说明行承载，不静默丢弃。
- * - 按钮独占一行 + 引擎自动加 [n] 前缀（PR #30）：一行多个按钮的数字
+ * - 按钮独占一行 + 引擎自动加 [n] 前缀：一行多个按钮的数字
  *   网格、PRINT 后接 PRINTFORM 的行内拼接（如「■ 种族 […] 的年龄设定：」
- *   与档位说明同行）全部竖排；按钮正文不手写 [n] 前缀，编号列的
+ *   与档位说明同行全部竖排；按钮正文不手写 [n] 前缀，编号列的
  *   `[-]`/`[1]` 视觉态（依赖项关闭时编号显示为 -）随之不镜像——按钮编号
  *   恒显示真实值，输入语义不变（自由键入也收 1）。
  * - [9] 详细设定仅位 13 开时打印，自由键入在位 13
- *   关时仍可达（IF RESULT == 9 不查位 13）；ere 的按钮白名单（#130）在未
+ *   关时仍可达（IF RESULT == 9 不查位 13）；ere 的按钮白名单在未
  *   打印时拒收 9——隐藏分支不可达，与 [22] 男冒险者许可的既有结论同款。
  * - 「无匹配档（cla≥5）时 PRINT 缓冲接到下一行」无法
  *   镜像（ere 引擎每次 print 即一行）：说明行与 17 岁预览行分开打印，
  *   cla≥5 时各自打短行。
- * - **档位网格与说明行的按钮正文对不齐（已知差异，#577 普查登记）。** 这些
+ * - **档位网格与说明行的按钮正文对不齐（已知差异，普查登记）。** 这些
  *   正文用 `pad_display` / `pad_left` 排成表格，但引擎渲染层的按钮行构造器
  *   对正文做 `/\s+/g → ' '`（JS 的 `\s` 连 U+00A0 一起匹配，见 CONTEXT.md
- *   的「输出 API 的排版与对齐」），任何空白补位都会被压成一格——#577 之前
+ *   的「输出 API 的排版与对齐」，任何空白补位都会被压成一格——之前
  *   用半角空格补位也是同一结果，实机表现不变。要真正对齐得改用
- *   `printMultiColumns` 的列宽（按钮格 + 文本格），不在本工单范围。
+ *   `printMultiColumns` 的列宽（钮格 + 文本格），不在范围。
  *
  * 三个选择循环每轮绘制前换屏（ADR-0009）：画面上只有当前这一屏。
  * 三条既有怪癖（行为被用例钉住，不改）：
@@ -78,14 +78,14 @@ const RACE_NAMES = [
 
 /**
  * 种族年龄表默认值（FLAG:26 = 232015325431115011 / FLAG:27 = 001001 的
- * 数组承载，#105 决议四；与 ere/event/event-first.js 的开局播种同源）。
+ * 数组承载，四；与 ere/event/event-first.js 的开局播种同源。
  */
 const RACE_DEFAULT_0 = [11, 115, 431, 325, 15, 232];
 const RACE_DEFAULT_1 = [1, 1];
 
 /**
  * 年龄设定主菜单的固定键：返回 [100]、详细设定 [9]（只在「使用不同种族的
- * 年龄设定」打开时印）、使用默认 [98]、重新设定 [99]。0-3 是四个开关行，
+ * 年龄设定」打开时印、使用默认 [98]、重新设定 [99]。0-3 是四个开关行，
  * 编号即行序，不设常量。
  */
 const AGE_BACK_KEY = 100;
@@ -120,8 +120,8 @@ function seed_race_defaults() {
 
 /**
  * 顶层表格一行的两段文案。返回 null = 该档无文案（空
- * ELSE，PRINT_STR 残留前值——由调用方保留）。
- * @returns {[string, string] | null} [设定说明, 相当于人类 17 岁的年龄]
+ * ELSE，PRINT_STR 残留前值——由调用方保留。
+ * @returns {[string, string] | null} [设定说明,相当于人类 17 岁的年龄]
  */
 function table_texts(cla, deg, num) {
   const cap = num * 10 ** deg;
@@ -162,7 +162,7 @@ function table_texts(cla, deg, num) {
  * 编辑循环的当前档说明与 17 岁换算预览。入参 SET_VAR 是
  * 六元组 [0:方法, 1:整数倍档, 2:小数位, 3:随机下限档, 4:上限数量级, 5:上限位]。
  * 说明无匹配档时为空串（不打印该行）；预览行总有值（内层 ELSE 无条件）。
- * @returns {[string, string]} [档位说明, 预览年龄（17 岁换算或随机区间）]
+ * @returns {[string, string]} [档位说明,预览年龄（17 岁换算或随机区间）]
  */
 function edit_texts(sv) {
   const cap0 = sv[2] * 10 ** sv[1];
@@ -199,7 +199,7 @@ function edit_texts(sv) {
 /** [98]/[99] 共用的确认页，返回是否确认 */
 async function confirm_reset(prompt) {
   // 的三条 PRINTL（正文 / 确认吗？ / 空行）各是一次 print——正文里
-  // 不自带 `\n`：era.print 已经自成一行，再写尾换行只会多出一个显示行（#615）
+  // 不自带 `\n`：era.print 已经自成一行，再写尾换行只会多出一个显示行
   era.print(prompt);
   era.print('确认吗？');
   era.println(); // 第三条 PRINTL：真空行（上一行已由第二条收行）
@@ -306,7 +306,7 @@ async function config_age_setting(rand = default_rand) {
 /**
  * race_config：8 个种族的年龄换算档位编辑器（FLAG:26/27 的
  * 读写界面）。结构是两层循环：顶层表格 + 编辑循环（回表顶 /
- * 输入循环用 labeled continue 镜像）。
+ * 输入循环用 labeled continue 镜像。
  *
  * @param {(n: number) => number} [rand] RAND:N 随机源（[99] 重算用）
  * @returns {Promise<number>} 恒 0
@@ -327,10 +327,10 @@ async function race_config(rand = default_rand) {
     // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
     await change_screen();
     // 表头与八种族行（[n] 前缀由引擎加，正文 = 种族名 + 36 列
-    // 左对齐的档位说明 + 换算年龄；cla≥5 的行保留前一行的文案，见文件头）
+    // 左对齐的档位说明 + 换算年龄；cla≥5 的行保留前一行的文案，见文件头
     // 表头是 PRINTFORM 与 PRINTFORML 拼出的一条显示行（中间夹的
-    // SETCOLOR/RESETCOLOR 只给后一段上色，颜色不镜像见文件头），ere 一次 print
-    // 落行即可，正文不带尾换行（#615）
+    // SETCOLOR/RESETCOLOR 只给后一段上色，颜色不镜像见文件头，ere 一次 print
+    // 落行即可，正文不带尾换行
     era.print(
       '　　 种族　　　　设定　　　　　　　　　　　　　　　相当于人类17岁的年龄',
     );
@@ -387,8 +387,8 @@ async function race_config(rand = default_rand) {
         await change_screen();
         // 编辑头：重画前空行（DO 首拍的 PRINTL）+ 种族名 + 当前档
         // 说明 + 17 岁换算预览。说明与预览各是一条显示行（各自带
-        // 收尾 PRINTFORML；预览行前的 SETCOLOR 同理不镜像），
-        // 两条 print 都不带尾换行（#615）
+        // 收尾 PRINTFORML；预览行前的 SETCOLOR 同理不镜像，
+        // 两条 print 都不带尾换行
         const [edit_desc, edit_age] = edit_texts(sv);
         era.println(); // 的空行（重画首拍）
         era.print(`■ 种族 [${RACE_NAMES[result]}] 的年龄设定：${edit_desc}`);
@@ -423,7 +423,7 @@ async function race_config(rand = default_rand) {
           }
         } else if (dis_flag > 1) {
           // 随机档：下限三钮 + 上限 21..50 中 %10 ∈ 1-5
-          // 各是一条 PRINTL 收行的标签行，正文不带尾换行（#615）
+          // 各是一条 PRINTL 收行的标签行，正文不带尾换行
           era.print('　　■ 下限');
           era.printButton('0 岁', AGE_LOWER_ZERO);
           era.printButton('上限的1 / 2', AGE_LOWER_HALF);
@@ -446,7 +446,7 @@ async function race_config(rand = default_rand) {
         era.printButton('返回', 100);
 
         // 编辑输入（$INPUT_LOOP2 的无效输入重试在 ere 不可达：
-        // era.input 只回已打印按钮的编号）
+        // era.input 只回已打印按钮的编号
         const sub = await era.input();
         if (sub >= 0 && sub < 100 && (sub % 10 !== 0 || dis_flag === 1)) {
           // 数值选择

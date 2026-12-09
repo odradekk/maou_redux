@@ -266,7 +266,7 @@ export default [
   make(
     9432,
     '触手生物 扣款 50000 改 50001',
-    '  pay(50000);\n  await era.waitAnyKey(); // WAIT',
+    '  pay(50000);\n  await era.waitAnyKey();',
     '  pay(50001);\n  await era.waitAnyKey(); // WAIT',
     'BOUGT_TENTACLES：扣掉 50000 点',
   ),
@@ -522,7 +522,7 @@ export default [
   make(
     9468,
     'GIVEN_HUMAN_LIFE 的 `EXP <= 0` 改 `< 0`（没勋章也放行）',
-    "  if (exp_of(MASTER, 81) <= 0) {\n    era.print('人的生命是金钱无法购买的……'); // PRINTW",
+    "  if (exp_of(MASTER, 81) <= 0) {\n    era.print('人的生命是金钱无法购买的……');",
     "  if (exp_of(MASTER, 81) < 0) {\n    era.print('人的生命是金钱无法购买的……'); // PRINTW",
     'EXP:MASTER:81 <= 0 时的提示',
   ),
@@ -619,7 +619,7 @@ export default [
   make(
     11872,
     'LABO_PAGE4 的真空行删除（这里的 PRINTL 是独立的一行，不是收尾）',
-    "  era.print(''); // PRINTL\n  era.print('□洗脑 （助手用）');",
+    "  era.print('');\n  era.print('□洗脑 （助手用）');",
     "  // 变异：:272 的真空行删除\n  era.print('□洗脑 （助手用）');",
     '独立 PRINTL 仍是一个真空行',
   ),
@@ -799,12 +799,7 @@ export default [
   {
     desc: 'M14511 penis_remodel 尾段等键删除（改造播报未读就被清）',
     file: 'ere/page/page-shop-labo.js',
-    find: `  // 改造播报在回选人屏前经按键确认（ADR-0009）
-  await era.waitAnyKey();
-  return 1;
-}
-
-// ————————————————————————————————————————————————`,
+    find: '  // 改造播报在回选人屏前经按键确认（ADR-0009）\n  await era.waitAnyKey();\n  return 1;\n}\n\n// ————————————————————————',
     replace: `  // 改造播报在回选人屏前经按键确认（ADR-0009）
   return 1;
 }
@@ -948,7 +943,7 @@ export default [
   make(
     16505,
     'ST_UP_LABO 数量输入的 rule 放行非数字（.* 取代 [0-9]+）',
-    '    const times = await era.input({ rule: COUNT_RULE }); // INPUT',
+    '    const times = await era.input({ rule: COUNT_RULE });',
     "    const times = await era.input({ rule: '.*' }); // 变异：非数字放行",
     '次数 \"abc\" 被 rule 拦下',
   ),

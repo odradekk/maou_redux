@@ -1,48 +1,47 @@
 /**
- * @file 地城日常的部下日程（issue #179，阶段 3 H10）。
+ * @file 地城日常的部下日程。
  *
  * 调用点：
  *   - display_dungeon_daily ← ere/page/page-main-menu.js 的
  *     draw_dungeon_daily 尾部（已接入）；
  *   - cal_dungeon_daily **无调用方**（ere 里定义之外零引用，
- *     与 display_dungeon_daily 尾部也无调用关系）——保留函数体、
+ *     与 display_dungeon_daily 尾部也无调用关系——保留函数体、
  *     同样不接入，落这里防遗失（无调用点即不产生占位输出）。
  *
  * == 真实输出面（大半输出是死代码） ==
  *
  * display_dungeon_daily 是未完成的函数（首行即 "Space for further
- * docuement"，紧随的区间注释对着五档空壳）。逐段核对：
+ * docuement"，紧随的区间注释对着五档空壳。逐段核对：
  *   - 奴隶日常：扫描空闲（CFLAG:x:1 == 0）且爱慕/淫乱（TALENT
- *     76/85）的角色，随机取一为当日目标——STORAGE 数组 + Testing Purpose
+ *     76/85的角色，随机取一为当日目标——STORAGE 数组 + Testing Purpose
  *     调试输出三行，**活代码**；
  *   - 显示段：目标名 + 类型标签（女儿/魔物娘/性格素质名/EX 素质
- *     名）+ 日常类型（爱慕日常/淫乱日常）一行，**活代码**；
+ *     名）+ 日常类型（爱慕日常/淫乱日常一行，**活代码**；
  *   - 怪物日常：TEMP = RAND(49) 经 SELECTCASE 映射到 100-193，
  *     （SELECTCASE 映射后），此后五档 EX_FLAG:99 区间的内层 IF TEMP == 0..44（共
- *     225 个分支）**全部是空 PRINTFORML，且 TEMP >= 100 恒不命中**——
+ *     225 个分支**全部是空 PRINTFORML，且 TEMP >= 100 恒不命中**——
  *     段内零输出。唯一可观测效果是消耗一次随机数，保留这次随机数消费
  *     （可观测行为）、不落 225 个空分支（dungeon-trap.js 对 D:1 死变量的
- *     同款处理：不落变量、注释留痕）；
+ *     同款处理：不落变量、注释留痕；
  *   - 地城日常：TEMP = RAND(20)，五档区间内 IF TEMP == 0..19
  *     必命中其一，命中体是**空 PRINTFORML**——段内恒输出一个空行。
  *     归约为「消耗一次随机数 + 一个空行」；
  *   - cal_dungeon_daily：威望（EX_FLAG:99）钳上界 100 后每日 -2。
  *
- * 移植说明（有意偏离，均注明依据）：
  *   - SAVESTR:DAILYTARGET → chara_name（CONTEXT.md「称呼」：本作 SAVESTR:x =
- *     名前，等价 callname:x:-1）；
+ *     名前，等价 callname:x:-1；
  *   - REPEAT CHARANUM 以已加入序号迭代，ere 侧按角色 ID 迭代
- *     （era.getAddedCharacters()，turnend-settle.js 同款说明）；
- *     `SIF DAILYTARGET >= CHARANUM` 的越界早退随之按语义移植为「不在已
+ *     （era.getAddedCharacters，turnend-settle.js 同款说明）；
+ *     `SIF DAILYTARGET >= CHARANUM` 的越界早退随之按语义实现为「不在已
  *     加入列表」（page-main-menu.js 的 reset_out_of_range_pointers 同款）；
- *   - ere 无全局 RAND 序列（#117 决议），三次随机消费经注入 rand_n 掷出
+ *   - ere 无全局 RAND 序列，三次随机消费经注入 rand_n 掷出
  *     （缺省 Math.random）；
  *   - EX_TALENTNAME 读取 chara-ex.js 的非存档运行时名字表；若初始化
  *     钩子尚未运行则按空串。EX_TALENT:x:2（女儿）当前
  *     无写入者（chara-ex.js 的八个实现写下标 4/101-104/200/223/777/801/
- *     901），该分支当前不可达，结构保留；
+ *     901，该分支当前不可达，结构保留；
  *   - 文案里的全角空格以 \u3000 转义书写（page-main-menu.js 先例：prettier
- *     会吃字符串里的裸全角空格）。
+ *     会吃字符串里的裸全角空格。
  */
 
 'use strict';
@@ -63,7 +62,7 @@ const { chara_name } = require('#/utils/callname-utils');
  * 目标显示行、地城日常空行（怪物段零输出，文件头）。
  *
  * @param {(n: number) => number} [rand] RAND:N 的随机源（缺省均匀
- *   随机）。消费顺序：目标掷选（有候选时）→ 怪物段 → 地城段
+ *   随机）。消费顺序：目标掷选（有候选时→ 怪物段 → 地城段
  * @returns {number} 0（两处 SIF RETURN 0 与正常落底同为 0）
  */
 function display_dungeon_daily(rand = default_rand) {
@@ -89,10 +88,10 @@ function display_dungeon_daily(rand = default_rand) {
   era.print('Testing Purpose');
   era.print(`${storage.length}`);
 
-  // 有候选 → RAND (STORAGE)（RESULT = [0, n)）+ 1 → 一位下标
+  // 有候选 → RAND (STORAGE)（RESULT = [0, n)+ 1 → 一位下标
   let daily_target = 0; // 无候选时保持 0（DAILYTARGET 初值）
   if (storage.length !== 0) {
-    const picked = rand(storage.length) + 1; // RAND + RESULT++
+    const picked = rand(storage.length) + 1;
     daily_target = storage[picked - 1]; // STORAGE:RESULT（一位下标）
     era.print('Testing Purpose');
     era.print(`${picked}`);
@@ -102,14 +101,14 @@ function display_dungeon_daily(rand = default_rand) {
   // === 显示段 ===
   // DISPLAYCHARA = %SAVESTR:DAILYTARGET%
   let display = chara_name(daily_target);
-  // 越界早退（SIF DAILYTARGET >= CHARANUM → RETURN 0；按语义移植
-  // 为「不在已加入列表」，文件头）
+  // 越界早退（SIF DAILYTARGET >= CHARANUM → RETURN 0；按语义实现
+  // 为「不在已加入列表」，文件头
   if (!added.includes(daily_target)) {
     return 0;
   }
   // 类型标签：EX_TALENT:2 女儿 / TALENT:220 魔物娘（SIF 逐条覆盖）
   // → 命中即跳；否则性格素质 160-180（FOR 含头含尾 160..180，最后命中者
-  // 胜——无 BREAK）→ EX_TALENT 101-199（FOR 101,200 含头不含尾）
+  // 胜——无 BREAK）→ EX_TALENT 101-199（FOR 101,200 含头不含尾
   let locals = '';
   if ((EraChara.get(daily_target).ex_talent.get(2) || 0) !== 0) {
     locals = '女儿';

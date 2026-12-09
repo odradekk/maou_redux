@@ -1,6 +1,6 @@
 /**
- * @file 65 个结局文本段的数据表（issue #404 / N20；数据表落点照
- *     #388 的 CHARA_NAME_INIT 先例，不为每个段写一个函数）。
+ * @file 65 个结局文本段的数据表（/；数据表落点照
+ *的 CHARA_NAME_INIT 先例，不为每个段写一个函数。
  *
  * 这 65 段是同一形状的结局文本段，只经「按族号与小节键查表」
  * 到达（ere/system/ending/endcheck.js 的 END_FAMILY 分派循环）——按字面
@@ -13,55 +13,54 @@
  *
  * 步词表（steps 顺序执行；`if`/`ask` 递归）：
  *   ['d']                          DRAWLINE
- *   ['l', 文本]                    PRINTL / PRINTFORML / PRINTFORM（打印）
- *   ['w', 文本]                    PRINTW / PRINTFORMW（打印 + 读键）
- *   ['btn', [[编号, 正文], …]]      选项按钮（打印，不等键）。正文不写 [编号]，
+ *   ['l',文本]                    PRINTL / PRINTFORML / PRINTFORM（打印）
+ *   ['w',文本]                    PRINTW / PRINTFORMW（打印 + 读键）
+ *   ['btn', [[编号,正文], …]]      选项按钮（打印，不等键）。正文不写 [编号]，
  *                                  前缀由引擎按 showAcc 拼；按钮前的最后一次
  *                                  等键由上一行承担（等键会清空按钮白名单）
  *   ['f']                          FORCEWAIT（读键）
  *   ['align', 'center'|'left']     ALIGNMENT 系（era.setAlign）
- *   ['exflag', 序号, 增量]          EX_FLAG:序号 += 增量
- *   ['exflag_set', 序号, 值]        EX_FLAG:序号 = 值
- *   ['cflag', cid, 序号, 增量]      CFLAG:cid:序号 += 增量
- *   ['talent', cid, 序号, 值]       TALENT:cid:序号 = 值
- *   ['base', cid, 序号, 增量]
- *   ['exp', cid, 序号, 增量]
+ *   ['exflag',序号,增量]          EX_FLAG:序号 += 增量
+ *   ['exflag_set',序号,值]        EX_FLAG:序号 = 值
+ *   ['cflag', cid,序号,增量]      CFLAG:cid:序号 += 增量
+ *   ['talent', cid,序号,值]       TALENT:cid:序号 = 值
+ *   ['base', cid,序号,增量]
+ *   ['exp', cid,序号,增量]
  *   ['inconseq', arg]              菲娅线因果选择（event-ending.js 的 inconseq_select）
- *   ['sub', 小节键]                 同族另一段（END10_12 → 12_1/12_2）
+ *   ['sub',小节键]                 同族另一段（END10_12 → 12_1/12_2）
  *   ['finish']                     结局收尾：EX_FLAG:2801 < 99 时先抬到 90 再 ++
  *   ['leave', cid]                 角色线离队三连（见 ending-family.js）
  *   ['rampage']                    嘉德暴走结算（END10_15，见 ending-family.js）
- *   ['if', 条件, 真支, 假支?]        条件见下
+ *   ['if',条件,真支,假支?]        条件见下
  *   ['ask', {prompt, branches, else?, again?, after?}]  INPUT 分岔
  *
- * 条件词表：['talent_eq', cid, 序号, 值] / ['result_is', 值] /
- *   ['cflag_between', cid, 序号, 下界, 上界]（左闭右开）
+ * 条件词表：['talent_eq', cid,序号,值] / ['result_is',值] /
+ *   ['cflag_between', cid,序号,下界,上界]（左闭右开）
  *
- * 说明（有意偏离与保留的怪癖，逐条注明）：
  *   - `PRINTFORM`（无 L/W 后缀）是「纯打印不换行」，
  *     ere 的 print 模型每次调用落一整行、没有半行输出，故按最接近的整行
  *     处理（['l', …]）。全库只出现在四处「询问 + 选项」的上一行。
  *   - `REDRAW 0/1` 无 ere 对应语义，不镜像（page-dungeon-info2.js 先例）。
  *   - `ALIGNMENT CENTER`/`LEFT` → era.setAlign（END10_54，event-first.js 先例）。
  *   - `%SAVESTR:MASTER%` 由 ending-family.js 的插值换成角色 0 的姓名
- *     （SAVESTR 无引擎通道，#5 决议；本作里 SAVESTR:x = %NAME:x%）。
+ *     （SAVESTR 无引擎通道；本作里 SAVESTR:x = %NAME:x%）。
  *   - `END713` 的段名无下划线，与相邻的 END7_1–END7_22 不一致。本表把该节
- *     登记在节号 `'13'` 下（#649 挪正——分派按线值 / 10 拼节号，13 能命中；
+ *     登记在节号 `'13'` 下（挪正——分派按线值 / 10 拼节号，13 能命中
  *     该节本身是空段，命中后无输出、线值不动，防重播由分派循环的个位检查
- *     承担）。
+ *     承担。
  *   - `G:2 = -1`（END11_4 / END14_4 与天神宫线的同型段）写的是未声明表 G
  *     （全库无声明），是 `FLAG:2` 的笔误——不落任何表（见 ending-family.js
- *     的 leave 步）。
- *   - 族 7 的小节 -1（菲娅线崩坏态的 Bad Ending 占位段）是 #649 用户决定
+ *     的 leave 步。
+ *   - 族 7 的小节 -1（菲娅线崩坏态的 Bad Ending 占位段）是用户决定
  *     的新增内容；正式剧情写好后替换占位文案。
- *   - 文本一律简体（issue #60）：本文件的字面量受 tools/lang-check.js 检查。
+ *   - 文本一律简体：本文件的字面量受 tools/lang-check.js 检查。
  */
 
 const END_SCRIPTS = {
   7: {
     // 菲娅线崩坏态（EX_FLAG:2807 = -10）的 Bad Ending 占位段：分派按线值 / 10
-    // 拼出小节 -1。内容按 #649 用户决定只用占位文案（标题 + 「此处剧情
-    // 尚未做好」），不写剧情；收尾 += 1 置个位（-10 → -9），只播一次、
+    // 拼出小节 -1。内容 用户决定只用占位文案（标题 + 「此处剧情
+    // 尚未做好」），不写剧情；收尾 += 1 置个位（-10 → -9，只播一次、
     // 线值永停 -9。本段是新增内容，没有来源标注。
     '-1': {
       steps: [

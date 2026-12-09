@@ -410,10 +410,7 @@ export default [
   {
     desc: 'M1752 K4 兽奸检查岔路丢失（TEQUIP:89 不再调 DOG_KOJO_4，#235）',
     file: 'ere/kojo/kojo-k4-stoic.js',
-    find: `    if (EraChara.get(target).tequip.get(89)) {
-      await this.dog_kojo(); // CALL DOG_KOJO_4
-      return false;
-    }`,
+    find: '    if (EraChara.get(target).tequip.get(89)) {\n      await this.dog_kojo();\n      return false;\n    }',
     replace: `    if (EraChara.get(target).tequip.get(89)) {
       return false;
     }`,
@@ -437,10 +434,7 @@ export default [
   {
     desc: 'M1754 K4 死斗场检查岔路丢失（TEQUIP:55 不再调 COLOSSEUM_KOJO_4，#235）',
     file: 'ere/kojo/kojo-k4-stoic.js',
-    find: `    if (EraChara.get(target).tequip.get(55)) {
-      await this.colosseum_kojo(); // CALL COLOSSEUM_KOJO_4
-      return false;
-    }`,
+    find: '    if (EraChara.get(target).tequip.get(55)) {\n      await this.colosseum_kojo();\n      return false;\n    }',
     replace: `    if (EraChara.get(target).tequip.get(55)) {
       return false;
     }`,
@@ -794,12 +788,7 @@ export default [
   {
     desc: 'M1664 K1 崩坏检查错格（TALENT:9 改 8）（#232）',
     file: 'ere/kojo/kojo-k1-confident.js',
-    find: `    if (EraChara.get(target).talent.get(9) === 1) {
-      return false;
-    }
-
-    if (EraChara.get(target).tequip.get(89)) {
-      await dog_kojo_1(rand); // CALL DOG_KOJO_1`,
+    find: '    if (EraChara.get(target).talent.get(9) === 1) {\n      return false;\n    }\n\n    if (EraChara.get(target).tequip.get(89)) {\n      await dog_kojo_1(rand);',
     replace: `    if (EraChara.get(target).talent.get(8) === 1) {
       // 变异
       return false;
@@ -829,8 +818,7 @@ export default [
   {
     desc: 'M1666 K1 死斗场检查错位（TEQUIP:55 改 56）（#232）',
     file: 'ere/kojo/kojo-k1-confident.js',
-    find: `    if (EraChara.get(target).tequip.get(55)) {
-      await colosseum_kojo_1(rand); // CALL COLOSSEUM_KOJO_1`,
+    find: '    if (EraChara.get(target).tequip.get(55)) {\n      await colosseum_kojo_1(rand);',
     replace: `    if (EraChara.get(target).tequip.get(56)) {
       // 变异
       await colosseum_kojo_1(rand); // CALL COLOSSEUM_KOJO_1`,
@@ -841,7 +829,7 @@ export default [
   {
     desc: 'M1667 K1 死斗场真身 CALL 删除（COLOSSEUM_KOJO_1 不调）（#232）',
     file: 'ere/kojo/kojo-k1-confident.js',
-    find: '    await colosseum_kojo_1(rand); // CALL COLOSSEUM_KOJO_1',
+    find: '    await colosseum_kojo_1(rand);',
     replace: '    // 变异：死斗场真身不调',
     tests: ['kojo-k1-confident'],
     must_mention: '看到死斗场的热浪',
@@ -850,8 +838,7 @@ export default [
   {
     desc: 'M1668 K1 兽奸检查错位（TEQUIP:89 改 88）（#232）',
     file: 'ere/kojo/kojo-k1-confident.js',
-    find: `    if (EraChara.get(target).tequip.get(89)) {
-      await dog_kojo_1(rand); // CALL DOG_KOJO_1`,
+    find: '    if (EraChara.get(target).tequip.get(89)) {\n      await dog_kojo_1(rand);',
     replace: `    if (EraChara.get(target).tequip.get(88)) {
       // 变异
       await dog_kojo_1(rand); // CALL DOG_KOJO_1`,
@@ -862,7 +849,7 @@ export default [
   {
     desc: 'M1669 K1 兽奸真身 CALL 删除（DOG_KOJO_1 不调）（#232）',
     file: 'ere/kojo/kojo-k1-confident.js',
-    find: '    await dog_kojo_1(rand); // CALL DOG_KOJO_1',
+    find: '    await dog_kojo_1(rand);',
     replace: '    // 变异：兽奸真身不调',
     tests: ['kojo-k1-confident'],
     must_mention: '「讨厌啊！　不要靠过来！」',
@@ -1044,10 +1031,7 @@ export default [
   {
     desc: 'M1689 K1-CONFIDENT 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k1-confident.js',
-    find: `      await sell_maturo_k0(target, {
-        rand,
-        price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0`,
+    find: '      await sell_maturo_k0(target, {\n        rand,\n        price: ctx.sale_price || undefined,\n      });',
     replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
@@ -1361,10 +1345,7 @@ export default [
   {
     desc: 'M1728 K3-NOBLE 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k3-noble.js',
-    find: `      await sell_maturo_k0(target, {
-        rand,
-        price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0`,
+    find: '      await sell_maturo_k0(target, {\n        rand,\n        price: ctx.sale_price || undefined,\n      });',
     replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
@@ -1765,10 +1746,7 @@ export default [
   {
     desc: 'M1784 K6 兽奸检查岔路丢失（TEQUIP:89 不再调 DOG_KOJO_6，#237）',
     file: 'ere/kojo/kojo-k6-wicked.js',
-    find: `    if (EraChara.get(target).tequip.get(89)) {
-      await dog_kojo_6(rand_n); // CALL DOG_KOJO_6
-      return false;
-    }`,
+    find: '    if (EraChara.get(target).tequip.get(89)) {\n      await dog_kojo_6(rand_n);\n      return false;\n    }',
     replace: `    if (EraChara.get(target).tequip.get(89)) {
       return false; // 变异
     }`,
@@ -1779,10 +1757,7 @@ export default [
   {
     desc: 'M1785 K6 死斗场检查岔路丢失（TEQUIP:55 不再调 COLOSSEUM_KOJO_6，#237）',
     file: 'ere/kojo/kojo-k6-wicked.js',
-    find: `    if (EraChara.get(target).tequip.get(55)) {
-      await colosseum_kojo_6(rand_n); // CALL COLOSSEUM_KOJO_6
-      return false;
-    }`,
+    find: '    if (EraChara.get(target).tequip.get(55)) {\n      await colosseum_kojo_6(rand_n);\n      return false;\n    }',
     replace: `    if (EraChara.get(target).tequip.get(55)) {
       return false; // 变异
     }`,
@@ -2495,11 +2470,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2022 K7 头部检查④：TEQUIP:89 不再岔去 DOG_KOJO_7（#238）',
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: `    // 兽奸PLAY中是专用口上——岔去本文件真身
-    if (EraChara.get(target).tequip.get(89)) {
-      await dog_kojo_7(rand_n);
-      return false;
-    }`,
+    find: '    if (EraChara.get(target).tequip.get(89)) {\n      await dog_kojo_7(rand_n);\n     ',
     replace: `    // 兽奸PLAY中是专用口上——岔去本文件真身
     if (false) {  // 变异：兽奸岔出删除
       await dog_kojo_7(rand_n);
@@ -2512,11 +2483,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2023 K7 头部检查⑤：TEQUIP:55 不再岔去 COLOSSEUM_KOJO_7（#238）',
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: `    // 死斗场中是专用口上——岔去本文件真身
-    if (EraChara.get(target).tequip.get(55)) {
-      await colosseum_kojo_7(rand_n);
-      return false;
-    }`,
+    find: '    }\n    if (EraChara.get(target).tequip.get(55)) {\n      await colosseum_kojo_7(rand_n);\n     ',
     replace: `    // 死斗场中是专用口上——岔去本文件真身
     if (false) {  // 变异：死斗场岔出删除
       await colosseum_kojo_7(rand_n);
@@ -2946,10 +2913,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2356 崩坏后二回目以降 CALL K11_KOJO2 丢失（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `  } else if (EraChara.get(target).talent.get(9) == 1) {
-    // 崩坏后（已崩坏，二回目以降）
-    await k11_kojo2(); // CALL K11_KOJO2
-  } else if (assi < 0) {`,
+    find: '  } else if (EraChara.get(target).talent.get(9) == 1) {\n    // 崩坏后（已崩坏，二回目以降）\n    await k11_kojo2();\n  } else if (assi < 0) {',
     replace: `  } else if (EraChara.get(target).talent.get(9) == 1) {
     // 变异：崩坏后 CALL K11_KOJO2 丢失
   } else if (assi < 0) {`,
@@ -2961,10 +2925,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2357 无助手 CALL K11_KOJO2 丢失（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `  } else if (assi < 0) {
-    // 无助手
-    await k11_kojo2(); // CALL K11_KOJO2
-  } else if (EraChara.get(MASTER).talent.get(122) == 0) {`,
+    find: '  } else if (assi < 0) {\n    // 无助手\n    await k11_kojo2();\n  } else if (EraChara.get(MASTER).talent.get(122) == 0) {',
     replace: `  } else if (assi < 0) {
     // 变异：无助手 CALL K11_KOJO2 丢失
   } else if (EraChara.get(MASTER).talent.get(122) == 0) {`,
@@ -2975,10 +2936,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2358 主人非男性 CALL K11_KOJO2 丢失（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `  } else if (EraChara.get(MASTER).talent.get(122) == 0) {
-    // 主人非男性时二回目以降（简易助手口上不适用）
-    await k11_kojo2(); // CALL K11_KOJO2
-  } else if (assi == 17) {`,
+    find: '  } else if (EraChara.get(MASTER).talent.get(122) == 0) {\n    // 主人非男性时二回目以降（简易助手口上不适用）\n    await k11_kojo2();\n  } else if (assi == 17) {',
     replace: `  } else if (EraChara.get(MASTER).talent.get(122) == 0) {
     // 变异：主人非男性 CALL K11_KOJO2 丢失
   } else if (assi == 17) {`,
@@ -2990,10 +2948,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2359 助手非玛奥 CALL K11_KOJO2 丢失（#242）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `  } else {
-    // 口上のある助手が居ない場合（助手非玛奥，或无助手专属口上）
-    await k11_kojo2(); // CALL K11_KOJO2
-  }`,
+    find: '  } else {\n    // 口上のある助手が居ない場合（助手非玛奥，或无助手专属口上）\n    await k11_kojo2();\n  }',
     replace: '  } else {\n    // 变异：助手非玛奥 CALL K11_KOJO2 丢失\n  }',
     tests: ['kojo-k11-lily'],
     engine: true,
@@ -17122,7 +17077,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2500 K8 兽奸检查岔路丢失（TEQUIP:89 不再调 DOG_KOJO_8，#239）',
     file: 'ere/kojo/kojo-k8-spade.js',
-    find: '    if (EraChara.get(target).tequip.get(89)) {\n      await dog_kojo_8(rand); // CALL DOG_KOJO_8\n      return false;\n    }',
+    find: '    if (EraChara.get(target).tequip.get(89)) {\n      await dog_kojo_8(rand);\n      return false;\n    }',
     replace:
       '    if (EraChara.get(target).tequip.get(89)) {\n      return false;\n    }',
     tests: ['kojo-k8-spade'],
@@ -17132,7 +17087,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2501 K8 死斗场检查岔路丢失（TEQUIP:55 不再调 COLOSSEUM_KOJO_8，#239）',
     file: 'ere/kojo/kojo-k8-spade.js',
-    find: '    if (EraChara.get(target).tequip.get(55)) {\n      await colosseum_kojo_8(); // CALL COLOSSEUM_KOJO_8\n      return false;\n    }',
+    find: '    if (EraChara.get(target).tequip.get(55)) {\n      await colosseum_kojo_8();\n      return false;\n    }',
     replace:
       '    if (EraChara.get(target).tequip.get(55)) {\n      return false;\n    }',
     tests: ['kojo-k8-spade'],
@@ -18348,11 +18303,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M1930 K8 COLOSSEUM_KOJO_8 SC31 口交 阴茎判定失效（TALENT:121/122 改 == 9，#239；#622 起目标在语句外的取值变量上）',
     file: 'ere/kojo/kojo-k8-spade.js',
-    find: `// 同一行输出：无后缀 PRINTFORM + 两条 SIF 的 PRINT
-      // + 收行的 PRINTFORMW（#622）。SIF 条件提到语句外当条件、文本留在输出语句里
-      const assi_has_penis =
-        EraChara.get(assi).talent.get(121) == 1 ||
-        EraChara.get(assi).talent.get(122) == 1;`,
+    find: '// 同一行输出：无后缀 PRINTFORM + 两条 SIF 的 PRINT\n      // + 收行的 PRINTFORMW。SIF 条件提到语句外当条件、文本留在输出语句里\n      const assi_has_penis =\n        EraChara.get(assi).talent.get(121) == 1 ||\n        EraChara.get(assi).talent.get(122) == 1;',
     replace: `      // 同一行输出：无后缀 PRINTFORM + 两条 SIF 的 PRINT
       // + 收行的 PRINTFORMW（#622）。SIF 条件提到语句外当条件、文本留在输出语句里
       const assi_has_penis =
@@ -19387,7 +19338,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M1629 K0 自慰淫乱拍摄检查删除（TEQUIP:53 改恒 false）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: '      // 撮影中\n      if (filming) {\n        // 同一行输出：PRINTFORM、鸡鸡分档\n        // 与收尾都不换行（#624）',
+    find: '      // 撮影中\n      if (filming) {\n        // 同一行输出：PRINTFORM、鸡鸡分档\n        // 与收尾都不换行',
     replace:
       '      // 撮影中\n      if (false) {\n        // 同一行输出：PRINTFORM、鸡鸡分档\n        // 与收尾都不换行（#624）',
     tests: ['kojo-k0-tender'],
@@ -19443,7 +19394,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M1634 K0 自慰爱慕拍摄检查删除（TEQUIP:53 改恒 false）（#231）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: '      // 撮影中\n      if (filming) {\n        // 与上一支同型：PRINTFORM + 鸡鸡分档 + PRINTFORMW 收行（#624）',
+    find: '      // 撮影中\n      if (filming) {\n        // 与上一支同型：PRINTFORM + 鸡鸡分档 + PRINTFORMW 收行',
     replace:
       '      // 撮影中\n      if (false) {\n        // 与上一支同型：PRINTFORM + 鸡鸡分档 + PRINTFORMW 收行（#624）',
     tests: ['kojo-k0-tender'],
@@ -22067,8 +22018,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3318 K13 兽奸检查岔路丢失（TEQUIP:89 不再调 DOG_KOJO_13，#244）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `      await this.dog_kojo(rand_n); // CALL DOG_KOJO_13
-      return false;`,
+    find: '      await this.dog_kojo(rand_n);\n      return false;',
     replace: `      // 变异：不调 DOG_KOJO_13
       return false;`,
     tests: ['kojo-k13-protector'],
@@ -22078,8 +22028,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3319 K13 死斗场检查岔路丢失（TEQUIP:55 不再调 COLOSSEUM_KOJO_13，#244）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_13
-      return false;`,
+    find: '      await this.colosseum_kojo(rand_n);\n      return false;',
     replace: `      // 变异：不调 COLOSSEUM_KOJO_13
       return false;`,
     tests: ['kojo-k13-protector'],
@@ -22240,10 +22189,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3335 K13-PROTECTOR 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k13-protector.js',
-    find: `      await sell_maturo_k0(target, {
-        rand,
-        price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0`,
+    find: '      await sell_maturo_k0(target, {\n        rand,\n        price: ctx.sale_price || undefined,\n      });',
     replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
@@ -22598,8 +22544,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3425 K14 COM 兽奸检查岔路丢失（TEQUIP:89 不再调 dog，#245）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `    if (EraChara.get(target).tequip.get(89)) {
-      await this.dog_kojo(rand_n); // CALL DOG_KOJO_14`,
+    find: '    if (EraChara.get(target).tequip.get(89)) {\n      await this.dog_kojo(rand_n);',
     replace: `    if (EraChara.get(target).tequip.get(89)) {
       // 变异：不调 DOG`,
     tests: ['kojo-k14-nobleman'],
@@ -22609,8 +22554,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3426 K14 COM 死斗场检查岔路丢失（TEQUIP:55 不再调 colosseum，#245）',
     file: 'ere/kojo/kojo-k14-nobleman.js',
-    find: `    if (EraChara.get(target).tequip.get(55)) {
-      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_14`,
+    find: '    if (EraChara.get(target).tequip.get(55)) {\n      await this.colosseum_kojo(rand_n);',
     replace: `    if (EraChara.get(target).tequip.get(55)) {
       // 变异：不调 COLOSSEUM`,
     tests: ['kojo-k14-nobleman'],
@@ -22792,7 +22736,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3516 K15 COM 头部检查③TEQUIP:89 分发对象改错（DOG 改 COLOSSEUM，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: '      await this.dog_kojo(rand_n); // CALL DOG_KOJO_15',
+    find: '      await this.dog_kojo(rand_n);',
     replace: `      await this.colosseum_kojo(rand_n); // 变异：调用对象改错`,
     tests: ['kojo-k15-clever'],
     must_mention: '兽奸（TEQUIP:89）：岔进本文件真身 DOG_KOJO_15',
@@ -22801,7 +22745,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3517 K15 COM 头部检查④TEQUIP:55 分发对象改错（COLOSSEUM 改 DOG，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: '      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_15',
+    find: '      await this.colosseum_kojo(rand_n);',
     replace: `      await this.dog_kojo(rand_n); // 变异：调用对象改错`,
     tests: ['kojo-k15-clever'],
     must_mention: '死斗场（TEQUIP:55）：岔进本文件真身 COLOSSEUM_KOJO_15',
@@ -22822,9 +22766,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3519 K15 COM 头部被插入 TALENT:9 检查（源无此道，#246）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_15
-      return false;
-    }`,
+    find: '      await this.colosseum_kojo(rand_n);\n      return false;\n    }',
     replace: `      await this.colosseum_kojo(rand_n); // CALL COLOSSEUM_KOJO_15
       return false;
     }
@@ -23496,10 +23438,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M3586 K15-CLEVER 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `      await sell_maturo_k0(target, {
-        rand,
-        price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0`,
+    find: '      await sell_maturo_k0(target, {\n        rand,\n        price: ctx.sale_price || undefined,\n      });',
     replace: `      void 0; // 变异：删除成熟出售真身调用`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
@@ -26217,7 +26156,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M11600 K0 死斗场 SC31 的假阳具判定回退成具名寻址 item:PBAND（#552）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: 'const assi_with_band =\n        !assi_has_cock && (era_item.dildo.count || 0) === 1; // ITEM:PBAND（#552：内建非角色变量 = 4 号假阳具）\n      await era.printAndWait(\n        `${assi_name}让` +',
+    find: 'const assi_with_band =\n        !assi_has_cock && (era_item.dildo.count || 0) === 1; // ITEM:PBAND（内建非角色变量 = 4 号假阳具）\n      await era.printAndWait(\n        `${assi_name}让` +',
     replace:
       "      const assi_with_band = !assi_has_cock && era.get('item:PBAND') === 1; // 变异：回退字符串具名寻址（#552）\n      await era.printAndWait(\n        `${assi_name}让` +",
     tests: ['kojo-k0-tender'],
@@ -26227,7 +26166,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M11601 K0 死斗场 SC21 的假阳具判定回退成具名寻址 item:PBAND（#552）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: "const assi_with_band =\n        !assi_has_cock && (era_item.dildo.count || 0) === 1; // ITEM:PBAND（#552：内建非角色变量 = 4 号假阳具）\n      await era.printAndWait(\n        `${assi_name}一边听着悲鸣一边` +\n          (assi_has_cock ? '用肉棒' : assi_with_band ? '用假阳具' : '') +\n          `毫不留情地持续蹂躙着${target_name}的阴道……`,",
+    find: "const assi_with_band =\n        !assi_has_cock && (era_item.dildo.count || 0) === 1; // ITEM:PBAND（内建非角色变量 = 4 号假阳具）\n      await era.printAndWait(\n        `${assi_name}一边听着悲鸣一边` +\n          (assi_has_cock ? '用肉棒' : assi_with_band ? '用假阳具' : '') +\n          `毫不留情地持续蹂躙着${target_name}的阴道……`,",
     replace:
       "      const assi_with_band = !assi_has_cock && era.get('item:PBAND') === 1; // 变异：回退字符串具名寻址（#552）\n      await era.printAndWait(\n        `${assi_name}一边听着悲鸣一边` +\n          (assi_has_cock ? '用肉棒' : assi_with_band ? '用假阳具' : '') +\n          `毫不留情地持续蹂躙着${target_name}的阴道……`,",
     tests: ['kojo-k0-tender'],
@@ -26272,8 +26211,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M11605 K6 死斗场 SC31 的假阳具判定回退成具名寻址 item:PBAND（#552）',
     file: 'ere/kojo/kojo-k6-wicked.js',
-    find: `const assi_dildo_7495 =
-        !assi_has_penis_7493 && era_item.dildo.count === 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）`,
+    find: 'const assi_dildo_7495 =\n        !assi_has_penis_7493 && era_item.dildo.count === 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写',
     replace: `      const assi_dildo_7495 = !assi_has_penis_7493 && era.get('item:PBAND') === 1; // 变异：回退字符串具名寻址（#552）`,
     tests: ['kojo-k6-wicked'],
     must_mention: '助手无 121/122 且 item:4 == 1',
@@ -26282,15 +26220,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M11606 K8 死斗场 SC31 的假阳具判定回退成具名寻址 item:PBAND（#552；#622 起目标在语句外的取值变量上）',
     file: 'ere/kojo/kojo-k8-spade.js',
-    find: `// 同一行输出：无后缀 PRINTFORM + 两条 SIF 的 PRINT
-      // + 收行的 PRINTFORMW（#622）。SIF 条件提到语句外当条件、文本留在输出语句里
-      const assi_has_penis =
-        EraChara.get(assi).talent.get(121) == 1 ||
-        EraChara.get(assi).talent.get(122) == 1;
-      const assi_has_strap =
-        EraChara.get(assi).talent.get(121) != 1 &&
-        EraChara.get(assi).talent.get(122) != 1 &&
-        era_item.dildo.count == 1;`,
+    find: '// 同一行输出：无后缀 PRINTFORM + 两条 SIF 的 PRINT\n      // + 收行的 PRINTFORMW。SIF 条件提到语句外当条件、文本留在输出语句里\n      const assi_has_penis =\n        EraChara.get(assi).talent.get(121) == 1 ||\n        EraChara.get(assi).talent.get(122) == 1;\n      const assi_has_strap =\n        EraChara.get(assi).talent.get(121) != 1 &&\n        EraChara.get(assi).talent.get(122) != 1 &&\n        era_item.dildo.count == 1;',
     replace: `      // 同一行输出：无后缀 PRINTFORM + 两条 SIF 的 PRINT
       // + 收行的 PRINTFORMW（#622）。SIF 条件提到语句外当条件、文本留在输出语句里
       const assi_has_penis =
@@ -26306,14 +26236,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M11607 K10 死斗场 SC21 的假阳具判定回退成具名寻址 item:PBAND（#552；sc21/sc27 同词，只有开场白分得开；#622 起目标在语句外的取值变量上）',
     file: `ere/kojo/kojo-k10-club.js`,
-    find: `        era_item.dildo.count == 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）
-      await era.printAndWait(
-        \`\${assi_name}听着\${target_name}的悲鸣\` +
-          (assi_has_penis ? \`用坚硬的雄性器\` : '') +
-          (assi_has_strap ? \`用粗大的假阳具\` : '') +
-          \`\${target_name}的肛门被无慈悲的继续蹂躏着。\`,
-      );
-      await k10_colosseum_kojo['colosseum-12']({ TARGET: target_name });`,
+    find: "        era_item.dildo.count == 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写\n      await era.printAndWait(\n        `${assi_name}听着${target_name}的悲鸣` +\n          (assi_has_penis ? `用坚硬的雄性器` : '') +\n          (assi_has_strap ? `用粗大的假阳具` : '') +\n          `${target_name}的肛门被无慈悲的继续蹂躏着。`,\n      );\n      await k10_colosseum_kojo['colosseum-12']({ TARGET: target_name });",
     replace: `        era.get('item:PBAND') == 1; // 变异：回退字符串具名寻址（#552） // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）
       await era.printAndWait(
         \`\${assi_name}听着\${target_name}的悲鸣\` +
@@ -26329,8 +26252,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M11608 K15 死斗场 SC31 的假阳具判定回退成具名寻址 item:PBAND（#552）',
     file: 'ere/kojo/kojo-k15-clever.js',
-    find: `      // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）
-      const assi_has_toy = (era_item.dildo.count || 0) == 1;`,
+    find: '      // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写\n      const assi_has_toy = (era_item.dildo.count || 0) == 1;',
     replace: `      const assi_has_toy = era.get('item:PBAND') || 0 == 1; // 变异：回退字符串具名寻址（#552）`,
     tests: ['kojo-k15-clever'],
     must_mention: 'item:4（ITEM:PBAND）→ 假阳具',
@@ -26608,8 +26530,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12035 K10 初调教的选项退回纯文本行（引擎里点不动）',
     file: 'ere/kojo/kojo-k10-club.js',
-    find: `      era.printButton('- 直不起来。', 0); // （「- 」属于正文）
-      era.printButton('- 就是这样才好。', 1);`,
+    find: "      // 的两项 → 按钮（正文不写 [编号]）\n      era.printButton('- 直不起来。', 0); // （「-」属于正文）\n      era.printButton('- 就是这样才好。', 1);",
     replace:
       "      era.print('[0] - 直不起来。'); // 变异\n      era.print('[1] - 就是这样才好。'); // 变异",
     tests: ['kojo-k10-club'],
@@ -26719,10 +26640,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M11950 男版「素直」行拆回两条（#584：两行合成的一整行被拆）',
     file: 'ere/kojo/kojo-dungeon-ravish-man.js',
-    find: `        // 拼成一行：PRINTFORM + PRINTFORML（#584）
-        await era.print(
-          \`迫于兽人的威胁，他衡量了一下得失之后，老实地接受了屈辱的命运……听天由命地流泪，耻情点数+\${mon_num * 10}\`,
-        );`,
+    find: '        // 拼成一行：PRINTFORM + PRINTFORML\n        await era.print(\n          `迫于兽人的威胁，他衡量了一下得失之后，老实地接受了屈辱的命运……听天由命地流泪，耻情点数+${mon_num * 10}`,\n        );',
     replace:
       '        await era.print(\n          `迫于兽人的威胁，他衡量了一下得失之后，老实地接受了屈辱的命运……听天由命地流泪，`,\n        ); // （变异：拆回）\n        await era.print(`耻情点数+${mon_num * 10}`); // （变异：拆回）',
     tests: ['kojo-dungeon-ravish-man'],
@@ -26772,8 +26690,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12018 迷宫凌辱主框架的旁观/不要选择项退回纯文本行',
     file: 'ere/kojo/kojo-dungeon-ravish.js',
-    find: `  // 引擎按 showAcc 拼；「- 」是原文的一部分）
-  era.printButton('- 旁观凌辱', 0);`,
+    find: "  // 选择循环：旁观凌辱 / 不要凌辱（升格为按钮，正文不写 [编号]\n  // 引擎按 showAcc 拼；「-」是原文的一部分\n  era.printButton('- 旁观凌辱', 0);",
     replace:
       "  // 引擎按 showAcc 拼；「- 」是原文的一部分）\n  era.print('[0] - 旁观凌辱'); // 变异",
     tests: ['kojo-dungeon-ravish'],
@@ -26782,8 +26699,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12019 pc_ryou 的旁观/不要选择项退回纯文本行',
     file: 'ere/kojo/kojo-dungeon-ravish.js',
-    find: `  // 主框架的两行，文本相同故测试没红）
-  era.printButton('- 旁观凌辱', 0);`,
+    find: "  // 选择循环：旁观凌辱 / 不要凌辱（升格为按钮；注释此前误写成\n  // 主框架的两行，文本相同故测试没红\n  era.printButton('- 旁观凌辱', 0);",
     replace:
       "  // 主框架的两行，文本相同故测试没红）\n  era.print('[0] - 旁观凌辱'); // 变异",
     tests: ['kojo-dungeon-ravish'],
@@ -27000,7 +26916,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12147 K0 交谈二次·录像自白拆回多条（#600）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: "          // 与上一段同型（SIF 的基准相同，#600）\n          const masturbation = (EraChara.get(target).abl.get(31) || 0) >= 3;\n          era.print(\n            `于是${target_name}就将自己的本名、至今为止的性体验` +\n              (masturbation ? '以及自慰时妄想的内容' : '') +\n              `开始愉快的说了起来……`,\n          );",
+    find: "          // 与上一段同型（SIF 的基准相同）\n          const masturbation = (EraChara.get(target).abl.get(31) || 0) >= 3;\n          era.print(\n            `于是${target_name}就将自己的本名、至今为止的性体验` +\n              (masturbation ? '以及自慰时妄想的内容' : '') +\n              `开始愉快的说了起来……`,\n          );",
     replace:
       '          // 与上一段同型（SIF 的基准相同，#600）\n          const masturbation = (EraChara.get(target).abl.get(31) || 0) >= 3;\n          era.print(\n            `于是${target_name}就将自己的本名、至今为止的性体验`,\n          ); // 变异：拆回\n          if (masturbation) {\n            era.print(`以及自慰时妄想的内容`); // 变异：拆回\n          }\n          era.print(\n            `开始愉快的说了起来……`,\n          ); // 变异：拆回',
     tests: ['kojo-k0-tender'],
@@ -27028,7 +26944,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12149 K3 交谈首次·录像自白拆回多条（#600）',
     file: 'ere/kojo/kojo-k3-noble.js',
-    find: "          // 同一行输出（#600）\n          const masturbation = (EraChara.get(target).abl.get(31) || 0) >= 3;\n          era.print(\n            `${target_name}将自己的本名、接下来要进行的性体验` +\n              (masturbation ? '还有手淫时妄想的内容' : '') +\n              `之类的兴高采烈地说个不停……`,\n          );",
+    find: "          // 同一行输出\n          const masturbation = (EraChara.get(target).abl.get(31) || 0) >= 3;\n          era.print(\n            `${target_name}将自己的本名、接下来要进行的性体验` +\n              (masturbation ? '还有手淫时妄想的内容' : '') +\n              `之类的兴高采烈地说个不停……`,\n          );",
     replace:
       "          // 同一行输出（#600）\n          const masturbation = (EraChara.get(target).abl.get(31) || 0) >= 3;\n          era.print(\n            `${target_name}将自己的本名、接下来要进行的性体验`,\n          ); // 变异：拆回\n          era.print(\n            (masturbation ? '还有手淫时妄想的内容' : ''),\n          ); // 变异：拆回\n          era.print(\n            `之类的兴高采烈地说个不停……`,\n          ); // 变异：拆回",
     tests: ['kojo-k3-noble'],
@@ -27038,7 +26954,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12150 K3 交谈首次·通常拆回多条（#600：发出档二选一又各占一行）',
     file: 'ere/kojo/kojo-k3-noble.js',
-    find: "// 都不中时那一截就是空的，末行 PRINTFORML 收行（#600）\n          const excited =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const painful =\n            EraChara.get(target).tequip.get(44) ||\n            EraChara.get(target).tequip.get(49);\n          era.print(\n            player_name +\n              `向其搭话后，${target_name}发出了` +\n              (excited ? '欢喜的' : painful ? '苦痛的' : '') +\n              `叫声，拼命地向你回话了。`,\n          );",
+    find: "// 都不中时那一截就是空的，末行 PRINTFORML 收行\n          const excited =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const painful =\n            EraChara.get(target).tequip.get(44) ||\n            EraChara.get(target).tequip.get(49);\n          era.print(\n            player_name +\n              `向其搭话后，${target_name}发出了` +\n              (excited ? '欢喜的' : painful ? '苦痛的' : '') +\n              `叫声，拼命地向你回话了。`,\n          );",
     replace:
       '          // 都不中时那一截就是空的，末行 PRINTFORML 收行（#600）\n          const excited =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const painful =\n            EraChara.get(target).tequip.get(44) || EraChara.get(target).tequip.get(49);\n          era.print(player_name + `向其搭话后，${target_name}发出了`); // 变异：拆回\n          if (excited) {\n            era.print(`欢喜的`); // 变异：拆回\n          } else if (painful) {\n            era.print(`苦痛的`); // 变异：拆回\n          }\n          era.print(`叫声，拼命地向你回话了。`); // 变异：拆回',
     tests: ['kojo-k3-noble'],
@@ -27048,7 +26964,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12151 K3 交谈二次·录像自白拆回多条（#600）',
     file: 'ere/kojo/kojo-k3-noble.js',
-    find: "          // 与上一段同型（#600）\n          const masturbation = (EraChara.get(target).abl.get(31) || 0) >= 3;\n          era.print(\n            `${target_name}将自己的本名、接下来要进行的性体验` +\n              (masturbation ? '还有手淫时妄想的内容' : '') +\n              `之类的兴高采烈地说个不停……`,\n          );",
+    find: "          // 与上一段同型\n          const masturbation = (EraChara.get(target).abl.get(31) || 0) >= 3;\n          era.print(\n            `${target_name}将自己的本名、接下来要进行的性体验` +\n              (masturbation ? '还有手淫时妄想的内容' : '') +\n              `之类的兴高采烈地说个不停……`,\n          );",
     replace:
       "          // 与上一段同型（#600）\n          const masturbation = (EraChara.get(target).abl.get(31) || 0) >= 3;\n          era.print(\n            `${target_name}将自己的本名、接下来要进行的性体验`,\n          ); // 变异：拆回\n          era.print(\n            (masturbation ? '还有手淫时妄想的内容' : ''),\n          ); // 变异：拆回\n          era.print(\n            `之类的兴高采烈地说个不停……`,\n          ); // 变异：拆回",
     tests: ['kojo-k3-noble'],
@@ -27058,7 +26974,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12152 K3 交谈二次·通常拆回多条（#600）',
     file: 'ere/kojo/kojo-k3-noble.js',
-    find: "// 同一行输出：中段 IF/ELSEIF 二选一（\n          // 都不中时那一截就是空的，末行 PRINTFORML 收行（#600）\n          const excited =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const painful =\n            EraChara.get(target).tequip.get(44) ||\n            EraChara.get(target).tequip.get(49);\n          era.print(\n            player_name +\n              `向其搭话后，${target_name}发出了` +\n              (excited ? '欢喜的' : painful ? '苦痛的' : '') +\n              `叫声，拼命地向你回话了。`,\n          );",
+    find: "// 同一行输出：中段 IF/ELSEIF 二选一（\n          // 都不中时那一截就是空的，末行 PRINTFORML 收行\n          const excited =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const painful =\n            EraChara.get(target).tequip.get(44) ||\n            EraChara.get(target).tequip.get(49);\n          era.print(\n            player_name +\n              `向其搭话后，${target_name}发出了` +\n              (excited ? '欢喜的' : painful ? '苦痛的' : '') +\n              `叫声，拼命地向你回话了。`,\n          );",
     replace:
       '          // 同型写法（#600）\n          const excited =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const painful =\n            EraChara.get(target).tequip.get(44) || EraChara.get(target).tequip.get(49);\n          era.print(player_name + `向其搭话后，${target_name}发出了`); // 变异：拆回\n          if (excited) {\n            era.print(`欢喜的`); // 变异：拆回\n          } else if (painful) {\n            era.print(`苦痛的`); // 变异：拆回\n          }\n          era.print(`叫声，拼命地向你回话了。`); // 变异：拆回',
     tests: ['kojo-k3-noble'],
@@ -27139,15 +27055,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12600 K11 初回录像·自我介绍整行拆回多条（#623）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `          // 是 SIF 的插入段，末行 PRINTFORML 才收行（#623）
-          const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
-            \`\${target_name}介绍了自己的名字和迄今为止的性经验\` +
-              (masturbation_talk
-                ? '、自慰的时候幻想的内容和对象也说出来了'
-                : '') +
-              \`说得自己都兴奋起来了……\`,
-          );`,
+    find: "          // 是 SIF 的插入段，末行 PRINTFORML 才收行\n          const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;\n          await era.print(\n            `${target_name}介绍了自己的名字和迄今为止的性经验` +\n              (masturbation_talk\n                ? '、自慰的时候幻想的内容和对象也说出来了'\n                : '') +\n              `说得自己都兴奋起来了……`,\n          );",
     replace: `          // 是 SIF 的插入段，末行 PRINTFORML 才收行（#623）
           const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;
           await era.print(\`\${target_name}介绍了自己的名字和迄今为止的性经验\`); // 变异：拆回
@@ -27162,15 +27070,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12601 K11 二回目录像·自我介绍整行拆回多条（#623）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `          // 与初回同型（#623）
-          const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
-            \`\${target_name}介绍了自己的名字和迄今为止的性经验\` +
-              (masturbation_talk
-                ? '、自慰的时候幻想的内容和对象也说出来了'
-                : '') +
-              \`说得自己都兴奋起来了……\`,
-          );`,
+    find: "          // 与初回同型\n          const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;\n          await era.print(\n            `${target_name}介绍了自己的名字和迄今为止的性经验` +\n              (masturbation_talk\n                ? '、自慰的时候幻想的内容和对象也说出来了'\n                : '') +\n              `说得自己都兴奋起来了……`,\n          );",
     replace: `          // 与初回同型（#623）
           const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;
           await era.print(\`\${target_name}介绍了自己的名字和迄今为止的性经验\`); // 变异：拆回
@@ -27185,18 +27085,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12602 K11 初回交谈·助手玛奥首支拆回两条（#623）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `          // 前缀留在里面会多出一段不属于本支的插值记号（#623）
-          const faced_first =
-            EraChara.get(target).param.get(5) >= PALAMLV[4] &&
-            (EraChara.get(target).talent.get(85) ||
-              EraChara.get(target).abl.get(10) >= 5) &&
-            era_tflag.get(60);
-          const line_head = \`面对\${player_name}\`;
-          if (faced_first) {
-            await era.print(
-              line_head +
-                \`的语言调戏、\${target_name}扭着腰，边自慰边发出一声声享受的娇喘。\`,
-            );`,
+    find: '          // 前缀留在里面会多出一段不属于本支的插值记号\n          const faced_first =\n            EraChara.get(target).param.get(5) >= PALAMLV[4] &&\n            (EraChara.get(target).talent.get(85) ||\n              EraChara.get(target).abl.get(10) >= 5) &&\n            era_tflag.get(60);\n          const line_head = `面对${player_name}`;\n          if (faced_first) {\n            await era.print(\n              line_head +\n                `的语言调戏、${target_name}扭着腰，边自慰边发出一声声享受的娇喘。`,\n            );',
     replace: `          // 前缀留在里面会多出一段不属于本支的插值记号（#623）
           const faced_first =
             EraChara.get(target).param.get(5) >= PALAMLV[4] &&
@@ -27231,18 +27120,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12604 K11 二回目交谈·助手玛奥首支拆回两条（#623）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `          // 前缀提到语句外共用（#623）
-          const faced_first =
-            EraChara.get(target).param.get(5) >= PALAMLV[4] &&
-            (EraChara.get(target).talent.get(85) ||
-              EraChara.get(target).abl.get(10) >= 5) &&
-            era_tflag.get(60);
-          const line_head = \`面对\${player_name}\`;
-          if (faced_first) {
-            await era.print(
-              line_head +
-                \`的语言调戏、\${target_name}扭着腰，边自慰边发出一声声享受的娇喘。\`,
-            );`,
+    find: '          // 前缀提到语句外共用\n          const faced_first =\n            EraChara.get(target).param.get(5) >= PALAMLV[4] &&\n            (EraChara.get(target).talent.get(85) ||\n              EraChara.get(target).abl.get(10) >= 5) &&\n            era_tflag.get(60);\n          const line_head = `面对${player_name}`;\n          if (faced_first) {\n            await era.print(\n              line_head +\n                `的语言调戏、${target_name}扭着腰，边自慰边发出一声声享受的娇喘。`,\n            );',
     replace: `          // 前缀提到语句外共用（#623）
           const faced_first =
             EraChara.get(target).param.get(5) >= PALAMLV[4] &&
@@ -27299,24 +27177,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12607 K11 初回交谈·非助手插入段拆回多条（#623）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `// 同一行输出：无后缀 PRINTFORM 链，
-            // 是两个互斥插入段（IF/ELSEIF 收支），PRINTFORML 收行（#623）
-            const excited =
-              EraChara.get(target).tequip.get(11) ||
-              EraChara.get(target).tequip.get(13) ||
-              EraChara.get(target).tequip.get(14) ||
-              EraChara.get(target).tequip.get(15) ||
-              EraChara.get(target).tequip.get(16) ||
-              EraChara.get(target).tequip.get(17);
-            const painful =
-              EraChara.get(target).tequip.get(44) ||
-              EraChara.get(target).tequip.get(49);
-            await era.print(
-              line_head +
-                \`的语言调戏，\${target_name}\` +
-                (excited ? '乐在其中' : painful ? '无比痛苦' : '') +
-                \`地努力回答着\`,
-            );`,
+    find: "// 同一行输出：无后缀 PRINTFORM 链，\n            // 是两个互斥插入段（IF/ELSEIF 收支），PRINTFORML 收行\n            const excited =\n              EraChara.get(target).tequip.get(11) ||\n              EraChara.get(target).tequip.get(13) ||\n              EraChara.get(target).tequip.get(14) ||\n              EraChara.get(target).tequip.get(15) ||\n              EraChara.get(target).tequip.get(16) ||\n              EraChara.get(target).tequip.get(17);\n            const painful =\n              EraChara.get(target).tequip.get(44) ||\n              EraChara.get(target).tequip.get(49);\n            await era.print(\n              line_head +\n                `的语言调戏，${target_name}` +\n                (excited ? '乐在其中' : painful ? '无比痛苦' : '') +\n                `地努力回答着`,\n            );",
     replace: `            // 同一行输出：无后缀 PRINTFORM 链，
             // 是两个互斥插入段（IF/ELSEIF 收支），PRINTFORML 收行（#623）
             const excited =
@@ -27365,23 +27226,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12609 K11 二回目交谈·非助手插入段拆回多条（#623）',
     file: 'ere/kojo/kojo-k11-lily.js',
-    find: `// 同一行输出（与上面互斥插入段同型，#623）
-            const excited =
-              EraChara.get(target).tequip.get(11) ||
-              EraChara.get(target).tequip.get(13) ||
-              EraChara.get(target).tequip.get(14) ||
-              EraChara.get(target).tequip.get(15) ||
-              EraChara.get(target).tequip.get(16) ||
-              EraChara.get(target).tequip.get(17);
-            const painful =
-              EraChara.get(target).tequip.get(44) ||
-              EraChara.get(target).tequip.get(49);
-            await era.print(
-              line_head +
-                \`的语言调戏，\${target_name}\` +
-                (excited ? '乐在其中' : painful ? '无比痛苦' : '') +
-                \`地努力回答着\`,
-            );`,
+    find: "// 同一行输出（上面互斥插入段同型）\n            const excited =\n              EraChara.get(target).tequip.get(11) ||\n              EraChara.get(target).tequip.get(13) ||\n              EraChara.get(target).tequip.get(14) ||\n              EraChara.get(target).tequip.get(15) ||\n              EraChara.get(target).tequip.get(16) ||\n              EraChara.get(target).tequip.get(17);\n            const painful =\n              EraChara.get(target).tequip.get(44) ||\n              EraChara.get(target).tequip.get(49);\n            await era.print(\n              line_head +\n                `的语言调戏，${target_name}` +\n                (excited ? '乐在其中' : painful ? '无比痛苦' : '') +\n                `地努力回答着`,\n            );",
     replace: `            // 同一行输出（与上面互斥插入段同型，#623）
             const excited =
               EraChara.get(target).tequip.get(11) ||
@@ -27624,13 +27469,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12625 K9 交谈录像·自我介绍整行拆回多条（#623）',
     file: 'ere/kojo/kojo-k9-diamond.js',
-    find: `          // 是 SIF 的插入段，末行 PRINTFORML 才收行（#623）
-          const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
-            \`\${target_name}将自己的本名、接下来要进行的性体验\` +
-              (masturbation_talk ? '还有手淫时妄想的内容' : '') +
-              \`十分兴奋地说了出来……\`,
-          );`,
+    find: "          // 是 SIF 的插入段，末行 PRINTFORML 才收行\n          const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;\n          await era.print(\n            `${target_name}将自己的本名、接下来要进行的性体验` +\n              (masturbation_talk ? '还有手淫时妄想的内容' : '') +\n              `十分兴奋地说了出来……`,\n          );",
     replace: `          // 是 SIF 的插入段，末行 PRINTFORML 才收行（#623）
           const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;
           await era.print(line_head); // 变异：拆回
@@ -27657,25 +27496,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12627 K9 交谈初回·第三支插入段整行拆回多条（#623）',
     file: 'ere/kojo/kojo-k9-diamond.js',
-    find: `// 同一行输出：无后缀 PRINTFORM 链，
-          // 是两个互斥插入段，末行 PRINTFORML 收行
-          // （这两段是这个 ELSEIF 支的收尾，#623）
-          const excited =
-            EraChara.get(target).tequip.get(11) ||
-            EraChara.get(target).tequip.get(13) ||
-            EraChara.get(target).tequip.get(14) ||
-            EraChara.get(target).tequip.get(15) ||
-            EraChara.get(target).tequip.get(16) ||
-            EraChara.get(target).tequip.get(17);
-          const painful =
-            EraChara.get(target).tequip.get(44) ||
-            EraChara.get(target).tequip.get(49);
-          await era.print(
-            line_head +
-              \`搭话后、\${target_name}就发出了\` +
-              (excited ? '快乐的' : painful ? '苦痛的' : '') +
-              \`娇喘声，拼命地回起话来了。\`,
-          );`,
+    find: "// 同一行输出：无后缀 PRINTFORM 链，\n          // 是两个互斥插入段，末行 PRINTFORML 收行\n          // （这两段是这个 ELSEIF 支的收尾）\n          const excited =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const painful =\n            EraChara.get(target).tequip.get(44) ||\n            EraChara.get(target).tequip.get(49);\n          await era.print(\n            line_head +\n              `搭话后、${target_name}就发出了` +\n              (excited ? '快乐的' : painful ? '苦痛的' : '') +\n              `娇喘声，拼命地回起话来了。`,\n          );",
     replace: `          // 同一行输出：无后缀 PRINTFORM 链，
           // 是两个互斥插入段，末行 PRINTFORML 收行
           // （这两段是这个 ELSEIF 支的收尾，#623）
@@ -27703,13 +27524,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12628 K9 交谈二回目·自我介绍整行拆回多条（#623）',
     file: 'ere/kojo/kojo-k9-diamond.js',
-    find: `          // 与初回同型（#623）
-          const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;
-          await era.print(
-            \`\${target_name}将自己的本名、接下来要进行的性体验\` +
-              (masturbation_talk ? '还有手淫时妄想的内容' : '') +
-              \`十分兴奋地说了出来……\`,
-          );`,
+    find: "          // 与初回同型\n          const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;\n          await era.print(\n            `${target_name}将自己的本名、接下来要进行的性体验` +\n              (masturbation_talk ? '还有手淫时妄想的内容' : '') +\n              `十分兴奋地说了出来……`,\n          );",
     replace: `          // 与初回同型（#623）
           const masturbation_talk = EraChara.get(target).abl.get(31) >= 3;
           await era.print(\`\${target_name}将自己的本名、接下来要进行的性体验\`); // 变异：拆回
@@ -27739,24 +27554,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12630 K9 交谈二回目·第三支插入段整行拆回多条（#623）',
     file: 'ere/kojo/kojo-k9-diamond.js',
-    find: `// 与初回同型
-          // （这几段是这个 ELSEIF 支的收尾，#623）
-          const excited =
-            EraChara.get(target).tequip.get(11) ||
-            EraChara.get(target).tequip.get(13) ||
-            EraChara.get(target).tequip.get(14) ||
-            EraChara.get(target).tequip.get(15) ||
-            EraChara.get(target).tequip.get(16) ||
-            EraChara.get(target).tequip.get(17);
-          const painful =
-            EraChara.get(target).tequip.get(44) ||
-            EraChara.get(target).tequip.get(49);
-          await era.print(
-            line_head +
-              \`搭话后、\${target_name}就发出了\` +
-              (excited ? '快乐的' : painful ? '苦痛的' : '') +
-              \`娇喘声，拼命地回起话来了。\`,
-          );`,
+    find: "// 与初回同型\n          // （这几段是这个 ELSEIF 支的收尾）\n          const excited =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const painful =\n            EraChara.get(target).tequip.get(44) ||\n            EraChara.get(target).tequip.get(49);\n          await era.print(\n            line_head +\n              `搭话后、${target_name}就发出了` +\n              (excited ? '快乐的' : painful ? '苦痛的' : '') +\n              `娇喘声，拼命地回起话来了。`,\n          );",
     replace: `          // 与初回同型
           // （这几段是这个 ELSEIF 支的收尾，#623）
           const excited =
@@ -27945,7 +27743,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12643 K3 兽奸录像·孩子称呼整行拆回两条（#623）',
     file: 'ere/kojo/kojo-k3-noble.js',
-    find: "            await k3_dog_kojo['dog-106']({ SELF: sc() });\n          }\n\n          if (local_9 > 0) {\n            // 同一行输出：无后缀 PRINTFORM/PRINT 链，\n            // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），\n            // 的 PRINTFORMW 收行（#623）\n            await era.printAndWait(\n              `「${sc()}是有` +\n                (local_5 && local_6 && local_7 && local_8\n                  ? `姐姐，哥哥，弟弟，妹妹`\n                  : local_5 && local_6 && local_7\n                    ? `姐姐，哥哥，妹妹`\n                    : local_5 && local_6 && local_8\n                      ? `姐姐，哥哥，弟弟`\n                      : local_5 && local_7 && local_8\n                        ? `姐姐，弟弟，妹妹`\n                        : local_6 && local_7 && local_8\n                          ? `哥哥，弟弟，妹妹`\n                          : local_5 && local_6\n                            ? `姐姐和哥哥`\n                            : local_5 && local_8\n                              ? `姐姐和弟弟`\n                              : local_5 && local_7\n                                ? `姐姐和妹妹`\n                                : local_6 && local_8\n                                  ? `哥哥和弟弟`\n                                  : local_6 && local_7\n                                    ? `哥哥和妹妹`\n                                    : local_7 && local_8\n                                      ? `弟弟和妹妹`\n                                      : local_5\n                                        ? `姐姐`\n                                        : local_6\n                                          ? `哥哥`\n                                          : local_7\n                                            ? `妹妹`\n                                            : local_8\n                                              ? `弟弟`\n                                              : `兄弟姐妹`) +\n                `的♪」`,\n            );",
+    find: "            await k3_dog_kojo['dog-106']({ SELF: sc() });\n          }\n\n          if (local_9 > 0) {\n            // 同一行输出：无后缀 PRINTFORM/PRINT 链，\n            // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），\n            // 的 PRINTFORMW 收行\n            await era.printAndWait(\n              `「${sc()}是有` +\n                (local_5 && local_6 && local_7 && local_8\n                  ? `姐姐，哥哥，弟弟，妹妹`\n                  : local_5 && local_6 && local_7\n                    ? `姐姐，哥哥，妹妹`\n                    : local_5 && local_6 && local_8\n                      ? `姐姐，哥哥，弟弟`\n                      : local_5 && local_7 && local_8\n                        ? `姐姐，弟弟，妹妹`\n                        : local_6 && local_7 && local_8\n                          ? `哥哥，弟弟，妹妹`\n                          : local_5 && local_6\n                            ? `姐姐和哥哥`\n                            : local_5 && local_8\n                              ? `姐姐和弟弟`\n                              : local_5 && local_7\n                                ? `姐姐和妹妹`\n                                : local_6 && local_8\n                                  ? `哥哥和弟弟`\n                                  : local_6 && local_7\n                                    ? `哥哥和妹妹`\n                                    : local_7 && local_8\n                                      ? `弟弟和妹妹`\n                                      : local_5\n                                        ? `姐姐`\n                                        : local_6\n                                          ? `哥哥`\n                                          : local_7\n                                            ? `妹妹`\n                                            : local_8\n                                              ? `弟弟`\n                                              : `兄弟姐妹`) +\n                `的♪」`,\n            );",
     replace:
       "            await k3_dog_kojo['dog-106']({ SELF: sc() });\n          }\n\n          if (local_9 > 0) {\n            // 同一行输出：无后缀 PRINTFORM/PRINT 链，\n            // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），\n            // 的 PRINTFORMW 收行（#623）\n            await era.printAndWait(\n              `「${sc()}是有` +\n                (local_5 && local_6 && local_7 && local_8\n                  ? `姐姐，哥哥，弟弟，妹妹`\n                  : local_5 && local_6 && local_7\n                    ? `姐姐，哥哥，妹妹`\n                    : local_5 && local_6 && local_8\n                      ? `姐姐，哥哥，弟弟`\n                      : local_5 && local_7 && local_8\n                        ? `姐姐，弟弟，妹妹`\n                        : local_6 && local_7 && local_8\n                          ? `哥哥，弟弟，妹妹`\n                          : local_5 && local_6\n                            ? `姐姐和哥哥`\n                            : local_5 && local_8\n                              ? `姐姐和弟弟`\n                              : local_5 && local_7\n                                ? `姐姐和妹妹`\n                                : local_6 && local_8\n                                  ? `哥哥和弟弟`\n                                  : local_6 && local_7\n                                    ? `哥哥和妹妹`\n                                    : local_7 && local_8\n                                      ? `弟弟和妹妹`\n                                      : local_5\n                                        ? `姐姐`\n                                        : local_6\n                                          ? `哥哥`\n                                          : local_7\n                                            ? `妹妹`\n                                            : local_8\n                                              ? `弟弟`\n                                              : `兄弟姐妹`) +\n                ``); // 变异：拆回两条\n            await era.printAndWait(`的♪」`);",
     tests: ['kojo-k3-noble'],
@@ -27955,7 +27753,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12644 K3 兽奸录像·孩子称呼整行拆回两条（#623）',
     file: 'ere/kojo/kojo-k3-noble.js',
-    find: "            await k3_dog_kojo['dog-116']({ SELF: sc() });\n          }\n\n          if (local_9 > 0) {\n            // 同一行输出：无后缀 PRINTFORM/PRINT 链，\n            // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），\n            // 的 PRINTFORMW 收行（#623）\n            await era.printAndWait(\n              `「${sc()}是有` +\n                (local_5 && local_6 && local_7 && local_8\n                  ? `姐姐，哥哥，弟弟，妹妹`\n                  : local_5 && local_6 && local_7\n                    ? `姐姐，哥哥，妹妹`\n                    : local_5 && local_6 && local_8\n                      ? `姐姐，哥哥，弟弟`\n                      : local_5 && local_7 && local_8\n                        ? `姐姐，弟弟，妹妹`\n                        : local_6 && local_7 && local_8\n                          ? `哥哥，弟弟，妹妹`\n                          : local_5 && local_6\n                            ? `姐姐和哥哥`\n                            : local_5 && local_8\n                              ? `姐姐和弟弟`\n                              : local_5 && local_7\n                                ? `姐姐和妹妹`\n                                : local_6 && local_8\n                                  ? `哥哥和弟弟`\n                                  : local_6 && local_7\n                                    ? `哥哥和妹妹`\n                                    : local_7 && local_8\n                                      ? `弟弟和妹妹`\n                                      : local_5\n                                        ? `姐姐`\n                                        : local_6\n                                          ? `哥哥`\n                                          : local_7\n                                            ? `妹妹`\n                                            : local_8\n                                              ? `弟弟`\n                                              : `兄弟姐妹`) +\n                `的♪」`,\n            );",
+    find: "            await k3_dog_kojo['dog-116']({ SELF: sc() });\n          }\n\n          if (local_9 > 0) {\n            // 同一行输出：无后缀 PRINTFORM/PRINT 链，\n            // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），\n            // 的 PRINTFORMW 收行\n            await era.printAndWait(\n              `「${sc()}是有` +\n                (local_5 && local_6 && local_7 && local_8\n                  ? `姐姐，哥哥，弟弟，妹妹`\n                  : local_5 && local_6 && local_7\n                    ? `姐姐，哥哥，妹妹`\n                    : local_5 && local_6 && local_8\n                      ? `姐姐，哥哥，弟弟`\n                      : local_5 && local_7 && local_8\n                        ? `姐姐，弟弟，妹妹`\n                        : local_6 && local_7 && local_8\n                          ? `哥哥，弟弟，妹妹`\n                          : local_5 && local_6\n                            ? `姐姐和哥哥`\n                            : local_5 && local_8\n                              ? `姐姐和弟弟`\n                              : local_5 && local_7\n                                ? `姐姐和妹妹`\n                                : local_6 && local_8\n                                  ? `哥哥和弟弟`\n                                  : local_6 && local_7\n                                    ? `哥哥和妹妹`\n                                    : local_7 && local_8\n                                      ? `弟弟和妹妹`\n                                      : local_5\n                                        ? `姐姐`\n                                        : local_6\n                                          ? `哥哥`\n                                          : local_7\n                                            ? `妹妹`\n                                            : local_8\n                                              ? `弟弟`\n                                              : `兄弟姐妹`) +\n                `的♪」`,\n            );",
     replace:
       "            await k3_dog_kojo['dog-116']({ SELF: sc() });\n          }\n\n          if (local_9 > 0) {\n            // 同一行输出：无后缀 PRINTFORM/PRINT 链，\n            // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），\n            // 的 PRINTFORMW 收行（#623）\n            await era.printAndWait(\n              `「${sc()}是有` +\n                (local_5 && local_6 && local_7 && local_8\n                  ? `姐姐，哥哥，弟弟，妹妹`\n                  : local_5 && local_6 && local_7\n                    ? `姐姐，哥哥，妹妹`\n                    : local_5 && local_6 && local_8\n                      ? `姐姐，哥哥，弟弟`\n                      : local_5 && local_7 && local_8\n                        ? `姐姐，弟弟，妹妹`\n                        : local_6 && local_7 && local_8\n                          ? `哥哥，弟弟，妹妹`\n                          : local_5 && local_6\n                            ? `姐姐和哥哥`\n                            : local_5 && local_8\n                              ? `姐姐和弟弟`\n                              : local_5 && local_7\n                                ? `姐姐和妹妹`\n                                : local_6 && local_8\n                                  ? `哥哥和弟弟`\n                                  : local_6 && local_7\n                                    ? `哥哥和妹妹`\n                                    : local_7 && local_8\n                                      ? `弟弟和妹妹`\n                                      : local_5\n                                        ? `姐姐`\n                                        : local_6\n                                          ? `哥哥`\n                                          : local_7\n                                            ? `妹妹`\n                                            : local_8\n                                              ? `弟弟`\n                                              : `兄弟姐妹`) +\n                ``); // 变异：拆回两条\n            await era.printAndWait(`的♪」`);",
     tests: ['kojo-k3-noble'],
@@ -27965,7 +27763,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12645 K3 兽奸录像·孩子称呼整行拆回两条（#623）',
     file: 'ere/kojo/kojo-k3-noble.js',
-    find: "            await k3_dog_kojo['dog-131']({ SELF: sc() });\n          }\n\n          if (local_9 > 0) {\n            // 同一行输出：无后缀 PRINTFORM/PRINT 链，\n            // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），\n            // 的 PRINTFORMW 收行（#623）\n            await era.printAndWait(\n              `「${sc()}是有` +\n                (local_5 && local_6 && local_7 && local_8\n                  ? `姐姐，哥哥，弟弟，妹妹`\n                  : local_5 && local_6 && local_7\n                    ? `姐姐，哥哥，妹妹`\n                    : local_5 && local_6 && local_8\n                      ? `姐姐，哥哥，弟弟`\n                      : local_5 && local_7 && local_8\n                        ? `姐姐，弟弟，妹妹`\n                        : local_6 && local_7 && local_8\n                          ? `哥哥，弟弟，妹妹`\n                          : local_5 && local_6\n                            ? `姐姐和哥哥`\n                            : local_5 && local_8\n                              ? `姐姐和弟弟`\n                              : local_5 && local_7\n                                ? `姐姐和妹妹`\n                                : local_6 && local_8\n                                  ? `哥哥和弟弟`\n                                  : local_6 && local_7\n                                    ? `哥哥和妹妹`\n                                    : local_7 && local_8\n                                      ? `弟弟和妹妹`\n                                      : local_5\n                                        ? `姐姐`\n                                        : local_6\n                                          ? `哥哥`\n                                          : local_7\n                                            ? `妹妹`\n                                            : local_8\n                                              ? `弟弟`\n                                              : `兄弟姐妹`) +\n                `的♪」`,\n            );",
+    find: "            await k3_dog_kojo['dog-131']({ SELF: sc() });\n          }\n\n          if (local_9 > 0) {\n            // 同一行输出：无后缀 PRINTFORM/PRINT 链，\n            // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），\n            // 的 PRINTFORMW 收行\n            await era.printAndWait(\n              `「${sc()}是有` +\n                (local_5 && local_6 && local_7 && local_8\n                  ? `姐姐，哥哥，弟弟，妹妹`\n                  : local_5 && local_6 && local_7\n                    ? `姐姐，哥哥，妹妹`\n                    : local_5 && local_6 && local_8\n                      ? `姐姐，哥哥，弟弟`\n                      : local_5 && local_7 && local_8\n                        ? `姐姐，弟弟，妹妹`\n                        : local_6 && local_7 && local_8\n                          ? `哥哥，弟弟，妹妹`\n                          : local_5 && local_6\n                            ? `姐姐和哥哥`\n                            : local_5 && local_8\n                              ? `姐姐和弟弟`\n                              : local_5 && local_7\n                                ? `姐姐和妹妹`\n                                : local_6 && local_8\n                                  ? `哥哥和弟弟`\n                                  : local_6 && local_7\n                                    ? `哥哥和妹妹`\n                                    : local_7 && local_8\n                                      ? `弟弟和妹妹`\n                                      : local_5\n                                        ? `姐姐`\n                                        : local_6\n                                          ? `哥哥`\n                                          : local_7\n                                            ? `妹妹`\n                                            : local_8\n                                              ? `弟弟`\n                                              : `兄弟姐妹`) +\n                `的♪」`,\n            );",
     replace:
       "            await k3_dog_kojo['dog-131']({ SELF: sc() });\n          }\n\n          if (local_9 > 0) {\n            // 同一行输出：无后缀 PRINTFORM/PRINT 链，\n            // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），\n            // 的 PRINTFORMW 收行（#623）\n            await era.printAndWait(\n              `「${sc()}是有` +\n                (local_5 && local_6 && local_7 && local_8\n                  ? `姐姐，哥哥，弟弟，妹妹`\n                  : local_5 && local_6 && local_7\n                    ? `姐姐，哥哥，妹妹`\n                    : local_5 && local_6 && local_8\n                      ? `姐姐，哥哥，弟弟`\n                      : local_5 && local_7 && local_8\n                        ? `姐姐，弟弟，妹妹`\n                        : local_6 && local_7 && local_8\n                          ? `哥哥，弟弟，妹妹`\n                          : local_5 && local_6\n                            ? `姐姐和哥哥`\n                            : local_5 && local_8\n                              ? `姐姐和弟弟`\n                              : local_5 && local_7\n                                ? `姐姐和妹妹`\n                                : local_6 && local_8\n                                  ? `哥哥和弟弟`\n                                  : local_6 && local_7\n                                    ? `哥哥和妹妹`\n                                    : local_7 && local_8\n                                      ? `弟弟和妹妹`\n                                      : local_5\n                                        ? `姐姐`\n                                        : local_6\n                                          ? `哥哥`\n                                          : local_7\n                                            ? `妹妹`\n                                            : local_8\n                                              ? `弟弟`\n                                              : `兄弟姐妹`) +\n                ``); // 变异：拆回两条\n            await era.printAndWait(`的♪」`);",
     tests: ['kojo-k3-noble'],
@@ -27975,7 +27773,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12646 K3 兽奸录像·孩子称呼整行拆回两条（#623）',
     file: 'ere/kojo/kojo-k3-noble.js',
-    find: "            await k3_dog_kojo['dog-141']({ SELF: sc() });\n          }\n\n          if (local_9 > 0) {\n            // 同一行输出：无后缀 PRINTFORM/PRINT 链，\n            // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），\n            // 的 PRINTFORMW 收行（#623）\n            await era.printAndWait(\n              `「${sc()}是有` +\n                (local_5 && local_6 && local_7 && local_8\n                  ? `姐姐，哥哥，弟弟，妹妹`\n                  : local_5 && local_6 && local_7\n                    ? `姐姐，哥哥，妹妹`\n                    : local_5 && local_6 && local_8\n                      ? `姐姐，哥哥，弟弟`\n                      : local_5 && local_7 && local_8\n                        ? `姐姐，弟弟，妹妹`\n                        : local_6 && local_7 && local_8\n                          ? `哥哥，弟弟，妹妹`\n                          : local_5 && local_6\n                            ? `姐姐和哥哥`\n                            : local_5 && local_8\n                              ? `姐姐和弟弟`\n                              : local_5 && local_7\n                                ? `姐姐和妹妹`\n                                : local_6 && local_8\n                                  ? `哥哥和弟弟`\n                                  : local_6 && local_7\n                                    ? `哥哥和妹妹`\n                                    : local_7 && local_8\n                                      ? `弟弟和妹妹`\n                                      : local_5\n                                        ? `姐姐`\n                                        : local_6\n                                          ? `哥哥`\n                                          : local_7\n                                            ? `妹妹`\n                                            : local_8\n                                              ? `弟弟`\n                                              : `兄弟姐妹`) +\n                `的♪」`,\n            );",
+    find: "            await k3_dog_kojo['dog-141']({ SELF: sc() });\n          }\n\n          if (local_9 > 0) {\n            // 同一行输出：无后缀 PRINTFORM/PRINT 链，\n            // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），\n            // 的 PRINTFORMW 收行\n            await era.printAndWait(\n              `「${sc()}是有` +\n                (local_5 && local_6 && local_7 && local_8\n                  ? `姐姐，哥哥，弟弟，妹妹`\n                  : local_5 && local_6 && local_7\n                    ? `姐姐，哥哥，妹妹`\n                    : local_5 && local_6 && local_8\n                      ? `姐姐，哥哥，弟弟`\n                      : local_5 && local_7 && local_8\n                        ? `姐姐，弟弟，妹妹`\n                        : local_6 && local_7 && local_8\n                          ? `哥哥，弟弟，妹妹`\n                          : local_5 && local_6\n                            ? `姐姐和哥哥`\n                            : local_5 && local_8\n                              ? `姐姐和弟弟`\n                              : local_5 && local_7\n                                ? `姐姐和妹妹`\n                                : local_6 && local_8\n                                  ? `哥哥和弟弟`\n                                  : local_6 && local_7\n                                    ? `哥哥和妹妹`\n                                    : local_7 && local_8\n                                      ? `弟弟和妹妹`\n                                      : local_5\n                                        ? `姐姐`\n                                        : local_6\n                                          ? `哥哥`\n                                          : local_7\n                                            ? `妹妹`\n                                            : local_8\n                                              ? `弟弟`\n                                              : `兄弟姐妹`) +\n                `的♪」`,\n            );",
     replace:
       "            await k3_dog_kojo['dog-141']({ SELF: sc() });\n          }\n\n          if (local_9 > 0) {\n            // 同一行输出：无后缀 PRINTFORM/PRINT 链，\n            // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），\n            // 的 PRINTFORMW 收行（#623）\n            await era.printAndWait(\n              `「${sc()}是有` +\n                (local_5 && local_6 && local_7 && local_8\n                  ? `姐姐，哥哥，弟弟，妹妹`\n                  : local_5 && local_6 && local_7\n                    ? `姐姐，哥哥，妹妹`\n                    : local_5 && local_6 && local_8\n                      ? `姐姐，哥哥，弟弟`\n                      : local_5 && local_7 && local_8\n                        ? `姐姐，弟弟，妹妹`\n                        : local_6 && local_7 && local_8\n                          ? `哥哥，弟弟，妹妹`\n                          : local_5 && local_6\n                            ? `姐姐和哥哥`\n                            : local_5 && local_8\n                              ? `姐姐和弟弟`\n                              : local_5 && local_7\n                                ? `姐姐和妹妹`\n                                : local_6 && local_8\n                                  ? `哥哥和弟弟`\n                                  : local_6 && local_7\n                                    ? `哥哥和妹妹`\n                                    : local_7 && local_8\n                                      ? `弟弟和妹妹`\n                                      : local_5\n                                        ? `姐姐`\n                                        : local_6\n                                          ? `哥哥`\n                                          : local_7\n                                            ? `妹妹`\n                                            : local_8\n                                              ? `弟弟`\n                                              : `兄弟姐妹`) +\n                ``); // 变异：拆回两条\n            await era.printAndWait(`的♪」`);",
     tests: ['kojo-k3-noble'],
@@ -28128,18 +27926,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12656 K9 交谈初回·第二支拆回两条（#623 返工：非首支也拼前缀）',
     file: 'ere/kojo/kojo-k9-diamond.js',
-    find: `          await era.print(
-            line_head + \`搭话后、\${target_name}晃动着腰继续说着卑劣的话语\`,
-          );
-        } else if (
-          (EraChara.get(target).param.get(4) >= PALAMLV[4] ||
-            EraChara.get(target).abl.get(10) >= 5 ||
-            EraChara.get(target).talent.get(85)) &&
-          EraChara.get(target).param.get(5) >= PALAMLV[4]
-        ) {
-          // 同一行输出：无后缀 PRINTFORM 链，
-          // 是两个互斥插入段，末行 PRINTFORML 收行
-          // （这两段是这个 ELSEIF 支的收尾，#623）`,
+    find: '          await era.print(\n            line_head + `搭话后、${target_name}晃动着腰继续说着卑劣的话语`,\n          );\n        } else if (\n          (EraChara.get(target).param.get(4) >= PALAMLV[4] ||\n            EraChara.get(target).abl.get(10) >= 5 ||\n            EraChara.get(target).talent.get(85)) &&\n          EraChara.get(target).param.get(5) >= PALAMLV[4]\n        ) {\n          // 同一行输出：无后缀 PRINTFORM 链，\n          // 是两个互斥插入段，末行 PRINTFORML 收行\n          // （这两段是这个 ELSEIF 支的收尾）',
     replace: `          await era.print(line_head); // 变异：拆回
           await era.print(\`搭话后、\${target_name}晃动着腰继续说着卑劣的话语\`); // 变异：拆回
         } else if (
@@ -28158,17 +27945,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12657 K9 交谈二回目·第二支拆回两条（#623 返工：非首支也拼前缀）',
     file: 'ere/kojo/kojo-k9-diamond.js',
-    find: `          await era.print(
-            line_head + \`搭话后、\${target_name}晃动着腰继续说着卑劣的话语\`,
-          );
-        } else if (
-          (EraChara.get(target).param.get(4) >= PALAMLV[4] ||
-            EraChara.get(target).abl.get(10) >= 5 ||
-            EraChara.get(target).talent.get(85)) &&
-          EraChara.get(target).param.get(5) >= PALAMLV[4]
-        ) {
-          // 与初回同型
-          // （这几段是这个 ELSEIF 支的收尾，#623）`,
+    find: '          await era.print(\n            line_head + `搭话后、${target_name}晃动着腰继续说着卑劣的话语`,\n          );\n        } else if (\n          (EraChara.get(target).param.get(4) >= PALAMLV[4] ||\n            EraChara.get(target).abl.get(10) >= 5 ||\n            EraChara.get(target).talent.get(85)) &&\n          EraChara.get(target).param.get(5) >= PALAMLV[4]\n        ) {\n          // 与初回同型\n          // （这几段是这个 ELSEIF 支的收尾）',
     replace: `          await era.print(line_head); // 变异：拆回
           await era.print(\`搭话后、\${target_name}晃动着腰继续说着卑劣的话语\`); // 变异：拆回
         } else if (
@@ -28500,8 +28277,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12712 女版迷宫凌辱·主框架空行拆回两条（#624：立绘分支的空 PRINT 又占一行）',
     file: 'ere/kojo/kojo-dungeon-ravish.js',
-    find: `  // PRINTL 同属一行——合起来仍是空行。
-  await era.print(''); // PRINTL`,
+    find: "  // PRINTL 同属一行——合起来仍是空行。\n  await era.print('');",
     replace:
       "  // PRINTL 同属一行——合起来仍是空行。\n  await era.print(''); // 变异：拆回\n  await era.print(''); // 变异：拆回",
     tests: ['kojo-dungeon-ravish'],
@@ -29010,13 +28786,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12500 K8 爱慕+魔族化·调教前从魔族拆回两条（#622：SIF 的「全裸的」又占一行）',
     file: 'ere/kojo/kojo-k8-spade.js',
-    find: `      // 調教前から魔族
-      // 同一行输出：SIF 的 PRINT 无后缀，与下一行 PRINTFORMW 同属一行（#622）。
-      // 条件提到语句外当条件、文本留在输出语句里
-      await era.printAndWait(
-        (EraChara.get(target).cflag.get(40) == 0 ? \`全裸的\` : '') +
-          \`\${target_name}单膝跪地，好像是在等待着\${player_name}。\`,
-      );`,
+    find: "      // 調教前から魔族\n      // 同一行输出：SIF 的 PRINT 无后缀，与下一行 PRINTFORMW 同属一行。\n      // 条件提到语句外当条件、文本留在输出语句里\n      await era.printAndWait(\n        (EraChara.get(target).cflag.get(40) == 0 ? `全裸的` : '') +\n          `${target_name}单膝跪地，好像是在等待着${player_name}。`,\n      );",
     replace: `      // 調教前から魔族
       // 同一行输出：SIF 的 PRINT 无后缀，与下一行 PRINTFORMW 同属一行（#622）。
       // 条件提到语句外当条件、文本留在输出语句里
@@ -29031,11 +28801,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12501 K8 爱慕+魔族化·调教后从魔族拆回两条（#622）',
     file: 'ere/kojo/kojo-k8-spade.js',
-    find: `      // 与上一段同型（#622）
-      await era.printAndWait(
-        (EraChara.get(target).cflag.get(40) == 0 ? \`全裸的\` : '') +
-          \`\${target_name}单膝跪地，好像是在等待着\${player_name}。\`,
-      );`,
+    find: "      // 与上一段同型\n      await era.printAndWait(\n        (EraChara.get(target).cflag.get(40) == 0 ? `全裸的` : '') +\n          `${target_name}单膝跪地，好像是在等待着${player_name}。`,\n      );",
     replace: `      // 与上一段同型（#622）
       if (EraChara.get(target).cflag.get(40) == 0) {
         await era.print(\`全裸的\`); // 变异：拆回
@@ -29372,11 +29138,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12522 K8 NTR·P==2 それ以外拆回两条（#622）',
     file: 'ere/kojo/kojo-k8-spade.js',
-    find: `      // 同上（#622）
-      await era.printAndWait(
-        (futa() ? \`狂王的巨根\` : \`特大号的按摩棒\`) +
-          \`在\${target_name}的肛门里转动着、\${target_name}露出了喘息的声音………\`,
-      );`,
+    find: "      await k8_ntr_kojo['ntr-5']();\n      await era.printAndWait(\n        (futa() ? `狂王的巨根` : `特大号的按摩棒`) +\n          `在${target_name}的肛门里转动着、${target_name}露出了喘息的声音………`,\n      );",
     replace:
       '      // 同上（#622）\n      if (futa()) {\n        await era.print(`狂王的巨根`); // 变异：拆回\n      } else {\n        await era.print(`特大号的按摩棒`); // 变异：拆回\n      }\n      await era.printAndWait(\n        `在${target_name}的肛门里转动着、${target_name}露出了喘息的声音………`,\n      ); // 变异：拆回',
     tests: ['kojo-k8-spade'],
@@ -29451,7 +29213,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12526 K1 交谈·初めて·视频自我介绍拆回三条（#622：SIF 段又占一行）',
     file: 'ere/kojo/kojo-k1-confident.js',
-    find: "            // + 收行的 PRINTFORML（#622）。SIF 条件提到语句外当条件、文本留在语句里\n            const masturbation = EraChara.get(target).abl.get(31) >= 3;\n            await era.print(\n              `于是${target_name}将自己的本名、至今为止的性体验` +\n                (masturbation ? `以及自慰时意淫的内容` : '') +\n                `津津有味的说了起来……`,\n            );",
+    find: "            // + 收行的 PRINTFORML。SIF 条件提到语句外当条件、文本留在语句里\n            const masturbation = EraChara.get(target).abl.get(31) >= 3;\n            await era.print(\n              `于是${target_name}将自己的本名、至今为止的性体验` +\n                (masturbation ? `以及自慰时意淫的内容` : '') +\n                `津津有味的说了起来……`,\n            );",
     replace:
       '            // + 收行的 PRINTFORML（#622）。SIF 条件提到语句外当条件、文本留在语句里\n            const masturbation = EraChara.get(target).abl.get(31) >= 3;\n            await era.print(`于是${target_name}将自己的本名、至今为止的性体验`); // 变异：拆回\n            if (masturbation) {\n              await era.print(`以及自慰时意淫的内容`); // 变异：拆回\n            }\n            await era.print(`津津有味的说了起来……`); // 变异：拆回',
     tests: ['kojo-k1-confident'],
@@ -29490,7 +29252,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12529 K1 交谈·二回目·视频自我介绍拆回三条（#622）',
     file: 'ere/kojo/kojo-k1-confident.js',
-    find: "            // 与上一段同型（#622）\n            const masturbation = EraChara.get(target).abl.get(31) >= 3;\n            await era.print(\n              `于是${target_name}将自己的本名、至今为止的性体验` +\n                (masturbation ? `以及自慰时意淫的内容` : '') +\n                `津津有味的说了起来……`,\n            );",
+    find: "            // 与上一段同型\n            const masturbation = EraChara.get(target).abl.get(31) >= 3;\n            await era.print(\n              `于是${target_name}将自己的本名、至今为止的性体验` +\n                (masturbation ? `以及自慰时意淫的内容` : '') +\n                `津津有味的说了起来……`,\n            );",
     replace:
       '            // 与上一段同型（#622）\n            const masturbation = EraChara.get(target).abl.get(31) >= 3;\n            await era.print(`于是${target_name}将自己的本名、至今为止的性体验`); // 变异：拆回\n            if (masturbation) {\n              await era.print(`以及自慰时意淫的内容`); // 变异：拆回\n            }\n            await era.print(`津津有味的说了起来……`); // 变异：拆回',
     tests: ['kojo-k1-confident'],
@@ -29571,7 +29333,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12536 K1 兽奸会話·初めて·淫乱自我介绍拆回三条（#622）',
     file: 'ere/kojo/kojo-k1-confident.js',
-    find: "          // + 收行的 PRINTFORML（#622）。SIF 条件提到语句外当条件、文本留在语句里\n          const masturbation = EraChara.get(target).abl.get(31) >= 3;\n          await era.print(\n            `${target_name}说出了自己的本名和至今为止关于性的体验` +\n              (masturbation ? `、更说出了在自慰的时候意淫的内容、` : '') +\n              `高兴地开始津津有味的说了起来……`,\n          );",
+    find: "          // + 收行的 PRINTFORML。SIF 条件提到语句外当条件、文本留在语句里\n          const masturbation = EraChara.get(target).abl.get(31) >= 3;\n          await era.print(\n            `${target_name}说出了自己的本名和至今为止关于性的体验` +\n              (masturbation ? `、更说出了在自慰的时候意淫的内容、` : '') +\n              `高兴地开始津津有味的说了起来……`,\n          );",
     replace:
       '          // + 收行的 PRINTFORML（#622）。SIF 条件提到语句外当条件、文本留在语句里\n          const masturbation = EraChara.get(target).abl.get(31) >= 3;\n          await era.print(`${target_name}说出了自己的本名和至今为止关于性的体验`); // 变异：拆回\n          if (masturbation) {\n            await era.print(`、更说出了在自慰的时候意淫的内容、`); // 变异：拆回\n          }\n          await era.print(`高兴地开始津津有味的说了起来……`); // 变异：拆回',
     tests: ['kojo-k1-confident'],
@@ -29753,17 +29515,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12549 K10 交谈·初めて·无摄像·装备档拆回多条（#622：语调词又占一行）',
     file: 'ere/kojo/kojo-k10-club.js',
-    find: `          // PRINT（互斥两支）+ 收行的 PRINTFORML（#622）
-          await era.print(
-            chat_prefix +
-              \`会话的过程中，\${target_name}\` +
-              (equip_pleasure
-                ? \`带着快乐的语调\`
-                : equip_pain
-                  ? \`带着痛苦的语调\`
-                  : '') +
-              \`拼命地回应着。\`,
-          );`,
+    find: "          // PRINT（互斥两支）+ 收行的 PRINTFORML\n          await era.print(\n            chat_prefix +\n              `会话的过程中，${target_name}` +\n              (equip_pleasure\n                ? `带着快乐的语调`\n                : equip_pain\n                  ? `带着痛苦的语调`\n                  : '') +\n              `拼命地回应着。`,\n          );",
     replace:
       '          // PRINT（互斥两支）+ 收行的 PRINTFORML（#622）\n          await era.print(\n            chat_prefix + `会话的过程中，${target_name}`,\n          ); // 变异：拆回\n          if (equip_pleasure) {\n            await era.print(`带着快乐的语调`); // 变异：拆回\n          } else if (equip_pain) {\n            await era.print(`带着痛苦的语调`); // 变异：拆回\n          }\n          await era.print(`拼命地回应着。`); // 变异：拆回',
     tests: ['kojo-k10-club'],
@@ -29807,17 +29559,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12552 K10 交谈·二回目·无摄像·装备档拆回多条（#622）',
     file: 'ere/kojo/kojo-k10-club.js',
-    find: `          // 与初回同型（#622）
-          await era.print(
-            chat_prefix +
-              \`会话的过程中，\${target_name}\` +
-              (equip_pleasure
-                ? \`带着快乐的语调\`
-                : equip_pain
-                  ? \`带着痛苦的语调\`
-                  : '') +
-              \`拼命地回应着。\`,
-          );`,
+    find: "          // 与初回同型\n          await era.print(\n            chat_prefix +\n              `会话的过程中，${target_name}` +\n              (equip_pleasure\n                ? `带着快乐的语调`\n                : equip_pain\n                  ? `带着痛苦的语调`\n                  : '') +\n              `拼命地回应着。`,\n          );",
     replace:
       '          // 与初回同型（#622）\n          await era.print(\n            chat_prefix + `会话的过程中，${target_name}`,\n          ); // 变异：拆回\n          if (equip_pleasure) {\n            await era.print(`带着快乐的语调`); // 变异：拆回\n          } else if (equip_pain) {\n            await era.print(`带着痛苦的语调`); // 变异：拆回\n          }\n          await era.print(`拼命地回应着。`); // 变异：拆回',
     tests: ['kojo-k10-club'],
@@ -29929,17 +29671,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12558 K10 交谈·二回目·无摄像·语调两档写反（快乐 ↔ 痛苦，#622：换档变异，钉档位映射）',
     file: 'ere/kojo/kojo-k10-club.js',
-    find: `          // 与初回同型（#622）
-          await era.print(
-            chat_prefix +
-              \`会话的过程中，\${target_name}\` +
-              (equip_pleasure
-                ? \`带着快乐的语调\`
-                : equip_pain
-                  ? \`带着痛苦的语调\`
-                  : '') +
-              \`拼命地回应着。\`,
-          );`,
+    find: "          // 与初回同型\n          await era.print(\n            chat_prefix +\n              `会话的过程中，${target_name}` +\n              (equip_pleasure\n                ? `带着快乐的语调`\n                : equip_pain\n                  ? `带着痛苦的语调`\n                  : '') +\n              `拼命地回应着。`,\n          );",
     replace:
       "          // 与初回同型（#622）\n          await era.print(\n            chat_prefix +\n              `会话的过程中，${target_name}` +\n              (equip_pleasure\n                ? `带着痛苦的语调`\n                : equip_pain\n                  ? `带着快乐的语调`\n                  : '') +\n              `拼命地回应着。`,\n          ); // （变异：两档写反）",
     tests: ['kojo-k10-club'],
@@ -30722,15 +30454,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12561 K8 NTR P==5 それ以外·蜜裂与肛门段拆回三条（#622 补查：普查把这一组归一类误报，只并第一支会漏）',
     file: 'ere/kojo/kojo-k8-spade.js',
-    find: `      // 一整行：无后缀 PRINTFORM + IF/ELSE 的 PRINT
-      // （互斥两支，各支自带收尾，块后没有共同的收行语句）（#622 补查）。
-      // 这一处只判 FLAG:500 == 0（与上文各处的 0 或 2 不同）
-      await era.print(
-        \`\${target_name}的蜜裂和肛门被\` +
-          (era_flag.crazylord_gender == 0
-            ? \`阴茎搅动着、精液不停的溢了出来………\`
-            : \`假阳具搅动着、爱液不停的溢了出来………\`),
-      );`,
+    find: "      await k8_ntr_kojo['ntr-14']();\n      // 一整行：无后缀 PRINTFORM + IF/ELSE 的 PRINT\n      // （互斥两支，各支自带收尾，块后没有共同的收行语句）（补查）。\n      // 这一处只判 FLAG:500 == 0（与上文各处的 0 或 2 不同）\n      await era.print(\n        `${target_name}的蜜裂和肛门被` +\n          (era_flag.crazylord_gender == 0\n            ? `阴茎搅动着、精液不停的溢了出来………`\n            : `假阳具搅动着、爱液不停的溢了出来………`),\n      );",
     replace: `      await era.print(\`\${target_name}的蜜裂和肛门被\`); // 变异：拆回
       if (era_flag.crazylord_gender == 0) {
         await era.print(\`阴茎搅动着、精液不停的溢了出来………\`); // 变异：拆回
@@ -30998,7 +30722,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12816 K2 交谈首次·按捺住声音拆回五条（#625：工具档又占一行）',
     file: 'ere/kojo/kojo-k2-timid.js',
-    find: "// ELSE 三档互斥——条件提到语句外当取值，文本留在输出语句里（#625）\n          const overwhelmed_by_tool =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const overwhelmed_by_pain =\n            EraChara.get(target).tequip.get(44) ||\n            EraChara.get(target).tequip.get(49);\n          await era.print(\n            `${target_name}一边竭力按捺住` +\n              (overwhelmed_by_tool\n                ? '快乐的'\n                : overwhelmed_by_pain\n                  ? '痛苦的'\n                  : '自己的') +\n              `声音，一边努力地回应着${player_name}。`,\n          );",
+    find: "// ELSE 三档互斥——条件提到语句外当取值，文本留在输出语句里\n          const overwhelmed_by_tool =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const overwhelmed_by_pain =\n            EraChara.get(target).tequip.get(44) ||\n            EraChara.get(target).tequip.get(49);\n          await era.print(\n            `${target_name}一边竭力按捺住` +\n              (overwhelmed_by_tool\n                ? '快乐的'\n                : overwhelmed_by_pain\n                  ? '痛苦的'\n                  : '自己的') +\n              `声音，一边努力地回应着${player_name}。`,\n          );",
     replace:
       '          // ELSE 三档互斥——条件提到语句外当取值，文本留在输出语句里（#625）\n          const overwhelmed_by_tool =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const overwhelmed_by_pain =\n            EraChara.get(target).tequip.get(44) || EraChara.get(target).tequip.get(49);\n          await era.print(`${target_name}一边竭力按捺住`); // 变异：拆回\n          if (overwhelmed_by_tool) {\n            await era.print(`快乐的`); // 变异：拆回\n          } else if (overwhelmed_by_pain) {\n            await era.print(`痛苦的`); // 变异：拆回\n          } else {\n            await era.print(`自己的`); // 变异：拆回\n          }\n          await era.print(`声音，一边努力地回应着${player_name}。`); // 变异：拆回',
     tests: ['kojo-k2-timid'],
@@ -31008,7 +30732,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12817 K2 交谈二次·按捺住声音拆回五条（#625）',
     file: 'ere/kojo/kojo-k2-timid.js',
-    find: "// 同一行输出：无后缀 PRINTFORM/\n          // PRINT 连续不换行，末行 PRINTFORML 才收行。前段工具档与\n          // ELSE 三档互斥——条件提到语句外当取值，文本留在输出语句里（#625）\n          const overwhelmed_by_tool =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const overwhelmed_by_pain =\n            EraChara.get(target).tequip.get(44) ||\n            EraChara.get(target).tequip.get(49);\n          await era.print(\n            `${target_name}一边竭力按捺住` +\n              (overwhelmed_by_tool\n                ? '快乐的'\n                : overwhelmed_by_pain\n                  ? '痛苦的'\n                  : '自己的') +\n              `声音，一边努力地回应着${player_name}。`,\n          );",
+    find: "// 同一行输出：无后缀 PRINTFORM/\n          // PRINT 连续不换行，末行 PRINTFORML 才收行。前段工具档与\n          // ELSE 三档互斥——条件提到语句外当取值，文本留在输出语句里\n          const overwhelmed_by_tool =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const overwhelmed_by_pain =\n            EraChara.get(target).tequip.get(44) ||\n            EraChara.get(target).tequip.get(49);\n          await era.print(\n            `${target_name}一边竭力按捺住` +\n              (overwhelmed_by_tool\n                ? '快乐的'\n                : overwhelmed_by_pain\n                  ? '痛苦的'\n                  : '自己的') +\n              `声音，一边努力地回应着${player_name}。`,\n          );",
     replace:
       '          const overwhelmed_by_tool =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const overwhelmed_by_pain =\n            EraChara.get(target).tequip.get(44) || EraChara.get(target).tequip.get(49);\n          await era.print(`${target_name}一边竭力按捺住`); // 变异：拆回\n          if (overwhelmed_by_tool) {\n            await era.print(`快乐的`); // 变异：拆回\n          } else if (overwhelmed_by_pain) {\n            await era.print(`痛苦的`); // 变异：拆回\n          } else {\n            await era.print(`自己的`); // 变异：拆回\n          }\n          await era.print(`声音，一边努力地回应着${player_name}。`); // 变异：拆回',
     tests: ['kojo-k2-timid'],
@@ -31060,13 +30784,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12822 K19 交谈·自我介绍拆回三条（#625：自白段又占一行）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `          // 那一段——条件提到语句外当取值，文本留在输出语句里（#625）
-          const masturbation_note = EraChara.get(target).abl.get(31) >= 3;
-          await era.printAndWait(
-            \`于是\${target_name}将自己的名字、喜欢的H的方式\` +
-              (masturbation_note ? '还有手淫时妄想的内容' : '') +
-              \`之类的介绍了出来……\`,
-          );`,
+    find: "          // 那一段——条件提到语句外当取值，文本留在输出语句里\n          const masturbation_note = EraChara.get(target).abl.get(31) >= 3;\n          await era.printAndWait(\n            `于是${target_name}将自己的名字、喜欢的H的方式` +\n              (masturbation_note ? '还有手淫时妄想的内容' : '') +\n              `之类的介绍了出来……`,\n          );",
     replace: `          // 那一段——条件提到语句外当取值，文本留在输出语句里（#625）
           const masturbation_note = EraChara.get(target).abl.get(31) >= 3;
           await era.print(\`于是\${target_name}将自己的名字、喜欢的H的方式\`); // 变异：拆回
@@ -31081,15 +30799,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12823 K19 交谈·自我介绍·二次拆回三条（#625）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `          // 同一行输出：无后缀 PRINTFORM 连续不换行，
-          // 末行 PRINTFORMW 才收行。SIF ABL:31 >= 3 只护住
-          // 那一段——条件提到语句外当取值，文本留在输出语句里（#625）
-          const masturbation_note = EraChara.get(target).abl.get(31) >= 3;
-          await era.printAndWait(
-            \`于是\${target_name}将自己的名字、喜欢的H的方式\` +
-              (masturbation_note ? '还有手淫时妄想的内容' : '') +
-              \`之类的介绍了出来……\`,
-          );`,
+    find: "          // 同一行输出：无后缀 PRINTFORM 连续不换行，\n          // 末行 PRINTFORMW 才收行。SIF ABL:31 >= 3 只护住\n          // 那一段——条件提到语句外当取值，文本留在输出语句里\n          const masturbation_note = EraChara.get(target).abl.get(31) >= 3;\n          await era.printAndWait(\n            `于是${target_name}将自己的名字、喜欢的H的方式` +\n              (masturbation_note ? '还有手淫时妄想的内容' : '') +\n              `之类的介绍了出来……`,\n          );",
     replace: `          const masturbation_note = EraChara.get(target).abl.get(31) >= 3;
           await era.print(\`于是\${target_name}将自己的名字、喜欢的H的方式\`); // 变异：拆回
           if (masturbation_note) {
@@ -31127,27 +30837,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12825 K19 交谈·压抑着呼吸声·二次拆回四条（#625）',
     file: 'ere/kojo/kojo-k19-fia.js',
-    find: `// 同组的一整行（#625）
-          const overwhelmed_by_tool =
-            EraChara.get(target).tequip.get(11) ||
-            EraChara.get(target).tequip.get(13) ||
-            EraChara.get(target).tequip.get(14) ||
-            EraChara.get(target).tequip.get(15) ||
-            EraChara.get(target).tequip.get(16) ||
-            EraChara.get(target).tequip.get(17);
-          const overwhelmed_by_pain =
-            EraChara.get(target).tequip.get(44) ||
-            EraChara.get(target).tequip.get(49);
-          await era.print(
-            player_prefix +
-              \`\${target_name}一边压抑着\` +
-              (overwhelmed_by_tool
-                ? '快乐的'
-                : overwhelmed_by_pain
-                  ? '痛苦的'
-                  : '') +
-              \`呼吸声，一边努力回应着\${master_name}……\`,
-          );`,
+    find: "// 同组的一整行\n          const overwhelmed_by_tool =\n            EraChara.get(target).tequip.get(11) ||\n            EraChara.get(target).tequip.get(13) ||\n            EraChara.get(target).tequip.get(14) ||\n            EraChara.get(target).tequip.get(15) ||\n            EraChara.get(target).tequip.get(16) ||\n            EraChara.get(target).tequip.get(17);\n          const overwhelmed_by_pain =\n            EraChara.get(target).tequip.get(44) ||\n            EraChara.get(target).tequip.get(49);\n          await era.print(\n            player_prefix +\n              `${target_name}一边压抑着` +\n              (overwhelmed_by_tool\n                ? '快乐的'\n                : overwhelmed_by_pain\n                  ? '痛苦的'\n                  : '') +\n              `呼吸声，一边努力回应着${master_name}……`,\n          );",
     replace: `          const overwhelmed_by_tool =
             EraChara.get(target).tequip.get(11) ||
             EraChara.get(target).tequip.get(13) ||
@@ -31441,7 +31131,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12849 K5 交谈·自我介绍拆回三条（#625：自白段又占一行）',
     file: 'ere/kojo/kojo-k5-mao.js',
-    find: "          // 语句外当取值，文本留在输出语句里（#625）\n          const masturbation_note = EraChara.get(target).abl.get(31) >= 3;\n          await era.print(\n            `${target_name}将自己的本名和接下来要进行的性体验` +\n              (masturbation_note ? `、甚至是连自慰时妄想的事情` : '') +\n              `十分欣喜地全部说了出来……`,\n          );",
+    find: "          // 语句外当取值，文本留在输出语句里\n          const masturbation_note = EraChara.get(target).abl.get(31) >= 3;\n          await era.print(\n            `${target_name}将自己的本名和接下来要进行的性体验` +\n              (masturbation_note ? `、甚至是连自慰时妄想的事情` : '') +\n              `十分欣喜地全部说了出来……`,\n          );",
     replace:
       '          // 语句外当取值，文本留在输出语句里（#625）\n          const masturbation_note = EraChara.get(target).abl.get(31) >= 3;\n          await era.print(`${target_name}将自己的本名和接下来要进行的性体验`); // 变异：拆回\n          if (masturbation_note) {\n            await era.print(`、甚至是连自慰时妄想的事情`); // 变异：拆回\n          }\n          await era.print(`十分欣喜地全部说了出来……`); // 变异：拆回',
     tests: ['kojo-k5-mao'],
@@ -31451,7 +31141,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12850 K5 交谈二次·自我介绍拆回三条（#625）',
     file: 'ere/kojo/kojo-k5-mao.js',
-    find: "          // 同一行输出：无后缀 PRINTFORM 连续不换行，末行\n          // PRINTFORML 才收行。SIF ABL:31 >= 3 只护住前段——条件提到\n          // 语句外当取值，文本留在输出语句里（#625）\n          const masturbation_note = EraChara.get(target).abl.get(31) >= 3;\n          await era.print(\n            `${target_name}将自己的本名和接下来要进行的性体验` +\n              (masturbation_note ? `、甚至是连自慰时妄想的事情` : '') +\n              `十分欣喜地全部说了出来……`,\n          );",
+    find: "          // 同一行输出：无后缀 PRINTFORM 连续不换行，末行\n          // PRINTFORML 才收行。SIF ABL:31 >= 3 只护住前段——条件提到\n          // 语句外当取值，文本留在输出语句里\n          const masturbation_note = EraChara.get(target).abl.get(31) >= 3;\n          await era.print(\n            `${target_name}将自己的本名和接下来要进行的性体验` +\n              (masturbation_note ? `、甚至是连自慰时妄想的事情` : '') +\n              `十分欣喜地全部说了出来……`,\n          );",
     replace:
       '          // 同组的一整行（#625）\n          const masturbation_note = EraChara.get(target).abl.get(31) >= 3;\n          await era.print(`${target_name}将自己的本名和接下来要进行的性体验`); // 变异：拆回\n          if (masturbation_note) {\n            await era.print(`、甚至是连自慰时妄想的事情`); // 变异：拆回\n          }\n          await era.print(`十分欣喜地全部说了出来……`); // 变异：拆回',
     tests: ['kojo-k5-mao'],
@@ -31509,7 +31199,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12855 K5 六九式二回目·爱慕拆回四条（#625）',
     file: 'ere/kojo/kojo-k5-mao.js',
-    find: '        // 同上一组的一整行（#625）\n        const player_has_penis =\n          EraChara.get(player).talent.get(122) ||\n          EraChara.get(player).talent.get(121);\n        // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）\n        const player_has_toy =\n          EraChara.get(player).talent.get(122) === 0 &&\n          (era_item.dildo.count || 0) === 1;\n        await era.printAndWait(\n          `${target_name}吮吸起${player_name}的` +\n            (player_has_penis\n              ? `阴茎`\n              : player_has_toy && rand_n(3) === 0\n                ? `假阳具`\n                : `阴唇`) +\n            `，而${player_name}也没有停下来继续着口腔侍奉。`,\n        );',
+    find: '        // 同上一组的一整行\n        const player_has_penis =\n          EraChara.get(player).talent.get(122) ||\n          EraChara.get(player).talent.get(121);\n        // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写\n        const player_has_toy =\n          EraChara.get(player).talent.get(122) === 0 &&\n          (era_item.dildo.count || 0) === 1;\n        await era.printAndWait(\n          `${target_name}吮吸起${player_name}的` +\n            (player_has_penis\n              ? `阴茎`\n              : player_has_toy && rand_n(3) === 0\n                ? `假阳具`\n                : `阴唇`) +\n            `，而${player_name}也没有停下来继续着口腔侍奉。`,\n        );',
     replace:
       '        // 同上一组的一整行（#625）\n        const player_has_penis =\n          EraChara.get(player).talent.get(122) ||\n          EraChara.get(player).talent.get(121);\n        // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）\n        const player_has_toy =\n          EraChara.get(player).talent.get(122) === 0 &&\n          (era_item.dildo.count || 0) === 1;\n        await era.printAndWait(\n          `${target_name}吮吸起${player_name}的`,\n        ); // 变异：拆回\n        await era.printAndWait(\n          (player_has_penis\n            ? `阴茎`\n            : player_has_toy && rand_n(3) === 0\n              ? `假阳具`\n              : `阴唇`) +\n            `，而${player_name}也没有停下来继续着口腔侍奉。`,\n        ); // 变异：拆回',
     tests: ['kojo-k5-mao'],
@@ -33142,10 +32832,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M7690 K2-TIMID 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k2-timid.js',
-    find: `      await sell_maturo_k0(target, {
-        rand,
-        price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0`,
+    find: '      await sell_maturo_k0(target, {\n        rand,\n        price: ctx.sale_price || undefined,\n      });',
     replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
@@ -33154,10 +32841,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M7691 K0-TENDER 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k0-tender.js',
-    find: `      await sell_maturo_k0(target, {
-        rand: _rand,
-        price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0`,
+    find: '      await sell_maturo_k0(target, {\n        rand: _rand,\n        price: ctx.sale_price || undefined,\n      });',
     replace: '      // 变异：成熟出售真身调用丢失',
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
@@ -33166,10 +32850,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M7692 K6-WICKED 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k6-wicked.js',
-    find: `      await sell_maturo_k0(target, {
-        rand,
-        price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0`,
+    find: '      await sell_maturo_k0(target, {\n        rand,\n        price: ctx.sale_price || undefined,\n      });',
     replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
@@ -33178,10 +32859,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M7693 K7-HEART 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: `      await sell_maturo_k0(target, {
-        rand,
-        price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0`,
+    find: '      await sell_maturo_k0(target, {\n        rand,\n        price: ctx.sale_price || undefined,\n      });',
     replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
@@ -33190,7 +32868,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M7694 K9-DIAMOND 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k9-diamond.js',
-    find: `      await sell_maturo_k0(target, { price: S || undefined }); // CALL SELL_MATURO_K0`,
+    find: '      await sell_maturo_k0(target, { price: S || undefined });',
     replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
@@ -33199,10 +32877,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M7695 K10-CLUB 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k10-club.js',
-    find: `      await sell_maturo_k0(target, {
-        rand,
-        price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0`,
+    find: '      await sell_maturo_k0(target, {\n        rand,\n        price: ctx.sale_price || undefined,\n      });',
     replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
@@ -33211,10 +32886,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M7696 K12-INTELLECTUAL 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k12-intellectual.js',
-    find: `      await sell_maturo_k0(target, {
-        rand,
-        price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0`,
+    find: '      await sell_maturo_k0(target, {\n        rand,\n        price: ctx.sale_price || undefined,\n      });',
     replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',
@@ -33223,10 +32895,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M7697 K903-GARDE 成熟出售真身调用丢失（#338）',
     file: 'ere/kojo/kojo-k903-garde.js',
-    find: `      await sell_maturo_k0(target, {
-        rand,
-        price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0`,
+    find: '      await sell_maturo_k0(target, {\n        rand,\n        price: ctx.sale_price || undefined,\n      });',
     replace: `      // 变异：成熟出售真身调用丢失`,
     tests: ['sell-maturo'],
     must_mention: '14 个活动口上的成熟出售事件均进入市场真身',

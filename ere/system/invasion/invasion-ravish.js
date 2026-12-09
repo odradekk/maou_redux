@@ -1,18 +1,18 @@
 /**
- * @file 侵略时的凌辱旁白（issue #470，阶段 5c Q13 侵略残余·3）。
+ * @file 侵略时的凌辱旁白（阶段 5c Q13 侵略残余·3）。
  *
  * 文件名按仓库约定意译（凌辱 → ravish；同词先例是
- * 口上文件的同词先例 `kojo-dungeon-ravish.js`）；
+ * 口上文件的同词先例 `kojo-dungeon-ravish.js`；
  * 函数名沿用罗马字 `invasion_ryouzyoku`。
  *
  * 调用方是出兵流程的两个结果段（system/invasion/invasion-campaign.js；
- * 人间界/精灵领域/龙之山/天界/天神宫各一段）。
+ * 人间界/精灵领域/龙之山/天界/天神宫各一段。
  *
  * 整份模块是**无状态纯叙事**：只有 PRINTFORMW/PRINTW/PRINTFORML 输出，没有
- * 任何 CFLAG/BASE/FLAG 写入。唯一的对外依赖是 monster_data（写 E: 三列的
- * 怪物数据）与 %ITEMNAME%（读 Item.yml 的登记名）。
+ * 任何 CFLAG/BASE/FLAG 写入。唯一的对外依赖是 monster_data（写 E:三列的
+ * 怪物数据）与 %ITEMNAME%（读 Item.yml 的登记名。
  *
- * 移植说明（有意保留的写法差异）：
+ * 实现说明（有意保留的写法差异）：
  *   - 侵攻点 /= 5000 的整数除算（0..10 档）；分发函数只在入口
  *     归一一次，12 个旁白函数收到的已是归一后的档位。
  *   - `X = (RAND:9 + 1) * 10 + 100 + RAND:5` 抽 110-194 的怪物号
@@ -25,11 +25,11 @@
  *     数量恒 ≥ 1——它算这个数的「数量第二骰」段
  *     （ere/system/dungeon/monster-data.js）每条分支的取值都 ≥ 1，三处
  *     提前返回只发生在 `line` 为 3/4/5，而本模块只传 0/1/2。该检查保留
- *     不删不改行为（issue #486；不可达分支无法用变异守住，故不设变异条目）。
+ *     不删不改行为（不可达分支无法用变异守住，故不设变异条目）。
  *   - PRINTL 的空行分隔每列一段，照排。
  *   - ivy_inv 的战场表带天神宫（5）档，称呼取十字军系的两个名字。
  *
- * 跨域：本文件属 invasion 域；E: 数组与 ITEMNAME 都在 dungeon 域，
+ * 跨域：本文件属 invasion 域；E:数组与 ITEMNAME 都在 dungeon 域，
  * 经 ere/system/dungeon/monster-data.js 的具名导出读取，不是裸寻址。
  */
 
@@ -44,7 +44,7 @@ const { default_rand } = require('#/utils/numeric');
  * invasion_ryouzyoku：侵略时的凌辱旁白分发。抽三列怪物的数据，
  * 按各列的凌辱类型（rape_type 槽，由 monster_data 写入）调对应的旁白。
  * @param {number} area 战场（1 人间界 / 2 精灵领域 / 3 龙之山 /
- *   4 天界 / 5 天神宫；其余落旁白函数内的 ELSE 分支）
+ *   4 天界 / 5 天神宫；其余落旁白函数内的 ELSE 分支
  * @param {number} sinkou 侵攻点（本函数内 ÷5000 归一到 0..10）
  * @param {(n: number) => number} [rand] RAND:N 随机源
  * @returns {Promise<number>} 恒 return 0（调用点不消费）
@@ -66,8 +66,8 @@ async function invasion_ryouzyoku(area, sinkou, rand = default_rand) {
       await era.printAndWait(`${item_name(row.id)}的凌辱开始了。`);
     }
 
-    // 凌辱类型 → 旁白（1 兽人 / 2 史莱姆 / 3 昆虫 / 4 藤蔓 / 5 触手 /
-    // 6 妖精 / 7 巨人 / 8 男 / 9 女 / 10 兽 / 11 脑奸 / 12 马）
+    // 凌辱类型 → 旁白（1 兽人 / 2 史莱姆 / 3 昆虫 / 4 藤蔓 / 5 触手
+    // 6 妖精 / 7 巨人 / 8 男 / 9 女 / 10 兽 / 11 脑奸 / 12 马
     if (row.rape_type === 1) {
       await orc_inv(area, point, rand);
     } else if (row.rape_type === 2) {
@@ -339,7 +339,7 @@ async function insect_inv(area, sinkou, rand = default_rand) {
  * ivy_inv：藤蔓触手（凌辱类型 4）。
  *
  * 战场表按 area 取称呼（1 人间界 / 2 精灵领域 / 3 龙之山 / 4 天界 /
- * 5 天神宫），未知道场回落人间界的称呼。
+ * 5 天神宫，未知道场回落人间界的称呼。
  *
  * @param {number} area 战场
  * @param {number} sinkou 侵攻点档位（已 ÷5000）

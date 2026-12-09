@@ -1,9 +1,9 @@
 /**
- * @file 实行值明细的共用拼装（#880；写法照引擎手册 15-ero 的 add_*_check）。
+ * @file 实行值明细的共用拼装（写法照引擎手册 15-ero 的 add_*_check）。
  *
  * 一条明细由「分隔符 + 名称(贡献)」两段组成，同时累加累计值 a、置分隔标志
  * s。全库的手抄段与三个局部助手（com-order 的逐项 if、com-assistant 的
- * judge_tools、com-service / com-advanced 的 append_term）拼法一致：
+ * judge_tools、com-service / com-advanced 的 append_term拼法一致：
  *
  *   s 已置 → 贡献正负决定打 ` + ` / ` - `；
  *   s 未置且贡献为负 → 打 ` - `（行首负项保留前导减号，历史行为）；
@@ -17,7 +17,7 @@
  * ABL / MARK 的等级取整（Math.floor）沿用各指令点原有的读法；这两张表在
  * yml 里声明为 number，游戏内只写整数，取整不改变显示与累加。PALAM 的等级
  * 用明细段一贯的 0..5 阶梯（不采用 data/palam-level-const 的 0..9 版本：
- * 明细显示到 LV5 封顶）。
+ * 明细显示到 LV5 封顶。
  *
  * 打印值与实扣值不同的历史段不由本模块决定语义：com6 兽奸 -15 打印 10、
  * com87 判 TALENT:88 却打印 TALENT:89，调用方仍用 add_label_check 传自己

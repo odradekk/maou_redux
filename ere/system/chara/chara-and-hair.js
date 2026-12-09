@@ -1,24 +1,22 @@
 /**
- * @file 性格与发色的读写面板（issue #392，N8 段 2）。
+ * @file 性格与发色的读写面板（段 2）。
  *
  * 调用面（全库唯一调用方）：ere/system/chara/chara-make.js 的 `rand_chara_make`
- * （rand_chara_make 的形象确认段）。#392 把该处八个面板函数换成本模块的真身。
+ * （rand_chara_make 的形象确认段）。把该处八个面板函数换成本模块的真身。
  *
- * 移植说明（有意偏离既有写法，均注明依据）：
  *
- *   - **TARGET 隐式读改写显式 cid**（#5 决议第六条：指针不隐式读全局）：
+ *   - **TARGET 隐式读改写显式 cid**（指针不隐式读全局）
  *     「省略实参 = 操作 TARGET」保留（`cid < 0` 时读 `era_flag.target`），
  *     其余一律形参。
  *   - **局部量无跨调用状态**：各函数的局部量都在函数体内先赋值后使用，
  *     不存在跨调用保留的状态，故一律用 JS 局部变量。
  *   - **两处列表是按钮网格**：`printMultiColumns` 每行 N 格，每格宽
  *     24 / N 列，排版走 `#/utils/button-grid`（纯文本的 `[N]` 行玩家点不了，
- *     只能手敲编号）。正文只写名字，`[N] ` 前缀由引擎按 showAcc 自动拼
- *     （PR #30）。
+ *     只能手敲编号。正文只写名字，`[N] ` 前缀由引擎按 showAcc 自动拼
  *   - **随机源提成 `rand` 形参**（chara-init.js 先例）：缺省均匀随机，
  *     测试注入定值序。
  *   - **表外序号的落点**：两个列表的输入只能是列出的按钮编号（引擎拒收
- *     本轮没打印过的编号），被跳过的 174 与表外序号都选不到；
+ *     本轮没打印过的编号，被跳过的 174 与表外序号都选不到；
  *     set_charasteristic 不做范围检查，表外序号经 `?? 0` 缺省处理落成
  *     素质 0（処女）。
  */
@@ -62,7 +60,7 @@ function talentname(index) {
   return era.get(`talentname:${index}`) ?? '';
 }
 
-/** 读取素质（#13：未声明下标读回 undefined，缺省返回 0） */
+/** 读取素质（未声明下标读回 undefined，缺省返回 0）*/
 function talent(cid, index) {
   return EraChara.get(cid).talent.get(index) || 0;
 }
@@ -72,7 +70,7 @@ function talent(cid, index) {
  *
  * 174/175（貴公子 / 伶俐）属 system 域（跨域写下标），走
  * `chara(cid).system` 的具名访问器；其余是
- * chara 属主下标，域内裸寻址即合法（#70）。
+ * chara 属主下标，域内裸寻址即合法。
  *
  * @param {number} cid 角色 ID
  * @param {number} index 素质下标
@@ -107,8 +105,8 @@ function show_charasteristic(cid = -1) {
 
 /**
  * 当前性格的表内序号（只查不打印）。show_charasteristic 的查询半段
- * ；形象确认按钮要先把名字拼进正文再打印（#565 返工
- * 第 1 条），不能借会打印的 show_*。
+ *形象确认按钮要先把名字拼进正文再打印
+ * 第 1 条，不能借会打印的 show_*。
  * @param {number} cid 角色 ID
  * @returns {number} 表内序号；未定义（无点亮性格）为 -1
  */
@@ -208,7 +206,7 @@ function show_haircolor(cid = -1) {
  * set_random_haircolor：按 rand(100) 的分档随机决定发色。
  *
  * 8 个分档盖满 0-99 的值域（0 号粉髪 1%、98-99 銀髪 2%，其余档宽见各
- * 分支边界），故本函数不会落空。
+ * 分支边界，故本函数不会落空。
  *
  * @param {number} [cid=-1] 角色 ID
  * @param {(n: number) => number} [rand] 随机源
@@ -253,7 +251,7 @@ function set_haircolor(cid = -1, value) {
 
 /**
  * choose_haircolor：列出 1-11 号发色供选择，每 N 项换行（0 号是未设定的
- * 空串，不列出）。
+ * 空串，不列出。
  *
  * @param {number} [cid=-1] 角色 ID
  * @param {number} [per_line=6] 每行项数
@@ -277,7 +275,7 @@ module.exports = {
   set_personality: set_talent,
   GENERAL_CHARASTERISTICS,
   ARR_HAIRCOLOR,
-  /** talent 名与读数（形象确认按钮拼正文用，#565 返工） */
+  /** talent 名与读数（形象确认按钮拼正文用）*/
   talentname,
   talent,
   charasteristic_index,

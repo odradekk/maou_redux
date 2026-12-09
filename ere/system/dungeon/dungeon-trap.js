@@ -1,5 +1,5 @@
 /**
- * @file 迷宫陷阱（issue #176，阶段 3 H7）：dungeon_trap 与全部陷阱段。
+ * @file 迷宫陷阱：dungeon_trap 与全部陷阱段。
  *
  * 局部变量语义（词汇表）：
  *   A = 受陷阱者（调用方掷选）   TRAP_COUNT = 陷阱试行计数
@@ -7,42 +7,40 @@
  *   TRAP_ID = 陷阱的道具编号（60-85、87）   TRAP_NOUSE = 未作动标志
  *   D:4 = 陷阱试行次数（装备「陷阱誘発」强度，调用方给出）
  *
- * 说明（有意偏离，均注明依据）：
- *   - **SAVESTR 无引擎通道**（#171 钉下）：名字承载一律 `callname:${id}:-1`
- *     （#5 决议），统一走 chara_name；
- *   - ere 无全局 RAND 序列（#117），随机经注入的 rand_n 掷出（缺省
+ *   - **SAVESTR 无引擎通道**（钉下）：名字承载一律 `callname:${id}:-1`
+ *统一走 chara_name
+ *   - ere 无全局 RAND 序列，随机经注入的 rand_n 掷出（缺省
  *     Math.random，run_dungeon 第二参透传——迷宫与陷阱共用同一随机源，
- *     #175 对比测试与 ENDING_2 e2e 的种子确定性依赖这一点）；
+ *对比测试与 ENDING_2 e2e 的种子确定性依赖这一点
  *   - 全局 A / TARGET / RESULT / D:4 / D:20 的换手改显式传参与返回值
- *     （#5 决议第六条）：A 与 D:4 → dungeon_trap 前两参；TARGET →
+ *A 与 D:4 → dungeon_trap 前两参；TARGET →
  *     era_flag.target；各陷阱段的 RETURN → 陷阱函数返回值（1 = 未作动，
- *     调用方据此跳过消耗与补货）；D:20（侵攻度）经 ctx 对象回写——
+ *     调用方据此跳过消耗与补货）；D:20（侵攻度经 ctx 对象回写——
  *     TELEPORT 写、ONE_WAY/SHOOT 读；调用点（dungeon.js 陷阱段）在
  *     调用后把 ctx.d20 收回 walk20，等价于以全局 D 槽
  *     共享侵攻度；
  *   - D:1（帰還フラグ，六处写 1）：全库
- *     无读者（#172 已核，AGENT 版是死代码），
+ *     无读者（AGENT 版是死代码）
  *     不落变量、注释留痕；
  *   - TIMES X, 0.80 / 1.30 → Math.floor(x * 0.8 / 1.3)（截断——整数乘小数
- *     后舍去小数部分）；
+ *     后舍去小数部分；
  *   - SETCOLORBYNAME / RESETCOLOR（A_WORM 段与诈骗陷阱多处）：
- *     配色不做、注释留痕（#175 同款结论——玩家可见的行序与文案完全一致）；
+ *     配色不做、注释留痕（同款结论——玩家可见的行序与文案完全一致）
  *   - PLAYER = 0（A_WORM / LOVE_BUG 段）：_AUTO 本体不读（只读
  *     TARGET），三连第三站的结算读（source-check.js 的
- *     player = era_flag.player → player_skill_check 连乘）——迷宫路径上
- *     不落变量、注释留痕（#175 先例）；
+ *     player = era_flag.player → player_skill_check 连乘——迷宫路径上
+ *     不落变量、注释留痕
  *   - MONEY / EX_FLAG:4444 → era_flag.money / era_exflag.legit_money
  *     （dungeon.js 先例）；
  *   - KARMA（DARK_JUEL 段）经函数内延迟 require 引用 dungeon.js 的
- *     域内存根（避开循环初始化，#175 先例）；
+ *     域内存根（避开循环初始化）
  *   - BEFORE_AUTOTRAIN 经模块对象引用 dungeon-battle.js 的同名转发（该
- *     转发自 #508 起指向 ere/system/train/autotrain.js 的真身），测试可替换；
- *     COM50_AUTO 自 #500 起直调 ere/system/train/autotrain.js 的真身；
- *     CAMPAIGN_TRAP 是 #469 起的族真身；SUMMON_MONSTER 已复用
- *     monster-summon.js 真身；
+ *     转发指向 ere/system/train/autotrain.js 的真身，测试可替换
+ *     COM50_AUTO 直调 ere/system/train/autotrain.js 的真身
+ *     CAMPAIGN_TRAP 是 的族真身；SUMMON_MONSTER 已复用
  *   - PRINT/PRINTFORM 不换行、PRINTL/PRINTFORML 换行：同一显示行
  *     的拼接归并为一次 era.print（引擎 print 每调用一行，dungeon.js
- *     先例）；PRINTW/PRINTFORMW 是 print + 读键；
+ *     先例；PRINTW/PRINTFORMW 是 print + 读键；
  *   - CFLAG:503 是位域（门面名「休憩」只覆盖位 0）：位 1 = 诅咒、位 3 =
  *     润滑（ヌルヌル）、位 6 = 落下、位 9 = 欲情——位操作一律裸寻址；
  *   - 诈骗陷阱的数值效果（MONEY/CFLAG:580/582 转移）整体在 FLAG:5 & 32
@@ -70,7 +68,7 @@ const { SETTING_MASK } = require('#/data/setting-const');
 const { chara_name } = require('#/utils/callname-utils');
 
 /**
- * CAMPAIGN_TRAP_{FLAG:400} 族：战役迷宫的陷阱槽读值（#469，决议 #7）。
+ * CAMPAIGN_TRAP_{FLAG:400} 族：战役迷宫的陷阱槽读值。
  * 键是 FLAG:400，声明空间 {1}（page-campaign.js 文件头同款依据）；实现在
  * ere/page/page-campaign-1.js 注册。
  */
@@ -81,7 +79,7 @@ function cbit(cid, idx, bit) {
   return (EraChara.get(cid).cflag.get(idx) & bit) !== 0;
 }
 
-// —— 战役陷阱槽（#469 起族真身）——
+// —— 战役陷阱槽（族真身）——
 
 /**
  * campaign_trap：战役迷宫的陷阱槽读值。
@@ -90,7 +88,7 @@ function cbit(cid, idx, bit) {
  * trap_num 也是落 TRAP_ID = 0（默认值），与「陷阱槽
  * 无陷阱」同值——本文件的三处 `TRAP_ID < 0` 判断条件因此在战役分支
  * 同样不可达（与非战役分支同构，era.get 也从不
- * 产生负值）。
+ * 产生负值。
  * @param {number} trap_num FLAG 槽号
  * @returns {Promise<number>} 该槽的陷阱 ID（FLAG:400 < 1 时恒 0）
  */
@@ -107,8 +105,8 @@ async function campaign_trap(trap_num) {
 
 /**
  * trap_price：陷阱的价格表（SIF 逐条 RETURN，末条
- * 100——86 号空档与其余未登记 ID 都取 100）。经全局 P 传参、RESULT
- * 返回的写法改为参数与返回值（#5 决议第六条）。
+ * 100——86 号空档与其余未登记 ID 都取 100。经全局 P 传参、RESULT
+ * 返回的写法改为参数与返回值。
  * @param {number} p 陷阱的道具编号
  * @returns {number} 价格
  */
@@ -152,19 +150,19 @@ function trap_price(p) {
  * 每轮试行：迎击方先补充陷阱（SLAVE_TRAP_SET），非侵攻勇者直接返回；
  * 按 A→B→C 槽（FLAG:300-308/310-318/320-328，槽号 = 层数 + 299/309/319）
  * 找到首个有陷阱的槽，做同一陷阱连击回避判定（CFLAG:513 记忆上次发动、
- * 512 是连击计数：回避阈值 20 - 512），再按 TRAP_ID 分发到 26+1 个陷阱
+ * 512 是连击计数：回避阈值 20 - 512，再按 TRAP_ID 分发到 26+1 个陷阱
  * 段；作动（RESULT 0）时消耗一个库存（仅侵攻中）并记忆 513，「自动补
  * 陷阱」配置（FLAG:5 位 6）开着时按价补回一个。全部试行结束后 WAIT。
  *
  * 全空槽的世界（新档 FLAG:300-328 全 0）不消费任何随机数——e2e 与对比
  * 测试的 PRNG 序列不因本函数换真身而改变（TRAP_ID = 0 命中 ITEM:0 < 1
- * 分支，ELSEIF 链短路掉 RAND:20）。
+ * 分支，ELSEIF 链短路掉 RAND:20。
  *
  * @param {number} a 受陷阱者（全局 A；调用方掷选）
  * @param {number} tries 试行次数（D:4；装备「陷阱誘発」强度）
  * @param {(n: number) => number} [rand] RAND:N 随机源（缺省均匀随机）
  * @param {{d20: number}} ctx 侵攻度 D:20 的共享槽（TELEPORT 写、
- *   ONE_WAY/SHOOT 读；调用点在返回后收回）
+ *   ONE_WAY/SHOOT 读；调用点在返回后收回
  * @returns {Promise<{d20: number}>} 恒 return 0（ctx 随引用带回）
  */
 async function dungeon_trap(a, tries, rand, ctx) {
@@ -172,7 +170,6 @@ async function dungeon_trap(a, tries, rand, ctx) {
   const settings = era_flag.game_settings;
   const show = (settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0;
 
-  // SIF D:4 <= 0 → D:4 = 1
   const d4 = tries > 0 ? tries : 1;
 
   // FOR TRAP_COUNT, 0, D:4
@@ -251,7 +248,7 @@ async function dungeon_trap(a, tries, rand, ctx) {
       const trap_miss = 20 - c512;
 
       // 在庫なし / 回避 / 26+1 段分发（ELSEIF 链——ITEM < 1 时
-      // RAND:20 不掷，e2e 序列稳定的关键）
+      // RAND:20 不掷，e2e 序列稳定的关键
       if ((era.get(`item:${trap_id}`) || 0) < 1) {
         // 在庫なしの場合は何もしません
         c512 -= 1;
@@ -320,7 +317,7 @@ async function dungeon_trap(a, tries, rand, ctx) {
       }
 
       // 罠が作動したかどうかを RETURN の値で判断（未作動时跳过
-      // 下方的罠消費と自動補充——一方通行とシュートでのみ 1）
+      // 下方的罠消費と自動補充——一方通行とシュートでのみ 1
       const trap_nouse = trap_result;
 
       // 罠消費（仅侵攻中）
@@ -367,14 +364,13 @@ async function dungeon_trap(a, tries, rand, ctx) {
     // ABC 的循环结束、D:4 的试行次数还有剩 → 再从 A 回起
   }
 
-  // WAIT
   await era.waitAnyKey();
 
   return ctx;
 }
 
 // —— 26 个陷阱段。签名统一 (a, rand_n, ctx)：a = 受者（全局
-//    A）、rand_n = 随机源、ctx = { d20 }（侵攻度共享槽，文件头）。
+//    A）、rand_n = 随机源、ctx = { d20 }（侵攻度共享槽，文件头。
 //    返回值 = RETURN（1 = 未作动——调用方跳过消耗与补货）。——
 
 /**
@@ -462,7 +458,7 @@ async function pit_trap(a, rand_n) {
   }
 
   // 的 PRINTL 只结束上面那串 `PRINTFORM` 拼起来的一行（PRINTFORM
-  // 不换行），**不是空行**——ere 侧每段各自一次 print，故不补空行（#597）
+  // 不换行，**不是空行**——ere 侧每段各自一次 print，故不补空行
 
   return 0;
 }
@@ -510,7 +506,7 @@ async function arrow_trap(a, rand_n) {
     }
   } else {
     // ——印追加 {FLAG:85 * 10}（字面，与 DICE 相加
-    // 结果一致；保留字面）
+    // 结果一致；保留字面
     if (show) {
       era.print(`${name}受到${dice}点的伤害！`);
     }
@@ -527,7 +523,7 @@ async function arrow_trap(a, rand_n) {
     }
   }
 
-  // 尾部空行是注释态，不移植
+  // 尾部空行是注释态，不实现
 
   return 0;
 }
@@ -560,7 +556,7 @@ async function teleport_trap(a, rand_n, ctx) {
       era.print(`${name}被传送到这一层的起点了！ `);
     }
     ctx.d20 = 1; // D:20 = 1
-    // D:1 = 1（帰還フラグ）——全库无读者，不落变量（#172 结论）
+    // D:1 = 1（帰還フラグ）——全库无读者，不落变量（结论）
   } else {
     // 被传送走（侵攻度随机重置）
     if (show) {
@@ -589,7 +585,7 @@ async function teleport_trap(a, rand_n, ctx) {
   // 的 PRINTL：**只在 FLAG:85 > 0 那支里是真空行**——那支的上一条
   // 输出是 PRINTFORML（已结束当前行），它落上去就是空行；
   // FLAG:85 == 0 时它只收尾那串未换行的 `PRINTFORM`，
-  // 不产生空行（#597）
+  // 不产生空行
   if (diff > 0 && show) {
     era.println();
   }
@@ -608,7 +604,7 @@ async function one_way_trap(a, rand_n, ctx) {
   const diff = era_flag.trap_level;
 
   // 侵攻度不足 40 时不作动（不消耗：以 RETURN 1 实现，而非
-  // 注释态的 ITEM:63 += 1 帳尻合わせ）
+  // 注释态的 ITEM:63 += 1 帳尻合わせ
   if (ctx.d20 < 40) {
     return 1;
   }
@@ -641,7 +637,7 @@ async function one_way_trap(a, rand_n, ctx) {
     era.print(`${name}迷路了… `);
   }
   EraChara.get(a).cflag.lost_state = 1;
-  // D:1 = 1——全库无读者，不落变量（#172 结论）
+  // D:1 = 1——全库无读者，不落变量（结论）
   if (show) {
     era.print(`${name}心急如焚 （气力-${20 + diff}） `);
   }
@@ -656,7 +652,7 @@ async function one_way_trap(a, rand_n, ctx) {
   }
 
   // 的 PRINTL 只结束上面那串 `PRINTFORM` 拼起来的一行（PRINTFORM
-  // 不换行），**不是空行**——ere 侧每段各自一次 print，故不补空行（#597）
+  // 不换行，**不是空行**——ere 侧每段各自一次 print，故不补空行
 
   return 0;
 }
@@ -722,7 +718,7 @@ async function love_gas_trap(a, rand_n) {
 
   // 的 PRINTL：**只在 TALENT:60 那支里是真空行**——那支的
   // 445 行 `PRINTL 阴核点数+10` 已结束当前行；其余路径下它只收尾
-  // 427/436 行那串未换行的 `PRINTFORM`，不产生空行（#597）
+  // 427/436 行那串未换行的 `PRINTFORM`，不产生空行
   if (self_masturbation && show) {
     era.println();
   }
@@ -883,7 +879,7 @@ async function love_bath_trap(a, rand_n) {
  * self_saimin_trap：自慰催眠陷阱（ITEM:67）——淫堕型。
  * 欲情中（位 9）时 DICE ×0.80 更易中招。两档催眠自慰走自动调教三连
  * （CALL com3_auto——真身 ere/system/train/autotrain.js，同族
- * com63_auto 在 dungeon-town.js:775 的先例）。
+ * com63_auto 在 dungeon-town.js:775 的先例。
  * @returns {Promise<number>} RETURN（1 = 未作动）
  */
 async function self_saimin_trap(a, rand_n) {
@@ -916,7 +912,7 @@ async function self_saimin_trap(a, rand_n) {
       );
     }
     await autotrain_mod.before_autotrain();
-    const com3_auto = autotrain_mod.com3_auto; // CALL com3_auto
+    const com3_auto = autotrain_mod.com3_auto;
     com3_auto();
     await autotrain_mod.source_check_auto();
     if (show) {
@@ -934,7 +930,7 @@ async function self_saimin_trap(a, rand_n) {
       );
     }
     await autotrain_mod.before_autotrain();
-    const com3_auto = autotrain_mod.com3_auto; // CALL com3_auto
+    const com3_auto = autotrain_mod.com3_auto;
     com3_auto();
     await autotrain_mod.source_check_auto();
     if (show) {
@@ -1263,7 +1259,7 @@ async function slime_room_trap(a, rand_n) {
 
   // ローション自動調教
   await autotrain_mod.before_autotrain();
-  const com50_auto = autotrain_mod.com50_auto; // CALL com50_auto
+  const com50_auto = autotrain_mod.com50_auto;
   com50_auto();
   await autotrain_mod.source_check_auto();
 
@@ -1277,7 +1273,7 @@ async function slime_room_trap(a, rand_n) {
  * net_trap：蜘蛛网（ITEM:72）。气力损耗按上限 1/20 封顶；
  * MASTER 有魔虫知识（TALENT:0:328）时追加 HP 损耗（1.5 倍、上限 1/20）。
  * 本段无随机消费（RAND 不掷——分发调用点的 rand_n 实参被忽略，e2e 的
- * PRNG 序列不受影响）。
+ * PRNG 序列不受影响。
  * @returns {Promise<number>} RETURN（恒 0）
  */
 async function net_trap(a) {
@@ -1313,7 +1309,7 @@ async function net_trap(a) {
   }
 
   // 的 PRINTL 只结束上面那串 `PRINTFORM` 拼起来的一行（PRINTFORM
-  // 不换行），**不是空行**——ere 侧每段各自一次 print，故不补空行（#597）
+  // 不换行，**不是空行**——ere 侧每段各自一次 print，故不补空行
 
   return 0;
 }
@@ -1353,7 +1349,7 @@ async function shop_trap(a, rand_n) {
   // 所持金不足
   if (EraChara.get(a).cflag.money < cost) {
     if (show) {
-      era.print(`${name}带的钱不够，企图杀价也失败了～`); // PRINTFORMW
+      era.print(`${name}带的钱不够，企图杀价也失败了～`);
       await era.waitAnyKey();
     }
     return 1;
@@ -1449,7 +1445,7 @@ async function shoot_trap(a, rand_n, ctx) {
   const diff = era_flag.trap_level;
 
   // 侵攻度不足时不作动（以 RETURN 1 实现，非注释态的
-  // ITEM:75 += 1 帳尻合わせ）
+  // ITEM:75 += 1 帳尻合わせ
   if (ctx.d20 < 40) {
     return 1;
   }
@@ -1494,7 +1490,7 @@ async function shoot_trap(a, rand_n, ctx) {
       era.print(`${name}迷路了…`);
     }
     EraChara.get(a).cflag.lost_state = 1;
-    // D:1 = 1——全库无读者，不落变量（#172 结论）
+    // D:1 = 1——全库无读者，不落变量（结论）
   } else if (EraChara.get(a).cflag.invasion_floor === 8) {
     // 第 8 层：下坠一层 + 分断
     EraChara.get(a).cflag.invasion_floor += 1;
@@ -1585,7 +1581,7 @@ async function dispell_trap(a, rand_n) {
 /**
  * oil_trap：油壶陷阱（ITEM:77）。气力损耗 + 油位（位 3
  * 之一，写 8）立起——FIRE 的追加伤害读它（& 8，与润滑位
- * 同一位，有意保留）。
+ * 同一位，有意保留。
  * @returns {Promise<number>} RETURN（1 = 未作动）
  */
 async function oil_trap(a, rand_n) {
@@ -1664,7 +1660,7 @@ async function fire_trap(a, rand_n) {
  * a_worm_trap：肛门虫陷阱（ITEM:79）——淫堕型。润滑中
  * （位 3）威力 ×1.30；A 经验 > 30 且未寄生时寄生（TALENT:193）；已寄生
  * 时走肛门虫自动调教三连（CALL com13_auto——真身
- * ere/system/train/autotrain.js）。
+ * ere/system/train/autotrain.js。
  * @returns {Promise<number>} RETURN（1 = 未作动）
  */
 async function a_worm_trap(a, rand_n) {
@@ -1706,14 +1702,14 @@ async function a_worm_trap(a, rand_n) {
     EraChara.get(a).talent.anal_worm === 0 &&
     EraChara.get(a).exp.anal_exp > 30
   ) {
-    // SETCOLORBYNAME LightSalmon → RESETCOLOR：配色不做（#175 先例）
+    // SETCOLORBYNAME LightSalmon → RESETCOLOR：配色不做
     if (show) {
       era.print(`肛门虫在${name}的肠内不停蠕动着……`);
     }
     EraChara.get(a).talent.anal_worm = 1;
   } else if (EraChara.get(a).talent.anal_worm) {
     // PLAYER = 0——不落变量、注释留痕（读者面见文件头：本体不读、
-    // 三连第三站的结算读）
+    // 三连第三站的结算读
     era_flag.target = a; // TARGET = A
     // アナルワーム自動調教（CALL com13_auto——真身）
     await autotrain_mod.before_autotrain();
@@ -1733,7 +1729,7 @@ async function a_worm_trap(a, rand_n) {
 /**
  * love_bug_trap：淫虫陷阱（ITEM:80）——淫堕型。伤害后
  * 走爱抚自动调教三连（CALL com0_auto——真身
- * ere/system/train/autotrain.js）。RETURN 01
+ * ere/system/train/autotrain.js。RETURN 01
  * 是十进制 1 的前导零写法（数值按十进制字面量），非八进制。
  * @returns {Promise<number>} RETURN（1 = 未作动）
  */
@@ -1793,10 +1789,10 @@ async function love_bug_trap(a, rand_n) {
 
   // 的 PRINTL 只结束上面那串 `PRINTFORM` 拼起来的一行
   // （PRINTFORM 不换行），**不是空行**——ere 侧每段各自一次 print，
-  // 故不补空行（#597）
+  // 故不补空行
 
   // PLAYER = 0——不落变量、注释留痕（读者面见文件头：本体不读、
-  // 三连第三站的结算读）
+  // 三连第三站的结算读
   era_flag.target = a; // TARGET = A
   // 愛撫自動調教（CALL com0_auto——真身）
   await autotrain_mod.before_autotrain();
@@ -2035,7 +2031,7 @@ async function fraud_story1(a, rand_n) {
     if (EraChara.get(a).cflag.money < 100) {
       era.print('尽管想帮助对方，但自己身上也所剩无几，只能爱莫能助了……');
     } else {
-      // SETCOLORBYNAME LightSalmon → RESETCOLOR：配色不做（#175 先例）
+      // SETCOLORBYNAME LightSalmon → RESETCOLOR：配色不做
       era.print(`将自己的所持金分了${cost}给对方……`);
       era_flag.money += cost;
       era_exflag.legit_money += cost;
@@ -2077,7 +2073,7 @@ async function fraud_story1(a, rand_n) {
 
 /**
  * 诈骗剧情2：募捐的组织者。小额时签借条（扣 CFLAG:582 购物
- * 预算），大额时直接扣所持金（CFLAG:580）。
+ * 预算），大额时直接扣所持金（CFLAG:580。
  * @returns {Promise<void>} 无 RETURN
  */
 async function fraud_story2(a, rand_n) {
@@ -2213,7 +2209,7 @@ async function fraud_story3(a, rand_n) {
     }
     era.print(`${name}很怀疑对方的真实性，但是送上门的钱不要白不要`);
   }
-  // SETCOLORBYNAME SkyBlue / LightSalmon → RESETCOLOR：配色不做（#175 先例）
+  // SETCOLORBYNAME SkyBlue / LightSalmon → RESETCOLOR：配色不做
   era.print(`收下了${cost}的冒险基金`);
   era.print('然而，那张签收条其实底下是张双倍冒险基金的欠条……');
   era.print(`${name}的债务增加了${cost * 2}点了……`);
@@ -2232,7 +2228,6 @@ async function fraud_story3(a, rand_n) {
 async function fraud_trap(a, rand_n) {
   const settings = era_flag.game_settings;
   if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-    // SELECTCASE RAND:3
     const roll = rand_n(3);
     if (roll === 0) {
       await fraud_story1(a, rand_n);

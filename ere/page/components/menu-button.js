@@ -1,17 +1,17 @@
 /**
- * @file 菜单按钮排版助手（#73 自 page-main-menu 集中，全项目唯一落点）。
+ * @file 菜单按钮排版助手（自 page-main-menu 集中，全项目唯一落点）。
  *
  * ▌ 前缀由本助手统一拼接（调用方不再各自写进正文串），净效果等价。
- * #717 起多枚菜单按钮可同行（menu_button_row），▌ 前缀与调暗仍是这里
+ * 多枚菜单按钮可同行（menu_button_row），▌ 前缀与调暗仍是这里
  * 的唯一权威。
  *
- * 两条既有 UI 结论（不得破坏，#73 验收报出）：
+ * 两条既有 UI 结论
  *   1. 按钮正文一律不写 [编号] 前缀——引擎 showAcc 默认为真，渲染时自动拼
  *      `[快捷键] 正文` 并把正文里的连续空白折叠成一个空格，手写前缀会得到
- *      「[0] [0] 旧的奴隶」（PR #30 实机撞见）；
+ *      「[0] [0] 旧的奴隶」（实机撞见）
  *   2. 未选中（dim 为真）的调暗 = 默认色减 0x444444
  *      ＝ #bbbbbb。color 直通 el-button 的 --el-button-text-color（app.asar
- *      实证），须为十六进制串——命名色在 hover 态会拼出非法值。
+ *，须为十六进制串——命名色在 hover 态会拼出非法值。
  */
 
 'use strict';
@@ -41,7 +41,7 @@ function menu_button(label, accelerator, dim, disabled = false) {
 
 /**
  * 菜单按钮格（menu_button 与 menu_button_row 共用）：▌ 前缀拼接与
- * 未选中调暗的唯一落点，返回按钮网格的 [编号, 正文, config] 项。
+ * 未选中调暗的唯一落点，返回按钮网格的 [编号,正文, config] 项。
  * @param {string} label 按钮正文（不含 ▌）
  * @param {number} accelerator 按钮编号
  * @param {boolean} dim 未选中标志（真 = 调暗）
@@ -65,7 +65,7 @@ function menu_cell(label, accelerator, dim, disabled = false) {
 /**
  * 打印一整行菜单按钮：每枚的 ▌ 前缀与调暗规则同 menu_button，
  * 经按钮网格同行排布。
- * @param {Array<[string, number, boolean]>} buttons [label, 编号, dim] 列表
+ * @param {Array<[string, number, boolean]>} buttons [label,编号, dim] 列表
  * @param {number} per_line 每行格数
  */
 function menu_button_row(buttons, per_line) {

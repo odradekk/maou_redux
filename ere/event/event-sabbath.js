@@ -1,27 +1,27 @@
 /**
- * @file 安息日事件（issue #405）：满月献祭与三日一次的信徒仪式。
+ * @file 安息日事件：满月献祭与三日一次的信徒仪式。
  *
- * 调用点 event-nextday.js 的角色事件段（每角色每日，#400 接入），
- * 这张工单只落两个函数的真身，不改调用点、不做调用侧接入——
+ * 调用点 event-nextday.js 的角色事件段（每角色每日）
+ * 本实现只落两个函数的真身，不改调用点、不做调用侧接入——
  * `ere/event/event-nextday.js` 保留调用注释。
  *
- * 移植说明：
+ * 实现说明：
  *   - CFLAG:1 = 角色状态（0=調教中/默认待机 1=待機 2=侵攻中…11=召喚酔い）。
  *     0 同时是绝大多数角色平时的默认值——只有真的进入某个特殊状态才会偏离 0，
  *     故 sabbath 的 `CFLAG:1 != 0 → 排除` 与「非调教状态排除」两种读法
  *     在实践中重合，照原样搬运条件；
- *   - DAY:2（当月第几日）落 era_flag.date（#5 决议，flag:10002）；
+ *   - DAY:2（当月第几日）落 era_flag.date（flag:10002）
  *   - 随机取一条演出按 kojo-dungeon-ravish-man.js 先例
  *     译为 `pick(list, rand)` + `rand` 形参（缺省 Math.random，测试注入
- *     定值序）；
- *   - 角色姓名读 chara_name（#5 决议，callname 表无引擎对应）。
+ *     定值序；
+ *   - 角色姓名读 chara_name（callname 表无引擎对应）。
  *   - **sabbath_day 的种族向分支（TALENT:315==11/12「大地女神」「大海女神」
- *     冒渎）是死代码，不构造**：函数入口的无条件检查要求「至少持有法术或
+ *     冒渎是死代码，不构造**：函数入口的无条件检查要求「至少持有法术或
  *     咒术之一」，而这两个种族分支要触发，必须先让 TALENT:250 分支与
  *     TALENT:242 分支的 elseif 判定落空——对共享的 `TALENT:17||TALENT:282`
  *     子句已经为真的前提下，落空即 TALENT:242==0 且 TALENT:250==0，而这
  *     组合在入口就已经返回，函数根本到不了这里。三次独立验证（两次人工
- *     逐行核对、一次夹具穷举 242/250 四种取值组合只命中前两分支）结论一致，
+ *     逐行核对、一次夹具穷举 242/250 四种取值组合只命中前两分支结论一致，
  *     处置方式同 `get-specialtalent.js` 的闘姫死代码：不实现，登记说明；
  */
 
@@ -59,7 +59,7 @@ function add_juel(cid, n, v) {
  *
  * @param {number} cid 角色 ID（事件循环的当前目标）
  * @param {(n: number) => number} [rand] 随机源（[0,n) 整数；缺省
- *   均匀随机，测试注入定值序）
+ *   均匀随机，测试注入定值序
  * @returns {Promise<number>} 0（调用方不读）
  */
 async function sabbath(cid, rand = default_rand) {
@@ -258,11 +258,11 @@ async function sabbath(cid, rand = default_rand) {
 
 /**
  * sabbath_day：每 3 日一次的信徒集会演出（陷落且信仰值 ≥40
- * 的持法术/咒术角色），四种题材按四选一随机分派，纯演出、无数值结算。
+ * 的持法术/咒术角色，四种题材按四选一随机分派，纯演出、无数值结算。
  *
  * @param {number} cid 角色 ID（事件循环的当前目标）
  * @param {(n: number) => number} [rand] 随机源（[0,n) 整数；缺省
- *   均匀随机，测试注入定值序）
+ *   均匀随机，测试注入定值序
  * @returns {Promise<number>} 0
  */
 async function sabbath_day(cid, rand = default_rand) {
@@ -288,7 +288,7 @@ async function sabbath_day(cid, rand = default_rand) {
   // 段首的空行：上一事件的收尾已结束当前行，这里补一个空行
   era.println();
   // 仪式播报之后是空源码行（没有换行输出），故不补空行
-  // （#597；空源码行不产生输出）
+  // （空源码行不产生输出）
   era.print(`${name}参与了献给无名的淫荡女神的仪式，`);
 
   if (user === 0 && era_item.stray_dog.count) {

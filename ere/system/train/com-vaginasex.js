@@ -3,10 +3,10 @@
  * 事后处理（阴道 / 乳内两版）。
  *
  * 供调教指令（J9–J19）调用的接口（测试覆盖）：
- *   - confirm_lost_virgin() → Promise<number>（1 继续 / 0 中止）
+ *   - confirm_lost_virgin → Promise<number>（1 继续 / 0 中止）
  *   - com_ejac_player_sex(rand) / com_after_vagina_sex(rand) →
- *     Promise<void>，rand = (n) => [0, n) 整数（缺省均匀随机，#117 决议）
- *   - com_after_extra_sex() → Promise<void>
+ *     Promise<void>，rand = (n) => [0, n) 整数（缺省均匀随机
+ *   - com_after_extra_sex → Promise<void>
  *
  * 变量语义：BASE:PLAYER:2 = 射精蓄积量、BASE:PLAYER:3 = 喷乳蓄积量
  * （MAXBASE 同位为上限）；TFLAG:2 = 本回合性交射精（1/2 次）、TFLAG:38 =
@@ -16,13 +16,13 @@
  * CSTR:3 = 初体验对象名。
  *
  * 行为约定与边界情况：
- *   - 处女确认仅检查目标（#210）。
+ *   - 处女确认仅检查目标。
  *   - EXP:0/52 的分档分别使用各自的经验值。
  *   - com_ejac_player_milk 的喷乳判定使用蓄积值 s；通常喷乳与大量喷乳
  *     均扣减上限的两倍，与 com_ejac_player_sex 的通常射精扣减量不同。
  *   - ABL:PLAYER:1 分档的 `ELSE → 1.60` 档在 >= 4 分支之后不可达
  *     ——只使用表 [0.60,0.80,1.00,1.20] 与 >= 4 → 1.40。
- *   - com_after_extra_sex 的经验与童贞提示按 #60 使用简体。
+ *   - com_after_extra_sex 的经验与童贞提示 使用简体。
  *   - incest 负责亲族关系解码；TFLAG:14 的归零与
  *     CFLAG:21–25 亲族关系计算都由共用函数承载。
  */
@@ -339,7 +339,7 @@ async function com_ejac_player_milk(b) {
     EraChara.get(player).exp.add(54, 2);
     EraChara.get(player).stain.set(5, EraChara.get(player).stain.get(5) | 16); // Ｂ母乳
     // 5 号与 0-4 号同一条路：只写 NOWEX，EX:5 由回合结算折入一次（直写会让
-    // 状态画面的次数翻倍）
+    // 状态画面的次数翻倍
     EraChara.get(player).nowex.add(5, 1);
   } else if (e === 1) {
     // 喷乳
@@ -409,7 +409,7 @@ async function com_after_vagina_sex(rand) {
   era.print('性交经验＋１');
 
   // 异常经验（按初体验对象区分——此时 TALENT:0 尚未清除，
-  // 处女丧失结算在回合后半的 source-check 结算中执行）
+  // 处女丧失结算在回合后半的 source-check 结算中执行
   let z = 0;
   call_incest(); // （TFLAG:14 清零后重算）
   const t14 = () => era_tflag.get(14);
@@ -516,13 +516,13 @@ async function com_after_vagina_sex(rand) {
   call_incest();
   if (tal(player, 1)) {
     EraChara.get(player).talent.set(1, 0); // （属主 train）
-    era.print('【童贞丧失】'); // PRINTW
+    era.print('【童贞丧失】');
     await era.waitAnyKey();
     if (EraChara.get(player).cflag.get(15) === 0) {
       EraChara.get(player).cflag.set(15, cid + 1); // NO:TARGET + 1
       EraChara.get(player).cstr.set(3, chara_name(cid));
       // 初体验是近亲的代码表（与处女丧失结算的表不同——
-      // 3↔4 两组互换、5/6 的性别位互换；两处代码表独立，不统一）
+      // 3↔4 两组互换、5/6 的性别位互换；两处代码表独立，不统一
       if (t14() === 2 && tal(cid, 122)) {
         EraChara.get(player).cflag.set(15, 300);
       } else if (t14() === 2 && !tal(cid, 122)) {
@@ -554,7 +554,7 @@ async function com_after_vagina_sex(rand) {
 /**
  * com_after_extra_sex：乳内性交的后处理，增加乳房经验而非私处经验。
  * 异常经验不按女性对象加成；初体验使用调教者的近亲代码表；
- * 好感度判断条件仍是 ABL:2。提示按 #60 使用简体。
+ * 好感度判断条件仍是 ABL:2。提示 使用简体。
  * @returns {Promise<void>}
  */
 async function com_after_extra_sex() {
@@ -583,7 +583,7 @@ async function com_after_extra_sex() {
   b = 0;
 
   EraChara.get(cid).exp.set(5, EraChara.get(cid).exp.get(5) + 1);
-  era.print('性交经验＋１'); // 提示按 #60 使用简体
+  era.print('性交经验＋１'); // 提示 使用简体
 
   // 异常经验只含首次乳房经验的 +2，不按初体验对象追加。
   // incest 仅更新亲族关系，不改变异常经验。
@@ -670,7 +670,7 @@ async function com_after_extra_sex() {
   call_incest();
   if (tal(player, 1)) {
     EraChara.get(player).talent.set(1, 0);
-    era.print('【童贞丧失】'); // 提示按 #60 使用简体
+    era.print('【童贞丧失】'); // 提示 使用简体
     await era.waitAnyKey();
     if (EraChara.get(player).cflag.get(15) === 0) {
       EraChara.get(player).cflag.set(15, cid + 1);

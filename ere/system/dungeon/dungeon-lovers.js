@@ -1,5 +1,5 @@
 /**
- * @file 恋人系统（issue #341，阶段 5a L10）。
+ * @file 恋人系统（阶段 5a L10）。
  *
  * `dungeon_town_lover` 是二十种恋人的文本密集分支；这里把
  * 每个叶子的正文与 LOVE_EXP 增量收成静态表，选择顺序不变。结算段
@@ -71,7 +71,7 @@ async function enter_lover(cid) {
   era.drawLine();
 
   // 受理集＝按钮集（0、999 与表里 1-99 的项）加表里的 200（恋人，界面上
-  // 没有它的按钮）：整集写进 rule，越界值由引擎在输入框里拒收
+  // 没有它的按钮：整集写进 rule，越界值由引擎在输入框里拒收
   // （见 utils/input-rule.js）。
   const accepted = `(?:0|${LOVERS_CANCEL_KEY}|${[...LOVER_NAMES.keys()].join('|')})`;
   const selected = await era.input({ rule: accepted });

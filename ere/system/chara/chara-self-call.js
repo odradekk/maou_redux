@@ -1,57 +1,55 @@
 /**
- * @file 一人称（自称）与其昵称/绰号表的完整实现（issue #383）。
+ * @file 一人称（自称）与其昵称/绰号表的完整实现。
  *
  * 全项目头号枢纽：self_call(x) / self_call_first(x) 两个读取函数（由
- * ere/kojo/kojo-text.js 承载，2,706 处口上调用点不受这张工单影响）单纯读
+ * ere/kojo/kojo-text.js 承载，2,706 处口上调用点不受本实现影响单纯读
  * `CSTR:x:60`；本文件实现的是**谁来写这个值**——random_self_call 随机选定
  * 一人称的完整分支链，及其两张子表 set_suit_selfcall（合适一人称）、
  * set_nick_selfcall（绰号一人称，从姓名派生）与共用的 calc_selfcall_factor
  * （角色的教育/姿态/开放三维评分）。
  *
- * 移植说明（有意偏离既有行为，均注明依据）：
- *   - **mode=1（自定义输入）分支自 #546 起实现**：唯一调用方是角色详情页
+ *   - **mode=1（自定义输入）分支实现**：唯一调用方是角色详情页
  *     的 [8] 一人称重设入口（ere/page/page-chara-info.js），已接入；mode
  *     形参排在 rand 之后（既有调用方都以第二参传随机源，chara-custom2/test
- *     同款，不破坏签名）。空输入的语义映射见函数体内注释：引擎把 '' 与
+ *     同款，不破坏签名。空输入的语义映射见函数体内注释：引擎把 '' 与
  *     "0" 都归一成数值 0 且不受理空提交，「不输入则随机设定」在 ere 的
  *     可达等价物是输入 0；提示行后因此**补了一句 ere 侧说明
- *     「（输入 0 随机设定）」**——有意偏离既有文案（第 1 轮验收要求）。
- *     判断条件自 #567 起统一收在 ere/utils/input-text.js（ere 侧空输入
- *     语义的结论与普查清单见该工单）。
+ *     「（输入 0 随机设定）」**——与旧写法不同既有文案。
+ *     判断条件统一收在 ere/utils/input-text.js（ere 侧空输入
  *
  *   - **preset_self_call 不用 `staticcstr:${cid}:60` 三段寻址**，改读
  *     `era.get('chara:${cid}')`（引擎文档化 API，dev-guides/09-static.md
- *     「返回对象形式的、编号为 id 的角色的所有静态数据」）取 `.cstr?.['60']`
- *     ——三段形式在**没有 CSTR 预设的角色**上会崩溃（这张工单用
- *     test/helpers/engine-bundle.js 跑真引擎 setVar 实测钉死）：
+ *     「返回对象形式的、编号为 id 的角色的所有静态数据」取 `.cstr?.['60']`
+ *     ——三段形式在**没有 CSTR 预设的角色**上会崩溃（本实现用
+ *     test/helpers/engine-bundle.js 跑真引擎 setVar 实测钉死：
  *     `staticcstr:${cid}:60` 落进模块 648 的
  *     `if(a.startsWith("static")){a=a.substring(6);…
  *     this.staticData.chara[c][a][u]}` 分支，`this.staticData.chara[c].cstr`
  *     在 45 张角色表里只有 Chara33/Chara35/Chara150 声明过（其余 42 个
- *     没有 `.cstr` 键），对 undefined 取 `['60']` 直接抛
+ *     没有 `.cstr` 键，对 undefined 取 `['60']` 直接抛
  *     `TypeError: Cannot read properties of undefined (reading '60')`——
  *     `era.get('chara:${cid}')` 落的是同模块 `case"chara":return
  *     this.staticData.chara[u]` 分支，无此崩溃面，返回整份预设对象后本文件
  *     自行按可选链取值。AGENTS.md「引擎 API 与硬约束」点名的崩溃写法在
  *     读侧同样成立，此处是该风险在读路径上的一个实例。
  *
- *   - **calc_selfcall_factor 的素质加成直接对 cid 取值**（#5 决议第六条：
- *     显式传参）：按 `talent:${cid}:${下标}` 逐项读取，不经任何全局可变的
+ *   - **calc_selfcall_factor 的素质加成直接对 cid 取值**
+ *     显式传参：按 `talent:${cid}:${下标}` 逐项读取，不经任何全局可变的
  *     「当前角色」。
  *
  *   - **nid_get_type 不在本文件重复实现**：set_nick_selfcall 需要它判定姓名
- *     是「和名」还是「洋名」，但 ere/system/chara/chara-name.js（#384）已经有一份
- *     实现，与 chara-family.js 的 nid()/nid_r() 名字编号体系共用同一份函数，
+ *     是「和名」还是「洋名」，但 ere/system/chara/chara-name.js已经有一份
+ *     实现，与 chara-family.js 的 nid/nid_r 名字编号体系共用同一份函数，
  *     `chara-pregnancy.js` 已在用。两份真身比两处寄放危险（将来谁改了一边，
- *     另一边会静默不同步且没有测试会红），本文件直接
- *     `require('#/system/chara/chara-name')` 复用，不新造第二份。#653 起
+ *     另一边会静默不同步且没有测试会红，本文件直接
+ *     `require('#/system/chara/chara-name')` 复用，不新造第二份。
  *     `nid_get_type` 已把 [3000,4059) 的男性和名与 [4500,5289) 的中式名
  *     归回和名，本调用点按修复后的行为测试。
  *
  *   - **get_look_info 的「种族2」kind 补进共享子集**
  *     （ere/kojo/kojo-dungeon-bitch-log.js，非本文件）：calc_selfcall_factor
  *     判定魔族的种族2 细分需要它，该文件已有「种族」「成为勇者前的生活」等
- *     7 个 kind 的子集实现（#185），这张工单只补第 8 个，不重复维护一份新
+ *     7 个 kind 的子集实现，本实现只补第 8 个，不重复维护一份新
  *     映射表。
  *
  *   - **姓名的全角判定**（set_nick_selfcall 回落姓名本体的判断条件）：沿用
@@ -128,7 +126,7 @@ function preset_self_call(cid) {
  * 挑选合适的一人称。
  * @param {number} cid 角色 ID
  * @param {(n: number) => number} [rand] 随机源（恶女/贵公子加成掷骰）
- * @returns {[number, number, number]} [教育, 姿态, 开放]
+ * @returns {[number, number, number]} [教育,姿态,开放]
  */
 function calc_selfcall_factor(cid, rand = default_rand) {
   let edu = 0;
@@ -182,7 +180,7 @@ function calc_selfcall_factor(cid, rand = default_rand) {
   }
 
   // 成为勇者前的生活（"修女"/"巫女" 等仅女性向词条命中——get_look_info
-  // 对同一素质值按性别返回不同词，本处不额外处理性别）
+  // 对同一素质值按性别返回不同词，本处不额外处理性别
   switch (get_look_info(cid, '成为勇者前的生活')) {
     case '学生':
       edu += 1;
@@ -274,7 +272,7 @@ function calc_selfcall_factor(cid, rand = default_rand) {
     attitude = -10;
   }
 
-  return [edu, attitude, openness]; // [教育, 姿态, 开放]
+  return [edu, attitude, openness]; // [教育,姿态,开放]
 }
 
 /**
@@ -371,7 +369,7 @@ function set_suit_selfcall(cid, start = -1, rand = default_rand) {
 function set_nick_selfcall(cid, start = -1, rand = default_rand) {
   let local = start;
   for (;;) {
-    let name = chara_name(cid); // 姓名存于 callname:x:-1（#5 决议）
+    let name = chara_name(cid); // 姓名存于 callname:x:-1
     const char_count = Array.from(name).length;
     local += 1;
 
@@ -515,15 +513,15 @@ function set_nick_selfcall(cid, start = -1, rand = default_rand) {
 /**
  * random_self_call：一人称的随机设定入口。
  *
- * 档位（CFLAG:x:450）语义：< 0 或 >= 200 走角色预设回落；[0,9) 直设「我」；
+ * 档位（CFLAG:x:450语义：< 0 或 >= 200 走角色预设回落；[0,9) 直设「我」；
  * [9,100) 合适一人称表；[100,200) 绰号一人称表。两张表均未命中时清空档位
  * 重试一次——重试后必然落进预设回落或 <9 直设，递归恒在一次以内终止。
  *
- * mode 1（#546）：自定义输入分支——两条分割线夹一句提示后等玩家输入，
+ * mode 1：自定义输入分支——两条分割线夹一句提示后等玩家输入
  * 非空文本落为一人称并把档位清 0；空输入回落到与 mode 0 共用的随机路径
  * （沿用进入时读好的档位）。输入只发生一次，不建循环。
  *
- * **异步化**：mode 1 要 `await era.input()`，整个函数因此是 async——
+ * **异步化**：mode 1 要 `await era.input`，整个函数因此是 async——
  * mode 0 路径没有任何等待点，调用方不加 await 也不改变执行顺序，但按项目
  * 约定（AGENTS.md「异步 API 必须 await」）调用点都写 await。
  *
@@ -541,9 +539,8 @@ async function random_self_call(cid, rand = default_rand, mode = 0) {
     // 两条分割线夹一句提示
     era.drawLine();
     era.print('请输入想设定的第一人称，若不输入则随机设定');
-    // 有意偏离既有行为（#567，第 1 轮验收补）：提示行照既有文案印出，但
     // ere 的渲染层不受理空提交（app.asar returnFromInput 的
-    // `if (!any && !val) return`——直接回车没有反应），「不输入」走不到
+    // `if (!any && !val) return`——直接回车没有反应，「不输入」走不到
     // 随机路径，只有输入 0 才进随机路径；补一行提示玩家。不能用
     // `era.input({ any: true })` 替代：any 键模式在按下第一个键时就提交，
     // 自由文本反而输不成
@@ -551,8 +548,8 @@ async function random_self_call(cid, rand = default_rand, mode = 0) {
     era.drawLine();
     const text = input_text(await era.input());
     // 空输入在引擎里的形式就是数值 0（getNumber 把 '' 与 "0" 都归一成
-    // 0，且渲染层不受理空提交），#567 起由共享判断条件统一还原（两条依据
-    // 的完整注记见 ere/utils/input-text.js）：空串落随机路径，其余值字符
+    // 0，且渲染层不受理空提交），由共享判断条件统一还原（两条依据
+    // 的完整注记见 ere/utils/input-text.js：空串落随机路径，其余值字符
     // 串化落为自定义一人称
     if (text !== '') {
       // 非空：写入并清档位

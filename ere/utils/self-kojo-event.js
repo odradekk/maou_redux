@@ -1,5 +1,5 @@
 /**
- * @file 调教外的 SELF_KOJO 事件码载体（原门面手写区，随 #832 迁到本文件）。
+ * @file 调教外的 SELF_KOJO 事件码载体（原门面手写区，迁到本文件）。
  *
  * EraElectron 只在 beginTrain/endTrain 之间提供 tflag 表；但据点出售、
  * 次日处女献上、怀孕生产等调用链要借 TFLAG:13/14 向 SELF_KOJO 传事件码，
@@ -47,7 +47,7 @@ const self_kojo = {
   /**
    * 在调教外调用 SELF_KOJO 时临时提供事件码。
    * @param {number} event 事件码（TFLAG:13）
-   * @param {() => Promise<unknown>} callback 口上调用
+   * @param { => Promise<unknown>} callback 口上调用
    * @returns {Promise<unknown>}
    */
   async with_self_kojo_event(event, callback) {
@@ -62,7 +62,7 @@ const self_kojo = {
 
   /**
    * 在调教外跑需要 TFLAG:14 的调用链（incest 的返回值载体）。
-   * @param {() => unknown} callback 调用链
+   * @param { => unknown} callback 调用链
    * @returns {Promise<unknown>} callback 的返回值
    */
   async with_relation_event(callback) {

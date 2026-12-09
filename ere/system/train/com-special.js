@@ -1,11 +1,11 @@
 /**
  * @file 调教指令 50–59「特殊」族：com50-59 真身 + com_able_family 的 50-59 号
  * 可执行性判定 + equip_com53/54/57/58/59 持续效果 + TRAIN_MESSAGE_A/B 分支
- * （issue #224，阶段 4 轴 A J14）。
+ * （阶段 4 轴 A）。
  *
  * == 本族边界 ==
  *
- * - COM50 的自动调教段属于工单 #218，本模块不重复实现。
+ * - COM50 的自动调教段属于，本模块不重复实现。
  * - get_adv_com 没有 50-59 的升格规则，故不注册。
  * - COM55 只调用自身 PRINTL，**不**调用 train_message_b；它的反应是
  *   source-check 结算末尾的 TRAIN_MESSAGE_A 分支。其余 A 分支不存在，
@@ -25,7 +25,7 @@
  * era_flag 的既有具名包装层。
  *
  * SUISEI_STR 由出售/展示侧消费，COM53 本体没有读写。
- * 本工单不预填或操作 yml/TStr.yml；录像内容文本建模留给 #5 的遗留项。
+ * 本实现不预填或操作 yml/TStr.yml；录像内容文本建模留给的遗留项。
  */
 
 'use strict';
@@ -55,7 +55,7 @@ const { PALAMLV } = require('#/data/palam-level-const');
 const { NOITEM } = require('#/data/noitem-const');
 const { CLOTH_BIT } = require('#/data/chara-const');
 
-/** 本文件没有未移植的调用；口上台词分发随轴 B 实现。 */
+/** 本文件没有未实现的调用；口上台词分发随轴 B 实现。 */
 
 const target_id = () => era_flag.target;
 const tq = (cid, index) => EraChara.get(cid).tequip.get(index);
@@ -393,7 +393,7 @@ function drug_exp_level(value) {
 /** com53：水晶球录像开关。 */
 async function com53({ target }) {
   const cid = target;
-  await train_message_b(); // ：切换前消息看旧 TEQUIP
+  await train_message_b(); //：切换前消息看旧 TEQUIP
   if (EraChara.get(cid).tequip.get(53)) {
     EraChara.get(cid).tequip.set(53, 0);
     era_item.crystal_ball_mana.count -= 1;
@@ -469,10 +469,10 @@ async function equip_com53() {
     era.print('＜魔力耗尽了，录像拍摄将要结束＞');
     era.print('要给水晶球充能吗？');
     // PRINTFORM + PRINTL 合成同一行；按钮化是为了与
-    // era.input() 的本轮快捷键白名单对接。
+    // era.input 的本轮快捷键白名单对接。
     era.print(`已充能${EraChara.get(cid).cflag.get(499)}次。充能费用为500G。`);
     era.printButton('充能', 1);
-    // 裸 PRINTL 落在 [1] 行之后 → 真空行（#595）
+    // 裸 PRINTL 落在 [1] 行之后 → 真空行
     era.println();
     era.printButton('不了', 2);
     const result = await era.input();
@@ -1023,11 +1023,10 @@ train_message_b_family.register(59, async () => {
 
 // —— TRAIN_MESSAGE_A：仅 COM55 有分支；其余显式 no-op。 ——
 //
-// A55 分支的实现**不在这里**：#402 把放置 PLAY 的正文挪进了
+// A55 分支的实现**不在这里**：把放置 PLAY 的正文挪进了
 // train-message.js 的公共射精链末支（TFLAG:0/1/18 那条
 // IF/ELSEIF 链的最后一支，排在绝顶段之前；族分发在绝顶段之后跑，
-// 同回合既落「放置 PLAY」又落绝顶时两处行序会颠倒）。注册保留为空实现，
-// 让「缺失 = 族工单未完成 → 占位行」的语义对 55 保持精确。
+// 同回合既落「放置 PLAY」又落绝顶时两处行序会颠倒。注册保留为空实现，
 
 train_message_a_family.register(55, async () => {});
 

@@ -1,57 +1,56 @@
 /**
- * @file 迷宫凌辱事件（男性对象）——11 种怪物的凌辱文本与状态推进（issue #183，阶段 3 H14）。
+ * @file 迷宫凌辱事件（男性对象）——11 种怪物的凌辱文本与状态推进。
  *
- * 调用点：H13（#182）的 ryouzyoku 主体——按 `E:(MON_COUNT+7)`（凌辱类型 1-12）
+ * 调用点：的 ryouzyoku 主体——按 `E:(MON_COUNT+7)`（凌辱类型 1-12）
  * 分发，其中 `TALENT:ARG:122`（男人）为真时 CALL 本文件的 `*_RYOU男`，否则 CALL
- * H13（#182）的同名无「男」版。**两组函数名并不相同**（带「男」vs 不带），
- * 互不遮蔽（#12 的首个加载生效规则不触发）——这张工单不合并两组，各归各票。
+ * 的同名无「男」版。**两组函数名并不相同**（带「男」vs 不带）
+ * 互不遮蔽（首个加载生效规则不触发）——本实现不合并两组，各归各域。
  *
- * 移植说明（有意偏离，均注明依据）：
- *   - **`MON_NUM = E:(B + 99)` 以参数注入**（#5 决议第六条「指针不隐式读
+ *   - **`MON_NUM = E:(B + 99)` 以参数注入**（「指针不隐式读
  *     全局」）：B 是 ryouzyoku 主循环的全局单字母变量（0/100/200，即
- *     三列怪物的队列号），`E:(B+99)` 是「该列怪物数量」（E:Y+99 == 数量）。
- *     该列由迷宫战斗系统（H5/H6）的战斗状态写入（#883 起是普通对象，
- *     不再是引擎变量表，也没有 `era.get` 通道）；本工单函数以 mon_num 形参
+ *     三列怪物的队列号），`E:(B+99)` 是「该列怪物数量」（E:Y+99 == 数量。
+ *     该列由迷宫战斗系统的战斗状态写入（是普通对象
+ *     不再是引擎变量表，也没有 `era.get` 通道；本实现函数以 mon_num 形参
  *     接收该值，由 H13 的分派方读出传入。
- *   - **%SAVESTR:ARG% 经 chara_name(arg) 承载**（#5 决议：SAVESTR 无
- *     引擎通道，#171 实测三段完全静默丢弃）：ARG 是参数角色号（被凌辱者），
+ *   - **%SAVESTR:ARG% 经 chara_name(arg) 承载**（SAVESTR 无
+ *     引擎通道，实测三段完全静默丢弃）：ARG 是参数角色号（被凌辱者
  *     与口上文件的 TARGET 不同源，本文件用独立的 arg_name 变量。
  *   - **PRINTDATA/PRINTDATAW（DATAFORM 随机数组）**：在块内随机取一
  *     条输出，此处改写成
- *     `pick(list, rand_n(n))`——随机取一条（#117：无全局 RAND 序列，
- *     随机经注入的 rand_n 掷出，测试注入定值序）。
+ *     `pick(list, rand_n(n))`——随机取一条（无全局 RAND 序列
+ *     随机经注入的 rand_n 掷出，测试注入定值序。
  *   - **`JUEL:ARG:n += v` / `EXP:ARG:n += v` 转 era.add**：
  *     `era.add` 语义 = 引擎的 +=（juel-check.js 先例）。
  *   - **`SIF CFLAG:16 == -1 → CFLAG:16 = 995`**：初吻对象标记（995 = 怪物
- *     的阴茎，#47 的 page-info-exp.js 值域注释）。CFLAG:16 是 train 域跨域
+ *     的阴茎，的 page-info-exp.js 值域注释。CFLAG:16 是 train 域跨域
  *     写，读走 `EraChara.get(arg).cflag.get(16) ?? 0`（动态访问器未初始化
- *     得 0，-1 原样保留），写走 `EraChara.get(arg).cflag.set(16, 995)`。
- *   - **`CALL GOBI_KOUJO` 真身接通（#570）**：语尾口上分派（gobi_koujo）
+ *     得 0，-1 原样保留，写走 `EraChara.get(arg).cflag.set(16, 995)`。
+ *   - **`CALL GOBI_KOUJO` 真身接通**：语尾口上分派（gobi_koujo）
  *     返回语尾文字——『猪…』整段拼成一行（PRINTFORM 夹两处
- *     GOBI 后 PRINTFORMW 收尾），ere 一次 print 即一行，故拼成整串一次
+ *     GOBI 后 PRINTFORMW 收尾，ere 一次 print 即一行，故拼成整串一次
  *     printAndWait。TALENT:17（プライド低い）→ 1（喜んで誇らしげに）、
  *     否则 5（情けなさそうに）。
  *   - **`Y += 10` 是死代码**：Y 是旧引擎全局单字母变量（100000
- *     维），全库无初始化、函数内也无读取者。
+ *     维，全库无初始化、函数内也无读取者。
  *     ere 侧无单字母变量通道，注释保留不落变量。
- *   - **`WAIT` → `await era.waitAnyKey()`**（PRINTW 的等待语义，#73；
- *     enter-enemy.js 先例）。
+ *   - **`WAIT` → `await era.waitAnyKey`**（PRINTW 的等待语义
+ *     enter-enemy.js 先例。
  *   - **一行输出的拼接**：旧引擎的无后缀 PRINTFORM/PRINT 不换行，连续多段
  *     输出拼成一条显示行，末段带 W/L 的语句才收行。本文件按
  *     「一条 JS 输出语句 = 一条显示行」合成，函数内的注释只标
  *     「拼成一行：…」的段落构成。
  *   - **TALENT:ARG:种族等中文下标**：yml/Talent.yml 的名字表
  *     有「种族」（id 314）等条目，引擎列名寻址 `talent:${cid}:种族` 可用
- *     （#183 引擎实测 setVar 通过中文名翻译）。
- *   - **`RAND:n` → rand_n(n)**（#117：随机源注入，缺省均匀随机）。
+ *     （引擎实测 setVar 通过中文名翻译）。
+ *   - **`RAND:n` → rand_n(n)**（机源注入，缺省均匀随机）。
  *   - **`TALENT:ARG:魅力点`**：魅力点 id 312，列名寻址可用。
  *
  * == 与本文件同名的函数 ==
  *
- * H13（#182）的同名无「男」版前 11 段是 `ORC_RYOU(ARG)`（无
- * 「男」字）——两组函数名不同，不触发 #12 的首个加载生效遮蔽。H13 的
+ * 的同名无「男」版前 11 段是 `ORC_RYOU(ARG)`（无
+ * 「男」字——两组函数名不同，不触发的首个加载生效遮蔽。 的
  * 分派 `CALL ORC_RYOU男,ARG`（TALENT:ARG:122 为真时）引用的正是本文件
- * 的定义；无「男」版是 H13 的交付物（女性对象）。这张工单只交付带「男」版。
+ * 的定义；无「男」版是 的交付物（女性对象）。本实现只交付带「男」版。
  *
  * @module
  */
@@ -70,7 +69,7 @@ const { gobi_koujo } = require('#/kojo/kojo-system');
  * @param {number} arg 被凌辱者角色号
  * @param {number} mon_num 该列兽人数量（由分派方传入）
  * @param {(n: number) => number} [rand] RAND:N 随机源（[0,n) 整数；缺省
- *   均匀随机，测试注入定值序）
+ *   均匀随机，测试注入定值序
  * @returns {Promise<number>} 0（RETURN 0；CALL 不读返回值）
  */
 async function orc_ryou_man(arg, mon_num, rand) {
@@ -146,7 +145,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
       // 初见的畏惧反应
       if (EraChara.get(arg).talent.get(11)) {
         // 反抗的
-        // 拼成一行：PRINTFORM + PRINTFORML（#584）
+        // 拼成一行：PRINTFORM + PRINTFORML
         await era.print(
           `带着反抗的目光看着它们，其中一只兽人对他怒喝了一声，恐怖点数+${mon_num * 10}`,
         );
@@ -156,7 +155,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
         ); // JUEL:ARG:10 恐怖
       } else if (EraChara.get(arg).talent.get(13)) {
         // 素直
-        // 拼成一行：PRINTFORM + PRINTFORML（#584）
+        // 拼成一行：PRINTFORM + PRINTFORML
         await era.print(
           `迫于兽人的威胁，他衡量了一下得失之后，老实地接受了屈辱的命运……听天由命地流泪，耻情点数+${mon_num * 10}`,
         );
@@ -167,7 +166,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
       }
       // （大人しい・プライド低い・恥じらい）的初见分档文本已并进
       // 下面的整行语句（前缀当取值表达式），此处不再单独输出——
-      // 否则同一段会先自占一行、又出现在合并行里（#624 审查发现）
+      // 否则同一段会先自占一行、又出现在合并行里
     }
 
     // PRINTDATA 随机词条夹在整行中间，
@@ -452,7 +451,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
     }
 
     // 『猪…』整段拼成一行（PRINTFORM 不换行 → 两处 GOBI → PRINTFORMW
-    // 收尾）；语尾按 #570 返回文字、拼进同一行，一次 printAndWait 输出。
+    // 收尾；语尾 返回文字、拼进同一行，一次 printAndWait 输出。
     const gobi_pig = await gobi_koujo(EraChara.get(arg).talent.get(17) ? 1 : 5); // （プライド低い → 喜び、否则情けない）
     const gobi_pig2 = await gobi_koujo(
       EraChara.get(arg).talent.get(17) ? 1 : 5,
@@ -571,7 +570,7 @@ async function orc_ryou_man(arg, mon_num, rand) {
     EraChara.get(arg).exp.set(22, EraChara.get(arg).exp.get(22) + mon_num); // EXP:ARG:22 口交经验
     EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + mon_num); // EXP:ARG:20 精液经验
   }
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 0;
 }
 
@@ -694,7 +693,7 @@ async function slime_ryou_man(arg, mon_num, rand) {
     );
     EraChara.get(arg).base.set(0, EraChara.get(arg).base.get(0) + 100); // BASE:ARG:0 += 100（体力回复）
   }
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 0;
 }
 
@@ -738,7 +737,7 @@ async function insect_ryou_man(arg, mon_num, rand) {
     await era.print(`肛门经验+${mon_num}`);
     EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
   }
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 0;
 }
 
@@ -791,7 +790,7 @@ async function ivy_ryou_man(arg, mon_num, rand) {
     ); // JUEL:ARG:10 恐怖
     EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
   }
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 0;
 }
 
@@ -919,7 +918,7 @@ async function faily_ryou_man(arg, mon_num, rand) {
     ); // JUEL:ARG:10 恐怖
     EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
   }
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 0;
 }
 
@@ -999,7 +998,7 @@ async function giant_ryou_man(arg, mon_num, rand) {
     if ((EraChara.get(arg).cflag.get(16) ?? 0) === -1) {
       EraChara.get(arg).cflag.set(16, 995);
     }
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
     return 0;
   }
 
@@ -1100,7 +1099,7 @@ async function giant_ryou_man(arg, mon_num, rand) {
     await era.print(`精液经验+${mon_num * 10}`);
     EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + mon_num * 10); // EXP:ARG:20 精液经验
   }
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 0;
 }
 
@@ -1365,7 +1364,7 @@ async function man_ryou_man(arg, mon_num, rand) {
     EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
     EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + mon_num); // EXP:ARG:20 精液经验
   }
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 0;
 }
 
@@ -1540,7 +1539,7 @@ async function brain_ryou_man(arg, mon_num, rand) {
     await era.print('异常经验+1');
     EraChara.get(arg).exp.set(50, EraChara.get(arg).exp.get(50) + 1); // EXP:ARG:50 异常经验
   }
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 0;
 }
 
@@ -1626,7 +1625,7 @@ async function horse_ryou_man(arg, mon_num, rand) {
   EraChara.get(arg).exp.set(1, EraChara.get(arg).exp.get(1) + mon_num); // EXP:ARG:1 肛门经验
   EraChara.get(arg).exp.set(20, EraChara.get(arg).exp.get(20) + mon_num); // EXP:ARG:20 精液经验
   EraChara.get(arg).exp.set(56, EraChara.get(arg).exp.get(56) + mon_num); // EXP:ARG:56 兽奸经验
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 0;
 }
 

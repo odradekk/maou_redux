@@ -9,10 +9,10 @@
  *   - `monster_data`（把配下怪物写进列号 3）与 `monster_name`（dungeon/monster-data.js）；
  *   - `search_family`（chara-family.js，返回角色 ID 或 -1）；
  *   - `name_lover`（dungeon-lovers.js，print_flag = 1 时自行打一行）；
- *   - `get_look_info`（chara/look-info.js，#389 已交付全量真身——这里按「婚史」kind 取）。
+ *   - `get_look_info`（chara/look-info.js，已交付全量真身——这里按「婚史」kind 取）。
  *
  * 调用方在调本函数前都会把 TARGET 设成要看的角色（查恋人那段读的是
- * TARGET），故 ere 侧统一用显式 cid。
+ * TARGET，故 ere 侧统一用显式 cid。
  *
  * 放在 chara 域而不是 page/：它是「一行两段」的数据行渲染，角色信息画面与
  * 迷宫凌辱口上共用；页面层与系统层都要用它，就不该由页面层持有。

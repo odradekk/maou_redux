@@ -1,7 +1,7 @@
 /**
  * @file 角色显示名的读取助手。
  *
- * 角色显示名的读数源是 callname 表（#5 决议），本模块把寻址与空值处理收在
+ * 角色显示名的读数源是 callname 表，本模块把寻址与空值处理收在
  * 一处。**两个键的归属以引擎为准**（app.asar 的 addCharacter 方法体）：
  *
  *     data.callname[id][-1] = staticData.chara[id].name              // 名前
@@ -15,7 +15,7 @@
  *   - `NAME:MASTER` 本身就是名前；
  *   - `SAVESTR:x` 在本作里由 `%NAME:x%` 赋值，所以它等价于名前。
  *
- * 读未声明键返回 undefined（#13），消费者要空串——一律 ?? '' 取空串。
+ * 读未声明键返回 undefined，消费者要空串——一律 ?? '' 取空串。
  */
 
 const era = require('#/era-electron');

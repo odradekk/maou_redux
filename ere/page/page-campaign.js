@@ -1,31 +1,30 @@
 /**
- * @file 战役画面：campaign_menu + select_campaign（#469 起真身）。
+ * @file 战役画面：campaign_menu + select_campaign（真身）。
  *
- * 调用点：ere/page/page-invasion.js 的 post_conquest_menu [9]（#468 起接通）。
+ * 调用点：ere/page/page-invasion.js 的 post_conquest_menu [9]（接通）。
  *
- * 派发说明（#7 决议，DispatchFamily）：
+ * 派发说明（DispatchFamily）
  *   - CAMPAIGN_NAME 键是 FLAG:400（当前进行中的战役号）：只有
  *     campaign_set_1 存在，FLAG:400 在可达状态下只能是 0 或 1（各调用点
- *     先 `SIF FLAG:400 < 1 RETURN ...` 挡掉 0），declaredIds 声明 {1} 即可；
+ *     先 `SIF FLAG:400 < 1 RETURN ...` 挡掉 0，declaredIds 声明 {1} 即可；
  *   - CAMPAIGN_EXIST / CAMPAIGN_SET 键是「战役槽位号」本身
  *     （select_campaign 的 `FOR LOCAL,1,21` 循环 / 玩家 INPUT 的原始输入
- *     RESULT），declaredIds 必须声明 {1..20}——若只声明 {1}，循环到
+ *     RESULT，declaredIds 必须声明 {1..20}——若只声明 {1}，循环到
  *     2-20 会因「编号在空间外」被 DispatchFamily 当拼写错误抛出，而未
  *     实现的槽位要静默跳过（调用处 whenMissing: 0）。CAMPAIGN_SET 的键
  *     额外来自玩家自由输入（select_campaign 没有用 printButton 白名单
- *     ——见下），即使声明了 {1..20} 空间，调用前仍需按范围显式挡
+ *     ——见下，即使声明了 {1..20} 空间，调用前仍需按范围显式挡
  *     （DispatchFamily 把「空间外」当拼写错误处理，不是给自由输入
- *     准备的缺省处理）。
+ *     准备的缺省处理。
  *
- * 移植说明（有意偏离，均注明依据）：
- *   - **select_campaign 的战役列表按钮化**（PR #53 通则，page-select-target.js
- *     / page-intercept.js 同款）：campaign_exist_1 原本是 `PRINT [1] ` 的
- *     纯文本，本移植改 `era.printButton`，槽位号经 DispatchFamily 的 args
+ *   - **select_campaign 的战役列表按钮化**（page-select-target.js
+ *     / page-intercept.js 同款：campaign_exist_1 原本是 `PRINT [1] ` 的
+ *     纯文本，本实现改 `era.printButton`，槽位号经 DispatchFamily 的 args
  *     传给实现（编号原本硬编码在每个 `CAMPAIGN_EXIST_{n}` 的字面量里，
- *     ere 侧没有「拼函数名读自己编号」的等价物，只能显式传）。按钮正文
+ *     ere 侧没有「拼函数名读自己编号」的等价物，只能显式传。按钮正文
  *     不含手写 `[n]` 前缀（AGENTS.md：showAcc 会自动加，重复会显示
  *     `[1] [1] ……`）；FONTBOLD 的战役名加粗在按钮场景丢失（printButton
- *     的 content 只接受纯字符串，不支持 print 的分段 config），仅在
+ *     的 content 只接受纯字符串，不支持 print 的分段 config，仅在
  *     CAMPAIGN_MENU 头部展示与 CAMPAIGN_ENDING_1 沿用 page-title.js 式的
  *     分段 config 保留加粗；
  *   - **顶层菜单与派遣列表的导航按钮化**（同一通则）：[0]/[1]/[2]/[999]
@@ -35,21 +34,21 @@
  *     主菜单的两处同款检查则**省略不写**：一处在 RESULT==0 且
  *     FLAG:400!=0 时打 `*无法在行动进行时进行变更*`（要求 [0] 在战役
  *     进行中被渲染），另一处打 `*请选择行动*`（要求未渲染的编号被
- *     回传），按钮化后都不可达，且它们是 ELSEIF 链上的重问分支、
+ *     回传，按钮化后都不可达，且它们是 ELSEIF 链上的重问分支、
  *     没有可保留的结构；
  *   - **派遣列表沿用 page-intercept.js 的按命中序号开窗**（page-life-list.js
- *     文件头第 7 条同款修正）：`life_list_item` 逐条渲染，不用整页级的
- *     `life_list()`——`CLEARLINE LINECOUNT-L_LCOUNT` 局部重绘在 ere
+ *     文件头第 7 条同款修正：`life_list_item` 逐条渲染，不用整页级的
+ *     `life_list`——`CLEARLINE LINECOUNT-L_LCOUNT` 局部重绘在 ere
  *     侧无对应 API，翻页改整页重绘（page-intercept.js 先例，视觉等效）。
- *     代价是窗口按 `getAddedCharacters()` 开（含魔王 0 号），而列表原本
+ *     代价是窗口按 `getAddedCharacters` 开（含魔王 0 号），而列表原本
  *     除表头行外只列 1..CHARANUM-1：魔王多出一行可点按钮（点选后与
- *     输入 0 一样被 TALENT 校验拒绝，无状态影响）、页内内容整体后移
+ *     输入 0 一样被 TALENT 校验拒绝，无状态影响、页内内容整体后移
  *     一位。判断条件（`candidate_ids.includes`）保留含 0 的集合，与
  *     `RESULT < 0 || RESULT >= CHARANUM` 的范围语义一致；
- *   - **赤森奴隶经 rand_chara_make() 的 campaign_slave 形参注入**
- *     （chara-make.js #469）：替代全局开关的置位/复位，
+ *   - **赤森奴隶经 rand_chara_make 的 campaign_slave 形参注入**
+ *     （chara-make.js）：替代全局开关的置位/复位
  *     招募分支显式传 `true`；
- *   - **异国勇者判定经 char_make_inport 注入**（#494）：
+ *   - **异国勇者判定经 char_make_inport 注入**
  *     `CALL RAND_CHARA_MAKE` 无参，但 char_make_inport
  *     在 rand_chara_make 体内、主体 IF 之前，开局初始奴隶与战役招募
  *     两条路径都会跑；它由转发层
@@ -76,7 +75,7 @@ const CAMPAIGN_SLOT_IDS = Array.from({ length: 20 }, (_, i) => i + 1);
 
 /** CAMPAIGN_NAME_{FLAG:400} 族：菜单头部的当前战役名展示 */
 const campaign_name_family = new DispatchFamily('CAMPAIGN_NAME', [1]);
-/** CAMPAIGN_EXIST_{槽位号} 族：战役选择菜单的存在性展示（这张工单只建族，实现随 #469） */
+/** CAMPAIGN_EXIST_{槽位号} 族：战役选择菜单的存在性展示*/
 const campaign_exist_family = new DispatchFamily(
   'CAMPAIGN_EXIST',
   CAMPAIGN_SLOT_IDS,
@@ -106,7 +105,7 @@ async function select_campaign() {
   era.drawLine();
   for (const slot of CAMPAIGN_SLOT_IDS) {
     // CAMPAIGN_EXIST_{LOCAL}：返回值不被消费（打印副作用，
-    // 未实现的槽位静默不渲染，即键不存在时按缺省处理跳过）
+    // 未实现的槽位静默不渲染，即键不存在时按缺省处理跳过
     await campaign_exist_family.call(slot, { whenMissing: 0, args: [slot] });
   }
   era.drawLine();
@@ -175,14 +174,14 @@ async function recruit_campaign_slave(rand, appearance) {
     return;
   }
   // 赤森奴隶=1 CALL RAND_CHARA_MAKE 赤森奴隶=0 —— campaign_slave
-  // 形参注入替代全局开关的置位/复位（chara-make.js #469）
+  // 形参注入替代全局开关的置位/复位（chara-make.js）
   //
   // 第二个实参是 char_make_inport：它在
   // rand_chara_make 体内、主体 IF 之前，开局初始奴隶与
-  // 战役招募**两条路径都会跑**（#494）。它由转发层 `#/system/chara/char-make` 持有，
+  // 战役招募**两条路径都会跑**。它由转发层 `#/system/chara/char-make` 持有
   // 而转发层 require 了本函数用到的 `#/system/chara/chara-make`——真身再反向 require
   // 转发层即成环，所以只能由调用点作形参注入（chara-make.js 的 JSDoc 同款
-  // 说明）；`rand_n` 一路传下去，两条路径共用一条 RAND 序列
+  // 说明；`rand_n` 一路传下去，两条路径共用一条 RAND 序列
   // （enter-enemy.js 的两处调用点同款）。
   const rand_n = rand ?? default_rand;
   const recruited = await rand_chara_make(
@@ -240,7 +239,6 @@ async function dispatch_campaign_slave(no_page) {
     // 校验链。life_list_item 的按钮 accelerator 是角色真实 ID
     // （page-life-list.js print_row，非序号），按 CHARANUM 做的上界比较在
     // ere 侧对应「是否在本页候选集内」；候选列表每轮重画、每颗按钮都来自
-    // candidate_ids，因此这座检查没有受理面，已随 #953 删除
     if (EraChara.get(result).base.get(0) < 1) {
       continue; // 临死中的角色排除
     }
@@ -284,7 +282,7 @@ async function dispatch_campaign_slave(no_page) {
 async function campaign_menu(rand) {
   // #DIM NO_PAGE = 0——函数级，跨派遣子菜单的反复进出保留页码
   let dispatch_page = 0;
-  // 形象确认的上一次选择（#881：原为 chara-make 的模块级静态量）；
+  // 形象确认的上一次选择（原为 chara-make 的模块级静态量）
   // 招募会话内跨多次招募保留，离开战役菜单即结束（每次进入从 0 起算）
   const appearance = { character: 0, haircolor: 0 };
   for (;;) {

@@ -1,25 +1,25 @@
 /**
- * @file 自信家性格口上 K1：指令口上全部分支与非调教函数（issue #232，J22）。
+ * @file 自信家性格口上 K1：指令口上全部分支与非调教函数。
  *
  * == 状态机（CFLAG:301～400，个位数推进） ==
  *
  * 与 K5 同构：初回 → 1；二回目以降按素质/刻印取首个命中，FLAG:7 == 2（默认）
  * 时上限被旁路、同支每次出声；FLAG:7 == 1 时逐阶段各出一次声。
  *
- * SELL_MATURO_K0 成熟出售真身已随 #338 接通。
+ * SELL_MATURO_K0 成熟出售真身已 接通。
  *
- * == 口上子类（#855） ==
+ * == 口上子类 ==
  *
  * 文件末尾的 KojoK1 是口上基类（`ere/kojo/kojo-base.js`）的子类：22 个钩子各自
  * 转交本文件的口上本体，注册进工厂后由 `run_kojo` 取实例执行。台词本体没有搬家
- * （#891/#892 迁 .kojo 时整体替换），本票只把「K1 在哪个时机说话」收成一张清单。
+ * （迁 .kojo 时整体替换），本票只把「K1 在哪个时机说话」收成一张清单。
  *
- * == 指令口上（#861） ==
+ * == 指令口上 ==
  *
  * 指令口上不再是一个按 SELECTCOM 逐段 if 的巨型函数：每个指令一个
  * `com_<编号>` 方法，由工厂的 `run_select_com` 按训练指令枚举
  * （`TRAIN_COMMAND` / `ADVANCED_TRAIN_COMMAND`）反查；头部检查收在
- * `header_checks()`，共用读取面由 `bind_ctx(rand)` 提供。模块导出的
+ * `header_checks`，共用读取面由 `bind_ctx(rand)` 提供。模块导出的
  * `kojo_message_com_N` 是薄壳，走基类模板方法（头部检查 → 指令方法）。
  */
 
@@ -65,7 +65,7 @@ const k1_public_exucution_kojo = require('#/kojo/kojo-k1-confident/public-exucut
 const k1_self_kojo_kojo = require('#/kojo/kojo-k1-confident/self-kojo.kojo');
 
 /**
- * 口上字典的四个文本替换键（#892）：取值与迁移前模板串里的插值逐字同源。
+ * 口上字典的四个文本替换键：取值与迁移前模板串里的插值逐字同源。
  * %TARGET% = chara_name(target)、%SELF% = self_call(target)、
  * %SELF_FIRST% = self_call_first(target)、%MASTER% = chara_name(0)。
  * 其余文本键（%PLAYER% / %ASSI% 等）由各方法按用到的插值加到自己的字典上。
@@ -376,7 +376,7 @@ async function handle_train(rand) {
     EraChara.get(target).cflag.set(201, 9);
     return 1;
   } else if (era_flag.assi < 0) {
-    await k1_kojo2(rand); // CALL K1_KOJO2
+    await k1_kojo2(rand);
   } else if (assi === 17) {
     // NO:ASSI == 17 即助手的角色 ID 为 17。引擎的 no:<n> 按已加入序号取
     // 角色，不是角色 ID
@@ -509,10 +509,10 @@ async function handle_train(rand) {
         return 1;
       }
     } else {
-      await k1_kojo2(rand); // CALL K1_KOJO2
+      await k1_kojo2(rand);
     }
   } else {
-    await k1_kojo2(rand); // CALL K1_KOJO2
+    await k1_kojo2(rand);
   }
 }
 
@@ -890,7 +890,7 @@ async function handle_end() {
 }
 
 /**
- * 指令口上共用的读取面（#861）：各 com_<编号> 方法按需取用。
+ * 指令口上共用的读取面：各 com_<编号> 方法按需取用。
  *
  * 与原巨型函数开头的局部变量同义，只是每次调用取一次当前状态。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -1736,7 +1736,7 @@ async function dog_kojo_1(rand) {
           k1_dog_kojo['dog-73'](dict);
           await k1_dog_kojo['dog-74'](dict);
           // 同一行输出：无后缀 PRINTFORM + IF/ELSE 的
-          // PRINT（互斥两支）+ 收行的 PRINTFORMW（#622）
+          // PRINT（互斥两支）+ 收行的 PRINTFORMW
           await era.printAndWait(
             `「现在是优秀的` +
               (EraChara.get(target).cflag.get(601) === 900
@@ -1746,7 +1746,7 @@ async function dog_kojo_1(rand) {
           );
           await k1_dog_kojo['dog-75'](dict);
           // 同一行输出：无后缀
-          // PRINTFORM + IF/ELSEIF 的 PRINT（互斥六支）+ 收行的 PRINTFORMW（#622）。
+          // PRINTFORM + IF/ELSEIF 的 PRINT（互斥六支）+ 收行的 PRINTFORMW。
           // 条件提到语句外当条件、文本留在输出语句里
           const former_life =
             EraChara.get(target).talent.get('成为勇者前的生活');
@@ -1767,7 +1767,7 @@ async function dog_kojo_1(rand) {
           );
         } else if (EraChara.get(target).talent.get(76) === 1) {
           // 同一行输出：无后缀 PRINTFORM + SIF 的 PRINTFORM
-          // + 收行的 PRINTFORML（#622）。SIF 条件提到语句外当条件、文本留在语句里
+          // + 收行的 PRINTFORML。SIF 条件提到语句外当条件、文本留在语句里
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
           await era.print(
             `${target_name}说出了自己的本名和至今为止关于性的体验` +
@@ -1776,7 +1776,7 @@ async function dog_kojo_1(rand) {
           );
           k1_dog_kojo['dog-76']();
         } else if (EraChara.get(target).talent.get(85) === 1) {
-          // 与上一段同型（#622）
+          // 与上一段同型
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
           await era.print(
             `${target_name}说出了自己的本名和至今为止关于性的体验` +
@@ -1799,7 +1799,7 @@ async function dog_kojo_1(rand) {
         ) {
           k1_dog_kojo['dog-79'](dict);
           await k1_dog_kojo['dog-80'](dict);
-          // 与上一段同型（#622）
+          // 与上一段同型
           await era.printAndWait(
             `「现在是优秀的` +
               (EraChara.get(target).cflag.get(601) === 900
@@ -1809,7 +1809,6 @@ async function dog_kojo_1(rand) {
           );
           await k1_dog_kojo['dog-81'](dict);
           // 与
-          // 同型（#622）
           const former_life =
             EraChara.get(target).talent.get('成为勇者前的生活');
           await era.printAndWait(
@@ -1833,7 +1832,7 @@ async function dog_kojo_1(rand) {
           (EraChara.get(target).cflag.get(357) <= 3 ||
             era_flag.kojo_switch === 2)
         ) {
-          // 与上一段同型（#622）
+          // 与上一段同型
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
           await era.print(
             `${target_name}说出了自己的本名和至今为止关于性的体验` +
@@ -1847,7 +1846,7 @@ async function dog_kojo_1(rand) {
           (EraChara.get(target).cflag.get(357) <= 2 ||
             era_flag.kojo_switch === 2)
         ) {
-          // 与上一段同型（#622）
+          // 与上一段同型
           const masturbation = EraChara.get(target).abl.get(31) >= 3;
           await era.print(
             `${target_name}说出了自己的本名和至今为止关于性的体验` +
@@ -2354,7 +2353,7 @@ async function self_kojo_k1(ctx, rand) {
       await sell_maturo_k0(target, {
         rand,
         price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0
+      });
     }
   }
 
@@ -2391,7 +2390,7 @@ async function self_kojo_k1(ctx, rand) {
         if (rand_n(2) === 0) {
           await k1_self_kojo_kojo['self-kojo-51']();
         } else {
-          // 无后缀 PRINTFORM 前缀，与下面 IF 链首支的收行同属一行（#622）。
+          // 无后缀 PRINTFORM 前缀，与下面 IF 链首支的收行同属一行。
           // 各支自带收行，前缀在分支外取值；首支那句把整行写在一起
           const dog_name_prefix = `「竟然会…和狗生下孩子什么的…唔噗噗…名字叫什么好呢…`;
           if (rand_n(9) === 0) {
@@ -2458,7 +2457,7 @@ async function self_kojo_k1(ctx, rand) {
         if (rand_n(2) === 0) {
           await k1_self_kojo_kojo['self-kojo-62']();
         } else {
-          // 无后缀 PRINTFORM 前缀，与上一段同型（#622）
+          // 无后缀 PRINTFORM 前缀，与上一段同型
           const dog_name_prefix = `「竟然会…和狗生下孩子什么的…唔噗噗…名字叫什么好呢…`;
           if (rand_n(9) === 0) {
             await k1_self_kojo_kojo['self-kojo-63']();
@@ -3047,14 +3046,14 @@ async function colosseum_kojo_1() {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k1_colosseum_kojo['colosseum-7']();
       // 同一行输出：无后缀 PRINTFORM + 两条 SIF 的 PRINT
-      // + 收行的 PRINTFORMW（#622）。SIF 条件提到语句外当条件、文本留在输出语句里
+      // + 收行的 PRINTFORMW。SIF 条件提到语句外当条件、文本留在输出语句里
       const assi_has_penis =
         EraChara.get(assi).talent.get(121) === 1 ||
         EraChara.get(assi).talent.get(122) === 1;
       const assi_has_strap =
         EraChara.get(assi).talent.get(121) !== 1 &&
         EraChara.get(assi).talent.get(122) !== 1 &&
-        (era_item.dildo.count || 0) === 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）
+        (era_item.dildo.count || 0) === 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
       await era.printAndWait(
         `${assi_name}因为` +
           (assi_has_penis ? `真正的小鸡鸡` : '') +
@@ -3079,14 +3078,14 @@ async function colosseum_kojo_1() {
   if (era_flag.selectcom === 21) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k1_colosseum_kojo['colosseum-11']();
-      // 与上一段同型（#622）
+      // 与上一段同型
       const assi_has_penis =
         EraChara.get(assi).talent.get(121) === 1 ||
         EraChara.get(assi).talent.get(122) === 1;
       const assi_has_strap =
         EraChara.get(assi).talent.get(121) !== 1 &&
         EraChara.get(assi).talent.get(122) !== 1 &&
-        (era_item.dildo.count || 0) === 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）
+        (era_item.dildo.count || 0) === 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
       await era.printAndWait(
         `${assi_name}一边听着悲鸣一边用` +
           (assi_has_penis ? `真正的小鸡鸡` : '') +
@@ -3104,14 +3103,14 @@ async function colosseum_kojo_1() {
   if (era_flag.selectcom === 27) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k1_colosseum_kojo['colosseum-14']();
-      // 与上一段同型（#622）
+      // 与上一段同型
       const assi_has_penis =
         EraChara.get(assi).talent.get(121) === 1 ||
         EraChara.get(assi).talent.get(122) === 1;
       const assi_has_strap =
         EraChara.get(assi).talent.get(121) !== 1 &&
         EraChara.get(assi).talent.get(122) !== 1 &&
-        (era_item.dildo.count || 0) === 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写（#552）
+        (era_item.dildo.count || 0) === 1; // ITEM:PBAND 是内建非角色变量（4 号 = 假阳具），不再改写
       await era.printAndWait(
         `${assi_name}一边听着悲鸣一边用` +
           (assi_has_penis ? `真正的小鸡鸡` : '') +
@@ -3377,7 +3376,7 @@ async function gohoubi_request_koujo_k1(cid) {
     EraChara.get(a).cflag.get(504) === 3
   ) {
     // 同一行输出：无后缀 PRINTFORM + IF/ELSEIF 的
-    // PRINT（互斥三支）+ 收行的 PRINTFORMW（#622）。条件提到语句外、文本留在语句里
+    // PRINT（互斥三支）+ 收行的 PRINTFORMW。条件提到语句外、文本留在语句里
     const reward = EraChara.get(a).cflag.get(504);
     await era.printAndWait(
       `「胜利之后、想要和` +
@@ -3506,7 +3505,7 @@ async function osioski_koujo_k1(cid, choice) {
  * gobi_koujo_k1：语尾口上（ARG:0 分档 0-5）。
  *
  * 文字在常量表 ere/data/gobi-koujo-const.js 的 1 号行；这里只留分发族
- * 的注册点，行内拼接由调用方做（#570）。迁 .kojo 后这一层随族一起删。
+ * 的注册点，行内拼接由调用方做。迁 .kojo 后这一层随族一起删。
  *
  * @param {number} arg0 情绪档位
  * @param {(n: number) => number} [rand] RAND:N 随机源（默认支三选一可注入）
@@ -3517,16 +3516,16 @@ function gobi_koujo_k1(arg0, rand) {
 }
 
 /**
- * K1 自信家的口上子类（#855：与 KojoK4 同款，钩子各自转交本文件的口上本体）。
+ * K1 自信家的口上子类（KojoK4 同款，钩子各自转交本文件的口上本体）。
  *
  * 每个钩子都是**一行转交、实参原样透传**：迁移前族注册的第二参就是这些本体
  * （`self_kojo_family.register(1, self_kojo_k1)` 之类），所以调用形状与台词本体
  * 一字未动。本类因此成了「K1 在哪些时机说话」的唯一清单——没覆盖的钩子落到
  * 基类的默认实现（不输出）。
  *
- * == 头部检查去哪了（#861） ==
+ * == 头部检查去哪了 ==
  *
- * K1 的七道检查（顺序与 K3/K5 不同：死斗场 → 口塞 → 失神 → 崩坏 → 兽奸 → 触手，见文件头）现在住在 `header_checks()`，由基类模板方法先查后分支。模块导出的 `kojo_message_com_1` 是薄壳，走基类的同一条路径，存量用例直调它来驱动检查本身，断言不变。
+ * K1 的七道检查（顺序与 K3/K5 不同：死斗场 → 口塞 → 失神 → 崩坏 → 兽奸 → 触手，见文件头）现在住在 `header_checks`，由基类模板方法先查后分支。模块导出的 `kojo_message_com_1` 是薄壳，走基类的同一条路径，存量用例直调它来驱动检查本身，断言不变。
  */
 class KojoK1 extends KojoBase {
   /**
@@ -3537,7 +3536,7 @@ class KojoK1 extends KojoBase {
   async header_checks(rand) {
     const { target } = bind_ctx(rand);
     if (EraChara.get(target).tequip.get(55)) {
-      await colosseum_kojo_1(rand); // CALL COLOSSEUM_KOJO_1
+      await colosseum_kojo_1(rand);
       return false;
     }
 
@@ -3554,7 +3553,7 @@ class KojoK1 extends KojoBase {
     }
 
     if (EraChara.get(target).tequip.get(89)) {
-      await dog_kojo_1(rand); // CALL DOG_KOJO_1
+      await dog_kojo_1(rand);
       return false;
     }
 
@@ -3565,7 +3564,7 @@ class KojoK1 extends KojoBase {
   }
 
   /**
-   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法（#861）。
+   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法。
    * 没有对应方法的指令静默返回 0，与拆分前没有命中分支一致。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
@@ -3661,8 +3660,8 @@ class KojoK1 extends KojoBase {
   }
 
   /**
-   * EVENTTRAIN：调教开始时的口上（#859 起由工厂按性格编号分发一次，
-   * 不再每个性格各注册一份处理器）。
+   * EVENTTRAIN：调教开始时的口上（由工厂按性格编号分发一次
+   * 不再每个性格各注册一份处理器。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
    */
@@ -3675,7 +3674,7 @@ class KojoK1 extends KojoBase {
     return handle_end(rand);
   }
 
-  // ===== 指令口上：一个 COM 一个方法（#861，由工厂按枚举反查）=====
+  // ===== 指令口上：一个 COM 一个方法（由工厂按枚举反查）=====
 
   /** COM 0：爱抚 */
   async com_0(rand) {
@@ -7799,7 +7798,7 @@ class KojoK1 extends KojoBase {
               EraChara.get(target).abl.get(17) >= 5)
           ) {
             // 同一行输出：无后缀 PRINTFORM + SIF 的 PRINTFORM
-            // + 收行的 PRINTFORML（#622）。SIF 条件提到语句外当条件、文本留在语句里
+            // + 收行的 PRINTFORML。SIF 条件提到语句外当条件、文本留在语句里
             const masturbation = EraChara.get(target).abl.get(31) >= 3;
             await era.print(
               `于是${target_name}将自己的本名、至今为止的性体验` +
@@ -7838,7 +7837,7 @@ class KojoK1 extends KojoBase {
           await era.printAndWait('');
         } else {
           // 无后缀 PRINTFORM 前缀（%SAVESTR:PLAYER%），与 IF 链首支的收行
-          // 同属一行（#622）。各支自带收行，前缀在分支外取值；首支那句把整行写在
+          // 同属一行。各支自带收行，前缀在分支外取值；首支那句把整行写在
           // 一起（拼接基准的槽位序要含 %SAVESTR:PLAYER%）
           const chat_prefix = `一边与${player_name}`;
           // 快感装备（11/13/14/15/16/17 任一）→「快乐的」、痛苦装备（44/49）
@@ -7878,7 +7877,7 @@ class KojoK1 extends KojoBase {
             EraChara.get(target).param.get(5) >= PALAMLV[4]
           ) {
             // 同一行输出：无后缀 PRINTFORM + IF/ELSEIF 的
-            // PRINT（互斥两支）+ 收行的 PRINTFORML（#622）
+            // PRINT（互斥两支）+ 收行的 PRINTFORML
             await era.print(
               chat_prefix +
                 `聊天、${target_name}一边发出着` +
@@ -7945,7 +7944,7 @@ class KojoK1 extends KojoBase {
             (EraChara.get(target).talent.get(89) ||
               EraChara.get(target).abl.get(17) >= 5)
           ) {
-            // 与上一段同型（#622）
+            // 与上一段同型
             const masturbation = EraChara.get(target).abl.get(31) >= 3;
             await era.print(
               `于是${target_name}将自己的本名、至今为止的性体验` +
@@ -7983,7 +7982,7 @@ class KojoK1 extends KojoBase {
         if (era_flag.assi > 0 && era_flag.assiplay) {
           await era.printAndWait('');
         } else {
-          // 与上一段同型（#622）：无后缀 PRINTFORM 前缀与 IF 链首支
+          // 与上一段同型：无后缀 PRINTFORM 前缀与 IF 链首支
           // 的收行同属一行，各支自带收行、前缀在分支外取值
           const chat_prefix = `${player_name}让`;
           // 快感装备（11/13/14/15/16/17 任一）→「快乐的」、痛苦装备（44/49）
@@ -8023,7 +8022,7 @@ class KojoK1 extends KojoBase {
               EraChara.get(target).talent.get(76)) &&
             EraChara.get(target).param.get(5) >= PALAMLV[4]
           ) {
-            // 同一行输出（#622）
+            // 同一行输出
             await era.print(
               chat_prefix +
                 `${target_name}一边发出着` +
@@ -8798,7 +8797,7 @@ class KojoK1 extends KojoBase {
 }
 
 /**
- * 兼容导出（#861）：口上测试直调本函数驱动头部检查与指令分支。
+ * 兼容导出：口上测试直调本函数驱动头部检查与指令分支。
  * 与工厂入口同一条路径：基类模板方法 → header_checks → select_com。
  * 适配器不是口上本体——指令口上的接线由工厂的 run_select_com 完成。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -8806,8 +8805,8 @@ class KojoK1 extends KojoBase {
  */
 const kojo_message_com_1 = async (rand) => new KojoK1(1).kojo_message_com(rand);
 
-// 模块装载即登记口上类（#859 起这是本模块唯一的启动副作用：分发按键查工厂，
-// 事件接线在 kojo-system.js 一处完成）。
+// 模块装载即登记口上类（这是本模块唯一的启动副作用：分发按键查工厂
+// 事件接线在 kojo-system.js 一处完成。
 register_kojo(1, KojoK1);
 
 module.exports = { KojoK1, kojo_message_com_1 };

@@ -1,57 +1,56 @@
 /**
- * @file 勇者来袭（issue #171，阶段 3 H2）：enter_enemy 与三个附属函数。
+ * @file 勇者来袭：enter_enemy 与三个附属函数。
  *
  * 调用频率是**每日**：回合结算每次换日都跑，
  * 另有四处按 DAY 的追加调用（ere/event/event-turnend.js 的五个调用点）。
- * 月末休战的检查在原流程里就被注释掉，移植不恢复（#574 第 4 条），勇者每日
+ * 月末休战的检查在原流程里就被注释掉，实现不恢复，勇者每日
  * 来袭。
- * 移植说明（有意偏离，均注明依据）：
  *   - **SAVESTR 无引擎通道**：EraElectron 5.0.0 的 bundle 里没有 savestr
  *     表（app.asar 全文零命中；寻址 `savestr:N` 经 engine-bundle 驱动引擎
- *     寻址层实测走 era.error「key error in getter/setter!」后静默丢弃）。
- *     原流程 SAVESTR:A 的角色名承载按 #5 决议落到 callname:${id}:-1
+ *     寻址层实测走 era.error「key error in getter/setter!」后静默丢弃。
+ *     原流程 SAVESTR:A 的角色名承载按 落到 callname:${id}:-1
  *     （addCharacter 从预设写入，test/chara-yml.test.js 锁定）：
  *     `SAVESTR:A = %NAME:A%` 化解为读该键（写入是 no-op——callname:-1 已
  *     是该值），`PRINTS SAVESTR:A` 同读。CSTR:A:1 = %NAME:A% 照写（引擎
- *     有 cstr 表，子桶由 addCharacter 建，engine-bundle 实测可写）；
+ *     有 cstr 表，子桶由 addCharacter 建，engine-bundle 实测可写；
  *   - 原流程经全局 A / RESULT / LOCAL 换手（A = CHARANUM - 1、A = RESULT、
- *     LOCAL 判异国），ere 侧显式传参（#5 决议第六条）。`A = CHARANUM - 1`
- *     取注册序末位＝刚加入者，ere 扁平化（#21）直接用刚 addCharacter 的
+ *     LOCAL 判异国，ere 侧显式传参。`A = CHARANUM - 1`
+ *     取注册序末位＝刚加入者，ere 扁平化直接用刚 addCharacter 的
  *     角色号；RESULT 即 char_make 的返回值；
- *   - ere 无全局 RAND 序列（#117 决议），随机经注入的 rand_n 掷出（缺省
- *     Math.random，测试注入定值序——chara-make.js 先例），并透传给
+ *   - ere 无全局 RAND 序列，随机经注入的 rand_n 掷出（缺省
+ *     Math.random，测试注入定值序——chara-make.js 先例，并透传给
  *     char_make / char_make_inport。RAND(1,17) 是双参形式，值域
- *     [1,17)＝1..16（双参 RAND 返回 [min,max)），
+ *     [1,17)＝1..16（双参 RAND 返回 [min,max)，
  *     不含 17（玛奥）——勇者池正是 Chara1-16；
- *   - 跨域写一律走门面（#71：属主域门面 setter；本文件属 event 域）：
+ *   - 跨域写一律走门面（属主域门面 setter；本文件属 event 域）
  *     cflag:1（invasion）、cflag:501/508/580（dungeon）、cflag:550/6/151、
  *     talent:121/122 与 cstr:1（chara）、flag:224（chara，经
- *     era_flag.crazylord_entered）。cflag:502/510/511 与 flag:60/223 属主
- *     是 event（域内裸寻址即合法，#70），其中 502 沿用既有门面字段
+ *     era_flag.crazylord_entered。cflag:502/510/511 与 flag:60/223 属主
+ *     是 event（域内裸寻址即合法），其中 502 沿用既有门面字段
  *     chara(cid).event.侵攻度；
  *   - 初期座標 CFLAG:510/511 两行照写（K_34 与 GET_ENEMY 各有一份复制
- *     段，三处同源）：这两行原本是死变量备注「現在は死んでいる変数です／
- *     気が変わったときのために残しています」，但结论 5（#168）让 2D 模式
+ *     段，三处同源：这两行原本是死变量备注「現在は死んでいる変数です／
+ *     気が変わったときのために残しています」，但结论 5 让 2D 模式
  *     变可达——按死代码删掉会在那张票埋坑；
  *   - 原流程 PRINT/PRINTS 不换行、PRINTL 换行，同一显示行的拼接在 ere 侧
  *     归并为一次 era.print（引擎 print 每调用一行，dev-guides/06）；
  *   - CHAR_MAKE_INPORT 判定（RAND(ARG:0)）缺省 ARG:0 = 1 → RAND(1) 恒 0，
- *     恒进异国判定。#394 起判定通过后进的是真身（ere/system/chara/chara-
- *     make-inport.js），它只在 `FLAG:76 > 0` 且有可用通信记录时才建角色；
+ *     恒进异国判定。判定通过后进的是真身（ere/system/chara/chara-
+ *     make-inport.js，它只在 `FLAG:76 > 0` 且有可用通信记录时才建角色；
  *     默认档（FLAG:76 = 0，MAOUNET 菜单设定）下恒早退 0，「异国的勇者」
- *     前缀仍不可达——与 #170 时的可观察行为相同，但成因换成了真身的条件。
+ *     前缀仍不可达——与时的可观察行为相同，但成因换成了真身的条件。
  */
 
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const era_flag = require('#/era-utils/era-flag');
-// WEARING_CLOTH_ABLE 自 #215（J5）起为真身（ere/system/train/cloth.js）
+// WEARING_CLOTH_ABLE 为真身（ere/system/train/cloth.js）
 const { wearing_cloth_able } = require('#/system/train/cloth');
 const { char_make, char_make_inport } = require('#/system/chara/char-make');
 const { add_chara_ex } = require('#/system/chara/chara-ex');
 const { family_register } = require('#/system/chara/chara-family');
-const { char_body_generate_wapped } = require('#/system/chara/chara-body'); // #385 起真身
-const { show_chara_info } = require('#/page/page-chara-info-show'); // #390 起真身
+const { char_body_generate_wapped } = require('#/system/chara/chara-body');
+const { show_chara_info } = require('#/page/page-chara-info-show');
 const { enterenemy_koujo } = require('#/kojo/kojo-system');
 const { MAX_CHARANUM } = require('#/data/chara-const');
 const { SETTING_MASK } = require('#/data/setting-const');
@@ -59,7 +58,7 @@ const { default_rand } = require('#/utils/numeric');
 
 /**
  * GETCHARA(n) 单参形式的等价物（event-endcheck.js 同款扁平化）：
- * 在场返回角色号（= cid，#21），不在场 -1。
+ * 在场返回角色号（= cid），不在场 -1。
  * @param {number} no 角色定义编号
  * @returns {number}
  */
@@ -72,7 +71,7 @@ function get_chara(no) {
  * = 本次来袭整段取消（RETURN 0）。
  * FLAG:82 人间界已出 ENDING_1 / 87·89·91 精灵·龙·天界征服 / 92 四方
  * 城塞（< 15 未全陷）——征服进度越深、可容纳的来袭者越多（修改点注释
- * 「按照侵攻进度限制勇者数量」）。
+ * 「按照侵攻进度限制勇者数量」。
  * @returns {boolean} true = 人数已满，须中断
  */
 function chara_cap_reached() {
@@ -103,7 +102,7 @@ function chara_cap_reached() {
 
 /**
  * 初期座標段（K_34_crazylord 与 GET_ENEMY 各有一份同构复制，三处各自
- * 照写——结论 5 让 2D 模式可达，勿删）。
+ * 照写——结论 5 让 2D 模式可达，勿删。
  * @param {(n: number) => number} rand_n 随机源
  * @returns {[number, number]} [CFLAG:510（X 座標）, CFLAG:511（Y 座標）]
  */
@@ -139,7 +138,7 @@ async function enter_enemy(arg0 = 0, rand) {
   const rand_n = rand ?? default_rand;
 
   // LOCAL = 10 写死（早退阈值用）：原月末检查要求 DAY:2 > LOCAL，该检查
-  // 被注释掉的功能不恢复，每日来袭（#574 第 4 条）
+  // 被注释掉的功能不恢复，每日来袭
 
   // 莉莉出現（ARG:0 == 0 的通常来袭，或对方持 TALENT:村娘Ａ）
   // TALENT:村娘Ａ = talent:165（yml/Talent.yml id 165）
@@ -151,14 +150,14 @@ async function enter_enemy(arg0 = 0, rand) {
   await k_34_crazylord(rand_n);
 
   // 被注释掉的旗标段（フラグ確保 / 今いるキャラのフラグを消す）保持
-  // 注释状态、不移植
+  // 注释状态、不实现
 
   // キャラが多すぎる場合中断（六分支）
   if (chara_cap_reached()) {
     return 0;
   }
 
-  // キャラのNOを選定——值域 [1,17) = 1..16（文件头）
+  // キャラのNOを選定——值域 [1,17) = 1..16（文件头
   const chara_id = 1 + rand_n(16);
 
   const settings = era_flag.game_settings || 0; // FLAG:5 开局设置位图
@@ -189,22 +188,22 @@ async function enter_enemy(arg0 = 0, rand) {
     }
 
     // 演出段（生成分支的公共尾部；同一显示行的 PRINT/PRINTS 归并，
-    // 文件头）
+    // 文件头
     era.drawLine({ isSolid: true });
     let head = '';
     if (foreign) {
-      head += '异国的'; // SIF LOCAL
+      head += '异国的';
     }
     // 前缀只有「异国的」一种：TALENT:1000 在素质表里没有条目、全库也没有写点，
     // 那个「异界的」判断从未成立过（ADR-0008：从未生效的分支不恢复）。
     // 冒险者（TALENT:RESULT:122 男人位非 0）/ 勇者
     head +=
       (EraChara.get(result).talent.get(122) || 0) !== 0 ? '冒险者' : '勇者';
-    // 角色名读 callname:-1（#5 决议，文件头）
+    // 角色名读 callname:-1
     const name = era.get(`callname:${result}:-1`) ?? '';
     era.print(`${head}${name}开始了地下城的攻略！`);
     era.drawLine({ isSolid: true });
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
 
     // 勇者LVUP（FLAG:5 & 2：勇者基础等级校正开关）
     if ((settings & SETTING_MASK.HERO_ENHANCE) !== 0) {
@@ -267,7 +266,7 @@ async function enter_enemy(arg0 = 0, rand) {
   const settings2 = era_flag.adventurer_flags || 0;
   if (((settings2 >> 1) & 1) !== 0) {
     era.println(); // 空行：信息展示前隔一行
-    await show_chara_info(a, -1, rand); // （#390 真身）目标 = 刚来袭的新勇者
+    await show_chara_info(a, -1, rand); // （真身）目标 = 刚来袭的新勇者
     era.println(); // 空行：信息展示后隔一行
   }
 
@@ -285,7 +284,7 @@ async function enter_enemy(arg0 = 0, rand) {
  */
 async function k_11_lily(rand_n = default_rand) {
   // エントリーフラグが立っていると出ない（FLAG:223 莉莉登场済，
-  // event 域内直写）
+  // event 域内直写
   if ((era_flag.hero_entry_23 || 0) === 1) {
     return 0;
   }
@@ -319,8 +318,8 @@ async function k_11_lily(rand_n = default_rand) {
   EraChara.get(a).cstr.set(1, name); // CSTR:A:1
   EraChara.get(a).cflag.set(550, 40); // 初期装備：剑（CFLAG:A:550）
   era_flag.target = a; // 着替え装着
-  wearing_cloth_able(a); // —— #215（J5）真身
-  char_body_generate_wapped(a, rand_n); // —— #385 起真身
+  wearing_cloth_able(a);
+  char_body_generate_wapped(a, rand_n);
   family_register(a, rand_n);
   era_flag.target = 0; // TARGET = FLAG:1（MASTER 恒角色 0，CONTEXT.md）
   EraChara.get(a).cflag.set(501, 1); // CFLAG:A:501
@@ -358,7 +357,7 @@ async function k_11_lily(rand_n = default_rand) {
 async function k_34_crazylord(rand_n) {
   const roll = rand_n ?? default_rand;
   // エントリーフラグが立っていると出ない（FLAG:224 狂王替身
-  // 登场済，chara 属主——跨域走 era_flag 具名）
+  // 登场済，chara 属主——跨域走 era_flag 具名
   if (era_flag.crazylord_entered === 1) {
     return 0;
   }
@@ -389,7 +388,7 @@ async function k_34_crazylord(rand_n) {
   era.addCharacter(34);
   await add_chara_ex(34);
   // MARK,4,3 等预设由 addCharacter 自己抄进角色数据（yml/Mark.yml 登记了 4 号，
-  // 引擎只给名字表内的下标建槽），这里不再补写
+  // 引擎只给名字表内的下标建槽，这里不再补写
   era_flag.crazylord_entered = 1;
   const a = 34; // A = CHARANUM-1（扁平化：刚加入的 34）
   // SAVESTR:A = %NAME:A% → callname:-1 承载（文件头，写入 no-op）
@@ -397,7 +396,7 @@ async function k_34_crazylord(rand_n) {
   EraChara.get(a).cstr.set(1, name); // CSTR:A:1
 
   // 性别设定（FLAG:500 狂王性别：1 女性 / 0·2 扶她；IF 无 else，其他值
-  // 不写）
+  // 不写
   const gender = era_flag.crazylord_gender || 0; // FLAG:500 狂王性别
   if (gender === 1) {
     EraChara.get(a).talent.set(121, 0); // TALENT:A:121
@@ -408,8 +407,8 @@ async function k_34_crazylord(rand_n) {
   }
 
   era_flag.target = a; // 着替え装着
-  wearing_cloth_able(a); // —— #215（J5）真身
-  char_body_generate_wapped(a, rand_n); // —— #385 起真身
+  wearing_cloth_able(a);
+  char_body_generate_wapped(a, rand_n);
   era_flag.target = 0; // TARGET = FLAG:1（MASTER 恒角色 0）
 
   era.println();
@@ -434,7 +433,7 @@ async function k_34_crazylord(rand_n) {
   era.println();
   era.println();
   // 仪式性确认输入（无分支；printButton 的偏离说明见
-  // event-ending.js 文件头）
+  // event-ending.js 文件头
   era.printButton('夭寿啦！！来人哪！！护驾？！！！护驾？！～！？！！！', 0);
   await era.input();
 
@@ -482,7 +481,7 @@ async function get_enemy(rand) {
     candidates.length > 0 ? candidates[rand_n(candidates.length)] : 0;
 
   // 異国の勇者の判定をする（RAND(10) 十分之一概率为 0 → 判定
-  // 通过；#394 起真身在 FLAG:76 = 0 时恒早退 0 → 默认档仍走生成分支）
+  // 通过；真身在 FLAG:76 = 0 时恒早退 0 → 默认档仍走生成分支
   const inport = await char_make_inport(10, rand_n);
   let result;
   if (inport === 0) {
@@ -508,7 +507,7 @@ async function get_enemy(rand) {
   const name = era.get(`callname:${result}:-1`) ?? ''; // 角色名
   era.print(`${head}${name}被俘虏了！`);
   era.drawLine({ isSolid: true });
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   era.println();
 
   // A = RESULT

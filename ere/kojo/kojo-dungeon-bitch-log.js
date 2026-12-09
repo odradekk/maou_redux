@@ -1,12 +1,12 @@
 /**
- * @file 地下城卖春日志与文本函数（issue #185，H16）：卖春记录与日志
- * 分支十一个函数的移植。卖春主流程（ere/kojo/kojo-dungeon-bitch.js，#184）的
+ * @file 地下城卖春日志与文本函数：卖春记录与日志
+ * 分支十一个函数的实现。卖春主流程（ere/kojo/kojo-dungeon-bitch.js）的
  *
  * DUNGEON_SEX_LOG / DUNGEON_ANAL_LOG / DUNGEON_LES_LOG 三个客台词函数
- * 没有任何活调用方（唯一调用点所在的分支自身不可达），不移植。
+ * 没有任何活调用方（唯一调用点所在的分支自身不可达），不实现。
  * == 文本 ==
  *
- * 口上正文统一为简体（issue #60 的归一表决定），新增文本受
+ * 口上正文统一为简体（归一表决定），新增文本受
  * tools/lang-check.js 检查。
  *
  * 一行输出的拼接：旧引擎的无后缀 PRINTFORM/PRINT 不换行，连续多段输出
@@ -16,30 +16,30 @@
  * == GET_LOOK_INFO ==
  *
  * `%GET_LOOK_INFO(ARG, "头发颜色")%` 是旧引擎 LOOK 的式中函数。本文件
- * 的 FS_BITCH "LOOKS" 用到其中 7 个 kind。**#389 起该函数的真身在
- * ere/system/chara/look-info.js（整函数迁入），本文件改为 require**——#185 时期
- * 那份 11 个 kind 的子集实现已随 #389 搬走，全项目只剩一份（调用面不留
- * 两份，见该文件头）。
+ * 的 FS_BITCH "LOOKS" 用到其中 7 个 kind。**该函数的真身在
+ * ere/system/chara/look-info.js（整函数迁入），本文件改为 require**——时期
+ * 那份 11 个 kind 的子集实现已 搬走，全项目只剩一份（调用面不留
+ * 两份，见该文件头。
  *
  * == 随机源 ==
  *
  * 与 kojo-dungeon-bitch.js 同款：每个函数接受可选的 rand 参数（[0, n)
- * 整数，缺省均匀随机），测试注入定值序固定随机分支。PRINTDATAL 随机选一
+ * 整数，缺省均匀随机，测试注入定值序固定随机分支。PRINTDATAL 随机选一
  * 即 `cands[rand(cands.length)]`。
  */
 
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
-const { get_look_info } = require('#/system/chara/look-info'); // #389 起真身（本文件曾是它的子集实现）
+const { get_look_info } = require('#/system/chara/look-info'); // 真身（本文件曾是它的子集实现）
 const { chara_name } = require('#/utils/callname-utils');
 const { default_rand } = require('#/utils/numeric');
 
-/** 默认随机源（[0, n) 整数）；测试注入定值序 */
+/** 默认随机源（[0, n) 整数；测试注入定值序 */
 
 /**
  * 经验名（%EXPNAME:idx% 的等价物；引擎静态表 exp 的列名）。
  * width 对齐源 %EXPNAME:LCOUNT, 16, RIGHT%（宽度对齐参数，见 page-info-exp
- * 的 SUBSTRING 处理；本文件不参与对齐）。
+ * 的 SUBSTRING 处理；本文件不参与对齐。
  * @param {number} idx 经验下标
  * @returns {string}
  */
@@ -103,7 +103,7 @@ function fs_bitch(type, arg, rand = default_rand) {
       };
       const v = map[arg];
       if (!v) {
-        throw new Error('未知参数'); // GOTO ERROR_ARG → THROW
+        throw new Error('未知参数');
       }
       return v;
     }
@@ -218,7 +218,6 @@ function fs_bitch(type, arg, rand = default_rand) {
         '开朗的',
       );
       overwrite(EraChara.get(arg).talent.get(73), '水性杨花的');
-      // `SIF CFLAG:ARG:509 == 1`——**CFLAG 不是 TALENT**。#389 返工勘误：
       // 这里原先读 `t(arg, 509)`（talent），而 509 在 yml/Talent.yml 里不存在、
       // 全库无人写，这一行因此永不触发；真身是 dungeon-room.js 写入的
       // 「迷惑状態」（下轮 WALK 归零）
@@ -296,7 +295,7 @@ function getbit(bits, n) {
 /**
  * LOG_TRY_BITCH：卖春直前の文章（还没开始、正否回数不明）。
  *
- * 整个函数的输出**是一整行**（#600）：首段是 %FS_BITCH("LOOKS", ARG)%（本人描写），
+ * 整个函数的输出**是一整行**：首段是 %FS_BITCH("LOOKS", ARG)%（本人描写）
  * 中段按场所（DUNGEON/其他=TOWN）与角色状态拼「无法压抑自己的性欲，」等片段，
  * 末段「考虑着出卖肉体的事。」是 PRINTFORMW（换行等待）——所以整函数只输出
  * 一条 `printAndWait`，片段由分支取值表达式在两段之间拼出。
@@ -312,7 +311,7 @@ function getbit(bits, n) {
 async function log_try_bitch(arg, place) {
   // 拼成一行：无后缀 PRINTFORM 连续不换行，末行 PRINTFORMW 才收行。
   // 各分支都是这一行上的片段——DUNGEON 的侵入中链（侵攻中的勇者、
-  // 卖春指示）与 TOWN 的卖淫中毒か淫乱——条件提到语句外当取值、
+  // 卖春指示与 TOWN 的卖淫中毒か淫乱——条件提到语句外当取值、
   // 片段文本留在输出语句里。
   const cflag1 = EraChara.get(arg).cflag.get(1);
   const horny =
@@ -379,8 +378,8 @@ async function log_after_bitch(arg, check, rand = default_rand) {
   } else if (getbit(check, 3) && rand_n(10) < 5) {
     // 女性客抽选（bit3 LES）
     do {
-      kyaku = 1 + rand_n(6 - 1); // RAND(1, 6)
-    } while (!getbit(check, kyaku + 20)); // SIF GETBIT(CHECK, KYAKU+20) BREAK
+      kyaku = 1 + rand_n(6 - 1);
+    } while (!getbit(check, kyaku + 20));
     play = 3;
   } else {
     if (getbit(check, 3)) {
@@ -398,9 +397,9 @@ async function log_after_bitch(arg, check, rand = default_rand) {
       do {
         play = 1 + rand_n(6 - 1); // PLAY = RAND(1, 6)
         if (play === 3) {
-          continue; // SIF PLAY == 3 CONTINUE
+          continue;
         }
-      } while (!getbit(check, play)); // SIF GETBIT(CHECK, PLAY) BREAK
+      } while (!getbit(check, play));
     }
   }
 
@@ -421,7 +420,7 @@ async function log_after_bitch(arg, check, rand = default_rand) {
     // CALLFORM LOG_BITCH_%LOCALS%(ARG, "TOWN", KYAKU)
     await play_fn(arg, 'TOWN', kyaku, rand);
   }
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
 }
 
 /**
@@ -1314,7 +1313,7 @@ async function log_bitch_sex(arg, place, kyaku, rand = default_rand) {
  * 特殊处理：DUNGEON 里无金钱授受、自主进行；TOWN 里 ARG:1 无
  * 意义（公衆プレイ）。TOWN 分支有固定三行地の文；DUNGEON 分支为空。
  * 函数签名 (ARG, PLACE, ARG:1) 的第三参在本函数未使用（实际只按
- * PLACE 分）。
+ * PLACE 分。
  *
  * @param {number} arg 角色 ID
  * @param {string} place "DUNGEON" | "TOWN"
@@ -1322,7 +1321,7 @@ async function log_bitch_sex(arg, place, kyaku, rand = default_rand) {
  */
 async function log_bitch_animal(arg, place) {
   if (place === 'TOWN') {
-    // 拼成一行：PRINTFORM %SAVESTR:ARG% + PRINTFORMW（#584）
+    // 拼成一行：PRINTFORM %SAVESTR:ARG% + PRINTFORMW
     await era.printAndWait(
       `${chara_name(arg)}在大家的眼前不知羞耻的进行着兽交表演...`,
     );
@@ -1340,7 +1339,7 @@ async function log_bitch_animal(arg, place) {
 
 /**
  * log_bitch_self：自慰日志（口上向き——「姑且留着，但
- * 觉得是给口上向的；调用侧已带分岐描写，优先级放低」）。本函数体为空：
+ * 觉得是给口上向的；调用侧已带分岐描写，优先级放低」。本函数体为空：
  * DUNGEON/TOWN × PLAY(1-5) 的所有分支都没有输出。
  *
  * @param {number} arg 角色 ID

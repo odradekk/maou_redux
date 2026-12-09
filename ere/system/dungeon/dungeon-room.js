@@ -1,5 +1,5 @@
 /**
- * @file 迷宫房间与设施（issue #177，阶段 3 H8）：十四函数。
+ * @file 迷宫房间与设施：十四函数。
  *
  * 局部变量语义（各函数共用的词汇表）：
  *   ARG:0 / A = 受设施效果者（调用方 1/3 掷选）   ROOM = 设施番号 500-507
@@ -13,36 +13,35 @@
  * 507 娼馆街（名字表 yml/Item.yml）。只有 500（dungeon_shop_day）与 502
  * （dungeon_farm）有日结算。
  *
- * 说明（有意偏离，均注明依据）：
- *   - **SAVESTR 无引擎通道**（#171 钉下）：名字承载一律 `callname:${id}:-1`
- *     （#5 决议），统一由 chara_name 承担；
- *   - ere 无全局 RAND 序列（#117），随机经注入的 rand 掷出（缺省
+ *   - **SAVESTR 无引擎通道**（钉下）：名字承载一律 `callname:${id}:-1`
+ *统一由 chara_name 承担
+ *   - ere 无全局 RAND 序列，随机经注入的 rand 掷出（缺省
  *     Math.random，run_dungeon 第二参透传——迷宫/陷阱/房间共用同一随机源，
- *     #176 先例）。**注意店遭遇掷（RAND:10）在早退之后、无条件的
+ *）。**注意店遭遇掷（RAND:10在早退之后、无条件的
  *     掷点**：换真身后侵攻勇者的房间调用每次消费一枚随机数，其后的
  *     PRNG 序列随之整体改变（ending_2 e2e 的天数区间已留余量）；
- *   - 全局 A / RESULT / D:20 的换手改显式传参与返回值（#5 决议第六条）：
+ *   - 全局 A / RESULT / D:20 的换手改显式传参与返回值
  *     A → 各函数首参；RESULT → dungeon_room 返回值（1 = 店遭遇，该房间
  *     不发生战斗，run_dungeon 的 NO_BATTLE 累加）；D:20（侵攻度，
- *     dungeon_mase 写）经 ctx 对象回写，与陷阱侧 trap_ctx 同一形式（#176
- *     先例；调用点 dungeon.js 在房间与陷阱两段间共享同一 ctx）；
+ *     dungeon_mase 写经 ctx 对象回写，与陷阱侧 trap_ctx 同一形式
+ *     先例；调用点 dungeon.js 在房间与陷阱两段间共享同一 ctx；
  *   - TARGET（dungeon_heat 绿洲分支的 JUEL:TARGET:6 / CFLAG:TARGET:2）
  *     经 era_flag.target（run_dungeon 开头置位；直调需先置）；
  *   - MONEY / EX_FLAG:4444 → era_flag.money / era_exflag.legit_money
  *     （dungeon.js 先例）；EX_FLAG:99（威望）→ era_exflag.prestige；
  *   - karma / campaign_room 经函数内延迟 require 复用 dungeon.js 的域内
- *     存根（避开循环初始化，#175/#176 先例）；add_ex_item / sell_ex_item /
- *     ex_item_name 随 #344 复用 ex-item.js 真身；rand_monster_number
+ *     存根（避开循环初始化）；add_ex_item / sell_ex_item /
+ *     ex_item_name 复用 ex-item.js 真身；rand_monster_number
  *     复用 monster-summon.js 真身；campaign_room_extra 仍是域内存根；
- *   - CFLAG:503 是位域（门面名「休憩」只覆盖位 0；#176 约定）：本文件
+ *   - CFLAG:503 是位域（门面名「休憩」只覆盖位 0；约定）：本文件
  *     只动位 5（32 = 博物馆陈列架的先制封印），位操作裸寻址；
- *   - TIMES COST, 1.1 → Math.floor(cost * 1.1)（截断，#176 同款）；
+ *   - TIMES COST, 1.1 → Math.floor(cost * 1.1)（截断，同款）
  *   - PRINT/PRINTFORM 不换行、PRINTL/PRINTFORML 换行：同一显示行的
  *     拼接归并为一次 era.print（引擎 print 每调用一行，dungeon.js 先例）；
  *     PRINTW/PRINTFORMW 是 print + 读键；设施头部的「扩张：○」三连拼为
  *     同一行（七处）；
  *   - 设施日结算的显示怪癖保留（见各处注释）：SHOP_DAY 的 PRINTW 収入
- *     减少（原文日文汉字「収」，#60 归一为「收」）。
+ *     减少（原文日文汉字「収」，归一为「收」）。
  */
 
 'use strict';
@@ -55,7 +54,7 @@ const era_exflag = require('#/era-utils/era-exflag');
 const { karma: apply_karma } = require('#/system/chara/chara-stats');
 const { DispatchFamily } = require('#/system/dispatch/dispatch-family');
 // 战役房间类型的入口真身在 dungeon-campaign.js（族实例与本文件的
-// CAMPAIGN_ROOM_EXTRA 同处一层，不再回引迷宫主流程）。
+// CAMPAIGN_ROOM_EXTRA 同处一层，不再回引迷宫主流程。
 const { campaign_room } = require('#/system/dungeon/dungeon-campaign');
 const ex_item_mod = require('#/system/dungeon/ex-item');
 const summon_mod = require('#/system/dungeon/monster-summon');
@@ -64,9 +63,9 @@ const { SETTING_MASK } = require('#/data/setting-const');
 const { chara_name } = require('#/utils/callname-utils');
 
 /**
- * CAMPAIGN_ROOM_EXTRA_{FLAG:400} 族：战役迷宫房间的扩张位域（#469，
- * 决议 #7）。键是 FLAG:400，声明空间 {1}（page-campaign.js 文件头同款
- * 依据）；实现在 ere/page/page-campaign-1.js 注册。
+ * CAMPAIGN_ROOM_EXTRA_{FLAG:400} 族：战役迷宫房间的扩张位域
+ * 决议）。键是 FLAG:400，声明空间 {1}（page-campaign.js 文件头同款
+ * 依据；实现在 ere/page/page-campaign-1.js 注册。
  */
 const campaign_room_extra_family = new DispatchFamily(
   'CAMPAIGN_ROOM_EXTRA',
@@ -107,14 +106,14 @@ function expansion_text(extra, names) {
  *
  * 迎击中（CFLAG:1 == 3）是建設（ROOM_BUILD 后直接返回）；侵攻/战役中
  * （2/12）先掷 1/10 的店遭遇（RESULT 1 = 该房间不发生战斗——
- * run_dungeon 的 NO_BATTLE 累加），再按 FLAG:(阶层+349)
+ * run_dungeon 的 NO_BATTLE 累加，再按 FLAG:(阶层+349)
  * 分发八种设施。战役（12）的房间表来自 campaign_room / campaign_room_extra
  * 族（未注册战役时恒 0，无设施效果）。
  *
  * @param {number} arg0 受设施效果者（ARG:0；调用方 1/3 掷选的 A）
  * @param {(n: number) => number} [rand] RAND:N 随机源（缺省均匀随机）
  * @param {{d20?: number}} [ctx] 侵攻度 D:20 的共享槽（dungeon_mase 写；调用
- *   点在返回后收回。缺省时 dungeon_mase 的写丢弃——仅测试直调场景）
+ *   点在返回后收回。缺省时 dungeon_mase 的写丢弃——仅测试直调场景
  * @returns {Promise<number>} RESULT（1 = 店遭遇，不发生战斗；其余 0）
  */
 async function dungeon_room(arg0, rand, ctx) {
@@ -138,11 +137,11 @@ async function dungeon_room(arg0, rand, ctx) {
     return 1;
   }
 
-  // 施設番号（;ITEM:ROOM -= 1 即注释态）
+  // 施設番号（ITEM:ROOM -= 1 即注释态）
   let room;
   let extra;
   if (place === 12) {
-    // 戦役：campaign_room（战役族入口）/ campaign_room_extra（域内真身，#469 起）
+    // 戦役：campaign_room（战役族入口）/ campaign_room_extra（域内真身）
     room = await campaign_room(EraChara.get(arg0).cflag.invasion_floor);
     extra = await campaign_room_extra(EraChara.get(arg0).cflag.invasion_floor);
   } else {
@@ -184,7 +183,7 @@ async function dungeon_room(arg0, rand, ctx) {
  * 迎击者带着扩张指令（CFLAG:500 == 3）进入本层时掷扩张：RAND:4 == 0 掷
  * 扩张位 0（+1），否则 RAND:3 == 0 掷扩张位 1（+2）。**已有该扩张位时原
  * 地返回、不清指令**（CFLAG:500 仍 3——下轮 run_dungeon 主循环的「扩张失败」
- * 分支据此收尾）；成功才清指令。
+ * 分支据此收尾；成功才清指令。
  * 注释：全ての拡張を同一に行うので、拡張を追加する際は全部の数を
  * 増やすこと（いまは2個だけ）。
  *
@@ -230,7 +229,7 @@ async function dungeon_room_build(a, rand_n) {
 
   // 建成播报（FLAG:5 & 32 显示开关）
   if (show) {
-    era.println(); // PRINTL
+    era.println();
     era.print(
       `${era.get(`itemname:${room}`) ?? ''}进行了扩张！扩张` +
         `${era_flag.get(room_id + 10) & 1 ? '：○' : '：×'}` +
@@ -240,7 +239,7 @@ async function dungeon_room_build(a, rand_n) {
     await era.waitAnyKey();
   }
 
-  EraChara.get(a).cflag.dungeon_action = 0; // （CFLAG:500 = 0，门面 #177 补名）
+  EraChara.get(a).cflag.dungeon_action = 0; // （CFLAG:500 = 0，门面补名）
   return 0;
 }
 
@@ -252,13 +251,13 @@ async function dungeon_room_build(a, rand_n) {
  * 的调用点无条件执行。
  *
  * @param {(n: number) => number} [rand] RAND:N 随机源（缺省均匀随机；
- *   只有 SHOP_DAY 的税额掷消费）
+ *   只有 SHOP_DAY 的税额掷消费
  * @returns {Promise<number>} 恒 return 0
  */
 async function dungeon_room_day(rand) {
   const rand_n = rand ?? default_rand;
 
-  // FOR ROOMID, 350, 359（FOR 区间 [350, 359) = 九层）
+  // FOR ROOMID, 350, 359（FOR 区间 [350, 359) = 九层
   for (let room_id = 350; room_id < 359; room_id += 1) {
     const room = era_flag.get(room_id);
     const extra = era_flag.get(room_id + 10);
@@ -278,7 +277,7 @@ async function dungeon_room_day(rand) {
  * 拡張& 1=武具屋、& 2=道具屋。
  *
  * 三分支：扩张位 0 且 1/3 掷中 → 武器屋（COST ×8/20 档，买武器 add_ex_item
- * -2）；否则扩张位 1 且 1/2 掷中 → 道具屋（×6/20 档，-3）；都没掷中 →
+ * -2）；否则扩张位 1 且 1/2 掷中 → 道具屋（×6/20 档，-3；都没掷中 →
  * 逛街吃喝（体力 +20 / 气力 +50）。三分支都从勇者所持金（CFLAG:580）扣、
  * 魔王侧 MONEY 加（EX_FLAG:4444 镜像）。
  *
@@ -318,7 +317,6 @@ async function dungeon_shop(a, extra, rand_n) {
       return 0;
     }
 
-    // CALL add_ex_item, -2, A, 1
     const result = await ex_item_mod.add_ex_item(-2, a, 1, rand_n);
     if (show && result > 0) {
       era.print(`现金收入+${cost}`);
@@ -349,7 +347,6 @@ async function dungeon_shop(a, extra, rand_n) {
       return 0;
     }
 
-    // CALL add_ex_item, -3, A, 1
     const result = await ex_item_mod.add_ex_item(-3, a, 1, rand_n);
     if (show && result > 0) {
       era.print(`现金收入+${cost}`);
@@ -452,7 +449,6 @@ async function dungeon_shop_itemsell(a, rand_n = default_rand) {
     return 0;
   }
 
-  // CALL add_ex_item, -3, A, 1
   const result = await ex_item_mod.add_ex_item(-3, a, 1, rand_n);
   if (show && result > 0) {
     era.print(`现金收入+${cost}`); // PRINTFORML（无读键）
@@ -473,7 +469,7 @@ async function dungeon_shop_itemsell(a, rand_n = default_rand) {
  *
  * 税基 = 魔王等级（CFLAG:0:9，MASTER 恒角色 0）× RAND(10)+5；按威望值
  * （EX_FLAG:99）五档打折（岌岌可危归零 / 动荡不安 ×3/10 / 略受质疑 ×3/4 /
- * 相安无事 ×6/5 / 广受爱戴 ×2；区间外的威望无折扣——负值与 >100 都直落）。
+ * 相安无事 ×6/5 / 广受爱戴 ×2；区间外的威望无折扣——负值与 >100 都直落。
  * 播报不走 FLAG:5 显示开关，每日无条件可见。
  *
  * @param {number} extra 扩张位域（ARG:0）
@@ -496,11 +492,11 @@ async function dungeon_shop_day(extra, rand_n) {
   // 威望值五档（EX_FLAG:99）
   const prestige = era_exflag.prestige;
   if (prestige <= 20 && prestige >= 0) {
-    era.print('威望值是【岌岌可危】'); // PRINTL
+    era.print('威望值是【岌岌可危】');
     income = 0;
   } else if (prestige <= 40 && prestige > 20) {
     era.print('威望值是【动荡不安】');
-    era.print('收入减少'); // PRINTW（原文「収入减少」，#60 归一）
+    era.print('收入减少'); // PRINTW（原文「収入减少」，归一）
     await era.waitAnyKey();
     income = Math.floor((income * 3) / 10);
   } else if (prestige <= 60 && prestige > 40) {
@@ -575,7 +571,7 @@ async function dungeon_swamp(a, extra) {
  * 个位 = RAND:6 随机段，十位 = 设施拡張（10 搾乳 / 20 ふたなり），
  * 百位 = 肉便器数档（100/200/300/400/500）。SELECTCASE 无 ELSE——
  * 组合全覆盖（个位 0-5 × 十位 {0,10,20} × 百位七档均有 CASE），未命中
- * 不打印，有意保留）
+ * 不打印，有意保留
  */
 const FARM_TALK = {
   0: '「嗯…嗯…」',
@@ -809,7 +805,7 @@ async function dungeon_farm(extra, rand_n) {
   }
 
   if (!log_off) {
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
   }
 
   era.set(`item:${mon_id}`, mon_num);
@@ -858,7 +854,7 @@ async function dungeon_farm_rescue(arg0) {
 /**
  * dungeon_ice：冰室。勇者の攻撃力が1割下がる。
  * 拡張& 1=吹雪（アイテム破壊：RAND:6 == 0 时破坏 CFLAG:560-564 的一件
- * EX 道具）、& 2=積雪（精神ダメージ：+ CFLAG:0:9 + 2）。
+ * EX 道具）、& 2=積雪（精神ダメージ：+ CFLAG:0:9 + 2。
  *
  * @param {number} a 受者（全局 A）
  * @param {number} extra 扩张位域（ARG:0）
@@ -913,7 +909,7 @@ async function dungeon_ice(a, extra, rand_n) {
 /**
  * dungeon_heat：热砂。勇者の防御力が1割下がる。
  * 拡張& 1=オアシス（回復点：RAND:6 == 0 时气力 +50 上限封顶、TARGET 的
- * JUEL:6 与好感度 CFLAG:2 上升、直接返回——防御衰减不发生）、& 2=火柱
+ * JUEL:6 与好感度 CFLAG:2 上升、直接返回——防御衰减不发生、& 2=火柱
  * （体力ダメージ：+ CFLAG:0:9 + 10）。
  *
  * @param {number} a 受者（全局 A）
@@ -1031,7 +1027,7 @@ async function dungeon_mase(a, extra, rand_n, ctx) {
     if (back > 0) {
       era.print('突然发现走了回头路！'); // printform
     }
-    await era.waitAnyKey(); // PRINTW
+    await era.waitAnyKey();
   }
 
   EraChara.get(a).cflag.lost_state = 1;
@@ -1042,7 +1038,7 @@ async function dungeon_mase(a, extra, rand_n, ctx) {
  * dungeon_museum：博物馆。石像と剥製の数に応じて最大1/4
  * 気力が減る。拡張& 1=巡回ゴーレム（体力伤害 + FLAG:84 × 2）、
  * & 2=陳列棚（RAND:4 == 0 时 CFLAG:503 位 5 立起——先制封印，已在位则
- * 播报「已经无法先发制人了」不重复加）。
+ * 播报「已经无法先发制人了」不重复加。
  *
  * @param {number} a 受者（全局 A）
  * @param {number} extra 扩张位域（ARG:0）
@@ -1082,14 +1078,14 @@ async function dungeon_museum(a, extra, rand_n) {
   if (show) {
     era.print(
       `${chara_name(a)}看到了勇者们变成的装饰品，发自内心地颤抖着………（气力-${mdmg}）`,
-    ); // PRINTFORML（无读键；原文「変成」#60 归一为「变」）
+    ); // PRINTFORML（无读键；原文「変成」归一为「变」）
     if (dmg > 0) {
       era.print(`用牺牲者制作成的魔像发起了攻击！（${dmg}伤害！）`);
     }
-    await era.waitAnyKey(); // PRINTW
+    await era.waitAnyKey();
   }
 
-  // 陳列棚（先制封印——CFLAG:503 位 5，#176 位域约定）
+  // 陳列棚（先制封印——CFLAG:503 位 5，位域约定）
   if (rand_n(4) === 0 && extra & 2) {
     if (show) {
       era.print('远程攻击被柜子妨碍……（无法先发制人）');
@@ -1126,7 +1122,7 @@ async function dungeon_museum(a, extra, rand_n) {
  * 萝莉控（142）→ 2（最后两支最高优先）。MENU == 0（无性癖交集）直接
  * 离开；否则从勇者所持金扣 COST、魔王侧入账、善恶值 -1（karma 域内
  * 离开；否则从勇者所持金扣 COST、魔王侧入账、善恶值 -1（karma 域内存根，
- * 延迟 require）。
+ * 延迟 require。
  *
  * @param {number} a 受者（全局 A）
  * @param {number} extra 扩张位域（ARG:0）
@@ -1182,7 +1178,7 @@ async function dungeon_hotel(a, extra) {
   // COST = 代金
   let cost = EraChara.get(a).cflag.level * 8 + 150;
 
-  // オプション（TIMES COST, 1.1 两次，#176 截断同款）
+  // オプション（TIMES COST, 1.1 两次，截断同款）
   if (extra & 1) {
     cost = Math.floor(cost * 1.1);
   }
@@ -1224,7 +1220,6 @@ async function dungeon_hotel(a, extra) {
   era_exflag.legit_money += cost;
   EraChara.get(a).cflag.money -= cost;
 
-  // CALL karma, A, -1
   apply_karma(a, -1);
 
   return 0;

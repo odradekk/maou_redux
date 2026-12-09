@@ -1,35 +1,34 @@
 /**
  * @file 爱抚系指令族（0-9）：com0–com9、0–9 号可用性检查、
  * train_message_b / train_message_a 的本族分支及 get_adv_com 的本族升格规则
- * （issue #219 / J9）。
  *
  * == 变量承载 ==
  *
  *   - SOURCE:xx → `source:${cid}:${xx}`（nextTurnInTrain 每回合清零）；
  *   - LOSEBASE:0/1 → `deltabase:${cid}:0/1` 的负值累加，结算在回合循环；
  *   - UP:xx（train_message_a 读）→ `delta:${cid}:${xx}`（nextTurnInTrain
- *     结算 delta→palam，A 文在其前运行，因此读取未结算的增量）；
+ *     结算 delta→palam，A 文在其前运行，因此读取未结算的增量；
  *   - A/S/Y：com3 / com6 / com7 判定段的累加值。
- *     com_order 以参数显式传递（#214）；com3 的 A/V 与 com6 的 Y
+ *     com_order 以参数显式传递；com3 的 A/V 与 com6 的 Y
  *     跨 train_message_b 调用保留（B 分支 3 读 A/V，com6 的 SOURCE:8
- *     读判定段算出的 Y），由本模块的 last_order 保存。
+ *     读判定段算出的 Y，由本模块的 last_order 保存。
  *     train_message_b 由 selectcom 对应的指令在判定段之后调用，
  *     因而不会读取其他指令留下的状态；
  *   - MASTER 恒为角色 0。
  *
- * == 输出格式（一次 print 一行，PR #30/#53） ==
+ * == 输出格式（一次 print 一行） ==
  *
  * 引擎每次 print 调用即一行。判定段（com_order 明细 + 本指令贡献 +
- * 合计 + 实行值）需要显示为一行，因此 com_order 自 #219 起
+ * 合计 + 实行值需要显示为一行，因此 com_order
  * 返回段落数组、不自行打印，由调用方拼接后一次 print。
  *
- * 自动调教已随 #218 在 ere/system/train/autotrain.js 实现，
+ * 自动调教已 在 ere/system/train/autotrain.js 实现
  * 由 dungeon 域调用，与本文件的 com0 / com3 是不同的调用路径，
- * 不需要在此登记（#459）。
+ * 不需要在此登记。
  *
- * com8 直接调用 confirm_lost_virgin，处理夺处女确认（#216）。
+ * com8 直接调用 confirm_lost_virgin，处理夺处女确认。
  *
- * == 指令参数（#877） ==
+ * == 指令参数 ==
  *
  * 指令函数接收回合循环读一次会话指针后传入的 {target, player, assi}，
  * 函数体不再读 era_flag 的这三个字段；升格跳转把同一份上下文传给目标指令
@@ -37,7 +36,7 @@
  *
  * == 升格规则的缺失语义 ==
  *
- * 规则注册在可直选空间（#213），通过 com_able_family 检查高级指令可用性。
+ * 规则注册在可直选空间，通过 com_able_family 检查高级指令可用性。
  * 目标检查尚未注册时，whenMissing: 0 使其不升格；注册后自动接通。
  * 本族六个 CASE 不修改 FLAG:71 / TFLAG:42（体位族 CASE 20–34 才有此副作用）。
  * 升格目标尚未实现时，上抛 COM_MISSING，回合循环丢弃本回合并重新要求输入。
@@ -237,7 +236,7 @@ const ABL_V_TIERS_COM8 = [
 // COM9ABL:3 → SOURCE:2
 const ABL_A_TIERS_COM9 = [5, 50, 200, 500, 1000, 1800];
 
-// —— 共享读取助手（#13：未声明下标读值得 undefined，一律 || 0 / ?? '' 默认值处理） ——
+// —— 共享读取助手（未声明下标读值得 undefined，一律 || 0 / ?? '' 默认值处理） ——
 
 /** 目标/调教者的 SOURCE 读写 */
 function make_src_helpers(cid) {
@@ -318,7 +317,7 @@ async function jump_advanced(n, com_context) {
 }
 
 /**
- * com0：爱抚（#45 实现，#219 移入族模块）。
+ * com0：爱抚（移入族模块）。
  * @returns {Promise<number>} 返回 1
  */
 async function com0({ target, player }) {
@@ -876,7 +875,7 @@ function com3_sources({ target }) {
   }
 
   // 淋浴先单独计算（A/B 再过一遍参数与顺从；C 的累加在此段
-  // 不再使用，保留此计算顺序）
+  // 不再使用，保留此计算顺序
   if (tequip(target, 18)) {
     const lube = EraChara.get(target).param.get(3);
     if (lube < PALAMLV[1]) {
@@ -1297,7 +1296,7 @@ async function com6(com_context) {
   const auto_success = abl(10) >= 2 || abl(16) >= 3 || Boolean(talent(85));
 
   if (!auto_success) {
-    // —— 判定段：com_order + 本指令贡献（#880，action-check） ——
+    // —— 判定段：com_order + 本指令贡献（action-check） ——
     const { a: order_a, s: order_s, parts } = await com_order(0, 0);
     const state = { a: order_a, s: order_s };
 
@@ -1442,7 +1441,7 @@ async function com7({ target, player }) {
   // 指令名行（公开前缀）
   era.print(`${tequip(target, 53) ? '公开' : ''}自己扒开`);
 
-  // —— 执行判定：com_order + 本指令贡献（无自动成功路径，#880） ——
+  // —— 执行判定：com_order + 本指令贡献（无自动成功路径） ——
   const { a: order_a, s: order_s, parts } = await com_order(0, 0);
   const state = { a: order_a, s: order_s };
 
@@ -1549,13 +1548,13 @@ async function com7({ target, player }) {
 /**
  * com8：插入手指。
  * @returns {Promise<number>} 返回 1（确认拒绝返回 0；升格跳转时
- *   为跳转目标的返回值）
+ *   为跳转目标的返回值
  */
 async function com8(com_context) {
   const { target, player } = com_context;
 
   // confirm_lost_virgin 拒绝时返回 0，不执行后续指令。
-  // 确认流程由 com-vaginasex.js 提供（#216）。
+  // 确认流程由 com-vaginasex.js 提供。
   if ((await confirm_lost_virgin()) === 0) {
     return 0;
   }
@@ -1746,9 +1745,9 @@ async function com9({ target, player }) {
 }
 
 // —— train_message_b 的本族分支（SELECTCOM 0–9） ——
-// 0 号分支由 #45 实现，其余由 #219 实现。
+// 0 号分支由，其余由。
 
-/** 体型/肤色描述（#45）。 */
+/** 体型/肤色描述。*/
 function body_phrase(cid) {
   let phrase = '';
   if (EraChara.get(cid).talent.get(135)) {
@@ -1770,7 +1769,7 @@ function body_phrase(cid) {
 
 /**
  * 妊娠中的胎动（B 文爱抚分支的尾段；全文件仅此一支有此段，
- * #45 注记「与其余分支同款」不确——其余分支无胎动行，行为照原样保留）。
+ *注记「与其余分支同款」不确——其余分支无胎动行，行为照原样保留。
  */
 async function print_pregnancy_kick(target, target_name) {
   if (
@@ -1783,13 +1782,13 @@ async function print_pregnancy_kick(target, target_name) {
   }
 }
 
-/** train_message_b_0：爱抚（#45）。 */
+/** train_message_b_0：爱抚。*/
 async function train_message_b_0() {
   const target = era_flag.target;
   const player = era_flag.player;
   const target_name = chara_name(target);
 
-  // 服装前缀（#215，ere/utils/clothtype-utils.js）
+  // 服装前缀（ere/utils/clothtype-utils.js）
   const cloth_bits = EraChara.get(target).cflag.get(40);
   const special_type = EraChara.get(target).cflag.get(42);
   let line = '';
@@ -1801,7 +1800,6 @@ async function train_message_b_0() {
     line += '隔着内衣、';
   }
 
-  // 装备描写支（触手/魔兽/兽奸三支）——#215 起真身
   const teq = (idx) => EraChara.get(target).tequip.get(idx);
   if (teq(90)) {
     line += '触手玩弄着';
@@ -2641,7 +2639,7 @@ async function train_message_b_9() {
 // 4/6/7/8/9 无反应描写，文末注册空 handler 保证零输出。
 
 /**
- * train_message_a_0：爱抚（#45）。UP 对应 delta 表；nextTurnInTrain
+ * train_message_a_0：爱抚。UP 对应 delta 表；nextTurnInTrain
  * 结算 delta→palam，本函数在其前运行，因此读取未结算的增量。
  */
 async function train_message_a_0() {
@@ -2651,7 +2649,7 @@ async function train_message_a_0() {
 
   // SELECTCOM == 0 由分发表保证；另两项在此检查。
   // 紧缚或失神时不输出反应，
-  // #565 删除了这两种情况的占位输出，改为直接返回。
+  // 了这两种情况的占位输出，改为直接返回。
   if (EraChara.get(target).tequip.get(44) || era_tflag.get(899) > 1) {
     return;
   }
@@ -2816,7 +2814,6 @@ async function train_message_a_3() {
   const talent = (i) => EraChara.get(target).talent.get(i);
   const abl17 = EraChara.get(target).abl.get(17);
 
-  // A/B/C = UP:0/1/2，E = 三项合计。原实现另读一个 UP:17 记作 D，但本移植的
   // 参数表只声明 0–15 与 100，17 既无声明也没有任何写入点，D 恒为 0——它从未
   // 影响过分档。按 ADR-0008「从未生效的功能不恢复」删掉这个假读数，不补声明、
   // 也不改读别的序号（换号会静默改变六档判定）。
@@ -2943,7 +2940,7 @@ async function train_message_a_5() {
 }
 
 // —— get_adv_com 的本族升格规则（CASE 6/1/3/4/5/8） ——
-// 注册函数签名为 async (rand) => number（#213）。
+// 注册函数签名为 async (rand) => number。
 
 /** 前后两回合的调教者相同：均由主人或均由助手调教。 */
 function same_player_as_last() {
@@ -2951,7 +2948,7 @@ function same_player_as_last() {
   return era_flag.assiplay ? t50 !== 0 : t50 === 0;
 }
 
-/** 复核升格目标的可用性：目标检查未注册时返回 0，不升格。 */
+/** 确认升格目标的可用性：目标检查未注册时返回 0，不升格。*/
 async function adv_target_able(n) {
   return com_able_family.call(n, { whenMissing: 0 });
 }
@@ -2994,8 +2991,8 @@ async function adv_rule_6() {
 //
 // 同调教者条件的两个分支都必须排除兽奸，而不是只在主人分支排除。
 // 若表达式中的 && 与 || 同优先级且左结合，
-// 则 `(同调教者的两个分支) && TEQUIP:89 == 0` 是整个条件（#517）。
-// JavaScript 的 && 优先，因此这里用 same_player_as_last() 明确分组，
+// 则 `(同调教者的两个分支) && TEQUIP:89 == 0` 是整个条件。
+// JavaScript 的 && 优先，因此这里用 same_player_as_last 明确分组，
 // 再检查 PREVCOM、TEQUIP:44 与目标可用性。
 async function adv_rule_1() {
   if (
@@ -3071,7 +3068,7 @@ async function adv_rule_5() {
 }
 
 // CASE 8：插入手指 → 刺激Ｇ点（84），不探测目标可用性，直接升格。
-// 缺失目标按「未定义即视为可执行」处理（#213）。
+// 缺失目标按「未定义即视为可执行」处理。
 async function adv_rule_8() {
   if (
     era_flag.prevcom === 8 &&
@@ -3261,7 +3258,7 @@ com_able_family.register(4, async () => {
   // FLAG:37 控制两个服装位，位 1 和位 16 都不能绕过此开关。
   // && 与 || 同优先级且左结合时，条件为「两位任一 && FLAG:37」；
   // JavaScript 的 && 优先，因此需显式括起两位的或条件。
-  // 整体等价于 `(CFLAG:40 & 17) && FLAG:37`（#517）。
+  // 整体等价于 `(CFLAG:40 & 17) && FLAG:37`。
   const worn = EraChara.get(target).cflag.get(40);
   if (
     ((worn & CLOTH_BIT.PANTY) !== 0 || (worn & CLOTH_BIT.TROUSERS) !== 0) &&
@@ -3513,7 +3510,7 @@ for (const id of [4, 6, 7, 8, 9]) {
 }
 
 // 升格规则（挂可直选空间；0/2/7/9 无 CASE——原样返回由 get_adv_com 的
-// whenMissing 承担，不注册）
+// whenMissing 承担，不注册
 for (const [id, fn] of [
   [1, adv_rule_1],
   [3, adv_rule_3],

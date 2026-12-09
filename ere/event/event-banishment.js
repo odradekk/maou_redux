@@ -1,10 +1,9 @@
 /**
- * @file 流放处刑（issue #348）。
+ * @file 流放处刑。
  *
- * 移植说明（有意偏离，注明依据）：
  *   - 流放的五选一菜单升格为 `era.printButton`
- *     （PR #53 通则，正文不写 [编号]）；受理集比按钮集多一个未显示的
- *     100，用 `rule` 写进正则，由引擎在输入框里拦下其余值（#572/#872）。
+ *     （正文不写 [编号]）；受理集比按钮集多一个未显示的
+ *     100，用 `rule` 写进正则，由引擎在输入框里拦下其余值。
  *     逐处说明见函数内注释。
  */
 
@@ -29,7 +28,7 @@ const { she } = require('#/utils/chara-utils');
 const { default_rand } = require('#/utils/numeric');
 const { FAMILY_VIEW } = require('#/data/event-const');
 
-// 数字槽语义：TALENT:46/85/121/122/204/220 = 药瘾/爱慕/扶她/男人/
+// 数字槽语义：TALENT:46/85/121/122/204/220 = 药瘾/爱慕/扶她/男人
 // 肉便器/精英；244–247 = 恶魔外观；314–320 = 种族、前生活、成为勇者的
 // 契机、喜好、阴茎状态及家族构成。ABL:3/11/13/17/21/22/32/39 = 肛门
 // 感觉/欲望/侍奉技术/露出癖/抖M/百合/精液中毒/兽奸中毒；EXP:56/70/74
@@ -602,11 +601,10 @@ async function banishment(cid, rand_n = default_rand) {
   const family_id = search_family(cid);
   await era.printAndWait('要来点有意思的放逐吗？');
   era.println(); // 空行：开场句之后隔一行
-  // 五个选项原是纯文本列表 + 数字输入（PR #53 通则：升格为按钮，
-  // 正文不写 [编号] 前缀，引擎按 showAcc 自动拼）。
+  // 五个选项原是纯文本列表 + 数字输入（升格为按钮
+  // 正文不写 [编号] 前缀，引擎按 showAcc 自动拼。
   // 受理集比按钮集多一个 100：`[100] 返回` 被注释掉、界面上不显示，
   // 但后面的 `ELSEIF RESULT == 100` 仍受理它（旧引擎置 TFLAG:16 = -1
-  // 后跳回批量处刑；本移植以返回 -1 表达同一出口，批量处刑据此重启界面）。
   // 未显示的 100 因此不能靠按钮白名单，改由 rule 写进受理集——按钮集在
   // rule 里必须齐全，否则按钮也点不动（见 utils/input-rule.js）。
   era.printButton('就这样流放掉', 0);
@@ -621,7 +619,7 @@ async function banishment(cid, rand_n = default_rand) {
     // 0-4 可点可键入，100（未显示）只能键入；其余值由引擎在输入框里拒收。
     result = await era.input({ rule: '(?:100|[0-4])' });
     // 选项 1 只对已是男性（TALENT:122）的角色拒绝——提示语就是「已经是
-    // 男性了」，女性应能选择男性化（#650 修复：原先缺条件判断，全部拒绝）
+    // 男性了」，女性应能选择男性化
     if (result === 1 && has(cid, 'talent', 122)) {
       await era.printAndWait(`${chara_name(cid)}已经是男性了。换个手段吧。`);
       continue;
@@ -646,7 +644,7 @@ async function banishment(cid, rand_n = default_rand) {
         `${name}不知所措地被放逐了，嘴中还在重复着你的名字。${name}带着一副快要崩溃的悲伤表情，慢慢地消失在远方的森林中…………`,
       );
       // 原脚本另有一条「怀孕且依恋」（TALENT:85 && TALENT:153）的支，写在
-      // 前一支之后、条件被前一支整条吃掉，删掉了（#954）；依恋对象的文案
+      // 前一支之后、条件被前一支整条吃掉，删掉了；依恋对象的文案
       // 不看怀孕，落在下面这支的是「不依恋」的对象
     } else if (has(cid, 'talent', 153)) {
       await printw(`还在怀孕期的${name}一脸茫然，慢慢地消失在远方的森林中…………`);

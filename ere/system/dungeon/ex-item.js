@@ -1,5 +1,5 @@
 /**
- * @file EX 道具的入手、出售与使用（issue #344，阶段 5a L13）。
+ * @file EX 道具的入手、出售与使用（阶段 5a L13）。
  *
  * 说明：
  *   - 全局 A / RESULT 改为显式 cid / 返回值；库存仍是 CFLAG:560-564；
@@ -645,7 +645,6 @@ async function get_junk_item(cid, rand) {
   // LOCAL *= CFLAG:ARG:501（阶层）
   local *= EraChara.get(cid).cflag.invasion_floor;
 
-  // SIF LOCAL < 1 → 1
   if (local < 1) {
     local = 1;
   }

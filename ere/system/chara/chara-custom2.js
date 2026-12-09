@@ -1,60 +1,59 @@
 /**
- * @file 角色定制主循环与素质页（issue #392，N8 段 2）。
+ * @file 角色定制主循环与素质页（段 2）。
  *
- * 调用面：本文件内部的 char_custom 由同一工单的 ere/system/chara/chara-custom.js
+ * 调用面：本文件内部的 char_custom 由同一的 ere/system/chara/chara-custom.js
  * （char_create 尾段 `await char_custom(target, arg, rand)`）调用；外观页与外观分发在
  * ere/system/chara/chara-custom3.js；char_custom_talent_deal 尾段的
  * 胸围重掷调用 chara-body.js 的
- * `char_bust_regenerate_wapped`（#406 落真身）。
+ * `char_bust_regenerate_wapped`（落真身）。
  *
- * 移植说明（有意偏离既有行为，均注明依据）：
  *
- *   - **TARGET 换手显式化**：被定制的角色全部以 cid 形参承载（#5 决议
- *     第六条），无指针换手；唯一按角色寻址的地方是 `chara(cid).*` 门面，
+ *   - **TARGET 换手显式化**：被定制的角色全部以 cid 形参承载
+ *     第六条，无指针换手；唯一按角色寻址的地方是 `chara(cid).*` 门面，
  *     本身就带 cid。
  *   - **页脚四个 `PRINTLC` 升级为按钮**：`[997] 前一页` 一类列排版文本
  *     （左对齐补位、**不换行**），
- *     配 `INPUT` 收编号——列排版文本 + INPUT 的通则（PR #53）
+ *     配 `INPUT` 收编号——列排版文本 + INPUT 的通则
  *     升级为 `era.printButton`，正文不写 `[编号]`（引擎 showAcc 自动补）。
  *   - **素质格用 `printMultiColumns`，每行 6 格**：
  *     `SIF LOCAL % 6 == 0 PRINT` / `PRINTBUTTON` / `SIF LOCAL % 6 == 0 PRINTL`
  *     是「6 枚一行」的字符流排版；EraElectron 的等价物是每行一次
  *     `printMultiColumns`（page-save-load.js 的 PRINTFORMLC 先例），
  *     每格宽度按 24 列均分（24/6 = 4）。**LOCAL 的跨调用累加**（LOCAL
- *     函数调用时不初始化）改成显式的行缓冲对象 `new_talent_row()`：一页内
+ *     函数调用时不初始化改成显式的行缓冲对象 `new_talent_row`：一页内
  *     由 `char_custom_talent_page` 创建、逐格传入 `print_single_talent`，
  *     `print_single_talent(row, -1)` 冲掉未满的一行并把计数归零
- *     ——入页时先调一次（#881）。
+ *     ——入页时先调一次。
  *   - **素质名空串即不渲染**（`SIF STRLENS(TALENTNAME:ARG) < 1
- *     RETURN`）：该分支同时挡住计数（LOCAL 不 ++）。
+ *     RETURN`）：该分支同时挡住计数（LOCAL 不 ++。
  *   - **素质格的颜色**：`RESETCOLOR` / `SETCOLORBYNAME GRAY` 落按钮的
  *     `config.color`（page-ablup.js 的 GRAY 同值 #808080；命名色在 hover 态
- *     会拼出非法值，见 menu-button.js 文件头第 2 条）。
- *   - **跨域写走门面**（#71）：本文件属 chara 域，四张表的下标各有属主——
+ *     会拼出非法值，见 menu-button.js 文件头第 2 条。
+ *   - **跨域写走门面**：本文件属 chara 域，四张表的下标各有属主——
  *     口上两素质（system 域，跨域写下标）、
  *     train 域的童贞与初体验对象/初吻对象/两个名字（`talent` 的 1 号、`cflag` 的 15/16、
- *     `cstr` 的 3/4、`abl` 的 31 号）、invasion 域的状态（`cflag` 的 1 号）、
+ *     `cstr` 的 3/4、`abl` 的 31 号）、invasion 域的状态（`cflag` 的 1 号、
  *     dungeon 域的攻防与战斗经验（`cflag` 的 11/12、`exp` 的 80 号、`base`）、
  *     event 域的预产日/孩子父亲（`cflag` 的 110/111）——一律经
  *     `chara(cid).<域>` 的具名访问器；域内下标（`talent` 的 chara 属主下标、
- *     `cflag` 的 9 号）裸寻址即合法，读全部放行（#70）。
+ *     `cflag` 的 9 号裸寻址即合法，读全部放行。
  *   - **随机源提成 `rand` 形参**（chara-init.js 先例）：
  *     `RAND:3`、`RAND:6`、`RAND:2` 三处。
  *   - **`EX_FLAG:4444` 与 `MONEY`**：`era_exflag.legit_money`（非作弊资金）
  *     与 `era_flag.money`；两者同步扣款是既有写法。
- *   - **`char_bust_regenerate_wapped` 落真身（#406）**：真身在
+ *   - **`char_bust_regenerate_wapped` 落真身**：真身在
  *     `ere/system/chara/chara-body.js`，随
  *     `rand` 形参一并从 `char_custom_talent_deal` 传入。
- *   - **空输入（`INPUTS`）按 #567 的决定处理**：0 视为
+ *   - **空输入（`INPUTS`） 的决定处理**：0 视为
  *     空输入、走同一问卷的「随机生成。」支；两处提示行后各
- *     补一句「（输入 0 随机生成）」——有意偏离既有文案，判断条件与依据见
+ *     补一句「（输入 0 随机生成）」——与旧写法不同既有文案，判断条件与依据见
  *     ere/utils/input-text.js。
- *   - **选项升格为按钮**（#572）：chara_first_xp 的六处选项行
+ *   - **选项升格为按钮**：chara_first_xp 的六处选项行
  *     与 char_custom 的最终确认
- *     改 `era.printButton`（PR #53 通则，正文不写 [编号] 前缀）。
- *     选项全部按钮化：input() 只回传本轮已打印按钮的快捷键，故「输入错误，
- *     请重新开始」等越界支没有受理面——已随 #953 删除（原先按「保留为防御
- *     分支」登记），问卷只剩「还是改一下吧」这一个回头点。
+ *     改 `era.printButton`（正文不写 [编号] 前缀）。
+ *     选项全部按钮化：input 只回传本轮已打印按钮的快捷键，故「输入错误，
+ *     请重新开始」等越界支没有受理面——已随 （原先按「保留为防御
+ *     分支」登记，问卷只剩「还是改一下吧」这一个回头点。
  *     **一处例外**：初吻部位一问的受理集是四个固定编号，但其中两个的
  *     显示是有条件的（SIF）、受理是无条件的——按钮集写不全，改用 `rule`
  *     把整集写进正则（见该处注释）。
@@ -223,7 +222,7 @@ const EMPTY_CHECK_TALENTS = [
   [317, '需要设定喜欢的东西'],
 ];
 
-/** 读取素质（#13：未声明下标读回 undefined，默认 0） */
+/** 读取素质（未声明下标读回 undefined，默认 0）*/
 function talent(cid, index) {
   return EraChara.get(cid).talent.get(index) || 0;
 }
@@ -314,7 +313,7 @@ const COST_ARMS = [
  * chara_cost：按已设素质累加价格。
  *
  * 三处字面量是价格档本身：基础价 500000、粉毛加算 100000、
- * 负值钳到 0。扫描区间是 0-499（`FOR L_I ,0 ,500`）。
+ * 负值钳到 0。扫描区间是 0-499（`FOR L_I,0,500`）。
  *
  * @param {number} cid 角色 ID
  * @returns {number} 价格
@@ -395,7 +394,7 @@ function char_custom_talent_deal(l_tal, cid, rand = default_rand) {
       set_talent(cid, index, 0); // （清空顺序即 BUST_TALENTS 声明序）
     }
     set_talent(cid, l_tal, bust);
-    char_bust_regenerate_wapped(cid, rand); // TRYCALL，#406 落真身
+    char_bust_regenerate_wapped(cid, rand); // TRYCALL，落真身
   }
 
   // 口上唯一：性格组内只留一个
@@ -451,7 +450,7 @@ function char_custom_talent_deal(l_tal, cid, rand = default_rand) {
 
 /**
  * 素质格的行缓冲：一页内跨 `print_single_talent` 调用累加（原 LOCAL 的
- * 跨调用累加，改成显式对象，由 `char_custom_talent_page` 持有并传参）。
+ * 跨调用累加，改成显式对象，由 `char_custom_talent_page` 持有并传参。
  * @returns {{cells: object[], cursor: number}} 空行缓冲
  */
 function new_talent_row() {
@@ -484,7 +483,7 @@ function flush_talent_row(row) {
 /**
  * print_single_talent：打印一枚素质按钮。
  *
- * @param {{cells: object[], cursor: number}} row 行缓冲（`new_talent_row()`）
+ * @param {{cells: object[], cursor: number}} row 行缓冲（`new_talent_row`）
  * @param {number} [arg=-1] 素质下标；-1 是「冲行并归零」的哨兵
  * @param {number} cid 角色 ID
  * @returns {number} 已打印的累计格数（`RETURN LOCAL`；哨兵分支返回 0）
@@ -688,11 +687,11 @@ async function talent_empty_check(cid) {
     !elite_needs_race;
   if (complete) {
     await chara_first_xp(cid);
-    era.print('人物设定完成'); // PRINTW
+    era.print('人物设定完成');
     await era.waitAnyKey();
     return 0;
   }
-  era.print('请返回继续设定'); // PRINTW
+  era.print('请返回继续设定');
   await era.waitAnyKey();
   return 1;
 }
@@ -706,17 +705,17 @@ const KISS_POSITIONS = [1, 201, 301, 401];
  * chara_first_xp：初吻与初体验的对象、部位、名称的问卷。
  *
  * 选择项旧写法是**列排版文本 + `INPUT`**，不是
- * `PRINTBUTTON`——#572 起按 PR #53 通则升格为按钮（正文不写 [编号] 前缀，
- * 引擎按 showAcc 自动拼）。此前的处置是「保持文本行，免得
+ * `PRINTBUTTON`——按 升格为按钮（正文不写 [编号] 前缀
+ * 引擎按 showAcc 自动拼。此前的处置是「保持文本行，免得
  * 「输入错误，请重新开始」这些校验支变成不可达」（page-life-list.js 的
- * select_yes_no 先例）：改为按钮后白名单就是显示出来的编号，越界输入由
- * 引擎当场拒收（弹「输入不合法」）——那些缺省处理支没有受理面，已随 #953
+ * select_yes_no 先例：改为按钮后白名单就是显示出来的编号，越界输入由
+ * 引擎当场拒收（弹「输入不合法」）——那些缺省处理支没有受理面，已
  * 删除，问卷只剩「还是改一下吧」（`xp_loop`）一个回头点。**例外一处**：初吻
  * 部位一问的四个编号显示是有条件的、受理是无条件的，属「允许输入未显示编号」
- * 的既有行为，按 #572 的要求保住路径——按钮集写不全，改用 `rule` 把
+ * 的既有行为，的要求保住路径——按钮集写不全，改用 `rule` 把
  * `KISS_POSITIONS` 整集写进正则，越界值由引擎当场拒收。免费文本支
  * （`INPUTS` 与 `[997] 自定义输入`）
- * 不受影响：它们是各自独立的 `era.input()`，与按钮轮不共用白名单。
+ * 不受影响：它们是各自独立的 `era.input`，与按钮轮不共用白名单。
  *
  * @param {number} cid 角色 ID
  * @param {(n: number) => number} [rand] `RAND:2` 的随机源
@@ -741,7 +740,7 @@ async function chara_first_xp(cid, rand = default_rand) {
 
     era.print('设定初体验');
     era.print('初吻对象是？');
-    // 的九项 → 按钮（PR #53 通则，正文不写 [编号]；#572）
+    // 的九项 → 按钮（正文不写 [编号]）
     era.printButton('不明', 0);
     era.printButton('魔王', 1);
     era.printButton('狂王', 993);
@@ -753,11 +752,10 @@ async function chara_first_xp(cid, rand = default_rand) {
     era.printButton('无', 998);
     kiss = await era.input();
 
-    // SELECTCASE LOCAL
     if (kiss === 1) {
       // 魔王：先问部位
       era.print('初吻位置是？');
-      // 的四行选项 → 按钮（PR #53 通则，正文不写 [编号]；#572）。
+      // 的四行选项 → 按钮（正文不写 [编号]）。
       // 显示是有条件的（SIF），受理是无条件的（`IF GROUPMATCH(RESULT,1,201,301,401)`）
       // ——女性魔王键入 201、男性魔王键入 301，照收且落盘编码与部位词
       // 都不同。按钮集写不全这四种，改用 rule 把整集写进正则
@@ -789,13 +787,13 @@ async function chara_first_xp(cid, rand = default_rand) {
       // 自定义输入：$LOOP3 覆盖「名字」与「部位」两步
       kiss_input: for (;;) {
         era.print('输入初吻对象（留空将会随机生成）：');
-        // ere 侧补的输入 0 说明（#567：引擎不受理空提交，0 是「不输入」的可达形式）
+        // ere 侧补的输入 0 说明（引擎不受理空提交，0 是「不输入」的可达形式）
         era.print('（输入 0 随机生成初吻对象）');
         kiss_name = input_text(await era.input()); // INPUTS + RESULTS
         const length = strlens(kiss_name);
         if (length > 16) {
           era.print(`太长，请使用全角八字以下。`);
-          continue kiss_input; // GOTO LOOP3
+          continue kiss_input;
         }
         if (length > 0) {
           era.print(`新建人物初吻对象为${kiss_name}。`);
@@ -855,13 +853,13 @@ async function chara_first_xp(cid, rand = default_rand) {
         // 自定义输入（$LOOP4，只重问名字）
         for (;;) {
           era.print('输入初体验对象（留空将会随机生成）：');
-          // ere 侧补的输入 0 说明（#567：引擎不受理空提交，0 是「不输入」的可达形式）
+          // ere 侧补的输入 0 说明（引擎不受理空提交，0 是「不输入」的可达形式）
           era.print('（输入 0 随机生成初体验对象）');
           sex_name = input_text(await era.input());
           const length = strlens(sex_name);
           if (length > 16) {
             era.print('太长，请使用全角八字以下。');
-            continue; // GOTO LOOP4
+            continue;
           }
           if (length > 0) {
             era.print(`新建人物初体验对象为${sex_name}。`);
@@ -881,7 +879,7 @@ async function chara_first_xp(cid, rand = default_rand) {
         // 狂王
       }
       // 本屏九枚按钮各有一支，没有落空的值可接——「输入错误」的缺省支
-      // 已删除（#953：编号只由本屏打印产生）
+      // 已删除（编号只由本屏打印产生）
     }
 
     // A = ARG；非后代补 CM_NS_EXP 的经验初始化
@@ -904,7 +902,7 @@ async function chara_first_xp(cid, rand = default_rand) {
         era.print('[初吻对象：不明]');
       } else if ((EraChara.get(cid).cflag.get(16) || 0) === 992) {
         // 992 在本问卷里取不到（选项里没有它，各支写下的
-        // 编码也到不了 992）——保留既有写法，无对应测试
+        // 编码也到不了 992——保留既有写法，无对应测试
         era.print(`[初吻对象：${EraChara.get(cid).cstr.get(4) || ''}]`);
       } else if ((EraChara.get(cid).cflag.get(16) || 0) === 993) {
         era.print('[初吻对象：狂王]');
@@ -954,7 +952,7 @@ async function chara_first_xp(cid, rand = default_rand) {
         era.print('[初体验对象：狂王]');
       } else if (local === 0) {
         // %SAVESTR:LOCAL% —— LOCAL 此处为 0 / 1（CFLAG:15=1 或 2），
-        // SAVESTR:0 是魔王的称呼（#5 决议：SAVESTR:x ↔ callname:x:-1）
+        // SAVESTR:0 是魔王的称呼（SAVESTR:x ↔ callname:x:-1）
         era.print(`[初体验对象：${chara_name(local)}]`);
       } else {
         era.print(`[初体验对象：${EraChara.get(cid).cstr.get(3) || ''}]`);
@@ -967,7 +965,7 @@ async function chara_first_xp(cid, rand = default_rand) {
     era.printButton('还是改一下吧', 1);
     const answer = await era.input();
     if (answer === 1) {
-      continue xp_loop; // GOTO LOOP2
+      continue xp_loop;
     }
     return 0;
   }
@@ -985,7 +983,7 @@ const PAGE_LAST = PAGE_COUNT - 1;
  *
  * 两种模式由 `mode` 区分：0 = 新建（显示价格、可取消、确认后
  * 走初始化与扣款），1 = 修改（不显示价格、无取消、确认即完成——调试入口
- * 调试入口的用法）。
+ * 调试入口的用法。
  *
  * @param {number} cid 角色 ID（被定制的角色）
  * @param {number} mode（0 = 新建，1 = 修改）
@@ -1050,7 +1048,7 @@ async function char_custom(cid, mode, rand = default_rand) {
         // 确定
         if (mode === 0) {
           if ((await talent_empty_check(cid)) === 1) {
-            continue draw; // GOTO DRAW_PAGE
+            continue draw;
           }
           if (talent(cid, T_种族) === 9) {
             // 魔族新勇者随机成为黑暗救世主、九尾、混沌龙
@@ -1093,20 +1091,20 @@ async function char_custom(cid, mode, rand = default_rand) {
             const answer = await era.input();
             if (answer === 1) {
               if (era_flag.money < price) {
-                era.print('钱不够，还是重新设定吧！'); // PRINTW
+                era.print('钱不够，还是重新设定吧！');
                 await era.waitAnyKey();
-                continue draw; // GOTO DRAW_PAGE
+                continue draw;
               }
               era.print(
                 `花费金钱${price}点，${chara_name(cid)}现已加入啃鸡鸡豪华午餐。`,
-              ); // PRINTFORMW
+              );
               await era.waitAnyKey();
               era_flag.money -= price; // MONEY -= PRICE
               era_exflag.legit_money -= price; // EX_FLAG:4444 -= PRICE
               return; // REDRAW 1 + SWAP + RETURN
             }
             if (answer === 2) {
-              continue draw; // GOTO DRAW_PAGE
+              continue draw;
             }
             // 其余输入 GOTO LOOP
           }
@@ -1122,7 +1120,7 @@ async function char_custom(cid, mode, rand = default_rand) {
         if (page < PAGE_LAST) {
           page += 1;
         }
-        continue draw; // GOTO DRAW_PAGE
+        continue draw;
       }
       if (result === 997) {
         // 前一页
@@ -1140,8 +1138,7 @@ async function char_custom(cid, mode, rand = default_rand) {
       // 分发：素质页走 char_custom_talent_deal + 重算价格，外观页走 char_custom_look_deal。
       // 本页印出的每一个编号都在两边的登记范围里（素质页 0-489 ⊂ deal 的
       // 0-500；外观页的组号 1/2/11-15/21-26/31-33/41/42 在 look_deal 里各有
-      // 一支），所以「未登记的编码 → 清行改写成无效值再重问」那一支没有
-      // 受理面，已随 #953 删除
+      // 一支，所以「未登记的编码 → 清行改写成无效值再重问」那一支没有
       if (page >= 0 && page <= TALENT_PAGE_LAST) {
         char_custom_talent_deal(result, cid, rand);
         price = chara_cost(cid); // 每次素质变更检查价格
@@ -1151,7 +1148,7 @@ async function char_custom(cid, mode, rand = default_rand) {
           set_talent(cid, 115, 0); // 纤细体型不肥胖
         }
       }
-      continue draw; // GOTO DRAW_PAGE
+      continue draw;
     }
   }
 }

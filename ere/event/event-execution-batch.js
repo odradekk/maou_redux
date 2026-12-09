@@ -1,55 +1,54 @@
 /**
- * @file 处刑改写：批量处刑与自动处刑（issue #543，阶段 6 S2）。
+ * @file 处刑改写：批量处刑与自动处刑。
  *
  * 两个玩家入口接在本文件：主菜单 [103]（page/page-shop.js 的 usershop，
- * 批量处刑入口）与 EVENTTURNEND 的
+ * 批量处刑入口与 EVENTTURNEND 的
  * FLAG:5 位 3 开关（system/turnend-settle.js，设置页 [3] 勇者自动处刑）。
  * 处刑本体（BANISHMENT/PUBLIC_EXECUTION/GROTESQUE/MUSEUM 与公共结算）是
- * #348 落的真身，本文件只做入口、批量循环与三处内联分支（肉便器/士兵化/
- * 固定示众/释放），下游直接复用不重写。
+ *落的真身，本文件只做入口、批量循环与三处内联分支（肉便器/士兵化/
+ * 固定示众/释放，下游直接复用不重写。
  *
  * 同族异版：处刑入口另有一份逐人实现（ere/event/event-execution.js，
- * 旧 EXUCUTION 的保真移植）。两版的处分分支有意保留的行为差异——录像
+ * 旧 EXUCUTION 的保真实现。两版的处分分支有意保留的行为差异——录像
  * 书架写入、释放分支的金钱与好感度、肉便器段的人称与 C 敏感文案——逐条
  * 列在 test/event-execution-variant-diff.test.js 里并两侧各自断言；差异是
  * 内容不是噪音，不要按「合并重复实现」处理。
  *
- * 移植说明（有意偏离，均注明依据）：
  *   - CLEARLINE 局部重绘与补行排版不镜像（ere 控制台是滚动视图，翻页走
- *     整屏重绘——page-select-target.js 的同款先例）；
+ *     整屏重绘——page-select-target.js 的同款先例；
  *     `CUSTOMDRAWLINE =` 只画一条线、随即被 `CLEARLINE LINECOUNT`
  *     清掉，同样不镜像；其余行是普通 `DRAWLINE`，用默认线型
  *     （`isSolid` 只对 `CUSTOMDRAWLINE` 那一类，本屏不出现）；
  *     `,N,LEFT/RIGHT` 列宽
- *     填充不复刻（按钮正文被引擎折叠连续空白，PR #30/#53 同款）；
- *   - 列表行渲染为按钮（纯文本 + INPUT 实机点不动——PR #53 通则），
+ *     填充不复刻（钮正文被引擎折叠连续空白，/同款）
+ *   - 列表行渲染为按钮（纯文本 + INPUT 实机点不动——）
  *     快捷键沿用既有编号 = 角色 ID；[SP]（青）与【处刑认可】（红）的
  *     SETCOLOR 不复刻——按钮无法只染标签本身，整按钮染色会曲解原意
  *     （page-select-target.js 沦陷标签的同款结论）；由此引擎只回传
  *     已打印编号，「键入未显示编号也能切换标签」的隐藏通道不可达；
  *   - 快捷键 = 角色 ID 的列表行与固定编号的 [121]/[1999]-[2001] 同屏：
  *     后代 ID 必须落在固定编号之上才不撞号（chara-pregnancy.js 的
- *     FIRST_CHILD_ID = 100000，issue #560 的结论；静态检查见
- *     test/child-id-collision.test.js）；
+ *     FIRST_CHILD_ID = 100000，的结论；静态检查见
+ *     test/child-id-collision.test.js；
  *   - 列表显示条件读 EX_FLAG:9000 位 1，与 [101] 水晶球开关的
  *     位 2 不同位：被隐藏的是带 EX_TALENT:1 的角色
  *     （`!EX_TALENT:1 || (EX_TALENT:2 && 位 1)`），位 1 是 MOD_SWITCH 的
- *     打工开关，MOD 判死不移植后恒 0（#540 范围决定 2），所以带
+ *     打工开关，MOD 判死不实现后恒 0（范围决定 2），所以带
  *     EX_TALENT:1 的角色一律不可见——按原样读写、不拆分（该位在无
- *     MOD 时同样恒 0）；
+ *     MOD 时同样恒 0；
  *   - 删除角色后「COUNT = 1; TARGET = 0」的重扫依赖删除的序号
- *     重排（每删一人，当轮末位角色被跳过一次）；ere 是稳定角色 ID（#21
- *     扁平化），重扫等价为「从头再扫一遍剩余角色」——序号重排的跳位是
+ *     重排（每删一人，当轮末位角色被跳过一次）；ere 是稳定角色 ID
+ *     扁平化，重扫等价为「从头再扫一遍剩余角色」——序号重排的跳位是
  *     那处旧缺陷的副作用，不扩散（event-execution-common.js 对双重删除
- *     的同款结论）。求饶/受限播报在重扫中重复出现，属既有行为；
+ *     的同款结论。求饶/受限播报在重扫中重复出现，属既有行为；
  *   - 士兵化与固定示众不清处刑标签，下轮扫描以「已经士兵化
  *     了」播报跳过——按原样保留；
  *   - 博物馆入口的取消分支条件（`;ELSEIF RESULT == 100`）被注释：
  *     两行仍属上面那条 `ELSEIF RESULT >= 10 && RESULT != 100` 的分支
  *     体，而该体第一条就是 `GOTO INPUT_LOOP`，故取消体不可达；0-9 与隐藏的
  *     100 按「假条件落到 ENDIF 之后」执行，处理体可达
- *     ——ere 的 museum（#347）按处理体实现，与之一致，本文件直接复用（该
- *     取消分支的登记结论原先说反了，已订正）；
+ *     ——ere 的 museum按处理体实现，与之一致，本文件直接复用（该
+ *     取消分支的登记结论原先说反了，已订正；
  *   - NO_PAGE 是函数静态变量：`JUMP 批量处刑` 只重执行开头三行，只显式
  *     重置 处刑中/可处刑，NO_PAGE 不在其中，故翻页位置跨重启与跨
  *     调用都保留（模块级 no_page）；可处刑的清零点在进入函数处，进入函数
@@ -57,7 +56,7 @@
  *   - `PRINTLC` 是「左对齐打印」，**不换行**（旧引擎
  *     PRINTC 系的例子：连续 `PRINTLC` 打在同一行，只在排满 PRINTCPERLINE
  *     列时自动换行；技能指南 print-system.md 那句「PRINTLC 还会换行」是错的
- *     ——勘误与正确语义见 CONTEXT.md「输出 API 的排版与对齐」，#562）。故
+ *     ——勘误与正确语义见 CONTEXT.md「输出 API 的排版与对齐」。故
  *     下一行的 `PRINTL` 只收 [121] 那一行、再下一行才是一个空行；
  *     不显示 [121] 时那两个空行。ere 的 `printButton` 自成一行，
  *     等价于两行合并——于是显示 [121] 时按钮后只 `println` 一次；
@@ -107,7 +106,7 @@ const era_flag = require('#/era-utils/era-flag');
 const { search_family } = require('#/system/chara/chara-family');
 const { chara_name } = require('#/utils/callname-utils');
 const { she } = require('#/utils/chara-utils');
-const { NBSP } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
+const { NBSP } = require('#/utils/display-width'); // 对齐补位 NBSP 化
 const { default_rand } = require('#/utils/numeric');
 
 // #DIM CONST NUM_PAGE = 25
@@ -128,7 +127,7 @@ const RESTART = Symbol('restart'); // 整界面重启（JUMP 批量处刑）
 
 /**
  * sp_chara：特殊角色判定。定义住在判死的立绘
- * 文件里，但本体是纯素质查询、批量处刑列表要用，照式移植。
+ * 文件里，但本体是纯素质查询、批量处刑列表要用，照式实现。
  * @param {number} cid 角色 ID
  * @returns {boolean}
  */
@@ -178,7 +177,7 @@ function roster_row(cid) {
 
 /**
  * 角色列表：按位置开窗每页 25 行，快捷键 = 角色 ID。
- * @param {number[]} added 已加入角色（era.getAddedCharacters()）
+ * @param {number[]} added 已加入角色（era.getAddedCharacters）
  * @param {number} no_page 页码（0 起）
  */
 function print_roster(added, no_page) {
@@ -222,7 +221,7 @@ async function next_tagged(method) {
       if (unbrainwashable || soldiered) continue;
     }
     if (EraChara.get(cid).cflag.get(777)) {
-      era.println(); // PRINTL
+      era.println();
       return cid;
     }
   }
@@ -235,13 +234,13 @@ async function next_tagged(method) {
  * 硬编码「她」、C 敏感段按扶她/男人分支阴茎文案、
  * SUISEI_STR:A 按书架槽位记标题（槽位 = 该角色在角色数组里的下标，
  * event-execution-common.js 的 archive_slot_of）。结尾接公共结算（装备
- * 回收 + 除名 + 经验），经验文案用本文件的写法。
+ * 回收 + 除名 + 经验，经验文案用本文件的写法。
  * @param {number} cid
  */
 async function make_toilet(cid) {
   era_flag.meat_toilet_count += 1; // FLAG:83
   apply_prestige(cid); // EX_FLAG:99
-  // ：FAMILY = CFLAG:A:605 → FAMILY:1 = % 10 → CALL SEARCH_FAMILY, A
+  //：FAMILY = CFLAG:A:605 → FAMILY:1 = % 10 → CALL SEARCH_FAMILY, A
   // → FAMILY:2 = RESULT。末句 `M = FAMILY:2` 省略：M 在本文件里
   // 只有这一处写、全库无读（该函数内也没再引用），赋不赋都一样
   const family_id = search_family(cid); // FAMILY:2（search_family 内部做 % 10）
@@ -368,7 +367,7 @@ async function make_toilet(cid) {
   if (charm_line) await era.printAndWait(charm_line);
   // 的后半截 `TALENT:317 == 11` 没写角色下标、读的是 TARGET；此处写
   // ${cid} —— 进入本分支前 TARGET 已设为该角色、之后到本行没有任何 TARGET 写入点（该分支
-  // 全段无 TARGET），两者等价
+  // 全段无 TARGET，两者等价
   if (
     EraChara.get(cid).talent.get(317) === 4 ||
     EraChara.get(cid).talent.get(317) === 11
@@ -377,7 +376,7 @@ async function make_toilet(cid) {
       `${name}双眼空虚，在重复着谁的名字。也许正在妄想和爱人拥抱吧。`,
     );
   }
-  await era.printAndWait(`现在的肉便器数量：${era_flag.meat_toilet_count}`); // PRINTFORMW
+  await era.printAndWait(`现在的肉便器数量：${era_flag.meat_toilet_count}`);
   const title = `肉便器${name}`;
   if (family_id >= 0) EraChara.get(family_id).cstr.set(5, title);
   era_tstr.set(30, title);
@@ -392,7 +391,7 @@ async function make_toilet(cid) {
 /**
  * 5 号分支：士兵化。与旧 exucution 的差异：意识残存句改写、
  * 战力变化带具体数值、可迎击播报、SUISEI_STR 按槽位记标题。不除名（GOTO
- * LABEL_EXIT，公共结算被跳过）。
+ * LABEL_EXIT，公共结算被跳过。
  * @param {number} cid
  */
 async function keep_as_soldier(cid) {
@@ -543,7 +542,7 @@ async function method_screen(rand_n) {
     ].forEach((label, index) => {
       era.printButton(label, index);
     });
-    era.println(); // PRINTL
+    era.println();
     era.printButton('停止', BATCH_STOP_KEY);
     era.printButton(
       `水晶球记录：${(era_exflag.mod_switch_bits & 4) !== 0 ? '开' : '关'}`,
@@ -553,7 +552,7 @@ async function method_screen(rand_n) {
       },
     );
 
-    const choice = await era.input(); // INPUT
+    const choice = await era.input();
     if (choice >= 0 && choice <= 7) {
       // CASE 0 TO 7：处刑中 = 1；处分方式 = RESULT
       const method = choice;
@@ -583,9 +582,9 @@ async function batch_execution(rand_n = default_rand) {
   restart: for (;;) {
     // 可处刑：清零点在进入函数与 `JUMP 批量处刑`
     // （重执行）时都会跑到这里重置；`GOTO 处刑介面`（翻页、切换
-    // 标签、[101] 重绘）不重跑，所以本次调用中一旦有非收藏目标带过标签，
+    // 标签、[101] 重绘不重跑，所以本次调用中一旦有非收藏目标带过标签，
     // [121] 就一直显示到整界面重启为止。与跨调用保留的 NO_PAGE（
-    // 见模块顶部）不同，它每次进入函数都回到 0，故按函数局部量处理。
+    // 见模块顶部不同，它每次进入函数都回到 0，故按函数局部量处理。
     let executable = false; // 可处刑 = 0
     screen: for (;;) {
       // $处刑介面
@@ -601,7 +600,7 @@ async function batch_execution(rand_n = default_rand) {
           `<${60 - era_flag.day_count}天以内再展出${20 - era_flag.exhibit_count}名勇者到博物馆将解锁实绩！>`,
         );
       }
-      era.println(); // PRINTL
+      era.println();
       era.drawLine(); // 段的 DRAWLINE（默认线型）
       era.print('请选出处刑对象(可复选)');
       era.print(
@@ -628,14 +627,14 @@ async function batch_execution(rand_n = default_rand) {
       }
       // 首个 PRINTLC 不换行（左对齐打印），其后的 PRINTL 只收它
       // 那一行、再后一行才是一个空行；`printButton` 自成一行（等价前两
-      // 行合并），故显示 [121] 时按钮后只补一个空行；不显示时
+      // 行合并，故显示 [121] 时按钮后只补一个空行；不显示时
       // 两个 PRINTL 都落成空行，随后是三个页导航按钮
       if (executable) {
         era.printButton('选择处刑方式', BATCH_METHOD_KEY); // 有可处刑目标时才显示
-        era.println(); // PRINTL
+        era.println();
       } else {
-        era.println(); // PRINTL
-        era.println(); // PRINTL
+        era.println();
+        era.println();
       }
       print_button_grid(
         [
@@ -646,7 +645,7 @@ async function batch_execution(rand_n = default_rand) {
         3,
       );
 
-      const result = await era.input(); // INPUT
+      const result = await era.input();
       if (result === BATCH_PREV_KEY) {
         // 上一页：页首不再退
         if (no_page > 0) no_page -= 1;
@@ -657,7 +656,7 @@ async function batch_execution(rand_n = default_rand) {
         if ((no_page + 1) * NUM_PAGE <= charanum) no_page += 1;
         continue screen;
       }
-      if (result === BATCH_END_KEY) return 0; // BEGIN SHOP
+      if (result === BATCH_END_KEY) return 0;
       if (result === BATCH_METHOD_KEY) {
         const outcome = await method_screen(rand_n);
         if (outcome === RESTART) continue restart;
@@ -713,7 +712,7 @@ async function auto_execution() {
 
 /**
  * auto_execution_one：简易处刑单体。与 execution_mini（event-
- * execution.js）的差异：调用 NAME_RESET、经验播报文案不同、
+ * execution.js的差异：调用 NAME_RESET、经验播报文案不同、
  * 无首尾分隔线。威望结算在装备回收与除名之间，party_char_del
  * 无输出，观感等价。
  * @param {number} cid 目标（ARG 被覆写为 TARGET——调用点实参即它）
@@ -730,7 +729,7 @@ async function auto_execution_one(cid) {
     experience_message: (experience) =>
       `《封印吸收了力量，使你获得了${experience}的经验值！》`,
     medal: true, // 勋章三行播报 + EXP:0:81
-    reset_names: true, // CALL NAME_RESET
+    reset_names: true,
   });
 }
 

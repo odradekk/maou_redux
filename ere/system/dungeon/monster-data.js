@@ -1,30 +1,29 @@
 /**
- * @file 怪物状态生成与改造。issue #175（阶段 3 H6）实现 monster_data、
- *     骷髅兵和怪物名；issue #340（阶段 5a L9）补齐怪物改造菜单与判定。
+ * @file 怪物状态生成与改造。（阶段 3）实现 monster_data
+ *     骷髅兵和怪物名；（阶段 5a L9）补齐怪物改造菜单与判定。
  *
- * **为什么随 H6 实现（隐性硬前置，SOP §2 判断条件）**：H6 工单内容只有两个
+ * **为什么随 实现（隐性硬前置，SOP §2 判断条件）**：内容只有两个
  * 战斗文件的 22 个函数，但 dungeon_party_battle 的怪物全靠本函数写进 E
  * 对象（本文件是它的唯一写者）——本函数缺位的后果（实测推演）：
  * 三列全空 → death_check 的怪物侧 ALIVE == 0 → RETURN 1 → 勇者每战
- * 必胜且 monster_attack 因 MEMBER == 0 直接返回，**勇者不掉血**，这张工单
- * 「让勇者会被打退」的核心交付落空。与 #169 把 chara-make.js 拉进阶段 3 成
- * 为 H1 是同一形式。怪物属性数据在 ere/data/monster-database-const.js（#168
- * 结论 6 先例）。
+ * 必胜且 monster_attack 因 MEMBER == 0 直接返回，**勇者不掉血**，本实现
+ * 「让勇者会被打退」的核心交付落空。与把 chara-make.js 拉进阶段 3 成
+ * 为 是同一形式。怪物属性数据在 ere/data/monster-database-const.js
+ * 结论 6 先例。
  *
- * 说明（有意偏离，均注明依据）：
- *   - **战斗状态走普通对象**（#883）：一列是 ere/system/dungeon/battle-state.js 的
+ *   - **战斗状态走普通对象**：一列是 ere/system/dungeon/battle-state.js 的
  *     具名字段对象，本文件是它的唯一写者（列号即原来的列头 ÷ 100）。
  *     旧写法是 E 表的 `era.get/set('e:N')` 偏移读写，那份数据只在单次流程
  *     里中转，却随存档保存；`e:1` 还被 chara-body 借去当临时变量；
- *   - ere 无全局 RAND 序列（#117），随机经注入的 rand 掷出（缺省
- *     Math.random——run_dungeon 第二参先例）；
+ *   - ere 无全局 RAND 序列，随机经注入的 rand 掷出（缺省
+ *     Math.random——run_dungeon 第二参先例；
  *   - 88 个怪物函数 → 数据表查表（MONSTER_DATABASE）；skeleton 的
  *     动态等级保留为函数；
  *   - GROUP 战用段（GROUP != -1 分支）无调用方传 GROUP
  *     （全库调用 monster_data 均 4 参以内），结构保留、注释标注；
  *   - 名字拼接（monstername 的 #FUNCTIONS 与 monster_name 的 PRINT 链）
  *     改为返回字符串，由调用方并入一次 era.print（引擎 print 每调用一行，
- *     同显示行归并先例）；
+ *     同显示行归并先例；
  *   - ITEM:INUM（怪物所持数，经济的怪物库存）经 `item:${inum}` 寻址
  *     （ere 侧 game-stronghold.js 等先例；ITEM = data.item.hold）。
  */
@@ -50,7 +49,7 @@ function campaign_dungeon_lv() {
 
 /**
  * enemy_data_check 与 crusader 段：ARG 被声明成形参，却漏了 INUM/TOP 的
- * 赋值，两个入口字面执行都恒 0；#333 结论不修复，因此这里保留无操作行为。
+ * 赋值，两个入口字面执行都恒 0；结论不修复，因此这里保留无操作行为。
  */
 function enemy_data_check(inum, column) {
   void inum;
@@ -154,13 +153,13 @@ function monstername(id) {
 /**
  * monster_name：打印型名字拼接。与 monstername 同构
  * （前缀 + 名 + 兵种）；第二参（1 = 空格配置）控制的 STRLENS 半角
- * 字宽对齐段无 era 通道（引擎 print 自适应布局），不移植（注释留痕），
+ * 字宽对齐段无 era 通道（引擎 print 自适应布局），不实现（注释留痕），
  * 签名相应只留识别号。
  * @param {number} id 怪物识别号
  * @returns {string} 拼接名（供调用方并入一次 era.print）
  */
 function monster_name(id) {
-  // STRLENS 空格对齐段：ere 无字宽对齐通道，不移植
+  // STRLENS 空格对齐段：ere 无字宽对齐通道，不实现
   return monstername(id);
 }
 
@@ -219,7 +218,7 @@ const MONSTER_TROOP_LABELS = Object.freeze({
  * 1000 资金后更新 FLAG:(怪物号+700)，随后留在菜单继续选择。
  *
  * KAI_LIST 是调用方部下一览的死回传（赋值后无读者，dungeon 信息页已随
- * #685 删除）；ere 调用方同样不消费，因此所有退出路径统一返回 0。
+ *；ere 调用方同样不消费，因此所有退出路径统一返回 0。
  * @param {number} id 怪物识别号（100-199）
  * @param {(n: number) => number} [rand] RAND:N 随机源
  * @returns {Promise<number>} 0；非法识别号返回 999
@@ -312,11 +311,11 @@ async function monster_setup(id, rand = default_rand) {
  *
  * @param {number} inum 怪物识别号（可被本函数改写为 190 骷髅）
  * @param {number} line 列号（0-2 防御三列、3 = 勇者(A)配下、
- *   4 = 勇者(T)配下、5 = X 的怪物数据取得）
+ *   4 = 勇者(T)配下、5 = X 的怪物数据取得
  * @param {number} [arg2] 勇者A（缺省 -1；LINE == 3 与骷髅战用）
  * @param {number} [arg3] 奴隶的对手勇者T（缺省 -1；LINE == 4 用）
  * @param {number} [group] GROUP 战分组（缺省 -1；全库无调用方
- *   传它，结构保留）
+ *   传它，结构保留
  * @param {(n: number) => number} [rand] RAND:N 随机源（缺省均匀随机）
  * @returns {number} 恒 return 0
  */

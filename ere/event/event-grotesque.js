@@ -1,5 +1,5 @@
 /**
- * @file 猎奇处刑（issue #348）。
+ * @file 猎奇处刑。
  *
  */
 
@@ -97,7 +97,7 @@ function format_line(line, name) {
 
 async function grotesque(cid) {
   if (cid === 0) return 0;
-  // #710：七枚选项改成按钮（正文不写 [编号]，引擎按 showAcc 拼）。受理集
+  // 七枚选项改成按钮（正文不写 [编号]，引擎按 showAcc 拼）。受理集
   // 比按钮集多一个未显示的 100（取消），用 rule 写进正则由引擎拦下其余值
   // （见 utils/input-rule.js）。
   [

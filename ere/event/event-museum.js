@@ -1,5 +1,5 @@
 /**
- * @file 博物馆处刑（issue #347）。
+ * @file 博物馆处刑。
  *
  */
 
@@ -396,7 +396,7 @@ async function museum(a, rand_n = default_rand) {
           );
           locals += '魅惑';
           // 妊娠那一条在链的更前面（TALENT:153）已经判过，这里原有的重复
-          // 支判不到，删掉了（#954）
+          // 支判不到，删掉了
         } else if (rand_n(8) === 0) {
           await era.printAndWait(
             `变成喷水像的${chara_name(a)}，不知为何被摆成尿尿小僧的形象。`,
@@ -1566,14 +1566,13 @@ async function museum(a, rand_n = default_rand) {
 
   release_equipment(a);
   // 等级在除名之前读——引擎删除被删者整行数据表（remove_character 的
-  // 协议注释），机械除名步骤统一由 chara-removal 模块持有
+  // 协议注释，机械除名步骤统一由 chara-removal 模块持有
   lv = EraChara.get(a).cflag.get(9);
   remove_character(a);
 
   era_flag.executed_hero_count += 1;
   lv = (lv + 1) * 50;
   // TALENT:329 = 造型王实绩：双倍加成先计入 lv 再入账，显示与实际获得
-  // 一致（#650 修复：原先入账后才翻倍显示值，显示是实际入账的两倍）
   if (EraChara.get(0).talent.get(329)) lv *= 2;
   EraChara.get(0).exp.set(80, EraChara.get(0).exp.get(80) + lv);
   line = '《封印吸取了勇者的力量，';

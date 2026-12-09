@@ -1,5 +1,5 @@
 /**
- * @file 怪物玩弄（issue #340，阶段 5a L9）。
+ * @file 怪物玩弄（阶段 5a L9）。
  *
  */
 
@@ -40,7 +40,7 @@ async function print_wait(text) {
  * monsterplay_list：列出库存非零的 100-199 号怪物。
  * 三项一行的自由输入文本；ere 以同编号按钮承载可达输入，每行 3 格
  * （每格宽 24/3 = 8，三格恰好铺满一整行栅格——此前每格写 12，三格共
- * 36 超过 24，引擎实际渲染成两格一行，#717 修正）。
+ * 36 超过 24，引擎实际渲染成两格一行，修正。
  * @returns {number} 恒 return 0
  */
 function monsterplay_list() {
@@ -114,7 +114,7 @@ async function orc_monster_play(cid, y, rand = default_rand) {
     EraChara.get(cid).exp.semen_exp += y; // EXP:A:20 = 精液经验
     EraChara.get(cid).cflag.monster_vaginal_ejaculation += y; // CFLAG:A:107 = 阴道内射精计数
   }
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   return 0;
 }
 

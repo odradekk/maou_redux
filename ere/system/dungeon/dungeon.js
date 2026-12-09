@@ -1,5 +1,5 @@
 /**
- * @file 迷宫主循环（issue #172，阶段 3 H3）：run_dungeon 与附属函数。
+ * @file 迷宫主循环：run_dungeon 与附属函数。
  *
  * 局部变量语义（各 H 票共用词汇表）：
  *   ARG:0 / A = 攻略中的角色（队长）     D:20 = 侵攻度    D:1 = 1 时帰還
@@ -10,27 +10,25 @@
  * `MAPC` 决定演出用词：默认「地下城」，CFLAG:(ARG:0):1 == 12（战役）时是
  * 「迷宮」。
  *
- * 说明（有意偏离，均注明依据）：
- *   - **SAVESTR 无引擎通道**（#171 引擎实测钉下，钉子在
- *     test/static-table-coverage.test.js「savestr 族不存在」用例）：三段
- *     `savestr:0:1` 完全静默丢弃，直接移植的后果是 88 处演出文本全部空白。
- *     名字承载一律走 `callname:${id}:-1`（#5 决议）；
- *   - equip_check / equip_select 用 #174（H5）真身 ere/system/equip/；
- *   - ere 无全局 RAND 序列（#117），随机经注入的 rand 掷出（缺省
- *     Math.random，测试注入定值序——enter-enemy.js 先例）；
- *   - 全局 A / TARGET / W:8 / RESULT 的换手在 ere 侧显式传参（#5 决议
- *     第六条）：A → 局部 a，W:8 → equip_check 第二参，RESULT → 返回值；
+ *   - **SAVESTR 无引擎通道**（引擎实测钉下，钉子在
+ *     test/static-table-coverage.test.js「savestr 族不存在」用例：三段
+ *     `savestr:0:1` 完全静默丢弃，直接实现的后果是 88 处演出文本全部空白。
+ *     名字承载一律走 `callname:${id}:-1`
+ *   - equip_check / equip_select 用真身 ere/system/equip/
+ *   - ere 无全局 RAND 序列，随机经注入的 rand 掷出（缺省
+ *     Math.random，测试注入定值序——enter-enemy.js 先例；
+ *   - 全局 A / TARGET / W:8 / RESULT 的换手在 ere 侧显式传参
+ *     第六条：A → 局部 a，W:8 → equip_check 第二参，RESULT → 返回值；
  *   - `X *= 2`（迎击分支的侵攻度累加处）：X 是全局、全库无初始化
  *     （恒 0），*= 2 无副作用——死代码，注释保留不落变量；
  *   - `CALL get_down_enemy, B`：B 由 dungeon_battle2_party 设置
- *     （败者号）；H6（#175）起经返回值 { result, loser } 显式传出
- *     （#5 决议第六条）；
- *   - 跨域写走门面（#71/#72）：CFLAG:1（invasion.状态）、502
+ *     （败者号）；起经返回值 { result, loser } 显式传出
+ *   - 跨域写走门面：CFLAG:1（invasion.状态）、502
  *     （event.侵攻度）、506/507（invasion.新人/回城标志）、521
- *     （invasion.存档点，#172 补名）、50（event.贞操带钥匙，#172 补名）、
+ *     （invasion.存档点，补名）、50（event.贞操带钥匙，补名）
  *     151（chara.善恶值）；MONEY → era_flag.money、EX_FLAG:4444 →
  *     era_exflag.legit_money。dungeon 属主的 501/503/505/508/509/514/534/
- *     580/581 与 exp:80、base:1 为域内写，裸寻址即合法（#70）；
+ *     580/581 与 exp:80、base:1 为域内写，裸寻址即合法
  *   - BARL（侵攻度条形图）无 era API 通道，在 FLAG:5 & 32 显示开关内
  *     以注释标记跳过（数值行为不受影响）；
  *   - PRINT/PRINTFORM 不换行、PRINTL/PRINTFORML 换行，同一显示行的
@@ -38,7 +36,7 @@
  *     是 print + 读键。
  *
 
- * == 拆分（#882） ==
+ * == 拆分 ==
  *
  * run_dungeon 原为 1029 行的单函数，用 `for (turn = 0; turn < 5; turn += 1)`
  * 加 `if (turn > 0) break` 模拟单轮，用 `break` 跳过回合后半段。现按回合步骤
@@ -76,12 +74,12 @@ const { equip_check } = require('#/system/equip/equip-check');
 const { equip_select } = require('#/system/equip/equip-select');
 const { karma } = require('#/system/chara/chara-stats');
 const { party_del } = require('#/system/dungeon/dungeon-party');
-// H6（#175）战斗真身：dungeon-battle / dungeon-battle2 已直连 karma 与 EX 道具
+// 战斗真身：dungeon-battle / dungeon-battle2 已直连 karma 与 EX 道具
 // 的真身（chara-stats / ex-item），不再经本文件转发。
-// H7（#176）陷阱真身在 ere/system/dungeon/dungeon-trap.js（其 karma 同样直连
-// 真身；dark_juel_trap 唯一调用点）。
-// H8（#177）房间与设施真身在 ere/system/dungeon/dungeon-room.js（其 karma 与
-// campaign_room 都直连真身）。
+// 陷阱真身在 ere/system/dungeon/dungeon-trap.js（其 karma 同样直连
+// 真身；dark_juel_trap 唯一调用点。
+// 房间与设施真身在 ere/system/dungeon/dungeon-room.js（其 karma 与
+// campaign_room 都直连真身。
 const battle_mod = require('#/system/dungeon/dungeon-battle');
 const battle2_mod = require('#/system/dungeon/dungeon-battle2');
 const trap_mod = require('#/system/dungeon/dungeon-trap');
@@ -115,25 +113,23 @@ const {
 // （房间选择 / 讨伐对象 / 踏破与终局三处都要用，故落在比战斗模块更低的位置）。
 // 本文件只把入口留在自己的导出面上，供既有调用点照旧取用。
 
-// —— 已换真身的跨域入口（工单 #172 十组 + 附属）——
-
-// H6（#175）起三处战斗入口接真身：dungeon_spy / dungeon_party_battle /
+// 起三处战斗入口接真身：dungeon_spy / dungeon_party_battle /
 // dungeon_battle2_party 见 ere/system/dungeon/dungeon-battle2.js 与
 // ere/system/dungeon/dungeon-battle.js（调用点经模块对象引用，对比测试可替换）。
-// H7（#176）起 dungeon_trap 接真身：ere/system/dungeon/dungeon-trap.js
+// 起 dungeon_trap 接真身：ere/system/dungeon/dungeon-trap.js
 // （调用点经模块对象引用 trap_mod，同款可替换）。
-// H8（#177）起 dungeon_room 接真身：ere/system/dungeon/dungeon-room.js
+// 起 dungeon_room 接真身：ere/system/dungeon/dungeon-room.js
 // （调用点经模块对象引用 room_mod，同款可替换；RESULT 语义与 D:20 ctx
-// 透传见调用点）。
-// H9（#178）起 dungeon_town 接真身：ere/system/dungeon/dungeon-town.js
+// 透传见调用点。
+// 起 dungeon_town 接真身：ere/system/dungeon/dungeon-town.js
 // （调用点经模块对象引用 town_mod，同款可替换；其余反向引用用函数内
-// 延迟 require 防环）。
-// S7（#548）起 bedroom_battle_male 接真身（本文件
-// bedroom_battle_male）。
+// 延迟 require 防环。
+// 起 bedroom_battle_male 接真身（本文件
+// bedroom_battle_male。
 
-// dungeon_town：#178（H9）起为真身
+// dungeon_town：为真身
 // ere/system/dungeon/dungeon-town.js（撤到迷宫外时的城镇事件——
-// 补给 / 任务 / 娼馆，CFLAG:580 所持金的消费端）。
+// 补给 / 任务 / 娼馆，CFLAG:580 所持金的消费端。
 
 /**
  * bedroom_battle_male：男魔王寝室战
@@ -142,10 +138,10 @@ const {
  * MODE 组成：TALENT:0:122（魔王男人位）非 0 → +2；
  * ABL:0:11（欲望）> 8 → 再 +1。CASE 1/2/3 三支文案相同（同文三写，
  * 归并为一支）；CASE 0 独有「从睡梦中醒了过来」。CASEELSE 无输出（MODE
- * 只能落在 0-3，不可达）。#DIM SWITCH 死变量（写 0 后全库无读者），
+ * 只能落在 0-3，不可达）。#DIM SWITCH 死变量（写 0 后全库无读者，
  * 不落。
  *
- * **本函数不打印，返回该行的后半句**（#548 订正）：调用方的
+ * **本函数不打印，返回该行的后半句**（订正）：调用方的
  * `PRINTFORM %SAVESTR:0%察觉到了…的气息。` 与本体的
  * `PRINTFORM …` 都不换行，两句拼在同一显示行，由调用方合成一次输出
  * （同行合并的写法见 event-nextday.js:966 / source-check.js:3185）。
@@ -153,7 +149,7 @@ const {
  * 它之后的行缓冲：`D:20 = 0` 起继续走设施与陷阱
  * 两段，行一直开着——那两段的输出若发生，会接在同一行上。本项目
  * 按文件头「一次 print 一行」的约定让各段各自成行（既有取舍，非本函数
- * 引入；设施段通常无输出，实际显示与「两句一行」一致）。
+ * 引入；设施段通常无输出，实际显示与「两句一行」一致。
  *
  * @param {number} cid 挑战者（ARG:0）
  * @returns {Promise<string>} 该行后半句（MODE 0 与 MODE 1-3 两种文案）
@@ -200,7 +196,6 @@ async function run_dungeon(arg0, rand) {
 
   // 行動完了の場合飛ばす（CFLAG:530 == 1 本日行动已完）
   if (EraChara.get(arg0).cflag.action_done === 1) {
-    // 迎撃中の場合、潜入行動（CFLAG:1 == 3）——H6（#175）真身
     if (EraChara.get(arg0).cflag.state === 3) {
       await battle2_mod.dungeon_spy(arg0, rand_n);
     }
@@ -210,7 +205,7 @@ async function run_dungeon(arg0, rand) {
   // TARGET = ARG:0（进击了要）
   era_flag.target = arg0;
   // D:1 = 0（帰還フラグ——全函数无读者，撤退判定实走 CFLAG:507，
-  // 注释保留、不落变量）
+  // 注释保留、不落变量
 
   const ctx = {
     arg0,
@@ -228,7 +223,7 @@ async function run_dungeon(arg0, rand) {
     floor: EraChara.get(arg0).cflag.invasion_floor,
     // NO_BATTLE = 本回合没有发生战斗（房间段累加）
     no_battle: 0,
-    // 房间 / 陷阱 / 战斗共用的 D:20 槽（全局 D 槽显式传参，#5 决议第六条）
+    // 房间 / 陷阱 / 战斗共用的 D:20 槽（全局 D 槽显式传参）
     move_ctx: null,
   };
 
@@ -245,7 +240,7 @@ async function run_dungeon(arg0, rand) {
 
   // バランス調整のため侵攻は一回で終了する（旧 FOR TURN 0..4 的单轮）
   const turn = await run_dungeon_turn(ctx);
-  // 结局回了标题（#852）：迷宫深处的 ENDING_2 给出转场目标，原样上抛
+  // 结局回了标题：迷宫深处的 ENDING_2 给出转场目标，原样上抛
   // ——本回合的收尾段不再执行
   if (is_state(turn)) {
     return turn;
@@ -307,7 +302,7 @@ async function print_dungeon_opening(ctx) {
     if ((settings & SETTING_MASK.BATTLE_LOG_SKIP) !== 0) {
       await era.waitAnyKey(true); // FORCEWAIT
     } else {
-      await era.waitAnyKey(); // WAIT
+      await era.waitAnyKey();
     }
   }
 }
@@ -316,7 +311,7 @@ async function print_dungeon_opening(ctx) {
  * 推进一「回合」。
  * @param {object} ctx 回合上下文
  * @returns {Promise<boolean|string>} true = 调用方须立即返回 0（原 return 0
- *   路径）；STATE.TITLE = 迷宫深处走到结局，调用方上抛回标题的转场目标
+ *   路径；STATE.TITLE = 迷宫深处走到结局，调用方上抛回标题的转场目标
  */
 async function run_dungeon_turn(ctx) {
   const { arg0, rand_n } = ctx;
@@ -332,7 +327,7 @@ async function run_dungeon_turn(ctx) {
   // === 侵攻度检查（三分支）===
   const position = await resolve_dungeon_position(ctx);
   if (is_state(position)) {
-    return position; // 结局回标题（#852）
+    return position; // 结局回标题
   }
   if (position === TURN_ABORT) {
     return true;
@@ -347,7 +342,7 @@ async function run_dungeon_turn(ctx) {
   // === 戦闘フェイズ（三分支）===
   const battle = await dungeon_battle_phase(ctx);
   if (is_state(battle)) {
-    return battle; // 结局回标题（#852）
+    return battle; // 结局回标题
   }
   if (battle === TURN_ABORT) {
     return true;
@@ -392,7 +387,7 @@ async function advance_dungeon_walk(ctx) {
     walk *= -2;
   }
 
-  // 装備効果(侵攻)（W:8 = 17，#174 真身）
+  // 装備効果(侵攻)（W:8 = 17，真身）
   if (equip_check(arg0, EQUIP_EFFECT.INVASION_UP) > 0) {
     walk *= 2;
   }
@@ -435,11 +430,11 @@ async function advance_dungeon_walk(ctx) {
     } else {
       era.print(`${leader_name}${mapc}迷路了。`);
     }
-    await era.waitAnyKey(); // WAIT
+    await era.waitAnyKey();
     era.drawLine();
-    era.print(`\u00A0\u00A0\u00A0${mapc}深处`); // PRINTFORML（内容空格 3，#577 起 NBSP）
+    era.print(`\u00A0\u00A0\u00A0${mapc}深处`); // PRINTFORML（内容空格 3， NBSP）
     era.drawLine();
-    era.print(`第${ctx.floor}阶层`); // PRINTFORM
+    era.print(`第${ctx.floor}阶层`);
   }
 
   // 侵攻度累加：侵攻/战役（2/12）前进，其余（迎击 3）倒退。
@@ -522,7 +517,7 @@ async function dungeon_hero_breakthrough(ctx) {
 async function advance_dungeon_floor(ctx) {
   const { arg0, mapc } = ctx;
   if (era_flag.hero_campaign_active > 0 && ctx.floor >= 6) {
-    // 戦役的盡頭（战役终局；#469 起 campaign_ending 为真身）
+    // 戦役的盡頭（战役终局； campaign_ending 为真身）
     era.print(`到达了${mapc}的尽头………`);
     await campaign_ending(arg0);
     ctx.walk20 = 0;
@@ -541,11 +536,10 @@ async function advance_dungeon_floor(ctx) {
  */
 async function dungeon_master_room(ctx) {
   const { arg0, rand_n, leader_name, mapc } = ctx;
-  // 魔王的房间——这张工单的贯通终点
   era.print('这里是魔王的房间………');
   if (EraChara.get(arg0).talent.male === 0) {
-    // 真勇者（非冒险者）→ JUMP ending_2（#173 H4）：结局以回标题的转场
-    // 目标离开（#852），本回合与后续结算都不再执行
+    // 真勇者（非冒险者）→ JUMP ending_2：结局以回标题的转场
+    // 目标离开，本回合与后续结算都不再执行
     return await ending_2();
   } else if (EraChara.get(arg0).talent.male) {
     // 冒险者（TALENT:122 非零）：深知无法击败魔王
@@ -563,7 +557,7 @@ async function dungeon_master_room(ctx) {
         EraChara.get(0).abl.lust > 6
       ) {
         // 两句 PRINTFORM 都不换行 → 拼成同一显示行
-        //（本函数返回后半句，一次 print 落行；#548 订正）
+        //（本函数返回后半句，一次 print 落行；订正）
         era.print(
           `${chara_name(0)}察觉到了${leader_name}的气息。` +
             (await bedroom_battle_male(arg0)),
@@ -709,10 +703,10 @@ async function dungeon_retreat_step(ctx) {
     if (ctx.floor <= 1) {
       era.print(`${leader_name}回到了${mapc}外面。`);
       ctx.walk20 = 0;
-      // 街でのイベント（城镇事件——#178 真身：恢复/筹钱/
-      // 借贷/采购/计划/受注/宴会）
+      // 街でのイベント（城镇事件——真身：恢复/筹钱
+      // 借贷/采购/计划/受注/宴会
       await town_mod.dungeon_town(arg0, rand_n);
-      // 補給购买段是注释状态（;CALL add_ex_item -3），不移植
+      // 補給购买段是注释状态（CALL add_ex_item -3），不实现
       return TURN_STOP;
     } else {
       EraChara.get(arg0).cflag.invasion_floor -= 1; // CFLAG:501 -= 1
@@ -792,7 +786,7 @@ async function dungeon_stay_step(ctx) {
 /**
  * 设施与陷阱：房间效果与陷阱各掷一次受者（1/3，未命中再 1/2）。
  * D:20 与陷阱共享同一 ctx 槽（dungeon_mase 写、teleport_trap 写、
- * one_way_trap/shoot_trap 读），战斗段的 magic/teleport_magic 继续用它。
+ * one_way_trap/shoot_trap 读，战斗段的 magic/teleport_magic 继续用它。
  */
 async function dungeon_facility_phase(ctx) {
   const { arg0, rand_n } = ctx;
@@ -800,9 +794,9 @@ async function dungeon_facility_phase(ctx) {
   // 全局 A（设施/陷阱的受者）
   let a = pick_dungeon_member(ctx);
   // CALL dungeon_room, A——戦闘无なら1が加算される（RESULT → NO_BATTLE）
-  // H8（#177）起真身 ere/system/dungeon/dungeon-room.js。D:20（侵攻度）与陷阱
+  // 起真身 ere/system/dungeon/dungeon-room.js。D:20（侵攻度）与陷阱
   // 侧共享同一 ctx 槽（全局 D 槽，dungeon_mase 写、teleport_trap 写、
-  // one_way_trap/shoot_trap 读），房间与陷阱两段之间本变量无读者——单槽即
+  // one_way_trap/shoot_trap 读，房间与陷阱两段之间本变量无读者——单槽即
   // 等价
   ctx.move_ctx = { d20: ctx.walk20 };
   ctx.no_battle += await room_mod.dungeon_room(a, rand_n, ctx.move_ctx);
@@ -811,9 +805,9 @@ async function dungeon_facility_phase(ctx) {
   // === 陷阱処理：受者另行 1/3 掷选 ===
   const trap_target = pick_dungeon_member(ctx);
   // D:4 = 陷阱试行次数（全局 D 槽；装备「陷阱誘発」的强度——真身
-  // （#176）的输入）。D:20 与陷阱共享（teleport_trap 写、one_way_trap/shoot_trap 读），
-  // 经 ctx 对象回写（全局 D 槽，#5 决议第六条；房间段已建 ctx.move_ctx，
-  // 此处复用同一槽）
+  // 的输入）。D:20 与陷阱共享（teleport_trap 写、one_way_trap/shoot_trap 读
+  // 经 ctx 对象回写（全局 D 槽；房间段已建 ctx.move_ctx
+  // 此处复用同一槽
   const trap_ctx = ctx.move_ctx;
   // 装備効果(陷阱誘発)（W:8 = 20）
   if (equip_check(trap_target, EQUIP_EFFECT.TRAP_INDUCE) > 0) {
@@ -905,7 +899,7 @@ async function dungeon_battle_hero(ctx) {
  */
 async function dungeon_hero_fight(ctx) {
   const { arg0, rand_n, leader_name } = ctx;
-  // 戦闘（H6（#175）真身：勇者会掉 HP/气力、会投降）
+  // 戦闘（真身：勇者会掉 HP/气力、会投降）
   let turnend = 0; // TURNEND：誰かが敗北して冒険が中断される
   await battle_mod.dungeon_party_battle(arg0, rand_n, ctx.move_ctx);
   ctx.walk20 = ctx.move_ctx.d20; // magic/teleport_magic 的 D:20 写回
@@ -914,7 +908,7 @@ async function dungeon_hero_fight(ctx) {
     EraChara.get(arg0).cflag.state !== 2 &&
     EraChara.get(arg0).cflag.state !== 3
   ) {
-    await get_down_enemy(arg0); // （复活，依据 #103）
+    await get_down_enemy(arg0); // （复活，依）
     // 善悪値が低いと、仲間を売って助かろうとする（<= -50）
     if (
       EraChara.get(arg0).cflag.karma <= -50 &&
@@ -1094,19 +1088,18 @@ async function dungeon_battle_campaign(ctx) {
 }
 
 /**
- * 迎击方与勇者的战斗：RESULT 与败者号 B 经返回值显式传出（#5 决议第六条）。
+ * 迎击方与勇者的战斗：RESULT 与败者号 B 经返回值显式传出。
  * @returns {Promise<string>} TURN_ABORT（勇者被击退后本次调用结束）或 TURN_CONTINUE
  */
 async function dungeon_battle_defender(ctx) {
   const { arg0, rand_n } = ctx;
-  // —— 勇者と元勇者の戦闘（迎击 3）——H6（#175）真身：
-  // RESULT 与败者号 B 经返回值显式传出（#5 决议第六条，文件头）
+  // RESULT 与败者号 B 经返回值显式传出
   const { result: battle2r, loser: b } =
     await battle2_mod.dungeon_battle2_party(arg0, rand_n, ctx.move_ctx);
   ctx.walk20 = ctx.move_ctx.d20; // MAGIC/TELEPORT_MAGIC 的 D:20 写回
   if (battle2r === 2) {
     // 迎击方的 B 被打倒
-    await get_down_enemy(b); // （复活，依据 #103）
+    await get_down_enemy(b); // （复活，依）
     // CFLAG:505 勇者撃破数 += 1（dungeon 属主域内）
     EraChara.get(arg0).cflag.heroes_defeated += 1;
     party_del(b);
@@ -1355,12 +1348,12 @@ async function dungeon_after_exploration(ctx) {
     after_target = arg0;
   }
 
-  await dungeon_bitch_mod.dungeon_bitch(after_target, rand_n); // （真身 #184；rand_n 透传，迷宫与卖春共用随机源。模块对象不解构——测试可替换导出断言被调，enter-enemy 先例）
-  await get_junk_item(after_target, rand_n); // （rand_n 透传；#469 e2e 确定性——缺省会落回 Math.random）
+  await dungeon_bitch_mod.dungeon_bitch(after_target, rand_n); // （真身；rand_n 透传，迷宫与卖春共用随机源。模块对象不解构——测试可替换导出断言被调，enter-enemy 先例）
+  await get_junk_item(after_target, rand_n); // （rand_n 透传； e2e 确定性——缺省会落回 Math.random）
 
   // === 宝箱を見つける（侵攻中 2 且 RAND:4 == 0，各自判定）===
   if (EraChara.get(arg0).cflag.state === 2 && rand_n(4) === 0) {
-    await equip_select(arg0, rand_n); // CALL equip_select（#174 真身）
+    await equip_select(arg0, rand_n); // CALL equip_select（真身）
   }
   if (
     ctx.sidea > 0 &&
@@ -1411,7 +1404,7 @@ async function dungeon_rest_phase(ctx) {
   // === 休憩フェイズ ===
 
   // 勇者に紛れ込んだ奴隷が暗躍します（同伴是迎击奴隶 3 时，
-  // 熟睡后对同伴降善恶值）
+  // 熟睡后对同伴降善恶值
   if (ctx.sidea > 0 && EraChara.get(ctx.sidea).cflag.state === 3) {
     era.print(
       `${chara_name(ctx.sidea)}在大家都熟睡后开始了奇妙的仪式……（同伴的善良值-1）`,
@@ -1468,7 +1461,7 @@ async function dungeon_rest_phase(ctx) {
     if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
       era.println();
       era.drawLine();
-      era.print(`${leader_name}躲起来休息。`); // PRINTFORMW
+      era.print(`${leader_name}躲起来休息。`);
       await era.waitAnyKey();
       era.drawLine();
       era.println();
@@ -1488,7 +1481,7 @@ async function dungeon_rest_phase(ctx) {
  *
  * 本函数曾被同名旧版主入口遮蔽而不可达——**判定为复制粘贴事故、决定复活**
  * （判断依据：旧版恰缺 2015 三轮补丁特征，含本函数消费的 CFLAG:580/581/582
- * 勇者资产的完整链路）。已接上全部 9 处调用点。
+ * 勇者资产的完整链路。已接上全部 9 处调用点。
  *
  * @param {number} arg0 陷落的勇者（ARG:0）
  * @returns {Promise<number>} 恒 return 0
@@ -1504,7 +1497,7 @@ async function get_down_enemy(arg0) {
     era.print(`${chara_name(arg0)}被抓住了…`);
   }
   // MONEY += CFLAG:580 / 100（所持金的百分之一充公；EX_FLAG:4444
-  // 金钱增减镜像）
+  // 金钱增减镜像
   const gain = Math.floor(EraChara.get(arg0).cflag.money / 100);
   era_flag.money += gain;
   era_exflag.legit_money += gain;
@@ -1532,7 +1525,7 @@ module.exports = {
   campaign_room,
   campaign_quest,
   campaign_ending,
-  // 战役 1「赤蛮咒森」的族实例（#469）：page-campaign-1.js 向这四个族
+  // 战役 1「赤蛮咒森」的族实例：page-campaign-1.js 向这四个族
   // register(1, ...)，本文件只声明、不参与注册
   campaign_room_family,
   campaign_quest_family,

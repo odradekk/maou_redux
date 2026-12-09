@@ -1,15 +1,14 @@
 /**
- * @file 侵略画面：侵略入口分派（invasion()）、地上征服后菜单与水晶球投放
+ * @file 侵略画面：侵略入口分派（invasion）、地上征服后菜单与水晶球投放
  *     菜单。侵略主流程（四条出兵路线、中途事件、据点横幅、结局判定）在
  *     system/invasion/ 下，本文件只画菜单、读输入、把派发交给那边。
  *
- * 以下移植说明覆盖整个侵略域（含 system/invasion/ 下的部分），按现象登记、
- * 不按文件分（issue #117 魔力出兵；issue #118 结局判定本体与 ENDING_1 接入；
- * issue #468 地上征服后菜单渲染与派发、campaign_menu 接通；issue #503 怪物
- * 出兵 / 勇者掠夺两条路线；issue #504 勇者出兵路线与 FORT / CHALLENGE 两
- * 分支；issue #505 地区续接与 start_campaign 的地区泛化）。
+ * 以下实现说明覆盖整个侵略域（含 system/invasion/ 下的部分），按现象登记、
+ * 不按文件分（魔力出兵；结局判定本体与 ENDING_1 接入
+ * 地上征服后菜单渲染与派发、campaign_menu 接通；怪物
+ * 出兵 / 勇者掠夺两条路线；勇者出兵路线与 FORT / CHALLENGE 两
+ * 分支；地区续接与 start_campaign 的地区泛化。
  *
- * 移植说明（有意偏离，均注明依据）：
  *   - CLEARLINE 局部重绘不镜像：ere 控制台是滚动视图，画面每次进入
  *     整屏重画（page-select-target 同款先例）；两个输入循环对无效输入
  *     只重问不重画，行为保留；
@@ -17,12 +16,12 @@
  *     元素，拆成两个 printButton 各占一行，功能等价；
  *   - BARSTR 文本条 → era 原生进度条格（printMultiColumns 的 progress 格，
  *     page-train 先例）：barWidth 16 保住条后数值列（引擎缺省 24 会被
- *     el-col-0 吞掉，M155 的教训）；进度条标签按 AREA 取自 CAMPAIGN_REGIONS，
+ *     el-col-0 吞掉，M155 的教训；进度条标签按 AREA 取自 CAMPAIGN_REGIONS，
  *     为对齐 BAR 而在标签两侧写的全角空格一并丢弃（只留「侵攻度」
- *     「精灵族领域的侵攻度」这样的正文，与 #117 起的写法一致）；本路径无
- *     黄金样本（#108 接受），逐字锁随 #109 决定后补。SEIEI 战斗体的
+ *     「精灵族领域的侵攻度」这样的正文，与 的写法一致；本路径无
+ *     黄金样本（接受），逐字锁随 后补。SEIEI 战斗体的
  *     HP/气力条同款（`print_progress_line`）；
- *   - invasion_event() 的 RAND:10 分发**自 #503 起掷骰真分发**：#117 只
+ *   - invasion_event 的 RAND:10 分发**掷骰真分发**：只
  *     做魔力路线时，三分支对 INV_TYPE == 1 一律「打印首档传闻后 RETURN -1」，
  *     掷不掷骰结果相同，故当时归约成直接调 SEIEI 分支。[0]/[3] 实现后
  *     INV_TYPE 取 0/3：CHALLENGE 的 `!= 0 && != 2 && != 3` 链对两者都放行；
@@ -30,70 +29,70 @@
  *     invasion_event_fort 的注释）读成 `((FLAG:SINDO || INV_TYPE != 0) &&
  *     INV_TYPE != 2) && INV_TYPE != 3`——对 2/3 恒不早退、对 0 才看
  *     FLAG:SINDO，两条路线照样可达（已征服的 [3] 也进）。两分支真的可达，
- *     归约的依据当场失效，因此恢复真分发（#504 起三分支的行为体全部实现）；
+ *     归约的依据当场失效，因此恢复真分发（三分支的行为体全部实现）
  *   - **SINKOU 的按引用改写**：中途事件把 SINKOU 按引用参数传进传出，
  *     FORT/CHALLENGE 的强攻/潜入/绕路按比例削减它。ere 侧把
- *     `{sinkou, yusya_i}` 打包成 state 传进传出，`start_campaign()` 在调用
+ *     `{sinkou, yusya_i}` 打包成 state 传进传出，`start_campaign` 在调用
  *     后写回局部量再进侵攻結果共通；
  *   - **PRINTDATA / PRINTDATAL 的抽取**：等概率随机文本块由注入的 rand
- *     抽取、上界 = 块数（`printdata()`）——ere 侧无全局 RAND 序列（#117
- *     决议）；
- *   - [2] 出兵路线自 #504 起是真身（出兵流程 + 结果段）。结果段与
- *     #503 处理 [0]/[3] 时同一理由：不接就会掉进 [1] 的魔力结果段（打印
- *     「魔力爆发」并给魔王经验），是错误行为而不仅是缺功能；
- *   - **地区泛化（#505）**：`AREA`/`SINDO` 由 `CAMPAIGN_REGIONS` 表给出，
+ *     抽取、上界 = 块数（`printdata`）——ere 侧无全局 RAND 序列
+ *     决议；
+ *   - [2] 出兵路线是真身（出兵流程 + 结果段）。结果段与
+ *处理 [0]/[3] 时同一理由：不接就会掉进 [1] 的魔力结果段（打印
+ *     「魔力爆发」并给魔王经验，是错误行为而不仅是缺功能；
+ *   - **地区泛化**：`AREA`/`SINDO` 由 `CAMPAIGN_REGIONS` 表给出
  *     各处按 AREA 分派的位置全部读表：出兵菜单标签、累加、四条结果段的
- *     地区名/已征服分支/进度条、invasion_ryouzyoku() 的地区号、kyoten_event()
+ *     地区名/已征服分支/进度条、invasion_ryouzyoku 的地区号、kyoten_event
  *     的实参。侵攻度一律读写 FLAG 侧（`flag:${AREA}`；EX_FLAG:101 没有写
- *     点，天神宫的累加在 FLAG:101）；[0] 的已征服分支列全五个地区。FLAG:101/102
+ *     点，天神宫的累加在 FLAG:101；[0] 的已征服分支列全五个地区。FLAG:101/102
  *     曾经与 K1/K2 的「口上存在标志」同槽（累加会覆盖口上标志、读 FLAG:102
- *     会把口上的存在当成「已征服」），#859 删掉口上存在标志后这一侧隐患不再
+ *     会把口上的存在当成「已征服」，删掉口上存在标志后这一侧隐患不再
  *     存在；槽位与读写两侧仍全在 FLAG 侧，由用例钉住；
  *   - [2] 候选条件的第三条：带队者必须是助手可的角色（CFLAG:0 == 2），
  *     其余一律排除，由 `brute_rejected` 的注释与用例钉住；
  *   - SEIEI 战斗体的两处退场检查都判（领军勇者，精锐部队）——「魔王侧
  *     获得胜利」的判断条件是精锐部队倒下，不是魔王被打残；
  *
- *   - kyoten_event() 的 ARG 2/3/4 三分支只有判定骨架：推进赋值整体被注释，
- *     不输出任何内容、不推进，状态字维持原样。三分支随地区续接（#505）可达：
+ *   - kyoten_event 的 ARG 2/3/4 三分支只有判定骨架：推进赋值整体被注释，
+ *     不输出任何内容、不推进，状态字维持原样。三分支随地区续接可达
  *     出兵结算尾的 AREA 可取 86/88/90，侵攻度有写入路径。状态字（FLAG:94/95/96）
  *     没有写点：94 号被挪作「人数上限阶梯」的判断条件，CHALLENGE 用的是
  *     EX_FLAG:95 位域；
  *
  *   - FORT 的 [3] 绕路支（勇者掠夺路线）掷 RAND:10：九成平安无事（体力
- *     ×9/10、直接 RETURN 0）、一成埋伏（RETURN 1），与怪物路线同构；
+ *     ×9/10、直接 RETURN 0）、一成埋伏（RETURN 1，与怪物路线同构；
  *
  *
  *   - FORT/CHALLENGE 的 `LOCAL:3`（领军勇者的种族号）与 `LOCAL:12`（复现
- *     职业）都是局部量数组的元素，不是位运算；CHALLENGE 的职业在选区时
+ *     职业都是局部量数组的元素，不是位运算；CHALLENGE 的职业在选区时
  *     就掷定下（早于位域检查的早退），顺序照此；
  *
  *   - SEIEI 战斗体的先制检查用 `SINKOU/2048+1`、伤害式用 `SINKOU/1024+1`
  *     ——两处除数不同是不对称的既有行为，有意不统一；
  *
- *   - 精锐部队的清退在扁平化（#21）下直接用角色号 18/19——
- *     `getAddedCharacters()` 是按角色号升序的名单、取不回「最后加入的一位」
+ *   - 精锐部队的清退在扁平化下直接用角色号 18/19——
+ *     `getAddedCharacters` 是按角色号升序的名单、取不回「最后加入的一位」
  *   - RESTART 按「回到当前函数开头重新执行」语义（局部量不重置）处理：
- *     invasion() 的开头是按 FLAG:82 分派的征服后菜单，故用 RESTART 常量把
- *     信号透传给 invasion() 的外层循环，由那里重走「分派 → 菜单」（先例：
- *     page-chara-info-show.js 的返回 true 外层重画）；
- *   - %SAVESTR:MASTER%（魔王存档名）经 callname:0:-1 承载（#5 决议，
- *     utils/callname-utils），新档 =「你」；
- *   - 地上征服后菜单（post_conquest_menu，#468）：[0] 复用 start_campaign()
- *     （结算与返回值完全一致）；[4] ARCANA_FORT 接真身（#470，invasion 域跨域
- *     调用不受限）；[1]/[2]/[3]/[5] 自 #505 起按 CAMPAIGN_REGIONS 取
- *     AREA/SINDO 后汇入同一个 start_campaign()；
+ *     invasion 的开头是按 FLAG:82 分派的征服后菜单，故用 RESTART 常量把
+ *     信号透传给 invasion 的外层循环，由那里重走「分派 → 菜单」（先例：
+ *     page-chara-info-show.js 的返回 true 外层重画；
+ *   - %SAVESTR:MASTER%（魔王存档名）经 callname:0:-1 承载
+ *     utils/callname-utils，新档 =「你」；
+ *   - 地上征服后菜单（post_conquest_menu）：[0] 复用 start_campaign
+ *     （结算与返回值完全一致）；[4] ARCANA_FORT 接真身（invasion 域跨域
+ *     调用不受限；[1]/[2]/[3]/[5] 按 CAMPAIGN_REGIONS 取
+ *     AREA/SINDO 后汇入同一个 start_campaign；
  *
  *   - [5] 天神宫的渲染与派发共用同一道 route_33 > 500 检查：按钮只在窗口
  *     内渲染，派发拒收窗口外的值，玩家看不到「可选却进不去」的按钮；
  *
- *   - [1001]（AGENT_MENU）是复制改名事故（#103 判定）、不排期——缺内容的
- *     入口随 #638 一并删除：键入 1001 落到 >=6 的拒收支重问；
+ *   - [1001]（AGENT_MENU）是复制改名事故（判定）、不排期——缺内容的
+ *     入口 一并删除：键入 1001 落到 >=6 的拒收支重问
  *
- *   - FORT 与 CHALLENGE 的选项按钮化（PR #53 的「子画面选项按钮化」通则）：
+ *   - FORT 与 CHALLENGE 的选项按钮化（「子画面选项按钮化」通则）
  *     引擎白名单先一步挡下未渲染的值，`!INRANGE(RESULT,1,3)` 等三处重问支
  *     在真引擎里不可达——结构保留作防御（page-intercept 的等级门同款
- *     处置）；
+ *     处置；
  *
  *   - barWidth / 连续空白：`怪物数量减少了10\%` 的 `\%` 是打印语法的转义，
  *     值是字面量 `10%`；叙述 + 等键的两段式输出按既有惯例并入一次 print
@@ -143,7 +142,7 @@ const POST_CONQUEST_VIDEO_KEY = 1000;
  * 调用点判定（见 utils/input-rule.js）。
  *
  * 其余读数（菜单与列表选人）都在打印按钮的轮次里，白名单先一步拦下非数字，
- * 直接用 `era.input()`。
+ * 直接用 `era.input`。
  *
  * @returns {Promise<number>} 玩家输入的数量
  */
@@ -153,7 +152,7 @@ async function count_input() {
 
 /**
  * `FORMAT {值,N}` 的定宽：位数不足补半角空格（右对齐；数字是半角，
- * 与全角算两格的规则无关）。
+ * 与全角算两格的规则无关。
  * @param {number} value 数值
  * @param {number} width 显示位数
  * @returns {string}
@@ -166,7 +165,7 @@ function pad_number(value, width) {
  * sengen_video_bonus：投放量的随机加成。
  *
  * RESULT 是**按引用回传**的实参（`TIMES RESULT, …` 直接改写调用方的
- * RESULT），ere 侧改成返回值由调用方接。MODE 0（普通）先跳 `$MODE_0`
+ * RESULT），ere 侧改成返回值由调用方接。MODE 0（普通先跳 `$MODE_0`
  * 段，只掷两枚；MODE 1（奸商）先掷三枚加成再落同一段——
  * **判定顺序即 RAND 消费顺序，不可交换**。
  * MODE 1 只会变大（`RESULT <= M → RESULT = M` 保底），
@@ -208,14 +207,13 @@ function sengen_video_bonus(result, mode = 0, rand = default_rand) {
 
 /**
  * sengen_video：水晶球投放菜单（post_conquest_menu 的 [1000]，进入后
- * RETURN 0）。
  *
  * 四档操作：投放、雇奸商代理投放（付 5000G/枚 或 1 枚勋章）、花钱增强
  * 流行效果、花钱延长流行时间；[999] 退出。
  *
  * 循环写法沿用文件头的既有取舍：回主菜单重画整屏、子画面只重问不重画；
  * 选项 `PRINTL [n] …` 改 printButton（引擎自动拼 `[n] `，正文不得自带前缀，
- * PR #30）；`{值,N}` 走 pad_number。
+ *；`{值,N}` 走 pad_number。
  *
  * 两处行为在此登记：
  *   - 犒赏段的两条按钮渲染条件（`(M*5000) < MONEY`、`M < EXP:0:81`）与
@@ -227,9 +225,9 @@ function sengen_video_bonus(result, mode = 0, rand = default_rand) {
  *     （时长的 `(9013 - M) < 1 → M + 1`，即最小也涨 1 天）。
  *
  * 三处由引擎行为带出的说明（都不是行为偏离）：
- *   - 两处数量读数（「要投放多少」）走 count_input()：那一轮没有按钮，
+ *   - 两处数量读数（「要投放多少」）走 count_input：那一轮没有按钮，
  *     非数字由 rule 挡在输入框里；其余读数都在打印按钮的轮次里，白名单
- *     先一步拦下非数字，直接用 era.input()；
+ *     先一步拦下非数字，直接用 era.input；
  *   - 菜单每轮至少打印 `[999]`，所以 `STOCK == 0 && RESULT != 999` 与落尾
  *     的空 ELSE 在真引擎里都不可达——白名单外的手工键入送不到游戏层，两
  *     支都按原样保留；
@@ -237,7 +235,7 @@ function sengen_video_bonus(result, mode = 0, rand = default_rand) {
  *     空白，列对齐在实机上不成立，改由网格两格（各 12 列）承担。
  *
  * @param {(n: number) => number} [rand] 随机源（增强段的 RAND:2/5 与
- *   SENGEN_VIDEO_BONUS 的上界）
+ *   SENGEN_VIDEO_BONUS 的上界
  * @returns {Promise<0>} 两条出口都 RETURN 0
  */
 async function sengen_video(rand = default_rand) {
@@ -306,11 +304,11 @@ async function sengen_video(rand = default_rand) {
       for (;;) {
         count = await count_input();
         if (count === 0) {
-          continue menu; // GOTO INPUT_LOOP
+          continue menu;
         }
         if (count > stock) {
           era.print('超出数量，请重新输入');
-          continue; // GOTO INPUT_LOOP_TMP0
+          continue;
         }
         break;
       }
@@ -327,7 +325,7 @@ async function sengen_video(rand = default_rand) {
         await era.waitAnyKey(); // PRINTFORMW 的 WAIT
       }
       // 分支出口已各自等键（PRINTFORMW 的 WAIT），回菜单换屏前无未读输出
-      continue; // GOTO INPUT_LOOP
+      continue;
     }
 
     if (result === 2) {
@@ -342,11 +340,11 @@ async function sengen_video(rand = default_rand) {
       for (;;) {
         count = await count_input();
         if (count === 0) {
-          continue menu; // GOTO INPUT_LOOP
+          continue menu;
         }
         if (count > stock) {
           era.print('超出可投放数量，请重新输入');
-          continue; // GOTO INPUT_LOOP_TMP1
+          continue;
         }
         // 两种酬劳都付不起：重问（与犒赏按钮的显示条件互补，见函数 JSDoc）
         if (
@@ -354,7 +352,7 @@ async function sengen_video(rand = default_rand) {
           count * 5000 >= era_flag.money
         ) {
           era.print('没有足够的奖赏来打动奸商');
-          continue; // GOTO INPUT_LOOP_TMP1
+          continue;
         }
         break;
       }
@@ -388,7 +386,6 @@ async function sengen_video(rand = default_rand) {
             EraChara.get(0).exp.set(81, EraChara.get(0).exp.get(81) - base); // EXP:0:81 -= M
             break;
           }
-          // ELSE → GOTO INPUT_LOOP_TMP2
         }
         // 犒赏播报在回菜单换屏前经按键确认（ADR-0009）
         await era.waitAnyKey();
@@ -396,7 +393,7 @@ async function sengen_video(rand = default_rand) {
         era.print('投放，似乎失败了。');
         await era.waitAnyKey(); // PRINTFORMW 的 WAIT
       }
-      continue; // GOTO INPUT_LOOP
+      continue;
     }
 
     if (result === 3) {
@@ -428,9 +425,8 @@ async function sengen_video(rand = default_rand) {
           break;
         }
         if (pay === SENGEN_LEAVE_KEY) {
-          continue menu; // GOTO INPUT_LOOP
+          continue menu;
         }
-        // ELSE → GOTO INPUT_LOOP_TMP3
       }
       // ×1.20，1/5 再 ×1.60，1/2 再 ×1.20，封顶 ×2
       const before = era_exflag.crystal_ball_popularity; // M = EX_FLAG:9012
@@ -442,7 +438,7 @@ async function sengen_video(rand = default_rand) {
       era.print('因为剪辑出了更多的版本，投放效果增强了');
       // 支付与效果播报在回菜单换屏前经按键确认（ADR-0009）
       await era.waitAnyKey();
-      continue; // GOTO INPUT_LOOP
+      continue;
     }
 
     if (result === 4) {
@@ -465,9 +461,8 @@ async function sengen_video(rand = default_rand) {
           break;
         }
         if (pay === SENGEN_LEAVE_KEY) {
-          continue menu; // GOTO INPUT_LOOP
+          continue menu;
         }
-        // ELSE → GOTO INPUT_LOOP_TMP4
       }
       // ×1.20，1/5 再 ×1.60，1/2 再 ×1.20，封顶 +5、保底 +1
       const before = era_exflag.crystal_ball_expire; // M = EX_FLAG:9013
@@ -480,7 +475,7 @@ async function sengen_video(rand = default_rand) {
       era.print('流行时间延长了');
       // 支付与播报在回菜单换屏前经按键确认（ADR-0009）
       await era.waitAnyKey();
-      continue; // GOTO INPUT_LOOP
+      continue;
     }
 
     if (result === SENGEN_LEAVE_KEY) {
@@ -488,7 +483,7 @@ async function sengen_video(rand = default_rand) {
     }
     // 其余值落在空 ELSE 上：落尾即隐式 RETURN 0，同样退出菜单。
     // 真引擎里同样不可达（菜单每轮都打印 [999]，白名单外的手工键入送不到
-    // 游戏层），两支都按原结构保留
+    // 游戏层，两支都按原结构保留
     return 0;
   }
 }
@@ -497,10 +492,10 @@ async function sengen_video(rand = default_rand) {
  * invasion：侵略画面入口，按 FLAG:82 分派。
  *
  * 返回 0 = 取消（不消耗回合，回主菜单）；返回 1 = 回合已耗（调用方
- * page-shop 的 [109] 分支据此 BEGIN TURNEND）；结局选了退出时返回
- * STATE.TITLE（回标题的转场目标，#852，调用方用 is_state 分辨）。
+ * page-shop 的 [109] 分支据此 BEGIN TURNEND；结局选了退出时返回
+ * STATE.TITLE（回标题的转场目标，调用方用 is_state 分辨）。
  *
- * 外层 `for (;;)` 承载 RESTART：菜单与其下各层
+ * 外层 `for(;;)` 承载 RESTART：菜单与其下各层
  * 把 RESTART 信号原样返回，这里重走入口分派——与「回到函数开头重新执行」
  * 等价（RESTART 常量的说明见上）。
  *
@@ -511,7 +506,7 @@ async function invasion(rand = default_rand) {
   for (;;) {
     const result =
       era_flag.human_realm_fallen !== 0
-        ? await post_conquest_menu(rand) // IF FLAG:82：地上征服后菜单（#468）
+        ? await post_conquest_menu(rand) // IF FLAG:82：地上征服后菜单
         : await start_campaign(rand); // ELSE：目标区域默认人间界
     if (result !== RESTART) {
       return result;
@@ -520,27 +515,27 @@ async function invasion(rand = default_rand) {
 }
 
 /**
- * post_conquest_menu：地上征服后的地区选择菜单（#468）。
+ * post_conquest_menu：地上征服后的地区选择菜单。
  *
  * 五条状态行（人间界固定「已征服」；精灵/龙之山/天界随各自 FLAG:87/89/91
  * 征服标记切换标签；天神宫随 route_33 开窗或 shrine_stage >= 4 切换，两
  * 条件都不满足时不渲染；圣灵骑士堡垒没有状态行，仅按钮文案随
  * FLAG:92 == 15 切换）+ 六个可选分支（[0] 与 [1]/[2]/[3]/[5] 都转
- * start_campaign()，区别只在地区实参——[1]/[2]/[3]/[5] 自 #505 起是真身；
- * [4] 转 arcana_fort() 真身，#470）+ [9] campaign_menu() + [999] 退出 +
- * [1000] sengen_video() + 已删除的 [1001] 分支（随 #638 去掉，
- * 键入 1001 落到拒收支——见文件头）。
+ * start_campaign，区别只在地区实参——[1]/[2]/[3]/[5] 是真身
+ * [4] 转 arcana_fort 真身+ [9] campaign_menu + [999] 退出 +
+ * [1000] sengen_video + 已删除的 [1001] 分支（去掉
+ * 键入 1001 落到拒收支——见文件头。
  *
  * @param {(n: number) => number} [rand] RAND:N 随机源（转 start_campaign）
  * @returns {Promise<number|typeof RESTART>} 0 / 1；RESTART = 出兵路线里
- *   的 RESTART，由 invasion() 的外层循环重走入口分派
+ *   的 RESTART，由 invasion 的外层循环重走入口分派
  */
 async function post_conquest_menu(rand = default_rand) {
-  // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）——invasion() 的
+  // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）——invasion 的
   // RESTART 重入与本函数首绘都从这里开始
   await change_screen();
   // 五条状态行（BARSTR 偏离说明见文件头；圣灵骑士堡垒没有状态行，
-  // 只有按钮，见下方 [4] 的注释）
+  // 只有按钮，见下方 [4] 的注释
   print_progress_line(
     '地上的魔界领土侵攻度',
     era_flag.human_realm_invasion,
@@ -620,11 +615,11 @@ async function post_conquest_menu(rand = default_rand) {
       era.printButton('- 攻略天神宫', 5);
     }
   }
-  era.printButton('- 向着世界之外', 9); // 旧文本作「向著」，#60 归一为简体
+  era.printButton('- 向着世界之外', 9); // 旧文本作「向著」，归一为简体
   era.drawLine();
   era.printButton('- 退出', POST_CONQUEST_BACK_KEY);
-  // [1000] 的分子/分母走具名门面（#502 起；此前的「无门面、直读」注释
-  // 已过时，era-exflag.js 的 crystal_ball_deployed/stock 早已备好）
+  // [1000] 的分子/分母走具名门面（此前的「无门面、直读」注释
+  // 已过时，era-exflag.js 的 crystal_ball_deployed/stock 早已备好
   era.printButton(
     `向城里投放水晶球[${era_exflag.crystal_ball_deployed}/${era_exflag.crystal_ball_stock}]`,
     POST_CONQUEST_VIDEO_KEY,
@@ -637,13 +632,13 @@ async function post_conquest_menu(rand = default_rand) {
       return 0;
     }
     if (result === POST_CONQUEST_VIDEO_KEY) {
-      // 调 sengen_video → RETURN 0（#502 起真身）；注释单占一行，
+      // 调 sengen_video → RETURN 0（真身）；注释单占一行
       // 免得变异条目的 find 串把这行注释当定位串
       await sengen_video();
       return 0;
     }
-    // 的 ELSEIF RESULT == 1001 分支随 #638 删除（#103：
-    // 复制改名事故、不排期，缺内容的入口去掉），键入 1001 落到
+    // 的 ELSEIF RESULT == 1001 分支随
+    // 复制改名事故、不排期，缺内容的入口去掉，键入 1001 落到
     // 下方的 >=6 拒收支继续重问
     if (result === POST_CONQUEST_CAMPAIGN_KEY) {
       await campaign_menu();
@@ -662,7 +657,7 @@ async function post_conquest_menu(rand = default_rand) {
     // 五条分支此后都落到同一个 $START1
     if (result === 0) {
       // 人间界：复用出兵流程；其内部的 RESTART（出兵路线里的
-      // [999] 返回等）原样透传，由 invasion() 的外层循环回到入口分派
+      // [999] 返回等原样透传，由 invasion 的外层循环回到入口分派
       return await start_campaign(rand, HUMAN_WORLD);
     }
     if (result === 4) {
@@ -674,7 +669,7 @@ async function post_conquest_menu(rand = default_rand) {
       era_exflag.shrine_stage = era_exflag.shrine_stage + 1;
     }
     // 精灵/龙/天界/天神宫：取各自的 AREA/SINDO（天神宫的
-    // 副作用已在上一步应用），此后都汇入 $START1
+    // 副作用已在上一步应用，此后都汇入 $START1
     return await start_campaign(rand, CAMPAIGN_REGIONS[result]);
   }
 }

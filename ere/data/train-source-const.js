@@ -1,8 +1,8 @@
 /**
- * @file 指令 0（爱抚）的能力阶梯表：ABL:0/1 的等级 → SOURCE 值（issue #876）。
+ * @file 指令 0（爱抚）的能力阶梯表：ABL:0/1 的等级 → SOURCE 值。
  *
  * 手动（system/train/com-caress.js 的 com0）与自动调教（system/train/autotrain.js
- * 的 com0_auto）读同一份阶梯：同一张表有两个读者，各写一份时改档位要记得两边
+ * 的 com0_auto读同一份阶梯：同一张表有两个读者，各写一份时改档位要记得两边
  * 都改，而改漏的一边只有自动调教路径的玩家看得见。
  *
  * 档位口径 abl_tier 与表放在一处，理由同 palam-level-const.js 的

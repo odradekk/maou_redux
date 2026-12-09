@@ -1,15 +1,15 @@
 /**
- * @file 高貴性格口上 K3：指令口上（issue #46 首批切片 + issue #234 全量复核）。
+ * @file 高貴性格口上 K3：指令口上。
  *
  * == 状态机（CFLAG:301，注释「コマンド実行時のセリフ CFLAG 301～400
- *    を使用」） ==
+ *    を使用」 ==
  *
  * 二回目以降按「淫乱(76) → 爱慕(85) → 屈服刻印Lv3 → 屈服Lv2＆快乐Lv3 →
  * それ以外(MARK:2 <= 1)」的顺序取首个命中；每支的门槛除素质/刻印外还有
  * CFLAG:301 上限——**FLAG:7 == 2（默认）时上限被旁路**，同支每次都出声；
  * FLAG:7 == 1 时逐阶段推进、每阶段只出一次声（K3 用百位数分阶段：6xx/5xx/
  * 4xx/3xx/2xx，一支内再用个位数计数——追記者注释：
- * 「百の桁は大別、一の桁が回数」）。推进到阶段末尾后停在随机三选一。
+ * 「百の桁は大別、一の桁が回数」。推进到阶段末尾后停在随机三选一。
  *
  * 舔阴（CFLAG:302）同构但阈值是个位数：初回 → 1；二回目以降按「淫乱 →
  * 爱慕 → 屈服刻印Lv3 → それ以外」取首个命中，写入 5/4/3/2。
@@ -28,25 +28,25 @@
  * B感覚Lv3 → それ以外」，写入 5/4/3/2。
  *
  * 接吻（CFLAG:307）分三段：初吻（TFLAG:13，种族 314 / 恋人 317 / 侵攻
- * FLAG:81 分档）与调教首次均推进到 1；二次以后按「淫乱 → 爱慕 → 顺从
+ * FLAG:81 分档与调教首次均推进到 1；二次以后按「淫乱 → 爱慕 → 顺从
  * Lv2 → それ以外」写入 5/4/3/2。
  *
- * SELL_MATURO_K0 成熟出售真身已随 #338 接通。死斗场 / 兽奸 / PALAMCNG /
+ * SELL_MATURO_K0 成熟出售真身已 接通。死斗场 / 兽奸 / PALAMCNG /
  * MARKCNG / 其余 SELECTCOM 与
- * 非调教入口均已随 #234 实现。
+ * 非调教入口均已随。
  *
- * == 口上子类（#855） ==
+ * == 口上子类 ==
  *
  * 文件末尾的 KojoK3 是口上基类（`ere/kojo/kojo-base.js`）的子类：22 个钩子各自
  * 转交本文件的口上本体，注册进工厂后由 `run_kojo` 取实例执行。台词本体没有搬家
- * （#891/#892 迁 .kojo 时整体替换），本票只把「K3 在哪个时机说话」收成一张清单。
+ * （迁 .kojo 时整体替换），本票只把「K3 在哪个时机说话」收成一张清单。
  *
- * == 指令口上（#861） ==
+ * == 指令口上 ==
  *
  * 指令口上不再是一个按 SELECTCOM 逐段 if 的巨型函数：每个指令一个
  * `com_<编号>` 方法，由工厂的 `run_select_com` 按训练指令枚举
  * （`TRAIN_COMMAND` / `ADVANCED_TRAIN_COMMAND`）反查；头部检查收在
- * `header_checks()`，共用读取面由 `bind_ctx(rand)` 提供。模块导出的
+ * `header_checks`，共用读取面由 `bind_ctx(rand)` 提供。模块导出的
  * `kojo_message_com_N` 是薄壳，走基类模板方法（头部检查 → 指令方法）。
  */
 
@@ -93,7 +93,7 @@ const k3_osioski_kojo = require('#/kojo/kojo-k3-noble/osioski.kojo');
 const k3_com_kojo = require('#/kojo/kojo-k3-noble/com.kojo');
 
 /**
- * 指令口上共用的读取面（#861）：各 com_<编号> 方法按需取用。
+ * 指令口上共用的读取面：各 com_<编号> 方法按需取用。
  *
  * 与原巨型函数开头的局部变量同义，只是每次调用取一次当前状态。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -1174,7 +1174,7 @@ async function dog_kojo_3(rand) {
           k3_dog_kojo['dog-45']();
         }
         // 同一行输出：无后缀 PRINTFORM 链，
-        // 是 RAND:2 二选一的插入段，PRINTFORMW 收行（#623）
+        // 是 RAND:2 二选一的插入段，PRINTFORMW 收行
         await era.printAndWait(
           `${target_name}` +
             (rand_n(2) === 0 ? `一脸陶醉的表情` : `专心地`) +
@@ -1455,7 +1455,7 @@ async function dog_kojo_3(rand) {
           if (local_9 > 0) {
             // 同一行输出：无后缀 PRINTFORM/PRINT 链，
             // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），
-            // 的 PRINTFORMW 收行（#623）
+            // 的 PRINTFORMW 收行
             await era.printAndWait(
               `「${sc()}是有` +
                 (local_5 && local_6 && local_7 && local_8
@@ -1522,7 +1522,7 @@ async function dog_kojo_3(rand) {
           if (local_9 > 0) {
             // 同一行输出：无后缀 PRINTFORM/PRINT 链，
             // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），
-            // 的 PRINTFORMW 收行（#623）
+            // 的 PRINTFORMW 收行
             await era.printAndWait(
               `「${sc()}是有` +
                 (local_5 && local_6 && local_7 && local_8
@@ -1610,7 +1610,7 @@ async function dog_kojo_3(rand) {
           if (local_9 > 0) {
             // 同一行输出：无后缀 PRINTFORM/PRINT 链，
             // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），
-            // 的 PRINTFORMW 收行（#623）
+            // 的 PRINTFORMW 收行
             await era.printAndWait(
               `「${sc()}是有` +
                 (local_5 && local_6 && local_7 && local_8
@@ -1683,7 +1683,7 @@ async function dog_kojo_3(rand) {
           if (local_9 > 0) {
             // 同一行输出：无后缀 PRINTFORM/PRINT 链，
             // 是 15 支兄弟姊妹称呼的 IF/ELSEIF（末支 ELSE 保底处理），
-            // 的 PRINTFORMW 收行（#623）
+            // 的 PRINTFORMW 收行
             await era.printAndWait(
               `「${sc()}是有` +
                 (local_5 && local_6 && local_7 && local_8
@@ -1810,7 +1810,7 @@ async function colosseum_kojo_3(rand) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k3_colosseum_kojo['colosseum-7']();
       // 同一行输出：无后缀 PRINTFORM 链，
-      // 是两个 SIF 插入段（可都为假），PRINTFORMW 收行（#623）
+      // 是两个 SIF 插入段（可都为假），PRINTFORMW 收行
       const assi_penis =
         EraChara.get(assi).talent.get(121) === 1 ||
         EraChara.get(assi).talent.get(122) === 1;
@@ -1847,7 +1847,7 @@ async function colosseum_kojo_3(rand) {
   if (era_flag.selectcom === 21) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k3_colosseum_kojo['colosseum-11']();
-      // 与上一段同型（#623）
+      // 与上一段同型
       const assi_penis =
         EraChara.get(assi).talent.get(121) === 1 ||
         EraChara.get(assi).talent.get(122) === 1;
@@ -1875,7 +1875,7 @@ async function colosseum_kojo_3(rand) {
   if (era_flag.selectcom === 27) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k3_colosseum_kojo['colosseum-14']();
-      // 与上一段同型（#623）
+      // 与上一段同型
       const assi_penis =
         EraChara.get(assi).talent.get(121) === 1 ||
         EraChara.get(assi).talent.get(122) === 1;
@@ -2195,7 +2195,7 @@ async function kojo_message_palamcng_3(rand) {
         EraChara.get(target).talent.get(191) === 1
       ) {
         // 同一行输出：无后缀 PRINTFORM 链，
-        // 是 RAND:2 二选一的插入段，PRINTFORMW 收行（#623）
+        // 是 RAND:2 二选一的插入段，PRINTFORMW 收行
         const both_holes = rand_n(2) === 0;
         await era.printAndWait(
           `「啊啊~…我的` +
@@ -2462,7 +2462,7 @@ async function self_kojo_k3(ctx, rand) {
       await sell_maturo_k0(target, {
         rand,
         price: ctx.sale_price || undefined,
-      }); // CALL SELL_MATURO_K0
+      });
     }
   }
 
@@ -2871,7 +2871,7 @@ async function benki_koujo_k3(rand) {
     }
   } else if (era_flag.benki_behavior === 6) {
     if (era_flag.benki_common_sense === 1) {
-      // 「请」、对象名与收尾三行同属一行输出（与 K0 四处同型）；名字按 #599
+      // 「请」、对象名与收尾三行同属一行输出（K0 四处同型）；名字
       // 用插值接在 CALL 的位置，拼接基准让前缀行也进锁 B/D
       const player_name_benki = benki_mod.benki_player_name();
       await k3_benki_kojo['benki-7']({
@@ -3321,7 +3321,7 @@ async function gohoubi_request_koujo_k3(cid) {
     EraChara.get(a).cflag.get(504) === 3
   ) {
     // 同一行输出：无后缀 PRINTFORM 链，
-    // 是三选一的野兽名，PRINTFORMW 收行（#623）
+    // 是三选一的野兽名，PRINTFORMW 收行
     const beast =
       EraChara.get(a).cflag.get(504) === 1
         ? `狗`
@@ -3454,15 +3454,14 @@ async function osioski_koujo_k3(cid, choice) {
     await k3_osioski_kojo['osioski-15']();
   }
 }
-// #570 起返回语尾文字、不打印（PRINT 不换行，由调用方拼进同一行）。
-// 形参序修正为 (arg_0, rand)：#403 起曾写反成 (rand, arg_0 = 0)，族实参
+// 返回语尾文字、不打印（PRINT 不换行，由调用方拼进同一行）。
+// 形参序修正为 (arg_0, rand)：曾写反成 (rand, arg_0 = 0)，族实参
 // [arg0, rand] 反接后真调用即 TypeError（当时登记的
-// GOBI_KOUJO 行，随这张工单修正）。
 /**
  * gobi_koujo_k3：语尾口上（ARG:0 分档 0-5）。
  *
  * 文字在常量表 ere/data/gobi-koujo-const.js 的 3 号行；这里只留分发族
- * 的注册点，行内拼接由调用方做（#570）。迁 .kojo 后这一层随族一起删。
+ * 的注册点，行内拼接由调用方做。迁 .kojo 后这一层随族一起删。
  *
  * @param {number} arg_0 情绪档位
  * @param {(n: number) => number} [rand] RAND:N 随机源（默认支三选一可注入）
@@ -3473,16 +3472,16 @@ function gobi_koujo_k3(arg_0, rand) {
 }
 
 /**
- * K3 高貴的口上子类（#855：与 KojoK4 同款，钩子各自转交本文件的口上本体）。
+ * K3 高貴的口上子类（KojoK4 同款，钩子各自转交本文件的口上本体）。
  *
  * 每个钩子都是**一行转交、实参原样透传**：迁移前族注册的第二参就是这些本体
  * （`self_kojo_family.register(3, self_kojo_k3)` 之类），所以调用形状与台词本体
  * 一字未动。本类因此成了「K3 在哪些时机说话」的唯一清单——没覆盖的钩子落到
  * 基类的默认实现（不输出）。
  *
- * == 头部检查去哪了（#861） ==
+ * == 头部检查去哪了 ==
  *
- * K3 的七道检查（含死斗场 → colosseum_kojo_3、兽奸 → dog_kojo_3 两道岔路，兽奸在崩坏前）现在住在 `header_checks()`，由基类模板方法先查后分支。模块导出的 `kojo_message_com_3` 是薄壳，走基类的同一条路径，存量用例直调它（死斗场档就是这么断言的）来驱动检查本身，断言不变。
+ * K3 的七道检查（含死斗场 → colosseum_kojo_3、兽奸 → dog_kojo_3 两道岔路，兽奸在崩坏前）现在住在 `header_checks`，由基类模板方法先查后分支。模块导出的 `kojo_message_com_3` 是薄壳，走基类的同一条路径，存量用例直调它（死斗场档就是这么断言的）来驱动检查本身，断言不变。
  */
 class KojoK3 extends KojoBase {
   /**
@@ -3532,7 +3531,7 @@ class KojoK3 extends KojoBase {
   }
 
   /**
-   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法（#861）。
+   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法。
    * 没有对应方法的指令静默返回 0，与拆分前没有命中分支一致。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
@@ -3631,8 +3630,8 @@ class KojoK3 extends KojoBase {
   }
 
   /**
-   * EVENTTRAIN：调教开始时的口上（#859 起由工厂按性格编号分发一次，
-   * 不再每个性格各注册一份处理器）。
+   * EVENTTRAIN：调教开始时的口上（由工厂按性格编号分发一次
+   * 不再每个性格各注册一份处理器。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
    */
@@ -3645,7 +3644,7 @@ class KojoK3 extends KojoBase {
     return handle_end(rand);
   }
 
-  // ===== 指令口上：一个 COM 一个方法（#861，由工厂按枚举反查）=====
+  // ===== 指令口上：一个 COM 一个方法（由工厂按枚举反查）=====
 
   /** COM 0：爱抚 */
   async com_0(rand) {
@@ -3671,7 +3670,7 @@ class KojoK3 extends KojoBase {
       EraChara.get(target).talent.get(76) === 1 &&
       (EraChara.get(target).cflag.get(301) <= 599 || era_flag.kojo_switch === 2)
     ) {
-      // ;;ランダムで口上が変化する
+      //;;ランダムで口上が変化する
       if (rand_n(3) === 0) {
         await k3_com_kojo['com-0-3']({
           TARGET: target_name,
@@ -3680,11 +3679,11 @@ class KojoK3 extends KojoBase {
         });
       } else if (rand_n(2) === 0) {
         await k3_com_kojo['com-0-4']();
-        k3_com_kojo['com-0-5']({ TARGET: target_name, PLAYER: player_name }); // PRINTFORML
+        k3_com_kojo['com-0-5']({ TARGET: target_name, PLAYER: player_name });
         await k3_com_kojo['com-0-6']({ TARGET: target_name });
       } else {
         await k3_com_kojo['com-0-7']();
-        k3_com_kojo['com-0-8']({ TARGET: target_name, PLAYER: player_name }); // PRINTFORML
+        k3_com_kojo['com-0-8']({ TARGET: target_name, PLAYER: player_name });
         await k3_com_kojo['com-0-9']({ TARGET: target_name, SELF: sc() });
       }
       EraChara.get(target).cflag.set(301, 600);
@@ -3693,7 +3692,7 @@ class KojoK3 extends KojoBase {
       EraChara.get(target).talent.get(85) === 1 &&
       (EraChara.get(target).cflag.get(301) <= 499 || era_flag.kojo_switch === 2)
     ) {
-      // ;;ランダムで口上が変化する
+      //;;ランダムで口上が変化する
       if (rand_n(3) === 0) {
         await k3_com_kojo['com-0-10']({
           TARGET: target_name,
@@ -3703,15 +3702,15 @@ class KojoK3 extends KojoBase {
         });
       } else if (rand_n(2) === 0) {
         await k3_com_kojo['com-0-11']({ PLAYER: player_name });
-        k3_com_kojo['com-0-12']({ TARGET: target_name, PLAYER: player_name }); // PRINTFORML
-        k3_com_kojo['com-0-13'](); // PRINTFORML
+        k3_com_kojo['com-0-12']({ TARGET: target_name, PLAYER: player_name });
+        k3_com_kojo['com-0-13']();
         await k3_com_kojo['com-0-14']({
           TARGET: target_name,
           PLAYER: player_name,
         });
       } else {
         await k3_com_kojo['com-0-15']({ PLAYER: player_name });
-        k3_com_kojo['com-0-16']({ TARGET: target_name, PLAYER: player_name }); // PRINTFORML
+        k3_com_kojo['com-0-16']({ TARGET: target_name, PLAYER: player_name });
         await k3_com_kojo['com-0-17']({ SELF: sc(), PLAYER: player_name });
       }
       EraChara.get(target).cflag.set(301, 500);
@@ -3720,12 +3719,12 @@ class KojoK3 extends KojoBase {
       mark(2) === 3 &&
       (EraChara.get(target).cflag.get(301) <= 399 || era_flag.kojo_switch === 2)
     ) {
-      // ;;追記者／回数で口上が進む
+      //;;追記者／回数で口上が進む
       if (EraChara.get(target).cflag.get(301) <= 400) {
-        // ;;快乐刻印Lv3
+        //;;快乐刻印Lv3
         if (mark(1) === 3) {
           await k3_com_kojo['com-0-18']({ SELF: sc(), SELF_FIRST: scf() });
-          k3_com_kojo['com-0-19']({ TARGET: target_name }); // PRINTFORML
+          k3_com_kojo['com-0-19']({ TARGET: target_name });
           await k3_com_kojo['com-0-20']({
             TARGET: target_name,
             SELF: sc(),
@@ -3736,20 +3735,20 @@ class KojoK3 extends KojoBase {
         }
         EraChara.get(target).cflag.set(301, 401);
       } else if (EraChara.get(target).cflag.get(301) === 401) {
-        // ;;快乐刻印Lv3
+        //;;快乐刻印Lv3
         if (mark(1) === 3) {
           await k3_com_kojo['com-0-22']();
-          k3_com_kojo['com-0-23']({ TARGET: target_name }); // PRINTFORML
+          k3_com_kojo['com-0-23']({ TARGET: target_name });
           await k3_com_kojo['com-0-24']({ SELF: sc() });
         } else {
           await k3_com_kojo['com-0-25']();
-          k3_com_kojo['com-0-26']({ TARGET: target_name }); // PRINTFORML
+          k3_com_kojo['com-0-26']({ TARGET: target_name });
           await k3_com_kojo['com-0-27']({ SELF: sc() });
         }
         EraChara.get(target).cflag.set(301, 402);
       } else if (EraChara.get(target).cflag.get(301) === 402) {
         await k3_com_kojo['com-0-28']();
-        k3_com_kojo['com-0-29']({ TARGET: target_name }); // PRINTFORML
+        k3_com_kojo['com-0-29']({ TARGET: target_name });
         await k3_com_kojo['com-0-30']({
           TARGET: target_name,
           SELF: sc(),
@@ -3757,7 +3756,7 @@ class KojoK3 extends KojoBase {
         });
         EraChara.get(target).cflag.set(301, 403);
       } else {
-        // ;;ランダムで口上が変化する
+        //;;ランダムで口上が変化する
         if (rand_n(3) === 0) {
           await k3_com_kojo['com-0-31']({ SELF: sc() }); // （%SELF_CALL(TARGET, 1)% 与 %SELF_CALL(TARGET)% 同值）
         } else if (rand_n(2) === 0) {
@@ -3772,24 +3771,24 @@ class KojoK3 extends KojoBase {
       mark(1) === 3 &&
       (EraChara.get(target).cflag.get(301) <= 299 || era_flag.kojo_switch === 2)
     ) {
-      // ;;追記者／回数で口上が進む
+      //;;追記者／回数で口上が進む
       if (EraChara.get(target).cflag.get(301) <= 300) {
         await k3_com_kojo['com-0-34']();
-        k3_com_kojo['com-0-35']({ TARGET: target_name }); // PRINTFORML
+        k3_com_kojo['com-0-35']({ TARGET: target_name });
         await k3_com_kojo['com-0-36']();
         EraChara.get(target).cflag.set(301, 301);
       } else if (EraChara.get(target).cflag.get(301) === 301) {
         await k3_com_kojo['com-0-37']();
-        k3_com_kojo['com-0-38']({ TARGET: target_name, PLAYER: player_name }); // PRINTFORML
+        k3_com_kojo['com-0-38']({ TARGET: target_name, PLAYER: player_name });
         await k3_com_kojo['com-0-39']({ SELF: sc(), PLAYER: player_name });
         EraChara.get(target).cflag.set(301, 302);
       } else if (EraChara.get(target).cflag.get(301) === 302) {
         await k3_com_kojo['com-0-40']();
-        k3_com_kojo['com-0-41']({ TARGET: target_name }); // PRINTFORML
+        k3_com_kojo['com-0-41']({ TARGET: target_name });
         await k3_com_kojo['com-0-42']({ SELF: sc(), SELF_FIRST: scf() });
         EraChara.get(target).cflag.set(301, 303);
       } else {
-        // ;;ランダムで口上が変化する
+        //;;ランダムで口上が変化する
         if (rand_n(3) === 0) {
           await k3_com_kojo['com-0-43']();
         } else if (rand_n(2) === 0) {
@@ -3803,45 +3802,45 @@ class KojoK3 extends KojoBase {
       mark(2) <= 1 &&
       (EraChara.get(target).cflag.get(301) <= 1 || era_flag.kojo_switch === 2)
     ) {
-      // ;;追記者／回数で口上が進む
+      //;;追記者／回数で口上が進む
       if (EraChara.get(target).cflag.get(301) <= 200) {
-        // ;;快乐刻印Lv3 分档
+        //;;快乐刻印Lv3 分档
         if (mark(1) === 3) {
           await k3_com_kojo['com-0-46']();
-          k3_com_kojo['com-0-47']({ TARGET: target_name }); // PRINTFORML
+          k3_com_kojo['com-0-47']({ TARGET: target_name });
           await k3_com_kojo['com-0-48']({ PLAYER: player_name });
         } else {
           await k3_com_kojo['com-0-49']();
         }
         EraChara.get(target).cflag.set(301, 201);
       } else if (EraChara.get(target).cflag.get(301) === 201) {
-        // ;;快乐刻印Lv3
+        //;;快乐刻印Lv3
         if (mark(1) === 3) {
           await k3_com_kojo['com-0-50']();
         } else {
           await k3_com_kojo['com-0-51']();
         }
-        k3_com_kojo['com-0-52']({ TARGET: target_name }); // PRINTFORML
+        k3_com_kojo['com-0-52']({ TARGET: target_name });
         await k3_com_kojo['com-0-53']({
           TARGET: target_name,
           PLAYER: player_name,
         });
         EraChara.get(target).cflag.set(301, 202);
       } else if (EraChara.get(target).cflag.get(301) === 202) {
-        // ;;快乐刻印Lv3
+        //;;快乐刻印Lv3
         if (mark(1) === 3) {
           await k3_com_kojo['com-0-54']();
-          k3_com_kojo['com-0-55']({ TARGET: target_name }); // PRINTFORML
+          k3_com_kojo['com-0-55']({ TARGET: target_name });
           await k3_com_kojo['com-0-56']({ TARGET: target_name });
         } else {
           await k3_com_kojo['com-0-57']();
-          k3_com_kojo['com-0-58']({ TARGET: target_name }); // PRINTFORML
+          k3_com_kojo['com-0-58']({ TARGET: target_name });
           await k3_com_kojo['com-0-59']();
         }
         await k3_com_kojo['com-0-60']();
         EraChara.get(target).cflag.set(301, 203);
       } else {
-        // ;;ランダムで口上が変化する——样本记录
+        //;;ランダムで口上が変化する——样本记录
         if (rand_n(3) === 0) {
           await k3_com_kojo['com-0-61']();
         } else if (rand_n(2) === 0) {
@@ -4137,7 +4136,7 @@ class KojoK3 extends KojoBase {
         EraChara.get(target).cflag.get(7) & 1 &&
         EraChara.get(target).abl.get(21) >= 3
       ) {
-        k3_com_kojo['com-5-3'](); // PRINTFORML
+        k3_com_kojo['com-5-3']();
         await k3_com_kojo['com-5-4']();
         if (EraChara.get(target).talent.get(85) === 1) {
           await k3_com_kojo['com-5-5']({ TARGET: target_name });
@@ -4462,7 +4461,7 @@ class KojoK3 extends KojoBase {
           }
         }
         // 同一行输出：无后缀 PRINTFORM 五段 SIF 后缀连续不换行，
-        // 末行 PRINTFORML 才收行（#600）。五条 SIF 的条件提到语句外当条件、
+        // 末行 PRINTFORML 才收行。五条 SIF 的条件提到语句外当条件
         // 文本留在输出语句里
         const devoted = EraChara.get(target).talent.get(85) === 1; // 爱慕
         const lewd = EraChara.get(target).talent.get(76) === 1; // 淫乱
@@ -7344,7 +7343,7 @@ class KojoK3 extends KojoBase {
             EraChara.get(target).talent.get('成为勇者前的生活') === 20
           ) {
             // 同一行输出：无后缀 PRINTFORM 链，
-            // 是四选一的出身（IF 链收行，#623）
+            // 是四选一的出身（IF 链收行）
             const former_life =
               EraChara.get(target).talent.get('成为勇者前的生活');
             await era.printAndWait(
@@ -7374,7 +7373,7 @@ class KojoK3 extends KojoBase {
             EraChara.get(target).talent.get('成为勇者前的生活') === 20
           ) {
             // 同一行输出（与上一段同型，
-            // IF 链收行，#623）
+            // IF 链收行
             const former_life =
               EraChara.get(target).talent.get('成为勇者前的生活');
             const origin_word =
@@ -7446,7 +7445,7 @@ class KojoK3 extends KojoBase {
                 if (rand_n(3) === 0) {
                   // 同一行输出：无后缀
                   // PRINTFORM 链，三选一遭遇的 RAND 链
-                  // 按原序先抽，末尾收行（#623）
+                  // 按原序先抽，末尾收行
                   await era.printAndWait(
                     `「…哈、啊哈${black_heart(1)}${'\u3000'}一想到${sc()}拉出来的东西、要是让探索中的勇者` +
                       (rand_n(3) === 0
@@ -7573,7 +7572,7 @@ class KojoK3 extends KojoBase {
           } else {
             // 同一行输出：PRINTFORM 不换行，三支的
             // PRINTFORMW 各自收行。前缀提到语句外共用——各支语句只列本支的基准，
-            // 前缀留在里面会多出一段不属于本支的插值记号（抽签顺序不变，#623）
+            // 前缀留在里面会多出一段不属于本支的插值记号（抽签顺序不变）
             const crying_out = rand_n(3) === 0;
             const line_head = `「不、骗人的吧！${'\u3000'}像这样子动着…慢慢排出来、菊穴、还蠕动`;
             if (crying_out) {
@@ -7614,8 +7613,8 @@ class KojoK3 extends KojoBase {
               await k3_com_kojo['com-46-71']();
             } else {
               // 三条支合成同一行输出：前缀不换行（行尾的全角空格是行
-              // 排版的一部分，保留），三支各自的语句各自收行。前缀为三
-              // 支共用，提到语句外（#623）
+              // 排版的一部分，保留，三支各自的语句各自收行。前缀为三
+              // 支共用，提到语句外
               const birth_shown = rand_n(3) === 0;
               const line_head = `「原、原谅我…啊啊啊啊！！${'\u3000'}`;
               if (birth_shown) {
@@ -7847,7 +7846,7 @@ class KojoK3 extends KojoBase {
           (EraChara.get(target).talent.get(89) ||
             EraChara.get(target).abl.get(17) >= 5)
         ) {
-          // 同一行输出（#600）
+          // 同一行输出
           const masturbation = (EraChara.get(target).abl.get(31) || 0) >= 3;
           era.print(
             `${target_name}将自己的本名、接下来要进行的性体验` +
@@ -7894,7 +7893,7 @@ class KojoK3 extends KojoBase {
         ) {
           // 同一行输出：PRINTFORM 不换行、
           // PRINTFORML 收行（前缀与支文本本来就在同一条语句里，只是基准漏了
-          // ——#623 按各支的末行各记各的，其余支仍是各自的行）
+          // ——按各支的末行各记各的，其余支仍是各自的行
           k3_com_kojo['com-56-10']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -7916,7 +7915,7 @@ class KojoK3 extends KojoBase {
           EraChara.get(target).param.get(5) >= PALAMLV[4]
         ) {
           // 同一行输出：中段 IF/ELSEIF 二选一（
-          // 都不中时那一截就是空的，末行 PRINTFORML 收行（#600）
+          // 都不中时那一截就是空的，末行 PRINTFORML 收行
           const excited =
             EraChara.get(target).tequip.get(11) ||
             EraChara.get(target).tequip.get(13) ||
@@ -7989,7 +7988,7 @@ class KojoK3 extends KojoBase {
           (EraChara.get(target).talent.get(89) ||
             EraChara.get(target).abl.get(17) >= 5)
         ) {
-          // 与上一段同型（#600）
+          // 与上一段同型
           const masturbation = (EraChara.get(target).abl.get(31) || 0) >= 3;
           era.print(
             `${target_name}将自己的本名、接下来要进行的性体验` +
@@ -8034,7 +8033,7 @@ class KojoK3 extends KojoBase {
             EraChara.get(target).abl.get(10) >= 5) &&
           era_tflag.get(60)
         ) {
-          // 与上一段同型（二回目，基准漏了一段，#623）
+          // 与上一段同型（二回目，基准漏了一段）
           k3_com_kojo['com-56-25']({
             TARGET: target_name,
             PLAYER: player_name,
@@ -8055,7 +8054,7 @@ class KojoK3 extends KojoBase {
             EraChara.get(target).talent.get(76)) &&
           EraChara.get(target).param.get(5) >= PALAMLV[4]
         ) {
-          // 与上一段同型（#600）
+          // 与上一段同型
           const excited =
             EraChara.get(target).tequip.get(11) ||
             EraChara.get(target).tequip.get(13) ||
@@ -8738,7 +8737,7 @@ class KojoK3 extends KojoBase {
 }
 
 /**
- * 兼容导出（#861）：口上测试直调本函数驱动头部检查与指令分支。
+ * 兼容导出：口上测试直调本函数驱动头部检查与指令分支。
  * 与工厂入口同一条路径：基类模板方法 → header_checks → select_com。
  * 适配器不是口上本体——指令口上的接线由工厂的 run_select_com 完成。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -8746,8 +8745,8 @@ class KojoK3 extends KojoBase {
  */
 const kojo_message_com_3 = async (rand) => new KojoK3(3).kojo_message_com(rand);
 
-// 模块装载即登记口上类（#859 起这是本模块唯一的启动副作用：分发按键查工厂，
-// 事件接线在 kojo-system.js 一处完成）。
+// 模块装载即登记口上类（这是本模块唯一的启动副作用：分发按键查工厂
+// 事件接线在 kojo-system.js 一处完成。
 register_kojo(3, KojoK3);
 
 module.exports = {

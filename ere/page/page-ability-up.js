@@ -1,8 +1,8 @@
 /**
- * @file 能力值提升：ability_up 与 ability_up_core（issue #397 / N13 段 3）。
+ * @file 能力值提升：ability_up 与 ability_up_core（段 3）。
  *
- * 调用点（这张工单接入）：page/page-shop.js 的 usershop [105] 分支（选中后
- * 复核出售资格）、page/page-chara-info.js 的 CHARA_INFO_INDIVIDUAL CASE 10
+ * 调用点：page/page-shop.js 的 usershop [105] 分支（选中后
+ * 确认出售资格、page/page-chara-info.js 的 CHARA_INFO_INDIVIDUAL CASE 10
  * （只调 CORE）。
  *
  * 实现说明（取舍点均注明依据）：
@@ -11,14 +11,14 @@
  *    LIST_POS / PREV_PAGE / PREV_LIST_POS / PREV_MODE 四个全局，把扫描
  *    起点喂给列表函数。前三个在 ere 侧失去意义：列表函数改按命中序号开窗
  *    （page-life-list.js 文件头第 7 条——扫描起点+计数窗在按值传递下根本
- *    翻不动页），LIST_POS 不再是列表函数的入参。保留下来的可观察行为只有
+ *    翻不动页，LIST_POS 不再是列表函数的入参。保留下来的可观察行为只有
  *    「菜单档变了就把页码归零」（PREV_MODE 因此按模块级变量保留，跨调用
- *    比较才有意义；source-check.js 的 down_map 同款先例）。
+ *    比较才有意义；source-check.js 的 down_map 同款先例。
  *
  * 2. **CORE 返回后重跑选人**：ability_up_core 返回后回到本函数头重跑，
  *    局部变量回初值（SELECT_MENU = 998 等），跨调用的页码缓存不回退。
  *    用带标签的外层循环实现（内层是菜单循环、最内层是输入循环，三层
- *    分别承担重跑、回菜单、原地重输）。
+ *    分别承担重跑、回菜单、原地重输。
  *
  * 3. **读键提示与局部重绘**：print 并等待按键的提示按项目既有约定显式
  *    组合 `era.print + era.waitAnyKey`；「清掉刚画的几行重画」的局部重绘
@@ -28,7 +28,7 @@
  * 4. **字体设置不绘制**：按钮标题的粗体/黑体切换没有输出 API 参数可用
  *    （引擎渲染层固定字体），忽略。
  *
- * 5. **能力分支的分发**：升级规则本体自 #464-#466 起全部实现
+ * 5. **能力分支的分发**：升级规则本体自-全部实现
  *    （juel-check.js 的 ABLUP_HANDLERS），本文件的分发与之共用同一张表；
  *    各支的部位/能力名注释见 ability_up_core 内的分发处。
  */
@@ -56,7 +56,7 @@ const { check_sellassiable } = require('#/system/stronghold/sale');
 const { yokubo_up_check } = require('#/system/train/ability-check');
 const { ABLUP_HANDLERS, HANDLER_QUIET } = require('#/system/train/juel-check');
 const { chara_name } = require('#/utils/callname-utils');
-const { NBSP, pad_display, pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
+const { NBSP, pad_display, pad_left } = require('#/utils/display-width'); // 对齐补位 NBSP 化
 const { print_button_grid } = require('#/utils/button-grid');
 
 /** 勇者一览的每页行数 */
@@ -83,7 +83,7 @@ const PAGE_NEXT_KEY = 1001;
  */
 let prev_mode = 0;
 
-/** CFLAG 读数缺省处理（#13：未声明下标 undefined → 0） */
+/** CFLAG 读数缺省处理（未声明下标 undefined → 0）*/
 function cflag(cid, idx) {
   return EraChara.get(cid).cflag.get(idx) || 0;
 }
@@ -102,7 +102,7 @@ function draw_menu_header() {
   menu_button('奴隶一览', MENU_SLAVE, dim, dim); // （▌ 前缀由 menu_button 拼接）
   menu_button('勇者一览', MENU_ENEMY, dim, dim);
   // 按钮自成一行（见 CONTEXT.md「输出 API 的排版与对齐」）；实测输出里
-  // 按钮行与随后的分割线逐行相邻，故这里不补空行（#562）
+  // 按钮行与随后的分割线逐行相邻，故这里不补空行
   era.drawLine(); // 分割线
   era.print('要提高谁的能力值？');
   era.drawLine(); // 分割线
@@ -113,7 +113,7 @@ function draw_menu_header() {
  *
  * 不再补空行凑页高：换屏后画面是滚动视图，页脚紧接列表末行即可（原实现
  * 按 `REPEAT (NUM_PAGE - L_LCOUNT)` 补到固定页高，那是字符终端里把页脚
- * 钉在屏幕底部的手法，在这里只是一串无内容的空行）。
+ * 钉在屏幕底部的手法，在这里只是一串无内容的空行。
  *
  * @param {number} select_menu 菜单档（997/998）
  * @param {number} no_page 页码
@@ -137,7 +137,7 @@ function draw_list(select_menu, no_page) {
     max_page = max_page_salave(page_size) - 1;
     // 魔王行——名字字段宽 12、随后 8 空格、等级右对齐宽 4，与
     // page-life-list 的表头同款（表头是名字最大宽 + 8 的动态宽，这里是
-    // 字面量 12）
+    // 字面量 12
     print_row(
       0,
       [
@@ -236,7 +236,7 @@ async function ability_up() {
         if (result < 0 || !era.getAddedCharacters().includes(result)) {
           // 范围外。检查的是「ID 是否已加入」而非编号上限：编号空间是
           // 角色 ID，未加入的 ID 等同于「不存在的人」，与越界同路。
-          // 这一支**可达**（#953 判定，原文说「列表按钮即输入集」不准确）：
+          // 这一支**可达**（判定，原文说「列表按钮即输入集」不准确）
           // 下面的两道守卫 `continue` 回本输入循环时并不重画列表，而引擎在
           // 每次成功回传后清空白名单（rule = []），所以那一轮的输入是自由
           // 输入，typed 一个列表外的编号就落在这里
@@ -269,7 +269,7 @@ async function ability_up() {
  * 单个角色的能力提升输入循环。
  *
  * 本函数运行期间 era_flag.target 指向被提升的角色（show_info_exp /
- * show_juel 读它），退出前还原。
+ * show_juel 读它，退出前还原。
  *
  * @param {number} arg 角色 ID
  * @returns {Promise<number>} 0（[999] 结束支）；其余输入在循环内消化
@@ -290,16 +290,16 @@ async function ability_up_core(arg) {
 
     const result = await era.input();
     // 回显之后的行数：999 出口的两项检查有没有播报以它为准（回显也算
-    // 输出，无条件等键会让检查未触发的路径多按一次键）
+    // 输出，无条件等键会让检查未触发的路径多按一次键
     const echo_rows = era.getLineCount();
 
     // 各能力分支（阴蒂感觉 0 / 乳房感觉 1 / 私处感觉 2 / 肛门感觉 3 /
     // 局部感覚 4 / 顺从 10 / 欲望 11 / 技巧 12 / 侍奉技术 13 / 性交技术 14 /
     // 话术 15 / 侍奉精神 16 / 露出癖 17 / 抖S气质 20 / 抖M气质 21 / 百合气质
     // 22 / ホモっ気 23 / 性交中毒 30 / 自慰中毒 31 / 精液中毒 32 / 百合中毒 33 /
-    // 卖淫中毒 37 / 兽奸中毒 39 / 局部中毒 40 / 反抗刻印 99 / 100）
+    // 卖淫中毒 37 / 兽奸中毒 39 / 局部中毒 40 / 反抗刻印 99 / 100
     if (result in ABLUP_HANDLERS) {
-      const handler_ret = await ABLUP_HANDLERS[result](arg); // issue #464
+      const handler_ret = await ABLUP_HANDLERS[result](arg);
       // 放弃支（HANDLER_QUIET）最后一次动作是输入：回显已把分支画面全部
       // 确认，其后没有新输出——再等键会真等一次，玩家多按键，跳过。其余
       // 分支至少有一行未读的自己画面（成功播报 / 分支菜单）在重画本屏前经
@@ -309,16 +309,13 @@ async function ability_up_core(arg) {
       }
       continue;
     }
-    // 菜单按钮的编号与 ABLUP_HANDLERS 的键一一对应（#464-#466 全部实现），
-    // 未实现时的回落分支已随占位机制一并删除（#638）：其余输入落到链尾重绘
+    // 菜单按钮的编号与 ABLUP_HANDLERS 的键一一对应（-全部实现）
 
     if (result === BACK_KEY) {
-      // 结束：欲情变化检查 → 出售资格复核 → 还原调教目标
       // 商店内、非调教期调用，tflag 桶不存在——见 ability-check.js 文件头
       // 「TFLAG:25 的调教外通道」节
       yokubo_up_check(era_flag.target, { in_train: false });
       await check_sellassiable(era_flag.target);
-      // 欲情变化与出售资格复核的播报在回菜单前经按键确认（ADR-0009）；
       // 两项检查都未触发时不打印，不等键
       await confirm_output_since(echo_rows);
       era_flag.target = previous_target;

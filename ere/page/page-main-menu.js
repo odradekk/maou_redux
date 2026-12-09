@@ -1,21 +1,20 @@
 /**
  * @file 据点主菜单（菜单骨架：状态行 + 六个功能入口 + 四个子面板 + 指令面板）。
  *
- * 这张工单（#23）范围：状态行（读真实变量）、六个功能入口（能显示、能
- * 点选；点选的分发已落 #24）、防御性修正（照实移植）。#395 补全指令面板
+ * 范围：状态行（读真实变量）、六个功能入口（能显示、能
+ * 点选；点选的分发已落）、防御性修正（实实现。补全指令面板
  * 的渲染（[100]-[888]，分发本体在 page-shop.js 的 usershop）与两个内容
  * 子面板（draw_have_items/draw_have_traps）。作用域外，仍留注释：BGM 段
- * 自 #69 起接通（见 draw_main_menu 首段）、调教目标名/助手名按钮与生命条
- * （随角色数据工单）。
+ * 接通（draw_main_menu 首段）、调教目标名/助手名按钮与生命条
  *
- * #73 起排版助手集中到 page/components/menu-button.js（两条 UI 结论的
- * 唯一权威落点）。#723 起主菜单每轮「换屏 + 绘制」（ADR-0009，换屏入口
- * utils/screen-change.js）；随 #724 删除画面组件，本文件只保留
+ * 排版助手集中到 page/components/menu-button.js（两条 UI 结论的
+ * 唯一权威落点）。主菜单每轮「换屏 + 绘制」（ADR-0009，换屏入口
+ * utils/screen-change.js；随 画面组件，本文件只保留
  * 绘制函数，清屏与重画节奏由调用方（page-shop.js 的商店轮）掌握。
  *
- * #866 起主菜单的绘制与分发共用本文件的菜单项表 MAIN_MENU_ITEMS：可用性
+ * 主菜单的绘制与分发共用本文件的菜单项表 MAIN_MENU_ITEMS：可用性
  * 条件只写在表里一处，各入口的处理函数也在表里（此前 26 个魔数分支在
- * page-shop.js 的 usershop）。#867 起 [107] 购物把控制权交给商店循环
+ * page-shop.js 的 usershop。 [107] 购物把控制权交给商店循环
  * （page/page-shop-loop.js），由它自己收店内输入；商店轮仍只做菜单分派与
  * 阶层按钮。
  */
@@ -51,7 +50,7 @@ const { secret_labo } = require('#/page/page-shop-labo');
 const era_flag = require('#/era-utils/era-flag');
 const era_audio = require('#/era-utils/era-audio');
 const era_exflag = require('#/era-utils/era-exflag');
-const { NBSP, pad_display } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
+const { NBSP, pad_display } = require('#/utils/display-width'); // 对齐补位 NBSP 化
 const { print_button_grid } = require('#/utils/button-grid');
 const { item_of } = require('#/utils/item-of');
 const { FULL_WIDTH_SPACE } = require('#/data/page-const');
@@ -61,7 +60,7 @@ const {
   FACILITY_NAME_FALLBACK,
 } = require('#/data/facility-const');
 
-/** FLAG:36 → 子面板绘制函数（其余值回落物品/技能；#395 四支全部真身） */
+/** FLAG:36 → 子面板绘制函数（其余值回落物品/技能；四支全部真身）*/
 function draw_panel(active_panel) {
   if (active_panel === 1) {
     draw_have_traps();
@@ -78,16 +77,16 @@ function draw_panel(active_panel) {
   draw_have_items();
 }
 
-// menu_button 自 #73 起集中到 page/components/menu-button.js（本文件原是
-// 它的唯一发明方；近似依据与两条 UI 结论的说明都在那边）。
+// menu_button 集中到 page/components/menu-button.js（本文件原是
+// 它的唯一发明方；近似依据与两条 UI 结论的说明都在那边。
 
 /**
  * 指针越界钳制：主菜单绘制与 EVENTSHOP 链共用的防错处理。
  *
- * 判断条件按 ID 语义移植：ere 侧角色寻址一律用角色 ID（cflag 寻址、
- * 分发注册表同此，#21），「越界」即「不在已加入列表」——序号世界里
+ * 判断条件按 ID 语义实现：ere 侧角色寻址一律用角色 ID（cflag 寻址、
+ * 分发注册表同此，「越界」即「不在已加入列表」——序号世界里
  * 「> 角色数 - 1」与它等价，ID 世界里后者才正确（如已加入 [0,31] 时
- * ID 31 合法而 31 > 角色数 - 1 会误杀）。-1（未选中）不在列表里，落进
+ * ID 31 合法而 31 > 角色数 - 1 会误杀）。-1（未选中不在列表里，落进
  * 重置分支也只是 -1 → -1 的空操作，与「只钳上界」的行为一致。
  */
 function reset_out_of_range_pointers() {
@@ -107,7 +106,7 @@ function reset_out_of_range_pointers() {
  * 或所指角色处于不可选中态（CFLAG:x:1 != 0）时重置。对已知缺陷的保底
  * 处理，逐项保留。
  *
- * 角色静态表迁移（#35）完成前实机加不进任何角色，本函数在实机路径上恒把
+ * 角色静态表迁移完成前实机加不进任何角色，本函数在实机路径上恒把
  * 指针钳回 -1——这是预期，勿为看到效果伪造角色。
  */
 function apply_bug_guards() {
@@ -118,7 +117,7 @@ function apply_bug_guards() {
   }
   // TARGET >= 1 且 CFLAG:TARGET:1 != 0 → TARGET = -1（CFLAG:x:1 的
   // 1 = 不可选中态；角色 0 是魔王，不在其列。读未声明序号得 undefined，
-  // 包装层风格 || 0 处理缺值，#13）
+  // 包装层风格 || 0 处理缺值
   if (
     era_flag.target >= 1 &&
     (EraChara.get(era_flag.target).cflag.get(1) || 0) !== 0
@@ -138,11 +137,11 @@ function apply_bug_guards() {
  * A：可选的奴隶数（主菜单 A/B 计数段之 A）。
  *
  * 判断条件：已加入角色中 CFLAG:x:1 == 0（未占用）且 x != 0（排除魔王
- * 自己）的计数。渲染指令面板前算出，[100]/[496]/[497] 的可用性条件也读
+ * 自己的计数。渲染指令面板前算出，[100]/[496]/[497] 的可用性条件也读
  * 它；渲染与分发两次求值之间无写入路径，分发时重算等价。
  *
- * ere 侧按角色 ID 寻址（#21），计数语义不变。B（CFLAG:x:0 > 0 的已调教
- * 计数）由下方 [106] 贩卖奴隶入口消费。
+ * ere 侧按角色 ID 寻址，计数语义不变。B（CFLAG:x:0 > 0 的已调教
+ * 计数由下方 [106] 贩卖奴隶入口消费。
  *
  * @returns {number}
  */
@@ -155,13 +154,13 @@ function count_selectable_slaves() {
 
 /**
  * 状态行：顶部双线 + 一行右对齐粗体的年月日/时段/所持金。
- * 数值全部读真实变量（包装层，#23 验收）。第 N 年的 N = DAY/365 的整数
+ * 数值全部读真实变量。第 N 年的 N = DAY/365 的整数
  * 除法（DAY 非负 → Math.floor 等价）；「第 N 日」显示 DAY+1。
  */
 function draw_status_line() {
   // 顶部双线（全宽 ═）。引擎 drawLine 的 content 是分隔线中央的标签
-  // 文字、不是线型字符（app.asar 实证：el-divider 的 border-style 只有
-  // solid/dashed），故以 isSolid 近似双线、默认虚线近似单线；逐字比对归 #9。
+  // 文字、不是线型字符（app.asar：el-divider 的 border-style 只有
+  // solid/dashed，故以 isSolid 近似双线、默认虚线近似单线；逐字比对归。
   era.drawLine({ isSolid: true });
 
   era.setAlign('right'); // 仅本行右对齐
@@ -174,7 +173,7 @@ function draw_status_line() {
     },
   ];
   // DAY:2 == 15 → 追加黄色《满月》（'yellow' 是合法 CSS 颜色名，文本
-  // 片段的 color 直通 span 样式，app.asar 实证）
+  // 片段的 color 直通 span 样式，app.asar
   if (era_flag.date === 15) {
     fragments.push({
       content: '《满月》',
@@ -203,7 +202,7 @@ function dim_slot() {
 
 /** FLAG:36 信息面板选择（0=物品/技能、1=持有陷阱、4=地城概况、5=地城日常） */
 function active_panel() {
-  // 未声明读值 undefined → || 0 处理缺值（#13）
+  // 未声明读值 undefined → || 0 处理缺值
   return era_flag.display_mode || 0;
 }
 
@@ -219,12 +218,12 @@ function count_sellable_slaves() {
 }
 
 /**
- * 主菜单项表（#866）：绘制与分发共用这一份。
+ * 主菜单项表：绘制与分发共用这一份。
  *
  * id 是玩家记熟的快捷键，也是引擎 showAcc 拼在按钮正文前的编号——编号与
  * 表序都不为排版调整（表序即绘制序，改编号等于让玩家记住的按键失灵）。
  *
- * - label：按钮正文，不带 [编号] 前缀（引擎自己拼，PR #30）；可以是函数
+ * - label：按钮正文，不带 [编号] 前缀（引擎自己拼）；可以是函数
  *   （正文随世界状态变，如 [102] 的地下城/场子）。
  * - enabled：可用性条件，省略即恒可用。为假时指令面板画灰色 [---] 占位格
  *   （不可点、仍占一格），分发也不认这个编号——条件只写在表里这一处。
@@ -232,7 +231,6 @@ function count_sellable_slaves() {
  *   在 A == 0 时照样画得出来（原版如此），只是点了没反应。
  * - run：处理函数，转场目标（STATE 取值）由分发上抛，其余返回值留在分发层。
  * - place：'target' 第一行、'tab' 第二行、省略即指令面板、'hidden' 尚无
- *   按钮（名字按钮随角色数据工单，分发已通）。
  */
 const MAIN_MENU_ITEMS = [
   // —— 第一行：调教目标 / 助手（两枚同行，暗 = 未选中：-1 未选中、0 是魔王）——
@@ -255,7 +253,7 @@ const MAIN_MENU_ITEMS = [
   },
 
   // —— 第二行：四个信息面板切换钮（四枚同行，暗 = 当前面板不是它）——
-  // 只写 FLAG:36、重绘即反馈，不叠占位文本（#24 派单核实事实 #2）
+  // 只写 FLAG:36、重绘即反馈，不叠占位文本（派单核实事实）
   {
     id: 500,
     place: 'tab',
@@ -293,7 +291,7 @@ const MAIN_MENU_ITEMS = [
     },
   },
 
-  // —— 指令面板：18 项每行 3 列（原版 PRINTLCD 每 3 个换行，#717 恢复）——
+  // —— 指令面板：18 项每行 3 列（原版 PRINTLCD 每 3 个换行，恢复）——
   // [100] 调教：没有这枚按钮，调教入口在实机上根本不存在——select_target
   // 只能经 [496] 选人、选完仍回主菜单，玩家无从进入调教（实机撞见）。
   {
@@ -315,7 +313,7 @@ const MAIN_MENU_ITEMS = [
     },
   },
   // [102] 地下城 / 场子：无条件渲染，条件只切换文案（FLAG:502 的 2D 模式
-  // 设定一问随 #181 H12，当前恒 0）
+  // 设定一问，当前恒 0
   {
     id: 102,
     label: () => ((era_flag.map_2d_mode || 0) === 0 ? '地下城' : '场子'),
@@ -348,9 +346,9 @@ const MAIN_MENU_ITEMS = [
     enabled: () => count_sellable_slaves() > 0,
     run: () => chara_sale(),
   },
-  // [107] 购物：进道具店（商店自 #867 起是独立循环——店内输入、切店与
-  // 退出都在 page/page-shop-loop.js 里，本项只负责把控制权交过去）。无条件
-  // 渲染——没有这枚按钮，道具商店在实机上进不去（同 [200]/[300] 的 #137 教训）
+  // [107] 购物：进道具店（商店是独立循环——店内输入、切店与
+  // 退出都在 page/page-shop-loop.js 里，本项只负责把控制权交过去。无条件
+  // 渲染——没有这枚按钮，道具商店在实机上进不去（同 [200]/[300] 的教训）
   {
     id: 107,
     label: '购物',
@@ -369,14 +367,14 @@ const MAIN_MENU_ITEMS = [
     },
   },
   // [109] 侵略：出兵成功才转场 TURNEND。没有这枚按钮，整条侵略线在实机上
-  // 入口不存在——引擎的 input() 只收已打印按钮的快捷键，键入 109 一律
-  // 「输入不合法」（#129 实机撞见）
+  // 入口不存在——引擎的 input 只收已打印按钮的快捷键，键入 109 一律
+  // 「输入不合法」（实机撞见）
   {
     id: 109,
     label: '侵略',
     run: async () => {
       // 返回 1 才 BEGIN TURNEND；结局选退出时 invasion 给的是回标题的
-      // 转场目标（#852），先上抛再判 1
+      // 转场目标，先上抛再判 1
       const invaded = await invasion();
       if (is_state(invaded)) {
         return invaded;
@@ -403,7 +401,7 @@ const MAIN_MENU_ITEMS = [
     run: () => infrastructure(count_selectable_slaves()),
   },
   // [120] 召唤：原版「卡拉启动！== 1」的内联卡拉入队事件用 SAVEDATA 自定义
-  // 变量，ere 侧无落点（恒非 1，不移植）；只剩满员判定
+  // 变量，ere 侧无落点（恒非 1，不实现）；只剩满员判定
   {
     id: 120,
     label: '召唤',
@@ -420,7 +418,7 @@ const MAIN_MENU_ITEMS = [
     },
   },
   // [200] 保存 / [300] 读取：缺了这两枚，据点侧存读档入口在实机上不存在
-  // （引擎只送达已打印按钮的快捷键，#136 勘误移交 #137）——存读档是菜单
+  // ——存读档是菜单
   // 中枢功能，按钮与分发一起实现
   {
     id: 200,
@@ -432,7 +430,7 @@ const MAIN_MENU_ITEMS = [
     label: '读取',
     run: () => load_game(),
   },
-  // [777] 设定：[463] 起为真身（config_menu 全量移植）
+  // [777] 设定：[463] 起为真身（config_menu 全量实现）
   {
     id: 777,
     label: '设定',
@@ -446,8 +444,7 @@ const MAIN_MENU_ITEMS = [
     run: () => maounet(),
   },
 
-  // —— 名字按钮：分发已通，按钮本体随角色数据工单（#35 前实机无角色可显示，
-  // 正文取角色呼名，承载见 #5 已决的 callname）——
+  // 正文取角色呼名，承载 已决的 callname——
   {
     id: 498,
     place: 'hidden',
@@ -478,7 +475,7 @@ function item_label(item) {
 }
 
 /**
- * [100] 调教：选目标与助手后转场 TRAIN（#44 接通）。
+ * [100] 调教：选目标与助手后转场 TRAIN（接通）。
  *
  * 目标未选先选目标（选择页的「其它」支会转去怪物玩弄，转场目标原样上抛）；
  * 助手未选且存在候选时再选助手（单奴隶路径没有候选，跳过）；育儿室的魔王
@@ -499,7 +496,7 @@ async function run_train() {
   }
   // 助手选择循环：候选计数——CFLAG:x:0 == 2（助手役）且 x != 0 且
   // CFLAG:x:1 == 0（未占用）且 x != TARGET。无候选（单奴隶路径）→
-  // 跳过 select_assi()；TARGET == ASSI 时助手作废、回循环头重查
+  // 跳过 select_assi；TARGET == ASSI 时助手作废、回循环头重查
   //（continue 跳过尾检查，等价于直接跳回循环标签）
   let select_assi_loop = true;
   while (select_assi_loop) {
@@ -522,13 +519,13 @@ async function run_train() {
         }
       }
       // ASSI == 0 时置 -1（select_assi 的两个真实分支恒把 ASSI 置为 -1 或
-      // 有效 ID，此处是防御性缺省处理，结构保留）
+      // 有效 ID，此处是防御性缺省处理，结构保留
       if (era_flag.assi === 0) {
         era_flag.assi = -1;
       }
       // 测试覆盖备注：这里的 TARGET === ASSI 在当前过滤链下结构性不可达——
       // assi_candidates 的筛选式与 is_assistable（page-select-target.js）
-      // 都显式排除 cid === TARGET，真实 select_assi() 选中结果不可能等于
+      // 都显式排除 cid === TARGET，真实 select_assi 选中结果不可能等于
       // TARGET；未调用时（0 个候选）ASSI 维持在进块前的 <= 0，TARGET 此时恒
       // >= 1，也不相等。下方循环尾检查用的是同一判断条件，但它可在 ASSI
       // 预先已为有效值且恰好等于 TARGET 时命中（跳过本块直接进这），这一处
@@ -551,8 +548,8 @@ async function run_train() {
     await era.waitAnyKey(); // 报文后等一键
     return undefined;
   }
-  // TARGET >= 1 且 TARGET != ASSI → BEGIN TRAIN（#44 接通：转场目标逐层
-  // 上抛，主循环进 TRAIN 状态——train-loop.js）
+  // TARGET >= 1 且 TARGET != ASSI → BEGIN TRAIN（接通：转场目标逐层
+  // 上抛，主循环进 TRAIN 状态——train-loop.js
   if (era_flag.target >= 1 && era_flag.target !== era_flag.assi) {
     return begin(STATE.TRAIN);
   }
@@ -584,12 +581,12 @@ function draw_menu_row(place, per_line) {
 }
 
 /**
- * 主菜单分发：按编号找到表里的菜单项并执行（与绘制同源，#866）。
+ * 主菜单分发：按编号找到表里的菜单项并执行（绘制同源）。
  *
  * 编号不在表里、或该项当前不可用时与改动前一样落空——调用方回循环重绘，
  * 不提示、不报错。
  *
- * @param {number} result 玩家输入（era.input() 的返回值）
+ * @param {number} result 玩家输入（era.input 的返回值）
  * @returns {Promise<string|undefined>} 转场目标；不进转场返回 undefined
  */
 async function dispatch_menu_item(result) {
@@ -605,16 +602,16 @@ async function dispatch_menu_item(result) {
 /**
  * 绘制据点主菜单。
  *
- * 本函数只输出、不清屏，整屏清空归调用方的换屏（#723 起 page-shop.js 的
- * show_shop 每轮 change_screen 后调到这里，ADR-0009）。重绘只发生在玩家
+ * 本函数只输出、不清屏，整屏清空归调用方的换屏（page-shop.js 的
+ * show_shop 每轮 change_screen 后调到这里，ADR-0009。重绘只发生在玩家
  * 交互之后——调用点在 page-shop.js 的商店轮。逐行重绘抑制（防闪烁用）
  * 在 ere 无对应语义，不镜像。
  */
 function draw_main_menu() {
-  // BGM 自 #69 起接通：背景音乐开关 == 1 → playMusic('据点2.mp3')
+  // BGM 接通：背景音乐开关 == 1 → playMusic('据点2.mp3')
   // （注册名即文件名，res/sound/sound.csv）。开关/音量落扩展普通表
   // yml/Audio.yml（ere/era-utils/era-audio.js；引擎侧 data 桶与存清语义
-  // 见该表头注）。音量无引擎等价物（playMusic 只有 loop/fade）。循环播放
+  // 见该表头注）。音量无引擎等价物（playMusic 只有 loop/fade。循环播放
   // → 显式 loop。开关无声明默认值（新档读 0 = 不播）——开关目前在游戏内
   // 没有写点（待设定界面补上）。资源未启用时 playMusic 静默返回 false，
   // 主菜单照常渲染。
@@ -629,25 +626,22 @@ function draw_main_menu() {
   era.drawLine();
 
   // 第一组入口：调教目标（496）/ 助手（497），两枚同行（原版 MENU_BUTTON
-  // 间以定宽空格隔开打在同一行，#717 恢复同行）。调暗 = 未选中（-1 未
-  // 选中、0 是魔王，都算未选中）。
+  // 间以定宽空格隔开打在同一行，恢复同行）。调暗 = 未选中（-1 未
+  // 选中、0 是魔王，都算未选中。
   draw_menu_row('target', 2);
 
   // 调教目标名/助手名按钮（498/499，点进各自状态画面，正文取角色呼名）
-  // 与生命条（life_bar/vital_bar）：随角色数据工单实现（#35 前实机无角色
-  // 可显示，这张工单留空；呼名的承载见 #5 已决的 callname）。
 
   // 分隔线
   era.drawLine();
 
   // 第二组入口：四个信息面板切换钮（500/501/504/505），四枚同行（原版
-  // 同打一行，#717 恢复）。暗 = 当前面板不是它（FLAG:36）。
+  // 同打一行，恢复）。暗 = 当前面板不是它（FLAG:36。
   draw_menu_row('tab', 4);
 
   // 四个子面板的分发（FLAG:36 → 专用函数，其余值 → 物品/技能）。
-  // 四支自 #180/#395 起全部真身（draw_panel 内分发）：地城概况/地城日常
-  // 随 #180，物品/技能（draw_have_items）与持有陷阱（draw_have_traps）
-  // 随这张工单。
+  // 四支自/全部真身（draw_panel 内分发）：地城概况/地城日常
+  //物品/技能（draw_have_items）与持有陷阱（draw_have_traps）
   draw_panel(active_panel());
 
   // 分隔线 + 指令面板标题（▌Commands，粗体）
@@ -656,9 +650,9 @@ function draw_main_menu() {
   era.print([{ content: `${FULL_WIDTH_SPACE}▌Commands`, fontWeight: 'bold' }]);
 
   // 指令面板 18 项（[100]-[111]、[120]、[199]、[200]、[300]、[777]、[888]）
-  // 按每行 3 列排（原版 PRINTLCD 每 3 个换行，#717 恢复）；不可用项以
+  // 按每行 3 列排（原版 PRINTLCD 每 3 个换行，恢复）；不可用项以
   // 灰色 [---] 文本格占位、仍占一格，各列对齐不因可用性漂移——成员与
-  // 可用性都取自 MAIN_MENU_ITEMS（#866 起绘制与分发同源）。
+  // 可用性都取自 MAIN_MENU_ITEMS（绘制与分发同源）。
   print_button_grid(
     items_of('command').map((item) =>
       is_enabled(item) ? [item.id, item_label(item)] : dim_slot(),
@@ -677,14 +671,14 @@ function item_name(id) {
 
 /**
  * 5 列一行的道具网格步进（draw_have_items 两段 + draw_have_traps 一段
- * 共用，结构相同，仅遍历的 id 范围不同）。
+ * 共用，结构相同，仅遍历的 id 范围不同。
  * 持有数 > 0 才占列；列数到 5 时先补一个全角空格（FULL_WIDTH_SPACE）
  * 换行，再继续本次判定——即使本格是空位也会触发换行（判断条件在遍历
- * 前置检查，不在打印之后）。
+ * 前置检查，不在打印之后。
  *
  * @param {{ line: string, column: number }} state 跨调用累积的当前行文本
  *   与已占列数（调用方在段边界处自行决定是否清空——draw_have_items 的
- *   item91 特例会带着未清空的 line 进入第二段，见该函数头注）
+ *   item91 特例会带着未清空的 line 进入第二段，见该函数头注
  * @param {number} id 道具 ID
  */
 function append_item_slot(state, id) {
@@ -705,17 +699,17 @@ function append_item_slot(state, id) {
 }
 
 /**
- * draw_have_items（#395 起真身）：物品/技能面板（FLAG:36 == 0）。
+ * draw_have_items（真身）：物品/技能面板（FLAG:36 == 0）。
  *
  * 头行：技巧 Lv（ABL:MASTER:12）+ 所持知识四枚标签
  * （TALENT:MASTER:55/325/327/328，对应调合/魔界/淫魔/魔虫）。几项内容在
  * 同一输出行上、一次 print 拼出（不逐项换行）。
  *
- * 旧道具枚举段整段是注释态（死码），不移植。
+ * 旧道具枚举段整段是注释态（死码），不实现。
  *
  * 两段 5 列网格（ids 0-58 与 ids 300-339）+ 装饰的戒指（item 91）特例：
  * 戒指文本不换行，与第二网格的首个道具共享同一输出行（无戒指时该行就是
- * 第二网格自己的首行）。append_item_slot 维护跨段共享的 { line, column }
+ * 第二网格自己的首行。append_item_slot 维护跨段共享的 { line, column }
  * 累积态，保留这个接续关系（戒指文本与第二网格首行共享同一显示行）。
  */
 function draw_have_items() {
@@ -751,9 +745,9 @@ function draw_have_items() {
 }
 
 /**
- * draw_have_traps（#395 起真身）：持有陷阱面板（FLAG:36 == 1）。无头行，
+ * draw_have_traps（真身）：持有陷阱面板（FLAG:36 == 1）。无头行
  * 单一 5 列网格（ids 59-89，与 draw_have_items 同构，见 append_item_slot
- * 文件头）。
+ * 文件头。
  */
 function draw_have_traps() {
   const state = { line: '', column: 0 };
@@ -768,12 +762,12 @@ function draw_have_traps() {
  *
  * 头行读数（迷宫 Lv / 陷阱 Lv / 勇者初期 Lv）+ 逐层的部下/勇者/迎击/设施
  * 一览（每层一枚 [520+n] 按钮，usershop 的 521-530 分支 → show_floor
- * 阶层信息，#548 起真身）
+ * 阶层信息，真身
  * + 尾部统计行。
  *
  * 计数桶用局部数组承载；隔层的两枚按钮排版归一为每层一枚——快捷键
  * 集合不变（521-530 全覆盖）；等宽字体与定宽填充不镜像（showAcc 折叠
- * 正文空白，PR #30）。
+ * 正文空白。
  *
  * @returns {void}
  */
@@ -826,7 +820,7 @@ function draw_dungeon_overview() {
     if (floor !== 10) {
       // 阶层按钮（[520+n]，usershop → show_floor 的阶层信息入口）
       era.printButton(`第${floor}阶层：`, floor + 520);
-      // 部下 N 只, 勇者：N 人, 迎击：N 人
+      // 部下 N 只,勇者：N 人,迎击：N 人
       const hero_count = temp[floor];
       const interceptor_count = temp[floor + 10];
       const fragments = [
@@ -866,7 +860,7 @@ function draw_dungeon_overview() {
 /**
  * draw_dungeon_daily：地城日常信息面板（FLAG:36 == 5）。
  * 威望值（EX_FLAG:99，钳上界 100）与五档评语；尾部接 display_dungeon_daily
- * （#179 起真身——page/page-dungeon-daily.js）。
+ * （真身——page/page-dungeon-daily.js）。
  *
  * @returns {void}
  */
@@ -890,7 +884,6 @@ function draw_dungeon_daily() {
     grade = '【广受爱戴】';
   }
   era.print(`${FULL_WIDTH_SPACE}威望值：${prestige} ${grade}`);
-  // display_dungeon_daily()——#179（H10）起真身
   //（page/page-dungeon-daily.js；随机的三次消费见该文件头）
   display_dungeon_daily();
 }

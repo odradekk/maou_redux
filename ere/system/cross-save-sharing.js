@@ -2,7 +2,7 @@
  * @file 跨存档勇者通信。
  *
  * 通信勇者记录在引擎里没有逐条的表可用（GLOBALS 表名在 EraElectron 5.0.0
- * 已废弃），故把 100 条记录以 JSON 数组存入 global:100；数组元素是下划线与
+ * 已废弃，故把 100 条记录以 JSON 数组存入 global:100；数组元素是下划线与
  * 斜线分隔的串，后续 CHARA_MAKE_INPORT 可以逐字段消费。
  */
 
@@ -22,16 +22,16 @@ const SHARE_SLOT_LAST = 1019;
 
 /**
  * 导出菜单的两个固定编号（「决定 / 取消」两项）。
- * **#593 起不沿用 [99]/[100] 的选点**，改选 998/999：
+ * **不沿用 [99]/[100] 的选点**，改选 998/999
  *   - 候选行以**角色 ID** 作快捷键（export_menu 的 printButton），而预设 100
- *     「怪物的女儿」能以 ID 100 加入（加入路径见 #586 的完成评论），
+ *     「怪物的女儿」能以 ID 100 加入（加入路径 的完成评论）
  *     `[100] 取消` 与 `if (result === 100) return 0` 会把这个角色吃掉；
  *   - 两个数都大于预设 ID 上界（当前 777，见 yml/Chara777.yml）、小于后代 ID
- *     段的起点 FIRST_CHILD_ID = 100000（chara-pregnancy.js；#560 的决定），
+ *     段的起点 FIRST_CHILD_ID = 100000（chara-pregnancy.js；的决定）
  *     与两类角色 ID 都不同段；
  *   - 999 同时是全库「返回/退出」类键的通行编号（page-chara-info.js、
  *     sale.js、chara-marriage.js、page-ability-up.js、
- *     page-chara-info-show.js 的 LIST_RETURN），998 与它相邻、同属列表页
+ *     page-chara-info-show.js 的 LIST_RETURN，998 与它相邻、同属列表页
  *     997-999 的固定编号带（page-chara-info.js）。
  * [99] 今天虽未与预设撞号，也一并移出预设区间——预设编号历来零散
  * 新增（150、201-211、223、777 都是后加的），留在区间内等于把它交给下一位
@@ -67,7 +67,7 @@ function set_roster(records) {
 
 /**
  * 读档（loadData）后的转场补齐：更新 LASTLOAD_NO，跑读档钩子（只有一个
- * 处理者，直接调用，见 ere/event/event-load.js），并把它的转场目标交给
+ * 处理者，直接调用，见 ere/event/event-load.js，并把它的转场目标交给
  * 外层状态机。特殊档不经过 page-save-load，必须在这里补齐。
  *
  * @param {number} slot 特殊档槽位
@@ -143,7 +143,7 @@ async function inport_b() {
  * 生成只含选中角色的 1000 号共享档，然后恢复操作档。
  * @param {number[]} selected 角色 ID（最多五名，不含魔王与敌人）
  * @param {string} team_name 队伍名
- * @param {() => number} [now] GETMILLISECOND 的等价来源
+ * @param { => number} [now] GETMILLISECOND 的等价来源
  * @returns {Promise<number|string>} 共享的人数；恢复操作档时 EVENTLOAD 链
  *   发起转场则为转场目标，调用方须原样上抛
  */
@@ -201,7 +201,7 @@ async function export_menu() {
       if ((await era.input()) === 0) {
         era.print('请输入队伍名');
         // 队伍名是自由文本，本轮没有打印按钮，默认（白名单为空）即自由输入；
-        // 没有空输入分支（输入值直接当作文本使用），按 #567「没有空输入分支的
+        // 没有空输入分支（输入值直接当作文本使用），「没有空输入分支的
         // 地方不动」保持原样：0 在这里仍是字面量文本，不走共享的空输入判断
         // ——例外理由见 ere/utils/input-text.js 文件头。
         const team_name = String(await era.input());
@@ -276,8 +276,8 @@ async function maounet() {
       `通信勇者登场时为等级1(现在:${era_flag.communication_hero_level_one & 1 ? 'ON' : 'OFF'})`,
       4,
     );
-    // 魔界银行的显示行属于 MOD/ 系列，整目录不移植（#542，#540 范围
-    // 决定 2）：其显示开关（EX_FLAG:9000 的位 0）默认关、默认态不打印该行，
+    // 魔界银行的显示行属于 MOD/ 系列，整目录不实现（范围
+    // 决定 2）：其显示开关（EX_FLAG:9000 的位 0默认关、默认态不打印该行，
     // 本函数也就不注册 [5]——输入层不会把 5 送进本函数。
     era.printButton('返回', 9);
     const result = await era.input();

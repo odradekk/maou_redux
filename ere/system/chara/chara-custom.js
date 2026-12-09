@@ -1,45 +1,42 @@
 /**
- * @file 角色创建入口与追加（issue #392，N8 段 2）。
+ * @file 角色创建入口与追加（段 2）。
  *
- * **调试面板不移植**：世界观调试用的面板，角色信息页原先留的 99 号调试入口
- * 已随 #638 删除。本文件因此不导出它。
+ * **调试面板不实现**：世界观调试用的面板，角色信息页原先留的 99 号调试入口
  *
- * 调用面（两条外部边，这张工单只做前者）：
  *   - `char_create(arg)` 是**跨域入口**：ere/page/page-shop-labo.js（研究所）
- *     的购买路径属于 #398（N14），届时经
+ *     的购买路径属于，届时经
  *     `require('#/system/chara/chara-custom').char_create` 接上；
  *   - `char_append(arg, mode)` 是本文件内部件（char_create 的下游）。
  *
  * char_create 的 arg 语义：
  *   0 = 付费定制（购买路径：列「勇者」与「精英」两段、定价、可取消），
  *   1 = 调试/免费（登录路径：多列一段「特殊」、勇者走 char_make 随机成型、
- *       不问性别与名字）。
+ *       不问性别与名字。
  *
- * 移植说明（有意偏离既有写法，均注明依据）：
  *
- *   - **列表是按钮网格**（#710）：勇者段每行 4 格、精英与特殊段每行 5 格，
+ *   - **列表是按钮网格**：勇者段每行 4 格、精英与特殊段每行 5 格
  *     排版走 `#/utils/button-grid`。原先按「一次 print 一行」拼纯文本格行，
  *     玩家只能手敲编号；按钮化后正文只写名字（补位交给网格与 showAcc）。
- *   - **末位 else 分支保留，且它是可达的**（#953 判定，原注释说反了）：把输入
- *     直接当素质编号、随后由 exist_csv 拦下。#710 列表按钮化后列表外的编号
+ *   - **末位 else 分支保留，且它是可达的**（判定，原注释说反了）：把输入
+ *     直接当素质编号、随后由 exist_csv 拦下。列表按钮化后列表外的编号
  *     确实点不到，但 `!exist_csv` 那一支只 `clear` 一行、不重画列表，而引擎
  *     每次成功回传后清空白名单——那一轮的输入是自由输入，能落到这里。
  *   - **find_chara 落成「已在场」判定**：ere 的角色 ID 即预设编号
  *     （chara-ex.js / chara-name.js 的既定标准），编号在
- *     `getAddedCharacters()` 内则返回它，否则 -1（chara-make-inport.js:136
- *     同款）。
+ *     `getAddedCharacters` 内则返回它，否则 -1（chara-make-inport.js:136
+ *     同款。
  *   - **csv_name(n) / exist_csv(n)**：前者读静态预设的「名前」
  *     （`era.get('chara:n')`，chara-name.js:105 同款），后者问
- *     `getAllCharacters()`（引擎 `getAllCharacters = Object.keys(staticData.chara)`）。
- *   - **跨域写走门面**（#71）：CFLAG:1（invasion）、CFLAG:9（chara 域内）、
+ *     `getAllCharacters`（引擎 `getAllCharacters = Object.keys(staticData.chara)`）。
+ *   - **跨域写走门面**：CFLAG:1（invasion）、CFLAG:9（chara 域内）
  *     CFLAG:11-14（dungeon）、CFLAG:15/16（train）、ABL:31（train）、
  *     EXP:0/5/10（dungeon）、BASE:0/1（dungeon）、FLAG:224（chara 域的
- *     flag 段，`game.chara.勇者入场_24`）一律经具名访问器；CFLAG:420/6/550
- *     与 TALENT/CSTR 的 chara 属主下标域内裸寻址（#70 读全部放行）。
+ *     flag 段，`game.chara.勇者入场_24`一律经具名访问器；CFLAG:420/6/550
+ *     与 TALENT/CSTR 的 chara 属主下标域内裸寻址（读全部放行）。
  *   - **随机源提成 `rand` 形参**（chara-init.js 先例）：四处随机名编号的
  *     `rand(80)` 共用它。
- *   - **空输入按 #567 的决定处理**：0 视为空输入、走随机名支；提示行后补
- *     一句「（输入 0 随机生成名字）」——有意偏离既有文案，判断条件与依据
+ *   - **空输入 的决定处理**：0 视为空输入、走随机名支；提示行后补
+ *     一句「（输入 0 随机生成名字）」——与旧写法不同既有文案，判断条件与依据
  *     见 ere/utils/input-text.js。
  */
 
@@ -92,11 +89,11 @@ function strlens(text) {
 /**
  * char_create：生命摇篮——列出可登录的预设并交出定制权。
  *
- * #710：三段列表改成按钮网格（原来的 `[NN] 名字` 纯文本行玩家点不了，
- * 只能手敲编号）。显示编号即快捷键，正文只写名字、编号由引擎按 showAcc
- * 拼（PR #30）；补位随文本行去掉（按钮正文的连续空白会被引擎折叠）。
+ * 三段列表改成按钮网格（原来的 `[NN] 名字` 纯文本行玩家点不了
+ * 只能手敲编号。显示编号即快捷键，正文只写名字、编号由引擎按 showAcc
+ * 拼；补位随文本行去掉（钮正文的连续空白会被引擎折叠）。
  * 非列表项（9-16 号勇者、未列出的特殊位）按钮化后不可达——引擎只回传
- * 本轮打印过的编号，这与 #709 堵上「手敲 8 选貴公子」同类。
+ * 本轮打印过的编号，这与堵上「手敲 8 选貴公子」同类。
  *
  * @param {number} arg 0 = 付费定制 / 1 = 调试登录（文件头）
  * @param {(n: number) => number} [rand] 随机源（本函数内不用，传给下游）
@@ -156,8 +153,8 @@ async function char_create(arg, rand = default_rand) {
     } else {
       // 末位 else：把输入直接当素质编号，随后由 exist_csv 拦下。**保留**——
       // 下面的 `!exist_csv` 支只 `clear` 一行、不重画列表，而引擎在每次成功
-      // 回传后清空白名单，于是那一轮的输入是自由输入（#953 判定：可达，
-      // 原注释「引擎拒收，这条缺省处理在实机上不可达」不准确）
+      // 回传后清空白名单，于是那一轮的输入是自由输入（判定：可达
+      // 原注释「引擎拒收，这条缺省处理在实机上不可达」不准确
       index = result;
     }
 
@@ -260,7 +257,7 @@ async function char_append(arg, mode, rand = default_rand) {
     era.print('请问登陆的角色是什么性别呢？');
     await era.waitAnyKey();
     era.drawLine();
-    // #710：三档性别改成一行按钮（原是一行纯文本，玩家点不了）。原顺序是
+    // 三档性别改成一行按钮（原是一行纯文本，玩家点不了）。原顺序是
     // 「打印选项 → waitAnyKey → input」，中间那次等键会把刚打印的按钮禁用
     // （引擎按 valCount 判定），故把那次等键去掉：问句的等键之后直接打印
     // 按钮并等输入，编号由引擎按 showAcc 拼。
@@ -283,7 +280,7 @@ async function char_append(arg, mode, rand = default_rand) {
 
     for (;;) {
       era.print('新建人物的名字是？（不输入将随机生成名字）');
-      // ere 侧补的输入 0 说明（#567：引擎不受理空提交，0 是「不输入」的可达形式）
+      // ere 侧补的输入 0 说明（引擎不受理空提交，0 是「不输入」的可达形式）
       era.print('（输入 0 随机生成名字）');
       const raw = await era.input();
       chara_name_random_define(cid, -1, rand); // （先掷一个随机名打底）

@@ -1,5 +1,5 @@
 /**
- * @file 战役1「赤蛮咒森」：战役 1 的 13 个编号函数（#469）。
+ * @file 战役1「赤蛮咒森」：战役 1 的 13 个编号函数。
  *
  * 本文件向 page-campaign.js（CAMPAIGN_NAME/EXIST/SET）与各域文件
  * （dungeon.js 等）声明的 DispatchFamily 注册战役 1 的实现，只 register(1,
@@ -9,8 +9,8 @@
  *
  * * 战役 1 的迷宫等级（RETURN 45）已在
  * ere/system/dungeon/monster-data.js 真身实现（按 FLAG:400 手写 if/else，非
- * DispatchFamily），不在本文件重复。战役 1 的怪物追加登记不实现：
- * 唯一潜在调用方在 ere 里零调用点，本身不可达（issue #469 实测范围评论）。
+ * DispatchFamily，不在本文件重复。战役 1 的怪物追加登记不实现：
+ * 唯一潜在调用方在 ere 里零调用点，本身不可达（实测范围评论）。
  */
 
 'use strict';
@@ -56,11 +56,11 @@ campaign_name_family.register(1, campaign_name_1);
 /**
  * campaign_exist_1：战役选择菜单的列表项。
  *
- * 移植说明：旧引擎里 `PRINT [1] ` 与 CAMPAIGN_NAME_1 拼在同一行；本移植
- * 按钮化（PR #53 通则，见 page-campaign.js 文件头），FONTBOLD 加粗在按钮
+ * 实现说明：旧引擎里 `PRINT [1] ` 与 CAMPAIGN_NAME_1 拼在同一行；本实现
+ * 按钮化（page-campaign.js 文件头），FONTBOLD 加粗在按钮
  * 场景丢失（printButton 的 content 只接受纯字符串）。
  * @param {number} slot 战役槽位号（来自 SELECT_CAMPAIGN 的 FOR 循环，本
- *   函数固定注册在槽位 1，形参只用于 printButton 的第二实参）
+ *   函数固定注册在槽位 1，形参只用于 printButton 的第二实参
  * @returns {number} RETURN 1
  */
 function campaign_exist_1(slot) {
@@ -105,7 +105,7 @@ campaign_room_family.register(1, campaign_room_1);
 
 /**
  * campaign_room_extra_1：楼层设施扩张位域。5 层以上 +1（位 0，
- * 搾乳设备），6 层以上再 +2（位 1，种付奴隶）。
+ * 搾乳设备），6 层以上再 +2（位 1，种付奴隶。
  * @param {number} floor 阶层
  * @returns {number} 扩张位域（0-3）
  */
@@ -303,7 +303,7 @@ async function campaign_ending_1() {
   await era.waitAnyKey();
   era.print(`为了进行下一次远征、${master}再次链接了水晶球――`);
   await era.waitAnyKey();
-  era.print('――'); // PRINTW
+  era.print('――');
   await era.waitAnyKey();
   // FONTBOLD 战役名 + FONTREGULAR 副标题（終）——与 campaign_name_1
   // 共用两段文本常量，此处额外拼「（终）」收尾

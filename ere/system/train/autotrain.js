@@ -20,23 +20,23 @@ const {
   abl_tier,
 } = require('#/data/train-source-const');
 const { SETTING_MASK } = require('#/data/setting-const');
-/** 本文件预留的调用名（空：#467 起 AUTO_ABLUP 已接真身） */
+/** 本文件预留的调用名（空： AUTO_ABLUP 已接真身）*/
 
 /**
  * source_check_auto：自动调教的结算入口。
  *
  * 结算真身在 source-check.js 的 handle_source_check_auto（穿环、九连等都
- * 在那边）；这里只做「迷宫路径上的调用点」，所以和 before_autotrain 一起
+ * 在那边；这里只做「迷宫路径上的调用点」，所以和 before_autotrain 一起
  * 留在本文件，调用方不必再经迷宫战斗模块转发。
  *
  * 经模块对象取结算钩子：调用点与测试都在模块对象上替换它，读属性必须发生
  * 在调用期。
  *
- * 结算后补一次 `era.nextTurnInTrain()`：这是调教回合循环里 SOURCE_CHECK 之后
- * 那一步（UPCHECK 的 ere 等价物）在迷宫路径上的对应物。本移植把 NOWEX→EX 的
+ * 结算后补一次 `era.nextTurnInTrain`：这是调教回合循环里 SOURCE_CHECK 之后
+ * 那一步（UPCHECK 的 ere 等价物）在迷宫路径上的对应物。本实现把 NOWEX→EX 的
  * 合并交给引擎的 nextTurnInTrain（source-check.js 文件头的职责划分），而迷宫
  * 路径不经过回合循环，不补这一步的话 EX:0-4（绝顶次数，JUEL_CHECK_MAIN 的珠
- * 加成读它）在 endTrain 删表时丢掉。
+ * 加成读它在 endTrain 删表时丢掉。
  * @returns {Promise<void>} 无 RESULT 消费
  */
 async function source_check_auto() {
@@ -48,10 +48,10 @@ async function source_check_auto() {
  * before_autotrain：自动调教前的重置
  *
  * `SOURCE:LOCAL = 0` / `UP:LOCAL = 0` 的单下标写法在旧引擎里就是
- * 「当前 TARGET 的那一格」（角色变量 + 单下标 = TARGET）。#508 订正：
+ * 「当前 TARGET 的那一格」（角色变量 + 单下标 = TARGET）。订正
  * 原写 `era.set('source:${local}', 0)` 是二段寻址——引擎对角色桶表
  * （source/palam/base/… 非 tflag 族）的二段写入**静默忽略**（app.asar
- * 寻址层，engine-bundle 探针实证：`set source:1 = 42` 返回桶对象、不落值），
+ * 寻址层，engine-bundle 探针：`set source:1 = 42` 返回桶对象、不落值，
  * 所以这条重置在真机上一直没生效。改按 3 段写 TARGET 那一格；
  * TARGET 未指（< 0）时无格可清，跳过——与下面 delta 的同款检查。
  */
@@ -155,12 +155,12 @@ async function after_autotrain(target) {
   juel_check_main(target);
 
   // FLAG:5 第 35 位超出 JS 位运算的 32 位范围（1 << 35 回绕成 8、实读第 3
-  // 位），按 64 位除法取位；第 35 位 = 设定 [20]「自动提升角色能力」
+  // 位，按 64 位除法取位；第 35 位 = 设定 [20]「自动提升角色能力」
   if (
     Math.floor(era_flag.game_settings / SETTING_MASK.AUTO_PROMOTE) % 2 ===
     1
   ) {
-    await auto_ablup(); // SIF GETBIT(FLAG:5,35) → CALL AUTO_ABLUP
+    await auto_ablup();
   }
 
   if (EraChara.get(target).cflag.get(667) > 50) {
@@ -210,7 +210,7 @@ async function autotrain() {
  * com0_auto：爱抚自动调教
  *
  * 分档读手动路径的同一份阶梯（data/train-source-const.js 的
- * ABL_C_TIERS_COM0 / ABL_B_TIERS_COM0）：两边各写一份时，改档位要记得改两处，
+ * ABL_C_TIERS_COM0 / ABL_B_TIERS_COM0：两边各写一份时，改档位要记得改两处，
  * 漏改的一边只有自动调教路径的玩家看得见。
  */
 function com0_auto() {
@@ -612,7 +612,7 @@ function com63_auto() {
   }
 
   // 技巧（ABL:12）不参与磨镜的乘算：三路系数（性行为 ×1.00、达成感 ×0.60、
-  // 屈从 ×0.50）不随技巧档变化，所以不读它——写成恒真条件只会让人去找分支。
+  // 屈从 ×0.50不随技巧档变化，所以不读它——写成恒真条件只会让人去找分支。
   source5 = Math.floor(source5 * 0.6);
   source13 = Math.floor(source13 * 0.5);
 

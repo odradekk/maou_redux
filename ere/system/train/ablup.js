@@ -1,19 +1,19 @@
 /**
- * @file 能力 ABL 的升级判定与交互（ablup0～ablup17 见 issue #464/#465，
- * ablup20～23 与 ablup30～33 见 issue #466，ablup37/39/40/99/100 与
- * decide_ablup/auto_ablup/userablup 本体见 issue #467）。
+ * @file 能力 ABL 的升级判定与交互（ablup0～ablup17 见 /
+ * ablup20～23 与 ablup30～33 见，ablup37/39/40/99/100 与
+ * decide_ablup/auto_ablup/userablup 本体见。
  *
- * 结构（issue #796）：每个能力是一份《规格》（ABLUP_SPECS），字段是梯子
+ * 结构：每个能力是一份《规格》（ABLUP_SPECS），字段是梯子
  * （tracks）、异常经验等附加量（extra）、素质倍率链（mults）、门槛位
  * （shared_gates 与 options.gates）、按钮与成功文案（label/success）、重试
  * 策略（intro 只在循环外画一次 / rows 每轮重画）与干跑产物（判定由位推出，
- * core 是同一份扣减的干跑）。「建梯子 → 乘素质 → 置位 → 进循环」的顺序只写在
+ * core 是同一份扣减的干跑。「建梯子 → 乘素质 → 置位 → 进循环」的顺序只写在
  * run_ablup 一处，加一个能力不再需要抄一份邻函数。数值、编号与文案一律照抄
  * 原实现，不做「统一写法」的合并——下面三条差异就是照抄下来的一部分。
  *
  * 调用方: ere/system/train/juel-check.js 的 JUEL_CHECK 输入分发。
- * ablup0～4（#464）、10～17（#465）、20～23/30～33（#466）、
- * 37/39/40/99/100（#467）均已接入分发；ablup5～9 不接入——Abl.yml
+ * ablup0～4、10～17、20～23/30～33
+ * 37/39/40/99/100 均已接入分发；ablup5～9 不接入——Abl.yml
  * 没有能力编号 5～9 的名字条目，juel-check.js 的 ABLUP_IDS 也从未
  * 包含 5～9，没有任何菜单能选中它们；ablup5～9 因此保留为独立导出，
  * 不接入 juel-check.js 的分发，行为完整但从任何玩家可达路径均无法调用
@@ -21,23 +21,23 @@
  *
  * 输出行模型：era.print/printButton 每次调用各自独占一行，没有「不换行、
  * 续写同一行」的等价物。需要多次小段输出拼成一整行时，先拼好整串再
- * 一次 era.print 输出；只要换行、不带内容时用 era.println()。
+ * 一次 era.print 输出；只要换行、不带内容时用 era.println。
  *
  * 输入-UI 模型：printButton 的输入模型只登记本轮渲染过的快捷键，
- * era.input() 结构上不可能收到其他值（issue #130，测试夹具同款校验）。
+ * era.input 结构上不可能收到其他值（测试夹具同款校验）。
  * run_ablup 仍保留越界分支，写法与既有 com-colosseum.js 的同类分支一致
  * （引擎层已经拒收代位，分支是防御性保留，不是必要条件）。
  *
  * 成功购买的提升文案不统一措辞：ablup0～3 用「{name}变为LV{X}。」，
  * ablup7 用「{name}的等级提升到{X}级了。」；ablup4/5/6/8/9 同样用
- * 「变为LV{X}。」——按 issue #60 译成简体时是整句译文替换，不是逐字
+ * 「变为LV{X}。」——按 译成简体时是整句译文替换，不是逐字
  * 机械转换，lang-table.js 因此未收录这个词条。规格里的 success 逐条写原文，
  * 不做统一。
  *
  * 重试路径的输出收窄，有意为之：ablup0～5、7～9 的「条件不满足」分支
  * 用 continue 重走循环，分隔线与开头两行说明文字在 for(;;) 循环外、
  * 只执行一次，continue 时只重渲按钮行本身，不重打说明文字。ablup6
- * 方向相反：era.printButton 的注册在每次 era.input() 之后被引擎清空
+ * 方向相反：era.printButton 的注册在每次 era.input 之后被引擎清空
  * （returnFromButton 置 rule=[]），每次 continue 都必须重渲染按钮行，
  * 连循环内的门槛行等说明也一并重打——这一方向由引擎强制，不能收窄成
  * 「什么都不重打」。两个方向都只影响重试时的重复文字，不改变任何判定
@@ -58,13 +58,13 @@ const era_exflag = require('#/era-utils/era-exflag');
 const era_modsave = require('#/era-utils/era-modsave');
 const EraChara = require('#/era-utils/era-chara');
 const { in_train_window, juel_settled } = require('#/utils/train-settle');
-// userablup 要调的两个检查（#462 实现，同域）
+// userablup 要调的两个检查（同域）
 const {
   jujun_up_check,
   yokubo_up_check,
 } = require('#/system/train/ability-check');
 const { chara_name } = require('#/utils/callname-utils');
-const { NBSP } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
+const { NBSP } = require('#/utils/display-width'); // 对齐补位 NBSP 化
 const { MASTER } = require('#/utils/master');
 
 /** 能力值提高页的「停止」键（各能力项子屏共用） */
@@ -89,7 +89,7 @@ const STATE_PARTS = [
 ];
 
 /**
- * 可否文案：`parts` 是 [位, 文本] 序列，位全空时统一为 'ＯＫ'。
+ * 可否文案：`parts` 是 [位,文本] 序列，位全空时统一为 'ＯＫ'。
  * 各能力的位表不同（尾随空格、词条都不一样），逐字声明，不合并措辞。
  * @param {number} bits 可否位
  * @param {[number, string][]} parts 位表
@@ -160,7 +160,7 @@ function make_context(spec, cid) {
     read: (ref) =>
       ref[0] === 'juel'
         ? // 调教期的珠读「结算后的值」：本次调教的收益/抵消/消费都还记在
-          // gotjuel 里，juel 要等引擎 endTrain 才加算（#875）；调教期外
+          // gotjuel 里，juel 要等引擎 endTrain 才加算；调教期外
           // 没有 gotjuel 表，读到的就是 juel 本身
           juel_settled(cid, ref[1])
         : era.get(ref_address(ref, cid)) || 0,
@@ -261,7 +261,7 @@ const BIT_NAMES = ['i', 'j', 'k', 'l'];
  * 一个选项的可否位：自己的门槛，加上作用于多个选项的共享门槛。选项未渲染
  * 时位取哨兵 256——原实现用它区分「隐藏」与「条件不足」；
  * hide_overwrites_shared 为假的能力把共享位并进哨兵（ablup10/16 的段序
- * 如此），hide 为 'keep' 表示完全不取哨兵、只留共享位（ablup8 的 [0] 轨）。
+ * 如此），hide 为 'keep' 表示完全不取哨兵、只留共享位（ablup8 的 [0] 轨。
  * @param {object} spec 能力规格
  * @param {object} opt 选项
  * @param {Record<string, number>} state 求值结果
@@ -377,7 +377,7 @@ function decide_value(spec, cid) {
  * 扣减：金额写法同门槛右值（轨道名、'a*3'、'c/2'）。
  *
  * 珠（juel）的扣减在调教窗口内写 gotjuel——引擎 endTrain 的加算是唯一
- * 结算点，读点用 juel_settled 把这张增量表算进去（#875）；调教窗口外
+ * 结算点，读点用 juel_settled 把这张增量表算进去；调教窗口外
  * （商店的能力值提高）没有 gotjuel 表，照旧直接写 juel。其余表（exp）
  * 不受结算影响，照旧直接写。
  *
@@ -413,7 +413,7 @@ function core_apply(spec, state, ctx) {
 
 /**
  * 干跑升级的出口：求值 → 升级与扣减 → 恒 0（auto_ablup_core 判 >= 0 才
- * 打印，原 core_ablupN 的返回值语义）。
+ * 打印，原 core_ablupN 的返回值语义。
  * @param {object} spec 能力规格
  * @param {number} cid 角色 ID
  * @returns {number} 0
@@ -502,7 +502,7 @@ async function run_ablup(spec, cid, mode) {
       return HANDLER_QUIET;
     }
     const opt = spec.options.find((o) => o.id === result);
-    if (opt === undefined) continue; // 引擎层拒收代位，防御性保留（issue #130）
+    if (opt === undefined) continue; // 引擎层拒收代位，防御性保留
     const bits = state[opt.bit ?? BIT_NAMES[spec.options.indexOf(opt)]];
     if (opt.silent_hidden && bits === HIDDEN_BIT) continue;
     if (bits !== 0) {
@@ -558,7 +558,7 @@ const ABLUP12_PARTS = [
 ];
 
 /**
- * 按另一项能力等级的分级折扣（不是素质）：`steps` 是 [上界, 倍率] 的升序表，
+ * 按另一项能力等级的分级折扣（不是素质）：`steps` 是 [上界,倍率] 的升序表，
  * 取第一个「该能力等级 < 上界」的倍率，都不命中用末项。ablup13 按侍奉精神、
  * ablup14 按性交中毒，档位相同、来源与作用轨道不同。
  * @param {string} ref 另一项能力的两段引用
@@ -594,7 +594,7 @@ const GRADE_STEPS = [
 // 一条规格 = 梯子（tracks）＋ 素质倍率链（mults）＋ 门槛位（shared_gates 与
 // options.gates）＋ 按钮与成功文案（label / success）＋ 重试策略（intro 只在
 // 循环外画一次、rows 每轮重画）＋ 干跑产物（判定由位推出，core 是同一份扣减
-// 的干跑）。数值、编号、文案一律照抄原实现，不合并成「统一写法」。
+// 的干跑。数值、编号、文案一律照抄原实现，不合并成「统一写法」。
 /**
  * ablup0～3 共用的 a 轨道（点数需求）：分档 + 复利段。四个能力的梯子逐字
  * 相同；Lv10 起每级各自截断后才作为下一级的基数。
@@ -662,7 +662,7 @@ const SEAL_DISCOUNT_AB = {
 };
 
 /**
- * 戒备森严的分级加成：`steps` 是 [等级, 倍率] 的升序表（末项的等级是「以上」），
+ * 戒备森严的分级加成：`steps` 是 [等级,倍率] 的升序表（末项的等级是「以上」），
  * `names` 是受影响的轨道名。ablup0～3 从 Lv4 起（三级），ablup16 起从 Lv3 起
  * （四级）——档位不同，别拿一处的表套另一处。
  * @param {string[]} names 轨道名
@@ -3881,7 +3881,7 @@ const evaluate_ablup0 = (cid) => evaluate_ablup(ABLUP_SPECS[0], cid);
 const decide_ablup0 = (cid) => decide_value(ABLUP_SPECS[0], cid);
 const core_ablup0 = (cid) => core_value(ABLUP_SPECS[0], cid);
 
-// ———— decide_ablup 族 / auto_ablup / userablup ————
+// —— decide_ablup 族 / auto_ablup / userablup ——
 //
 // 这三个函数与上面各能力的主流程是两条通路：
 //   * decide_ablup / decide_ablupN —— 可提升判定，菜单用它打 `*`
@@ -3920,7 +3920,7 @@ const decide_ablup13 = (cid) => decide_run(ABLUP_SPECS[13], cid);
 /** core_ablup13：干跑主流程的 mode='core' */
 const core_ablup13 = (cid) => core_run(ABLUP_SPECS[13], cid);
 /** decide_ablup14 的返回值语义（干跑与主流程同查 >= 10；
- * 与 == 10 同效：到达 >10 无路径） */
+ * 与 == 10 同效：到达 >10 无路径 */
 const decide_ablup14 = (cid) => decide_run(ABLUP_SPECS[14], cid);
 /** core_ablup14：干跑主流程的 mode='core' */
 const core_ablup14 = (cid) => core_run(ABLUP_SPECS[14], cid);
@@ -3929,7 +3929,7 @@ const decide_ablup15 = (cid) => decide_run(ABLUP_SPECS[15], cid);
 /** core_ablup15：干跑主流程的 mode='core' */
 const core_ablup15 = (cid) => core_run(ABLUP_SPECS[15], cid);
 /** decide_ablup16 的返回值语义（任一轨道可提升即 1；素质复查
- * 与入口把关同条件，见干跑出口） */
+ * 与入口把关同条件，见干跑出口 */
 const decide_ablup16 = (cid) => decide_run(ABLUP_SPECS[16], cid);
 /** core_ablup16：干跑主流程的 mode='core'（i→j→k 优先级扣珠） */
 const core_ablup16 = (cid) => core_run(ABLUP_SPECS[16], cid);
@@ -3953,8 +3953,8 @@ const decide_ablup99 = (cid) => decide_run(ABLUP_SPECS[99], cid);
 const core_ablup99 = (cid) => core_run(ABLUP_SPECS[99], cid);
 
 /**
- * decide_ablup 的分发目标。20-23/30-33 没有对应的判定函数（#466
- * 实现各自主流程时未补判定），落空时不打 `*`——表里只登记已实现
+ * decide_ablup 的分发目标。20-23/30-33 没有对应的判定函数
+ * 实现各自主流程时未补判定，落空时不打 `*`——表里只登记已实现
  * 判定的编号（0-4/10-17/37/39/40/99）。
  */
 const DECIDE_HANDLERS = {
@@ -4009,7 +4009,7 @@ function auto_getbit(value, n) {
  * auto_ablup：自动能力提升。arg 缺省 -1 = 沿用当前调教对象；
  * arg >= 0 时临时代入该角色（era_flag.target 换出换回），结束时还原。
  *
- * 「卖淫影响」的读法：自 #547 起由 yml/ModSave.yml id 0 提供
+ * 「卖淫影响」的读法：由 yml/ModSave.yml id 0 提供
  * （era_modsave.prostitution_effect，设置页 [29] 可切），参数缺省值
  * 读它，显式传参覆盖（通道仅为测试注入保留）——0 档（负面评价）
  * 跳过 37 卖淫中毒的自动提升。
@@ -4069,7 +4069,7 @@ async function auto_ablup(
 
 /**
  * auto_ablup_core：num 号能力的自动提升，循环到升不动为止（每轮开头
- * 先查该能力 >= 10 即返回）。
+ * 先查该能力 >= 10 即返回。
  * @param {number} num 能力编号
  * @param {number} info 提升后是否打印等级行（1 = 打印）
  * @returns {Promise<void>}
@@ -4096,10 +4096,10 @@ async function auto_ablup_core(num, info) {
  * 检查与欲情检查——然后 BEGIN TURNEND 结束本回合。
  *
  * 返回值沿用转场约定：1 = 已发 BEGIN TURNEND（page-shop.js 的 199、
- * page-invasion.js 的 109 同款上浮给 main-loop），0 = 无事发生。
+ * page-invasion.js 的 109 同款上浮给 main-loop，0 = 无事发生。
  *
  * 可达性：本作手写的 JUEL_CHECK 循环不走引擎的 BEGIN ABLUP 阶段（全库唯一
- * 的 BEGIN ABLUP 在 train 主循环被注释掉），userablup 因而没有调用点——
+ * 的 BEGIN ABLUP 在 train 主循环被注释掉，userablup 因而没有调用点——
  * 实现保留，不接入任何分发。
  * @param {number} result 菜单输入（999 = 能力值提高结束）
  * @returns {Promise<number>} 1 / 0
@@ -4108,7 +4108,7 @@ async function userablup(result) {
   if (result !== 999) return 0;
   jujun_up_check(era_flag.target); // 顺从检查
   yokubo_up_check(era_flag.target); // 欲情检查
-  return 1; // BEGIN TURNEND
+  return 1;
 }
 
 module.exports = {

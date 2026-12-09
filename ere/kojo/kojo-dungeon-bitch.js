@@ -1,38 +1,38 @@
 /**
- * @file 地下城卖春系统（issue #184，H15）：二十四函数中**活代码十二函数**的移植。四组同名（DUNGEON_BITCH / HEROINE_BITCH /
- * DUNGEON_ANIMAL / DUNGEON_WORK）的旧版定义全在死代码块（旧構文）里——
- * 那些函数不进入函数空间、不构成同名遮蔽（#12 仲裁的 AGENT 先例：
- * 用同一机制禁掉旧版 check_status 后「不参与同名仲裁」）。SKIP 块内
- * 12 个旧版函数没有任何活调用方，不移植。
+ * @file 地下城卖春系统：二十四函数中**活代码十二函数**的实现。四组同名（DUNGEON_BITCH / HEROINE_BITCH /
+ * DUNGEON_ANIMAL / DUNGEON_WORK）的旧版定义全在死代码块（旧構文里——
+ * 那些函数不进入函数空间、不构成同名遮蔽（仲裁的 AGENT 先例
+ * 用同一机制禁掉旧版 check_status 后「不参与同名仲裁」。SKIP 块内
+ * 12 个旧版函数没有任何活调用方，不实现。
  *
  * == 跨文件调用 ==
  *
- *   强制肉偿落在 ere/kojo/kojo-forced-payment.js（#544），本文件顶层
+ *   强制肉偿落在 ere/kojo/kojo-forced-payment.js，本文件顶层
  *   import 它的 forced_payment；经验/点数结算在该文件内直接入账。
  *
  * == 随机源 ==
- * 每个函数接受可选的 rand 参数（[0, n) 整数，缺省均匀随机），测试注入
+ * 每个函数接受可选的 rand 参数（[0, n) 整数，缺省均匀随机，测试注入
  * 定值序固定随机分支（与 kojo-k3-noble / kojo-system 同款）。RAND:N →
- * rand_n(N)；RAND(min, max) → min + rand_n(max - min)（双参数返回 [min, max)）。
+ * rand_n(N)；RAND(min, max) → min + rand_n(max - min)（双参数返回 [min, max)。
  *
  * == 文本 ==
  *
- * 口上正文统一为简体（issue #60 的归一表决定），新增文本受
+ * 口上正文统一为简体（归一表决定），新增文本受
  * tools/lang-check.js 检查。
  *
  * 一行输出的拼接：旧引擎的无后缀 PRINTFORM/PRINT 不换行，连续多段输出
  * 拼成一条显示行，末段带 W/L 的语句才收行。本文件把同一显示行的多段
  * 合成一条输出语句，函数内的注释只标「拼成一行：…」的段落构成。
  *
- * == #710：SET_BICH_LEVEL 的裸编号行改成按钮网格 ==
+ * == SET_BICH_LEVEL 的裸编号行改成按钮网格 ==
  *
  * 原写法是 `PRINTL [0] [1] [2] [3] [4] [5]`——六枚**没有正文**的裸快捷键
- * （等级 0-5，选中的等级由后续的播报补述）。#572 曾按「本项目尚无多列网格
- * 先例」保留纯文本；#710 起用 `print_button_grid` 排成一行六枚按钮，
+ * （等级 0-5，选中的等级由后续的播报补述）。曾按「本项目尚无多列网格
+ * 先例」保留纯文本；用 `print_button_grid` 排成一行六枚按钮
  * 正文为空串，实显仍是 `[0] [1] … [5]`。
  *
  * 原 SHOW_BUTTON_BICH_LEVEL（`[NUM] 卖春积极性 - …` 的纯文本行）没有调用点
- * （角色信息页 #542 起改用 printButton 共用 bich_level_text），#710 起删除。
+ * （角色信息页 改用 printButton 共用 bich_level_text），删除。
  */
 
 const era = require('#/era-electron');
@@ -56,14 +56,14 @@ const {
   log_bitch_self,
 } = require('#/kojo/kojo-dungeon-bitch-log');
 
-/** 默认随机源（[0, n) 整数）；测试注入定值序 */
+/** 默认随机源（[0, n) 整数；测试注入定值序 */
 
 /**
  * dungeon_bitch：地下城内卖春入口。
  *
  * 流程：体力/气力门槛（BASE:0 < 300 || BASE:1 < 100 → RETURN 0）→
  * FI_CULC_BITCH 算成败 → 勇者（CFLAG:1 == 2）两道额外门槛（EXP:74 非零、
- * SEIKOU > 100）→ 卖春处理（CFLAG:120 卖春积极性 > 0 时判定）→ 兽奸
+ * SEIKOU > 100）→ 卖春处理（CFLAG:120 卖春积极性 > 0 时判定→ 兽奸
  * （RAND(1,16) < ABL:39 且 ABLE）→ 自慰（RAND:36 <= ...）→ 内职
  * （CFLAG:500 == 0 && CFLAG:1 == 3）。
  *
@@ -100,15 +100,15 @@ async function dungeon_bitch(arg, rand = default_rand) {
   if (EraChara.get(arg).cflag.get(120)) {
     // 成败判定：RAND:(SEIKOU + SIPPAI) < SEIKOU
     if (rand_n(seikou + sippai) < seikou) {
-      await log_try_bitch(arg, 'DUNGEON'); // CALL LOG_TRY_BITCH(ARG, "DUNGEON")
-      await sell_bitch(arg, 'DUNGEON', rand); // CALL SELL_BITCH
+      await log_try_bitch(arg, 'DUNGEON');
+      await sell_bitch(arg, 'DUNGEON', rand);
     }
   }
 
   // 兽（RAND(1,16) < ABL:39 且 ABLE）
   if (1 + rand_n(16 - 1) < EraChara.get(arg).abl.get(39)) {
     if (fi_culc_bitch(arg, 'ABLE', 'ANIMAL', rand)) {
-      await dungeon_animal(arg, rand); // CALL DUNGEON_ANIMAL
+      await dungeon_animal(arg, rand);
     }
   }
 
@@ -120,7 +120,7 @@ async function dungeon_bitch(arg, rand = default_rand) {
       EraChara.get(arg).talent.get(60) * 10
   ) {
     if (fi_culc_bitch(arg, 'ABLE', 'SELF', rand)) {
-      await self_bitch(arg, 'DUNGEON', rand); // CALL SELF_BITCH
+      await self_bitch(arg, 'DUNGEON', rand);
     }
   }
 
@@ -129,7 +129,7 @@ async function dungeon_bitch(arg, rand = default_rand) {
     EraChara.get(arg).cflag.get(500) === 0 &&
     EraChara.get(arg).cflag.get(1) === 3
   ) {
-    await dungeon_work(arg); // CALL DUNGEON_WORK
+    await dungeon_work(arg);
   }
 
   return 0;
@@ -163,8 +163,8 @@ async function heroine_bitch(arg, rand = default_rand) {
   // 卖春处理（CFLAG:120 > 0 且 SEIKOU > 100 且成败判定）
   if (EraChara.get(arg).cflag.get(120)) {
     if (seikou > 100 && rand_n(seikou + sippai) < seikou) {
-      await log_try_bitch(arg, 'TOWN'); // CALL LOG_TRY_BITCH(ARG, "TOWN")
-      await sell_bitch(arg, 'TOWN', rand); // CALL SELL_BITCH
+      await log_try_bitch(arg, 'TOWN');
+      await sell_bitch(arg, 'TOWN', rand);
     }
   }
 
@@ -186,7 +186,7 @@ async function heroine_bitch(arg, rand = default_rand) {
       EraChara.get(arg).talent.get(60) * 10
   ) {
     if (fi_culc_bitch(arg, 'ABLE', 'SELF', rand)) {
-      await self_bitch(arg, 'TOWN', rand); // CALL SELF_BITCH
+      await self_bitch(arg, 'TOWN', rand);
     }
   }
 
@@ -197,12 +197,12 @@ async function heroine_bitch(arg, rand = default_rand) {
  * sell_bitch：卖春执行函数。
  *
  * 流程：客数 KYAKU → 记录卖春前 EXP/JUEL/KARMA/金钱 → 客循环（每客成败
- * 判定 → 玩法抽选 FI_TRY_BITCH → 收益 PROFIT_BITCH → 经验 EXP_BITCH）→
+ * 判定 → 玩法抽选 FI_TRY_BITCH → 收益 PROFIT_BITCH → 经验 EXP_BITCH→
  * 成功结算（客与玩法显示、KARMA 减少、经验/点数变化显示、金钱入账）→
  * 失败时的四种台词。
  *
  * 返回值：无（卖春成功与否通过 CHECK 位记录，日志函数 LOG_AFTER_BITCH
- * 消费）。
+ * 消费。
  *
  * @param {number} arg 角色 ID
  * @param {string} place "DUNGEON" | "TOWN"
@@ -353,7 +353,7 @@ async function sell_bitch(arg, place, rand = default_rand) {
           );
         }
         // 拼成一行：「于是」（只在 GIRL && MAN 时输出，
-        // 那时前缀已由上面那条收行）与「以%LOCALS%为对手」都不换行。
+        // 那时前缀已由上面那条收行与「以%LOCALS%为对手」都不换行。
         await era.print(
           (girl[0] && man[0] ? '于是' : chara_name(arg)) + `以${locals}为对手`,
         );
@@ -402,7 +402,7 @@ async function sell_bitch(arg, place, rand = default_rand) {
             );
           }
           // 拼成一行：「于是」（只在 GIRL && MAN 时输出，
-          // 那时前缀已由上面那条收行）与「以%LOCALS%为对手」都不换行。
+          // 那时前缀已由上面那条收行与「以%LOCALS%为对手」都不换行。
           await era.print(
             (girl[0] && man[0] ? '于是' : chara_name(arg)) +
               `以${locals}为对手`,
@@ -425,10 +425,10 @@ async function sell_bitch(arg, place, rand = default_rand) {
 
       // 善恶值减少（-1 * PLAY）
       local = -1 * play[0];
-      karma(arg, local); // CALL KARMA
+      karma(arg, local);
 
       // 卖春日志（LOG_AFTER_BITCH 消费 CHECK）
-      await log_after_bitch(arg, check, rand); // CALL LOG_AFTER_BITCH(ARG, CHECK)
+      await log_after_bitch(arg, check, rand);
 
       // 经验与点数变化显示（与快照比对）
       await era.print('～经验与点数变化～');
@@ -450,7 +450,7 @@ async function sell_bitch(arg, place, rand = default_rand) {
           `${palamname(lcount, 12)}点数：${prev_juel[lcount]}→${now_juel}`,
         );
       }
-      await era.waitAnyKey(); // WAIT
+      await era.waitAnyKey();
 
       // 经验/金钱入账（场所分档）
       if (place === 'DUNGEON') {
@@ -547,7 +547,7 @@ async function fail_message(arg, kyaku, has_kyaku, no_kyaku) {
       '然而，根本没有勇气发出声音，说自己在卖春的这种事情。',
     );
   } else if (has_kyaku) {
-    // 拼成一行：PRINTFORM（不换行）+ PRINTFORMW（#584）
+    // 拼成一行：PRINTFORM（不换行）+ PRINTFORMW
     await era.printAndWait(
       `${kyaku}人群的声音嘈杂着、交涉终了，一个人也没有买下${chara_name(arg)}，就这样子离开了`,
     );
@@ -711,8 +711,7 @@ function exp_bitch(arg, place, type, play) {
       EraChara.get(arg).exp.set(56, EraChara.get(arg).exp.get(56) + play); // EXP:56 += PLAY（兽奸经验）
       EraChara.get(arg).exp.set(0, EraChara.get(arg).exp.get(0) + play); // EXP:0 += PLAY
       EraChara.get(arg).exp.set(5, EraChara.get(arg).exp.get(5) + play); // EXP:5 += PLAY
-      // （#212 返工修正：旧引擎 JUEL:N 省略位 == TARGET，此处即 arg——首版
-      // 写成二段，era.add 打在「角色 1 的整行对象」上，加算从未生效）
+      // 写成二段，era.add 打在「角色 1 的整行对象」上，加算从未生效
       EraChara.get(arg).jewel.set(
         1,
         EraChara.get(arg).jewel.get(1) + play * 200,
@@ -733,7 +732,7 @@ function exp_bitch(arg, place, type, play) {
 }
 
 /**
- * profit_bitch：卖春收益结算，返回 [客种类, 客号]。
+ * profit_bitch：卖春收益结算，返回 [客种类,客号]。
  *
  * 返回值（RESULT:0 / RESULT:1）：客种类 1=男性 / 2=女性 / 0=兽交无客；
  * 客号 1-5（客种类分档）。金额按场所/身份/玩法费率计算。
@@ -743,7 +742,7 @@ function exp_bitch(arg, place, type, play) {
  * @param {string} type 玩法
  * @param {number} play 次数
  * @param {(n: number) => number} [rand] RAND 随机源
- * @returns {[number, number]} [客种类, 客号]
+ * @returns {[number, number]} [客种类,客号]
  */
 function profit_bitch(arg, place, type, play, rand = default_rand) {
   // 局部变量
@@ -832,7 +831,7 @@ function profit_bitch(arg, place, type, play, rand = default_rand) {
     EraChara.get(arg).cflag.set(580, EraChara.get(arg).cflag.get(580) + pay); // 勇者所持金
   }
 
-  // 返回值（客种类, 客号）
+  // 返回值（客种类,客号）
   switch (type) {
     case 'ANIMAL':
       return [0, 0];
@@ -887,7 +886,7 @@ async function dungeon_animal(arg, rand = default_rand) {
   // PLAY（兽交次数）
   const play = fi_culc_bitch(arg, 'PLAY', 'ANIMAL', rand);
 
-  // 描写（拼成一行：PRINTFORM + PRINTFORMW——#584）
+  // 描写（拼成一行：PRINTFORM + PRINTFORMW——）
   await era.printAndWait(
     `${chara_name(arg)}无法压抑兽交的欲望悄悄寻找着兽穴...`,
   );
@@ -902,8 +901,8 @@ async function dungeon_animal(arg, rand = default_rand) {
   await era.printAndWait(`忘我地与野兽样的魔物交尾了${play}次…`);
 
   // 日志
-  await log_bitch_animal(arg, 'DUNGEON'); // CALL LOG_BITCH_ANIMAL(ARG, "DUNGEON", ARG:1)
-  await era.waitAnyKey(); // WAIT
+  await log_bitch_animal(arg, 'DUNGEON');
+  await era.waitAnyKey();
 
   // 兽奸经验
   await era.print(`${expname(56)}＋${play}`);
@@ -955,7 +954,7 @@ async function self_bitch(arg, place, rand = default_rand) {
   // レズ（无爱慕且百合气质 > RAND:5）
   // 分档的文本与追加、收行同属一行（中间的 PRINTDATA 块不是 PRINT 行）——
   // 字面量留在输出语句里，
-  // PRINTDATA 的随机词条提到语句外当取值，RAND 抽数在条件与语句内惰性消费（#624）
+  // PRINTDATA 的随机词条提到语句外当取值，RAND 抽数在条件与语句内惰性消费
   let branch = 0;
   let dream = '';
   if (
@@ -1050,8 +1049,8 @@ async function self_bitch(arg, place, rand = default_rand) {
   );
 
   // 日志
-  await log_bitch_self(arg, place, local); // CALL LOG_BITCH_SELF(ARG, PLACE, LOCAL)
-  await era.waitAnyKey(); // WAIT
+  await log_bitch_self(arg, place, local);
+  await era.waitAnyKey();
 
   // 自慰经验
   await era.print(`${expname(10)}＋${play}`);
@@ -1729,11 +1728,11 @@ function fi_culc_bitch(arg, args, args1 = '', rand = default_rand) {
 
 /**
  * 卖春积极性按钮的档位文案（SHOW_BUTTON_BICH_LEVEL 段）。
- * #542 起在 ere/page/page-chara-info.js——PTJ_BUTTON 的默认态分支
- * （打工 MOD 判不移植，其默认分支就是原按钮）按本页通例升级成
+ * 在 ere/page/page-chara-info.js——PTJ_BUTTON 的默认态分支
+ * （打工 MOD 判不实现，其默认分支就是原按钮）按本页通例升级成
  * printButton，按钮正文用这份档位文案。原 SHOW_BUTTON_BICH_LEVEL 打印的
  * `[NUM] 卖春积极性 - …` 文本行是同一份文案的纯文本形态，没有调用方，
- * #710 起删除。
+ * 删除。
  * @param {number} arg 角色 ID
  * @returns {string}
  */
@@ -1751,7 +1750,7 @@ function bich_level_text(arg) {
 /**
  * set_bich_level：设置卖春积极性。
  *
- * #710：等级 0-5 排成一行六枚按钮（原是一行裸编号纯文本，玩家点不了）。
+ * 等级 0-5 排成一行六枚按钮（原是一行裸编号纯文本，玩家点不了）。
  * 按钮正文为空串——原显示就是六个裸编号，编号由引擎按 showAcc 拼。
  * 按钮化后本轮的编号集就是 0-5，输入无效（< 0 或 > 5）的分支因此结构性
  * 不可达（结构保留）。
@@ -1764,7 +1763,7 @@ async function set_bich_level(arg) {
     [0, 1, 2, 3, 4, 5].map((level) => [level, '']),
     6,
   );
-  const result = await era.input(); // INPUT
+  const result = await era.input();
 
   if (result < 0) {
     return 0;

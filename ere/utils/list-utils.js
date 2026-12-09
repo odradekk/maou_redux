@@ -12,7 +12,7 @@ const { default_rand } = require('#/utils/numeric');
  * 从列表里随机取一项（空表会取到 undefined，与原先各份写法一致）。
  * @template T
  * @param {T[]} list 候选列表
- * @param {(n: number) => number} [rand] 随机源（返回 [0, n) 的整数）
+ * @param {(n: number) => number} [rand] 随机源（返回 [0, n) 的整数
  * @returns {T}
  */
 function pick(list, rand = default_rand) {

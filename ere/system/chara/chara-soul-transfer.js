@@ -3,31 +3,31 @@
  * 能力；日程推进里的灵魂错位判定。
  *
  * 调用方：ere/page/page-chara-info.js 的身份互换入口（case 17）；
- * ere/event/event-nextday.js 每角色每日调用 soul_dislocation（这张工单
- * 接入真身）。
+ * ere/event/event-nextday.js 每角色每日调用 soul_dislocation（本实现
+ * 接入真身。
  *
- * swap_chara() 覆盖范围：`ere/` 没有通用的「角色全部变量」枚举 API（不像
- * 引擎能反射出全部已注册表），因此只交换本项目目前实际使用的角色数值表
+ * swap_chara 覆盖范围：`ere/` 没有通用的「角色全部变量」枚举 API（不像
+ * 引擎能反射出全部已注册表，因此只交换本项目目前实际使用的角色数值表
  * （cflag/talent/ex_talent/base/maxbase/abl/exp/mark/stain/tequip/source/
- * palam/juel/gotjuel，按各表声明的元素上限）与两个字符串表（cstr/tstr）。
+ * palam/juel/gotjuel，按各表声明的元素上限）与两个字符串表（cstr/tstr。
  * 不覆盖 portcflag/c_relation/c_relation_sub——后两者是按 [角色][角色] 二维
  * 矩阵寻址的关系表，交换语义需要同时改写矩阵里所有指向这两个角色的行，
  * 不是按 cid 整表互换。范围表不含 callname：姓名（callname:cid:-1）与
  * 称呼（callname:cid:-2）两槽由调用方显式处理（transferapp 的称呼互换）。
  *
- * **换号不走数据互换（#545 返工）**：ere 的角色 ID 即身份，搬数据互换会把
+ * **换号不走数据互换**：ere 的角色 ID 即身份，搬数据互换会把
  * 身份与人拆开（读点如 kojo-k1-confident.js 的 `(no:assi || assi) === 17`
- * 会落到另一个人身上）。换号只交换自建的排序编号——见
+ * 会落到另一个人身上。换号只交换自建的排序编号——见
  * ere/page/page-chara-number-swap.js 文件头与该字段的实现
- * ere/system/chara/chara-portcflag.js。先前那版在此实现的 swap_chara_numbers()
+ * ere/system/chara/chara-portcflag.js。先前那版在此实现的 swap_chara_numbers
  * 随之删除。
  *
  * 二次互换互相抵消：transfer_soul 先 swap_chara(0, cid) 整表互换
  * cflag/talent/base/maxbase/abl/ex_talent 等，随后 transferapp(cid) 又对
  * 同一批字段（CFLAG:9/11-14 等级攻防、婚姻用的 CFLAG:601/609、personalock
- * 覆盖的大段 TALENT/ABL 区间）逐个再换一次——同一对字段被换了两次，净效果
- * 是这些字段维持原值，只有不在 swap_chara() 覆盖范围内的字段（称呼
- * callname:-2、灵魂错位 debuff 的最终赋值）才真正变化。「等级/攻防/婚姻
+ * 覆盖的大段 TALENT/ABL 区间逐个再换一次——同一对字段被换了两次，净效果
+ * 是这些字段维持原值，只有不在 swap_chara 覆盖范围内的字段（称呼
+ * callname:-2、灵魂错位 debuff 的最终赋值才真正变化。「等级/攻防/婚姻
  * 状态随身体留下、只有称呼与错位素质跟灵魂走」是既定可观测语义。
  */
 
@@ -42,7 +42,7 @@ const {
 const { default_rand } = require('#/utils/numeric');
 const { chara_name, chara_nickname } = require('#/utils/callname-utils');
 
-/** 数值型角色表：[表名, 声明的元素数]。ex_talent 无声明（本项目扩展表），
+/** 数值型角色表：[表名,声明的元素数]。ex_talent 无声明（本项目扩展表），
  * 取 ere 侧实测最大下标 901 的宽松上界。 */
 const NUMERIC_CHARA_TABLES = [
   ['cflag', 1000],
@@ -62,7 +62,7 @@ const NUMERIC_CHARA_TABLES = [
 ];
 const STRING_CHARA_TABLES = ['cstr', 'tstr'];
 
-/** 交换单个下标；两侧皆未声明时跳过（不凭空造出键，#13 的静默写入陷阱）。 */
+/** 交换单个下标；两侧皆未声明时跳过（不凭空造出键，的静默写入陷阱）。*/
 function swap_var(table, a, b, index, empty = 0) {
   const key_a =
     index === undefined ? `${table}:${a}` : `${table}:${a}:${index}`;
@@ -91,7 +91,7 @@ function swap_chara(a, b) {
 
 /**
  * personalock：互换一大批个人特质与能力（跟随身份走的"人格"部分，与
- * swap_chara 覆盖的"身体"部分互补）。
+ * swap_chara 覆盖的"身体"部分互补。
  *
  * talent 区间为左闭右开（结束下标不含本身）：见各行注释；50-58 跳过 55。
  * @param {number} cid 角色 ID
@@ -132,7 +132,7 @@ function personalock(cid) {
   }
   // 调合知识 55 / 癖 313 / 魔界知识 325 / 淫魔知识 327 / 魔虫知识 328
   // （yml/Talent.yml 名→id 查表；调合知识恰好落在 [50,58) 已随上面的循环
-  // 一并交换，此处不重复）
+  // 一并交换，此处不重复
   for (const tc of [313, 325, 327, 328]) {
     swap_var('talent', 0, cid, tc);
   }
@@ -158,7 +158,7 @@ function transferapp(cid) {
   EraChara.get(0).cflag.set(1, 0);
   EraChara.get(cid).cflag.set(1, 0);
 
-  // 姓名交换只落最终可观察效果：互换称呼（:-2），再各自把姓名（:-1）
+  // 姓名交换只落最终可观察效果：互换称呼（-2），再各自把姓名（-1）
   // 改写成新的称呼——两槽的语义见 utils/callname-utils.js 文件头
   // 两侧称呼槽都由 addCharacter 初始化（无称呼预设时回落姓名），不存在
   // undefined 侧，swap_var 的数值缺省值不会写入。
@@ -172,7 +172,7 @@ function transferapp(cid) {
 
 /**
  * bodycheck_maou：魔王身体数据缺省时的默认值生成（种族/肉体年龄、三围、
- * 外貌五官素质）。只读写角色 0，因此不取参数。
+ * 外貌五官素质。只读写角色 0，因此不取参数。
  */
 function bodycheck_maou() {
   if (

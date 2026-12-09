@@ -331,7 +331,7 @@ export default [
   {
     desc: 'M6801 dungeon-town.js 的 sell_ex_item 真身调用删除',
     file: 'ere/system/dungeon/dungeon-town.js',
-    find: '    ex_item_mod.sell_ex_item(cid, rand_n); // CALL sell_ex_item',
+    find: '    ex_item_mod.sell_ex_item(cid, rand_n);',
     replace: '    // 变异：城镇出售 EX 道具调用删除',
     tests: ['ex-item'],
     must_mention: '房间与城镇调用点复用',

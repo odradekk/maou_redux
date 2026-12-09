@@ -1,16 +1,16 @@
 /**
- * @file 外观信息式中函数（issue #389，N5）：`get_look_info(cid, kind)`。
+ * @file 外观信息式中函数：`get_look_info(cid, kind)`。
  *
  * 本文件只承载这一个纯计算函数：它被 `ere/system/chara/look.js`（同主题的其余
- * 五个函数）与八个外部模块消费，且 **被 ere/system/dungeon/dungeon-lovers.js 反向
+ * 五个函数与八个外部模块消费，且 **被 ere/system/dungeon/dungeon-lovers.js 反向
  * 依赖**——LOOK_INFO_LOVE 要用 dungeon-lovers 的 LOVER_NAMES，若两者同处一个
  * 模块即成 require 环（CJS 下先启动的一方拿到空 exports）。拆成叶子模块是
  * 消环的办法，不是分层主张。
  *
- * == 与 kojo-dungeon-bitch-log.js 旧子集的关系（这张工单的「调用面不留两份」）==
+ * == 与 kojo-dungeon-bitch-log.js 旧子集的关系==
  *
- * #185（H16）在 `ere/kojo/kojo-dungeon-bitch-log.js` 里实现过本函数的 11 个
- * kind 子集（#383/#391 各补过一个）。#389 把那份实现整体搬到这里、补齐其余
+ * 在 `ere/kojo/kojo-dungeon-bitch-log.js` 里实现过本函数的 11 个
+ * kind 子集（各补过一个）。把那份实现整体搬到这里、补齐其余
  * kind，并让 kojo 侧改成 require——两份实现就此消失，全项目只剩这一份。
  * 子集原有的 11 个 kind 的返回值逐字未变（有测试锁），搬家不搬语义。
  *
@@ -19,11 +19,11 @@
  *   - **"魅力点" CASE 29 用 PRINT 而非赋值**：旧写法是
  *     `SIF 男人||扶她 PRINT 自己的鸡鸡` / `SIF 不是两者 PRINT 私处`，
  *     LOCALS 保持空串。式中函数调用 PRINT 在本引擎里没有对应形式（era.print
- *     是异步且会切行），但**两者对调用方的可见效果相同**——调用方一律把
+ *     是异步且会切行，但**两者对调用方的可见效果相同**——调用方一律把
  *     返回值拼进同一句输出，PRINT 的内容先落进同一条输出流、空
  *     LOCALS 什么也不补。故本实现直接**返回**该串，与旧子集一致。
  *   - **"种族12" 旧写法是 GOTO 两个标号**（`$INFO_种族` /
- *     `$INFO_种族2`），效果等于按 TALENT:220 二选一递归调用；本实现按
+ *     `$INFO_种族2`，效果等于按 TALENT:220 二选一递归调用；本实现按
  *     递归写，与旧子集一致。
  *   - **"原种族" 的 CASEELSE 是 `ARGS = "种族"; RESTART`**
  *     （RESTART = 回到本函数开头重执行）。重入时只改了
@@ -474,7 +474,7 @@ function spouse_word(kind) {
 
 /**
  * 「家族」的兄弟姐妹/子女段（七段同构：一位数=1 时不带数量，
- * >1 时 `TOSTR(LOCAL:1, " 娘x{0}")` 式的带数量写法）。
+ * >1 时 `TOSTR(LOCAL:1, " 娘x{0}")` 式的带数量写法。
  * @param {number} count 该类的数量（家族构成码的一位）
  * @param {string} single 数量为 1 时的后缀
  * @param {string} label 数量 >1 时的类别字
@@ -562,13 +562,13 @@ function get_look_info(cid, kind) {
     case KIND.RACE2: {
       // （标号 $INFO_种族2）
       const v = talent(cid, T_种族2);
-      return RACE2_MAP[v] ?? `$${v}`; // CASEELSE = TOSTR(v, "$${0}")
+      return RACE2_MAP[v] ?? `$${v}`;
     }
     case KIND.RACE12:
       // TALENT:220 为真走 种族2，否则走 种族
       return get_look_info(cid, talent(cid, T_精英) ? KIND.RACE2 : KIND.RACE);
     case KIND.PREV_JOB: {
-      // ：四档按性别分叉（男人走前一列）
+      //：四档按性别分叉（男人走前一列）
       const v = talent(cid, T_成为勇者前的生活);
       for (const [code, male_word, female_word] of [
         PREV_JOB_SISTER,
@@ -583,10 +583,10 @@ function get_look_info(cid, kind) {
     case KIND.HERO_REASON:
       return HERO_REASON_MAP[talent(cid, T_成为勇者的契机)] ?? ERROR;
     case KIND.PENIS:
-      // ：CASEELSE 是「普通」（不是 ERROR）
+      //：CASEELSE 是「普通」（不是 ERROR）
       return PENIS_MAP[talent(cid, T_阴茎的状态)] ?? '普通';
     case KIND.JOB: {
-      // ：扫 200..228 取**最后一个**真值档
+      //：扫 200..228 取**最后一个**真值档
       let found = -1;
       for (let tc = JOB_RANGE.start; tc < JOB_RANGE.end; tc += 1) {
         if (talent(cid, tc)) found = tc;
@@ -596,7 +596,7 @@ function get_look_info(cid, kind) {
       return '无';
     }
     case KIND.PERSONALITY: {
-      // ：先扫 160..178，全空再扫 10..18；都取最后一个真值档
+      //：先扫 160..178，全空再扫 10..18；都取最后一个真值档
       let found = -1;
       for (
         let tc = PERSONALITY_RANGE.start;
@@ -675,7 +675,7 @@ function get_look_info(cid, kind) {
       return out === '' ? '孤身一人' : out;
     }
     case KIND.ORIGIN_RACE:
-      // ：CASEELSE 是 `ARGS = "种族"; RESTART`（本文件头已判等价）
+      //：CASEELSE 是 `ARGS = "种族"; RESTART`（本文件头已判等价）
       return RACE_MAP[talent(cid, T_原种族)] ?? get_look_info(cid, KIND.RACE);
     case KIND.NOW_RACE: {
       const v = talent(cid, T_现种族);

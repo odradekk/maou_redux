@@ -1,11 +1,11 @@
 /**
- * @file 妊娠判定与妊娠确定（issue #401：妊娠判定一族 31 个函数全量；
- * issue #333 先落其中三个）。
+ * @file 妊娠判定与妊娠确定（妊娠判定一族 31 个函数全量
+ * 先落其中三个。
  *
  * **12 组是维度型分支，不是 12 段逻辑。** 每组的 `IN_VAGINA_<源>_TO_<目标>`
  * 与同名 `CONCEPTION_CHECK_` 只差四个维度：受检主体（TARGET / ASSI /
  * MASTER / 全角色）、妊娠相手码（CFLAG:102，亦即 nakadashi_check 的
- * ARG:1）、IN_VAGINA 侧是否另查 TALENT:158（同族不育）、确定时写的
+ * ARG:1）、IN_VAGINA 侧是否另查 TALENT:158（同族不育、确定时写的
  * CFLAG:111（孩子父亲）。四个维度全在下方 `PAIRS` 表里，函数体共用
  * `run_in_vagina` / `run_conception` 两条形状。
  *
@@ -27,7 +27,7 @@
  * 的死代码，判死不实现。
  *
  * 随机源一律经末位形参注入（缺省 Math.random）；EVENTTURNEND 链上没有
- * 参数通道，由夹具的 override_math_random 接住（#120）。
+ * 参数通道，由夹具的 override_math_random 接住。
  */
 
 const era = require('#/era-electron');
@@ -46,7 +46,7 @@ const { default_rand } = require('#/utils/numeric');
  *   name    函数名后缀（IN_VAGINA_<name> / CONCEPTION_CHECK_<name>）
  *   kind    NAKADASHI_CHECK 的 ARG:1，亦即妊娠相手码 CFLAG:102 的目标值
  *   subject 受检主体：'target' / 'assi' / 'master' / 'each'（REPEAT
- *           CHARANUM，含角色 0）
+ *           CHARANUM，含角色 0
  *   iv      IN_VAGINA 侧的最外层存在性检查
  *   cc      CONCEPTION_CHECK 侧的存在性检查
  *   kin     IN_VAGINA 侧是否另查 TALENT:158（同族不育）
@@ -183,8 +183,8 @@ const CONCEPTION_CHECK = {};
 /**
  * 角色是否在场。存在性检查有三种写法：`TARGET >= 1` / `ASSI >= 1` / 指针
  * 越界（`TARGET >= CHARANUM` 一类）三种写法；后一种在 ere 侧不可按原样保留——
- * #21 扁平化下角色号 = 预设号且**稀疏**（0 主人 / 1-16 勇者位 / 17-40 特殊
- * 位 / 1000+ 生产的子代），「个数」条件不成立。等价条件是出场名单包含
+ *扁平化下角色号 = 预设号且**稀疏**（0 主人 / 1-16 勇者位 / 17-40 特殊
+ * 位 / 1000+ 生产的子代，「个数」条件不成立。等价条件是出场名单包含
  * （chara-make.js 的 `GETCHARA(CHARA, 0) == -1` 同款处置）。
  */
 function is_present(cid) {
@@ -337,7 +337,7 @@ function run_in_vagina(pair, rand = default_rand) {
  * 尚无预产日、且未妊娠时落定出产日与孩子父亲。
  *
  * 预产日一律 `DAY + 10 + 随机数(6)`（六处「妊娠期間短い」的注释是设计
- * 意图，代码里 **12 组全是同一个 10 + rand(6)**——逐字不分辨）。差异只在
+ * 意图，代码里 **12 组全是同一个 10 + rand(6)**——逐字不分辨。差异只在
  * CFLAG:111：数字码（-1 客 / -2 犬 / -3 怪物 / -4 狂王 / 0 主人）或
  * NID(父)+1（奴隶与助手来源，同时写 CSTR:2 的父亲名字）。
  */
@@ -437,7 +437,7 @@ function show_button_child_care(num, arg) {
   if (check_able_to_child_care(arg) !== 0) return 0;
   // PRINTFORM [{NUM}] 前往育儿室 —— 正文不写 [编号] 前缀，按钮的
   // 快捷键前缀由引擎按 accelerator 拼（AGENTS.md「输出类 API 会二次加工
-  // 参数」：手写前缀会渲染成 `[0] [0] …`，#170 的 PR #30 实录）
+  // 参数」：手写前缀会渲染成 `[0] [0] …`，的 实录
   era.printButton('前往育儿室', num);
   return 0;
 }
@@ -448,12 +448,12 @@ function show_button_child_care(num, arg) {
  * 返回 2 是防御支——侵攻中的勇者按钮根本不渲染，但直接输入
  * 编号仍会走到这里，此时把 2 上浮给调用方（页面据此忽略这次输入）。
  *
- * 两处 ere 侧的必要处置（均沿用既有结论，非这张工单新发明）：
+ * 两处 ere 侧的必要处置
  *
  *   - `TFLAG:13 = 13`是调教外语义：EraElectron 的 tflag 桶只存在于
  *     调教期（引擎 endTrain 删除），据点侧写它会直接崩。改走
- *     `game.train.with_self_kojo_event`（#179 结论，sale.js / chara-pregnancy.js
- *     同款），并由 `self_kojo(rand, q, true)` 的第三参声明「不在调教中」
+ *     `game.train.with_self_kojo_event`（结论，sale.js / chara-pregnancy.js
+ *     同款，并由 `self_kojo(rand, q, true)` 的第三参声明「不在调教中」
  *     ——否则 FLAG:7 <= 0 时它会写同样只在调教期存在的 TFLAG:15。
  *   - 育儿室支尾的 `PRINT`（无实参）不实现：它既不带换行也不带内容，是空操作
  *     （`PRINTL` 才换行）。

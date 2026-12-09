@@ -1,8 +1,8 @@
 /**
- * @file 指令名表：read_train_name 的取名实现（issue #212、#835）。
+ * @file 指令名表：read_train_name 的取名实现。
  *
  * 指令名有两个来源，都在读取时现算，不占存档：
- *   - 静态名：指令常量（ere/data/train-command-const.js，#43）里的名字，按
+ *   - 静态名：指令常量（ere/data/train-command-const.js）里的名字，按
  *     指令号直接取；
  *   - 动态名：150 号「自由局部调教」的别名是 `<目标的癖好名>调教`，癖好名
  *     读 CSTR:TARGET:7（当前全库无写点，读值恒空）。
@@ -41,7 +41,7 @@ for (const [id, name] of Object.entries({
 
 /**
  * 指令名的读数口（p_c 的第二级回落；com120/com121 按当前指令号取名的同
- * 一口）。没有名字的指令号返回空串（#13 的 undefined 缺省处理）。
+ * 一口）。没有名字的指令号返回空串（undefined 缺省处理。
  *
  * @param {number} id 指令编号
  * @returns {string}

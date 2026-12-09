@@ -1,6 +1,6 @@
 /**
  * @file 秘密实验室的条目表：每个改造条目的定价、提示文案、选人检查与成交
- * 写入（#888）。
+ * 写入。
  *
  * 一个条目就是一份数据，由页面的 `run_modify` 驱动：页面负责画选人屏、
  * 收确认键、把 `apply` 返回的播报行打出去；这里负责「值多少钱、谁不能改、
@@ -10,7 +10,7 @@
  * 加价的（BUSTUP/BUSTDOWN/FUTANARI/HAIR_COLOR/SKIN_COLOR/BLOCK_FEELING/
  * DEMON_REBIRTH/ST_UP_LABO/SUMMON_SLAVE/SET_FREE_TRAIN/TATOO/AMNESIA/
  * RESULECTION/TRANS_SPECIALTALENT/GIVEN_HUMAN_LIFE/BOUGT_TENTACLES/
- * 肉棒改造）在页面与 labo-calc 里各自单写。
+ * 肉棒改造在页面与 labo-calc 里各自单写。
  */
 
 'use strict';
@@ -56,7 +56,7 @@ const MODIFY_BONYU_ITEM = {
     EraChara.get(cid).talent.set(130, 1);
     return [`《${savestr(cid)}的母乳，现在随时为你待命了》`];
   },
-  after: (cid, rand) => n_breast_grow(cid, rand), // CALL N_BREAST_GROW, T
+  after: (cid, rand) => n_breast_grow(cid, rand),
 };
 
 /** modify_futanari_erase：去扶她化。 */
@@ -155,7 +155,7 @@ const MODIFY_DEIMMATURITY_ITEM = {
   // 除去未熟后性征成长（男性/扶她降一档阴茎状态；非男性重算胸围）
   after: (cid, rand) => {
     if (cid === MASTER) {
-      return; // IF T != 0
+      return;
     }
     if (talent(cid, 122) || talent(cid, 121)) {
       if (talent(cid, 318) > 1) {
@@ -195,7 +195,7 @@ const MODIFY_BONYU_ERASE_ITEM = {
     EraChara.get(cid).talent.set(130, 0);
     return [`《${savestr(cid)}不再分泌母乳了》`];
   },
-  after: (cid, rand) => n_breast_reverse(cid, rand), // CALL N_BREAST_REVERSE, T
+  after: (cid, rand) => n_breast_reverse(cid, rand),
 };
 
 /** modify_omorashi_erase：消除漏尿癖。 */
@@ -221,7 +221,7 @@ const SHOJO_SAISEI_ITEM = {
   master: true,
   guard: (cid) => {
     if (talent(cid, 122)) {
-      return '怎么看都是不可能的了，真的谢谢了。'; // PRINTW
+      return '怎么看都是不可能的了，真的谢谢了。';
     }
     if (talent(cid, 0)) {
       return `${savestr(cid)}本来就是处女。`; // PRINTFORM：换屏规则下改为提示后等键（ADR-0009）
@@ -244,7 +244,7 @@ const SHOJO_SEAL_ITEM = {
   intro: ['封印对象的性器。', '要封印谁的性器呢？'],
   master: true,
   guard: (cid) =>
-    talent(cid, 273) ? `${savestr(cid)}的性器已经被封印了。` : null, // PRINTFORM
+    talent(cid, 273) ? `${savestr(cid)}的性器已经被封印了。` : null,
   confirm: (cid) => [`封印${savestr(cid)}的性器吗？`],
   apply: (cid) => {
     EraChara.get(cid).talent.set(273, 1);
@@ -259,7 +259,7 @@ const SHOJO_SEAL_OFF_ITEM = {
   intro: ['解除对象的性器封印', '要解除谁的封印呢？'],
   master: true,
   guard: (cid) =>
-    talent(cid, 273) === 0 ? `${savestr(cid)}本来就没有被封印。` : null, // PRINTFORM
+    talent(cid, 273) === 0 ? `${savestr(cid)}本来就没有被封印。` : null,
   confirm: (cid) => [`解除${savestr(cid)}的封印吗？`],
   apply: (cid) => {
     EraChara.get(cid).talent.set(273, 0);
@@ -303,7 +303,7 @@ const TRANS_SEX_ITEM = {
       EraChara.get(cid).talent.set(0, 0);
       EraChara.get(cid).talent.set(1, 1);
     }
-    lines.push(`${expname(50)}＋1`); // PRINTFORMW %EXPNAME:50%＋{Z}（Z = 1）
+    lines.push(`${expname(50)}＋1`);
     EraChara.get(cid).exp.set(50, exp_of(cid, 50) + 1); // EXP:T:50 += Z
     EraChara.get(cid).cflag.set(70, 1); // CFLAG:T:70 = 1
     return lines;
@@ -425,8 +425,8 @@ const SOULBOUND_ITEM = {
     '各种刻印和好感度的增减都会被锁定，',
     '要对谁施展？',
   ],
-  mode: 2, // CALL LIFE_LIST(NO_PAGE,2,NUM_PAGE)
-  master: false, // RESULT < 1
+  mode: 2,
+  master: false,
   guard: (cid) => {
     if (EraChara.get(cid).talent.get(274)) {
       return `${savestr(cid)}的灵魂已经被束缚过了`;
@@ -448,8 +448,8 @@ const SOULBOUND_ERASE_ITEM = {
   price: 50000,
   poor: '金钱不足',
   intro: ['将目标从魂缚的状态解除', '要选谁做为目标呢？'],
-  mode: 2, // CALL LIFE_LIST(NO_PAGE,2,NUM_PAGE)
-  master: false, // RESULT < 1
+  mode: 2,
+  master: false,
   guard: (cid) => {
     if (!EraChara.get(cid).talent.get(274)) {
       return `${savestr(cid)}的灵魂没有被束缚`;
@@ -471,7 +471,7 @@ const ENCHARMED_ERASE_ITEM = {
   price: 50000,
   poor: '金钱不足',
   intro: ['把目标曾被狂王俘虏的印记消去', '要消去谁的？'],
-  master: true, // SIF RESULT == 0 → MASTER
+  master: true,
   guard: (cid) => {
     if (!talent(cid, 280)) {
       return `你确定${savestr(cid)}曾被狂王俘虏过？`;
@@ -564,7 +564,7 @@ const ANTI_AGING_ITEM = {
     // `CFLAG:RESULT:451 < 18 || GETBIT(FLAG:5,13) && CFLAG:RESULT:452 < 18`
     // 按旧引擎「&& 与 || 同优先级、左结合」的语义读作
     // `(年龄 < 18 || 长命种) && 种族年龄 < 18`——种族年龄不低时整支不命中，
-    // 年龄 < 18 也照样放行（#517）。
+    // 年龄 < 18 也照样放行。
     const long_lived = (settings_bitmap() & SETTING_MASK.RACE_AGE) !== 0;
     if ((cflag(cid, 451) < 18 || long_lived) && cflag(cid, 452) < 18) {
       return `${savestr(cid)}无法再变得更年轻了`;
@@ -591,7 +591,7 @@ const CURE_INSANE_ITEM = {
     '面对这等弱者，没必要浪费时间慢慢哄！食脑魔，给我上！！',
     '消耗三十个勋章，恢复谁的理智？',
   ],
-  mode: 2, // CALL LIFE_LIST(NO_PAGE,2,NUM_PAGE)
+  mode: 2,
   master: true, // 条件是 RESULT < 0（0 可选中）
   guard: (cid) => {
     if (talent(cid, 9) === 0 && talent(cid, 123) === 0) {
@@ -616,7 +616,7 @@ const CURE_INSANE_ITEM = {
 
 /**
  * 洗脑四项的「费用 × 素质」（分发里现置 C/B）。
- * 键 = 菜单编号，值 = [费用, 追加素质]。
+ * 键 = 菜单编号，值 = [费用,追加素质]。
  */
 const WASHING_MENU = {
   30: [5000, 64], // 【无视污垢】

@@ -1,6 +1,5 @@
 /**
  * @file 训练域共用常量：PBAND（ITEM:4 假阳具）与 com_ejac 两族的指令位率表
- *     （issue #838）。
  *
  * PBAND 是旧引擎的内建非角色变量，落在 ITEM:4（假阳具）；EVENTFIRST 把它
  * 置为 4。三处训练模块各自抄了一份 `const PBAND = 4`。

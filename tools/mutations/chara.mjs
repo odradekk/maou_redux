@@ -45,7 +45,7 @@ export default [
   {
     desc: 'M11634 FLAG:1/2 的角色号调整复辟（恒空操作被写活）',
     file: 'ere/system/chara/chara-make.js',
-    find: '        // （#71；属主域是 event）。\n        era_flag.target = era_flag.last_train_target; // TARGET = FLAG:1',
+    find: '        // 调教对象」，event-end.js:68-69 的同款槽位，跨域写走 game 域门面\n        // （属主域是 event）。\n        era_flag.target = era_flag.last_train_target; // TARGET = FLAG:1',
     replace:
       '        // （#71；属主域是 event）。\n        if (era_flag.last_train_target > newchara) era_flag.last_train_target -= 1; // 变异：调整复辟\n        era_flag.target = era_flag.last_train_target; // TARGET = FLAG:1',
     tests: ['page-campaign'],
@@ -249,7 +249,7 @@ export default [
   {
     desc: 'M6540 SELL_BITCH 第一处 KARMA 调用不再传增减量',
     file: 'ere/kojo/kojo-dungeon-bitch.js',
-    find: '      karma(arg, local); // CALL KARMA',
+    find: '      karma(arg, local);',
     replace: '      karma(arg, 0); // CALL KARMA',
     tests: ['kojo-dungeon-bitch'],
     must_mention: '卖春次数经 KARMA 真身扣善恶值',

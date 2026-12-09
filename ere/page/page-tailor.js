@@ -1,15 +1,14 @@
 /**
- * @file 服饰店（裁缝）：全 12 个函数（issue #397 / N13 段 3）。
+ * @file 服饰店（裁缝）：全 12 个函数（段 3）。
  *
- * 调用点（随这张工单接入）：page/page-shop.js 的 usershop [108] 分支、
+ * 调用点：page/page-shop.js 的 usershop [108] 分支
  * page/page-chara-info.js 的 CHARA_INFO_INDIVIDUAL CASE 11（只调 CORE）。
  *
- * 移植说明（有意偏离，均注明依据）：
  *
  * 1. **购入选择的四个数 A / C / R / S 不走全局变量**，收进调用链的显式返回值：
  *    每个子菜单函数返回 `{a, c, r, s}`（A = 购入品种、C = 价格、
- *    R = 服装编号、S = 需要的顺从 Lv），tailor_core 收到后走同一段应用逻辑。
- *    TARGET 仍是 era_flag.target（#5 决议：指针占 flag 槽位）。
+ *    R = 服装编号、S = 需要的顺从 Lv，tailor_core 收到后走同一段应用逻辑。
+ *    TARGET 仍是 era_flag.target（指针占 flag 槽位）。
  *
  * 2. **物品表做成数据表**（if/elseif 长链是纯数据）：四张表
  *    `CASUAL_ITEMS` / `NORMAL_ITEMS` / `ACCESSORY_ITEMS` / `SPECIAL_ITEMS`
@@ -17,18 +16,18 @@
  *    （表里写不出「10 - ABL:21」这类条件）。表驱动让测试能整表走完每个维度
  *    （覆盖面标准），也让 42/43/27 条的字面量逐个可钉。
  *
- * 3. **子菜单的选项一律按钮化**（PR #53 通则）：`[n] - 名字` 式的纯文本选项
+ * 3. **子菜单的选项一律按钮化**：`[n] - 名字` 式的纯文本选项
  *    改成 `era.printButton('- 名字', n)`——**正文里的 `- ` 保留**，它是玩家可见
- *    文本的一部分（编号由引擎按 showAcc 拼，正文不写 [n]；#612 全库普查的
+ *    文本的一部分（编号由引擎按 showAcc 拼，正文不写 [n]；全库普查的
  *    标准，与 page-shop-labo.js 文件头同款）。数据表驱动的几处（四张物品表 ＋
- *    强化前缀表 ＋ 戒指页/武器页两个持有行）的 label 是数据字段，
+ *    强化前缀表 ＋ 戒指页/武器页两个持有行的 label 是数据字段，
  *    渲染前缀留在调用点拼（这样每条按钮各有一个可打的调用点）；翻页键
  *    [997]/[998]、黑市 [996]、返回 [999] 同。`[---] - 未开放…` 这类灰字行连
  *    假编号一起保留。价格与顺从档**印在按钮正文里**：价格写在名字后的括号里、
  *    顺从档不显示——只有主菜单与装备品/黑市表写价格，普通装备表只写名字。
  *
  * 4. **输出与等待**：提示后等键用 print + waitAnyKey、局部重绘不镜像、
- *    字体设置无对应 API、纯等待用 `era.waitAnyKey()`——与
+ *    字体设置无对应 API、纯等待用 `era.waitAnyKey`——与
  *    page-ability-up.js 同款。
  *
  * 5. **equip_magic_item / equip_magic_weapon 的强化数学逐字保留**：
@@ -40,20 +39,20 @@
  *     的 R 值是 79（贞操带）/ 98（尿道导管）等，没有 99。保留作防御，
  *     另一支 `R == 98` 有用例。
  *
- * 5b. **「钱不够！！」是可达的（#953 判定，原注释说反了）**：可选档位是
- *     `{0, 1, 2, 4, 6, 8, 上限}` 的定值集，固定档位**不随所持金收窄**——
+ * 5b. **「钱不够！！」是可达的（判定，原注释说反了）**：可选档位是
+ *     `{0, 1, 2, 4, 6, 8,上限}` 的定值集，固定档位**不随所持金收窄**——
  *     钱只够 3 档时屏上照样画着 [4]/[6]/[8]，点下去就落到
  *     `MONEY < RESULT * 10000` 那一支（打「钱不够！！」并放弃强化）。
  *     原注释「打印出来的按钮集合里不会有超过它的档位」与实际打印集合不符。
  *
  * 6. **life_list_tailor 的列表**：遍历全部角色并排除魔王/濒死/非待机，
- *    逐行打「编号 名字 / 穿着…」。列表行按 #391（page-chara-info.js 的
+ *    逐行打「编号 名字 / 穿着…」。列表行（page-chara-info.js 的
  *    print_chara_row）的通例做成多列行（编号按钮格 + 正文格，
- *    page-life-list.js 的 print_row）。
+ *    page-life-list.js 的 print_row。
  */
 
 'use strict';
-/* eslint-disable no-irregular-whitespace -- 装备槽与装备名后的全角空格（`装饰A　:` / `武器　:`，原文标点保留） */
+/* eslint-disable no-irregular-whitespace -- 装备槽与装备名后的全角空格（`装饰A:` / `武器:`，原文标点保留） */
 
 const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
@@ -129,7 +128,7 @@ const EQUIP_ENHANCE_KEY = 997;
 const EQUIP_REMOVE_KEY = 998;
 /** 选择强化档位屏的「不装备」键（同一屏的返回语义，正文不同） */
 const EQUIP_NONE_KEY = 999;
-/** CFLAG 读数缺省处理（#13） */
+/** CFLAG 读数缺省处理*/
 function cflag(cid, idx) {
   return EraChara.get(cid).cflag.get(idx) || 0;
 }
@@ -512,7 +511,7 @@ function life_list_tailor() {
       fragments.push({ content: `/ 佩戴着${clothtype_special_text(cid)}` });
     }
     // 武器与两枚戒指（W:0 = CFLAG:COUNT:550 等的 ere 等价物是
-    // 一次性的装备记录对象，见 equip-lookup.js 文件头）
+    // 一次性的装备记录对象，见 equip-lookup.js 文件头
     for (const [slot, span_of] of [
       [SLOT_WEAPON, equip_weapon_spans],
       [SLOT_RING_A, equip_ring_spans],
@@ -587,7 +586,7 @@ async function tailor_normal(cid) {
       era.printButton(`- ${item.label}`, item.n); // （表驱动，前缀在调用点拼）
     }
     era.drawLine();
-    // 四个页脚键同行（引擎 24 列网格、每格 6 列）；正文都不带「- 」前缀
+    // 四个页脚键同行（引擎 24 列网格、每格 6 列）；正文都不带「-」前缀
     print_button_grid(
       [
         [PAGE_NEXT_KEY, '下一页'],
@@ -815,8 +814,8 @@ async function pick_enhance_amount() {
     if (max_amount > ENHANCE_MAX) {
       max_amount = ENHANCE_MAX;
     }
-    // 可选档位逐个按钮化：era.input() 只回传已打印按钮的编号，
-    // 取值集合 [0, 1, 2, 4, 6, 8, 上限] 去重后按原序
+    // 可选档位逐个按钮化：era.input 只回传已打印按钮的编号，
+    // 取值集合 [0, 1, 2, 4, 6, 8,上限] 去重后按原序
     for (const amount of [...new Set([0, 1, 2, 4, 6, 8, max_amount])]) {
       era.printButton(String(amount), amount);
     }
@@ -893,7 +892,7 @@ async function equip_magic_item(cid) {
   for (;;) {
     // 每轮绘制前换屏：画面上只有当前这一屏（ADR-0009）
     await change_screen();
-    // 选槽（装饰 A [1] / 装饰 B [2]）——按钮化（PR #53 通则），编号 1/2 保持
+    // 选槽（装饰 A [1] / 装饰 B [2]）——按钮化，编号 1/2 保持
     for (const [result_id, slot] of [
       [1, SLOT_RING_A],
       [2, SLOT_RING_B],
@@ -939,7 +938,7 @@ async function pick_ring(cid, slot) {
     for (let index = 0; index < EQUIP_ITEM_COUNT; index += 1) {
       const item_no = EQUIP_ITEM_BASE + index; // X = COUNT + 300
       if ((item_of(item_no).count || 0) > 0) {
-        // 正文不写 [编号]：引擎 showAcc 自动拼 `[300] …`（PR #30，AGENTS.md）；
+        // 正文不写 [编号]：引擎 showAcc 自动拼 `[300] …`（AGENTS.md）
         // `- ` 保留（正文是 `- 名字 (持有数)`）
         era.printButton(
           `- ${era.get(`itemname:${item_no}`) ?? ''} (${item_of(item_no).count})`,
@@ -1034,7 +1033,7 @@ async function equip_magic_weapon(cid) {
         (item_of(item_no).count || 0) > 0 &&
         item_no !== WEAPON_TENTACLE_ID
       ) {
-        // 正文不写 [编号]：引擎 showAcc 自动拼 `[300] …`（PR #30，AGENTS.md）；
+        // 正文不写 [编号]：引擎 showAcc 自动拼 `[300] …`（AGENTS.md）
         // `- ` 保留（正文是 `- 名字 (持有数)`）
         era.printButton(
           `- ${era.get(`itemname:${item_no}`) ?? ''} (${item_of(item_no).count})`,
@@ -1231,11 +1230,11 @@ async function apply_purchase(cid, picked) {
     EraChara.get(cid).cflag.set(46, -3);
   }
 
-  wearing_cloth_able(cid); // 着衣重算（#215 真身）
+  wearing_cloth_able(cid); // 着衣重算（真身）
   era_flag.target = -1; // TARGET = -1
   era_flag.money -= c; // MONEY -= C
   era_exflag.legit_money = (era_exflag.legit_money || 0) - c;
-  await wait(); // WAIT
+  await wait();
 }
 
 /**

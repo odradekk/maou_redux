@@ -1,36 +1,35 @@
 /**
- * @file 异国（通信）勇者的生成（issue #394，N10）。
+ * @file 异国（通信）勇者的生成。
  *
  * 调用面：ere 侧只有转发层 ere/system/chara/char-make.js 的 char_make_inport 调
  * 本函数；两个真实调用点在 ere/event/enter-enemy.js，都经转发层，
  * 不直接 require 本文件。
  *
- * 移植决议与有意偏离既有行为（逐条注明依据）：
  *
  *   一、**通信名单是 `global:100` 的 JSON 数组**
  *       （ere/era-utils/era-global.js 手写区「communication_roster」，MAOUNET
- *       工单定下的形状，元素字段序与 ere/system/cross-save-sharing.js 的
- *       serialize_character 一致）。取值走该模块的 get_roster()，不另写一份
+ *       定下的形状，元素字段序与 ere/system/cross-save-sharing.js 的
+ *       serialize_character 一致。取值走该模块的 get_roster，不另写一份
  *       解析——记录格式的真相源只有那一处。
  *
- *   二、**建角色即 `era.addCharacter(no)`**（扁平化 #21：ere 的角色号即
+ *   二、**建角色即 `era.addCharacter(no)`**（扁平化 ere 的角色号即
  *       预设号，没有「先建空白角色、事后指定预设」这一档，
- *       event-chara-leave.js:188-190 同款处置）。由此引出一处**有意偏离既有
+ *       event-chara-leave.js:188-190 同款处置。由此引出一处**与旧写法不同既有
  *       行为**：引擎的 addCharacter 对无预设的号返回 false（既有行为里这一步
- *       不会失败）。此时提前返回 0，不往不存在的桶里写——AGENTS.md「名字表
+ *       不会失败。此时提前返回 0，不往不存在的桶里写——AGENTS.md「名字表
  *       在 + 桶不在 → 静默丢弃」说的就是这种「函数看着成功、数据其实全丢
  *       了」的情形。
  *
  *   三、**显示名槽不写预设号的静态称呼**：ere 侧 NAME 与 SAVESTR/CALLNAME
- *       共享 callname 表的两槽（#5 决议，CONTEXT.md「称呼」：-1 名前 /
- *       -2 呼び名），表达不了「一个槽放预设静态名、另一个放导入名」。处置
+ *       共享 callname 表的两槽（CONTEXT.md「称呼」：-1 名前 /
+ *       -2 呼び名，表达不了「一个槽放预设静态名、另一个放导入名」。处置
  *       与 event-chara-leave.js:194-195 一致：两槽都落导入称呼，导入角色的
  *       显示名因此就是它自己的名字，而不是它那个预设号的静态名。
  *
- *   四、跨域写一律走门面（#71：cflag:501 属 dungeon、cflag:502 属 event、
+ *   四、跨域写一律走门面（cflag:501 属 dungeon、cflag:502 属 event
  *       cflag:1 属 invasion、cflag:9 属 chara、exp:80 与 base:0/1 属
- *       dungeon）。十张二维表的回填**不在此列**：下标来自记录里的一段文本
- *       （to_int 解析），#70 的动态下标无属主可比、不判域，按
+ *       dungeon。十张二维表的回填**不在此列**：下标来自记录里的一段文本
+ *       （to_int 解析），的动态下标无属主可比、不判域，按
  *       event-chara-leave.js 的 decode_table 同款写法处理。
  */
 
@@ -40,7 +39,7 @@ const era = require('#/era-electron');
 const EraChara = require('#/era-utils/era-chara');
 const { get_roster } = require('#/system/cross-save-sharing');
 const era_flag = require('#/era-utils/era-flag');
-const { char_body_generate_wapped } = require('#/system/chara/chara-body'); // #385 起真身
+const { char_body_generate_wapped } = require('#/system/chara/chara-body');
 const { st_up } = require('#/system/dungeon/dungeon-lvup');
 const { default_rand } = require('#/utils/numeric');
 
@@ -87,14 +86,14 @@ function decode_table(cid, table, segment, is_string) {
 /**
  * chara_make_inport：从通信名单里抽一名异国勇者加入游戏。
  *
- * @param {(n: number) => number} [rand] 随机源（[0,n) 整数），
+ * @param {(n: number) => number} [rand] 随机源（[0,n) 整数，
  *   缺省均匀随机；测试注入定值序
  * @returns {number} 新角色号；无可用记录、名单为空或
  *   目标预设不存在时 0（预设不存在那一档见文件头二）
  */
 function chara_make_inport(rand = default_rand) {
   // 外来勇者等级上限（FLAG:76，MAOUNET 菜单设定）<= 0 则直接返回 0
-  // 走动态读数：混合引擎用例里 era.get 绑的是真引擎、raw() 仍是夹具，具名读会取错层
+  // 走动态读数：混合引擎用例里 era.get 绑的是真引擎、raw 仍是夹具，具名读会取错层
   const level_cap = era_flag.get(76);
   if (level_cap <= 0) {
     return 0;
@@ -126,7 +125,7 @@ function chara_make_inport(rand = default_rand) {
     if (duplicated) continue;
 
     // 同一预设号已在场则跳过
-    // （#21 扁平化下即「已加入名单里有这个号」）
+    // （扁平化下即「已加入名单里有这个号」）
     if (era.getAddedCharacters().includes(to_int(fields[1]))) continue;
 
     list[candidate_count] = slot;
@@ -180,7 +179,7 @@ function chara_make_inport(rand = default_rand) {
   EraChara.get(cid).base.set(0, EraChara.get(cid).maxbase.get(0) || 0);
   EraChara.get(cid).base.set(1, EraChara.get(cid).maxbase.get(1) || 0);
 
-  // 身体データ未生成なら生成（#385 起真身；FLAG:5 的位检查在函数内部）
+  // 身体データ未生成なら生成（真身；FLAG:5 的位检查在函数内部）
   if ((EraChara.get(cid).cflag.get(451) || 0) === 0) {
     char_body_generate_wapped(cid, rand);
   }

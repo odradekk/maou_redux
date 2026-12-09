@@ -1,29 +1,29 @@
 /**
  * @file 调教结束时的珠结算：run_juel_check 的交互循环与 juel_check_main 的
- * 数值结算（issue #47——调教一回合里唯一的数值结算）。
+ * 数值结算——调教一回合里唯一的数值结算。
  *
  * 画面侧两个子调用在 ere/page/ 下各自模块：show_info_exp
  * （page-info-exp.js）与 show_juel / show_ablup_select（page-ablup.js）。
  *
- * == 与引擎 endTrain() 的职责划分（#47 定案，#875 改为交还结算）==
+ * == 与引擎 endTrain 的职责划分（定案，改为交还结算）==
  *
- * 引擎收尾 era.endTrain()（train-end.js 的 run_aftertrain 在 EVENTEND 链
- * **之后**调用，#44 固定的顺序）做两件事：
+ * 引擎收尾 era.endTrain（train-end.js 的 run_aftertrain 在 EVENTEND 链
+ * **之后**调用，固定的顺序做两件事
  *   1. 对调教列里的每个角色，把 gotjuel 的**每一个键**加进 juel
  *      （`Object.entries(data.gotjuel[e])` 全键遍历）；
  *   2. 删掉调教域表（palam/gotjuel/tflag/ex/source/delta…）。
  *
- * 定案（#875，与 #874 的 palam/delta 同型）：珠的加算与清零归引擎。本模块
+ * 定案（palam/delta 同型）：珠的加算与清零归引擎。本模块
  * 只写 gotjuel——梯子的收益、否定抵消与能力提升的消费都落在这张表上（抵消
- * 与消费是负值）——渲染与判定读「结算后的值」＝ juel + gotjuel
+ * 与消费是负值——渲染与判定读「结算后的值」＝ juel + gotjuel
  * （utils/train-settle.js 的 juel_settled）。引擎 endTrain 的加算是唯一
  * 结算点；本模块不再当场写 juel，也不再清零 gotjuel。手工再做一次就是
- * 双重累加。#461 漏清 delta 时出过同性质的问题。
+ * 双重累加。漏清 delta 时出过同性质的问题。
  *
  * gotjuel 的写者：本模块（梯子收益与否定抵消）、ablup.js 的 pay 与
  * ability-check.js 的否定减半（能力提升的消费与减半，窗口内写 gotjuel）、
  * 自动调教路径的清零（ere/system/train/autotrain.js）与 train-end.js 的
- * defer_train_death（死亡清零，#782——死亡目标不获珠）**——后续工单不得
+ * defer_train_death（死亡清零——死亡目标不获珠）**——后续不得
  * 绕过：erauma 式的逐回合 gotjuel 累积不适用，结算模型是一次性的
  * PALAM→珠换算。
  *
@@ -33,7 +33,7 @@
  *     gotjuel:3 加进 juel:3、令 juel:3 出现无人读的增量——这笔写不落。
  *   - 相殺的随机抽取无引擎 API，默认在「本组内值 > 0 的池」里均匀抽
  *     （Math.random）；随机源以参数注入（juel_check_main /
- *     offset_negative_group 的 rng 形参，返回值 = 候选池序号整数），
+ *     offset_negative_group 的 rng 形参，返回值 = 候选池序号整数，
  *     供测试固定住相殺的逐步数值，生产路径不传参。
  */
 
@@ -70,7 +70,7 @@ const {
   auto_ablup,
   HANDLER_QUIET,
 } = require('#/system/train/ablup');
-const { check_specialskil } = require('#/system/train/get-specialtalent'); // #565 起接入
+const { check_specialskil } = require('#/system/train/get-specialtalent');
 const { show_info_exp } = require('#/system/train/info-exp-screen');
 const {
   ABLUP_END_KEY,
@@ -81,7 +81,7 @@ const era_flag = require('#/era-utils/era-flag');
 const EraChara = require('#/era-utils/era-chara');
 const era_tflag = require('#/era-utils/era-tflag');
 const { juel_settled } = require('#/utils/train-settle');
-const { NBSP, pad_left } = require('#/utils/display-width'); // #577：对齐补位 NBSP 化
+const { NBSP, pad_left } = require('#/utils/display-width'); // 对齐补位 NBSP 化
 const { LIGHT_SALMON } = require('#/data/page-const');
 const { PALAMLV } = require('#/data/palam-level-const');
 const { SETTING_BIT } = require('#/data/setting-const');
@@ -98,9 +98,9 @@ const ABLUP_IDS = [
 ];
 
 /**
- * ABLUP_IDS 中已实现真身的编号（issue #464：编号 0～4；issue #465：
- * 编号 10～17；issue #466：编号 20～23、30～33——Abl.yml 对这些编号
- * 都有名字条目，菜单选得中，全部接入）。
+ * ABLUP_IDS 中已实现真身的编号（编号 0～4
+ * 编号 10～17：编号 20～23、30～33——Abl.yml 对这些编号
+ * 都有名字条目，菜单选得中，全部接入。
  * ablup5～9 的规则本体也已实现（ere/system/train/ablup.js），但 Abl.yml/
  * Abl.csv 没有编号 5～9 的名字条目，没有任何菜单能选中它们，因此不
  * 接入本表——接入即意味着玩家能选中一个引擎认不出名字的能力。
@@ -153,7 +153,7 @@ const GAIN_LADDER = [
 const GAIN_MAX = 12000;
 
 // 色名 → CSS hex（颜色片段直通渲染层，page-train 的
-// #ff1493/#87cefa 先例）：SkyBlue → 三个读数列，LightSalmon → 抵消列
+// #ff1493/cefa 先例：SkyBlue → 三个读数列，LightSalmon → 抵消列
 const SKY_BLUE = '#87cefa';
 
 /**
@@ -198,27 +198,27 @@ function getbit(value, bit) {
  * 组池子全空。习得（juel:7）与两组之外的项目不参与抵消。
  *
  * 候选集按每轮的实际值重算，抽到的池必定扣得动（take 至少 1，否定余量
- * 每轮下降），循环因此必然收敛。若候选集里带上空池，抽中空池那一轮
+ * 每轮下降，循环因此必然收敛。若候选集里带上空池，抽中空池那一轮
  * take 被钳成 0、两笔 `-= 0` 不改变任何值，循环条件也不变，只能碰运气等
- * 下一次抽到非空池——最小世界或注入定值随机源的测试会原地空转（#959）。
+ * 下一次抽到非空池——最小世界或注入定值随机源的测试会原地空转。
  *
- * **扣减写进 gotjuel（负值），不写 juel**：#875 起引擎 endTrain 的
+ * **扣减写进 gotjuel（负值），不写 juel**：引擎 endTrain 的
  * `juel += gotjuel` 是唯一结算点。池值与否定余量都读 juel_settled
  * （juel + gotjuel），所以抵消的落账与当场写 juel 时逐值相同。
  *
- * **有意偏离：循环体语义上是 do-while（先跑一遍再判条件），此处写成
+ * **实现说明：循环体语义上是 do-while（先跑一遍再判条件），此处写成
  * while。** do-while 在「否定已清零」或「该组池子全空」时仍会跑那一遍：
  * 前者会从某个池子里多扣 1（余量为 0 时 `take` 被提到 1），后者没有候选
  * 可抽。两种都不该发生，所以让循环条件先判、出口只有一个。
  *
  * 另：`take === 0 → take = 1` 这条最小扣减量不是排版细节，是**循环的终止
- * 条件**——去掉它，否定余量为 1 时永远扣 0，循环不退出（验收实测：整个
- * 测试文件挂死）。
+
+ * 测试文件挂死。
  *
  * @param {number} cid 调教目标
  * @param {number[]} pools 参与抵消的 juel 序号组（长度 3，随机三选一）
- * @param {() => number} [rng] 候选池序号的随机源（候选集 = 本组内值 > 0 的
- *   池，须返回 [0, 候选数) 的整数；默认在候选集内均匀抽取，测试注入定值序）
+ * @param { => number} [rng] 候选池序号的随机源（候选集 = 本组内值 > 0 的
+ *   池，须返回 [0,候选数) 的整数；默认在候选集内均匀抽取，测试注入定值序
  */
 function offset_negative_group(cid, pools, rng) {
   const negative = () => juel_settled(cid, 100);
@@ -248,10 +248,10 @@ function offset_negative_group(cid, pools, rng) {
  *
  * 基础行（0/1/2/3/7/12）：`XX点数：( 上次值 + 本次增量 )            = 结果`
  * ——阴核/私处/肛门/乳房(14)/习得/癖好(15)，无抵消列。抵消行（4/5/6/8/9/
- * 10/11）：`XX点数：( 上次值 + 本次增量 ) - 抵消量 = 结果`——上次值与
+ * 10/11：`XX点数：( 上次值 + 本次增量 ) - 抵消量 = 结果`——上次值与
  * 抵消量读相殺前记进 TFLAG 的快照（51-53/55-57/58），结果读相殺后的
- * 「结算后的值」＝ juel + gotjuel（#875：juel 本身要到引擎 endTrain 才
- * 加算，抵消与消费都记在 gotjuel 的负值里）。行尾竖线是每行的固定终止符。
+ * 「结算后的值」＝ juel + gotjuel（juel 本身要到引擎 endTrain 才
+ * 加算，抵消与消费都记在 gotjuel 的负值里。行尾竖线是每行的固定终止符。
  *
  * @param {number} cid 调教目标
  * @param {number} row 行号 0-12（结算表自上而下的第 N 行）
@@ -308,8 +308,8 @@ function render_settlement_row(cid, row) {
  * 清零 gotjuel（职责划分见文件头）。
  *
  * @param {number} cid 调教目标
- * @param {() => number} [rng] 相殺的随机源（返回池序号整数；
- *   缺省时均匀三选一，测试注入定值序）
+ * @param { => number} [rng] 相殺的随机源（返回池序号整数；
+ *   缺省时均匀三选一，测试注入定值序
  * @returns {number} 0（调用方不读）
  */
 function juel_check_main(cid, rng) {
@@ -342,7 +342,6 @@ function juel_check_main(cid, rng) {
       );
     } else if (count === 15) {
       // 局部 + EX:4（癖好绝顶）。Exp.yml 无 id 4，ex:4 读得 undefined
-      // → 加成 0；癖好绝顶的落点随癖好调教工单
       EraChara.get(cid).gotjewel.set(
         15,
         gain + EraChara.get(cid).ex.get(4) * 1000,
@@ -358,8 +357,8 @@ function juel_check_main(cid, rng) {
     }
   }
 
-  // 相殺前の珠を TFLAG:51-58 に記录（渲染的「上次值/抵消量」快照；#875 起
-  // 这份快照就是「已含本次增量」的结算后值，即 juel + gotjuel）
+  // 相殺前の珠を TFLAG:51-58 に記录（渲染的「上次值/抵消量」快照
+  // 这份快照就是「已含本次增量」的结算后值，即 juel + gotjuel
   for (let count = 0; count <= 6; count += 1) {
     if (count === 3) {
       continue;
@@ -378,7 +377,7 @@ function juel_check_main(cid, rng) {
   era.print(
     `调教结果：${cancelled_total > 0 ? `否定点数${cancelled_total}个抵消。` : ''}`,
   ); // （无抵消时只有前缀）
-  // 上一条输出与横线之间没有空行——不补 println（#595）
+  // 上一条输出与横线之间没有空行——不补 println
   era.drawLine();
 
   // 结算表 13 行
@@ -389,7 +388,7 @@ function juel_check_main(cid, rng) {
   era.print('以上的点数变化了。');
 
   // 不在这里清零 gotjuel：引擎 endTrain 在删除调教域表之前逐键加算，
-  // 那是唯一结算点（#875；手工清零会让本次增量整段丢失）
+  // 那是唯一结算点（手工清零会让本次增量整段丢失）
   return 0;
 }
 
@@ -412,7 +411,7 @@ async function run_juel_check() {
     show_info_exp(target);
     show_juel(target);
     // 自动升级点数（FLAG:5 位 35 置位时）：不进交互，直接收尾；
-    // 三次 auto_ablup（目标 / 助手 assi>0 / 魔王）自 #467 起调真身
+    // 三次 auto_ablup（目标 / 助手 assi>0 / 魔王）调真身
     // （ere/system/train/ablup.js 的 auto_ablup）
     if (getbit(era_flag.game_settings, SETTING_BIT.AUTO_PROMOTE)) {
       // auto_ablup 三连：目标 → 助手（仅 assi > 0）→ 魔王
@@ -425,21 +424,21 @@ async function run_juel_check() {
     }
     await show_ablup_select(target); // `*` 标记要看 decide_ablup 的结果，故 await
 
-    const result = await era.input(); // INPUT
+    const result = await era.input();
     if (result === ABLUP_END_KEY) {
       break; // 能力值提高结束
     }
     if (result in ABLUP_HANDLERS) {
-      await ABLUP_HANDLERS[result](target); // 各能力分支（issue #464）
+      await ABLUP_HANDLERS[result](target); // 各能力分支
     }
     // 其余输入无分支命中 → 重绘再来
   }
 
-  // 收尾三查，全数真身（check_specialskil 自 #565 接入）
+  // 收尾三查，全数真身（check_specialskil 自）
   yokubo_up_check(target);
   await check_sellassiable(target);
-  // check_specialskil(target, 1)（#565 起真身 ere/system/train/get-specialtalent.js；
-  // 实参 1 = SEIIN——强制精饮绝顶次数超阈值时的档位判定用）
+  // check_specialskil(target, 1)（真身 ere/system/train/get-specialtalent.js
+  // 实参 1 = SEIIN——强制精饮绝顶次数超阈值时的档位判定用
   await check_specialskil(target, 1);
 }
 

@@ -1,29 +1,28 @@
 /**
- * @file 角色命名链：随机命名、固定名实现、名字重建与名字编号类型判定（issue #384，N2）。
+ * @file 角色命名链：随机命名、固定名实现、名字重建与名字编号类型判定。
  *
- * 移植说明（有意偏离既有行为，均注明依据）：
  *
- *   - **nid_get_type 自 ere/system/chara/chara-family.js 收拢回本文件**（#384）：
- *     先前寄在 chara-family.js 是 #349 的临时落点（chara-self-call.js /
+ *   - **nid_get_type 自 ere/system/chara/chara-family.js 收拢回本文件**
+ *     先前寄在 chara-family.js 是的临时落点（chara-self-call.js /
  *     chara-pregnancy.js 都从那里导入）。两份真身比两处寄放危险（改了一边
- *     另一边静默不同步），故本工单按「一个函数一个落点」收拢：真身在
+ *     另一边静默不同步，故本实现按「一个函数一个落点」收拢：真身在
  *     chara-name.js，两个消费方改从本文件导入。**nid 与 nid_r 留在
  *     chara-family.js**：那边已有实现与既有测试面（chara-self-call /
- *     chara-pregnancy 的 nid 用例），本工单只保证调用面对得上，不搬动已
+ *     chara-pregnancy 的 nid 用例，本实现只保证调用面对得上，不搬动已
  *     跑绿的代码——搬动的收益是目录美观，代价是一批测试与变异条目的
  *     目标文件改址，不成比例。
  *
- *   - **relation_rename_rebuild 走 chara-family.js 的现成实现**：属 #349
+ *   - **relation_rename_rebuild 走 chara-family.js 的现成实现**：属
  *     的范围，本文件只是调用点。
  *
- *   - **姓名与称呼在 ere 侧同存 callname 表**（#5 决议；CONTEXT.md「称呼」
- *     条：-1 = 名前、-2 = 呼び名），存档说明字段与姓名共用 callname:cid:-1。
+ *   - **姓名与称呼在 ere 侧同存 callname 表**（CONTEXT.md「称呼」
+ *     条：-1 = 名前、-2 = 呼び名，存档说明字段与姓名共用 callname:cid:-1。
  *     定名处的成对写入落在这同两个键上，与 event-chara-leave.js:194-195
  *     改名处的写法一致。
  *
  *   - **csv_callname 不用三段静态寻址**：与 chara-self-call.js 同一处崩溃面
  *     （对没有 CSTR 预设的角色取 `staticData.chara[c].cstr` 会抛
- *     TypeError），改用引擎文档化的 `era.get('chara:${cid}')` 取整份预设
+ *     TypeError，改用引擎文档化的 `era.get('chara:${cid}')` 取整份预设
  *     对象后按可选链读 callname。
  *
  *   - **组合名编号生成里有两处不可达分支，不写进代码**：循环计数器恒非负
@@ -57,7 +56,7 @@ const {
 const { default_rand } = require('#/utils/numeric');
 const { is_male } = require('#/utils/chara-utils');
 
-/** 五个名字表计数（#332 起在本文件） */
+/** 五个名字表计数（本文件）*/
 const WEST_NAME_COUNT = 585;
 const JAPANESE_NAME_COUNT = 450;
 const WEST_MALE_NAME_COUNT = 453;
@@ -75,7 +74,7 @@ const int_div = (a, b) => Math.trunc(a / b);
 
 /**
  * csv_callname：取角色预设（yml/CharaN.yml）里的称呼。
- * 见文件头「有意偏离」条——不用三段静态寻址，它会在无该预设键的角色上崩溃。
+ * 见文件头「与旧写法不同」条——不用三段静态寻址，它会在无该预设键的角色上崩溃。
  * @param {number} cid 角色 ID
  * @returns {string} 空串表示无预设
  */
@@ -144,12 +143,11 @@ function chara_name_random_define(cid, type = -1, rand = default_rand) {
 
     // 重复检查：先清自身名字编号，再找同编号的其他角色。
     //
-    // 两个排除项都**不可观察**，因此不设变异条目（#384 返工记录）：
     //   - `other === cid` 与前一行 cflag:cid:6 = -1 同效（自身这时读到 -1，
-    //     而 nid 恒 >= 200，撞不上）；
+    //     而 nid 恒 >= 200，撞不上；
     //   - MASTER 的名字编号恒 10000（chara_name_define 对编号 0 写死），
     //     而随机名编号的上限是 4500 + CHINESE_NAME_COUNT - 1 = 5288（五条
-    //     掷法里的最大值），够不着——「首个命中是 MASTER 时不重掷」在可达
+    //     掷法里的最大值，够不着——「首个命中是 MASTER 时不重掷」在可达
     //     状态里等价。
     EraChara.get(cid).cflag.set(6, -1);
     const duplicate = era.getAddedCharacters().some((other) => {
@@ -282,7 +280,7 @@ const SINGLE_BAD_PIECES = new Set([
  * cn_span_combine_name_num：生成随机假名组合名的编号。
  *
  * 组合规则：长度 1-3 段，每段 3 位数；首段的百位取 2（通用两音）/3（通用
- * 一音），非首段的百位取 5（终端的 ー/ン）；末段落在 400 段（终端两音）。
+ * 一音），非首段的百位取 5（终端的 ー/ン）；末段落在 400 段（终端两音。
  *
  * @param {(n: number) => number} [rand] 随机源
  * @returns {number} 组合名编号（>= 2_000_000_000）
@@ -350,7 +348,7 @@ function cn_span_combine_name(arg) {
   if (arg > 2_000_000_000) {
     // ランダム名 ver0.2
     // 查表未命中没有默认分支：段值不在表里时（唯一的实例是 rand(27)+400
-    // 掷出的 401）沿用**上一轮的段值**，随后的拼接照常执行——本实现用一个
+    // 掷出的 401沿用**上一轮的段值**，随后的拼接照常执行——本实现用一个
     // 跨轮的 `word` 承接这条语义（首轮落空时它是空串，等价于拼上空串）。
     let word = '';
     while (rest > 1) {
@@ -384,7 +382,7 @@ function cn_span_combine_name(arg) {
 /**
  * 段首会被前一段吃掉的假名。收成一个字符串 + includes 判成员；
  * **这七个假名按整串豁免**（tools/lang-table.js 的 EXEMPT_STRINGS，与
- * 两张音节表同款理由）。
+ * 两张音节表同款理由。
  */
 const MERGE_HEAD_KANA = 'アイウエオンー';
 
@@ -398,9 +396,9 @@ const CHOON = 'ー';
  * ver0.2 档位表，逐行「段值 假名」。
  *
  * **为什么是一整块字符串而不是 Map 字面量**：表值全是假名（名字生成器的
- * 音节表），而简体锁按字符串字面量逐个判定、豁免粒度是「整串」——一行一个
+ * 音节表，而简体锁按字符串字面量逐个判定、豁免粒度是「整串」——一行一个
  * 假名的字面量要 74 条豁免，整表一块只要 1 条（见 tools/lang-table.js 的
- * EXEMPT_STRINGS）。
+ * EXEMPT_STRINGS。
  *
  * 分段：汎用一音（300-308）、終端（400-426）、終端一音（500/501）、
  * 使用しない（900-903）。逐段消费与「ッ + ー」判定见 cn_span_combine_name。

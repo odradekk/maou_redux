@@ -1,42 +1,41 @@
 /**
- * @file 结局演出：#118 实现 ending_1 与 ending_3/4/5/end10_55 的接入
- *     （阶段 1 第三条贯通路径的 S6——游戏第一次可通关）；#173（H4）实现
- *     ending_2（游戏第一次能输）；#404（N20）补齐 ending_3/4/5 的横幅、
+ * @file 结局演出： ending_1 与 ending_3/4/5/end10_55 的接入
+ *     （阶段 1 第三条贯通路径的 ——游戏第一次可通关）；实现
+ *     ending_2（游戏第一次能输）；补齐 ending_3/4/5 的横幅
  *     char_gift 的献上流程、ending_n 的 Normal End 演出与
  *     ending_input / inconseq_select 两个选项分发。
  *
  * 放在 ending 域而不是 page/：结局演出一律由结算流程中途调起（迷宫深处的
- * ENDING_2、侵攻度满的 ENDING_1/3、回合结算的 Normal End），页面层没有任何
+ * ENDING_2、侵攻度满的 ENDING_1/3、回合结算的 Normal End，页面层没有任何
  * 调用点引它——它不是「玩家走进来的界面」，是结算给出的一段演出。
  *
- * 说明（有意偏离，均注明依据）：
- *   - ending_1 是中场结局不是游戏终止（#112 判断条件）：默认路径继续游戏，
- *     玩家选 [1] 才结束（自 #852 起是回标题的转场，不再 era.quit()）；
+ *   - ending_1 是中场结局不是游戏终止（判断条件）：默认路径继续游戏
+ *     玩家选 [1] 才结束（是回标题的转场，不再 era.quit）
  *     「演出已出现」的判定取 FLAG:82 == 1，只在继续路径置位（回标题分支不置）；
- *   - ending_2 是真 GAMEOVER（#173 判断条件）：无条件回标题、无 RETURN 0、不置
+ *   - ending_2 是真 GAMEOVER（判断条件）：无条件回标题、无 RETURN 0、不置
  *     任何旗标（整段即演出 + INPUT + 回标题的转场）——端到端的断言是
  *     转场目标为 TITLE，不是某个 flag 变 1；
  *   - [0]/[1] 选项用 printButton（原为 PRINTL [0] - … + INPUT）：引擎
- *     showAcc 自动拼 [快捷键] 正文，按钮正文不写 [编号] 前缀（PR #30
- *     实机教训，工单「两个容易做错的点」之二），但**正文里的 `- ` 保留**，
+ *     showAcc 自动拼 [快捷键] 正文，按钮正文不写 [编号] 前缀
+ *     实机教训，「两个容易做错的点」之二，但**正文里的 `- ` 保留**
  *     它是显示文本的一部分（page-ability-up.js 同款），渲染即
  *     `[0] - …`；ending_2 的 INPUT 无按钮（纯确认，无选项），
- *     era.input() 直收；
- *     **#572 起覆盖 char_gift 的全部菜单**，唯一**有独立结果**的例外是
+ *     era.input 直收；
+ *     **覆盖 char_gift 的全部菜单**，唯一**有独立结果**的例外是
  *     发色子菜单——`RESULT == 11` 受理未显示的编号，用 `rule` 写进受理集
  *     由引擎拦下其余值（`RESULT >= 8 → PERSONAL = 160` 同样受理未显示
- *     编号，但与 [0] 慈爱同值、玩法上零影响，按钮化后不可达，保留结构）；
+ *     编号，但与 [0] 慈爱同值、玩法上零影响，按钮化后不可达，保留结构；
  *   - $INPUT_LOOP 的无效输入只重问不重画；
  *   - `CALL ADDCHARA_EX, CHARANUM-1` → add_chara_ex(35)（ere 以角色号
- *     直接寻址，#21）；`A = CHARANUM-1` 的全局传参媒介改为 ere 显式
- *     传参（#5 决议第六条），不再镜像；
+ *     直接寻址；`A = CHARANUM-1` 的全局传参媒介改为 ere 显式
+ *     传参，不再镜像
  *   - ending_2 的 %SAVESTR:TARGET% → callname:TARGET:-1（SAVESTR 无引擎
- *     通道，#171 的 #5 决议承载；取 TARGET 指针不取队长，见函数内注释）；
+ *     通道，的 承载；取 TARGET 指针不取队长，见函数内注释
  *   - char_gift 的「FLAG:87/89/91 = 1 → CALL → = 2」状态机保留
- *     （置位是防重复触发的判断条件，不是演出），演出本体自 #404 起为真身；
+ *     （置位是防重复触发的判断条件，不是演出），演出本体为真身
  *   - ending_n 的 14 行横幅是 PRINTFORMW 逐行读键，其后的 FORCEWAIT
  *     紧跟在首行读键之后——**连续两次等待**，保留；
- *   - end10_55 的八行演出自 #404 起为真身（此前只做 EX_FLAG:2810 += 5）。
+ *   - end10_55 的八行演出为真身（此前只做 EX_FLAG:2810 += 5）。
  */
 
 const era = require('#/era-electron');
@@ -50,7 +49,7 @@ const { char_init } = require('#/system/chara/chara-init');
 const { char_make, name_reset } = require('#/system/chara/char-make');
 const { get_look_info } = require('#/system/chara/look-info');
 const { party_char_del } = require('#/system/dungeon/dungeon-party');
-const { show_chara_info } = require('#/page/page-chara-info-show'); // #390 起真身
+const { show_chara_info } = require('#/page/page-chara-info-show');
 const { default_rand } = require('#/utils/numeric');
 const { SETTING_MASK } = require('#/data/setting-const');
 const { chara_name } = require('#/utils/callname-utils');
@@ -61,17 +60,17 @@ const { chara_name } = require('#/utils/callname-utils');
  * 横幅 → 菲娅（角色 35）入队与初始化 → 询问是否继续 → 置 FLAG:82。
  * 选 [1] 才 QUIT，选 [0] 继续游戏（阶段 3 的接续前提）。
  *
- * QUIT 自 #852 起是「回标题」的转场（不再退出进程）：`return begin(STATE.TITLE)`
- * 把目标交给调用方，异常通道不再参与——原先 era.quit() 抛 Error("quit") 炸穿
+ * QUIT 是「回标题」的转场（不再退出进程）：`return begin(STATE.TITLE)`
+ * 把目标交给调用方，异常通道不再参与——原先 era.quit 抛 Error("quit") 炸穿
  * 调用链，玩家只能重启引擎。回标题后标题循环重新接管（主循环见
- * system/flow/main-loop.js）。
+ * system/flow/main-loop.js。
  *
  * @returns {Promise<number|string>} 0 = 继续游戏；选退出时返回 STATE.TITLE
  *   （回标题的转场目标）
  */
 async function ending_1() {
   // 横幅（DRAWLINE + 制表框 8 行 + 空行 2，含全角空格的手工对齐，
-  // 逐字保留）
+  // 逐字保留
   era.drawLine();
   era.print('┌─────────────────────────────┐');
   era.print('｜　　　　　　　　魔王终于再次掌握了世界　　　　　　　　　　｜');
@@ -85,17 +84,16 @@ async function ending_1() {
   era.print('');
 
   // ADDCHARA 35（菲娅）→ add_chara_ex → char_init。
-  // add_chara_ex 分发 EX_TALENT:104 = 菲娅（#21 已实现）
+  // add_chara_ex 分发 EX_TALENT:104 = 菲娅（已实现）
   era.addCharacter(35);
   await add_chara_ex(35);
-  // 状态归 0（在城里可操作）：角色文件里的预设 1 号是「待机」，而移植版一律
+  // 状态归 0（在城里可操作）：角色文件里的预设 1 号是「待机」，而本实现一律
   // 用 0 表示可调教/可派遣（可选目标、能力提升、换号、派遣四个页面的判据都是
-  // === 0，全库从不写 1）。其余加入点同样显式写状态，村娘那条路径是最早的
+  // === 0，全库从不写 1。其余加入点同样显式写状态，村娘那条路径是最早的
   // 先例（event-first.js）
   EraChara.get(35).cflag.set(1, 0);
   await char_init(35);
 
-  // WAIT
   await era.waitAnyKey();
   era.drawLine();
   // 询问
@@ -108,7 +106,7 @@ async function ending_1() {
   for (;;) {
     const result = await era.input();
     if (result === 1) {
-      // 回标题（#852）：结局演出到此为止，世界结束。转场是返回值，
+      // 回标题：结局演出到此为止，世界结束。转场是返回值
       // FLAG:82 = 1 与收尾 PRINTW 都不执行（这一局不再继续）
       return begin(STATE.TITLE);
     }
@@ -117,7 +115,7 @@ async function ending_1() {
     }
     break;
   }
-  // FLAG:82 = 1（人间界已陷落）——「演出已出现」的判断条件（#112）
+  // FLAG:82 = 1（人间界已陷落）——「演出已出现」的判断条件
   era_flag.human_realm_fallen = 1;
   // PRINTW *人类皇族公主菲娅，被你抓获了*
   era.print('*人类皇族公主菲娅，被你抓获了*');
@@ -130,12 +128,12 @@ async function ending_1() {
  *
  * 与 ending_1 的中场结局写法不同：横幅 → 勇者封印播报（PRINTFORMW）→
  * 空行（行尾两个半角空格，逐字保留）→ GAMEOVER 分隔行 → INPUT（仪式性
- * 确认，结果不被消费——下一步就回标题）→ 回标题。**无条件结束，无 RETURN 0。**
+ * 确认，结果不被消费——下一步就回标题→ 回标题。**无条件结束，无 RETURN 0。**
  *
  * 调用点在 ere/system/dungeon/dungeon.js（FLOOR >= 9 且 TALENT:122 == 0
- * 的真勇者踏破第 9 层）与 ere/system/dungeon/labo-dungeon-map.js（2D 地图走到中心）。
- * 尾跳转语义：调用方不再执行后续，转场目标沿调用链上抛（#852 起是返回值，
- * 不再靠 era.quit() 的异常炸穿）。
+ * 的真勇者踏破第 9 层）与 ere/system/dungeon/labo-dungeon-map.js（2D 地图走到中心。
+ * 尾跳转语义：调用方不再执行后续，转场目标沿调用链上抛（是返回值
+ * 不再靠 era.quit 的异常炸穿。
  *
  * @returns {Promise<string>} 恒 STATE.TITLE（回标题的转场目标）
  */
@@ -150,10 +148,10 @@ async function ending_2() {
   era.print('└─────────────────────────────┘');
 
   // PRINTFORMW *勇者%SAVESTR:TARGET%封印了魔王……*。SAVESTR 无引擎
-  // 通道（#171：app.asar 无 savestr 表），名字承载按 #5 决议读
+  // 通道（app.asar 无 savestr 表），名字承载按 读
   // callname:TARGET:-1。**取的是 TARGET 指针、不是队长 ARG:0**（
-  // #173：两者在这条路径上未必同一人，差异是有意保留的行为，
-  // 别顺手改成队长）——本函数无参，读的就是全局指针；其值由
+  // 两者在这条路径上未必同一人，差异是有意保留的行为
+  // 别顺手改成队长——本函数无参，读的就是全局指针；其值由
   // run_dungeon 在进入时设置（TARGET = ARG:0），离场复位
   // 在尾跳转之后不可达，故触发时恒为踏破第 9 层的队长
   // 本人（对现状的观察，不是把判断条件改写成队长的依据）
@@ -162,7 +160,7 @@ async function ending_2() {
   await era.waitAnyKey(); // PRINTFORMW 的读键
 
   // PRINTL（两个尾随半角空格的行——与 ending_1 的纯空 PRINTL 不同，
-  // 逐字保留）
+  // 逐字保留
   era.print('  ');
   // GAMEOVER 分隔行
   era.drawLine({ content: 'GAMEOVER' });
@@ -170,7 +168,7 @@ async function ending_2() {
   // INPUT——确认用，结果不被消费（回标题之后无读者）
   await era.input();
 
-  // 回标题（#852）：GAMEOVER 之后没有「继续」，世界结束、标题循环重新接管
+  // 回标题：GAMEOVER 之后没有「继续」，世界结束、标题循环重新接管
   return begin(STATE.TITLE);
 }
 
@@ -221,17 +219,17 @@ const CHAR_GIFT_PERSONAL = [160, 161, 162, 163, 164, 166, 172, 173];
  * 三个输入循环（loop 0/1/2）在 ere 侧合并为一个状态循环，
  * 语义逐条对应（含两处易漏的细节）：
  *   - 行数快照只在整段入口捕一次，从末轮跳回 loop 0
- *     时**不重捕**——`era.clear(getLineCount() - line_count_0)` 因此会连同
+ *     时**不重捕**——`era.clear(getLineCount - line_count_0)` 因此会连同
  *     上一轮的画面一起清；
  *   - `PERSONAL = 160` 的复位在 loop 1 入口之前，只在从 loop 0 落进 loop 1
  *     时执行；从末轮跳回 loop 1 时**不复位**（保留上一轮的选择）。
  *
- * `A = CHARANUM - 1` 按 #21 扁平化为「刚加入的角色的 ID」（= 预设号）；
+ * `A = CHARANUM - 1` 扁平化为「刚加入的角色的 ID」（= 预设号）
  * 角色名读 callname 的 -1 槽——引擎侧的 callname 是 addCharacter 时才写的，
  * 故文案的拼接放在入队之后（静态名表与入队时序无关，取值相同）。
  *
  * @param {number} arg 献上档（1 = 精灵族圣女 / 5 = 龙族公主 /
- *   6 = 下任主神；其余 THROW INVALID ARGUMENT）
+ *   6 = 下任主神；其余 THROW INVALID ARGUMENT
  * @param {(n: number) => number} [rand] RAND(1, 17) 的随机源（透传 char_make）
  * @returns {Promise<number|undefined>} 收下时 0，自选路线的「收下她吧」无值
  * @throws {Error} arg 不在三档内
@@ -239,7 +237,6 @@ const CHAR_GIFT_PERSONAL = [160, 161, 162, 163, 164, 166, 172, 173];
 async function char_gift(arg, rand = default_rand) {
   const gift = CHAR_GIFT_TABLE[arg];
   if (gift === undefined) {
-    // ELSE / THROW INVALID ARGUMENT
     throw new Error('INVALID ARGUMENT');
   }
   const { no_chara, head, tail, ask, pick, race } = gift;
@@ -259,7 +256,7 @@ async function char_gift(arg, rand = default_rand) {
       // 添加预设角色 + add_chara_ex + char_init
       era.addCharacter(no_chara);
       await add_chara_ex(no_chara);
-      a = no_chara; // A = CHARANUM - 1（#21：角色号即预设号）
+      a = no_chara; // A = CHARANUM - 1（角色号即预设号）
       // 状态归 0（在城里可操作）：贡品是奴隶，不是待机中的勇者——理由同
       // ENDING_1 的菲娅那一处
       EraChara.get(a).cflag.set(1, 0);
@@ -271,7 +268,7 @@ async function char_gift(arg, rand = default_rand) {
       // 贡品播报与 PRINTW（空行 + 读键）
       era.print('');
       await era.waitAnyKey();
-      // show_chara_info(a, -2)（#390 真身）
+      // show_chara_info(a, -2)（真身）
       await show_chara_info(a, -2);
       // 询问
       era.print(ask);
@@ -313,7 +310,7 @@ async function char_gift(arg, rand = default_rand) {
     await era.clear(era.getLineCount() - line_count_2);
     era.print('请设定偏好的性格和发色。');
     // %TALENTNAME:PERSONAL% 与 get_look_info(a, '头发颜色')
-    // 原是纯文本选项（PR #53 通则升格按钮，正文不写 [编号]）。
+    // 原是纯文本选项（升格按钮，正文不写 [编号]）。
     era.printButton(`性格 ：  ${era.get(`talentname:${personal}`) ?? ''}`, 0);
     era.printButton(`发色 ：  ${get_look_info(a, '头发颜色')}`, 1);
     era.drawLine(); // 菜单块（PRINTL 三行 + DRAWLINE + 决定行）
@@ -322,8 +319,8 @@ async function char_gift(arg, rand = default_rand) {
 
     if (result === 0) {
       // 性格子菜单（三行 PRINTL 选项）。正文里的
-      // `- ` 是显示文本的一部分（编号只是引擎按 showAcc 拼的前缀），#572
-      // 审查返工：不能丢。
+      // `- ` 是显示文本的一部分（编号只是引擎按 showAcc 拼的前缀）
+      //
       era.print('请选择偏好的性格。');
       era.printButton('- 慈爱', 0);
       era.printButton('- 自信家', 1);
@@ -341,7 +338,7 @@ async function char_gift(arg, rand = default_rand) {
       } else {
         personal = 160; // （负数同样落回 160）
       }
-      continue; // GOTO INPUT_LOOP_2
+      continue;
     }
 
     if (result === 1) {
@@ -363,20 +360,19 @@ async function char_gift(arg, rand = default_rand) {
       const picked = await era.input({ rule: '(?:10|11|[1-9])' });
       EraChara.get(a).talent.set(300, picked);
       haircolor = picked;
-      continue; // GOTO INPUT_LOOP_2
+      continue;
     }
 
     if (result !== GIFT_DECIDE_KEY) {
-      continue; // ELSE / GOTO INPUT_LOOP_2
+      continue;
     }
 
     // RESULT == 100 → 落出循环
-    // CALL CHAR_MAKE, PERSONAL, ARG → CFLAG:RESULT:1 = 0 → A = RESULT
     const made = await char_make(a, personal, arg, rand);
     a = made;
     EraChara.get(a).cflag.set(1, 0);
-    // 種族年齢再設定（FLAG:5 位 12/13 时；由 #385 落在
-    // ere/system/chara/chara-body.js）
+    // 種族年齢再設定（FLAG:5 位 12/13 时；由落在
+    // ere/system/chara/chara-body.js
     const settings = era_flag.game_settings;
     if (
       (settings & SETTING_MASK.SHOW_AGE) !== 0 ||
@@ -384,8 +380,8 @@ async function char_gift(arg, rand = default_rand) {
     ) {
       // 種族年齢再設定：race_age_generate(CFLAG:A:451, TALENT:A:314)
       // → CFLAG:A:452 = RESULT。落进 CFLAG:452 的是**函数返回值**（种族年龄），
-      // 不是入参 CFLAG:451（人类换算年龄）；随机源按仓库约定透传（#385 的真身
-      // 在 ere/system/chara/chara-body.js）
+      // 不是入参 CFLAG:451（人类换算年龄）；随机源按仓库约定透传（真身
+      // 在 ere/system/chara/chara-body.js
       EraChara.get(a).cflag.set(
         452,
         race_age_generate(
@@ -401,7 +397,7 @@ async function char_gift(arg, rand = default_rand) {
     era.drawLine({ isSolid: true });
     era.print(''); // PRINTW（定人选播报）
     await era.waitAnyKey();
-    // show_chara_info(a, -2)（同上，#390 真身）
+    // show_chara_info(a, -2)（同上，真身）
     await show_chara_info(a, -2);
     // 询问（纯文本选项 → 按钮）
     era.print('要收下这名少女作为贡品吗？');
@@ -420,7 +416,7 @@ async function char_gift(arg, rand = default_rand) {
 
 /**
  * 「退掉当前贡品」三连：party_char_del → removeCharacter（DELCHARA）→
- * name_reset（#21 扁平化下目标就是刚加入的 ID）。
+ * name_reset（扁平化下目标就是刚加入的 ID）。
  * @param {number} cid 要退掉的角色 ID
  */
 async function drop_gift_chara(cid) {
@@ -439,7 +435,7 @@ async function drop_gift_chara(cid) {
  */
 async function ending_3(rand) {
   // 横幅 + WAIT（DRAWLINE、制表框 4 行、空行、WAIT、DRAWLINE 逐字保留；
-  // 横幅与 WAIT 之间是真正的空行，不产出行）
+  // 横幅与 WAIT 之间是真正的空行，不产出行
   era.drawLine();
   era.print('┌─────────────────────────────┐');
   era.print('｜　　　　　　　　魔王终于征服了精灵族的领域　　　　　　　　｜');
@@ -512,7 +508,7 @@ async function ending_5(rand) {
  *
  * 结尾选项 [1] 结束 / [2] 继续是按钮，打印在最后一行读完键之后——按钮
  * 若跟着选项行一起提前打印，后面那次等键会清空白名单，玩家点不动
- * （#711；正文不写 [编号]，引擎按 showAcc 拼）。
+ * （正文不写 [编号]，引擎按 showAcc 拼）。
  *
  * @returns {Promise<string|undefined>} 选「结束游戏」时返回 STATE.TITLE
  *   （回标题的转场目标，由 run_endcheck 继续上抛）；其余情况无返回值
@@ -550,7 +546,7 @@ async function ending_n() {
   }
   // 结尾选项：[1] 结束游戏（QUIT）/ [2] 继续游戏。**按钮必须打印在上一行
   // 读完键之后**——任何一次成功回传都会清空按钮白名单，打印在等键之前
-  // 会点不动（引擎规则）。正文不写 [编号]，引擎按 showAcc 拼（PR #30）
+  // 会点不动（引擎规则）。正文不写 [编号]，引擎按 showAcc 拼
   era.printButton('结束游戏', 1);
   era.printButton('继续游戏', 2);
   // ending_input(EX_FLAG:2801 + 1000)：选「结束游戏」时它是回标题的转场
@@ -567,7 +563,7 @@ async function ending_n() {
  *
  * 分档 7/16 只有测试直驱：全库活调用点只有 ending_n（恒 1 档）。
  * 原默认档（各角色线档）的后果写在 FLAG 侧无人读、活调用点走不到，
- * 自 #649 起整档删除；未分档线号静默返回。
+ * 整档删除；未分档线号静默返回。
  *
  * @param {number} arg 选项档（千位以上是分档，见上）
  * @returns {Promise<string|undefined>} 选「结束游戏」时返回 STATE.TITLE
@@ -583,11 +579,11 @@ async function ending_input(arg) {
     if (local === 1) {
       // Normal End：[1] 结束游戏（回标题）/ [2] 继续
       if (result === 1) {
-        // 回标题（#852）：转场是返回值，交给 ending_n → run_endcheck →
+        // 回标题：转场是返回值，交给 ending_n → run_endcheck →
         // 每日结算 → 主循环
         return begin(STATE.TITLE);
       } else if (result === 2) {
-        era.print('魔王的传说，还将继续......'); // PRINTW
+        era.print('魔王的传说，还将继续......');
         await era.waitAnyKey();
       } else {
         handled = false; // 无效输入，重问
@@ -634,7 +630,7 @@ async function ending_input(arg) {
       }
     } else {
       // 未分档的线号（5/6/8-14 各角色线）：无活调用点，原 CASEELSE 整档已删
-      // （#649）——落进来静默返回，不印文本、不写任何 flag 侧
+      // ——落进来静默返回，不印文本、不写任何 flag 侧
     }
     if (handled) {
       return;
@@ -656,7 +652,7 @@ async function inconseq_select(arg) {
   if (arg !== 7) {
     return; // CASEELSE 空档
   }
-  // %NAME:MASTER% 的承载（#5 决议：NAME/SAVESTR 同源，走 callname 的 -1 槽）
+  // %NAME:MASTER% 的承载（NAME/SAVESTR 同源，走 callname 的 -1 槽）
   const master = era.get('callname:0:-1') ?? '';
   const texts = {
     1: [
@@ -707,9 +703,9 @@ async function inconseq_select(arg) {
 /**
  * end10_55：天神宫结局演出（嘉德救援战）。
  *
- * 窄路径不可达（EX_FLAG:101 天神宫侵攻度无写入点，#102 查明；判断条件
+ * 窄路径不可达（EX_FLAG:101 天神宫侵攻度无写入点，查明；判断条件
  * EX_FLAG:102 由口上 K902 置位——本演出也不置它，重复触发的抑制
- * 归剧情线，不动）。嘉德线进度 EX_FLAG:2810 += 5 照做。
+ * 归剧情线，不动。嘉德线进度 EX_FLAG:2810 += 5 照做。
  *
  * @returns {Promise<void>} 无显式返回
  */

@@ -1,10 +1,8 @@
 /**
  * @file 婚姻：角色信息页的「结婚」与「恋人设定」入口、婚礼典礼与离婚
- * （issue #393，N9）。
  *
  * 调用点：ere/page/page-chara-info.js（「结婚」按钮与按下后的动作）。
  *
- * 移植说明（有意偏离既有行为，均注明依据）：
  *
  *   - **按钮正文不写 `[{NUM}]` 前缀**（chara-name-edit.js 同款处置）：引擎
  *     `printButton` 自动拼 `[快捷键] `，手写会渲染成 `[0] [0] 结婚`。按钮
@@ -12,33 +10,33 @@
  *
  *   - **「不可选」项（`[666]` 灰字）落成 `disabled: true` 的灰按钮**：
  *     引擎的禁用按钮仍然渲染出 `[666] 正文`（app.asar 的 getButtonObject
- *     对 `config.disabled` 只跳过入合法输入集、不改渲染公式），与灰字文本
- *     逐字同形；而它的快捷键不会被 input() 回传——正是 `[666]` 编号
+ *     对 `config.disabled` 只跳过入合法输入集、不改渲染公式，与灰字文本
+ *     逐字同形；而它的快捷键不会被 input 回传——正是 `[666]` 编号
  *     的语义（输入 666 会按未持有该物品处理，一路回重问）。灰值取
  *     `#646464`（chara-name-edit.js
  *     的 `0x646464` 同款；既有写法的两个灰值在本作里都指「不可用」的灰，
- *     统一取此值）。
+ *     统一取此值。
  *
  *   - **`[900]/[901]/[902]/[903]/[904]/[998]/[999]` 与怪物按钮同排一段**：
  *     一律落真按钮（本项目通例），编号即 accelerator，正文不带前缀。
  *
- *   - **`life_list(page, 2)` 用 #397 的真身**
+ *   - **`life_list(page, 2)` 用的真身**
  *     （ere/page/page-life-list.js）：MODE 2 只画列表、不画表头；编号按钮的
  *     accelerator 就是角色
- *     ID（#21 的 ID 世界改写），因此输入值直接与角色 ID 比较。该页同屏
+ *     ID（ID 世界改写），因此输入值直接与角色 ID 比较。该页同屏
  *     还有固定编号 [999]-[1001]（`slave_sub_menu`），后代 ID 因此必须落在
  *     固定编号之上（chara-pregnancy.js 的 `FIRST_CHILD_ID` = 100000，issue
- *     #560 的决定；静态守见 test/child-id-collision.test.js）。
+ *的决定；静态守见 test/child-id-collision.test.js。
  *
- *   - **`chara_id_output` 用 #332 的真身**
+ *   - **`chara_id_output` 用的真身**
  *     （ere/system/chara/chara-stats.js）。
  *
- *   - **「无效输入重问」的几支已删除**（#953）：引擎 `input()` 只回传本轮
- *     已打印按钮的快捷键（`useRule` 默认开，#130 镜像进夹具），未持有怪物
+ *   - **「无效输入重问」的几支已删除**：引擎 `input` 只回传本轮
+ *     已打印按钮的快捷键（`useRule` 默认开，镜像进夹具），未持有怪物
  *     的编号、越界编号、`[666]`（`disabled`，不进白名单）这些值都送不到游戏
  *     逻辑，原先的防御性 `continue` 没有受理面。
  *
- *   - **`NO:ARG + 1` 按 ID 世界写作 `arg + 1`**：#21 起角色 ID
+ *   - **`NO:ARG + 1` 按 ID 世界写作 `arg + 1`**：角色 ID
  *     即角色编号（chara-ex.js 头注同款换算），初吻对象的「编号＋1」编码
  *     因此是 `arg + 1`。
  *
@@ -48,11 +46,11 @@
  *
  *   - **`100,100,80` 的灰值取 `#646464`**：与 chara-name-edit.js
  *     的 `0x646464` 是同一个灰（文件头「不可选」条已说明为什么两者在本作
- *     里等价——都是「不可用」的灰，引擎只认十六进制）。
+ *     里等价——都是「不可用」的灰，引擎只认十六进制。
  *
  *   - **两处 `CFLAG:601 == 5` 的分支（触手初体验码、触手初吻码）在
  *     ID 世界里不可达**：`CFLAG:601` 婚礼后
- *     只会是 900/901/902、怪物物品号（≥100）或 `chara_id_output()+9`（≥9），
+ *     只会是 900/901/902、怪物物品号（≥100）或 `chara_id_output+9`（≥9），
  *     取不到 5。两支条件保留（`SPOUSE_TENTACLE` 常量两处共用），不构造只有
  *     夹具能触发的用例。
  *
@@ -62,8 +60,8 @@
  *     档案去找，两条出口都真实存在（两侧都有用例）：找不到人时返回 -1，
  *     于是 `divorce(-1)` 被调用（上一段那个例外的实际来源）；若家族册上
  *     恰有角色与该零档案匹配（名字槽等于发起方的 `CFLAG:6`、前身 0、
- *     性格 160、家族构成 0），则返回对方，`divorce(对方)` 先把那一侧
- *     的登记解掉。这不是移植引入的，是既有两条判断条件的先后如此。
+ *     性格 160、家族构成 0，则返回对方，`divorce(对方)` 先把那一侧
+ *     的登记解掉。这不是实现引入的，是既有两条判断条件的先后如此。
  *
  *   - **`current_spouse_text` 里的两支恒假分支已删**：
  *     两支都以 `CFLAG:601 == 0` 开头，而函数前段已经把 `== 0` 整个
@@ -72,11 +70,11 @@
  *     （page-chara-info.js 的恒假两支同款处置），移除后该函数
  *     只剩「`spouse % 10 == 9` 走家族册、其余查 itemname」两出口。
  *
- *   - **跨域写经属主域门面**（#71）：婚姻状况
- *     CFLAG:601/602/606/609 走 `chara().chara.结婚对象/
- *     结婚爱情` 与 `chara().dungeon.恋人`（读用裸寻址），状态 CFLAG:1 走
- *     `chara().invasion.状态`，处女丧失对象 CFLAG:15 与初吻对象 CFLAG:16 /
- *     名字 CSTR:4 走 `chara().train.*`（train 域）。**一处例外**：`divorce`
+ *   - **跨域写经属主域门面**：婚姻状况
+ *     CFLAG:601/602/606/609 走 `chara.chara.结婚对象/
+ *     结婚爱情` 与 `chara.dungeon.恋人`（读用裸寻址），状态 CFLAG:1 走
+ *     `chara.invasion.状态`，处女丧失对象 CFLAG:15 与初吻对象 CFLAG:16 /
+ *     名字 CSTR:4 走 `chara.train.*`（train 域）。**一处例外**：`divorce`
  *     的 `cflag:${found}:601 = 0` 在 search_family 回 -1 时会写到
  *     `cflag:-1:601`——家族册查无此人时解绑落到这里：-1 不是任何角色，
  *     写入无观测影响，不加防护判断。
@@ -145,7 +143,7 @@ const FIRST_KISS_OTHER = 994;
 
 /**
  * 家族构成码十万位段的「婚姻状态」两位（`talent:320 % 100000 / 10000`，
- * 整数除法）——三处判断条件共用这一个读法。
+ * 整数除法——三处判断条件共用这一个读法。
  * @param {number} cid 角色号
  * @returns {number} 0 未婚 / 1 已婚 / 2 离婚 / 3 重婚 / 4 再婚
  */
@@ -185,7 +183,7 @@ const T_HOMETOWN_WIFE = 157;
 /** 异种婚姻素质 */
 const T_CROSS_MARRIAGE = 159;
 
-/** 已加入角色 ID 表（#21 的 ID 世界；编号是否在册的判断用它，不拿总数比大小） */
+/** 已加入角色 ID 表（ID 世界；编号是否在册的判断用它，不拿总数比大小）*/
 function added_ids() {
   return era.getAddedCharacters();
 }
@@ -396,7 +394,7 @@ async function ivy_marriage(arg, groom_num) {
 
 /**
  * syokusyu_marriage：首行写的是字面「触手」（既有写法，
- * 不走 itemname 查表）。
+ * 不走 itemname 查表。
  * @param {number} arg 角色号
  * @param {number} groom_num 结婚对象（物品号）
  * @returns {Promise<number>} 恒 0
@@ -481,10 +479,10 @@ async function giant_marriage(arg, groom_num) {
 
 /**
  * man_marriage 与 girl_marriage 各自的前缀（talent:141
- * 中年 / 143 少年；talent:140 熟女 / 142 幼女）。
+ * 中年 / 143 少年；talent:140 熟女 / 142 幼女。
  * @param {number} arg 角色号
  * @param {number} groom_num 结婚对象（物品号）
- * @param {[number, string][]} prefixes [素质下标, 前缀] 的两档
+ * @param {[number, string][]} prefixes [素质下标,前缀] 的两档
  * @returns {string} 拼好的对象名
  */
 function groom_with_prefix(arg, groom_num, prefixes) {
@@ -816,9 +814,9 @@ function print_marriage_menu(arg) {
  *
  * 返回值：`partner === null` 表示回外层重画（`GOTO INPUT_LOOP`），
  * 否则是选中的角色 ID；`no_page` 是翻页后的页码（页码不就地更新，
- * 按「进出一对」返回）。
+ * 按「进出一对」返回。
  *
- * 越界判断按 #21 的 ID 世界改写为
+ * 越界判断 的 ID 世界改写为
  * 「不在已加入角色表里」——ID 世界的角色 ID 可以有缺口，拿总数比大小会把
  * 合法的高位 ID 误判成越界（文件头）。
  *
@@ -1032,7 +1030,7 @@ function apply_virgin_loss(arg, groom_type, virgin_b) {
   era.print('【处女丧失】');
   EraChara.get(arg).talent.set(0, 0);
   const spouse = EraChara.get(arg).cflag.get(601) || 0;
-  let code = FIRST_SEX_MONSTER; // ELSE
+  let code = FIRST_SEX_MONSTER;
   if (spouse === SPOUSE_YOU) code = FIRST_SEX_YOU;
   else if (spouse === SPOUSE_DOG) code = FIRST_SEX_DOG;
   else if (spouse === SPOUSE_TENTACLE) code = FIRST_SEX_TENTACLE;
@@ -1049,7 +1047,7 @@ function apply_first_kiss(arg) {
   const spouse = EraChara.get(arg).cflag.get(601) || 0;
   if (spouse === SPOUSE_YOU) {
     // 既有写法先后写 1 与「你的 ID + 1」（你的 ID 恒 0，两次同值，
-    // 第一行是冗余赋值）；#21 起角色 ID 即编号，故两次同值
+    // 第一行是冗余赋值；角色 ID 即编号，故两次同值
     EraChara.get(arg).cflag.set(16, FIRST_KISS_YOU);
     EraChara.get(arg).cstr.set(4, chara_name(0)); // CSTR:4
     if ((EraChara.get(0).cflag.get(16) ?? 0) === -1) {
@@ -1149,7 +1147,6 @@ async function marriage(arg, rand = default_rand) {
     // 其余可送达的值只有怪物编号（100-199）：菜单用 monsterplay_list 画，它
     // 只列「持有且已声明」的怪物，野狗 [900] 也只在 item:22 ≥ 1 时才画。
     // 原先「不持有的怪物」「没养狗却选野狗」「恋物癖（<= 99）」三支因此没有
-    // 受理面，已随 #953 删除
 
     settle_previous_marriage(arg);
 
@@ -1202,8 +1199,8 @@ async function marriage(arg, rand = default_rand) {
  */
 function divorce(arg) {
   const found = search_family(arg, 'MARRIAGE');
-  // found 是不是真角色：大于 0 且在已加入角色表里（#21 的 ID 世界，
-  // ID 可以有缺口，见文件头）
+  // found 是不是真角色：大于 0 且在已加入角色表里（ID 世界
+  // ID 可以有缺口，见文件头
   if (found > 0 && added_ids().includes(found)) {
     EraChara.get(found).cflag.set(601, 0);
     EraChara.get(found).cflag.set(609, 0);

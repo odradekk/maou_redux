@@ -1,5 +1,5 @@
 /**
- * @file 角色除名的共同机械步骤（issue #785）。
+ * @file 角色除名的共同机械步骤。
  *
  * 「除名一个角色」的完整机械规则，出售、处刑与博物馆家具化共用；原因
  * 特定的装备归还、奖励、播报、剧情留在各自流程，不进本模块的参数——
@@ -18,13 +18,13 @@ const { party_char_del } = require('#/system/dungeon/dungeon-party');
 
 /**
  * 执行一次完整的角色除名（必须处于允许删除的时机——调教会话内要等
- * 引擎收尾后才能删角色）：
+ * 引擎收尾后才能删角色：
  *
  *   除名登记 → 引用清空 → 队伍移除 → 实际删除 → 称呼重建
  *
  * 引用清空针对两组指针：FLAG:1/2（上次调教对象/助手，持久）按 ID 判等
  * 置 -1，TARGET/ASSI（会话）同步为清过的持久指针。ere 的角色 ID 稳定
- * 不重排（#21），不移植旧引擎删除后的编号前移。引擎的 removeCharacter
+ * 不重排，不实现旧引擎删除后的编号前移。引擎的 removeCharacter
  * 会删除被删者的整行数据表——调用方在除名后还要用的角色字段要先读。
  * 全程同步（name_reset 与 removeCharacter 均无异步工作），「要等引擎
  * 收尾」是调用时机的约束，不是本函数内部的等待。
@@ -32,11 +32,11 @@ const { party_char_del } = require('#/system/dungeon/dungeon-party');
  * @param {number} cid 被除名角色的正数角色号
  * @param {object} [options]
  * @param {boolean} [options.reset_names] 是否在删除后重建称呼字串（默认
- *   真；处刑的一处分支在删除后另有安排，显式关闭）
+ *   真；处刑的一处分支在删除后另有安排，显式关闭
  * @returns {void}
  * @throws {TypeError} cid 非正数（0 是魔王、负数是「未选中」，都不是
  *   删除对象——收到不可能的编号即契约破裂，当场炸出而不是静默半执行，
- *   与 defer_train_death 的死亡登记同一策略）
+ *   与 defer_train_death 的死亡登记同一策略
  */
 function remove_character(cid, { reset_names = true } = {}) {
   if (cid <= 0) {

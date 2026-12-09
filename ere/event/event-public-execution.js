@@ -1,5 +1,5 @@
 /**
- * @file 公开处刑（issue #348）。
+ * @file 公开处刑。
  *
  */
 
@@ -22,8 +22,8 @@ const {
 async function public_execution(cid, rand_n = default_rand) {
   if (cid === 0) return 0;
   const family_id = search_family(cid);
-  // 三个选项原是纯文本列表（PR #53 通则：升格为按钮，正文不写 [编号] 前缀，
-  // 引擎按 showAcc 自动拼）。
+  // 三个选项原是纯文本列表（升格为按钮，正文不写 [编号] 前缀
+  // 引擎按 showAcc 自动拼。
   era.printButton('凌辱刑', 0);
   era.printButton('绞刑', 1);
   era.printButton('魂粉碎', 2);
@@ -34,7 +34,7 @@ async function public_execution(cid, rand_n = default_rand) {
   const result = await era.input({ rule: '(?:100|[0-2])' });
   // 的 `[100] 算了` 被注释掉、界面上不显示，但后面的
   // `ELSEIF RESULT == 100` 仍受理它（旧引擎置 TFLAG:16 = -1 后跳回批量
-  // 处刑；本函数以返回 -1 表达同一出口，批量处刑据此重启界面）。
+  // 处刑；本函数以返回 -1 表达同一出口，批量处刑据此重启界面。
   if (result === 100) {
     return -1;
   }
@@ -58,7 +58,7 @@ async function public_execution(cid, rand_n = default_rand) {
     if (EraChara.get(cid).talent.get(85)) {
       await era.printAndWait(`${name}的尸体，作为祭品被怪物郑重地奉献给你了。`);
     }
-    // 凌辱致死支的空行：上一行已带等待结束，这里补一个空行（#597）
+    // 凌辱致死支的空行：上一行已带等待结束，这里补一个空行
     era.println();
     fate = '凌辱致死';
   } else if (result === 1) {
@@ -80,7 +80,7 @@ async function public_execution(cid, rand_n = default_rand) {
         `${name}的尸体，被悬挂示众三天之后，${chara_name(0)}亲自将${she(cid)}火化了。`,
       );
     }
-    // 淫行悬挂支的空行：上一行已带等待结束，这里补一个空行（#597）
+    // 淫行悬挂支的空行：上一行已带等待结束，这里补一个空行
     era.println();
     fate = '淫行悬挂';
   } else {
@@ -113,12 +113,12 @@ async function public_execution(cid, rand_n = default_rand) {
 
   EraChara.get(0).exp.set(81, EraChara.get(0).exp.get(81) + 1);
   // 魂粉碎支没有空行：上一行的带等待输出只收尾前面那串未换行的 print；
-  // 前两支的空行各写在上面两支的末尾（#597）
+  // 前两支的空行各写在上面两支的末尾
   era.print('得到了用勇者力量形成的勋章');
   era.print('勋章经验+1');
   if (family_id >= 0) EraChara.get(family_id).cstr.set(5, fate);
   // SUISEI_STR:A 是「按书架槽位」记标题（A = 该角色在角色数组里的下标，
-  // event-execution-common.js 的 archive_slot_of）；VIDEO_MATURO 另按开关
+  // event-execution-common.js 的 archive_slot_of；VIDEO_MATURO 另按开关
   // 把同一标题追加进首个空槽。
   archive_fate(cid, fate);
   return dispose_character(cid, {

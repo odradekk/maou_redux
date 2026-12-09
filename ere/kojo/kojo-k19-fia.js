@@ -1,29 +1,29 @@
 /* eslint-disable no-irregular-whitespace, no-dupe-else-if, no-unreachable */
 /**
- * @file 菲娅口上 K19（issue #247，J37）。
+ * @file 菲娅口上 K19。
  *
  * museum_koujo_k19 不按博物馆口上编号分派：固定输出求慰台词（爱慕时）与低头正文。
  * 单人结局口上未实现，不凭空补写。
  *
- * == 口上子类与 K904（#858） ==
+ * == 口上子类与 K904 ==
  *
  * 文件末尾的 KojoK19 是口上基类（`ere/kojo/kojo-base.js`）的子类：钩子各自转交
  * 本文件的口上本体，注册进工厂后由 `run_kojo` 取实例执行。台词本体没有搬家
- * （#891/#892 迁 .kojo 时整体替换），本票只把「K19 在哪个时机说话」收成一张清单。
+ * （迁 .kojo 时整体替换），本票只把「K19 在哪个时机说话」收成一张清单。
  *
  * 同一套台词还有第二个入口：K904（`ere/kojo/kojo-k904-fia.js`）继承本类，只覆盖
- * 语尾文字（`gobi_koujo()` 取常量表的 904 号行，本类取 19 号行），其余一律继承：
- * 两套口上的正文逐字相同（迁移前是两份复制品），改一处两边一起改。#858 用来区分
- * 两份的另两处已随 #859 失效：存在标志整族删除（`mark_present()` 随之删除），
- * 素质判断交给 `get_kojo_num`（`is_own_kojo()` 因此没有调用点）。
+ * 语尾文字（`gobi_koujo` 取常量表的 904 号行，本类取 19 号行），其余一律继承：
+ * 两套口上的正文逐字相同（迁移前是两份复制品），改一处两边一起改。用来区分
+ * 两份的另两处已 失效：存在标志整族删除（`mark_present` 随之删除）
+ * 素质判断交给 `get_kojo_num`（`is_own_kojo` 因此没有调用点）。
  *
- * == 指令口上（#864） ==
+ * == 指令口上 ==
  *
  * 指令口上不再是一个按 SELECTCOM 逐段 if 的巨型函数：每个指令一个
  * `com_<编号>` 方法，由工厂的 `run_select_com` 按训练指令枚举
  * （`TRAIN_COMMAND` / `ADVANCED_TRAIN_COMMAND`）反查；七道头部检查搬进
- * `header_checks()`，共用读取面由 `bind_ctx(rand)` 提供。指令口上的入口仍是
- * 类本身：`select_com()` 一行转交工厂反查，没有单独的模块级适配器。
+ * `header_checks`，共用读取面由 `bind_ctx(rand)` 提供。指令口上的入口仍是
+ * 类本身：`select_com` 一行转交工厂反查，没有单独的模块级适配器。
  * K904 继承本类，指令方法与头部检查一并继承，两套入口仍走同一份本体。
  */
 
@@ -67,7 +67,7 @@ const k19_com_kojo = require('#/kojo/kojo-k19-fia/com.kojo');
 // 反复出现的变量语义：TALENT:9/76/85/314 = 崩坏/淫乱/爱慕/魔族种族；
 // TALENT:179 = 菲娅的旧口上标记（性格素质 160-179 一格里的一格，编号 179
 // 经 get_kojo_num 映成口上 119 → 本模块的分发键 19；K904 那份口上走的是
-// 迁移后的 EX_TALENT:104，两份互斥，见各自文件头）；
+// 迁移后的 EX_TALENT:104，两份互斥，见各自文件头；
 // MARK:2 = 屈服刻印；TEQUIP:45/55/89/90 = 口塞/死斗场/兽奸/触手；
 // TFLAG:899 = 失神状态。
 
@@ -1655,7 +1655,7 @@ async function colosseum_kojo_19() {
   const master_name = chara_name(0); // %SAVESTR:MASTER%
   // 死斗场 SC31/21/27 三处同型的武器名：
   // TALENT:ASSI:121/122 有则「阴茎」/「肉棒」，否则持假阴茎
-  // （ITEM:PBAND = ITEM:4）时补「假阴茎」，两段都不出时为空串（#625）
+  // （ITEM:PBAND = ITEM:4）时补「假阴茎」，两段都不出时为空串
   const assi_has_penis =
     EraChara.get(assi).talent.get(121) == 1 ||
     EraChara.get(assi).talent.get(122) == 1;
@@ -1699,7 +1699,7 @@ async function colosseum_kojo_19() {
       await k19_colosseum_kojo['colosseum-7']();
       // 同一行输出：无后缀 PRINTFORM/PRINT 连续
       // 不换行，末行 PRINTFORMW 才收行。两条 SIF 互斥——条件提到
-      // 语句外当取值（assi_has_penis/assi_has_toy），文本留在输出语句里（#625）
+      // 语句外当取值（assi_has_penis/assi_has_toy），文本留在输出语句里
       await era.printAndWait(
         `${assi_name}因为` +
           (assi_has_penis ? '阴茎' : assi_has_toy ? '假阴茎' : '') +
@@ -1726,7 +1726,7 @@ async function colosseum_kojo_19() {
   if (era_flag.selectcom == 21) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k19_colosseum_kojo['colosseum-11']();
-      // 同组的一整行（#625）
+      // 同组的一整行
       await era.printAndWait(
         `${assi_name}一边听着悲鸣，一边用` +
           (assi_has_penis ? '肉棒' : assi_has_toy ? '假阴茎' : '') +
@@ -1743,7 +1743,7 @@ async function colosseum_kojo_19() {
   if (era_flag.selectcom == 27) {
     if (era_flag.assi > 0 && era_flag.assiplay) {
       await k19_colosseum_kojo['colosseum-14']();
-      // 同组的一整行（#625）
+      // 同组的一整行
       await era.printAndWait(
         `${assi_name}一边听着悲鸣，一边用` +
           (assi_has_penis ? '肉棒' : assi_has_toy ? '假阴茎' : '') +
@@ -1958,7 +1958,7 @@ async function gohoubi_request_koujo_k19(cid) {
   ) {
     // 同一行输出：PRINTFORM 与
     // PRINTFORMW 参数都是空串，中间是 IF/ELSEIF 三档兽名——合并成
-    // 一条 printAndWait 只输出兽名（#625）
+    // 一条 printAndWait 只输出兽名
     const beast_word =
       EraChara.get(a).cflag.get(504) == 1
         ? '犬'
@@ -2086,7 +2086,7 @@ async function osioki_koujo_k19(cid, choice) {
  * gobi_koujo_k19：语尾口上（ARG:0 分档 0-5）。
  *
  * 文字在常量表 ere/data/gobi-koujo-const.js 的 19 号行；这里只留分发族
- * 的注册点，行内拼接由调用方做（#570）。迁 .kojo 后这一层随族一起删。
+ * 的注册点，行内拼接由调用方做。迁 .kojo 后这一层随族一起删。
  *
  * @param {number} arg0 情绪档位
  * @param {(n: number) => number} [rand] RAND:N 随机源（默认支三选一可注入）
@@ -2097,7 +2097,7 @@ function gobi_koujo_k19(arg0, rand) {
 }
 
 /**
- * 指令口上共用的读取面（#862）：各 com_<编号> 方法按需取用。
+ * 指令口上共用的读取面：各 com_<编号> 方法按需取用。
  *
  * 与原巨型函数开头的局部变量同义，只是每次调用取一次当前状态。
  * @param {(n: number) => number} [rand] RAND:N 的随机源
@@ -2114,8 +2114,8 @@ function bind_ctx(rand) {
 }
 
 /**
- * 菲娅旧口上 K19 的口上子类（#858，与 KojoK5 同款：钩子各自转交本文件的口上
- * 本体）。
+ * 菲娅旧口上 K19 的口上子类（KojoK5 同款：钩子各自转交本文件的口上
+ * 本体。
  *
  * 每个钩子都是**一行转交、实参原样透传**：迁移前族注册的第二参就是这些本体
  * （`self_kojo_family.register(19, self_kojo_k19)` 之类），所以调用形状与台词
@@ -2124,19 +2124,19 @@ function bind_ctx(rand) {
  * == 本类同时是 K904 的父类 ==
  *
  * K19 与 K904 是同一套台词的两个入口，只差语尾取哪一行：本类取常量表的
- * 19 号行，K904 覆盖 `gobi_koujo` 取 904 号行。#859 之后素质判断与存在标志
- * 都不在类里（`mark_present()` 已删）——性格由 `get_kojo_num` 判定（TALENT:179 → 口上 19，
- * EX_TALENT:104 → 口上 904），工厂只把命中者交给这里。
+ * 19 号行，K904 覆盖 `gobi_koujo` 取 904 号行。之后素质判断与存在标志
+ * 都不在类里（`mark_present` 已删）——性格由 `get_kojo_num` 判定（TALENT:179 → 口上 19，
+ * EX_TALENT:104 → 口上 904，工厂只把命中者交给这里。
  *
- * == 指令口上为什么拆成方法（#864） ==
+ * == 指令口上为什么拆成方法 ==
  *
  * 原巨型 `kojo_message_com_19` 的函数体按 SELECTCOM 拆成 `com_<编号>` 方法：
  * 方法里只留原来 `if (era_flag.selectcom == N) { ... }` 的内部语句，分派由
- * `select_com()` 一行转交工厂的 `run_select_com`。同一编号的 TEQUIP
+ * `select_com` 一行转交工厂的 `run_select_com`。同一编号的 TEQUIP
  * 有/无两条链按原顺序合进同一个方法；七道头部检查按原顺序搬进
- * `header_checks()`。死斗场岔路原本直接 `return colosseum_kojo_19()`，
+ * `header_checks`。死斗场岔路原本直接 `return colosseum_kojo_19`，
  * 仍直调本文件真身（K19 没有 colosseum 钩子）。指令口上的入口仍是类本身：
- * `select_com()` 一行转交工厂反查，没有单独的模块级适配器。
+ * `select_com` 一行转交工厂反查，没有单独的模块级适配器。
  */
 class KojoK19 extends KojoBase {
   /**
@@ -2189,7 +2189,7 @@ class KojoK19 extends KojoBase {
   }
 
   /**
-   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法（#862）。
+   * 指令分支体：按 SELECTCOM 从工厂反查 com_<编号> 方法。
    * 没有对应方法的指令静默返回 0，与拆分前没有命中分支一致。
    * @param {(n: number) => number} [rand] RAND:N 的随机源
    * @returns {Promise<number>} 0（调用方不读）
@@ -2278,8 +2278,8 @@ class KojoK19 extends KojoBase {
   }
 
   /**
-   * EVENTTRAIN：调教开始时的口上（#859 起由工厂按性格编号分发一次，
-   * 不再每个性格各注册一份处理器）。
+   * EVENTTRAIN：调教开始时的口上（由工厂按性格编号分发一次
+   * 不再每个性格各注册一份处理器。
    * @returns {Promise<number>} 0（调用方不读）
    */
   async event_train() {
@@ -6196,7 +6196,7 @@ class KojoK19 extends KojoBase {
         ) {
           // 同一行输出：无后缀 PRINTFORM 连续不换行，
           // 末行 PRINTFORMW 才收行。SIF ABL:31 >= 3 只护住
-          // 那一段——条件提到语句外当取值，文本留在输出语句里（#625）
+          // 那一段——条件提到语句外当取值，文本留在输出语句里
           const masturbation_note = EraChara.get(target).abl.get(31) >= 3;
           await era.printAndWait(
             `于是${target_name}将自己的名字、喜欢的H的方式` +
@@ -6266,7 +6266,7 @@ class KojoK19 extends KojoBase {
         ) {
           // 同一行输出：无后缀 PRINTFORM/PRINT 连续
           // 不换行，末行 PRINTFORML 才收行。工具档互斥且无
-          // ELSE——条件提到语句外当取值，文本留在输出语句里（#625）
+          // ELSE——条件提到语句外当取值，文本留在输出语句里
           const overwhelmed_by_tool =
             EraChara.get(target).tequip.get(11) ||
             EraChara.get(target).tequip.get(13) ||
@@ -6341,7 +6341,7 @@ class KojoK19 extends KojoBase {
           (EraChara.get(target).talent.get(89) ||
             EraChara.get(target).abl.get(17) >= 5)
         ) {
-          // 同组的一整行（#625）
+          // 同组的一整行
           const masturbation_note = EraChara.get(target).abl.get(31) >= 3;
           await era.printAndWait(
             `于是${target_name}将自己的名字、喜欢的H的方式` +
@@ -6383,7 +6383,7 @@ class KojoK19 extends KojoBase {
       } else {
         // 互斥分支共用同一段 `PRINTFORM %SAVESTR:PLAYER%` 前缀：前缀行归
         // 第一条分支的拼接基准，其余分支改用同一个前缀变量——非前缀行的
-        // 语句里不许再出现 PLAYER 记号（#625）
+        // 语句里不许再出现 PLAYER 记号
         const player_prefix = `${player_name}`;
         if (
           EraChara.get(target).param.get(5) >= PALAMLV[4] &&
@@ -6413,7 +6413,7 @@ class KojoK19 extends KojoBase {
             EraChara.get(target).talent.get(76)) &&
           EraChara.get(target).param.get(5) >= PALAMLV[4]
         ) {
-          // 同组的一整行（#625）
+          // 同组的一整行
           const overwhelmed_by_tool =
             EraChara.get(target).tequip.get(11) ||
             EraChara.get(target).tequip.get(13) ||
@@ -6814,11 +6814,11 @@ class KojoK19 extends KojoBase {
   }
 }
 
-// 模块装载即登记口上类（#859 起这是本模块唯一的启动副作用：分发按键查工厂，
-// 事件接线在 kojo-system.js 一处完成）。
+// 模块装载即登记口上类（这是本模块唯一的启动副作用：分发按键查工厂
+// 事件接线在 kojo-system.js 一处完成。
 register_kojo(19, KojoK19);
 
-// #625：colosseum_kojo_19 在 header_checks() 的死斗场岔路里被调用，位于助手检查
+// colosseum_kojo_19 在 header_checks 的死斗场岔路里被调用，位于助手检查
 // 之后，带助手时运行时走不到它；导出只为行为测试能直接调用这具真身。
 
 module.exports = { KojoK19, colosseum_kojo_19 };

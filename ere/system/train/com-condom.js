@@ -4,15 +4,14 @@
  *
  * 变量语义：CFLAG:61 = 每角色的自动用套设定（0 每次问 / 1 有就用 / 2 不用，
  * 不用）；TEQUIP:35 = 主人装着（属主 event——train
- * 侧写经 chara(cid).event 门面，#215 建模）；TEQUIP:36 = 助手装着 /
+ * 侧写经 chara(cid).event 门面，建模；TEQUIP:36 = 助手装着 /
  * TEQUIP:37 = 对象装着（属主 train，直写）；ITEM:24 = 安全套所持数。
  *
- * 移植说明（有意偏离，均注明依据）：
  *   - 设定画面的「现在：」行显示当前档位标签（CFLAG:61 → 每次问/有套就用/
- *     不用三档措辞，与画面按钮一一对应）。
+ *     不用三档措辞，与画面按钮一一对应。
  *   - PRINTL [n] 正文 + 自由数字 INPUT 的行内重试不落：引擎对已打印按钮拒收
- *     白名单外输入（#130 白名单），按钮化后无效值到不了游戏（#214 决定六
- *     同款），CASEELSE 那一档没有受理面，故不留（#953）。循环骨架保留给
+ *     白名单外输入（白名单），按钮化后无效值到不了游戏（六
+ *     同款，CASEELSE 那一档没有受理面，故不留。循环骨架保留给
  *     RESTART——CASE 2/3 改设定后从函数头重跑，化为外层循环。
  *   - confirm_condom 的自动分支里「没有安全套」的 PRINTFORM 尾接
  *     PRINTFORML 拼一行，ere 侧一个 print 调用同串。
@@ -38,7 +37,7 @@ async function condom_settings() {
   const name = EraChara.get(cid).name ?? '';
   era.print(`和${name}做爱要戴套吗？`);
   // 当前档位标签（与下方三键措辞一一对应；CFLAG:61 未设时按 0 档显示，
-  // 档位越界时回退空串——不打印 undefined）
+  // 档位越界时回退空串——不打印 undefined
   const setting61 = EraChara.get(cid).cflag.get(61);
   const setting_label =
     ['每次都问', '有套就用', '每次都直接来，来个痛快'][setting61] ?? '';
@@ -55,7 +54,7 @@ async function condom_settings() {
     }
     if (result === 0) {
       era.print('每次确认。');
-      await era.waitAnyKey(); // PRINTW
+      await era.waitAnyKey();
       EraChara.get(cid).cflag.set(61, 0);
       return 0;
     }

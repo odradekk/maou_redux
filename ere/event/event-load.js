@@ -1,20 +1,19 @@
 /**
- * @file 读档钩子 EVENTLOAD（issue #137：C3 读档钩子与自动存档）。
+ * @file 读档钩子 EVENTLOAD（C3 读档钩子与自动存档）。
  *
  * 读档是转场操作：读档成功后不再回到读档界面，读档页跑完本钩子再转场进
  * SHOP 阶段（不触发 EVENTSHOP 链）。ere 侧落点：page-save-load.js 的
  * load_game 成功分支在钳制 EX_FLAG:2801、自写入 LASTLOAD_NO 之后直接调用本
  * 函数，以它的返回值（转场目标）为下一状态，缺省落 SHOP_AFTER_LOAD。
- * 只有一个处理者，不走事件总线（#853）；maounet 的特殊档路径
+ * 只有一个处理者，不走事件总线；maounet 的特殊档路径
  * （system/cross-save-sharing.js）同样直接调用。
  *
- * 逐行处置（复核于 #137）：
- *   - LOADGLOBAL——#137 曾判「ere 引擎行为（global 表在内存、读档不动
+ *   - LOADGLOBAL——曾判「ere 引擎行为（global 表在内存、读档不动
  *     它），不镜像」，前提是 global 表变量改完都立即 SAVEGLOBAL（当时的
- *     标题画面开关确实如此）；#547 的 global:3（冒險者性別）改完不即时保存，前提失效，
- *     改为在本链首行镜像 `await era.loadGlobal()`（副作用核对见下）；
- *   - 待机档归一（#814）与预设模板补填（#884）——两处都是「旧存档里没有
- *     新字段」的初始化：前者把引擎按预设补进来的 1 归成移植版的状态 0，
+ *     标题画面开关确实如此）；的 global:3（冒險者性別改完不即时保存，前提失效
+ *     改为在本链首行镜像 `await era.loadGlobal`（副作用核对见下）；
+ *   - 待机档归一与预设模板补填——两处都是「旧存档里没有
+ *     新字段」的初始化：前者把引擎按预设补进来的 1 归成本实现的状态 0，
  *     后者给没有预设的后代补上旧编码反推出的预设号。两者都幂等，读档链
  *     重放（通信菜单的特殊档）不产生差异；
  *   - LASTLOAD_NO == 999 → MAOUNET + SHOP 转场、LASTLOAD_NO ∈ [1000,1020)
@@ -24,13 +23,13 @@
  *     流程使用；
  *   - 注释态的 EX_FLAG:2801 钳制——活代码在 load_game（page-save-load.js），
  *     钩子侧保持注释态，不搬；
- *   - 历史补丁体不移植（ADR-0006：修的全是旧档的具体缺陷，「读取旧存档」
- *     已由 #1 判出界）。其中三处对新档仍有语义的行（ADR-0006「逐条判定后
- *     另行安置」，#137 判定依据见下）在本链内等价实现：
+ *   - 历史补丁体不实现（ADR-0006：修的全是旧档的具体缺陷，「读取旧存档」
+ *     已由判出界）。其中三处对新档仍有语义的行（ADR-0006「逐条判定后
+ *     另行安置」，判定依据见下在本链内等价实现
  *       1. `A == MASTER → EX_TALENT:A:200 = 1`（魔王高贵标识）——**归
  *          钩子**：历史补丁的唯一调用点就是读档钩子（读档后重放）；新档
  *          对应来源是 0 号角色文件里的 EX_TALENT 预设（引擎在 addCharacter
- *          与读档的 fillData 两处套用），双路径同构。
+ *          与读档的 fillData 两处套用，双路径同构。
  *       2. `MAXBASE:A:0 < 600 → 600`、3. `MAXBASE:A:1 < 100 → 100`
  *          （「正太魔王被榨干之后的修正」）——**归钩子**：运行期压低
  *          MAXBASE 的写点（event-addict.js、source-check.js）都自带
@@ -38,7 +37,7 @@
  *          保底重放——只在读档后有意义（新档的 MAXBASE 未被剧情动过），
  *          挪去角色初始化会把时机改错。
  *     其余历史补丁行（TALENT:315/316 取模回填、菲娅修正、EX 素质转移、
- *     FLAG/EX_FLAG 迁移段）全是旧档迁移，一并不移植。
+ *     FLAG/EX_FLAG 迁移段全是旧档迁移，一并不实现。
  */
 
 const era = require('#/era-electron');
@@ -55,26 +54,26 @@ const { backfill_chara_templates } = require('#/system/chara/chara-pregnancy');
  */
 async function handle_load() {
   // 共享档模块的读档路径要回调本函数（它的 load_special_save 读成后重放本
-  // 链），与本模块的 maounet/inport_b 调用成环。装载期互引会拿到半装好的
+  // 链，与本模块的 maounet/inport_b 调用成环。装载期互引会拿到半装好的
   // 导出，调用时再取。
   const maounet_mod = require('#/system/cross-save-sharing');
   // LOADGLOBAL：global 表整表换回 global.sav 的内容（引擎
-  // `this.era.global = n`），丢弃读档前未保存的内存改动——event-first.js
+  // `this.era.global = n`，丢弃读档前未保存的内存改动——event-first.js
   // 与设置页 [27] 都不即时 SAVEGLOBAL，读档须恢复最近一次保存值
-  // （#547 验收第 3 条修正 #137 的判断：当时「global 表变量改完都立即
-  // SAVEGLOBAL」的前提被 global:3 打破）。副作用核对过引擎源码：随后
+  //
+  // SAVEGLOBAL」的前提被 global:3 打破。副作用核对过引擎源码：随后
   // listSaveFiles 重扫备注、saveGlobal 写回同值，不动刚读入的存档数据
   await era.loadGlobal();
 
-  // 待机档归一（#814）：引擎读档时会把角色文件里的状态预设补进旧存档里
-  // 从未写过的槽，而那些预设是原版的 1 = 待機——移植版没有这一档（四个
-  // 操作页都以 0 放行，全库从不写 1）。判据与各加入点共用，
+  // 待机档归一：引擎读档时会把角色文件里的状态预设补进旧存档里
+  // 从未写过的槽，而那些预设是原版的 1 = 待機——本实现没有这一档（四个
+  // 操作页都以 0 放行，全库从不写 1。判据与各加入点共用，
   // 见 chara-init.js 的 normalize_idle_status
   for (const cid of era.getAddedCharacters()) {
     normalize_idle_status(cid);
   }
 
-  // 预设模板补填（#884）：0.1.x 的存档里没有 portcflag 的「预设模板」
+  // 预设模板补填：0.1.x 的存档里没有 portcflag 的「预设模板」
   // 字段——有预设的角色由引擎的 fillData 按自己的预设补成预设号，没有预设
   // 的后代补 0，这里按旧编码换算写入。判据与换算见 chara-pregnancy.js 的
   // backfill_chara_templates；幂等，读档链重放（通信菜单的特殊档）不出错
@@ -84,7 +83,7 @@ async function handle_load() {
   // 保留钩子，供 MAOUNET 的特殊档流程使用。
   if (era_flag.last_load_no === 999) {
     // 通信菜单里的特殊档读写会重放本链：链内转场（读档成功后进
-    // SHOP_AFTER_LOAD）优先于本支的 SHOP 转场，经菜单的返回值上到这里
+    // SHOP_AFTER_LOAD优先于本支的 SHOP 转场，经菜单的返回值上到这里
     const next = await maounet_mod.maounet();
     if (is_state(next)) {
       return next;
@@ -103,13 +102,13 @@ async function handle_load() {
   for (const cid of era.getAddedCharacters()) {
     // A == MASTER → EX_TALENT:A:200 = 1（历史补丁行，判定依据见文件头）。
     // MASTER 恒 0（魔王，本作无换主机制）。引擎的读档补齐已经按 0 号角色
-    // 预设把这一格填成 1（#834），这一行是同一结果的保底重放
+    // 预设把这一格填成 1，这一行是同一结果的保底重放
     if (cid === 0) {
       // EX_TALENT:200 = 魔王（高贵标识）
       EraChara.get(0).ex_talent.set(200, 1);
     }
     // MAXBASE:0 = 体力上限、MAXBASE:1 = 气力上限（yml/Base.yml 的列名）。
-    // || 0 防 undefined（#13：读未声明序号得 undefined）
+    // || 0 防 undefined（读未声明序号得 undefined）
     if ((EraChara.get(cid).maxbase.get(0) || 0) < 600) {
       EraChara.get(cid).maxbase.set(0, 600);
     }

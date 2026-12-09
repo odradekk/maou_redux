@@ -29,7 +29,7 @@ export default [
   {
     desc: 'M376 迷宫接入点·战役分支检查改坏（CFLAG:1 == 12 判定恒假）',
     file: 'ere/system/turnend-settle.js',
-    find: '    weapon_restore(cid); // #174 起真身\n    if (EraChara.get(cid).cflag.get(1) === 12) {',
+    find: '    weapon_restore(cid);\n    if (EraChara.get(cid).cflag.get(1) === 12) {',
     replace:
       '    weapon_restore(cid); // #174 起真身\n    if (EraChara.get(cid).cflag.get(1) === 1200) {',
     tests: ['event-turnend'],
@@ -152,9 +152,7 @@ export default [
   {
     desc: 'M480 勇者分支的战斗调用删除（dungeon_party_battle 不再发生）',
     file: 'ere/system/dungeon/dungeon.js',
-    find: `  // 戦闘（H6（#175）真身：勇者会掉 HP/气力、会投降）
-  let turnend = 0; // TURNEND：誰かが敗北して冒険が中断される
-  await battle_mod.dungeon_party_battle(arg0, rand_n, ctx.move_ctx);`,
+    find: '  // 戦闘（真身：勇者会掉 HP/气力、会投降）\n  let turnend = 0; // TURNEND：誰かが敗北して冒険が中断される\n  await battle_mod.dungeon_party_battle(arg0, rand_n, ctx.move_ctx);',
     replace: `  // 戦闘（H6（#175）真身：勇者会掉 HP/气力、会投降）
   let turnend = 0; // TURNEND：誰かが敗北して冒険が中断される
   // 变异：勇者分支的战斗调用删（勇者不遇敌、不掉气力）`,
@@ -608,7 +606,7 @@ export default [
   {
     desc: 'M608 dungeon_hotel 的入账删（MONEY += COST 不写）',
     file: 'ere/system/dungeon/dungeon-room.js',
-    find: '  era_flag.money += cost;\n  era_exflag.legit_money += cost;\n  EraChara.get(a).cflag.money -= cost;\n\n  // CALL karma, A, -1',
+    find: '  era_flag.money += cost;\n  era_exflag.legit_money += cost;\n  EraChara.get(a).cflag.money -= cost;\n\n  apply_karma(a, -1);',
     replace:
       '  // era_flag.money += cost; // 变异：入账删\n  // era_exflag.legit_money += cost;\n  EraChara.get(a).cflag.money -= cost;\n\n  // CALL karma, A, -1（域内延迟 require，文件头）',
     tests: ['dungeon-room'],
@@ -625,7 +623,7 @@ export default [
   {
     desc: 'M610 dungeon_shop_day 岌岌可危档的归零删（低收入仍入账）',
     file: 'ere/system/dungeon/dungeon-room.js',
-    find: "    era.print('威望值是【岌岌可危】'); // PRINTL\n    income = 0;",
+    find: "    era.print('威望值是【岌岌可危】');\n    income = 0;",
     replace:
       "    era.print('威望值是【岌岌可危】'); // PRINTL\n    // income = 0; // 变异：归零删",
     tests: ['dungeon-room'],
@@ -803,7 +801,7 @@ export default [
   {
     desc: 'M652 性奉侍完结的 534 置位删（交涉成立也不完结任务）',
     file: 'ere/system/dungeon/dungeon-quest.js',
-    find: "        era.print('*任务成功*'); // PRINTFORML\n        EraChara.get(cid).cflag.accepted_quest = setbit(\n          EraChara.get(cid).cflag.accepted_quest,\n          1,\n        );\n        return 1;",
+    find: "        era.print('*任务成功*');\n        EraChara.get(cid).cflag.accepted_quest = setbit(\n          EraChara.get(cid).cflag.accepted_quest,\n          1,\n        );\n        return 1;",
     replace:
       "        era.print('*任务成功*'); // PRINTFORML\n        // 变异：SETBIT 534,1 删\n        return 1;",
     tests: ['dungeon-quest'],
@@ -1265,7 +1263,7 @@ export default [
   {
     desc: 'M6696 城镇日常删除恋人真身调用',
     file: 'ere/system/dungeon/dungeon-town.js',
-    find: '    await lovers_mod.dungeon_town_lover(pm[lcount]); // CALL dungeon_town_lover',
+    find: '    await lovers_mod.dungeon_town_lover(pm[lcount]);',
     replace: '    // 变异：DUNGEON_TOWN_LOVER 调用删除',
     tests: ['dungeon-town'],
     must_mention: '日常段换手 TARGET 并调用恋人真身',
@@ -2381,7 +2379,7 @@ export default [
   {
     desc: 'M10713 com3_auto 深档调用点退回占位（不再执行真身——自动调教回数与专属文本都不出）',
     file: 'ere/system/dungeon/dungeon-trap.js',
-    find: '    const com3_auto = autotrain_mod.com3_auto; // CALL com3_auto\n    com3_auto();\n    await autotrain_mod.source_check_auto();\n    if (show) {\n      era.print(\n        `${name}连怪物跑到面前的声音都听不到了。（攻击力和防御力降为0！）`,',
+    find: '    const com3_auto = autotrain_mod.com3_auto;\n    com3_auto();\n    await autotrain_mod.source_check_auto();\n    if (show) {\n      era.print(\n        `${name}连怪物跑到面前的声音都听不到了。（攻击力和防御力降为0！）`,',
     replace:
       '    // 变异：调用点退回占位（不执行 COM3_AUTO 真身）\n    await autotrain_mod.source_check_auto();\n    if (show) {\n      era.print(\n        `${name}连怪物跑到面前的声音都听不到了。（攻击力和防御力降为0！）`,',
     tests: ['dungeon-trap'],
@@ -2390,7 +2388,7 @@ export default [
   {
     desc: 'M10714 com3_auto 深档调错变体（com3_auto 换成 com0_auto——自动调教回数照涨，文本与常量露馅）',
     file: 'ere/system/dungeon/dungeon-trap.js',
-    find: '    const com3_auto = autotrain_mod.com3_auto; // CALL com3_auto\n    com3_auto();\n    await autotrain_mod.source_check_auto();\n    if (show) {\n      era.print(\n        `${name}连怪物跑到面前的声音都听不到了。（攻击力和防御力降为0！）`,',
+    find: '    const com3_auto = autotrain_mod.com3_auto;\n    com3_auto();\n    await autotrain_mod.source_check_auto();\n    if (show) {\n      era.print(\n        `${name}连怪物跑到面前的声音都听不到了。（攻击力和防御力降为0！）`,',
     replace:
       '    const com0_auto = autotrain_mod.com0_auto; // 变异：调错变体\n    com0_auto();\n    await autotrain_mod.source_check_auto();\n    if (show) {\n      era.print(\n        `${name}连怪物跑到面前的声音都听不到了。（攻击力和防御力降为0！）`,',
     tests: ['dungeon-trap'],
@@ -2399,7 +2397,7 @@ export default [
   {
     desc: 'M10715 com3_auto 浅档调用点退回占位（不再执行真身——浅度催眠档的回数停在 1）',
     file: 'ere/system/dungeon/dungeon-trap.js',
-    find: '    const com3_auto = autotrain_mod.com3_auto; // CALL com3_auto\n    com3_auto();\n    await autotrain_mod.source_check_auto();\n    if (show) {\n      era.print(\n        `${name}连怪物跑到面前的声音都听不到了。（攻击力和防御力下降一半！）`,',
+    find: '    const com3_auto = autotrain_mod.com3_auto;\n    com3_auto();\n    await autotrain_mod.source_check_auto();\n    if (show) {\n      era.print(\n        `${name}连怪物跑到面前的声音都听不到了。（攻击力和防御力下降一半！）`,',
     replace:
       '    // 变异：浅度档的调用点退回占位\n    await autotrain_mod.source_check_auto();\n    if (show) {\n      era.print(\n        `${name}连怪物跑到面前的声音都听不到了。（攻击力和防御力下降一半！）`,',
     tests: ['dungeon-trap'],
@@ -2408,7 +2406,7 @@ export default [
   {
     desc: 'M10716 com50_auto 调用点退回占位（不再执行真身——液体追加/露出与专属文本都不出）',
     file: 'ere/system/dungeon/dungeon-trap.js',
-    find: '  const com50_auto = autotrain_mod.com50_auto; // CALL com50_auto\n  com50_auto();',
+    find: '  const com50_auto = autotrain_mod.com50_auto;\n  com50_auto();',
     replace: `  // 变异：调用点退回占位（不执行 COM50_AUTO 真身）`,
     tests: ['dungeon-trap'],
     must_mention: 'com50_auto 真身被调',
@@ -2416,7 +2414,7 @@ export default [
   {
     desc: 'M10717 com50_auto 调错变体（com50_auto 换成 com3_auto——回数照涨，液体追加/露出落空）',
     file: 'ere/system/dungeon/dungeon-trap.js',
-    find: '  const com50_auto = autotrain_mod.com50_auto; // CALL com50_auto\n  com50_auto();',
+    find: '  const com50_auto = autotrain_mod.com50_auto;\n  com50_auto();',
     replace: `  const com3_auto = autotrain_mod.com3_auto; // 变异：调错变体
   com3_auto();`,
     tests: ['dungeon-trap'],
@@ -2465,7 +2463,7 @@ export default [
   {
     desc: 'M10722 com0_auto 宴会风俗（娼婦購入分支）调用点退回占位（不再执行真身）',
     file: 'ere/system/dungeon/dungeon-town.js',
-    find: '          autotrain_mod.com0_auto(); // CALL com0_auto',
+    find: '          autotrain_mod.com0_auto();',
     replace: `          // 变异：调用点退回占位（不执行 com0_auto 真身）`,
     tests: ['dungeon-town'],
     must_mention: 'com0_auto 真身被调',
@@ -2473,7 +2471,7 @@ export default [
   {
     desc: 'M10723 com0_auto 宴会风俗（少年风俗分支）调用点退回占位（不再执行真身）',
     file: 'ere/system/dungeon/dungeon-town.js',
-    find: '        await before_autotrain();\n        autotrain_mod.com0_auto(); // CALL com0_auto',
+    find: '        await before_autotrain();\n        autotrain_mod.com0_auto();',
     replace: `        await before_autotrain();\n        // 变异：调用点退回占位（不执行 com0_auto 真身）`,
     tests: ['dungeon-town'],
     must_mention: 'com0_auto 真身被调',
@@ -2559,7 +2557,7 @@ export default [
   {
     desc: 'M12100 落穴段收尾补回空行（收尾 PRINTL 只收那串 PRINTFORM 拼出的一行）',
     file: 'ere/system/dungeon/dungeon-trap.js',
-    find: '  // 的 PRINTL 只结束上面那串 `PRINTFORM` 拼起来的一行（PRINTFORM\n  // 不换行），**不是空行**——ere 侧每段各自一次 print，故不补空行（#597）\n\n  return 0;\n}\n\n/**\n * arrow_trap：射箭陷阱（ITEM:61）。',
+    find: '  // 的 PRINTL 只结束上面那串 `PRINTFORM` 拼起来的一行（PRINTFORM\n  // 不换行，**不是空行**——ere 侧每段各自一次 print，故不补空行\n\n  return 0;\n}\n\n/**\n * arrow_trap：射箭陷阱（ITEM:61）。',
     replace:
       '  era.println(); // 变异：照「收尾 PRINTL 再补一条」翻译的旧写法\n  // 的 PRINTL 只结束上面那串 `PRINTFORM` 拼起来的一行（PRINTFORM\n  // 不换行），**不是空行**——ere 侧每段各自一次 print，故不补空行（#597）\n\n  return 0;\n}\n\n/**\n * arrow_trap：射箭陷阱（ITEM:61）。',
     tests: ['dungeon-trap'],
@@ -2577,7 +2575,7 @@ export default [
   {
     desc: 'M12102 单向通行段收尾补回空行（收尾 PRINTL 只收那串 PRINTFORM 拼出的一行）',
     file: 'ere/system/dungeon/dungeon-trap.js',
-    find: '  // 的 PRINTL 只结束上面那串 `PRINTFORM` 拼起来的一行（PRINTFORM\n  // 不换行），**不是空行**——ere 侧每段各自一次 print，故不补空行（#597）\n\n  return 0;\n}\n\n/**\n * love_gas_trap：催淫陷阱（ITEM:64）——淫堕型。',
+    find: '  // 的 PRINTL 只结束上面那串 `PRINTFORM` 拼起来的一行（PRINTFORM\n  // 不换行，**不是空行**——ere 侧每段各自一次 print，故不补空行\n\n  return 0;\n}\n\n/**\n * love_gas_trap：催淫陷阱（ITEM:64）——淫堕型。',
     replace:
       '  era.println(); // 变异：照「收尾 PRINTL 再补一条」翻译的旧写法\n  // 的 PRINTL 只结束上面那串 `PRINTFORM` 拼起来的一行（PRINTFORM\n  // 不换行），**不是空行**——ere 侧每段各自一次 print，故不补空行（#597）\n\n  return 0;\n}\n\n/**\n * love_gas_trap：催淫陷阱（ITEM:64）——淫堕型。',
     tests: ['dungeon-trap'],
@@ -2699,7 +2697,7 @@ export default [
   {
     desc: 'M12906 LABO 野外战斗调用复活（dungeon_battle 调用点打回——#638 删除的缺失调用不得回潮；函数已删，回潮即 ReferenceError）',
     file: 'ere/system/dungeon/labo-dungeon-map.js',
-    find: '      return 0; // 魔王軍は仲間\n    }\n    // 野外战斗调用（函数缺失，文件头）随 #638 删除：撞上怪物该',
+    find: '      return 0; // 魔王軍は仲間\n    }\n    // 野外战斗调用（函数缺失，文件头）随：撞上怪物该',
     replace:
       "      return 0; // 魔王軍は仲間\n    }\n    era.print('野外战斗（DUNGEON_BATTLE）开始……'); // 变异：野外战斗行复活\n    // 野外战斗调用（函数缺失，文件头）随 #638 删除：撞上怪物该",
     tests: ['dungeon-labo'],
@@ -2826,7 +2824,7 @@ export default [
   {
     desc: 'M14240 部下总览的 [999] 返回退回纯文本（只按钮化怪物行）',
     file: 'ere/page/page-dungeon-info2.js',
-    find: "  era.printButton('返回', INFO_BACK_KEY);\n  // INPUT\n  return era.input();",
+    find: "  era.printButton('返回",
     replace:
       "  era.print('[999] 返回'); // 变异：只按钮化怪物行\n  // INPUT\n  return era.input();",
     tests: ['page-dungeon-info'],
@@ -3040,12 +3038,7 @@ export default [
   {
     desc: 'M17320 run_dungeon 丢掉回合的转场（第 9 层 ENDING_2 回标题后照常收尾）',
     file: 'ere/system/dungeon/dungeon.js',
-    find: `  const turn = await run_dungeon_turn(ctx);
-  // 结局回了标题（#852）：迷宫深处的 ENDING_2 给出转场目标，原样上抛
-  // ——本回合的收尾段不再执行
-  if (is_state(turn)) {
-    return turn;
-  }`,
+    find: '  const turn = await run_dungeon_turn(ctx);\n  // 结局回了标题：迷宫深处的 ENDING_2 给出转场目标，原样上抛\n  // ——本回合的收尾段不再执行\n  if (is_state(turn)) {\n    return turn;\n  }',
     replace: `  const turn = await run_dungeon_turn(ctx); // 变异：结局的转场被吞`,
     tests: ['dungeon-main'],
     must_mention: '第 9 层踏破 → ENDING_2 → 回标题的转场目标',

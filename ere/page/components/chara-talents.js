@@ -9,20 +9,18 @@
  *
  * 分组扫描用表驱动（SECTIONS）：直写 60 余段几乎同形的
  * `FOR LCOUNT, A, B / SIF TALENT:TARGET:(LCOUNT) / show_talent_group`
- * 既无从复核也易漏项。边界与跳过集逐条核对。
  *
- * 有意偏离（各条注明依据）：
  *   - `PRINTFORML %TSTR%` 里的 TSTR 在活代码里从不被
  *     写入（写它的那一版已被注释掉），运行期恒为空串——它的作用
  *     只是「把当前行收掉」，此处按「收行」承载，不读那个变量；
  *   - 命名色按项目先例直接落名字串（loader 认 CSS 色名，look.js 的
- *     LIGHT_SALMON / page-intercept.js 的 DarkSeaGreen 同款），不转十六
+ *     LIGHT_SALMON / page-intercept.js 的 DarkSeaGreen 同款，不转十六
  *     进制——命名色与十六进制在渲染层的 hover 态判定不同；
  *   - `SETCOLOR`/`RESETCOLOR` 的有状态配色按「逐项独立定色」承载：
  *     SHOW_TALENT_GROUP 末尾无条件 RESETCOLOR，故未命中 SELECTCASE
  *     的项总是从默认色开始，与「每项独立定色」等价；
  *   - 模式 1（感觉封锁名）零调用者（本文件九个调用点的实参
- *     只有 0 与 TALENT&2），但它是函数签名的一部分，保留该参数，
+ *     只有 0 与 TALENT&2，但它是函数签名的一部分，保留该参数，
  *     `show_talent_group` 导出以便用例与将来的调用方直驱。
  */
 
@@ -109,7 +107,7 @@ const SKIP_BATTLE_EXCLUSIVE = [244, 245, 246, 247, 248, 253, 254, 255, 256]; // 
 /**
  * 分类显示的分组表。每条 entry：`{ id, ex?, value?, guard? }`——
  *   - `ex`：读 EX_TALENT 并按模式 2 渲染（`SIF EX_TALENT:TARGET:(LCOUNT)` 时走
- *     `show_talent_group(LCOUNT, 2)`）；
+ *     `show_talent_group(LCOUNT, 2)`；
  *   - `value`：渲染模式取自该素质自身的第 2 位
  *     （`TALENT:TARGET:(LCOUNT) & 2`）；
  *   - `guard(t)`：用别的条件当检查（缺省 = 自身非 0）。
@@ -117,7 +115,7 @@ const SKIP_BATTLE_EXCLUSIVE = [244, 245, 246, 247, 248, 253, 254, 255, 256]; // 
  *   - `'items'`：本段出过至少一项才收行（源 `SIF U != 0 → PRINTFORML %TSTR%`），
  *     否则标签留在行上、由下一段的标签接着拼——黄金样本
  *     daycycle-max-log 的 `\u3000体质：\u3000技术：[魅力]` 就是这个写法；
- *   - `'always'`：无条件收行（源 `SIF !LINEISEMPTY() → PRINTL`，标签已在行上）。
+ *   - `'always'`：无条件收行（源 `SIF !LINEISEMPTY → PRINTL`，标签已在行上）。
  */
 const SECTIONS = [
   {
@@ -139,7 +137,7 @@ const SECTIONS = [
   },
   {
     // 体质：体質 40-49 → 抗药性/漏尿癖 → 身体特徴 99-139（跳集见
-    //   SKIP_BODY_FEATURES）→ 妊娠系单点 → 244-248 → 四个单点
+    //   SKIP_BODY_FEATURES→ 妊娠系单点 → 244-248 → 四个单点
     label: '　体质：',
     flush: 'items',
     entries: [
@@ -359,7 +357,7 @@ function show_talent_grouped(cid) {
   for (const id of [TALENT_MAIDEN, TALENT_VIRGIN, TALENT_SEALED]) {
     if (t(id) !== 0) gender.push({ content: `[${talent_name(id)}]` });
   }
-  era.print(gender); // PRINTL
+  era.print(gender);
 
   // 缓冲跨段落携带未收行的标签（flush: 'items' 且本段无输出时，见文件头）
   let line = new_line();
@@ -401,14 +399,13 @@ function show_talent_plain(cid) {
   for (let id = PLAIN_EXTRA_FROM; id < PLAIN_EXTRA_TO; id += 1) {
     if (t(id) !== 0) show_talent_group(line, cid, id, 0);
   }
-  // SIF !LINEISEMPTY() → PRINTL
   if (line.fragments.length !== 0) era.print(line.fragments);
 }
 
 /**
  * show_talent：当前角色的素质一览。
  *
- * `ARG:0`（指定角色）→ 显式参数 cid——换出换入 TARGET 的习语不移植
+ * `ARG:0`（指定角色）→ 显式参数 cid——换出换入 TARGET 的习语不实现
  * （项目通例：ere 一律显式传参，chara-bars.js 同款）。
  *
  * @param {number} cid 角色 ID

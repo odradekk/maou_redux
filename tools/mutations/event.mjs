@@ -190,10 +190,7 @@ export default [
   {
     desc: 'M108 村娘加入点漏盖版本戳（init_portcflag 调用删除）',
     file: 'ere/event/event-first.js',
-    find: `    // 自建（issue #67，追加动作）：给刚加入的角色盖数据版本戳
-    // （portcflag 扩展表；预设基线 0 已由 addCharacter 套上，此处盖为当前
-    // 版本——引擎侧链路由 test/portcflag-table.test.js 驱动引擎代码比对）
-    init_portcflag(17);`,
+    find: '    // 自建（追加动作）：给刚加入的角色盖数据版本戳\n    // （portcflag 扩展表；预设基线 0 已由 addCharacter 套上，此处盖为当前\n    // 版本——引擎侧链路由 test/portcflag-table.test.js 驱动引擎代码比对\n    init_portcflag(17);',
     replace: '    // 变异：portcflag 版本戳不盖',
     tests: ['event-first'],
     // #825 起那条断言锁的是写入地址的序号形态（var_writes 记的是调用方原串）
@@ -509,9 +506,7 @@ export default [
   {
     desc: 'M252 自动存档被拆（EVENT_NEWDAY 入口不再写 99 号槽，#137/ADR-0006 的约定）',
     file: 'ere/event/event-nextday.js',
-    find: `  // 自动存档进 99 号槽（行为边界与有意取舍见 page-save-load.js 的
-  // auto_save：备注带「自动」前缀、不 push LASTSAVE_NO、无输出）
-  await auto_save();`,
+    find: '  // 自动存档进 99 号槽（行为边界与有意取舍见 page-save-load.js 的\n  // auto_save：备注带「自动」前缀、不 push LASTSAVE_NO、无输出\n  await auto_save();',
     replace: `  // 变异：自动存档被拆`,
     tests: ['event-nextday'],
     must_mention: '自动存档必须写 99 号槽（ADR-0006 的读档钩子配套约定）',
@@ -520,9 +515,7 @@ export default [
   {
     desc: 'M274 ending_1 的转场没有 return（回标题之后继续跑：置 FLAG:82 并返回 0）',
     file: 'ere/system/ending/ending-screen.js',
-    find: `      // 回标题（#852）：结局演出到此为止，世界结束。转场是返回值，
-      // FLAG:82 = 1 与收尾 PRINTW 都不执行（这一局不再继续）
-      return begin(STATE.TITLE);`,
+    find: '    if (result === 1) {\n      // 回标题：结局演出到此为止，世界结束。转场是返回值\n      // FLAG:82 = 1 与收尾 PRINTW 都不执行（这一局不再继续）\n      return begin(STATE.TITLE);',
     replace: `      begin(STATE.TITLE); // 变异：转场没有 return，后面照跑`,
     tests: ['page-ending'],
     must_mention: '退出选项以 TITLE 转场离开',
@@ -609,7 +602,7 @@ export default [
   {
     desc: 'M356 EVENTTURNEND 的调用点被拆（日推进不再来袭）',
     file: 'ere/event/event-turnend.js',
-    find: '    // 随机遇敌的第一件（参数 0；#171 起为真身 ere/event/enter-enemy.js）\n    await enter_enemy_mod.enter_enemy(0);',
+    find: '    // 随机遇敌的第一件（参数 0；为真身 ere/event/enter-enemy.js）\n    await enter_enemy_mod.enter_enemy(0);',
     replace: '    // 变异：ENTER_ENEMY 调用被拆',
     tests: ['enter-enemy'],
     must_mention: ':93 CALL ENTER_ENEMY,0 经日推进真跑（勇者入队）',
@@ -618,8 +611,7 @@ export default [
   {
     desc: 'M440 ending_2 的回标题降格为普通返回（结局不结束，玩家回不到标题）',
     file: 'ere/system/ending/ending-screen.js',
-    find: `  // 回标题（#852）：GAMEOVER 之后没有「继续」，世界结束、标题循环重新接管
-  return begin(STATE.TITLE);`,
+    find: '  // 回标题：GAMEOVER 之后没有「继续」，世界结束、标题循环重新接管\n  return begin(STATE.TITLE);',
     replace: `  return 0; // 变异：GAMEOVER 降格为普通返回值`,
     tests: ['page-ending', 'dungeon-main', 'event-ending2-e2e'],
     must_mention: '真 GAMEOVER 以 TITLE 转场离开',
@@ -1176,7 +1168,7 @@ export default [
   {
     desc: 'M8219 ending_input CASE 1 的继续分支：收尾文本被改写',
     file: 'ere/system/ending/ending-screen.js',
-    find: "        era.print('魔王的传说，还将继续......'); // PRINTW",
+    find: "        era.print('魔王的传说，还将继续......');",
     replace: "        era.print('魔王的传说，还没有结束。'); // PRINTW",
     tests: ['endcheck'],
     must_mention: '继续分支可见',
@@ -1209,7 +1201,7 @@ export default [
   {
     desc: 'M8223 char_gift 决定键：RESULT == 100 误写成 99（决定键失效，重问）',
     file: 'ere/system/ending/ending-screen.js',
-    find: '    if (result !== GIFT_DECIDE_KEY) {\n      continue; // ELSE / GOTO INPUT_LOOP_2',
+    find: '    if (result !== GIFT_DECIDE_KEY) {\n      continue;',
     replace:
       '    if (result !== 99) {\n      continue; // ELSE / GOTO INPUT_LOOP_2',
     tests: ['page-ending'],
@@ -1948,7 +1940,7 @@ export default [
   {
     desc: 'M8475 偶尔归来：多人死亡时全部复位（丢掉「一度に一人ずつ」）',
     file: 'ere/event/event-nextday.js',
-    find: '      await era.waitAnyKey(); // WAIT\n      return 1; // 一度に帰ってくるのは一人ずつ',
+    find: '      await era.waitAnyKey();\n      return 1; // 一度に帰ってくるのは一人ずつ',
     replace:
       '      await era.waitAnyKey(); // WAIT\n      // 变异：不早退，继续扫下一个',
     tests: ['event-nextday'],
@@ -2016,7 +2008,7 @@ export default [
   {
     desc: 'M8484 MAOU_TENSHIN 灵魂转移支：丢掉 MODE=1（退回「先问一次确认」）',
     file: 'ere/event/event-nextday.js',
-    find: '    await transfer_soul(candidate, 1, rand); // CALL TRANSFER_SOUL, EX_FLAG:3, 1',
+    find: '    await transfer_soul(candidate, 1, rand);',
     replace:
       '    await transfer_soul(candidate, 0, rand); // CALL TRANSFER_SOUL, EX_FLAG:3, 1',
     tests: ['event-nextday'],
@@ -2035,7 +2027,7 @@ export default [
   {
     desc: 'M8486 接入：TAX_GET 真身不再调用（退回空转）',
     file: 'ere/event/event-nextday.js',
-    find: `  await tax_get(); // #396 真身（system/stronghold/tax.js），#400 接入`,
+    find: '  await tax_get(); //真身（system/stronghold/tax.js）',
     replace: `  // 变异：不调 tax_get`,
     tests: ['event-nextday'],
     must_mention: '收税日必须打真身的开场行',
@@ -2060,8 +2052,7 @@ export default [
   {
     desc: 'M8489 接入：SABBATH 真身不再调用',
     file: 'ere/event/event-nextday.js',
-    find: `    await sabbath(cid); // #405 真身（event-sabbath.js），#400 接入
-    await sabbath_day(cid);`,
+    find: '    await pillory(); // 真身（ere/event/event-nextday-pillory.js）\n    await sabbath(cid); //真身（event-sabbath.js）\n    await sabbath_day(cid);',
     replace: `    await sabbath_day(cid);`,
     tests: ['event-nextday'],
     must_mention: 'SABBATH 真身输出必须出现',
@@ -2069,16 +2060,15 @@ export default [
   {
     desc: 'M8490 接入：SABBATH_DAY 真身不再调用',
     file: 'ere/event/event-nextday.js',
-    find: `    await sabbath(cid); // #405 真身（event-sabbath.js），#400 接入
-    await sabbath_day(cid);`,
-    replace: `    await sabbath(cid); // #405 真身（event-sabbath.js），#400 接入`,
+    find: '    await pillory(); // 真身（ere/event/event-nextday-pillory.js）\n    await sabbath(cid); //真身（event-sabbath.js）\n    await sabbath_day(cid);',
+    replace: '    await pillory(); // 真身（ere/event/event-nextday-pillory.j',
     tests: ['event-nextday'],
     must_mention: 'SABBATH_DAY 真身输出必须出现',
   },
   {
     desc: 'M8491 接入：SABBATH 传错角色（恒传 0 号位）',
     file: 'ere/event/event-nextday.js',
-    find: `    await sabbath(cid); // #405 真身（event-sabbath.js），#400 接入`,
+    find: '    await pillory(); // 真身（ere/event/event-nextday-pillory.j',
     replace: `    await sabbath(0); // #405 真身（event-sabbath.js），#400 接入`,
     tests: ['event-nextday'],
     must_mention: 'SABBATH 真身输出必须出现',
@@ -3304,7 +3294,7 @@ export default [
   {
     desc: 'M12114 调教后性交的「回到床上做了…」之后补回空行（空源码行不产生输出，#597）',
     file: 'ere/event/event-aftertrain.js',
-    find: '  // 上一行已结束当前行；空源码行不产生输出，这里不补空行（#597；',
+    find: '  // 上一行已结束当前行；空源码行不产生输出，这里不补空行',
     replace:
       "  era.print(''); // 变异：照「空源码行＝空行」翻译的旧形式\n  // 上一行已结束当前行；空源码行不产生输出，这里不补空行（#597；",
     tests: ['event-aftertrain'],
@@ -3437,9 +3427,7 @@ export default [
   {
     desc: 'M13051 END31 死调用复活（#649 删除的回退：2803 非零时打印 END31）',
     file: 'ere/system/ending/endcheck.js',
-    find: `  // 尾部无 END31 调用：EX_FLAG:2803（失控奴隶号）的消费者是 debug_check
-  // （event-turnend.js），#649 删除了全库无定义的 END31 死引用
-}`,
+    find: '  // 尾部无 END31 调用：EX_FLAG:2803（失控奴隶号）的消费者是 debug_check\n  // （event-turnend.js），了全库无定义的 END31 死引用\n}',
     replace: `  // 变异：END31 死调用复活
   if ((era.get('exflag:2803') || 0) !== 0) {
     era.print('END31');
@@ -3471,10 +3459,7 @@ export default [
   {
     desc: 'M13054 ending_input 的 CASEELSE 复活（#649 删除的回退：写 FLAG 侧）',
     file: 'ere/system/ending/ending-screen.js',
-    find: `    } else {
-      // 未分档的线号（5/6/8-14 各角色线）：无活调用点，原 CASEELSE 整档已删
-      // （#649）——落进来静默返回，不印文本、不写任何 flag 侧
-    }`,
+    find: '    } else {\n      // 未分档的线号（5/6/8-14 各角色线）：无活调用点，原 CASEELSE 整档已删\n      // ——落进来静默返回，不印文本、不写任何 flag 侧\n    }',
     replace: `    } else {
       // 变异：CASEELSE 复活
       if (result === 1) {
@@ -3577,8 +3562,7 @@ export default [
   {
     desc: 'M13102 ENTER_ENEMY：月末检查复活（每日来袭变月末才来）',
     file: 'ere/event/enter-enemy.js',
-    find: `  // LOCAL = 10 写死（早退阈值用）：原月末检查要求 DAY:2 > LOCAL，该检查
-  // 被注释掉的功能不恢复，每日来袭（#574 第 4 条）`,
+    find: '  // LOCAL = 10 写死（早退阈值用）：原月末检查要求 DAY:2 > LOCAL，该检查\n  // 被注释掉的功能不恢复，每日来袭',
     replace: `  const local_month = 10; // 变异：月末检查复活
   if (
     era_flag.date > local_month &&
@@ -3863,7 +3847,7 @@ export default [
   {
     desc: 'M14314 enter_enemy 的角色信息显示目标改回来袭模式 arg0（显示魔王/指定角色而非新勇者）',
     file: 'ere/event/enter-enemy.js',
-    find: `    await show_chara_info(a, -1, rand); // （#390 真身）目标 = 刚来袭的新勇者`,
+    find: '    await show_chara_info(a, -1, rand); // （真身）目标 = 刚来袭的新勇者',
     replace: `    await show_chara_info(arg0, -1, rand); // 变异：目标改回来袭模式`,
     tests: ['enter-enemy'],
     must_mention: '信息标题应是新勇者 1 号',
@@ -4282,7 +4266,7 @@ export default [
   {
     desc: 'M15951 肉便器段之前不补名单（早段加入的角色带着空调教子表进循环）',
     file: 'ere/system/turnend-settle.js',
-    find: '  enroll_joined_characters(); // 前面的迷宫段可能带人进来（#816）',
+    find: '  enroll_joined_characters(); // 前面的迷宫段可能带人进来',
     replace: '  // 变异：早段加入的角色不补名单',
     tests: ['event-turnend'],
     must_mention:
@@ -4291,7 +4275,7 @@ export default [
   {
     desc: 'M15952 尾部 AUTOTRAIN 之前不补名单（窗口内新加入的角色写不进 GOTJUEL）',
     file: 'ere/system/turnend-settle.js',
-    find: '  enroll_joined_characters(); // 尾部这一轮要按名单写 GOTJUEL / PALAM（#816）',
+    find: '  // 成珠、AUTO_ABLUP 结算能力；CFLAG:666 由迷宫域的 COM*_AUTO 累加',
     replace: '  // 变异：尾部不再补名单',
     tests: ['event-turnend'],
     must_mention: '中途加入的角色要补进调教名单',
@@ -4299,7 +4283,7 @@ export default [
   {
     desc: 'M15953 关窗挪到尾段之后（自动存档跑在调教窗口里）',
     file: 'ere/system/turnend-settle.js',
-    find: '    save_train_desire();\n    era.endTrain();\n  }\n\n  // 窗口深处的结局回了标题（#852）：调教窗口已由 finally 关掉，转场目标\n  // 原样上抛——尾部的 BEGIN SHOP 不再执行（世界已经结束）\n  if (is_state(settled)) {\n    return settled;\n  }\n\n  // 队伍结成——#172 起真身（ere/system/dungeon/；内含 PARTY_UNITE 复调）\n  await party_join();\n\n  // 2D 模式（FLAG:502 == 1）的地图重绘（#181 起真身，\n  // ere/system/dungeon/labo-map.js 的 geo_output_2）\n  if ((era_flag.map_2d_mode || 0) === 1) {\n    await geo_output_2();\n  }\n\n  // 翌朝的事件（日推进回合 TIME==0 时；#115 真身——影寿命段 +\n  // 晨间三事件真身 + 每日一次的 run_endcheck 调用点）。Normal End 选\n  // 「结束游戏」时它是回标题的转场目标（#852）：原样上抛，尾部不再执行\n  if (era_flag.time === 0) {\n    const newday = await run_event_newday();\n    if (is_state(newday)) {\n      return newday;\n    }\n  }\n',
+    find: '    save_train_desire();\n    era.endTrain();\n  }\n\n  // 窗口深处的结局回了标题：调教窗口已由 finally 关掉，转场目标\n  // 原样上抛——尾部的 BEGIN SHOP 不再执行（世界已经结束）\n  if (is_state(settled)) {\n    return settled;\n  }\n\n  // 队伍结成——真身（ere/system/dungeon/；内含 PARTY_UNITE 复调）\n  await party_join();\n\n  // ere/system/dungeon/labo-map.js 的 geo_output_2\n  if ((era_flag.map_2d_mode || 0) === 1) {\n    await geo_output_2();\n  }\n\n  // 翌朝的事件（日推进回合 TIME==0 时；真身——影寿命段 +\n  // 晨间三事件真身 + 每日一次的 run_endcheck 调用点。Normal End 选\n  // 「结束游戏」时它是回标题的转场目标：原样上抛，尾部不再执行\n  if (era_flag.time === 0) {\n    const newday = await run_event_newday();\n    if (is_state(newday)) {\n      return newday;\n    }\n  }\n',
     replace:
       '    // 变异：关窗挪到尾段之后\n  }\n\n  // 窗口深处的结局回了标题（#852）：调教窗口已由 finally 关掉，转场目标\n  // 原样上抛——尾部的 BEGIN SHOP 不再执行（世界已经结束）\n  if (is_state(settled)) {\n    return settled;\n  }\n\n  // 队伍结成——#172 起真身（ere/system/dungeon/；内含 PARTY_UNITE 复调）\n  await party_join();\n\n  // 2D 模式（FLAG:502 == 1）的地图重绘（#181 起真身，\n  // ere/system/dungeon/labo-map.js 的 geo_output_2）\n  if ((era_flag.map_2d_mode || 0) === 1) {\n    await geo_output_2();\n  }\n\n  // 翌朝的事件（日推进回合 TIME==0 时；#115 真身——影寿命段 +\n  // 晨间三事件真身 + 每日一次的 run_endcheck 调用点）。Normal End 选\n  // 「结束游戏」时它是回标题的转场目标（#852）：原样上抛，尾部不再执行\n  if (era_flag.time === 0) {\n    const newday = await run_event_newday();\n    if (is_state(newday)) {\n      return newday;\n    }\n  }\n  save_train_desire();\n  era.endTrain(); // 变异：自动存档之后才关窗\n',
     tests: ['event-turnend'],
@@ -4364,7 +4348,7 @@ export default [
   {
     desc: 'M17310 EVENTTURNEND 的 DEBUG_CHECK 回标题被吞（魔王暴走 GAMEOVER 后回合结算照跑）',
     file: 'ere/event/event-turnend.js',
-    find: '    const checked = await debug_check();\n    // 反作弊判定出游戏结束（魔王暴走 GAMEOVER）时它是回标题的转场目标\n    // （#852）：原样上抛，本档下方的 BEGIN SHOP 不再执行\n    if (is_state(checked)) {\n      return checked;\n    }',
+    find: '    const checked = await debug_check();\n    // 反作弊判定出游戏结束（魔王暴走 GAMEOVER）时它是回标题的转场目标\n    //原样上抛，本档下方的 BEGIN SHOP 不再执行\n    if (is_state(checked)) {\n      return checked;\n    }',
     replace: '    await debug_check(); // 变异：回标题的转场被吞',
     tests: ['event-turnend'],
     must_mention: '整条链以 TITLE 离开',

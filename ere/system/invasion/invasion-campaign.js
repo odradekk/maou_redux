@@ -5,13 +5,13 @@
  * 四条路线的战力来源各异（怪物存量 / 魔王气力 / 领队勇者），之后一律走
  * 共通段：魔王补正 → 知识补正 → 勋章补正 → 中途事件 → 累加侵攻度 → 结果段
  * → 据点横幅 → 结局判定。出兵目标由 CAMPAIGN_REGIONS 给出（AREA/SINDO 与
- * 各处标签），侵攻度一律读写 FLAG 侧。
+ * 各处标签，侵攻度一律读写 FLAG 侧。
  *
  * RESTART 是「回到函数开头重新执行」的 ere 侧信号（局部量不重置）：页面入口
- * invasion() 的外层循环承接它，重走入口分派。SINKOU/YUSYA_I 在旧引擎里是
+ * invasion 的外层循环承接它，重走入口分派。SINKOU/YUSYA_I 在旧引擎里是
  * 按引用传入传出的局部量，这里打包成 state 对象。
  *
- * 移植取舍（BARSTR → 进度条格、同显示行归并、[999]/[1000] 的按钮化等）与
+ * 实现取舍（BARSTR → 进度条格、同显示行归并、[999]/[1000] 的按钮化等）与
  * 旧引擎对照登记在侵略域的文件头说明（page-invasion.js）里。
  */
 
@@ -42,10 +42,10 @@ const { SETTING_BIT } = require('#/data/setting-const');
 /**
  * RESTART 语义的 ere 侧信号（control-flow.md:376-377「回到当前函数开头重新
  * 执行」；`#DIM` 局部量不随 RESTART 重置见 user-defined-variables.md 的
- * 局部变量一节）。invasion() 的开头按 FLAG:82 分派，
- * 所以信号一路透传到 invasion() 的外层循环——那里重走「FLAG:82 分派 →
+ * 局部变量一节。invasion 的开头按 FLAG:82 分派，
+ * 所以信号一路透传到 invasion 的外层循环——那里重走「FLAG:82 分派 →
  * 菜单」，与 RESTART 语义等价（含「征服后菜单的 [0] 出发时回到征服后
- * 菜单」这一写法）。
+ * 菜单」这一写法。
  */
 const RESTART = Symbol('restart');
 
@@ -67,21 +67,21 @@ const MONSTER_THRESHOLD = 600;
 
 /**
  * 出兵目标的地区表（RESULT → AREA/SINDO 下标对，连同各处按 AREA
- * 分派所需的派生值）。键是地上征服后菜单的输入值 RESULT；
+ * 分派所需的派生值。键是地上征服后菜单的输入值 RESULT；
  * [4] 是 ARCANA_FORT 单独一支，不在本表。
  *
  * `area`/`sindo` 沿用同名 `#DIM` 局部量的命名（AREA/SINDO 本就是对应
- * FLAG 下标的名字）；
+ * FLAG 下标的名字；
  * `campaign_label` 是出兵菜单的进度条标签、`result_label` 是结果段的
- * 标签、`name` 是结果段里的地区名、`ravish_area` 是 invasion_ryouzyoku()
- * 的地区号、`kyoten_arg` 是 kyoten_event() 的实参（**没有天神宫分支**，
- * 故为 null）。
+ * 标签、`name` 是结果段里的地区名、`ravish_area` 是 invasion_ryouzyoku
+ * 的地区号、`kyoten_arg` 是 kyoten_event 的实参（**没有天神宫分支**，
+ * 故为 null。
  *
  * 侵攻度一律读写 FLAG 侧（`flag:${AREA}`）：EX_FLAG:101 没有写点，天神宫
- * 的累加在 FLAG:101（add_region_progress，出兵结算），region_progress()
+ * 的累加在 FLAG:101（add_region_progress，出兵结算），region_progress
  * 与之同表。写侧 FLAG:101/102 曾与 K1/K2 的「口上存在标志」同槽，累加会覆盖
- * 口上标志、读 FLAG:102 会把口上的存在当成「已征服」；#859 删掉口上存在标志后
- * 这一侧隐患不再存在，槽位仍随 #102 的决定保留、不另迁。
+ * 口上标志、读 FLAG:102 会把口上的存在当成「已征服」；删掉口上存在标志后
+ * 这一侧隐患不再存在，槽位仍 的决定保留、不另迁。
  */
 const CAMPAIGN_REGIONS = {
   0: {
@@ -131,7 +131,7 @@ const CAMPAIGN_REGIONS = {
   },
 };
 
-/** 人间界：未征服时 invasion() 直接进的那一支（出兵菜单的 ELSE，AREA=81） */
+/** 人间界：未征服时 invasion 直接进的那一支（出兵菜单的 ELSE，AREA=81） */
 const HUMAN_WORLD = CAMPAIGN_REGIONS[0];
 
 /**
@@ -142,13 +142,13 @@ const MONSTER_CONQUERED_AREAS = [81, 86, 88, 90, 101];
 
 /**
  * 侵攻度的读点：一律读 FLAG 侧（`flag:${region.area}`），与累加同表（天神宫
- * 写 FLAG:101，add_region_progress）。EX_FLAG:101 没有写点，读那张表进度
+ * 写 FLAG:101，add_region_progress。EX_FLAG:101 没有写点，读那张表进度
  * 恒 0。
  *
  * 地址是模板串：AREA 本来就是按地区取的变量，静态判不出落点。
  *
  * @param {object} region 地区条目
- * @returns {number} 该地区的侵攻度（未声明下标按 0 处理，见 issue #13）
+ * @returns {number} 该地区的侵攻度（未声明下标按 0 处理，见）
  */
 function region_progress(region) {
   return era_flag.get(region.area);
@@ -156,8 +156,8 @@ function region_progress(region) {
 
 /**
  * 侵攻度累加 + 封顶。写 FLAG:AREA（AREA=101 时即 FLAG:101——与 K1 口上的
- * 存在标志同槽，这个重叠随 #102 登记保留：天神宫的出兵会覆盖该标志，
- * 读 FLAG:102 会把口上的存在当成「已征服」）。
+ * 存在标志同槽，这个重叠 登记保留：天神宫的出兵会覆盖该标志
+ * 读 FLAG:102 会把口上的存在当成「已征服」。
  *
  * @param {object} region 地区条目
  * @param {number} gained 本次增量（SINKOU，掠夺路线是 SINKOU / 20）
@@ -194,8 +194,8 @@ const MEDAL_TIERS = [
  * 空格 + `x1.xx`（U+3000 对齐）并等键，返回 100-160 的百分比。未达首档
  * （≤5 枚）返回 100 且不打任何输出。
  *
- * 实参 cid 是角色 ID：缺省调用传 0（魔王）；[3] 路线传勇者号（#503 接
- * 真），[2] 路线传领军勇者。
+ * 实参 cid 是角色 ID：缺省调用传 0（魔王）；[3] 路线传勇者号（接
+ * 真，[2] 路线传领军勇者。
  *
  * @param {number} [cid] 角色 ID（EXP 与 CALLNAME 的下标）
  * @returns {Promise<number>} 补正百分比（100-160）
@@ -216,12 +216,12 @@ async function medal_bonus(cid = 0) {
 }
 
 /**
- * 威望修正（魔力分支内的一份；怪物分支同构，两处共用本函数，#503 起
- * [0] 也走这里）。五档；0-20 档侵攻失败
+ * 威望修正（魔力分支内的一份；怪物分支同构，两处共用本函数
+ * [0] 也走这里。五档；0-20 档侵攻失败
  * （早退，返回 true 表示已 RETURN），21-40 档的提示是 PRINTW
  * （`PRINTW 侵攻战斗力减少`）——**要等键**，其余三档是 PRINTl/PRINTL（不等键）。
- * 等键使本函数变成 async（#503 审查发现：原先两行打印后直接返回，#117 起的
- * 存量偏差，[0] 也走这条档位后一并修正）。
+ * 等键使本函数变成 async（原先两行打印后直接返回，的
+ * 存量偏差，[0] 也走这条档位后一并修正。
  *
  * @param {number} sinkou 档前侵攻点
  * @returns {Promise<{sinkou: number, failed: boolean}>} 档后侵攻点 / 是否失败早退
@@ -270,7 +270,7 @@ async function apply_prestige_tier(sinkou) {
  *
  * 自注「選択基準は迎撃に準じる」——与迎击设定的派遣条件同源，
  * 但**少两条**（迎击设定的七条版有近卫兵与后代两条 EX_TALENT 检查，
- * 这里没有），所以不复用 page-intercept.js 的 reject_reason。
+ * 这里没有，所以不复用 page-intercept.js 的 reject_reason。
  * 五条依次为：濒死 → 魔王自己 → 非待机 → 未驯服 → 孕妇且未开「孕妇可
  * 出征」位。条件只有这一处真相，列表计数与列表渲染共用。
  *
@@ -289,7 +289,7 @@ function raid_rejected(cid) {
     return true;
   }
   // 孕妇（TALENT:153）且未开「怀孕时的迎击・临月调教」位（FLAG:5 位 10，
-  // 配置页的 [10] 开关）
+  // 配置页的 [10] 开关
   if (
     EraChara.get(cid).talent.pregnant === 1 &&
     getbit(era_flag.game_settings, SETTING_BIT.PREGNANCY_INTERCEPT) === 0
@@ -343,15 +343,15 @@ function brute_rejected(cid) {
  * 各有各的一处真相（raid_rejected / brute_rejected）。
  *
  * `FOR COUNT, LIST_POS, CHARANUM` 在「角色号」上扫，ere 侧改成已加入
- * 角色 ID 的升序表（#21 扁平化的既有做法，见文件头的移植说明），LIST_POS 仍是
+ * 角色 ID 的升序表（扁平化的既有做法，见文件头的实现说明），LIST_POS 仍是
  * 「最后渲染的那个 ID」——与迎击列表（page-intercept.js）同一段骨架，
  * 连翻页条件的怪癖一并保留：T_LCOUNT 从 `NUM_PAGE * NO_PAGE + 1` 起算且只在
  * 渲染支内自增，页窗是 `[NO_PAGE*NUM_PAGE+1, (NO_PAGE+1)*NUM_PAGE)`，于是每页
  * 实际渲染 NUM_PAGE - 1 行、且上一页的最后一行会重复（既有现状，不修）。
  *
- * NO_PAGE/LIST_POS/PREV_PAGE/PREV_LIST_POS 是 invasion() 一侧的 #DIM 局部量：
+ * NO_PAGE/LIST_POS/PREV_PAGE/PREV_LIST_POS 是 invasion 一侧的 #DIM 局部量：
  * RESTART 不重置它们（control-flow.md:376-377 的回函数头重执行 +
- * user-defined-variables.md 的「局部变量在 RESTART 时不重置」），故由调用方
+ * user-defined-variables.md 的「局部变量在 RESTART 时不重置」，故由调用方
  * 持有、本函数读写。
  *
  * @param {{no_page: number, list_pos: number, prev_page: number,
@@ -431,7 +431,7 @@ async function pick_hero(state, rejected) {
       3,
     );
 
-    const result = await era.input(); // INPUT
+    const result = await era.input();
 
     if (result === HERO_BACK_KEY) {
       return RESTART;
@@ -451,7 +451,7 @@ async function pick_hero(state, rejected) {
       continue;
     }
     // 越界（CHARANUM 在 ID 世界不能直接换成「已加入数」：编制可以
-    // 稀疏，数量会误伤合法的 ID —— 改判「是不是已加入角色」）
+    // 稀疏，数量会误伤合法的 ID —— 改判「是不是已加入角色」
     if (result < 0 || !added.includes(result)) {
       continue;
     }
@@ -467,7 +467,7 @@ async function pick_hero(state, rejected) {
  *
  * 战利品 = SINKOU × 10：已征服的土地（FLAG:SINDO != 0）是「强制征收」且先
  * 按 100000 封顶，未征服是「战利品」且**不封顶**（ELSE 分支没有 MIN，两分支的
- * 差别是既有行为）。已征服分支的地区见 MONSTER_CONQUERED_AREAS——五个地区
+ * 差别是既有行为。已征服分支的地区见 MONSTER_CONQUERED_AREAS——五个地区
  * 都在列。
  *
  * 5% 抓捕的顺序是「等键 → get_enemy → 返回 0 才有犒赏行」。
@@ -483,13 +483,13 @@ async function monster_result_section(region, inkou, rand) {
   if (MONSTER_CONQUERED_AREAS.includes(region.area) && conquered) {
     // 人间界/精灵/龙/天界（已征服）：封顶 100000 + 强制征收
     sinkou = Math.min(sinkou, 10000 * 10);
-    era.print(`强制征收了${sinkou * 10}点！`); // PRINTFORMW
+    era.print(`强制征收了${sinkou * 10}点！`);
     await era.waitAnyKey();
     era_flag.money += sinkou * 10;
     era_exflag.legit_money += sinkou * 10;
   } else {
     // 未征服（五地区含天神宫都已列入已征服分支，走到这里即未征服）
-    era.print(`得到了${sinkou * 10}点的战利品！`); // PRINTFORMW
+    era.print(`得到了${sinkou * 10}点的战利品！`);
     await era.waitAnyKey();
     era_flag.money += sinkou * 10;
     era_exflag.legit_money += sinkou * 10;
@@ -498,15 +498,15 @@ async function monster_result_section(region, inkou, rand) {
   era.drawLine();
   print_progress_line(region.result_label, region_progress(region), 10000);
   era.drawLine();
-  await era.waitAnyKey(); // WAIT
-  // CALL INVASION_RYOUZYOKU, <地区号>, SINKOU（#470 的真身）
+  await era.waitAnyKey();
+  // CALL INVASION_RYOUZYOKU, <地区号>, SINKOU（真身）
   await invasion_ryouzyoku(region.ravish_area, sinkou, rand);
   // 5% 概率抓到负隅顽抗的勇者（GET_ENEMY 返回 0 = 人数上限早退）
   if (rand(100) < 5) {
-    era.print('好像抓到了负隅顽抗的勇者…………'); // PRINTFORMW
+    era.print('好像抓到了负隅顽抗的勇者…………');
     await era.waitAnyKey();
     if ((await get_enemy(rand)) === 0) {
-      era.print('犒赏士兵，捕获到的勇者被赏赐给部下了。'); // PRINTFORMW
+      era.print('犒赏士兵，捕获到的勇者被赏赐给部下了。');
       await era.waitAnyKey();
     }
   }
@@ -533,15 +533,15 @@ async function raid_result_section(region, yusya_i, inkou) {
     `${chara_name(yusya_i)}得到了魔王的力量！${region.name}被掠夺了。（善恶值:-5）`,
   ); // （PRINTFORM + PRINT 地区名 + PRINTW）
   await era.waitAnyKey();
-  karma(yusya_i, -5); // CALL KARMA, YUSYA_I, -5
+  karma(yusya_i, -5);
   if (conquered) {
     // （已征服）：封顶 100000 + 强行征收到
     sinkou = Math.min(sinkou, 10000 * 10);
-    era.print(`强行征收到了${sinkou}点！`); // PRINTFORMW
+    era.print(`强行征收到了${sinkou}点！`);
     await era.waitAnyKey();
   } else {
     // （未征服）
-    era.print(`获得了${sinkou}点的战利品！`); // PRINTFORMW
+    era.print(`获得了${sinkou}点的战利品！`);
     await era.waitAnyKey();
   }
   era_flag.money += sinkou; // MONEY += SINKOU
@@ -554,7 +554,7 @@ async function raid_result_section(region, yusya_i, inkou) {
   era.drawLine();
   print_progress_line(region.result_label, region_progress(region), 10000);
   era.drawLine();
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
 }
 
 /**
@@ -582,7 +582,7 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
     `${chara_name(yusya_i)}带着怪物到达了${region.name}，尽可能地施暴着。（善良值:-50）`,
   ); // （PRINTFORM + PRINT 地区名 + PRINTW）
   await era.waitAnyKey();
-  karma(yusya_i, -50); // CALL KARMA, YUSYA_I, -50
+  karma(yusya_i, -50);
   // 七档性格旁白（降序 ELSEIF，命中即止）
   const personality = [
     [
@@ -612,7 +612,7 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
     ],
   ].find(([talent]) => EraChara.get(yusya_i).talent.get(talent) !== 0);
   if (personality === undefined) {
-    era.println(); // ELSE → PRINTL
+    era.println();
   } else {
     era.print(personality[1]); // PRINTFORMW 的等键
     await era.waitAnyKey();
@@ -620,7 +620,7 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
   if (conquered) {
     // （已征服）：封顶 100000 + 强制征收 ×5 + 经验 /2
     sinkou = Math.min(sinkou, 10000 * 10);
-    era.print(`强制征收了${sinkou * 5}点！`); // PRINTFORMW
+    era.print(`强制征收了${sinkou * 5}点！`);
     await era.waitAnyKey();
     era_flag.money += sinkou * 5;
     era_exflag.legit_money += sinkou * 5;
@@ -630,7 +630,7 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
     await era.waitAnyKey();
   } else {
     // （未征服）
-    era.print(`得到了${sinkou * 5}点的战利品！`); // PRINTFORMW
+    era.print(`得到了${sinkou * 5}点的战利品！`);
     await era.waitAnyKey();
     era_flag.money += sinkou * 5;
     era_exflag.legit_money += sinkou * 5;
@@ -643,18 +643,18 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
   era.drawLine();
   print_progress_line(region.result_label, region_progress(region), 10000);
   era.drawLine();
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   // CALL INVASION_RYOUZYOKU, <地区号>, SINKOU
   await invasion_ryouzyoku(region.ravish_area, sinkou, rand);
   // 9% 概率抓到负隅顽抗的勇者（比 [0] 的 5% 高；GET_ENEMY 之后
-  // 无条件 `EX_FLAG:99 += 1`，与 [0] 的「只在该行之下」不同）
+  // 无条件 `EX_FLAG:99 += 1`，与 [0] 的「只在该行之下」不同
   if (rand(100) < 9) {
-    era.print('好像抓到了负隅顽抗的勇者…………'); // PRINTFORMW
+    era.print('好像抓到了负隅顽抗的勇者…………');
     await era.waitAnyKey();
     const captured = await get_enemy(rand);
     era_exflag.prestige = era_exflag.prestige + 1; // EX_FLAG:99 += 1
     if (captured === 0) {
-      era.print('犒赏士兵，捕获到的勇者被赏赐给部下了。'); // PRINTFORMW
+      era.print('犒赏士兵，捕获到的勇者被赏赐给部下了。');
       await era.waitAnyKey();
     }
   }
@@ -665,24 +665,24 @@ async function brute_result_section(region, yusya_i, inkou, rand) {
  * + 共通补正 + 中途事件 + 侵攻結果共通
  * + 结果段 + 结算尾。
  *
- * 四条路线：[0] 怪物出兵（#503）、[1] 魔力出兵（#117）、
- * [2] 勇者出兵（#504）、[3] 勇者掠夺（#503）。四条真身
+ * 四条路线：[0] 怪物出兵、[1] 魔力出兵
+ * [2] 勇者出兵、[3] 勇者掠夺。四条真身
  * 共走后面的共通段。
  *
- * `region` 是出兵目标（CAMPAIGN_REGIONS 的条目，#505）：窄路径（未征服）由
- * invasion() 传默认的人间界，征服后菜单由 [0]/[1]/[2]/[3]/[5] 各传各的——
+ * `region` 是出兵目标（CAMPAIGN_REGIONS 的条目）：窄路径（未征服）由
+ * invasion 传默认的人间界，征服后菜单由 [0]/[1]/[2]/[3]/[5] 各传各的——
  * 与「先设 AREA/SINDO、再落 $START1」同构。
  *
- * 外层 `for (;;)` 是 `$START1` 复刻：[2]/[3] 的 RESTART（没有候选、
- * [999] 返回）在这里 `continue` 重画整屏出兵菜单——与「回到
- * invasion() 开头」在窄路径下等价；从征服后菜单进来时，RESTART 会回到
- * 征服后菜单，故把 RESTART 信号返回给 invasion() 承接。
+ * 外层 `for(;;)` 是 `$START1` 复刻：[2]/[3] 的 RESTART（没有候选、
+ * [999] 返回在这里 `continue` 重画整屏出兵菜单——与「回到
+ * invasion 开头」在窄路径下等价；从征服后菜单进来时，RESTART 会回到
+ * 征服后菜单，故把 RESTART 信号返回给 invasion 承接。
  *
  * 返回 0 = 取消（不消耗回合，回主菜单）；返回 1 = 回合已耗（调用方
- * page-shop 的 [109] 分支据此 BEGIN TURNEND）。
+ * page-shop 的 [109] 分支据此 BEGIN TURNEND。
  *
  * @param {(n: number) => number} [rand] RAND:N 随机源（[0]/[2] 的 MONSTER_DATA、
- *   [3] 的 medal_bonus 经共通段，以及 invasion_event 的分发与三分支）
+ *   [3] 的 medal_bonus 经共通段，以及 invasion_event 的分发与三分支
  * @param {object} [region] 出兵目标（缺省人间界，见 HUMAN_WORLD）
  * @returns {Promise<number|typeof RESTART>} 0 / 1 / RESTART
  */
@@ -693,9 +693,9 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
   // 的 #DIM 局部量里，NO_PAGE（= 0）与三条翻页
   // 游标跨 RESTART 保留（局部量不重置，见 user-defined-variables.md）：窄路径
   // 的 RESTART 在本函数的 `$START1` 循环里 `continue`，游标自然保住；已征服
-  // 来路那条 RESTART 会绕回 invasion() 重进本函数、游标被重建。**这一差异实测
-  // 不可观测**（#505 复审用探针跑过两版：pick_hero 每次进入都清零
-  // LIST_POS/PREV_*，页窗又只按计数判，两版画出的列表逐行相同），故不为
+  // 来路那条 RESTART 会绕回 invasion 重进本函数、游标被重建。**这一差异实测
+  // 不可观测**（复审用探针跑过两版：pick_hero 每次进入都清零
+  // LIST_POS/PREV_*，页窗又只按计数判，两版画出的列表逐行相同，故不为
   // 此改 RESTART 的承接结构（「不要动路线本身」）
   const page_state = {
     no_page: 0,
@@ -770,7 +770,7 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
       // 逐个持有怪物调 MONSTER_DATA 取战斗力，怪物数先减半再累加
       for (let i = 100; i < 190; i += 1) {
         if ((era.get(`item:${i}`) || 0) < 1) continue;
-        monster_data(i, 0, 0, -1, -1, rand); // CALL MONSTER_DATA, MON_ID, 0, 0
+        monster_data(i, 0, 0, -1, -1, rand);
         const mon = battle_column(BATTLE_COLUMN.DEFENSE_1);
         let mon_atk = mon.attack + mon.defense + mon.speed;
         if (mon.special !== 0) mon_atk += mon.level; // 特殊
@@ -784,11 +784,11 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
       const tier = await apply_prestige_tier(sinkou);
       sinkou = tier.sinkou;
       if (tier.failed) {
-        era.print('侵攻失败'); // PRINTW
+        era.print('侵攻失败');
         await era.waitAnyKey();
         return 1; // 与魔力分支同款的早退（不结算、不消耗后续流程）
       }
-      era.print('怪物的战斗力　' + sinkou + '点'); // PRINTFORMW
+      era.print('怪物的战斗力　' + sinkou + '点');
       await era.waitAnyKey();
     } else if (inv_type === 2) {
       // ===== [2] 勇者带三分之一的怪物出兵 =====
@@ -805,7 +805,7 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
       // 怪物数先 /= 3 参与累加、再 *= 2 留回库存
       for (let i = 100; i < 190; i += 1) {
         if ((era.get(`item:${i}`) || 0) < 1) continue;
-        monster_data(i, 0, yusya_i, -1, -1, rand); // CALL MONSTER_DATA, MON_ID, 0, YUSYA_I
+        monster_data(i, 0, yusya_i, -1, -1, rand);
         const mon = battle_column(BATTLE_COLUMN.DEFENSE_1);
         let mon_atk = mon.attack + mon.defense + mon.speed;
         if (mon.special !== 0) mon_atk += mon.level; // 特殊
@@ -815,7 +815,7 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
         era.set(`item:${i}`, third * 2); // ITEM:MON_ID *= 2
       }
       sinkou = Math.trunc(sinkou / 20);
-      era.print('怪物的战斗力　' + sinkou + '点'); // PRINTFORMW
+      era.print('怪物的战斗力　' + sinkou + '点');
       await era.waitAnyKey();
       // 勇者补正（CFLAG:YUSYA_I:9 = 等级；这里是三格全角空格）
       const brute_bonus = EraChara.get(yusya_i).cflag.level + 100; // TMP2_I
@@ -824,20 +824,20 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
           Math.floor(brute_bonus / 100) +
           '.' +
           String(brute_bonus % 100).padStart(2, '0'),
-      ); // PRINTFORMW
+      );
       await era.waitAnyKey();
       sinkou = Math.trunc((sinkou * brute_bonus) / 100);
-      // 勋章补正（传勇者号——#502 的 medal_bonus 签名接实参）
+      // 勋章补正（传勇者号——的 medal_bonus 签名接实参）
       sinkou = Math.trunc((sinkou * (await medal_bonus(yusya_i))) / 100);
     } else if (inv_type === 3) {
       // ===== [3] 勇者掠夺 =====
       const picked = await pick_hero(page_state, raid_rejected);
       if (picked === RESTART) {
         // 没有候选 / [999] 返回：RESTART 回
-        // invasion() 开头重走 FLAG:82 分派。未征服时落点是 $START1
+        // invasion 开头重走 FLAG:82 分派。未征服时落点是 $START1
         // （就是本函数的循环头，`continue` 连 #DIM 翻页游标一起保住）；
         // 已征服时（从征服后菜单 [0] 进来）落点是征服后菜单，本函数到不了，
-        // 把信号透传给 invasion() 的外层循环——那里的三元就是入口分派。
+        // 把信号透传给 invasion 的外层循环——那里的三元就是入口分派。
         if (era_flag.human_realm_fallen !== 0) {
           return RESTART;
         }
@@ -849,7 +849,7 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
       EraChara.get(0).base.willpower = Math.floor(
         EraChara.get(0).base.willpower / 2,
       );
-      era.print('魔王的力量　' + sinkou + '点'); // PRINTFORMW
+      era.print('魔王的力量　' + sinkou + '点');
       await era.waitAnyKey();
       // 勇者补正（CFLAG:YUSYA_I:9 = 等级）
       const hero_bonus = EraChara.get(yusya_i).cflag.level + 100; // TMP2_I
@@ -858,15 +858,15 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
           Math.floor(hero_bonus / 100) +
           '.' +
           String(hero_bonus % 100).padStart(2, '0'),
-      ); // PRINTFORMW
+      );
       await era.waitAnyKey();
       sinkou = Math.floor((sinkou * hero_bonus) / 100);
-      // 勋章补正（传勇者号——#502 的 medal_bonus 签名接实参）
+      // 勋章补正（传勇者号——的 medal_bonus 签名接实参）
       sinkou = Math.floor((sinkou * (await medal_bonus(yusya_i))) / 100);
     } else {
       // ===== [1] 魔力出兵 =====
       // SINKOU = BASE:0:1 / 25；随后 BASE:0:1 /= 2（失败也照减）。气力是
-      // dungeon 域属主（#70 实测），跨域写走门面（#71）
+      // dungeon 域属主（实测），跨域写走门面
       sinkou = Math.floor(EraChara.get(0).base.willpower / 25);
       EraChara.get(0).base.willpower = Math.floor(
         EraChara.get(0).base.willpower / 2,
@@ -880,7 +880,7 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
         return 1;
       }
       // PRINTFORMW 战斗力（行首对齐的全角空格在字符串字面量里——模板串
-      // 会被 no-irregular-whitespace 拦下）
+      // 会被 no-irregular-whitespace 拦下
       era.print('战斗力　' + sinkou + '点');
       await era.waitAnyKey();
     }
@@ -914,13 +914,12 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
     await era.waitAnyKey();
     sinkou = Math.floor((sinkou * 110) / 100);
   }
-  // 勋章补正（#502 起真身：EXP:0:81 分档，本世界 > 5 枚时真有数值差）
+  // 勋章补正（真身：EXP:0:81 分档，本世界 > 5 枚时真有数值差）
   sinkou = Math.floor((sinkou * (await medal_bonus())) / 100);
   // PRINTFORMW 合计
   era.print('合计　' + sinkou + '点');
   await era.waitAnyKey();
 
-  // CALL INVASION_EVENT；SIF RESULT > 0 → RETURN RESULT。
   // SINKOU 按引用传入传出（`#DIM REF SINKOU`）：FORT/CHALLENGE 的
   // 强攻/潜入/绕路会按比例削减它，改动经 state 回到这里。
   const event_state = { sinkou, yusya_i };
@@ -972,7 +971,7 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
     await era.waitAnyKey();
     era.drawLine();
     // 经验值段（未征服走 ELSE 分支，已征服走各自分支的
-    // 100000 封顶——五个地区的两分支只差封顶，经验同为 SINKOU/2）。战斗
+    // 100000 封顶——五个地区的两分支只差封顶，经验同为 SINKOU/2。战斗
     // 经验是 dungeon 域属主，跨域写走门面
     let exp_sinkou = sinkou;
     if (era_flag.get(region.sindo) !== 0) {
@@ -989,16 +988,16 @@ async function start_campaign(rand = default_rand, region = HUMAN_WORLD) {
 
   // ===== 结算尾 =====
   era.drawLine();
-  await era.waitAnyKey(); // WAIT
+  await era.waitAnyKey();
   era_exflag.prestige = era_exflag.prestige + 2; // EX_FLAG:99 += 2
   // KYOTEN_EVENT 按 AREA 分派（81/86/88/90 → ARG 1/2/3/4）；
   // 天神宫不在列（kyoten_arg = null）——不调用
   if (region.kyoten_arg !== null) {
     await kyoten_event(region.kyoten_arg);
   }
-  // CALL INVASION_CHECK（结局判定，#118 本体：FLAG:81 满时在此触发
-  // ENDING_1，演出含 [0] 继续 / [1] 退出的询问——选 0 继续后回落到这里）。
-  // 选退出时它是回标题的转场目标（#852），原样上抛
+  // CALL INVASION_CHECK（结局判定，本体：FLAG:81 满时在此触发
+  // ENDING_1，演出含 [0] 继续 / [1] 退出的询问——选 0 继续后回落到这里。
+  // 选退出时它是回标题的转场目标，原样上抛
   const over = await invasion_check();
   if (is_state(over)) {
     return over;

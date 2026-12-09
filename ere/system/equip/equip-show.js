@@ -1,19 +1,19 @@
 /**
  * @file 装备详情显示：equip_st_show、show_button_equip、
- * check_able_to_show_equip（issue #546）。
+ * check_able_to_show_equip。
  *
  * 调用方：ere/page/page-chara-info.js 的 chara_info_individual——[16] 按钮在
  * sub_page 1/2 的操作行，详情正文在 CASE 16（调 equip_st_show 后 WAIT，
- * 再整页重绘）。
+ * 再整页重绘。
  *
- * 移植说明（与源实现的差异，均注明依据）：
+ * 实现说明（与源实现的差异，均注明依据）：
  *   - `PRINTFORM [{NUM}] 装备情报\u3000`（尾部全角空格）升级为 era.printButton（本项目通例，
- *     #384 改名按钮同款）：引擎的 input 只接受本轮已打印按钮的快捷键
- *     （#129），纯文字 [16] 在 ere 里点不进也敲不进；按钮正文不写 [16]
- *     前缀（AGENTS.md 硬约束，PR #30 实显 [0] [0] 的教训），按钮正文带
+ *改名按钮同款：引擎的 input 只接受本轮已打印按钮的快捷键
+ *纯文字 [16] 在 ere 里点不进也敲不进；按钮正文不写 [16]
+ *     前缀（AGENTS.md 硬约束，实显 [0] [0] 的教训），按钮正文带
  *     一个尾部全角空格。
  *   - equip_st_show 的名称行：print_equiptype_weapon 一次合成（引擎每次
- *     print 调用即结束一行，equip-print.js 文件头）；源实现行尾的两个
+ *     print 调用即结束一行，equip-print.js 文件头；源实现行尾的两个
  *     半角空格是尾随空白，渲染无差别，不补。
  *   - `*带有诅咒`（SIF W:5）机制上可达：武装槽里存了名称表的
  *     空名段（识别号 53-60，EQUIP_WEAPON_NAMES 里是 '' 不是 undefined）时，
@@ -22,7 +22,7 @@
  *     都不产出 53-60（预留段），但机制与毒/火位同款，测试与变异
  *     M11547 钉住这条路径。
  *   - RESETCOLOR 不镜像：ere 侧按钮配色由 printButton 的
- *     config.color 直通（#384 先例），本函数没有需要复位的前置着色。
+ *     config.color 直通，本函数没有需要复位的前置着色。
  *   - show_button_equip 的两处出口不设返回值：调用方不读，
  *     `@returns {void}` 即可。
  */
@@ -94,7 +94,7 @@ function show_button_equip(num, cid) {
 /**
  * equip_st_show：把角色武装槽（CFLAG:550）里装备的能力
  * 打印成状态行。名称行由 print_equiptype_weapon 拆码打印（未知识别号
- * 就地重置成 40 号剑），随后 equip_database 查表、equip_powerup 按角色
+ * 就地重置成 40 号剑，随后 equip_database 查表、equip_powerup 按角色
  * 素质强化，再逐条 SIF 输出。
  *
  * W 列的 ere 等价物是按次新建的装备记录（equip-lookup.js 文件头），列名
@@ -131,8 +131,8 @@ function equip_st_show(cid) {
   if (w.特殊 & 8) {
     era.print('*带电');
   }
-  // 六列战斗修正的七条显示行（气力回复正负两分支；=100 的防御/
-  // 气力伤害两列不显示）
+  // 六列战斗修正的七条显示行（气力回复正负两分支；=100 的防御
+  // 气力伤害两列不显示
   if (w.伤害强化) {
     era.print(`*${w.伤害强化}的打击力`);
   }

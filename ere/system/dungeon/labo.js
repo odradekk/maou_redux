@@ -1,44 +1,43 @@
 /**
- * @file 2D 地下城模式的地质数据与实验室菜单（issue #181，阶段 3 H12）：
+ * @file 2D 地下城模式的地质数据与实验室菜单
  * 十函数。
  *
  * 局部变量语义：
  *   LOCAL:3 = ポイント数（正方形 1 边的顶点数）  LOCAL:4 = 世界のマス数
  *   LOCAL:5/6 = 作業中の x / y   LOCAL:10-15 = 临时/四角 z
  *
- * 说明（有意偏离，均注明依据）：
  *   - **DA/DB/DC 三张 100×100 全局二维数组以引擎表承载（一维折叠）**：
  *     它们是遗留的多维数组（VariableSize.csv 定义尺寸）。
  *     引擎的自定义表只有一维桶，二维寻址 `da:y:x` 的三段形式也确实走不通
  *     （桶只随 addCharacter 按角色 ID 开，y 坐标维等不来开桶者）；但**一维
  *     折叠 `da:(y*100+x)` 是通的**——yml/DA.yml 建空表让装载器开 data.da
- *     桶（E.yml/DB.yml 同款，#180 的 db_get/db_set 先例），使用面（33×33
- *     加清零面 50×50）内 y*100+x 无碰撞。**必须进引擎表而不能放模块内存**
- *     （#181 返工结论，依据见 issue #181 返工报告）：引擎 saveData 是整份
+ *     桶（E.yml/DB.yml 同款，的 db_get/db_set 先例），使用面（33×33
+ *     加清零面 50×50内 y*100+x 无碰撞。**必须进引擎表而不能放模块内存**
+ *引擎 saveData 是整份
  *     data 的 JSON 快照，模块内存不进存档；而地形只在开局与配置切换时生成
  *     （geo_test 的两个调用点）、无读档重建路径，三表内容只能靠
- *     存档留存。本模块导出 da/db/dc 三对读写包装（DB 一对自 #180
- *     起收归此处，与 DA/DC 两对同栈）；
+ *     存档留存。本模块导出 da/db/dc 三对读写包装（DB 一对自
+ *     起收归此处，与 DA/DC 两对同栈；
  *     维度约定 [y][x]（行主序——unit_move 读 DA:(LOCAL:1):(LOCAL:0)、
  *     set_vil 写 DC:(LOCAL:0):(LOCAL:1) 与 vil_check 读 DC:(P:1):(P:0)
- *     按同一解释对齐）；
+ *     按同一解释对齐；
  *   - **整数除法用 trunc**：整数除法向零截断（C 风格），插值算式的
  *     差值项可负（(z1-z0)*k/100 一族），Math.floor 在负侧差 1——三个数学
  *     函数（geo_calc_interp / linear_interp_cos_x / _y）逐条用 Math.trunc，
  *     既有迷宫代码的 Math.floor 惯例（正值域）不受影响；
- *   - 全局 A / X / Y / P:0 / P:1 的换手经显式传参（#5 决议第六条，
- *     dungeon.js 先例）：c_out 收颜色档号，chip_draw 族（labo-map.js）收
+ *   - 全局 A / X / Y / P:0 / P:1 的换手经显式传参
+ *     dungeon.js 先例）：c_out 收颜色档号，chip_draw 族（labo-map.js收
  *     (x, y)；
  *   - SETCOLOR 0xRRGGBB → era.setColor('#rrggbb')（夹具的记录层收
  *     calls，可断言）；RESETCOLOR → era.setColor('')（SDK「Set default
- *     text color」的空参即恢复默认，era-electron.js:537-541）；
+ *     text color」的空参即恢复默认，era-electron.js:537-541；
  *   - PRINT 不换行、一行 32 格逐格 SETCOLOR，ere 的 print 每调用
  *     一行 → 一行归并为一次 era.print(段数组)（era-electron.js:339 的
- *     {[color]:string, content:string}[] 形式，每段带自己的色）；
- *   - ere 无全局 RAND 序列（#117），随机经注入的 rand 掷出（缺省
- *     Math.random，enter-enemy.js 先例）；
+ *     {[color]:string, content:string}[] 形式，每段带自己的色；
+ *   - ere 无全局 RAND 序列，随机经注入的 rand 掷出（缺省
+ *     Math.random，enter-enemy.js 先例；
  *   - u_face 只有函数头一行、无函数体——
- *     移植为空函数（labo 菜单 CASE 8 调用，RESULT 无消费）。
+ *     实现为空函数（labo 菜单 CASE 8 调用，RESULT 无消费）。
  */
 
 const era = require('#/era-electron');
@@ -52,7 +51,7 @@ const { default_rand, idiv_trunc } = require('#/utils/numeric');
 
 // —— DA/DB/DC：VariableSize.csv 的三张 100×100 全局二维数组 ——
 //    引擎表一维折叠承载（文件头）；未写格 getter 返 0，与「全区
-//    0 起步」的数组语义一致。DB 的包装自 #180 移交至此，与 DA/DC 两对同栈。
+//    0 起步」的数组语义一致。DB 的包装自移交至此，与 DA/DC 两对同栈。
 
 /** DA:Y:X 读（一维折叠，yml/DA.yml 建桶）——地质高度图（/32 后为颜色档） */
 function da_get(y, x) {
@@ -64,12 +63,12 @@ function da_set(y, x, v) {
   era_da.set(y * 100 + x, v);
 }
 
-/** DB:Y:X 读（一维折叠，yml/DB.yml 建桶，#180 先例）——怪物配置图 */
+/** DB:Y:X 读（一维折叠，yml/DB.yml 建桶）——怪物配置图*/
 function db_get(y, x) {
   return era_db.get(y * 100 + x);
 }
 
-/** DB:Y:X 写（一维折叠，yml/DB.yml 建桶，#180 先例） */
+/** DB:Y:X 写（一维折叠，yml/DB.yml 建桶）*/
 function db_set(y, x, v) {
   era_db.set(y * 100 + x, v);
 }
@@ -96,7 +95,7 @@ const COS_TABLE = { 1: 4, 2: 15, 3: 31, 4: 50, 5: 69, 6: 85, 7: 96 };
  * @returns {void} 无显式返回（函数尾隐式）
  */
 function da_clear() {
-  // ;マップの初期化
+  //;マップの初期化
   for (let y = 0; y < 50; y += 1) {
     for (let x = 0; x < 50; x += 1) {
       da_set(y, x, 0);
@@ -106,14 +105,14 @@ function da_clear() {
 
 /**
  * c_out：彩色文字输出——地形档 0..7 → 全角数字＋逗号。
- * SETCOLOR → PRINT 数字 → PRINT , → RESETCOLOR（数字与逗号同色，
- * 复位在最后），ere 侧归并为一个带色段。
+ * SETCOLOR → PRINT 数字 → PRINT, → RESETCOLOR（数字与逗号同色，
+ * 复位在最后，ere 侧归并为一个带色段。
  *
  * @param {number} arg0 颜色档（DA 值 /32；0..7，越界走 CASEELSE）
  * @returns {{color?: string, content: string}[]} 一个格子的输出段
  */
 function c_out(arg0) {
-  // ;いろ文字出力
+  //;いろ文字出力
   const color = {
     7: '#e16745',
     6: '#f7b357',
@@ -152,7 +151,7 @@ async function color_output_test() {
   }
   era.print(row); // 8 格拼一行（文件头：一行归并为一次 print）
   // 的 PRINTL 只结束段里那 8 个 c_out 的 `PRINT` 串（PRINT 不换
-  // 行），**不是空行**——ere 的 print 一次调用即一行（#597）
+  // 行，**不是空行**——ere 的 print 一次调用即一行
   return 0;
 }
 
@@ -161,14 +160,14 @@ async function color_output_test() {
  * @returns {void} 无显式返回
  */
 function geo_output() {
-  // ;マップを出力
+  //;マップを出力
   for (let y = 0; y < 32; y += 1) {
     const row = [];
     for (let x = 0; x < 32; x += 1) {
       row.push(...c_out(idiv_trunc(da_get(y, x), 32))); // LOCAL:2 = DA:(y):(x)/32
     }
     // 的 PRINTL 只结束这一行的 32 个 c_out `PRINT` 串（PRINT 不换
-    // 行），**不是空行**——ere 的 print 一次调用即一行，别再补（#597）
+    // 行，**不是空行**——ere 的 print 一次调用即一行，别再补
     era.print(row);
   }
 }
@@ -261,7 +260,7 @@ function geo_test(rand) {
  */
 function geo_calc_interp(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
   // 係数設定（SELECTCASE → COS_TABLE；CASEELSE 0——px/py 在 1..7 内，
-  // 0 档是防御分支写法）
+  // 0 档是防御分支写法
   const kx = COS_TABLE[arg4] ?? 0; // LOCAL:0 = px
   const ky = COS_TABLE[arg5] ?? 0; // LOCAL:1 = py
 
@@ -286,7 +285,7 @@ function geo_calc_interp(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
  * @returns {number} LOCAL:0 + ((LOCAL:1 - LOCAL:0)*LOCAL:2)/100
  */
 function linear_interp_cos_x(arg0, arg1, arg2, arg3) {
-  // ;X軸上の補完
+  //;X軸上の補完
   const z0 = da_get(arg3, arg0); // LOCAL:0:z0
   const z1 = da_get(arg3, arg1); // LOCAL:1:z1
   const k = COS_TABLE[arg2 - arg0] ?? 0; // LOCAL:2:係数
@@ -320,11 +319,11 @@ async function u_face() {}
  * labo：实验室菜单（2D 迷宫地质的开发者自测入口）。
  *
  * 菜单 PRINTL 列表 + INPUT；ere 侧纯文本选项改按钮（first-setting.js
- * 先例）。[002]/[003] 菜单未列出（CASE 2/3 只是 GOTO 回环，无效输入），
- * 按钮白名单（#130）下同样进不来。**本函数的运行时入口是主菜单隐藏命令
+ * 先例）。[002]/[003] 菜单未列出（CASE 2/3 只是 GOTO 回环，无效输入，
+ * 按钮白名单下同样进不来。**本函数的运行时入口是主菜单隐藏命令
  * 400（面板无此按钮）——实机本就不可达**，
  * page-shop.js 的 labo 入口维持不接入（接入也不能让无按钮的 400 送达，
- * #129 的教训反面），真身由测试直接驱动。
+ *的教训反面，真身由测试直接驱动。
  *
  * @param {(n: number) => number} [rand] RAND:N 随机源（缺省均匀随机）
  * @returns {Promise<number>} 恒 return 0（[100] 返回）
@@ -333,7 +332,7 @@ async function labo(rand) {
   const rand_n = rand ?? default_rand;
   for (;;) {
     // $INPUT_LOOP —— 菜单重绘
-    era.drawLine(); // PRINTL
+    era.drawLine();
     era.print('[LABORATORY]');
     era.printButton('文字色彩测试', 1); // [001]
     era.printButton('GEO_MAKE', 4); // [004]
@@ -342,9 +341,9 @@ async function labo(rand) {
     era.printButton('图片测试', 7); // [007]
     era.printButton('头像测试', 8); // [008]
     era.printButton('返回', LABO_DEBUG_BACK_KEY); // [100]
-    const result = await era.input(); // INPUT
+    const result = await era.input();
     if (result === LABO_DEBUG_BACK_KEY) {
-      return 0; // RETURN 0
+      return 0;
     }
     if (result === 1) {
       await color_output_test();
@@ -357,7 +356,7 @@ async function labo(rand) {
     } else if (result === 7) {
       era.printImage('HEART_R'); // PRINT_IMG "HEART_R"（注册名沿用，res/img.csv）
       // 的 PRINTL 只结束 PRINT_IMG 那一行（PRINT_IMG 不换行），
-      // **不是空行**——ere 的 printImage 自成一行（#597）
+      // **不是空行**——ere 的 printImage 自成一行
     } else if (result === 8) {
       await u_face();
     }
