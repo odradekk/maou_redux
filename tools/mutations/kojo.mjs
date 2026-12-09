@@ -2470,7 +2470,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2022 K7 头部检查④：TEQUIP:89 不再岔去 DOG_KOJO_7（#238）',
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: '    if (EraChara.get(target).tequip.get(89)) {\n      await dog_kojo_7(rand_n);\n      return false;\n    }',
+    find: '    }\n    if (EraChara.get(target).tequip.get(89)) {\n      await dog_kojo_7(rand_n);\n      return false;\n    }',
     replace: `    // 兽奸PLAY中是专用口上——岔去本文件真身
     if (false) {  // 变异：兽奸岔出删除
       await dog_kojo_7(rand_n);
@@ -2483,7 +2483,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M2023 K7 头部检查⑤：TEQUIP:55 不再岔去 COLOSSEUM_KOJO_7（#238）',
     file: 'ere/kojo/kojo-k7-heart.js',
-    find: '    if (EraChara.get(target).tequip.get(55)) {\n      await colosseum_kojo_7(rand_n);\n      return false;\n    }',
+    find: '    }\n    if (EraChara.get(target).tequip.get(55)) {\n      await colosseum_kojo_7(rand_n);\n      return false;\n    }',
     replace: `    // 死斗场中是专用口上——岔去本文件真身
     if (false) {  // 变异：死斗场岔出删除
       await colosseum_kojo_7(rand_n);
@@ -26530,7 +26530,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12035 K10 初调教的选项退回纯文本行（引擎里点不动）',
     file: 'ere/kojo/kojo-k10-club.js',
-    find: "      // 的两项 → 按钮（正文不写 [编号]）\n      era.printButton('- 直不起来。', 0); // （「-」属于正文）\n      era.printButton('- 就是这样才好。', 1);",
+    find: "      era.printButton('- 直不起来。', 0); // （「-」属于正文）\n      era.printButton('- 就是这样才好。', 1);",
     replace:
       "      era.print('[0] - 直不起来。'); // 变异\n      era.print('[1] - 就是这样才好。'); // 变异",
     tests: ['kojo-k10-club'],
@@ -26690,7 +26690,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12018 迷宫凌辱主框架的旁观/不要选择项退回纯文本行',
     file: 'ere/kojo/kojo-dungeon-ravish.js',
-    find: "  // 选择循环：旁观凌辱 / 不要凌辱（升格为按钮，正文不写 [编号]\n  // 引擎按 showAcc 拼；「-」是原文的一部分\n  era.printButton('- 旁观凌辱', 0);",
+    find: "  // 引擎按 showAcc 拼；「-」是原文的一部分\n  era.printButton('- 旁观凌辱', 0);",
     replace:
       "  // 引擎按 showAcc 拼；「- 」是原文的一部分）\n  era.print('[0] - 旁观凌辱'); // 变异",
     tests: ['kojo-dungeon-ravish'],
@@ -26699,7 +26699,7 @@ const { arena_slave_point, com_after_arena } = require('#/system/train/com-colos
   {
     desc: 'M12019 pc_ryou 的旁观/不要选择项退回纯文本行',
     file: 'ere/kojo/kojo-dungeon-ravish.js',
-    find: "  // 选择循环：旁观凌辱 / 不要凌辱（升格为按钮；注释此前误写成\n  // 主框架的两行，文本相同故测试没红\n  era.printButton('- 旁观凌辱', 0);",
+    find: "  // 主框架的两行，文本相同故测试没红\n  era.printButton('- 旁观凌辱', 0);",
     replace:
       "  // 主框架的两行，文本相同故测试没红）\n  era.print('[0] - 旁观凌辱'); // 变异",
     tests: ['kojo-dungeon-ravish'],

@@ -1583,7 +1583,7 @@ export default [
   {
     desc: 'M8409 ABILITY_UP_CORE 结束键编号（999 → 997）',
     file: 'ere/page/page-ability-up.js',
-    find: '    if (result === BACK_KEY) {\n      // 商店',
+    find: '    if (result === BACK_KEY) {\n      // 商店内、非调教期调用，tflag 桶不存在——见 ability-check.js 文件头',
     replace: '    if (result === MENU_ENEMY) {\n      // 变异：结束键编号错',
     tests: ['page-ability-up'],
     must_mention: '999 收尾三件',
@@ -3242,7 +3242,7 @@ export default [
   {
     desc: 'M10859 [0] 结果段的凌辱地区号写死 1（地区号分派丢失）',
     file: 'ere/system/invasion/invasion-campaign.js',
-    find: '  await era.waitAnyKey();\n  // CALL INVASION_RYOUZYOKU, <地区号>, SINKOU（真身）\n  await invasion_ryouzyoku(region.ravish_area, sinkou, rand);',
+    find: '  // CALL INVASION_RYOUZYOKU, <地区号>, SINKOU（真身）\n  await invasion_ryouzyoku(region.ravish_area, sinkou, rand);',
     replace:
       '  // 变异：凌辱地区号写死 1\n  await invasion_ryouzyoku(1, sinkou, rand);',
     tests: ['page-invasion'],
@@ -4490,7 +4490,7 @@ export default [
   {
     desc: 'M12900 设置页 [26]/[28] 入口复活（MOD 开关与立绘开关按钮打回——#638 按 #574 删除的判不移植入口不得回潮）',
     file: 'ere/page/page-config.js',
-    find: '    // [26] MOD开关与 [28] 立绘开关：MOD 子系统与立绘系统均判不实',
+    find: '    // [26] MOD开关与 [28] 立绘开关：MOD 子系统与立绘系统均判不实现\n    // 缺内容的入口随占位机制一并删除（「缺内容的去掉入口」）',
     replace: `    // 变异：入口复活
     era.printButton('MOD开关', 26);
     era.printButton('立绘开关 　　　　 　　 　现在：OFF', 28);`,

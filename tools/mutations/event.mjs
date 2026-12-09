@@ -2052,7 +2052,7 @@ export default [
   {
     desc: 'M8489 接入：SABBATH 真身不再调用',
     file: 'ere/event/event-nextday.js',
-    find: '    await pillory(); // 真身（ere/event/event-nextday-pillory.js）\n    await sabbath(cid); //真身（event-sabbath.js）\n    await sabbath_day(cid);',
+    find: '    await sabbath(cid); //真身（event-sabbath.js）\n    await sabbath_day(cid);',
     replace: `    await sabbath_day(cid);`,
     tests: ['event-nextday'],
     must_mention: 'SABBATH 真身输出必须出现',
@@ -2060,15 +2060,15 @@ export default [
   {
     desc: 'M8490 接入：SABBATH_DAY 真身不再调用',
     file: 'ere/event/event-nextday.js',
-    find: '    await pillory(); // 真身（ere/event/event-nextday-pillory.js）\n    await sabbath(cid); //真身（event-sabbath.js）\n    await sabbath_day(cid);',
-    replace: '    await pillory(); // 真身（ere/event/event-nextday-pillory.j',
+    find: '    await sabbath(cid); //真身（event-sabbath.js）\n    await sabbath_day(cid);',
+    replace: '    await sabbath(cid); //真身（event-sabbath.js）',
     tests: ['event-nextday'],
     must_mention: 'SABBATH_DAY 真身输出必须出现',
   },
   {
     desc: 'M8491 接入：SABBATH 传错角色（恒传 0 号位）',
     file: 'ere/event/event-nextday.js',
-    find: '    await pillory(); // 真身（ere/event/event-nextday-pillory.j',
+    find: '    await sabbath(cid); //真身（event-sabbath.js）',
     replace: `    await sabbath(0); // #405 真身（event-sabbath.js），#400 接入`,
     tests: ['event-nextday'],
     must_mention: 'SABBATH 真身输出必须出现',
@@ -4275,7 +4275,7 @@ export default [
   {
     desc: 'M15952 尾部 AUTOTRAIN 之前不补名单（窗口内新加入的角色写不进 GOTJUEL）',
     file: 'ere/system/turnend-settle.js',
-    find: '  // 成珠、AUTO_ABLUP 结算能力；CFLAG:666 由迷宫域的 COM*_AUTO 累加',
+    find: '  enroll_joined_characters(); // 尾部这一轮要按名单写 GOTJUEL / PALAM',
     replace: '  // 变异：尾部不再补名单',
     tests: ['event-turnend'],
     must_mention: '中途加入的角色要补进调教名单',

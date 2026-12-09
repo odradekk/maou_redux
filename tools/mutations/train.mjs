@@ -11488,7 +11488,7 @@ export default [
   {
     desc: 'M17553 珠结算时又当场加 juel（引擎 endTrain 再累加一次 = 双重结算）',
     file: 'ere/system/train/juel-check.js',
-    find: '  // 相殺前の珠を TFLAG:51-58 に記录（渲染的「上次值/抵消量」快照',
+    find: '  // 相殺前の珠を TFLAG:51-58 に記录（渲染的「上次值/抵消量」快照\n  // 这份快照就是「已含本次增量」的结算后值，即 juel + gotjuel',
     replace: `  // 变异：当场加 juel（引擎 endTrain 再累加一次 = 双重结算）
   for (const key of [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 14, 15, 100]) {
     era.add(\`juel:\${cid}:\${key}\`, era.get(\`gotjuel:\${cid}:\${key}\`) || 0);
