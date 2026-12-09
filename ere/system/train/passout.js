@@ -368,8 +368,7 @@ async function passout_text() {
       era.print('受不了无法忍耐的痛楚和恐惧，失去了意识。');
     } else if (tflag(896) === 3 && tflag(897) === 3 && tflag(898) === 3) {
       // 恢复（等键 → 地の文章（CFLAG:99 == 0 才印））
-      era.print(`${chara_name(cid)}恢复了意识。`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${chara_name(cid)}恢复了意识。`);
       if (EraChara.get(cid).cflag.get(99) === 0) {
         passout_accum = await passout_message();
       }
@@ -419,8 +418,7 @@ async function passout_message() {
     } else {
       era.print(chara_name(player));
     }
-    era.print('的抽插在持续中……');
-    await era.waitAnyKey();
+    await era.printAndWait('的抽插在持续中……');
   }
 
   // 计数选支（逐条判断，命中即止）
@@ -448,8 +446,7 @@ async function passout_message() {
       era.print('混合着大量的污液，');
     }
     era.print('终于察觉了，');
-    era.print('不知不觉中，处女被夺走，茫然地呆了…');
-    await era.waitAnyKey();
+    await era.printAndWait('不知不觉中，处女被夺走，茫然地呆了…');
   } else if (tflag(871) >= 1) {
     // 膣内精液
     if (tflag(60) === 1) {
@@ -528,8 +525,7 @@ async function passout_message() {
     ) {
       era.print('精液，');
     }
-    era.print('触手吐出的污液，和无法隐藏的困惑…');
-    await era.waitAnyKey();
+    await era.printAndWait('触手吐出的污液，和无法隐藏的困惑…');
   } else if (
     tflag(868) + tflag(869) + tflag(870) + tflag(874) + tflag(875) >=
     1
@@ -572,12 +568,10 @@ async function passout_message() {
     if (tequip(cid, 53)) {
       era.print('这个姿态被拍下来了，');
     }
-    era.print('对这样的事感到不知所措…');
-    await era.waitAnyKey();
+    await era.printAndWait('对这样的事感到不知所措…');
   } else if (tflag(878) < 0 || tflag(866) < 0) {
     // 取り付け系装具
-    era.print('对不经意间被装上了器具感到不知所措…');
-    await era.waitAnyKey();
+    await era.printAndWait('对不经意间被装上了器具感到不知所措…');
   } else if (tflag(879) < 0 || tflag(864) < 0 || tflag(865) < 0) {
     // 被虐系具（绳的支有专属句）
     era.print('不知什么时候，');
@@ -594,12 +588,10 @@ async function passout_message() {
     ) {
       era.print('被装上了器具，');
     }
-    era.print('发现后开始感到困惑和恐惧了…');
-    await era.waitAnyKey();
+    await era.printAndWait('发现后开始感到困惑和恐惧了…');
   } else if (tflag(880) < 0) {
     // 媚药/利尿剂
-    era.print('发现自己身体的异样，掩饰不住地困惑着，');
-    await era.waitAnyKey();
+    await era.printAndWait('发现自己身体的异样，掩饰不住地困惑着，');
   } else if (tflag(881) < 0) {
     // 情景（摄影机/野外/浴室）
     if (tequip(cid, 53)) {
@@ -609,12 +601,12 @@ async function passout_message() {
     } else if (tequip(cid, 58)) {
       era.print('不知不觉间被带到浴室去了，');
     }
-    era.print('发现后开始感到困惑和恐惧了…');
-    await era.waitAnyKey();
+    await era.printAndWait('发现后开始感到困惑和恐惧了…');
   } else if (tflag(882) < 0) {
     // 触手
-    era.print('不知不觉间…身体被触手缠绕了，开始感到困惑和恐惧了…');
-    await era.waitAnyKey();
+    await era.printAndWait(
+      '不知不觉间…身体被触手缠绕了，开始感到困惑和恐惧了…',
+    );
   }
 
   // 有任一装备变化或肛内精液 → 再等一次键
@@ -797,8 +789,7 @@ function passout_palam_up(passout = { g: 0, x: 0, y: 0 }) {
 async function passout_outdoor() {
   const cid = era_flag.target;
   EraChara.get(cid).tequip.set(54, 0); // 野外 PLAY 解除（属主 train）
-  era.print(`${chara_name(cid)}失神了，所以带回了房间…`);
-  await era.waitAnyKey();
+  await era.printAndWait(`${chara_name(cid)}失神了，所以带回了房间…`);
   // 调教者的体力/气力（BASE:MASTER:0/1，钳 0）
   EraChara.get(MASTER).base.set(
     0,

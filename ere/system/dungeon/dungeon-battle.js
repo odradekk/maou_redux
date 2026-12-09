@@ -1115,8 +1115,9 @@ async function death_check(arg0) {
     // 装備効果(支配) = 9
     if (equip_check(arg0, EQUIP_EFFECT.DOMINATE) > 0 && z < column.id) {
       EraChara.get(arg0).cflag.subjugated_monster = column.id; // CFLAG:570（门面）
-      era.print(`${chara_name(arg0)}捕捉了濒死的怪物，并支配了其精神。`);
-      await era.waitAnyKey();
+      await era.printAndWait(
+        `${chara_name(arg0)}捕捉了濒死的怪物，并支配了其精神。`,
+      );
     }
   }
 
@@ -1187,8 +1188,9 @@ async function victory_get(arg0, rand) {
   }
 
   if ((settings & SETTING_MASK.SHOW_BATTLE_LOG) !== 0) {
-    era.print(`${chara_name(arg0)}勇者开始搜刮战利品（善良值:-5）`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `${chara_name(arg0)}勇者开始搜刮战利品（善良值:-5）`,
+    );
   }
 
   karma(arg0, -5);
@@ -1331,8 +1333,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
         EraChara.get(arg0).talent.resistant !== 0) &&
       turn === 6
     ) {
-      era.print('*勇者继续发动猛烈的攻击*');
-      await era.waitAnyKey();
+      await era.printAndWait('*勇者继续发动猛烈的攻击*');
     } else if (
       (EraChara.get(arg0).talent.timidity !== 0 ||
         EraChara.get(arg0).talent.quiet !== 0 ||
@@ -1356,8 +1357,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
       // ランダムで逃走失敗する
       if (rand_n(3) === 0) {
         era.print('*逃跑失败*');
-        era.print(`${chara_name(arg0)}没能逃跑！`);
-        await era.waitAnyKey();
+        await era.printAndWait(`${chara_name(arg0)}没能逃跑！`);
       } else {
         break;
       }
@@ -1385,8 +1385,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
       // ランダムで逃走失敗する
       if (rand_n(3) === 0) {
         era.print('*逃跑失败*');
-        era.print(`${chara_name(arg0)}没能逃跑！`);
-        await era.waitAnyKey();
+        await era.printAndWait(`${chara_name(arg0)}没能逃跑！`);
       } else {
         break;
       }
@@ -1428,8 +1427,7 @@ async function dungeon_party_battle(arg0, rand, move_ctx = {}) {
       );
       // 立绘 HTML_PRINT 无通道，不实现
       era.drawLine();
-      era.print('VS');
-      await era.waitAnyKey();
+      await era.printAndWait('VS');
       era.drawLine();
       monster_list();
       era.drawLine();

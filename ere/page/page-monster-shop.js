@@ -180,8 +180,7 @@ async function monster_shop(rand) {
     }
   }
   if (follower_count >= FOLLOWER_LIMIT) {
-    era.print('召唤的魔物从者数量太多，魔界已经没有志愿者了……');
-    await era.waitAnyKey();
+    await era.printAndWait('召唤的魔物从者数量太多，魔界已经没有志愿者了……');
     clear_shop();
     return 0;
   }
@@ -286,8 +285,7 @@ async function monster_shop(rand) {
     }
     // 再换一个：退人退钱再走一遍 $ADD_CHARA
     if (era_flag.money <= SUMMON_FEE) {
-      era.print('金钱不够！');
-      await era.waitAnyKey();
+      await era.printAndWait('金钱不够！');
       return 0;
     }
     await party_char_del(a);
@@ -374,10 +372,9 @@ async function select_follower({ arg0, show, rand }) {
     // 钱不够则重问（两条检查的条件逐字相同，第二条恒不达——
     // 文件头第 4 条
     if (era_flag.money < item_price(result) * SACRIFICE_RATE) {
-      era.print(
+      await era.printAndWait(
         '虽然魔物从者都不是物质的女孩，但必要的金钱总是要准备的吧～贫穷的魔王大人哦！',
       );
-      await era.waitAnyKey();
       continue;
     }
 
@@ -433,13 +430,11 @@ async function buy_follower({ show, rand }) {
 
   // 祭品不足的两个早退（RETURN 0 → 退回种族选择）
   if (offering.size === 0) {
-    era.print('没有能作为祭品的怪物');
-    await era.waitAnyKey();
+    await era.printAndWait('没有能作为祭品的怪物');
     return 0;
   }
   if (total_level < item_price(target)) {
-    era.print('＊作为祭品的怪物等级不足＊');
-    await era.waitAnyKey();
+    await era.printAndWait('＊作为祭品的怪物等级不足＊');
     return 0;
   }
 
@@ -526,8 +521,7 @@ async function buy_follower({ show, rand }) {
       continue;
     }
     if (info.stock === info.picked) {
-      era.print('已经没有了');
-      await era.waitAnyKey();
+      await era.printAndWait('已经没有了');
       continue;
     }
     info.picked += 1;

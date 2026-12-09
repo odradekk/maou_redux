@@ -219,18 +219,16 @@ async function pick_floor(select) {
 async function facility_expandable(floor) {
   const room = era_flag.get(floor + ROOM_ID_BASE) || 0;
   if (room === 0) {
-    era.print(`${floor}层没有任何设施`);
+    await era.printAndWait(`${floor}层没有任何设施`);
     // 提示后等键再回迎击设定（ADR-0009：换屏前的输出先经按键确认）
-    await era.waitAnyKey();
     return false;
   }
   const level = era_flag.get(floor + ROOM_ID_BASE + ROOM_LEVEL_OFFSET) || 0;
   if (level === ROOM_LEVEL_MAX) {
-    era.print(
+    await era.printAndWait(
       `${floor}层的${era.get(`itemname:${room}`) ?? ''}已经扩张到极限了。`,
     );
     // 提示后等键再回迎击设定（ADR-0009：换屏前的输出先经按键确认）
-    await era.waitAnyKey();
     return false;
   }
   return true;
@@ -388,9 +386,8 @@ async function intercept(rand = default_rand) {
       if (cflag(result, 0) === 0) {
         era.print('支付了金钱');
       }
-      era.print(`*${chara_name(result)}作为你的爪牙外出迎击了*`); // 原版是 PRINTW
+      await era.printAndWait(`*${chara_name(result)}作为你的爪牙外出迎击了*`); // 原版是 PRINTW
       // 播报后等键再进迎击设定（ADR-0009：换屏前的输出先经按键确认）
-      await era.waitAnyKey();
       select = result;
 
       // 进入迎击设定
@@ -477,9 +474,8 @@ async function intercept(rand = default_rand) {
           }
         }
         if (got === 0) {
-          era.print('补给已满，资金被退还了。');
+          await era.printAndWait('补给已满，资金被退还了。');
           // 退款播报在回主菜单换屏前经按键确认（ADR-0009）
-          await era.waitAnyKey();
           era_flag.money += EQUIP_COST;
           era_exflag.legit_money += EQUIP_COST;
         }

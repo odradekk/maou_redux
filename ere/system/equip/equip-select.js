@@ -78,8 +78,7 @@ async function equip_select(cid, rng = default_rand) {
     era.set(`item:${x}`, (era.get(`item:${x}`) || 0) - 1);
   }
 
-  era.print('勇者发现了宝箱！');
-  await era.waitAnyKey();
+  await era.printAndWait('勇者发现了宝箱！');
 
   // W:2（强度）/ W:5（诅咒）是全局 W 数组的残留列：equip_database
   // 命中才写、空槽短路时不写，于是检查读到的可能是上一次调用的旧值。ere 侧的
@@ -104,15 +103,17 @@ async function equip_select(cid, rng = default_rand) {
       if (equipped && w.部位 === 1) {
         EraChara.get(cid).cflag.set(slot, w.存储编号);
         // 「勇者把 + 戒指名 + 装备上了。」整行一次输出，随后读键
-        era.print(['勇者把', ...equip_ring_spans(w), '装备上了。']);
-        await era.waitAnyKey();
+        await era.printAndWait([
+          '勇者把',
+          ...equip_ring_spans(w),
+          '装备上了。',
+        ]);
         return 0;
       }
     }
   }
 
-  era.print('似乎没什么好东西。');
-  await era.waitAnyKey();
+  await era.printAndWait('似乎没什么好东西。');
 
   return 0;
 }

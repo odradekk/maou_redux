@@ -686,12 +686,10 @@ async function talent_empty_check(cid) {
     !elite_needs_race;
   if (complete) {
     await chara_first_xp(cid);
-    era.print('人物设定完成');
-    await era.waitAnyKey();
+    await era.printAndWait('人物设定完成');
     return 0;
   }
-  era.print('请返回继续设定');
-  await era.waitAnyKey();
+  await era.printAndWait('请返回继续设定');
   return 1;
 }
 
@@ -1090,14 +1088,12 @@ async function char_custom(cid, mode, rand = default_rand) {
             const answer = await era.input();
             if (answer === 1) {
               if (era_flag.money < price) {
-                era.print('钱不够，还是重新设定吧！');
-                await era.waitAnyKey();
+                await era.printAndWait('钱不够，还是重新设定吧！');
                 continue draw;
               }
-              era.print(
+              await era.printAndWait(
                 `花费金钱${price}点，${chara_name(cid)}现已加入啃鸡鸡豪华午餐。`,
               );
-              await era.waitAnyKey();
               era_flag.money -= price; // MONEY -= PRICE
               era_exflag.legit_money -= price; // EX_FLAG:4444 -= PRICE
               return; // REDRAW 1 + SWAP + RETURN
@@ -1109,8 +1105,7 @@ async function char_custom(cid, mode, rand = default_rand) {
           }
         }
         // ARG:1 == 1：直接完成
-        era.print(`${chara_name(cid)}现已加入啃鸡鸡豪华午餐。`);
-        await era.waitAnyKey();
+        await era.printAndWait(`${chara_name(cid)}现已加入啃鸡鸡豪华午餐。`);
         return;
       }
 

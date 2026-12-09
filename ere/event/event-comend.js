@@ -41,14 +41,12 @@ async function check_target_vitals() {
       era_tflag.set(34, 1);
     }
     era.print(`${chara_name(era_flag.target)}一动也不动，`);
-    era.print(`对${she(era_flag.target)}做什么都不再有反应了……`);
-    await era.waitAnyKey();
+    await era.printAndWait(`对${she(era_flag.target)}做什么都不再有反应了……`);
     return begin(STATE.AFTERTRAIN);
   } else if (stamina < 500 && auto_end_flag !== 0) {
     // 瀕死時に調教を自動終了設定（FLAG:35 = 1 才生效）
     era.drawLine();
-    era.print('（体力到了极限。调教结束。）');
-    await era.waitAnyKey();
+    await era.printAndWait('（体力到了极限。调教结束。）');
     return begin(STATE.AFTERTRAIN);
   }
 }
@@ -68,14 +66,12 @@ async function check_assi_vitals() {
       era_tflag.set(34, 1);
     }
     era.print(`${chara_name(era_flag.assi)}一动也不动，`);
-    era.print(`对${she(era_flag.assi)}做什么都不再有反应了……`);
-    await era.waitAnyKey();
+    await era.printAndWait(`对${she(era_flag.assi)}做什么都不再有反应了……`);
     return begin(STATE.AFTERTRAIN);
   } else if (stamina < 500) {
     // 衰弱（不受 FLAG:35 检查——开关只管目标侧）
     era.drawLine();
-    era.print('（助手体力到了极限。调教结束。）');
-    await era.waitAnyKey();
+    await era.printAndWait('（助手体力到了极限。调教结束。）');
     return begin(STATE.AFTERTRAIN);
   }
 }

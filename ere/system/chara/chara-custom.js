@@ -172,8 +172,7 @@ async function char_create(arg, rand = default_rand) {
       if (target < 0) {
         return 0;
       }
-      era.print(`你召唤出了${chara_name(target)}……`);
-      await era.waitAnyKey();
+      await era.printAndWait(`你召唤出了${chara_name(target)}……`);
     }
     await char_custom(target, arg, rand);
     return target;
@@ -254,8 +253,7 @@ async function char_append(arg, mode, rand = default_rand) {
 
   if (mode === 0) {
     // 付费路径才问性别与名字
-    era.print('请问登陆的角色是什么性别呢？');
-    await era.waitAnyKey();
+    await era.printAndWait('请问登陆的角色是什么性别呢？');
     era.drawLine();
     // 三档性别改成一行按钮（原是一行纯文本，玩家点不了）。原顺序是
     // 「打印选项 → waitAnyKey → input」，中间那次等键会把刚打印的按钮禁用
@@ -287,19 +285,16 @@ async function char_append(arg, mode, rand = default_rand) {
       const name = input_text(raw); // 0 经共享判断条件归空串
       const length = strlens(name);
       if (length > NAME_MAX_LENGTH) {
-        era.print('名字太长，请使用全角八字以下的名字。');
-        await era.waitAnyKey();
+        await era.printAndWait('名字太长，请使用全角八字以下的名字。');
         continue;
       }
       if (length > 0) {
-        era.print(`新建人物今后被称呼为${name}。`);
-        await era.waitAnyKey();
+        await era.printAndWait(`新建人物今后被称呼为${name}。`);
         EraChara.get(cid).callname = name; // CALLNAME:A
         EraChara.get(cid).name = name; // SAVESTR:A 与 NAME:A
       } else {
         chara_name_random_define(cid, -1, rand);
-        era.print(`新建人物今后被称呼为${chara_name(cid)}。`);
-        await era.waitAnyKey();
+        await era.printAndWait(`新建人物今后被称呼为${chara_name(cid)}。`);
       }
       break;
     }

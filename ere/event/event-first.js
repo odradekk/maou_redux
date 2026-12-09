@@ -179,16 +179,11 @@ async function handle_first() {
   // 角色 ID 1 头上，有「序号≠ID」场景的测试固定住。
   if ((era_flag.initial_slave_type || 0) === 1) {
     // 五行叙述（各带读键）
-    era.print('首先，要奖励一下唤醒了我沉睡的愚蠢女人啊……');
-    await era.waitAnyKey();
-    era.print('魔王俯视着被吸取了能量用于破坏封印的村女');
-    await era.waitAnyKey();
-    era.print('………');
-    await era.waitAnyKey();
-    era.print('……');
-    await era.waitAnyKey();
-    era.print('…');
-    await era.waitAnyKey();
+    await era.printAndWait('首先，要奖励一下唤醒了我沉睡的愚蠢女人啊……');
+    await era.printAndWait('魔王俯视着被吸取了能量用于破坏封印的村女');
+    await era.printAndWait('………');
+    await era.printAndWait('……');
+    await era.printAndWait('…');
 
     // addCharacter 17 —— 预设 yml/Chara17.yml（名字玛奥，不是「村娘」
     // ——后者只是叙述用词）。引擎检查：无预设整段短路（误报通过教训
@@ -246,14 +241,12 @@ async function handle_first() {
     char_body_generate_wapped(17); // A = 1（序号）→ 角色 ID 17
 
     // 四行角色描写（各带读键）
-    era.print('因为破坏封印时魔力的涌流，村女的衣服全都剥落了。');
-    await era.waitAnyKey();
-    era.print('村女还是少女体型，有个性的红色头发剪得短短的。');
-    await era.waitAnyKey();
-    era.print('还有气息，胸部静静地起伏，润泽的褐色肌肤仿佛在等待着蹂躏。');
-    await era.waitAnyKey();
-    era.print('就在这里尽情凌辱一番也不错，不过还是暂且………');
-    await era.waitAnyKey();
+    await era.printAndWait('因为破坏封印时魔力的涌流，村女的衣服全都剥落了。');
+    await era.printAndWait('村女还是少女体型，有个性的红色头发剪得短短的。');
+    await era.printAndWait(
+      '还有气息，胸部静静地起伏，润泽的褐色肌肤仿佛在等待着蹂躏。',
+    );
+    await era.printAndWait('就在这里尽情凌辱一番也不错，不过还是暂且………');
 
     // 空行 + 搬运/拖拽二选一（纯文本列表 + 数字输入；
     // ere 改按钮，accelerator 沿用既有编号，正文不写 [编号] 前缀——
@@ -273,26 +266,21 @@ async function handle_first() {
     }
     if (carry === 1) {
       // 五行叙述
-      era.print('村女比想象中要轻。少女的体香混合着农民的土地气息。');
-      await era.waitAnyKey();
-      era.print('身材尚不丰满，不过应该足以承受魔王的蹂躏了。');
-      await era.waitAnyKey();
-      era.print('许久没有尝过女人的味道，你正打算就这样带回自己房间侵犯………');
-      await era.waitAnyKey();
-      era.print('「姐……姐………」');
-      await era.waitAnyKey();
-      era.print('村女的呻吟声打消了你的邪念。');
-      await era.waitAnyKey();
+      await era.printAndWait(
+        '村女比想象中要轻。少女的体香混合着农民的土地气息。',
+      );
+      await era.printAndWait('身材尚不丰满，不过应该足以承受魔王的蹂躏了。');
+      await era.printAndWait(
+        '许久没有尝过女人的味道，你正打算就这样带回自己房间侵犯………',
+      );
+      await era.printAndWait('「姐……姐………」');
+      await era.printAndWait('村女的呻吟声打消了你的邪念。');
     } else {
       // 四行叙述
-      era.print('对于这种小丫头没必要小心翼翼的―――');
-      await era.waitAnyKey();
-      era.print('你抓着村女的脚踝一路拖进了牢房。');
-      await era.waitAnyKey();
-      era.print('虽然这里那里都擦伤了不过舔舔也就好了………');
-      await era.waitAnyKey();
-      era.print('结果她直到被扔进牢房都没有醒过来。');
-      await era.waitAnyKey();
+      await era.printAndWait('对于这种小丫头没必要小心翼翼的―――');
+      await era.printAndWait('你抓着村女的脚踝一路拖进了牢房。');
+      await era.printAndWait('虽然这里那里都擦伤了不过舔舔也就好了………');
+      await era.printAndWait('结果她直到被扔进牢房都没有醒过来。');
     }
 
     // 丽塔启动！== 1 —— 丽塔块（addCharacter 223 + 称呼/身体）。
@@ -316,16 +304,11 @@ async function handle_first() {
   }
 
   // 随机分支开场（默认路径）：六行叙述（各带读键）+ 三行省略号
-  era.print('首先，要奖励一下唤醒了我沉睡的愚蠢女人啊……');
-  await era.waitAnyKey();
-  era.print('魔王俯视着被吸取了能量用于破坏封印的冒险者');
-  await era.waitAnyKey();
-  era.print('………');
-  await era.waitAnyKey();
-  era.print('……');
-  await era.waitAnyKey();
-  era.print('…');
-  await era.waitAnyKey();
+  await era.printAndWait('首先，要奖励一下唤醒了我沉睡的愚蠢女人啊……');
+  await era.printAndWait('魔王俯视着被吸取了能量用于破坏封印的冒险者');
+  await era.printAndWait('………');
+  await era.printAndWait('……');
+  await era.printAndWait('…');
   era.println(); // 空行（两空格，带读键）
   await era.waitAnyKey();
   era.print('…'); // 三行省略号

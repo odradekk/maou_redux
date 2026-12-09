@@ -657,8 +657,7 @@ async function com3_judge({ target }) {
     v += 5;
   }
   judge_tail(parts, state.a, v);
-  era.print(parts.join(''));
-  await era.waitAnyKey(); // 等待确认
+  await era.printAndWait(parts.join('')); // 等待确认
 
   if (state.a < v) return 0; // 不可执行
 
@@ -1330,8 +1329,7 @@ async function com6(com_context) {
     }
     // 合计（15 以上可执行）
     judge_tail(parts, state.a, 15);
-    era.print(parts.join(''));
-    await era.waitAnyKey(); // 等待确认
+    await era.printAndWait(parts.join('')); // 等待确认
     if (state.a < 15) {
       return 0; // 不可执行
     }
@@ -1474,8 +1472,7 @@ async function com7({ target, player }) {
     v += 10;
   }
   judge_tail(parts, state.a, v);
-  era.print(parts.join(''));
-  await era.waitAnyKey(); // 等待确认
+  await era.printAndWait(parts.join('')); // 等待确认
   if (state.a < v) {
     return 0;
   }

@@ -319,8 +319,7 @@ async function emit_blocked(entry, ctx) {
     const wait = line.wait ?? 'printAndWait';
     if (wait === 'printAndWait') await era.printAndWait(line.text);
     else if (wait === 'anykey') {
-      era.print(line.text);
-      await era.waitAnyKey();
+      await era.printAndWait(line.text);
     } else era.print(line.text);
   }
 }

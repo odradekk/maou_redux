@@ -1961,8 +1961,9 @@ async function rand_chara_make(
     }
 
     // 16 个勇者位都占着（普通路径掷中已占用的位；战役招募候选为空）
-    era.print('由于对魔王的恐惧，勇者没有出现。（奴隶数已达上限，请处决几个）');
-    await era.waitAnyKey();
+    await era.printAndWait(
+      '由于对魔王的恐惧，勇者没有出现。（奴隶数已达上限，请处决几个）',
+    );
     return 0;
   }
 }

@@ -71,8 +71,7 @@ async function campaign_quest(cid) {
   if (
     EraChara.get(cid).cflag.invasion_floor > era_flag.campaign_story_progress
   ) {
-    era.print('―STORY―');
-    await era.waitAnyKey(true); // FORCEWAIT
+    await era.printAndWait('―STORY―'); // FORCEWAIT
     await campaign_story_family.call(active, { whenMissing: 0, args: [] });
     era_flag.campaign_story_progress += 1;
   }

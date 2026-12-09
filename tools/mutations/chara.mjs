@@ -596,18 +596,18 @@ export default [
   {
     desc: 'M10612 16 位全满的失败文案被改写（文本不得另造，#483 要求 2）',
     file: 'ere/system/chara/chara-make.js',
-    find: "    era.print('由于对魔王的恐惧，勇者没有出现。（奴隶数已达上限，请处决几个）');",
+    find: "    await era.printAndWait(\n      '由于对魔王的恐惧，勇者没有出现。（奴隶数已达上限，请处决几个）',\n    );",
     replace:
-      "    era.print('由于对魔王的恐惧，勇者没有出现。'); // 变异：括号提示删",
+      "    await era.printAndWait('由于对魔王的恐惧，勇者没有出现。'); // 变异：括号提示删",
     tests: ['chara-make'],
     must_mention: '失败文案逐字（含括号内的提示，不另造文本）',
   },
   {
     desc: 'M10613 16 位全满的 RETURN 0 改成 1（调用点据此误判招募成功：扣气力、点素质位）',
     file: 'ere/system/chara/chara-make.js',
-    find: '    await era.waitAnyKey();\n    return 0;',
+    find: "    await era.printAndWait(\n      '由于对魔王的恐惧，勇者没有出现。（奴隶数已达上限，请处决几个）',\n    );\n    return 0;",
     replace:
-      '    await era.waitAnyKey(); // WAIT\n    return HERO_SLOT_IDS[0]; // 变异：不再返回 0',
+      "    await era.printAndWait(\n      '由于对魔王的恐惧，勇者没有出现。（奴隶数已达上限，请处决几个）',\n    ); // WAIT\n    return HERO_SLOT_IDS[0]; // 变异：不再返回 0",
     tests: ['chara-make', 'page-campaign'],
     must_mention: '返回 0（调用点据此不扣气力）',
   },

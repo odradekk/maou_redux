@@ -493,9 +493,9 @@ export default [
   {
     desc: 'M628 osioski 电椅刑恍惚分支的屈服点数删（JUEL:6 加算）',
     file: 'ere/system/dungeon/dungeon-after.js',
-    find: '      era.print(`屈服点数+${local11}`);\n      await era.waitAnyKey();\n      EraChara.get(cid).jewel.submission += local11; // JUEL:6 屈服\n    } else {\n      era.print(`${name}哭叫着，在电击的痛苦中漏出了小便。`);',
+    find: '      await era.printAndWait(`屈服点数+${local11}`);\n      EraChara.get(cid).jewel.submission += local11; // JUEL:6 屈服\n    } else {\n      await era.printAndWait(`${name}哭叫着，在电击的痛苦中漏出了小便。`);',
     replace:
-      '      era.print(`屈服点数+${local11}`);\n      await era.waitAnyKey();\n      // 变异：屈服加算删\n    } else {\n      era.print(`${name}哭叫着，在电击的痛苦中漏出了小便。`);',
+      '      await era.printAndWait(`屈服点数+${local11}`);\n      // 变异：屈服加算删\n    } else {\n      era.print(`${name}哭叫着，在电击的痛苦中漏出了小便。`);',
     tests: ['dungeon-after'],
     must_mention: '屈服点数 400',
   },

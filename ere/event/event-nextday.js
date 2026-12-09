@@ -236,8 +236,7 @@ async function sometimes_she_comes_back() {
       );
       era.print('哎呦我的妈！葱油炒蛋花！');
       era.print(`${name}好像什么事都没发生一样，循例进行上午的请安。`);
-      era.print(''); // PRINTL（空行）
-      await era.waitAnyKey();
+      await era.printAndWait(''); // PRINTL（空行）
       era.print(`${name}回归了……`);
       era.drawLine();
       await era.waitAnyKey();
@@ -748,10 +747,9 @@ async function night_stalking_check(rand = default_rand) {
   index = 0;
 
   const name = chara_name(target);
-  era.print(
+  await era.printAndWait(
     `调教结束后，${chara_nickname(0)}正准备上床就寝，${name}突然跑到房间里来。`,
   );
-  await era.waitAnyKey();
 
   era_flag.target = target; // TARGET = NIGHT_TARGET
   await kojo_event.with_self_kojo_event(5, () =>
@@ -1402,9 +1400,7 @@ async function event_youji(cid) {
   }
 
   EraChara.get(cid).mark.set(3, 0);
-  era.print(`【${mark_name(3)}】变为０。`);
-
-  await era.waitAnyKey();
+  await era.printAndWait(`【${mark_name(3)}】变为０。`);
 }
 
 /**

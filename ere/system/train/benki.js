@@ -191,8 +191,7 @@ async function run_benki(arg, rand_n = default_rand) {
   // 出口：分隔线 + 空行等键 + TARGET 还原
   era.drawLine();
   // 这条空内容输出落在分隔线已收行之后 → 真空行 + 等键
-  era.print('');
-  await era.waitAnyKey();
+  await era.printAndWait('');
   era_flag.target = target_pool;
 
   return 0;
@@ -556,8 +555,7 @@ async function print_benki_opening(arg, menu, rand_n) {
   } else {
     line += action[f62] ?? '自慰着。'; // 其余自慰
   }
-  era.print(line);
-  await era.waitAnyKey(); // 等键
+  await era.printAndWait(line); // 等键
 
   // —— 第二演出段 ——
   line = benki_pregnant_head(arg);
@@ -642,8 +640,7 @@ async function print_benki_opening(arg, menu, rand_n) {
 
   // 结尾（输出后等键）
   line += menu[6] >= 3 ? '的样子被拍下来了…' : '…';
-  era.print(line);
-  await era.waitAnyKey();
+  await era.printAndWait(line);
 
   return extra;
 }
@@ -1417,8 +1414,7 @@ async function get_exp_benki_menu(arg0, arg1) {
     case 3:
       get_palam[7] += Math.floor(play / 5); // 自慰
       get_palam[0] += play;
-      era.print(`自慰经验+${Math.floor(play / 10)}`);
-      await era.waitAnyKey(); // 输出后等键
+      await era.printAndWait(`自慰经验+${Math.floor(play / 10)}`); // 输出后等键
       EraChara.get(arg0).exp.set(
         10,
         EraChara.get(arg0).exp.get(10) + Math.floor(play / 10),
@@ -1431,8 +1427,7 @@ async function get_exp_benki_menu(arg0, arg1) {
     case 7:
       get_palam[7] += Math.floor(play / 8); // 秘貝開帳
       get_palam[0] += play;
-      era.print(`自慰经验+${Math.floor(play / 10)}`);
-      await era.waitAnyKey(); // 输出后等键
+      await era.printAndWait(`自慰经验+${Math.floor(play / 10)}`); // 输出后等键
       EraChara.get(arg0).exp.set(
         10,
         EraChara.get(arg0).exp.get(10) + Math.floor(play / 10),
@@ -1440,8 +1435,7 @@ async function get_exp_benki_menu(arg0, arg1) {
       break;
     case 8:
       get_palam[1] += Math.floor(play / 2); // 指挿入れ
-      era.print(`私处经验+${Math.floor(play / 10)}`);
-      await era.waitAnyKey(); // 输出后等键
+      await era.printAndWait(`私处经验+${Math.floor(play / 10)}`); // 输出后等键
       EraChara.get(arg0).exp.set(
         0,
         EraChara.get(arg0).exp.get(0) + Math.floor(play / 10),
@@ -1454,8 +1448,7 @@ async function get_exp_benki_menu(arg0, arg1) {
       break;
     case 11:
       get_palam[1] += play; // 壺ワーム
-      era.print(`私处经验+${Math.floor(play / 10)}`);
-      await era.waitAnyKey(); // 输出后等键
+      await era.printAndWait(`私处经验+${Math.floor(play / 10)}`); // 输出后等键
       EraChara.get(arg0).exp.set(
         0,
         EraChara.get(arg0).exp.get(0) + Math.floor(play / 10),
@@ -1467,8 +1460,7 @@ async function get_exp_benki_menu(arg0, arg1) {
     case 23:
       get_palam[7] += Math.floor(play / 3); // 正常位/後背位/対面座位/背面座位
       get_palam[1] += play;
-      era.print(`私处经验+${Math.floor(play / 10)}`);
-      await era.waitAnyKey(); // 输出后等键
+      await era.printAndWait(`私处经验+${Math.floor(play / 10)}`); // 输出后等键
       EraChara.get(arg0).exp.set(
         0,
         EraChara.get(arg0).exp.get(0) + Math.floor(play / 10),
@@ -1480,8 +1472,7 @@ async function get_exp_benki_menu(arg0, arg1) {
     case 29:
       get_palam[7] += Math.floor(play / 3); // 正常位/後背位/対面座位/背面座位アナル
       get_palam[2] += play;
-      era.print(`肛门经验+${Math.floor(play / 10)}`);
-      await era.waitAnyKey(); // 输出后等键
+      await era.printAndWait(`肛门经验+${Math.floor(play / 10)}`); // 输出后等键
       EraChara.get(arg0).exp.set(
         1,
         EraChara.get(arg0).exp.get(1) + Math.floor(play / 10),
@@ -1493,8 +1484,7 @@ async function get_exp_benki_menu(arg0, arg1) {
       get_palam[7] += Math.floor(play / 2); // 手淫/フェラ/パイズリ
       get_palam[6] += Math.floor(play / 3);
       if (arg1 === 31) {
-        era.print(`口交经验+${Math.floor(play / 10)}`);
-        await era.waitAnyKey(); // 输出后等键
+        await era.printAndWait(`口交经验+${Math.floor(play / 10)}`); // 输出后等键
         EraChara.get(arg0).exp.set(
           22,
           EraChara.get(arg0).exp.get(22) + Math.floor(play / 10),
@@ -1510,8 +1500,7 @@ async function get_exp_benki_menu(arg0, arg1) {
       get_palam[7] += Math.floor(play / 2); // 騎乗位
       get_palam[1] += play;
       get_palam[6] += Math.floor(play / 3);
-      era.print(`私处经验+${Math.floor(play / 10)}`);
-      await era.waitAnyKey(); // 输出后等键
+      await era.printAndWait(`私处经验+${Math.floor(play / 10)}`); // 输出后等键
       EraChara.get(arg0).exp.set(
         0,
         EraChara.get(arg0).exp.get(0) + Math.floor(play / 10),
@@ -1521,8 +1510,7 @@ async function get_exp_benki_menu(arg0, arg1) {
       get_palam[7] += Math.floor(play / 2); // 騎乗位アナル
       get_palam[2] += play;
       get_palam[6] += Math.floor(play / 3);
-      era.print(`肛门经验+${Math.floor(play / 10)}`);
-      await era.waitAnyKey(); // 输出后等键
+      await era.printAndWait(`肛门经验+${Math.floor(play / 10)}`); // 输出后等键
       EraChara.get(arg0).exp.set(
         1,
         EraChara.get(arg0).exp.get(1) + Math.floor(play / 10),

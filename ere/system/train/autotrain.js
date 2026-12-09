@@ -113,13 +113,11 @@ function format_autotrain() {
 async function after_autotrain(target) {
   // 善恶值增减
   if (EraChara.get(target).ex.get(1)) {
-    era.print('(私处绝顶导致善良值下降:-1)');
-    await era.waitAnyKey();
+    await era.printAndWait('(私处绝顶导致善良值下降:-1)');
     karma(target, -1);
   }
   if (EraChara.get(target).ex.get(2)) {
-    era.print('(肛门绝顶导致善良值下降:-2)');
-    await era.waitAnyKey();
+    await era.printAndWait('(肛门绝顶导致善良值下降:-2)');
     karma(target, -2);
   }
 

@@ -1349,8 +1349,7 @@ async function shop_trap(a, rand_n) {
   // 所持金不足
   if (EraChara.get(a).cflag.money < cost) {
     if (show) {
-      era.print(`${name}带的钱不够，企图杀价也失败了～`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${name}带的钱不够，企图杀价也失败了～`);
     }
     return 1;
   }

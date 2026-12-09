@@ -316,8 +316,7 @@ async function endcheck_spade(rand = default_rand) {
   if (era_exflag.route_21 >= 151) {
     const income =
       Math.trunc((era_exflag.route_21 - 140) / 10) * (rand(200) + 200);
-    era.print(`银黑桃乳业获得的收入desu，一共${income}哟~`);
-    await era.waitAnyKey();
+    await era.printAndWait(`银黑桃乳业获得的收入desu，一共${income}哟~`);
     era_flag.money = era_flag.money + income; // MONEY +=
     era_exflag.legit_money = era_exflag.legit_money + income;
   }

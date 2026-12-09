@@ -354,17 +354,14 @@ async function set_story_name(anchor) {
     // 存储截断到 32 字符，**显示原串**（CSTR 存
     // SUBSTRING(RESULTS,0,32)，PRINTFORMW 打印的是未截断的 RESULTS
     EraChara.get(0).cstr.set(99, name.substring(0, 32));
-    era.print(`将故事命名为『${name}』`);
-    await era.waitAnyKey();
+    await era.printAndWait(`将故事命名为『${name}』`);
   } else if (name.length > 0) {
     EraChara.get(0).cstr.set(99, name);
-    era.print(`将故事命名为『${name}』`);
-    await era.waitAnyKey();
+    await era.printAndWait(`将故事命名为『${name}』`);
   } else {
     // 空输入 = 消名
     EraChara.get(0).cstr.set(99, '');
-    era.print('消去了故事的名字');
-    await era.waitAnyKey();
+    await era.printAndWait('消去了故事的名字');
   }
   // 回调用方循环尾清行重画
 }
@@ -544,8 +541,7 @@ async function save_game() {
       push_last_save_no(result);
       // PRINTFORMW 已将游戏保存为{L_IDX}号存档……（读键后返回；行留
       // 屏由调用方重绘收走——RETURN 前同样不清
-      era.print(`已将游戏保存为${result}号存档……`);
-      await era.waitAnyKey();
+      await era.printAndWait(`已将游戏保存为${result}号存档……`);
       return pos;
     }
     // 无效输入/翻页失败：清行重画

@@ -182,8 +182,8 @@ export default [
   {
     desc: 'M54 PRINTW 点线错一（39 改 38）',
     file: 'ere/system/train/source-check.js',
-    find: "  era.print('‥'.repeat(39));",
-    replace: "  era.print('‥'.repeat(38));",
+    find: "  await era.printAndWait('‥'.repeat(39));",
+    replace: "  await era.printAndWait('‥'.repeat(38));",
     tests: ['source-check'],
     must_mention: '结算块的 39 字点线',
   },
@@ -549,9 +549,7 @@ export default [
   {
     desc: 'M350 恐惧早退被拆（演出文本与 RETURN 0 全没了）',
     file: 'ere/event/enter-enemy.js',
-    find: `    era.print('出于对魔王的恐惧，勇者没有出现。');
-    await era.waitAnyKey();
-    return 0;`,
+    find: "    await era.printAndWait('出于对魔王的恐惧，勇者没有出现。');\n    return 0;",
     replace: '    return 1; // 变异：恐惧早退被拆',
     tests: ['enter-enemy'],
     // 变异下用例第一条断言（ret）先红，文本断言不再执行——must_mention
@@ -652,8 +650,9 @@ export default [
   {
     desc: 'M445 ending_2 封印播报的读键删除（PRINTFORMW 不等键）',
     file: 'ere/system/ending/ending-screen.js',
-    find: '  await era.waitAnyKey(); // PRINTFORMW 的读键',
-    replace: '  // 变异：PRINTFORMW 的读键删',
+    find: '  await era.printAndWait(\n    `*勇者${target_name}封印了魔王，被后人歌颂为传说中的勇者*`,\n  ); // PRINTFORMW 的读键',
+    replace:
+      '  era.print(\n    `*勇者${target_name}封印了魔王，被后人歌颂为传说中的勇者*`,\n  ); // 变异：PRINTFORMW 的读键删',
     tests: ['page-ending'],
     must_mention: 'PRINTFORMW 读键在前',
   },
@@ -1168,8 +1167,9 @@ export default [
   {
     desc: 'M8219 ending_input CASE 1 的继续分支：收尾文本被改写',
     file: 'ere/system/ending/ending-screen.js',
-    find: "        era.print('魔王的传说，还将继续......');",
-    replace: "        era.print('魔王的传说，还没有结束。'); // PRINTW",
+    find: "        await era.printAndWait('魔王的传说，还将继续......');",
+    replace:
+      "        await era.printAndWait('魔王的传说，还没有结束。'); // PRINTW",
     tests: ['endcheck'],
     must_mention: '继续分支可见',
   },
@@ -3587,9 +3587,9 @@ export default [
   {
     desc: 'M13105 EVENTCOMEND：助手死亡代词回退成目标侧',
     file: 'ere/event/event-comend.js',
-    find: '    era.print(`对${she(era_flag.assi)}做什么都不再有反应了……`);',
+    find: '    await era.printAndWait(`对${she(era_flag.assi)}做什么都不再有反应了……`);',
     replace:
-      '    era.print(`对${she(era_flag.target)}做什么都不再有反应了……`);',
+      '    await era.printAndWait(`对${she(era_flag.target)}做什么都不再有反应了……`);',
     tests: ['event-comend'],
     must_mention: '分支 3：助手体力 <= 0 → 助手死亡消息',
   },

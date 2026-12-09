@@ -522,8 +522,8 @@ export default [
   make(
     9468,
     'GIVEN_HUMAN_LIFE 的 `EXP <= 0` 改 `< 0`（没勋章也放行）',
-    "  if (exp_of(MASTER, 81) <= 0) {\n    era.print('人的生命是金钱无法购买的……');",
-    "  if (exp_of(MASTER, 81) < 0) {\n    era.print('人的生命是金钱无法购买的……'); // PRINTW",
+    "  if (exp_of(MASTER, 81) <= 0) {\n    await era.printAndWait('人的生命是金钱无法购买的……');",
+    "  if (exp_of(MASTER, 81) < 0) {\n    await era.printAndWait('人的生命是金钱无法购买的……'); // PRINTW",
     'EXP:MASTER:81 <= 0 时的提示',
   ),
   make(
@@ -751,11 +751,9 @@ export default [
   {
     desc: 'M14507 st_up_labo「数值太大」等键删除（提示未读就被清）',
     file: 'ere/page/page-shop-labo.js',
-    find: `      // 提示后等键再重画（ADR-0009：换屏前的输出先经按键确认）
-      await era.waitAnyKey();
-      continue input_loop; // GOTO INPUT_LOOP（重来整段）`,
-    replace: `      // 提示后等键再重画（ADR-0009：换屏前的输出先经按键确认）
-      continue input_loop; // GOTO INPUT_LOOP（重来整段）`,
+    find: "      await era.printAndWait('数值太大了。');\n      // 提示后等键再重画（ADR-0009：换屏前的输出先经按键确认）\n      continue input_loop; // GOTO INPUT_LOOP（重来整段）",
+    replace:
+      "      era.print('数值太大了。');\n      // 提示后等键再重画（ADR-0009：换屏前的输出先经按键确认）\n      continue input_loop; // GOTO INPUT_LOOP（重来整段）",
     tests: ['page-shop-labo'],
     must_mention: '等键契约：刺青/发色/肤色/转生/自由调教/强化尾段换屏前已确认',
   },

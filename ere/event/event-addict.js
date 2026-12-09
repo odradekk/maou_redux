@@ -89,8 +89,9 @@ async function aphrodisiac_addict(cid, rand = default_rand) {
     const name = chara_name(cid);
     era.print(`${name}的样子变了……`);
     era.print(`体内的媚药效果被根除，${name}的药瘾消失了。`);
-    era.print(`${name}的【${era.get('talentname:46') || ''}】消除了。`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `${name}的【${era.get('talentname:46') || ''}】消除了。`,
+    );
     set_talent(cid, 46, 0);
   }
 
@@ -104,8 +105,9 @@ async function aphrodisiac_addict(cid, rand = default_rand) {
     const name = chara_name(cid);
     era.print(`${name}的样子有点奇怪……`);
     era.print(`媚药的过量使用，令${name}沾上药瘾了。`);
-    era.print(`${name}获得了【${era.get('talentname:46') || ''}】。`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `${name}获得了【${era.get('talentname:46') || ''}】。`,
+    );
     set_talent(cid, 46, 1);
     // 中毒初期奖励：体内媚药残留度一律 >= 15
     if (cflag(cid, 31) < 15) {
@@ -152,8 +154,7 @@ async function aphrodisiac_addict(cid, rand = default_rand) {
  */
 async function precipitate_withdrawal(cid, rand = default_rand) {
   era.print(`${chara_name(cid)}在诉说着自己的身体不适应症状。`);
-  era.print('看来，春药中毒的禁断症状出现了……');
-  await era.waitAnyKey();
+  await era.printAndWait('看来，春药中毒的禁断症状出现了……');
 
   // 持有媚药道具（ITEM:26）时可喂服免除本轮
   if (era_item.aphrodisiac.count) {
@@ -180,8 +181,7 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
         party_del(cid);
       }
       era.print(`${chara_name(cid)}抢过了装着浓缩媚药的瓶子，`);
-      era.print('马上如饥似渴地一饮而尽，放心地叹了一口气。');
-      await era.waitAnyKey();
+      await era.printAndWait('马上如饥似渴地一饮而尽，放心地叹了一口气。');
       EraChara.get(cid).cflag.add(31, 1);
       era_item.aphrodisiac.count = (era_item.aphrodisiac.count || 0) - 1;
       return 0;
@@ -234,8 +234,7 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
     era.print(
       '持续数小时的癫狂的行为也终于让她感到累了，症状被平息，终于老实了下来。',
     );
-    era.print('不过，不仅是她本人，护理人员也感到筋疲力尽了……');
-    await era.waitAnyKey();
+    await era.printAndWait('不过，不仅是她本人，护理人员也感到筋疲力尽了……');
     era.print(`${chara_name(cid)}的体力和气力衰退了。`);
 
     EraChara.get(cid).maxbase.add(0, -50);
@@ -276,8 +275,7 @@ async function precipitate_withdrawal(cid, rand = default_rand) {
     // 平静：体力 -300，看护人（无待机限定）各消耗 100 体力
     era.print(`数小时后，${chara_name(cid)}身体的颤抖终于停止了，`);
     era.print('护理人员也辛苦了，');
-    era.print('这次总算平安度过了……');
-    await era.waitAnyKey();
+    await era.printAndWait('这次总算平安度过了……');
     EraChara.get(cid).base.set(0, EraChara.get(cid).base.get(0) + -300);
     if (EraChara.get(cid).base.get(0) < 1) {
       EraChara.get(cid).base.set(0, 1);

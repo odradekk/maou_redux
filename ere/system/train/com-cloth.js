@@ -598,8 +598,7 @@ async function com110({ target }) {
     // —— 穿脱处理 ——
     if (result === 0 && laundry(target, 49)) {
       // 外せない特別コス（贞操带钥匙已丢）
-      era.print(`${name}贞操带的钥匙丢掉了。`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${name}贞操带的钥匙丢掉了。`);
     } else if (result === 0 && t[0]) {
       // 特別コス脱衣
       const mask = era_tflag.get(45);
@@ -728,8 +727,7 @@ async function com110({ target }) {
     } else if (result === 7 && worn(target) !== 0) {
       // 全裸にして終了（贞操带直接选才脱得掉）
       if (special_type(target) === 79 && worn(target) & CLOTH_BIT.SPECIAL) {
-        era.print(`${name}除了贞操带以外一丝不挂。`);
-        await era.waitAnyKey();
+        await era.printAndWait(`${name}除了贞操带以外一丝不挂。`);
         set_worn(target, CLOTH_BIT.SPECIAL);
       } else {
         era.print(`${name}全裸了。`);
@@ -821,8 +819,7 @@ async function com111({ target }) {
       worn(target) & CLOTH_BIT.SPECIAL &&
       (special_type(target) === 11 || special_type(target) === 79)
     ) {
-      era.print(`${clothtype_special_text(target)}被徒手撕破了。`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${clothtype_special_text(target)}被徒手撕破了。`);
       return 0;
     }
     if (result === 10 && l[0]) {
@@ -899,8 +896,7 @@ async function com111({ target }) {
     if (worn(target) === 0) {
       era.print('（已经全裸，撕无可撕）');
       // 前一条提示已结束当前行，此处再输出一个空行
-      era.print('');
-      await era.waitAnyKey();
+      await era.printAndWait('');
       return 0;
     }
 

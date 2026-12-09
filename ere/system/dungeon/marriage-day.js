@@ -309,10 +309,9 @@ async function marriage_day_lovers(lover_type, cid, rand = default_rand) {
 
 // marriage_day_slave
 async function marriage_day_slave(cid, spouse) {
-  era.print(
+  await era.printAndWait(
     `${chara_name(cid)}和${spouse < 0 ? '奴隶' : chara_name(spouse)}一起生活着。`,
   );
-  await era.waitAnyKey();
   return 0;
 }
 

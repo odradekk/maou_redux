@@ -125,10 +125,8 @@ function osioski_reward_levels(cid) {
 async function gohoubi(cid) {
   const name = chara_name(cid);
   era.println();
-  era.print(`${name}打倒了勇者，凯旋而归，来到你的身边，`);
-  await era.waitAnyKey();
-  era.print(`请赐予${name}奖励。`);
-  await era.waitAnyKey();
+  await era.printAndWait(`${name}打倒了勇者，凯旋而归，来到你的身边，`);
+  await era.printAndWait(`请赐予${name}奖励。`);
 
   // 选项菜单——三行选项升格为按钮（理由见文件头）
   era.printButton('这是你应份的', 0);
@@ -143,24 +141,19 @@ async function gohoubi(cid) {
 
   if (result === 0) {
     // 应份——否定点数
-    era.print(`${name}嘟着嘴回到了自己的房间。`);
-    await era.waitAnyKey();
-    era.print(`否定点数增加${lv * 60}`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${name}嘟着嘴回到了自己的房间。`);
+    await era.printAndWait(`否定点数增加${lv * 60}`);
     EraChara.get(cid).jewel.negation += lv * 60; // JUEL:100 否定点数
     await gohoubi_after_koujo(cid, result);
   } else if (result === 1) {
     // 勋章
-    era.print(`${name}被授予了勋章，`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${name}被授予了勋章，`);
     // 乳首穿孔位（CFLAG:7 & 1）立着 → 摘钉换勋章
     if ((EraChara.get(cid).cflag.piercing_state & 1) === 1) {
-      era.print(`${name}毫不犹豫地把乳钉换成了勋章，`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${name}毫不犹豫地把乳钉换成了勋章，`);
     }
     era.print(`${name}自豪地把勋章戴在身上。`); // PRINTFORML（不等键）
-    era.print('勋章经验+1');
-    await era.waitAnyKey();
+    await era.printAndWait('勋章经验+1');
     EraChara.get(cid).exp.medal_exp += 1; // EXP:81（event 域门面）
     await gohoubi_after_koujo(cid, result);
   } else if (result === 2) {
@@ -177,70 +170,51 @@ async function gohoubi(cid) {
     if (gift === 0) {
       // 金币
       if (era_flag.money >= lv * 100) {
-        era.print(`你赐给${name}装满${lv * 100}金币的袋子。`);
-        await era.waitAnyKey();
-        era.print(`被抓住的勇者看到${name}如此堕落，很受打击……`);
-        await era.waitAnyKey();
+        await era.printAndWait(`你赐给${name}装满${lv * 100}金币的袋子。`);
+        await era.printAndWait(`被抓住的勇者看到${name}如此堕落，很受打击……`);
         era_flag.money -= lv * 100;
         era_exflag.legit_money -= lv * 100; // EX_FLAG:4444 非作弊资金
         await gohoubi_after_koujo(cid, result);
       } else {
-        era.print(`你准备赐给${name}${lv * 100}金币。`);
-        await era.waitAnyKey();
-        era.print('但是副官突然小声对你说金库里没有那么多钱了……');
-        await era.waitAnyKey();
-        era.print('你只好改口说奴隶不需要奖赏');
-        await era.waitAnyKey();
-        era.print(`${name}嘟着嘴回到了自己的房间。`);
-        await era.waitAnyKey();
-        era.print(`否定点数增加${lv * 60}`);
-        await era.waitAnyKey();
+        await era.printAndWait(`你准备赐给${name}${lv * 100}金币。`);
+        await era.printAndWait('但是副官突然小声对你说金库里没有那么多钱了……');
+        await era.printAndWait('你只好改口说奴隶不需要奖赏');
+        await era.printAndWait(`${name}嘟着嘴回到了自己的房间。`);
+        await era.printAndWait(`否定点数增加${lv * 60}`);
         EraChara.get(cid).jewel.negation += lv * 60;
         // 金库不足分支无口上调用（有意保留），不补
       }
     } else if (gift === 1) {
       // 犬と兽奸
       if (anal) {
-        era.print(`${name}全裸着，撑开尻穴在狗屋前勾引着狗，`);
-        await era.waitAnyKey();
-        era.print(
+        await era.printAndWait(`${name}全裸着，撑开尻穴在狗屋前勾引着狗，`);
+        await era.printAndWait(
           `狗跨到身上开始交配，${name}发出像野兽一样的娇喘，用尻穴高潮了，`,
         );
-        await era.waitAnyKey();
-        era.print('由于战斗的余韵，交配比平常更激烈且持久。');
-        await era.waitAnyKey();
+        await era.printAndWait('由于战斗的余韵，交配比平常更激烈且持久。');
         await gohoubi_after_koujo(cid, result);
-        era.print(`欲情点数+${local10}`);
-        await era.waitAnyKey();
-        era.print(`肛门点数+${local10}`);
-        await era.waitAnyKey();
+        await era.printAndWait(`欲情点数+${local10}`);
+        await era.printAndWait(`肛门点数+${local10}`);
         era.print('肛门经验+10');
         era.print('绝顶经验+5');
-        era.print('兽奸经验+10');
-        await era.waitAnyKey();
+        await era.printAndWait('兽奸经验+10');
         EraChara.get(cid).jewel.anus += local10; // JUEL:2 肛门
         EraChara.get(cid).jewel.lust += local10; // JUEL:5 欲情
         EraChara.get(cid).exp.anal_exp += 10;
         EraChara.get(cid).exp.orgasm_exp += 5;
         EraChara.get(cid).exp.bestiality_exp += 10;
       } else {
-        era.print(`${name}全裸着，摇着屁股在狗屋前勾引着狗，`);
-        await era.waitAnyKey();
-        era.print(
+        await era.printAndWait(`${name}全裸着，摇着屁股在狗屋前勾引着狗，`);
+        await era.printAndWait(
           `狗跨到身上开始交配，${name}发出像野兽一样的娇喘，用绝顶高潮了，`,
         );
-        await era.waitAnyKey();
-        era.print('由于战斗的余韵，交配比平常更激烈且持久。');
-        await era.waitAnyKey();
+        await era.printAndWait('由于战斗的余韵，交配比平常更激烈且持久。');
         await gohoubi_after_koujo(cid, result);
-        era.print(`私处点数+${local10}`);
-        await era.waitAnyKey();
-        era.print(`欲情点数+${local10}`);
-        await era.waitAnyKey();
+        await era.printAndWait(`私处点数+${local10}`);
+        await era.printAndWait(`欲情点数+${local10}`);
         era.print('私处经验+10');
         era.print('绝顶经验+5');
-        era.print('兽奸经验+10');
-        await era.waitAnyKey();
+        await era.printAndWait('兽奸经验+10');
         EraChara.get(cid).jewel.vagina += local10; // JUEL:1 私处
         EraChara.get(cid).jewel.lust += local10;
         EraChara.get(cid).exp.vagina_exp += 10;
@@ -249,38 +223,31 @@ async function gohoubi(cid) {
       }
     } else if (gift === 2) {
       // 豚と兽奸（两分支文本相同）
-      era.print(`${name}全裸身体冲进猪窝，着迷地贪求着钻头一样的猪阴茎，`);
-      await era.waitAnyKey();
-      era.print(
+      await era.printAndWait(
+        `${name}全裸身体冲进猪窝，着迷地贪求着钻头一样的猪阴茎，`,
+      );
+      await era.printAndWait(
         `因为母猪的登场，公猪们都兴奋了起来，一头头地爬跨到${name}身上，`,
       );
-      await era.waitAnyKey();
-      era.print(`${name}发出猪叫，醉心于猪的交配中…`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${name}发出猪叫，醉心于猪的交配中…`);
       await gohoubi_after_koujo(cid, result);
       if (anal) {
-        era.print(`肛门点数+${local10}`);
-        await era.waitAnyKey();
-        era.print(`欲情点数+${local10}`);
-        await era.waitAnyKey();
+        await era.printAndWait(`肛门点数+${local10}`);
+        await era.printAndWait(`欲情点数+${local10}`);
         era.print('肛门经验+10');
         era.print('绝顶经验+5');
-        era.print('兽奸经验+10');
-        await era.waitAnyKey();
+        await era.printAndWait('兽奸经验+10');
         EraChara.get(cid).jewel.anus += local10;
         EraChara.get(cid).jewel.lust += local10;
         EraChara.get(cid).exp.anal_exp += 10;
         EraChara.get(cid).exp.orgasm_exp += 5;
         EraChara.get(cid).exp.bestiality_exp += 10;
       } else {
-        era.print(`私处点数+${local10}`);
-        await era.waitAnyKey();
-        era.print(`欲情点数+${local10}`);
-        await era.waitAnyKey();
+        await era.printAndWait(`私处点数+${local10}`);
+        await era.printAndWait(`欲情点数+${local10}`);
         era.print('私处经验+10');
         era.print('绝顶经验+5');
-        era.print('兽奸经验+10');
-        await era.waitAnyKey();
+        await era.printAndWait('兽奸经验+10');
         EraChara.get(cid).jewel.vagina += local10;
         EraChara.get(cid).jewel.lust += local10;
         EraChara.get(cid).exp.vagina_exp += 10;
@@ -289,29 +256,23 @@ async function gohoubi(cid) {
       }
     } else if (gift === 3) {
       // 馬と兽奸（扩张经验随分支）
-      era.print(
+      await era.printAndWait(
         `${name}脸朝下被固定在台子上，想到接下来的变态性爱，爱液沿着大腿流下来，`,
       );
-      await era.waitAnyKey();
-      era.print(
+      await era.printAndWait(
         `小个子的马被牵了进来，跨到了${name}的身上，股间巨大的马阴茎已经勃起，`,
       );
-      await era.waitAnyKey();
-      era.print(
+      await era.printAndWait(
         `激烈的交配终于开始了，台上的${name}口吐泡沫，滴着爱液，沉迷于快感之中。`,
       );
-      await era.waitAnyKey();
       await gohoubi_after_koujo(cid, result);
       if (anal) {
-        era.print(`肛门点数+${local10}`);
-        await era.waitAnyKey();
-        era.print(`欲情点数+${local10}`);
-        await era.waitAnyKey();
+        await era.printAndWait(`肛门点数+${local10}`);
+        await era.printAndWait(`欲情点数+${local10}`);
         era.print('肛门经验+10');
         era.print('绝顶经验+5');
         era.print('兽奸经验+10');
-        era.print('肛门扩张经验+10');
-        await era.waitAnyKey();
+        await era.printAndWait('肛门扩张经验+10');
         EraChara.get(cid).jewel.anus += local10;
         EraChara.get(cid).jewel.lust += local10;
         EraChara.get(cid).exp.anal_exp += 10;
@@ -319,15 +280,12 @@ async function gohoubi(cid) {
         EraChara.get(cid).exp.anal_dilation_exp += 10;
         EraChara.get(cid).exp.bestiality_exp += 10;
       } else {
-        era.print(`私处点数+${local10}`);
-        await era.waitAnyKey();
-        era.print(`欲情点数+${local10}`);
-        await era.waitAnyKey();
+        await era.printAndWait(`私处点数+${local10}`);
+        await era.printAndWait(`欲情点数+${local10}`);
         era.print('私处经验+10');
         era.print('绝顶经验+5');
         era.print('兽奸经验+10');
-        era.print('阴道扩张经验+10');
-        await era.waitAnyKey();
+        await era.printAndWait('阴道扩张经验+10');
         EraChara.get(cid).jewel.vagina += local10;
         EraChara.get(cid).jewel.lust += local10;
         EraChara.get(cid).exp.vagina_exp += 10;
@@ -337,47 +295,37 @@ async function gohoubi(cid) {
       }
     } else if (gift === 4) {
       // 接吻
-      era.print(`${name}含情脉脉地闭上眼睛，张开双手，要求和你接吻，`);
-      await era.waitAnyKey();
-      era.print(`你牵起她的手，温柔地吻住了${name}的嘴唇。`);
-      await era.waitAnyKey();
+      await era.printAndWait(
+        `${name}含情脉脉地闭上眼睛，张开双手，要求和你接吻，`,
+      );
+      await era.printAndWait(`你牵起她的手，温柔地吻住了${name}的嘴唇。`);
       await gohoubi_after_koujo(cid, result);
-      era.print('爱情经验+10');
-      await era.waitAnyKey();
+      await era.printAndWait('爱情经验+10');
       EraChara.get(cid).exp.love_exp += 10; // EXP:23（train 域门面）
     } else if (gift === 5) {
       // セックス（私处/肛门感觉定分支）
-      era.print(`你抱住了${name}因为战斗而发热的身体，`);
-      await era.waitAnyKey();
+      await era.printAndWait(`你抱住了${name}因为战斗而发热的身体，`);
       if (vaginal_first) {
-        era.print('充满爱意地在她私处中抽插。');
-        await era.waitAnyKey();
+        await era.printAndWait('充满爱意地在她私处中抽插。');
         await gohoubi_after_koujo(cid, result);
-        era.print(`私处点数+${local10}`);
-        await era.waitAnyKey();
-        era.print(`欲情点数+${local10}`);
-        await era.waitAnyKey();
+        await era.printAndWait(`私处点数+${local10}`);
+        await era.printAndWait(`欲情点数+${local10}`);
         era.print('私处经验+10');
         era.print('性交经验+10');
-        era.print('绝顶经验+5');
-        await era.waitAnyKey();
+        await era.printAndWait('绝顶经验+5');
         EraChara.get(cid).jewel.vagina += local10;
         EraChara.get(cid).jewel.lust += local10;
         EraChara.get(cid).exp.vagina_exp += 10;
         EraChara.get(cid).exp.intercourse_exp += 10;
         EraChara.get(cid).exp.orgasm_exp += 5;
       } else {
-        era.print('用阴茎抚慰了饥渴不安的肛门。');
-        await era.waitAnyKey();
+        await era.printAndWait('用阴茎抚慰了饥渴不安的肛门。');
         await gohoubi_after_koujo(cid, result);
-        era.print(`肛门点数+${local10}`);
-        await era.waitAnyKey();
-        era.print(`欲情点数+${local10}`);
-        await era.waitAnyKey();
+        await era.printAndWait(`肛门点数+${local10}`);
+        await era.printAndWait(`欲情点数+${local10}`);
         era.print('肛门经验+10');
         era.print('性交经验+10');
-        era.print('绝顶经验+5');
-        await era.waitAnyKey();
+        await era.printAndWait('绝顶经验+5');
         EraChara.get(cid).jewel.anus += local10;
         EraChara.get(cid).jewel.lust += local10;
         EraChara.get(cid).exp.anal_exp += 10;
@@ -386,54 +334,43 @@ async function gohoubi(cid) {
       }
     } else if (gift === 6) {
       // ザーメン
-      era.print(
+      await era.printAndWait(
         `${name}顺从地跪下，张开嘴巴，伸出了舌头乞求着精液。看见她这个模样，你射出了精液。`,
       );
-      await era.waitAnyKey();
-      era.print(
+      await era.printAndWait(
         `${name}用手将洒落的的精液沾起来舔干净，充满爱意地吮吸起你的阴茎。`,
       );
-      await era.waitAnyKey();
       await gohoubi_after_koujo(cid, result);
-      era.print(`欲情点数+${local10}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`欲情点数+${local10}`);
       era.print('口交经验+10');
-      era.print('精液经验+5');
-      await era.waitAnyKey();
+      await era.printAndWait('精液经验+5');
       EraChara.get(cid).jewel.lust += local10;
       EraChara.get(cid).exp.oral_exp += 10;
       EraChara.get(cid).exp.semen_exp += 5;
     } else if (gift === 7) {
       // 乱交
-      era.print('怪物和魔族都齐聚的乱交派对开始了，');
-      await era.waitAnyKey();
-      era.print(
+      await era.printAndWait('怪物和魔族都齐聚的乱交派对开始了，');
+      await era.printAndWait(
         `${name}是主角，不管男女都一起疯狂交换着，身上涂满了精液和爱液，`,
       );
-      await era.waitAnyKey();
-      era.print(`最后，所有人在${name}身上齐射着精液和小便，派对就结束了。`);
-      await era.waitAnyKey();
+      await era.printAndWait(
+        `最后，所有人在${name}身上齐射着精液和小便，派对就结束了。`,
+      );
       await gohoubi_after_koujo(cid, result);
       if (anal) {
-        era.print(`肛门点数+${local10}`);
-        await era.waitAnyKey();
-        era.print(`欲情点数+${local10}`);
-        await era.waitAnyKey();
+        await era.printAndWait(`肛门点数+${local10}`);
+        await era.printAndWait(`欲情点数+${local10}`);
         era.print('肛门经验+10');
-        era.print('绝顶经验+5');
-        await era.waitAnyKey();
+        await era.printAndWait('绝顶经验+5');
         EraChara.get(cid).jewel.anus += local10;
         EraChara.get(cid).jewel.lust += local10;
         EraChara.get(cid).exp.anal_exp += 10;
         EraChara.get(cid).exp.orgasm_exp += 5;
       } else {
-        era.print(`私处点数+${local10}`);
-        await era.waitAnyKey();
-        era.print(`欲情点数+${local10}`);
-        await era.waitAnyKey();
+        await era.printAndWait(`私处点数+${local10}`);
+        await era.printAndWait(`欲情点数+${local10}`);
         era.print('私处经验+10');
-        era.print('绝顶经验+5');
-        await era.waitAnyKey();
+        await era.printAndWait('绝顶经验+5');
         EraChara.get(cid).jewel.vagina += local10;
         EraChara.get(cid).jewel.lust += local10;
         EraChara.get(cid).exp.vagina_exp += 10;
@@ -445,52 +382,38 @@ async function gohoubi(cid) {
         !EraChara.get(0).talent.futanari && !EraChara.get(0).talent.male
           ? '秘裂'
           : '阴茎';
-      era.print(`在吮吸着${organ}的${name}的嘴里，尿了出来。`);
-      await era.waitAnyKey();
-      era.print(`${name}高兴地咕嘟咕嘟地喝着，`);
-      await era.waitAnyKey();
-      era.print('洒在地板上的，也意犹未尽地用舌头舔干净……');
-      await era.waitAnyKey();
+      await era.printAndWait(`在吮吸着${organ}的${name}的嘴里，尿了出来。`);
+      await era.printAndWait(`${name}高兴地咕嘟咕嘟地喝着，`);
+      await era.printAndWait('洒在地板上的，也意犹未尽地用舌头舔干净……');
       await gohoubi_after_koujo(cid, result);
-      era.print(`欲情点数+${local10}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`欲情点数+${local10}`);
       EraChara.get(cid).jewel.lust += local10;
     } else if (gift === 9) {
       // 童贞狩り——首行 PRINTFORM 不换行，与分支判词拼一行
       era.print(`${name}将被选中的魔族处男的肉棒`);
       if (vaginal_first) {
-        era.print('用私处吞入了，');
-        await era.waitAnyKey();
-        era.print('教给了他性交的快乐。');
-        await era.waitAnyKey();
+        await era.printAndWait('用私处吞入了，');
+        await era.printAndWait('教给了他性交的快乐。');
         await gohoubi_after_koujo(cid, result);
-        era.print(`私处点数+${local10}`);
-        await era.waitAnyKey();
-        era.print(`欲情点数+${local10}`);
-        await era.waitAnyKey();
+        await era.printAndWait(`私处点数+${local10}`);
+        await era.printAndWait(`欲情点数+${local10}`);
         era.print('私处经验+10');
         era.print('性交经验+10');
-        era.print('绝顶经验+5');
-        await era.waitAnyKey();
+        await era.printAndWait('绝顶经验+5');
         EraChara.get(cid).jewel.vagina += local10;
         EraChara.get(cid).jewel.lust += local10;
         EraChara.get(cid).exp.vagina_exp += 10;
         EraChara.get(cid).exp.intercourse_exp += 10;
         EraChara.get(cid).exp.orgasm_exp += 5;
       } else {
-        era.print('用肛门吞入着，');
-        await era.waitAnyKey();
-        era.print('用尻穴帮他破处了。');
-        await era.waitAnyKey();
+        await era.printAndWait('用肛门吞入着，');
+        await era.printAndWait('用尻穴帮他破处了。');
         await gohoubi_after_koujo(cid, result);
-        era.print(`肛门点数+${local10}`);
-        await era.waitAnyKey();
-        era.print(`欲情点数+${local10}`);
-        await era.waitAnyKey();
+        await era.printAndWait(`肛门点数+${local10}`);
+        await era.printAndWait(`欲情点数+${local10}`);
         era.print('肛门经验+10');
         era.print('性交经验+10');
-        era.print('绝顶经验+5');
-        await era.waitAnyKey();
+        await era.printAndWait('绝顶经验+5');
         EraChara.get(cid).jewel.anus += local10;
         EraChara.get(cid).jewel.lust += local10;
         EraChara.get(cid).exp.anal_exp += 10;
@@ -516,10 +439,8 @@ async function gohoubi(cid) {
 async function osioski(cid) {
   const name = chara_name(cid);
   era.println();
-  era.print(`${name}没有发现勇者（或者是输了），失败而归`);
-  await era.waitAnyKey();
-  era.print(`要处罚${name}吗？`);
-  await era.waitAnyKey();
+  await era.printAndWait(`${name}没有发现勇者（或者是输了），失败而归`);
+  await era.printAndWait(`要处罚${name}吗？`);
 
   // 选项菜单（PRINT/PRINTL 三行拼行的纯文本，升格为按钮后
   // 按按钮平铺逐行渲染；行尾用于列对齐的全角空格随之失去意义，
@@ -543,221 +464,177 @@ async function osioski(cid) {
 
   if (result === 0) {
     // 什么也不做
-    era.print(`${name}露出了放心的表情回到自己房间了。`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${name}露出了放心的表情回到自己房间了。`);
     await osioski_koujo(cid, result);
   } else if (result === 1) {
     // 低压电椅刑
-    era.print(`把${name}绑在电椅上，用较弱的电流进行折磨，`);
-    await era.waitAnyKey();
+    await era.printAndWait(`把${name}绑在电椅上，用较弱的电流进行折磨，`);
     if (dabM) {
-      era.print(`${name}带着恍惚的表情，因为电击的痛苦，两腿间都湿了。`);
-      await era.waitAnyKey();
+      await era.printAndWait(
+        `${name}带着恍惚的表情，因为电击的痛苦，两腿间都湿了。`,
+      );
       await osioski_koujo(cid, result);
-      era.print(`苦痛点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`苦痛点数+${local11}`);
       EraChara.get(cid).jewel.pain += local11; // JUEL:9 苦痛
-      era.print(`欲情点数+${local10}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`欲情点数+${local10}`);
       EraChara.get(cid).jewel.lust += local10;
-      era.print(`屈服点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`屈服点数+${local11}`);
       EraChara.get(cid).jewel.submission += local11; // JUEL:6 屈服
     } else {
-      era.print(`${name}哭叫着，在电击的痛苦中漏出了小便。`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${name}哭叫着，在电击的痛苦中漏出了小便。`);
       await osioski_koujo(cid, result);
-      era.print(`苦痛点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`苦痛点数+${local11}`);
       EraChara.get(cid).jewel.pain += local11;
-      era.print(`屈服点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`屈服点数+${local11}`);
       EraChara.get(cid).jewel.submission += local11;
     }
   } else if (result === 2) {
     // 当街自慰刑（露出癖 >= 4 定分支）
-    era.print(`让${name}全裸着，在地下城的主干道正中央自慰。`);
-    await era.waitAnyKey();
+    await era.printAndWait(`让${name}全裸着，在地下城的主干道正中央自慰。`);
     if (exposure >= 4) {
-      era.print(
+      await era.printAndWait(
         `${name}不停地说着淫秽不堪的话语，向路过的魔族展示着自己淫乱的姿态。`,
       );
-      await era.waitAnyKey();
       await osioski_koujo(cid, result);
-      era.print(`欲情点数+${local10}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`欲情点数+${local10}`);
       EraChara.get(cid).jewel.lust += local10;
-      era.print(`屈服点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`屈服点数+${local11}`);
       EraChara.get(cid).jewel.submission += local11;
       era.print('自慰经验+3');
-      era.print('调教自慰经验+3');
-      await era.waitAnyKey();
+      await era.printAndWait('调教自慰经验+3');
       EraChara.get(cid).exp.masturbation_exp += 3;
       EraChara.get(cid).exp.trained_masturbation_exp += 3;
     } else {
-      era.print(`${name}面红耳赤，战战兢兢地自慰着。`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${name}面红耳赤，战战兢兢地自慰着。`);
       await osioski_koujo(cid, result);
-      era.print(`耻情点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`耻情点数+${local11}`);
       EraChara.get(cid).jewel.shame += local11; // JUEL:8 耻情
-      era.print(`屈服点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`屈服点数+${local11}`);
       EraChara.get(cid).jewel.submission += local11;
       era.print('自慰经验+1');
-      era.print('调教自慰经验+1');
-      await era.waitAnyKey();
+      await era.printAndWait('调教自慰经验+1');
       EraChara.get(cid).exp.masturbation_exp += 1;
       EraChara.get(cid).exp.trained_masturbation_exp += 1;
     }
   } else if (result === 3) {
     // 当街脱粪刑（露出癖 >= 6 定分支）
-    era.print(`让${name}全裸着，在地下城的主干道正中央脱粪。`);
-    await era.waitAnyKey();
+    await era.printAndWait(`让${name}全裸着，在地下城的主干道正中央脱粪。`);
     if (exposure >= 6) {
-      era.print(`${name}感受着当众的开放感，淫荡地自慰了起来，`);
-      await era.waitAnyKey();
-      era.print(`路过的魔族都用轻蔑的表情冷眼看着${name}。`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${name}感受着当众的开放感，淫荡地自慰了起来，`);
+      await era.printAndWait(`路过的魔族都用轻蔑的表情冷眼看着${name}。`);
       await osioski_koujo(cid, result);
-      era.print(`欲情点数+${local10}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`欲情点数+${local10}`);
       EraChara.get(cid).jewel.lust += local10;
-      era.print(`屈服点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`屈服点数+${local11}`);
       EraChara.get(cid).jewel.submission += local11;
-      era.print('自慰经验+3');
-      await era.waitAnyKey();
+      await era.printAndWait('自慰经验+3');
       EraChara.get(cid).exp.masturbation_exp += 3;
     } else {
-      era.print(`${name}面红耳赤，一边脱粪，一边因为过度的羞耻失声痛哭。`);
-      await era.waitAnyKey();
-      era.print(`路过的魔族都用侮蔑的表情冷眼看着${name}`);
-      await era.waitAnyKey();
+      await era.printAndWait(
+        `${name}面红耳赤，一边脱粪，一边因为过度的羞耻失声痛哭。`,
+      );
+      await era.printAndWait(`路过的魔族都用侮蔑的表情冷眼看着${name}`);
       await osioski_koujo(cid, result);
-      era.print(`耻情点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`耻情点数+${local11}`);
       EraChara.get(cid).jewel.shame += local11;
-      era.print(`屈服点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`屈服点数+${local11}`);
       EraChara.get(cid).jewel.submission += local11;
     }
   } else if (result === 4) {
     // 鞭刑（抖M气质 >= 3 定分支）
-    era.print(`把${name}绑起来，用鞭子抽打，`);
-    await era.waitAnyKey();
+    await era.printAndWait(`把${name}绑起来，用鞭子抽打，`);
     if (dabM) {
-      era.print(`${name}带着恍惚的表情，欢叫着沉醉在被鞭打的快感中。`);
-      await era.waitAnyKey();
+      await era.printAndWait(
+        `${name}带着恍惚的表情，欢叫着沉醉在被鞭打的快感中。`,
+      );
       await osioski_koujo(cid, result);
-      era.print(`苦痛点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`苦痛点数+${local11}`);
       EraChara.get(cid).jewel.pain += local11;
-      era.print(`欲情点数+${local10}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`欲情点数+${local10}`);
       EraChara.get(cid).jewel.lust += local10;
-      era.print(`屈服点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`屈服点数+${local11}`);
       EraChara.get(cid).jewel.submission += local11;
     } else {
-      era.print(`被鞭子痛打的${name}哭喊着，小便都漏了出来。`);
-      await era.waitAnyKey();
+      await era.printAndWait(`被鞭子痛打的${name}哭喊着，小便都漏了出来。`);
       await osioski_koujo(cid, result);
-      era.print(`苦痛点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`苦痛点数+${local11}`);
       EraChara.get(cid).jewel.pain += local11;
-      era.print(`屈服点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`屈服点数+${local11}`);
       EraChara.get(cid).jewel.submission += local11;
     }
   } else if (result === 5) {
     // 小便器刑（受虐狂 TALENT:88 或淫乱 TALENT:76 定分支）
-    era.print(`将${name}固定在小便器上，让使用者尽情地往她身上撒尿，`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `将${name}固定在小便器上，让使用者尽情地往她身上撒尿，`,
+    );
     if (
       EraChara.get(cid).talent.masochist === 1 ||
       EraChara.get(cid).talent.lewd === 1
     ) {
-      era.print(`${name}十分兴奋，用嘴巴接饮着小便，`);
-      await era.waitAnyKey();
-      era.print(`${name}沾满了尿，带着恍惚的表情，腿间不停地流出爱液。`);
-      await era.waitAnyKey();
+      await era.printAndWait(`${name}十分兴奋，用嘴巴接饮着小便，`);
+      await era.printAndWait(
+        `${name}沾满了尿，带着恍惚的表情，腿间不停地流出爱液。`,
+      );
       await osioski_koujo(cid, result);
-      era.print(`苦痛点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`苦痛点数+${local11}`);
       EraChara.get(cid).jewel.pain += local11;
-      era.print(`欲情点数+${local10}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`欲情点数+${local10}`);
       EraChara.get(cid).jewel.lust += local10;
-      era.print(`屈服点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`屈服点数+${local11}`);
       EraChara.get(cid).jewel.submission += local11;
     } else {
-      era.print(
+      await era.printAndWait(
         `${name}悲伤地哭喊着，但是使用者仍然毫不留情地把小便淋在她的脸上，`,
       );
-      await era.waitAnyKey();
-      era.print(`结果，${name}全身沾满小便，带着绝望的表情不断呓语着。`);
-      await era.waitAnyKey();
+      await era.printAndWait(
+        `结果，${name}全身沾满小便，带着绝望的表情不断呓语着。`,
+      );
       await osioski_koujo(cid, result);
-      era.print(`苦痛点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`苦痛点数+${local11}`);
       EraChara.get(cid).jewel.pain += local11;
-      era.print(`屈服点数+${local11}`);
-      await era.waitAnyKey();
+      await era.printAndWait(`屈服点数+${local11}`);
       EraChara.get(cid).jewel.submission += local11;
     }
   } else if (result === 6) {
     // 打扫厕所刑
-    era.print(`${name}的处罚是打扫厕所，`);
-    await era.waitAnyKey();
-    era.print(`${name}一脸不满地把厕所打扫干净了。`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${name}的处罚是打扫厕所，`);
+    await era.printAndWait(`${name}一脸不满地把厕所打扫干净了。`);
     await osioski_koujo(cid, result);
-    era.print(`屈服点数+${local11}`);
-    await era.waitAnyKey();
+    await era.printAndWait(`屈服点数+${local11}`);
     EraChara.get(cid).jewel.submission += local11;
   } else if (result === 7) {
     // 不给吃饭刑
-    era.print(`${name}的处罚是不给饭食，`);
-    await era.waitAnyKey();
-    era.print(`${name}的肚子，发出咕咕的叫声。`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${name}的处罚是不给饭食，`);
+    await era.printAndWait(`${name}的肚子，发出咕咕的叫声。`);
     await osioski_koujo(cid, result);
-    era.print(`屈服点数+${local11}`);
-    await era.waitAnyKey();
+    await era.printAndWait(`屈服点数+${local11}`);
     EraChara.get(cid).jewel.submission += local11;
   } else if (result === 8) {
     // 媚药放置刑
-    era.print(`将${name}的身体固定住，注射了几乎是危险剂量的强力媚药，`);
-    await era.waitAnyKey();
-    era.print('药效马上就发作了，全身都成了敏感带，令人发狂地痒了起来。');
-    await era.waitAnyKey();
-    era.print('让魔族的年轻百合女在旁边待机，桌上放了各种各样的淫具，');
-    await era.waitAnyKey();
-    era.print(
+    await era.printAndWait(
+      `将${name}的身体固定住，注射了几乎是危险剂量的强力媚药，`,
+    );
+    await era.printAndWait(
+      '药效马上就发作了，全身都成了敏感带，令人发狂地痒了起来。',
+    );
+    await era.printAndWait(
+      '让魔族的年轻百合女在旁边待机，桌上放了各种各样的淫具，',
+    );
+    await era.printAndWait(
       `对女孩下了命令，不时地让${name}舒服一下免得发疯，但是要做好高潮管理，`,
     );
-    await era.waitAnyKey();
-    era.print(
+    await era.printAndWait(
       `${name}不断说出各种淫荡和屈辱的话语，乞求着凌辱，旁边的女孩却一副冷淡的表情不为所动。`,
     );
-    await era.waitAnyKey();
-    era.print(`听着${name}拼命哭喊的声音，你走出了房间。`);
-    await era.waitAnyKey();
+    await era.printAndWait(`听着${name}拼命哭喊的声音，你走出了房间。`);
     await osioski_koujo(cid, result);
-    era.print(`苦痛点数+${local11}`);
-    await era.waitAnyKey();
+    await era.printAndWait(`苦痛点数+${local11}`);
     EraChara.get(cid).jewel.pain += local11;
-    era.print(`欲情点数+${local10}`);
-    await era.waitAnyKey();
+    await era.printAndWait(`欲情点数+${local10}`);
     EraChara.get(cid).jewel.lust += local10;
-    era.print(`屈服点数+${local11}`);
-    await era.waitAnyKey();
+    await era.printAndWait(`屈服点数+${local11}`);
     EraChara.get(cid).jewel.submission += local11;
-    era.print('药物经验+10');
-    await era.waitAnyKey();
+    await era.printAndWait('药物经验+10');
     EraChara.get(cid).exp.drug_exp += 10;
   }
   // ELSEIF RESULT == 9 是死分支（输入循环拦回 >= 9，文件头），

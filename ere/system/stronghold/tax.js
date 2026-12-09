@@ -130,13 +130,13 @@ async function tax_get() {
     return 0;
   }
 
-  era.print('今天宜收税，宜鬼畜，宜调教，宜激烈做爱；忌纯爱，忌良心发现……');
-  await era.waitAnyKey();
+  await era.printAndWait(
+    '今天宜收税，宜鬼畜，宜调教，宜激烈做爱；忌纯爱，忌良心发现……',
+  );
   era.drawLine(); // DRAWLINE / PRINTL×3 / WAIT
   era.print('');
   era.print('- - - 收税 - - -');
-  era.print('');
-  await era.waitAnyKey();
+  await era.printAndWait('');
 
   // TAX:0 = 0（合计，四段累加）
   let total = 0;
@@ -158,8 +158,7 @@ async function tax_get() {
   }
 
   era.print(''); // PRINTL + PRINTFORMW 合计
-  era.print(`来自魔界的支援 ${total}`);
-  await era.waitAnyKey();
+  await era.printAndWait(`来自魔界的支援 ${total}`);
 
   // 土地税（TAX:1）
   let land_tax = 0; // TAX:1 = 0
@@ -203,8 +202,7 @@ async function tax_get() {
   land_tax += dungeon_tax;
 
   era.print(''); // PRINTL + PRINTFORMW 合计
-  era.print(`合计 ${land_tax}`);
-  await era.waitAnyKey();
+  await era.printAndWait(`合计 ${land_tax}`);
   total += land_tax; // TAX:0 += TAX:1
 
   // 肉便器税（TAX:2）
@@ -246,8 +244,7 @@ async function tax_get() {
   }
 
   era.print(''); // PRINTL + PRINTFORMW 合计
-  era.print(`合计 ${toilet_tax}`);
-  await era.waitAnyKey();
+  await era.printAndWait(`合计 ${toilet_tax}`);
   total += toilet_tax; // TAX:0 += TAX:2
 
   // 魔王特別税（TAX:3）：按 FLAG:9 的百分比加成，收完清零。
@@ -259,8 +256,7 @@ async function tax_get() {
     (total * (era_flag.tax_surcharge + 100)) / 100,
   );
   surcharge_tax -= total;
-  era.print(`合计 ${surcharge_tax}`);
-  await era.waitAnyKey();
+  await era.printAndWait(`合计 ${surcharge_tax}`);
   total += surcharge_tax; // TAX:0 += TAX:3
   era_flag.tax_surcharge = 0; // FLAG:9 = 0
 
@@ -277,8 +273,7 @@ async function tax_get() {
     total = Math.trunc((total * (10 + level)) / 10);
   }
 
-  era.print(`合计税收 ${total}`);
-  await era.waitAnyKey();
+  await era.printAndWait(`合计税收 ${total}`);
   era_flag.money += total; // MONEY += TAX:0
   era_exflag.legit_money += total; // EX_FLAG:4444 += TAX:0
 

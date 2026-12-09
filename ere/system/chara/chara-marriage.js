@@ -679,8 +679,7 @@ function marriage_dog(arg) {
 async function marriage_you(arg) {
   const name = chara_name(arg);
   era.print(`${name}和你结婚了。`);
-  era.print(`从今以后，${name}就是魔王的妃子之一了，魔王妃千岁！`);
-  await era.waitAnyKey();
+  await era.printAndWait(`从今以后，${name}就是魔王的妃子之一了，魔王妃千岁！`);
   return 0;
 }
 
@@ -694,8 +693,9 @@ async function marriage_lovers(arg) {
   const lover = EraChara.get(arg).cflag.get(606) || 0;
   era.print(`${name}被允许与信赖的恋人结婚了`);
   era.print(`从此以后${name}和`);
-  era.print(`${LOVER_NAMES.get(lover) ?? ''}可以共同过上幸福生活了……`);
-  await era.waitAnyKey();
+  await era.printAndWait(
+    `${LOVER_NAMES.get(lover) ?? ''}可以共同过上幸福生活了……`,
+  );
   return 0;
 }
 
@@ -709,8 +709,7 @@ async function slave_marriage(arg, partner) {
   const name = chara_name(arg);
   const other = chara_name(partner);
   era.print(`${name}和${other}结婚了。`);
-  era.print(`从今往后${name}和${other}将携手白头……`);
-  await era.waitAnyKey();
+  await era.printAndWait(`从今往后${name}和${other}将携手白头……`);
   return 0;
 }
 

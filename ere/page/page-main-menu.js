@@ -544,8 +544,7 @@ async function run_train() {
   }
   // 育儿室判定：CFLAG:MASTER:1 == 10 → 打印报文后返回
   if ((EraChara.get(0).cflag.get(1) || 0) === 10) {
-    era.print('育儿室中的你不能进行调教……'); // 魔王呼名恒为「你」
-    await era.waitAnyKey(); // 报文后等一键
+    await era.printAndWait('育儿室中的你不能进行调教……'); // 报文后等一键 // 魔王呼名恒为「你」
     return undefined;
   }
   // TARGET >= 1 且 TARGET != ASSI → BEGIN TRAIN（接通：转场目标逐层
@@ -564,8 +563,7 @@ async function run_summon() {
     await monster_shop();
     return;
   }
-  era.print('奴隶太多了！'); // 打印后等一键
-  await era.waitAnyKey();
+  await era.printAndWait('奴隶太多了！'); // 打印后等一键
 }
 
 /**

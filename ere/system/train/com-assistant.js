@@ -181,8 +181,7 @@ function dirty_score({
 
 async function finish_judge(parts, state, threshold) {
   judge_tail(parts, state.a, threshold);
-  era.print(parts.join(''));
-  await era.waitAnyKey();
+  await era.printAndWait(parts.join(''));
   return state.a >= threshold;
 }
 

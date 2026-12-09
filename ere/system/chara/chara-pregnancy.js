@@ -382,8 +382,7 @@ async function n_change_status(cid, rand = default_rand) {
   n_breast_grow(cid, rand);
   era.print(`由于怀孕，${chara_name(cid)}的胸部而变大了。`);
   if (!(EraChara.get(cid).talent.get(130) || 0)) {
-    era.print(`${chara_name(cid)}开始分泌母乳了。`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${chara_name(cid)}开始分泌母乳了。`);
     EraChara.get(cid).talent.set(130, 1);
   }
 
@@ -396,8 +395,7 @@ async function n_change_status(cid, rand = default_rand) {
   } else if (!(EraChara.get(cid).talent.get(9) || 0)) {
     era.print(`${chara_name(cid)}呆如木鸡，`);
     era.print(`${chara_name(cid)}的心中，有什么东西坏掉了……`);
-    era.print(`${chara_name(cid)}的精神【${talent_name(9)}】了。`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${chara_name(cid)}的精神【${talent_name(9)}】了。`);
     if (love) {
       era.print(`${chara_name(cid)}失去了【${talent_name(85)}】。`);
       EraChara.get(cid).talent.set(85, 0);
@@ -498,8 +496,9 @@ async function ninsin_aware(cid, rand = default_rand) {
 async function ninsin_reach_term(cid, rand = default_rand) {
   era.print(`${chara_name(cid)}快要临盘了……`);
   if ((EraChara.get(cid).cflag.get(1) || 0) === 9) {
-    era.print(`为了准备生产，${chara_name(cid)}被移动到了狂王的育儿室。`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `为了准备生产，${chara_name(cid)}被移动到了狂王的育儿室。`,
+    );
     era.drawLine();
     return 0;
   }
@@ -695,17 +694,15 @@ async function child_care_change_nurse(cid, rand = default_rand) {
     );
   const broken = EraChara.get(cid).talent.get(9) || 0;
   if (!eligible.length) {
-    era.print(
+    await era.printAndWait(
       `${broken ? '崩坏了的' : '现在的'}${chara_name(cid)}不能照顾孩子。找不到照看孩子的人，${chara_name(0)}不得已将孩子遗弃了。`,
     );
-    await era.waitAnyKey();
     n_reset_status(cid, rand);
     return 0;
   }
-  era.print(
+  await era.printAndWait(
     `${broken ? '崩坏了的' : '现在的'}${chara_name(cid)}不能照顾孩子。要把孩子交给谁来照顾？`,
   );
-  await era.waitAnyKey();
   era.drawLine();
   for (const [index, id] of eligible.entries()) {
     era.printButton(chara_name(id), index);
@@ -721,8 +718,7 @@ async function child_care_change_nurse(cid, rand = default_rand) {
     await era.clear(1);
   }
   if (selected === abandon) {
-    era.print(`${chara_name(0)}不得已将孩子遗弃了。`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${chara_name(0)}不得已将孩子遗弃了。`);
   } else {
     selected = eligible[selected];
     EraChara.get(selected).cflag.set(
@@ -852,8 +848,7 @@ async function ninsin_reach_day(cid, rand = default_rand) {
     !(EraChara.get(0).talent.get(156) || 0) &&
     (EraChara.get(0).talent.get(122) || 0)
   ) {
-    era.print(`${chara_name(0)}的【${talent_name(156)}】觉醒了。`);
-    await era.waitAnyKey();
+    await era.printAndWait(`${chara_name(0)}的【${talent_name(156)}】觉醒了。`);
     EraChara.get(0).talent.set(156, 1);
   }
   EraChara.get(cid).talent.set(153, 0);

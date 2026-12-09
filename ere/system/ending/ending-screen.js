@@ -118,8 +118,7 @@ async function ending_1() {
   // FLAG:82 = 1（人间界已陷落）——「演出已出现」的判断条件
   era_flag.human_realm_fallen = 1;
   // PRINTW *人类皇族公主菲娅，被你抓获了*
-  era.print('*人类皇族公主菲娅，被你抓获了*');
-  await era.waitAnyKey();
+  await era.printAndWait('*人类皇族公主菲娅，被你抓获了*');
   return 0;
 }
 
@@ -156,8 +155,9 @@ async function ending_2() {
   // 在尾跳转之后不可达，故触发时恒为踏破第 9 层的队长
   // 本人（对现状的观察，不是把判断条件改写成队长的依据）
   const target_name = era.get(`callname:${era_flag.target}:-1`) ?? '';
-  era.print(`*勇者${target_name}封印了魔王，被后人歌颂为传说中的勇者*`);
-  await era.waitAnyKey(); // PRINTFORMW 的读键
+  await era.printAndWait(
+    `*勇者${target_name}封印了魔王，被后人歌颂为传说中的勇者*`,
+  ); // PRINTFORMW 的读键
 
   // PRINTL（两个尾随半角空格的行——与 ending_1 的纯空 PRINTL 不同，
   // 逐字保留
@@ -266,8 +266,7 @@ async function char_gift(arg, rand = default_rand) {
       era.print(`${head}${chara_name(no_chara)}${tail}`);
       era.drawLine({ isSolid: true });
       // 贡品播报与 PRINTW（空行 + 读键）
-      era.print('');
-      await era.waitAnyKey();
+      await era.printAndWait('');
       // show_chara_info(a, -2)（真身）
       await show_chara_info(a, -2);
       // 询问
@@ -395,8 +394,7 @@ async function char_gift(arg, rand = default_rand) {
     era.drawLine({ isSolid: true });
     era.print(`${race}挑选少女${chara_name(a)}作为贡品………`);
     era.drawLine({ isSolid: true });
-    era.print(''); // PRINTW（定人选播报）
-    await era.waitAnyKey();
+    await era.printAndWait(''); // PRINTW（定人选播报）
     // show_chara_info(a, -2)（同上，真身）
     await show_chara_info(a, -2);
     // 询问（纯文本选项 → 按钮）
@@ -441,8 +439,7 @@ async function ending_3(rand) {
   era.print('｜　　　　　　　　魔王终于征服了精灵族的领域　　　　　　　　｜');
   era.print('｜　　　　于是，魔王向精灵族的长老提出了这样的要求　　　　　｜');
   era.print('｜　　　　　　　　要求献上秘藏的精灵族圣女　　　　　　　　　｜');
-  era.print('└─────────────────────────────┘');
-  await era.waitAnyKey();
+  await era.printAndWait('└─────────────────────────────┘');
   era.drawLine();
   // FLAG:87 的 1 → 2 状态机（置位是防重复触发的判断条件）与 return 0
   era_flag.elf_realm_conquered = 1;
@@ -465,8 +462,7 @@ async function ending_4(rand) {
   era.print('｜　　　　　　　　　魔王终于征服了龙族的山脉　　　　　　　　｜');
   era.print('｜　　　　　于是，魔王向龙族的长老提出了这样的要求　　　　　｜');
   era.print('｜　　　　　　　要求献上有着最悠久血统的龙族公主　　　　　　｜');
-  era.print('└─────────────────────────────┘');
-  await era.waitAnyKey();
+  await era.printAndWait('└─────────────────────────────┘');
   era.drawLine();
   // FLAG:89 的 1 → 2 与 return 0（char_gift(5)：龙族公主·角色 32）
   era_flag.dragon_realm_conquered = 1;
@@ -489,8 +485,7 @@ async function ending_5(rand) {
   era.print('｜　　　　　　　　　　魔王终于征服了天界　　　　　　　　　　｜');
   era.print('｜　　　　　　　　于是，魔王向天界提出了要求　　　　　　　　｜');
   era.print('｜　　　　　　　命令献上被选为下一代主神的天使　　　　　　　｜');
-  era.print('└─────────────────────────────┘');
-  await era.waitAnyKey();
+  await era.printAndWait('└─────────────────────────────┘');
   era.drawLine();
   // FLAG:91 的 1 → 2 与 return 0（char_gift(6)：下任主神·角色 33）
   era_flag.heaven_conquered = 1;
@@ -534,8 +529,7 @@ async function ending_n() {
   ];
   for (const [i, line] of lines.entries()) {
     if (line !== '') {
-      era.print(line);
-      await era.waitAnyKey();
+      await era.printAndWait(line);
     } else {
       era.print(line); // 空行：PRINTFORML（不读键）
     }
@@ -583,8 +577,7 @@ async function ending_input(arg) {
         // 每日结算 → 主循环
         return begin(STATE.TITLE);
       } else if (result === 2) {
-        era.print('魔王的传说，还将继续......');
-        await era.waitAnyKey();
+        await era.printAndWait('魔王的传说，还将继续......');
       } else {
         handled = false; // 无效输入，重问
       }
@@ -593,38 +586,31 @@ async function ending_input(arg) {
       if (result === 1) {
         // 两个 SIF 各护一行 PRINTW
         if (era_exflag.route_35 === 3) {
-          era.print('菲娅公主线start~');
-          await era.waitAnyKey();
+          await era.printAndWait('菲娅公主线start~');
         }
         if (era_exflag.route_35 === 13) {
-          era.print('菲娅魔女线start~');
-          await era.waitAnyKey();
+          await era.printAndWait('菲娅魔女线start~');
         }
         era_exflag.route_35 = era_exflag.route_35 + 100;
         era_exflag.first_run_deadline = era_exflag.first_run_deadline + 2;
       } else if (result === 2) {
-        era.print('嘛...那祝你其他线好运咯');
-        await era.waitAnyKey();
+        await era.printAndWait('嘛...那祝你其他线好运咯');
         era_exflag.route_35 = era_exflag.route_35 + 100;
       } else if (result === 3) {
-        era.print('嗯，那就给你先存个档，明天再问吧');
-        await era.waitAnyKey();
+        await era.printAndWait('嗯，那就给你先存个档，明天再问吧');
       } else {
         handled = false; // 无效输入，重问
       }
     } else if (local === 16) {
       // 双飞 end（未完成内容：两个选项都只写 2805）
       if (result === 1) {
-        era.print('此处剧情尚未做好');
-        await era.waitAnyKey();
+        await era.printAndWait('此处剧情尚未做好');
         era_exflag.route_17 = era_exflag.route_17 + 100; // EX_FLAG:2805
       } else if (result === 2) {
-        era.print('你跳过了本故事线');
-        await era.waitAnyKey();
+        await era.printAndWait('你跳过了本故事线');
         era_exflag.route_17 = era_exflag.route_17 + 100;
       } else if (result === 3) {
-        era.print('好的，明天见');
-        await era.waitAnyKey();
+        await era.printAndWait('好的，明天见');
       } else {
         handled = false; // 无效输入，重问
       }
@@ -695,8 +681,7 @@ async function inconseq_select(arg) {
   };
   for (const line of texts[result] ?? []) {
     // 每条 PRINTFORMW：打印 + 读键
-    era.print(line);
-    await era.waitAnyKey();
+    await era.printAndWait(line);
   }
 }
 
@@ -723,8 +708,7 @@ async function end10_55() {
     '战斗、一触即发。',
   ];
   for (const line of lines) {
-    era.print(line);
-    await era.waitAnyKey();
+    await era.printAndWait(line);
   }
   // EX_FLAG:2810 += 5（嘉德线的天神宫段进度）
   era_exflag.route_33 = era_exflag.route_33 + 5;

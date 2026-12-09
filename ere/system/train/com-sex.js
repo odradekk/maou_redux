@@ -558,10 +558,9 @@ function check_reverse_sex(com_context, player_virgin_penalty) {
     if (player_virgin_penalty && tal(player, 0)) {
       emit(add_label_check(parts, state, '对方是处女', -15));
     }
-    era.print(
+    await era.printAndWait(
       ` = ${state.a}${state.a < 40 ? ' < ' : state.a === 40 ? ' = ' : ' > '}实行值40`,
     );
-    await era.waitAnyKey();
     return state.a >= 40 ? 1 : 0;
   });
 }

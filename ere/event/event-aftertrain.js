@@ -110,57 +110,52 @@ async function charadead_check() {
         (successor === era_flag.player || successor === era_flag.assi)
       ) {
         // 分支一：候补是调教者或助手（旁观的旧身体）
-        era.print('你猛的醒了过来、看见了倒在了自己身旁的原本属于自己的身体');
-        await era.waitAnyKey();
-        era.print('你似乎明白了什么……');
-        await era.waitAnyKey();
-        era.print(`从一旁的巨大镜子中映出的是${successor_name}的身影……`);
-        await era.waitAnyKey();
-        era.print(`「果然…${self_call(successor)}……死了呢」`);
-        await era.waitAnyKey();
+        await era.printAndWait(
+          '你猛的醒了过来、看见了倒在了自己身旁的原本属于自己的身体',
+        );
+        await era.printAndWait('你似乎明白了什么……');
+        await era.printAndWait(
+          `从一旁的巨大镜子中映出的是${successor_name}的身影……`,
+        );
+        await era.printAndWait(`「果然…${self_call(successor)}……死了呢」`);
       } else if (
         successor !== get_chara(17) &&
         successor !== era_flag.player &&
         successor !== era_flag.assi
       ) {
         // 分支二：候补另有其人（似曾相识的房间）
-        era.print('你猛的醒了过来、看着这似曾相识的房间……');
-        await era.waitAnyKey();
-        era.print('你似乎明白了什么……');
-        await era.waitAnyKey();
-        era.print(`从一旁的镜子中映出的是${successor_name}的身影……`);
-        await era.waitAnyKey();
-        era.print(`「果然…${self_call(successor)}……死了呢」`);
-        await era.waitAnyKey();
+        await era.printAndWait('你猛的醒了过来、看着这似曾相识的房间……');
+        await era.printAndWait('你似乎明白了什么……');
+        await era.printAndWait(
+          `从一旁的镜子中映出的是${successor_name}的身影……`,
+        );
+        await era.printAndWait(`「果然…${self_call(successor)}……死了呢」`);
       } else if (
         successor === get_chara(17) &&
         (successor === era_flag.player || successor === era_flag.assi)
       ) {
         // 分支三：候补是 17 号且在身旁
-        era.print(`${successor_name}看着倒在眼前的东西……`);
-        await era.waitAnyKey();
-        era.print('心中有些怅然若失……');
-        await era.waitAnyKey();
-        era.print(
+        await era.printAndWait(`${successor_name}看着倒在眼前的东西……`);
+        await era.printAndWait('心中有些怅然若失……');
+        await era.printAndWait(
           `但很快、${successor_name}似乎感受到了什么似的、眼中闪过了一丝光芒`,
         );
-        await era.waitAnyKey();
-        era.print(`==============${successor_name}成为魔王了==============`);
-        await era.waitAnyKey();
+        await era.printAndWait(
+          `==============${successor_name}成为魔王了==============`,
+        );
       } else if (
         successor === get_chara(17) &&
         (successor !== era_flag.player || successor !== era_flag.assi)
       ) {
         // 分支四：候补是 17 号且不在身旁（|| 写法——17 号已在前
         // 一支被 (==PLAYER || ==ASSI) 挡过，这里的 OR 与 AND 同效
-        era.print(`${successor_name}突然像丢了魂似的瘫坐在地上……`);
-        await era.waitAnyKey();
-        era.print(
+        await era.printAndWait(`${successor_name}突然像丢了魂似的瘫坐在地上……`);
+        await era.printAndWait(
           `但很快、${successor_name}似乎感受到了什么似的、眼中闪过了一丝光芒`,
         );
-        await era.waitAnyKey();
-        era.print(`==============${successor_name}成为魔王了==============`);
-        await era.waitAnyKey();
+        await era.printAndWait(
+          `==============${successor_name}成为魔王了==============`,
+        );
       }
     }
   }
@@ -190,8 +185,9 @@ async function charadead_check() {
 
   // 殺した人数が3人以上で、【威圧感】が付く（TALENT:93）
   if (era_flag.kill_count >= 3 && !EraChara.get(0).talent.get(93)) {
-    era.print(`${chara_name(0)}掌握了【${era.get('talentname:93') ?? ''}】。`);
-    await era.waitAnyKey(); // 等待确认
+    await era.printAndWait(
+      `${chara_name(0)}掌握了【${era.get('talentname:93') ?? ''}】。`,
+    ); // 等待确认
     EraChara.get(0).talent.set(93, 1);
   }
 
@@ -282,8 +278,7 @@ async function aftertrain_sex_check() {
   era.print(`性交经验＋${s}`);
   era.print(`快V点数＋${s * 200}`);
   era.print(`恭顺点数＋${s * 100}`);
-  era.print(`欲情点数＋${s * 250}`);
-  await era.waitAnyKey();
+  await era.printAndWait(`欲情点数＋${s * 250}`);
 
   EraChara.get(target).exp.set(0, EraChara.get(target).exp.get(0) + s);
   EraChara.get(target).exp.set(5, EraChara.get(target).exp.get(5) + s);
@@ -293,10 +288,10 @@ async function aftertrain_sex_check() {
 
   const abl10 = EraChara.get(target).abl.get(10) || 0; // 顺从
   if (abl10 + abl2 + abl16 >= 13) {
-    era.print(`${target_name}在依依不舍地拉着${master_name}的袖子，`);
-    await era.waitAnyKey();
-    era.print(`但${master_name}抖开了那只手，离开房间。`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `${target_name}在依依不舍地拉着${master_name}的袖子，`,
+    );
+    await era.printAndWait(`但${master_name}抖开了那只手，离开房间。`);
   }
 
   return 1;
@@ -370,8 +365,7 @@ async function aftertrain_analsex_check() {
   era.print(`性交经验＋${s}`);
   era.print(`快A点数＋${s * 200}`);
   era.print(`恭顺点数＋${s * 100}`);
-  era.print(`欲情点数＋${s * 250}`);
-  await era.waitAnyKey();
+  await era.printAndWait(`欲情点数＋${s * 250}`);
 
   EraChara.get(target).exp.set(1, EraChara.get(target).exp.get(1) + s);
   EraChara.get(target).exp.set(5, EraChara.get(target).exp.get(5) + s);
@@ -381,10 +375,10 @@ async function aftertrain_analsex_check() {
 
   const abl10 = EraChara.get(target).abl.get(10) || 0;
   if (abl10 + abl3 + abl16 >= 13) {
-    era.print(`${target_name}在依依不舍地拉着${master_name}的袖子，`);
-    await era.waitAnyKey();
-    era.print(`但${master_name}抖开了那只手，离开房间…`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `${target_name}在依依不舍地拉着${master_name}的袖子，`,
+    );
+    await era.printAndWait(`但${master_name}抖开了那只手，离开房间…`);
   }
 
   return 1;
@@ -481,8 +475,9 @@ async function aftertrain_lesbiansex_check(sex_result = 0) {
   } else {
     era.print('调教结束之后，');
   }
-  era.print(`${target_name}和${assi_name}好像又百合PLAY了${n}回。`);
-  await era.waitAnyKey();
+  await era.printAndWait(
+    `${target_name}和${assi_name}好像又百合PLAY了${n}回。`,
+  );
 
   // TFLAG:13 = 2; CALL SELF_KOJO（百合回数作为显式参数）
   era_tflag.set(13, 2);
@@ -686,8 +681,7 @@ async function aftertrain_masturbation_check(
     era.print(`快C点数＋${a * 500}`);
   }
   era.print(`恭顺点数＋${a * 100}`);
-  era.print(`欲情点数＋${a * 250}`);
-  await era.waitAnyKey();
+  await era.printAndWait(`欲情点数＋${a * 250}`);
 
   EraChara.get(target).jewel.add(0, a * 500);
   EraChara.get(target).jewel.add(4, a * 100);
@@ -702,17 +696,18 @@ async function aftertrain_masturbation_check(
   }
 
   if ((abl10 >= 5 || abl11 >= 5) && q === 0) {
-    era.print(`无论自慰了多少次，也无法填满对${master_name}的欲望。`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `无论自慰了多少次，也无法填满对${master_name}的欲望。`,
+    );
   } else if (
     (abl11 >= 5 || (EraChara.get(target).abl.get(33) || 0) >= 3) &&
     q === 1
   ) {
-    era.print(`无论自慰了多少次，也无法填满对${assi_name}的欲望。`);
-    await era.waitAnyKey();
+    await era.printAndWait(
+      `无论自慰了多少次，也无法填满对${assi_name}的欲望。`,
+    );
   } else if ((abl11 >= 5 || abl39 >= 3) && q === 2) {
-    era.print('无论自慰了多少次，也无法填满对兽交的欲望。');
-    await era.waitAnyKey();
+    await era.printAndWait('无论自慰了多少次，也无法填满对兽交的欲望。');
   }
 
   return 1;
@@ -804,8 +799,7 @@ async function aftertrain_beastsex_check() {
 
   era.print(`快V点数＋${b * 200}`);
   era.print(`屈服点数＋${b * 300}`);
-  era.print(`耻情点数＋${b * 200}`);
-  await era.waitAnyKey();
+  await era.printAndWait(`耻情点数＋${b * 200}`);
 
   EraChara.get(target).jewel.add(1, b * 200);
   EraChara.get(target).jewel.add(6, b * 300);
