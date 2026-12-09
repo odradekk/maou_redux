@@ -414,7 +414,6 @@ function print_arr_group(arr, val, idx) {
     });
   }
   flush();
-  era.setColor(''); // RESETCOLOR（字符色复位）
   // 的 PRINTL 只结束最后一格行（行首 PRINTV "  " 起头、按钮逐格
   // 续拼），不产生空行——ere 的 printMultiColumns 自成一行。空表或
   // 早退时旧写法剩下的是一条两空格行（本文件不搬运行首缩进，见文件头），ere

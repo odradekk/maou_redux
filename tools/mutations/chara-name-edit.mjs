@@ -6,7 +6,7 @@
 // M7821 原在 chara.mjs（目标是 chara-family.js 里的 nid_get_type），#384 把该函数
 // 收拢到 chara-name.js，条目随真身搬入本分片。
 
-export const COUNT = 75; // #724 返工 +3（M14512/M14513 出口等键删除、M14521 条件等键改无条件） // #384 建表 60 条（M7976-M8035）；#384 返工 +11 条（M8276-M8286，检查型用例与 PAIRS 表的补钉）；#567 +1（M11832，改名输入的空输入语义）；#653 -1（M7987 随 nid_findcharas 删除）；#653 +1（M13261：nid_get_type 3000 和名分支的修复检查）
+export const COUNT = 73; // #843 -2（M8015/M8281 随按钮染色无效删除——引擎按钮不消费全局默认色，改为 config.color 才有效，本票不改可见输出所以删） // #724 返工 +3（M14512/M14513 出口等键删除、M14521 条件等键改无条件） // #384 建表 60 条（M7976-M8035）；#384 返工 +11 条（M8276-M8286，检查型用例与 PAIRS 表的补钉）；#567 +1（M11832，改名输入的空输入语义）；#653 -1（M7987 随 nid_findcharas 删除）；#653 +1（M13261：nid_get_type 3000 和名分支的修复检查）
 
 export default [
   {
@@ -311,14 +311,6 @@ export default [
     must_mention: '侵攻中的勇者整条按钮不渲染',
   },
   {
-    desc: 'M8015 染灰的颜色值改错',
-    file: 'ere/system/chara/chara-name-edit.js',
-    find: "    era.setColor('#646464');",
-    replace: "    era.setColor('#656565');",
-    tests: ['chara-name-edit'],
-    must_mention: '染灰',
-  },
-  {
     desc: 'M8016 改名输入的长度阈值 16 改 8（八字就拒）',
     file: 'ere/system/chara/chara-name-edit.js',
     find: '    if (strlens(input) > 16) {',
@@ -541,14 +533,6 @@ export default [
       '  const able = check_able_to_name_edit(arg);\n  if (able !== 0) {',
     tests: ['chara-name-edit'],
     must_mention: '输入循环入口',
-  },
-  {
-    desc: 'M8281 show_button 的魔王档例外被拆（魔王按钮被染灰）',
-    file: 'ere/system/chara/chara-name-edit.js',
-    find: '  if (able !== 0 && able !== NAME_EDIT_KING) {\n    // 奴隷で実行不可なら灰色にする',
-    replace: '  if (able !== 0) {\n    // 奴隷で実行不可なら灰色にする',
-    tests: ['chara-name-edit'],
-    must_mention: '魔王档不进染灰支',
   },
   {
     desc: 'M8282 零长输入的判断条件 strlens(input) > 0 改成恒真（空输入也写名）',

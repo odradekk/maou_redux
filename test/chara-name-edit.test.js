@@ -34,11 +34,11 @@ function texts(fixture) {
 }
 
 /**
- * 染灰断言只能落在 setColor 调用序列上。夹具记录这条调用，但**不把颜色
- * 带进按钮**（data/research/fixture-engine-gap.md 的观察面限制）；
- * `button.color` 只反映显式传的 `config.color`，本模块从不传，于是
- * `assert.equal(button.color, undefined)` 对任何输入都成立——那是一句
- * 验不出东西的断言（#384 返工）。
+ * 按钮着色只看 `config.color`。引擎渲染层的按钮取色（app.vue 的
+ * getButtonObject）不读全局默认色，全局默认色只作用于文本行/文本格
+ * （getTextObject 的 `safeUndefinedCheck(data.config.color, defaultSetting.color)`）。
+ * 因此原来的 `era.setColor('#646464')` 从未把按钮染灰，#843 删除后玩家可见
+ * 输出不变；这里断言的是「不再调用 setColor、按钮也不带 config.color」。
  */
 function color_calls(fixture) {
   return fixture.calls
@@ -81,11 +81,8 @@ test('show_button_name_edit：可改名时渲染「改名」按钮，正文不�
   assert.equal(button.accelerator, 0, 'NUM 作加速键');
   // 引擎渲染层拼 `[0] ` 并把全角空格折成半角；正文里我们自己没写前缀
   assert.equal(button.rendered, '[0] 改名 ');
-  assert.deepEqual(
-    color_calls(fixture),
-    [''],
-    '可改名时不染灰（只有末尾复位默认色的那一次空参）',
-  );
+  assert.deepEqual(color_calls(fixture), [], '不改全局默认色');
+  assert.equal(button.color, undefined, '按钮不带 config.color');
 });
 
 test('show_button_name_edit：reset 非零渲染「还原名字」', () => {
@@ -105,31 +102,27 @@ test('show_button_name_edit：侵攻中的勇者整条按钮不渲染', () => {
   assert.deepEqual(buttons(fixture), [], '状态 2 → 直接返回 0');
 });
 
-test('show_button_name_edit：奴隷不可改名时染灰并在按钮后复原默认色', () => {
+test('show_button_name_edit：奴隷不可改名时仍渲染按钮，不着色也不动全局默认色', () => {
   for (const state of [7, 1, 4]) {
     const fixture = create_era_fixture();
     add_chara(fixture, 3);
     fixture.store.set('cflag:3:1', state);
     const { show_button_name_edit } = load(fixture);
     show_button_name_edit(0, 3);
+    const [button] = buttons(fixture);
+    assert.equal(button.rendered, '[0] 改名 ', `状态 ${state} 仍渲染按钮`);
+    // 引擎的按钮取色只读 config.color，全局默认色到不了按钮上：原来的
+    // setColor('#646464') 其实从未生效，#843 按实测行为删除。
+    assert.deepEqual(color_calls(fixture), [], `状态 ${state}：不改全局默认色`);
     assert.equal(
-      buttons(fixture)[0].rendered,
-      '[0] 改名 ',
-      `状态 ${state} 仍渲染按钮`,
-    );
-    // 染灰即 era.setColor('#646464')、复原即末尾的 era.setColor('') 空参
-    // （SDK「Set default text color」）。**染色本身在夹具里不可见**：
-    // 夹具只记录 setColor 调用、不模拟「后续输出被染」的状态（见 color_calls
-    // 的注释），故断言的是这对调用的次序。
-    assert.deepEqual(
-      color_calls(fixture),
-      ['#646464', ''],
-      `状态 ${state} 的先染后复原`,
+      button.color,
+      undefined,
+      `状态 ${state}：按钮不带 config.color`,
     );
   }
 });
 
-test('show_button_name_edit：魔王档（返回值 1）不染灰', () => {
+test('show_button_name_edit：魔王档（返回值 1）走可改名支，渲染同一按钮', () => {
   const fixture = create_era_fixture();
   const { show_button_name_edit } = load(fixture);
   show_button_name_edit(0, 0);
@@ -138,19 +131,15 @@ test('show_button_name_edit：魔王档（返回值 1）不染灰', () => {
     '[0] 改名 ',
     '魔王走可改名档（按钮照渲染）',
   );
-  assert.deepEqual(
-    color_calls(fixture),
-    [''],
-    '魔王档不进染灰支——拆掉 able !== NAME_EDIT_KING 这一半会红',
-  );
+  assert.deepEqual(color_calls(fixture), [], '不改全局默认色');
 });
 
 // —— chara_info_name_edit ——
 
 test('chara_info_name_edit：魔王档（返回值 1）不走不可改名支，照常进改名循环', async () => {
-  // 这里的判断条件是 `able != 0 && able != 1`——魔王是**例外**，改名照做
-  // （按钮那侧只是不染灰）。拆掉 `&& able !== NAME_EDIT_KING`
-  // 这一半时，魔王会被当成不可改名：既没有「的新名字是？」也没有落名。
+  // 这里的判断条件是 `able != 0 && able != 1`——魔王是**例外**，改名照做。
+  // 拆掉 `&& able !== NAME_EDIT_KING` 这一半时，魔王会被当成不可改名：
+  // 既没有「魔王的新名字是？」也没有落名。
   const fixture = create_era_fixture();
   add_chara(fixture, 0, '魔王');
   fixture.set_inputs('新魔王名');

@@ -588,7 +588,7 @@ export default [
     find: `  era.printAndWait = async (content, config) => {
     begin_wait('printAndWait');
     const returned = push_row([
-      make_text_entry(apply_dict(content, config?.dict)),
+      make_text_entry(apply_dict(content, config?.dict), config),
     ]);
     input_rules.length = 0;
     // 内部等待在引擎里必然真等（print 刚置位 allowWait）并消费一次按键：
@@ -602,7 +602,7 @@ export default [
     replace: `  era.printAndWait = async (content, config) => {
     // 变异：内部等待不占窗口
     const returned = push_row([
-      make_text_entry(apply_dict(content, config?.dict)),
+      make_text_entry(apply_dict(content, config?.dict), config),
     ]);
     input_rules.length = 0;
     confirmed_row_count = total_rows;
@@ -660,8 +660,8 @@ export default [
   {
     desc: 'M14343 夹具不记文本格的颜色（占位灰显失去观测面）',
     file: 'test/helpers/era-fixture.js',
-    find: `      entry.color = obj.config?.color;`,
-    replace: `      // entry.color = obj.config?.color; // 变异：颜色不记录`,
+    find: `      entry.color = text_color(obj.config);`,
+    replace: `      // entry.color = text_color(obj.config); // 变异：颜色不记录`,
     tests: ['page-main-menu'],
     must_mention: '#bbbbbb',
   },

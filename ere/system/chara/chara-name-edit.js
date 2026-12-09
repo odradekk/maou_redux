@@ -97,13 +97,8 @@ function show_button_name_edit(num, arg, reset = 0) {
   if (able === NAME_EDIT_HERO) {
     return; // 侵攻中的勇者不显示按钮本身
   }
-  if (able !== 0 && able !== NAME_EDIT_KING) {
-    // 奴隷で実行不可なら灰色にする
-    era.setColor('#646464');
-  }
 
   era.printButton(reset ? '还原名字\u3000' : '改名\u3000', num);
-  era.setColor(''); // 恢复默认色
 }
 
 /**

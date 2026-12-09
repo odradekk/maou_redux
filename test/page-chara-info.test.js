@@ -1271,33 +1271,24 @@ test('卖春积极性按钮（case 18）：按下进 set_bich_level 真身', asy
 
 test('三动作按钮（#393）：[2] 转职 / [3] 魔的诱惑 / [4] 结婚×恋人设定 的渲染随状态变——表驱动', async () => {
   // 三个 show_button_* 的实参（快捷键 2/3/4 与真角色号）都在这一行接入里：
-  // 换号、换实参、染色与否都在这里露馅。
-  // [标签, 状态, 等级, 期望的三支按钮正文（按渲染顺序）, 期望的 #646464 次数]
+  // 换号、换实参都在这里露馅。
+  // 转职按钮的「不可用档染灰」在 #843 发现从未生效：引擎按钮取色只读
+  // config.color（app.vue 的 getButtonObject），全局默认色只作用于文本行/
+  // 文本格。那对 era.setColor 已删，染色次数不再是观测通道——这里钉住
+  // 「不再改全局默认色」与按钮正文两件事。
+  // [标签, 状态, 等级, 期望的三支按钮正文（按渲染顺序）]
   const table = [
-    [
-      '状态 0 + 等级 50：转职与结婚都亮着',
-      0,
-      50,
-      ['[2] 转职 ', '[4] 结婚 '],
-      0,
-    ],
-    ['状态 0 + 等级 49：转职染灰', 0, 49, ['[2] 转职 ', '[4] 结婚 '], 1],
+    ['状态 0 + 等级 50：转职与结婚都亮着', 0, 50, ['[2] 转职 ', '[4] 结婚 ']],
+    ['状态 0 + 等级 49：转职照常渲染', 0, 49, ['[2] 转职 ', '[4] 结婚 ']],
     [
       '状态 2 侵攻中的勇者：转职不渲染，诱惑与恋人设定各一个',
       2,
       50,
       ['[3] 魔的诱惑 ', '[4] 恋人设定 '],
-      0,
     ],
-    [
-      '状态 1 待机：只留灰着的转职（另两处灰来自 #384 的改名/还原名字）',
-      1,
-      50,
-      ['[2] 转职 '],
-      3,
-    ],
+    ['状态 1 待机：只留转职按钮（不可用档不着色）', 1, 50, ['[2] 转职 ']],
   ];
-  for (const [label, state, level, expected, gray] of table) {
+  for (const [label, state, level, expected] of table) {
     const fixture = create_era_fixture();
     add_chara(fixture, 0, '你');
     add_chara(fixture, 1, '甲');
@@ -1318,12 +1309,10 @@ test('三动作按钮（#393）：[2] 转职 / [3] 魔的诱惑 / [4] 结婚×�
       .map((line) => line.rendered)
       .filter((text) => /^\[[234]\]/.test(text));
     assert.deepEqual(rendered, expected, label);
-    assert.equal(
-      fixture.calls.filter(
-        (call) => call.api === 'setColor' && call.args[0] === '#646464',
-      ).length,
-      gray,
-      `${label}：灰值 setColor 次数（转职按钮的档位判定拿到的是真角色号）`,
+    assert.deepEqual(
+      fixture.calls.filter((call) => call.api === 'setColor'),
+      [],
+      `${label}：不再用全局默认色染按钮`,
     );
   }
 });

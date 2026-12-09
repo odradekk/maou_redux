@@ -242,18 +242,24 @@ async function sacrifice_flow(cid, background) {
     const dec = [0, 0, 0];
     hex_to_dec(background, dec);
     color_judgment_wor_b(dec);
-    era.setColor(`rgb(${dec[1]},${dec[2]},${dec[3]})`); // 染色
+    // 横幅两行的颜色按背景色算出来，经各次 print 的 config 携带（#843：
+    // 不再用 era.setColor 改全局默认色，中途异常也不会把颜色带出去）
+    const banner_color = `rgb(${dec[1]},${dec[2]},${dec[3]})`;
     era.setAlign('center'); // 居中
     // 横幅第一行：分割线 + ` 魔王之影 『 … 』 ` + 分割线 +
     // 尾随两个空格 + 两个换行——头一个 \n 收行，第二个是
     // 两行横幅之间的真空行（#615）
-    era.print(`${dashes()} 魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}  `);
+    era.print(
+      `${dashes()} 魔王之影 『 ${chara_name(shadow)} 』 ${dashes()}  `,
+      { color: banner_color },
+    );
     era.println(); // 第二个 \n：横幅之间的真空行
     // 横幅第二行：分割线 + `< 完 全 召 唤 >` + 分割线与尾随两个空格——
     // 三段是同一显示行（#615：此前被拆成三行）
-    era.print(`${dashes()}< 完 全 召 唤 >${dashes()}  `);
+    era.print(`${dashes()}< 完 全 召 唤 >${dashes()}  `, {
+      color: banner_color,
+    });
     era.setAlign('left'); // 左对齐
-    era.setColor(); // 复原颜色
     // 三处跨域写已随开发套件迁移改走动态访问器（属主见 #832 已删除的
     // ownership 区段表："1"（invasion）/"700"（chara）/"820"（chara）/"80"（flag））
     EraChara.get(shadow).cflag.set(1, 0);

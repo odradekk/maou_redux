@@ -232,7 +232,8 @@ event-train-46:
 - divider: true
 
 event-train-47:
-- 『…主人、这个人已经坏掉了哦』
+- content: 『…主人、这个人已经坏掉了哦』
+  color: %TEXT_COLOR%
 
 event-train-48:
 - '%MASTER%将%ASSISTANT%带过来后、%TARGET%感到些许奇怪。'
@@ -240,7 +241,8 @@ event-train-48:
 - 懒散地床上起来后，%TARGET%整理着自己凌乱的头发。
 
 event-train-49:
-- 『哎~~、果然是这样吗？…今天呢~、是跟姐姐一起玩耍的噢，主人这么说的呢♪』
+- content: 『哎~~、果然是这样吗？…今天呢~、是跟姐姐一起玩耍的噢，主人这么说的呢♪』
+  color: %TEXT_COLOR%
 
 event-train-50:
 - '%ASSISTANT%将%TARGET%如同撒娇一般抱住后就这样推到了………'
@@ -253,60 +255,69 @@ event-train-52:
 - 如果是以前村女的那一会的话以%TARGET%的眼力就会晕过去了吧、但是%ASSISTANT%轻松的招架住了。
 
 event-train-53:
-- 『哇啊~好可怕~、不行的哦~“原”勇者大人、摆出这么一张因为嫉妒而发狂的表情~♪』
+- content: 『哇啊~好可怕~、不行的哦~“原”勇者大人、摆出这么一张因为嫉妒而发狂的表情~♪』
+  color: %TEXT_COLOR%
 
 event-train-54:
 - 「啊…%SELF_FIRST%、%SELF%、才、才没有嫉妒什么的呢………」
 - 可能是因为在%MASTER%的面前露出了这样的表情而感到羞耻的%TARGET%“啪”地用两手遮住了脸。
 
 event-train-55:
-- 『所以作为同样都喜欢主人的同伴、我们更加地搞好关系吧~？呐~？』
+- content: 『所以作为同样都喜欢主人的同伴、我们更加地搞好关系吧~？呐~？』
+  color: %TEXT_COLOR%
 
 event-train-56:
 - '%ASSISTANT%抓住这样的%TARGET%的间隙将她推到了………'
 
 event-train-57:
-- 『啊哈哈~…大姐姐嫉妒了~♪ 明明不管是不是我的主人，魔王大人也没关系，和谁抱在一起都一样嘛~♪』
+- content: 『啊哈哈~…大姐姐嫉妒了~♪ 明明不管是不是我的主人，魔王大人也没关系，和谁抱在一起都一样嘛~♪』
+  color: %TEXT_COLOR%
 
 event-train-58:
 - 「不，不要乱开玩笑…你不知道%SELF%对那位大人有多………啊啊~、快将手放开」
 - '%ASSISTANT%将%TARGET%的手抓住强行抱了过来。'
 
 event-train-59:
-- 『但是今天…俺在魔王大人的面前、将大姐姐给抱住了哦…♡』
+- content: 『但是今天…俺在魔王大人的面前、将大姐姐给抱住了哦…♡』
+  color: %TEXT_COLOR%
 
 event-train-60:
 - '%MASTER%将%ASSISTANT%带过来后、%TARGET%就一直瞪着这边。'
 - 「将这样的小姑娘带过来…到底想要干嘛呢…！」
 
 event-train-61:
-- 『呜哇~…真是一副了不起的样子呢~…初次见面，大姐姐、今天是由玛奥来调教的噢………』
+- content: 『呜哇~…真是一副了不起的样子呢~…初次见面，大姐姐、今天是由玛奥来调教的噢………』
+  color: %TEXT_COLOR%
 
 event-train-62:
 - 「什…请…请别在那里胡闹了！！」
 
 event-train-63:
-- 『才没有在胡闹哦~...这可是主人的命令来的嘛♪』
+- content: 『才没有在胡闹哦~...这可是主人的命令来的嘛♪』
+  color: %TEXT_COLOR%
 
 event-train-64:
 - '%ASSISTANT%将因不愿意而撇着嘴的%TARGET%推到了………'
 
 event-train-65:
-- 『已经坏掉了的话…那就弄得更加坏掉也没关系吧★』
+- content: 『已经坏掉了的话…那就弄得更加坏掉也没关系吧★』
+  color: %TEXT_COLOR%
 
 event-train-66:
 - '%MASTER%将%ASSISTANT%带到这里来后、%TARGET%不知道为什么摆出了一副伤心的表情。'
 - 「再也不说魔王大人您任性了…哈啊………」
 
 event-train-67:
-- 『别摆出这样阴暗的表情嘛…俺只是想要跟勇者大人搞好关系而已嘛~~♪』
+- content: 『别摆出这样阴暗的表情嘛…俺只是想要跟勇者大人搞好关系而已嘛~~♪』
+  color: %TEXT_COLOR%
 
 event-train-68:
 - 「啊啊~…不，不行的…%SELF%的身体是…那位大人的…嗯~」
 - '%TARGET%的脸颊被抚摸着、不情愿地将身体交给了%ASSISTANT%。'
 
 event-train-69:
-- 『看吧~…俺们关系变好的话~、主人也会高兴的………♪』
+- content: 『看吧~…俺们关系变好的话~、主人也会高兴的………♪』
+  color: %TEXT_COLOR%
 
 event-train-70:
 - '%MASTER%对%ASSISTANT%使了一下眼色后，%ASSISTANT%便将%TARGET%推倒了………'
@@ -316,10 +327,12 @@ event-train-71:
 - '%TARGET%只能在%MASTER%和%ASSISTANT%的面前微弱地呻吟而已。'
 
 event-train-72:
-- 『（啊啊~…主人是想要看这个人的这种表情啊~………♪）』
+- content: 『（啊啊~…主人是想要看这个人的这种表情啊~………♪）』
+  color: %TEXT_COLOR%
 
 event-train-73:
-- 『不是的哦～、这可是主人的命令来的啦…来变得淫乱起来吧~♪』
+- content: 『不是的哦～、这可是主人的命令来的啦…来变得淫乱起来吧~♪』
+  color: %TEXT_COLOR%
 
 event-train-74:
 - '%ASSISTANT%将正微弱抵抗的%TARGET%给推倒了………'
@@ -333,7 +346,8 @@ event-train-76:
 - 可能在助手的身上感觉到了相同的气息吧，%TARGET%不像样地将双腿给摊开了。
 
 event-train-77:
-- 『啊哈哈~…在主人的面前做个爽、称赞得个爽吧~………♪』
+- content: 『啊哈哈~…在主人的面前做个爽、称赞得个爽吧~………♪』
+  color: %TEXT_COLOR%
 
 event-train-78:
 - '%TARGET%和%ASSISTANT%就像蛇一样互相缠绕在一起了………'
@@ -343,7 +357,8 @@ event-train-79:
 - '%TARGET%从嘴边露出了淫靡的笑声，将身体摊开了。'
 
 event-train-80:
-- 『啊哈嗯~…大姐姐~~…今天也做个爽吧~~………』
+- content: 『啊哈嗯~…大姐姐~~…今天也做个爽吧~~………』
+  color: %TEXT_COLOR%
 
 event-train-81:
 - '%ASSISTANT%将%TARGET%就像宠溺一样抱住她就这样将其推倒了………'
@@ -352,7 +367,8 @@ event-train-82:
 - '%MASTER%将%ASSISTANT%带到这里来后、%TARGET%脸上露出了一副貌似放弃了的表情。'
 
 event-train-83:
-- 『呜呼呼~…不管大姐姐怎么说不要都好，俺都会好好玩弄大姐姐的~♪』
+- content: 『呜呼呼~…不管大姐姐怎么说不要都好，俺都会好好玩弄大姐姐的~♪』
+  color: %TEXT_COLOR%
 
 event-train-84:
 - '%ASSISTANT%一副完全沉浸在调教原勇者的乐趣里的样子。'
