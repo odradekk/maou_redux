@@ -2110,9 +2110,9 @@ export default [
   {
     desc: 'M6912 巨人高爱情展示漏加肛门经验',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: "    marriage_giant_kojo['giant_marriage_day_10']({ Y: String(y) });\n    // EXP[1] + = y（变量语义：EXP 族，(cid)[1] +）\n    EraChara.get(cid).exp.anal_exp += y;\n    // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）",
+    find: "    marriage_giant_kojo['giant_marriage_day_10']({ Y: String(y) });\n    EraChara.get(cid).exp.anal_exp += y;",
     replace:
-      "    marriage_giant_kojo['giant_marriage_day_10']({ Y: String(y) });\n    // 变异：漏加肛门经验\n    // EXP[5] + = y（变量语义：EXP 族，(cid)[5] +）",
+      "    marriage_giant_kojo['giant_marriage_day_10']({ Y: String(y) });",
     tests: ['marriage-day'],
     // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
     engine: true,
@@ -2143,9 +2143,9 @@ export default [
   {
     desc: 'M6915 史莱姆低欲望误加自慰经验',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '  if (EraChara.get(cid).abl.lust >= 3) {\n    // EXP:cid[10] + = y（变量语义：EXP 族，cid[10] +）',
+    find: '  }\n  if (EraChara.get(cid).abl.lust >= 3) {',
     replace:
-      '  if (EraChara.get(cid).abl.lust >= 2) { // 变异：低欲望也加自慰经验\n    // EXP:cid[10] + = y（变量语义：EXP 族，cid[10] +）',
+      '  }\n  if (EraChara.get(cid).abl.lust >= 2) { // 变异：低欲望也加自慰经验',
     tests: ['marriage-day'],
     // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
     engine: true,
@@ -2154,9 +2154,9 @@ export default [
   {
     desc: 'M6916 虫族男性误入母乳进化分支',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: 'id).cflag.spousal_love * y + 10;\n    // JUEL:cid[14] + = (CFLAG:cid[602] * y ',
+    find: '    EraChara.get(cid).jewel.clitoris +=\n      EraChara.get(cid).cflag.spousal_love * y + 10;',
     replace:
-      'if (EraChara.get(cid).talent.virgin == 0 && EraChara.get(cid).talent.male == 1) { // 变异：男性误入',
+      '    EraChara.get(cid).jewel.clitoris +=\n      EraChara.get(cif (EraChara.get(cid).talent.virgin == 0 && EraChara.get(cid).talent.male == 1) { // 变异：男性误入',
     tests: ['marriage-day'],
     // 正文在 .kojo 篇目里：marriage-day 用例已按引擎门控（#900）。
     engine: true,
@@ -2198,7 +2198,7 @@ export default [
   {
     desc: 'M6920 兽类高爱情错误要求同时具备兽奸中毒',
     file: 'ere/system/dungeon/marriage-day.js',
-    find: '.get(cid).talent.male || EraChara.get(cid).talent.futanari) {\n    if (EraChara.get(cid).talent.penis_state == 2) {\n      if (\n        marriage_partner_status(cid) == 0 &&\n        rand(10) == 0 &&\n        era_flag.game_settings & SETTING_MASK.NTR\n      ) {\n        // CFLAG[603]  = 1（变量语义：CFLAG 族，(cid)[603]）\n        EraChara.get(cid).cflag.spouse_status = 1;\n      } else if (marriage_partner_status(cid) == 1 && rand(10) == 0) {\n        // CFLAG[603]  = 2（变量语义',
+    find: '.get(cid).talent.male || EraChara.get(cid).talent.futanari) {\n    if (EraChara.get(cid).talent.penis_state == 2) {\n      if (\n        marriage_partner_status(cid) == 0 &&\n        rand(10) == 0 &&\n        era_flag.game_settings & SETTING_MASK.NTR\n      ) {\n        EraChara.get(cid).cflag.spouse_status = 1;\n      } else if (marriage_partner_status(cid) == 1 && rand(10) == 0) {',
     replace:
       '} else if (EraChara.get(cid).abl.bestiality_addiction >= 1 && EraChara.get(cid).cflag.spousal_love > 40) { // 变异：错用且\n    if (\n      EraChara.get(cid).talent.vagina_seal == 1 ||\n      (EraChara.get(cid).cflag.special_costume_type == 79 &&\n        EraChara.get(cid).cflag.clothing_state & 64 &&\n        era_flag.clothing_system) ||\n      EraChara.get(cid).talent.male == 1\n    ) {\n      await era.printAndWait(\n        `${chara_name(cid)}如牝犬一般吐着舌头兴奋地扭动腰肢迎接着${marriage_name(cid)}。`,',
     tests: ['marriage-day'],
