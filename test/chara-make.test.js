@@ -915,15 +915,6 @@ test('转发层缺省参数：arg0/arg1 缺省 0（char_make 的形参默认）'
   }
 });
 
-test('转发层 set_char_cloth：转发到 cm_cloth', async () => {
-  const fixture = create_era_fixture();
-  fixture.store.set('talent:3:200', 1);
-  const forward = load_forward(fixture);
-  const result = await forward.set_char_cloth(3, never);
-  assert.equal(result, 0, 'cm_cloth 的返回 0');
-  assert.equal(fixture.store.get('cflag:3:41'), 193, '女战士常规装');
-});
-
 test('转发层 char_make_inport：rand(arg0) != 0 即返回 0', async () => {
   const fixture = create_era_fixture();
   const forward = load_forward(fixture);
@@ -932,21 +923,12 @@ test('转发层 char_make_inport：rand(arg0) != 0 即返回 0', async () => {
   // 行为面在 test/chara-make-inport.test.js。
 });
 
-test('转发层 naming / name_reset：转发目标自 #384 起是真身', async () => {
+test('转发层 name_reset：转发到 cn_rebuild', async () => {
   const fixture = create_era_fixture();
-  fixture.seed_chara(3, { id: 3, name: '预设名', callname: '预称呼' });
   const forward = load_forward(fixture);
-  // naming → chara_name_define：角色号 3 不在特殊角色区间，走固定名分支
-  fixture.store.set('cflag:3:6', 205);
-  await forward.naming(3);
-  assert.equal(fixture.store.get('cflag:3:6'), 205, 'NID 缺省沿用 cflag:6');
-  assert(
-    fixture.store.get('callname:3:-1') === '瑞穂',
-    'chara_name_define 真身（205 → 固定名常量表的「瑞穂」）',
-  );
-
   // name_reset → cn_rebuild：称呼按姓名重建（魔王之外的每个角色）
   fixture.seed_chara(0, { id: 0, name: '魔王', callname: '魔王' });
+  fixture.seed_chara(3, { id: 3, name: '预设名', callname: '预称呼' });
   fixture.era.addCharacter(0);
   assert.equal(fixture.era.addCharacter(3), true, '预设角色 3 已入库');
   fixture.store.set('callname:3:-1', '改名后');
@@ -959,14 +941,6 @@ test('转发层 naming / name_reset：转发目标自 #384 起是真身', async 
     '魔王的旧称呼',
     '魔王被跳过',
   );
-});
-
-test('转发层 re-export char_init（chara-init.js 的 #118 实现）', async () => {
-  const fixture = create_era_fixture();
-  const forward = load_forward(fixture);
-  const result = await forward.char_init(35, never);
-  assert.equal(result, 35, 'char_init 返回角色号');
-  assert.equal(fixture.store.get('cstr:35:60'), '我', '一人称已设');
 });
 
 // —— 战役招募模式（#469 起真身，rand_chara_make 的 campaign_slave 形参）——

@@ -1,17 +1,16 @@
 /**
- * @file 角色生成的转发层：全库 30 余处调用点走本层的名字
- * 真身在 ere/system/chara/chara-make.js。
+ * @file 角色生成的转发层：页面/事件侧的调用点走本层的名字，真身在
+ * ere/system/chara/chara-make.js 与 chara-make-inport.js。
  *
- * 转发不折叠：调用点的名字稳定在转发层上，真身可随
- * 后续的替换。目标角色与实参一律显式传递，不依赖
- * 隐式指针。
+ * 转发不折叠：调用点的名字稳定在转发层上，真身可随后的替换。本层同时
+ * 隔开 chara-make.js 与 page/page-chara-info-show.js 的互引——真身生成中途
+ * 要弹该页的确认屏，页面侧只需要 name_reset，两边顶层互引会成环，所以页面
+ * 侧只经本层取（登记见 test/layer-boundary.test.js）。
  */
 
-const { chara_make, cm_cloth } = require('#/system/chara/chara-make');
+const { chara_make } = require('#/system/chara/chara-make');
 const { chara_make_inport } = require('#/system/chara/chara-make-inport');
-const { char_init } = require('#/system/chara/chara-init');
-const { chara_make_inherit } = require('#/system/chara/chara-make-inherit');
-const { chara_name_define, cn_rebuild } = require('#/system/chara/chara-name');
+const { cn_rebuild } = require('#/system/chara/chara-name');
 const { default_rand } = require('#/utils/numeric');
 
 /**
@@ -30,33 +29,12 @@ async function char_make(cid, arg0 = 0, arg1 = 0, rand) {
 }
 
 /**
- * naming：角色称呼定义。
- *
- * @param {number} cid 角色 ID
- * @returns {void}
- */
-function naming(cid) {
-  chara_name_define(cid);
-}
-
-/**
  * name_reset：把全体角色的存档字串按称呼重建。
  * @returns {void}
  */
 function name_reset() {
   // cn_rebuild（真身）
   cn_rebuild();
-}
-
-/**
- * set_char_cloth：服装设定，真身是 ere/system/chara/chara-make.js 的 cm_cloth。
- *
- * @param {number} cid 角色 ID
- * @param {(n: number) => number} [rand] RAND:N 随机源（透传）
- * @returns {Promise<number>} 恒 0
- */
-async function set_char_cloth(cid, rand) {
-  return cm_cloth(cid, rand);
 }
 
 /**
@@ -75,22 +53,8 @@ async function char_make_inport(arg0 = 1, rand) {
   return chara_make_inport(rand_n);
 }
 
-/**
- * char_inherit：后代素质继承（转发到 chara_make_inherit）。
- * @param {number} child 子代角色 ID
- * @param {number} parent 亲本角色 ID
- * @returns {void}
- */
-function char_inherit(child, parent) {
-  chara_make_inherit(child, parent);
-}
-
 module.exports = {
   char_make,
-  naming,
   name_reset,
-  set_char_cloth,
   char_make_inport,
-  char_inherit,
-  char_init, // 真身即 ere/system/chara/chara-init.js，转发层 re-export
 };

@@ -123,12 +123,6 @@ test('CHAR_SIZE_GENERATE：胸围变化模式复用原身高体重，不写战�
 // 的用例自 #384（N2）起迁往 test/chara-make-inherit.test.js——那边以真身为
 // 断言对象（素质真的被继承、冲突真的被清理）。
 
-test('CHAR_INHERIT 转发层：JUMP 到 CHARA_MAKE_INHERIT 真身', () => {
-  const fixture = create_era_fixture();
-  const { char_inherit } = fixture.load_module('system/chara/char-make');
-  assert.equal(char_inherit(8, -1), undefined);
-});
-
 // chara_name_random_define / cn_rebuild / chara_name_define 的用例自
 // #384（N2）起迁往 test/chara-name.test.js——那边以真身
 // 为断言对象，这里是留下的一处指向。

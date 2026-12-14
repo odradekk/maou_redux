@@ -14,8 +14,8 @@
  * 同一套台词还有第二个入口：K904（`ere/kojo/kojo-k904-fia.js`）继承本类，只覆盖
  * 语尾文字（`gobi_koujo` 取常量表的 904 号行，本类取 19 号行），其余一律继承：
  * 两套口上的正文逐字相同（迁移前是两份复制品），改一处两边一起改。用来区分
- * 两份的另两处已 失效：存在标志整族删除（`mark_present` 随之删除）
- * 素质判断交给 `get_kojo_num`（`is_own_kojo` 因此没有调用点）。
+ * 两份的另两处区分已失效：存在标志整族删除（`mark_present` 随之删除），
+ * 素质判断交给 `get_kojo_num`，`is_own_kojo` 方法已无调用点一并删除。
  *
  * == 指令口上 ==
  *
@@ -2139,15 +2139,6 @@ function bind_ctx(rand) {
  * `select_com` 一行转交工厂反查，没有单独的模块级适配器。
  */
 class KojoK19 extends KojoBase {
-  /**
-   * 目标角色身上挂着本口上的素质吗。
-   * @param {number} target 目标角色号
-   * @returns {boolean} true = 这套口上归目标角色
-   */
-  is_own_kojo(target) {
-    return EraChara.get(target).talent.get(179) === 1;
-  }
-
   /**
    * 头部检查（拆分前是巨型指令函数的开头几段，顺序与注释原样保留）：
    * 命中即本回合不响，false 交给基类模板方法。

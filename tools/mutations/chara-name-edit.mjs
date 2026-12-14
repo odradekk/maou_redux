@@ -476,7 +476,7 @@ export default [
     find: 'function name_reset() {\n  // cn_rebuild（真身）\n  cn_rebuild();\n}',
     replace: 'function name_reset() {\n  // cn_rebuild（#384 起真身）\n}',
     tests: ['chara-make'],
-    must_mention: '转发目标自 #384 起是真身',
+    must_mention: '转发层 name_reset：转发到 cn_rebuild',
   },
   {
     desc: 'M7821 nid_get_type 和名下界改错（#384 起真身落在 chara-name.js）',

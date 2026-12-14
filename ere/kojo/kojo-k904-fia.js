@@ -8,8 +8,8 @@
  *
  * 现在只剩一处差异，其余台词、状态机与七道头部检查一律继承 KojoK19：
  * `gobi_koujo` 取常量表的 904 号行（K19 取 19 号行）。两处素质判断与存在标志
- * 都已删除——性格由 `get_kojo_num` 判定（EX_TALENT:104 → 1004 → 本套）
- * 工厂只把命中者交给这里（`is_own_kojo` 因此没有调用点，`mark_present` 已删）。
+ * 都已删除——性格由 `get_kojo_num` 判定（EX_TALENT:104 → 1004 → 本套），
+ * 工厂只把命中者交给这里（`mark_present` 已删）。
  *
  * museum_koujo 不按博物馆口上编号分派：固定输出求慰台词（爱慕时）与低头正文
  * ——正文在父类的 museum_koujo_k19，本文件不再各写一份。单人结局口上未实现。
@@ -17,7 +17,6 @@
 
 'use strict';
 
-const EraChara = require('#/era-utils/era-chara');
 const { KojoK19 } = require('#/kojo/kojo-k19-fia');
 const { register_kojo } = require('#/kojo/kojo-factory');
 const { gobi_text } = require('#/data/gobi-koujo-const');
@@ -29,15 +28,6 @@ const { gobi_text } = require('#/data/gobi-koujo-const');
  * 两套口上的正文必须逐字相同（迁移前它们本就是同一份复制品）。
  */
 class KojoK904 extends KojoK19 {
-  /**
-   * 目标角色身上挂着本口上的素质吗（EX_TALENT:104）。
-   * @param {number} target 目标角色号
-   * @returns {boolean} true = 这套口上归目标角色
-   */
-  is_own_kojo(target) {
-    return EraChara.get(target).ex_talent.get(104) === 1;
-  }
-
   /** 语尾取自常量表的 904 号行（K19 用 19 号行；两行文字当前逐字相同） */
   async gobi_koujo(arg0, rand) {
     return gobi_text(904, arg0, rand);
