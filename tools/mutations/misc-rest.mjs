@@ -11,7 +11,6 @@ const make = (id, desc, file, find, replace, must_mention) => ({
 const ex = 'chara_ex：扩展口上编号取最后命中项，EX 素质名取自 yml 名字表';
 const tatoo = 'TATOO：只收集 10..19 的非空刺青';
 const menu_button = 'MENU_BUTTON：前缀、快捷键与明暗参数原样交给引擎';
-const ikai = 'IKAI_BONUS：异界综合征只生成临时倍率';
 const release = 'NTR_VIDEO：脱离分支恢复侵攻状态';
 const virgin = 'NTR_PLAY：处女分支按随机顺序进入肛交或破处';
 const plays = 'NTR_PLAY：兽交与四种常规影像保留各自副作用';
@@ -46,7 +45,7 @@ const export_select_100 =
   'MAOUNET：导出菜单里 100 号角色能被选中、取消照常可用（预设 100 × [100] 取消，#593）';
 
 /** 本分片条数（门 1）：增删条目必须同步改它。 */
-export const COUNT = 150; // #824 -1（M7547：空刺青回落空串随开发套件迁移失效——`cstr.get()` 自己就 `|| ''`，`?? ''` 是死兜底，没有同义锚点） // #844 -17（M7231-M7235/M7344-M7347/M7548-M7555：menu-button.js 的彩条四函数随 #844 删除，目标代码不存在了） // #834 -13（7224/7225/7527-7537：EX 名字表与八个注册实现的赋值随 #834 搬进 yml/Ex_Talent.yml 与角色预设，目标代码不存在了）+1（M18358：加入点重新手工写值）；#593 +4（M11980-M11982、M11987：导出菜单的取消/决定键不再落进预设 ID 段，全由 100 号角色那条用例盯住）
+export const COUNT = 137; // P2 清理 -13（M7236-M7238/M7348-M7353/M7556-M7559：otherworld-bonus.js 删除，目标代码不存在了） // #824 -1（M7547：空刺青回落空串随开发套件迁移失效——`cstr.get()` 自己就 `|| ''`，`?? ''` 是死兜底，没有同义锚点） // #844 -17（M7231-M7235/M7344-M7347/M7548-M7555：menu-button.js 的彩条四函数随 #844 删除，目标代码不存在了） // #834 -13（7224/7225/7527-7537：EX 名字表与八个注册实现的赋值随 #834 搬进 yml/Ex_Talent.yml 与角色预设，目标代码不存在了）+1（M18358：加入点重新手工写值）；#593 +4（M11980-M11982、M11987：导出菜单的取消/决定键不再落进预设 ID 段，全由 100 号角色那条用例盯住）
 
 export default [
   make(
@@ -121,31 +120,6 @@ export default [
     '  return positions;\n}',
     '  return [];\n}',
     tatoo,
-  ),
-
-  make(
-    7236,
-    '异界四级综合倍率改错',
-    'ere/system/otherworld-bonus.js',
-    '3: 80, 4: 70, 5: 60',
-    '3: 80, 4: 71, 5: 60',
-    ikai,
-  ),
-  make(
-    7237,
-    '异界六项临时倍率缺一项',
-    'ere/system/otherworld-bonus.js',
-    'const factors = [100, 100, 100, 100, 100, 100];',
-    'const factors = [100, 100, 100, 100, 100];',
-    ikai,
-  ),
-  make(
-    7238,
-    '无异界标记仍生成倍率',
-    'ere/system/otherworld-bonus.js',
-    '  if (level <= 0) return undefined;',
-    '  if (level < 0) return undefined;',
-    ikai,
   ),
 
   make(
@@ -352,55 +326,6 @@ export default [
     "const MENU_BUTTON_DIM_COLOR = '#bbbbba';",
     menu_button,
   ),
-  make(
-    7348,
-    '异界一级综合倍率改错',
-    'ere/system/otherworld-bonus.js',
-    '{ 1: 95, 2: 90, 3: 80, 4: 70, 5: 60 }',
-    '{ 1: 94, 2: 90, 3: 80, 4: 70, 5: 60 }',
-    ikai,
-  ),
-  make(
-    7349,
-    '异界二级综合倍率改错',
-    'ere/system/otherworld-bonus.js',
-    '{ 1: 95, 2: 90, 3: 80, 4: 70, 5: 60 }',
-    '{ 1: 95, 2: 85, 3: 80, 4: 70, 5: 60 }',
-    ikai,
-  ),
-  make(
-    7350,
-    '异界三级综合倍率改错',
-    'ere/system/otherworld-bonus.js',
-    '{ 1: 95, 2: 90, 3: 80, 4: 70, 5: 60 }',
-    '{ 1: 95, 2: 90, 3: 79, 4: 70, 5: 60 }',
-    ikai,
-  ),
-  make(
-    7351,
-    '异界五级综合倍率改错',
-    'ere/system/otherworld-bonus.js',
-    '{ 1: 95, 2: 90, 3: 80, 4: 70, 5: 60 }',
-    '{ 1: 95, 2: 90, 3: 80, 4: 70, 5: 59 }',
-    ikai,
-  ),
-  make(
-    7352,
-    '未登记异界等级回落为一',
-    'ere/system/otherworld-bonus.js',
-    '[level] ?? 0',
-    '[level] ?? 1',
-    ikai,
-  ),
-  make(
-    7353,
-    '负数异界等级仍生成倍率',
-    'ere/system/otherworld-bonus.js',
-    'if (level <= 0) return undefined;',
-    'if (level === 0) return undefined;',
-    ikai,
-  ),
-
   make(
     7440,
     '欲望·克制倍率改错',
@@ -1219,38 +1144,6 @@ export default [
     "      11: '胸',",
     "      11: '损坏',",
     tatoo,
-  ),
-  make(
-    7556,
-    '异界倍率首项改错',
-    'ere/system/otherworld-bonus.js',
-    'const factors = [100, 100, 100, 100, 100, 100];',
-    'const factors = [99, 100, 100, 100, 100, 100];',
-    ikai,
-  ),
-  make(
-    7557,
-    '异界倍率第二项改错',
-    'ere/system/otherworld-bonus.js',
-    'const factors = [100, 100, 100, 100, 100, 100];',
-    'const factors = [100, 99, 100, 100, 100, 100];',
-    ikai,
-  ),
-  make(
-    7558,
-    '异界倍率末项改错',
-    'ere/system/otherworld-bonus.js',
-    'const factors = [100, 100, 100, 100, 100, 100];',
-    'const factors = [100, 100, 100, 100, 100, 99];',
-    ikai,
-  ),
-  make(
-    7559,
-    '异界综合征读取错误角色',
-    'ere/system/otherworld-bonus.js',
-    'const level = EraChara.get(cid).mark.get(10);',
-    'const level = EraChara.get(cid + 1).mark.get(10);',
-    ikai,
   ),
   make(
     7560,

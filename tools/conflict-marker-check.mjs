@@ -170,7 +170,10 @@ function scan_text(rel, text) {
 
 function scan_file(root, rel) {
   if (is_binary_path(rel)) return [];
-  const buf = fs.readFileSync(path.join(root, rel));
+  const abs = path.join(root, rel);
+  // 已删除但尚未提交的跟踪文件没有内容可扫：工作区里的删除不该让检查崩
+  if (!fs.existsSync(abs)) return [];
+  const buf = fs.readFileSync(abs);
   if (buf.includes(0)) return [];
   return scan_text(rel, buf.toString('utf8'));
 }

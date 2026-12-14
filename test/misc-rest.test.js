@@ -292,33 +292,6 @@ test('MENU_BUTTON：前缀、快捷键与明暗参数原样交给引擎', () => 
   assert.equal(lit.rendered, '[497] ▌助手');
 });
 
-test('IKAI_BONUS：异界综合征只生成临时倍率，覆盖五档与边界', () => {
-  const fixture = create_era_fixture();
-  const ikai = fixture.load_module('system/otherworld-bonus');
-  for (const [level, overall] of [
-    [1, 95],
-    [2, 90],
-    [3, 80],
-    [4, 70],
-    [5, 60],
-    [6, 0],
-  ]) {
-    fixture.store.set('mark:17:10', level);
-    assert.deepEqual(ikai.ikai_source_check(17), {
-      overall,
-      factors: [100, 100, 100, 100, 100, 100],
-    });
-  }
-  for (const level of [0, -1]) {
-    fixture.store.set('mark:17:10', level);
-    assert.equal(ikai.ikai_source_check(17), undefined);
-  }
-  assert.equal(ikai.ikai_undou_bonus(), undefined);
-  assert.equal(ikai.ikai_kansei_bonus(), undefined);
-  assert.equal(ikai.ikai_benkyou_bonus(), undefined);
-  assert.equal(ikai.ikai_sentou_bonus(), undefined);
-});
-
 test('NTR_VIDEO：脱离分支恢复侵攻状态并钳制善恶值', async () => {
   const { fixture, ntr } = setup_ntr();
   fixture.store.set('cflag:17:1', 9);
