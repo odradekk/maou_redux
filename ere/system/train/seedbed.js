@@ -127,6 +127,4 @@ async function naedoko(cid, rand_n = default_rand) {
 
 module.exports = {
   run_seedbed: naedoko,
-  seedbed_for_man: naedoko_man,
-  seedbed_without_vagina: naedoko_not_v,
 };

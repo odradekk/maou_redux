@@ -3550,72 +3550,31 @@ adv_com_family.register(135, async () => {
   return 135;
 });
 
-train_message_b_family.register(120, message_b120);
-train_message_a_family.register(120, no_message_a);
-train_message_b_family.register(121, message_b121);
-train_message_a_family.register(121, no_message_a);
-train_message_b_family.register(122, message_b122);
-train_message_a_family.register(122, no_message_a);
-train_message_b_family.register(123, message_b123);
-train_message_a_family.register(123, no_message_a);
-train_message_b_family.register(124, message_b124);
-train_message_a_family.register(124, no_message_a);
-train_message_b_family.register(125, message_b125);
-train_message_a_family.register(125, no_message_a);
-train_message_b_family.register(126, message_b126);
-train_message_a_family.register(126, no_message_a);
-train_message_b_family.register(127, message_b127);
-train_message_a_family.register(127, no_message_a);
-train_message_b_family.register(128, message_b128);
-train_message_a_family.register(128, no_message_a);
-train_message_b_family.register(129, message_b129);
-train_message_a_family.register(129, no_message_a);
-train_message_b_family.register(130, message_b130);
-train_message_a_family.register(130, no_message_a);
-train_message_b_family.register(131, message_b131);
-train_message_a_family.register(131, no_message_a);
-train_message_b_family.register(132, message_b132);
-train_message_a_family.register(132, no_message_a);
-train_message_b_family.register(133, message_b133);
-train_message_a_family.register(133, no_message_a);
-train_message_b_family.register(134, message_b134);
-train_message_a_family.register(134, no_message_a);
-train_message_b_family.register(135, message_b135);
-train_message_a_family.register(135, no_message_a);
-
-com_able_family.register(120, able120);
-com_able_family.register(121, able121);
-com_able_family.register(122, able122);
-com_able_family.register(123, able123);
-com_able_family.register(124, able124);
-com_able_family.register(125, able125);
-com_able_family.register(126, able126);
-com_able_family.register(127, able127);
-com_able_family.register(128, able128);
-com_able_family.register(129, able129);
-com_able_family.register(130, able130);
-com_able_family.register(131, able131);
-com_able_family.register(132, able132);
-com_able_family.register(133, able133);
-com_able_family.register(134, able134);
-com_able_family.register(135, able135);
-
-com_family.register(120, com120);
-com_family.register(121, com121);
-com_family.register(122, com122);
-com_family.register(123, com123);
-com_family.register(124, com124);
-com_family.register(125, com125);
-com_family.register(126, com126);
-com_family.register(127, com127);
-com_family.register(128, com128);
-com_family.register(129, com129);
-com_family.register(130, com130);
-com_family.register(131, com131);
-com_family.register(132, com132);
-com_family.register(133, com133);
-com_family.register(134, com134);
-com_family.register(135, com135);
+/** 120–135 的四个族实现：b / a 固定，able 与 com 逐号 */
+const ADVANCED_IMPLS = [
+  [120, able120, com120, message_b120],
+  [121, able121, com121, message_b121],
+  [122, able122, com122, message_b122],
+  [123, able123, com123, message_b123],
+  [124, able124, com124, message_b124],
+  [125, able125, com125, message_b125],
+  [126, able126, com126, message_b126],
+  [127, able127, com127, message_b127],
+  [128, able128, com128, message_b128],
+  [129, able129, com129, message_b129],
+  [130, able130, com130, message_b130],
+  [131, able131, com131, message_b131],
+  [132, able132, com132, message_b132],
+  [133, able133, com133, message_b133],
+  [134, able134, com134, message_b134],
+  [135, able135, com135, message_b135],
+];
+for (const [id, able, com, b] of ADVANCED_IMPLS) {
+  com_able_family.register(id, able);
+  com_family.register(id, com);
+  train_message_a_family.register(id, no_message_a);
+  train_message_b_family.register(id, b);
+}
 
 module.exports = {
   able120,

@@ -2,7 +2,8 @@
  * 副作用注册族模块的扫描器（#274 指令族锁与 #282 口上锁共用）。
  *
  * 从一份模块源码里取出 `family.register(...)` 的编号集合。
- * 覆盖三种写法：字面量、`for (const [id, …] of [[n, …], …])`、
+ * 覆盖四种写法：字面量、`for (const [id, …] of [[n, …], …])`、
+ * `for (const [id, …] of TABLE)`（TABLE 是 `const TABLE = [[n, …], …]`）、
  * `for (const [k, …] of Object.entries(CONST))`（CONST 的键是编号）。
  * 解析不了就抛——新写法必须显式纳入，不许静默漏号。
  *
@@ -52,15 +53,10 @@ function extract_register_ids(src, family) {
         ids.add(id);
       }
     } else if (rest.startsWith('[')) {
-      const arr = take_bracket(rest);
-      const pairs = [...arr.matchAll(/\[\s*(\d+)\s*,/g)].map((x) =>
-        Number(x[1]),
-      );
-      if (pairs.length > 0) {
-        pairs.forEach((id) => ids.add(id));
-      } else {
-        [...arr.matchAll(/\d+/g)].forEach((x) => ids.add(Number(x[0])));
-      }
+      array_ids(take_bracket(rest)).forEach((id) => ids.add(id));
+    } else if (/^\w+/.test(rest)) {
+      const name = rest.match(/^(\w+)/)[1];
+      array_ids(named_array(stripped, name)).forEach((id) => ids.add(id));
     } else {
       throw new Error(
         `${family}.register(${ident}) 的 for-of 右侧无法解析：${rest.slice(0, 80)}`,
@@ -106,6 +102,24 @@ function take_bracket(src) {
     }
   }
   throw new Error('方括号未闭合');
+}
+
+/** 数组字面量里的编号：优先取每行的 `[编号, …]`，否则取全部数字 */
+function array_ids(arr) {
+  const pairs = [...arr.matchAll(/\[\s*(\d+)\s*,/g)].map((x) => Number(x[1]));
+  if (pairs.length > 0) {
+    return pairs;
+  }
+  return [...arr.matchAll(/\d+/g)].map((x) => Number(x[0]));
+}
+
+/** `const NAME = [ … ]` 的数组字面量（含两端） */
+function named_array(src, name) {
+  const hit = src.match(new RegExp(`const ${name} = \\[`));
+  if (!hit) {
+    throw new Error(`找不到 const ${name} = [`);
+  }
+  return take_bracket(src.slice(hit.index + hit[0].length - 1));
 }
 
 /** `const NAME = { 202: {…}, … }` 的数字键 */
