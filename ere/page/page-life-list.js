@@ -430,6 +430,31 @@ function is_salave(cid) {
 }
 
 /**
+ * 按命中序号开窗：第 k 个命中项落在 ⌊(k-1)/num_page⌋ 页。
+ * @param {number[]} matches 已过滤的角色号
+ * @param {number} no_page 页码
+ * @param {number} num_page 每页行数
+ */
+function print_page(matches, no_page, num_page) {
+  for (const cid of matches.slice(
+    no_page * num_page,
+    (no_page + 1) * num_page,
+  )) {
+    life_list_item_e(cid); // 逐角色一支（COUNT 循环体）
+  }
+}
+
+/**
+ * 分页总数（空表为 0）。
+ * @param {number[]} matches 已过滤的角色号
+ * @param {number} num_page 每页行数
+ * @returns {number}
+ */
+function max_page_of(matches, num_page) {
+  return Math.ceil(matches.length / num_page);
+}
+
+/**
  * life_list_enemy：侵攻中（CFLAG:1 == 2）角色的分页列表。
  *
  * 条件三段（CFLAG:1 == 2 / 非魔王 / BASE:0 > 0），开窗按命中序号
@@ -440,13 +465,7 @@ function is_salave(cid) {
  * @param {number} [num_page] 每页行数
  */
 function life_list_enemy(no_page = 0, num_page = 20) {
-  const matches = era.getAddedCharacters().filter(is_enemy);
-  for (const cid of matches.slice(
-    no_page * num_page,
-    (no_page + 1) * num_page,
-  )) {
-    life_list_item_e(cid); // 逐角色一支（COUNT 循环体）
-  }
+  print_page(era.getAddedCharacters().filter(is_enemy), no_page, num_page);
 }
 
 /**
@@ -455,17 +474,7 @@ function life_list_enemy(no_page = 0, num_page = 20) {
  * @returns {number}
  */
 function max_page_enemy(num_page) {
-  let local = 0;
-  for (const cid of era.getAddedCharacters()) {
-    if (is_enemy(cid)) {
-      local += 1;
-    }
-  }
-  // 向上取整（截断除法，除不尽补一页）
-  if (local % num_page > 0) {
-    return Math.trunc(local / num_page) + 1;
-  }
-  return Math.trunc(local / num_page);
+  return max_page_of(era.getAddedCharacters().filter(is_enemy), num_page);
 }
 
 /**
@@ -478,13 +487,7 @@ function max_page_enemy(num_page) {
  * @param {number} [num_page] 每页行数
  */
 function life_list_salave(no_page = 0, num_page = 20) {
-  const matches = era.getAddedCharacters().filter(is_salave);
-  for (const cid of matches.slice(
-    no_page * num_page,
-    (no_page + 1) * num_page,
-  )) {
-    life_list_item_e(cid); // 逐角色一支（COUNT 循环体）
-  }
+  print_page(era.getAddedCharacters().filter(is_salave), no_page, num_page);
 }
 
 /**
@@ -493,16 +496,7 @@ function life_list_salave(no_page = 0, num_page = 20) {
  * @returns {number}
  */
 function max_page_salave(num_page) {
-  let local = 0;
-  for (const cid of era.getAddedCharacters()) {
-    if (is_salave(cid)) {
-      local += 1;
-    }
-  }
-  if (local % num_page > 0) {
-    return Math.trunc(local / num_page) + 1;
-  }
-  return Math.trunc(local / num_page);
+  return max_page_of(era.getAddedCharacters().filter(is_salave), num_page);
 }
 
 module.exports = {

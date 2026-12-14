@@ -1449,9 +1449,9 @@ export default [
   {
     desc: 'M8400 max_page_enemy 整除分支多算一页',
     file: 'ere/page/page-life-list.js',
-    find: '  if (local % num_page > 0) {\n    return Math.trunc(local / num_page) + 1;\n  }\n  return Math.trunc(local / num_page);\n}\n\n/**\n * life_list_salave：可作为奴隶出售角色的分页列表。',
+    find: '  return Math.ceil(matches.length / num_page);',
     replace:
-      '  if (local % num_page > 0) {\n    return Math.trunc(local / num_page) + 2;\n  }\n  return Math.trunc(local / num_page);\n}\n\n/**\n * life_list_salave：可作为奴隶出售角色的分页列表。',
+      '  return Math.ceil(matches.length / num_page) + (matches.length % num_page === 0 ? 1 : 0);',
     tests: ['page-life-list'],
     must_mention: '页数算式在整除与余数两侧',
   },
@@ -5697,12 +5697,13 @@ export default [
     must_mention: '丢失槽显示 ----',
   },
   {
-    desc: 'M16716 页脚按钮格宽写死 12 列（三枚键合计 36 列，第三枚折到下一行）',
+    desc: 'M16716 页脚三枚键按两列排（第三枚折到下一行）',
     file: 'ere/page/page-save-load.js',
-    find: '  const width = Math.floor(24 / items.length);',
-    replace: '  const width = 12; // 变异：写死 12 列',
+    find: '  print_button_grid(\n    items.map((item) => [item.accelerator, item.content]),\n    items.length,\n  );',
+    replace:
+      '  print_button_grid(\n    items.map((item) => [item.accelerator, item.content]),\n    2, // 变异：三枚键按两列排\n  );',
     tests: ['page-save-load'],
-    must_mention: '超 24 列第三枚会被挤到下一行',
+    must_mention: '上一页/返回/下一页共享同一个 Row',
   },
   // —— #852 标题循环：侵略结算里的结局转场经菜单项上抛 ——
   {

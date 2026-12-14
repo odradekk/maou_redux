@@ -97,6 +97,7 @@ const { handle_load } = require('#/event/event-load');
 const era_flag = require('#/era-utils/era-flag');
 const era_exflag = require('#/era-utils/era-exflag');
 const { input_text } = require('#/utils/input-text');
+const { print_button_grid } = require('#/utils/button-grid');
 const { chara_name } = require('#/utils/callname-utils');
 
 /**
@@ -250,14 +251,9 @@ function list_data(start, end, empty_clickable) {
  * @param {...{accelerator: number, content: string}} items 同行各列
  */
 function print_page_buttons(...items) {
-  const width = Math.floor(24 / items.length);
-  era.printMultiColumns(
-    items.map((item) => ({
-      accelerator: item.accelerator,
-      config: { align: 'left', width },
-      content: item.content,
-      type: 'button',
-    })),
+  print_button_grid(
+    items.map((item) => [item.accelerator, item.content]),
+    items.length,
   );
 }
 
